@@ -57,3 +57,14 @@ export function chance(seed) {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 }
+
+/** The turn whose x and y axes point these two ways (the second is set square to the first). */
+export function turnOf(x, y) {
+    const unit = (v) => { const n = Math.hypot(...v); return v.map((c) => c / n); };
+    const a = unit(x), along = a[0] * y[0] + a[1] * y[1] + a[2] * y[2];
+    const b = unit([y[0] - a[0] * along, y[1] - a[1] * along, y[2] - a[2] * along]);
+    const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const out = [1 + a[0] - b[1] - c[2], 1 - a[0] + b[1] - c[2], 1 - a[0] - b[1] + c[2], 1 + a[0] + b[1] + c[2]].map((v) => Math.sqrt(Math.max(v, 0)) / 2);
+    out[0] *= Math.sign(b[2] - c[1]) || 1; out[1] *= Math.sign(c[0] - a[2]) || 1; out[2] *= Math.sign(a[1] - b[0]) || 1;
+    return new Float32Array(out);
+}

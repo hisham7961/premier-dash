@@ -3,7 +3,7 @@
  * feet on this floor, its head turned to what it looks at. Everything in metres of the figure as it was made; no graphics.
  */
 import { BONES } from './movements.js';
-import { aside, clamp, fromTo, turnedOnto, turnTimes } from './turns.js';
+import { aside, between, clamp, fromTo, turnedOnto, turnOf, turnTimes } from './turns.js';
 
 const N = BONES.length;
 const at = (name) => BONES.indexOf(name);
@@ -28,6 +28,19 @@ const AFTER_FOOT = LEGS.map((a) => under([a[2]]).filter((i) => i !== a[2]));
 export const RECORDED = { women: { seat: 0.475, hips: 0.61, standing: 0.92, edge: 0.14, table: 0.75 }, men: { seat: 0.45, hips: 0.585, standing: 0.895, edge: 0.26, table: 0.75 } };
 const OVER_TABLE = 0.028; // the middle of a wrist lies this much above what the hand rests on
 
+const angle = (v) => (v * Math.PI) / 180;
+/**
+ * How each thing is carried: which hand, where the wrist is against the hips, where the fingers point (`x`) and the palm
+ * looks (`y`), how far the fingers close, and where the middle of the thing is in the axes of the hand.
+ */
+export const HOLDS = {
+    folder: { side: 0, at: [0.232, 0.03, 0.075], x: [0.03, -0.36, 0.93], y: [-1, 0, 0.04], curl: [52, 58, 30], mid: [0.075, 0.024, -0.082], swing: 0.22, thick: 0.02 },
+    tablet: { side: 0, at: [0.15, 0.155, 0.235], x: [-0.62, 0.12, 0.78], y: [0.05, 0.86, -0.5], curl: [10, 14, 8], mid: [0.085, 0.022, 0], swing: 0.1, thick: 0.008 },
+    cup: { side: 1, at: [-0.2, 0.15, 0.235], x: [0.3, 0.08, 0.95], y: [0.95, 0, -0.3], curl: [34, 44, 30], mid: [0.082, 0.046, 0.012], swing: 0.1, thick: 0.1 },
+};
+for (const h of Object.values(HOLDS)) h.turn = turnOf(h.x, h.y);
+const FINGER = ARMS.map((a) => new Map(under([a[2]]).filter((i) => /Finger[1-4]/.test(BONES[i])).map((i) => [i, BONES[i].length === 9 ? 0 : Number(BONES[i].at(-1))])));
+
 export class Bones {
     /** @param {Float32Array} places of the bones against their parents, in the order of BONES */
     constructor(places, kind) {
@@ -39,6 +52,9 @@ export class Bones {
         this.head = { yaw: 0, up: 0 };
         this.shift = new Float32Array(3);
         this.t = new Float32Array(12);
+        this.low = 0;
+        this.hold = null; // how something is carried, and how far the arm has come to it
+        this.held = 0;
     }
 
     /** The seat and the table in the measure of this figure (its height taken out already); no table: null. */
@@ -57,7 +73,7 @@ export class Bones {
 
     reckon(pose) {
         const { turn, place, shift, fit, kind } = this;
-        const low = clamp((kind.standing - pose.hips[1]) / (kind.standing - kind.hips), 0, 1);
+        const low = this.low = clamp((kind.standing - pose.hips[1]) / (kind.standing - kind.hips), 0, 1);
         // on the seat; a little further to the front of it where the table is far
         shift[1] = fit.seat * low;
         shift[2] = fit.on ? clamp((fit.far - kind.edge) * 0.55, 0, 0.09) * low : 0;
@@ -72,6 +88,7 @@ export class Bones {
         }
         if (low > 0.02 && (Math.abs(shift[1]) > 0.002 || shift[2] > 0.002)) this.feet(pose);
         if (low > 0.5) this.hands(pose, low);
+        if (this.hold && this.held > 0.002) this.carry(pose);
     }
 
     /** The feet stay where the recording has them, however high the seat is. */
@@ -81,6 +98,40 @@ export class Bones {
             this.reach(LEGS[s], this.place[f] - this.shift[0], this.place[f + 1] - this.shift[1], this.place[f + 2] - this.shift[2]);
             for (const i of AFTER_FOOT[s]) this.one(i, pose);
         }
+    }
+
+    /** An arm that carries something: the wrist at its place by the hips, half of the turn of the hand in the forearm. */
+    carry(pose) {
+        const { place, turn, t, hold } = this;
+        const arm = ARMS[hold.side], h = arm[2] * 3, w = this.held;
+        const sway = (place[h + 2] - place[2]) * hold.swing;
+        const to = [place[0] + hold.at[0], place[1] + hold.at[1] + Math.abs(sway) * 0.1, place[2] + hold.at[2] + sway];
+        this.reach(arm, place[h] + (to[0] - place[h]) * w, place[h + 1] + (to[1] - place[h + 1]) * w, place[h + 2] + (to[2] - place[h + 2]) * w);
+        const f = arm[1] * 4, k = arm[2] * 4;
+        between(turn, k, turn, k, hold.turn, 0, w);
+        // the roll of the hand against the forearm, about the long axis both share
+        const [ax, ay, az, aw] = [-turn[f], -turn[f + 1], -turn[f + 2], turn[f + 3]];
+        const rx = aw * turn[k] + ax * turn[k + 3] + ay * turn[k + 2] - az * turn[k + 1];
+        const rw = aw * turn[k + 3] - ax * turn[k] - ay * turn[k + 1] - az * turn[k + 2];
+        const half = Math.atan2(rw < 0 ? -rx : rx, Math.abs(rw)) * 0.55;
+        t[0] = Math.sin(half); t[1] = t[2] = 0; t[3] = Math.cos(half);
+        turnTimes(turn, f, turn, f, t, 0);
+        for (const i of AFTER_HAND[hold.side]) {
+            const joint = FINGER[hold.side].get(i);
+            if (joint === undefined) { this.one(i, pose); continue; }
+            const p = PARENTS[i], bend = angle(hold.curl[joint]) / 2;
+            t[0] = t[1] = 0; t[2] = Math.sin(bend); t[3] = Math.cos(bend);
+            between(t, 4, pose.turns, i * 4, t, 0, w);
+            turnTimes(turn, i * 4, turn, p * 4, t, 4);
+            turnedOnto(place, i * 3, place, p * 3, turn, p * 4, this.places, i * 3);
+        }
+    }
+
+    /** Where a point of a hand is: its middle, in the axes of the hand. */
+    inHand(out, side, mid) {
+        const h = ARMS[side][2];
+        turnedOnto(out, 0, this.place, h * 3, this.turn, h * 4, mid, 0);
+        return h * 4;
     }
 
     hands(pose, low) {

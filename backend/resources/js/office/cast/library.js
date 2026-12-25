@@ -4,13 +4,12 @@
  */
 import { LinearMipmapLinearFilter, SRGBColorSpace, Texture } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { fileOf } from '../files.js';
 import { BONES, clipOf } from './movements.js';
 
 const AT_ONCE = 6;
 const FACE = 28;
 
-export function createLibrary({ find = fileOf, get = (url) => fetch(url) } = {}) {
+export function createLibrary({ find, get = (url) => fetch(url) } = {}) {
     const loader = new GLTFLoader();
     const kept = new Map();
     const waiting = [];
@@ -61,17 +60,17 @@ export function createLibrary({ find = fileOf, get = (url) => fetch(url) } = {})
         gltf.scene.traverse((o) => { if (o.isMesh && o.name === name) found = o; });
         if (!found) throw new Error(`no ${name} in the file`);
         const { ai, all, human } = found.userData.ai === undefined ? found.geometry.userData : found.userData;
-        return { geometry: found.geometry, ranges: { ai: [0, ai + all], human: [ai, all + human] } };
+        return { geometry: found.geometry, ranges: { ai: [0, ai + all], human: [ai, all + human], none: [ai, all] } };
     };
 
     return {
-        /** What stands from the first picture on: the bones, two of the three levels, the small picture. */
+        /** What stands from the first picture on: the bones, three of the four levels, the small picture. */
         async base(key) {
             return once(`#${key}`, async () => {
                 const [gltf, map, mask] = await Promise.all([raw(`${key}.glb`).then((d) => loader.parseAsync(d, '')), picture(`${key}.small.webp`, true, true), picture(`${key}.mask.webp`, false, true)]);
                 const extras = gltf.asset.extras;
                 const face = await gltf.parser.getDependency('accessor', extras.face);
-                return { ...skeletonOf(gltf), middle: meshOf(gltf, 'middle'), far: meshOf(gltf, 'far'), map, mask, tall: extras.tall, wears: extras.wears, face: shiftsOf(face) };
+                return { ...skeletonOf(gltf), middle: meshOf(gltf, 'middle'), far: meshOf(gltf, 'far'), away: meshOf(gltf, 'away'), map, mask, tall: extras.tall, wears: extras.wears, face: shiftsOf(face) };
             }, true);
         },
         /** What is only seen from near. */
@@ -90,7 +89,7 @@ export function createLibrary({ find = fileOf, get = (url) => fetch(url) } = {})
                 job.then((it) => {
                     it?.dispose?.();
                     it?.scene?.traverse((o) => o.geometry?.dispose());
-                    for (const level of ['middle', 'far']) it?.[level]?.geometry.dispose();
+                    for (const level of ['middle', 'far', 'away']) it?.[level]?.geometry.dispose();
                 }).catch(() => {});
             }
             kept.clear();

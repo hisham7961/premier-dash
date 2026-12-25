@@ -18,7 +18,7 @@ export function plainFigure({ look, invalidate }) {
     return {
         object, pace: 1.3, turnPace: 95, sitsBack: 0.45, plain: true, wear,
         act(action) { pose(SITS.has(action)); invalidate(); return { length: ['sit_down', 'stand_up'].includes(action) ? 1.6 : Infinity }; },
-        sitting() {}, look() {}, voice() {}, update: () => false,
+        sitting() {}, look() {}, voice() {}, hold() {}, fade(part) { object.visible = part > 0.3; invalidate(); }, update: () => false,
         free() { object.removeFromParent(); for (const it of [body, head, cloth, skin]) it.dispose(); },
     };
 }

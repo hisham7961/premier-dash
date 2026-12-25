@@ -1,29 +1,34 @@
 /** One figure of the office: a shape of the library, moved by the bones, dressed in its own colours. */
-import { BufferGeometry, CapsuleGeometry, DataTexture, FloatType, Group, Matrix4, Mesh, MeshBasicMaterial, RGBAFormat, SkinnedMesh, Sphere, Vector3 } from 'three';
+import { BufferGeometry, CapsuleGeometry, DataTexture, FloatType, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, RGBAFormat, SkinnedMesh, Sphere, Vector3 } from 'three';
 import { clad, cloth, dyeIt } from './dress.js';
 import { Face, faceShifts } from './face.js';
 import { ACTIONS, Doings } from './movements.js';
-import { Bones, HEAD } from './skeleton.js';
-import { chance, clamp, nearer } from './turns.js';
+import { Bones, HEAD, HOLDS } from './skeleton.js';
+import { thing } from './things.js';
+import { chance, clamp, nearer, turnOf, turnTimes } from './turns.js';
 
 const SIZE = 20; // a picture of 20 by 20 holds the 80 bones, four points each
 const AROUND = new Sphere(new Vector3(0, 0.95, 0), 1.25);
 const HIT = new CapsuleGeometry(0.27, 1.3, 2, 8).translate(0, 0.92, 0);
 const UNSEEN = new MeshBasicMaterial({ visible: false });
 const REACH = { yaw: 1.05, up: 0.5, down: 0.55, eyes: 0.42 };
-const point = new Vector3(), back = new Matrix4();
+const point = new Vector3(), back = new Matrix4(), rests = new Vector3(), spot = new Float32Array(3);
+const RECORDED_TABLE = 0.75;
+const FLAT = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 1.35), UPRIGHT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
+// a pen: its tip before the fingers, its end over the hollow between thumb and forefinger
+const PEN = { mid: [0.088, 0.032, 0.03], turn: turnOf([0.759, 0, 0.651], [-0.228, 0.937, 0.265]) };
 
 /** Which level is drawn at so many points a metre, and how long it may stand before it is moved again. */
 export const LEVELS = {
-    high: { near: 90, middle: 30, wait: [[70, 0], [35, 1 / 32], [0, 1 / 16]] },
-    middle: { near: 130, middle: 42, wait: [[110, 0], [55, 1 / 32], [0, 1 / 14]] },
-    low: { near: 260, middle: 70, wait: [[160, 1 / 40], [70, 1 / 24], [0, 1 / 10]] },
+    high: { near: 90, middle: 30, far: 13, wait: [[70, 0], [35, 1 / 32], [13, 1 / 16], [0, 1 / 8]] },
+    middle: { near: 130, middle: 42, far: 16, wait: [[110, 0], [55, 1 / 32], [16, 1 / 14], [0, 1 / 6]] },
+    low: { near: 260, middle: 70, far: 24, wait: [[160, 1 / 40], [70, 1 / 24], [24, 1 / 10], [0, 1 / 4]] },
 };
 export function levelFor(px, quality, before) {
-    const { near, middle } = LEVELS[quality];
-    // a tenth of play, so that nobody flickers between two levels
-    const play = (at, name) => at * (before === name ? 0.9 : 1.05);
-    return px >= play(near, 'near') ? 'near' : px >= (before === 'far' ? middle * 1.05 : middle * 0.95) ? 'middle' : 'far';
+    const steps = LEVELS[quality], names = ['near', 'middle', 'far', 'away'];
+    // a little play, so that nobody flickers between two levels
+    const was = names.indexOf(before);
+    return names.find((name, i) => name === 'away' || px >= steps[name] * (was < 0 ? 1 : was <= i ? 0.93 : 1.05));
 }
 
 /** Bones as the renderer wants them: it only asks for the picture that holds their places. */
@@ -42,8 +47,8 @@ class Held {
 }
 
 export class Puppet {
-    constructor({ base, clips, being, look, seed, kind, wantNear, invalidate, quality }) {
-        Object.assign(this, { base, clips, being, invalidate, wantNear, quality });
+    constructor({ base, clips, paint, being, look, seed, kind, wantNear, invalidate, quality }) {
+        Object.assign(this, { base, clips, paint, being, invalidate, wantNear, quality });
         this.seed = chance(seed);
         this.scale = base.tall;
         this.object = new Group();
@@ -52,6 +57,10 @@ export class Puppet {
         this.object.add(this.inner);
         this.hit = new Mesh(HIT, UNSEEN);
         this.inner.add(this.hit);
+        // never seen: the stage gives the light of the rooms to what stands in a figure when it is added, things to come included
+        const later = new Mesh(new BufferGeometry(), paint);
+        later.visible = false;
+        this.inner.add(later);
         this.skeleton = new Held(base.count);
         this.material = cloth(being);
         clad(this.material, { map: base.map, mask: base.mask });
@@ -70,6 +79,9 @@ export class Puppet {
         this.head = new Float32Array(12);
         this.goal = null;
         this.sound = null;
+        this.carried = null;
+        this.props = [];
+        this.away = 0;
         this.owed = 1;
         this.dirty = true;
         this.wear(look);
@@ -85,7 +97,7 @@ export class Puppet {
     }
 
     /** Metres and degrees a second that match the steps when nothing else is said. */
-    get pace() { return (this.clips.get('walk')?.pace || 1.3) * this.scale; }
+    get pace() { return (this.clips.get('walk')?.pace || 1.3) * this.scale * this.doings.own.speed; }
 
     get turnPace() { return (this.clips.get('turn_left')?.turn || 62) * 1.5; }
 
@@ -94,7 +106,7 @@ export class Puppet {
 
     act(action, { fade, speed = 1 } = {}) {
         const name = action in ACTIONS ? action : 'stand';
-        const own = name.startsWith('turn_') ? speed * 1.5 : speed;
+        const own = name.startsWith('turn_') ? speed * 1.5 : name === 'walk' ? speed * this.doings.own.speed : speed;
         const doing = this.doings.start(name, { fade, speed: own, table: this.body.fit.on });
         this.dirty = true;
         this.invalidate();
@@ -110,6 +122,26 @@ export class Puppet {
         const { now } = this.doings;
         if (had !== this.body.fit.on && now.what.table) this.doings.start(now.action, { speed: now.speed, table: this.body.fit.on });
         this.dirty = true;
+    }
+
+    /** A folder, a tablet or a cup in the hand; it lies on the table, or on the knees, while somebody sits. */
+    hold(what) {
+        const name = what in HOLDS ? what : null;
+        if (name === (this.carried?.name ?? null)) return;
+        if (this.carried) this.inner.remove(this.carried.mesh);
+        this.carried = name ? { name, mesh: thing(name, this.paint) } : null;
+        if (name) { this.inner.add(this.carried.mesh); this.body.hold = HOLDS[name]; this.away = this.body.low > 0.5 ? 1 : 0; }
+        this.dirty = true;
+        this.invalidate();
+    }
+
+    /** Fainter, for somebody who comes in or leaves: 0 to 1. */
+    fade(part) {
+        this.material.userData.dye.part.value = part;
+        if (this.material.transparent !== part < 1) { this.material.transparent = part < 1; this.material.needsUpdate = true; }
+        this.mesh.castShadow = part > 0.6;
+        for (const m of [this.carried?.mesh, ...this.props]) if (m) m.visible = part > 0.6;
+        this.invalidate();
     }
 
     look(at) { this.goal = at ? [at.x, at.y, at.z] : null; }
@@ -137,7 +169,9 @@ export class Puppet {
         this.owed = 0;
         this.dirty = false;
         this.gaze(own, calm);
+        this.arm(own);
         this.body.reckon(this.doings.reckon());
+        this.lay();
         this.write(own, calm);
         return true;
     }
@@ -159,6 +193,49 @@ export class Puppet {
         old.dispose();
         clad(this.material, { map: this.fine && level !== 'far' ? this.fine.map : this.base.map, mask: this.base.mask, normal: level === 'near' ? this.fine.normal : null });
         this.dirty = true;
+    }
+
+    /** The arm comes to what it carries, and leaves it when somebody sits. */
+    arm(dt) {
+        const { body } = this;
+        const sits = body.low > 0.45;
+        const goal = this.carried && !sits ? 1 : 0;
+        body.held = body.held + clamp(goal - body.held, -dt / 0.32, dt / 0.32);
+        this.away = clamp(this.away + (sits ? dt : -dt) / 0.4, 0, 1);
+    }
+
+    /** What is held or used is put where the hand, or the table, has it. */
+    lay() {
+        const { body, carried } = this;
+        const wants = this.level !== 'away' && this.doings.part > 0.6 && body.fit.on ? this.doings.now.what.things ?? [] : [];
+        if (this.props.length !== wants.length) {
+            for (const m of this.props) this.inner.remove(m);
+            this.props = wants.map((name) => thing(name, this.paint));
+            if (wants.length) this.inner.add(...this.props);
+        }
+        if (this.props.length) {
+            const [pen, sheet] = this.props;
+            const k = body.inHand(spot, 1, PEN.mid);
+            turnTimes(pen.quaternion_ ??= new Float32Array(4), 0, body.turn, k, PEN.turn, 0);
+            pen.position.fromArray(spot);
+            pen.quaternion.fromArray(pen.quaternion_);
+            sheet.position.set(-0.035, RECORDED_TABLE + body.fit.high + 0.002, body.fit.far + 0.2);
+            sheet.rotation.y = 0.12;
+        }
+        if (!carried) return;
+        carried.mesh.visible = this.level !== 'away' && this.material.userData.dye.part.value > 0.6;
+        const { hold } = body, k = body.inHand(spot, hold.side, hold.mid);
+        const { mesh } = carried;
+        mesh.position.fromArray(spot);
+        mesh.quaternion.set(body.turn[k], body.turn[k + 1], body.turn[k + 2], body.turn[k + 3]);
+        if (this.away > 0) {
+            const table = body.fit.on, side = hold.side ? -1 : 1;
+            if (table) rests.set(side * 0.37, RECORDED_TABLE + body.fit.high + hold.thick / 2 + 0.002, body.fit.far + 0.2);
+            else rests.set(0.02, body.place[1] + 0.115, body.place[2] + 0.27);
+            const part = this.away * this.away * (3 - 2 * this.away);
+            mesh.position.lerp(rests, part);
+            mesh.quaternion.slerp(carried.name === 'cup' ? UPRIGHT : FLAT, part);
+        }
     }
 
     /** Head and eyes towards a point: the head as far as a neck goes, the eyes the rest. */

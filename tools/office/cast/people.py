@@ -26,8 +26,9 @@ PLACES = {'body': (0, 0, 1024, 1152), 'head': (1024, 0, 1792, 768), 'opacity': (
           'worn': (1536, 768, 1792, 864), 'glasses': (1536, 864, 1664, 992), 'lashes': (1664, 864, 1792, 1152)}
 MEAN = 0.35  # what is dyed has this mean, in linear light: the dye is multiplied over it
 UNIT, MIDDLE = 1.2, np.array([0, 0.95, 0])  # a number of 16 bits covers this much around this point
-LEVELS = {'near': 9000, 'middle': 3500, 'far': 1000}
+LEVELS = {'near': 9000, 'middle': 3500, 'far': 1000, 'away': 345}
 IRIS = 0.0166
+SKIRT = [(0, 0.69, 0.228, 1), (0.772, 0.69, 1, 1)]  # where the long skirt lies in the picture of the body
 SKIN, CLOTH, HAIR, SHOE, EYE = 0.52, 0.86, 0.5, 0.42, 0.08
 
 linear = lambda c: np.where(c <= 0.04045, c / 12.92, ((np.maximum(c, 0) + 0.055) / 1.055) ** 2.4)
@@ -50,8 +51,15 @@ def chosen(rule, im):
     lum = soft.mean(-1)
     if 'light' in rule:
         m &= (lum <= rule['light']) & (lum >= rule['dark'])
+    if 'within' in rule:
+        from PIL import ImageDraw
+        im_ = Image.new('L', (w, h))
+        ImageDraw.Draw(im_).polygon([(x * w, y * h) for x, y in rule['within']], fill=1)
+        m &= np.asarray(im_) > 0
     if 'pale' in rule:
         m &= (soft.max(-1) - soft.min(-1) < rule['pale'] * soft.max(-1)) & (lum > 0.2)
+    if 'rich' in rule:
+        m &= soft.max(-1) - soft.min(-1) > rule['rich'] * soft.max(-1)
     if rule.get('cool'):
         m &= soft[..., 2] > soft[..., 0] - 0.01
     if rule.get('warm'):
@@ -61,7 +69,7 @@ def chosen(rule, im):
     return np.clip(gaussian_filter(m.astype('f4'), 0.9), 0, 1)
 
 
-def dyed(im, mask, colour=None):
+def dyed(im, mask, colour=None, plain=0):
     """Takes the colour out and leaves the light and shade of the cloth, at an even mean."""
     lum = light(linear(im))
     inside = mask > 0.6
@@ -71,6 +79,8 @@ def dyed(im, mask, colour=None):
     shade = np.clip(lum / max(mean, 1e-3), 0.12, 2.6)
     if mean < 0.03:  # dark cloth: its folds are hardly more than noise, they are calmed
         shade = 1 + (gaussian_filter(shade, 0.8) - 1) * 0.75
+    if plain:
+        shade = shade * (1 - plain) + np.clip(gaussian_filter(shade, 9), 0.6, 1.1) * plain
     if colour is None:
         new = np.repeat((shade * MEAN)[..., None], 3, -1)
     else:
@@ -119,7 +129,11 @@ def pictures(person, recipe, others, scarf=None):
             mask[y0:y1, x0:x1] = m
 
     # the body
-    im = picture(code, 'body_color', 1024)
+    im, bumps = picture(code, 'body_color', 1024), picture(code, 'body_normal', 1024)
+    if recipe.get('skirt'):
+        other = Person(recipe['skirt']).code
+        there = boxes(SKIRT, 1024, 1024)
+        im, bumps = [np.where(there[..., None], picture(other, f'body_{kind}', 1024), a) for kind, a in (('color', im), ('normal', bumps))]
     skin = (im[..., 0] > im[..., 2] * 1.25) & (im[..., 0] > im[..., 1] * 1.08) & (im[..., 0] > 0.3)
     hands = [(0, 0, 0.3, 0.29), (0.7, 0, 1, 0.29)] if code[0] == 'f' else [(0, 0.8, 0.27, 1), (0.73, 0.8, 1, 1)]
     skin &= boxes(hands, 1024, 1024)
@@ -133,17 +147,24 @@ def pictures(person, recipe, others, scarf=None):
     for rule in recipe.get('fixed', []):
         once = chosen(rule, im)
         cloth = np.minimum(cloth, 1 - once)
-        im = dyed(im, once, rule['colour'])
+        im = dyed(im, once, rule['colour'], rule.get('plain', 0))
+        if rule.get('plain'):
+            bumps = np.where(once[..., None] > 0.5, gaussian_filter(bumps, (7, 7, 0)), bumps)
+    if recipe.get('bare'):
+        bare = chosen(recipe['bare'], im)
+        cloth, accent = np.minimum(cloth, 1 - bare), np.minimum(accent, 1 - bare)
     cloth = np.minimum(cloth, 1 - accent)
-    im = dyed(dyed(im, cloth), accent)
+    im = dyed(dyed(im, cloth, plain=recipe['cloth'].get('plain', 0)), accent, plain=recipe['accent'].get('plain', 0))
     rough = np.full((1024, 1024), CLOTH, 'f4')
     rough[skin] = SKIN
     shoes = boxes([(0.18, 0, 0.3, 0.3), (0.7, 0, 0.82, 0.3)] if code[0] == 'f' else [(0.2, 0.69, 0.42, 1), (0.58, 0.69, 0.8, 1)], 1024, 1024) & (cloth < 0.1) & (accent < 0.1) & ~skin
     rough[shoes] = SHOE
     body = person.tri[np.isin(person.tri_mat, [person.mats.index('body')])]
     used = painted(person.uv, body, 1024, 1024)
+    if recipe.get('skirt'):
+        used |= there
     tall = lambda a: np.asarray(Image.fromarray((np.clip(filled(a, used), 0, 1) * 255).round().astype('u1')).resize((1024, H), Image.BICUBIC), 'f4') / 255
-    lay('body', tall(im), tall(picture(code, 'body_normal', 1024)), m=tall(np.dstack([cloth, accent, rough])))
+    lay('body', tall(im), tall(bumps), m=tall(np.dstack([cloth, accent, rough])))
 
     # the head
     face = mix_skin(code, others, recipe['parts'], recipe['grain'], recipe.get('skin'), recipe.get('low_brow'))
@@ -172,6 +193,8 @@ def pictures(person, recipe, others, scarf=None):
     streaks = 1 + 0.16 * np.sin(round_ * 23 + 3 * np.sin(round_ * 5)) + 0.1 * np.sin(round_ * 41 + 1)
     iris = np.array(recipe['eyes'], 'f4') * (np.clip(1.25 - 0.45 * np.abs(r - 0.6), 0.3, 1.3) * streaks * np.clip((1.02 - r) / 0.16, 0.25, 1) * np.clip((r - 0.36) / 0.08, 0.06, 1))[..., None]
     part = np.clip((1.0 - r) / 0.07, 0, 1)[..., None]
+    # a point of light, as every eye in a lit room has
+    iris = iris + (0.75 * np.clip(1.4 - np.hypot(dx + 0.0052, dy + 0.0056) / 0.0021, 0, 1))[..., None]
     white = (np.clip((0.062 - far) / 0.012, 0, 1) * 0.55)[..., None]
     face = face * (1 - white) + (face * 0.45 + np.array([0.42, 0.40, 0.385])) * white
     face = face * (1 - part) + iris * part
@@ -342,18 +365,24 @@ def made(key):
     for i, m in enumerate(person.mats):
         mine = person.mat == i
         uv[mine] = packed(person.uv[mine], 'lashes' if m == 'opacity' and recipe.get('scarf') else m)
-    shape.add('all', person.p, person.n, uv, person.w, tri[scarf['keep']] if scarf else tri)
+    drawn = scarf['keep'] if scarf else np.ones(len(tri), bool)
+    if recipe.get('skirt'):
+        low = lambda who: (who.tri_mat == who.mats.index('body')) & np.any([(who.uv[who.tri][..., 0].min(1) >= x0 - 0.01) & (who.uv[who.tri][..., 0].max(1) <= x1 + 0.01) & (1 - who.uv[who.tri][..., 1].max(1) >= y0 - 0.02) for x0, y0, x1, _ in SKIRT], 0)
+        skirt = Person(recipe['skirt'])
+        shape.add('all', skirt.p, skirt.n, packed(skirt.uv, 'body'), skirt.w, skirt.tri[low(skirt)])
+        drawn = drawn & ~low(person)
+    shape.add('all', person.p, person.n, uv, person.w, tri[drawn])
     if scarf:
         shape.add('all', scarf['p'], scarf['n'], packed(scarf['uv'] * 0.96 + 0.02, 'scarf'), scarf['w'], scarf['tri'])
     for name, part in worn.signs(shape, person, recipe).items():
         shape.add(name, part['p'], part['n'], packed(part['uv'], 'worn'), part['w'], part['tri'])
     levels = {}
     for name, most in LEVELS.items():
-        small = {k: shape.groups[k] if name == 'near' else fewer(shape, shape.groups[k], 90 if name == 'middle' else 12) for k in ('ai', 'human')}
+        small = {k: shape.groups[k] if name == 'near' else fewer(shape, shape.groups[k], {'middle': 90, 'far': 12}[name]) if name != 'away' else shape.groups[k][:0] for k in ('ai', 'human')}
         levels[name] = {'ai': small['ai'], 'human': small['human'], 'all': fewer(shape, shape.groups['all'], most - max(len(small['ai']), len(small['human'])))}
     os.makedirs(OUT, exist_ok=True)
     say = [written(shape, person, {'near': levels['near']}, f'{OUT}/{key}.near.glb', False, None, None),
-           written(shape, person, {k: levels[k] for k in ('middle', 'far')}, f'{OUT}/{key}.glb', True, recipe['tall'], recipe['wears'])]
+           written(shape, person, {k: levels[k] for k in ('middle', 'far', 'away')}, f'{OUT}/{key}.glb', True, recipe['tall'], recipe['wears'])]
     save_pictures(key, colour, alpha, normal, mask)
     files = [f for f in os.listdir(OUT) if f.startswith(key)]
     print(key, say, {f: os.path.getsize(f'{OUT}/{f}') // 1024 for f in sorted(files)}, flush=True)
@@ -362,9 +391,9 @@ def made(key):
 def save_pictures(key, colour, alpha, normal, mask):
     eight = lambda a: (np.clip(a, 0, 1) * 255).round().astype('u1')
     full = Image.fromarray(eight(np.dstack([colour, alpha])), 'RGBA')
-    full.save(f'{OUT}/{key}.webp', quality=74, alpha_quality=60, method=6, exact=True)
+    full.save(f'{OUT}/{key}.webp', quality=80, alpha_quality=60, method=6, exact=True)
     full.resize((W // 4, H // 4), Image.LANCZOS).save(f'{OUT}/{key}.small.webp', quality=72, alpha_quality=60, method=6, exact=True)
-    Image.fromarray(eight(normal)).resize((W // 2, H // 2), Image.LANCZOS).save(f'{OUT}/{key}.normal.webp', quality=66, method=6)
+    Image.fromarray(eight(normal)).resize((W // 2, H // 2), Image.LANCZOS).save(f'{OUT}/{key}.normal.webp', quality=70, method=6)
     Image.fromarray(eight(mask)).resize((W // 2, H // 2), Image.LANCZOS).save(f'{OUT}/{key}.mask.webp', quality=72, method=6)
 
 

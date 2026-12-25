@@ -1,7 +1,7 @@
 /**
  * What a body can do, and how one thing goes over into the next. No graphics here: turns of bones in, turns of bones out.
  */
-import { between, eased } from './turns.js';
+import { between, eased, turnTimes } from './turns.js';
 
 export const BONES = [
     'Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head',
@@ -9,6 +9,7 @@ export const BONES = [
     ...['L', 'R'].flatMap((s) => [0, 1, 2, 3, 4].flatMap((n) => ['', '1', '2'].map((k) => `${s}_Finger${n}${k}`))),
 ];
 const N = BONES.length;
+const bent = new Float32Array(4);
 const HEAD = ['Neck', 'Head'].map((b) => BONES.indexOf(b));
 const BACK = ['Spine1', 'Spine2'].map((b) => BONES.indexOf(b));
 const ARM = ['L', 'R'].map((s) => BONES.flatMap((b, i) => (b.startsWith(`${s}_`) && !/Thigh|Calf|Foot|Toe/.test(b) ? [i] : [])));
@@ -29,13 +30,15 @@ export const ACTIONS = {
     type: { clip: 'sit_chair', table: 'type', fade: 0.6, eyes: [0, 1.12, 1.0] },
     read: { clip: 'sit_chair', table: 'read', fade: 0.9, eyes: [0, 1.1, 1.0] },
     wait: { clip: 'sit_chair', table: 'wait', fade: 0.8 },
+    write: { clip: 'sit_chair', table: 'write', fade: 0.7, eyes: [0.02, 0.9, 0.5], things: ['pen', 'sheet'] },
     listen: { clip: 'sit_chair', table: 'sit_table', over: 'listen', only: 'head', fade: 0.6 },
     talk_sitting: { clip: 'sit_chair', table: 'sit_table', over: 'talk', only: 'talk', fade: 0.6 },
+    listen_standing: { clip: 'stand', over: 'listen', only: 'head', fade: 0.6 },
     talk_standing: { clip: 'talk', fade: 0.5 },
     consider: { clip: 'consider', fade: 0.8 },
 };
 /** Until the second file has come: something of the first that is near enough. */
-const INSTEAD = { walk: 'stand', turn_left: 'stand', turn_right: 'stand', sit_down: 'sit_chair', stand_up: 'stand', read: 'sit_table', wait: 'sit_table', talk: 'stand', consider: 'stand' };
+const INSTEAD = { walk: 'stand', turn_left: 'stand', turn_right: 'stand', sit_down: 'sit_chair', stand_up: 'stand', read: 'sit_table', wait: 'sit_table', write: 'sit_table', talk: 'stand', consider: 'stand' };
 
 /** Tracks as the loader gives them (`Bone.quaternion`, `Bone.position`) into lists that are quick to read. */
 export function clipOf({ name, duration, tracks, userData = {} }) {
@@ -47,7 +50,7 @@ export function clipOf({ name, duration, tracks, userData = {} }) {
         if (what === 'quaternion') turns.push({ ...own, bone: BONES.indexOf(bone) });
         else places[bone] = own;
     }
-    return { name, length: duration, loop: Boolean(userData.loop), pace: userData.pace ?? 0, turn: userData.turn ?? 0, back: userData.back ?? 0, turns, places };
+    return { name, length: duration, loop: Boolean(userData.loop), pace: userData.pace ?? 0, turn: userData.turn ?? 0, back: userData.back ?? 0, pass: userData.pass ?? [], turns, places };
 }
 
 /** How a body stands at one moment: turns against the parents, the hips, the hands over the table and how much they are on it. */
@@ -80,12 +83,26 @@ export function sample(pose, clip, time) {
     return pose;
 }
 
+/** The middle of a movement that comes round: an arm between it and what was recorded swings less. */
+function middleOf(clip) {
+    if (clip.middle) return clip.middle;
+    const middle = newPose(), one = newPose();
+    for (let k = 0; k < 16; k++) { sample(one, clip, (clip.length * k) / 16); if (!k) middle.turns.set(one.turns); else for (let i = 0; i < N; i++) between(middle.turns, i * 4, middle.turns, i * 4, one.turns, i * 4, 1 / (k + 1)); }
+    return (clip.middle = middle);
+}
+
+/** How somebody carries themselves, from their seed: quicker or slower, a wider or smaller swing, more upright or less. */
+export function bearing(seed) {
+    return { speed: 0.94 + seed() * 0.13, swing: 0.62 + seed() * 0.4, lean: (seed() - 0.45) * 0.075, first: seed() < 0.5 ? 0 : 1 };
+}
+const STANDING = new Set(['stand', 'walk', 'turn_left', 'turn_right', 'talk_standing', 'listen_standing', 'consider']);
+
 const mix = (pose, over, bones, part) => { for (const b of bones) between(pose.turns, b * 4, pose.turns, b * 4, over.turns, b * 4, part); };
 const rise = (v, low, high) => { const x = Math.min(Math.max((v - low) / (high - low), 0), 1); return x * x * (3 - 2 * x); };
 
 /** One action that is being done: which clips, since when, how fast. */
 export class Doing {
-    constructor(action, clips, { table = false, from = 0, speed = 1 } = {}) {
+    constructor(action, clips, { table = false, from = 0, speed = 1, own = null } = {}) {
         this.action = action;
         this.what = ACTIONS[action] ?? ACTIONS.stand;
         const named = (n) => clips.get(n) ?? clips.get(INSTEAD[n]) ?? clips.get('stand');
@@ -93,6 +110,9 @@ export class Doing {
         this.clip = named(this.wants[0]);
         this.over = this.what.over ? clips.get(this.what.over) : null;
         this.time = this.clip.loop && !this.what.once ? from * this.clip.length : 0;
+        // the first step begins where one foot stands and the other has just come beside it
+        if (action === 'walk' && this.clip.pass?.length) this.time = this.clip.pass[own?.first ?? 0];
+        this.own = own;
         this.speed = speed;
         this.table = table;
         this.whole = this.wants.every((n) => clips.has(n));
@@ -100,8 +120,26 @@ export class Doing {
 
     get length() { return this.what.once ? this.clip.length / this.speed : Infinity; }
 
+    /** The last step: the feet go on to where they are beside each other, and rest there. */
+    lands() {
+        const { pass, length } = this.clip;
+        if (!pass?.length) return;
+        const turns = pass.flatMap((p) => { const n = Math.round((this.time - p) / length); return [p + n * length, p + (n + 1) * length]; });
+        this.land = turns.reduce((a, b) => (Math.abs(b - this.time - 0.04) < Math.abs(a - this.time - 0.04) ? b : a));
+    }
+
+    carried(into) {
+        const { swing, lean } = this.own;
+        if (this.action === 'walk') for (const arm of ARM) mix(into, middleOf(this.clip), arm.slice(0, 3), 1 - Math.min(swing, 1));
+        bent.set([0, 0, Math.sin(-lean / 2), Math.cos(lean / 2)]);
+        turnTimes(into.turns, BACK[0] * 4, into.turns, BACK[0] * 4, bent, 0);
+        bent[2] *= -0.8;
+        turnTimes(into.turns, HEAD[0] * 4, into.turns, HEAD[0] * 4, bent, 0);
+    }
+
     pose(into, spare) {
         sample(into, this.clip, this.time);
+        if (this.own && STANDING.has(this.action)) this.carried(into);
         if (!this.over) return into;
         sample(spare, this.over, this.time * 0.97 + 3);
         if (this.what.only === 'head') { mix(into, spare, HEAD, 0.85); return into; }
@@ -122,7 +160,8 @@ export class Doings {
     constructor(clips, seed) {
         this.clips = clips;
         this.seed = seed;
-        this.now = new Doing('stand', clips, { from: seed() });
+        this.own = bearing(seed);
+        this.now = new Doing('stand', clips, { from: seed(), own: this.own });
         this.was = null;
         this.part = 1;
         this.fade = 0.3;
@@ -135,9 +174,10 @@ export class Doings {
     }
 
     start(action, { fade, speed = 1, table = false } = {}) {
-        const next = new Doing(action, this.clips, { table, speed, from: this.seed() });
+        const next = new Doing(action, this.clips, { table, speed, from: this.seed(), own: this.own });
         // interrupted while going over: what is seen now is held and left from there
         if (this.part < 1) { this.keep(); this.was = null; } else this.was = this.now;
+        if (this.was?.action === 'walk') this.was.lands();
         this.now = next;
         this.fade = Math.max(fade ?? next.what.fade, 0.001);
         this.part = 0;
@@ -162,7 +202,7 @@ export class Doings {
 
     move(dt) {
         this.now.time += dt * this.now.speed;
-        if (this.was) this.was.time += dt * this.was.speed;
+        if (this.was) this.was.time += this.was.land === undefined ? dt * this.was.speed : (this.was.land - this.was.time) * Math.min(dt / 0.13, 1);
         this.part = Math.min(this.part + dt / this.fade, 1);
         if (this.part >= 1) this.was = null;
     }

@@ -2,20 +2,23 @@
  * The people of the office. See ../README.md for the door of this part and README.md beside this file for its inside.
  */
 import CAST from '../../../office/cast.json';
+import { fileOf } from '../files.js';
 import { createLibrary } from './library.js';
 import { plainFigure } from './plain.js';
 import { Puppet } from './puppet.js';
+import { paintOf } from './things.js';
 
 export { ACTIONS } from './movements.js';
 
 const KEYS = Object.keys(CAST.cast);
 const kindOf = (key) => (CAST.cast[key].shape === 'woman' ? 'women' : 'men');
 
-export function createCast({ quality = 'auto', invalidate, library = createLibrary() }) {
+export function createCast({ quality = 'auto', invalidate, library = createLibrary({ find: fileOf }) }) {
     const puppets = new Set();
     const moves = { women: new Map(), men: new Map() };
     const asked = new Map();
     const said = new Set();
+    const paint = paintOf();
     let level = quality === 'auto' ? 'middle' : quality;
     let count = 0, closed = false;
 
@@ -42,7 +45,7 @@ export function createCast({ quality = 'auto', invalidate, library = createLibra
             const kind = kindOf(key);
             try {
                 const [base] = await Promise.all([library.base(key), clips(kind)]);
-                const it = new Puppet({ base, clips: moves[kind], being, look, kind, seed: seed ?? `${key}${count += 1}`, quality: level, invalidate, wantNear: () => library.near(key) });
+                const it = new Puppet({ paint, base, clips: moves[kind], being, look, kind, seed: seed ?? `${key}${count += 1}`, quality: level, invalidate, wantNear: () => library.near(key) });
                 puppets.add(it);
                 const { free } = it;
                 it.free = () => { puppets.delete(it); free.call(it); };
@@ -58,6 +61,6 @@ export function createCast({ quality = 'auto', invalidate, library = createLibra
         },
         setQuality(next) { level = next === 'auto' ? 'middle' : next; for (const p of puppets) { p.quality = level; p.dirty = true; } },
         stats: () => ({ bytes: library.bytes(), drawn: puppets.size }),
-        close() { closed = true; for (const p of [...puppets]) p.free(); library.close(); },
+        close() { closed = true; for (const p of [...puppets]) p.free(); library.close(); paint.dispose(); },
     };
 }

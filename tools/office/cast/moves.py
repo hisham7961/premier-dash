@@ -228,6 +228,46 @@ def typing(sit, rest, man, seconds=13.0, fps=20):
     return base.closed(0.4)
 
 
+def writing(sit, rest, man, fps=16):
+    """A pen over a sheet: four lines, a stop to think after the second, and back to the first."""
+    base = sit.at(fps)
+    n = min(int(12.0 * fps) + 1, len(base.hips))
+    base = base.part(0, n)
+    n = len(base.hips)
+    t = np.arange(n) / fps
+    leaned(base, 'Spine1', 'z', -4)
+    edge = 0.26 if man else 0.14
+    # how far along its line the pen is: lines of 1.9 s, 0.5 s to the next, a rest in the middle
+    x, line, down = np.zeros(n), np.zeros(n), np.zeros(n)
+    at = 0.4
+    for k in range(4):
+        on = np.clip((t - at) / 1.9, 0, 1)
+        x += on
+        line += np.clip((t - at - 1.9) / 0.5, 0, 1) if k < 3 else 0
+        down[(t >= at) & (t < at + 1.9)] = 1
+        x -= np.clip((t - at - 1.9) / 0.5, 0, 1)
+        at += 1.9 + 0.5 + (1.6 if k == 1 else 0)
+    down = gaussian_filter1d(down, fps * 0.12)
+    back = np.clip((t - (t[-1] - 0.7)) / 0.6, 0, 1)
+    line = line * (1 - back)
+    small = lambda f, p: np.sin(2 * np.pi * f * t + p) * down
+    targets = {}
+    right = np.column_stack([-0.055 - 0.115 * x, 0.785 + 0.006 * (1 - down), edge + 0.125 - 0.011 * line]) + np.column_stack([small(3.1, 0) * 0.0022, small(4.3, 1) * 0.0012, small(3.7, 2) * 0.0035])
+    left = np.column_stack([np.full(n, 0.175), np.full(n, 0.781), np.full(n, edge + 0.115)])
+    for s, place, way, palm in (('L', left, [-0.62, -0.02, 0.80], [0.0, -1.0, 0.05]), ('R', right, [0.42, -0.10, 0.90], [0.62, -0.78, 0.0])):
+        way, palm = np.array(way) / np.linalg.norm(way), np.array(palm)
+        palm = palm - way * (palm @ way)
+        palm /= np.linalg.norm(palm)
+        targets[s] = (gaussian_filter1d(place, 0.6, axis=0), np.tile(np.column_stack([way, palm, np.cross(way, palm)]), (n, 1, 1)))
+        grip = {1: (46, 42, 14), 2: (54, 46, 20), 3: (64, 56, 26), 4: (70, 60, 28)} if s == 'R' else {f: (9 + 2 * f, 14, 8) for f in range(1, 5)}
+        for f, bends in grip.items():
+            for j, bend in zip(('', '1', '2'), bends):
+                move = small(3.3, f) * (3 if s == 'R' and f < 3 else 0)
+                base.turns[:, base.bones.index(f'{s}_Finger{f}{j}')] = R.from_euler('z', np.reshape(bend + move, (-1, 1)), degrees=True).as_quat()
+    hands_set(base, rest, targets, n)
+    return base.closed(0.4)
+
+
 def wrists_of(clip, rest):
     w = clip.world(rest)
     clip.wrists = {s: w[f'{s}_Hand'][:, :3, 3] for s in 'LR'}
@@ -247,7 +287,13 @@ def one_kind(s):
     way = np.linspace(0, 1, n)[:, None] * (walk.hips[-1] - walk.hips[0]) * [1, 0, 1]
     walk.hips -= way + walk.hips.mean(0) * [1, 0, 1] - way.mean(0)
     walk.extras['pace'] = round(float(np.linalg.norm(way[-1]) / ((n - 1) / walk.fps)), 4)
-    clips['walk'] = walk.at(30).closed(0.2)
+    walk = walk.at(30).closed(0.2)
+    # when one foot stands and the other comes beside it: there a walk can begin and end
+    w = walk.world(rest)
+    ahead = (w['L_Foot'] - w['R_Foot'])[:, 2, 3]
+    k = np.where(np.diff(np.sign(ahead)) != 0)[0]
+    walk.extras['pass'] = [round(float((i + ahead[i] / (ahead[i] - ahead[i + 1])) / walk.fps), 3) for i in k][:2]
+    clips['walk'] = walk
 
     for side, sign in (('left', 1), ('right', -1)):
         c = straight(f'{s}_turn_{side}_90')
@@ -286,6 +332,7 @@ def one_kind(s):
     think = straight(f'{s}_sit_table_gestic_thoughtful')
     n = len(think.hips)
     clips['read'] = wrists_of(best_loop(think.part(int(n * 0.3), int(n * 0.74)), 4, 7).at(12).closed(), rest)
+    clips['write'] = wrists_of(writing(straight(f'{s}_sit_table_idle_neutral_02'), rest, man), rest)
     clips['wait'] = wrists_of(straight(f'{s}_sit_table_idle_look_around').at(12).closed(), rest)
     clips['listen'] = best_loop(straight(f'{s}_gestic_listen_neutral_01'), 11, 18).at(12).closed()
     talk = straight(f'{s}_gestic_talk_neutral_0{2 if man else 1}')
@@ -317,7 +364,7 @@ def saved(clips, path, only):
             q = c.turns[:, i]
             apart = np.degrees(2 * np.arccos(np.clip(np.abs((q * q[:1]).sum(1)), 0, 1))).max()
             slow = b in FINGERS or b.endswith('Toe0') or (c.extras.get('loop') and 'Thigh Calf Foot'.find(b[2:]) >= 0 and name not in ('walk', 'turn_left', 'turn_right'))
-            step = 0 if apart < 0.8 else (3 if slow and name != 'type' and n > 12 else 1)
+            step = 0 if apart < 0.8 else (3 if slow and name not in ('type', 'write') and n > 12 else 1)
             track(b, 'rotation', np.round(q * 32767).astype('i2'), step, True)
         track('Pelvis', 'translation', np.round(c.hips / 2 * 32767).astype('i2'), 1, True)
         for s, w in (c.wrists or {}).items():

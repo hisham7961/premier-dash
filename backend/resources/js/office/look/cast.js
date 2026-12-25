@@ -1,5 +1,5 @@
 /** The people by themselves, for whoever makes them: `node tools/office/cast/look.mjs`. Never part of the product. */
-import { ACESFilmicToneMapping, AmbientLight, BoxGeometry, Color, CylinderGeometry, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, AmbientLight, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
 import { createCast } from '../cast/index.js';
 
 const canvas = document.getElementById('people');
@@ -17,9 +17,11 @@ sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
 sun.shadow.normalBias = 0.02;
 const sky = new HemisphereLight('#eef3fa', '#b9a78f', 1.5), low = new AmbientLight('#ffffff', 0.15);
+const rim = new DirectionalLight('#ffe6c8', 0);
+rim.position.set(3, 3, -4);
 const floor = new Mesh(new PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#cfc9bf', roughness: 0.9 }));
 floor.receiveShadow = true;
-scene.add(sun, sun.target, sky, low, floor);
+scene.add(sun, sun.target, sky, low, rim, floor);
 let props = [];
 const wood = new MeshStandardMaterial({ color: '#a98863', roughness: 0.6 }), dark = new MeshStandardMaterial({ color: '#33383f', roughness: 0.7 });
 const box = (w, h, d, x, y, z, m) => { const it = new Mesh(new BoxGeometry(w, h, d), m); it.position.set(x, y, z); it.castShadow = it.receiveShadow = true; return it; };
@@ -71,6 +73,32 @@ window.stage = {
     loaded: async () => { for (let n = 0; n < 200 && !people.every((p) => p.puppet.plain || p.puppet.fine); n++) await new Promise((r) => setTimeout(r, 50)); await new Promise((r) => setTimeout(r, 100)); return people.map((p) => Boolean(p.puppet.fine)); },
     moves: async () => { for (let n = 0; n < 200 && !people.every((p) => p.puppet.plain || p.puppet.clips.has('walk')); n++) await new Promise((r) => setTimeout(r, 50)); },
     cost(rounds = 100, px = 120) { const t = performance.now(); for (let n = 0; n < rounds; n++) for (const p of people) p.puppet.update(1 / 30, { seen: true, px }); return (performance.now() - t) / rounds; },
+    /** A portrait of one key, chest up, in the light of a studio: what `tools/office/cast/faces.mjs` takes for the pages. */
+    async portrait(key) {
+        await this.set([{ cast: key, being: 'none' }]);
+        this.pass(0.1);
+        await this.loaded();
+        const [{ puppet }] = people;
+        const man = key[0] === 'm';
+        puppet.face.mood = 0.85;
+        puppet.object.rotation.y = man ? 0.3 : -0.3;
+        const at = [0.05, 1.7, 9];
+        puppet.look({ x: at[0], y: at[1] - 0.05, z: at[2] });
+        puppet.face.next = 99;
+        this.pass(1.2);
+        puppet.face.eyes.goal = [0, 0];
+        this.pass(0.4);
+        floor.visible = false;
+        const paper = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+        const pen = paper.getContext('2d'), shade = pen.createRadialGradient(32, 26, 4, 32, 32, 48);
+        shade.addColorStop(0, '#e8e1d7'); shade.addColorStop(1, '#bfb5a8');
+        pen.fillStyle = shade; pen.fillRect(0, 0, 64, 64);
+        scene.background = Object.assign(new CanvasTexture(paper), { colorSpace: SRGBColorSpace });
+        sky.intensity = 1.25; low.intensity = 0.45; sun.intensity = 2.1; sun.color.set('#fff1e2'); sun.position.set(-2.2, 4.2, 5);
+        rim.intensity = 1.6;
+        const head = puppet.body.place[5 * 3 + 1] * puppet.scale;
+        return this.from([at[0], head + 0.07, 3.4], [puppet.body.place[5 * 3] * puppet.scale, head + 0.005, 0], 8.2);
+    },
     stats: () => cast.stats(),
 };
 window.isReady = true;
