@@ -27,7 +27,7 @@ final readonly class IsOfThisOffice implements Check
         $looked = 0;
 
         foreach ($result->pieces as $piece) {
-            foreach ([$piece->result->figures, $piece->result->tables, $piece->again === null ? [] : []] as $part) {
+            foreach ([$piece->result->figures, $piece->result->tables] as $part) {
                 foreach ($part as $one) {
                     foreach (self::places(is_array($one) ? $one : ['key' => $one->key]) as [$kind, $id]) {
                         $looked++;

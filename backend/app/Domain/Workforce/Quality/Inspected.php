@@ -19,7 +19,7 @@ final readonly class Inspected
      * @param  list<string>  $currencies  those the books are kept in
      * @param  list<string>  $readersLack  permissions the result rests on and one of its readers does not hold
      * @param  list<string>  $strangers  names of companies that are not of this office
-     * @param  list<array{en: string|null, ar: string|null}>  $words  what was worded beside the parts
+     * @param  array{text: string, language: string}|null  $words  what a model wrote beside the lines
      */
     public function __construct(
         public array $pieces,
@@ -32,7 +32,12 @@ final readonly class Inspected
         public array $currencies = [],
         public array $readersLack = [],
         public array $strangers = [],
-        public array $words = [],
+        public ?array $words = null,
+        /** @var list<array{en: string, ar: string}> */
+        public array $answer = [],
+        /** How many other results give one of its figures otherwise. */
+        public int $contradictedBy = 0,
+        public bool $isIntact = true,
     ) {}
 
     /** @return list<Figure> */
@@ -41,18 +46,16 @@ final readonly class Inspected
         return array_merge([], ...array_map(static fn (Piece $one): array => $one->result->figures, $this->pieces));
     }
 
-    /** What a model wrote, in both languages. */
+    /** What a model wrote. */
     public function worded(): string
     {
-        $all = [...$this->words, ...array_filter(array_map(static fn (Piece $one): ?array => $one->result->words, $this->pieces))];
-
-        return trim(implode("\n", array_filter(array_merge([], ...array_map(static fn (array $one): array => [$one['en'] ?? null, $one['ar'] ?? null], $all)))));
+        return trim((string) ($this->words['text'] ?? ''));
     }
 
     /** Everything in it that is text, whoever wrote it. */
     public function text(): string
     {
-        $out = [$this->worded()];
+        $out = [$this->worded(), ...array_merge([], ...array_map(array_values(...), $this->answer))];
 
         foreach ($this->pieces as $piece) {
             foreach ($piece->result->findings as $finding) {

@@ -8,7 +8,6 @@ use App\Domain\Workforce\Quality\Found;
 use App\Domain\Workforce\Quality\Inspected;
 use App\Domain\Workforce\Quality\Piece;
 use App\Domain\Workforce\Quality\Severity;
-use App\Domain\Workforce\Skills\SkillResult;
 
 /** A result has the form that was asked for, in the language that was asked for. Whether its parts answer the question a reader sees. */
 final readonly class IsWhatWasAsked implements Check
@@ -64,13 +63,12 @@ final readonly class IsWhatWasAsked implements Check
     private static function speaks(Inspected $result, string $language): bool
     {
         $words = $result->worded();
-        $arabic = preg_match('/\p{Arabic}{2}/u', $words) === 1;
-        $english = preg_match('/[A-Za-z]{3}/', $words) === 1;
+        $said = $result->words['language'] ?? null;
 
         return $words === '' || match ($language) {
-            'ar' => $arabic,
-            'en' => $english,
-            'both' => $arabic && $english,
+            'ar' => $said === 'ar' && preg_match('/\p{Arabic}{2}/u', $words) === 1,
+            'en' => $said === 'en' && preg_match('/[A-Za-z]{3}/', $words) === 1,
+            // The lines above a wording are always in both languages. It is written in one of them.
             default => true,
         };
     }

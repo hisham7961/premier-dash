@@ -33,6 +33,10 @@ final readonly class AgreesWithTheEngine implements Check
             return Found::nothingToCheck('no_figure_of_the_books');
         }
 
+        if (! $result->isIntact) {
+            return Found::failed('changed_since_it_was_made');
+        }
+
         $counted = ['compared' => 0, 'agreed' => 0, 'moved_on' => 0, 'not_asked' => 0];
         $wrong = [];
 
@@ -48,7 +52,8 @@ final readonly class AgreesWithTheEngine implements Check
             foreach ($piece->result->figures as $figure) {
                 $why = self::against($figure, $now[self::nameOf($figure)] ?? null);
                 $counted['compared']++;
-                $counted[$why === null ? 'agreed' : ($why === 'the_books_moved_on' ? 'moved_on' : 'compared')] += $why === null || $why === 'the_books_moved_on' ? 1 : 0;
+                $counted['agreed'] += $why === null ? 1 : 0;
+                $counted['moved_on'] += $why === 'the_books_moved_on' ? 1 : 0;
                 $why === null || $wrong[$why][] = $figure->key;
             }
         }

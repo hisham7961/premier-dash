@@ -6,7 +6,6 @@ namespace App\Domain\Workforce\Quality\Checks;
 
 use App\Domain\Workforce\Quality\Found;
 use App\Domain\Workforce\Quality\Inspected;
-use App\Domain\Workforce\Quality\Piece;
 use App\Domain\Workforce\Quality\Severity;
 use Carbon\CarbonImmutable;
 

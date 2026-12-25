@@ -6,9 +6,7 @@ namespace App\Domain\Workforce\Quality\Checks;
 
 use App\Domain\Workforce\Quality\Found;
 use App\Domain\Workforce\Quality\Inspected;
-use App\Domain\Workforce\Quality\Piece;
 use App\Domain\Workforce\Quality\Severity;
-use App\Domain\Workforce\Skills\Figure;
 
 /** What is said names where it comes from and of which day it is. */
 final readonly class HasItsSources implements Check

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Quality\Checks;
 
 use App\Domain\Ai\Answer\FigureCheck;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Workforce\Quality\Found;
 use App\Domain\Workforce\Quality\Inspected;
 use App\Domain\Workforce\Quality\Severity;
@@ -33,7 +34,7 @@ final readonly class WordsKeepToTheFigures implements Check
         $known = new FigureCheck;
 
         foreach ($result->figures() as $figure) {
-            $known->measured($figure->value, $figure->currency);
+            $known->measuredMany([['value' => $figure->value, 'currency' => $figure->currency, 'state' => $figure->estimated ? Metric::ESTIMATED : Metric::OK]]);
             $known->measured($figure->asOf);
         }
 
@@ -51,17 +52,8 @@ final readonly class WordsKeepToTheFigures implements Check
         return match (true) {
             $converted > 0 => Found::failed('a_number_in_another_currency', ['numbers' => $numbers, 'strange' => $converted]),
             $strange > 0 => Found::failed('a_number_nobody_measured', ['numbers' => $numbers, 'strange' => $strange]),
-            self::estimatesAreHidden($result, $words) => Found::failed('an_estimate_given_as_measured', ['numbers' => $numbers]),
+            $known->estimatesGivenAsMeasured($words) !== [] => Found::failed('an_estimate_given_as_measured', ['numbers' => $numbers]),
             default => Found::passed(['numbers' => $numbers]),
         };
-    }
-
-    /** Where every figure is an estimate, a wording that never says so gives them as measured. */
-    private static function estimatesAreHidden(Inspected $result, string $words): bool
-    {
-        $known = array_filter($result->figures(), static fn ($one): bool => $one->value !== null);
-
-        return $known !== [] && ! array_any($known, static fn ($one): bool => ! $one->estimated)
-            && preg_match('/\d/', $words) === 1 && preg_match('/estimat|expect|forecast|approx|about|likely|تقدير|مقدّ?ر|متوقّ?ع|توقّ?ع|تقريب|نحو|حوالي/iu', $words) !== 1;
     }
 }

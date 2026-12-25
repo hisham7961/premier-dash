@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Workforce\Quality;
+
+use App\Domain\Workforce\Offices\OfficeClock;
+use App\Domain\Workforce\Orders\Stage;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforceReview;
+use Illuminate\Support\Collection;
+
+/**
+ * What could be changed about the staff of an office, with the counts it rests on: train, specialise, join, move work,
+ * hold, retire. It changes nothing and proposes nothing about people. Whoever may do it takes it to the Studio, where
+ * it goes the way every change goes, and everything that was done before stays on record.
+ */
+final readonly class Advice
+{
+    /** Counted over so many days. */
+    public const DAYS = 90;
+
+    /** The same fault so often is no accident. */
+    private const REPEATED = 3;
+
+    /** Under so many pieces of work in all those days, somebody has little to do. */
+    private const LITTLE = 5;
+
+    /** Under this share of what was looked at, training is worth its time. */
+    private const TRAIN_UNDER = '70.0';
+
+    public function __construct(private Measures $measures, private OfficeClock $clock) {}
+
+    /** @return list<array{kind: string, deployment: int, with: int|null, because: list<array{key: string, count: int|null, of: int|null, share: string|null, issue: string|null, work: string|null}>, leads_to: string}> */
+    public function for(WorkforceOffice $office): array
+    {
+        $today = $this->clock->today($office);
+        $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('office_id', $office->id)->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->orderBy('id')->get();
+
+        if ($staff->isEmpty()) {
+            return [];
+        }
+
+        $all = $this->measures->records($office, $staff->pluck('id')->map(intval(...))->all(), $today->subDays(self::DAYS)->toDateString(), $today->toDateString());
+        $open = WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)->whereNotIn('stage', [Stage::Completed, Stage::Closed, Stage::Cancelled])->toBase()->selectRaw('deployment_id, count(*) as n')->groupBy('deployment_id')->pluck('n', 'deployment_id');
+        $found = [];
+
+        foreach ($staff as $one) {
+            $its = $all->only((int) $one->id);
+            $found = [...$found, ...$this->aboutQuality($one, $its), ...$this->aboutWork($one, $its, $staff, $all, $open)];
+        }
+
+        return $found;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function aboutQuality(WorkforceDeployment $one, MeasureRecords $its): array
+    {
+        $out = [];
+        $faults = $its->reviews->unique('order_id')->flatMap(static fn (object $review): array => array_unique($review->issues))->countBy()->sortDesc();
+        $heavy = WorkforceReview::query()->whateverItNeeds()->where('worker_id', $one->id)->where('state', WorkforceReview::GIVEN)->where('severity', Severity::Critical->value)->where('given_at', '>=', now()->subDays(self::DAYS))->distinct()->count('order_id');
+
+        // Again and again the same heavy fault: nothing about the checks is loosened, the employee rests.
+        if ($heavy >= self::REPEATED) {
+            $out[] = self::said('hold', $one, [self::because('critical_findings', $heavy, $its->reviews->unique('order_id')->count())], 'suspend');
+        }
+
+        foreach ($faults->filter(static fn (int $n): bool => $n >= self::REPEATED)->take(3) as $issue => $n) {
+            $out[] = self::said('train', $one, [self::because('same_finding', $n, $its->reviews->unique('order_id')->count(), issue: (string) $issue)], 'academy');
+        }
+
+        $accepted = Measures::one('accepted_first_time', $its, Measures::LEAST_FOR_ADVICE);
+
+        if ($out === [] && $accepted->share() !== null && bccomp($accepted->share(), self::TRAIN_UNDER, 1) < 0) {
+            $out[] = self::said('train', $one, [self::because('accepted_first_time', $accepted->numerator, $accepted->denominator, $accepted->share())], 'academy');
+        }
+
+        // Good at one kind of work and not at another: the two are told apart by the same measure.
+        $by = collect($its->works())->mapWithKeys(static fn (string $work): array => [$work => Measures::one('accepted_first_time', $its->only((int) $one->id, null, [$work]), Measures::LEAST_FOR_ADVICE)])->filter(static fn (Measured $of): bool => $of->share() !== null);
+        $best = $by->sortByDesc(static fn (Measured $of): float => (float) $of->share());
+
+        if ($best->count() >= 2 && bccomp($best->first()->share(), '90.0', 1) >= 0 && bccomp($best->last()->share(), self::TRAIN_UNDER, 1) < 0) {
+            $out[] = self::said('specialise', $one, [
+                self::because('good_at', $best->first()->numerator, $best->first()->denominator, $best->first()->share(), work: (string) $best->keys()->first()),
+                self::because('not_good_at', $best->last()->numerator, $best->last()->denominator, $best->last()->share(), work: (string) $best->keys()->last()),
+            ], 'version');
+        }
+
+        return $out;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function aboutWork(WorkforceDeployment $one, MeasureRecords $its, Collection $staff, MeasureRecords $all, Collection $open): array
+    {
+        $given = static fn (MeasureRecords $of): int => $of->orders->filter(static fn (object $order): bool => (bool) $order->given_now)->count();
+        $isOld = $one->created_at !== null && $one->created_at->lt(now()->subDays(self::DAYS));
+        $twins = $one->employee?->template_key === null ? collect() : $staff->filter(static fn (WorkforceDeployment $other): bool => $other->id > $one->id && $other->employee?->template_key === $one->employee->template_key && $other->department_id === $one->department_id);
+        $out = [];
+
+        if ($isOld && $given($its) === 0 && (int) ($open[$one->id] ?? 0) === 0) {
+            return [self::said('retire', $one, [self::because('no_work_in_days', self::DAYS, null)], 'retire')];
+        }
+
+        foreach ($twins as $other) {
+            $theirs = $all->only((int) $other->id);
+            [$mine, $its2] = [(int) ($open[$one->id] ?? 0), (int) ($open[$other->id] ?? 0)];
+
+            if ($isOld && $given($its) < self::LITTLE && $given($theirs) < self::LITTLE && $mine + $its2 < self::LITTLE) {
+                $out[] = self::said('join', $one, [self::because('same_role_little_work', $given($its) + $given($theirs), null)], 'version', $other);
+            } elseif (abs($mine - $its2) >= 2 * self::LITTLE && min($mine, $its2) < self::LITTLE) {
+                [$busy, $free] = $mine > $its2 ? [$one, $other] : [$other, $one];
+                $out[] = self::said('move_work', $busy, [self::because('open_work', max($mine, $its2), null), self::because('open_work_there', min($mine, $its2), null)], 'orders', $free);
+            }
+        }
+
+        return $out;
+    }
+
+    private static function said(string $kind, WorkforceDeployment $one, array $because, string $leadsTo, ?WorkforceDeployment $with = null): array
+    {
+        return ['kind' => $kind, 'deployment' => (int) $one->id, 'with' => $with === null ? null : (int) $with->id, 'because' => $because, 'leads_to' => $leadsTo];
+    }
+
+    /** @return array{key: string, count: int|null, of: int|null, share: string|null, issue: string|null, work: string|null} */
+    private static function because(string $key, ?int $count, ?int $of, ?string $share = null, ?string $issue = null, ?string $work = null): array
+    {
+        return ['key' => $key, 'count' => $count, 'of' => $of, 'share' => $share, 'issue' => $issue, 'work' => $work];
+    }
+}
