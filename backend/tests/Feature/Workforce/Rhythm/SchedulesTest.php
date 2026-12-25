@@ -6,11 +6,16 @@ namespace Tests\Feature\Workforce\Rhythm;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Pulse;
+use App\Domain\Workforce\Contracts\Purse;
 use App\Domain\Workforce\Contracts\Schedules;
 use App\Domain\Workforce\Governance\HoldDesk;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Rhythm\OfficeHours;
+use App\Domain\Workforce\Rhythm\ProposesASchedule;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
+use App\Domain\Workforce\Skills\SkillCall;
 use App\Models\Notification;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -248,5 +253,27 @@ final class SchedulesTest extends TestCase
         self::assertStringContainsString('أُنجز: 1.', $told->body_ar);
         self::assertSame('told', $this->pastTheDoors(static fn () => WorkforceSchedule::query()->where('does', 'day_end')->sole())->last_came_to);
         self::assertCount(1, $this->comeOf($one));
+    }
+
+    #[Test]
+    public function what_an_employee_proposes_comes_only_when_a_person_turned_it_on(): void
+    {
+        $skill = app(ProposesASchedule::class);
+        $made = $this->inOffice($this->oursOffice, $this->insider, function (WorkforceOffice $office, User $by) use ($skill): WorkforceSchedule {
+            $acting = ActingFor::employee($this->analyst, $by, $office, [P::DASHBOARD_VIEW]);
+            $result = $skill->run(new SkillCall($acting, ['what' => 'Look at what sells on Sundays', 'every' => 'week', 'from' => '2027-07-18'], $this->createStub(Pulse::class), $this->createStub(Purse::class)));
+            self::assertSame('schedule', $result->made[0]['kind']);
+
+            return WorkforceSchedule::query()->findOrFail($result->made[0]['id']);
+        });
+        self::assertSame(['proposed', null, 7, $this->analyst->id], [$made->state, $made->next_at, $made->on_day, $made->proposed_by]);
+        $this->travelTo(CarbonImmutable::parse('2027-07-18 09:00', 'Asia/Kuwait'));
+        $this->theClockLooks();
+        self::assertCount(0, $this->comeOf($made));
+
+        $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office, User $by) => self::assertSame([], app(ScheduleBook::class)->turnOn($made, $office, $by, $made->lock_version)));
+        $this->travelTo(CarbonImmutable::parse('2027-07-25 08:00', 'Asia/Kuwait'));
+        $this->theClockLooks();
+        self::assertSame('Look at what sells on Sundays', $this->comeOf($made)->sole()->input['question']);
     }
 }

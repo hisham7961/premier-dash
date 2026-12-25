@@ -442,6 +442,15 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Calls to models and paid sources in one run | 40 | `premier.workforce.calls_of_a_run` | The run stops with what it has, and says so |
 | A permission lent to an employee | 30 days | `premier.workforce.governance.grant_days` | It has to be asked for again |
 | Requests looked at for what waits for one reader | 300 of an office | `ApprovalCenter::LOOKED_AT` | The oldest are told |
+| Schedules of one office | 100 | `premier.workforce.schedules.of_an_office` | Refused with 422 |
+| How long a time that was missed is made up | 6 hours and the same day for a daily one, 36 for a week, 72 for a month, 168 for a quarter | `premier.workforce.schedules.worth_hours` | It is written down as missed, with its cause, and told |
+| How long changes that are alike are joined | 10 minutes, none for what is critical | `premier.workforce.heard.settle_minutes` | They become one piece of work |
+| Work made of one kind of change in an office | 6 in 24 hours, what is critical aside | `premier.workforce.heard.a_day` | No more work is made of it that day; the change is kept with that reason, and an alarm tells |
+| What was heard is kept | 90 days | `premier.workforce.heard.keep_days` | It is forgotten; the work that came of it stays |
+| Failures of one skill before it is left in peace | 5 in a row within 20 minutes, over all offices | `premier.workforce.recovery.breaker_failures` | Work that rests on it comes back 15 minutes after the last |
+| Places of the employees while other queues are long | 1 | `premier.workforce.runs.gives_way_to` | Runs that go on are not cut off; new ones wait |
+| Days ahead whose times are told | 14 days, 400 times | `ListOpsRequest`, `SchedulesController::MOST_TIMES` | The answer says that it is not all |
+| How far back a day of an office is told | 31 days | `TowerController::day` | Refused with 422 |
 | How long a result that was paid for is given again | 12 hours | `premier.workforce.kept_result_hours` | It is worked out anew. It is also when the books, the day or the rights are others |
 | Real use before a month is looked ahead to | 7 whole days | `Outlook::LEAST_DAYS` | No figure is given, and the page says why |
 | Calls paid for in that time | 10 | `Outlook::LEAST_CALLS` | The same |

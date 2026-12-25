@@ -26,6 +26,11 @@ final class WorkforcePages
 
         return [
             new Page('workforce', '/workforce', [P::WORKFORCE_VIEW], $offices, parts: ['group' => [P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED]]),
+            // Operations Center: what goes on at this moment, what a day came to, what comes again.
+            new Page('workforce.tower', '/workforce/tower', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.show'], parts: ['costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.day', '/workforce/day', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.day']),
+            new Page('workforce.schedules', '/workforce/schedules', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.schedules.index', 'workforce.offices.schedules.coming'], parts: ['set' => [P::WORKFORCE_SCHEDULE]]),
+            new Page('workforce.schedules.item', '/workforce/schedules/:schedule', [P::WORKFORCE_VIEW], ['workforce.offices.schedules.show'], parts: ['set' => [P::WORKFORCE_SCHEDULE]]),
             // The work of an office, one piece of it, and what came out.
             new Page('workforce.work', '/workforce/work', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.orders.board', 'workforce.offices.orders.tasks'], parts: ['give' => [P::WORKFORCE_ASSIGN]]),
             new Page('workforce.work.item', '/workforce/work/:order', [P::WORKFORCE_VIEW], ['workforce.offices.orders.show', 'workforce.offices.runs.index', 'workforce.offices.runs.show', 'workforce.offices.results.index'], parts: ['give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
@@ -48,6 +53,7 @@ final class WorkforcePages
             new Page('workforce.approvals', '/workforce/approvals', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.index']),
             new Page('workforce.approvals.one', '/workforce/approvals/:approval', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.show']),
             new Page('workforce.governance', '/workforce/governance', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.governance.show'], parts: ['set' => [P::WORKFORCE_GOVERN]]),
+            new Page('workforce.health', '/workforce/health', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.health'], any: [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_ADMINISTER]),
             new Page('workforce.emergency', '/workforce/emergency', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.emergency.show'], parts: ['stop' => [P::WORKFORCE_STOP]]),
             new Page('workforce.trail', '/workforce/trail', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_AUDIT], [...$offices, 'workforce.offices.trail']),
             new Page('workforce.settings', '/workforce/settings', [P::WORKFORCE_VIEW], $offices, parts: ['turn' => [P::WORKFORCE_ADMINISTER]]),

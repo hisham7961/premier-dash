@@ -1,0 +1,85 @@
+# Operations, recovery and quality
+
+How the work of an office comes by the clock, how it is woken, what happens when something goes wrong, and where it is
+seen. The part on quality is written by the piece that keeps the reviews.
+
+## What runs when
+
+| Command | When | What it does here | If it did not run |
+|---|---|---|---|
+| `premier:workforce-turns` | every minute | Gives what a schedule asks for and what was heard and has settled, queues what is due once more, takes up runs whose worker is gone | The next look does all of it. A time that went by is made up while it still makes sense, else written down as missed with its cause and told once |
+| `premier:workforce-orders` | every five minutes | Lets go on what waits for nothing any more, tells of what is late, looks for what employees are set to hear of, and raises alarms | The next look finds the same: a look goes back 26 hours and writes nothing twice |
+| `premier:workforce-governance` | every minute | Confirms that what was stopped has come to rest, and tells of decisions that wait | A stop holds from the moment it is placed. Only its confirmation comes later |
+| `premier:workforce-desks` | every minute | Brings the house in line with who works there | Nothing of the work waits for it |
+| `premier:workforce-staff` | every hour | Suspends whose last day is over | Their work is refused at its next step in any case |
+| `premier:workforce-skills` | once a day | Forgets old uses of skills, and what was heard long ago | They are forgotten a day later |
+
+Every look says that it was made (`HealthOfRunning::looked`). The health of an office and of the platform show the last
+time of the first two, and call a look late after 5 and 20 minutes. All of them run on one server and never twice at once.
+A run itself begins the moment its work is queued, not at a look.
+
+An office that goes on after a pause, or a hold that is lifted, sends `TakeUpAgain` at once. Were that lost, the look of
+five minutes does the same.
+
+## Schedules
+
+- A schedule is a rhythm, an hour and a day on the clock of the company; in a group on that of the company named first.
+  Eight o'clock stays eight o'clock when the clocks change (`Cadence`).
+- Those named by the approved terms of an employee begin and end with that version (`ScheduleBook::follow`). Their hour may be
+  moved by hand and stays moved while the version says the same. Others are set by a person, for themselves.
+- What an employee proposes with `schedule_work` waits for a person. `DayThatFits` proposes a day, a week, a month and a
+  quarter from who works in the office, and writes nothing.
+- At each time everything is asked again: the office, the person it is done for, the employee, its level and terms, its
+  skills and whatever holds. Being due gives no right.
+- `work_turns` holds each time once, so two looks at once or one that was cut off give one piece of work. While the last one
+  is not finished no second is begun.
+- Five things can come of a time: begun, made up later, the one before was still open, missed, not permitted. The end of
+  a day is told instead. A person who has lost the right stops the schedule; an employee who left ends it.
+
+## Events
+
+`TriggerCatalogue` is the closed list, with the version, the facts and the kinds of work each is a reason for. Facts are
+codes and numbers and never words of a record. The older centers tell of law, public sources, facts and evidence; books
+that were read, alerts, approvals, milestones and due days are looked for, and only where somebody is set to hear of them.
+
+What an office hears is kept once by its key. What is alike is joined for ten minutes and becomes one piece of work for
+each kind of work, with whoever has the least to do; the others read the same result. What comes while that work has not
+begun joins it. What is critical waits for neither the ten minutes nor the quiet hours, and for nothing else is a rule
+loosened: levels, holds and budgets are the same.
+
+## One admission
+
+Whatever begins a run goes through `RunTurns::claim()`: the board, a condition that is met, a yes, a second try, a
+schedule, an event. The order is: what was told to stop; the office with the fewest runs; critical work, though of one
+office never twice in a row while others wait; whoever waited longest; what is due within a day; priority; day; age.
+The places of the platform, of an office and of an employee hold, and the purse keeps the part of the budget that is for
+critical work. While the queues of the pages, the notices and the reading of the books are long, one place is left to the
+employees (`RoomOnTheMachine`).
+
+## When something goes wrong
+
+`WhatIsDone::TABLE` is this table in code, and each line has a test in `WhatIsDoneTest` against the runner as it is joined.
+
+| What | What is done | Who has the next word |
+|---|---|---|
+| A model does not answer | Only a model approved for this work is asked in its place. Else the result comes from the records and says that no words were written | Nobody |
+| Data missing or old | How far the books are read stands with the result; what cannot be known is asked, never made up | Whoever answers for the work |
+| Work fails | Tried again after a pause that grows, so often as set, and not before what did not answer has had its rest | Whoever answers for the work: again, to another, or closed |
+| Results disagree | Both stand beside each other | The reviewer |
+| Late, or held up by another | Told on the day, and a day later to the manager. Who else could do it is named; what was done goes with it | The manager |
+| The budget is used up | Nothing that costs begins; what costs nothing goes on | Whoever sets budgets |
+| Results are sent back again and again | A pause and a new test are proposed. No level is changed by itself | Whoever may stop the office |
+| A worker or the server stopped | The next worker goes on behind the last finished step, after asking again for rights, budget, holds and approvals | Nobody |
+
+Alarms (`Alarm`) come from the records of a day: failures, loops, cost, refused scope, work nobody takes up, a model that is
+left in peace, results that come back. They go to whoever may stop the office, once a day for each cause, and change
+nothing.
+
+## Where it is seen
+
+Every number of the tower is the length of the list behind it, by the same query (`Tower::counts`). What nobody counts
+yet is named with its reason. The end of a day is counted from the records and written without a model. The health of the
+platform holds numbers alone.
+
+What has no counterpart here: a client that is offline shows the last answer it had, and every answer carries `as_of` so
+that it can say how old it is.
