@@ -102,14 +102,15 @@ final readonly class Settlement
                 'body' => $body, 'empty' => $plan['empty'], 'told' => array_slice([...($by === null ? $before->told ?? [] : []), ...$told], -self::TOLD),
                 'from_number' => $with['from'] ?? $before?->number, 'why' => $why, 'note' => $with['note'] ?? null, 'made_by' => $by?->id, 'published_at' => now(),
             ]);
-            $changed = new OfficeEvent(EventType::LayoutChanged, $actor, facts: ['layout' => (int) $current->id, 'number' => (int) $current->number, 'why' => $why]);
+            // The first house is no change of one.
+            $changed = $before === null ? null : new OfficeEvent(EventType::LayoutChanged, $actor, facts: ['layout' => (int) $current->id, 'number' => (int) $current->number, 'why' => $why]);
         } elseif ($current->empty != $plan['empty'] || $told !== []) {
             $current->update(['empty' => $plan['empty'], 'told' => array_slice([...$current->told, ...$this->news($current, $told)], -self::TOLD)]);
         }
 
         $moved = $this->write($office, $rows, $plan['seats'], $body, $actor, $why);
 
-        foreach ([...(isset($changed) ? [$changed] : []), ...$moved] as $event) {
+        foreach ([...array_filter([$changed ?? null]), ...$moved] as $event) {
             $this->events->tell($office, $event);
         }
 

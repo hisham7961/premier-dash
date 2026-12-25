@@ -20,10 +20,8 @@ use Throwable;
  */
 final readonly class Seats implements Contract
 {
-    /** What failed is not tried again by each reading, but once in so many seconds. */
-    private const AGAIN = 30;
-
-    private const STAYS = 600;
+    /** What failed, or holds more people than a house can, is not planned anew by each reader but once in so many seconds. */
+    private const AGAIN = 60;
 
     public function __construct(private Settlement $settlement, private OfficeContext $offices) {}
 
@@ -68,18 +66,11 @@ final readonly class Seats implements Contract
     /** @return bool whether it was behind and is tried again */
     private function makeUpFor(WorkforceOffice $office): bool
     {
-        $tried = 'workforce.seats.made_up.'.$office->id;
-
-        if (! $this->settlement->isBehind($office) || ! Cache::add($tried, true, self::AGAIN)) {
+        if (! $this->settlement->isBehind($office) || ! Cache::add('workforce.seats.made_up.'.$office->id, true, self::AGAIN)) {
             return false;
         }
 
         $this->settle($office, 'made_up');
-
-        // More people than a house can hold, or a failure that stays: not planned anew by every reader.
-        if ($this->settlement->isBehind($office)) {
-            Cache::put($tried, true, self::STAYS);
-        }
 
         return true;
     }

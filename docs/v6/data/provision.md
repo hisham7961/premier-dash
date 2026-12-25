@@ -10,7 +10,7 @@ Three tables. The pictures are drawn from the first two; nothing of anybody's wo
 
 ## How it goes on by itself
 
-`Office\Seats::settle(office, why)` is called in the step in which the registry changes, behind a savepoint, one at a
+`settle(office, why)` of `Office\Seats` is called in the step in which the registry changes, behind a savepoint, one at a
 time in an office. `Office\Settlement` reads who belongs there, `Office\LayoutPlanner` plans, and what is different is
 written: a version of the house, a desk, an event for each. Run twice it writes nothing. What failed is made up by the
 next reader or by `premier:workforce-desks`, which also takes in whoever begins today and gives back rooms that stood
