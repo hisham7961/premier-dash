@@ -100,6 +100,7 @@ final class EverySkillInEveryOfficeTest extends TestCase
     public function in_an_office_with_a_month_of_records_each_skill_answers_or_says_what_nobody_recorded(): void
     {
         $this->aMonthOfBooks();
+        $this->aSearchWithAPrice();
         $books = $this->mirror('ours');
         $books->invoice('S/2', '2026-05-07', ['untaxed' => '100.000', 'tax' => '5.000', 'tax_odoo_id' => $books->tax('Five', null)]);
         Http::fake();

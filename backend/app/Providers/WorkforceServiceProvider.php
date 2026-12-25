@@ -38,6 +38,7 @@ final class WorkforceServiceProvider extends ServiceProvider
         Contracts\Purse::class => Missing\EmptyPurse::class,
         Contracts\PursesOfRuns::class => Missing\NoMoney::class,
         Contracts\PurseOfARun::class => Missing\EmptyPurse::class,
+        Contracts\SaysWhatIsLeft::class => Missing\NoMoney::class,
         Contracts\Ledger::class => Missing\NoMoney::class,
         Contracts\Runner::class => Missing\NoWork::class,
         Contracts\Planner::class => Missing\NoWork::class,
