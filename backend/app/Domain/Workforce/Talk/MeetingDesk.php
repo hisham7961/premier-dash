@@ -503,7 +503,7 @@ final readonly class MeetingDesk
         $results = array_column(array_filter($meeting->evidence, static fn (array $one): bool => $one['kind'] === 'result'), 'id');
         $resultsOf = $results === [] ? [] : WorkforceDeliverable::query()->whereKey($results)->orderBy('order_id')->distinct()->pluck('order_id')->map(intval(...))->all();
 
-        foreach (Part::query()->where('meeting_id', $meeting->id)->whereNotNull('deployment_id')->whereNull('order_id')->with('deployment.employee')->get() as $part) {
+        foreach (Part::query()->where('meeting_id', $meeting->id)->whereNotNull('deployment_id')->whereNull('order_id')->with(['deployment.employee', 'deployment.version', 'deployment.responsible', 'deployment.office', 'deployment.department'])->get() as $part) {
             $asked = $part->asked_for ?? $meeting->aim;
             $given = $this->board->give(new OrderDraft(
                 title: mb_strimwidth($meeting->subject, 0, 200, '…'), purpose: mb_substr($meeting->aim, 0, 2000), to: Assignee::employee($part->deployment), kind: 'collaborative', project: $meeting->project_id, meeting: (int) $meeting->id,

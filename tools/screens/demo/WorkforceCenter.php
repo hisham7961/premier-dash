@@ -28,6 +28,7 @@ use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 
@@ -40,7 +41,7 @@ final class WorkforceCenter
     /** What the clock does with the work of the offices, in the order in which one leads to the other. */
     private const OF_THE_CLOCK = [
         'premier:workforce-staff', 'premier:workforce-governance', 'premier:workforce-projects', 'premier:workforce-orders', 'premier:workforce-turns',
-        'premier:workforce-quality', 'premier:workforce-projects', 'premier:workforce-knowledge', 'premier:workforce-desks',
+        'premier:workforce-quality', 'premier:workforce-projects', 'premier:workforce-knowledge', 'premier:workforce-talk', 'premier:workforce-desks',
     ];
 
     private static ?self $one = null;
@@ -275,12 +276,13 @@ final class WorkforceCenter
      * Something an employee does with one of its skills while it works for somebody: no person has an address for it.
      *
      * @param  array<string, mixed>  $input
+     * @param  string|null  $during  the piece of work it is done for
      */
-    public function byItself(string $office, string $employee, string $for, string $skill, array $input): void
+    public function byItself(string $office, string $employee, string $for, string $skill, array $input, ?string $during = null): void
     {
-        $said = app(OfficeContext::class)->within($this->offices[$office], (int) $this->people[$for]->id, function (WorkforceOffice $here, User $user) use ($office, $employee, $skill, $input): SkillResult {
+        $said = app(OfficeContext::class)->within($this->offices[$office], (int) $this->people[$for]->id, function (WorkforceOffice $here, User $user) use ($office, $employee, $skill, $input, $during): SkillResult {
             $one = WorkforceDeployment::query()->with('version')->findOrFail($this->kept["{$office}.{$employee}"]);
-            $acting = ActingFor::employee($one, $user, $here, $one->version->terms['permissions'] ?? []);
+            $acting = ActingFor::employee($one, $user, $here, $one->version->terms['permissions'] ?? [], $during === null ? null : WorkforceOrder::query()->findOrFail($this->kept['order.'.$during]));
 
             return app(OfficeContext::class)->as($acting, static fn (): SkillResult => app(SkillDesk::class)->use($acting, $skill, $input));
         });
@@ -300,7 +302,8 @@ final class WorkforceCenter
         }
     }
 
-    private function workNobodyAsksFor(): void
+    /** What the scheduler and the worker of the queue do at the end of a day, and whenever somebody waits for it. */
+    public function workNobodyAsksFor(): void
     {
         foreach (self::OF_THE_CLOCK as $command) {
             $began = microtime(true);

@@ -138,6 +138,9 @@ $lists = [
     'quality/reviews?per_page=50' => ['WorkforceReview', ['quality/reviews/{id}']],
     'approvals?per_page=50' => ['Approval', ['approvals/{id}']],
     'knowledge?per_page=50' => ['WorkforceKnowledge', ['memory/{id}']],
+    'messages?box=all&per_page=50' => ['WorkforceMessage', ['messages/{id}']],
+    'meetings?per_page=50' => ['WorkforceMeeting', ['meetings/{id}']],
+    'schedules' => ['WorkforceSchedule', ['schedules/{id}']],
     'studio/templates' => ['WorkforceTemplate', ['studio/templates/{id}']],
     'studio' => ['WorkforceDeploymentVersion', ['studio/versions/{id}', 'studio/versions/{id}/preview', 'studio/versions/{id}/compare']],
 ];

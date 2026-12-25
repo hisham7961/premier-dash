@@ -263,6 +263,17 @@ final class MeetingsTest extends TestCase
     }
 
     #[Test]
+    public function several_employees_each_get_their_part_when_one_is_called(): void
+    {
+        $omar = $this->employ($this->oursOffice, as: ['name_en' => 'Omar', 'name_ar' => 'عمر']);
+        $meeting = (int) $this->callAs($this->insider, 'POST', "/api/v1/workforce/offices/{$this->oursOffice->id}/meetings", [
+            'subject' => 'Gloves', 'aim' => 'To choose a supplier', 'employees' => [['id' => $this->layla->id, 'asked_for' => 'Compare them'], ['id' => $omar->id, 'asked_for' => 'What is in stock?']],
+        ])->assertCreated()->json('data.id');
+
+        self::assertSame([(int) $this->layla->id, (int) $omar->id], WorkforceOrder::query()->withoutGlobalScopes()->where('meeting_id', $meeting)->orderBy('id')->pluck('deployment_id')->all());
+    }
+
+    #[Test]
     public function a_result_laid_before_it_is_what_the_employees_work_with(): void
     {
         $done = $this->take($this->given($this->layla, ['title' => 'Margin of gloves']));
