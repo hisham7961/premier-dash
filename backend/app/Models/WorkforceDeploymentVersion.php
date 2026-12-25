@@ -33,11 +33,11 @@ class WorkforceDeploymentVersion extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['state' => self::DRAFT, 'terms' => '{}'];
+    protected $attributes = ['state' => self::DRAFT, 'terms' => '{}', 'written_by' => '[]'];
 
     protected function casts(): array
     {
-        return ['terms' => 'array', 'office_id' => 'integer', 'number' => 'integer', 'approved_at' => 'immutable_datetime', 'effective_at' => 'immutable_datetime'];
+        return ['terms' => 'array', 'written_by' => 'array', 'office_id' => 'integer', 'number' => 'integer', 'approved_at' => 'immutable_datetime', 'effective_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<WorkforceDeployment, $this> */

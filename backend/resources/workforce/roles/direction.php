@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+// The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
+return [
+    'chief_of_staff' => [
+        'title' => ['Chief of Staff', 'مدير المكتب التنفيذي'], 'executive' => true, 'name' => ['Yousef', 'يوسف'], 'look' => 'm01',
+        'about' => ['Receives what is asked, plans it, hands it to whoever is right for it and brings the result back in one piece.', 'يستقبل الطلبات ويخطط لها ويسندها إلى الأنسب ثم يعيد النتيجة مجمّعة.'],
+        'duties' => [
+            ['Turn a request into a plan of steps with an owner and a day for each', 'تحويل الطلب إلى خطة خطوات لكل منها مسؤول وموعد'],
+            ['Follow what waits, what is late and what is missing, and ask for it', 'متابعة ما ينتظر وما تأخر وما ينقص، وطلبه'],
+            ['Bring what several employees found into one briefing with its sources', 'جمع ما توصل إليه عدة موظفين في إحاطة واحدة بمصادرها'],
+            ['Put a decision that belongs to a person in front of that person', 'عرض كل قرار يخص شخصاً على ذلك الشخص'],
+        ],
+        'goals' => [['Work is finished by the day agreed', 'إنجاز العمل في الموعد المتفق عليه', 'on_time'], ['Nothing waits without somebody who answers for it', 'ألا ينتظر عمل دون مسؤول عنه', 'answered_for']],
+        'specialist' => 'executive', 'skills' => ['task_routing', 'internal_messages', 'approval_request', 'evidence_search', 'report_files', 'decision_analysis', 'internal_notices'],
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign', 'workforce.plan'], 'needs' => [], 'level' => 4, 'rhythm' => 'workday', 'risk' => 'moderate',
+    ],
+    'personal_assistant' => [
+        'title' => ['Personal Assistant', 'مساعد شخصي'], 'her' => 'مساعدة شخصية', 'name' => ['Hala', 'هلا'], 'look' => 'w03', 'for_one_person' => true,
+        'about' => ['Helps one person with their own work: what waits for them, what they asked for and what they have to prepare.', 'تساعد شخصاً واحداً في عمله: ما ينتظره وما طلبه وما عليه أن يُعدّه.'],
+        'duties' => [
+            ['Sum up what waits for the person today', 'تلخيص ما ينتظر الشخص اليوم'],
+            ['Prepare drafts and reports from what the person may read', 'إعداد مسودات وتقارير مما يحق للشخص الاطلاع عليه'],
+            ['Hand a request on to the right employee and follow it', 'إحالة الطلب إلى الموظف المناسب ومتابعته'],
+        ],
+        'goals' => [['Drafts are taken as they are', 'أن تُعتمد المسودات كما هي', 'accepted_first_time']],
+        'specialist' => 'executive', 'skills' => ['evidence_search', 'report_files', 'task_routing', 'internal_messages', 'internal_notices'],
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign'], 'needs' => [], 'level' => 1, 'rhythm' => 'on_request', 'risk' => 'routine',
+    ],
+];

@@ -30,12 +30,16 @@ enum EventType: string
     case MeetingEnded = 'meeting.ended';
     case MessageSent = 'message.sent';
     case DeploymentStage = 'deployment.stage';
+    case VersionStage = 'version.stage';
+    case DeploymentPlaced = 'deployment.placed';
+    case DepartmentChanged = 'department.changed';
     case HoldPlaced = 'hold.placed';
     case HoldLifted = 'hold.lifted';
     case ScheduleMissed = 'schedule.missed';
     case LayoutChanged = 'layout.changed';
     case SeatChanged = 'seat.changed';
     case PersonStanding = 'person.standing';
+    case PersonPlaced = 'person.placed';
 
     public function version(): int
     {
@@ -60,11 +64,15 @@ enum EventType: string
             self::MeetingEnded => ['kind', 'outcome', 'decisions', 'tasks'],
             self::MessageSent => ['message', 'kind'],
             self::DeploymentStage => ['from', 'to', 'why', 'version'],
+            self::VersionStage => ['from', 'to', 'number'],
+            self::DeploymentPlaced => ['department_from', 'manager_changed', 'reviewer_changed'],
+            self::DepartmentChanged => ['what'],
             self::HoldPlaced, self::HoldLifted => ['hold', 'scope', 'why'],
             self::ScheduleMissed => ['schedule', 'slot', 'why'],
             self::LayoutChanged => ['layout', 'number', 'why'],
             self::SeatChanged => ['room', 'seat', 'floor', 'why'],
             self::PersonStanding => ['from', 'to', 'until'],
+            self::PersonPlaced => ['what'],
         };
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Offices;
 
-use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
@@ -17,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /** The only writer of offices: makes them, and turns them on, off, to a pause and to a stop. */
 final readonly class OfficeDesk
 {
-    public function __construct(private AuditLogger $audit, private WorkforceSwitch $switch, private OfficeContext $offices) {}
+    public function __construct(private OfficeTrail $trail, private WorkforceSwitch $switch, private OfficeContext $offices) {}
 
     /** The office of a company. It is made off where there is none yet, and two at once make one. */
     public function forCompany(LegalEntity $company, ?User $by = null): WorkforceOffice
@@ -97,7 +96,7 @@ final readonly class OfficeDesk
             if ($problems === [] && $row->state !== $state) {
                 $before = $row->state;
                 $row->forceFill(['state' => $state, 'state_reason' => $reason, 'state_by' => $by->id, 'state_at' => now(), 'lock_version' => $row->lock_version + 1])->save();
-                $this->onTheTrail('workforce.office.state_changed', $row, $row->companyIds(), $by, ['state' => ['from' => $before, 'to' => $state]]);
+                $this->trail->write('workforce.office.state_changed', $row, $row, $by, ['state' => ['from' => $before, 'to' => $state]]);
             }
 
             // Whoever asked goes on with what stands now.
@@ -130,20 +129,6 @@ final readonly class OfficeDesk
             WorkforceOfficeMember::query()->create(['office_id' => $office->id, 'legal_entity_id' => $company]);
         }
 
-        $this->onTheTrail('workforce.office.opened', $office, $companies, $by);
-    }
-
-    /**
-     * One entry for each company, so that each finds it under its own name. That of a group names all of them, and is
-     * read by whoever holds them all.
-     *
-     * @param  list<int>  $companies
-     * @param  array<string, mixed>  $changes
-     */
-    private function onTheTrail(string $action, WorkforceOffice $office, array $companies, ?User $by, array $changes = []): void
-    {
-        foreach ($companies as $company) {
-            $this->audit->log($action, $office, $changes, ['legal_entity_id' => $company] + (count($companies) === 1 ? [] : ['legal_entity_ids' => $companies]), $by);
-        }
+        $this->trail->write('workforce.office.opened', $office->load('members'), $office, $by);
     }
 }
