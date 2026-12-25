@@ -86,6 +86,22 @@ final class PersonalAssistantTest extends TestCase
     }
 
     #[Test]
+    public function every_tick_says_what_it_lets_the_assistant_read_what_stands_on_it_and_what_goes_with_it(): void
+    {
+        $this->pastTheDoors(fn () => $this->hala->forceFill(['person_allows' => [P::FINANCE_VIEW]])->save());
+        $reads = $this->given($this->hala, ['title' => 'Read my invoices'], $this->person);
+        $this->given($this->hala, ['title' => 'Order my notes'], $this->person);
+        $this->pastTheDoors(static fn () => WorkforceOrder::query()->whereKey($reads->id)->update(['needs' => json_encode([P::FINANCE_VIEW])]));
+
+        $ticks = $this->callAs($this->person, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/assistant")->assertOk()->json('data.offered');
+        // What the role reads and the person does not hold is not offered.
+        self::assertSame([P::FINANCE_VIEW], array_column($ticks, 'permission'));
+        [, $name, $nameAr, , $says, $saysAr] = P::catalogue()[P::FINANCE_VIEW];
+        self::assertSame([$name, $nameAr, $says, $saysAr, true, 1], [$ticks[0]['name'], $ticks[0]['name_ar'], $ticks[0]['says'], $ticks[0]['says_ar'], $ticks[0]['allowed'], $ticks[0]['open_work']]);
+        self::assertIsList($ticks[0]['opens']);
+    }
+
+    #[Test]
     public function nobody_but_its_person_learns_of_its_work_at_any_door(): void
     {
         $order = $this->given($this->hala, ['title' => 'Plan my leave quietly'], $this->person);

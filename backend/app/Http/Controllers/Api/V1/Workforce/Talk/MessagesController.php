@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Workforce\Talk;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\WhoIsMeant;
 use App\Domain\Workforce\Talk\MessageDraft;
 use App\Domain\Workforce\Talk\MessageList;
@@ -29,7 +31,9 @@ final class MessagesController extends Controller
     {
         $page = $this->list->page($office, $request->user(), $request->validated());
 
-        return response()->json(['data' => $this->list->lines($page->items(), $request->user()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()] + $this->list->counts($office, $request->user())]);
+        return response()->json(['data' => $this->list->lines($page->items(), $request->user()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()] + $this->list->counts($office, $request->user())
+            // A request is work that is given, and takes the right to give it.
+            + ['may' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_ASSIGN, $office) ? ['write', 'request'] : ['write']]]);
     }
 
     /** The whole thread it belongs to. */

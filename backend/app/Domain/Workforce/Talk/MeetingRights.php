@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\User;
+use App\Models\WorkforceDepartment;
 use App\Models\WorkforceMeeting as M;
 use App\Models\WorkforceMeetingPerson;
 use App\Models\WorkforceOffice;
@@ -47,7 +48,8 @@ final readonly class MeetingRights
             'give' => [($mine !== null || $leads) && $assigns, in_array($meeting->state, [M::OPEN, M::ENDED], true)],
             'end' => [$leads || $holds(Permissions::WORKFORCE_STOP), $isOpen],
             'call_off' => [$leads, $meeting->state === M::PLANNED],
-            'confirm' => [$leads, $meeting->state === M::ENDED && $meeting->confirmed_at === null],
+            // Said again where something was decided or given since.
+            'confirm' => [$leads, $meeting->state === M::ENDED && ($meeting->confirmed_at === null || $meeting->confirmed_digest !== Minutes::digest($meeting))],
         ], $mine !== null, $leads);
     }
 
@@ -74,6 +76,30 @@ final readonly class MeetingRights
 
         return M::query()->when($office === null || ! OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW_AUDIT, $office), static fn (Builder $any): Builder => $any->where(static fn (Builder $one): Builder => $one
             ->where('called_by', $reader->id)->orWhereIn('id', WorkforceMeetingPerson::query()->where('user_id', $reader->id)->select('meeting_id'))));
+    }
+
+    /**
+     * What a meeting is about, by its name where this reader may open it.
+     *
+     * @return array{kind: string, id: int, title: string|null, title_ar: string|null, to: string|null}|null
+     */
+    public static function about(M $meeting, User $reader): ?array
+    {
+        [$kind, $id] = match (true) {
+            $meeting->order_id !== null => ['order', $meeting->order_id],
+            $meeting->project_id !== null => ['project', $meeting->project_id],
+            $meeting->department_id !== null => ['department', $meeting->department_id],
+            default => [null, 0],
+        };
+
+        if ($kind === null) {
+            return null;
+        }
+
+        $order = $kind === 'order' ? app(WhatItPointsTo::class)->shown([['kind' => 'order', 'id' => (int) $id]], $reader)[0] : null;
+        $department = $kind === 'department' ? WorkforceDepartment::query()->find($id) : null;
+
+        return ['kind' => $kind, 'id' => (int) $id, 'title' => $order['title'] ?? $department?->name_en, 'title_ar' => $department?->name_ar, 'to' => $order['to'] ?? null];
     }
 
     public static function page(M $meeting): string

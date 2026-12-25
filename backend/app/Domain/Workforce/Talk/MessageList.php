@@ -21,7 +21,7 @@ final readonly class MessageList
     /** So many messages of one thread are shown at once. */
     public const MOST = 200;
 
-    public const BOXES = ['inbox', 'unread', 'sent', 'all'];
+    public const BOXES = ['inbox', 'unread', 'mentions', 'sent', 'all'];
 
     public function __construct(private WhatItPointsTo $references) {}
 
@@ -47,6 +47,7 @@ final readonly class MessageList
         $mine = static fn (bool $unread) => WorkforceMessageRead::query()->where('user_id', $reader->id)->when($unread, static fn (Builder $one): Builder => $one->whereNull('read_at'))->select('message_id');
         $found = self::openTo($reader)->where('office_id', $office->id)
             ->when($box === 'inbox' || $box === 'unread', static fn (Builder $one): Builder => $one->whereIn('id', $mine($box === 'unread')))
+            ->when($box === 'mentions', static fn (Builder $one): Builder => $one->whereIn('id', $mine(false)->where('why', 'mention')))
             ->when($box === 'sent', static fn (Builder $one): Builder => $one->where('from_user_id', $reader->id))
             ->when(isset($by['kind']), static fn (Builder $one): Builder => $one->where('kind', $by['kind']))
             ->when(isset($by['employee']), static fn (Builder $one): Builder => $one->where(static fn (Builder $any): Builder => $any->where('from_deployment_id', $by['employee'])->orWhere('to_deployment_id', $by['employee'])));

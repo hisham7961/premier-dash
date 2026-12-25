@@ -147,11 +147,12 @@ final class MeetingsController extends Controller
     private function told(WorkforceMeeting $meeting, WorkforceOffice $office, User $reader, int $status = 200): JsonResponse
     {
         $meeting->refresh()->loadMissing(['caller:id,name', 'askedBy.employee', 'askedBy.department']);
-        $minutes = Minutes::of($meeting, $reader);
+        $may = MeetingRights::of($meeting, $reader, $office)->acts();
+        $minutes = Minutes::of($meeting, $reader, $may);
 
         return response()->json(['data' => self::line($meeting) + [
-            'aim' => $meeting->aim, 'agenda' => $meeting->agenda, 'why' => $meeting->why, 'limits' => (object) $meeting->limits, 'keeps_words' => $meeting->keeps_words, 'about' => ['order' => $meeting->order_id, 'project' => $meeting->project_id, 'department' => $meeting->department_id],
-            'seen' => $meeting->lock_version, 'may' => MeetingRights::of($meeting, $reader, $office)->acts(), 'minutes' => $minutes, 'in_short' => $meeting->state === WorkforceMeeting::ENDED ? Minutes::inShort($meeting, $minutes, $reader) : null,
+            'aim' => $meeting->aim, 'agenda' => $meeting->agenda, 'why' => $meeting->why, 'limits' => (object) $meeting->limits, 'keeps_words' => $meeting->keeps_words, 'about' => MeetingRights::about($meeting, $reader),
+            'seen' => $meeting->lock_version, 'may' => $may, 'minutes' => $minutes, 'in_short' => $meeting->state === WorkforceMeeting::ENDED ? Minutes::inShort($meeting, $minutes, $reader) : null,
         ]], $status);
     }
 
