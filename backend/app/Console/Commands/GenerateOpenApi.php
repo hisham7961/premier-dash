@@ -1852,6 +1852,7 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.schedules.coming' => 'Every time of the days ahead on the clock of the office, `days` up to 14. What is paused is not among them.',
         'api.v1.workforce.offices.schedules.show' => 'One schedule with what came of its last thirty times.',
         'api.v1.workforce.offices.schedules.fits' => 'A day, a week, a month and a quarter that would fit this office, from who works there and what they can do. A proposal: nothing of it is written.',
+        'api.v1.workforce.offices.schedules.when' => 'The next three times a rhythm would have in the office, by its clock, its weekend and its quiet hours, each also as the hour the clock of the place shows. Nothing is kept. With `schedule` the times of one that stands count.',
         'api.v1.workforce.offices.schedules.quiet' => 'From when until when nothing begins by itself, or both null for no such hours. What falls into them comes when they are over; what is urgent comes all the same.',
         'api.v1.workforce.offices.schedules.store' => 'Sets a schedule for an employee, or with `does: day_end` one that tells the reader what the day came to. It is done for whoever sets it, with their rights at that time.',
         'api.v1.workforce.offices.schedules.update' => 'Changes a schedule as it was `seen`. Of one that the terms of an employee name only the time.',
