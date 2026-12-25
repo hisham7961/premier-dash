@@ -284,6 +284,25 @@ test('head and eyes go to a point as far as a neck goes, and not to what is behi
     assert.ok(Math.abs(look({ x: 0.1, y: 1.6, z: -4 })) < 0.2);
 });
 
+test('before the first picture stands nobody asks for what is only seen from near or comes after standing and sitting', async () => {
+    const read = [];
+    let stands;
+    const mine = createLibrary({
+        first: new Promise((done) => { stands = done; }),
+        find: (name) => (/\.webp$/.test(name) ? null : name),
+        read: async (name) => { read.push(name.slice(7)); const b = readFileSync(path(name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); },
+    });
+    const cast = castOf(CAST.cast, { invalidate() {}, library: mine });
+    await cast.ready();
+    const near = mine.near('w01').catch(() => {}); // no pictures here
+    await new Promise((done) => { setTimeout(done, 20); });
+    assert.deepEqual(read.sort(), ['moves.men.glb', 'moves.women.glb']);
+    stands();
+    await near;
+    assert.deepEqual(read.slice(2).sort(), ['moves.men.more.glb', 'moves.women.more.glb', 'w01.near.glb']);
+    cast.close();
+});
+
 test('where a file is missing a plain figure stands in, with every door of a real one, and it is said once', async (t) => {
     const said = [];
     t.mock.method(console, 'warn', (...words) => said.push(words.join(' ')));

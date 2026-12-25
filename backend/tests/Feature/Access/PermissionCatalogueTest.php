@@ -138,9 +138,7 @@ final class PermissionCatalogueTest extends TestCase
      * Of the workforce center, whose pieces are built one after the other: declared with its ground, and asked for by
      * the piece named. A piece takes out its own. The list is empty when the last one is there.
      */
-    private const ITS_PIECE_COMES = [
-        'workforce.schedule' => 'ops',
-    ];
+    private const ITS_PIECE_COMES = [];
 
     #[Test]
     public function every_permission_is_asked_for_by_an_address_or_in_the_code_behind_one(): void

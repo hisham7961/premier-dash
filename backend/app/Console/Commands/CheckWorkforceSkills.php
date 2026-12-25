@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillRegister;
+use App\Models\WorkforceHeard;
+use App\Models\WorkforceOrder;
 use App\Models\WorkforceSkillUse;
 use Illuminate\Console\Command;
 
@@ -32,7 +35,11 @@ final class CheckWorkforceSkills extends Command
 
             return $gone;
         });
-        $this->info("{$off} skill(s) went off, {$gone} old use(s) forgotten.");
+        // What was heard is a reason for work, and the work keeps its own. What still waits stays.
+        $heard = (int) config('premier.workforce.heard.keep_days');
+        $gone += $heard <= 0 ? 0 : $offices->upkeep(static fn (): int => WorkforceHeard::query()->where('state', '<>', WorkforceHeard::WAITING)->where('heard_at', '<', now()->subDays($heard)->utc())
+            ->whereNotIn('id', WorkforceOrder::query()->whateverItNeeds()->where('came_from', 'heard')->whereNotIn('stage', Stage::settled())->select('came_from_id'))->delete());
+        $this->info("{$off} skill(s) went off, {$gone} old line(s) forgotten.");
 
         return self::SUCCESS;
     }

@@ -121,6 +121,8 @@ final class Engagement
         'rival_change',
         'workforce_given',
         'workforce_waits',
+        'workforce_trouble',
+        'workforce_day',
         'workforce_message',
         'workforce_meeting',
         'daily_summary',

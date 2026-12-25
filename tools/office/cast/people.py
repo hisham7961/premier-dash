@@ -394,7 +394,10 @@ def made(key):
 def save_pictures(key, colour, alpha, normal, mask):
     eight = lambda a: (np.clip(a, 0, 1) * 255).round().astype('u1')
     full = Image.fromarray(eight(np.dstack([colour, alpha])), 'RGBA')
-    full.save(f'{OUT}/{key}.webp', quality=80, alpha_quality=60, method=6, exact=True)
+    for quality in (80, 72, 64):  # a cloth with a fine weave weighs three times as much as the others: it gives way until it does not
+        full.save(f'{OUT}/{key}.webp', quality=quality, alpha_quality=60, method=6, exact=True)
+        if os.path.getsize(f'{OUT}/{key}.webp') <= 250_000:
+            break
     full.resize((W // 4, H // 4), Image.LANCZOS).save(f'{OUT}/{key}.small.webp', quality=72, alpha_quality=60, method=6, exact=True)
     Image.fromarray(eight(normal)).resize((W // 2, H // 2), Image.LANCZOS).save(f'{OUT}/{key}.normal.webp', quality=70, method=6)
     Image.fromarray(eight(mask)).resize((W // 2, H // 2), Image.LANCZOS).save(f'{OUT}/{key}.mask.webp', quality=72, method=6)

@@ -128,6 +128,12 @@ final class NotificationTypes
     /** Work of the workforce center that goes on only when somebody does something. */
     public const WORKFORCE_WAITS = 'workforce_waits';
 
+    /** Something in an office goes wrong again and again, or is late beyond whoever answers for it. */
+    public const WORKFORCE_TROUBLE = 'workforce_trouble';
+
+    /** What a day of an office came to, for whoever asked to be told. */
+    public const WORKFORCE_DAY = 'workforce_day';
+
     public const WORKFORCE_MESSAGE = 'workforce_message';
 
     public const WORKFORCE_MEETING = 'workforce_meeting';
@@ -712,6 +718,30 @@ final class NotificationTypes
                 'description_ar' => 'عمل أنت مسؤول عنه يحتاج إلى جواب أو موافقة أو مراجعة، أو توقف، أو لم ينجح، أو تجاوز موعده. ويُبلَّغ عن كل حالة مرة واحدة.',
                 'push_body' => 'Work in the workforce center waits for you.',
                 'push_body_ar' => 'عمل في مركز القوى العاملة ينتظرك.',
+            ],
+            self::WORKFORCE_TROUBLE => [
+                'name' => 'Trouble in an office',
+                'name_ar' => 'مشكلة في مكتب',
+                'permission' => Permissions::WORKFORCE_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'Work fails or is refused again and again, waits too long, costs far more than usual, or is late beyond whoever answers for it. Each cause is told once a day, to whoever may stop or manage it.',
+                'description_ar' => 'عمل يفشل أو يُرفض مرة بعد مرة، أو ينتظر طويلًا، أو يكلف أكثر بكثير من المعتاد، أو تأخر بعد إبلاغ المسؤول عنه. يُبلَّغ عن كل سبب مرة واحدة في اليوم لمن يحق له الإيقاف أو الإدارة.',
+                'push_body' => 'Something in an office needs you.',
+                'push_body_ar' => 'أمر في أحد المكاتب يحتاج إليك.',
+            ],
+            self::WORKFORCE_DAY => [
+                'name' => 'The day of an office',
+                'name_ar' => 'يوم المكتب',
+                'permission' => Permissions::WORKFORCE_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'What was finished, what did not succeed, what is still open and what comes tomorrow, for whoever asked for it at an hour of their own.',
+                'description_ar' => 'ما أُنجز وما لم ينجح وما بقي مفتوحًا وما يأتي غدًا، لمن طلب ذلك في الساعة التي اختارها.',
+                'push_body' => 'The day of an office is ready to read.',
+                'push_body_ar' => 'ملخص يوم المكتب جاهز للقراءة.',
             ],
             self::WORKFORCE_MESSAGE => [
                 'name' => 'Messages of the workforce',

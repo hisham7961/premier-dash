@@ -47,6 +47,7 @@ export function bodyOf(house) {
 
 /** On a phone held upright one stands before a part of the house: so many metres of it across the picture, or all where it is low and narrow. */
 const PART_SEEN = 13;
+const ASIDE = 50; // degrees: before a low house one stands further to its side
 
 /**
  * The first look at a house: from the street, a little beside the middle, the eye below the roof. Where the picture is
@@ -56,7 +57,7 @@ const PART_SEEN = 13;
 export function facing(house, aspect, turn = null) {
     const narrow = aspect < 0.9;
     const high = house.top - GROUND;
-    const pose = { x: house.width / 2, y: high * 0.45 + GROUND, z: house.depth, far: 60, turn: turn ?? (narrow ? 14 : house.floors > 2 ? 27 : 24), tilt: 0, lens: GLASS };
+    const pose = { x: house.width / 2, y: high * 0.45 + GROUND, z: house.depth, far: 60, turn: turn ?? (narrow ? (house.floors > 2 ? 14 : ASIDE) : house.floors > 2 ? 27 : 24), tilt: 0, lens: GLASS };
     const eye = clamp(high * 0.36, 2.2, 9);
     // on a phone held upright a house is wider than the picture: one looks a little from above, so that its garden fills the foreground
     const above = narrow ? clamp(0.42 - house.floors * 0.035, 0.12, 0.3) : 0;
@@ -75,6 +76,7 @@ export function facing(house, aspect, turn = null) {
         pose.far *= 1 + (Math.max((x2 - x1) / 2 / (1 - rim.x), (y2 - y1) / 2 / (1 - (rim.top + rim.bottom) / 2)) - 1) * 0.8;
     }
     pose.whole = { x: pose.x, y: pose.y, far: pose.far };
+    if (narrow && house.floors <= 2) return lowly(house, aspect, pose);
     if (narrow) {
         const across = 2 * Math.tan(rad(GLASS / 2)) * aspect;
         const tall = (house.top - GROUND + (house.floors > 2 ? crownOf(house) + 1 : 2)) / 0.7; // the house takes at most so much of the height
@@ -89,6 +91,29 @@ export function facing(house, aspect, turn = null) {
         const half = Math.tan(rad(GLASS / 2)) * near;
         pose.y = GROUND + high * 0.5 + half * (house.floors > 2 ? 0.02 : 0.2);
         pose.tilt = clamp((Math.asin(clamp((up - pose.y) / near, -0.5, 0.5)) * 180) / Math.PI, -14, 18);
+    }
+    return pose;
+}
+
+/**
+ * A low house held upright: from its side and a little from above, so that it goes away into the height of the picture
+ * instead of lying across it as a strip. From the stone with the name to the room in the middle where people meet, the
+ * steps and the water before them.
+ */
+function lowly(house, aspect, pose) {
+    pose.whole.x += Math.tan(rad(pose.turn)) * (house.depth - pose.z); // the same look, told where it meets the front
+    Object.assign(pose, { tilt: 13, y: house.top * 0.5 - 0.6, z: house.depth });
+    const { core, lantern, depth } = house;
+    const ends = [{ x: core.x1, y: 0, z: core.z2 }, { x: Math.min(lantern ? lantern.x + lantern.w * 0.3 : house.door.at + 3, core.x1 + 18), y: 1, z: depth }];
+    const [above, below] = [{ x: core.x1, y: core.top + 1.6, z: core.z2 }, { x: ends[1].x - 2, y: GROUND, z: depth + OUT.plinth + 6 }]; // the tree over the stone, the water before the steps
+    for (let round = 0; round < 30; round++) {
+        const [a, b] = ends.map((p) => inPicture(p, pose, aspect).x);
+        const aside = ((a + b) / 2) * Math.tan(rad(GLASS / 2)) * pose.far * aspect;
+        pose.x += Math.cos(rad(pose.turn)) * aside * 0.8;
+        pose.z -= Math.sin(rad(pose.turn)) * aside * 0.8;
+        const steps = inPicture({ x: house.width + OUT.plinth, y: GROUND, z: depth + OUT.plinth + 1.4 }, pose, aspect).y; // their far end stays above the lower edge, where one walks along the house
+        pose.y += Math.min((inPicture(above, pose, aspect).y + inPicture(below, pose, aspect).y) / 2 - 0.06, steps + 0.96) * Math.tan(rad(GLASS / 2)) * pose.far * 0.8;
+        pose.far *= 1 + (Math.abs(b - a) / 2 / 0.95 - 1) * 0.8;
     }
     return pose;
 }

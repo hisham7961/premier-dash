@@ -39,6 +39,7 @@ return [
         'goals_without_a_measure' => 'None of its goals has a measure, so nobody can tell whether they are reached.',
         'governs_who_approves_this_level' => 'This level is approved by somebody who governs the office as well.',
         'may_begin_nothing_named' => 'At this level it could begin work by itself, and nothing is named that it may begin.',
+        'hears_of_what_it_has_no_work_for' => 'With these skills it has no work for something it hears of, so nothing would begin then.',
         'approved_in_its_field' => 'Mistakes in this field weigh most. It is approved by whoever was named for the field, or by whoever governs the office.',
     ],
 
@@ -90,8 +91,8 @@ return [
     'tones' => ['formal' => 'Formal', 'plain' => 'Plain', 'brief' => 'Brief', 'warm' => 'Warm'],
     'sources' => ['figures' => 'Figures', 'records' => 'Records', 'documents' => 'Documents', 'profile' => 'Company profile', 'knowledge' => 'What the office knows', 'public' => 'Public pages'],
     'models' => ['none' => 'No model', 'thrifty' => 'The cheapest that will do', 'balanced' => 'Balanced', 'careful' => 'The most careful'],
-    'rhythms' => ['day' => 'Every day', 'workday' => 'Every working day', 'week' => 'Every week', 'month' => 'Every month'],
-    'when' => ['day' => 'Every day at :at', 'workday' => 'Every working day at :at', 'week' => 'Every :on at :at', 'month' => 'On day :on of every month at :at'],
+    'rhythms' => ['day' => 'Every day', 'workday' => 'Every working day', 'week' => 'Every week', 'month' => 'Every month', 'quarter' => 'Every quarter'],
+    'when' => ['day' => 'Every day at :at', 'workday' => 'Every working day at :at', 'week' => 'Every :on at :at', 'month' => 'On day :on of every month at :at', 'quarter' => 'On day :on of every quarter at :at'],
     'weekdays' => [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'],
     'results' => ['report' => 'Report', 'brief' => 'Brief', 'figures' => 'Figures', 'finding' => 'Finding', 'draft' => 'Draft', 'proposal' => 'Proposal', 'task' => 'Task', 'notice' => 'Notice'],
     'recipients' => ['asker' => 'Whoever asked', 'manager' => 'Its manager', 'responsible' => 'Whoever answers for it', 'reviewer' => 'Its reviewer'],

@@ -14,7 +14,7 @@ import { createBody, KIND, PART, solidOf, windowsOf } from './shapes.js';
 import { addMark } from './sign.js';
 
 const LENS = 22;
-const BODY = { width: 24, depth: 15, cut: 3 }; // of every model: a table shows how high they are, not how wide
+export const BODY = { width: 24, depth: 15, cut: 3 }; // of every model: a table shows how high they are, not how wide
 export const BOARD = { x1: -13, x2: 34, z1: -5, z2: 26 }; // of one model, around its origin
 const BETWEEN = 7;
 const DENSE = { low: 1, middle: 1.5, high: 2 };
@@ -30,10 +30,15 @@ export function litBays(count, part, seed) {
     return on;
 }
 
-/** Where so many models stand, as large as the picture allows: `[{x, z}]`, row by row from the back, side by side rather than one behind the other. */
-export function settle(count, aspect) {
+/**
+ * Where so many models stand, as large as the picture allows: `[{x, z}]`, one for each in the order they are given.
+ * Side by side rather than one behind the other; where there are rows, the higher houses stand behind, each row looks
+ * through the gaps of the one before it, and rows of high houses keep further apart. `tops`: how high each of them is.
+ */
+export function settle(count, aspect, tops = []) {
     if (count < 1) return [];
-    const [w, d] = [BOARD.x2 - BOARD.x1 + BETWEEN, BOARD.z2 - BOARD.z1 + BETWEEN];
+    const far = clamp((Math.max(0, ...tops) - 8) * 1.2, 0, 24);
+    const [w, d] = [BOARD.x2 - BOARD.x1 + BETWEEN, BOARD.z2 - BOARD.z1 + BETWEEN + far];
     let best = null;
     for (let columns = 1; columns <= count; columns++) {
         const rows = Math.ceil(count / columns);
@@ -42,11 +47,33 @@ export function settle(count, aspect) {
         if (!best || size > best.size * 0.9) best = { columns, rows, size };
     }
     const { columns, rows } = best;
-    return Array.from({ length: count }, (_, n) => {
-        const row = Math.floor(n / columns);
-        const inRow = row === rows - 1 ? count - columns * (rows - 1) : columns;
-        return { x: ((n % columns) - (inRow - 1) / 2) * w, z: (row - (rows - 1) / 2) * d };
-    });
+    const inRow = Array.from({ length: rows }, (_, r) => (r === rows - 1 ? count - columns * (rows - 1) : columns));
+    const alike = (r) => r > 0 && inRow[r] % 2 === inRow[r - 1] % 2; // both even or both odd: in the middle of the table they would stand exactly behind one another
+    const order = Array.from({ length: count }, (_, n) => n).sort((a, b) => (tops[b] ?? 0) - (tops[a] ?? 0) || a - b);
+    const places = [];
+    let aside = inRow.some((_, r) => alike(r)) ? -0.25 : 0;
+    for (let r = 0; r < rows; r++) {
+        if (alike(r)) aside = -aside;
+        order.splice(0, inRow[r]).sort((a, b) => a - b).forEach((n, i) => { places[n] = { x: (i - (inRow[r] - 1) / 2 + aside) * w, z: (r - (rows - 1) / 2) * d }; });
+    }
+    return places;
+}
+
+/** The nearest look that holds all models: `{x, z, top}` is where the corner of a house stands and how high it is. */
+export function firstLook(models, aspect) {
+    const home = { x: 0, y: 6, z: 0, far: 200, turn: models.length > 1 ? 14 : 24, tilt: new Set(models.map((m) => m.z)).size > 1 ? 30 : 17, lens: LENS };
+    const points = models.flatMap((m) => [m.top + 3, 0].flatMap((y) => [BOARD.x1, BOARD.x2].flatMap((x) => [y ? 0 : BOARD.z1, BOARD.z2].map((z) => ({ x: x + m.x, y, z: z + m.z })))));
+    const rim = { x: 0.05, y: 0.08 };
+    for (let round = 0; round < 40 && points.length; round++) {
+        const seen = points.map((p) => inPicture(p, home, aspect));
+        const [x1, x2, y1, y2] = [Math.min(...seen.map((s) => s.x)), Math.max(...seen.map((s) => s.x)), Math.min(...seen.map((s) => s.y)), Math.max(...seen.map((s) => s.y))];
+        const half = Math.tan((LENS / 2 / 180) * Math.PI) * home.far;
+        home.x += Math.cos((home.turn / 180) * Math.PI) * ((x1 + x2) / 2) * half * aspect * 0.8;
+        home.z -= Math.sin((home.turn / 180) * Math.PI) * ((x1 + x2) / 2) * half * aspect * 0.8;
+        home.y += ((y1 + y2) / 2) * half * 0.8;
+        home.far *= 1 + (Math.max((x2 - x1) / 2 / (1 - rim.x), (y2 - y1) / 2 / (1 - rim.y)) - 1) * 0.8;
+    }
+    return home;
 }
 
 /**
@@ -135,7 +162,7 @@ export function openTable(canvas, options = {}) {
     const free = (own) => { for (const m of own.parts) { m.removeFromParent(); m.geometry.dispose(); m.dispose?.(); } own.levels.dispose(); own.look.close(); };
 
     function place() {
-        const spots = settle(models.length, aspect);
+        const spots = settle(models.length, aspect, models.map((m) => m.house.core.top));
         models.forEach((m, n) => {
             const at = { x: spots[n].x - (BOARD.x1 + BOARD.x2) / 2, z: spots[n].z - (BOARD.z1 + BOARD.z2) / 2 };
             m.at = at;
@@ -145,19 +172,7 @@ export function openTable(canvas, options = {}) {
         for (let n = models.length; n < MOST; n++) table.u.uBoards.value[n].set(0, 0, -99, -99);
         const [wide, deep] = [Math.max(...models.map((m) => Math.abs(m.at.x + (BOARD.x1 + BOARD.x2) / 2)), 0) + 40, Math.max(...models.map((m) => Math.abs(m.at.z + (BOARD.z1 + BOARD.z2) / 2)), 0) + 40];
         table.u.uBox.value.set(0, 0, Math.max(wide, deep) * 1.2, 1);
-        // the nearest look that holds all of them
-        Object.assign(home, { x: 0, y: 6, z: 0, far: 200, turn: models.length > 1 ? 14 : 24, tilt: models.length > 3 ? 30 : 17 });
-        const points = models.flatMap((m) => [m.house.core.top + 3, 0].flatMap((y) => [BOARD.x1, BOARD.x2].flatMap((x) => [y ? 0 : BOARD.z1, BOARD.z2].map((z) => ({ x: x + m.at.x, y, z: z + m.at.z })))));
-        const rim = { x: 0.05, y: 0.08 };
-        for (let round = 0; round < 40 && points.length; round++) {
-            const seen = points.map((p) => inPicture(p, home, aspect));
-            const [x1, x2, y1, y2] = [Math.min(...seen.map((s) => s.x)), Math.max(...seen.map((s) => s.x)), Math.min(...seen.map((s) => s.y)), Math.max(...seen.map((s) => s.y))];
-            const half = Math.tan((LENS / 2 / 180) * Math.PI) * home.far;
-            home.x += Math.cos((home.turn / 180) * Math.PI) * ((x1 + x2) / 2) * half * aspect * 0.8;
-            home.z -= Math.sin((home.turn / 180) * Math.PI) * ((x1 + x2) / 2) * half * aspect * 0.8;
-            home.y += ((y1 + y2) / 2) * half * 0.8;
-            home.far *= 1 + (Math.max((x2 - x1) / 2 / (1 - rim.x), (y2 - y1) / 2 / (1 - rim.y)) - 1) * 0.8;
-        }
+        Object.assign(home, firstLook(models.map((m) => ({ ...m.at, top: m.house.core.top })), aspect));
         Object.assign(want, home);
         if (still || !ready) Object.assign(now, want);
         invalidate();
@@ -250,7 +265,7 @@ export function openTable(canvas, options = {}) {
         wheel(e) { e.preventDefault(); view.zoomBy(Math.exp(-clamp(e.deltaY * (e.deltaMode === 1 ? 16 : 1), -240, 240) * 0.0016)); },
         keydown(e) {
             if (e.altKey || e.metaKey || e.ctrlKey) return;
-            const go = (n) => { const k = models.findIndex((m) => m.id === hovered); hovered = models[(k < 0 ? (n > 0 ? 0 : models.length - 1) : k + n + models.length) % models.length]?.id ?? null; options.onHover?.(hovered ? { kind: 'office', id: hovered } : null); invalidate(); };
+            const go = (n) => { const seen = [...models].sort((a, b) => a.at.z - b.at.z || a.at.x - b.at.x); const k = seen.findIndex((m) => m.id === hovered); hovered = seen[(k < 0 ? (n > 0 ? 0 : seen.length - 1) : k + n + seen.length) % seen.length]?.id ?? null; options.onHover?.(hovered ? { kind: 'office', id: hovered } : null); invalidate(); };
             const act = e.shiftKey ? { ArrowLeft: () => view.turnBy(-12), ArrowRight: () => view.turnBy(12), ArrowUp: () => view.turnBy(0, 6), ArrowDown: () => view.turnBy(0, -6), '+': () => view.zoomBy(1.25) }
                 : { ArrowLeft: () => go(-1), ArrowRight: () => go(1), ArrowUp: () => go(-1), ArrowDown: () => go(1), '+': () => view.zoomBy(1.25), '=': () => view.zoomBy(1.25), '-': () => view.zoomBy(0.8), 0: view.home, Home: view.home, Enter: () => { if (hovered) options.onPick?.({ kind: 'office', id: hovered }); } };
             if (!act[e.key]) return;

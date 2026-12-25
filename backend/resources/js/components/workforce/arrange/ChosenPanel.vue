@@ -71,7 +71,7 @@ const set = (fields) => props.tools.set(props.taken.id, fields);
       <UiField :label="word('leaf')" :for-id="`${id}-leaf`"><UiSelect :id="`${id}-leaf`" :model-value="taken.door.leaf === false ? 'no' : 'yes'" :options="[{ value: 'yes', label: word('leafYes') }, { value: 'no', label: word('leafNo') }]" @update:model-value="(leaf) => set({ leaf: leaf === 'yes' ? null : false })" /></UiField>
     </div>
     <NameFields v-else :thing="thing" @name="(own) => set({ names: own })" />
-    <ByHand v-if="kind === 'room' || kind === 'floor'" :what="kind" :hand="Boolean(thing.hand)" :may-go-by-itself="mayGo" @keep="set({ hand: true })" @give-back="$emit('giveBack')" />
+    <ByHand v-if="kind === 'room' || kind === 'floor'" :what="kind" :hand="Boolean(thing.hand)" :may-go-by-itself="mayGo" @keep="set({ hand: true })" @giveBack="$emit('giveBack')" />
     <div class="panel__acts">
       <template v-if="kind === 'piece' && !stays"><UiButton size="sm" @click="tools.turn()">{{ word('turnIt') }}</UiButton><UiButton size="sm" @click="tools.copy()">{{ word('copy') }}</UiButton></template>
       <template v-if="kind === 'room'"><UiButton size="sm" @click="tools.copy()">{{ word('copy') }}</UiButton><UiButton size="sm" @click="$emit('keepAsSet')">{{ word('keepAsSet') }}</UiButton></template>

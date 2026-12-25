@@ -118,8 +118,9 @@ export function houseOf(world, character) {
     const pool = { x1: way + 4.6, x2: width + 1.2, z1: front + 1.5, z2: front + 6.2 };
     house.pool = pool.x2 - pool.x1 > 5 ? pool : null;
     house.trees = [
-        { x: flat ? -10.2 : -7.4, z: front + (flat ? 0.6 : 2.4), high: 5.6 }, { x: width + 6.4, z: front + 0.4, high: 6.6 }, { x: width + 8.2, z: depth * 0.42, high: 5.8 }, { x: -12.6, z: depth * 0.6, high: 6.4 },
-        ...(way > 9 ? [{ x: flat ? 2.6 : Math.max(1.5, way - 9.4), z: front + (flat ? 4.4 : 3), high: flat ? 4 : 4.5 }] : []),
+        flat ? { x: core.x1 - 2.2, z: depth - 3.2, high: 5.4 } : { x: -7.4, z: front + 2.4, high: 5.6 }, { x: width + 6.4, z: front + 0.4, high: 6.6 }, { x: width + 8.2, z: depth * 0.42, high: 5.8 }, { x: -12.6, z: depth * 0.6, high: 6.4 },
+        // before a low house nothing stands between the street and the name: its trees look over the stone from behind
+        ...(flat ? [{ x: core.x1 + 1.9, z: depth - 4.8, high: core.top + 2.3 }] : way > 9 ? [{ x: Math.max(1.5, way - 9.4), z: front + 3, high: 4.5 }] : []),
     ].map((t, n) => ({ ...t, seed: seedOf(`${world.id}/tree${n}`) }));
     house.hedges = [
         { x1: -0.2, x2: way - 3.6, z1: front + 1.1, z2: front + 1.8 }, { x1: -11.5, x2: -6.6, z1: front - 1.4, z2: front - 0.6 }, { x1: width + 4.5, x2: width + 5.3, z1: depth * 0.2, z2: front - 1 },

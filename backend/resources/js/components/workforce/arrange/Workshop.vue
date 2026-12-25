@@ -198,7 +198,7 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
       <aside v-if="isWide" class="shop__side" :aria-label="word('tools')">
         <SegmentedTabs v-model="tab" :options="tabs" :aria-label="word('tools')" />
         <CataloguePart v-if="tab === 'add'" :tools="tools" :choices="choices" :sets="ownSets" />
-        <ChosenPanel v-else-if="tab === 'chosen'" :taken="taken" :tools="tools" :layout="layout" :floor="place.floor" :names="names" :words="words" :most="choices.most" :sitting="sitters" @remove="remove()" @give-back="giveBack" @keep-as-set="keepAsSet" />
+        <ChosenPanel v-else-if="tab === 'chosen'" :taken="taken" :tools="tools" :layout="layout" :floor="place.floor" :names="names" :words="words" :most="choices.most" :sitting="sitters" @remove="remove()" @giveBack="giveBack" @keepAsSet="keepAsSet" />
         <FloorsPart v-else-if="tab === 'floors'" :layout="layout" :tools="tools" :floor="place.floor" :names="names" :seats="house.seats" :most="choices.most.floors" @show="(id) => stage?.show(id)" @remove="remove" />
         <BuildingPart v-else :layout="layout" :tools="tools" :character="choices.character" :most="choices.most" />
       </aside>
@@ -210,7 +210,10 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
 </template>
 
 <style scoped>
-.shop { --stage-height: min(70vh, 740px); display: grid; gap: 12px; }
+.shop {
+  --stage-height: min(70vh, 740px);
+  display: grid; gap: 12px;
+}
 .shop--whole { --stage-height: calc(100vh - 190px); position: fixed; inset: 0; z-index: 55; align-content: start; padding: 14px 18px; overflow: auto; background: var(--bg); }
 .shop__work { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
 .shop__stage { container-type: inline-size; display: grid; gap: 10px; min-width: 0; }

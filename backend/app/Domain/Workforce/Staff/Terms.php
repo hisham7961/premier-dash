@@ -35,7 +35,7 @@ final readonly class Terms
     public const MODELS = ['none', 'thrifty', 'balanced', 'careful'];
 
     /** @var list<string> */
-    public const RHYTHMS = ['day', 'workday', 'week', 'month'];
+    public const RHYTHMS = ['day', 'workday', 'week', 'month', 'quarter'];
 
     /** @var list<string> */
     public const RESULTS = ['report', 'brief', 'figures', 'finding', 'draft', 'proposal', 'task', 'notice'];

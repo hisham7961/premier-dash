@@ -27,6 +27,5 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 - `PermissionCatalogueTest::ITS_PIECE_COMES` is empty: every permission of the center is asked for by something.
 - `NOT_THERE_YET` in `backend/resources/js/testing/workforce.mjs` names only the pages of the tests.
 - `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` agree on what the module uses.
-- The people, the rooms, the building and the ways are looked at together, by day and in the evening, by somebody who built none of them.
 - The numbers a picture may cost are measured on a machine with a graphics card, or said not to be measured: the container here has none.
 - Going back to V5 and returning, with orders on the board, on a copy of a database of V5.

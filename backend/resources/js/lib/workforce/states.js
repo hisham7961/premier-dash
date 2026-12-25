@@ -78,6 +78,14 @@ export const STATES = {
     },
     /** How one use of a skill ended. */
     use: { done: [good, 'check'], nothing_found: [quiet, 'free'], needs_input: [waits, 'definitions'], refused: [waits, 'blocked'], failed: [bad, 'alert'], unknown: [quiet, 'unknown'] },
+    /** What comes again: its state, and `paused` where a pause lies over it. */
+    schedule: { proposed: [waits, 'definitions'], on: [good, 'check'], paused: [waits, 'pause'], stopped: [bad, 'stop'], ended: [quiet, 'power'], unknown: [quiet, 'unknown'] },
+    /** What came of one of its times. */
+    turn: { given: [good, 'check'], made_up: [waits, 'check'], still_open: [waits, 'running'], missed: [bad, 'alert'], refused: [bad, 'blocked'], told: [good, 'check'], unknown: [quiet, 'unknown'] },
+    /** What came of something that was heard of. */
+    heard: { waiting: [quiet, 'pending'], given: [good, 'check'], joined: [good, 'sync'], nothing: [quiet, 'close'], unknown: [quiet, 'unknown'] },
+    /** A look at a result: asked for, or given. */
+    look: { waiting: [waits, 'audit'], given: [good, 'check'], unknown: [quiet, 'unknown'] },
     /** A meeting, from being asked for to its end. */
     meeting: { asked: [waits, 'decisions'], planned: [quiet, 'pending'], open: [busy, 'meeting'], ended: [good, 'check'], called_off: [quiet, 'close'], declined: [quiet, 'close'], unknown: [quiet, 'unknown'] },
     /** One point of the minutes: a question, an option, a decision or an action. */

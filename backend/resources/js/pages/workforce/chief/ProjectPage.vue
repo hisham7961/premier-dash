@@ -11,6 +11,7 @@ import CostOf from '../../../components/workforce/shared/CostOf.vue';
 import EventLine from '../../../components/workforce/shared/EventLine.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import MessagesAbout from '../../../components/workforce/shared/MessagesAbout.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PlanPart from '../../../components/workforce/plan/PlanPart.vue';
 import PlanSteps from '../../../components/workforce/plan/PlanSteps.vue';
@@ -90,6 +91,7 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
           <div>
             <WorkforceRegion v-if="project.trail.length > 0" :title="word('trail')"><EventLine :events="project.trail" :most="6" /></WorkforceRegion>
             <WorkforceRegion :title="word('versions')"><VersionsPart :project="project" /></WorkforceRegion>
+            <MessagesAbout :about="{ kind: 'project', id: project.id, name: project.title }" />
           </div>
         </div>
       </div>

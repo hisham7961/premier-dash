@@ -1,5 +1,5 @@
-/// What an answer offers to make: a file, the first draft of a contract, or a draft in the strategic center. Nothing is made until the
-/// reader presses, and then it is their own request, checked like any other. A file is kept in their
+/// What an answer offers to make: a file, the first draft of a contract, a draft in the strategic center, or work for the
+/// AI employee that is spoken with. Nothing is made until the reader presses, and then it is their own request, checked like any other. A file is kept in their
 /// export history, and a draft opens on its page.
 library;
 
@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/strategy/strategy_desk.dart';
+import '../../../data/workforce/workforce_desk.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
@@ -53,6 +54,7 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
   late final _address = const [
     r'^/legal/entities/(\d+)/(advisor-packs|contract-texts)$',
     r'^/strategy/companies/(\d+)/(plans|opportunities|decisions)$',
+    r'^/workforce/offices/(\d+)/employees/(\d+)/work$',
   ].map((address) => RegExp(address).firstMatch('${widget.offer['path']}')).nonNulls.firstOrNull;
 
   /// Where a draft opens once it is made. Null for a file.
@@ -62,6 +64,10 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
     'decisions': '/strategy/decisions',
     'contract-texts': '/legal/documents/contracts',
   }[_address?[2]];
+
+  /// The AI employee this is work for.
+  int? get _employee =>
+      '${widget.offer['path']}'.startsWith('/workforce/') ? int.tryParse(_address?[2] ?? '') : null;
 
   Json get _asked => mapOf(widget.offer['parameters']);
 
@@ -87,6 +93,19 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
 
     sayDone(context, said);
     await _open(context)?.call();
+  }
+
+  /// Gives it as work. The talk goes on, and the work opens from here.
+  Future<void> _give(int office, int employee) async {
+    final said = Strings.of(context)('assistant.offer.given');
+    final done = await act(() async {
+      final given = await WorkforceDesk.ofOffice(
+        widget.auth.api,
+        office,
+      ).post('employees/$employee/work', {..._asked, 'offered_in': ?widget.turn});
+      widget.filters.drafted[_key] = '${mapOf(given['data'])['to']}';
+    });
+    if (done && mounted) sayDone(context, said);
   }
 
   Future<void> _make(int entity) async {
@@ -134,10 +153,20 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            strings(_drafted == null ? 'assistant.offer.kicker' : 'assistant.offer.drafted'),
+            strings(switch ((_drafted == null, _employee == null)) {
+              (true, true) => 'assistant.offer.kicker',
+              (true, false) => 'assistant.offer.asWork',
+              (false, true) => 'assistant.offer.drafted',
+              (false, false) => 'assistant.offer.given',
+            }),
             style: small,
           ),
-          Text(saidOf(strings, offer['label']) ?? '', style: theme.textTheme.titleMedium),
+          Text(
+            _employee == null
+                ? saidOf(strings, offer['label']) ?? ''
+                : isolated('${_asked['question'] ?? ''}'),
+            style: theme.textTheme.titleMedium,
+          ),
           if (about.isNotEmpty) Text(isolated(about), style: small),
           if (from is String && to is String)
             ProseText(
@@ -169,8 +198,19 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
             ProseText(saidOf(strings, offer['why_not']) ?? '', style: theme.textTheme.bodyMedium)
           else if (_drafted != null)
             _open(context) == null
-                ? ProseText(strings('strategy.cso.phone.drafted'))
-                : LinkText(strings('strategy.cso.phone.openDraft'), onTap: _open(context))
+                ? ProseText(
+                    strings(
+                      _employee == null ? 'strategy.cso.phone.drafted' : 'assistant.offer.given',
+                    ),
+                  )
+                : LinkText(
+                    strings(
+                      _employee == null
+                          ? 'strategy.cso.phone.openDraft'
+                          : 'assistant.offer.openWork',
+                    ),
+                    onTap: _open(context),
+                  )
           else
             Wrap(
               spacing: 12,
@@ -179,11 +219,18 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
               children: [
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: busy ? null : () => _opensAt == null ? _make(entity) : _draft(entity),
+                  onPressed: busy
+                      ? null
+                      : () => switch (_employee) {
+                          final employee? => _give(entity, employee),
+                          _ when _opensAt == null => _make(entity),
+                          _ => _draft(entity),
+                        },
                   child: busy
                       ? const PressedMark()
                       : Text(
                           strings(switch (_address?[2]) {
+                            _ when _employee != null => 'assistant.offer.giveWork',
                             'advisor-packs' => 'assistant.offer.make',
                             'contract-texts' => 'legal.contractText.begin.draftDo',
                             _ => 'assistant.offer.draft',

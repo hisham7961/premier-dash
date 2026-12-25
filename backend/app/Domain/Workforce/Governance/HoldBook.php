@@ -10,6 +10,7 @@ use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
+use App\Jobs\Workforce\TakeUpAgain;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceHold;
@@ -65,6 +66,7 @@ final readonly class HoldBook
         if ($hold !== null) {
             $hold->fill(['lifted_at' => now(), 'lifted_by' => $by?->id, 'lifted_why' => trim((string) $why) === '' ? null : $why])->save();
             $this->tell(EventType::HoldLifted, $hold, $office, $by);
+            TakeUpAgain::dispatch($office === null ? null : (int) $office->id);
         }
 
         return $hold;

@@ -11,7 +11,8 @@ const FACE = 28;
 
 const fromHere = (url) => new FileLoader().setResponseType('arraybuffer').loadAsync(url);
 
-export function createLibrary({ find, read = fromHere }) {
+/** `first`: resolves when the first picture stands; what is only seen from near and what comes after standing and sitting is not asked for before. */
+export function createLibrary({ find, read = fromHere, first = Promise.resolve() }) {
     const loader = new GLTFLoader();
     const kept = new Map();
     const waiting = [];
@@ -75,10 +76,12 @@ export function createLibrary({ find, read = fromHere }) {
         },
         /** What is only seen from near. */
         async near(key) {
+            await first;
             const [gltf, map, normal] = await Promise.all([shapes(`${key}.near.glb`), picture(`${key}.webp`, true), picture(`${key}.normal.webp`, false)]);
             return { near: meshOf(gltf, 'near'), map, normal };
         },
         async clips(kind, more) {
+            if (more) await first;
             const gltf = await shapes(`moves.${kind}${more ? '.more' : ''}.glb`, true);
             return gltf.animations.map(clipOf);
         },
