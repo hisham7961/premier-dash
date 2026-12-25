@@ -47,5 +47,5 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | `ops`: schedules by the clock and the weekend of the place, events that wake an employee, what is done after each failure, one admission for all offices, the control tower with the list behind each of its numbers, the day, health. Six pages | joined, read (twelve findings, one critical, two high) and mended with a test each |
 | 25 Dec 2026 | `phone6`: messages, meetings with their minutes, the talk with an employee and one's own assistant on the phone. Five pages | joined |
 | 25 Dec 2026 | `engine`: the joined picture read by somebody who built none of it, by day and in the evening, three sizes of house, from outside, near and on a phone (twelve findings, two high) | mended, ten with a test, two by looking; all files 11.9 MB, the first picture within 5 |
-| | Wave C: `seams1`, `world`, `phone4`, `phone7`, a reading of the phone (`phoneread`); then `seams2` | begun; the last after `academy` |
+| | Wave C: `seams1`, `seams3`, `world`, `phone4`, `phone7`, a reading of the phone (`phoneread`); then `seams2` | begun; the last after `academy` |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |
