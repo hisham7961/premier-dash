@@ -21,6 +21,7 @@ export const EMPLOYEE_PARTS = {
     ],
     talk: [part('talk', () => import('../../components/workforce/shared/TalkWith.vue'), { with: (one) => ({ employee: Number(one.id), plain: true }) })],
     learned: [
+        part('academy', () => import('../../components/workforce/academy/TestedPart.vue')),
         part('performance', () => import('../../components/workforce/people/PerformancePart.vue')),
         part('memory', () => import('../../components/workforce/people/MemoryPart.vue')),
     ],

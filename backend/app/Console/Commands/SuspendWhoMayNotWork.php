@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Workforce\Academy\TrialDesk;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Staff\StaffDesk;
@@ -23,9 +24,11 @@ final class SuspendWhoMayNotWork extends Command
 
     protected $description = 'Suspend every employee whose last day is over or for whom nobody answers any more';
 
-    public function handle(OfficeContext $offices, WorkforceSwitch $switch, StaffDesk $desk, WorksToday $today): int
+    public function handle(OfficeContext $offices, WorkforceSwitch $switch, StaffDesk $desk, WorksToday $today, TrialDesk $trials): int
     {
         $suspended = 0;
+        // A trial whose worker died is told as not run, so that nobody waits for it.
+        $switch->isOn() && $trials->letGo();
 
         foreach (! $switch->isOn() ? [] : $offices->upkeep(static fn () => WorkforceOffice::query()->with('members')->orderBy('id')->get()) as $office) {
             // What is wrong with one office keeps no other from its turn. One that rests keeps its staff as it is.

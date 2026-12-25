@@ -132,8 +132,8 @@
         "digest": "d4f313dce79f958b01d7e54132f4414488f2ef35f82eea1fb5ca4a08f3e8c3e1"
     },
     "own_figures_check": {
-        "version": 2,
-        "digest": "1453aa183faa5f9e11562ffcb79166473f3e717284fe847adaeed7d44bb1d81c"
+        "version": 3,
+        "digest": "f03812d65313c49c11e192c0138b9d7fd5c9452ee0fea1117f83fa6469ccd58b"
     },
     "plan_draft": {
         "version": 1,
