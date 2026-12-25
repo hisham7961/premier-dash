@@ -81,20 +81,21 @@ final class TaskScope implements Scope
         $entityIds = app(LegalEntityContext::class)->ids();
         $asksOfLetters = ! $companies->answersOnNobodysBehalf();
         // Work of a group is of its office, and is there for whoever the office is open to.
-        $offices = $asksOfLetters && $companies->user() !== null ? OfficesInReach::of($companies->user()) : app(OfficeContext::class)->ids();
+        $theirs = OfficesInReach::whereWorkIsRead($companies->user());
+        $offices = $asksOfLetters && $theirs !== null ? $theirs : app(OfficeContext::class)->ids();
 
         // Work of the strategy center is about a company as one, and is there for whoever its pages are open to.
-        if (($reader = $companies->user()) !== null && ($ofTheWhole = app(TaskSubjects::class)->aboutTheWhole()) !== []) {
+        if (($open = CompanyAuthority::whereStrategyIsRead($companies->user())) !== null && ($ofTheWhole = app(TaskSubjects::class)->aboutTheWhole()) !== []) {
             $builder->where(static fn (Builder $either): Builder => $either
                 ->whereNotIn($table.'.kind', $ofTheWhole)
-                ->orWhereIn($table.'.legal_entity_id', CompanyAuthority::whereStrategyIsOpen($reader)));
+                ->orWhereIn($table.'.legal_entity_id', $open));
         }
 
         // Work of an office is there for whoever that office is open to, whichever company it is filed under.
-        if ($reader !== null && ($ofAnOffice = app(TaskSubjects::class)->ofAnOffice()) !== []) {
+        if ($theirs !== null && ($ofAnOffice = app(TaskSubjects::class)->ofAnOffice()) !== []) {
             $builder->where(static fn (Builder $either): Builder => $either
                 ->whereNotIn($table.'.kind', $ofAnOffice)
-                ->orWhereIn($table.'.workforce_office_id', $offices));
+                ->orWhereIn($table.'.workforce_office_id', $theirs));
         }
 
         $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $asksOfLetters, $offices): void {

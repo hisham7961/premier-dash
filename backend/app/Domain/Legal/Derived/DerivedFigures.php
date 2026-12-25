@@ -366,13 +366,13 @@ final class DerivedFigures
     /** Whom the entity dealt with, read out of the books by whatever is bound to read them. */
     private function dealings(): Dealings
     {
-        return $this->dealings ??= new Dealings(app(DealingsInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null);
+        return $this->dealings ??= new Dealings(app(DealingsInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null, $this->isForAReader);
     }
 
     /** What it traded in, out of the same books. */
     private function traded(): Traded
     {
-        return new Traded(app(TradeInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null);
+        return new Traded(app(TradeInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null, $this->isForAReader);
     }
 
     /** Why a figure about whom an entity dealt with cannot even be asked for, or null where it can. */

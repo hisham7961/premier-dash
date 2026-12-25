@@ -79,7 +79,7 @@ final readonly class LawForTheCenter implements ReadsTheLaw
     {
         $reader = WhoAsks::now();
 
-        if ($reader !== null && ! $reader->hasPermission(Permissions::LEGAL_VIEW)) {
+        if (! app(AuthorityCeiling::class)->opens($reader, Permissions::LEGAL_VIEW)) {
             return new LegalStanding(LegalStanding::NOT_PERMITTED);
         }
 

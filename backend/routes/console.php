@@ -556,6 +556,14 @@ Schedule::command('premier:strategy-turns')
     ->onOneServer()
     ->description('Queue the unattended work of the strategic center that is due for each company');
 
+// What an office remembers has a last day on the clock of its company, and words it agreed to forget.
+Schedule::command('premier:workforce-knowledge')
+    ->hourlyAt(17)
+    ->name('workforce-knowledge')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('End what an office of the workforce remembers on its last day, and forget what it agreed to forget');
+
 // Everybody who works in an office has a desk. What changes the registry sees to it at once; this makes up what
 // failed, takes in whoever begins today and gives back rooms that stood empty for thirty days.
 Schedule::command('premier:workforce-desks')
@@ -564,16 +572,6 @@ Schedule::command('premier:workforce-desks')
     ->withoutOverlapping(10)
     ->onOneServer()
     ->description('Bring the houses of the workforce offices in line with who works there');
-
-// The day of an office ends at midnight on its own clock, and somebody can lose an account at any hour. An employee
-// stops at that moment by itself; this only brings its state after it. Where the center is off it asks one setting.
-Schedule::command('premier:workforce-staff')
-    ->hourlyAt(3)
-    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
-    ->name('workforce-staff')
-    ->withoutOverlapping(30)
-    ->onOneServer()
-    ->description('Suspend every employee whose last day is over or for whom nobody answers any more');
 
 // Work of an office is told of the moment it changes. This makes up for what was missed: what waits for work that is
 // finished, what is held by somebody who has left, and the day something was promised for. Off, it asks one setting.
@@ -584,6 +582,16 @@ Schedule::command('premier:workforce-orders')
     ->withoutOverlapping(15)
     ->onOneServer()
     ->description('Go over the open work of every office of the workforce center');
+
+// The day of an office ends at midnight on its own clock, and somebody can lose an account at any hour. An employee
+// stops at that moment by itself; this only brings its state after it. Where the center is off it asks one setting.
+Schedule::command('premier:workforce-staff')
+    ->hourlyAt(3)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('workforce-staff')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Suspend every employee whose last day is over or for whom nobody answers any more');
 
 // A run is begun the moment its work is queued. This makes up for what was missed: work that is due once more, a
 // worker that died in the middle, an office that goes on again. Off, it asks one setting and calls nobody.
@@ -607,3 +615,12 @@ Schedule::command('premier:workforce-quality')
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();
+
+// Every skill is held to its contract once a day, and what was used long ago is forgotten.
+Schedule::command('premier:workforce-skills')
+    ->dailyAt('03:52')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('workforce-skills')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Hold every skill to its contract, and forget old uses');

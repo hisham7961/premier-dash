@@ -28,6 +28,7 @@ use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Figures\Figure;
+use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyCapitalOption;
@@ -104,7 +105,7 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
     {
         $company = $ask->who->company;
 
-        if ($ask->reader !== null && ! self::maySee($company, $ask->reader)) {
+        if (! self::maySee($company, $ask->reader)) {
             return null;
         }
 
@@ -176,9 +177,9 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
         ];
     }
 
-    private static function maySee(LegalEntity $company, User $reader): bool
+    private static function maySee(LegalEntity $company, ?User $reader): bool
     {
-        return CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_VIEW_FINANCE, (int) $company->id);
+        return Needed::holds($reader, [Permissions::STRATEGY_VIEW_FINANCE], (int) $company->id);
     }
 
     /** @return Collection<int, StrategyCapitalOption> */

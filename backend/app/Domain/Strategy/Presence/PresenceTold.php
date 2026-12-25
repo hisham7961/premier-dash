@@ -124,7 +124,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
     {
         [$from, $to] = [$ask->days->start->toDateString(), $ask->days->end->toDateString()];
         $title = Said::of('strategy_presence.brief.title');
-        $forWhoeverMayRead = $ask->reader === null;
+        $forWhoeverMayRead = $ask->isForWhoeverMayRead();
         $findings = Finding::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->with(self::itsPlace())->where('state', Finding::OPEN)->whereIn('severity', self::TOLD)
             ->whereBetween('first_seen_on', [$from, $to])->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()->map(self::ofAFinding(...));
         $mentions = StrategyMention::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->where('state', '!=', StrategyMention::SET_ASIDE)

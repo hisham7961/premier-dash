@@ -117,7 +117,7 @@ final class BudgetVariance implements AnswersNobody, Detector, RestsOnWhatWasSet
             return [];
         }
 
-        $readable = $user === null ? BudgetMeasure::all() : BudgetMeasure::readableBy($user);
+        $readable = BudgetMeasure::readableBy($user);
 
         if ($readable === []) {
             return Unavailable::notPermitted(

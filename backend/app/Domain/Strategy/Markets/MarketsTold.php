@@ -115,7 +115,7 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
     {
         [$from, $to] = [$ask->days->start->startOfDay(), $ask->days->end->endOfDay()];
         $zone = $from->timezone;
-        $all = static fn (Builder $query): Builder => $ask->reader === null ? $query->whateverItNeeds() : $query;
+        $all = static fn (Builder $query): Builder => $ask->isForWhoeverMayRead() ? $query->whateverItNeeds() : $query;
         $facts = [];
         $read = new \ArrayObject;
 

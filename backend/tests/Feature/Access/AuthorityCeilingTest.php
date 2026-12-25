@@ -18,16 +18,35 @@ use App\Domain\Ai\Chat\ReadScope;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Approvals\ApprovalDigest;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Budgeting\BudgetMeasure;
+use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Legal\Derived\DealingFigure;
+use App\Domain\Legal\Derived\Dealings;
+use App\Domain\Legal\Derived\DealingsInTheBooks;
+use App\Domain\Legal\Derived\Traded;
+use App\Domain\Legal\Derived\TradeInTheBooks;
 use App\Domain\Legal\Officer\OnBehalfOf;
+use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Navigation\PageAccess;
+use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Support\KeptAnswer;
 use App\Domain\Support\ReadOnce;
+use App\Http\Resources\UserResource;
+use App\Models\Approval;
 use App\Models\StrategyPlan;
+use App\Models\Task;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Closure;
 use Generator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -188,13 +207,32 @@ final class AuthorityCeilingTest extends TestCase
             yield $this->owner->hasPermission(P::FINANCE_VIEW);
         };
 
-        foreach ([$reads, static fn (): Closure => $reads, static fn () => User::query()->cursor()] as $late) {
+        $late = [
+            $reads, static fn (): Closure => $reads, static fn () => User::query()->cursor(),
+            static fn () => StrategyPlan::query(), static fn () => DB::table('users'), fn () => $this->owner->companyAccess(),
+            fn () => new UserResource($this->owner), fn () => UserResource::collection([$this->owner]),
+            static fn () => response()->streamDownload(static fn () => print ('late'), 'a.csv'),
+            static fn (): array => ['of' => ['rows' => User::query()->lazy()]], static fn () => collect([User::query()]),
+            static fn () => new Paginator([User::query()], 10),
+        ];
+
+        foreach ($late as $late) {
             try {
                 $this->ceiling->within([P::SALES_VIEW], $late);
                 self::fail('Something that is read later was handed out.');
             } catch (LogicException) {
                 self::assertFalse($this->ceiling->stands());
             }
+        }
+    }
+
+    #[Test]
+    public function what_was_read_under_it_comes_out(): void
+    {
+        $read = ['a word', 4, null, ['rows' => [1.5, [true]]], $this->owner, User::query()->get(), new Paginator([$this->owner], 10), DateRange::preset('this_month'), response()->json(['a' => 1])];
+
+        foreach ($read as $one) {
+            self::assertSame($one, $this->ceiling->within([P::SALES_VIEW], static fn (): mixed => $one));
         }
     }
 
@@ -317,6 +355,106 @@ final class AuthorityCeilingTest extends TestCase
         $seen = fn (): int => StrategyPlan::query()->count();
         self::assertSame(2, $this->unattended($this->ours, $seen));
         self::assertSame(1, $this->ceiling->within([P::SALES_VIEW], fn (): int => $this->unattended($this->ours, $seen)));
+    }
+
+    #[Test]
+    public function work_done_for_nobody_asks_for_the_figures_the_list_opens_and_for_no_other(): void
+    {
+        $nobody = fn (Closure $ask): mixed => app(CompanyContext::class)->runOver([(int) $this->books['ours']->id], $ask);
+        $refused = static function (array $asked): bool {
+            try {
+                AnalyticsQuery::forNobody($asked, MetricContext::from(app(CompanyContext::class), DateRange::preset('this_month'), 'KWD'));
+
+                return false;
+            } catch (InvalidAnalyticsQuery $why) {
+                return $why->status === 403;
+            }
+        };
+        // The first figure behind each permission, and one that is cut and filtered by a customer.
+        $asks = [];
+
+        foreach (MetricRegistry::ids() as $id) {
+            $asks[MetricRegistry::get($id)->permission] ??= ['metrics' => [$id]];
+        }
+
+        self::assertGreaterThan(10, count($asks));
+        $every = array_keys(P::catalogue());
+
+        foreach ($asks as $permission => $asked) {
+            self::assertFalse($nobody(static fn (): bool => $refused($asked)), $permission);
+            self::assertFalse($this->ceiling->within($every, static fn (): bool => $nobody(static fn (): bool => $refused($asked))), $permission);
+            self::assertTrue($this->ceiling->within(array_values(array_diff($every, [$permission])), static fn (): bool => $nobody(static fn (): bool => $refused($asked))), $permission);
+        }
+
+        foreach ([['metrics' => ['revenue'], 'dimensions' => ['customer']], ['metrics' => ['revenue'], 'filters' => ['customer' => [900]]]] as $asked) {
+            self::assertFalse($this->ceiling->within([P::SALES_VIEW, P::SALES_VIEW_CUSTOMERS], static fn (): bool => $nobody(static fn (): bool => $refused($asked))));
+            self::assertTrue($this->ceiling->within([P::SALES_VIEW], static fn (): bool => $nobody(static fn (): bool => $refused($asked))));
+        }
+
+        $measures = static fn (): array => array_unique(array_map(BudgetMeasure::permission(...), BudgetMeasure::readableBy(null)));
+        self::assertSame([P::SALES_VIEW], array_values($this->ceiling->within([P::SALES_VIEW], $measures)));
+        self::assertGreaterThan(1, count($measures()));
+    }
+
+    #[Test]
+    public function a_figure_of_a_company_is_withheld_from_work_done_for_nobody_as_from_the_owner(): void
+    {
+        $this->mirror('ours')->invoice('S/1', '2026-05-04', ['untaxed' => '1000.500']);
+        $of = fn (string $id): Closure => fn (): array => [
+            ($figure = app(CompanyFigures::class)->metric($this->ours, $id, DateRange::of('2026-05-01', '2026-05-31'))->metric)->isAvailable(), $figure->reason,
+        ];
+
+        self::assertSame([true, null], $this->unattended($this->ours, $of('invoiced_total')));
+
+        foreach (['invoiced_total', 'outstanding_balance'] as $id) {
+            self::assertSame([false, Unavailable::NOT_PERMITTED], $this->ceiling->within([P::SALES_VIEW], fn (): array => $this->unattended($this->ours, $of($id))));
+            self::assertSame([false, Unavailable::NOT_PERMITTED], $this->ceiling->within([P::SALES_VIEW], fn (): array => $this->readingAs($this->owner, $of($id))));
+        }
+
+        $list = [P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE, P::FINANCE_VIEW];
+        self::assertSame([true, null], $this->ceiling->within($list, fn (): array => $this->unattended($this->ours, $of('invoiced_total'))));
+    }
+
+    #[Test]
+    public function whom_a_company_dealt_with_is_withheld_where_it_is_shown_and_read_where_a_rule_asks(): void
+    {
+        $books = [(int) $this->books['ours']->id];
+        $says = fn (bool $isShown, string $figure): ?string => $this->unattended($this->ours, fn (): ?string => (in_array($figure, [DealingFigure::OPERATING_EXPENSES], true)
+            ? new Traded(app(TradeInTheBooks::class), null, $isShown) : new Dealings(app(DealingsInTheBooks::class), null, $isShown)
+        )->figure($figure, $this->ours, $books, CarbonImmutable::parse('2026-05-01'), CarbonImmutable::parse('2026-05-31'), 'KWD')->amount->reason);
+
+        foreach ([DealingFigure::SALES_ABROAD, DealingFigure::OPERATING_EXPENSES] as $figure) {
+            self::assertNotSame(Unavailable::NOT_PERMITTED, $says(true, $figure));
+            self::assertSame(Unavailable::NOT_PERMITTED, $this->ceiling->within([P::SALES_VIEW], fn (): ?string => $says(true, $figure)));
+            self::assertSame($says(false, $figure), $this->ceiling->within([P::SALES_VIEW], fn (): ?string => $says(false, $figure)));
+        }
+    }
+
+    #[Test]
+    public function tasks_and_requests_of_the_strategy_center_are_there_for_nobody_only_where_the_list_opens_it(): void
+    {
+        $kind = app(TaskSubjects::class)->aboutTheWhole()[0];
+
+        foreach ([$kind, Task::GENERAL] as $one) {
+            Task::query()->withoutGlobalScopes()->forceCreate(['kind' => $one, 'title' => $one, 'scope_kind' => Task::SCOPE_LEGAL_ENTITY, 'legal_entity_id' => $this->ours->id, 'origin' => Task::BY_A_SCHEDULE]);
+        }
+
+        foreach ([ApprovalOperation::STRATEGY_DECISION_APPROVE, ApprovalOperation::PAYMENT_AUTHORISE] as $one) {
+            Approval::query()->withoutGlobalScopes()->forceCreate([
+                'operation' => $one, 'scope_kind' => Approval::SCOPE_LEGAL_ENTITY, 'legal_entity_id' => $this->ours->id, 'status' => Approval::PENDING,
+                'payload' => [], 'payload_digest' => ApprovalDigest::of([]), 'requested_by' => $this->owner->id, 'subject_type' => 'x', 'subject_id' => 1,
+            ]);
+        }
+
+        $listed = static fn (): array => [Task::query()->orderBy('id')->pluck('kind')->all(), Approval::query()->orderBy('id')->pluck('operation')->all()];
+        $all = [[$kind, Task::GENERAL], [ApprovalOperation::STRATEGY_DECISION_APPROVE, ApprovalOperation::PAYMENT_AUTHORISE]];
+        $rest = [[Task::GENERAL], [ApprovalOperation::PAYMENT_AUTHORISE]];
+
+        foreach ([fn (): array => $this->unattended($this->ours, $listed), fn (): array => $this->readingAs($this->owner, $listed)] as $read) {
+            self::assertSame($all, $read());
+            self::assertSame($all, $this->ceiling->within([P::STRATEGY_VIEW], $read));
+            self::assertSame($rest, $this->ceiling->within([P::LEGAL_VIEW], $read));
+        }
     }
 
     #[Test]

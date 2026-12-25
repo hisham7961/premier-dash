@@ -73,14 +73,15 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 |---|---|---|
 | `WhoLine` | `who, size, plain` | Anybody, always with the words AI employee or colleague. `plain` inside something that is a link |
 | `WhoFace` | `who, size` | The face alone, only where the name stands beside it. Pictures: `resources/office/faces/<cast>.webp`, initials until then |
-| `StateMark` | `state, of, why` | Any state. `of`: `figure` (default), `order`, `deployment`, `office`, `approval`, `verdict`; the lists are in `lib/workforce/states.js` |
+| `StateMark` | `state, of, why` | Any state. `of`: `figure` (default), `order`, `deployment`, `office`, `approval`, `knowledge`, `verdict`, `skill` (by `standingOf` of `lib/workforce/skills.js`), `use`; the lists are in `lib/workforce/states.js` |
 | `StepsDone` | `done, known` | Progress. Never a percentage of one's own |
 | `SinceWhen` | `on, since, heard, as-of, stale` | Moments, and whether they are too old |
 | `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own` | A task in a `ul`. `own` leaves out who has it |
 | `ResultCard` | `result` `{ title, title_ar, summary, summary_ar, by, made_at, version, coverage, unknown, review, evidence, to }`; slot `acts` | A result with what it rests on and what stayed unknown |
 | `ReviewNote` | `review` `{ verdict, by, kind, at, said }` or null | `verdict`: `passed, changes, rejected, escalated`; `kind`: `checks, person, qualified` |
 | `LevelNote` | `level` 1 to 4, `short` | How far somebody may go by itself |
-| `LimitLine` | `label, used, limit, currency, estimated` | Used of a limit, in money or a count. Null is not nought |
+| `LimitLine` | `label, used, limit, currency, estimated, decimals, says`; slot | Used of a limit, in money or a count. Null is not nought. `says` is for one nothing is counted against; the slot is a line beneath |
+| `CostOf` | `what` (`order, deployment, department, project, run`), `id` | What one part of the work cost, with its limits. A section of its page; not there for whoever may not see costs |
 | `ApprovalRow` | `approval` `{ id, title, title_ar, status, by, on_behalf_of, risk, amount, currency, asked_at, expires_at, may_decide }`; emits `open(id)` | A request in a `ul`. It is decided in `ApprovalDialog` with a `desk` |
 | `EventLine` | `events` `[{ seq, type, at, who, about, facts }]`, `most` | What happened. A new type gets its words in `parts.{en,ar}.js` under `events` |
 | `ChooseWho` | `legend, people`, `v-model` (an id) | Choose somebody. `held` `{ text, text_ar }` on one says why not |

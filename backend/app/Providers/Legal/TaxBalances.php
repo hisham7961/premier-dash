@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -481,6 +482,16 @@ final readonly class TaxBalances implements OutstandingTax
             ($row->filed['due'] ?? null)?->isAvailable() === true => [$row->filed['due'], self::FILED],
             default => [null, $row->filed === null ? self::NOT_KNOWN : self::FILED],
         };
+
+        // Work done for nobody is kept from it by a ceiling alone, and what the rules say costs more than what is on record.
+        $shut = $reader !== null ? null : array_find(
+            [...TaxDisclosure::RECORDED, ...$stated === null ? TaxDisclosure::MODELLED : []],
+            static fn (string $one): bool => ! app(AuthorityCeiling::class)->allows($one),
+        );
+
+        if ($shut !== null) {
+            return [TaxDisclosure::withheld($shut), $basis];
+        }
 
         // A tax with no figure of its own here is read off an assessment, and costs what every recorded tax does.
         if ($reader !== null && ($names === []

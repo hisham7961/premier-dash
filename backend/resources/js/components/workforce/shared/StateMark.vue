@@ -9,7 +9,7 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     state: { type: String, default: null },
-    /** Whose state: `figure`, `order`, `deployment`, `office`, `approval` or `verdict`. */
+    /** Whose state: `figure`, `order`, `deployment`, `office`, `approval`, `knowledge` or `verdict`. */
     of: { type: String, default: 'figure' },
     /** A sentence of the server, `{ text, text_ar }`, or a text. */
     why: { type: [Object, String], default: null },

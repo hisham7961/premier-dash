@@ -67,6 +67,10 @@ final class GuardrailBoundaryTest extends TestCase
      * @var array<string, array<string, string|null>>
      */
     private const GRANTS = [
+        'app/Domain/Workforce/Costs/BudgetDesk.php' => [
+            'api.v1.workforce.offices.costs.budgets.approve' => ApprovalOperation::WORKFORCE_BUDGET_RAISE,
+            'api.v1.workforce.offices.costs.budgets.ask_and_approve' => ApprovalOperation::WORKFORCE_BUDGET_RAISE,
+        ],
         'app/Domain/Strategy/Officer/MandateDesk.php' => ['api.v1.strategy.companies.officer.mandates.approve' => ApprovalOperation::STRATEGY_OFFICER_MANDATE],
         'app/Domain/Strategy/Spend/BudgetDesk.php' => [
             'api.v1.strategy.companies.budgets.approve' => ApprovalOperation::RESEARCH_BUDGET_APPROVE,

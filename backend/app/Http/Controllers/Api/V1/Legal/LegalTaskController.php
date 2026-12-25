@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Legal\Refusal;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WhoHasIt;
@@ -305,6 +306,7 @@ class LegalTaskController extends Controller
             return response()->json([
                 'message' => __('legal.task_rejected'),
                 'problems' => $problems,
+                'refusals' => Refusal::explain($problems),
                 'data' => $this->presentTo($request, $subject->fresh() ?? $subject),
             ], 422);
         }

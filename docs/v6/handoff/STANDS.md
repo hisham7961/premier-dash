@@ -49,6 +49,8 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 ## What is known (`Knowledge`)
 - `Recall::for(ActingFor, string $about, RecallLimits)`: only what the person and the employee may read, with its source. Call it outside a ceiling of your own.
 - `Keeper::propose|remember(ActingFor, ToKeep)`: what an employee calls a fact is kept as an inference until a person says otherwise.
+- `Known::kind` `work` is finished work in the words it was asked for: no fact, and its result stands behind `link`. `Known::isCut`: only the beginning fitted. `RecallLimits` with room for at least two.
+- A refusal of `Keeper` is no success: `said_already`, `waits_already`, `begins_later`, `held_up` (the employee does not work now), `source_moved_on`.
 - A new kind of record to be recalled: a class with `Knowledge\Source`, tagged with it.
 - Words for a model: `ToldToAModel::of(...)`: names and ways to reach people are out, text is fenced as data.
 

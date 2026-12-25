@@ -123,7 +123,7 @@ export function createStage(canvas, options = {}) {
         const casts = care.shadow > 0;
         if (light.sun.castShadow !== casts) light.sun.castShadow = casts;
         renderer.shadowMap.enabled = casts;
-        marks.strength(casts ? 0.8 : 0.95);
+        marks.strength(casts ? 1.1 : 1.2);
         surfaces.anisotropy(Math.min(care.grain, renderer.capabilities.getMaxAnisotropy()));
         if (!care.mirror) mirror.off();
         if (current && casts) light.over(current, care.shadow);
@@ -304,7 +304,7 @@ export function createStage(canvas, options = {}) {
     }
 
     /** How high the head of somebody reaches: lower where there is a chair. */
-    const reaches = ({ floor, x, z }) => { for (const s of world?.seats.values() ?? []) if (s.floor === floor && s.kind !== 'stand' && Math.abs(s.x - x) < 0.3 && Math.abs(s.z - z) < 0.3) return 1.36; return 1.78; };
+    const reaches = ({ floor, x, z }) => { for (const s of world?.seats.values() ?? []) if (s.floor === floor && s.kind !== 'stand' && Math.abs(s.x - x) < 0.3 && Math.abs(s.z - z) < 0.3) return 1.5; return 1.8; };
 
     const project = (floorId, x, y, z) => {
         const level = world?.floors.find((f) => f.id === floorId)?.level ?? 0;

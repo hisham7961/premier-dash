@@ -71,6 +71,11 @@ final class PublicLists implements FindsPages
         return 0;
     }
 
+    public function tokens(): int
+    {
+        return 0;
+    }
+
     public function find(SearchRequest $request, Allowance $allowance): SearchAnswer
     {
         $words = Words::of($request->words);

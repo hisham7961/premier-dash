@@ -32,8 +32,8 @@ final class GroupView
     /** @throws CombinedScopeNotPermitted */
     public function allow(?User $user): void
     {
-        // Nobody signed in is refused by the route, in its own words.
-        if ($user !== null && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
+        // Nobody signed in is refused by the route, in its own words, and unattended work by a ceiling alone.
+        if (! app(AuthorityCeiling::class)->opens($user, Permissions::REPORTS_VIEW_COMBINED)) {
             throw CombinedScopeNotPermitted::forLegalEntities();
         }
     }

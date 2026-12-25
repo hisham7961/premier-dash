@@ -38,6 +38,7 @@ final class EveryTableIsIsolatedTest extends TestCase
      * @var array<string, list<string>>
      */
     private const SHARED = [
+        'What everybody may know: it names no company, no person and nobody who looked for it' => ['workforce_public_knowledge'],
         'What the law says, which is public and belongs to nobody' => [
             'country_packs', 'country_pack_versions', 'jurisdictions', 'legal_authorities',
             'legal_rules', 'legal_rule_versions', 'legal_rule_version_sources', 'legal_rule_merge_reviews',
@@ -64,6 +65,7 @@ final class EveryTableIsIsolatedTest extends TestCase
             'research_adapters', 'research_lists', 'research_translations',
         ],
         'How a check of the books works, in its own words' => ['books_audit_methods'],
+        'What each skill of an AI employee is and who reviewed it, the same for every office. No row names an office, a company or a figure' => ['workforce_skills'],
         'How this installation is set up' => [
             'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'odoo_authorized_host_ports', 'platform_integrations', 'locales', 'locale_messages',
             'ai_providers', 'ai_models', 'ai_routing_profiles', 'ai_routing_steps', 'ai_benchmark_cases', 'ai_benchmark_runs',
@@ -390,6 +392,9 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Providers/Legal/ClosingDeadlineDetector.php::legal_closing_periods' => 'A scheduled check, choosing which books have a period open. Only two numbers a row come out; each is then read under that one company and that one legal person, and the dispatcher asks who may be told.',
         'app/Console/Commands/AuditBooks.php::legal_entity_companies' => 'A scheduled run, asking which companies a legal person answers for. Only their numbers come out, and what a run finds is shown to whoever may open that company.',
         'app/Providers/Legal/LegalCostsInCash.php::legal_entity_companies' => 'Which companies make up each legal person behind a cash statement, found from the companies the statement is about. What is then read of a legal person is held to those the reader reaches.',
+        'app/Domain/Access/CompanyAuthority.php::workforce_office_members' => 'Which offices somebody may enter, worked out from the companies they hold. Only numbers of offices whose every company is theirs come out: BudgetsOfAnOfficeOverHttpTest::nobody_reaches_the_costs_of_an_office_that_is_not_theirs.',
+        'app/Domain/Approvals/ApprovalGate.php::workforce_office_members' => 'The companies on whose trail an approval of a group is written. It names the office of the request, and nothing comes out.',
+        'app/Models/Scopes/ApprovalScope.php::workforce_offices' => 'Names offices in the scope itself, by the numbers of those the reader may enter: BudgetsOfAnOfficeOverHttpTest::the_budget_of_a_group_is_decided_in_its_own_office_and_is_no_secret_kept_from_its_companies.',
         'app/Domain/Access/AdviserAssignments.php::adviser_assignments' => 'It is asked from inside the scope itself, for one adviser and their standing engagements, and only the numbers of what was given to that person come out.',
         'app/Domain/Access/AdviserAssignments.php::legal_documents' => 'The papers one adviser brought in themselves. It is asked from inside the scope itself, for one adviser and their standing engagements, and only the numbers of what was given to that person come out.',
         'app/Domain/Access/AdviserAssignments.php::legal_filings' => 'Which obligation a return that was given answers, so that what it rests on is read with it. It is asked from inside the scope itself, for one adviser and their standing engagements, and only the numbers of what was given to that person come out.',

@@ -412,6 +412,7 @@ not fit is not made, and says so.
 | Marks read between the words of one page | 20,000 | `SchemaTree::MOST_MARKED` | The rest is left out, and the page says that a part of it was not read |
 | Things those marks describe | 2,000 | `SchemaTree::MOST_THINGS` | The rest is left out, and the page says that a part of it was not read |
 | How long the words of a page are kept after it was last seen so | 180 days | `premier.research.keep_days`, `RESEARCH_KEEP_DAYS` | The words go. The facts, their short excerpts and the mark of the text stay |
+| How long it is kept that a skill was used in an office | 400 days | `premier.workforce.skill_uses_keep_days`, `WORKFORCE_SKILL_USES_KEEP_DAYS` | The line goes. What the skill left behind, a draft or a file, stays under its own rules |
 | Opening a page in the browser | 20 seconds | `premier.research.render_seconds`, `RESEARCH_RENDER_SECONDS` | What stands by then is the page, marked as still loading, and where nothing does the reading failed. A page that holds the browser is ended 3 seconds later |
 | Requests one page may make in the browser | 120 | `premier.research.render_requests` | The rest is refused, and the page is read as it stands |
 | Site maps and feeds looked into for one walk through a site | 5 | `SiteFollower::MOST_LISTS` | The walk goes on along the links of the pages, and says that the lists of the site were not read whole |
@@ -438,6 +439,11 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Tokens of a model for one order | 200,000 | `premier.workforce.ceilings.tokens` | No further call is made for it |
 | The instructions of an employee | 4,000 characters | `TermsCheck::MOST_INSTRUCTIONS` | Refused with 422 |
 | Departments that are open in one office | 40 | `DepartmentDesk::MOST` | The same |
+| Calls to models and paid sources in one run | 40 | `premier.workforce.calls_of_a_run` | The run stops with what it has, and says so |
+| How long a result that was paid for is given again | 12 hours | `premier.workforce.kept_result_hours` | It is worked out anew. It is also when the books, the day or the rights are others |
+| Real use before a month is looked ahead to | 7 whole days | `Outlook::LEAST_DAYS` | No figure is given, and the page says why |
+| Calls paid for in that time | 10 | `Outlook::LEAST_CALLS` | The same |
+| Whole days it looks back on | 28 | `Outlook::DAYS` | What is older is not looked at |
 | Floors of the house of an office | 12 | `LayoutPlanner::FLOORS` | Whoever finds no desk stands in the lists, and whoever arranges is told |
 | Desks in the house of an office | 300 | `LayoutPlanner::PLACES` | The same |
 | Rooms on a floor somebody arranges | 20 | `LayoutBody::ROOMS` | The draft is refused in words |

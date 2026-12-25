@@ -6,9 +6,14 @@ namespace Tests\Feature\Workforce\Quality;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Missing\EmptyPurse;
+use App\Domain\Workforce\Missing\NoPulse;
 use App\Domain\Workforce\Quality\KindOfWork;
+use App\Domain\Workforce\Quality\ReadsAColleaguesWork;
 use App\Domain\Workforce\Quality\ReviewDesk;
 use App\Domain\Workforce\Quality\WhoMayReview;
+use App\Domain\Workforce\Skills\SkillCall;
+use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
@@ -133,6 +138,29 @@ final class IndependenceTest extends TestCase
         $this->refusedByTheDatabase(static fn () => DB::table('workforce_checks')->delete());
         $this->refusedByTheDatabase(fn () => $this->pastTheDoors(fn () => WorkforceReview::query()->create(['kind' => 'sample', 'level' => 'reviewer', 'reviewer_user_id' => null, 'reviewer_deployment_id' => $this->worker->id, 'answers_to' => $this->owner->id]
             + array_intersect_key($review->getAttributes(), array_flip(['office_id', 'order_id', 'deliverable_id', 'why', 'digest', 'plan_version', 'worker_id', 'worker_version_id'])))));
+    }
+
+    #[Test]
+    public function an_employee_reads_the_work_of_a_colleague_and_gives_no_verdict_by_it(): void
+    {
+        $colleague = $this->colleague('data_analyst');
+        $read = $this->reads($colleague, $this->order->id);
+        self::assertSame([SkillResult::DONE, null, []], [$read->state, $read->why, $read->made], json_encode($read->findings));
+        self::assertSame(['checks', 'workforce_deliverable'], [$read->coverage['what'], $read->sources[0]['kind']]);
+        self::assertGreaterThan(3, $read->coverage['covered']);
+        self::assertSame(['waiting'], $this->reviewsOf($this->order)->pluck('state')->all());
+
+        $own = $this->reads($this->worker, $this->order->id);
+        self::assertSame([SkillResult::REFUSED, 'the_desk_refused', ['made_it_themselves']], [$own->state, $own->why, array_column($own->findings, 'key')]);
+        self::assertSame('Nobody reviews their own work.', $own->findings[0]['words']['en']);
+        self::assertSame([SkillResult::REFUSED, 'not_there'], [$this->reads($colleague, 999999)->state, $this->reads($colleague, 999999)->why]);
+    }
+
+    private function reads(WorkforceDeployment $one, int $work): SkillResult
+    {
+        return $this->inOffice($this->oursOffice, $this->insider, fn (): SkillResult => app(ReadsAColleaguesWork::class)->run(new SkillCall(
+            ActingFor::employee(WorkforceDeployment::query()->with('version')->findOrFail($one->id), $this->insider, $this->oursOffice, []), ['work' => $work], new NoPulse, new EmptyPurse,
+        )));
     }
 
     /** @return list<string> */

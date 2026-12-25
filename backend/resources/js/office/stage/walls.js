@@ -41,7 +41,7 @@ export function standing(wall, eye, place = null) {
 }
 
 export const PAINT = {
-    plaster: '#baa999', skirting: '#5a4232', cap: '#ece4da', cut: '#ece4da', post: '#3b332d', pane: '#dbe6e8', stone: '#c3b3a3', facade: '#cbbcac', lining: '#3a2b22', brass: '#b28a50',
+    plaster: '#c5bab1', skirting: '#5a4232', cap: '#ebe5df', cut: '#ebe5df', post: '#3a3532', rail: '#e6ddd2', pane: '#dbe6e8', stone: '#ccc8c8', facade: '#d6d0cc', lining: '#3a2b22', brass: '#b28a50',
 };
 export const ACCENT = { navy: '#2b3547', teal: '#465b59', sand: '#b9a48e', stone: '#a89989', walnut: '#8a6c55', green: '#6d7860' };
 const FACED = { walnut: 'panels', stone: 'slabs' }; // what the wall of a room is made of, by its tint
@@ -134,7 +134,7 @@ export function windowsOf(floor, w, inner) {
 const DARK = { tone: PAINT.post, metal: 0.55, rough: 0.38 };
 const STONE = { mat: 'wall_stone', tone: PAINT.stone, rough: 0.45, unit: 4 };
 const FACADE = { ...STONE, tone: PAINT.facade };
-const LID = { mat: 'wall_stone', tone: PAINT.cap, rough: 0.42, unit: 4 };
+const LID = { mat: 'wall', tone: PAINT.cap, rough: 0.5 };
 /** One sheet, seen from both sides; its shade is how much it veils. */
 const pane = (axis, tone = PAINT.pane) => ({ mat: 'pane', tone, rough: 0.05, bare: ['y+', 'y-', ...(axis === 'x' ? ['x+', 'x-', 'z-'] : ['z+', 'z-', 'x-'])] });
 /** The cap of a wall: it lies on it at any height. */
@@ -144,15 +144,15 @@ const cap = (put, from, to, near, far, high = HIGH) => put(from, to, high, high 
 function glassWall(put, long, high, { stout = 1, sill = 0 } = {}) {
     const axis = put.axis;
     const n = Math.max(1, Math.round(long / 1.05));
-    const t = 0.021 * stout;
+    const t = 0.017 * stout;
     if (sill) { put(0, long, 0, sill, -0.13, 0.05, { ...FACADE, low: 0.8 }); put(0, long, sill, sill + 0.025, -0.15, 0.07, { ...LID }); }
-    put(0, long, sill, sill + 0.05, -t, t, { ...DARK, low: 0.8 });
-    put(0, long, high - 0.03, high, -t - 0.004, t + 0.004, { ...DARK, rides: high });
+    put(0, long, sill, sill + 0.04, -t, t, { ...DARK, low: 0.8 });
+    put(0, long, high - 0.028, high, -t - 0.004, t + 0.004, { ...DARK, tone: PAINT.rail, metal: 0.3, rides: high }); // the edge of the glass catches the light
     for (let k = 0; k <= n; k++) {
         const x = clamp((long * k) / n, 0.018, long - 0.018);
-        put(x - 0.011, x + 0.011, sill + 0.05, high - 0.03, -t * 0.9, t * 0.9, DARK);
+        put(x - 0.0095, x + 0.0095, sill + 0.04, high - 0.028, -t * 0.9, t * 0.9, DARK);
     }
-    put(0, long, sill + 0.05, high - 0.03, 0, 0, { ...pane(axis), shade: 0.13 });
+    put(0, long, sill + 0.04, high - 0.028, 0, 0, { ...pane(axis), shade: 0.13 });
 }
 
 /** Panels of walnut before a wall, two rows with a rail between. `cover(near, far)`: across the wall, out from its face. */

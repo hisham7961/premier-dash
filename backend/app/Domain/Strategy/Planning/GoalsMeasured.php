@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Planning;
 
-use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\MissingPermission;
@@ -196,7 +195,7 @@ final readonly class GoalsMeasured
         $reader = $this->companies->answersOnNobodysBehalf() ? null : $this->companies->user();
 
         // What may come takes a permission of its own, wherever it is told.
-        if ($reader !== null && ! CompanyAuthority::holdsForEntity($reader, Permissions::DASHBOARD_VIEW_FORECASTS, (int) $who->company->id)) {
+        if (! Needed::holds($reader, [Permissions::DASHBOARD_VIEW_FORECASTS], (int) $who->company->id)) {
             return Metric::missing(Unavailable::NOT_PERMITTED, ...MissingPermission::said(Permissions::DASHBOARD_VIEW_FORECASTS, $reader));
         }
 

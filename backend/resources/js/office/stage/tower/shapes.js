@@ -97,7 +97,7 @@ export function postsOf(house, k, rhythm) {
 }
 
 const hashed = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-export const RHYTHM = { brass: 1.55, teal: 2.3, navy: 1.95 };
+export const RHYTHM = { brass: 2.3, teal: 3.1, navy: 2.7 };
 
 export function solidOf(house, { model = false } = {}) {
     const b = createBody();
@@ -122,7 +122,8 @@ export function solidOf(house, { model = false } = {}) {
         }
         // sheer curtains, drawn aside, at some of the posts
         if (!model) postsOf(house, k, 3.4).forEach((p, n) => {
-            if (hashed(n * 7 + k * 31 + floors) > 0.4 || p.nz < -0.5) return;
+            // towards the street only at the corners: nothing hangs before those who work at the front
+            if (hashed(n * 7 + k * 31 + floors) > 0.5 || p.nz < -0.5 || (p.nz > 0.5 && p.x > 1.6 && p.x < w - 1.6)) return;
             const wide = 0.45 + hashed(n + k * 13) * 0.55;
             const at = (a, yy) => [p.x + p.nz * a - p.nx * 0.17, yy, p.z - p.nx * a - p.nz * 0.17];
             const [lx, lz] = [p.nx, p.nz];

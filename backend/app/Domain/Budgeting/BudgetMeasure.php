@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Budgeting;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
@@ -107,17 +108,18 @@ final class BudgetMeasure
     }
 
     /** @return list<string> the measures this reader may be shown */
-    public static function readableBy(User $user): array
+    public static function readableBy(?User $user): array
     {
         return array_values(array_filter(
             self::all(),
-            static fn (string $id): bool => $user->mayReadFiguresOf(MetricRegistry::get($id)->permission),
+            static fn (string $id): bool => app(AuthorityCeiling::class)->missingForFigures($user, MetricRegistry::get($id)->permission) === null,
         ));
     }
 
-    public static function isReadableBy(User $user, string $measure): bool
+    /** @param  User|null  $user  null for work done for nobody, as above */
+    public static function isReadableBy(?User $user, string $measure): bool
     {
-        return self::has($measure) && $user->mayReadFiguresOf(self::permission($measure));
+        return self::has($measure) && app(AuthorityCeiling::class)->missingForFigures($user, self::permission($measure)) === null;
     }
 
     /**

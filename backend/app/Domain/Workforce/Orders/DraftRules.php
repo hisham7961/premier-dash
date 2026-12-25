@@ -8,6 +8,8 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Work\Assignee;
+use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Playbooks;
@@ -18,6 +20,7 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Work\Methods;
 use App\Models\Task;
+use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
@@ -57,6 +60,12 @@ final readonly class DraftRules
         $isTheirOwn = $draft->to?->employee !== null && (int) $draft->to->employee->id === (int) $by->deployment->id;
 
         return $this->capabilities->of($by, $isTheirOwn ? 'open_task' : 'hand_over');
+    }
+
+    /** Whether this one may hand work on. Of a person the address asks, by `OrderRights`. */
+    public function mayHandOn(ActingFor $by): Verdict
+    {
+        return $by->isAnEmployee() ? $this->capabilities->of($by, 'hand_over') : Verdict::allowed();
     }
 
     /**
@@ -115,7 +124,7 @@ final readonly class DraftRules
         [$limits, $overLimits] = OrderLimits::within($draft->limits, $version, $draft->parent);
         [$due, $wrongDays] = $this->days($draft->dueOn, $draft->lookOn, $office);
         $responsible = OrderStanding::person($draft->responsible ?? $to?->employee?->responsible_user_id ?? $draft->parent?->responsible_user_id ?? (int) $by->user->id, $office);
-        [$reviewer, $wrongReviewer] = $this->reviewer($draft, $by, $to, $version);
+        [$reviewer, $wrongReviewer] = $this->reviewer($draft->risk, $draft->reviewer, $by->isAnEmployee() ? Assignee::employee($by->deployment) : Assignee::person($by->user), $to, $office);
 
         return [
             ['limits' => $limits, ...$due, 'responsible_user_id' => $responsible?->id, 'reviewer_user_id' => $reviewer?->person?->id, 'reviewer_deployment_id' => $reviewer?->employee?->id],
@@ -189,35 +198,65 @@ final readonly class DraftRules
     }
 
     /**
+     * Who reviews work that goes to somebody else: whoever is named now, whoever reviewed it so far, or whoever reviews
+     * the new holder where the risk asks for a review.
+     *
+     * @return array{0: Assignee|null, 1: list<string>}
+     */
+    public function reviewerOf(WorkforceOrder $order, ?Assignee $named, Assignee $to, WorkforceOffice $office): array
+    {
+        $person = User::query()->find($order->reviewer_user_id);
+        $employee = $order->reviewer_deployment_id === null ? null : WorkforceDeployment::query()->find($order->reviewer_deployment_id);
+        $sofar = match (true) {
+            $person !== null => Assignee::person($person),
+            $employee !== null => Assignee::employee($employee),
+            default => null,
+        };
+        $asked = $order->asked_by_deployment_id === null ? null : WorkforceDeployment::query()->find($order->asked_by_deployment_id);
+        $asker = match (true) {
+            $asked !== null => Assignee::employee($asked),
+            $order->asker !== null => Assignee::person($order->asker),
+            default => null,
+        };
+        $judged = $this->reviewer($order->risk, $named ?? $sofar, $asker, $to, $office);
+
+        if ($judged[1] === [] || $named !== null || $sofar === null) {
+            return $judged;
+        }
+
+        $theirs = $this->reviewer($order->risk, null, $asker, $to, $office);
+
+        return $theirs[0] !== null && $theirs[1] === [] ? $theirs : $judged;
+    }
+
+    /**
      * Whoever looks at a result neither made it nor asked for it.
      *
      * @return array{0: Assignee|null, 1: list<string>}
      */
-    private function reviewer(OrderDraft $draft, ActingFor $by, ?Assignee $to, ?WorkforceDeploymentVersion $version): array
+    private function reviewer(string $risk, ?Assignee $chosen, ?Assignee $asker, ?Assignee $to, WorkforceOffice $office): array
     {
-        $asks = $draft->risk === 'sensitive' ? 'person' : ($version?->terms['review'][$draft->risk] ?? 'none');
         $worker = $to?->employee;
+        $asks = $risk === 'sensitive' ? 'person' : ($worker?->version?->terms['review'][$risk] ?? 'none');
         $theirs = $worker === null ? null : match (true) {
-            $worker->reviewer_user_id !== null => ($person = OrderStanding::person((int) $worker->reviewer_user_id, $by->office)) === null ? null : Assignee::person($person),
+            $worker->reviewer_user_id !== null => ($person = OrderStanding::person((int) $worker->reviewer_user_id, $office)) === null ? null : Assignee::person($person),
             $worker->reviewer_deployment_id !== null => ($other = WorkforceDeployment::query()->find($worker->reviewer_deployment_id)) === null ? null : Assignee::employee($other),
             default => null,
         };
-        $named = $draft->reviewer ?? ($asks === 'none' ? null : $theirs);
 
-        return self::judge($named, $asks, $draft->reviewer !== null, $by, $to);
+        return self::judge($chosen ?? ($asks === 'none' ? null : $theirs), $asks, $chosen !== null, $asker, $to, $office);
     }
 
     /** @return array{0: Assignee|null, 1: list<string>} */
-    private static function judge(?Assignee $reviewer, string $asks, bool $isNamed, ActingFor $by, ?Assignee $to): array
+    private static function judge(?Assignee $reviewer, string $asks, bool $isNamed, ?Assignee $asker, ?Assignee $to, WorkforceOffice $office): array
     {
-        $isTheWorker = $reviewer !== null && $to !== null && self::same($reviewer, $to);
-        $hasAsked = $reviewer !== null && self::same($reviewer, $by->isAnEmployee() ? Assignee::employee($by->deployment) : Assignee::person($by->user));
         $problems = array_keys(array_filter([
-            'the_reviewer_did_the_work' => $isTheWorker,
-            'the_reviewer_asked_for_it' => $hasAsked,
-            'the_reviewer_cannot_review' => $reviewer?->person !== null && ! OfficesInReach::holdsFor($reviewer->person, Permissions::WORKFORCE_REVIEW, $by->office)
-                || $reviewer?->employee !== null && ((int) $reviewer->employee->office_id !== (int) $by->office->id || ! $reviewer->employee->isAtWork()),
-            'name_a_person_to_review_it' => in_array($asks, ['person', 'qualified'], true) && $reviewer?->person === null,
+            'the_reviewer_did_the_work' => $reviewer !== null && $to !== null && self::same($reviewer, $to),
+            'the_reviewer_asked_for_it' => $reviewer !== null && $asker !== null && self::same($reviewer, $asker),
+            'the_reviewer_cannot_review' => $reviewer?->person !== null && ! OfficesInReach::holdsFor($reviewer->person, Permissions::WORKFORCE_REVIEW, $office)
+                || $reviewer?->employee !== null && ((int) $reviewer->employee->office_id !== (int) $office->id || ! $reviewer->employee->isAtWork()),
+            // What a person did with their own hands is looked at by a person: it has no result an employee could check.
+            'name_a_person_to_review_it' => $reviewer?->person === null && (in_array($asks, ['person', 'qualified'], true) || ($to?->person !== null && $reviewer !== null)),
         ]));
 
         // One that only stands with the employee and does not fit is left out where the risk asks for none.
@@ -273,7 +312,10 @@ final readonly class DraftRules
             return [];
         }
 
+        // Whoever may give work here gives away what is of another center only where that center lets them.
         return array_keys(array_filter([
+            'this_work_is_not_there' => WorkIsAbout::to($by->user)->isClosed($task),
+            'not_yours_to_give' => ! WorkHolder::mayHandOn($by->user, (string) $task->kind),
             'this_work_is_finished' => $task->isSettled(),
             'this_work_ends_with_a_persons_word' => in_array($task->kind, self::ENDS_WITH_A_PERSON, true),
             // Work of one company is given in the office of that company. A group has its own.

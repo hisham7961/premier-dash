@@ -44,6 +44,8 @@ final class Reservation
     public function __construct(
         public readonly AiSpend $row,
         public readonly string $estimate,
+        /** Whose work in which office it is for, with what bounded it when it was held. */
+        public readonly ?ChargedTo $account = null,
     ) {
         $this->charged = BigDecimal::zero();
         $this->underWay = BigDecimal::of($estimate);

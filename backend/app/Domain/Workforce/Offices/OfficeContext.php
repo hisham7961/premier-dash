@@ -31,6 +31,8 @@ final class OfficeContext
 
     private bool $upkeepOfAll = false;
 
+    private ?ActingFor $acting = null;
+
     public function __construct(private readonly CompanyContext $companies, private readonly LegalEntityContext $entities) {}
 
     /**
@@ -46,7 +48,7 @@ final class OfficeContext
         // No company at all is not the same question as none asked for, which would mean the usual one.
         $this->companies->resolve($reader, $books === [] ? [-1] : $books);
         $this->entities->resolve($reader, $office->companyIds());
-        [$this->reader, $this->office, $this->ids, $this->upkeepOfAll] = [$reader, $office, [(int) $office->id], false];
+        [$this->reader, $this->office, $this->ids, $this->upkeepOfAll, $this->acting] = [$reader, $office, [(int) $office->id], false, null];
 
         return $office;
     }
@@ -54,7 +56,7 @@ final class OfficeContext
     /** All offices open to somebody, for what is about the person and not about one office. Books stay as they were chosen. */
     public function enterAllOf(User $reader): void
     {
-        [$this->reader, $this->office, $this->ids, $this->upkeepOfAll] = [$reader, null, OfficesInReach::of($reader), false];
+        [$this->reader, $this->office, $this->ids, $this->upkeepOfAll, $this->acting] = [$reader, null, OfficesInReach::of($reader), false, null];
     }
 
     /**
@@ -73,24 +75,32 @@ final class OfficeContext
         $reader = $reader instanceof User ? $reader : User::query()->where('is_active', true)->find($reader) ?? throw new OfficeIsClosed(OfficesInReach::NOT_THERE);
         $office = $this->opened($office, $reader, $evenWhileOff);
 
+        // An engine that enters the same office again for the same person is still at the work of whoever called it.
+        $acting = $this->acting !== null && (int) $this->office?->id === (int) $office->id && (int) $this->reader?->id === (int) $reader->id ? $this->acting : null;
+
         return $this->entities->runOverThese($reader, $office->companyIds(), fn (): mixed => $this->during(
-            [$reader, $office, [(int) $office->id], false], static fn (): mixed => $work($office, $reader),
+            [$reader, $office, [(int) $office->id], false, $acting], static fn (): mixed => $work($office, $reader),
         ));
     }
 
     /**
-     * The same for whoever is acted for.
+     * The same for whoever is acted for. The work is handed them as they are now: what it asks a right of is that
+     * one, and never the one that was handed over when the work began.
      *
      * @template T
      *
-     * @param  Closure(WorkforceOffice, User): T  $work
+     * @param  Closure(WorkforceOffice, User, ActingFor): T  $work
      * @return T
      *
      * @throws OfficeIsClosed
      */
     public function as(ActingFor $acting, Closure $work): mixed
     {
-        return $this->within((int) $acting->office->id, (int) $acting->user->id, $work);
+        return $this->within((int) $acting->office->id, (int) $acting->user->id, function (WorkforceOffice $office, User $user) use ($acting, $work): mixed {
+            $anew = $acting->readAnew($user, $office);
+
+            return $this->during([$user, $office, [(int) $office->id], false, $anew], static fn (): mixed => $work($office, $user, $anew));
+        });
     }
 
     /**
@@ -105,7 +115,7 @@ final class OfficeContext
      */
     public function upkeep(Closure $work, ?WorkforceOffice $only = null): mixed
     {
-        return $this->during([null, $only, $only === null ? [] : [(int) $only->id], $only === null], $work);
+        return $this->during([null, $only, $only === null ? [] : [(int) $only->id], $only === null, null], $work);
     }
 
     /** The one office in scope, or null where there are several or none. */
@@ -124,6 +134,12 @@ final class OfficeContext
     public function reader(): ?User
     {
         return $this->reader;
+    }
+
+    /** Who does the work under way, where somebody was named with {@see as()}. What it costs is put to their account. */
+    public function acting(): ?ActingFor
+    {
+        return $this->acting;
     }
 
     public function isUpkeepOfAll(): bool
@@ -146,19 +162,19 @@ final class OfficeContext
     /**
      * @template T
      *
-     * @param  array{0: User|null, 1: WorkforceOffice|null, 2: list<int>, 3: bool}  $scope
+     * @param  array{0: User|null, 1: WorkforceOffice|null, 2: list<int>, 3: bool, 4: ActingFor|null}  $scope
      * @param  Closure(): T  $work
      * @return T
      */
     private function during(array $scope, Closure $work): mixed
     {
-        $before = [$this->reader, $this->office, $this->ids, $this->upkeepOfAll];
-        [$this->reader, $this->office, $this->ids, $this->upkeepOfAll] = $scope;
+        $before = [$this->reader, $this->office, $this->ids, $this->upkeepOfAll, $this->acting];
+        [$this->reader, $this->office, $this->ids, $this->upkeepOfAll, $this->acting] = $scope;
 
         try {
             return $work();
         } finally {
-            [$this->reader, $this->office, $this->ids, $this->upkeepOfAll] = $before;
+            [$this->reader, $this->office, $this->ids, $this->upkeepOfAll, $this->acting] = $before;
         }
     }
 }

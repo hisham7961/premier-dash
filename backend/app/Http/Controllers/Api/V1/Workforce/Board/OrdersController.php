@@ -100,7 +100,13 @@ final class OrdersController extends Controller
         return $this->act($request, $office, $order, 'reassign', function (WorkforceOrder $one, ActingFor $by, int $seen) use ($request, $office): array {
             $to = WhoIsMeant::by($request->validated('to'), $office);
 
-            return $to === null ? ['this_person_cannot_have_it'] : $this->board->reassign($one, $by, $to, $request->validated('done'), $request->validated('open'), $seen);
+            $reviewer = WhoIsMeant::by($request->validated('reviewer'), $office);
+
+            return match (true) {
+                $to === null => ['this_person_cannot_have_it'],
+                $request->validated('reviewer') !== null && $reviewer === null => ['the_reviewer_cannot_review'],
+                default => $this->board->reassign($one, $by, $to, $request->validated('done'), $request->validated('open'), $seen, $reviewer),
+            };
         });
     }
 

@@ -4,7 +4,7 @@
  */
 import { CanvasTexture, DataTexture, LinearFilter, NoColorSpace } from 'three';
 
-export const LEVEL = { empty: 0.24, there: 0.55, works: 1 };
+export const LEVEL = { empty: 0.2, there: 0.6, works: 1 };
 
 /** @returns {{rooms: Map<string, number>, floors: Map<string, number>}} from 0 to 1; a floor: the light of what lies between its rooms */
 export function levelsOf(world, { people = [], working = new Set(), meetings = new Set() }) {

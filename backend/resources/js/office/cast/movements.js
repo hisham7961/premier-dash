@@ -17,7 +17,8 @@ const ARM = ['L', 'R'].map((s) => BONES.flatMap((b, i) => (b.startsWith(`${s}_`)
 /**
  * Every action by the clips it is made of. `at`: where it is done; a clip for a table and one without; `over`: what is laid
  * over the seated body (`head`: only the head; `talk`: head, back and whichever arm is making a gesture). `eyes`: where the
- * look rests when nobody says otherwise, in front of the figure.
+ * look rests when nobody says otherwise, in front of the figure. `rests`: at a table one posture is not held for ever: these
+ * follow each other, each for its time (SPELL), so that hands come together, go to the chin or note something, and lie down again.
  */
 export const ACTIONS = {
     stand: { clip: 'stand', fade: 0.4 },
@@ -26,12 +27,12 @@ export const ACTIONS = {
     turn_right: { clip: 'turn_right', fade: 0.22 },
     sit_down: { clip: 'sit_down', fade: 0.22, once: true },
     stand_up: { clip: 'stand_up', fade: 0.3, once: true },
-    sit: { clip: 'sit_chair', table: 'sit_table', fade: 0.6 },
+    sit: { clip: 'sit_chair', table: 'sit_table', fade: 0.6, rests: { women: ['sit_table', 'wait'], men: ['sit_table', 'wait', 'sit_table', 'read'] } },
     type: { clip: 'sit_chair', table: 'type', fade: 0.6, eyes: [0, 1.12, 1.0] },
     read: { clip: 'sit_chair', table: 'read', fade: 0.9, eyes: [0, 1.1, 1.0] },
     wait: { clip: 'sit_chair', table: 'wait', fade: 0.8 },
     write: { clip: 'sit_chair', table: 'write', fade: 0.7, eyes: [0.02, 0.9, 0.5], things: ['pen', 'sheet'] },
-    listen: { clip: 'sit_chair', table: 'sit_table', over: 'listen', only: 'head', fade: 0.6 },
+    listen: { clip: 'sit_chair', table: 'sit_table', over: 'listen', only: 'head', fade: 0.6, rests: { women: ['sit_table', 'write', 'wait'], men: ['sit_table', 'read', 'wait'] } },
     talk_sitting: { clip: 'sit_chair', table: 'sit_table', over: 'talk', only: 'talk', fade: 0.6 },
     listen_standing: { clip: 'stand', over: 'listen', only: 'head', fade: 0.6 },
     talk_standing: { clip: 'talk', fade: 0.5 },
@@ -100,9 +101,23 @@ const STANDING = new Set(['stand', 'walk', 'turn_left', 'turn_right', 'talk_stan
 const mix = (pose, over, bones, part) => { for (const b of bones) between(pose.turns, b * 4, pose.turns, b * 4, over.turns, b * 4, part); };
 const rise = (v, low, high) => { const x = Math.min(Math.max((v - low) / (high - low), 0), 1); return x * x * (3 - 2 * x); };
 
+const SPELL = 9; // seconds
+const OVER = 1.5; // and so long is the way from one posture into the next
+/** All of a pose between two others; it may be written into either of them. */
+function amid(out, from, to, part) {
+    for (let i = 0; i < N; i++) between(out.turns, i * 4, from.turns, i * 4, to.turns, i * 4, part);
+    for (let k = 0; k < 3; k++) out.hips[k] = from.hips[k] * (1 - part) + to.hips[k] * part;
+    for (let s = 0; s < 2; s++) {
+        const a = from.laid[s] * (1 - part), b = to.laid[s] * part;
+        out.laid[s] = a + b;
+        if (a + b > 0) for (let k = 0; k < 3; k++) out.hands[s][k] = (from.hands[s][k] * a + to.hands[s][k] * b) / (a + b);
+    }
+    return out;
+}
+
 /** One action that is being done: which clips, since when, how fast. */
 export class Doing {
-    constructor(action, clips, { table = false, from = 0, speed = 1, own = null } = {}) {
+    constructor(action, clips, { table = false, from = 0, speed = 1, own = null, kind = 'men' } = {}) {
         this.action = action;
         this.what = ACTIONS[action] ?? ACTIONS.stand;
         const named = (n) => clips.get(n) ?? clips.get(INSTEAD[n]) ?? clips.get('stand');
@@ -112,10 +127,20 @@ export class Doing {
         this.time = this.clip.loop && !this.what.once ? from * this.clip.length : 0;
         // the first step begins where one foot stands and the other has just come beside it
         if (action === 'walk' && this.clip.pass?.length) this.time = this.clip.pass[own?.first ?? 0];
+        this.names = table ? this.what.rests?.[kind] : null;
+        this.rests = this.names?.map(named) ?? null;
+        this.turn = Math.floor(from * 97); // each begins with another posture
         this.own = own;
         this.speed = speed;
         this.table = table;
         this.whole = this.wants.every((n) => clips.has(n));
+    }
+
+    /** What is in the hand or lies there while this is done. */
+    get things() {
+        if (!this.names) return this.what.things ?? [];
+        const spell = this.time / SPELL + this.turn;
+        return (spell % 1) * SPELL > OVER / 2 ? ACTIONS[this.names[Math.floor(spell) % this.names.length]]?.things ?? [] : [];
     }
 
     get length() { return this.what.once ? this.clip.length / this.speed : Infinity; }
@@ -137,8 +162,19 @@ export class Doing {
         turnTimes(into.turns, HEAD[0] * 4, into.turns, HEAD[0] * 4, bent, 0);
     }
 
+    /** How the body rests now: the clip itself, or one posture after the other, begun as this action began. */
+    posture(into, spare) {
+        if (!this.rests) { sample(into, this.clip, this.time); return; }
+        const spell = this.time / SPELL + this.turn;
+        const n = Math.floor(spell);
+        const of = (k) => this.rests[(k + this.rests.length) % this.rests.length];
+        sample(into, of(n), this.time);
+        const part = ((spell - n) * SPELL) / OVER;
+        if (part < 1 && of(n - 1) !== of(n)) { sample(spare, of(n - 1), this.time); amid(into, spare, into, eased(part)); }
+    }
+
     pose(into, spare) {
-        sample(into, this.clip, this.time);
+        this.posture(into, spare);
         if (this.own && STANDING.has(this.action)) this.carried(into);
         if (!this.over) return into;
         sample(spare, this.over, this.time * 0.97 + 3);
@@ -157,8 +193,9 @@ export class Doing {
 
 /** What somebody does, one thing after the other. The one before goes on under the next until it is covered. */
 export class Doings {
-    constructor(clips, seed) {
+    constructor(clips, seed, kind) {
         this.clips = clips;
+        this.kind = kind;
         this.seed = seed;
         this.own = bearing(seed);
         this.now = new Doing('stand', clips, { from: seed(), own: this.own });
@@ -176,7 +213,7 @@ export class Doings {
     start(action, { fade, speed = 1, table = false } = {}) {
         // quicker or slower is the same walk: the foot that is in the air comes down where it was going
         if (this.now.action === action && action === 'walk' && this.now.whole) { this.now.speed = speed; return this.now; }
-        const next = new Doing(action, this.clips, { table, speed, from: this.seed(), own: this.own });
+        const next = new Doing(action, this.clips, { table, speed, from: this.seed(), own: this.own, kind: this.kind });
         // interrupted while going over: what is seen now is held and left from there
         if (this.part < 1) { this.keep(); this.was = null; } else this.was = this.now;
         if (this.was?.action === 'walk') this.was.lands();
@@ -215,14 +252,7 @@ export class Doings {
         const from = this.was ? this.was.pose(this.a, this.spare) : this.held;
         const to = this.now.pose(this.b, this.spare);
         const part = eased(this.part);
-        for (let i = 0; i < N; i++) between(pose.turns, i * 4, from.turns, i * 4, to.turns, i * 4, part);
-        for (let k = 0; k < 3; k++) pose.hips[k] = from.hips[k] * (1 - part) + to.hips[k] * part;
-        for (let s = 0; s < 2; s++) {
-            const a = from.laid[s] * (1 - part), b = to.laid[s] * part;
-            pose.laid[s] = a + b;
-            if (a + b > 0) for (let k = 0; k < 3; k++) pose.hands[s][k] = (from.hands[s][k] * a + to.hands[s][k] * b) / (a + b);
-        }
-        return pose;
+        return amid(pose, from, to, part);
     }
 
     /** Is anything still to be seen moving that is more than rest? */

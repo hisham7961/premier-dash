@@ -13,8 +13,8 @@ return [
             ['Compare models by measured results', 'مقارنة النماذج بنتائج مقيسة'],
         ],
         'goals' => [['Gaps in the data are found before a figure rests on them', 'اكتشاف فجوات البيانات قبل الاعتماد عليها', 'found_early']],
-        'specialist' => 'data_quality', 'skills' => ['coverage_and_sync', 'data_quality', 'model_benchmark', 'task_routing', 'approval_request', 'report_files'],
-        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view_costs', 'workforce.assign'], 'needs' => ['sync'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
+        'specialist' => 'data_quality', 'skills' => ['odoo_coverage', 'data_quality', 'model_benchmark', 'open_task', 'ask_approval', 'report_file'],
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view_costs', 'workforce.assign', 'admin.view_sync_health', 'workforce.view', 'workforce.use_ai', 'reports.export'], 'needs' => ['sync'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'odoo_monitor' => [
         'title' => ['Odoo and Integration Monitor', 'مراقب Odoo والتكامل'], 'name' => ['Yazan', 'يزن'], 'look' => 'm06',
@@ -25,8 +25,8 @@ return [
             ['Say which figures are touched by it', 'بيان الأرقام المتأثرة'],
         ],
         'goals' => [['Failures are reported the same day', 'الإبلاغ عن الأعطال في يومها', 'found_early']],
-        'specialist' => 'data_quality', 'skills' => ['coverage_and_sync', 'data_quality', 'internal_notices'],
-        'permissions' => ['dashboard.view'], 'needs' => ['sync'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
+        'specialist' => 'data_quality', 'skills' => ['odoo_coverage', 'data_quality', 'notify'],
+        'permissions' => ['dashboard.view', 'admin.view_sync_health', 'workforce.view', 'workforce.use_ai'], 'needs' => ['sync'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
     ],
     'data_quality_monitor' => [
         'title' => ['Data Quality Monitor', 'مراقب جودة البيانات'], 'her' => 'مراقبة جودة البيانات', 'name' => ['Samar', 'سمر'], 'look' => 'w03',
@@ -37,8 +37,8 @@ return [
             ['Check again whether it was', 'التحقق لاحقاً من التصحيح'],
         ],
         'goals' => [['What is reported is really wrong', 'صحة ما يُبلَّغ عنه من أخطاء', 'accuracy']],
-        'specialist' => 'data_quality', 'skills' => ['data_quality', 'coverage_and_sync', 'evidence_search', 'report_files'],
-        'permissions' => ['dashboard.view', 'finance.view', 'products.view', 'sales.view'], 'needs' => ['sync'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'specialist' => 'data_quality', 'skills' => ['data_quality', 'odoo_coverage', 'find_evidence', 'report_file', 'own_figures_check'],
+        'permissions' => ['dashboard.view', 'finance.view', 'products.view', 'sales.view', 'admin.view_sync_health', 'strategy.view', 'strategy.use_ai', 'reports.view', 'reports.export'], 'needs' => ['sync'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'model_manager' => [
         'title' => ['Model Manager', 'مدير النماذج'], 'name' => ['Rashid', 'راشد'], 'look' => 'm05',
@@ -49,8 +49,8 @@ return [
             ['Point at answers that got worse', 'الإشارة إلى الإجابات التي ساءت'],
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
-        'specialist' => 'statistics', 'skills' => ['model_benchmark', 'result_review', 'report_files'],
-        'permissions' => ['dashboard.view', 'ai.use', 'workforce.view_costs'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
+        'specialist' => 'statistics', 'skills' => ['model_benchmark', 'review_work', 'report_file'],
+        'permissions' => ['dashboard.view', 'ai.use', 'workforce.view_costs', 'reports.view', 'workforce.view', 'workforce.use_ai', 'reports.export'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
     ],
     'ai_cost_monitor' => [
         'title' => ['AI Cost Monitor', 'مراقب تكاليف الذكاء الاصطناعي'], 'her' => 'مراقبة تكاليف الذكاء الاصطناعي', 'name' => ['Wafa', 'وفاء'], 'look' => 'w05',
@@ -61,7 +61,7 @@ return [
             ['Propose what could be done without a model', 'اقتراح ما يمكن إنجازه دون نموذج'],
         ],
         'goals' => [['A budget is seen before it is used up', 'رؤية الميزانية قبل نفادها', 'found_early']],
-        'specialist' => 'statistics', 'skills' => ['model_benchmark', 'report_files', 'internal_notices'],
-        'permissions' => ['dashboard.view', 'workforce.view_costs'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'specialist' => 'statistics', 'skills' => ['model_benchmark', 'report_file', 'notify'],
+        'permissions' => ['dashboard.view', 'workforce.view_costs', 'reports.view', 'reports.export', 'workforce.view', 'workforce.use_ai'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
 ];

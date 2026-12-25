@@ -17,9 +17,6 @@ final class Blueprint
     /** So many people a floor has before the next begins, and at most when the house is full. */
     private const CROWDED = 34;
 
-    /** Sets that cannot stand at the front, where the corners of the house are cut. */
-    private const NOT_IN_FRONT = ['dept_1', 'dept_2', 'dept_3', 'shared_1', 'shared_3', 'audit_1', 'audit_3'];
-
     /** A set wider than this belongs in the back row. */
     private const WING = 6.4;
 
@@ -216,9 +213,8 @@ final class Blueprint
         $before = $this->rooms[$id];
         $n = $this->index($this->floorOf($id));
         $slot = array_search($id, $this->floors[$n]['slots'], true);
-        $isInFront = in_array($slot, ['left', 'right'], true);
 
-        if ($this->isByHand($id) || ($isInFront && in_array($set, self::NOT_IN_FRONT, true)) || ($slot === false && ! in_array($id, $this->floors[$n]['back'], true))) {
+        if ($this->isByHand($id) || ($slot === false && ! in_array($id, $this->floors[$n]['back'], true))) {
             return false;
         }
 
@@ -248,16 +244,20 @@ final class Blueprint
     {
         $set = Catalogue::setFor($family, $many);
         $isWide = Catalogue::set($set)['w'] > self::WING;
-        $front = array_find(array_keys(Catalogue::family($family)), static fn (string $one): bool => Catalogue::set($one)['for'] >= $many && ! in_array($one, self::NOT_IN_FRONT, true));
-        $back = count($this->floors[$this->index($floor)]['back']);
-        $ways = $family === 'audit' && $back > 1 ? ['left' => $front, 'east' => $set, 'west' => $set, 'back' => $set] : ['back' => $set, 'west' => $set, 'east' => $set, 'left' => $front];
+        $n = $this->index($floor);
+        $back = count($this->floors[$n]['back']);
+        // From the street one sees who works at the front: above the ground those places are filled first. Audit sits further inside.
+        $ways = match (true) {
+            $family === 'audit' && $back > 1 => $n === 0 ? ['left', 'east', 'west', 'back'] : ['east', 'west', 'back', 'left', 'right'],
+            $n === 0 => ['back', 'west', 'east', 'left'],
+            $back === 0 => ['back', 'left', 'right', 'west', 'east'],
+            default => ['left', 'right', 'back', 'west', 'east'],
+        };
 
-        if ($isWide && ! $this->pressed) {
-            unset($ways['west'], $ways['east']);
-        }
+        foreach ($ways as $slot) {
+            $isAtTheSide = $slot !== 'back' && $isWide;
 
-        foreach ($ways + ($this->pressed ? ['right' => $front] : []) as $slot => $one) {
-            if ($one !== null && ($id = $this->putAt($floor, $slot, $one, $as)) !== null) {
+            if ((! $isAtTheSide || ($this->pressed && in_array($slot, ['west', 'east'], true))) && ($id = $this->putAt($floor, $slot, $set, $as)) !== null) {
                 return $id;
             }
         }
@@ -266,13 +266,17 @@ final class Blueprint
     }
 
     /**
-     * A room for one: at the front left, or a smaller one elsewhere on the floor.
+     * A room for one. On the ground floor at the front left, or a smaller one elsewhere; above it beside the lantern, and
+     * at the front only where no other place is left.
      *
      * @param  array{trade: string, for: string, department: int|null}  $as
      */
     public function putOwn(string $floor, array $as, bool $evenElsewhere): ?string
     {
-        foreach (['left' => 'executive'] + ($evenElsewhere ? ['east' => 'executive_small', 'back' => 'executive_small', 'west' => 'executive_small'] : []) as $slot => $set) {
+        $elsewhere = $evenElsewhere ? ['east' => 'executive_small', 'back' => 'executive_small', 'west' => 'executive_small'] : [];
+        $ways = $this->index($floor) === 0 ? ['left' => 'executive'] + $elsewhere : ['east' => 'executive_small', 'west' => 'executive_small'] + $elsewhere + ['left' => 'executive'];
+
+        foreach ($ways as $slot => $set) {
             if (($id = $this->putAt($floor, $slot, $set, $as)) !== null) {
                 return $id;
             }
@@ -366,7 +370,7 @@ final class Blueprint
             }
 
             while (($back = count($this->floors[$n]['back'])) === 0 || ($back === 1 && isset($this->floors[$n]['slots']['west']))) {
-                $slot = array_find(['west', 'east', 'left'], fn (string $one): bool => isset($this->floors[$n]['slots'][$one]));
+                $slot = array_find(['west', 'east', 'left', 'right'], fn (string $one): bool => isset($this->floors[$n]['slots'][$one]) && in_array($this->rooms[$this->floors[$n]['slots'][$one]]['for'], self::DESKS_IN, true));
 
                 if ($slot === null) {
                     break;
@@ -447,8 +451,8 @@ final class Blueprint
         $n = $this->index($floor);
         $own = $this->floors[$n];
         $there = $own['slots'][$slot] ?? null;
-        // A lounge makes room for desks when there is no other place.
-        $gives = $slot === 'right' && $n > 0 && $this->pressed && $there !== null && $this->rooms[$there]['for'] === 'rest' && ! $this->rooms[$there]['hand'];
+        // A lounge is there only as long as no room with desks needs its place.
+        $gives = $slot === 'right' && $n > 0 && $there !== null && $this->rooms[$there]['for'] === 'rest' && ! $this->rooms[$there]['hand'];
 
         if ($this->isFloorByHand($n) || match ($slot) {
             'back' => count($own['back']) >= 4 || $this->keepsItsWalls($n),

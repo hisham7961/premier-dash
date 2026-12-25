@@ -59,7 +59,7 @@ final class AboutABudget implements SaysWhatIsAsked
      * @param  list<string>  $lines
      * @return list<array{en: string, ar: string}>
      */
-    private static function bounds(array $lines): array
+    public static function bounds(array $lines): array
     {
         $half = intdiv(count($lines), 2);
 

@@ -54,11 +54,11 @@ export function lampsOf(floor) {
         }
     }
     // a quiet light from above in the middle of a room, so that no corner of the house is lost in the evening
-    for (const r of floor.rooms) if (r.kind !== 'meeting') out.push({ x: r.x + r.w / 2, y: 2.6, z: r.z + r.d * 0.6, strong: 0.7, far: 3.4, halo: 0, when: 'always', key: null });
-    // the ways between the rooms: quiet lights in even steps, where there is no room
+    for (const r of floor.rooms) if (r.kind !== 'meeting') out.push({ x: r.x + r.w / 2, y: 2.6, z: r.z + r.d * 0.6, strong: 0.5, far: 3, halo: 0, when: 'always', key: null });
+    // the ways between the rooms: small lights far enough apart that it is darker between them, where there is no room
     const free = (x, z) => within(floor.outline, x, z, 0.4) && !floor.rooms.some((r) => within(r.outline, x, z, -0.3)) && !floor.blocks.some((b) => x > b.x1 && x < b.x2 && z > b.z1 && z < b.z2);
-    const step = 2.4;
-    for (let z = floor.depth - 0.9; z > 0; z -= step) for (let x = 0.7 + ((floor.width - 1.4) % step) / 2; x < floor.width; x += step) if (free(x, z)) out.push({ x, y: 2.5, z, strong: 0.85, far: 2.1, halo: 0, when: 'always', key: null });
+    const step = 3.1;
+    for (let z = floor.depth - 0.9; z > 0; z -= step) for (let x = 0.7 + ((floor.width - 1.4) % step) / 2; x < floor.width; x += step) if (free(x, z)) out.push({ x, y: 2.5, z, strong: 2.1, far: 2.3, tight: true, halo: 0, when: 'always', key: null });
     return out;
 }
 
@@ -68,6 +68,7 @@ function crosses(ax, az, bx, bz, w) {
     return side(w.x1, w.z1, w.x2, w.z2, ax, az) * side(w.x1, w.z1, w.x2, w.z2, bx, bz) < 0 && side(ax, az, bx, bz, w.x1, w.z1) * side(ax, az, bx, bz, w.x2, w.z2) < 0;
 }
 
+const WIDE = [[-0.05, -0.2], [0.2, -0.05], [0.05, 0.2], [-0.2, 0.05]];
 /** The light of one lamp on its part of the floor, at both heights. */
 export function patchOf(lamp, floor, plan, wide, deep) {
     const [px, pz] = [(lamp.x - plan.x) * (wide / plan.w), (lamp.z - plan.z) * (deep / plan.d)];
@@ -80,9 +81,12 @@ export function patchOf(lamp, floor, plan, wide, deep) {
     for (let j = j1; j < j2; j++) for (let i = i1; i < i2; i++) {
         const [x, z] = [plan.x + ((i + 0.5) / wide) * plan.w, plan.z + ((j + 0.5) / deep) * plan.d];
         const flat = Math.hypot(x - lamp.x, z - lamp.z);
-        if (flat >= lamp.far || walls.some((o) => crosses(lamp.x, lamp.z, x, z, o))) continue;
-        const end = (1 - (flat / lamp.far) ** 4) ** 2;
-        LAYERS.forEach((y, k) => { light[((j - j1) * w + i - i1) * 2 + k] = (lamp.strong * end) / (0.75 + 0.55 * (flat * flat + (lamp.y - y) ** 2)) ** 1.35; });
+        if (flat >= lamp.far) continue;
+        // a lamp is as large as a hand is wide, so the edge of a shade is soft
+        const open = walls.length ? WIDE.reduce((n, [a, b]) => n + (walls.some((o) => crosses(lamp.x + a, lamp.z + b, x, z, o)) ? 0 : 0.25), 0) : 1;
+        if (!open) continue;
+        const end = (1 - (flat / lamp.far) ** (lamp.tight ? 1.6 : 4)) ** 2; // tight: a small light in the ceiling, a round patch below it
+        LAYERS.forEach((y, k) => { light[((j - j1) * w + i - i1) * 2 + k] = (lamp.strong * end * open) / (0.75 + 0.55 * (flat * flat + (lamp.y - y) ** 2)) ** 1.35; });
     }
     return { i: i1, j: j1, w, light };
 }

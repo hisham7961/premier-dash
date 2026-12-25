@@ -26,5 +26,8 @@ interface FindsPages
     /** What one search may cost at the most, in millionths of a US dollar. Nought is free. */
     public function price(): int;
 
+    /** What one search may take of a model at the most, read and written. Nought asks no model. */
+    public function tokens(): int;
+
     public function find(SearchRequest $request, Allowance $allowance): SearchAnswer;
 }

@@ -43,6 +43,7 @@ final class BackToTheReleaseBeforeTest extends TestCase
         }
 
         $this->assertFalse(Schema::hasTable('workforce_offices'));
+        $this->assertFalse(Schema::hasTable('workforce_skill_uses'));
         $this->assertSame([], array_values(array_filter(Schema::getColumnListing('tasks'), static fn (string $column): bool => str_contains($column, 'workforce') || str_contains($column, 'deployment'))));
         $this->assertEquals($before, array_map(static fn (array $row): array => $row + ['workforce_office_id' => null, 'assigned_deployment_id' => null, 'completed_by_deployment_id' => null], $this->rows($open, $done)));
         $this->assertNull(DB::table('tasks')->find($ofTheGroup));

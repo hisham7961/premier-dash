@@ -6,12 +6,14 @@ namespace App\Domain\Strategy\Board;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Contracts\Proposal;
 use App\Domain\Strategy\Contracts\TheBoard;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -442,6 +444,12 @@ final readonly class DecisionDesk implements TheBoard
         }
 
         $told = $this->changed->since($this->knowledge->of($company), $version);
+
+        // What is found is written for everybody, so nobody writes it who was not told all it rests on.
+        if (! Needed::holds(null, [Permissions::STRATEGY_VIEW, ...$decision->needs ?? [], ...$told['needs']], (int) $company->id)) {
+            return false;
+        }
+
         $changed = $told['changed'];
 
         if ($decision->state === StrategyDecision::APPROVED && ($given = Approval::query()->find($version->approval_id)) !== null && ! $this->gate->stillGivenBy($given)) {

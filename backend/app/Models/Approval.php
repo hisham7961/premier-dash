@@ -55,7 +55,10 @@ class Approval extends Model
     /** A group whose books are added together. It is no one company's to approve. */
     public const SCOPE_CONSOLIDATION = 'consolidation';
 
-    public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY, self::SCOPE_CONSOLIDATION];
+    /** The office of a group. What the office of one company asks for is about that company. */
+    public const SCOPE_OFFICE = 'office';
+
+    public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY, self::SCOPE_CONSOLIDATION, self::SCOPE_OFFICE];
 
     protected $fillable = [
         'operation',
@@ -66,6 +69,7 @@ class Approval extends Model
         'company_id',
         'legal_entity_id',
         'consolidation_group_id',
+        'workforce_office_id',
         'jurisdiction_id',
         'recipient',
         'payload',
@@ -93,6 +97,7 @@ class Approval extends Model
             'company_id' => 'integer',
             'legal_entity_id' => 'integer',
             'jurisdiction_id' => 'integer',
+            'workforce_office_id' => 'integer',
             'requested_by' => 'integer',
             'decided_by' => 'integer',
             'consumed_by' => 'integer',

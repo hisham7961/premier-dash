@@ -23,7 +23,6 @@ use App\Domain\Research\Search\SearchWhy;
 use App\Domain\Research\SearchAnswer;
 use App\Domain\Research\SearchHit;
 use App\Domain\Research\SearchRequest;
-use App\Models\AiBudget;
 use App\Models\LegalAuthority;
 use App\Models\LegalSourceFind;
 use App\Models\ResearchAdapter;
@@ -93,7 +92,7 @@ final class PublicWebSearch implements FindsPages
             ! $choice->model->costKnown(), $choice->model->cost_per_web_search === null => SearchWhy::NO_PRICE,
             $payer === null => SearchWhy::NO_PAYER,
             // Whose budget it is, and what is left of it, is asked where the money is taken.
-            ! AiBudget::query()->where('is_enabled', true)->exists() => SearchWhy::NO_BUDGET,
+            ! $this->budgets->hasAny() => SearchWhy::NO_BUDGET,
             default => null,
         };
     }
@@ -104,6 +103,11 @@ final class PublicWebSearch implements FindsPages
 
         return $choice === null ? 0 : BigDecimal::of($this->budgets->estimate($choice->model, self::TOKENS_READ, self::TOKENS_BACK, true, self::SEARCHES))
             ->multipliedBy(1_000_000)->toScale(0, RoundingMode::Up)->toInt();
+    }
+
+    public function tokens(): int
+    {
+        return self::TOKENS_READ + self::TOKENS_BACK;
     }
 
     public function find(SearchRequest $request, Allowance $allowance): SearchAnswer

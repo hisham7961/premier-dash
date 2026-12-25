@@ -13,8 +13,8 @@ return [
             ['Propose what to do first, with the figures behind it', 'اقتراح الأولويات مع أرقامها'],
         ],
         'goals' => [['What is held up is found early', 'اكتشاف التعطل مبكراً', 'found_early']],
-        'specialist' => 'inventory', 'skills' => ['inventory_planning', 'demand_forecast', 'supplier_monitoring', 'coverage_and_sync', 'task_routing', 'approval_request', 'report_files'],
-        'permissions' => ['dashboard.view', 'inventory.view', 'sales.view', 'purchases.view', 'reports.view', 'workforce.assign'], 'needs' => ['sales'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
+        'specialist' => 'inventory', 'skills' => ['stock_and_reorder', 'demand_forecast', 'supplier_performance', 'odoo_coverage', 'open_task', 'ask_approval', 'report_file', 'business_signals'],
+        'permissions' => ['dashboard.view', 'inventory.view', 'sales.view', 'purchases.view', 'reports.view', 'workforce.assign', 'dashboard.view_forecasts', 'workforce.view', 'workforce.use_ai', 'reports.export'], 'needs' => ['sales'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'operations_analyst' => [
         'title' => ['Operations Analyst', 'محلل عمليات'], 'her' => 'محللة عمليات', 'name' => ['Maha', 'مها'], 'look' => 'w03',
@@ -25,8 +25,8 @@ return [
             ['Prepare the weekly state of operations', 'إعداد حالة العمليات الأسبوعية'],
         ],
         'goals' => [['What is held up is found early', 'اكتشاف التعطل مبكراً', 'found_early']],
-        'specialist' => 'statistics', 'skills' => ['coverage_and_sync', 'sales_analysis', 'data_quality', 'report_files'],
-        'permissions' => ['dashboard.view', 'sales.view', 'reports.view'], 'needs' => ['sales'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'specialist' => 'statistics', 'skills' => ['odoo_coverage', 'commerce', 'data_quality', 'report_file', 'business_signals'],
+        'permissions' => ['dashboard.view', 'sales.view', 'reports.view', 'admin.view_sync_health', 'reports.export'], 'needs' => ['sales'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'inventory_monitor' => [
         'title' => ['Inventory Monitor', 'مراقب المخزون'], 'name' => ['Saad', 'سعد'], 'look' => 'm04',
@@ -37,8 +37,8 @@ return [
             ['Point at negative and unlikely quantities', 'الإشارة إلى الكميات السالبة وغير المنطقية'],
         ],
         'goals' => [['Shortages are found before they happen', 'اكتشاف النقص قبل وقوعه', 'found_early']],
-        'specialist' => 'inventory', 'skills' => ['inventory_planning', 'abc_analysis', 'internal_notices'],
-        'permissions' => ['dashboard.view', 'inventory.view', 'products.view'], 'needs' => ['stock'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
+        'specialist' => 'inventory', 'skills' => ['stock_and_reorder', 'abc_classes', 'notify'],
+        'permissions' => ['dashboard.view', 'inventory.view', 'products.view', 'sales.view', 'workforce.view', 'workforce.use_ai'], 'needs' => ['stock'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
     ],
     'demand_analyst' => [
         'title' => ['Demand Analyst', 'محلل الطلب'], 'her' => 'محللة الطلب', 'name' => ['Lina', 'لينا'], 'look' => 'w02',
@@ -49,8 +49,8 @@ return [
             ['Compare forecasts with what was sold', 'مقارنة التوقعات بما بيع'],
         ],
         'goals' => [['Forecasts come close to what happened', 'قرب التوقعات مما حدث', 'forecast_error']],
-        'specialist' => 'forecasting', 'skills' => ['demand_forecast', 'abc_analysis', 'sales_analysis', 'report_files'],
-        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'sales.view', 'products.view'], 'needs' => ['sales'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'specialist' => 'forecasting', 'skills' => ['demand_forecast', 'abc_classes', 'commerce', 'report_file'],
+        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'sales.view', 'products.view', 'reports.view', 'reports.export'], 'needs' => ['sales'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'supply_monitor' => [
         'title' => ['Shipment and Supply Monitor', 'مراقب الشحن والتوريد'], 'name' => ['Waleed', 'وليد'], 'look' => 'm06',
@@ -61,7 +61,7 @@ return [
             ['Prepare a question a colleague can put to the supplier', 'إعداد سؤال يوجهه أحد الزملاء إلى المورد'],
         ],
         'goals' => [['Late deliveries are pointed at in time', 'التنبيه إلى التسليمات المتأخرة في وقتها', 'found_early']],
-        'specialist' => 'purchasing', 'skills' => ['supplier_monitoring', 'inventory_planning', 'internal_notices'],
-        'permissions' => ['dashboard.view', 'inventory.view', 'purchases.view'], 'needs' => ['stock', 'purchases'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
+        'specialist' => 'purchasing', 'skills' => ['supplier_performance', 'stock_and_reorder', 'notify'],
+        'permissions' => ['dashboard.view', 'inventory.view', 'purchases.view', 'reports.view', 'workforce.view', 'workforce.use_ai'], 'needs' => ['stock', 'purchases'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
     ],
 ];

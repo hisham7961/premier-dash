@@ -7,6 +7,7 @@ namespace App\Domain\Strategy\Chances;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
+use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -100,7 +101,7 @@ final readonly class StagesOfAnOpportunity
         $needs = ['law' => [Permissions::LEGAL_VIEW], 'law_stands' => [Permissions::LEGAL_VIEW], 'no_gaps' => [Permissions::LEGAL_VIEW, ...$version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]]] + array_fill_keys(self::OF_THE_PAPER, $version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]) + ['money' => [Permissions::STRATEGY_VIEW_FINANCE], 'nothing_left_out' => array_values(array_unique(array_merge([], ...array_map(static fn ($left): array => $left->needs, $who->exclusions()))))];
 
         return array_map(function (string $key, bool $isMet) use ($needs, $reader, $who): array {
-            $isWithheld = $reader !== null && ! $this->score->mayRead($reader, (int) $who->company->id, $needs[$key] ?? []);
+            $isWithheld = ! Needed::holds($reader, $needs[$key] ?? [], (int) $who->company->id);
 
             return ['key' => $key, 'said' => Said::of('strategy_chances.conditions.'.$key), 'is_met' => $isWithheld ? null : $isMet, 'withheld' => $isWithheld];
         }, array_keys($its), $its);

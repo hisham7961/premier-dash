@@ -7,13 +7,20 @@ namespace Tests\Architecture;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\Concerns\KeptInAnOffice;
 use App\Models\Scopes\EmployeeScope;
+use App\Models\Scopes\OnesOwnScope;
+use App\Models\WorkforceBudget;
+use App\Models\WorkforceCostShare;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceEmployee;
+use App\Models\WorkforceKnowledge;
+use App\Models\WorkforceKnowledgeRead;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceOrderNeed;
 use App\Models\WorkforcePerson;
+use App\Models\WorkforcePreference;
+use App\Models\WorkforcePublicKnowledge;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +40,9 @@ final class WorkforceBoundaryTest extends TestCase
 
     /** The office itself, and the employee, who may be of several: each has a way of its own to be found. */
     private const NAMED_OTHERWISE = ['workforce_offices', 'workforce_employees'];
+
+    /** What somebody said of themselves, for one office or for all of theirs: it names its person always and is found by nobody else. */
+    private const ONE_PERSONS = ['workforce_preferences'];
 
     /** Every module it may ever use. Which of them it does use is the row of `ModuleBoundaryTest`. */
     private const MAY_USE = ['Access', 'Ai', 'Analytics', 'Approvals', 'Budgeting', 'Business', 'Dashboards', 'Intelligence', 'Legal', 'Money', 'Navigation', 'Notifications', 'Quality', 'Reporting', 'Research', 'Strategy', 'Support', 'Workforce'];
@@ -55,7 +65,10 @@ final class WorkforceBoundaryTest extends TestCase
 
             $this->assertArrayHasKey($table, $models, $table.' has no model');
 
-            if (! in_array($table, self::NAMED_OTHERWISE, true)) {
+            if (in_array($table, self::ONE_PERSONS, true)) {
+                $this->assertFalse($columns['user_id'] ?? null, $table.' may hold a row of nobody');
+                $this->assertTrue($models[$table]::hasGlobalScope(OnesOwnScope::class), $table);
+            } elseif (! in_array($table, self::NAMED_OTHERWISE, true)) {
                 $this->assertFalse($columns['office_id'] ?? null, $table.' may hold a row of no office');
                 $this->assertContains(KeptInAnOffice::class, class_uses_recursive($models[$table]), $table);
             }
@@ -127,6 +140,17 @@ final class WorkforceBoundaryTest extends TestCase
         };
 
         foreach ([
+            'workforce_knowledge_authority_known' => WorkforceKnowledge::AUTHORITIES,
+            'workforce_knowledge_confidence_known' => WorkforceKnowledge::CONFIDENCES,
+            'workforce_knowledge_kind_known' => WorkforceKnowledge::KINDS,
+            'workforce_knowledge_layer_known' => WorkforceKnowledge::LAYERS,
+            'workforce_knowledge_reads_purpose_known' => WorkforceKnowledgeRead::PURPOSES,
+            'workforce_knowledge_state_known' => WorkforceKnowledge::STATES,
+            'workforce_knowledge_terms_kind_known' => WorkforceKnowledge::KINDS,
+            'workforce_knowledge_visibility_known' => WorkforceKnowledge::VISIBILITIES,
+            'workforce_preferences_kind_known' => WorkforcePreference::KINDS,
+            'workforce_public_knowledge_kind_known' => WorkforcePublicKnowledge::KINDS,
+            'workforce_public_knowledge_state_known' => WorkforcePublicKnowledge::STATES,
             'workforce_offices_state_known' => WorkforceOffice::STATES,
             'workforce_people_part_known' => WorkforcePerson::PARTS,
             'workforce_people_standing_known' => WorkforcePerson::STANDINGS,
@@ -138,6 +162,10 @@ final class WorkforceBoundaryTest extends TestCase
             'workforce_orders_risk_known' => WorkforceOrder::RISKS,
             'workforce_order_needs_kind_known' => WorkforceOrderNeed::KINDS,
             'workforce_orders_stage_known' => array_column(Stage::cases(), 'value'),
+            'workforce_budgets_scope_known' => WorkforceBudget::SCOPES,
+            'workforce_budgets_state_known' => WorkforceBudget::STATES,
+            'workforce_budgets_when_near_known' => WorkforceBudget::WHEN_NEAR,
+            'workforce_cost_shares_how_known' => WorkforceCostShare::WAYS,
         ] as $constraint => $words) {
             $this->assertEqualsCanonicalizing($words, $known($constraint), $constraint);
         }

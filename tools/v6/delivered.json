@@ -189,6 +189,66 @@
   ],
   "remaining": ""
  },
+ "S8.1": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Legal/Work/TaskBoard.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Http/Controllers/Api/V1/Workforce/Board/OfficeTasksController.php",
+  "tests": [
+   "the_tasks_of_every_center_stand_here_as_they_stand_there",
+   "a_task_of_the_law_given_to_an_employee_is_the_same_task_with_an_order_beside_it",
+   "every_older_list_says_that_an_employee_has_it_and_counts_it_as_held",
+   "work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade"
+  ],
+  "remaining": "The page of the board on the web and on the phone comes with the piece work"
+ },
+ "S8.3": {
+  "state": "partial",
+  "evidence": "backend/app/Models/WorkforceOrder.php backend/app/Domain/Workforce/Orders/OrderDraft.php backend/app/Http/Support/WorkforceOrderView.php",
+  "tests": [
+   "what_is_given_stands_on_the_one_board_with_everything_that_was_said",
+   "work_is_given_read_and_carried_through_over_the_wire",
+   "another_aim_is_a_new_version_and_what_runs_begins_again_with_it"
+  ],
+  "remaining": "The page of an order comes with the piece work. Results, evidence and reviews are filled by the pieces that make them"
+ },
+ "S8.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Orders/OrderMoves.php backend/app/Domain/Workforce/Orders/OrderBoard.php",
+  "tests": [
+   "every_move_happens_whole_or_not_at_all_for_every_kind_of_actor",
+   "an_end_is_left_only_by_a_person_who_opens_it_again",
+   "nothing_is_completed_without_the_result_that_passed",
+   "one_piece_of_work_comes_of_it_and_one_of_the_changes_stands"
+  ],
+  "remaining": ""
+ },
+ "S8.11": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Orders/OrderBoard.php",
+  "tests": [
+   "the_same_given_twice_is_one_piece_of_work_and_says_so",
+   "an_alert_is_taken_up_again_only_on_new_evidence",
+   "the_same_from_two_at_the_same_moment_is_one"
+  ],
+  "remaining": ""
+ },
+ "S16.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Access/AuthorityCeiling.php backend/app/Domain/Access/CompanyAuthority.php backend/app/Models/User.php",
+  "tests": [
+   "no_way_of_asking_finds_a_right_outside_the_list_with_anybody_and_what_is_on_it_is_held_as_before",
+   "one_inside_another_leaves_what_is_on_both_lists",
+   "work_done_for_nobody_asks_for_the_figures_the_list_opens_and_for_no_other"
+  ],
+  "remaining": "The rights of the person are cut to a list while work runs. The resolver over employee, task, tool, data and budget is not built. Only the ceiling of rights stands. The second half of the piece builds the rest on the ground of the workforce."
+ },
+ "S16.6": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Access/AuthorityCeiling.php backend/app/Domain/Approvals/ApprovalGate.php",
+  "tests": [
+   "an_approval_the_owner_gave_is_used_under_a_ceiling_that_holds_no_right_to_approve"
+  ],
+  "remaining": "Under a list without the right nobody can say yes, and what a person approved counts by their own rights. The closed list of acts is not built. Only the ceiling of rights stands. The second half of the piece builds the rest on the ground of the workforce."
+ },
  "S20.1": {
   "state": "tested",
   "evidence": "backend/resources/js/lib/workforce/sitemap.js backend/resources/js/components/SideNav.vue",

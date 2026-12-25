@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\DimensionPermissions;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\User;
+use Closure;
 use JsonSerializable;
 use LogicException;
 
@@ -99,7 +101,8 @@ final class AnalyticsQuery implements JsonSerializable
 
     /**
      * A declared panel, asked for a set of books and not for a reader, so it names nobody whose
-     * grants could be checked. What comes back is stored, and whoever hands it out checks then.
+     * grants could be checked. What comes back is stored, and whoever hands it out checks then. A
+     * ceiling is asked there as well, by the price that page or paper has put on it.
      *
      * Answered only inside `CompanyContext::runOver()`. Anywhere else a request with nobody signed
      * in would be a way round every permission in this class.
@@ -115,13 +118,14 @@ final class AnalyticsQuery implements JsonSerializable
             'dimensions' => $panel->dimensions,
             'grain' => $panel->grain,
             'limit' => $panel->limit,
-        ], null, $context->range);
+        ], null, $context->range, isPricedByItsCaller: true);
     }
 
     /**
      * A question asked for no reader, in unattended work, with everything a reader's own may hold.
      *
      * What comes of it says which permissions its reader has to hold ({@see MetricRegistry::permissionsBehind()}).
+     * Under a ceiling it may ask what somebody may who holds everything on its list, and nothing besides.
      *
      * @param  array<string, mixed>  $input  as for {@see self::fromArray()}
      */
@@ -148,8 +152,11 @@ final class AnalyticsQuery implements JsonSerializable
      * @param  array<string, mixed>  $input
      * @param  ?User  $user  null only from {@see self::forNobody()} and {@see self::panel()}
      */
-    private static function build(array $input, ?User $user, DateRange $range): self
+    private static function build(array $input, ?User $user, DateRange $range, bool $isPricedByItsCaller = false): self
     {
+        $ceiling = app(AuthorityCeiling::class);
+        $missing = static fn (string $permission): ?string => $isPricedByItsCaller ? null : $ceiling->missingForFigures($user, $permission);
+        $mayCutBy = static fn (string $dimension): bool => $isPricedByItsCaller || DimensionPermissions::isOpenTo($dimension, $user);
         $metrics = self::stringList($input['metrics'] ?? [], 'metrics');
         $dimensions = self::stringList($input['dimensions'] ?? [], 'dimensions');
         $grain = isset($input['grain']) && $input['grain'] !== null && $input['grain'] !== ''
@@ -182,7 +189,7 @@ final class AnalyticsQuery implements JsonSerializable
 
             $definition = MetricRegistry::get($id);
 
-            if ($user !== null && ($lacks = $user->missingForFiguresOf($definition->permission)) !== null) {
+            if (($lacks = $missing($definition->permission)) !== null) {
                 [$needs, $needsAr] = MissingPermission::said($lacks, $user);
 
                 throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'. {$needs}", 403, "لا تسمح صلاحياتك بالاطلاع على «{$definition->labelAr}». {$needsAr}");
@@ -196,7 +203,7 @@ final class AnalyticsQuery implements JsonSerializable
             foreach (self::componentsOf($definition) as $componentId) {
                 $component = MetricRegistry::get($componentId);
 
-                if ($user !== null && ($lacks = $user->missingForFiguresOf($component->permission)) !== null) {
+                if (($lacks = $missing($component->permission)) !== null) {
                     [$needs, $needsAr] = MissingPermission::said($lacks, $user);
 
                     throw new InvalidAnalyticsQuery(
@@ -232,7 +239,7 @@ final class AnalyticsQuery implements JsonSerializable
              * 403 and not 422: the question is well formed and is not theirs to ask, which is
              * the distinction `InvalidAnalyticsQuery` carries its own status for.
              */
-            if ($user !== null && ! DimensionPermissions::permitted($dimension, $user)) {
+            if (! $mayCutBy($dimension)) {
                 throw new InvalidAnalyticsQuery(
                     'dimensions',
                     "Your role does not open the grouping '{$dimension}'.",
@@ -296,7 +303,7 @@ final class AnalyticsQuery implements JsonSerializable
             }
         }
 
-        $filters = self::validateFilters($input['filters'] ?? [], $definitions, $user);
+        $filters = self::validateFilters($input['filters'] ?? [], $definitions, $mayCutBy);
 
         $tax = (string) ($input['tax'] ?? TaxPresentation::EXCLUDING);
 
@@ -512,9 +519,10 @@ final class AnalyticsQuery implements JsonSerializable
     /**
      * @param  mixed  $filters
      * @param  array<string, MetricDefinition>  $definitions
+     * @param  Closure(string): bool  $mayCutBy
      * @return array<string, list<scalar>>
      */
-    private static function validateFilters($filters, array $definitions, ?User $user): array
+    private static function validateFilters($filters, array $definitions, Closure $mayCutBy): array
     {
         if ($filters === null || $filters === []) {
             return [];
@@ -546,7 +554,7 @@ final class AnalyticsQuery implements JsonSerializable
              * the customer who bought that", and enough of those questions rebuild the book
              * from answers that never name a customer in the result at all.
              */
-            if ($user !== null && ! DimensionPermissions::permitted($dimension, $user)) {
+            if (! $mayCutBy($dimension)) {
                 throw new InvalidAnalyticsQuery(
                     'filters',
                     "Your role does not open the grouping '{$dimension}'.",

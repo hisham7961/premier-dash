@@ -6,10 +6,10 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | State | Rows |
 |---|---:|
-| planned | 258 |
-| partial | 34 |
+| planned | 252 |
+| partial | 38 |
 | implemented | 6 |
-| tested | 32 |
+| tested | 34 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **330** |
@@ -138,17 +138,17 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S8.1 | On the shared board: duties and actions of V4, chances, incidents, decisions and plans of V5 are the same tasks here, with their real state and link | planned |  |  |
+| S8.1 | On the shared board: duties and actions of V4, chances, incidents, decisions and plans of V5 are the same tasks here, with their real state and link | partial | backend/app/Domain/Legal/Work/TaskBoard.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Http/Controllers/Api/V1/Workforce/Board/OfficeTasksController.php<br>Tests: `the_tasks_of_every_center_stand_here_as_they_stand_there`, `a_task_of_the_law_given_to_an_employee_is_the_same_task_with_an_order_beside_it`, `every_older_list_says_that_an_employee_has_it_and_counts_it_as_held`, `work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade` | The page of the board on the web and on the phone comes with the piece work |
 | S8.2 | Work given to one person or employee, to a department or the Chief of Staff, to several, on a schedule, by an event, as a project, for approval or review, and begun by an employee within policy | planned |  |  |
-| S8.3 | An order holds number, parent, project, needs, scope, who asked and why, who does it and who answers for it, priority, due day in the zone, input and expected result, sources, skills, version, privacy, budget, evidence, state, attempts, versions, results, obstacles, review, milestones, outcome and trail | planned |  |  |
+| S8.3 | An order holds number, parent, project, needs, scope, who asked and why, who does it and who answers for it, priority, due day in the zone, input and expected result, sources, skills, version, privacy, budget, evidence, state, attempts, versions, results, obstacles, review, milestones, outcome and trail | partial | backend/app/Models/WorkforceOrder.php backend/app/Domain/Workforce/Orders/OrderDraft.php backend/app/Http/Support/WorkforceOrderView.php<br>Tests: `what_is_given_stands_on_the_one_board_with_everything_that_was_said`, `work_is_given_read_and_carried_through_over_the_wire`, `another_aim_is_a_new_version_and_what_runs_begins_again_with_it` | The page of an order comes with the piece work. Results, evidence and reviews are filled by the pieces that make them |
 | S8.4 | Task, run and call of a tool are three things; a task may have several bounded runs with their own cost and repeats that do not double | planned |  |  |
-| S8.5 | The states of the specification with checked moves, order of events, end states and reasons | planned |  |  |
+| S8.5 | The states of the specification with checked moves, order of events, end states and reasons | tested | backend/app/Domain/Workforce/Orders/OrderMoves.php backend/app/Domain/Workforce/Orders/OrderBoard.php<br>Tests: `every_move_happens_whole_or_not_at_all_for_every_kind_of_actor`, `an_end_is_left_only_by_a_person_who_opens_it_again`, `nothing_is_completed_without_the_result_that_passed`, `one_piece_of_work_comes_of_it_and_one_of_the_changes_stands` |  |
 | S8.6 | Finished means the expected result, its checks, evidence and review where needed; not an answer of a model, a code 200 or a picture | planned |  |  |
 | S8.7 | Progress is steps done of steps known; unknown is told as such, never as a percentage | planned |  |  |
 | S8.8 | Dependencies as a graph with circles refused, fanning out and joining, handing over, the shape of the result, rework, checkpoints, stale input, partial repeats, priority and conflicts | planned |  |  |
 | S8.9 | Events, child tasks, approvals, exports and costs happen once however often they are asked for | planned |  |  |
 | S8.10 | No endless recursion, circular delegation, rework or talk between employees, no hidden employee; ceilings for depth, children, tokens, time, pages | planned |  |  |
-| S8.11 | The same alert or task is not made again without significant new evidence | planned |  |  |
+| S8.11 | The same alert or task is not made again without significant new evidence | tested | backend/app/Domain/Workforce/Orders/OrderBoard.php<br>Tests: `the_same_given_twice_is_one_piece_of_work_and_says_so`, `an_alert_is_taken_up_again_only_on_new_evidence`, `the_same_from_two_at_the_same_moment_is_one` |  |
 | S8.12 | A natural request such as judging the launch of a hair care brand is understood, divided among market, product, suppliers, finance, law and marketing, cleared up where the basis is missing, reviewed by risk, joined into one result with sources and laid before a person | planned |  |  |
 | S8.13 | The board of V5 for deliberation and approval of law in V4; no second score or legal conclusion; pipeline, graph, timeline of runs, links and real results are shown | planned |  |  |
 
@@ -257,11 +257,11 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | S16.1 | Profiles of rights on the existing rights, policies and resolver: role, tool, company, activity, brand, purpose, class of data, budget, approval, days, reviewer, stop | planned |  |  |
-| S16.2 | A verdict is the narrowest of person, employee, task, tool, data, budget; deny first; unknown is denied; service and human identity apart; the scope of a run is short-lived and asked again | planned |  |  |
+| S16.2 | A verdict is the narrowest of person, employee, task, tool, data, budget; deny first; unknown is denied; service and human identity apart; the scope of a run is short-lived and asked again | partial | backend/app/Domain/Access/AuthorityCeiling.php backend/app/Domain/Access/CompanyAuthority.php backend/app/Models/User.php<br>Tests: `no_way_of_asking_finds_a_right_outside_the_list_with_anybody_and_what_is_on_it_is_held_as_before`, `one_inside_another_leaves_what_is_on_both_lists`, `work_done_for_nobody_asks_for_the_figures_the_list_opens_and_for_no_other` | The rights of the person are cut to a list while work runs. The resolver over employee, task, tool, data and budget is not built. Only the ceiling of rights stands. The second half of the piece builds the rest on the ground of the workforce. |
 | S16.3 | Four levels with what each may begin; the fourth leads and gets no more data, money or outward power | planned |  |  |
 | S16.4 | Level and rights to data are independent; narrow exceptions; sensitive tools are not given by design | planned |  |  |
 | S16.5 | A temporary grant names task, scope, purpose, acts, fields, end, reason and who gave it; it is taken back and asked for at each use | planned |  |  |
-| S16.6 | No employee approves, promotes itself, makes employees with wide access, changes rights, budget or policy, or hands on rights | planned |  |  |
+| S16.6 | No employee approves, promotes itself, makes employees with wide access, changes rights, budget or policy, or hands on rights | partial | backend/app/Domain/Access/AuthorityCeiling.php backend/app/Domain/Approvals/ApprovalGate.php<br>Tests: `an_approval_the_owner_gave_is_used_under_a_ceiling_that_holds_no_right_to_approve` | Under a list without the right nobody can say yes, and what a person approved counts by their own rights. The closed list of acts is not built. Only the ceiling of rights stands. The second half of the piece builds the rest on the ground of the workforce. |
 | S16.7 | One approval center over the existing store: appointments, grants, budgets, plans, law and finance, exports, qualified review, risks, requests for an outside act by a person | planned |  |  |
 | S16.8 | It shows data, version, reason, evidence, who, scope, cost, who must approve, end, state and trail; approval holds for exactly that content; who asks does not approve where that is required | planned |  |  |
 | S16.9 | Substance of law and strategy is approved where V4 and V5 do it; the workforce sends nothing, files nothing, signs nothing | planned |  |  |

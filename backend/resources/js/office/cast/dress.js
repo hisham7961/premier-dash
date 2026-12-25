@@ -10,7 +10,7 @@ export const ACCENTS = { teal: '#1b716c', white: '#f1f0ec', sky: '#a9c6e2', sand
 const DYED = 1 / 0.35; // the pictures hold the light and shade of dyed cloth around this mean
 
 export function cloth(being) {
-    const material = new MeshStandardMaterial({ side: DoubleSide, alphaTest: 0.42, metalness: 0, roughness: 1 });
+    const material = new MeshStandardMaterial({ side: DoubleSide, alphaTest: 0.42, alphaToCoverage: true, metalness: 0, roughness: 1 });
     const dye = { cloth: { value: new Color(CLOTHS.navy) }, accent: { value: new Color(ACCENTS.white) }, mask: { value: null }, part: { value: 1 } };
     material.name = `office-people-${being}`;
     material.userData.dye = dye;
@@ -24,7 +24,13 @@ export function cloth(being) {
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * dyeAccent * ${DYED.toFixed(4)}, dyeAt.g);
     diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.93));`)
             .replace('#include <roughnessmap_fragment>', 'bool inMouth = dyeAt.b < 0.06;\nfloat roughnessFactor = inMouth ? 1.0 : dyeAt.b;')
-            .replace('#include <opaque_fragment>', 'if (inMouth) outgoingLight *= 0.42;\ndiffuseColor.a = seenPart;\n#include <opaque_fragment>');
+            .replace('#include <opaque_fragment>', `if (inMouth) outgoingLight *= 0.42;
+#ifdef ALPHA_TO_COVERAGE
+    diffuseColor.a *= seenPart; // the edge of the hair is as soft as the picture has samples
+#else
+    diffuseColor.a = seenPart;
+#endif
+#include <opaque_fragment>`);
     };
     material.customProgramCacheKey = () => 'office-people';
     return material;

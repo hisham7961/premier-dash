@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Board;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\Permissions;
 use App\Models\StrategyDecision;
 use App\Models\User;
@@ -15,7 +16,9 @@ final class Holder
     public static function may(?User $person, StrategyDecision $decision): bool
     {
         return $person !== null && $person->is_active && ! $person->trashed()
-            && Packet::mayRead($person, (int) $decision->legal_entity_id, [Permissions::STRATEGY_VIEW, ...$decision->needs ?? []]);
+            && app(AuthorityCeiling::class)->ofTheirOwn(
+                static fn (): bool => Packet::mayRead($person, (int) $decision->legal_entity_id, [Permissions::STRATEGY_VIEW, ...$decision->needs ?? []]),
+            );
     }
 
     /**

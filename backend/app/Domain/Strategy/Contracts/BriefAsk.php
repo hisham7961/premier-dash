@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Contracts;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Models\User;
@@ -18,6 +19,12 @@ final readonly class BriefAsk
      * @param  bool  $wantsAll  whoever asks counts what it leaves out, so nothing is left out before
      */
     public function __construct(public Knowledge $who, public DateRange $days, public ?User $reader = null, public bool $wantsAll = false) {}
+
+    /** Whether it may name what not everybody may read. Work for nobody under a ceiling is told what somebody with its list is. */
+    public function isForWhoeverMayRead(): bool
+    {
+        return $this->reader === null && ! app(AuthorityCeiling::class)->stands();
+    }
 
     /** How many of one sort a part tells. */
     public function most(int $otherwise): int

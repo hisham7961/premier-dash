@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Figures;
 
 use App\Domain\Access\AuthorityInView;
-use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\DimensionPermissions;
 use App\Domain\Access\LegalEntityContext;
@@ -33,6 +32,7 @@ use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\Reorder\ReorderEngine;
 use App\Domain\Intelligence\Reorder\ReorderRecommendation;
 use App\Domain\Strategy\Center\CompaniesInReach;
+use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Ports\CompanyBooks;
 use App\Domain\Strategy\Ports\OwnBooksFigures;
@@ -329,8 +329,8 @@ final readonly class CompanyFigures
             return self::missing(Unavailable::NOT_PERMITTED, Said::of('strategy_core.closed.part_of_the_books'));
         }
 
-        foreach ($reader === null ? [] : $needs as $permission) {
-            if (! CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id)) {
+        foreach ($needs as $permission) {
+            if (! Needed::holds($reader, [$permission], (int) $company->id)) {
                 return Metric::missing(Unavailable::NOT_PERMITTED, ...MissingPermission::said($permission, $reader));
             }
         }
