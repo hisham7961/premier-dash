@@ -55,7 +55,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
     const errands = new Errands(crowd, (id) => people.get(id));
     const lit = { work: new Set(), meeting: new Set() }; // what was told to the stage
 
-    /** Screens and lamps where somebody works, light over the table where a meeting is held: only what changed is told. */
+    /** Screens and lamps where somebody works, light over the table once somebody of a meeting sits at it: only what changed is told. */
     const light = (what, now) => {
         const before = lit[what];
         if (now.size === before.size && [...now].every((id) => before.has(id))) return;
@@ -68,7 +68,8 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
         for (const { person: p } of people.values()) if (p.phase === 'rest' && p.goal?.kind === 'sit' && WORKS.has(p.figure.posture)) now.add(p.goal.seat.id);
         light('work', now);
     };
-    const lightMeetings = () => light('meeting', new Set(gatherings.filter((g) => world?.rooms.has(g.room)).map((g) => g.room)));
+    const sitsIn = (id, room) => { const p = people.get(id)?.person; return p?.phase === 'rest' && p.goal?.kind === 'sit' && p.goal.seat.room === room; };
+    const lightMeetings = () => light('meeting', new Set(gatherings.filter((g) => g.figures.some((id) => sitsIn(id, g.room))).map((g) => g.room)));
 
     const remove = (id) => {
         const one = people.get(id);
@@ -245,7 +246,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
                 if (due >= UNSEEN) { crowd.step(floor.id, due); late.set(floor.id, 0); } else late.set(floor.id, due);
             }
             errands.step();
-            if ((beat & 7) === 0) lightWork();
+            if ((beat & 7) === 0) { lightWork(); lightMeetings(); }
             showAll(whole);
             tellBusy();
         },

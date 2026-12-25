@@ -500,13 +500,19 @@ test('without movement nothing is brought, and it is not made up for later', asy
     assert.ok(o.m.places().get('d1').settled);
 });
 
-test('the light over a table burns for a meeting that was given, and only then', async () => {
+test('the light over a table burns once somebody of the meeting sits there, and until it is over', async () => {
     const layout = LAYOUTS.small();
     const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1']);
     const o = await open(layout, list);
-    assert.equal(o.told.meeting.size, 0);
     o.m.setGatherings([{ id: 'm1', room: 'r3', figures: ['d1', 'd2'] }]);
+    o.run(1);
+    assert.equal(o.told.meeting.size, 0, 'nobody is there yet');
+    const next = list.map((f, n) => ({ ...f, room: 'r3', seat: `r3.t1:${n + 1}`, posture: 'sits_in_meeting' }));
+    await o.figures(next);
+    assert.ok(o.until(next, 60) < 60);
+    o.run(0.5);
     assert.deepEqual([...o.told.meeting], ['r3']);
+    assert.equal(o.told.work.size, 0);
     o.m.setGatherings([]);
     assert.equal(o.told.meeting.size, 0);
     o.m.close();
