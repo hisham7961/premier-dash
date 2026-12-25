@@ -12,7 +12,6 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show NoteBox;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/words.dart' show countOf;
@@ -118,7 +117,7 @@ class _Health extends StatelessWidget {
             rows: [
               for (final one in rests)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 3,
@@ -173,7 +172,7 @@ class _Health extends StatelessWidget {
                 ),
             ],
           ),
-        QuietLine(opsSay(strings, 'tower.counted', {'when': momentOf(context, now['as_of'])})),
+        QuietLine(opsPhone(strings, 'countedAt', {'when': momentOf(context, now['as_of'])})),
       ],
     );
   }
@@ -277,15 +276,18 @@ class _Trouble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: NoteBox(
-      tone: Urgency.warning,
-      lines: [
-        it.says,
-        ?sinceSaid(context, it.since, asOf),
-        if (open == null && it.does.isNotEmpty && it.to == null) it.does,
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        WarnLine(it.says),
+        if (ageOf(Strings.of(context), it.since, asOf) case final age?) QuietLine(asALine(age)),
+        if (open != null)
+          LinkLine(it.does, open!)
+        else if (it.does.isNotEmpty && it.to == null)
+          ProseText(it.does, style: Theme.of(context).textTheme.bodyMedium),
       ],
-      action: open == null ? null : LinkLine(it.does, open!),
     ),
   );
 }

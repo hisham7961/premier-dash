@@ -283,7 +283,12 @@ class _Need extends StatelessWidget {
       chips: [it.mark],
       children: [
         if (it.why case final why?) WarnLine(why),
-        QuietLine(together(strings, [?it.who, ?sinceSaid(context, it.since, asOf)])),
+        QuietLine(
+          together(strings, [
+            ?it.who,
+            ?sinceSaid(context, it.since, asOf, isAfter: it.who != null),
+          ]),
+        ),
         if (open != null) LinkLine(opsPhone(strings, 'act.${it.act}'), open),
       ],
     );

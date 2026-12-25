@@ -79,7 +79,7 @@ List<String> needsNow(Json counts) => [
 List<String> readOut(List<String> needs) => [
   for (final key in needs)
     if (!needs.contains(_toldWith[key])) key,
-].take(5).toList();
+].take(8).toList();
 
 /// Numbers whose words are a thing that is counted, and bend with it.
 const _bends = {
@@ -137,12 +137,13 @@ String? ageOf(Strings strings, Object? since, Object? asOf) {
       : strings.plural('workforce.phone.ops.${unit}s', amount);
 }
 
-/// Since when, and how long that is.
-String? sinceSaid(BuildContext context, Object? since, Object? asOf) =>
+/// Since when, and how long that is. After other words where [isAfter].
+String? sinceSaid(BuildContext context, Object? since, Object? asOf, {bool isAfter = false}) =>
     switch (ageOf(Strings.of(context), since, asOf)) {
-      final age? => asALine(
-        opsPhone(Strings.of(context), 'since', {'age': age, 'when': momentOf(context, since)}),
-      ),
+      final age? => opsPhone(Strings.of(context), 'since', {
+        'age': isAfter ? age : asALine(age),
+        'when': momentOf(context, since),
+      }),
       null => null,
     };
 

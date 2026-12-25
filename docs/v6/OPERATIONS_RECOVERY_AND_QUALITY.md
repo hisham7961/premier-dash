@@ -95,5 +95,7 @@ platform holds numbers alone.
 A number of nought that is good news is left out and the block says so in words. Numbers are read again each minute while
 the page is looked at.
 
-What has no counterpart here: a client that is offline shows the last answer it had, and every answer carries `as_of` so
-that it can say how old it is.
+A phone without a connection shows the last answer it had of the tower, a list behind a number, the day, the schedules
+and the health, with the time it came and how long ago that is by the clock of the phone (`LastAnswers`,
+`mobile/lib/data/workforce/last_answers.dart`). It is kept in memory only, forgotten when somebody else signs in or the
+server refuses it, and no act is offered on it. The web keeps no answer: it says that it could not read.

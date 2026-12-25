@@ -115,9 +115,7 @@ class _Day extends StatelessWidget {
                 saidIn(strings, day['sentence']) ?? '',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              QuietLine(
-                opsSay(strings, 'tower.counted', {'when': momentOf(context, day['as_of'])}),
-              ),
+              QuietLine(opsPhone(strings, 'countedAt', {'when': momentOf(context, day['as_of'])})),
               QuietLine(
                 opsSay(strings, 'schedules.clock', {'clock': clockName(strings, day['clock'])}),
               ),

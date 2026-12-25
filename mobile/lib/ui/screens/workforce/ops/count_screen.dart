@@ -151,7 +151,7 @@ class _RowsState extends State<_Rows> {
                 QuietLine(strings.plural('workforce.phone.ops.list.end', rows.length)),
             ],
           ),
-          QuietLine(opsSay(strings, 'tower.counted', {'when': momentOf(context, meta['as_of'])})),
+          QuietLine(opsPhone(strings, 'countedAt', {'when': momentOf(context, meta['as_of'])})),
         ],
       );
     },

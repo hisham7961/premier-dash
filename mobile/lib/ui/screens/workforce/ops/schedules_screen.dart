@@ -89,6 +89,10 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
     },
   );
 
+  /// What stands over the rows of a card, in line with them.
+  static Widget _headed(Widget child) =>
+      Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: child);
+
   // ─── All of them ───
 
   bool get _mayAdd => listOfActs(mapOf(_told['meta'])).contains('add');
@@ -124,7 +128,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
       },
       none: (narrowed, {required isNarrowed}) =>
           isNarrowed ? t('noneOfThese') : '${t('none')} ${t('noneSays')}',
-      head: (rows, narrowed) => _Hours(_told, foot: _foot, ops: ops, add: _add),
+      head: (rows, narrowed) => _headed(_Hours(_told, foot: _foot, ops: ops, add: _add)),
       row: (one) => ScheduleRow(one, tap: tap),
     );
   }
@@ -254,10 +258,12 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
         ]),
       ],
       ask: (narrowed, page) async => told = await ops.heard(narrowed, page),
-      head: (rows, narrowed) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [OldNote(told), QuietLine(t('says'))],
+      head: (rows, narrowed) => _headed(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [OldNote(told), QuietLine(t('says'))],
+        ),
       ),
       none: (narrowed, {required isNarrowed}) =>
           isNarrowed ? t('noneOfThese') : '${t('none')} ${t('noneSays')}',
