@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Goals;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Forecast\DatedNumbers;
+use App\Domain\Intelligence\Forecast\ForecastMethod;
 use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -66,11 +67,13 @@ final readonly class GoalForecast
 
         $last = $length === 1 ? collect($outlook->projection->points)->firstWhere('bucket', $end->toDateString()) : null;
 
+        $method = ForecastMethod::named((string) $outlook->projection->method, $outlook->projection->methodVersion());
+
         return Metric::estimated(
             $currency === null ? $sum : Money::of($sum, $currency),
-            'Worked out from the months on record as if they went on the same way. It is no promise and not the target.',
-            ['months_read' => $outlook->history->count(), 'method' => $outlook->projection->method, 'lower' => isset($last['lower']) ? (string) $last['lower'] : null, 'upper' => isset($last['upper']) ? (string) $last['upper'] : null],
-            'محسوب من الأشهر المسجلة كأنها تمضي على حالها. ليس وعداً وليس الهدف.',
+            "Worked out from the months on record as if they went on the same way ({$method['en']}). It is no promise and not the target.",
+            ['months_read' => $outlook->history->count(), 'method' => $outlook->projection->method, 'method_version' => $outlook->projection->methodVersion(), 'lower' => isset($last['lower']) ? (string) $last['lower'] : null, 'upper' => isset($last['upper']) ? (string) $last['upper'] : null],
+            "محسوب من الأشهر المسجلة كأنها تمضي على حالها ({$method['ar']}). ليس وعداً وليس الهدف.",
         );
     }
 

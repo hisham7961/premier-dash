@@ -39,7 +39,7 @@ Each fact says how far it reaches: fact from an official source, stated by the p
 Numbers are read in Western and Arabic digits, with the separators of the place. What can be read in two ways is not read. A
 currency is taken only where the page names it: a sign shared by several currencies is none.
 
-Not read: PDF files of the web, prices in running text, pictures, sound and film, anything about persons.
+Not read for the center: PDF files of the web, prices in running text, pictures, sound and film, anything about persons.
 
 ## 3. Words for what is missing
 

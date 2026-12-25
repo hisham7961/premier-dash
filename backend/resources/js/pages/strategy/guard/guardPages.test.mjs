@@ -72,6 +72,15 @@ test('an incident says what speaks against it and what is not known, and that to
     view.close();
 });
 
+test('what a finding asks to be looked at opens in the part of the application it belongs to, narrowed to the same', async () => {
+    const view = await open('/strategy/incidents/7?entity=7');
+    const asked = fixture('guard-incidents-one').data.findings.map((one) => one.look_at?.where).find((where) => where?.route === '/statistics');
+    const links = view.all('a').map((one) => String(one.props.href));
+
+    assert.ok(links.some((link) => link.startsWith('/statistics?') && Object.entries(asked.query).every(([key, value]) => link.includes(`${key}=${value}`))), links.join(' '));
+    view.close();
+});
+
 test('the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason', async () => {
     const view = await open('/strategy/incidents/7?entity=7', { [`POST ${AT}/remedies/3/choose`]: { data: {} } });
     assert.match(view.text(), /Leave it as it is/);
@@ -165,6 +174,7 @@ test('forecasts under three are not judged, and one without a range says so', as
     const view = await open('/strategy/forecasts?entity=7');
     assert.match(view.text(), /Too few to say/);
     assert.match(view.text(), /No range: too few months to tell one/);
+    assert.match(view.text(), /Moving average, version 1/, 'a forecast names how it was worked out and the number of that way');
     view.close();
 
     const none = await open('/strategy/forecasts?entity=7', { [`${AT}/forecasts`]: { data: { figures: [], forecasts: [] } } });

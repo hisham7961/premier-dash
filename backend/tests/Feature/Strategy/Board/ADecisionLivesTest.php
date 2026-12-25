@@ -9,6 +9,8 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Approval\WhatIsApproved;
 use App\Domain\Strategy\Board\Criteria;
 use App\Domain\Strategy\Board\DecisionApproval;
+use App\Domain\Strategy\Center\Changes;
+use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Profile\Statement;
@@ -120,6 +122,24 @@ final class ADecisionLivesTest extends TestCase
         $this->act($given, 'begin')->assertUnprocessable()->assertJsonPath('problems', ['changed_since_it_was_approved']);
         $told = $this->callAs($this->insider, 'GET', $this->at("decisions/{$given->id}/changes"))->assertOk()->getContent();
         $this->assertStringContainsString('More shops', (string) $told);
+    }
+
+    #[Test]
+    public function a_decision_names_the_profile_it_rests_on_and_a_newer_one_has_it_opened_again(): void
+    {
+        $by = $this->known()->versionId;
+        $decision = $this->opened();
+        $this->answers($this->asked($decision))->assertOk();
+        $named = fn (): array => $this->unattended($this->ours, static fn (): array => StrategyDecisionVersion::query()->whateverItNeeds()->where('decision_id', $decision->id)->whereNotNull('session_id')->pluck('profile_version_id')->all());
+        $this->assertSame([$by], $named());
+
+        $this->unattended($this->ours, function (): void {
+            StrategyProfileVersion::make($this->ours, [Section::GOALS => [new Statement('goal:1', ['name' => 'Fewer shops'], Standing::OWNER_STATED, isPublic: false)]], $this->owner);
+            app(Changes::class)->tell($this->ours, new Change(Change::PROFILE, now()->toImmutable(), 'strategy_profile_versions', 1, [Section::GOALS]));
+        });
+
+        $this->assertSame('reopened', $this->decision($decision->id)->state);
+        $this->assertSame([$by], $named(), 'What was agreed keeps the number it was agreed by.');
     }
 
     #[Test]

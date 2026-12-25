@@ -119,3 +119,11 @@ test('StateBlock still distinguishes the three, and withholds the retry that can
     // "Try again" on a permission the reader has not been granted reads the refusal as a fault.
     assert.match(block, /v-if="retryable && \(state === 'error' \|\| state === 'offline'\)"/);
 });
+
+test('on a phone a cell of several parts goes on in a new line and never leaves its card', () => {
+    const phone = dataTable.slice(dataTable.indexOf('@media (max-width: 640px)'));
+
+    assert.match(phone, /\.table td:has\(> \* \+ \*\) \{\s*flex-wrap: wrap;/);
+    assert.match(phone, /\.table td :deep\(\.chip\) \{\s*white-space: normal;/);
+    assert.match(phone, /\.table td\.td--nowrap :deep\(small\) \{\s*white-space: normal;/);
+});

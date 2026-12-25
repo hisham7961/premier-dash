@@ -94,3 +94,48 @@ test('the document of the navigation names every page of the map at the address 
         if (SITEMAP[group].includes(key)) assert.equal(to, addressOf(key));
     }
 });
+
+/** Each group of the specification with what it names, in its words, and the pages that answer it. */
+const NAMED = {
+    'Overview': { group: 'overview', 'Control Tower': ['tower'], 'group portfolio': ['portfolio'], 'strategic health': ['health'], 'coverage': ['coverage'], 'executive briefing': ['briefing'] },
+    'Our Business & Brands': { group: 'business', 'strategic onboarding': ['onboarding'], 'business identity': ['knowledge'], 'knowledge': ['knowledge'], 'digital assets': ['assets'], 'brand/market profiles': ['brands'] },
+    'Market Intelligence': {
+        group: 'market', 'global research': ['research', 'finds'], 'expansion': ['expansion', 'gaps'], 'competitor directory': ['competitors'], 'comparisons': ['comparisons'], 'change history': ['changes'],
+        'market maps': ['markets'], 'digital presence/brand intelligence': ['presence', 'channels', 'reputation', 'brandScore'], 'watchlists': ['watchlists'],
+    },
+    'Opportunities & Strategy': {
+        group: 'opportunities', 'discovery pipeline': ['pipeline'], 'feasibility': ['papers'], 'partners': ['partners'], 'suppliers': ['partners'], 'strategic plans': ['plans', 'analyses'], 'objectives/OKRs': ['objectives'],
+        'initiatives': ['initiatives'], 'roadmap': ['initiatives', 'plans'],
+    },
+    'Business Autopilot': { group: 'autopilot', 'guardian detectors': ['guardians'], 'risk': ['incidents'], 'anomaly queue': ['incidents'], 'forecasts': ['forecasts'], 'remediation': ['remediation'], 'progress': ['remediation'] },
+    'Executive Management': {
+        group: 'executive', 'Strategic War Room': ['warRoom'], 'Decision Center': ['decisions'], 'AI Executive Office': ['office'], 'briefings': ['briefings'], 'decisions': ['decisions'], 'accountability': ['accountability'],
+    },
+    'AI & Administration': {
+        group: 'administration', 'one AI Strategic Workspace': ['workspace'], 'sources': ['sources'], 'research browser status': ['sources'], 'research budget/model usage': ['budget'], 'settings': ['settings'], 'permissions': ['settings'],
+    },
+};
+
+test('the one entry opens the control tower, and every page the specification names stands in its group', () => {
+    assert.equal(wayIntoStrategy(all), '/strategy');
+    assert.equal(EVERY_PAGE.find(({ to }) => to === '/strategy')?.id, 'strategy.tower');
+
+    const said = readFileSync(new URL('../../../../../docs/specifications/MASTER_V5.md', import.meta.url), 'utf8');
+    const asked = said.slice(said.indexOf('## 5. Unified UI'), said.indexOf('## 6. '));
+    const groups = [...asked.matchAll(/^- \*\*(.+?):\*\* (.+)\.$/gm)].map(([, group, names]) => [group, names.split(/, | and /)]);
+    assert.deepEqual(groups.map(([group]) => group), Object.keys(NAMED));
+
+    for (const [name, names] of groups) {
+        const { group, ...answered } = NAMED[name];
+        assert.deepEqual(names, Object.keys(answered), name);
+
+        for (const [what, keys] of Object.entries(answered)) {
+            for (const key of keys) assert.ok(EVERY_PAGE.some((page) => page.group === group && page.key === key), `${what}: ${key} in ${group}`);
+        }
+    }
+
+    // And the map promises no page that is not there.
+    for (const [group, keys] of Object.entries(SITEMAP)) {
+        for (const key of keys) assert.ok(EVERY_PAGE.some((page) => page.group === group && page.key === key), `${key} in ${group}`);
+    }
+});

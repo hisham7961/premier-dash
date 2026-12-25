@@ -110,6 +110,12 @@ final class Projection implements JsonSerializable
         );
     }
 
+    /** The number of the method it was worked out by. */
+    public function methodVersion(): ?string
+    {
+        return $this->method === null ? null : ForecastMethod::VERSIONS[$this->method];
+    }
+
     /**
      * Floor a non-negative metric's points at nought, reporting where that began.
      *
@@ -170,8 +176,9 @@ final class Projection implements JsonSerializable
             'method' => $this->method,
             'method_label' => $label['en'],
             'method_label_ar' => $label['ar'],
-            'methodology' => $methodology['en'],
-            'methodology_ar' => $methodology['ar'],
+            'method_version' => $this->methodVersion(),
+            'methodology' => "{$methodology['en']} Version {$this->methodVersion()} of this method.",
+            'methodology_ar' => "{$methodology['ar']} الإصدار {$this->methodVersion()} من هذه الطريقة.",
             'season' => $this->season,
             // Null on every continuous method, and not an empty object: there is no demand size
             // to report for a series that sells in every bucket, and a nought there would read

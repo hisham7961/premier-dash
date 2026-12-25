@@ -4,10 +4,11 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
-import '../../../../models/papers.dart' show Json, rowsOf;
+import '../../../../models/papers.dart' show Json, inLanguage, rowsOf;
 import '../../../../state/app_state.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
@@ -96,12 +97,18 @@ class ForecastsScreen extends StatelessWidget {
     );
   }
 
+  /// How it was worked out, with the number of that way.
+  static String? _method(BuildContext context, Json one) {
+    final said = mapOrNull(one['method_label']);
+    return said == null ? null : inLanguage(Strings.of(context), said['en'], said['ar']);
+  }
+
   Widget _ahead(BuildContext context, Json one) {
     final (low, high) = (mapOrNull(one['low']), mapOrNull(one['high']));
 
     return RowTile(
       title: figureName(context, one),
-      lines: [spanOf(context, one['days'])],
+      lines: [spanOf(context, one['days']), _method(context, one)],
       children: [
         FiguresOf(
           [(_t(context, 'expected'), one['expected'])],
@@ -137,7 +144,7 @@ class ForecastsScreen extends StatelessWidget {
         _ => StateChip(sentence(context, one['state_said']) ?? notKnown(context), Signal.none),
       },
     ],
-    lines: [spanOf(context, one['days']), sentence(context, one['waits_for'])],
+    lines: [spanOf(context, one['days']), _method(context, one), sentence(context, one['waits_for'])],
     children: [
       FiguresOf(
         [(_t(context, 'expected'), one['expected']), (_t(context, 'actual'), one['actual'])],

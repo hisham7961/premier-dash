@@ -195,7 +195,8 @@ final readonly class Outlooks
             $basis + ['months' => $outlook->history->count()], $limits, [Said::of('strategy_rivals.ahead.instead.article_changed'), Said::of('strategy_rivals.ahead.instead.season')],
             Confidence::of($outlook->history->count() >= 12 && bccomp((string) $error, '10', 4) <= 0 ? Confidence::MEDIUM : Confidence::LOW, Said::of('strategy_rivals.ahead.missed_by', ['error' => self::short($error)])),
             forecast: [
-                'method' => $outlook->projection->method, 'method_label' => ForecastMethod::label((string) $outlook->projection->method), 'grain' => 'month', 'horizon' => self::MONTHS_AHEAD,
+                'method' => $outlook->projection->method, 'method_version' => $outlook->projection->methodVersion(),
+                'method_label' => ForecastMethod::named((string) $outlook->projection->method, $outlook->projection->methodVersion()), 'grain' => 'month', 'horizon' => self::MONTHS_AHEAD,
                 'sample' => $outlook->history->count(), 'accuracy' => $told['projection']['accuracy'], 'points' => $points, 'history' => $told['history'], 'left_out' => $told['left_out'],
             ],
             from: $points[0]['bucket'], to: CarbonImmutable::parse($last['bucket'])->endOfMonth()->toDateString(),

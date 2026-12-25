@@ -640,6 +640,7 @@ void main() {
       final screen = await _open(tester, 'strategy.forecasts');
 
       expect(screen.lines, contains('No range: too few months to tell one'));
+      expect(screen.says('Moving average, version 1'), isTrue);
       expect(screen.lines, contains('Within the range'));
       expect(screen.says('Off on average: Too few to say'), isTrue);
       expect(screen.says('Off on average: 8.4%'), isTrue);
