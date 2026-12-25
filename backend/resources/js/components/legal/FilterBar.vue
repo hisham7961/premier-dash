@@ -58,7 +58,10 @@ const { t, locale } = useI18n();
     border-radius: 999px;
 }
 @media (max-width: 480px) {
-    .filters__row { grid-template-columns: 1fr; }
+    /* Two beside one another, so that the list begins on the first screen. Of an odd number the first
+       takes a line of its own, and so does each where the phone is too narrow for two. */
+    .filters__row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px 12px; }
     .filters__row > :first-child { grid-column: auto; }
+    .filters__row > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 }
 </style>

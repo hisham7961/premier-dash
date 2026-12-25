@@ -7,7 +7,7 @@
  * emits the field and lets the page re-query.
  *
  * Columns are declared by the page as
- *   { key, label, sortable, align, width, mono, numeric, sentence, prose }
+ *   { key, label, sortable, align, width, mono, numeric, sentence, prose, pick, nothing }
  *
  * `numeric` says a column holds figures: it right-aligns, stops the cell wrapping, and
  * gives it lining digits through `.num`. `.num` also forces the run left to right, which is
@@ -16,6 +16,11 @@
  * reader got the words in the wrong order with the figure at the wrong end. A numeric column
  * whose cells are sentences declares `sentence: true` and takes the digits without the
  * direction.
+ *
+ * `pick` is the column of boxes that choose rows: on a phone the box stands in the corner of the card.
+ * `nothing` says of a row that the column does not apply to it or was left empty, `(row) => boolean`:
+ * its card on a phone leaves the line out. What is not known is not nothing, and stays.
+ *
  * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
  * plain text.
  */
@@ -176,7 +181,8 @@ function ariaSort(column) {
                                 'td--nowrap': column.nowrap || column.numeric,
                                 'td--prose': column.prose,
                                 'td--primary': column.key === primaryKey,
-                                'td--nothing': addsUp?.(row) && row[column.key] == null,
+                                'td--pick': column.pick,
+                                'td--nothing': (addsUp?.(row) && row[column.key] == null) || column.nothing?.(row),
                             },
                         ]"
                     >
@@ -471,6 +477,11 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     .table td.td--primary::before {
         content: none;
     }
+    .table tr:has(> .td--pick) { position: relative; }
+    .table td.td--pick { position: absolute; inset-block-start: 8px; inset-inline-end: 12px; }
+    .table td.td--pick::before { content: none; }
+    .table td.td--pick > :deep(input) { width: 24px; height: 24px; }
+    .table tr:has(> .td--pick) > .td--primary { padding-inline-end: 40px; }
     /* A total under some of the columns: on its card, a heading of one of the others names nothing. */
     .table td.td--nothing:not(.td--primary) {
         display: none;

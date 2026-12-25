@@ -158,12 +158,17 @@ const words = computed(() => {
 }
 .view__words { min-width: 0; overflow-wrap: anywhere; }
 .view__caret { flex: none; color: var(--text-muted); }
-@media (max-width: 599px) {
-    .view__company, .view__shown { flex-basis: 100%; max-width: none; }
-}
 /* Too narrow for all of it in one line, so the acts stand in a line of their own. */
 @media (max-width: 1259px) {
     .view__acts { flex-basis: 100%; margin-block-start: 0; }
+}
+/* On a phone the company has a line of its own only where the page can be narrowed: what a page is for
+   is to stand on the first screen, and not below three lines of what it is about. */
+@media (max-width: 599px) {
+    .view { align-items: flex-end; gap: 8px 10px; padding-block-start: 12px; }
+    .view__company, .view__shown { flex: 1 1 0; min-width: 160px; max-width: none; }
+    .view__company:has(+ .view__shown) { flex-basis: 100%; }
+    .view__acts { flex: 0 1 auto; gap: 8px; }
 }
 @media (min-width: 900px) {
     .view { padding: 20px 32px 0; }
