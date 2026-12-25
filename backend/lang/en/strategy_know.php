@@ -128,7 +128,8 @@ return [
     'card' => [
         'title' => 'What we know about the company',
         'not_written' => 'The profile of the company is not written yet.',
-        'conflicts' => 'Statements that disagree and need a decision: :count',
+        'not_written_waits' => 'The profile of the company is not written yet. Waiting for confirmation: :waits',
+        'conflicts' => 'Statements that disagree and need a decision: :count. Waiting for confirmation: :waits',
         'stands' => 'Parts written: :there of :of. Waiting for confirmation: :waits',
         'completeness' => 'Completeness of the profile (%)',
     ],
