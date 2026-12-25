@@ -22,6 +22,7 @@ import RunsBefore from '../../../components/workforce/work/RunsBefore.vue';
 import SaidPart from '../../../components/workforce/work/SaidPart.vue';
 import StandsNow from '../../../components/workforce/work/StandsNow.vue';
 import StopDialog from '../../../components/workforce/shared/StopDialog.vue';
+import WorkQuality from '../../../components/workforce/shared/WorkQuality.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -67,6 +68,7 @@ useWhileUnderWay(() => isMoving(order.value), () => record.load());
           <WorkforceRegion v-if="now.results.length > 0 || order.who?.being === 'ai'" :title="word('results')" :is-empty="() => now.results.length === 0" :empty="word('noResults')" :withheld="now.withheld > 0">
             <ul class="work__rows"><ResultRow v-for="one in now.results" :key="one.id" :result="one" own /></ul>
           </WorkforceRegion>
+          <WorkQuality v-if="now.results.length > 0 && !order.is_closed_to_you" :order="order.id" @changed="record.load()" />
           <WorkforceRegion v-if="run || !byHand" :title="word('steps')" :is-empty="() => (run?.steps.length ?? 0) === 0" :empty="word('stepsNone')"><RunSteps :steps="run.steps" /></WorkforceRegion>
           <FoldedPart v-if="former.length > 0" :label="isolateFigures(tn('workforce.work.order.before', former.length))"><RunsBefore :runs="former" /></FoldedPart>
           <WorkforceRegion v-if="belongs" :title="word('around')"><AroundPart :order="order" /></WorkforceRegion>

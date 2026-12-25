@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Workforce\Skills\Ability;
+use App\Domain\Workforce\Skills\AnswersASkill;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
@@ -197,7 +198,9 @@ final class EverySkillInEveryOfficeTest extends TestCase
     #[Test]
     public function what_belongs_to_another_part_says_that_it_waits_for_it(): void
     {
-        foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null) as $key => $skill) {
+        $joined = array_map(static fn (AnswersASkill $one): string => $one->key(), iterator_to_array(app()->tagged(AnswersASkill::class), false));
+
+        foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null && ! in_array($one->definition()->key, $joined, true)) as $key => $skill) {
             $result = $this->use($this->oursOffice, $key, self::somethingFor($key));
 
             // Those whose part has come. What each answers is held by the tests of that part.
