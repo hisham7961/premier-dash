@@ -10,7 +10,7 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 |---|---|
 | The design, the contracts between the pieces, the tables, the threats | `docs/v6/ARCHITECTURE_AND_REUSE.md` |
 | Every requirement as a row, its piece, its state and evidence | `tools/v6/requirements.txt`, `tools/v6/delivered.json`, `python3 tools/v6/matrix.py`, `docs/v6/REQUIREMENT_COMPLETION_MATRIX.md` |
-| Rules for whoever builds, one brief a piece, what is there already | `docs/v6/handoff/RULES.md`, `docs/v6/handoff/briefs/`, `docs/v6/handoff/reuse/README.md`, `docs/v5/handoff/reuse/` |
+| Rules for whoever builds, what stands and how it is called, one brief a piece, what V1 to V5 have already | `docs/v6/handoff/RULES.md`, `docs/v6/handoff/STANDS.md`, `docs/v6/handoff/briefs/`, `docs/v6/handoff/reuse/README.md`, `docs/v5/handoff/reuse/` |
 | How several engineers are led side by side | `tools/v6/lead/` (scripts of the lead), `tools/v4/lead/` (work trees, taking in, checks, sending) |
 | The office engine | `docs/v6/OFFICE_VISUAL_DIRECTION.md` (the approved look), `backend/resources/js/office/README.md`, `node tools/office/look.mjs` |
 | What the owner has to decide later | `docs/v6/OWNER_DECISIONS.md` |

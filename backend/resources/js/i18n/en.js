@@ -15406,6 +15406,18 @@ export default {
                         changed: 'Part, title or place of a colleague changed',
                         left: 'Colleague left the office',
                     },
+                    layout: {
+                        changed: 'Layout of the office changed',
+                    },
+                    seat: {
+                        put: 'Desk given or released by hand',
+                        exchanged: 'Two desks exchanged',
+                    },
+                    room_set: {
+                        kept: 'Room kept to use it again',
+                        changed: 'Kept room renamed',
+                        removed: 'Kept room removed',
+                    },
                 },
                 strategy: {
                     decision: {

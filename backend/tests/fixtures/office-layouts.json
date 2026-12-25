@@ -1,0 +1,613 @@
+{
+    "_": "One law, two hands: what can be built in an office. Each case is the layout with some of it set or dropped; LayoutRules in PHP and problemsOfLayout in the engine both have to say exactly these lines.",
+    "layout": {
+        "house": {
+            "lantern": "lantern_6",
+            "width": 21.4,
+            "side": 6.4,
+            "depth": 15.9
+        },
+        "next": {
+            "room": 4,
+            "floor": 2
+        },
+        "floors": [
+            {
+                "id": "f1",
+                "width": 21.4,
+                "depth": 15.9,
+                "cut": 2,
+                "rooms": [
+                    {
+                        "set": "dept_2",
+                        "for": "department",
+                        "department": 1,
+                        "id": "r2",
+                        "kind": "open",
+                        "x": 0,
+                        "z": 0,
+                        "w": 9.45,
+                        "d": 5,
+                        "trade": "finance",
+                        "walls": {
+                            "n": "solid",
+                            "e": "glass",
+                            "s": "glass",
+                            "w": "glass"
+                        },
+                        "doors": [
+                            {
+                                "side": "s",
+                                "at": 8.7,
+                                "width": 1
+                            }
+                        ],
+                        "pieces": [
+                            {
+                                "id": "r2.k1",
+                                "kind": "ledger_shelf",
+                                "x": 2.95,
+                                "z": 0.2
+                            },
+                            {
+                                "x": 5.28,
+                                "id": "r2.h1",
+                                "kind": "picture",
+                                "z": 0.09
+                            },
+                            {
+                                "id": "r2.d1",
+                                "kind": "desk",
+                                "x": 3.77,
+                                "z": 2.05
+                            },
+                            {
+                                "id": "r2.d2",
+                                "kind": "desk",
+                                "x": 5.68,
+                                "z": 2.05
+                            },
+                            {
+                                "id": "r2.p1",
+                                "kind": "plant_tall",
+                                "x": 8.85,
+                                "z": 0.55
+                            },
+                            {
+                                "id": "r2.p2",
+                                "kind": "plant_tall",
+                                "x": 0.6,
+                                "z": 4.4
+                            },
+                            {
+                                "id": "r2.g1",
+                                "kind": "planter",
+                                "x": 4.93,
+                                "z": 4.7
+                            }
+                        ],
+                        "finish": "oak",
+                        "tint": "navy",
+                        "slot": "back"
+                    },
+                    {
+                        "set": "dept_1",
+                        "for": "department",
+                        "department": 2,
+                        "id": "r3",
+                        "kind": "open",
+                        "x": 11.95,
+                        "z": 0,
+                        "w": 9.45,
+                        "d": 5,
+                        "trade": "marketing",
+                        "walls": {
+                            "w": "glass",
+                            "e": "glass",
+                            "n": "solid",
+                            "s": "glass"
+                        },
+                        "doors": [
+                            {
+                                "side": "s",
+                                "at": 0.75,
+                                "width": 1
+                            }
+                        ],
+                        "pieces": [
+                            {
+                                "id": "r3.k1",
+                                "kind": "bookshelf",
+                                "x": 18.58,
+                                "z": 0.2
+                            },
+                            {
+                                "id": "r3.d1",
+                                "kind": "desk",
+                                "x": 16.67,
+                                "z": 2.05
+                            },
+                            {
+                                "id": "r3.p1",
+                                "kind": "plant_tall",
+                                "x": 12.6,
+                                "z": 0.55
+                            },
+                            {
+                                "id": "r3.a1",
+                                "kind": "armchair",
+                                "x": 20.6,
+                                "z": 4.15,
+                                "turn": 150
+                            }
+                        ],
+                        "finish": "oak",
+                        "tint": "sand",
+                        "slot": "back"
+                    },
+                    {
+                        "set": "reception",
+                        "for": "welcome",
+                        "id": "r1",
+                        "kind": "reception",
+                        "x": 15,
+                        "z": 10,
+                        "w": 6.4,
+                        "d": 5.9,
+                        "walls": {
+                            "n": "solid",
+                            "e": "glass",
+                            "s": "glass",
+                            "w": "open"
+                        },
+                        "doors": [],
+                        "pieces": [
+                            {
+                                "x": 16.5,
+                                "id": "r1.w1",
+                                "kind": "green_wall",
+                                "z": 10.16
+                            },
+                            {
+                                "x": 17.95,
+                                "id": "r1.l1",
+                                "kind": "wall_lamp",
+                                "z": 10.14
+                            },
+                            {
+                                "x": 19,
+                                "id": "r1.h1",
+                                "kind": "picture",
+                                "z": 10.09
+                            },
+                            {
+                                "id": "r1.d1",
+                                "kind": "reception_desk",
+                                "x": 16,
+                                "z": 12.5,
+                                "turn": 270
+                            },
+                            {
+                                "id": "r1.s1",
+                                "kind": "sofa",
+                                "x": 18.85,
+                                "z": 10.62
+                            },
+                            {
+                                "id": "r1.g1",
+                                "kind": "rug_large",
+                                "x": 19.15,
+                                "z": 12.35
+                            },
+                            {
+                                "id": "r1.t1",
+                                "kind": "low_table_round",
+                                "x": 18.85,
+                                "z": 11.95
+                            },
+                            {
+                                "id": "r1.a1",
+                                "kind": "armchair",
+                                "x": 19.6,
+                                "z": 13.2,
+                                "turn": 200
+                            },
+                            {
+                                "id": "r1.a2",
+                                "kind": "armchair",
+                                "x": 18.1,
+                                "z": 13.2,
+                                "turn": 160
+                            },
+                            {
+                                "id": "r1.f1",
+                                "kind": "floor_lamp",
+                                "x": 20.45,
+                                "z": 10.45
+                            },
+                            {
+                                "id": "r1.p1",
+                                "kind": "plant_tall",
+                                "x": 19.65,
+                                "z": 14.95
+                            },
+                            {
+                                "id": "r1.g2",
+                                "kind": "planter",
+                                "x": 16.6,
+                                "z": 15.58
+                            },
+                            {
+                                "id": "r1.g3",
+                                "kind": "planter",
+                                "x": 18.5,
+                                "z": 15.58
+                            }
+                        ],
+                        "finish": "stone",
+                        "tint": "sand",
+                        "slot": "right"
+                    },
+                    {
+                        "set": "lantern_6",
+                        "for": "meeting",
+                        "id": "f1.m",
+                        "kind": "meeting",
+                        "x": 7.9,
+                        "z": 6.5,
+                        "w": 5.6,
+                        "d": 5,
+                        "cut": 1.45,
+                        "walls": {
+                            "n": "solid",
+                            "e": "glass",
+                            "s": "glass",
+                            "w": "glass"
+                        },
+                        "doors": [
+                            {
+                                "side": "s",
+                                "at": 2.8,
+                                "width": 1.2
+                            }
+                        ],
+                        "pieces": [
+                            {
+                                "id": "f1.m.g1",
+                                "kind": "rug_large",
+                                "x": 10.7,
+                                "z": 9
+                            },
+                            {
+                                "id": "f1.m.t1",
+                                "kind": "table_round_6",
+                                "x": 10.7,
+                                "z": 9
+                            },
+                            {
+                                "x": 10.7,
+                                "id": "f1.m.s1",
+                                "kind": "wall_screen",
+                                "z": 6.6
+                            },
+                            {
+                                "x": 9.42,
+                                "id": "f1.m.l1",
+                                "kind": "wall_lamp",
+                                "z": 6.64
+                            },
+                            {
+                                "x": 11.98,
+                                "id": "f1.m.l2",
+                                "kind": "wall_lamp",
+                                "z": 6.64
+                            }
+                        ],
+                        "finish": "carpet_sand",
+                        "tint": "sand",
+                        "slot": "heart"
+                    }
+                ],
+                "pieces": [
+                    {
+                        "id": "f1.g11",
+                        "kind": "plant_tall",
+                        "x": 8.32,
+                        "z": 6.92
+                    },
+                    {
+                        "id": "f1.g13",
+                        "kind": "plant_tall",
+                        "x": 8.32,
+                        "z": 11.08
+                    },
+                    {
+                        "id": "f1.g31",
+                        "kind": "plant_tall",
+                        "x": 13.08,
+                        "z": 6.92
+                    },
+                    {
+                        "id": "f1.g33",
+                        "kind": "plant_tall",
+                        "x": 13.08,
+                        "z": 11.08
+                    },
+                    {
+                        "id": "f1.lift",
+                        "kind": "lift",
+                        "x": 10.7,
+                        "z": 0.95
+                    },
+                    {
+                        "id": "f1.in",
+                        "kind": "entrance",
+                        "x": 10.7,
+                        "z": 15.8,
+                        "turn": 180
+                    },
+                    {
+                        "id": "f1.p1",
+                        "kind": "plant_tall",
+                        "x": 8.15,
+                        "z": 15.3
+                    },
+                    {
+                        "id": "f1.p3",
+                        "kind": "plant_tall",
+                        "x": 13.25,
+                        "z": 15.3
+                    }
+                ]
+            }
+        ]
+    },
+    "cases": [
+        {
+            "name": "as the office lays it",
+            "lines": [],
+            "codes": []
+        },
+        {
+            "name": "a kind nobody drew",
+            "set": {
+                "floors.0.rooms.0.pieces.0.kind": "throne"
+            },
+            "lines": [
+                "piece r2.k1: kind throne"
+            ],
+            "codes": [
+                "kind_not_known"
+            ]
+        },
+        {
+            "name": "a piece outside its room",
+            "set": {
+                "floors.0.rooms.0.pieces.4.z": 7
+            },
+            "lines": [
+                "piece r2.p1: through a wall",
+                "pieces r2.p1 and f1.g11: one on the other"
+            ],
+            "codes": [
+                "through_a_wall",
+                "one_on_the_other"
+            ]
+        },
+        {
+            "name": "a room outside its floor",
+            "set": {
+                "floors.0.rooms.1.x": 14
+            },
+            "lines": [
+                "room r3: outside its floor",
+                "piece r3.p1: through a wall"
+            ],
+            "codes": [
+                "outside_its_floor",
+                "through_a_wall"
+            ]
+        },
+        {
+            "name": "one desk on the other",
+            "set": {
+                "floors.0.rooms.0.pieces.3.x": 3.9
+            },
+            "lines": [
+                "pieces r2.d1 and r2.d2: one on the other"
+            ],
+            "codes": [
+                "one_on_the_other"
+            ]
+        },
+        {
+            "name": "one room over the other",
+            "set": {
+                "floors.0.rooms.3.z": 4
+            },
+            "lines": [
+                "rooms f1.m and r2: one on the other",
+                "rooms f1.m and r3: one on the other",
+                "piece f1.m.g1: through a wall",
+                "piece f1.m.g1: through a cut corner",
+                "piece f1.m.t1: through a wall",
+                "piece f1.m.t1: through a cut corner"
+            ],
+            "codes": [
+                "one_on_the_other",
+                "through_a_wall",
+                "through_a_cut_corner"
+            ]
+        },
+        {
+            "name": "a door beside its wall",
+            "set": {
+                "floors.0.rooms.1.doors.0.at": 9.4
+            },
+            "lines": [
+                "room r3: a door beside its wall"
+            ],
+            "codes": [
+                "door_beside_its_wall"
+            ]
+        },
+        {
+            "name": "a door nobody passes",
+            "set": {
+                "floors.0.rooms.1.doors.0.width": 0.6
+            },
+            "lines": [
+                "room r3: a door nobody fits through"
+            ],
+            "codes": [
+                "door_too_narrow"
+            ]
+        },
+        {
+            "name": "a room without a door",
+            "set": {
+                "floors.0.rooms.1.doors": []
+            },
+            "lines": [
+                "room r3: no way in"
+            ],
+            "codes": [
+                "no_way_in"
+            ]
+        },
+        {
+            "name": "a corner cut too deep",
+            "set": {
+                "floors.0.cut": 5
+            },
+            "lines": [
+                "floor f1: a cut of 5",
+                "piece r2.k1: through a cut corner",
+                "piece r2.h1: through a cut corner",
+                "piece r2.d1: through a cut corner",
+                "piece r2.p2: through a cut corner",
+                "piece r3.k1: through a cut corner",
+                "piece r3.a1: through a cut corner",
+                "piece r1.g1: through a cut corner",
+                "piece r1.a1: through a cut corner",
+                "piece r1.p1: through a cut corner",
+                "piece r1.g2: through a cut corner",
+                "piece r1.g3: through a cut corner"
+            ],
+            "codes": [
+                "cut_not_possible",
+                "through_a_cut_corner"
+            ]
+        },
+        {
+            "name": "a desk in the wall",
+            "set": {
+                "floors.0.rooms.0.pieces.2.x": 0.7
+            },
+            "lines": [
+                "piece r2.d1: through a wall",
+                "piece r2.d1: through a cut corner"
+            ],
+            "codes": [
+                "through_a_wall",
+                "through_a_cut_corner"
+            ]
+        },
+        {
+            "name": "an armchair in the cut corner",
+            "set": {
+                "floors.0.pieces.7.x": 0.6,
+                "floors.0.pieces.7.z": 15.4
+            },
+            "lines": [
+                "piece f1.p3: through a cut corner"
+            ],
+            "codes": [
+                "through_a_cut_corner"
+            ]
+        },
+        {
+            "name": "no room to sit",
+            "set": {
+                "floors.0.rooms.0.pieces.2.z": 0.75,
+                "floors.0.rooms.0.pieces.2.turn": 180,
+                "floors.0.rooms.0.pieces.0.x": 7.5
+            },
+            "lines": [],
+            "codes": []
+        },
+        {
+            "name": "a door that is blocked",
+            "set": {
+                "floors.0.rooms.1.pieces.2": {
+                    "id": "r3.p1",
+                    "kind": "plant_tall",
+                    "x": 12.7,
+                    "z": 4.5
+                }
+            },
+            "lines": [
+                "seat r3.d1:1: no way to it from the entrance or the lift",
+                "seat r3.a1:1: no way to it from the entrance or the lift"
+            ],
+            "codes": [
+                "no_way_to_it"
+            ]
+        },
+        {
+            "name": "two of one key",
+            "set": {
+                "floors.0.rooms.1.pieces.1.id": "r2.d1"
+            },
+            "lines": [
+                "piece r2.d1: twice"
+            ],
+            "codes": [
+                "twice"
+            ]
+        },
+        {
+            "name": "two rooms of one key",
+            "set": {
+                "floors.0.rooms.1.id": "r2"
+            },
+            "lines": [
+                "room r2: twice"
+            ],
+            "codes": [
+                "twice"
+            ]
+        },
+        {
+            "name": "a second floor without a lift",
+            "set": {
+                "floors.1": {
+                    "id": "f2",
+                    "width": 21.4,
+                    "depth": 15.9,
+                    "rooms": [],
+                    "pieces": []
+                }
+            },
+            "lines": [
+                "floor f2: no lift"
+            ],
+            "codes": [
+                "no_lift"
+            ]
+        },
+        {
+            "name": "a house nobody can enter",
+            "drop": [
+                "floors.0.pieces.5",
+                "floors.0.pieces.4"
+            ],
+            "lines": [
+                "no entrance and no lift on the ground floor"
+            ],
+            "codes": [
+                "no_entrance"
+            ]
+        }
+    ]
+}
