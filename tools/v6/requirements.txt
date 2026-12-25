@@ -99,17 +99,17 @@ S7.11 | skills | Research goes through the sources and budget of V4 and V5; no o
 S7.12 | skills | A change of a skill is a version, tested by contract and reviewed for risk before it is on; definitions are shared, results are not
 
 ## Orchestration (section 8)
-S8.1 | work | On the shared board: duties and actions of V4, chances, incidents, decisions and plans of V5 are the same tasks here, with their real state and link
+S8.1 | board | On the shared board: duties and actions of V4, chances, incidents, decisions and plans of V5 are the same tasks here, with their real state and link
 S8.2 | chief | Work given to one person or employee, to a department or the Chief of Staff, to several, on a schedule, by an event, as a project, for approval or review, and begun by an employee within policy
-S8.3 | base | An order holds number, parent, project, needs, scope, who asked and why, who does it and who answers for it, priority, due day in the zone, input and expected result, sources, skills, version, privacy, budget, evidence, state, attempts, versions, results, obstacles, review, milestones, outcome and trail
+S8.3 | board | An order holds number, parent, project, needs, scope, who asked and why, who does it and who answers for it, priority, due day in the zone, input and expected result, sources, skills, version, privacy, budget, evidence, state, attempts, versions, results, obstacles, review, milestones, outcome and trail
 S8.4 | work | Task, run and call of a tool are three things; a task may have several bounded runs with their own cost and repeats that do not double
-S8.5 | base | The states of the specification with checked moves, order of events, end states and reasons
+S8.5 | board | The states of the specification with checked moves, order of events, end states and reasons
 S8.6 | work | Finished means the expected result, its checks, evidence and review where needed; not an answer of a model, a code 200 or a picture
 S8.7 | work | Progress is steps done of steps known; unknown is told as such, never as a percentage
 S8.8 | chief | Dependencies as a graph with circles refused, fanning out and joining, handing over, the shape of the result, rework, checkpoints, stale input, partial repeats, priority and conflicts
 S8.9 | work | Events, child tasks, approvals, exports and costs happen once however often they are asked for
 S8.10 | work | No endless recursion, circular delegation, rework or talk between employees, no hidden employee; ceilings for depth, children, tokens, time, pages
-S8.11 | work | The same alert or task is not made again without significant new evidence
+S8.11 | board | The same alert or task is not made again without significant new evidence
 S8.12 | chief | A natural request such as judging the launch of a hair care brand is understood, divided among market, product, suppliers, finance, law and marketing, cleared up where the basis is missing, reviewed by risk, joined into one result with sources and laid before a person
 S8.13 | chief | The board of V5 for deliberation and approval of law in V4; no second score or legal conclusion; pipeline, graph, timeline of runs, links and real results are shown
 

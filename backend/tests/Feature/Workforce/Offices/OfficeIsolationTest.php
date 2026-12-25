@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Offices;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
@@ -21,6 +22,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOfficeMember;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
+use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -186,6 +188,21 @@ final class OfficeIsolationTest extends TestCase
     }
 
     #[Test]
+    public function what_an_employee_may_at_most_know_holds_for_the_owner_it_works_for_and_for_work_with_nobody_behind_it(): void
+    {
+        $profit = $this->order($this->groupOffice, order: ['needs' => [P::FINANCE_VIEW_PROFIT]]);
+        $open = $this->order($this->groupOffice);
+        $read = static fn (): array => WorkforceOrder::query()->orderBy('id')->pluck('id')->all();
+        $under = static fn (array $ceiling): Closure => static fn (): array => app(AuthorityCeiling::class)->within([P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED, ...$ceiling], $read);
+
+        foreach ([fn (Closure $work): array => $this->inOffice($this->groupOffice, $this->owner, $work), fn (Closure $work): array => app(OfficeContext::class)->upkeep($work, $this->groupOffice)] as $inside) {
+            $this->assertSame([$open->id], $inside($under([])));
+            $this->assertSame([$profit->id, $open->id], $inside($under([P::FINANCE_VIEW, P::FINANCE_VIEW_PROFIT])));
+            $this->assertSame([$profit->id, $open->id], $inside($read));
+        }
+    }
+
+    #[Test]
     public function work_of_a_group_is_on_the_board_for_whoever_its_office_is_open_to(): void
     {
         $task = (int) $this->order($this->groupOffice)->task_id;
@@ -245,7 +262,7 @@ final class OfficeIsolationTest extends TestCase
         $this->assertSame(0, $this->inOffice($this->oursOffice, $this->insider, static fn (): int => WorkforcePerson::query()->count()));
     }
 
-    private function closed(string $why, \Closure $work): void
+    private function closed(string $why, Closure $work): void
     {
         try {
             $work();
@@ -255,7 +272,7 @@ final class OfficeIsolationTest extends TestCase
         }
     }
 
-    private function refused(\Closure $work, string $why): void
+    private function refused(Closure $work, string $why): void
     {
         try {
             DB::transaction($work);

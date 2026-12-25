@@ -47,6 +47,24 @@
   "tests": [],
   "remaining": "Looked at in the invented offices by day and evening; the owner's own word on the look is still to come."
  },
+ "S21.2": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/cast/dress.js backend/resources/js/office/cast/cast.js backend/resources/office/people/m01.glb backend/resources/office/NOTICES.md backend/resources/js/office/cast/cast.test.mjs",
+  "tests": [
+   "everybody of the list has all files, a portrait, and nobody else has any",
+   "four levels of every figure, each within what it may weigh, with what an AI and what a human wears apart",
+   "people differ, and each is the same tomorrow"
+  ],
+  "remaining": ""
+ },
+ "S21.8": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/cast/dress.js backend/resources/office/cast.json backend/resources/js/office/cast/cast.test.mjs",
+  "tests": [
+   "the colours that can be chosen are the colours that are there"
+  ],
+  "remaining": "Look, cloth and accent are here, within the list of cast.json. Name and role are written by the page beside the figure, and that a shared specialist is said to be shared at a second job belongs to the projection and the page (office, live)."
+ },
  "S21.9": {
   "state": "partial",
   "evidence": "backend/resources/js/office/stage/light.js backend/resources/js/office/stage/lamps.js",
@@ -95,6 +113,46 @@
    "the engine stands by itself: it takes in three.js and its own files, and nothing of the product"
   ],
   "remaining": ""
+ },
+ "S23E.3": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/cast/puppet.js backend/resources/js/office/cast/library.js backend/resources/js/office/cast/dress.js backend/resources/office/people/w04.glb backend/resources/js/office/cast/cast.test.mjs",
+  "tests": [
+   "four levels of every figure, each within what it may weigh, with what an AI and what a human wears apart",
+   "the colours that can be chosen are the colours that are there"
+  ],
+  "remaining": ""
+ },
+ "S23E.4": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/cast/movements.js backend/resources/js/office/cast/skeleton.js backend/resources/js/office/cast/plain.js backend/resources/office/people/moves.women.glb backend/resources/office/people/moves.men.glb backend/resources/js/office/cast/cast.test.mjs",
+  "tests": [
+   "every action has its movement for women and for men, and what lasts comes round without a jump",
+   "going over from anything into anything, even interrupted, no hand and no head leaps",
+   "a foot that stands does not slide when one goes as fast as the steps say",
+   "seated at any desk the hands lie on it and never in it, and the feet stay on the floor",
+   "the last step ends with the feet beside each other",
+   "where a file is missing a plain figure stands in, with every door of a real one, and it is said once"
+  ],
+  "remaining": ""
+ },
+ "S23E.5": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/cast/face.js backend/resources/js/office/cast/puppet.js backend/resources/js/office/cast/skeleton.js backend/resources/js/office/cast/cast.test.mjs",
+  "tests": [
+   "head and eyes go to a point as far as a neck goes, and not to what is behind",
+   "lips follow the sound, close without it, and the eyes blink now and then",
+   "seated at any desk the hands lie on it and never in it, and the feet stay on the floor"
+  ],
+  "remaining": ""
+ },
+ "S23E.6": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/cast/face.js backend/resources/js/office/cast/README.md backend/resources/js/office/cast/cast.test.mjs",
+  "tests": [
+   "lips follow the sound, close without it, and the eyes blink now and then"
+  ],
+  "remaining": "The lips follow the loudness of any voice handed in, and its shape where given; the limits are said in the readme. That a page plays the voice of the platform and hands it to setVoice, and says the limit to the reader, belongs to the pages (live, talk)."
  },
  "S23E.7": {
   "state": "tested",
@@ -181,11 +239,31 @@
   "tests": [],
   "remaining": "The web is described as it stands; two lines about the phone are entered by the piece that builds it."
  },
+ "A4.1": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/cast/puppet.js backend/resources/js/office/cast/movements.js backend/resources/js/office/cast/face.js backend/resources/js/office/cast/README.md backend/resources/office/people/w01.glb backend/resources/js/office/cast/cast.test.mjs",
+  "tests": [
+   "four levels of every figure, each within what it may weigh, with what an AI and what a human wears apart",
+   "every action has its movement for women and for men, and what lasts comes round without a jump",
+   "lips follow the sound, close without it, and the eyes blink now and then"
+  ],
+  "remaining": ""
+ },
  "A4.2": {
   "state": "implemented",
   "evidence": "tools/office/space/furniture.py tools/office/space/build.py backend/resources/office/NOTICES.md",
   "tests": [],
   "remaining": "Shapes and composition of the rooms are made here; six CC0 surfaces are recorded with author and hash. The people are the piece cast."
+ },
+ "L4": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/cast/things.js backend/resources/js/office/cast/puppet.js backend/resources/office/faces/w07.webp backend/resources/office/people/m07.glb backend/resources/office/people/w07.glb backend/resources/js/office/cast/cast.test.mjs",
+  "tests": [
+   "everybody of the list has all files, a portrait, and nobody else has any",
+   "a thing is carried where it belongs while walking, and the other arm goes on swinging",
+   "a figure keeps to its contract: lengths, paces, a thing in the hand that lies down when it sits, nothing left behind"
+  ],
+  "remaining": ""
  },
  "L5": {
   "state": "partial",

@@ -1,12 +1,15 @@
 # `base` — offices, employees, deployments, orders, events (migrations `2027_07_01`)
 
-Paragraphs: §1, §3, §4, §5, §8 (canonical task object, statuses), §25, §26, §27, A1. Sheets: `docs/v5/handoff/reuse/arch.md`, `../reuse/README.md`. Everything else of V6 stands on this piece. It is built in two halves; the first is joined while the second goes on.
+Paragraphs: §1, §3, §4, §5, §8 (canonical task object, statuses), §25, §26, §27, A1. Sheets: `docs/v5/handoff/reuse/arch.md`, `../reuse/README.md`. Everything else of V6 stands on this piece. It is built in two halves; the first is joined. Orders, stages and the task board are a piece of their own: `board`.
 
 **First half, the ground** (commit, then hand in): module and boundaries (`ModuleBoundaryTest::BOUNDARIES`, `ARCHITECTURE.md` §2), migrations and models of all tables below, `OfficeContext`, `KeptInAnOffice`, `OfficesInReach`, `OfficeDesk`, `WorkforceSwitch`, the doors with `routes/workforce.php`, the permissions of §7 of the architecture,
 the rows of `PageRegistry` for the center and its five groups with one main entry, provider list, `OfficeEvents`, `ActingFor`, the interfaces of §5 of the architecture in `Workforce\Contracts` with their value objects in the folder of the piece that will answer and an honest empty answer each, `tests/Support/WorkforceWorld.php`.
 `GET workforce/center/offices` → `{on, offices: [{id, kind, name, companies: [{id, name}], state, why, may: []}]}`: companies in reach that have no office yet are in the list with `id: null` and `state: 'none'`, so that somebody with the right can open one (`POST workforce/center/offices`, `PUT workforce/offices/{office}/state`).
 
-**Second half**: `StaffDesk`, `TemplateCatalogue` with every role of §4.1, §4.2 and A1 in both languages, `Terms` (the typed reading of a version), `OrderBoard`, `Stages`, the wider `tasks`, `TaskBoard` with `Assignee`, the addresses to list, read and move departments, employees, deployments, versions and orders. No pages.
+**Second half, the staff.** `Staff\StaffDesk` (every state and move of a deployment, versions that do not change once they left the draft, placing with manager, reviewer and responsible person; no circle, no self-review; what an act will change is told before it is done: `StaffDesk::wouldChange(…)`), `Staff\TemplateCatalogue` with every role of §4.1, §4.2 and A1 in both languages, `Staff\Terms` (the typed reading of a version, bounded and checked),
+departments (made from the templates that fit, renamed, moved, archived without losing who was there), people of an office with their part, title and standing. Handing over when somebody goes: open orders are named, and none is left without somebody who answers for it (orders themselves: `board`, at the same time as you).
+Addresses under the door of an office, names `workforce.offices.<departments|employees|deployments|versions|people>.*`: lists with filters, one with everything a page needs, every act with `may` and refusals in words; `center/templates`; `choices` (departments, roles) in the shape `backend/resources/js/components/workforce/OfficeBar.vue` reads, taken out of `NOT_THERE_YET`.
+`OfficeDesk`: a pause is lifted by whoever may set it; a stop only by `workforce.govern` or `workforce.administer`, with a reason. No pages.
 
 | Table | Columns beside id and times |
 |---|---|
