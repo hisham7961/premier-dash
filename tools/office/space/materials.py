@@ -14,7 +14,7 @@ from PIL import Image
 OUT = Path(__file__).resolve().parents[3] / 'backend/resources/office/rooms'
 # name: asset, size in metres, pixels, mean colour, how much of its own colour it keeps, contrast, quarter turned, quality
 WANTED = {
-    'floor_oak': ('laminate_floor_02', 1.7, 1024, (158, 122, 92), 0.6, 1.25, False, 74),
+    'floor_oak': ('laminate_floor_02', 1.7, 1024, (154, 121, 95), 0.6, 1.25, False, 74),
     'floor_walnut': ('wood_floor', 1.7, 1024, (104, 72, 52), 0.75, 1.1, True, 68),
     'floor_stone': ('marble_01', 1.5, 1024, (200, 190, 178), 0.3, 1.3, False, 66),
     'oak': ('oak_veneer_01', 1.83, 512, (201, 173, 138), 0.7, 0.8, True, 74),

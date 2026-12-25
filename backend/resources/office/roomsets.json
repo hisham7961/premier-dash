@@ -98,6 +98,7 @@
             {"key": "g1", "kind": "rug_large", "w": 2.65, "n": 3.0},
             {"key": "d1", "kind": "executive_desk", "w": 2.65, "n": 2.35},
             {"key": "f1", "kind": "floor_lamp", "w": 0.5, "n": 1.75},
+            {"key": "f2", "kind": "floor_lamp", "e": 2.05, "s": 0.7},
             {"key": "p2", "kind": "plant_tall", "e": 0.62, "s": 0.62},
             {"key": "a1", "kind": "armchair", "e": 3.1, "s": 1.85, "turn": 75},
             {"key": "t1", "kind": "low_table_round", "e": 2.05, "s": 1.7},

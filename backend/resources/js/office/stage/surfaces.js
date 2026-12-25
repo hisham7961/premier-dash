@@ -5,7 +5,7 @@
  * Every material of the office also reads the map of its floor (`lamps.js`): the warm light of the lamps, the shade
  * along the walls and the daylight below the windows. That costs one look into a small picture instead of a lamp a desk.
  */
-import { DoubleSide, Matrix4, MeshDepthMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4 } from 'three';
+import { Color, DoubleSide, Matrix4, MeshDepthMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4 } from 'three';
 import { fileOf } from '../files.js';
 import { MOST } from './lamps.js';
 import { HIGH, SLOPE, TURNS } from './walls.js';
@@ -47,7 +47,7 @@ else transformed.y = min(transformed.y, top_);`;
 export function createSurfaces() {
     const shared = {
         uEye: { value: new Vector2(0, 1) }, uHouse: { value: new Vector4(0, 0, 1, 1) }, uMap: { value: null }, uPlan: { value: new Vector4(0, 0, 1, 1) }, uLevel: { value: 0 },
-        uLamp: { value: new Vector3() }, uDay: { value: new Vector3() }, uGlow: { value: 1 }, uCorner: { value: 1 }, uMirror: { value: null }, uMirrorAt: { value: new Matrix4() }, uShine: { value: 0 },
+        uLamp: { value: new Vector3() }, uDay: { value: new Vector3() }, uGlow: { value: 1 }, uCorner: { value: 1 }, uMirror: { value: null }, uMirrorAt: { value: new Matrix4() }, uShine: { value: 0 }, uAbove: { value: new Color('#7d6a5a') },
     };
     const textures = {};
     const own = [];

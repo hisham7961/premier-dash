@@ -78,7 +78,9 @@ export function layHouse({ id, lantern, floors }) {
             wingRoom(f.right, true, house.back + house.wing, front);
             const at = { x: cm((width - heart.w) / 2), z: cm(house.back + house.way), w: heart.w, d: heart.d };
             rooms.push(roomOf({ id: `${f.id}.m`, label: f.meeting ?? 'Meeting room', set: lantern }, at, { floor: outline, door: { side: 's', at: heart.w / 2, width: 1.2 } }));
-            const pieces = [{ id: `${f.id}.lift`, kind: 'lift', x: cm(bay), z: 0.95 }];
+            const nook = 0.42; // beside each cut corner of the lantern a plant
+            const green = [-1, 1].flatMap((i) => [-1, 1].map((k) => ({ id: `${f.id}.g${i + 2}${k + 2}`, kind: 'plant_tall', x: cm(at.x + at.w / 2 + i * (at.w / 2 - nook)), z: cm(at.z + at.d / 2 + k * (at.d / 2 - nook)) })));
+            const pieces = [...green, { id: `${f.id}.lift`, kind: 'lift', x: cm(bay), z: 0.95 }];
             const middle = cm(width / 2);
             if (level === 0) pieces.push({ id: `${f.id}.in`, kind: 'entrance', x: middle, z: cm(depth - 0.1), turn: 180 }, ...[-1, 1].map((k) => ({ id: `${f.id}.p${k + 2}`, kind: 'plant_tall', x: cm(middle + k * 2.55), z: cm(depth - 0.6) })), ...[-1, 1].map((k) => ({ id: `${f.id}.a${k + 2}`, kind: 'armchair', x: cm(middle + k * 3.55), z: cm(depth - 0.75), turn: 180 })));
             else pieces.push({ id: `${f.id}.s1`, kind: 'sofa', x: middle, z: cm(depth - 0.65), turn: 180 }, ...[-1, 1].flatMap((k) => [{ id: `${f.id}.t${k + 2}`, kind: 'side_table', x: cm(middle + k * 1.35), z: cm(depth - 0.55) }, { id: `${f.id}.p${k + 2}`, kind: 'plant_tall', x: cm(middle + k * 2.6), z: cm(depth - 0.6) }]));
@@ -121,7 +123,7 @@ export function sampleFigures(layout, count) {
     const heart = layout.floors[0].rooms.find((r) => r.kind === 'meeting')?.id;
     const table = seats.filter((s) => s.kind === 'meet' && s.room === heart).slice(0, 6);
     const stand = seats.filter((s) => s.kind === 'stand').slice(0, 3);
-    const doing = [['works_at_desk', 'busy'], ['works_at_desk', 'busy'], ['reads_at_desk', 'review'], ['waits_at_desk', 'waits'], ['sits_at_desk', 'none'], ['works_at_desk', 'busy'], ['sits_at_desk', 'stopped']];
+    const doing = [['works_at_desk', 'busy'], ['works_at_desk', 'busy'], ['reads_at_desk', 'review'], ['waits_at_desk', 'waits'], ['sits_at_desk', 'off'], ['works_at_desk', 'busy'], ['sits_at_desk', 'stopped']];
     const inMeeting = count >= 8 ? table : [];
     const figures = [];
     const put = (seat, posture, mark) => {

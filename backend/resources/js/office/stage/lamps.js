@@ -55,7 +55,8 @@ export function lampsOf(floor) {
     }
     // the ways between the rooms: quiet lights in even steps, where there is no room
     const free = (x, z) => within(floor.outline, x, z, 0.4) && !floor.rooms.some((r) => within(r.outline, x, z, -0.3)) && !floor.blocks.some((b) => x > b.x1 && x < b.x2 && z > b.z1 && z < b.z2);
-    for (let z = 0.7; z < floor.depth; z += 1.8) for (let x = 0.7 + ((floor.width - 1.4) % 1.8) / 2; x < floor.width; x += 1.8) if (free(x, z)) out.push({ x, y: 2.5, z, strong: 0.42, far: 2.6, halo: 0, when: 'always', key: null });
+    const step = 2.4;
+    for (let z = floor.depth - 0.9; z > 0; z -= step) for (let x = 0.7 + ((floor.width - 1.4) % step) / 2; x < floor.width; x += step) if (free(x, z)) out.push({ x, y: 2.5, z, strong: 0.85, far: 2.1, halo: 0, when: 'always', key: null });
     return out;
 }
 

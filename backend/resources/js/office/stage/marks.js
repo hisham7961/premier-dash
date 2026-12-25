@@ -1,4 +1,4 @@
-/** What lies flat on the floor: the soft shade under furniture and people, the rings under people, the line around a chosen room. */
+/** What is drawn beside the things themselves: the soft shade under furniture and people, the light at the feet and the sign over the head of whoever is in a state, the line around a chosen room. */
 import { Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, Quaternion, ShaderMaterial, TextureLoader, Vector2, Vector3 } from 'three';
 import shades from '../../../office/rooms/shade.json' with { type: 'json' };
 import { MARKS } from '../contract.js';
@@ -65,10 +65,45 @@ void main() {
     float thin = kind == 7 || kind == 8 ? 0.011 : 0.02;
     if (kind > 0) a = line(r, 0.4, thin) * dash;
     if (kind == 3) a = max(a, line(r, 0.33, 0.009));
-    if (kind > 0) a = max(a, 0.16 * smoothstep(0.4, 0.28, r));
+    if (kind > 0) a = max(a, max(0.2 * smoothstep(0.42, 0.1, r), 0.42 * exp(-abs(r - 0.4) * 16.0))); // light that lies on the floor
     if (vKind.y > 0.5) a = max(a, max(line(r, 0.52, 0.024), 0.22 * smoothstep(0.52, 0.2, r)));
     if (a < 0.004) discard;
     gl_FragColor = vec4(vDye, a * 0.95);
+    #include <colorspace_fragment>
+}`,
+    });
+    /** The small sign over a head: a disc in the colour of the state with a drawing of its own, so that it is read without the colour. As large as a head, and never smaller than can be read. */
+    const signLook = new ShaderMaterial({
+        transparent: true, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { high: { value: 900 }, least: { value: 6.5 } },
+        vertexShader: `attribute vec3 dye; attribute vec2 kind; varying vec2 vAt; varying vec3 vDye; varying float vKind; varying float vPx; uniform float high; uniform float least;
+void main() {
+    vAt = position.xy * 2.0; vDye = dye; vKind = kind.x;
+    vec4 middle = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+    float px = high * 0.5 * projectionMatrix[1][1] / -middle.z; // of a metre
+    float r = max(kind.y > 0.5 ? 0.145 : 0.115, least / px);
+    vPx = 1.0 / (r * px);
+    middle.y += r;
+    middle.xy += vAt * r;
+    gl_Position = projectionMatrix * middle;
+}`,
+        fragmentShader: `varying vec2 vAt; varying vec3 vDye; varying float vKind; varying float vPx;
+float on(float d) { return smoothstep(vPx, -vPx, d); }
+float bar(vec2 p, vec2 a, vec2 b, float half_) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)) - half_; }
+void main() {
+    float r = length(vAt);
+    int kind = int(vKind + 0.5);
+    vec3 paper = vec3(1.0, 0.985, 0.955);
+    float body = kind == 7 || kind == 8 ? on(abs(r - 0.52) - (kind == 7 ? 0.17 : 0.13)) : on(r - 0.76);
+    if (kind == 7) body *= step(0.3, fract((atan(vAt.y, vAt.x) / 6.2831853 + 0.5) * 6.0));
+    float draw = 0.0;
+    if (kind == 2) draw = max(on(bar(vAt, vec2(0.0), vec2(0.0, 0.42), 0.09)), on(bar(vAt, vec2(0.0), vec2(0.32, 0.0), 0.09)));
+    if (kind == 3) draw = max(on(abs(r - 0.38) - 0.08), on(r - 0.13));
+    if (kind == 4) draw = max(on(bar(vAt, vec2(-0.18, -0.26), vec2(-0.18, 0.26), 0.1)), on(bar(vAt, vec2(0.18, -0.26), vec2(0.18, 0.26), 0.1)));
+    if (kind == 5) draw = max(on(bar(vAt, vec2(-0.26), vec2(0.26), 0.09)), on(bar(vAt, vec2(-0.26, 0.26), vec2(0.26, -0.26), 0.09)));
+    if (kind == 6) draw = max(on(bar(vAt, vec2(-0.32, 0.0), vec2(-0.08, -0.26), 0.09)), on(bar(vAt, vec2(-0.08, -0.26), vec2(0.34, 0.26), 0.09)));
+    float a = on(r - 0.96);
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(mix(mix(paper, vDye, body), paper, draw), a);
     #include <colorspace_fragment>
 }`,
     });
@@ -88,6 +123,8 @@ void main() {
     let shade = null;
     let rings = sheets(8, ringLook, 2, { dye: 3, kind: 2 });
     scene.add(rings);
+    let signs = sheets(8, signLook, 20, { dye: 3, kind: 2 });
+    scene.add(signs);
     const room = new Mesh(new PlaneGeometry(1, 1), roomLook);
     room.quaternion.copy(FLAT);
     room.visible = false;
@@ -142,18 +179,28 @@ void main() {
             shade.count = things.length + Math.min(most, list.length);
             shade.instanceMatrix.needsUpdate = shade.geometry.attributes.cell.needsUpdate = shade.geometry.attributes.part.needsUpdate = true;
         },
+        /** `what.high`: how high the head reaches, where whoever tells it knows. */
         mark(id, what) { if (what && what.mark && what.mark !== 'none') marked.set(id, what); else marked.delete(id); },
         /** Rings of the shown floor, and the ring of whoever is chosen, marked or not. */
         rings(floorId, chosenId, chosenAt) {
-            const list = [...marked].filter(([, m]) => m.floor === floorId).map(([id, m]) => ({ x: m.x, z: m.z, kind: MARKS.indexOf(m.mark), colour: palette[m.mark], chosen: id === chosenId }));
+            const list = [...marked].filter(([, m]) => m.floor === floorId).map(([id, m]) => ({ x: m.x, z: m.z, high: m.high, kind: MARKS.indexOf(m.mark), colour: palette[m.mark], chosen: id === chosenId }));
             if (chosenAt && !list.some((r) => r.chosen)) list.push({ x: chosenAt.x, z: chosenAt.z, kind: 0, colour: chosen, chosen: true });
-            if (list.length > rings.instanceMatrix.count) { rings.removeFromParent(); rings.geometry.dispose(); rings.dispose(); rings = sheets(list.length * 2, ringLook, 2, { dye: 3, kind: 2 }); scene.add(rings); }
+            if (list.length > rings.instanceMatrix.count) { rings.removeFromParent(); rings.geometry.dispose(); rings.dispose(); rings = sheets(list.length * 2, ringLook, 2, { dye: 3, kind: 2 }); scene.add(rings); signs.removeFromParent(); signs.geometry.dispose(); signs.dispose(); signs = sheets(list.length * 2, signLook, 20, { dye: 3, kind: 2 }); scene.add(signs); }
             list.forEach((r, n) => {
                 put(rings, n, r.x, level + 0.022, r.z, 0, 1.5, 1.5);
                 dye.set(r.colour ?? chosen);
                 rings.geometry.attributes.dye.setXYZ(n, dye.r, dye.g, dye.b);
                 rings.geometry.attributes.kind.setXY(n, r.kind, r.chosen ? 1 : 0);
             });
+            const over = list.filter((r) => r.kind > 0);
+            over.forEach((r, n) => {
+                signs.setMatrixAt(n, matrix.makeTranslation(r.x, level + (r.high ?? 1.75) + 0.1, r.z));
+                dye.set(r.colour ?? chosen);
+                signs.geometry.attributes.dye.setXYZ(n, dye.r, dye.g, dye.b);
+                signs.geometry.attributes.kind.setXY(n, r.kind, r.chosen ? 1 : 0);
+            });
+            signs.count = over.length;
+            signs.instanceMatrix.needsUpdate = signs.geometry.attributes.dye.needsUpdate = signs.geometry.attributes.kind.needsUpdate = true;
             rings.count = list.length;
             rings.instanceMatrix.needsUpdate = rings.geometry.attributes.dye.needsUpdate = rings.geometry.attributes.kind.needsUpdate = true;
         },
@@ -165,13 +212,15 @@ void main() {
             roomLook.uniforms.size.value.set(r.w - 0.1, r.d - 0.1);
         },
         /** What lies on the floor and is not seen in its shine. */
-        flat: () => [shade, rings, room],
+        flat: () => [shade, rings, signs, room],
+        /** How many pixels the picture is high. */
+        size(pixels, dense) { signLook.uniforms.high.value = pixels; signLook.uniforms.least.value = 6.5 * dense; },
         strength(n) { shadeLook.uniforms.strong.value = n; },
         close() {
-            for (const m of [shade, rings]) { m?.geometry.dispose(); m?.dispose(); }
+            for (const m of [shade, rings, signs]) { m?.geometry.dispose(); m?.dispose(); }
             room.geometry.dispose();
             shadeLook.uniforms.sheet.value?.dispose();
-            for (const m of [shadeLook, ringLook, roomLook]) m.dispose();
+            for (const m of [shadeLook, ringLook, signLook, roomLook]) m.dispose();
         },
     };
 }

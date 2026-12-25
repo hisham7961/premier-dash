@@ -106,7 +106,7 @@ export function createRig() {
         /** As it is seen: x to the right, z towards the one who looks, in metres. */
         moveBy(x, z) { const t = rad(want.turn); move({ x: want.x + x * Math.cos(t) + z * Math.sin(t), z: want.z - x * Math.sin(t) + z * Math.cos(t) }); },
         goTo(box, tilt = null) {
-            const seen = frame(box, want.turn, tilt ?? want.tilt, aspect, { x: 0.12, top: 0.12, bottom: 0.14 });
+            const seen = frame(box, want.turn, tilt ?? want.tilt, aspect, { x: 0.03, top: 0.05, bottom: 0.05 });
             move({ x: seen.x, z: seen.z, far: seen.far, y: 0, tilt: tilt ?? want.tilt });
         },
         near(point, far) { move({ x: point.x, y: 0.7, z: point.z, ...(far ? { far } : {}) }); },

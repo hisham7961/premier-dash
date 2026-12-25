@@ -2,13 +2,14 @@
  * What a polished floor gives back of the room above it: the picture once more from below, small, laid into the floor
  * where the wood and the stone shine. On the highest quality only. (The mirrored camera is that of `Reflector` of three.js.)
  */
-import { HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, PerspectiveCamera, Plane, Vector3, Vector4, WebGLRenderTarget } from 'three';
+import { Color, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, PerspectiveCamera, Plane, Vector3, Vector4, WebGLRenderTarget } from 'three';
 
 export function createMirror(shared) {
     let target = null;
     const camera = new PerspectiveCamera();
     const [plane, clip, corner] = [new Plane(), new Vector4(), new Vector4()];
     const up = new Vector3(0, 1, 0);
+    const was = new Color();
     const spot = new Vector3();
     const looks = new Vector3();
     const matrix = new Matrix4();
@@ -43,10 +44,13 @@ export function createMirror(shared) {
             renderer.shadowMap.needsUpdate = false;
             shared.uMirror.value = null;
             shared.uShine.value = 0;
+            renderer.getClearColor(was);
+            renderer.setClearColor(shared.uAbove.value, 1); // above the rooms it is dim, not the ground of the page
             renderer.setRenderTarget(target);
             renderer.clear();
             renderer.render(scene, camera);
             renderer.setRenderTarget(null);
+            renderer.setClearColor(was, 1);
             renderer.shadowMap.needsUpdate = shadows;
             renderer.toneMapping = tones;
             for (const o of hidden) o.visible = true;

@@ -144,7 +144,7 @@ const cap = (put, from, to, near, far, high = HIGH) => put(from, to, high, high 
 function glassWall(put, long, high, { stout = 1, sill = 0 } = {}) {
     const axis = put.axis;
     const n = Math.max(1, Math.round(long / 1.05));
-    const t = 0.028 * stout;
+    const t = 0.021 * stout;
     if (sill) { put(0, long, 0, sill, -0.13, 0.05, { ...FACADE, low: 0.8 }); put(0, long, sill, sill + 0.025, -0.15, 0.07, { ...LID }); }
     put(0, long, sill, sill + 0.07, -t, t, { ...DARK, low: 0.8 });
     put(0, long, high - 0.042, high, -t - 0.004, t + 0.004, { ...DARK, rides: high });

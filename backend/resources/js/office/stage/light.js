@@ -18,11 +18,11 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
 /** `ground` is what lies around the building: the calm ground of the page. */
 export const MOODS = {
     light: {
-        ground: '#f3ede8', sun: '#fff0de', strong: 1.55, from: [-0.78, 1.2, 0.42], fill: ['#f2ece6', '#8f7a68'], filled: 0.33, sky: ['#f6f0ea', '#b9a899', '#57453a'], room: 0.5, panes: 3.4,
-        lamp: '#ffd0a0', lamps: 1.35, day: '#fff6ea', days: 0.5, glow: 2.3, corner: 1, exposure: 0.8, wall: '#ffffff', under: 0.34, pane: '#000000', halo: 0.3, spill: '#1c1208',
+        ground: '#f3ede8', sun: '#fff0de', strong: 1.3, from: [-0.78, 1.2, 0.42], fill: ['#f2ece6', '#8f7a68'], filled: 0.27, sky: ['#f6f0ea', '#b9a899', '#57453a'], room: 0.5, panes: 3.4, above: '#6f5f52',
+        lamp: '#ffd0a0', lamps: 1.95, day: '#fff6ea', days: 0.5, glow: 2.3, corner: 1, exposure: 0.8, wall: '#ffffff', under: 0.34, pane: '#000000', halo: 0.3, spill: '#1c1208',
     },
     dark: {
-        ground: '#111d29', sun: '#8fa9cf', strong: 0.42, from: [-0.62, 1.25, 0.5], fill: ['#6f86a8', '#3c2c20'], filled: 0.3, sky: ['#25344c', '#1c2434', '#2c1c12'], room: 0.62, panes: 0.7,
+        ground: '#111d29', sun: '#8fa9cf', strong: 0.42, from: [-0.62, 1.25, 0.5], fill: ['#6f86a8', '#3c2c20'], filled: 0.3, sky: ['#25344c', '#1c2434', '#2c1c12'], room: 0.62, panes: 0.7, above: '#14161c',
         lamp: '#ffb974', lamps: 2.7, day: '#5672a8', days: 0.1, glow: 3.2, corner: 1, exposure: 0.92, wall: '#ffffff', under: 0.6, pane: '#0c1626', halo: 0.62, spill: '#5a3a18',
     },
 };
@@ -97,6 +97,7 @@ export function createLight(renderer, scene, shared) {
             fill.color.set(mood.fill[0]); fill.groundColor.set(mood.fill[1]); fill.intensity = mood.filled * Math.PI;
             shared.uLamp.value.copy(new Vector3(...new Color(mood.lamp).multiplyScalar(mood.lamps).toArray()));
             shared.uDay.value.copy(new Vector3(...new Color(mood.day).multiplyScalar(mood.days).toArray()));
+            shared.uAbove.value.set(mood.above);
             shared.uGlow.value = mood.glow;
             shared.uCorner.value = mood.corner;
             renderer.toneMappingExposure = mood.exposure;

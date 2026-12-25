@@ -94,6 +94,7 @@ export function createStage(canvas, options = {}) {
         if (!w || !h) return;
         renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, STEPS[step].dense));
         renderer.setSize(w, h, false);
+        marks.size(h * renderer.getPixelRatio(), renderer.getPixelRatio());
         camera.aspect = w / h;
         rig.over(null, camera.aspect);
         if (!drawn) rig.jump();
@@ -233,6 +234,9 @@ export function createStage(canvas, options = {}) {
         recast();
     }
 
+    /** How high the head of somebody reaches: lower where there is a chair. */
+    const reaches = ({ floor, x, z }) => { for (const s of world?.seats.values() ?? []) if (s.floor === floor && s.kind !== 'stand' && Math.abs(s.x - x) < 0.3 && Math.abs(s.z - z) < 0.3) return 1.36; return 1.78; };
+
     const project = (floorId, x, y, z) => {
         const level = world?.floors.find((f) => f.id === floorId)?.level ?? 0;
         at.set(x, level + y, z);
@@ -353,7 +357,7 @@ export function createStage(canvas, options = {}) {
             ringsStale = true;
             invalidate();
         },
-        mark(id, what) { marks.mark(id, what); ringsStale = true; invalidate(); },
+        mark(id, what) { marks.mark(id, what && { ...what, high: what.high ?? reaches(what) }); ringsStale = true; invalidate(); },
         door(id, part) { if (rooms.door(id, part)) recast(); },
         lift(floorId, part) { if (rooms.lift(floorId, part)) recast(); },
         chair(seatId, place) { const t = furniture.chair(seatId, place); if (t && t.floor === current?.id) { marks.shadeOf(t); recast(); } },
