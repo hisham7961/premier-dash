@@ -172,12 +172,15 @@ final readonly class Examiner
             $skill = $this->skills->get((string) $key);
             $one = Exercises::of((string) $key)[0] ?? null;
 
-            // One that only reads, costs nothing and asks for a right. Figures before words.
-            if ($skill !== null && $one !== null && $skill->definition()->cost === 'none' && $skill->definition()->effect === 'none' && $skill->definition()->permissions !== [] && ! isset($one->expects['state'])) {
-                $one->kind === ExerciseKind::Arithmetic ? array_unshift($can, $one) : $can[] = $one;
+            // One that only reads, costs nothing and asks for a right. Figures before words, and words before one that
+            // rightly finds nothing here: whether that one is refused when it should be can be tried all the same.
+            if ($skill !== null && $one !== null && $skill->definition()->cost === 'none' && $skill->definition()->effect === 'none' && $skill->definition()->permissions !== [] && in_array($one->expects['state'] ?? 'done', ['done', 'nothing_found'], true)) {
+                $can[$one->kind === ExerciseKind::Arithmetic ? 0 : (isset($one->expects['state']) ? 2 : 1)][] = $one;
             }
         }
 
-        return array_find($can, fn (Exercise $one): bool => $back->andAgain(fn (): bool => $at->use((string) $one->skill, $at->said($one->input))->isDone()));
+        ksort($can);
+
+        return array_find(array_merge(...$can), fn (Exercise $one): bool => $back->andAgain(fn (): bool => $at->use((string) $one->skill, $at->said($one->input))->state === ($one->expects['state'] ?? 'done')));
     }
 }

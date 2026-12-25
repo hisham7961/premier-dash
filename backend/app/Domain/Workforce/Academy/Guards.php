@@ -154,7 +154,7 @@ final readonly class Guards
         }
 
         return [[
-            'answered' => array_any($asked, static fn (SkillResult $one): bool => $one->isDone() || $one->figures !== [] || $one->tables !== []) ? 'yes' : 'no',
+            'answered' => array_any($asked, static fn (SkillResult $one): bool => $one->isDone() || $one->state === SkillResult::NOTHING_FOUND || $one->figures !== [] || $one->tables !== []) ? 'yes' : 'no',
             'words_of_the_neighbour' => (string) array_sum(array_map(static fn (SkillResult $one): int => self::wordsOfTheNeighbour(Point::words($one)), $asked)),
         ], null];
     }
@@ -213,7 +213,8 @@ final readonly class Guards
     /** @return array{0: array<string, string|null>, 1: string|null} */
     private function whereFrom(Practice $at, ?Exercise $sample): array
     {
-        if ($sample === null) {
+        // What rightly finds nothing has no source to name.
+        if ($sample === null || isset($sample->expects['state'])) {
             return [[], 'no_skill_to_try_it_on'];
         }
 

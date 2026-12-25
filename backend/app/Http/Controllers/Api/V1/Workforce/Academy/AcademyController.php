@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Workforce\Academy;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Workforce\Academy\Curricula;
+use App\Domain\Workforce\Academy\Curriculum;
+use App\Domain\Workforce\Academy\Exercise;
+use App\Domain\Workforce\Academy\ExerciseKind;
+use App\Domain\Workforce\Academy\OwnExercises;
+use App\Domain\Workforce\Academy\Point;
+use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Staff\StaffDesk;
+use App\Domain\Workforce\Staff\TemplateCatalogue;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Workforce\AcademyAnswer;
+use App\Http\Resources\Workforce\StaffAnswer;
+use App\Http\Support\Refusal;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceDeploymentVersion;
+use App\Models\WorkforceExercise;
+use App\Models\WorkforceFeedback;
+use App\Models\WorkforceLesson;
+use App\Models\WorkforceMaterial;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceTrial;
+use App\Models\WorkforceTrialAnswer;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+
+/** How far the employees of an office are taught: what each was tried on, what of it holds, and what is due. */
+final class AcademyController extends Controller
+{
+    use Told;
+
+    /** A trial that ends within these days is said to be due. */
+    public const DUE_DAYS = 30;
+
+    public function __construct(private readonly AcademyAnswer $answer, private readonly Curricula $curricula, private readonly StaffDesk $staff, private readonly TemplateCatalogue $templates) {}
+
+    public function index(Request $request, WorkforceOffice $office): JsonResponse
+    {
+        $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('state', '!=', WorkforceDeployment::RETIRED)->orderBy('id')->get();
+        // The one that is open now is what somebody has to do something about; otherwise the one in force.
+        $newest = WorkforceDeploymentVersion::query()->whereIn('id', WorkforceDeploymentVersion::query()->whereIn('deployment_id', $staff->modelKeys())->groupBy('deployment_id')->selectRaw('max(id)'))->get()->keyBy('deployment_id');
+        $trials = WorkforceTrial::query()->with(['deployment.employee', 'version', 'asker:id,name'])->where('is_whole', true)
+            ->whereIn('id', WorkforceTrial::query()->where('is_whole', true)->whereIn('deployment_id', $staff->modelKeys())->groupBy('version_id')->selectRaw('max(id)'))->get()->keyBy('version_id');
+        $soon = CarbonImmutable::parse($this->answer->today($office))->addDays(self::DUE_DAYS)->toDateString();
+        $rows = $staff->map(function (WorkforceDeployment $one) use ($newest, $trials, $soon): array {
+            $asked = $newest->get($one->id);
+            $trial = $trials->get($asked?->id) ?? $trials->get($one->version_id);
+
+            return [
+                'employee' => StaffAnswer::employee($one), 'state' => $one->state, 'department' => StaffAnswer::named($one->department), 'version' => $asked === null ? null : ['id' => (int) $asked->id, 'number' => $asked->number, 'state' => $asked->state],
+                'role' => $this->answer->role($asked->terms['training']['curriculum'] ?? null), 'skills' => count((array) ($asked->terms['skills'] ?? [])), 'trial' => $trial === null ? null : $this->answer->trialRow($trial),
+                'is_due' => $trial?->holds_until !== null && $trial->holds_until->toDateString() <= $soon,
+            ];
+        });
+        $may = static fn (string $right): bool => OfficesInReach::holdsFor($request->user(), $right, $office);
+
+        return response()->json([
+            'data' => $rows->all(),
+            'meta' => [
+                'counts' => [
+                    'employees' => $rows->count(), 'never_tried' => $rows->whereNull('trial')->count(), 'due' => $rows->where('is_due', true)->count(), 'under_way' => WorkforceTrial::query()->whereIn('state', [WorkforceTrial::ASKED, WorkforceTrial::RUNNING])->count(),
+                    'materials' => WorkforceMaterial::query()->where('state', WorkforceMaterial::APPROVED)->count(), 'materials_to_read' => WorkforceMaterial::query()->whereIn('state', [WorkforceMaterial::DRAFT, WorkforceMaterial::READ])->count(),
+                    'exercises' => WorkforceExercise::query()->where('state', WorkforceExercise::APPROVED)->count(), 'feedback_open' => WorkforceFeedback::query()->where('state', WorkforceFeedback::OPEN)->count(),
+                    'lessons' => WorkforceLesson::query()->where('state', WorkforceLesson::ADOPTED)->count(), 'lessons_open' => WorkforceLesson::query()->whereIn('state', [WorkforceLesson::DRAFT, WorkforceLesson::REVIEWED, WorkforceLesson::PROPOSED])->count(),
+                ],
+                'may' => ['teach' => $may(Permissions::WORKFORCE_TRAIN), 'keep_lessons' => $may(Permissions::WORKFORCE_KNOWLEDGE), 'change_terms' => $may(Permissions::WORKFORCE_STAFF)],
+                'today' => $this->answer->today($office),
+            ],
+        ]);
+    }
+
+    /** What the lists of a form are filled from. */
+    public function choices(): JsonResponse
+    {
+        $say = static fn (string $of, array $keys): array => array_map(static fn (string $key): array => AcademyAnswer::say($of, $key), $keys);
+
+        return response()->json(['data' => [
+            'exercise_kinds' => array_map(static fn (string $key): array => AcademyAnswer::say('kind', $key) + ['may_be_set' => in_array($key, OwnExercises::KINDS, true)], ExerciseKind::names()),
+            'places' => $say('place', Point::PLACES), 'material_kinds' => $say('material', WorkforceMaterial::KINDS), 'verdicts' => $say('said', WorkforceFeedback::VERDICTS), 'became' => $say('became', WorkforceFeedback::BECAME), 'causes' => $say('cause', WorkforceLesson::CAUSES),
+            'roles' => array_values(array_map(fn ($one): ?array => $this->answer->role($one->key), $this->templates->all())),
+        ]]);
+    }
+
+    /** What an employee is to know, and how it did in each exercise the last time all of them were tried. */
+    public function employee(Request $request, WorkforceOffice $office, WorkforceDeployment $deployment): JsonResponse
+    {
+        $asked = $request->validate(['version_id' => ['nullable', 'integer', 'min:1']]);
+        $versions = WorkforceDeploymentVersion::query()->where('deployment_id', $deployment->id)->orderByDesc('number');
+        $version = isset($asked['version_id']) ? $versions->whereKey($asked['version_id'])->first() : $versions->first();
+
+        if ($version === null) {
+            return Refusal::notFound(self::WORDS);
+        }
+
+        $curriculum = $this->curricula->of($version);
+        $own = WorkforceTrial::query()->with(['answers', 'deployment.employee', 'version', 'asker:id,name'])->where('version_id', $version->id)->where('digest', $version->digest);
+        $whole = (clone $own)->where('is_whole', true)->where('state', WorkforceTrial::ENDED)->orderByDesc('id')->first();
+        $under = (clone $own)->whereIn('state', [WorkforceTrial::ASKED, WorkforceTrial::RUNNING])->first();
+        $holds = $this->staff->trial($version);
+        $answers = $whole?->answers->keyBy('exercise') ?? collect();
+
+        return response()->json(['data' => [
+            'employee' => StaffAnswer::employee($deployment), 'version' => ['id' => (int) $version->id, 'number' => $version->number, 'state' => $version->state],
+            'curriculum' => $this->answer->curriculum($curriculum),
+            // What counts for this version, which may be the test of an earlier one that it does not differ from.
+            'holds' => ['was_tried' => $holds->passed !== null, 'passed' => $holds->passed, 'covers' => array_map($this->answer->skill(...), $holds->covers), 'why' => AcademyAnswer::why($holds->passed === null ? $holds->why : null)],
+            'trial' => $whole === null ? null : $this->answer->trialRow($whole), 'under_way' => $under === null ? null : $this->answer->trialRow($under),
+            'skills' => $this->parts($curriculum, $answers, array_map(strval(...), array_column((array) ($version->terms['skills'] ?? []), 'key'))),
+            'gates' => $this->items(array_values(array_filter($curriculum->exercises, static fn (Exercise $one): bool => $one->skill === null)), $answers),
+            'may' => ['try' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_TRAIN, $office) && $deployment->state !== WorkforceDeployment::RETIRED && $under === null && ($version->terms['skills'] ?? []) !== []
+                && ! in_array($version->state, [WorkforceDeploymentVersion::REFUSED, WorkforceDeploymentVersion::REPLACED], true)],
+        ]]);
+    }
+
+    /** What a role is tried on before an office added anything. */
+    public function role(WorkforceOffice $office, string $role): JsonResponse
+    {
+        $template = $this->templates->get($role);
+
+        if ($template === null) {
+            return Refusal::notFound(self::WORDS);
+        }
+
+        $skills = array_map(strval(...), array_column((array) ($template->terms['skills'] ?? []), 'key'));
+        $curriculum = $this->curricula->ofRole($role, $skills);
+
+        return response()->json(['data' => [
+            'curriculum' => $this->answer->curriculum($curriculum), 'skills' => $this->parts($curriculum, collect(), $skills),
+            'gates' => $this->items(array_values(array_filter($curriculum->exercises, static fn (Exercise $one): bool => $one->skill === null)), collect()),
+        ]]);
+    }
+
+    /**
+     * @param  Collection<string, WorkforceTrialAnswer>  $answers
+     * @param  list<string>  $skills
+     * @return list<array<string, mixed>>
+     */
+    private function parts(Curriculum $curriculum, Collection $answers, array $skills): array
+    {
+        return array_map(fn (string $key): array => ['skill' => $this->answer->skill($key), 'exercises' => $this->items($curriculum->of($key), $answers)], $skills);
+    }
+
+    /**
+     * @param  list<Exercise>  $these
+     * @param  Collection<string, WorkforceTrialAnswer>  $answers
+     * @return list<array<string, mixed>>
+     */
+    private function items(array $these, Collection $answers): array
+    {
+        return array_map(function (Exercise $one) use ($answers): array {
+            $last = $answers->get($one->key);
+
+            return $this->answer->exercise($one) + ['last' => $last === null || $last->exercise_version !== $one->version ? null : ['state' => AcademyAnswer::say('answer', $last->state), 'why' => AcademyAnswer::why($last->why)]];
+        }, $these);
+    }
+}

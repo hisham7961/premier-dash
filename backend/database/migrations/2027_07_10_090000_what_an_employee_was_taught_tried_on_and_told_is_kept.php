@@ -93,7 +93,7 @@ return new class extends Migration
             ADD CONSTRAINT workforce_feedback_became_known CHECK (became IN ('nothing', 'correction', 'exercise', 'terms')),
             ADD CONSTRAINT workforce_feedback_says_why CHECK (verdict = 'useful' OR btrim(reason) <> ''),
             ADD CONSTRAINT workforce_feedback_reviewed_by_somebody CHECK ((state = 'open') = (reviewed_by IS NULL) AND (state = 'open') = (reviewed_at IS NULL)),
-            ADD CONSTRAINT workforce_feedback_nobody_reviews_their_own CHECK (reviewed_by <> said_by OR became = 'nothing')");
+            ADD CONSTRAINT workforce_feedback_accepted_became_something CHECK ((state = 'accepted') = (became IS NOT NULL))");
 
         Schema::create('workforce_exercises', function (Blueprint $table): void {
             $this->begins($table);
@@ -270,7 +270,7 @@ return new class extends Migration
             ADD CONSTRAINT workforce_lessons_language_known CHECK (language IN ('en', 'ar')),
             ADD CONSTRAINT workforce_lessons_a_figure_has_its_unit CHECK (num_nonnulls(before, forecast, observed) = 0 OR (measure IS NOT NULL AND unit IS NOT NULL)),
             ADD CONSTRAINT workforce_lessons_observed_on_a_day CHECK (observed IS NULL OR observed_on IS NOT NULL),
-            ADD CONSTRAINT workforce_lessons_reviewed_by_another CHECK (state IN ('draft', 'ended') OR (reviewed_by IS NOT NULL AND reviewed_by <> made_by AND cause IS NOT NULL AND btrim(better) <> '')),
+            ADD CONSTRAINT workforce_lessons_reviewed_by_somebody CHECK (state IN ('draft', 'ended') OR (reviewed_by IS NOT NULL AND cause IS NOT NULL AND btrim(better) <> '')),
             ADD CONSTRAINT workforce_lessons_adopted_by_an_approval CHECK (state <> 'adopted' OR (approval_id IS NOT NULL AND settled_by IS NOT NULL))");
     }
 
