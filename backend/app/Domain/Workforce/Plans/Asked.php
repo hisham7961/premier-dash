@@ -55,9 +55,12 @@ final readonly class Asked
         $words = new WordsOfARequest($request);
         $outside = array_keys(array_filter(self::OUTSIDE, static fn (array $some): bool => array_any($some, static fn (string $one): bool => $words->find($one) !== null)));
         [$companies, $names] = $this->companies($request, $acting, $known);
+        $today = $this->clock->today($acting->office);
+        $answered = self::period($known['period'] ?? null);
+        [$period, $mayBe] = $answered === null ? $words->period($today) : [$answered, null];
         $said = fn (?Playbook $book, array $methods = [], array $more = []): Understood => new Understood(...$more + [
-            'language' => $words->language, 'playbook' => $book?->key, 'methods' => $methods, 'outside' => $outside, 'period' => self::period($known['period'] ?? null) ?? $words->period(),
-            'priority' => $words->isUrgent() ? 'high' : 'normal', 'dueOn' => $words->dueOn($this->clock->today($acting->office)), 'model' => $proposed === null ? null : $model,
+            'language' => $words->language, 'playbook' => $book?->key, 'methods' => $methods, 'outside' => $outside, 'period' => $period,
+            'priority' => $words->isUrgent() ? 'high' : 'normal', 'dueOn' => $words->dueOn($today), 'model' => $proposed === null ? null : $model,
         ]);
 
         if ($names !== []) {
@@ -76,7 +79,13 @@ final readonly class Asked
 
         [$inputs, $from, $question] = $this->inputs($book, $words, $acting->office, $known, $proposed ?? [], $companies);
 
-        return $said($book, $methods, ['inputs' => $inputs, 'from' => $from, 'questions' => $question === null ? [] : [$question]]);
+        // Work that looks at no time is not kept waiting for one.
+        $question ??= $mayBe === null || ($book !== null && $book->period === null) ? null : self::whichDays($mayBe, $book?->period);
+        $source = match (true) {
+            $answered !== null => ['period' => 'answer'], $period !== null => ['period' => 'said'], $mayBe === null && $book?->period !== null => ['period' => 'usual'], default => [],
+        };
+
+        return $said($book, $methods, ['inputs' => $inputs, 'from' => $from + $source, 'questions' => $question === null ? [] : [$question]]);
     }
 
     /** @return array{0: Playbook|null, 1: list<Playbook>} the one that is meant, or those that fit as well as each other */
@@ -209,6 +218,22 @@ final readonly class Asked
     private function whichOne(array $among): array
     {
         return ['key' => 'playbook', 'words' => self::words('playbook'), 'type' => 'choice', 'choices' => array_map(static fn (Playbook $one): array => ['value' => $one->key, 'label' => $one->names], $among), 'more' => false];
+    }
+
+    /**
+     * A time is named that is not plain. An answer is offered as `known.period` takes it.
+     *
+     * @param  list<array<string, string>>  $mayBe
+     */
+    private static function whichDays(array $mayBe, ?string $usual): array
+    {
+        $ranges = array_map(static fn (string $one): array => ['range' => $one], array_filter([$usual, 'last_month', 'last_quarter', 'last_year', 'this_year']));
+        $in = static fn (string $locale, array $one): string => isset($one['range']) ? (string) __('workforce_chief.ranges.'.$one['range'], [], $locale) : NamedDays::called($one)[$locale];
+
+        return ['key' => 'period', 'words' => self::words('period'), 'type' => 'choice', 'more' => false, 'choices' => array_map(
+            static fn (array $one): array => ['value' => $one, 'label' => ['en' => $in('en', $one), 'ar' => $in('ar', $one)]],
+            array_slice(array_values(array_unique([...$mayBe, ...$ranges], SORT_REGULAR)), 0, 8),
+        )];
     }
 
     /** @param  list<string>  $places */

@@ -10,7 +10,7 @@ final readonly class Understood
     /**
      * @param  list<string>  $methods  kinds of work, where no playbook fits but single pieces do
      * @param  array<string, mixed>  $inputs  `subject`, `country`, `countries`, `document`, `companies`
-     * @param  array<string, string>  $from  where each input comes from: `said`, `profile`, `answer`, `usual` or `model`
+     * @param  array<string, string>  $from  where each input and the `period` come from: `said`, `profile`, `answer`, `usual` or `model`
      * @param  list<array<string, mixed>>  $questions
      * @param  list<string>  $problems
      * @param  list<string>  $outside  acts outside the house it asked for, by the key of `Acts::NEVER`

@@ -366,7 +366,7 @@ final readonly class GovAnswer
         foreach (array_unique($problems) as $problem) {
             $found = isset(ApprovalWords::SENTENCES[$problem]) ? ['code' => $problem, 'en' => ApprovalWords::SENTENCES[$problem][0], 'ar' => ApprovalWords::SENTENCES[$problem][1]] : null;
 
-            foreach ([self::WORDS, StaffAnswer::WORDS, 'workforce_cost', 'workforce_board', 'workforce_base'] as $catalogue) {
+            foreach ([self::WORDS, StaffAnswer::WORDS, 'workforce_cost', 'workforce_board', 'workforce_base', 'workforce_chief'] as $catalogue) {
                 $found ??= Refusal::sentences([$problem], $catalogue)[0] ?? null;
             }
 

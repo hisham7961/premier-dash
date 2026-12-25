@@ -20,3 +20,15 @@ They stand on the ground in [base.md](base.md), and the work itself is the order
 | Acts outside the house are left out of the plan and named | `AskedTest::test_acts_outside_the_house_are_left_out_and_named` |
 | A company of another office is not answered about here | `AskedTest::test_a_request_that_names_another_company_is_not_answered_here` |
 | Without a model nothing is missing, and one is asked only where the terms let it | `AskedTest::test_without_a_model_nothing_is_missing_and_one_is_asked_only_where_the_terms_let_it` |
+| A yes of the board or of the gate is a yes to one result, and to no other of the same project | `WhichResultWasDecidedTest::test_a_yes_of_the_board_to_one_result_is_no_yes_to_the_next` |
+| A legal result is decided by somebody who may approve legal matters and did not ask for it, wherever it is decided | `WhichResultWasDecidedTest::test_a_legal_result_the_gate_did_not_take_is_accepted_by_nobody_who_asked_for_it_and_laid_there_as_soon_as_it_can_be` |
+| A kind of work keeps its risk and whoever decides on it in every plan | `RiskOfAStepTest` |
+| A plan begins whole or not at all, and a yes that cannot begin says why | `AnotherVersionTest` |
+
+## What a version is held to
+
+- **Its words.** `understood.request` and `understood.title` are those the version was made of. The project takes them on when the version is accepted, or at once while nothing is under way.
+- **Its days.** `understood.period` is how the time was said and `understood.days` the two dates it meant when the version was made. Every step carries the dates, so that what was done for another month is not kept. A time that is named and not plain is asked for.
+- **Its risk.** `Work\Method` says the least risk of a kind of work and who decides on it. A plan may put the risk up and never down.
+- **What a model said.** `understood.known.proposed` keeps it with the words it was asked about, so that a model is asked once for them.
+- **By what it is known again.** The same person asking in the same words about the same thing and the same days is led to the project that is open.

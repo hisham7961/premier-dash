@@ -47,10 +47,13 @@ const dialog = useDialog();
 const isAnother = computed(() => plan.value !== null && request.value.trim() !== asked.words);
 const understood = computed(() => plan.value?.understood ?? null);
 
-/** Sends the words with all that was settled. A plan that was there stays in view until the new one comes. */
+/**
+ * Sends the words with all that was settled. A plan that was there stays in view until the new one comes. What goes
+ * along the next time is what the answer kept of it: a model that was asked once has answered.
+ */
 async function fetchPlan(words, known) {
     const { data } = await office.post('/ask', { request: words, ...(Object.keys(known).length > 0 ? { known } : {}) });
-    Object.assign(asked, { words, known });
+    Object.assign(asked, { words, known: data.understood.known ?? known });
     plan.value = data;
 }
 

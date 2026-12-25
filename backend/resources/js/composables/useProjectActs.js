@@ -5,7 +5,7 @@
  * what was typed stays.
  */
 import { asWritten, inLocale } from '../lib/bilingual.js';
-import { OUTCOMES, andKnown, changeFrom } from '../lib/workforce/plans.js';
+import { OUTCOMES, andKnown, changeFrom, wordsOf } from '../lib/workforce/plans.js';
 import { useAct } from './useAct.js';
 import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
@@ -63,7 +63,7 @@ export function useProjectActs(project, after) {
             const [staff, methods] = await Promise.all([people(({ being }) => being === 'ai'), office.get('/methods')]);
 
             return {
-                title: word('change'), body: word('changeBody'), action: word('change'), said: word('changed'), size: 'lg', held: { request: project.value.request },
+                title: word('change'), body: word('changeBody'), action: word('change'), said: word('changed'), size: 'lg', held: { request: wordsOf(project.value) },
                 fields: [
                     { key: 'request', type: 'long', label: word('request') },
                     ...(steps.length > 0 ? [

@@ -102,6 +102,28 @@ final readonly class DecisionDesk implements TheBoard
         });
     }
 
+    public function takeBack(int $decision, ?User $by = null): void
+    {
+        $one = StrategyDecision::query()->withoutGlobalScopes()->find($decision);
+
+        $one === null || $this->on($one, function (StrategyDecision $held) use ($by): array {
+            $last = self::lastOf($held);
+
+            if ($held->state === StrategyDecision::AWAITING_APPROVAL && $last?->approval_id !== null) {
+                $this->gate->supersede((int) $last->approval_id, $by);
+                $held = Lifecycle::hold($held);
+            }
+
+            if (in_array($held->state, [StrategyDecision::APPROVED, StrategyDecision::IN_PROGRESS, ...StrategyDecision::OVER], true) || ! Lifecycle::leadsTo($held, StrategyDecision::CLOSED)) {
+                return ['not_in_this_state'];
+            }
+
+            $this->lifecycle->move($held, StrategyDecision::CLOSED, 'taken_back', $by, $last?->version, set: ['closed_on' => $this->clock->today($held->legalEntity()->firstOrFail())->toDateString(), 'look_again' => []]);
+
+            return [];
+        });
+    }
+
     /**
      * The first version of a question another part brought with its options, so that the board can be heard
      * before anybody has written a word.

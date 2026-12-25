@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\DB;
 final readonly class ProjectDesk
 {
     /** What somebody may say beside a request, as {@see Planner::for()} reads it. */
-    public const KNOWN = [...Asked::KNOWN, 'who', 'without', 'add', 'take_instead', 'chief', 'reviewer', 'fields', 'model'];
+    public const KNOWN = [...Asked::KNOWN, 'who', 'without', 'add', 'take_instead', 'chief', 'reviewer', 'fields', 'model', 'proposed'];
 
     public const OUTCOMES = ['came_true', 'partly', 'did_not', 'cannot_say'];
 
@@ -45,10 +45,12 @@ final readonly class ProjectDesk
         private Capabilities $capabilities,
         private Book $book,
         private CarriesOut $work,
+        private LaysBefore $before,
     ) {}
 
     /**
-     * Asks for something. The same words of the same person are one project as long as that is open.
+     * Asks for something. The same words of the same person about the same thing and the same days are one
+     * project as long as that is open.
      *
      * @param  array<string, mixed>  $known  by {@see self::KNOWN}
      * @param  array{title?: string|null, due_on?: string|null, look_on?: string|null, expected_outcome?: string|null, responsible?: int|null, priority?: string|null, came_from?: string|null, came_from_id?: int|null}  $about
@@ -57,14 +59,13 @@ final readonly class ProjectDesk
      */
     public function open(string $request, ActingFor $by, array $known = [], array $about = [], bool $begins = false): array
     {
-        $key = hash('sha256', json_encode([$by->user->id, mb_strtolower(Folded::text(trim(preg_replace('/\s+/u', ' ', $request) ?? $request))), $known['company'] ?? null], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $draft = $this->planner->for($request, $by, $known);
+        $key = self::key((int) $by->user->id, $request, $draft);
         $there = static fn (): ?WorkforceProject => WorkforceProject::query()->where(['office_id' => $by->office->id, 'dedupe_key' => $key])->first();
 
         if (($stood = $there()) !== null) {
             return [$stood, [], false];
         }
-
-        $draft = $this->planner->for($request, $by, $known);
 
         return DB::transaction(function () use ($request, $by, $about, $draft, $key, $there, $begins): array {
             OrderBoard::holdTheWorkOf((int) $by->office->id);
@@ -80,18 +81,18 @@ final readonly class ProjectDesk
 
             $said = $draft->understood;
             $project = new WorkforceProject([
-                'office_id' => $office->id, 'title' => mb_substr(trim((string) ($about['title'] ?? $said['purpose'][$said['language']] ?? $request)), 0, 200), 'request' => trim($request), 'language' => $said['language'], 'playbook_key' => $said['playbook'],
+                'office_id' => $office->id, 'title' => self::title($draft, $request, $about['title'] ?? null), 'request' => trim($request), 'language' => $said['language'], 'playbook_key' => $said['playbook'],
                 'priority' => $about['priority'] ?? $said['priority'], 'decides' => $this->decides($draft), 'due_on' => $about['due_on'] ?? $said['due_on'], 'look_on' => $about['look_on'] ?? null, 'expected_outcome' => $about['expected_outcome'] ?? null,
                 'asked_by' => $by->user->id, 'responsible_user_id' => $about['responsible'] ?? $by->user->id, 'came_from' => $about['came_from'] ?? null, 'came_from_id' => $about['came_from_id'] ?? null, 'dedupe_key' => $key, 'state_at' => now(), 'risk' => ChiefPlanner::risk($draft->steps),
             ]);
             $project->save();
             $this->book->write('workforce.project.asked', $project, $office, $by->user, ['playbook' => $project->playbook_key]);
-            $this->propose($project, $office, $draft, $by->user, null);
+            $this->propose($project, $office, $draft, $by->user, null, $project->request, $project->title);
             $plan = $project->plans()->latest('number')->firstOrFail();
 
             if ($begins && $plan->state === WorkforcePlan::PROPOSED && $this->whyNotByItself($project, $draft, $by) === null) {
-                // Whatever keeps it from beginning leaves the plan there for a person to say yes to.
-                DB::transaction(fn (): array => $this->starts($project, $plan, $office, null, 'policy'));
+                // Whatever keeps it from beginning leaves the plan there for a person to say yes to, and nothing of it on the board.
+                $this->book->turn($project, null, fn (WorkforceOffice $office): array => $this->starts($project, $plan, $office, null, 'policy'));
             }
 
             return [$project->refresh(), [], true];
@@ -118,15 +119,21 @@ final readonly class ProjectDesk
                 return ['too_many_versions'];
             }
 
-            $before = $last->draft()->understood['known'] ?? [];
-            $draft = $this->planner->for($request ?? $project->request, $by, array_filter(['fields' => ($known['fields'] ?? []) + ($before['fields'] ?? []), 'who' => ($known['who'] ?? []) + ($before['who'] ?? [])]) + $known + $before);
-            $request === null || $project->fill(['request' => trim($request), 'title' => mb_substr((string) ($draft->understood['purpose'][$project->language] ?? $request), 0, 200)]);
+            // A version somebody said no to is no beginning for another one.
+            $from = $last->state === WorkforcePlan::REFUSED && $project->plan !== null ? $project->plan : $last;
+            $was = $from->draft()->understood;
+            $isAnother = $request !== null && trim($request) !== ($was['request'] ?? $project->request);
+            $request = $isAnother ? trim($request) : ($was['request'] ?? $project->request);
+            // What was settled belonged to the words. Who joins and who reviews goes on with the project.
+            $before = $isAnother ? array_intersect_key($was['known'] ?? [], array_flip(['chief', 'reviewer', 'take_instead'])) : $was['known'] ?? [];
+            $draft = $this->planner->for($request, $by, self::over($known, $before));
+            $title = $isAnother ? self::title($draft, $request) : ($was['title'] ?? $project->title);
 
-            if ($last->digest === $draft->digest() && $request === null) {
+            if ($from->digest === self::named($draft, $request, $title)->digest()) {
                 return ['nothing_changed'];
             }
 
-            $this->propose($project, $office, $draft, $by->user, $because);
+            $this->propose($project, $office, $draft, $by->user, $because, $request, $title);
 
             return [];
         });
@@ -165,7 +172,7 @@ final readonly class ProjectDesk
 
         $draft = $plan->draft();
         [$asked, $problems] = $this->gate->ask($by->office, ApprovalOperation::WORKFORCE_PLAN_START, $project, (string) $plan->number, [
-            'purpose' => $project->title, 'digest' => $plan->digest, 'steps' => count($draft->steps), 'risk' => $project->risk, 'cost' => $draft->cost, 'plan' => (int) $plan->id,
+            'purpose' => $draft->understood['title'] ?? $project->title, 'digest' => $plan->digest, 'steps' => count($draft->steps), 'risk' => ChiefPlanner::risk($draft->steps), 'cost' => $draft->cost, 'plan' => (int) $plan->id,
         ], $by->user, $note, ['deployment' => $draft->chief]);
         $asked === null || $this->book->write('workforce.project.yes_asked', $project, $by->office, $by->user, ['approval' => (int) $asked->id]);
 
@@ -182,8 +189,32 @@ final readonly class ProjectDesk
                 return $problems !== [] ? $problems : ['plan_changed_since'];
             }
 
-            return $approval->status === Approval::APPROVED ? $this->starts($project, $plan, $here, $by, 'approval', (int) $approval->id) : $this->saysNo($project, $plan, $here, $by, $approval->decision_note);
+            if ($approval->status !== Approval::APPROVED) {
+                return $this->saysNo($project, $plan, $here, $by, $approval->decision_note);
+            }
+
+            $problems = $this->mayNotGive($project, $here);
+
+            return $problems !== [] ? $problems : $this->starts($project, $plan, $here, $by, 'approval', (int) $approval->id);
         });
+    }
+
+    /**
+     * What a yes at the gate would meet now. It is begun and undone again, so that it is what would really be met.
+     *
+     * @return list<string>
+     */
+    public function whatKeepsIt(WorkforceProject $project, Approval $approval, WorkforceOffice $office, User $by): array
+    {
+        $as = clone $approval;
+        $as->status = Approval::APPROVED;
+        DB::beginTransaction();
+
+        try {
+            return $this->answered($project, $as, $office, $by);
+        } finally {
+            DB::rollBack();
+        }
     }
 
     /** A no to the plan as it stands. What runs by a former version is not touched. @return list<string> */
@@ -210,7 +241,8 @@ final readonly class ProjectDesk
                 return $problems;
             }
 
-            $this->nobodyIsAsked($project, $by->user);
+            $this->gate->drop(ApprovalOperation::WORKFORCE_PLAN_START, $project, $by->user);
+            $this->before->takeBack($project, $by->user);
             $this->book->put($project, $office, WorkforceProject::CANCELLED, $by->user, 'called_off_by_a_person', ['note' => $why]);
 
             return [];
@@ -254,16 +286,20 @@ final readonly class ProjectDesk
                 return [$lies['kind'] === LaysBefore::ON_THE_BOARD ? 'decided_on_the_board' : 'decided_at_the_gate'];
             }
 
+            if (! LaysBefore::mayBeDecidedBy($project, $by->user, $office)) {
+                return ['needs_the_right_to_decide'];
+            }
+
             [$given, $problems] = $yes ? $this->whatFollows($project, $office, $by, $next) : [[], []];
 
             return $problems !== [] ? $problems : $this->settled($project, $office, $yes, $note, $by->user, $given);
         });
     }
 
-    /** What the gate or the board of the company decided. @return list<string> */
-    public function decidedElsewhere(WorkforceProject $project, bool $yes, ?string $note, ?User $by): array
+    /** What the gate or the board of the company decided on one result. It says nothing of another. @return list<string> */
+    public function decidedElsewhere(WorkforceProject $project, int $result, bool $yes, ?string $note, ?User $by): array
     {
-        return $this->book->turn($project, null, fn (WorkforceOffice $office): array => $project->state === WorkforceProject::TO_DECIDE ? $this->settled($project, $office, $yes, $note, $by) : ['nothing_to_decide']);
+        return $this->book->turn($project, null, fn (WorkforceOffice $office): array => $project->state === WorkforceProject::TO_DECIDE && $project->result_id === $result ? $this->settled($project, $office, $yes, $note, $by) : ['nothing_to_decide']);
     }
 
     /** Whether what was promised came true. @return list<string> */
@@ -296,17 +332,18 @@ final readonly class ProjectDesk
     }
 
     /** Keeps a plan as the next version. It is asked or proposed, and the one before that waited does not wait any more. */
-    private function propose(WorkforceProject $project, WorkforceOffice $office, PlanDraft $draft, ?User $by, ?string $because): void
+    private function propose(WorkforceProject $project, WorkforceOffice $office, PlanDraft $draft, ?User $by, ?string $because, string $request, string $title): void
     {
+        $draft = self::named($draft, $request, $title);
         $project->plans()->whereIn('state', [WorkforcePlan::ASKS, WorkforcePlan::PROPOSED])->update(['state' => WorkforcePlan::REPLACED]);
-        $this->nobodyIsAsked($project, $by);
+        $this->gate->drop(ApprovalOperation::WORKFORCE_PLAN_START, $project, $by);
         $project->plans()->create([
             'office_id' => $office->id, 'number' => 1 + (int) $project->plans()->max('number'), 'state' => $draft->canBegin() ? WorkforcePlan::PROPOSED : WorkforcePlan::ASKS, 'made_by' => $draft->by,
             'model' => $draft->understood['model'] ?? null, 'user_id' => $by?->id, 'because' => $because, 'content' => $draft->toArray(), 'digest' => $draft->digest(),
         ]);
         $isUnderWay = $project->plan_id !== null;
         // What was asked for is another thing now, and what is known of it is.
-        $isUnderWay || $project->fill(['playbook_key' => $draft->understood['playbook'], 'decides' => $this->decides($draft), 'risk' => ChiefPlanner::risk($draft->steps)]);
+        $isUnderWay || $this->isAbout($project, $draft);
         $this->book->put($project, $office, $isUnderWay ? $project->state : ($draft->canBegin() ? WorkforceProject::PROPOSED : WorkforceProject::PLANNING), $by, $isUnderWay ? $project->why : null);
         $this->book->write('workforce.project.planned', $project, $office, $by, ['made_by' => $draft->by, 'steps' => count($draft->steps)]);
     }
@@ -315,7 +352,7 @@ final readonly class ProjectDesk
     private function starts(WorkforceProject $project, WorkforcePlan $plan, WorkforceOffice $office, ?User $by, string $as, ?int $approval = null): array
     {
         $draft = $plan->draft();
-        $project->fill(['playbook_key' => $draft->understood['playbook'], 'decides' => $this->decides($draft)]);
+        $this->isAbout($project, $draft);
 
         if (($problems = $this->work->begin($project, $plan, $office, $by)) !== []) {
             return $problems;
@@ -324,6 +361,8 @@ final readonly class ProjectDesk
         $project->plans()->where('state', WorkforcePlan::ACCEPTED)->update(['state' => WorkforcePlan::REPLACED]);
         $plan->fill(['state' => WorkforcePlan::ACCEPTED, 'accepted_as' => $as, 'accepted_by' => $by?->id, 'accepted_at' => now(), 'approval_id' => $approval])->save();
         $this->gate->drop(ApprovalOperation::WORKFORCE_PLAN_START, $project, $by, $approval);
+        // It works for another result now: nobody decides on the last one any more.
+        $this->before->takeBack($project, $by);
         $this->book->write('workforce.project.accepted', $project, $office, $by, ['plan' => $plan->number, 'as' => $as]);
 
         return [];
@@ -342,6 +381,7 @@ final readonly class ProjectDesk
     /** @param  list<int>  $given  @return list<string> */
     private function settled(WorkforceProject $project, WorkforceOffice $office, bool $yes, ?string $note, ?User $by, array $given = []): array
     {
+        $this->gate->drop(ApprovalOperation::WORKFORCE_PLAN_START, $project, $by);
         $this->book->put($project, $office, WorkforceProject::COMPLETED, $by, null, [
             'verdict' => $yes ? 'accepted' : 'refused', 'verdict_note' => $note, 'decided_by' => $by?->id, 'decided_at' => now(),
             'led_to' => [...$project->led_to, ...array_map(static fn (int $one): array => ['kind' => 'order', 'id' => $one], $given)],
@@ -399,9 +439,53 @@ final readonly class ProjectDesk
         return $decides === 'none' && ChiefPlanner::risk($draft->steps) !== 'routine' ? 'person' : $decides;
     }
 
-    private function nobodyIsAsked(WorkforceProject $project, ?User $by): void
+    /** What a project is about, by the version that counts. */
+    private function isAbout(WorkforceProject $project, PlanDraft $draft): void
     {
-        $this->gate->drop(ApprovalOperation::WORKFORCE_PLAN_START, $project, $by);
-        $this->gate->drop(ApprovalOperation::WORKFORCE_DELIVERABLE_ACCEPT, $project, $by);
+        $said = $draft->understood;
+        $request = $said['request'] ?? $project->request;
+        $key = self::key((int) $project->asked_by, $request, $draft);
+        // The same words asked for again lead here, unless another project stands under them already.
+        $isTaken = WorkforceProject::query()->where(['office_id' => $project->office_id, 'dedupe_key' => $key])->whereKeyNot($project->id)->exists();
+        $project->fill([
+            'title' => $said['title'] ?? $project->title, 'request' => $request, 'playbook_key' => $said['playbook'], 'decides' => $this->decides($draft), 'risk' => ChiefPlanner::risk($draft->steps),
+            'dedupe_key' => $isTaken ? null : $key,
+        ]);
+    }
+
+    private static function title(PlanDraft $draft, string $request, ?string $named = null): string
+    {
+        return mb_substr(trim((string) ($named ?? $draft->understood['purpose'][$draft->understood['language']] ?? $request)), 0, 200);
+    }
+
+    /** A version keeps the words it was made of: they become those of the project with the yes to it. */
+    private static function named(PlanDraft $draft, string $request, string $title): PlanDraft
+    {
+        return $draft->with(['understood' => ['request' => trim($request), 'title' => $title] + $draft->understood]);
+    }
+
+    /** What is said now over what was said before. Who does a step, and each thing a step asked for, are kept one by one. */
+    private static function over(array $known, array $before): array
+    {
+        $fields = $before['fields'] ?? [];
+
+        foreach ($known['fields'] ?? [] as $step => $said) {
+            $fields[$step] = $said + ($fields[$step] ?? []);
+        }
+
+        return array_filter(['fields' => $fields, 'who' => ($known['who'] ?? []) + ($before['who'] ?? [])]) + $known + $before;
+    }
+
+    /** By which the same request is known again: who asked, the words, what they are about and the days. */
+    private static function key(int $asker, string $request, PlanDraft $draft): string
+    {
+        [$said, $words] = [$draft->understood, mb_strtolower(Folded::text(trim(preg_replace('/\s+/u', ' ', $request) ?? $request)))];
+        $inputs = $said['inputs'] ?? [];
+        ksort($inputs);
+        // The last 90 days are the same question tomorrow. Last month is another one next month.
+        $period = $said['period'] ?? null;
+        $time = $period === null ? null : [$period['range'] ?? null, preg_match('/^last_\d+_days$/D', $period['range'] ?? '') === 1 ? null : ($said['days']['from'] ?? null), isset($period['range']) ? null : $period['to']];
+
+        return hash('sha256', json_encode([$asker, $words, $said['playbook'] ?? null, $inputs, $time], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     }
 }

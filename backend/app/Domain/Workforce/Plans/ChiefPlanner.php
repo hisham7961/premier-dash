@@ -29,7 +29,8 @@ use Brick\Math\BigDecimal;
  * office give the same plan.
  *
  * Beside the answers of {@see Asked}, `$known` takes what somebody wants otherwise: `who` (step => d12), `without`
- * (steps), `add` (steps), `take_instead` (who could where nobody has the role), `chief` (who joins the parts), `model`.
+ * (steps), `add` (steps), `take_instead` (who could where nobody has the role), `chief` (who joins the parts), and `model`,
+ * which has one asked now. What that one proposed is kept as `proposed`, so that no later step asks for it again.
  */
 final readonly class ChiefPlanner implements Planner
 {
@@ -53,19 +54,32 @@ final readonly class ChiefPlanner implements Planner
     {
         $team = Team::of($acting);
         $chief = $this->chief($team, $acting->office, $known);
+        $wantsAModel = ($known['model'] ?? false) === true;
+        $proposed = ['said' => array_diff_key($known['proposed'] ?? [], ['by' => 1]), 'model' => (string) ($known['proposed']['by'] ?? '')];
         $said = $this->asked->read($request, $acting, $known);
         $whyNoModel = null;
+        unset($known['model']);
 
         // A model is asked where the rules found no way, somebody wants one and it is let, and never otherwise.
-        if (($known['model'] ?? false) === true && $said->playbook === null && $said->methods === [] && $said->problems === []) {
-            [$proposed, $whyNoModel] = $this->model->propose($request, $acting, $chief);
-            $said = $proposed === null ? $said : $this->asked->read($request, $acting, $known, $proposed['said'], $proposed['model']);
+        if ($said->playbook === null && $said->methods === [] && $said->problems === []) {
+            if ($proposed['model'] === '') {
+                [$proposed, $whyNoModel] = $wantsAModel ? $this->model->propose($request, $acting, $chief) : [null, null];
+            }
+
+            if ($proposed !== null) {
+                $said = $this->asked->read($request, $acting, $known, $proposed['said'], $proposed['model']);
+                // Only what could be used of it.
+                $known['proposed'] = ['by' => $proposed['model']] + array_filter(['playbook' => $said->playbook, 'methods' => $said->methods]) + array_intersect_key($said->inputs, array_filter($said->from, static fn (string $one): bool => $one === 'model'));
+            }
         }
 
         $book = $said->playbook === null ? null : $this->playbooks->get($said->playbook);
+        // Another day, `last month` is another month: the plan holds to the days it was made for.
+        $period = $said->period ?? (isset($said->from['period']) && $book?->period !== null ? ['range' => $book->period] : null);
+        $days = $period === null ? null : $this->days($period, $acting->office);
         $understood = [
             'purpose' => $book === null ? null : self::purpose($book, $said), 'playbook' => $book?->key, 'version' => $book?->version, 'inputs' => $said->inputs, 'from' => $said->from, 'language' => $said->language,
-            'period' => $said->period ?? ($book?->period === null ? null : ['range' => $book->period]), 'model' => $said->model, 'why_no_model' => $whyNoModel, 'decides' => $book->decides ?? 'none', 'kind' => $book?->kind,
+            'period' => $period, 'days' => $days, 'model' => $said->model, 'why_no_model' => $whyNoModel, 'decides' => $book->decides ?? 'none', 'kind' => $book?->kind,
             'result' => $book?->result, 'outside' => $said->outside, 'priority' => $said->priority, 'due_on' => $said->dueOn,
             // What somebody said beside the request, so that another version begins from it.
             'known' => $known,
@@ -80,22 +94,26 @@ final readonly class ChiefPlanner implements Planner
         $steps = $book === null ? $this->single($said->methods) : $book->steps;
         $steps = $this->changed($steps, $known);
 
-        if (($wrong = $this->check->problems($steps)) !== []) {
-            return $empty->with(['problems' => $wrong]);
+        $children = (int) min(array_filter([config('premier.workforce.ceilings.children'), $chief?->version->terms['limits']['children'] ?? null], is_numeric(...)));
+
+        if (($wrong = $this->check->problems($steps)) !== [] || count($steps) > $children) {
+            return $empty->with(['problems' => $wrong !== [] ? $wrong : ['plan_has_too_many_steps']]);
         }
+
+        $understood['decides'] = self::decides($understood['decides'], $steps);
 
         // A person hands the parts out where the Chief of Staff may not, and gives none of them back to whoever joins them.
         $but = $chief === null || $team->handsOn($chief) ? null : (int) $chief->id;
         $isNew = array_diff_key(array_flip(array_column($known['add'] ?? [], 'key')), array_flip(array_map(static fn (PlanStep $one): string => $one->key, $book->steps ?? [])));
         $steps = array_map(fn (PlanStep $one): PlanStep => $team->fill(
-            $this->told($one, $said, $understood['period'], $acting->office), self::employee($known['who'][$one->key] ?? null) ?? $one->deployment, ($known['take_instead'] ?? false) === true, $but,
+            $this->told($one, $said, $period, $acting->office), self::employee($known['who'][$one->key] ?? null) ?? $one->deployment, ($known['take_instead'] ?? false) === true, $but,
         ), PlanCheck::inOrder($steps));
         $reviewer = isset($known['reviewer']) ? WhoIsMeant::by((string) $known['reviewer'], $acting->office)?->person : null;
         $steps = array_map(static fn (PlanStep $one): PlanStep => $team->reviewed($one, $reviewer ?? $acting->user, $chief === null || $but !== null), $steps);
         [$question, $steps] = $this->stillMissing($steps, $team, $acting->office, $known);
 
         return $empty->with([
-            'steps' => $steps, 'by' => $isNew !== [] || ($known['without'] ?? []) !== [] ? 'person' : $by, 'questions' => $question === null ? [] : [$question],
+            'understood' => $understood, 'steps' => $steps, 'by' => $isNew !== [] || ($known['without'] ?? []) !== [] ? 'person' : $by, 'questions' => $question === null ? [] : [$question],
             'problems' => array_keys(array_filter([
                 'nobody_joins_the_parts' => $chief === null || ! $team->has((int) $chief->id),
                 'nobody_for_a_step_it_needs' => array_any($steps, static fn (PlanStep $one): bool => $one->why !== null && ! $one->mayBeMissing),
@@ -106,7 +124,7 @@ final readonly class ChiefPlanner implements Planner
                 ...array_values(array_map(static fn (PlanStep $one): array => ['step' => $one->key, 'role' => $one->role, 'needed' => ! $one->mayBeMissing, 'why' => $one->why, 'instead' => $one->instead], array_filter($steps, static fn (PlanStep $one): bool => $one->why !== null))),
             ],
             'cost' => $this->cost($steps, $team, $acting->office),
-            'limits' => ['steps' => (int) config('premier.workforce.ceilings.children'), 'at_once' => (int) config('premier.workforce.orders.children_at_once'), 'attempts' => (int) config('premier.workforce.ceilings.attempts'), 'seconds' => (int) config('premier.workforce.ceilings.seconds')],
+            'limits' => ['steps' => $children, 'at_once' => (int) config('premier.workforce.orders.children_at_once'), 'attempts' => (int) config('premier.workforce.ceilings.attempts'), 'seconds' => (int) config('premier.workforce.ceilings.seconds')],
         ]);
     }
 
@@ -114,6 +132,18 @@ final readonly class ChiefPlanner implements Planner
     public static function risk(array $steps): string
     {
         return array_reduce($steps, static fn (string $most, PlanStep $one): string => self::RISKS[$one->risk] > self::RISKS[$most] ? $one->risk : $most, 'routine');
+    }
+
+    /** Who has the last word: whoever the playbook names, or whoever the work of a single step needs, where that is more. @param  list<PlanStep>  $steps */
+    private static function decides(string $said, array $steps): string
+    {
+        $weighs = ['none' => 0, 'person' => 1, 'strategic' => 2, 'legal' => 2];
+
+        return array_reduce($steps, static function (string $most, PlanStep $one) use ($weighs): string {
+            $needs = Methods::all()[$one->method ?? '']->decides ?? 'none';
+
+            return $weighs[$needs] > $weighs[$most] ? $needs : $most;
+        }, $said);
     }
 
     private function chief(Team $team, WorkforceOffice $office, array $known): ?WorkforceDeployment
@@ -136,7 +166,7 @@ final readonly class ChiefPlanner implements Planner
      */
     private function single(array $methods): array
     {
-        return array_values(array_map(static fn (Method $one): PlanStep => new PlanStep($one->key, $one->names, null, role: $one->roles[0] ?? null, method: $one->key, mayBeMissing: count($methods) > 1), array_intersect_key(Methods::all(), array_flip($methods))));
+        return array_values(array_map(static fn (Method $one): PlanStep => new PlanStep($one->key, $one->names, null, role: $one->roles[0] ?? null, risk: $one->risk, method: $one->key, mayBeMissing: count($methods) > 1), array_intersect_key(Methods::all(), array_flip($methods))));
     }
 
     /**
@@ -161,7 +191,7 @@ final readonly class ChiefPlanner implements Planner
             $title = trim((string) ($one['title'] ?? ''));
             $steps[] = new PlanStep(
                 (string) ($one['key'] ?? $one['method'] ?? ''), $title === '' ? ($method->names ?? array_fill_keys(['en', 'ar'], (string) ($one['key'] ?? ''))) : ['en' => $title, 'ar' => $title], null, $one['with'] ?? [], $one['after'] ?? [], role: $one['role'] ?? $method->roles[0] ?? null,
-                risk: $one['risk'] ?? 'routine', method: $one['method'] ?? null, mayBeMissing: ($one['may_be_missing'] ?? true) === true,
+                risk: PlanCheck::atLeast($one['risk'] ?? 'routine', $one['method'] ?? null), method: $one['method'] ?? null, mayBeMissing: ($one['may_be_missing'] ?? true) === true,
             );
         }
 
@@ -184,7 +214,7 @@ final readonly class ChiefPlanner implements Planner
         $fields = array_filter(array_map($put, $step->input), static fn (mixed $one): bool => $one !== null);
 
         return $step->with(['input' => array_filter([
-            'method' => $step->method, 'skill' => $fields, 'period' => $period, 'companies' => $said->inputs['companies'] ?? null, 'question' => $said->inputs['subject'] ?? null,
+            'method' => $step->method, 'skill' => $fields, 'period' => $period === null ? null : $period + $days, 'companies' => $said->inputs['companies'] ?? null, 'question' => $said->inputs['subject'] ?? null,
         ], static fn (mixed $one): bool => $one !== null && $one !== [])]);
     }
 

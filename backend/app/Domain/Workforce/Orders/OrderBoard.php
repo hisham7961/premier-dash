@@ -367,14 +367,18 @@ final readonly class OrderBoard
      * Another aim, or more to work with: a new version of it, and the former ones stay. What runs is told to stop at
      * its next safe place and begins again with the new one.
      *
-     * @param  array{purpose?: string, input?: array<string, mixed>, expects?: array<string, mixed>, sources?: list<array<string, mixed>>, due_on?: string|null}  $changes
+     * Work that joins the parts of a plan becomes that of another version whole: its title, its risk with whoever
+     * reviews it then, and its playbook. It is done again though its own words are the same, for its parts are others.
+     *
+     * @param  array{purpose?: string, input?: array<string, mixed>, expects?: array<string, mixed>, sources?: list<array<string, mixed>>, due_on?: string|null, title?: string, risk?: string, reviewer?: Assignee|null, playbook?: string|null}  $changes
      */
-    public function redirect(WorkforceOrder $order, ActingFor $by, array $changes, string $why, ?int $seen = null): array
+    public function redirect(WorkforceOrder $order, ActingFor $by, array $changes, string $why, ?int $seen = null, bool $evenTheSame = false): array
     {
-        return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by, $changes, $why): array {
+        return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by, $changes, $why, $evenTheSame): array {
             $aim = array_intersect_key($changes, array_flip(['purpose', 'input', 'expects', 'sources'])) + $order->only(['purpose', 'input', 'expects', 'sources']);
             [$days, $wrongDays] = array_key_exists('due_on', $changes) ? $this->rules->days($changes['due_on'], null, $office) : [[], []];
             unset($days['look_on']);
+            [$reviewer, $wrongReviewer] = isset($changes['risk']) ? $this->rules->reviewerAnew($order, $changes['risk'], $changes['reviewer'] ?? null, $office) : [null, []];
             $problems = [
                 ...array_keys(array_filter([
                     'this_is_not_your_work' => $this->isOfAnotherEmployee($order, $by),
@@ -382,16 +386,22 @@ final readonly class OrderBoard
                     'say_why' => trim($why) === '',
                     'say_what_it_is_for' => trim((string) $aim['purpose']) === '' || mb_strlen((string) $aim['purpose']) > 2000,
                 ])),
-                ...$this->rules->content($aim['input'], $aim['expects'], $aim['sources']), ...$wrongDays,
+                ...$this->rules->content($aim['input'], $aim['expects'], $aim['sources']), ...$wrongDays, ...$wrongReviewer,
             ];
             $digest = OrderDraft::digest((string) $aim['purpose'], $aim['input'], $aim['expects'], $aim['sources']);
 
-            if ($problems !== [] || ($digest === $order->input_digest && $days === [])) {
+            if ($problems !== [] || ($digest === $order->input_digest && $days === [] && ! $evenTheSame)) {
                 return $problems === [] ? ['nothing_is_different'] : $problems;
             }
 
             $task = $this->taskOf($order);
-            $order->fill($aim + $days + ['input_digest' => $digest, 'plan_version' => $order->plan_version + 1, 'found_by' => self::foundBy((string) $task->title, (string) $aim['purpose'])]);
+
+            if (isset($changes['title']) && $changes['title'] !== $task->title) {
+                $this->board->rename($task, $changes['title']);
+            }
+
+            $order->fill($aim + $days + (isset($changes['risk']) ? ['risk' => $changes['risk'], 'reviewer_user_id' => $reviewer?->person?->id, 'reviewer_deployment_id' => $reviewer?->employee?->id] : [])
+                + (array_key_exists('playbook', $changes) ? ['playbook_key' => $changes['playbook']] : []) + ['input_digest' => $digest, 'plan_version' => $order->plan_version + 1, 'found_by' => self::foundBy((string) $task->title, (string) $aim['purpose'])]);
             $order->awaits = $order->awaits === OrderMoves::ANSWER ? null : $order->awaits;
             $order->lock_version++;
             $order->save();

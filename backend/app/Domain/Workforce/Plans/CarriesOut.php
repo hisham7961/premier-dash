@@ -139,12 +139,19 @@ final readonly class CarriesOut
         $digests = PlanCheck::digests($draft->steps);
         $did = WorkforcePlanStep::query()->with('order')->where('project_id', $project->id)->whereNull('left_out')->whereNotNull('order_id')->orderBy('id')->get()->keyBy('digest');
         $numbers = WorkforcePlan::query()->where('project_id', $project->id)->pluck('number', 'id');
-        [$given, $kept] = [[], []];
+        $given = [];
+        $stays = static fn (PlanStep $one): ?WorkforcePlanStep => ($same = $did->get($digests[$one->key]))?->order !== null && ! in_array($same->order->stage, [Stage::Cancelled, Stage::Failed], true) ? $same : null;
+        $kept = array_values(array_filter(array_map(static fn (PlanStep $one): ?int => $stays($one)?->order_id, $draft->steps)));
+
+        // What the former version began and this one does not know is not finished for nothing, and makes room.
+        foreach ($whole->children()->whereNotIn('id', $kept)->whereNotIn('stage', Stage::settled())->get() as $gone) {
+            $this->orders->goesWithout($whole, $gone, Actor::platform());
+            $this->callOff($gone, self::NOT_IN_THE_PLAN);
+        }
 
         foreach (PlanCheck::inOrder($draft->steps) as $step) {
-            $same = $did->get($digests[$step->key]);
-            $order = $same?->order !== null && ! in_array($same->order->stage, [Stage::Cancelled, Stage::Failed], true) ? $same->order : null;
-            $order === null || $kept[] = (int) $order->id;
+            $same = $stays($step);
+            $order = $same?->order;
 
             if ($order === null && $step->deployment !== null && $step->why === null) {
                 $before = array_values(array_filter(array_map(static fn (string $key): ?int => $given[$key] ?? null, $step->after)));
@@ -160,14 +167,8 @@ final readonly class CarriesOut
             $order === null || $given[$step->key] = (int) $order->id;
             WorkforcePlanStep::query()->create([
                 'office_id' => $office->id, 'project_id' => $project->id, 'plan_id' => $plan->id, 'key' => $step->key, 'digest' => $digests[$step->key], 'order_id' => $order?->id,
-                'kept_from' => $same !== null && $order?->id === $same->order_id ? $same->kept_from ?? $numbers[$same->plan_id] : null, 'left_out' => $order === null ? mb_substr($step->why ?? Team::NOBODY, 0, 60) : null, 'left_out_at' => $order === null ? now() : null,
+                'kept_from' => $same !== null ? $same->kept_from ?? $numbers[$same->plan_id] : null, 'left_out' => $order === null ? mb_substr($step->why ?? Team::NOBODY, 0, 60) : null, 'left_out_at' => $order === null ? now() : null,
             ]);
-        }
-
-        // What the former version began and this one does not know is not finished for nothing.
-        foreach ($whole->children()->whereNotIn('id', $kept)->whereNotIn('id', array_values($given))->whereNotIn('stage', Stage::settled())->get() as $gone) {
-            $this->orders->goesWithout($whole, $gone, Actor::platform());
-            $this->callOff($gone, self::NOT_IN_THE_PLAN);
         }
 
         foreach ($whole->waitsFor()->whereNotIn('needs_order_id', array_values($given))->wherePivot('kind', '<>', WorkforceOrderNeed::WITHOUT)->get() as $gone) {
@@ -196,23 +197,36 @@ final readonly class CarriesOut
     private function whole(WorkforceProject $project, PlanDraft $draft, WorkforceDeployment $chief, ActingFor $as): array
     {
         $whole = $project->whole_id === null ? null : WorkforceOrder::query()->find($project->whole_id);
-
-        if ($whole !== null) {
-            $problems = $whole->stage->isSettled() ? $this->orders->reopen($whole, $as, $this->words('new_version', $project)) : [];
-
-            return [$whole->refresh(), $problems !== [] ? $problems : ((int) $whole->deployment_id === (int) $chief->id ? [] : $this->orders->reassign($whole, $as, Assignee::employee($chief), $this->words('new_version', $project)))];
-        }
-
         $risk = ChiefPlanner::risk($draft->steps);
         $responsible = OfficesInReach::person($project->responsible_user_id, (int) $project->office_id);
         // Looked at by somebody who did not ask for it. Where nobody else is there, whoever asked decides on it, which
         // is said on the project.
         $reviewer = $risk !== 'routine' && $responsible !== null && ! $responsible->is($as->user) && OfficesInReach::holdsFor($responsible, Permissions::WORKFORCE_REVIEW, $as->office) ? Assignee::person($responsible) : null;
+        $risk = $reviewer === null ? 'routine' : $risk;
+        $input = ['method' => Methods::JOIN] + (isset($draft->understood['period']) ? ['period' => $draft->understood['period'] + ($draft->understood['days'] ?? [])] : []);
+        $expects = ['result' => $draft->understood['result'][$project->language] ?? $project->title, 'form' => $project->decides === 'none' ? 'report' : 'decision_paper', 'evidence' => true, 'language' => $project->language];
+        $due = $this->due($project, $as->office);
+
+        if ($whole !== null) {
+            // The same work with the aim of the new version, held to what it would be held to if it were given now.
+            $why = $this->words('new_version', $project);
+
+            foreach ([
+                fn (): array => $whole->stage->isSettled() ? $this->orders->reopen($whole, $as, $why) : [],
+                fn (): array => (int) $whole->deployment_id === (int) $chief->id ? [] : $this->orders->reassign($whole, $as, Assignee::employee($chief), $why),
+                fn (): array => $this->orders->redirect($whole, $as, ['title' => $project->title, 'purpose' => $project->request, 'input' => $input, 'expects' => $expects, 'due_on' => $due, 'risk' => $risk, 'reviewer' => $reviewer, 'playbook' => $project->playbook_key], $why, evenTheSame: true),
+            ] as $act) {
+                if (($problems = $act()) !== []) {
+                    return [$whole->refresh(), $problems];
+                }
+            }
+
+            return [$whole->refresh(), []];
+        }
+
         $given = $this->orders->give(new OrderDraft(
             $project->title, $project->request, Assignee::employee($chief), kind: 'collaborative', project: (int) $project->id, responsible: $responsible?->id, reviewer: $reviewer, playbook: $project->playbook_key,
-            input: ['method' => Methods::JOIN] + (isset($draft->understood['period']) ? ['period' => $draft->understood['period']] : []),
-            expects: ['result' => $draft->understood['result'][$project->language] ?? $project->title, 'form' => $project->decides === 'none' ? 'report' : 'decision_paper', 'evidence' => true, 'language' => $project->language],
-            priority: $project->priority, dueOn: $this->due($project, $as->office), risk: $reviewer === null ? 'routine' : $risk, key: 'project:'.$project->id, begins: false,
+            input: $input, expects: $expects, priority: $project->priority, dueOn: $due, risk: $risk, key: 'project:'.$project->id, begins: false,
         ), $as);
 
         return [$given->order, $given->problems];

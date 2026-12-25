@@ -123,19 +123,20 @@ final class WordsOfARequest
         return mb_strlen(trim($left)) < 3 ? null : mb_substr($said, 0, 160);
     }
 
-    /** @return array<string, string>|null `range`, or `from` and `to` */
-    public function period(): ?array
+    /**
+     * The time it is about.
+     *
+     * @return array{0: array<string, string>|null, 1: list<array<string, string>>|null} `range`, or `from` and `to`; and what
+     *                                                                                   may be meant, where a time is named that is not plain
+     */
+    public function period(CarbonImmutable $today): array
     {
-        if (preg_match('/(?:\bq([1-4])|الربع (الاول|الثاني|الثالث|الرابع))(?: (?:of|من|لعام|لسنه|عام|سنه))?\s*(20\d\d)/u', $this->low, $of) === 1) {
-            $number = $of[1] !== '' ? (int) $of[1] : 1 + (int) array_search($of[2], ['الاول', 'الثاني', 'الثالث', 'الرابع'], true);
-            $from = CarbonImmutable::create((int) $of[3], $number * 3 - 2, 1);
-
-            return ['from' => $from->toDateString(), 'to' => $from->addMonths(3)->subDay()->toDateString()];
-        }
-
+        $named = NamedDays::in($this->low, $today);
         $range = array_find_key(self::RANGES, fn (array $words): bool => $this->says($words));
+        $range = $range === null ? null : ['range' => $range];
 
-        return $range === null ? null : ['range' => $range];
+        return $named->asks || ($named->days !== null && $range !== null)
+            ? [null, array_values(array_filter([$named->days, ...$named->offers, $range]))] : [$named->days ?? $range, null];
     }
 
     public function isUrgent(): bool

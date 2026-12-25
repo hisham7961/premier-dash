@@ -27,6 +27,8 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
 /** Whether a draft can be given as it is, by whoever asks, in this office. It writes nothing. */
@@ -212,12 +214,7 @@ final readonly class DraftRules
             $employee !== null => Assignee::employee($employee),
             default => null,
         };
-        $asked = $order->asked_by_deployment_id === null ? null : WorkforceDeployment::query()->find($order->asked_by_deployment_id);
-        $asker = match (true) {
-            $asked !== null => Assignee::employee($asked),
-            $order->asker !== null => Assignee::person($order->asker),
-            default => null,
-        };
+        $asker = self::askerOf($order);
         $judged = $this->reviewer($order->risk, $named ?? $sofar, $asker, $to, $office);
 
         if ($judged[1] === [] || $named !== null || $sofar === null) {
@@ -227,6 +224,27 @@ final readonly class DraftRules
         $theirs = $this->reviewer($order->risk, null, $asker, $to, $office);
 
         return $theirs[0] !== null && $theirs[1] === [] ? $theirs : $judged;
+    }
+
+    /**
+     * Who reviews work that is given another aim, as if it were given now.
+     *
+     * @return array{0: Assignee|null, 1: list<string>}
+     */
+    public function reviewerAnew(WorkforceOrder $order, string $risk, ?Assignee $named, WorkforceOffice $office): array
+    {
+        return $this->reviewer($risk, $named, self::askerOf($order), $order->deployment === null ? null : Assignee::employee($order->deployment), $office);
+    }
+
+    private static function askerOf(WorkforceOrder $order): ?Assignee
+    {
+        $asked = $order->asked_by_deployment_id === null ? null : WorkforceDeployment::query()->find($order->asked_by_deployment_id);
+
+        return match (true) {
+            $asked !== null => Assignee::employee($asked),
+            $order->asker !== null => Assignee::person($order->asker),
+            default => null,
+        };
     }
 
     /**
@@ -327,7 +345,10 @@ final readonly class DraftRules
     public function room(WorkforceOffice $office, ?WorkforceOrder $parent): array
     {
         $open = DB::table('workforce_orders')->where('office_id', $office->id)->whereNotIn('stage', Stage::settled())->count();
-        $parts = $parent === null ? 0 : WorkforceOrder::query()->where('parent_id', $parent->id)->count();
+        // A plan has its own limit of steps, and what a former version of it finished or laid off takes no room from the next.
+        $parts = $parent === null ? 0 : WorkforceOrder::query()->where('parent_id', $parent->id)->where(static fn (Builder $any): Builder => $any
+            ->whereNotExists(static fn (QueryBuilder $step): QueryBuilder => $step->selectRaw('1')->from('workforce_plan_steps')->whereColumn('workforce_plan_steps.order_id', 'workforce_orders.id'))
+            ->orWhere(static fn (Builder $goesOn): Builder => $goesOn->whereNotIn('stage', Stage::settled())->whereNot(static fn (Builder $ends): Builder => $ends->where('stage', Stage::Stopping)->where('stage_reason', 'to_cancel'))))->count();
 
         return array_keys(array_filter([
             'too_much_is_open' => $open >= (int) config('premier.workforce.orders.open'),

@@ -51,12 +51,15 @@ export const isUnderWay = (project) => project?.state === 'running';
 
 const boxes = { text: 'text', number: 'number', choice: 'choice', several: 'several' };
 
+/** How a choice stands in its box. The days a request is about are a choice of two dates, which goes back as it came. */
+const chosenAs = (value) => (value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value));
+
 /**
  * The box a question of the Chief of Staff is answered in, as `lib/formFields.js` describes one. Where another
  * country than those offered may be named, every country can be.
  */
 export function questionFields(question, locale, words) {
-    const offered = (question.choices ?? []).map((one) => ({ value: String(one.value), label: inLocale(one, 'label', locale) }));
+    const offered = (question.choices ?? []).map((one) => ({ value: chosenAs(one.value), label: inLocale(one, 'label', locale) }));
     const others = question.more ? countryOptions(locale).filter(({ value }) => !offered.some((one) => one.value === value)) : [];
     const field = { key: 'answer', type: boxes[question.type] ?? 'text', label: inLocale(question, 'text', locale), required: true, wide: true };
 
@@ -69,8 +72,9 @@ export function questionFields(question, locale, words) {
 /** The answer to a question as `known` takes it, or null where nothing was said. */
 export function answerTo(question, body) {
     const told = [body.answer ?? [], body.other ?? []].flat().filter((one) => one !== '');
-    const value = question.type === 'several' ? told : question.type === 'number' ? Number(body.answer) : body.answer;
     if (told.length === 0) return null;
+    const whole = question.type === 'choice' ? question.choices?.find((one) => one.value !== null && typeof one.value === 'object' && chosenAs(one.value) === body.answer) : null;
+    const value = whole?.value ?? (question.type === 'several' ? told : question.type === 'number' ? Number(body.answer) : body.answer);
 
     return question.step ? { fields: { [question.step]: { [question.field]: value } } } : { [question.key]: value };
 }
@@ -88,7 +92,13 @@ export function andKnown(before, more) {
     };
 }
 
-/** What `POST projects/{project}/plans` takes from the form of a change, or null where nothing was changed. */
+/** The words the next change begins from: those of the version that waits for a yes, or else of the project. */
+export const wordsOf = (project) => project.proposed?.understood.request ?? project.request;
+
+/**
+ * What `POST projects/{project}/plans` takes from the form of a change, or null where nothing was changed. What was
+ * settled belonged to its words, so that it does not go along with others.
+ */
 export function changeFrom(body, project, known) {
     const who = Object.fromEntries((body.who ?? []).filter(({ step, to }) => step && to).map(({ step, to }) => [step, to]));
     const taken = new Set((project.proposed ?? project.plan)?.steps.map(({ key }) => key) ?? []);
@@ -100,8 +110,8 @@ export function changeFrom(body, project, known) {
         return { key: `added_${number}`, method, ...(title ? { title } : {}) };
     });
     const more = { ...(Object.keys(who).length > 0 ? { who } : {}), ...(body.without?.length > 0 ? { without: body.without } : {}), ...(add.length > 0 ? { add } : {}) };
-    const request = body.request && body.request.trim() !== project.request ? { request: body.request.trim() } : {};
+    const request = body.request && body.request.trim() !== wordsOf(project) ? { request: body.request.trim() } : {};
     if (Object.keys(more).length === 0 && !request.request) return null;
 
-    return { ...request, ...(body.because ? { because: body.because } : {}), ...(Object.keys(more).length > 0 ? { known: andKnown(known ?? {}, more) } : {}) };
+    return { ...request, ...(body.because ? { because: body.because } : {}), ...(Object.keys(more).length > 0 ? { known: request.request ? more : andKnown(known ?? {}, more) } : {}) };
 }

@@ -36,7 +36,7 @@ final class ProjectRights
             'ask_for_yes' => $waits && ! isset($held[Permissions::WORKFORCE_PLAN]),
             'refuse' => $waits,
             'without' => in_array($project->state, WorkforceProject::UNDER_WAY, true),
-            'decide' => $project->state === WorkforceProject::TO_DECIDE && LaysBefore::liesWith($project) === null,
+            'decide' => $project->state === WorkforceProject::TO_DECIDE && LaysBefore::liesWith($project) === null && LaysBefore::mayBeDecidedBy($project, $reader, $office),
             'outcome' => $project->state === WorkforceProject::COMPLETED,
             'cancel' => $project->isOpen(),
         ]));

@@ -41,3 +41,18 @@ test('a change says only what changed, gives a new part a key of its own, and no
         request: 'Another aim', because: 'New facts', known: { add: [{ key: 'added_1', method: 'cash' }, { key: 'added_2', method: 'sales', title: 'Sales' }] },
     });
 });
+
+test('the days a request is about are chosen among those offered, and go back as they came', () => {
+    const days = { from: '2026-01-01', to: '2026-01-31' };
+    const question = { key: 'period', type: 'choice', text: 'Which days?', choices: [{ value: days, label: 'January 2026' }, { value: { range: 'last_month' }, label: 'Last month' }] };
+    const [field] = questionFields(question, 'en', { other: 'Another' });
+    assert.deepEqual(field.options.map(({ label }) => label), ['January 2026', 'Last month']);
+    assert.deepEqual(answerTo(question, { answer: field.options[0].value }), { period: days });
+    assert.deepEqual(answerTo(question, { answer: field.options[1].value }), { period: { range: 'last_month' } });
+});
+
+test('other words go without what was settled with the former ones, and are held against the version that waits', () => {
+    const { data } = project('proposed', { proposed: versionOf(2, 'proposed', { understood: { request: 'The second aim' } }) });
+    assert.equal(changeFrom({ request: 'The second aim' }, data, { country: 'SA' }), null);
+    assert.deepEqual(changeFrom({ request: 'A third aim', without: ['market'] }, data, { country: 'SA', without: ['fit'] }), { request: 'A third aim', known: { without: ['market'] } });
+});

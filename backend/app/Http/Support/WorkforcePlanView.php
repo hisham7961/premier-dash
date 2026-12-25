@@ -84,6 +84,8 @@ final class WorkforcePlanView
             'can_begin' => $draft->canBegin(), 'made_by' => ['key' => $draft->by, ...Words::text(self::WORDS.'made_by.'.$draft->by)], 'chief' => $who($draft->chief),
             'understood' => [
                 'purpose' => isset($said['purpose']) ? self::pair('text', $said['purpose']) : null, 'playbook' => $said['playbook'] ?? null, 'version' => $said['version'] ?? null, 'language' => $said['language'] ?? null, 'period' => $said['period'] ?? null,
+                // The days this version is held to, and where the time is known from.
+                'days' => $said['days'] ?? null, 'period_from' => isset($said['from']['period']) ? ['key' => $said['from']['period'], ...Words::text(self::WORDS.'from.'.$said['from']['period'])] : null, 'request' => $said['request'] ?? null,
                 'inputs' => self::inputs($said, $office), 'known' => (object) ($said['known'] ?? []), 'outside' => array_map(self::willNot(...), $said['outside'] ?? []),
                 'decides' => ['key' => $said['decides'] ?? 'none', ...Words::text(self::WORDS.'decides.'.($said['decides'] ?? 'none'))],
                 'model' => $said['model'] ?? null, 'why_no_model' => isset($said['why_no_model']) ? ['key' => $said['why_no_model'], ...Words::text(self::WORDS.'model.'.$said['why_no_model'])] : null,

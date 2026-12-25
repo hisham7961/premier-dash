@@ -55,7 +55,12 @@ final readonly class PlanDecision implements DecisionRule, HoldsItsRecord, Names
     {
         $project = self::project($request);
 
-        return $project !== null && $this->plan($project, $request) !== null ? [] : ['state_moved'];
+        if ($project === null || $this->plan($project, $request) === null) {
+            return ['state_moved'];
+        }
+
+        // Said to whoever says yes, before it is written that they did.
+        return $act === Approval::APPROVED ? $this->inside->whyNot($request, $by, fn (WorkforceOffice $office): array => $this->desk->whatKeepsIt($project, $request, $office, $by)) : [];
     }
 
     public function decided(Approval $decided, User $by): void

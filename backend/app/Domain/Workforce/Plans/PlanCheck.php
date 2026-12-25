@@ -43,7 +43,17 @@ final readonly class PlanCheck
                 || ($one->method !== null && (($method = Methods::all()[$one->method] ?? null) === null || $method->steps === [])) || ($one->skill !== null && $this->skills->get($one->skill) === null)),
             'a_step_names_no_known_role' => array_any($steps, static fn (PlanStep $one): bool => $one->role !== null && TemplateCatalogue::get($one->role) === null),
             'risk_not_known' => array_any($steps, static fn (PlanStep $one): bool => ! in_array($one->risk, WorkforceOrder::RISKS, true)),
+            'risk_is_put_too_low' => array_any($steps, static fn (PlanStep $one): bool => in_array($one->risk, WorkforceOrder::RISKS, true) && self::atLeast($one->risk, $one->method) !== $one->risk),
         ]));
+    }
+
+    /** What somebody says of the risk of a step, and never less than its kind of work has. */
+    public static function atLeast(string $said, ?string $method): string
+    {
+        $least = Methods::all()[$method ?? '']->risk ?? 'routine';
+        $at = array_flip(WorkforceOrder::RISKS);
+
+        return ($at[$least] ?? 0) > ($at[$said] ?? PHP_INT_MAX) ? $least : $said;
     }
 
     /**

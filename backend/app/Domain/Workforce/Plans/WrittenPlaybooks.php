@@ -28,7 +28,7 @@ final class WrittenPlaybooks implements Playbooks
                     $key, $one['version'] ?? 1, self::both($one['name']), self::both($one['for']),
                     ['type' => 'object', 'properties' => array_map(static fn (): array => [], $takes), 'required' => array_keys(array_filter($takes))],
                     array_map(static fn (array $step, string $at): PlanStep => new PlanStep(
-                        $at, self::both($step[0]), null, $step['with'] ?? [], $step['after'] ?? [], role: $step[1], risk: $step['risk'] ?? 'routine', method: $step[2], mayBeMissing: $step['may_be_missing'] ?? false,
+                        $at, self::both($step[0]), null, $step['with'] ?? [], $step['after'] ?? [], role: $step[1], risk: PlanCheck::atLeast($step['risk'] ?? 'routine', $step[2]), method: $step[2], mayBeMissing: $step['may_be_missing'] ?? false,
                     ), array_values($one['steps']), array_keys($one['steps'])),
                     self::both($one['result']), $one['fits'] ?? [], $one['words'], $takes, $one['decides'], $one['kind'] ?? null, $one['period'] ?? null,
                 );

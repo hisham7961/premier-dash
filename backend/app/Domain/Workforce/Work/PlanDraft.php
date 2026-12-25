@@ -15,7 +15,7 @@ final readonly class PlanDraft
      * @param  list<array{key: string, words: array{en: string, ar: string}, type?: string, choices?: list<array{value: int|string, label: array{en: string, ar: string}}>|null}>  $questions
      * @param  list<string>  $problems  by key
      * @param  string  $by  `playbook`, `rules`, `model` or `person`
-     * @param  array{purpose?: array{en: string, ar: string}, playbook?: string|null, version?: int|null, inputs?: array<string, mixed>, from?: array<string, string>, model?: string|null, decides?: string, kind?: string|null, period?: array<string, string>|null}  $understood  what was read out of the request, and where each part comes from: `said`, `profile`, `answer` or `usual`
+     * @param  array{purpose?: array{en: string, ar: string}, playbook?: string|null, version?: int|null, inputs?: array<string, mixed>, from?: array<string, string>, model?: string|null, decides?: string, kind?: string|null, period?: array<string, string>|null, days?: array{from: string, to: string}|null, request?: string, title?: string}  $understood  what was read out of the request, and where each part comes from: `said`, `profile`, `answer` or `usual`
      * @param  list<array{step: string, role: string|null, needed: bool, why: string, instead: list<int>}>  $missing  steps nobody has
      * @param  array{state: string, amount?: string|null, currency?: string|null, why?: string|null}  $cost  `nothing`, `expected` or `unknown`
      * @param  list<string>  $willNot  what it will not do, by key

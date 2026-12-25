@@ -15,13 +15,16 @@ const text = (one) => inLocale(one, 'text', locale.value);
 const day = (on) => formatDate(on, locale.value);
 
 const facts = computed(() => {
-    const { purpose, inputs, period, decides, model } = props.plan.understood;
-    const span = period === null ? null : period.range ? t(`range.${period.range}`, {}, '') || null : word('between', { from: day(period.from), to: day(period.to) });
+    const { purpose, inputs, period, days, decides, model } = props.plan.understood;
+    const between = (one) => word('between', { from: day(one.from), to: day(one.to) });
+    const span = period ? (period.range ? t(`range.${period.range}`, {}, '') || null : between(period)) : null;
+    // Which days a named time is, and where it is known from.
+    const beside = [period?.range && days ? between(days) : null, props.plan.understood.period_from ? text(props.plan.understood.period_from) : null].filter(Boolean).join(' · ');
 
     return [
         { key: 'purpose', label: word('purpose'), value: text(purpose) },
         ...inputs.map((one) => ({ key: one.key, label: word(`takes.${one.key}`), value: text(one), note: text(one.from) })),
-        { key: 'period', label: word('period'), value: span, sentence: true },
+        { key: 'period', label: word('period'), value: span, note: beside || null, sentence: true },
         { key: 'decides', label: word('decides'), value: purpose ? text(decides) : null, sentence: true },
         { key: 'by', label: word('by'), value: purpose ? text(props.plan.made_by) : null, note: model ? t('workforce.chief.ask.byModel', { model: asWritten(model) }) : null, sentence: true },
     ];

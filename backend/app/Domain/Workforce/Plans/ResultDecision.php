@@ -48,7 +48,7 @@ final readonly class ResultDecision implements DecisionRule, NamesWhoPrepared
     {
         $this->inside->do($decided, $by, function (WorkforceOffice $office) use ($decided, $by): void {
             $project = WorkforceProject::query()->findOrFail($decided->subject_id);
-            $this->desk->decidedElsewhere($project, $decided->status === Approval::APPROVED, $decided->decision_note, $by);
+            $this->desk->decidedElsewhere($project, (int) $decided->subject_version, $decided->status === Approval::APPROVED, $decided->decision_note, $by);
             $this->gate->answered($office, $decided, $by, ['deployment' => $project->chief_id, 'order' => $project->whole_id]);
         });
     }

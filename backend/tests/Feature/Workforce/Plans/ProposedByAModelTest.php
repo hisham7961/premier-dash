@@ -50,6 +50,31 @@ final class ProposedByAModelTest extends TestCase
         Http::assertSent(static fn (Request $sent): bool => str_contains($sent->body(), 'slow and heavy') && ! str_contains($sent->body(), '9999.000'));
     }
 
+    public function test_one_wish_for_a_model_is_one_call_and_what_it_said_stays_with_the_words(): void
+    {
+        $this->paidFor();
+        $this->hire($this->rolesOf('launch'), but: ['model' => ['policy' => 'balanced', 'allowed' => []]]);
+        $this->theModelSays((string) json_encode(['playbook' => 'launch', 'subject' => 'hair care', 'permissions' => ['finance.view']]), []);
+
+        $draft = $this->planned(self::REQUEST, ['model' => true], by: $this->owner);
+        self::assertEquals(['proposed' => ['by' => 'fixture-model', 'playbook' => 'launch', 'subject' => 'hair care']], $draft->understood['known']);
+        self::assertSame('country', $draft->questions[0]['key']);
+
+        // It answers a question, sends the request and leaves a step out: nobody asked for a model again.
+        $known = [...$draft->understood['known'], 'country' => 'SA'];
+        $answered = $this->planned(self::REQUEST, $known, by: $this->owner);
+        self::assertSame(['launch', 'hair care', 'model', 'fixture-model', true], [$answered->understood['playbook'], $answered->understood['inputs']['subject'], $answered->understood['from']['subject'], $answered->understood['model'], $answered->canBegin()]);
+        $project = $this->askFor(self::REQUEST, $known, by: $this->owner);
+        self::assertSame([], $this->does('change', $project, known: ['without' => ['rivals']], because: null, by: $this->owner));
+        self::assertSame(['launch', 8], [$this->plan($project)->draft()->understood['playbook'], count($this->plan($project)->draft()->steps)]);
+        Http::assertSentCount(1);
+
+        // What it said belongs to these words and to no others.
+        self::assertSame([], $this->does('change', $project, known: [], because: null, request: 'We are short of cash', by: $this->owner));
+        self::assertSame(['pressure_on_cash', []], [$this->plan($project)->draft()->understood['playbook'], $this->plan($project)->draft()->understood['known']]);
+        Http::assertSentCount(1);
+    }
+
     public function test_what_it_makes_up_is_not_taken(): void
     {
         $this->paidFor();

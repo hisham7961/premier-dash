@@ -35,6 +35,13 @@ export const plan = (more = {}) => ({
     risk: 'moderate', cost: { state: 'nothing', amount: null, currency: null, why: null, ...said('No cost: only the built-in engines work', 'بلا تكلفة') }, limits: { steps: 12, at_once: 4, attempts: 3, seconds: 900 },
     will_not: [said('It orders nothing.', 'لا يطلب شراء أي شيء.', 'buy'), said('It pays nothing.', 'لا يدفع أي مبلغ.', 'pay')], ...more, understood: understood(more.understood),
 });
+/** As the server answers: with what was settled, and with what a model said in place of the wish to ask one. */
+export const planFor = ({ body }) => {
+    const { model, ...settled } = body.known ?? {};
+    const proposed = model ? { by: 'model-x', playbook: 'launch' } : settled.proposed;
+
+    return { data: plan({ understood: { known: { ...settled, ...(proposed ? { proposed } : {}) }, model: proposed?.by ?? null } }) };
+};
 /** A plan that cannot be made before one thing is known. */
 export const asks = (more = {}) => plan({
     can_begin: false, steps: [], missing: [], question: {

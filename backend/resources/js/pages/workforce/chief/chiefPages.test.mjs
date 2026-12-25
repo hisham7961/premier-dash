@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { asks, became, plan, playbooks, project, projectLine, projects, SAMI, steps, versionOf } from '../../../testing/workforceChief.mjs';
+import { asks, became, plan, planFor, playbooks, project, projectLine, projects, SAMI, steps, versionOf } from '../../../testing/workforceChief.mjs';
 import { costOf } from '../../../testing/workforceCost.mjs';
 import { methods, result, resultLine, whom } from '../../../testing/workforceWork.mjs';
 
@@ -66,13 +66,32 @@ test('one question comes first, its answer goes with the same words, and the pla
 });
 
 test('who is missing is settled by one press, and what was settled goes with the words when they are asked for', async () => {
-    const page = await open('/workforce/ask', { [`POST ${HERE}/ask`]: { data: plan() }, [`POST ${HERE}/projects`]: project('proposed'), ...one(project('proposed')) });
+    const page = await open('/workforce/ask', { [`POST ${HERE}/ask`]: planFor, [`POST ${HERE}/projects`]: project('proposed'), ...one(project('proposed')) });
     await write(page, 'Assess launching hair care');
     await page.click('Give it to Sami');
     assert.deepEqual(sent(page).at(-1), ['/ask', { request: 'Assess launching hair care', known: { who: { demand: SAMI.id } } }]);
     await page.fire(page.all('form').at(-1), 'submit');
     const [path, body] = sent(page).at(-1);
     assert.deepEqual([path, body.request, body.known], ['/projects', 'Assess launching hair care', { who: { demand: SAMI.id } }]);
+    page.close();
+});
+
+test('a model is asked once: what it said goes along afterwards, and the wish for it does not', async () => {
+    const page = await open('/workforce/ask', { [`POST ${HERE}/ask`]: planFor });
+    await write(page, 'Assess launching hair care');
+    await page.click('Try with an AI model');
+    assert.deepEqual(sent(page).at(-1)[1].known, { model: true });
+    await page.click('Give it to Sami');
+    const proposed = { by: 'model-x', playbook: 'launch' };
+    assert.deepEqual(sent(page).at(-1)[1].known, { proposed, who: { demand: SAMI.id } });
+    page.close();
+});
+
+test('the time a plan is about is said with its days and with where it is from', async () => {
+    const days = { from: '2026-11-01', to: '2026-11-30' };
+    const page = await open('/workforce/ask', { [`POST ${HERE}/ask`]: { data: plan({ understood: { period: { range: 'last_month' }, days, period_from: { key: 'usual', text: 'The usual', text_ar: 'المعتاد' } } }) } });
+    await write(page, 'Monthly review of finance');
+    assert.match(read(page), /Last month From .*1.* to .*30.*The usual/);
     page.close();
 });
 
