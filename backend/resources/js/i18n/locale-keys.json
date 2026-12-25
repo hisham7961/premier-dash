@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 24925,
-    "web_count": 22503,
+    "count": 24927,
+    "web_count": 22505,
     "handset_count": 19101,
     "keys": [
         "abc.bandCount",
@@ -20805,6 +20805,8 @@
         "strategy.know.onboarding.open",
         "strategy.know.onboarding.purpose",
         "strategy.know.onboarding.purposeHint",
+        "strategy.know.onboarding.questions.one",
+        "strategy.know.onboarding.questions.other",
         "strategy.know.onboarding.saidAlready",
         "strategy.know.onboarding.save",
         "strategy.know.onboarding.seeAll",

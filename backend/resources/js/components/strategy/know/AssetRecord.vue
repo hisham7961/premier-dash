@@ -75,7 +75,7 @@ const looks = computed(() => [
         <template #chips><StatusChip v-if="!isWord" :label="know.nameOf('asset_roles', one.role)" /></template>
         <a v-if="one.address" class="way" :href="one.address" target="_blank" rel="noopener noreferrer">{{ word('open') }}</a>
         <div class="acts">
-          <UiButton v-if="know.may.value.assets" size="sm" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeAsset(one))">{{ t('strategy.know.record.change') }}</UiButton>
+          <UiButton v-if="know.may.value.assets" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeAsset(one))">{{ t('strategy.know.record.change') }}</UiButton>
           <DecisionBar :acts="acts" :act="act" @done="asset.load()" />
         </div>
       </RecordHead>
@@ -94,6 +94,7 @@ const looks = computed(() => [
 
 <style scoped>
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+@media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .way { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .says { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 </style>

@@ -227,9 +227,9 @@ const Map<String, String> lookEn = {
   'strategy.look.watch.noOwner': 'Nobody yet',
   'strategy.look.watch.pagesTitle': 'Pages this month',
   'strategy.look.watch.pagesUsed':
-      '{n} pages read this month, about {expected} expected in a month',
+      'Pages read this month: {n}. Expected in a month: about {expected}',
   'strategy.look.watch.pagesOf':
-      '{n} of {most} pages read this month, about {expected} expected in a month',
+      'Pages read this month: {n} of {most}. Expected in a month: about {expected}',
   'strategy.look.watch.lastChange': 'Last change: {when}',
   'strategy.look.watch.pausedBecause': 'Paused: {because}',
   'strategy.look.watch.newList': 'New list',

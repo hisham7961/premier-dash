@@ -7,6 +7,7 @@
 import { computed, useId } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AskTheBooks from '../../../components/strategy/know/AskTheBooks.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import PageSection from '../../../components/PageSection.vue';
 import ProgressBar from '../../../components/ProgressBar.vue';
 import QuestionPanel from '../../../components/strategy/know/QuestionPanel.vue';
@@ -78,7 +79,6 @@ const groups = computed(() => ['first', 'then', 'later', 'done'].map((group) => 
               <ProgressBar :percent="(asked.done * 100) / asked.of" :height="6" aria-hidden="true" />
             </div>
           </div>
-          <AskTheBooks v-if="know.may.value.profile" @done="answer.load()" />
           <div :id="`${ids}-now`">
             <QuestionPanel v-if="current" :key="idOf(current)" :question="current" :has-next="following !== null" @next="next" @changed="answer.load()" />
             <section v-else class="finished">
@@ -87,9 +87,11 @@ const groups = computed(() => ['first', 'then', 'later', 'done'].map((group) => 
               <router-link to="/strategy/knowledge?tab=version">{{ word('toVersion') }}</router-link>
             </section>
           </div>
-          <PageSection v-for="{ group, rows } in groups" :key="group" :title="word(`groups.${group}`)">
-            <RowList :rows="rows"><template #acts="{ row }"><UiButton v-if="!row.marked" size="sm" variant="ghost" :aria-label="`${word('open')}: ${row.name}`" @click="open(row.question)">{{ word('open') }}</UiButton></template></RowList>
-          </PageSection>
+          <AskTheBooks v-if="know.may.value.profile" @done="answer.load()" />
+          <!-- What is settled steps back: it has its answer, and can be looked at again. -->
+          <component :is="group === 'done' ? FoldedPart : PageSection" v-for="{ group, rows } in groups" :key="group" v-bind="group === 'done' ? { label: word(`groups.${group}`), says: tn('strategy.know.onboarding.questions', rows.length, { n: n(rows.length) }) } : { title: word(`groups.${group}`) }">
+            <RowList :rows="rows" :bare="group === 'done'"><template #acts="{ row }"><UiButton v-if="!row.marked" size="sm" variant="ghost" :aria-label="`${word('open')}: ${row.name}`" @click="open(row.question)">{{ word('open') }}</UiButton></template></RowList>
+          </component>
           <p class="way"><router-link to="/strategy/knowledge">{{ word('toKnowledge') }}</router-link></p>
         </div>
       </ResourceState>
