@@ -232,6 +232,45 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $this->assertNotContains((int) $this->stranger->id, $told);
     }
 
+    #[Test]
+    public function a_request_names_who_may_say_yes_and_what_keeps_the_reader_from_it(): void
+    {
+        $this->inReview(['level' => 3]);
+        $id = $this->asks($this->insider, 'GET', 'approvals')->json('data.0.id');
+
+        // The third level takes somebody who governs as well: whoever may only appoint is told so and is not offered a yes.
+        $told = $this->asks($this->chair, 'GET', "approvals/{$id}")->assertOk()->json('data');
+        $this->assertSame([['refuse'], ['level_is_given_by_who_governs']], [$told['may'], array_column($told['in_the_way'], 'code')]);
+        $names = array_column($told['decides']['people'], 'id');
+        $this->assertContains((int) $this->governor->id, $names);
+        $this->assertSame([], array_intersect([(int) $this->chair->id, (int) $this->insider->id, (int) $this->stranger->id], $names));
+        $this->assertSame([['workforce.appoint'], true, 0], [array_column($told['decides']['permissions'], 'key'), $told['decides']['second_person'], $told['decides']['more']]);
+
+        $theirs = $this->asks($this->governor, 'GET', "approvals/{$id}")->assertOk()->json('data');
+        $this->assertSame([['approve', 'refuse'], []], [$theirs['may'], $theirs['in_the_way']]);
+        $this->asks($this->governor, 'POST', "approvals/{$id}/refuse", ['digest' => $theirs['digest'], 'note' => 'Not now'])->assertOk()->assertJsonPath('data.decides.people', null);
+    }
+
+    #[Test]
+    public function a_version_is_shown_with_its_numbers_its_test_and_everything_in_words(): void
+    {
+        $this->inReview();
+        $id = $this->asks($this->insider, 'GET', 'approvals')->json('data.0.id');
+        $about = $this->asks($this->chair, 'GET', "approvals/{$id}")->assertOk()->json('data.about');
+
+        $this->assertSame([1, null, true, []], [$about['number'], $about['before'], $about['test']['passed'], $about['missing']]);
+        $this->assertNotSame([], array_column($about['changes'], 'added'));
+
+        // The skills of this world are invented and called by their keys.
+        $changes = array_filter($about['changes'], static fn (array $one): bool => $one['what'] !== 'skills');
+
+        foreach (array_merge(...array_column($changes, 'added'), ...array_column($changes, 'taken_away')) as $one) {
+            $this->assertSame(['key', 'name', 'name_ar'], array_keys($one));
+            $this->assertNotSame($one['key'], $one['name'], 'An internal key is no name.');
+            $this->assertNotSame($one['name'], $one['name_ar']);
+        }
+    }
+
     /** @param  array<string, mixed>  $terms */
     private function inReview(array $terms = []): WorkforceDeploymentVersion
     {

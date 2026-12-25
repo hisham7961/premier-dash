@@ -20,12 +20,14 @@ use App\Models\WorkforceOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\PaysForTheWorkforce;
 use Tests\Support\WorkInAnOffice;
 use Tests\TestCase;
 
 final class PausesAndStopsTest extends TestCase
 {
     use RefreshDatabase;
+    use PaysForTheWorkforce;
     use WorkInAnOffice;
 
     private User $guard;
@@ -55,6 +57,41 @@ final class PausesAndStopsTest extends TestCase
         $this->assertContains('the_step_that_runs', array_column($told['cannot'], 'key'));
         $this->assertSame(0, WorkforceHold::query()->whateverTheOffice()->count());
         $this->asks($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'GET', 'emergency/foreseen?scope=office')->assertForbidden();
+    }
+
+    #[Test]
+    public function what_can_be_put_to_rest_is_offered_by_name_to_whoever_may_do_it(): void
+    {
+        $one = $this->employ($this->oursOffice);
+        $open = $this->order($this->oursOffice, $one, ['stage' => 'running']);
+        $this->order($this->oursOffice, $one, ['stage' => 'completed']);
+        $this->order($this->theirsOffice, $this->employ($this->theirsOffice), ['stage' => 'running'], $this->stranger);
+
+        $told = $this->asks($this->guard, 'GET', 'emergency/targets')->assertOk()->json('data');
+        $this->assertSame([[(int) $one->id], [(int) $open->id], ['running']], [array_column($told['employees'], 'id'), array_column($told['runs'], 'id'), array_column($told['runs'], 'stage')]);
+        $appoints = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_APPOINT], [$this->books['ours']->id]);
+        $this->assertSame([1, [], []], [count(($theirs = $this->asks($appoints, 'GET', 'emergency/targets')->assertOk()->json('data'))['employees']), $theirs['departments'], $theirs['runs']]);
+        $this->asks($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'GET', 'emergency/targets')->assertForbidden();
+    }
+
+    #[Test]
+    public function what_a_stop_cannot_call_back_is_told_in_money_to_whoever_may_see_costs(): void
+    {
+        $this->priced = $this->pricedModel('invented');
+        $this->budget($this->oursOffice, '100');
+        $this->order($this->oursOffice, $one = $this->employ($this->oursOffice), ['stage' => 'running']);
+        $order = $this->order($this->oursOffice, $one, ['stage' => 'running']);
+        $acting = $this->employeeFor($this->oursOffice, $one, $order);
+        // A million tokens at a dollar the million are held for a call under way.
+        $this->atWork($acting, fn () => $this->held($acting));
+
+        $payer = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_STOP, P::WORKFORCE_VIEW_COSTS], [$this->books['ours']->id]);
+        $this->assertSame(['amount' => '1.000000', 'currency' => 'USD'], $this->asks($payer, 'GET', 'emergency/foreseen?scope=office')->assertOk()->json('data.in_flight'));
+        $this->assertNull($this->asks($this->guard, 'GET', 'emergency/foreseen?scope=office')->assertOk()->json('data.in_flight'));
+
+        $this->runs = true;
+        $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'kind' => 'stop', 'why' => 'The figures are wrong'])->assertCreated()->assertJsonPath('data.in_flight', null);
+        $this->asks($payer, 'GET', 'emergency')->assertOk()->assertJsonPath('data.standing.0.in_flight.amount', '1.000000');
     }
 
     #[Test]

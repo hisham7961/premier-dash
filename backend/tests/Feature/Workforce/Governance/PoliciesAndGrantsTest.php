@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Grants;
 use App\Models\Permission;
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -108,6 +109,16 @@ final class PoliciesAndGrantsTest extends TestCase
     }
 
     #[Test]
+    public function what_a_rule_and_a_request_can_name_is_told_in_words(): void
+    {
+        $told = $this->asks($this->governor, 'GET', 'governance/choices')->assertOk()->json('data');
+        $this->assertContains('open_task', array_column($told['acts'], 'key'));
+        $this->assertSame(['forbid', 'approve'], array_column($told['rules'], 'key'));
+        $this->assertSame([], array_intersect(['workforce.govern', 'workforce.appoint'], array_column($told['permissions'], 'key')), 'What only people hold is never offered.');
+        $this->assertGreaterThan(0, $told['most_days']);
+    }
+
+    #[Test]
     public function the_trail_of_an_office_is_its_own_and_takes_its_own_right(): void
     {
         $this->asks($this->governor, 'POST', 'governance/policies', ['act' => 'simulate', 'rule' => 'forbid', 'because' => 'Invented'])->assertCreated();
@@ -116,6 +127,9 @@ final class PoliciesAndGrantsTest extends TestCase
         $this->asks($this->insider, 'GET', 'trail')->assertForbidden();
         $told = $this->asks($this->governor, 'GET', 'trail?action=workforce.policy.')->assertOk()->json();
         $this->assertSame([1, 'workforce.policy.set', (int) $this->governor->id], [$told['meta']['total'], $told['data'][0]['action'], $told['data'][0]['by']['id'] ?? null]);
+        $this->assertSame([['act', 'Simulate'], ['rule', 'Forbidden']], [[$told['data'][0]['said'][0]['what'], $told['data'][0]['said'][0]['names'][0]['name']], [$told['data'][0]['said'][1]['what'], $told['data'][0]['said'][1]['to']['name']]]);
+        $this->assertContains((int) $this->governor->id, array_column($told['meta']['people'], 'id'));
+        $this->assertSame([], array_diff(array_column($told['meta']['people'], 'id'), AuditLog::query()->withoutGlobalScopes()->whereRaw("(context->>'workforce_office_id')::bigint = ?", [$this->oursOffice->id])->pluck('user_id')->all()), 'Whoever did nothing here is not named.');
     }
 
     #[Test]

@@ -8,8 +8,10 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Orders\Stage;
 use App\Models\Approval;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 
 /**
@@ -47,6 +49,18 @@ final class WhatIsAsked
         $order = self::read($request)[1];
 
         return $order === null || self::isKept($order) ? null : $order->purpose;
+    }
+
+    /** @return list<array{id: int, title: string|null, stage: string}> open work of the office in scope, what runs first. A title that is kept from the reader is null */
+    public static function openWork(WorkforceOffice $office, int $most): array
+    {
+        $settled = array_map(static fn (Stage $one): string => $one->value, array_filter(Stage::cases(), static fn (Stage $one): bool => $one->isSettled()));
+        $open = WorkforceOrder::query()->where('office_id', $office->id)->whereNotIn('stage', $settled)
+            ->orderByRaw('case when stage in (?, ?) then 0 else 1 end', [Stage::Running->value, Stage::Stopping->value])->orderByDesc('id')->limit($most)->get();
+
+        return array_values($open->map(static fn (WorkforceOrder $one): array => [
+            'id' => (int) $one->id, 'title' => self::isKept($one) ? null : (string) $one->task()->withoutGlobalScopes()->value('title'), 'stage' => $one->stage->value,
+        ])->all());
     }
 
     /** @return array{0: WorkforceDeployment|null, 1: WorkforceOrder|null} */

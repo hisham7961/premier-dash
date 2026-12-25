@@ -99,6 +99,7 @@ return [
         'the_step_that_runs' => 'A step that runs now ends first. Its result is held back.',
     ],
 
+    'sources' => ['figures' => 'Figures', 'records' => 'Records', 'documents' => 'Documents', 'profile' => 'The profile of the company', 'knowledge' => 'What the office remembers', 'public' => 'Public pages'],
     'scopes' => [
         'everything' => 'Everything', 'office' => 'The whole office', 'department' => 'A department', 'employee' => 'An employee', 'schedule' => 'A schedule',
         'run' => 'A piece of work with its parts', 'budget' => 'What costs money',

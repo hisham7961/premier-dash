@@ -94,6 +94,7 @@ return [
         'the_step_that_runs' => 'الخطوة الجارية الآن تنتهي أولاً، وتُحجز نتيجتها.',
     ],
 
+    'sources' => ['figures' => 'الأرقام', 'records' => 'السجلات', 'documents' => 'المستندات', 'profile' => 'ملف الشركة', 'knowledge' => 'ما يتذكره المكتب', 'public' => 'الصفحات العامة'],
     'scopes' => [
         'everything' => 'كل شيء', 'office' => 'المكتب كله', 'department' => 'قسم', 'employee' => 'موظف', 'schedule' => 'جدول',
         'run' => 'عمل بكل أجزائه', 'budget' => 'ما له تكلفة',

@@ -62,7 +62,7 @@ final class GovernanceController extends Controller
     {
         return response()->json(['data' => [
             'acts' => GovAnswer::each('acts', [...Acts::all(), Acts::SPEND]), 'rules' => GovAnswer::each('rules', WorkforcePolicy::RULES),
-            'departments' => WorkforceDepartment::query()->whereNull('closed_at')->orderBy('position')->orderBy('id')->get()->map(StaffAnswer::named(...))->all(),
+            'departments' => WorkforceDepartment::query()->whereNull('archived_at')->orderBy('position')->orderBy('id')->get()->map(StaffAnswer::named(...))->all(),
             'permissions' => GovAnswer::permissions(RightsOfEmployees::MAY_HOLD), 'most_days' => GrantDesk::mostDays(),
         ]]);
     }

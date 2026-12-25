@@ -10,7 +10,9 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Gov\ReadTrailRequest;
 use App\Http\Resources\Workforce\StaffAnswer;
+use App\Http\Resources\Workforce\TrailInWords;
 use App\Models\AuditLog;
+use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -37,9 +39,10 @@ final class TrailController extends Controller
         return response()->json([
             'data' => array_map(static fn (AuditLog $one): array => [
                 'id' => (int) $one->id, 'action' => $one->action, 'by' => $one->user === null ? null : StaffAnswer::person($one->user), 'by_the_platform' => $one->user_id === null,
-                'about' => $one->subject_type === null ? null : ['kind' => class_basename($one->subject_type), 'id' => (int) $one->subject_id], 'changes' => $one->changes, 'at' => $one->created_at->toIso8601String(),
+                'about' => $one->subject_type === null ? null : ['kind' => class_basename($one->subject_type), 'id' => (int) $one->subject_id], 'changes' => $one->changes, 'said' => TrailInWords::of($one), 'at' => $one->created_at->toIso8601String(),
             ], $found->items()),
-            'meta' => ['total' => $found->total(), 'current_page' => $found->currentPage(), 'per_page' => $found->perPage(), 'last_page' => $found->lastPage(), 'actions' => $entries()->distinct()->orderBy('action')->pluck('action')->all()],
+            'meta' => ['total' => $found->total(), 'current_page' => $found->currentPage(), 'per_page' => $found->perPage(), 'last_page' => $found->lastPage(), 'actions' => $entries()->distinct()->orderBy('action')->pluck('action')->all(),
+                'people' => User::query()->whereIn('id', $entries()->whereNotNull('user_id')->distinct()->select('user_id'))->orderBy('name')->get(['id', 'name'])->map(static fn (User $one): array => ['id' => (int) $one->id, 'name' => $one->name])->all()],
         ]);
     }
 }

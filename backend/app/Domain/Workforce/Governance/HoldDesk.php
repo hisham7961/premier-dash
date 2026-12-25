@@ -211,7 +211,8 @@ final readonly class HoldDesk
         return $employee->state !== WorkforceDeployment::SUSPENDED ? [] : $this->staff->move($employee, $employee->suspended_from ?? WorkforceDeployment::ACTIVE, $by, $why);
     }
 
-    private function unsaved(?WorkforceOffice $office, string $scope, ?int $target): WorkforceHold
+    /** What would be asked for, without asking for it. */
+    public function unsaved(?WorkforceOffice $office, string $scope, ?int $target): WorkforceHold
     {
         $column = WorkforceHold::NAMED_BY[$scope] ?? null;
 

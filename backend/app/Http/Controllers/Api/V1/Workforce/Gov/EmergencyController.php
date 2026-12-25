@@ -7,14 +7,18 @@ namespace App\Http\Controllers\Api\V1\Workforce\Gov;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\HoldDesk;
 use App\Domain\Workforce\Governance\SwitchDesk;
+use App\Domain\Workforce\Governance\WhatIsAsked;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Gov\ForeseeHoldRequest;
 use App\Http\Requests\Workforce\Gov\MaySayWhyRequest;
 use App\Http\Requests\Workforce\Gov\PlaceHoldRequest;
 use App\Http\Requests\Workforce\Gov\TurnSwitchRequest;
 use App\Http\Resources\Workforce\GovAnswer;
+use App\Http\Resources\Workforce\StaffAnswer;
 use App\Http\Support\Refusal;
 use App\Models\User;
+use App\Models\WorkforceDepartment;
+use App\Models\WorkforceDeployment;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use Illuminate\Http\JsonResponse;
@@ -51,7 +55,19 @@ final class EmergencyController extends Controller
     {
         $told = $this->desk->foresee($office, $request->validated('scope'), $request->integer('target') ?: null, $request->user());
 
-        return in_array('not_permitted', $told->problems, true) ? $this->refused(['not_permitted']) : response()->json(['data' => GovAnswer::reckoning($told)]);
+        return in_array('not_permitted', $told->problems, true) ? $this->refused(['not_permitted']) : response()->json(['data' => GovAnswer::reckoning($told, $told->work['running'] === 0 ? null : $this->answer->inFlight($this->desk->unsaved($office, $request->validated('scope'), $request->integer('target') ?: null), $request->user()))]);
+    }
+
+    /** What in this office can be put to rest now, by its name: employees at work, departments, and open work, the running first. A schedule is paused on its own page. */
+    public function targets(Request $request, WorkforceOffice $office): JsonResponse
+    {
+        $may = fn (string $scope): bool => $this->desk->mayPlace($office, $scope, $request->user());
+
+        return response()->json(['data' => [
+            'employees' => ! $may(WorkforceHold::EMPLOYEE) ? [] : WorkforceDeployment::query()->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->with('employee')->orderBy('id')->get()->map(StaffAnswer::employee(...))->filter()->values()->all(),
+            'departments' => ! $may(WorkforceHold::DEPARTMENT) ? [] : WorkforceDepartment::query()->whereNull('archived_at')->orderBy('position')->orderBy('id')->get()->map(StaffAnswer::named(...))->all(),
+            'runs' => $may(WorkforceHold::RUN) ? WhatIsAsked::openWork($office, self::BEFORE) : [],
+        ]]);
     }
 
     public function place(PlaceHoldRequest $request, ?WorkforceOffice $office = null): JsonResponse
