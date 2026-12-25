@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Workforce\Work;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Work\Methods;
+use App\Jobs\Workforce\CarryARun;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\SkillWorld;
+use Tests\TestCase;
+
+/** Work carried out over a month of books with the skills as they are, and nothing invented but the books. */
+final class WithTheRealSkillsTest extends TestCase
+{
+    use RefreshDatabase;
+    use SkillWorld;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheSkills();
+        $this->checksSay(true);
+        $this->reviewsAreKept();
+        Http::fake();
+        Queue::fake([CarryARun::class]);
+        $this->aMonthOfBooks();
+    }
+
+    #[Test]
+    public function an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings(): void
+    {
+        $offices = [[$this->oursOffice, 'Net invoiced sales: 1,000.50 KWD, as of 2026-05-31.'], [$this->twoBooksOffice, 'Net invoiced sales, Second Company: 100 AED, as of 2026-05-31.']];
+
+        foreach ($offices as [$office, $first]) {
+            $order = $this->given($office, 'finance_picture');
+            $this->work();
+            $made = $this->results($order)->sole()->result();
+            self::assertSame($first, $made->answer[0]['en']);
+            $asides = array_filter($made->findings, static fn (array $one): bool => $one['is_an_aside'] ?? false);
+            self::assertNotSame([], $asides, 'Nothing of it is left out.');
+            self::assertSame([], array_intersect(array_column(array_column($asides, 'words'), 'en'), array_column($made->answer, 'en')));
+        }
+    }
+
+    #[Test]
+    public function what_was_read_with_a_right_that_is_gone_is_not_given_out_again(): void
+    {
+        $order = $this->given($this->oursOffice, 'finance_picture');
+        $this->work();
+        self::assertSame(Stage::Completed, $this->stageOf($order));
+        $again = function () use ($order): array {
+            $this->pastTheDoors(function () use ($order): void {
+                $me = ActingFor::person($this->owner, $this->oursOffice);
+                self::assertSame([[], []], [$this->boardOf()->reopen($order->refresh(), $me, 'Once more'), $this->boardOf()->goOn($order->refresh(), $me)]);
+            });
+            $this->travel(1)->minutes();
+            $this->work();
+
+            return [$this->stageOf($order), $order->stage_reason, $this->lastRun($order)->steps->firstWhere('kind', 'skill')->state, $this->results($order)->count()];
+        };
+
+        self::assertSame([Stage::Completed, null, 'kept', 2], $again(), 'With the same rights it is not read a second time.');
+        $this->takeAway(P::FINANCE_VIEW_PROFIT, P::FINANCE_VIEW);
+        self::assertSame([Stage::Blocked, 'not_permitted', 'refused', 2], $again());
+    }
+
+    private function given(WorkforceOffice $office, string $method): WorkforceOrder
+    {
+        $skills = array_values(array_filter(array_map(static fn ($one): ?string => $one->skill, Methods::all()[$method]->steps)));
+
+        return $this->order($office, $this->employeeWith($office, $skills), ['stage' => 'queued', 'input' => ['method' => $method, 'period' => ['from' => '2026-05-01', 'to' => '2026-05-31']], 'expects' => ['result' => 'The month']]);
+    }
+
+    private function work(): void
+    {
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+    }
+}

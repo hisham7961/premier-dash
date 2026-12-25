@@ -10,6 +10,7 @@ use App\Domain\Workforce\Contracts\Pulse;
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Skills\SkillCall;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\SkillResult;
@@ -71,6 +72,11 @@ final class InventedSkills implements SkillCatalogue, SkillDesk
         $this->asked[] = ['skill' => $skill, 'input' => $input, 'for' => (int) $acting->user->id, 'by' => $acting->deployment === null ? null : (int) $acting->deployment->id];
 
         return ($this->do[$skill])($acting, $input, $pulse);
+    }
+
+    public function whyNot(ActingFor $acting, string $skill, array $input, array $restsOn = []): ?string
+    {
+        return array_all($restsOn, static fn (string $right): bool => OfficesInReach::holdsFor($acting->user, $right, $acting->office)) ? null : 'not_permitted';
     }
 
     public function times(string $skill): int

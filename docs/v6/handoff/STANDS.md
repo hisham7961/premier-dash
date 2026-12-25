@@ -10,7 +10,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - **Who acts**: `ActingFor::person($user, $office, ?$order)`, `::employee($deployment, $onBehalfOf, $office, $ceiling, ?$order)`; `->actor()` for an event.
 - **A ceiling**: `App\Domain\Access\AuthorityCeiling::within([...permissions], fn)`: inside, nobody holds more, the owner included. A job or notice put on the queue inside runs without it and has to set it again. Choosing who is told or who may approve belongs outside. `User::actsAsOwner()` is for what an owner may do without a named right.
 - **Somebody named by a number**: `OfficesInReach::person($id, $officeId)`; whether they reach the office: `->reaches()`.
-- **The day of an office**: `OfficeClock::today($office)`.
+- **The day of an office**: `OfficeClock::today($office)`, its zone `OfficeClock::zone($office)`.
 - **The trail**: `OfficeTrail::write(...)`, always: it names the office, and `Access\OfficeDoors` then shows the entry only to whom the office is open.
 - **An event**: `OfficeEvents::tell($office, new OfficeEvent(EventType::…, $actor, deployment:, order:, run:, …, facts: [...]))` inside the transaction of the change. Facts are the keys of `EventType::facts()`, values are codes and whole numbers, never a sentence.
 
@@ -33,6 +33,14 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Work of a project: bind `Contracts\Projects`. To be found by the search of the center: tag `Contracts\Searched`.
 - Who has a task, for older pages too: `WhoHasIt::of($task, $reader)`. A task of an employee says so by its name in the language of the reader.
 - `premier:before-older-release --to=v5|v4` hands the work of employees to whoever answers for them.
+
+## Doing it (`Work`)
+- `Runner::begin(order, acting)` puts it in the queue, once; `stop(order, acting, why)`: with a reason of the board the run ends, with any other it lies by and goes on from its last step once nothing holds it. Whoever holds something moves nothing on the board.
+- What a run made counts only when it passed its checks and the look it needs. What an emergency stop met waits for a person; what was called off is kept back (`Deliverables::calledOff`).
+- Before an earlier answer is given out again: `SkillDesk::whyNot(acting, skill, input, restsOn)`.
+- An order that asks, waits for a yes or for the budget of the next day uses up no attempt.
+- `WorkResult::read($deliverable->content)` is the one reading of a result; how something was worked out carries `is_an_aside` and stands last.
+- What to know for plans, meetings, schedules and reviews: `docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md`.
 
 ## Skills (`Skills`)
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
