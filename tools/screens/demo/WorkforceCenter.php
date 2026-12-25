@@ -79,15 +79,7 @@ final class WorkforceCenter
     public function say(string $who, string $how, string $office, string $where, array $body = []): array
     {
         $began = microtime(true);
-        try { // TEMPORARY
-            $said = $this->askAt($this->people[$who], $how, str_starts_with($where, '/') ? $where : '/workforce/offices/'.$this->offices[$office].'/'.$where, $body)['data'] ?? [];
-        } catch (Throwable $e) {
-            if (! getenv('GOES_ON')) {
-                throw $e;
-            } $at = collect($e->getTrace())->first(fn ($f) => str_contains($f['file'] ?? '', 'sections/'));
-            fwrite(STDERR, 'REFUSED '.basename($at['file']).':'.$at['line'].' '.preg_replace('/"message(_ar)?":"[^"]*",?/', '', mb_substr($e->getMessage(), 0, 420))."\n");
-            $said = ['id' => 0, 'seen' => 0];
-        } // TEMPORARY
+        $said = $this->askAt($this->people[$who], $how, str_starts_with($where, '/') ? $where : '/workforce/offices/'.$this->offices[$office].'/'.$where, $body)['data'] ?? [];
         $this->took("{$how} {$where} ".($body['title'] ?? ''), $began);
 
         return $said;

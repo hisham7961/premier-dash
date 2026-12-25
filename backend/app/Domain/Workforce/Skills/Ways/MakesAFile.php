@@ -35,6 +35,12 @@ final readonly class MakesAFile implements Way
         return array_keys(array_filter(ReportCatalogue::all(), static fn (ReportDefinition $one): bool => array_intersect(self::FORMATS, $one->formats) !== []));
     }
 
+    /** @return array{en: string, ar: string}|null */
+    public static function nameOf(string $report): ?array
+    {
+        return ReportCatalogue::has($report) ? ['en' => ReportCatalogue::get($report)->label, 'ar' => ReportCatalogue::get($report)->labelAr] : null;
+    }
+
     public function takes(): array
     {
         return ['report' => Fields::words(64), 'format' => Fields::oneOf(self::FORMATS), 'from' => Fields::day(), 'to' => Fields::day()];

@@ -7,6 +7,7 @@ namespace Tests\Feature\Workforce\Work;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Work\Fields;
 use App\Domain\Workforce\Work\Methods;
 use App\Domain\Workforce\Work\PutsTogether;
 use App\Jobs\Workforce\CarryARun;
@@ -75,6 +76,31 @@ final class WithTheRealSkillsTest extends TestCase
         self::assertSame(Stage::Completed, $this->stageOf($order), (string) $order->refresh()->stage_reason);
         $this->assertBeginsWithAFigure($order);
         self::assertSame([['lever' => 'selling_price', 'change_percent' => '3']], $this->lastRun($order)->steps->firstWhere('kind', 'skill')->input['assumptions']);
+    }
+
+    #[Test]
+    public function whatever_is_asked_and_can_be_chosen_has_a_name_in_both_languages(): void
+    {
+        $seen = 0;
+
+        foreach (app(Methods::class)->all() as $method) {
+            foreach (app(Fields::class)->of($method, $this->oursOffice) as $field) {
+                foreach ([['value' => $field['name'], 'label' => $field['label']], ...$field['choices'] ?? []] as $one) {
+                    // How a file is written is called the same everywhere.
+                    if (in_array($one['value'], ['xlsx', 'csv'], true)) {
+                        continue;
+                    }
+
+                    $seen++;
+                    self::assertMatchesRegularExpression('/\p{Arabic}/u', $one['label']['ar'], "{$field['name']}: {$one['value']}");
+                    self::assertNotSame((string) $one['value'], $one['label']['en'], $field['name']);
+                }
+            }
+        }
+
+        self::assertGreaterThan(100, $seen);
+        $report = collect(app(Fields::class)->of(app(Methods::class)->get('report_as_a_file'), $this->oursOffice))->keyBy('name');
+        self::assertSame(['choice', 'day', 'To which day'], [$report['report']['type'], $report['to']['type'], $report['to']['label']['en']]);
     }
 
     #[Test]
