@@ -14,6 +14,8 @@ const props = defineProps({
     tools: { type: Object, required: true },
     /** Lists of the server with their words in this language: `{ furniture, tints }`, as options. */
     words: { type: Object, required: true },
+    /** Metres a house can be long. */
+    most: { type: Number, required: true },
     /** Whoever sits in the house as `WhoLine` takes them, by their key. */
     sitting: { type: Map, required: true },
 });
@@ -31,8 +33,8 @@ const set = (fields) => props.tools.set(props.taken.id, fields);
 <template>
   <div class="fields">
     <UiField v-if="kinds.length > 1" class="fields__wide" :label="word('kind')" :for-id="`${id}-kind`"><UiSelect :id="`${id}-kind`" :model-value="piece.kind" :options="kinds" @update:model-value="(kind) => tools.exchange(taken.id, kind)" /></UiField>
-    <MeasureField :label="word('x')" :model-value="piece.x" @update:model-value="(x) => set({ x })" />
-    <MeasureField :label="word('z')" :model-value="piece.z" @update:model-value="(z) => set({ z })" />
+    <MeasureField :label="word('x')" :most="most" :model-value="piece.x" @update:model-value="(x) => set({ x })" />
+    <MeasureField :label="word('z')" :most="most" :model-value="piece.z" @update:model-value="(z) => set({ z })" />
     <MeasureField :label="word('turn')" :most="359" :model-value="piece.turn ?? 0" @update:model-value="(turn) => set({ turn })" />
     <UiField :label="word('tint')" :for-id="`${id}-tint`"><UiSelect :id="`${id}-tint`" :model-value="piece.tint ?? ''" :options="[{ value: '', label: word('asRoom') }, ...words.tints]" @update:model-value="(tint) => set({ tint: tint || null })" /></UiField>
     <div v-if="isDesk" class="fields__wide sits">

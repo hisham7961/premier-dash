@@ -27,27 +27,32 @@ export function useOfficeDraft(onKept = () => {}) {
 
     const holds = (answer) => { draft.value = answer; state.value = 'kept'; refusals.value = []; };
 
+    /** The draft is not the one that stands here: nothing more is written into it until it is loaded again. */
+    function isOver(error) {
+        const problems = error?.payload?.problems ?? [];
+        const now = problems.includes('changed_meanwhile') ? 'elsewhere' : problems.includes('draft_is_gone') ? 'gone' : [403, 404].includes(error?.status) ? 'closed' : null;
+        if (now !== null) state.value = now;
+
+        return now !== null;
+    }
+    const orOver = (error) => { isOver(error); throw error; };
+
     async function send() {
         clearTimeout(timer);
-        if (waiting === null || isGone) return;
+        if (waiting === null) return;
         const layout = waiting;
         waiting = null;
         state.value = 'saving';
         try {
             const { data } = await office.put('/layout/draft', { lock_version: draft.value.lock_version, layout: asSent(layout) });
-            if (isGone) return;
             draft.value = data;
             refusals.value = [];
             if (waiting !== null) return void await send();
             state.value = 'kept';
-            onKept(data.layout);
+            if (!isGone) onKept(data.layout);
         } catch (error) {
-            if (isGone) return;
-            const problems = error?.payload?.problems ?? [];
             refusals.value = refusalsOf(error, t, locale.value);
-            if (problems.includes('changed_meanwhile')) state.value = 'elsewhere';
-            else if (problems.includes('draft_is_gone')) state.value = 'gone';
-            else if ([403, 404].includes(error?.status)) state.value = 'closed';
+            if (isOver(error)) waiting = null;
             else if (error?.status === 422) state.value = 'refused';
             else { waiting ??= layout; state.value = 'offline'; }
         }
@@ -66,13 +71,25 @@ export function useOfficeDraft(onKept = () => {}) {
 
     const read = async () => { waiting = null; const { data } = await office.get('/layout/draft'); if (!isGone) holds(data); return data; };
     const begin = async (from = null) => { const { data } = await office.post('/layout/draft', from === null ? {} : { from }); if (!isGone) holds(data); return data; };
-    const drop = async () => { await under; waiting = null; clearTimeout(timer); const answer = await office.delete('/layout/draft', { lock_version: draft.value.lock_version }); state.value = 'none'; return answer; };
+    async function drop() {
+        clearTimeout(timer);
+        await under;
+        const answer = await office.delete('/layout/draft', { lock_version: draft.value.lock_version }).catch((error) => {
+            // It is still there, and so is what was not kept of it.
+            if (!isOver(error) && waiting !== null) changed(waiting);
+            throw error;
+        });
+        waiting = null;
+        state.value = 'none';
+
+        return answer;
+    }
 
     /** `seen`: the newest version whoever publishes has looked at. */
     async function publish({ seen, note }) {
         await under;
         await flush();
-        const { data } = await office.post('/layout/draft/publish', { lock_version: draft.value.lock_version, seen, note: note || null });
+        const { data } = await office.post('/layout/draft/publish', { lock_version: draft.value.lock_version, seen, note: note || null }).catch(orOver);
         state.value = 'none';
 
         return data;
@@ -82,10 +99,10 @@ export function useOfficeDraft(onKept = () => {}) {
     onMounted(() => window.addEventListener('online', again));
     onBeforeUnmount(() => {
         window.removeEventListener('online', again);
-        // What was changed in the last moment is still sent: the page is gone, the draft is not.
-        if (state.value === 'changed' && waiting !== null && under === null) office.put('/layout/draft', { lock_version: draft.value.lock_version, layout: asSent(waiting) }).catch(() => {});
+        // What was changed in the last moment is still sent, after what is under way: the page is gone, the draft is not.
         isGone = true;
         clearTimeout(timer);
+        flush();
     });
 
     return { draft, state, refusals, isUnkept: computed(() => NOT_KEPT.includes(state.value)), hold: holds, changed, flush: async () => { await under; await flush(); }, again, read, begin, drop, publish };

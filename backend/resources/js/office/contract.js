@@ -107,6 +107,7 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {(layout: Layout, problems: Problem[], step: Step) => void} [onChange]   after each step, also of undo and redo; not while something is in the hand
  * @property {(problems: Problem[]) => void} [onProblems]        whenever they are others, also while something is in the hand
  * @property {(taken: Taken|null) => void} [onPick]
+ * @property {(ids: string[]) => void} [onRemove]                the Delete key was pressed over what is chosen: the page asks what has to be asked and calls `remove`; without it the key removes at once
  * @property {(taken: Taken|null) => void} [onHover]
  * @property {(spots: {problems: (Problem & {x: number, y: number, seen: boolean})[], chosen: {id: string, x: number, y: number, seen: boolean}|null, held: boolean}) => void} [onSpots]   after each picture: where the page writes what is wrong, and where a small bar of tools may stand; CSS pixels of the canvas
  * @property {boolean} [snap]                                    clinging to walls and neighbours, on unless false; the Alt key is without it for a moment

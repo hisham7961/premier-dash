@@ -19,6 +19,8 @@ import SegmentedTabs from '../../SegmentedTabs.vue';
 import StageBar from './StageBar.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { namesIn, sittersOf } from '../../../lib/workforce/arrange.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useHouseWords } from '../../../composables/useHouseWords.js';
@@ -37,7 +39,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['again']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.arrange.workshop.${key}`, values);
 const router = useRouter();
 const ui = useUiStore();
@@ -64,7 +66,8 @@ let isHeld = false;
 
 const kept = useOfficeDraft((next) => { if (!isHeld) { tools.value?.take(next); layout.value = tools.value?.layout() ?? next; } });
 kept.hold(props.draft);
-useUnsaved(() => ['offline', 'refused'].includes(kept.state.value));
+/** Going to another page what waits is still sent. A closed window sends nothing any more. */
+useUnsaved(() => ['offline', 'refused'].includes(kept.state.value), () => kept.isUnkept.value);
 
 function changed(next, found, step) {
     layout.value = next;
@@ -108,9 +111,11 @@ function remove(id = null) {
     const pieces = new Set(ids.flatMap(inside).map((piece) => piece.id));
     const people = props.house.seats.filter(({ seat }) => seat && pieces.has(seat.split(':')[0])).map(({ key }) => asWritten(inLocale(sitters.value.get(key), 'name', locale.value)));
     if (people.length === 0 && tools.value.find(ids[0]).kind !== 'floor') { tools.value.remove(ids); return; }
+    const more = people.length - 4;
+    const who = isolateFigures([people.slice(0, 4).join(locale.value === 'ar' ? '، ' : ', '), more > 0 ? tn('workforce.arrange.workshop.removeMore', more, { n: formatNumber(more) }) : ''].filter(Boolean).join(' '));
     dialog.ask({
         title: word('removeTitle', { name: asWritten(names.value.get(ids[0]) ?? words.value.furniture.find(({ value }) => value === tools.value.find(ids[0]).piece?.kind)?.label) }),
-        body: people.length > 0 ? word('removeSits', { who: people.slice(0, 4).join(locale.value === 'ar' ? '، ' : ', ') }) : word('removeBody'), action: t('workforce.arrange.panel.remove'), danger: true, said: word('did.removed'),
+        body: people.length > 0 ? word('removeSits', { who }) : word('removeBody'), action: t('workforce.arrange.panel.remove'), danger: true, said: word('did.removed'),
         send: async () => { tools.value.remove(ids); },
     });
 }
@@ -193,9 +198,9 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
       <aside v-if="isWide" class="shop__side" :aria-label="word('tools')">
         <SegmentedTabs v-model="tab" :options="tabs" :aria-label="word('tools')" />
         <CataloguePart v-if="tab === 'add'" :tools="tools" :choices="choices" :sets="ownSets" />
-        <ChosenPanel v-else-if="tab === 'chosen'" :taken="taken" :tools="tools" :layout="layout" :floor="place.floor" :names="names" :words="words" :sitting="sitters" @remove="remove()" @give-back="giveBack" @keep-as-set="keepAsSet" />
+        <ChosenPanel v-else-if="tab === 'chosen'" :taken="taken" :tools="tools" :layout="layout" :floor="place.floor" :names="names" :words="words" :most="choices.most" :sitting="sitters" @remove="remove()" @give-back="giveBack" @keep-as-set="keepAsSet" />
         <FloorsPart v-else-if="tab === 'floors'" :layout="layout" :tools="tools" :floor="place.floor" :names="names" :seats="house.seats" :most="choices.most.floors" @show="(id) => stage?.show(id)" @remove="remove" />
-        <BuildingPart v-else :layout="layout" :tools="tools" :character="choices.character" />
+        <BuildingPart v-else :layout="layout" :tools="tools" :character="choices.character" :most="choices.most" />
       </aside>
     </div>
     <p class="sr-only" role="status">{{ said }}</p>

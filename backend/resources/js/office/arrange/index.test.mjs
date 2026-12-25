@@ -168,6 +168,16 @@ test('a finger moves the picture until it has chosen; then it moves the piece', 
     assert.equal(log.told.length, 1);
 });
 
+test('where the page asks before something goes, the Delete key hands over what is chosen and removes nothing itself', () => {
+    const asked = [];
+    const { it, log, key } = open(house(), { onRemove: (ids) => asked.push(ids) });
+    it.choose('a.d');
+    key('Delete');
+    key('Backspace');
+    assert.deepEqual([asked, log.told.length], [[['a.d'], ['a.d']], 0]);
+    assert.ok(it.find('a.d'));
+});
+
 test('the keys: ten centimetres, half a metre with Shift, one step however long they are held; R turns, Delete removes, Ctrl Z brings back', () => {
     const { it, log, key, send } = open(house());
     it.choose('a.d');

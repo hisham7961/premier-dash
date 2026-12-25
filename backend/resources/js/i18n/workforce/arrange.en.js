@@ -33,7 +33,7 @@ export default {
     versions: {
         subtitle: 'Every arrangement of the office that ever held.', compare: 'Compare two versions', compareHow: 'Choose two versions to see what changed between them.', from: 'Earlier version', to: 'Later version', choose: 'Choose a version', one: 'Version {n}',
         between: 'What changed', same: 'The two versions are the same.', all: 'All versions', none: 'The office has no version yet.', holds: 'In force', beside: 'Compare with now', back: 'Go back to this', backTitle: 'Go back to version {n}?',
-        backBody: 'It becomes the office at once, as a new version. Nothing is lost: the present one stays in this list. People whose desk is not there get another.', went: 'The earlier version holds again',
+        backBody: 'That is in force now. The one you go back to becomes the office at once, as a new version. Nothing is lost: the present one stays in this list. People whose desk is not there get another.', went: 'The earlier version holds again',
         floorAdded: '{name}: a new floor', floorRemoved: '{name}: the floor was removed', building: { character: 'Stone, wood or metal of the building changed', measures: 'The building changed its size', mode: 'The office changed between by hand and by itself' },
         change: { added: 'new', removed: 'removed', moved: 'moved', resized: 'another size', grown: 'another number of seats', furnished: 'furnished differently', renamed: 'renamed', of_another_department: 'of another department', mode: 'changed between by hand and by itself' }, desks: 'desks {from} to {to}',
     },
@@ -41,12 +41,12 @@ export default {
         subtitle: 'Move furniture, desks, rooms and floors in the picture itself.', tools: 'Tools', begin: 'Begin a draft', beginBody: 'You arrange a copy of the office. It keeps itself as you go, and nobody sees it until you publish it.', beginIt: 'Begin a draft',
         tab: { add: 'Add', chosen: 'Chosen', floors: 'Floors', building: 'Building' }, publish: 'Publish', drop: 'Discard the draft', dropTitle: 'Discard the draft?', dropBody: 'Everything you changed since you began it is lost. The office stays as it is.', dropped: 'The draft was discarded', published: 'The office was published',
         narrow: 'Moving furniture needs a wider window. Here you can look at the draft and publish it.', toSeats: 'Change who sits where', cannotDraw: 'This device cannot show the model. The plan offers the same tools.',
-        removeTitle: 'Remove {name}?', removeSits: 'The desk of {who} goes. The office finds them another when you publish, and you see which people change before that.', removeBody: 'Everything on it goes with it. You can undo this.',
+        removeTitle: 'Remove {name}?', removeSits: 'The desk of {who} goes. The office finds them another when you publish, and you see which people change before that.', removeMore: { one: 'and {n} more', other: 'and {n} more' }, removeBody: 'Everything on it goes with it. You can undo this.',
         keepTitle: 'Keep {name} as a room set', keepBody: 'The furniture is kept as this room stands in the published office. What you changed in this draft belongs to it only after publishing.', keptSet: 'The room set was kept',
         did: { added: 'Added', copied: 'Copied', exchanged: 'Exchanged', moved: 'Moved', removed: 'Removed', resized: 'Resized', set: 'Changed', turned: 'Turned' },
     },
     draft: {
-        kept: 'The draft is kept, {when}', changed: 'Not kept yet', saving: 'Keeping the draft', offline: 'No connection. Your last changes are not kept yet.', refused: 'Your last change cannot be kept.', elsewhere: 'Somebody else changed this draft since. Load it to go on from theirs.',
+        kept: 'The draft is kept, {when}', changed: 'Not kept yet', saving: 'Keeping the draft', offline: 'No connection. Your last changes are not kept yet.', refused: 'Your last change cannot be kept.', elsewhere: 'You changed this draft in another window. Load it to go on from there.',
         gone: 'This draft was published or discarded elsewhere.', closed: 'You can no longer arrange this office.', again: 'Keep it now', takeBack: 'Take the change back', load: 'Load the office again', since: 'It was published after you began this draft. Publishing yours replaces it.',
     },
     publish: {
@@ -69,7 +69,7 @@ export default {
         sets: { dept_1: 'Department, 1 desk', dept_2: 'Department, 2 desks', dept_3: 'Department, 3 desks', dept_4: 'Department, 4 desks', dept_6: 'Department, 6 desks', dept_8: 'Department, 8 desks', executive: 'Management', executive_small: 'Management, small', board: 'Boardroom', reception: 'Reception', lounge: 'Lounge', lantern_6: 'Glass meeting room, 6 seats', lantern_10: 'Glass meeting room, 10 seats', lantern_14: 'Glass meeting room, 14 seats' },
     },
     panel: {
-        rooms: 'Rooms on this floor', nothing: 'Choose something in the picture, or a room here.', leave: 'Done', more: { one: 'and {n} more thing', other: 'and {n} more things' }, room: 'Room', floor: 'Floor', door: 'Door', between: 'Between {least} and {most}',
+        rooms: 'Rooms on this floor', nothing: 'Choose something in the picture, or a room here.', leave: 'Done', more: { one: 'and {n} more thing', other: 'and {n} more things' }, room: 'Room', floor: 'Floor', door: 'Door', between: 'Between {least} and {most}', noRoom: 'There is no room for that. It stays at {now}.',
         kind: 'Kind', x: 'From the left, m', z: 'From the back, m', turn: 'Turned, degrees', tint: 'Colour', asRoom: 'As the room', sits: 'Who sits here', free: 'Nobody. The desk is free.', sitsHow: 'Who sits where is changed on the page “Rooms and desks”.',
         nameAr: 'Arabic name', nameEn: 'English name', department: 'Department', noDepartment: 'None', finish: 'Floor covering', roomTint: 'Colour', noTint: 'None', w: 'Width, m', d: 'Depth, m', walls: 'Walls', side: { n: 'Back', e: 'Right', s: 'Front', w: 'Left' },
         doors: 'Doors', doorIn: 'Door {n}, {side}', addDoor: 'Add a door', inside: 'In this room', insideNone: 'Nothing stands here yet.', wall: 'Wall', at: 'Place along the wall, m', width: 'Width, m', leaf: 'Kind', leafYes: 'Door with a leaf', leafNo: 'Open passage',

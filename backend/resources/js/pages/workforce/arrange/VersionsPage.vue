@@ -28,15 +28,24 @@ const list = useWorkforceList((ask, { page, per_page: size }) => ask('/layout/ve
 const both = computed(() => { const { older, newer } = list.filters.value; return older && newer && older !== newer ? { from: older, to: newer } : null; });
 const compared = useWorkforceResource((ask) => ask('/layout/compare', both.value), { also: () => both.value, ready: () => both.value !== null });
 watch(both, (now) => { if (now === null) compared.clear(); });
-const newest = computed(() => list.rows.value.find(({ holds }) => holds)?.number ?? null);
+/** The version in force: among those shown, or read by itself on a page that does not have it. */
+const isElsewhere = () => list.resource.data.value !== null && !list.rows.value.some(({ holds }) => holds);
+const house = useWorkforceResource((ask) => ask('/layout'), { also: isElsewhere, ready: isElsewhere });
+const inForce = computed(() => list.rows.value.find(({ holds }) => holds) ?? house.data.value?.data.version ?? null);
+const newest = computed(() => inForce.value?.number ?? null);
 const numbers = computed(() => [...new Set([...list.rows.value.map(({ number }) => number), ...[list.filters.value.older, list.filters.value.newer].map(Number)])].filter(Boolean).sort((a, b) => b - a).map((n) => ({ value: String(n), label: isolateFigures(word('one', { n: formatNumber(n) })) })));
 
 const dialog = useDialog(() => { list.set({ page: 1 }); list.resource.load(); });
-const goBack = (one) => dialog.ask({
-    title: isolateFigures(word('backTitle', { n: formatNumber(one.number) })), body: word('backBody'), action: word('back'), said: word('went'),
+/** Somebody published meanwhile: the list tells theirs, and the next question names it. */
+function outrun(error) {
+    if (error?.payload?.problems?.includes('another_was_published')) { list.resource.load(); if (isElsewhere()) house.load(); }
+    throw error;
+}
+const goBack = (one, seen = newest.value) => dialog.ask({
+    title: isolateFigures(word('backTitle', { n: formatNumber(one.number) })), body: `${isolateFigures(versionSays(inForce.value))} ${word('backBody')}`, action: word('back'), said: word('went'),
     fields: [{ key: 'note', type: 'text', label: t('workforce.arrange.publish.note'), hint: t('workforce.arrange.publish.noteHint') }],
-    // The newest version is among those shown on the first page; on a later one it is asked for.
-    send: async ({ note }) => office.post(`/layout/versions/${one.number}/restore`, { seen: newest.value ?? (await office.get('/layout')).data.version.number, note: note || null }),
+    // Only the version that was named in this question counts as seen.
+    send: ({ note }) => office.post(`/layout/versions/${one.number}/restore`, { seen, note: note || null }).catch(outrun),
 });
 
 const told = computed(() => compared.data.value?.data ?? null);
@@ -81,7 +90,7 @@ const lines = computed(() => {
           </div>
           <span v-if="!one.holds" class="versions__acts">
             <UiButton v-if="newest" size="sm" :aria-label="`${word('beside')}: ${one.number}`" @click="list.set({ older: String(one.number), newer: String(newest) })">{{ word('beside') }}</UiButton>
-            <UiButton size="sm" :aria-label="`${word('back')}: ${one.number}`" @click="goBack(one)">{{ word('back') }}</UiButton>
+            <UiButton v-if="newest" size="sm" :aria-label="`${word('back')}: ${one.number}`" @click="goBack(one)">{{ word('back') }}</UiButton>
           </span>
         </li>
       </ol>

@@ -17,6 +17,8 @@ const props = defineProps({
     tools: { type: Object, required: true },
     /** `{ furniture, rooms, walls, finishes, tints, departments }`, as options. */
     words: { type: Object, required: true },
+    /** Metres a wall can be long. */
+    most: { type: Number, required: true },
 });
 
 const { t } = useI18n();
@@ -39,10 +41,10 @@ const doors = computed(() => (room.value.doors ?? []).map((door, n) => ({ id: `$
   <div class="fields">
     <NameFields class="fields__wide" :thing="room" @name="(names) => set({ names })" />
     <UiField v-for="[key, options, value] in choices" :key="key" :label="word(key === 'tint' ? 'roomTint' : key)" :for-id="`${id}-${key}`"><UiSelect :id="`${id}-${key}`" :model-value="value" :options="options" @update:model-value="(to) => change(key, to)" /></UiField>
-    <MeasureField :label="word('w')" :least="1.5" :model-value="room.w" @update:model-value="(w) => set({ w })" />
-    <MeasureField :label="word('d')" :least="1.5" :model-value="room.d" @update:model-value="(d) => set({ d })" />
-    <MeasureField :label="word('x')" :model-value="room.x" @update:model-value="(x) => set({ x })" />
-    <MeasureField :label="word('z')" :model-value="room.z" @update:model-value="(z) => set({ z })" />
+    <MeasureField :most="most" :label="word('w')" :least="1.5" :model-value="room.w" @update:model-value="(w) => set({ w })" />
+    <MeasureField :most="most" :label="word('d')" :least="1.5" :model-value="room.d" @update:model-value="(d) => set({ d })" />
+    <MeasureField :most="most" :label="word('x')" :model-value="room.x" @update:model-value="(x) => set({ x })" />
+    <MeasureField :most="most" :label="word('z')" :model-value="room.z" @update:model-value="(z) => set({ z })" />
     <h4 class="fields__wide">{{ word('walls') }}</h4>
     <UiField v-for="side in SIDES" :key="side" :label="word(`side.${side}`)" :for-id="`${id}-${side}`"><UiSelect :id="`${id}-${side}`" :model-value="room.walls?.[side] ?? 'open'" :options="words.walls" @update:model-value="(kind) => set({ walls: { [side]: kind } })" /></UiField>
     <div class="fields__wide has">

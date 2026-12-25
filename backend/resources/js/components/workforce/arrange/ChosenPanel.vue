@@ -28,6 +28,8 @@ const props = defineProps({
     floor: { type: String, default: null },
     names: { type: Map, required: true },
     words: { type: Object, required: true },
+    /** What the server lets a house have at most. */
+    most: { type: Object, required: true },
     sitting: { type: Map, required: true },
 });
 defineEmits(['remove', 'giveBack', 'keepAsSet']);
@@ -60,11 +62,11 @@ const set = (fields) => props.tools.set(props.taken.id, fields);
   <div v-else class="panel">
     <header><h3><bdi>{{ title }}</bdi></h3><UiButton size="sm" variant="ghost" @click="tools.choose(null)">{{ word('leave') }}</UiButton></header>
     <p v-if="more > 0" class="panel__note">{{ isolateFigures(tn('workforce.arrange.panel.more', more, { n: formatNumber(more) })) }}</p>
-    <PieceFields v-if="kind === 'piece'" :taken="taken" :tools="tools" :words="words" :sitting="sitting" />
-    <RoomFields v-else-if="kind === 'room'" :taken="taken" :tools="tools" :words="words" />
+    <PieceFields v-if="kind === 'piece'" :taken="taken" :tools="tools" :words="words" :most="most.metres" :sitting="sitting" />
+    <RoomFields v-else-if="kind === 'room'" :taken="taken" :tools="tools" :words="words" :most="most.metres" />
     <div v-else-if="kind === 'door'" class="panel__two">
       <UiField :label="word('wall')" :for-id="`${id}-side`"><UiSelect :id="`${id}-side`" :model-value="taken.door.side" :options="SIDES.map((side) => ({ value: side, label: word(`side.${side}`) }))" @update:model-value="(side) => set({ side })" /></UiField>
-      <MeasureField :label="word('at')" :model-value="taken.door.at" @update:model-value="(at) => set({ at })" />
+      <MeasureField :label="word('at')" :most="most.metres" :model-value="taken.door.at" @update:model-value="(at) => set({ at })" />
       <MeasureField :label="word('width')" :least="0.8" :most="6" :model-value="taken.door.width" @update:model-value="(width) => set({ width })" />
       <UiField :label="word('leaf')" :for-id="`${id}-leaf`"><UiSelect :id="`${id}-leaf`" :model-value="taken.door.leaf === false ? 'no' : 'yes'" :options="[{ value: 'yes', label: word('leafYes') }, { value: 'no', label: word('leafNo') }]" @update:model-value="(leaf) => set({ leaf: leaf === 'yes' ? null : false })" /></UiField>
     </div>

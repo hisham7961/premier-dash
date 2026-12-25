@@ -12,6 +12,8 @@ const props = defineProps({
     tools: { type: Object, default: null },
     /** `character` of `GET layout/choices`: `stone_warm` is the stone `warm`. */
     character: { type: Object, required: true },
+    /** `most` of the same answer. */
+    most: { type: Object, required: true },
 });
 
 const { t, locale } = useI18n();
@@ -30,9 +32,9 @@ const house = computed(() => props.layout.floors[0]);
     <h3>{{ word('measures') }}</h3>
     <p>{{ word('how') }}</p>
     <div class="building__three">
-      <MeasureField :label="word('width')" :least="6" :model-value="house.width" @update:model-value="(width) => tools?.house({ width })" />
-      <MeasureField :label="word('depth')" :least="6" :model-value="house.depth" @update:model-value="(depth) => tools?.house({ depth })" />
-      <MeasureField :label="word('cut')" :most="6" :model-value="house.cut ?? 0" @update:model-value="(cut) => tools?.house({ cut })" />
+      <MeasureField :label="word('width')" :least="6" :most="most.metres" :disabled="tools === null" :model-value="house.width" @update:model-value="(width) => tools.house({ width })" />
+      <MeasureField :label="word('depth')" :least="6" :most="most.metres" :disabled="tools === null" :model-value="house.depth" @update:model-value="(depth) => tools.house({ depth })" />
+      <MeasureField :label="word('cut')" :most="most.cut" :disabled="tools === null" :model-value="house.cut ?? 0" @update:model-value="(cut) => tools.house({ cut })" />
     </div>
   </div>
 </template>

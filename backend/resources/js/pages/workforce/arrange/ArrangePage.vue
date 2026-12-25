@@ -4,7 +4,7 @@
  * keeps itself and becomes the house when it is published. Whoever may not arrange, a house that is not there yet and a
  * draft that was not begun are said before any tool is shown.
  */
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -31,12 +31,15 @@ const read = useWorkforceResource(async (ask) => {
 const told = computed(() => read.data.value);
 const begin = () => run(async () => { await office.post('/layout/draft', {}); await read.load(); });
 watch(told, () => { refusals.value = []; });
+/** Loaded again, the workshop begins with what is there now, also where its version is the same. */
+const round = ref(0);
+const loadAgain = async () => { const before = told.value; await read.load(); if (told.value !== before) round.value += 1; };
 </script>
 
 <template>
   <WorkforcePage :title="t('workforce.arrange.pages.arrange')" :subtitle="told?.draft ? null : word('subtitle')">
     <StateBlock v-if="told && !told.house.may.arrange" state="forbidden" :title="t('workforce.arrange.rooms.notYours')" :body="t('workforce.arrange.rooms.notYoursBody')" />
-    <Workshop v-else-if="told?.draft" :key="`${told.draft.from} ${told.house.version.number}`" v-bind="told" @again="read.load()" />
+    <Workshop v-else-if="told?.draft" :key="`${told.draft.from} ${told.house.version.number} ${round}`" v-bind="told" @again="loadAgain" />
     <WorkforceRegion v-else :title="word('begin')" quiet :resource="read" :rows="6" :is-empty="(answer) => !answer.house.layout" :empty="t('workforce.arrange.rooms.none')">
       <template #empty><UiButton size="sm" @click="read.load()">{{ t('workforce.arrange.rooms.again') }}</UiButton></template>
       <div class="begin">

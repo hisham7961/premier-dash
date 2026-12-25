@@ -576,7 +576,7 @@ export function createArranging({ stage, motion, canvas, reader, light, still, s
         if (e.key === 'Enter') { const { on, room } = find(layout, chosen[0]); if (on === 'room' && room.pieces?.length) choose([readingOrder(room)[0].id]); return true; }
         if (ARROWS[e.key]) { const [x, z] = asSeen(ARROWS[e.key]); const by = e.shiftKey ? 5 : 1; push(x * by, z * by); return true; }
         if (e.code === 'KeyR') { if (held?.what === 'pieces' && held.how === 'pointer') turnHeld(e.shiftKey ? -90 : 90); else tools.turn(chosen, e.shiftKey ? -90 : 90); return true; }
-        if (e.key === 'Delete' || e.key === 'Backspace') { tools.remove(); return true; }
+        if (e.key === 'Delete' || e.key === 'Backspace') { if (options.onRemove) { letGo(); options.onRemove([...chosen]); } else tools.remove(); return true; }
         return false;
     }
     const readingOrder = (room) => [...(room.pieces ?? [])].sort((a, b) => Math.round(a.z) - Math.round(b.z) || a.x - b.x);

@@ -45,10 +45,15 @@ export const asSitting = (seats) => seats.filter(({ seat, state }) => seat && st
 export const isOfTheOffice = (room) => Boolean(room.set) && Boolean(room.slot);
 export const canGoByItself = (floor) => floor.rooms.every(isOfTheOffice);
 
-const named = ({ names, ...thing }) => (names === undefined ? thing : { ...thing, names: names.en || names.ar ? names : null });
+/** What it is called by somebody's own word: as typed here, else as the server told it, else null. */
+const named = ({ names, ...thing }) => {
+    const own = names === undefined ? (thing.named ? { en: thing.label, ar: thing.label_ar } : null) : names;
 
-/** A name that was emptied is given back: a room is called after its department again. */
-export const asSent = (layout) => ({ ...layout, floors: layout.floors.map((floor) => ({ ...named(floor), rooms: floor.rooms.map(named) })) });
+    return { ...thing, names: own?.en || own?.ar ? own : null };
+};
+
+/** Everything that can be taken back is said each time, also where there is none: what is left out stays as it was kept last. */
+export const asSent = (layout) => ({ ...layout, character: layout.character ?? {}, floors: layout.floors.map((floor) => ({ ...named(floor), rooms: floor.rooms.map(named) })) });
 
 /** A measure as somebody typed it, in metres or degrees; null where it is none. A comma is a decimal point here: nothing in a house has thousands. */
 export function measured(typed) {
@@ -56,6 +61,11 @@ export function measured(typed) {
 
     return /^-?\d+(\.\d+)?$/.test(plain) ? Math.round(Number(plain) * 100) / 100 : null;
 }
+
+/** Where the name of a room is written, as its upper left corner: within its own room, and so under the back wall on the plan and wholly over the front edge in the model. `at` is the middle of that wall or edge. */
+export const nameAt = (at, { width, height }, box, isPlan) => ({
+    x: Math.round(Math.max(4, Math.min(box - width - 4, at.x - width / 2))), y: Math.round(Math.max(4, isPlan ? at.y + 6 : at.y - height - 6)),
+});
 
 /** The states a draft is in between the hand and the server, and which of them hold something that is not kept. */
 export const NOT_KEPT = ['changed', 'saving', 'offline', 'refused'];

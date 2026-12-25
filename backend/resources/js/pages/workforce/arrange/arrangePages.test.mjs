@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
-import { HOUSE_PAGES, LAYLA, MAJED, OMAR, draftOf, house, houseAnswers, invented, version } from '../../../testing/workforceHouse.mjs';
+import { HOUSE_PAGES, LAYLA, MAJED, OMAR, draftOf, house, houseAnswers, invented, someone, toldBack, version } from '../../../testing/workforceHouse.mjs';
+import { desksOf } from '../../../lib/workforce/arrange.js';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 
 const O = '/workforce/offices/21';
@@ -145,13 +146,98 @@ test('what somebody else published meanwhile is shown first, and only then repla
     page.close();
 });
 
-test('a draft that somebody else changed is not written over', async () => {
-    const page = await workshop(draftOf(), {}, { [`PUT ${O}/layout/draft`]: refusal(409, { message: 'x', problems: ['changed_meanwhile'], details: [] }) });
+const room1 = (layout) => layout.floors[0].rooms.find(({ id }) => id === 'r1');
+const field = (page, label) => { const of = page.all('label').find((piece) => piece.text().startsWith(label)); return page.all('input').find((piece) => piece.props.id === of.props.for); };
+const key = (page, name, more = {}) => page.fire(page.all('div').find((piece) => piece.props.class === 'stage__hand'), 'keydown', { key: name, code: `Key${name.toUpperCase()}`, stopImmediatePropagation() {}, ...more });
+const nap = (ms) => new Promise((done) => { setTimeout(done, ms); });
+
+test('a draft changed in another window is not written over; loaded again it is theirs that is gone on with, and it is kept', async () => {
+    let isTheirs = false;
+    const page = await workshop(draftOf(), {}, {
+        [`${O}/layout/draft`]: () => { const draft = draftOf(isTheirs ? { lock_version: 9 } : {}); if (isTheirs) Object.assign(room1(draft.layout), { label: 'Books', named: true }); return { data: draft }; },
+        [`PUT ${O}/layout/draft`]: ({ body }) => { if (body.lock_version === 9) return { data: draftOf({ layout: toldBack(body.layout), lock_version: 10 }) }; isTheirs = true; return refusal(409, { message: 'x', problems: ['changed_meanwhile'], details: [] })(); },
+    });
     await press(page, /^Finance$/);
     await page.fill('English name', 'Treasury');
-    await page.until(() => /Somebody else changed this draft/.test(page.text()));
-    assert.ok(buttons(page).includes('Load the office again'));
+    await page.until(() => /changed this draft in another window/.test(page.text()));
+    await press(page, /^Load the office again$/);
+    await page.until(() => button(page, /^Chosen$/) && !/another window/.test(page.text()));
+    await press(page, /^Chosen$/);
+    await page.until(() => button(page, /^Books$/) && !button(page, /^Books$/).props.disabled);
+    await press(page, /^Books$/);
+    await page.fill('Width, m', '5');
+    await page.until(() => sent(page).at(-1)[2].lock_version === 9);
+    assert.equal(room1(sent(page).at(-1)[2].layout).names.en, 'Books');
     page.close();
+});
+
+test('a name stays as it is typed while the one before it is being kept', async () => {
+    const page = await workshop(draftOf(), {}, { [`PUT ${O}/layout/draft`]: ({ body }) => ({ data: draftOf({ layout: toldBack(body.layout), lock_version: body.lock_version + 1 }) }) });
+    await press(page, /^Finance$/);
+    await page.fill('Arabic name', 'الخزانة');
+    const english = field(page, 'English name');
+    await page.fire(english, 'focus');
+    for (const value of ['', 'Treasury and ']) {
+        Object.assign(english, { value });
+        await page.fire(english, 'input');
+        const before = sent(page).length;
+        if (value === '') await page.until(() => sent(page).length === 1 && /The draft is kept/.test(page.text()));
+        else { await page.fill('Width, m', '5'); await page.until(() => sent(page).length > before && /The draft is kept/.test(page.text())); }
+        assert.equal(english.props.value, value);
+    }
+    Object.assign(english, { value: 'Treasury and payments' });
+    for (const what of ['input', 'change', 'blur']) await page.fire(english, what);
+    await page.until(() => room1(sent(page).at(-1)[2].layout).names?.en === 'Treasury and payments');
+    assert.deepEqual(room1(sent(page).at(-1)[2].layout).names, { en: 'Treasury and payments', ar: 'الخزانة' });
+    page.close();
+});
+
+test('a name taken back is taken back on the server too', async () => {
+    const page = await workshop(draftOf(), {}, { [`PUT ${O}/layout/draft`]: ({ body }) => ({ data: draftOf({ layout: toldBack(body.layout), lock_version: body.lock_version + 1 }) }) });
+    await press(page, /^Finance$/);
+    await page.fill('English name', 'Treasury');
+    await page.until(() => sent(page).length === 1 && /The draft is kept/.test(page.text()));
+    await press(page, /^Undo/);
+    await page.until(() => sent(page).length === 2);
+    const { layout } = sent(page)[1][2];
+    assert.deepEqual([room1(layout).names, layout.floors[0].names], [null, null]);
+    await press(page, /^Redo/);
+    await page.until(() => sent(page).length === 3);
+    assert.equal(room1(sent(page)[2][2].layout).names.en, 'Treasury');
+    page.close();
+});
+
+test('what was changed while another change is being kept is kept too when the page is left', async () => {
+    let answer = null;
+    const page = await workshop(draftOf(), {}, { [`PUT ${O}/layout/draft`]: ({ body }) => (body.lock_version === 4 ? new Promise((done) => { answer = () => done({ data: draftOf({ layout: toldBack(body.layout), lock_version: 5 }) }); }) : { data: draftOf({ lock_version: 6 }) }) });
+    await press(page, /^Finance$/);
+    const types = (value) => { const english = field(page, 'English name'); Object.assign(english, { value }); for (const what of ['input', 'change']) page.fire(english, what); };
+    // Not awaited: a page settles only when nothing is asked any more, and here the answer is held back.
+    types('One');
+    for (let n = 0; n < 500 && answer === null; n += 1) await nap(10);
+    types('Two');
+    await nap(20);
+    page.close();
+    answer();
+    for (let n = 0; n < 500 && sent(page).length < 2; n += 1) await nap(10);
+    const [, last] = sent(page).map(([, , body]) => body);
+    assert.deepEqual([last.lock_version, room1(last.layout).names.en], [5, 'Two']);
+});
+
+test('in a narrow window the plan is looked at, and neither a hand nor a key changes anything in it', async () => {
+    const was = globalThis.matchMedia;
+    for (const [isWide, writes] of [[true, 1], [false, 0]]) {
+        globalThis.matchMedia = (media) => ({ ...was(media), media, matches: isWide });
+        const page = await open('/workforce/rooms/arrange', { ...houseAnswers({ draft: draftOf() }), [`PUT ${O}/layout/draft`]: ({ body }) => ({ data: draftOf({ layout: toldBack(body.layout), lock_version: 5 }) }) });
+        await page.until(() => page.all('div').some((piece) => piece.props.class === 'stage__hand') && !/A moment/.test(page.text()) && button(page, /^Publish$/));
+        await nap(50);
+        assert.equal(/needs a wider window/.test(page.text()), !isWide);
+        for (const name of ['n', 'Enter', 'ArrowRight', 'r']) await key(page, name);
+        await nap(1500);
+        assert.equal(sent(page).length, writes);
+        page.close();
+    }
+    globalThis.matchMedia = was;
 });
 
 test('without a connection the change stays, is said not to be kept, and is sent again', async () => {
@@ -176,6 +262,67 @@ test('removing a desk where somebody sits names them first', async () => {
     assert.match(clean(page.text()), /Who sits here[^]*Majed/);
     await press(page, /^Remove$/);
     assert.match(clean(page.text()), /The desk of Majed goes/);
+    page.close();
+});
+
+test('the Delete key asks like the button before a desk or a room goes from under somebody', async () => {
+    const page = await workshop(draftOf(), {}, { [`PUT ${O}/layout/draft`]: ({ body }) => ({ data: draftOf({ layout: toldBack(body.layout), lock_version: 5 }) }) });
+    await press(page, /^Finance$/);
+    await key(page, 'Backspace');
+    assert.match(clean(page.text()), /The desk of Majed, Layla goes/);
+    await nap(900);
+    assert.equal(sent(page).length, 0);
+    await page.fire(page.all('button').filter((piece) => clean(piece.text()) === 'Remove').at(-1), 'click');
+    await page.until(() => sent(page).length === 1);
+    assert.equal(room1(sent(page)[0][2].layout), undefined);
+    page.close();
+});
+
+test('where more people lose their desk than are named, the question says how many more', async () => {
+    const { layout, seats } = house();
+    const desk = room1(layout).pieces.find(({ id }) => id === desksOf(layout)[0].piece);
+    const more = Array.from({ length: 5 }, (_, n) => ({ ...desk, id: `more${n}` }));
+    const draft = draftOf();
+    room1(draft.layout).pieces.push(...more);
+    const people = more.map(({ id }, n) => ({ ...seats[0], key: `d${30 + n}`, who: someone(30 + n, `Person${n}`, 'شخص'), seat: `${id}:${seats[0].seat.split(':')[1]}` }));
+    const page = await workshop(draft, { seats: [...seats, ...people] });
+    await press(page, /^Finance$/);
+    await press(page, /^Remove$/);
+    assert.match(clean(page.text()), /The desk of Majed, Layla, Person0, Person1 and 3 more goes/);
+    page.close();
+});
+
+test('a measure there is no room for is said, and the field shows what holds', async () => {
+    const page = await workshop(draftOf(), {}, { [`PUT ${O}/layout/draft`]: ({ body }) => ({ data: draftOf({ layout: toldBack(body.layout), lock_version: 5 }) }) });
+    await press(page, /^Finance$/);
+    const { width } = invented().floors[0];
+    await page.fill('From the left, m', '39');
+    const held = field(page, 'From the left, m').props.value;
+    assert.ok(Number(held) + room1(invented()).w <= width, held);
+    assert.match(clean(page.text()), new RegExp(`There is no room for that. It stays at ${held}`));
+    await page.fill('Width, m', '41');
+    assert.match(clean(page.text()), /Between 1.5 and 40/);
+    page.close();
+});
+
+test('from any page of the list, going back names the version in force and counts no newer one as seen', async () => {
+    let now = 41;
+    const answers = { ...houseAnswers(), [`${O}/layout`]: () => ({ data: house({ version: version(now, { holds: true }) }) }), [`${O}/layout/versions`]: { data: [version(4)], meta: { current_page: 2, last_page: 2, per_page: 25, total: 40 } },
+        [`POST ${O}/layout/versions/4/restore`]: ({ body }) => (body.seen === now ? { data: house() } : refusal(409, { message: 'x', problems: ['another_was_published'], details: [{ code: 'another_was_published', en: 'Somebody published the office since.', ar: 'نشر أحد المكتب.' }] })()) };
+    const page = await open('/workforce/rooms/versions?page=2', answers);
+    const send = () => page.fire(page.all('button').filter((piece) => clean(piece.text()) === 'Go back to this').at(-1), 'click');
+    await page.until(() => button(page, /^Go back to this: 4/));
+    await press(page, /^Go back to this: 4/);
+    assert.match(clean(page.text()), /Version 41, .*by Omar Saleh/);
+    now = 42;
+    await send();
+    assert.equal(sent(page).at(-1)[2].seen, 41);
+    assert.match(page.text(), /Somebody published the office since/);
+    await press(page, /^Cancel$/);
+    await press(page, /^Go back to this: 4/);
+    assert.match(clean(page.text()), /Version 42, .*by Omar Saleh/);
+    await send();
+    assert.equal(sent(page).at(-1)[2].seen, 42);
     page.close();
 });
 

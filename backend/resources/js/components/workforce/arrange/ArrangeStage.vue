@@ -9,7 +9,7 @@ import IconAct from './IconAct.vue';
 import PlanDrawing from '../../office/PlanDrawing.vue';
 import PlanMarks from '../../office/PlanMarks.vue';
 import UiIcon from '../../UiIcon.vue';
-import { asSitting } from '../../../lib/workforce/arrange.js';
+import { asSitting, nameAt } from '../../../lib/workforce/arrange.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -64,7 +64,15 @@ const put = (plate, at, { up = 0, down = -up } = {}) => {
 };
 /** Written past Vue: it happens with every picture. */
 const lay = {
-    rooms: (spots) => { for (const [id, plate] of plates) put(plate, spots.find((one) => one.id === id), { up: isPlan.value ? -6 : 12 }); },
+    rooms(spots) {
+        for (const [id, plate] of plates) {
+            const at = spots.find((one) => one.id === id);
+            plate.style.visibility = at?.seen ? 'visible' : 'hidden';
+            if (!at?.seen) continue;
+            const { x, y } = nameAt(at, { width: plate.offsetWidth, height: plate.offsetHeight }, box.value?.clientWidth ?? 0, isPlan.value);
+            plate.style.transform = `translate(${x}px, ${y}px)`;
+        }
+    },
     tools(spots) {
         for (const [key, sign] of signs) put(sign, spots.problems.find((one) => keyOf(one) === key), { up: 14 });
         put(bar.value, spots.held || props.look !== 'arrange' ? null : spots.chosen, { up: 62, down: 52 });
@@ -75,6 +83,8 @@ const lay = {
 const told = {
     onChange: (layout, problems, step) => { wrong.value = problems; emit('change', layout, problems, step); },
     onProblems: (list) => { wrong.value = list; emit('problems', list); },
+    /** What the key takes away is asked about like what the button does. */
+    onRemove: () => emit('remove'),
     onPick: (taken) => { chosen.value = taken; emit('pick', taken); },
     onSpots: (spots) => { if (spots.problems.some((one) => !signs.has(keyOf(one)))) nextTick(() => lay.tools(spots)); lay.tools(spots); },
 };
@@ -89,6 +99,7 @@ function begins(layout, snap) {
             });
             ({ tools } = plan);
             drawsAgain();
+            looks(props.look);
             opened();
         });
     }

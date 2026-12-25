@@ -71,7 +71,7 @@ final class HouseAddressesTest extends TestCase
         $layla = $this->seated();
         $seat = $this->asks($this->arranger, 'GET', 'layout')->json('data.seats.0');
         $this->asks($this->arranger, 'GET', 'layout/draft')->assertNotFound();
-        $draft = $this->asks($this->arranger, 'POST', 'layout/draft')->assertCreated()->assertJsonPath('data.problems', [])->assertJsonPath('data.would.move', [])->json('data');
+        $draft = $this->asks($this->arranger, 'POST', 'layout/draft')->assertCreated()->assertJsonPath('data.lock_version', 1)->assertJsonPath('data.problems', [])->assertJsonPath('data.would.move', [])->json('data');
         $this->asks($this->arranger, 'POST', 'layout/draft')->assertOk()->assertJsonPath('data.lock_version', 1);
 
         // As it was read it is written, and nothing is by hand by that.
@@ -334,6 +334,29 @@ final class HouseAddressesTest extends TestCase
         $this->asks($this->arranger, 'POST', 'layout/draft/publish', ['lock_version' => 2])->assertOk()->assertJsonPath('data.layout.floors.0.label', 'Garden floor');
         $this->seated();
         $this->asks($this->arranger, 'GET', 'layout')->assertJsonPath('data.layout.floors.0.label', 'Garden floor');
+    }
+
+    #[Test]
+    public function a_name_and_a_character_that_are_taken_back_leave_the_draft_as_it_began(): void
+    {
+        $this->seated();
+        $began = $this->asks($this->arranger, 'POST', 'layout/draft')->json('data.layout');
+        $at = array_find_key($began['floors'][0]['rooms'], static fn (array $room): bool => isset($room['department']));
+        $said = $began;
+        $said['character'] = ['stone' => 'grey'];
+        $said['floors'][0]['names'] = ['en' => 'Lobby', 'ar' => 'البهو'];
+        $said['floors'][0]['rooms'][$at]['names'] = ['en' => 'Treasury', 'ar' => ''];
+
+        $now = $this->write($said, 1)->assertOk()->json('data.layout');
+        $this->assertSame([true, 'Lobby', 'البهو'], [$now['floors'][0]['named'], $now['floors'][0]['label'], $now['floors'][0]['label_ar']]);
+        $this->assertSame([true, 'Treasury'], [$now['floors'][0]['rooms'][$at]['named'], $now['floors'][0]['rooms'][$at]['label']]);
+
+        // A name that is there is told as such, so it can be sent again; one that is not is sent as none.
+        $began['floors'][0]['names'] = $began['floors'][0]['rooms'][$at]['names'] = null;
+        $back = $this->write(['character' => $began['character'] ?? []] + $began, 2)->assertOk()->json('data.layout');
+        unset($began['floors'][0]['names'], $began['floors'][0]['rooms'][$at]['names']);
+        $this->assertFalse($back['floors'][0]['named']);
+        $this->assertEquals($began, $back);
     }
 
     #[Test]
