@@ -20,7 +20,9 @@ export default {
         },
         deployment: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', active: 'Active', limited: 'Active with limits', suspended: 'Suspended', retired: 'Retired', unknown: 'Not known' },
         office: { on: 'On', off: 'Off', paused: 'Paused', stopped: 'Stopped', none: 'Not opened', unknown: 'Not known' },
-        approval: { pending: 'Waits for a decision', approved: 'Approved', rejected: 'Turned down', withdrawn: 'Withdrawn', expired: 'Ran out', consumed: 'Approved and used', unknown: 'Not known' },
+        approval: { pending: 'Waits for a decision', approved: 'Approved', rejected: 'Turned down', withdrawn: 'Withdrawn', superseded: 'Replaced by a newer request', expired: 'Ran out', consumed: 'Approved and used', unknown: 'Not known' },
+        hold: { stopping: 'Asked for, not at rest yet', rests: 'At rest, confirmed', lifted: 'Goes on again', unknown: 'Not known' },
+        grant: { asked: 'Waits for a decision', in_force: 'In force', refused: 'Turned down', withdrawn: 'Withdrawn', taken_back: 'Taken back', ran_out: 'Ran out', unknown: 'Not known' },
         knowledge: { proposed: 'Waits for approval', approved: 'In use', coming: 'Holds from a later day', refused: 'Refused', expired: 'No longer valid', replaced: 'Replaced by a correction', withdrawn: 'Withdrawn', unknown: 'Not known' },
         skill: {
             ready: 'Ready', on: 'On', missing: 'Something is missing', refused: 'Not permitted to you', elsewhere: 'Not there yet', waiting: 'Waits for review', failed: 'Did not pass its check', off: 'Turned off', unknown: 'Not known',
@@ -41,7 +43,7 @@ export default {
         means: { 1: 'Does the work it is given.', 2: 'Also watches by schedule and event, and tells.', 3: 'Also begins internal work of its own within its limits.', 4: 'Also plans and hands out work to other employees.' },
     },
     limit: { of: 'of', none: 'No limit set', unknown: 'Not known', estimated: 'Estimated', over: 'Used up' },
-    approval: { behalf: 'For {name}', asked: 'Asked {when}', until: 'Can be decided until {when}', decide: 'Decide', read: 'Read' },
+    approval: { behalf: 'For {name}', asked: 'Asked {when}', until: 'Can be decided until {when}', decide: 'Decide', read: 'Read', ownPage: 'Open its page' },
     events: {
         none: 'Nothing has happened here yet.', other: 'Something was recorded', step: 'step {n} of {of}',
         order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'Work began', run_step: 'A step was done', run_ended: 'Work ended',
@@ -51,6 +53,15 @@ export default {
         schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
     },
     choose: { find: 'Name, title or department', kind: 'Who is shown', all: 'All', ai: 'AI employees', human: 'Colleagues', nobody: 'Nobody works in this office yet.', noneFound: 'Nobody fits these words.' },
+    rest: {
+        choose: 'What is put to rest', chooseFirst: 'Choose it first.', reading: 'Working out what would stand still',
+        would: 'What would stand still', goesOn: 'What goes on', cannot: 'What cannot be called back', warnings: 'Read before you go on', nothing: 'Nothing is under way in it now.',
+        running: { one: 'One piece of work runs now', other: '{n} pieces of work run now' }, waiting: { one: 'One waits', other: '{n} wait' },
+        employees: { one: 'One employee', other: '{n} employees' }, offices: { one: 'One office', other: '{n} offices' },
+        inFlight: '{amount} is held for calls that were sent already.', confirm: 'I have read this', confirmMissing: 'Read each of these and confirm it.',
+        pause: 'Pause', stop: 'Stop', title: { pause: 'Pause {name}?', stop: 'Stop {name}?' },
+        body: { pause: 'What runs ends its present step and waits. Nothing new begins until somebody lets it go on.', stop: 'What runs ends its present step, and a result that comes later is held back for a person. Only somebody who governs lets it go on.' },
+    },
     stop: {
         stop: 'Stop', pause: 'Pause', reason: 'Reason', reasonHint: 'Kept with it, for whoever looks it up later.', reasonMissing: 'Say why, in a few words.',
         stopTitle: { work: 'Stop “{name}”?', employee: 'Stop {name}?', department: 'Stop the department {name}?', office: 'Stop the office {name}?' },

@@ -134,7 +134,9 @@ final readonly class GovAnswer
     /** @return array{permissions: list<array<string, string>>, second_person: bool, people: list<array<string, mixed>>|null, more: int} who may say yes to it now. Null where it is told on the page of another center */
     private function decides(Approval $one, WorkforceOffice $office): array
     {
-        $needs = array_values(array_filter([O::permissionFor($one->operation), ...O::alsoCosts($one->operation)]));
+        // A version of the third or fourth level takes somebody who governs as well.
+        $governs = $one->operation === O::WORKFORCE_VERSION_APPROVE && (int) ($one->payload['level'] ?? 0) >= Terms::BEGINS_FROM ? [P::WORKFORCE_GOVERN] : [];
+        $needs = array_values(array_unique(array_filter([O::permissionFor($one->operation), ...O::alsoCosts($one->operation), ...$governs])));
         $people = ApprovalCenter::isAnsweredHere($one) && $one->isPending() ? $this->who->mayApprove($one, $office) : null;
 
         return [

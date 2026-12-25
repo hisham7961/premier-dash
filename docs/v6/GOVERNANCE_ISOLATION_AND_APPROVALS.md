@@ -36,6 +36,10 @@ employee never does. A version of level three or four takes the right to govern 
 The approval center of an office is a view over that table. What law, strategy and finance ask is told there to
 whoever may read it, with the page that answers it. It is never answered for them, and their rules are not touched.
 
+A request is shown whole at `/workforce/approvals/{id}`: what exactly and which version, what it changes against the one
+in force, who asks, its test, sources and limits, what it costs, who can say yes now, what keeps the reader from it and
+until when. An answer carries the digest that was read; what moved meanwhile is read again and not approved.
+
 ## Isolation
 
 - Each table of the workforce names its office and is found only while that office is in scope; without one it answers nothing.
@@ -56,6 +60,9 @@ reason. Lifting begins nothing. A result of work that was begun before a stop wa
 A stop of the legal officer, or of public research, says first that the law is followed up by nobody meanwhile and
 wants that confirmed. Sources, providers and models have one switch each; the older pages show the same one. The rest of
 the platform goes on in every case.
+
+Every page that puts something to rest does it with `RestDialog` and the one address `emergency`; the page
+`/workforce/emergency` shows what rests, and tells what was asked for and what is at rest as two states.
 
 ## What is on record
 

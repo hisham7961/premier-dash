@@ -51,7 +51,7 @@ final class WhatIsAsked
         return $order === null || self::isKept($order) ? null : $order->purpose;
     }
 
-    /** @return list<array{id: int, title: string|null, stage: string}> open work of the office in scope, what runs first. A title that is kept from the reader is null */
+    /** @return list<array{id: int, title: string|null, stage: string, employee: int|null}> open work of the office in scope, what runs first. A title that is kept from the reader is null */
     public static function openWork(WorkforceOffice $office, int $most): array
     {
         $settled = array_map(static fn (Stage $one): string => $one->value, array_filter(Stage::cases(), static fn (Stage $one): bool => $one->isSettled()));
@@ -59,7 +59,7 @@ final class WhatIsAsked
             ->orderByRaw('case when stage in (?, ?) then 0 else 1 end', [Stage::Running->value, Stage::Stopping->value])->orderByDesc('id')->limit($most)->get();
 
         return array_values($open->map(static fn (WorkforceOrder $one): array => [
-            'id' => (int) $one->id, 'title' => self::isKept($one) ? null : (string) $one->task()->withoutGlobalScopes()->value('title'), 'stage' => $one->stage->value,
+            'id' => (int) $one->id, 'title' => self::isKept($one) ? null : (string) $one->task()->withoutGlobalScopes()->value('title'), 'stage' => $one->stage->value, 'employee' => $one->deployment_id,
         ])->all());
     }
 

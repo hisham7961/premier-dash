@@ -46,6 +46,8 @@ final class EmergencyController extends Controller
             'standing' => $holds()->standing()->orderBy('id')->get()->map($told)->all(),
             'before' => $holds()->whereNotNull('lifted_at')->orderByDesc('lifted_at')->orderByDesc('id')->limit(self::BEFORE)->get()->map($told)->all(),
             'may' => array_values(array_filter($scopes, fn (string $scope): bool => $this->desk->mayPlace($office, $scope, $reader))),
+            // Whether this reader can stop everything, which is asked and lifted for the whole installation.
+            'everywhere' => $this->desk->mayPlace(null, WorkforceHold::EVERYTHING, $reader),
             'scopes' => GovAnswer::each('scopes', $scopes),
             'switches' => $this->switchesOf($office, $reader),
         ]]);

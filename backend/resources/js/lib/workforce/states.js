@@ -29,7 +29,14 @@ export const STATES = {
     office: { on: [good, 'check'], off: [quiet, 'power'], paused: [waits, 'pause'], stopped: [bad, 'stop'], none: [quiet, 'free'], unknown: [quiet, 'unknown'] },
     approval: {
         pending: [waits, 'pending'], approved: [good, 'check'], rejected: [bad, 'close'], withdrawn: [quiet, 'close'],
-        expired: [quiet, 'pending'], consumed: [good, 'check'], unknown: [quiet, 'unknown'],
+        superseded: [quiet, 'sync'], expired: [quiet, 'pending'], consumed: [good, 'check'], unknown: [quiet, 'unknown'],
+    },
+    /** What was put to rest: asked for, come to rest, or let go on. `stopping` is no stop yet and is never told as one. */
+    hold: { stopping: [waits, 'running'], rests: [bad, 'pause'], lifted: [good, 'check'], unknown: [quiet, 'unknown'] },
+    /** Permissions lent for a time. */
+    grant: {
+        asked: [waits, 'pending'], in_force: [good, 'check'], refused: [bad, 'close'], withdrawn: [quiet, 'close'], taken_back: [quiet, 'close'], ran_out: [quiet, 'pending'],
+        unknown: [quiet, 'unknown'],
     },
     /** Whether something remembered is told: the state of an item of the memory or of what is common. */
     knowledge: {

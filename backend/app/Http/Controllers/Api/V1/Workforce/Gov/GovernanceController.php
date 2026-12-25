@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Governance\GrantDesk;
 use App\Domain\Workforce\Governance\PolicyDesk;
+use App\Domain\Workforce\Governance\WhatIsAsked;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\RightsOfEmployees;
 use App\Domain\Workforce\Staff\Terms;
@@ -58,12 +59,14 @@ final class GovernanceController extends Controller
     }
 
     /** What a rule and a request can name. */
-    public function choices(): JsonResponse
+    public function choices(WorkforceOffice $office): JsonResponse
     {
         return response()->json(['data' => [
             'acts' => GovAnswer::each('acts', [...Acts::all(), Acts::SPEND]), 'rules' => GovAnswer::each('rules', WorkforcePolicy::RULES),
             'departments' => WorkforceDepartment::query()->whereNull('archived_at')->orderBy('position')->orderBy('id')->get()->map(StaffAnswer::named(...))->all(),
             'permissions' => GovAnswer::permissions(RightsOfEmployees::MAY_HOLD), 'most_days' => GrantDesk::mostDays(),
+            'employees' => WorkforceDeployment::query()->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->with('employee')->orderBy('id')->get()->map(StaffAnswer::employee(...))->filter()->values()->all(),
+            'work' => array_values(array_filter(WhatIsAsked::openWork($office, self::BEFORE), static fn (array $one): bool => $one['employee'] !== null && $one['title'] !== null)),
         ]]);
     }
 

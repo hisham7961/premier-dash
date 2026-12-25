@@ -7,8 +7,8 @@ namespace Tests\Feature\Workforce\Governance;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Grants;
-use App\Models\Permission;
 use App\Models\AuditLog;
+use App\Models\Permission;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -111,7 +111,13 @@ final class PoliciesAndGrantsTest extends TestCase
     #[Test]
     public function what_a_rule_and_a_request_can_name_is_told_in_words(): void
     {
+        $one = $this->employ($this->oursOffice);
+        $order = $this->order($this->oursOffice, $one, ['stage' => 'running']);
+        $this->order($this->theirsOffice, $this->employ($this->theirsOffice), ['stage' => 'running']);
+
         $told = $this->asks($this->governor, 'GET', 'governance/choices')->assertOk()->json('data');
+        $this->assertSame([$one->id], array_column($told['employees'], 'id'));
+        $this->assertSame([[$order->id, $one->id]], array_map(static fn (array $its): array => [$its['id'], $its['employee']], $told['work']));
         $this->assertContains('open_task', array_column($told['acts'], 'key'));
         $this->assertSame(['forbid', 'approve'], array_column($told['rules'], 'key'));
         $this->assertSame([], array_intersect(['workforce.govern', 'workforce.appoint'], array_column($told['permissions'], 'key')), 'What only people hold is never offered.');

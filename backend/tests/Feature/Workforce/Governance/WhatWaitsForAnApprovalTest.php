@@ -244,7 +244,7 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $names = array_column($told['decides']['people'], 'id');
         $this->assertContains((int) $this->governor->id, $names);
         $this->assertSame([], array_intersect([(int) $this->chair->id, (int) $this->insider->id, (int) $this->stranger->id], $names));
-        $this->assertSame([['workforce.appoint'], true, 0], [array_column($told['decides']['permissions'], 'key'), $told['decides']['second_person'], $told['decides']['more']]);
+        $this->assertSame([['workforce.appoint', 'workforce.govern'], true, 0], [array_column($told['decides']['permissions'], 'key'), $told['decides']['second_person'], $told['decides']['more']]);
 
         $theirs = $this->asks($this->governor, 'GET', "approvals/{$id}")->assertOk()->json('data');
         $this->assertSame([['approve', 'refuse'], []], [$theirs['may'], $theirs['in_the_way']]);

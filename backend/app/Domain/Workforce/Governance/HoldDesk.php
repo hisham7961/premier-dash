@@ -127,7 +127,8 @@ final readonly class HoldDesk
     {
         return match ($scope) {
             WorkforceHold::EVERYTHING => $by->hasPermission(P::WORKFORCE_ADMINISTER) || $this->holdsItInEveryOffice($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN]),
-            WorkforceHold::OFFICE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_ADMINISTER], $office),
+            // The desk of the offices keeps their state, so it is its right that is asked and offered here.
+            WorkforceHold::OFFICE => $this->holdsOne($by, OfficeDesk::takes(WorkforceOffice::ON, WorkforceOffice::PAUSED), $office),
             WorkforceHold::EMPLOYEE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_APPOINT], $office),
             WorkforceHold::BUDGET => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_MANAGE_BUDGETS], $office),
             default => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN], $office),

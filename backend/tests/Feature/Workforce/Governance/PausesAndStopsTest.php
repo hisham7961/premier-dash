@@ -26,8 +26,8 @@ use Tests\TestCase;
 
 final class PausesAndStopsTest extends TestCase
 {
-    use RefreshDatabase;
     use PaysForTheWorkforce;
+    use RefreshDatabase;
     use WorkInAnOffice;
 
     private User $guard;
@@ -72,6 +72,10 @@ final class PausesAndStopsTest extends TestCase
         $appoints = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_APPOINT], [$this->books['ours']->id]);
         $this->assertSame([1, [], []], [count(($theirs = $this->asks($appoints, 'GET', 'emergency/targets')->assertOk()->json('data'))['employees']), $theirs['departments'], $theirs['runs']]);
         $this->asks($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'GET', 'emergency/targets')->assertForbidden();
+
+        // Whoever only governs is not offered the pause of an office, which its own desk would refuse them.
+        $this->assertNotContains('office', $this->asks($this->governor, 'GET', 'emergency')->assertOk()->json('data.may'));
+        $this->asks($this->governor, 'POST', 'emergency', ['scope' => 'office', 'why' => 'Invented'])->assertForbidden();
     }
 
     #[Test]
@@ -215,7 +219,8 @@ final class PausesAndStopsTest extends TestCase
         app(ResearchPauses::class)->everywhereIs(null, $this->owner);
         $switches = $this->asks($this->owner, 'GET', 'emergency')->json('data.switches');
         $this->assertTrue($switches[0]['on'], 'What the older page lets go on is on here as well.');
-        $this->asks($this->guard, 'GET', 'emergency')->assertJsonPath('data.switches', []);
+        $this->asks($this->guard, 'GET', 'emergency')->assertJsonPath('data.switches', [])->assertJsonPath('data.everywhere', false);
+        $this->asks($this->owner, 'GET', 'emergency')->assertJsonPath('data.everywhere', true);
     }
 
     /** @return array<int|string, string> */
