@@ -29,6 +29,8 @@ import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
+import '../talk/talk_with.dart';
+import '../talk/talk_words.dart' show talkSay;
 import '../work/give_work.dart' show giveWork;
 import '../work/work_of_somebody.dart';
 import '../workforce_links.dart';
@@ -44,11 +46,20 @@ String _t(Strings strings, String key, [Map<String, Object?>? args]) =>
     peopleSay(strings, 'employee.$key', args);
 
 class EmployeeScreen extends StatefulWidget {
-  const EmployeeScreen({super.key, required this.auth, required this.filters, required this.id});
+  const EmployeeScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    required this.id,
+    this.part,
+  });
 
   final AuthController auth;
   final FiltersController filters;
   final int id;
+
+  /// The part a link asks for, as `talk`.
+  final String? part;
 
   @override
   State<EmployeeScreen> createState() => _EmployeeScreenState();
@@ -56,7 +67,7 @@ class EmployeeScreen extends StatefulWidget {
 
 class _EmployeeScreenState extends State<EmployeeScreen> {
   final _foot = FootActs();
-  String _part = 'now';
+  late String _part = widget.part ?? 'now';
 
   @override
   void dispose() {
@@ -90,6 +101,11 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                     to: 'd${widget.id}',
                   ),
                 ),
+              // An assistant is spoken with and written to by whoever it assists, on their own page.
+              if (_isForAll(one) && widget.auth.opensPage('workforce.messages'))
+                if (_tap(context, subject)('/workforce/messages?to=d${widget.id}')
+                    case final write?)
+                  PageAct.taking(talkSay(Strings.of(context), 'write.open'), (_) async => write()),
               ..._EmployeeActs(staff, one, subject, widget.filters.workforce).of(context),
             ],
             child: _Record(
@@ -119,6 +135,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                 auth: widget.auth,
                 filters: widget.filters,
               ),
+              talk: _isForAll(one) && (widget.auth.user?.can('workforce.use_ai') ?? false)
+                  ? TalkWith(widget.id, office: subject, auth: widget.auth, filters: widget.filters)
+                  : null,
               isPart: _part,
               onPart: (part) => setState(() => _part = part),
             ),
@@ -127,6 +146,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
       ];
     },
   );
+
+  static bool _isForAll(Json one) => one['state'] != 'retired' && one['assistant_of'] == null;
 
   VoidCallback? Function(String? link) _tap(BuildContext context, OfficeSubject subject) =>
       (link) => link == null
@@ -147,6 +168,7 @@ class _Record extends StatelessWidget {
     required this.tap,
     required this.ofWork,
     required this.cost,
+    required this.talk,
     required this.isPart,
     required this.onPart,
   });
@@ -155,7 +177,7 @@ class _Record extends StatelessWidget {
   final StaffRepository staff;
   final WorkforceDesk desk;
 
-  /// `now`, `terms`, `learned` or `history`.
+  /// `now`, `terms`, `talk`, `learned` or `history`.
   final String isPart;
   final ValueChanged<String> onPart;
   final VoidCallback? Function(String? link) tap;
@@ -163,6 +185,9 @@ class _Record extends StatelessWidget {
   /// What it has in hand and what came of it, and what its work cost.
   final List<Widget> ofWork;
   final Widget cost;
+
+  /// Speaking with it, for whoever may.
+  final Widget? talk;
 
   @override
   Widget build(BuildContext context) {
@@ -175,14 +200,15 @@ class _Record extends StatelessWidget {
         _head(context, strings),
         CenterTabs(
           tabs: [
-            for (final part in const ['now', 'terms', 'learned', 'history'])
+            for (final part in ['now', 'terms', if (talk != null) 'talk', 'learned', 'history'])
               (part, _t(strings, 'part.$part')),
           ],
-          value: isPart,
+          value: isPart == 'talk' && talk == null ? 'now' : isPart,
           onChanged: onPart,
         ),
         // Each part asks for itself, so that one that fails or is closed never takes the page with it.
         ...switch (isPart) {
+          'talk' when talk != null => [talk!],
           'terms' => _terms(context, strings),
           'learned' => [
             PerformancePart(staff, deployment: idOf(one['id']), tap: tap),

@@ -88,6 +88,11 @@ Future<LegalScreen> openWorkforce(
       },
     },
     '/workforce/center/offices': offices ?? workforceOffices(),
+    // What was written about something stands on its page, and here nobody has written.
+    '/workforce/offices/21/messages': {
+      'data': <Object>[],
+      'meta': {'total': 0, 'page': 1, 'pages': 1, 'inbox': 0, 'unread': 0, 'may': <Object>[]},
+    },
     ...answers,
   },
   otherwise: otherwise,

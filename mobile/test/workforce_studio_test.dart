@@ -547,6 +547,30 @@ void main() {
       expect(rows.last, {'key': 'at_1', 'every': 'week', 'at': '08:00', 'on': 7, 'skill': null});
     });
 
+    testWidgets('offers what somebody can begin at by its name', (tester) async {
+      final screen = await step(tester, 'rhythm');
+      expect(screen.says('Several at once become one piece of work.'), isTrue);
+      await screen.tap('Also when this happens');
+      await screen.tap('The books of the day are read');
+      await screen.tap('Apply');
+      await screen.tap('Add a time');
+      await screen.tap('How often');
+      await screen.tap('Every quarter');
+      await screen.enter('Day of the month', '5');
+      await screen.tap('08:00');
+      await screen.tap('Add');
+      await screen.tap('Save and go on');
+      final terms = mapOf(sent(screen, 'PUT', '/versions/$reem')['terms']);
+      expect(terms['triggers'], ['sync_done']);
+      expect(rowsOf(terms['schedules']).last, {
+        'key': 'at_1',
+        'every': 'quarter',
+        'at': '08:00',
+        'on': 5,
+        'skill': null,
+      });
+    });
+
     testWidgets('asks before what was typed is left behind', (tester) async {
       final screen = await step(tester, 'voice');
       await screen.enter('Instructions of your own', 'Short.');

@@ -14,6 +14,20 @@ export const STEPS = {
 const SLOW = 1000 / 28; // a picture that takes longer than this is seen
 const MANY = 45; // so many pictures are looked at before anything is decided
 
+/** The sign over a head: its radius in metres, larger for whoever is chosen, and in CSS pixels never below `least` nor above `most`. */
+export const SIGN = { metres: 0.115, chosen: 0.145, least: 6.5, most: 11 };
+/** Its radius in metres where a metre has `px` pixels of the screen, `dense` of them for one of the page. The same sum stands in the shader of marks.js. */
+export const signSize = (px, chosen = false, dense = 1) => {
+    const own = chosen ? SIGN.chosen : SIGN.metres;
+    return Math.min(Math.max(own, (SIGN.least * dense) / px), (SIGN.most * dense * own) / SIGN.metres / px);
+};
+
+/** Tells of the last of several wishes: `ask()` gives back whether nothing else has been wished for since. */
+export function lastWish() {
+    let n = 0;
+    return () => { const mine = (n += 1); return () => mine === n; };
+}
+
 /** Start with what the machine says of itself; the rest is measured. */
 export function firstStep({ small = false, cores = 8, memory = 8 } = {}) {
     return small || cores <= 4 || memory <= 4 ? 'middle' : 'high';

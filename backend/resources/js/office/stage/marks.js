@@ -3,6 +3,7 @@ import { Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matri
 import shades from '../../../office/rooms/shade.json' with { type: 'json' };
 import { MARKS } from '../contract.js';
 import { fileOf } from '../files.js';
+import { SIGN } from './quality.js';
 
 const FLAT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
 const matrix = new Matrix4();
@@ -72,15 +73,16 @@ void main() {
     #include <colorspace_fragment>
 }`,
     });
-    /** The small sign over a head: a disc in the colour of the state with a drawing of its own, so that it is read without the colour. As large as a head, and never smaller than can be read. */
+    /** The small sign over a head: a disc in the colour of the state with a drawing of its own, so that it is read without the colour. As large as a head, never smaller than can be read, and from near no larger than it has to be: a face is more than its sign. */
     const signLook = new ShaderMaterial({
-        transparent: true, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { high: { value: 900 }, least: { value: 6.5 } },
-        vertexShader: `attribute vec3 dye; attribute vec2 kind; varying vec2 vAt; varying vec3 vDye; varying float vKind; varying float vPx; uniform float high; uniform float least;
+        transparent: true, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { high: { value: 900 }, least: { value: SIGN.least }, most: { value: SIGN.most } },
+        vertexShader: `attribute vec3 dye; attribute vec2 kind; varying vec2 vAt; varying vec3 vDye; varying float vKind; varying float vPx; uniform float high; uniform float least; uniform float most;
 void main() {
     vAt = position.xy * 2.0; vDye = dye; vKind = kind.x;
     vec4 middle = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
     float px = high * 0.5 * projectionMatrix[1][1] / -middle.z; // of a metre
-    float r = max(kind.y > 0.5 ? 0.145 : 0.115, least / px);
+    float own = kind.y > 0.5 ? ${SIGN.chosen} : ${SIGN.metres};
+    float r = min(max(own, least / px), most * own / ${SIGN.metres} / px); // signSize of quality.js
     vPx = 1.0 / (r * px);
     middle.y += r;
     middle.xy += vAt * r;
@@ -215,7 +217,7 @@ void main() {
         /** What lies on the floor and is not seen in its shine. */
         flat: () => [shade, rings, signs, room],
         /** How many pixels the picture is high. */
-        size(pixels, dense) { signLook.uniforms.high.value = pixels; signLook.uniforms.least.value = 6.5 * dense; },
+        size(pixels, dense) { signLook.uniforms.high.value = pixels; signLook.uniforms.least.value = SIGN.least * dense; signLook.uniforms.most.value = SIGN.most * dense; },
         strength(n) { shadeLook.uniforms.strong.value = n; },
         close() {
             for (const m of [shade, rings, signs]) { m?.geometry.dispose(); m?.dispose(); }
