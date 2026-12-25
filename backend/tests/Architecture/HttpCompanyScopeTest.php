@@ -108,6 +108,11 @@ final class HttpCompanyScopeTest extends TestCase
             'kind' => 'narrowed',
             'why' => 'The task beside an order of the office of the address, read for who has it. None of its words are told.',
         ],
+        'Resources/Workforce/FigureAnswer.php::workOf' => [
+            'kind' => 'narrowed',
+            'why' => 'The task beside the order somebody in the picture is at, in the office of the address and already '
+                .'open to this reader. It says who may call the work off, and none of its words are told.',
+        ],
         'Support/WorkforceOrderView.php::decidedAt' => [
             'kind' => 'narrowed',
             'why' => 'The number of the approval an order of the office in scope waits for, bounded by that order. '
