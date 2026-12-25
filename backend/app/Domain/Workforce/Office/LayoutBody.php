@@ -7,7 +7,8 @@ namespace App\Domain\Workforce\Office;
 /**
  * A layout as somebody wrote it, read into one that can be kept: every key known, every number and list bounded, names
  * text and nothing else. What a room is of (its set, its place on the floor, the measures of the house) is taken from
- * the layout it began from and never from what was sent. Whatever differs from there is by hand from then on.
+ * the layout it began from and never from what was sent; so whatever was there can be taken out and put back. Whatever
+ * is changed is by hand from then on, until it is given back: then it is laid at once as the office would lay it.
  */
 final class LayoutBody
 {
@@ -32,21 +33,36 @@ final class LayoutBody
     /** @var array<string, array<string, mixed>> */
     private array $rooms = [];
 
+    /** @var array<string, array<string, mixed>> rooms and floors of the version it began from, by their ids */
+    private array $began = [];
+
+    /** @var array<string, true> pieces that may have a number of the office, because they had it before */
+    private array $pieces = [];
+
+    /** @var list<array{0: 'office'|'floor'|'room', 1: string|null}> what is given back to the office, the rooms first */
+    private array $back = [];
+
     /**
      * @param  array<string, mixed>  $sent
-     * @param  array<string, mixed>  $base  the layout it began from
+     * @param  array<string, mixed>  $base  the layout as it was written last
      * @param  list<int>  $departments  that are open in the office
+     * @param  array<string, mixed>|null  $began  the version the draft began from, where that is another one
      * @return array{0: array<string, mixed>, 1: list<string>} the layout, and what cannot be read in it
      */
-    public static function read(array $sent, array $base, array $departments): array
+    public static function read(array $sent, array $base, array $departments, ?array $began = null): array
     {
         $read = new self;
 
-        foreach ($base['floors'] as $floor) {
+        foreach ([...$base['floors'], ...$began['floors'] ?? []] as $floor) {
             $read->rooms += array_column($floor['rooms'], null, 'id');
+            $read->pieces += array_fill_keys(array_column(array_merge($floor['pieces'] ?? [], ...array_map(static fn (array $room): array => $room['pieces'] ?? [], $floor['rooms'])), 'id'), true);
         }
 
-        $layout = $read->whole($sent, $base, $departments);
+        foreach (($began ?? $base)['floors'] as $floor) {
+            $read->began += [$floor['id'] => $floor] + array_column($floor['rooms'], null, 'id');
+        }
+
+        $layout = $read->givenBack($read->whole($sent, $base, $departments));
 
         return [$read->problems === [] ? $layout : $base, array_values(array_unique($read->problems))];
     }
@@ -66,6 +82,56 @@ final class LayoutBody
         }
 
         return $sent;
+    }
+
+    /**
+     * A layout with the mark set or taken away. What is given back is laid anew by its set ({@see Blueprint}), so that
+     * the walls and the furniture are those of the rule again.
+     *
+     * @param  array<string, mixed>  $body
+     * @param  'office'|'floor'|'room'  $scope
+     * @return array{0: array<string, mixed>, 1: list<string>}
+     */
+    public static function marked(array $body, string $scope, ?string $id, bool $byHand): array
+    {
+        $mark = static fn (array $one): array => $byHand ? ['hand' => true] + $one : array_diff_key($one, ['hand' => 0]);
+        // What was built by hand has no set and no place of its own, so the office cannot lay it.
+        $isOfTheOffice = static fn (array $room): bool => ($room['set'] ?? null) !== null && ($room['slot'] ?? null) !== null;
+
+        $laidAnew = static fn (array $floor): array => ['rooms' => array_map(static fn (array $room): array => $room + (($room['hand'] ?? false) ? [] : ['relay' => true]), $floor['rooms'])] + $floor;
+
+        if ($scope === 'office') {
+            // From now on the mark is about the floors there are now, also those the office opened under it.
+            $floors = array_map(static fn (array $floor): array => array_diff_key($floor, ['auto' => 0]), $body['floors']);
+
+            return [['floors' => $byHand ? $floors : array_map(static fn (array $floor): array => ($floor['hand'] ?? false) ? $floor : $laidAnew($floor), $floors)] + $mark($body), []];
+        }
+
+        foreach ($body['floors'] as $n => $floor) {
+            if ($scope === 'floor' && $floor['id'] === $id) {
+                if (! $byHand && ! array_all($floor['rooms'], $isOfTheOffice)) {
+                    return [$body, ['has_a_room_of_ones_own']];
+                }
+
+                $body['floors'][$n] = $byHand ? $mark($floor) : $laidAnew($mark($floor));
+
+                return [$body, []];
+            }
+
+            foreach ($scope === 'room' ? $floor['rooms'] : [] as $m => $room) {
+                if ($room['id'] === $id) {
+                    if (! $byHand && ! $isOfTheOffice($room)) {
+                        return [$body, ['is_a_room_of_ones_own']];
+                    }
+
+                    $body['floors'][$n]['rooms'][$m] = $mark($room) + (! $byHand && ($room['hand'] ?? false) ? ['relay' => true] : []);
+
+                    return [$body, []];
+                }
+            }
+        }
+
+        return [$body, [$scope === 'floor' ? 'floor_is_not_there' : 'room_is_not_there']];
     }
 
     /** A name somebody typed: one line of text, or null where it is none. */
@@ -93,8 +159,11 @@ final class LayoutBody
             $one = $this->known($one, ['id', 'kind', 'x', 'z', 'turn', 'tint']);
             $turn = $this->number($one['turn'] ?? 0, -360, 360);
 
-            if (preg_match(self::PIECE, $this->word($one['id'] ?? null)) !== 1) {
+            if (preg_match(self::PIECE, $id = $this->word($one['id'] ?? null)) !== 1) {
                 $this->problems[] = 'id_cannot_be_read';
+            } elseif (! isset($this->pieces[$id]) && preg_match('/^[rf]\d+\./', $id) === 1) {
+                // The office gives it to a piece of a room or floor it lays later.
+                $this->problems[] = 'id_is_the_offices_own';
             }
 
             if (! isset(Catalogue::furniture()[$this->word($one['kind'] ?? null)]) || (isset($one['tint']) && ! in_array($one['tint'], Catalogue::TINTS, true))) {
@@ -123,7 +192,7 @@ final class LayoutBody
             return $base;
         }
 
-        $was = array_column($base['floors'], null, 'id');
+        $was = array_column($base['floors'], null, 'id') + array_filter($this->began, static fn (array $one): bool => isset($one['rooms']));
         $character = array_key_exists('character', $sent) && is_array($sent['character']) ? self::character($sent['character']) : ($base['character'] ?? []);
 
         if ($character === null) {
@@ -147,7 +216,13 @@ final class LayoutBody
             $house['side'] = HouseRule::cm(max(0, min($house['side'], ($house['width'] - Catalogue::set($house['lantern'])['w']) / 2 - Catalogue::house()['way'])));
         }
 
-        return array_filter(['hand' => $this->yes($sent['hand'] ?? ($base['hand'] ?? false)), 'character' => $character]) + ['house' => $house, 'next' => $base['next'], 'floors' => $floors];
+        $hand = $this->yes($sent['hand'] ?? ($base['hand'] ?? false));
+
+        if (! $hand && ($base['hand'] ?? false)) {
+            $this->back[] = ['office', null];
+        }
+
+        return array_filter(['hand' => $hand || ($base['hand'] ?? false), 'character' => $character]) + ['house' => $house, 'next' => $base['next'], 'floors' => $floors];
     }
 
     /**
@@ -172,8 +247,9 @@ final class LayoutBody
         ];
         $walls = static fn (array $one): array => [$one['width'], $one['depth'], $one['cut'] ?? 0, $one['pieces'] ?? [], array_map(static fn (array $room): array => array_intersect_key($room, ['id' => 0, 'x' => 0, 'z' => 0, 'w' => 0, 'd' => 0, 'cut' => 0, 'walls' => 0, 'doors' => 0]), $one['rooms'])];
         $changed = $before === null || $walls($before) != $walls($floor);
+        $isAsItBegan = isset($this->began[$id]['rooms']) && $walls($this->began[$id]) == $walls($floor);
 
-        return array_filter(['hand' => $changed || $this->yes($sent['hand'] ?? ($before['hand'] ?? false)), 'auto' => ! $changed && ($before['auto'] ?? false), 'names' => array_key_exists('names', $sent) ? $this->names($sent['names']) : ($before['names'] ?? null)]) + $floor;
+        return array_filter(['hand' => $this->isByHand('floor', $id, $changed && ! $isAsItBegan, $sent['hand'] ?? null, ($isAsItBegan ? $this->began[$id] : $before)['hand'] ?? false), 'auto' => ! $changed && ($before['auto'] ?? false), 'names' => array_key_exists('names', $sent) ? $this->names($sent['names']) : ($before['names'] ?? null)]) + $floor;
     }
 
     /**
@@ -218,6 +294,9 @@ final class LayoutBody
         ], static fn (mixed $one): bool => $one !== null);
         $dressed = static fn (array $one): array => array_intersect_key($one, ['kind' => 0, 'trade' => 0, 'pieces' => 0, 'finish' => 0, 'tint' => 0, 'x' => 0, 'z' => 0, 'w' => 0, 'd' => 0]);
 
+        $began = $this->began[$room['id']] ?? null;
+        $isAsItBegan = $began !== null && ! isset($began['rooms']) && $dressed($began) == $dressed($room);
+
         return array_filter([
             'set' => $before['set'] ?? null, 'slot' => $before['slot'] ?? null, 'department' => $department,
             'for' => match (true) {
@@ -225,9 +304,49 @@ final class LayoutBody
                 in_array($before['for'] ?? 'department', ['department', 'own'], true) => ['meeting' => 'meeting', 'lounge' => 'rest', 'reception' => 'welcome', 'shared' => 'shared'][$kind] ?? 'other',
                 default => $before['for'],
             },
-            'hand' => $before === null || $dressed($before) != $dressed($room) || $this->yes($sent['hand'] ?? ($before['hand'] ?? false)),
+            'hand' => $this->isByHand('room', $room['id'], ! $isAsItBegan && ($before === null || $dressed($before) != $dressed($room)), $sent['hand'] ?? null, ($isAsItBegan ? $began : $before)['hand'] ?? false),
             'names' => array_key_exists('names', $sent) ? $this->names($sent['names']) : ($before['names'] ?? null),
         ], static fn (mixed $one): bool => $one !== null && $one !== false) + $room;
+    }
+
+    /**
+     * @param  'floor'|'room'  $scope
+     * @param  mixed  $sent  the mark as it was sent, null where none was
+     */
+    private function isByHand(string $scope, string $id, bool $changed, mixed $sent, bool $was): bool
+    {
+        $wanted = $this->yes($sent ?? $was);
+
+        if (! $changed && $was && ! $wanted) {
+            $scope === 'room' ? array_unshift($this->back, [$scope, $id]) : $this->back[] = [$scope, $id];
+        }
+
+        return $changed || $was || $wanted;
+    }
+
+    /**
+     * @param  array<string, mixed>  $layout
+     * @return array<string, mixed>
+     */
+    private function givenBack(array $layout): array
+    {
+        if ($this->problems !== [] || $this->back === []) {
+            return $layout;
+        }
+
+        foreach ($this->back as [$scope, $id]) {
+            [$layout, $problems] = self::marked($layout, $scope, $id, false);
+            $this->problems = [...$this->problems, ...$problems];
+        }
+
+        if ($this->problems !== []) {
+            return $layout;
+        }
+
+        $house = new Blueprint($layout);
+        $house->mend();
+
+        return $house->layout();
     }
 
     /** @return array<string, mixed> */

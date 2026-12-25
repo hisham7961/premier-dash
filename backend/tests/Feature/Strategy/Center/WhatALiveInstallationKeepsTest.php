@@ -125,10 +125,13 @@ final class WhatALiveInstallationKeepsTest extends TestCase
         return array_values(array_filter(Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false), static fn (string $table): bool => preg_match('/^(?:strategy|research)_/', $table) === 1));
     }
 
-    /** @return list<Migration> every migration of the center, whichever piece it came with */
+    /** @return list<Migration> every migration of the center, whichever piece it came with, and those of the workforce, which stand on it and go before it */
     private function migrations(): array
     {
-        $files = array_filter(glob(database_path('migrations/2027_06_*.php')) ?: [], static fn (string $file): bool => preg_match('/(?:strategy|research)_/', (string) file_get_contents($file)) === 1);
+        $files = [
+            ...array_filter(glob(database_path('migrations/2027_06_*.php')) ?: [], static fn (string $file): bool => preg_match('/(?:strategy|research)_/', (string) file_get_contents($file)) === 1),
+            ...(glob(database_path('migrations/2027_07_*.php')) ?: []),
+        ];
 
         return array_values(array_map(static fn (string $file): Migration => require $file, $files));
     }

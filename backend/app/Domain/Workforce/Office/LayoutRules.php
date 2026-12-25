@@ -102,6 +102,11 @@ final class LayoutRules
             if ($doors === [] && array_all(Catalogue::SIDES, static fn (string $side): bool => self::wallOf($r, $side) !== 'open')) {
                 $this->say('no_way_in', 'room', $r['id'], "room {$r['id']}: no way in");
             }
+
+            // Two cut corners of one side do not meet.
+            if (isset($r['cut']) && ! ($r['cut'] >= 0 && $r['cut'] <= min($r['w'], $r['d']) / 2)) {
+                $this->say('cut_not_possible', 'room', $r['id'], "room {$r['id']}: a cut of ".json_encode($r['cut']));
+            }
         }
 
         if (isset($floor['cut']) && ! ($floor['cut'] >= 0 && $floor['cut'] <= 4)) {

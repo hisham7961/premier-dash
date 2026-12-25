@@ -213,6 +213,129 @@ final class HouseAddressesTest extends TestCase
     }
 
     #[Test]
+    public function an_office_given_back_lays_its_rooms_anew_and_everybody_has_a_desk_in_them(): void
+    {
+        $this->seated();
+        $mode = fn (bool $byHand): TestResponse => $this->asks($this->arranger, 'PUT', 'layout/modes', ['scope' => 'office', 'by_hand' => $byHand, 'seen' => $this->number()])->assertOk();
+        $mode(true);
+
+        for ($n = 0; $n < 3; $n++) {
+            $this->seated();
+        }
+
+        $added = $this->asks($this->arranger, 'GET', 'layout')->json('data');
+        $this->assertSame(['desk_added', 'desk_added'], array_column($added['told'], 'what'));
+        $this->assertCount(4, $this->desksOf($added));
+
+        $back = $mode(false)->json('data');
+        $this->assertCount(4, $desks = $this->desksOf($back));
+        $this->assertSame([], array_values(array_filter($desks, static fn (string $desk): bool => str_contains($desk, '.n'))));
+    }
+
+    #[Test]
+    public function what_is_given_back_in_a_draft_is_laid_there_at_once_and_a_room_of_ones_own_is_not_given_back(): void
+    {
+        $one = $this->seated();
+        $layout = $this->asks($this->arranger, 'POST', 'layout/draft')->json('data.layout');
+        [$f, $r] = $this->place($layout, $this->asks($this->arranger, 'GET', 'layout')->json('data.seats.0.room'));
+        $usual = $layout['floors'][$f]['rooms'][$r]['pieces'];
+        $at = array_find_key($usual, static fn (array $piece): bool => str_ends_with($piece['id'], '.d1'));
+        $layout['floors'][$f]['rooms'][$r]['pieces'][$at]['id'] = 'mine';
+        $layout = $this->write($layout, 1)->assertOk()->assertJsonPath("data.layout.floors.{$f}.rooms.{$r}.hand", true)->assertJsonPath('data.would.move.0.key', 'd'.$one->id)->json('data.layout');
+
+        $layout['floors'][$f]['rooms'][$r]['hand'] = false;
+        $draft = $this->write($layout, 2)->assertOk()->assertJsonPath('data.would.move', [])->assertJsonMissingPath("data.layout.floors.{$f}.rooms.{$r}.hand")->json('data');
+        $this->assertEqualsCanonicalizing(array_column($usual, 'id'), array_column($draft['layout']['floors'][$f]['rooms'][$r]['pieces'], 'id'));
+
+        $den = ['id' => 'den', 'kind' => 'open', 'x' => 0.2, 'z' => $draft['layout']['floors'][$f]['depth'] - 4.2, 'w' => 4, 'd' => 4, 'walls' => ['n' => 'open', 'e' => 'open'], 'pieces' => [['id' => 'den.t', 'kind' => 'desk', 'x' => 2.5, 'z' => 13.5]]];
+        $with = $draft['layout'];
+        $with['floors'][$f]['rooms'][] = $den;
+        $with = $this->write($with, 3)->assertOk()->json('data.layout');
+        $last = array_key_last($with['floors'][$f]['rooms']);
+        $changed = array_replace_recursive($with, ['floors' => [$f => ['rooms' => [$last => ['hand' => false]]]]]);
+        $this->write($changed, 4)->assertUnprocessable()->assertJsonPath('problems', ['is_a_room_of_ones_own']);
+        $changed = array_replace_recursive($with, ['floors' => [$f => ['hand' => false]]]);
+        $this->write($changed, 4)->assertUnprocessable()->assertJsonPath('problems', ['has_a_room_of_ones_own']);
+    }
+
+    #[Test]
+    public function what_a_draft_took_out_can_be_put_back_and_ids_of_the_office_are_not_given_to_other_things(): void
+    {
+        $this->seated();
+        $whole = $this->asks($this->arranger, 'POST', 'layout/draft')->json('data.layout');
+        $at = array_find_key($whole['floors'][0]['rooms'], static fn (array $room): bool => ($room['slot'] ?? null) === 'right');
+        $less = $whole;
+        array_splice($less['floors'][0]['rooms'], $at, 1);
+        $this->write($less, 1)->assertOk()->assertJsonPath('data.layout.floors.0.hand', true);
+        $this->assertEquals($whole['floors'], $this->write($whole, 2)->assertOk()->json('data.layout.floors'));
+
+        foreach (['r9.d1', 'f7.lift', 'r1.mine'] as $id) {
+            $this->write(array_replace_recursive($whole, ['floors' => [['rooms' => [$at => ['pieces' => [['id' => $id]]]]]]]), 3)->assertUnprocessable()->assertJsonPath('problems', ['id_is_the_offices_own']);
+        }
+    }
+
+    #[Test]
+    public function the_office_opens_no_room_where_one_arranged_by_hand_stands(): void
+    {
+        $this->seated();
+        $this->seated('law');
+        $layout = $this->asks($this->arranger, 'POST', 'layout/draft')->json('data.layout');
+        $width = $layout['floors'][0]['width'];
+        $at = array_key_last(array_filter($layout['floors'][0]['rooms'], static fn (array $room): bool => ($room['slot'] ?? null) === 'back'));
+        $id = $layout['floors'][0]['rooms'][$at]['id'];
+        // Deeper than the back row, so that it stands where the wing on the right would be.
+        $layout['floors'][0]['rooms'][$at] = ['x' => $width - 6.4, 'w' => 6.4, 'd' => 8, 'doors' => [['side' => 'w', 'at' => 5.6, 'width' => 1]], 'pieces' => [['id' => $id.'.d1', 'kind' => 'desk', 'x' => $width - 3.4, 'z' => 6]]] + $layout['floors'][0]['rooms'][$at];
+        $this->write($layout, 1)->assertOk()->assertJsonPath('data.problems', []);
+        $this->asks($this->arranger, 'POST', 'layout/draft/publish', ['lock_version' => 2])->assertOk();
+        $this->asks($this->arranger, 'PUT', 'layout/modes', ['scope' => 'floor', 'id' => $layout['floors'][0]['id'], 'by_hand' => false, 'seen' => $this->number()])->assertOk();
+
+        foreach (['strategy', 'marketing', 'commerce', 'operations'] as $key) {
+            $department = $this->department($key);
+            $this->assertContains((int) $department->id, Arr::flatten($this->asks($this->arranger, 'GET', 'layout')->json('data.layout.floors.*.rooms.*.department')));
+        }
+
+        $this->asks($this->arranger, 'PUT', 'layout/character', ['wood' => 'oak', 'seen' => $this->number()])->assertOk();
+    }
+
+    #[Test]
+    public function who_would_move_is_told_as_it_then_happens(): void
+    {
+        $one = $this->seated();
+        $others = [$this->seated(), $this->seated()];
+        $this->asks($this->arranger, 'POST', 'layout/draft')->assertCreated();
+        // Since the draft was begun, the lead has a room apart the draft knows nothing of.
+        $finance = $this->department('finance');
+        $this->assertSame([], $this->inOffice($this->oursOffice, $this->both, fn (): array => app(DepartmentDesk::class)->change($finance, ['lead_deployment_id' => $one->id], $this->both)));
+        $sits = fn (): array => array_column($this->asks($this->arranger, 'GET', 'layout')->json('data.seats'), 'seat', 'key');
+        $before = $sits();
+
+        $told = $this->asks($this->arranger, 'GET', 'layout/draft')->json('data.would.move.*.key');
+        $this->assertSame($before, $sits());
+        $this->asks($this->arranger, 'POST', 'layout/draft/publish', ['lock_version' => 1])->assertOk();
+        $this->assertSame(['d'.$one->id], $told);
+        $this->assertSame($told, array_keys(array_diff_assoc($sits(), $before)));
+        $this->assertCount(2, $others);
+    }
+
+    #[Test]
+    public function a_draft_names_the_version_it_began_from_and_a_floor_keeps_the_name_it_was_given(): void
+    {
+        $this->seated();
+        $first = 1;
+        $this->seated('law');
+        $this->assertGreaterThan($first, $this->number());
+        $layout = $this->asks($this->arranger, 'POST', 'layout/draft', ['from' => $first])->assertCreated()->assertJsonPath('data.from', $first)->json('data.layout');
+        $this->asks($this->arranger, 'POST', 'layout/draft', ['from' => $first])->assertOk();
+        $this->asks($this->arranger, 'POST', 'layout/draft', ['from' => $this->number()])->assertUnprocessable()->assertJsonPath('problems', ['has_a_draft_already']);
+
+        $layout['floors'][0]['names'] = ['en' => 'Garden floor', 'ar' => 'طابق الحديقة'];
+        $this->write($layout, 1)->assertOk()->assertJsonPath('data.published_since', null);
+        $this->asks($this->arranger, 'POST', 'layout/draft/publish', ['lock_version' => 2])->assertOk()->assertJsonPath('data.layout.floors.0.label', 'Garden floor');
+        $this->seated();
+        $this->asks($this->arranger, 'GET', 'layout')->assertJsonPath('data.layout.floors.0.label', 'Garden floor');
+    }
+
+    #[Test]
     public function a_room_is_kept_and_copied_as_furniture_and_says_nothing_of_where_it_comes_from(): void
     {
         $layla = $this->seated();
@@ -311,6 +434,7 @@ final class HouseAddressesTest extends TestCase
     public function to_another_company_is_an_end_here_and_a_beginning_there_and_neither_tells_of_the_other(): void
     {
         $layla = $this->seated();
+        $this->pastTheDoors(static fn () => $layla->employee()->firstOrFail()->update(['title_en' => 'Keeper of the invented matter', 'title_ar' => 'حافظة الأمر المخترع', 'about_en' => 'Knows the invented matter of ours', 'about_ar' => 'تعرف الأمر المخترع']));
         $with = ['lock_version' => $this->pastTheDoors(static fn () => $layla->refresh())->lock_version, 'office_id' => $this->theirsOffice->id, 'reason' => 'Invented'];
         $this->asks($this->insider, 'POST', "deployments/{$layla->id}/transfer", $with)->assertUnprocessable()->assertJsonPath('problems', ['office_is_not_there']);
         $this->asks($this->both, 'POST', "deployments/{$layla->id}/transfer", ['office_id' => $this->oursOffice->id] + $with)->assertUnprocessable()->assertJsonPath('problems', ['works_here_already']);
@@ -323,6 +447,9 @@ final class HouseAddressesTest extends TestCase
         $there = $this->pastTheDoors(static fn () => D::query()->with('employee')->findOrFail($began));
         $this->assertSame([$this->theirsOffice->id, 'Layla'], [(int) $there->office_id, $there->employee->name_en]);
         $this->assertNotSame((int) $layla->employee_id, (int) $there->employee_id);
+        $this->assertEquals($layla->employee->look, $there->employee->look);
+        $this->assertStringNotContainsStringIgnoringCase('invented matter', $there->employee->toJson());
+        $this->assertStringNotContainsString('المخترع', $there->employee->toJson(JSON_UNESCAPED_UNICODE));
 
         foreach ([[$this->oursOffice, $this->theirsOffice, $began], [$this->theirsOffice, $this->oursOffice, $layla->id]] as [$office, $other, $number]) {
             $said = $this->pastTheDoors(static fn (): string => (string) WorkforceEvent::query()->where('office_id', $office->id)->get(['facts'])->toJson());
@@ -330,6 +457,23 @@ final class HouseAddressesTest extends TestCase
             $this->assertStringNotContainsString('"office":'.$other->id, $said);
             $this->assertStringNotContainsString('"deployment":'.$number, $said);
         }
+    }
+
+    /**
+     * The desks people sit at, each held to be in the house.
+     *
+     * @param  array<string, mixed>  $house
+     * @return list<string>
+     */
+    private function desksOf(array $house): array
+    {
+        $there = Arr::flatten(data_get($house, 'layout.floors.*.rooms.*.pieces.*.id'));
+
+        foreach ($house['seats'] as $seat) {
+            $this->assertContains(explode(':', $seat['seat'])[0], $there);
+        }
+
+        return array_values(array_unique(array_column($house['seats'], 'seat')));
     }
 
     private function department(string $key): WorkforceDepartment

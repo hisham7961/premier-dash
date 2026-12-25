@@ -28,7 +28,7 @@ class WorkforceLayout extends Model
 
     protected function casts(): array
     {
-        return ['body' => 'array', 'empty' => 'array', 'told' => 'array', 'number' => 'integer', 'from_number' => 'integer', 'lock_version' => 'integer', 'published_at' => 'immutable_datetime'];
+        return ['body' => 'array', 'empty' => 'array', 'told' => 'array', 'number' => 'integer', 'from_number' => 'integer', 'seen_number' => 'integer', 'lock_version' => 'integer', 'published_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<User, $this> nobody where the office did it by itself */

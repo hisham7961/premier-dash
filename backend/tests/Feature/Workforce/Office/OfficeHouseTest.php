@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Contracts\Seats as SeatsContract;
 use App\Domain\Workforce\Office\Catalogue;
 use App\Domain\Workforce\Office\LayoutRules;
+use App\Domain\Workforce\Office\Settlement;
 use App\Domain\Workforce\Staff\DepartmentDesk;
 use App\Domain\Workforce\Staff\PeopleDesk;
 use App\Domain\Workforce\Staff\StaffDesk;
@@ -119,6 +120,41 @@ final class OfficeHouseTest extends TestCase
         Cache::flush();
         $this->artisan('premier:workforce-desks')->assertSuccessful();
         $this->assertSame(1, $this->pastTheDoors(static fn (): int => WorkforceSeat::query()->whereNull('left_at')->count()));
+    }
+
+    #[Test]
+    public function what_somebody_became_while_the_house_could_not_follow_is_made_up_too(): void
+    {
+        $finance = $this->department('finance');
+        $one = $this->atWork($finance);
+        $this->atWork($finance);
+        $this->atWork($finance);
+        $sits = fn (): array => $this->pastTheDoors(static fn (): array => WorkforceSeat::query()->where('deployment_id', $one->id)->sole()->only(['room', 'sits_as']));
+        $before = $sits();
+
+        DB::statement('alter table workforce_seats rename column room to not_there');
+        $this->assertSame([], $this->in(fn (): array => app(DepartmentDesk::class)->change($finance->refresh(), ['lead_deployment_id' => $one->id], $this->owner)));
+        DB::statement('alter table workforce_seats rename column not_there to room');
+        $this->assertSame((int) $one->id, (int) $this->pastTheDoors(static fn () => $finance->refresh())->lead_deployment_id);
+        $this->assertSame($before, $sits());
+
+        Cache::flush();
+        $this->artisan('premier:workforce-desks')->assertSuccessful();
+        $this->assertSame('leads', $sits()['sits_as']);
+        $this->assertNotSame($before['room'], $sits()['room']);
+        // Once it has followed, nothing is left to make up.
+        $this->assertFalse($this->pastTheDoors(fn (): bool => app(Settlement::class)->isBehind($this->oursOffice)));
+    }
+
+    #[Test]
+    public function somebody_at_a_desk_that_is_not_in_the_house_is_given_one(): void
+    {
+        $one = $this->atWork($this->department('finance'));
+        $this->pastTheDoors(static fn () => WorkforceSeat::query()->where('deployment_id', $one->id)->update(['seat' => 'r3.n9:1']));
+
+        $this->assertTrue($this->pastTheDoors(fn (): bool => app(Settlement::class)->isBehind($this->oursOffice)));
+        $this->assertNotSame('r3.n9:1', $this->seats()['d'.$one->id]['seat']);
+        $this->assertFalse($this->pastTheDoors(fn (): bool => app(Settlement::class)->isBehind($this->oursOffice)));
     }
 
     #[Test]

@@ -608,6 +608,70 @@
             "codes": [
                 "no_entrance"
             ]
+        },
+        {
+            "name": "a narrow room whose cut corners would meet",
+            "set": {
+                "floors.0.rooms.4": {
+                    "id": "nook",
+                    "kind": "corridor",
+                    "x": 1,
+                    "z": 11,
+                    "w": 1.03,
+                    "d": 3,
+                    "cut": 1.42,
+                    "walls": {
+                        "n": "solid",
+                        "s": "solid",
+                        "w": "solid",
+                        "e": "solid"
+                    },
+                    "doors": [
+                        {
+                            "side": "e",
+                            "at": 1.5,
+                            "width": 0.9
+                        }
+                    ],
+                    "pieces": []
+                }
+            },
+            "lines": [
+                "room nook: a cut of 1.42"
+            ],
+            "codes": [
+                "cut_not_possible"
+            ]
+        },
+        {
+            "name": "a narrow room with its corners cut as far as they go",
+            "set": {
+                "floors.0.rooms.4": {
+                    "id": "nook",
+                    "kind": "corridor",
+                    "x": 1,
+                    "z": 11,
+                    "w": 2.4,
+                    "d": 4,
+                    "cut": 1.2,
+                    "walls": {
+                        "n": "solid",
+                        "s": "solid",
+                        "w": "solid",
+                        "e": "solid"
+                    },
+                    "doors": [
+                        {
+                            "side": "e",
+                            "at": 2,
+                            "width": 0.9
+                        }
+                    ],
+                    "pieces": []
+                }
+            },
+            "lines": [],
+            "codes": []
         }
     ]
 }
