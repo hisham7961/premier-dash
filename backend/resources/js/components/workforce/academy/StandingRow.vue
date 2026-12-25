@@ -17,16 +17,25 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.academy.overview.${key}`, values);
 const trial = computed(() => props.row.trial);
 const about = computed(() => [props.row.role?.name[locale.value], inLocale(props.row.department, 'name', locale.value)].filter(Boolean));
-const may = computed(() => (trial.value?.ran_out ? [] : trial.value?.covers ?? []).map(({ name }) => name[locale.value]));
+const holds = computed(() => props.row.holds);
+const may = computed(() => holds.value.covers.map(({ name }) => name[locale.value]));
 const missing = computed(() => props.row.skills - may.value.length);
 const until = computed(() => {
-    const { holds_until: day, ran_out: over } = trial.value ?? {};
+    const { holds_until: day, ran_out: over } = holds.value;
 
     return day ? word(over ? 'ranOut' : props.row.is_due ? 'dueSoon' : 'until', { day: formatDate(day, locale.value) }) : null;
 });
-/** The test is of an earlier version than the one that is written now. */
-const isOlder = computed(() => trial.value?.version && props.row.version && trial.value.version.id !== props.row.version.id);
-const why = computed(() => (trial.value?.passed === false || trial.value?.state.key === 'not_run' ? trial.value.why?.[locale.value] : null));
+/** What counts is the test of an earlier version than the one that is written now. */
+const isOlder = computed(() => holds.value.version && props.row.version && holds.value.version.id !== props.row.version.id);
+/** The last test is told beside it where it is another than the one that counts. */
+const last = computed(() => (trial.value && holds.value.was_tried && trial.value.id !== holds.value.trial_id ? trial.value : null));
+const mark = computed(() => (holds.value.was_tried ? holds.value.verdict : trial.value && !['passed', 'passed_in_part'].includes(trial.value.verdict.key) ? trial.value.verdict : null));
+/** What keeps it from more: the reason of the last test, and otherwise why no test counts. */
+const why = computed(() => {
+    const ofTheLast = trial.value && (trial.value.passed === false || trial.value.state.key === 'not_run') ? trial.value.why : null;
+
+    return (ofTheLast ?? (trial.value ? holds.value.why : null))?.[locale.value];
+});
 </script>
 
 <template>
@@ -41,10 +50,11 @@ const why = computed(() => (trial.value?.passed === false || trial.value?.state.
       </template>
     </div>
     <div class="stand__how">
-      <StateMark v-if="trial" :told="markOf('verdict', trial.verdict)" />
-      <StateMark v-else :told="{ tone: 'neutral', icon: 'unknown', en: word('never'), ar: word('never') }" />
+      <StateMark v-if="mark" :told="markOf('verdict', mark)" />
+      <StateMark v-else :told="{ tone: 'neutral', icon: 'unknown', en: word(trial ? 'testAgain' : 'never'), ar: word(trial ? 'testAgain' : 'never') }" />
+      <p v-if="last">{{ word('last', { said: last.verdict[locale] }) }}</p>
       <p v-if="until" :class="{ 'stand__due': row.is_due }">{{ isolateFigures(until) }}</p>
-      <p v-if="isOlder">{{ isolateFigures(word('ofVersion', { was: trial.version.number, now: row.version.number })) }}</p>
+      <p v-if="isOlder">{{ isolateFigures(word('ofVersion', { was: holds.version.number, now: row.version.number })) }}</p>
       <OpenableLink class="stand__way" :to="`/workforce/academy/employees/${row.employee.id}`">{{ word('open') }}</OpenableLink>
     </div>
   </li>

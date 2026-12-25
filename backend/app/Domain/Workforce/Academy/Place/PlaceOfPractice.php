@@ -93,7 +93,10 @@ final readonly class PlaceOfPractice
             app(LawOfInvention::class)->enact($today->startOfMonth()->subMonth()->toDateString());
         }
 
+        $has = static fn (string $skill): bool => in_array($skill, array_column((array) ($terms['skills'] ?? []), 'key'), true);
+        $has('model_benchmark') && app(WorkOfInvention::class)->aModelNobodyAsked();
         $person = $person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $person;
+        $numbers['work'] = $has('review_work') ? app(WorkOfInvention::class)->ofAColleague($this->employee($office, $person, $terms), $person) : 0;
         // Not everybody may have the same report. Whoever may have none of these is told so when it is asked for.
         $may = array_map(static fn (ReportDefinition $one): string => $one->id, array_filter(ReportCatalogue::all(), static fn (ReportDefinition $one): bool => in_array('xlsx', $one->formats, true) && $one->permits($person)));
         $numbers['report'] = array_values(array_intersect(self::REPORTS, $may))[0] ?? array_values($may)[0] ?? self::REPORTS[0];

@@ -17,6 +17,7 @@ use App\Jobs\Workforce\TryAnEmployee;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceTrial;
 use App\Models\WorkforceTrialAnswer;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +98,12 @@ final readonly class TrialDesk implements Trials
 
         [$row, $version, $office] = $found;
 
+        if (($why = $this->whyNoMore($row)) !== null) {
+            $this->gaveUp($trial, $why);
+
+            return;
+        }
+
         try {
             $curriculum = $this->offices->upkeep(fn (): Curriculum => $this->curricula->of($version), $office);
             $exercises = $row->is_whole ? $curriculum->exercises : array_values(array_filter($curriculum->exercises, static fn (Exercise $one): bool => in_array($one->id, $row->asked, true)));
@@ -108,7 +115,25 @@ final readonly class TrialDesk implements Trials
             return;
         }
 
-        $this->offices->upkeep(fn (): mixed => $this->end($row, $version, $curriculum, $answers), $office);
+        // It took a while. What came of it counts only where it could still be asked for.
+        ($why = $this->whyNoMore($row)) === null ? $this->offices->upkeep(fn (): mixed => $this->end($row, $version, $curriculum, $answers), $office) : $this->gaveUp($trial, $why);
+    }
+
+    /** Whether whoever asked for it still may, the office is on, and there is still somebody to be tried. Read anew each time. */
+    private function whyNoMore(WorkforceTrial $row): ?string
+    {
+        return $this->offices->upkeep(static function () use ($row): ?string {
+            $by = User::query()->find($row->asked_by);
+            $closed = $by === null ? OfficesInReach::NOT_THERE : OfficesInReach::whyNot($by, (int) $row->office_id);
+
+            return match (true) {
+                $closed === OfficesInReach::OFF => $closed,
+                $closed !== null, ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_TRAIN, WorkforceOffice::query()->findOrFail($row->office_id)) => 'whoever_asked_may_not_any_more',
+                WorkforceDeployment::query()->whereKey($row->deployment_id)->value('state') === WorkforceDeployment::RETIRED => 'retired',
+                in_array(WorkforceDeploymentVersion::query()->whereKey($row->version_id)->value('state'), [WorkforceDeploymentVersion::REFUSED, WorkforceDeploymentVersion::REPLACED], true) => 'version_is_over',
+                default => null,
+            };
+        });
     }
 
     /** It was not run, whatever the reason, and says nothing of the employee: what an earlier one said still counts. */

@@ -33,6 +33,7 @@ final readonly class FeedbackDesk implements Feedback
     public function give(ActingFor $by, Remark $remark): array
     {
         $order = WorkforceOrder::query()->find($remark->order);
+        $order = $order === null || WorkBehind::isClosed($order, $by->user) ? null : $order;
 
         // An employee has no opinion of its own work or of another's.
         if ($order === null || $by->isAnEmployee()) {
@@ -63,10 +64,15 @@ final readonly class FeedbackDesk implements Feedback
         }
 
         $office = WorkforceOffice::query()->findOrFail($order->office_id);
+        $says = [
+            'step_key' => $says['step'] ?? null, 'verdict' => $says['verdict'], 'reason' => $says['reason'] ?? null, 'right_answer' => $says['right_answer'] ?? null, 'said_by' => (int) $by->id, 'deliverable_id' => (int) $result->id,
+        ];
+        // The same said twice of the same result is one remark, as long as nobody looked at it.
+        $already = array_reduce(array_keys($says), static fn ($q, string $of) => $q->where($of, $says[$of]), WorkforceFeedback::query()->where('state', WorkforceFeedback::OPEN))->orderBy('id')->first();
 
-        return [$this->shelf->make($office, $by, 'workforce.feedback.given', static fn (): WorkforceFeedback => WorkforceFeedback::query()->create([
-            'office_id' => $office->id, 'order_id' => $order->id, 'deliverable_id' => $result->id, 'deployment_id' => $result->deployment_id, 'version_id' => $result->version_id, 'step_key' => $says['step'] ?? null,
-            'verdict' => $says['verdict'], 'reason' => $says['reason'] ?? null, 'right_answer' => $says['right_answer'] ?? null, 'needs' => $result->needs, 'said_by' => $by->id, 'said_at' => now(),
+        return [$already ?? $this->shelf->make($office, $by, 'workforce.feedback.given', static fn (): WorkforceFeedback => WorkforceFeedback::query()->create([
+            'office_id' => $office->id, 'order_id' => $order->id, 'deployment_id' => $result->deployment_id, 'version_id' => $result->version_id,
+            'needs' => array_values(array_unique([...$order->needs, ...$result->needs])), 'said_at' => now(), ...$says,
         ])), []];
     }
 
@@ -111,9 +117,8 @@ final readonly class FeedbackDesk implements Feedback
             return ['say_the_right_answer'];
         }
 
-        $title = (string) $row->order()->first()?->task()->withoutGlobalScopes()->value('title');
         [$kept, $problems] = $this->keeper->remember(ActingFor::person($by, $office), new ToKeep(
-            kind: 'correction', about: $title === '' ? 'A result' : mb_substr($title, 0, 290), text: $text, source: ['kind' => 'feedback', 'id' => (int) $row->id, 'title' => null, 'version' => null, 'on' => $row->said_at->toDateString()],
+            kind: 'correction', about: mb_substr(WorkBehind::called($row->order()->first()) ?? (string) __('workforce_academy.words.a_result'), 0, 290), text: $text, source: ['kind' => RemarksKept::KEY, 'id' => (int) $row->id, 'title' => null, 'version' => null, 'on' => $row->said_at->toDateString()],
             restsOn: $row->needs, layer: $row->deployment_id === null ? WorkforceKnowledge::OF_THE_COMPANY : WorkforceKnowledge::OF_AN_EMPLOYEE, deploymentId: $row->deployment_id,
         ));
         $kept === null || $row->knowledge_id = $kept;

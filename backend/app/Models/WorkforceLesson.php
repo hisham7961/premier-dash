@@ -36,14 +36,26 @@ class WorkforceLesson extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['state' => self::DRAFT, 'assumed' => '[]', 'lock_version' => 1];
+    protected $attributes = ['state' => self::DRAFT, 'assumed' => '[]', 'written_by' => '[]', 'lock_version' => 1];
 
     protected function casts(): array
     {
         return [
             'office_id' => 'integer', 'order_id' => 'integer', 'deliverable_id' => 'integer', 'deployment_id' => 'integer', 'department_id' => 'integer', 'decision_id' => 'integer', 'made_by' => 'integer', 'reviewed_by' => 'integer', 'approval_id' => 'integer', 'settled_by' => 'integer',
-            'knowledge_id' => 'integer', 'lock_version' => 'integer', 'assumed' => 'array', 'source' => 'array', 'decided_on' => 'immutable_date', 'observed_on' => 'immutable_date', 'reviewed_at' => 'immutable_datetime', 'settled_at' => 'immutable_datetime',
+            'knowledge_id' => 'integer', 'lock_version' => 'integer', 'assumed' => 'array', 'written_by' => 'array', 'source' => 'array', 'decided_on' => 'immutable_date', 'observed_on' => 'immutable_date', 'reviewed_at' => 'immutable_datetime', 'settled_at' => 'immutable_datetime',
         ];
+    }
+
+    /** @return list<int> everybody whose words it holds: none of them adopts it */
+    public function writers(): array
+    {
+        return array_values(array_unique([(int) $this->made_by, ...array_map(intval(...), $this->written_by)]));
+    }
+
+    /** @return list<int> */
+    public function writersWith(User $by): array
+    {
+        return array_values(array_unique([...$this->writers(), (int) $by->id]));
     }
 
     /** @return BelongsTo<WorkforceOrder, $this> */

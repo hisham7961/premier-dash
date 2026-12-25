@@ -37,7 +37,7 @@ class WorkforceMaterial extends Model
     {
         return [
             'office_id' => 'integer', 'department_id' => 'integer', 'deployment_id' => 'integer', 'made_by' => 'integer', 'approved_by' => 'integer', 'ended_by' => 'integer', 'version' => 'integer', 'lock_version' => 'integer', 'approved_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime',
-            'attachment_id' => 'integer', 'replaces_id' => 'integer', 'read_by' => 'integer', 'knowledge_id' => 'integer', 'flags' => 'array', 'read_at' => 'immutable_datetime', 'effective_from' => 'immutable_date', 'until' => 'immutable_date',
+            'attachment_id' => 'integer', 'replaces_id' => 'integer', 'read_by' => 'integer', 'knowledge_id' => 'integer', 'flags' => 'array', 'read_at' => 'immutable_datetime', 'effective_from' => 'immutable_date', 'until' => 'immutable_date', 'former_until' => 'immutable_date',
         ];
     }
 

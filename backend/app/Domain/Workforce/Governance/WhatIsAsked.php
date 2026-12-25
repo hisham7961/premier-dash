@@ -42,6 +42,10 @@ final class WhatIsAsked
             default => null,
         };
 
+        if (self::isAKeptLesson($request)) {
+            return ['en' => (string) __('workforce_gov.about.kept', [], 'en'), 'ar' => (string) __('workforce_gov.about.kept', [], 'ar')];
+        }
+
         if ($says === null) {
             $given = trim((string) ($request->payload['title'] ?? ''));
 
@@ -119,6 +123,19 @@ final class WhatIsAsked
 
             return [$employee, $order];
         });
+    }
+
+    /** @return string|null what is to be remembered of a lesson, for whom the lesson is open to */
+    public static function better(Approval $request): ?string
+    {
+        return self::isAKeptLesson($request) ? null : ($request->payload['purpose'] ?? null);
+    }
+
+    private static function isAKeptLesson(Approval $request): bool
+    {
+        $reader = app(CompanyContext::class)->user();
+
+        return $request->operation === ApprovalOperation::WORKFORCE_LESSON_ADOPT && ($reader === null || LessonDecision::rests($request, $reader));
     }
 
     private static function isKept(WorkforceOrder $order): bool

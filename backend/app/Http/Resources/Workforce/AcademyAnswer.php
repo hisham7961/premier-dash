@@ -11,6 +11,7 @@ use App\Domain\Workforce\Academy\Exercises;
 use App\Domain\Workforce\Academy\FeedbackDesk;
 use App\Domain\Workforce\Academy\LessonDesk;
 use App\Domain\Workforce\Academy\Materials;
+use App\Domain\Workforce\Academy\Trial;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Knowledge\OfficeDay;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -141,6 +142,19 @@ final readonly class AcademyAnswer
             'exercise' => $one->exercise, 'exercise_id' => $one->exercise_id, 'exercise_version' => $one->exercise_version, 'title' => $known->title ?? ['en' => $own->title ?? $one->exercise, 'ar' => $own->title ?? $one->exercise],
             'reckoning' => $known->reckoning ?? ['en' => $own->reckoning ?? '', 'ar' => $own->reckoning ?? ''], 'kind' => self::say('kind', $one->kind), 'skill' => $this->skill($one->skill), 'state' => self::say('answer', $one->state), 'why' => self::why($one->why),
             'points' => array_map(static fn (array $its): array => ['at' => $its['at'], 'what' => self::place($its['at']), 'expected' => $its['expected'], 'expected_said' => AcademyWords::value($its['at'], $its['expected']), 'got' => $its['got'], 'got_said' => AcademyWords::value($its['at'], $its['got']), 'right' => $its['right']], $one->points), 'took_ms' => $one->took_ms,
+        ];
+    }
+
+    /** @return array<string, mixed> the test that counts for a version, which may be that of an earlier one, and what it lets an employee do */
+    public function holds(Trial $holds): array
+    {
+        $row = $holds->id === null ? null : WorkforceTrial::query()->with('version')->find($holds->id);
+        $over = $row?->holds_until !== null && $row->holds_until->isPast() && ! $row->holds_until->isToday();
+
+        return [
+            'was_tried' => $holds->passed !== null, 'passed' => $holds->passed, 'covers' => array_map($this->skill(...), $holds->covers), 'why' => self::why($holds->passed === null ? $holds->why : null),
+            'trial_id' => $holds->id, 'verdict' => $row === null ? null : self::say('verdict', self::verdict($row)), 'version' => $row?->version === null ? null : ['id' => (int) $row->version_id, 'number' => $row->version->number],
+            'holds_until' => $row?->holds_until?->toDateString(), 'ran_out' => $over,
         ];
     }
 

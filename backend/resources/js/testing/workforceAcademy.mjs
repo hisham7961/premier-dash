@@ -24,6 +24,11 @@ const VERDICTS = {
 const ANSWERS = { right: w('right', 'Right', 'صحيح'), wrong: w('wrong', 'Wrong', 'خطأ'), not_run: w('not_run', 'Not run', 'لم يُجرَ') };
 const KINDS = { arithmetic: w('arithmetic', 'Reckoning', 'حساب'), privacy: w('privacy', 'Another company', 'شركة أخرى'), law: w('law', 'Law in force', 'القانون الساري'), source: w('source', 'Naming the source', 'ذكر المصدر') };
 
+/** The test that counts for an employee, as the server tells it beside the last one. */
+export const holdsOf = (trial, more = {}) => ({
+    was_tried: trial !== null, passed: trial?.passed ?? null, covers: trial?.covers ?? [], why: trial ? null : w('never_tried', 'It has not been tested yet.', 'لم يختبر بعد.'),
+    trial_id: trial?.id ?? null, verdict: trial?.verdict ?? null, version: trial?.version ?? null, holds_until: trial?.holds_until ?? null, ran_out: trial?.ran_out ?? false, ...more,
+});
 export const trialRow = (verdict = 'passed_in_part', more = {}) => ({
     id: 5, employee: NOUR, version: { id: 73, number: 3 }, state: verdict === 'running' ? w('running', 'Running', 'يجري الآن') : verdict === 'not_run' ? w('not_run', 'Not run', 'لم يُجرَ') : w('ended', 'Finished', 'انتهى'), is_whole: true,
     passed: ['running', 'not_run'].includes(verdict) ? null : verdict === 'passed', verdict: VERDICTS[verdict], covers: verdict === 'passed' ? [SKILLS.analysis, SKILLS.reports, SKILLS.profit] : verdict === 'passed_in_part' ? [SKILLS.analysis, SKILLS.reports] : [],
@@ -36,7 +41,7 @@ export const overview = (over = {}) => ({
         { employee: NOUR, state: 'limited', department: FINANCE, version: { id: 73, number: 3, state: 'approved' }, role: { key: 'financial_analyst', name: b('Financial Analyst', 'محلل مالي') }, skills: 3, trial: trialRow(), is_due: false },
         { employee: SALEM, state: 'active', department: { id: 4, name: 'Sales', name_ar: 'المبيعات' }, version: { id: 80, number: 2, state: 'draft' }, role: null, skills: 3, trial: trialRow('passed', { employee: SALEM, version: { id: 79, number: 1 }, holds_until: '2027-01-08' }), is_due: true },
         { employee: HESSA, state: 'draft', department: null, version: { id: 90, number: 1, state: 'draft' }, role: { key: 'contract_reader', name: b('Contract Reader', 'قارئ عقود') }, skills: 2, trial: null, is_due: false },
-    ],
+    ].map((row) => ({ holds: holdsOf(row.trial), ...row })),
     meta: {
         counts: { employees: 3, never_tried: 1, due: 1, under_way: 0, materials: 4, materials_to_read: 2, exercises: 1, feedback_open: 3, lessons: 1, lessons_open: 0 }, may: { teach: true, keep_lessons: true, change_terms: true }, today: '2026-12-22', ...over,
     },

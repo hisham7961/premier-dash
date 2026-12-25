@@ -13,6 +13,7 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Keeper;
 use App\Domain\Workforce\Governance\AtTheGate;
 use App\Domain\Workforce\Governance\InItsOffice;
+use App\Domain\Workforce\Governance\WhatIsAsked;
 use App\Domain\Workforce\Knowledge\ToKeep;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Models\Approval;
@@ -20,6 +21,7 @@ use App\Models\User;
 use App\Models\WorkforceKnowledge;
 use App\Models\WorkforceLesson;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
 use RuntimeException;
 
 /** A yes makes a lesson of it and has it remembered in its office. It gives no right and changes no employee. */
@@ -37,16 +39,19 @@ final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, H
         return self::rests($request, $reader);
     }
 
-    /** Whether the lesson rests on something this reader may not see. */
+    /** Whether the lesson, or the work it came of, rests on something this reader may not see. */
     public static function rests(Approval $request, User $reader): bool
     {
-        return array_any(self::lesson($request)->needs ?? [], static fn (string $right): bool => ! $reader->hasPermission($right));
+        $lesson = self::lesson($request);
+        $order = $lesson?->order_id === null ? null : WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->find($lesson->order_id);
+
+        return array_any($lesson->needs ?? [], static fn (string $right): bool => ! $reader->hasPermission($right)) || ($order !== null && WhatIsAsked::keepsFrom($order, $reader));
     }
 
     public function preparers(Approval $request): array
     {
-        // Whoever looked at it as a second person may well agree to it. Whoever wrote it may not.
-        return array_values(array_filter([self::lesson($request)?->made_by]));
+        // Everybody whose words it holds, also those that say what would be better: these are what is remembered.
+        return self::lesson($request)?->writers() ?? [];
     }
 
     public function objections(Approval $request, User $by, string $decision): array
@@ -57,7 +62,7 @@ final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, H
             $lesson === null => ['unknown:record'],
             $lesson->state !== WorkforceLesson::PROPOSED || LessonDesk::digest($lesson) !== $request->subject_version => ['state_moved'],
             $decision !== Approval::APPROVED => [],
-            default => $this->inside->whyNot($request, $by, static fn (WorkforceOffice $office): array => WorkforceLesson::query()->whereKey($lesson->id)->exists() ? [] : ['unknown:record']),
+            default => $this->inside->whyNot($request, $by, static fn (WorkforceOffice $office): array => WorkBehind::among(WorkforceLesson::query()->whereKey($lesson->id), $by)->exists() ? [] : ['unknown:record']),
         };
     }
 
@@ -78,10 +83,14 @@ final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, H
         $this->inside->do($decided, $by, function (WorkforceOffice $office) use ($decided, $by, $yes): void {
             $lesson = WorkforceLesson::query()->whateverItNeeds()->findOrFail($decided->subject_id);
             $kept = null;
+            // It holds before it is remembered: nothing is remembered of a lesson that does not.
+            $lesson->fill([
+                'state' => $yes ? WorkforceLesson::ADOPTED : WorkforceLesson::REFUSED, 'approval_id' => $decided->id, 'settled_by' => $by->id, 'settled_at' => now(), 'settled_note' => $decided->decision_note, 'lock_version' => $lesson->lock_version + 1,
+            ])->save();
 
             if ($yes) {
                 [$kept, $problems] = $this->keeper->remember(ActingFor::person($by, $office), new ToKeep(
-                    kind: 'lesson', about: $lesson->title, text: (string) $lesson->better, source: ['kind' => 'workforce_lesson', 'id' => (int) $lesson->id, 'title' => $lesson->title, 'version' => null, 'on' => $lesson->observed_on?->toDateString()],
+                    kind: 'lesson', about: $lesson->title, text: (string) $lesson->better, source: ['kind' => LessonsAdopted::KEY, 'id' => (int) $lesson->id, 'title' => $lesson->title, 'version' => null, 'on' => $lesson->observed_on?->toDateString()],
                     restsOn: $lesson->needs, layer: $lesson->department_id === null ? WorkforceKnowledge::OF_THE_COMPANY : WorkforceKnowledge::OF_THE_WORK, departmentId: $lesson->department_id, language: $lesson->language,
                     confidence: ['sure' => 'high', 'likely' => 'medium'][$lesson->cause] ?? 'low', decisionId: $lesson->decision_id,
                 ));
@@ -89,10 +98,7 @@ final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, H
                 $kept === null && throw new RuntimeException('The lesson could not be kept: '.implode(', ', $problems));
             }
 
-            $lesson->fill([
-                'state' => $yes ? WorkforceLesson::ADOPTED : WorkforceLesson::REFUSED, 'approval_id' => $decided->id, 'settled_by' => $by->id, 'settled_at' => now(), 'settled_note' => $decided->decision_note, 'knowledge_id' => $kept,
-                'lock_version' => $lesson->lock_version + 1,
-            ])->save();
+            $lesson->fill(['knowledge_id' => $kept])->save();
             $this->trail->write($yes ? 'workforce.lesson.adopted' : 'workforce.lesson.refused', $office, $lesson, $by, ['number' => (int) $lesson->id]);
             $this->gate->answered($office, $decided, $by, ['deployment' => $lesson->deployment_id, 'order' => $lesson->order_id]);
         });

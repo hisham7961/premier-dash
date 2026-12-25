@@ -52,8 +52,8 @@ final readonly class TaughtPapers implements Source
 
     public function stands(SourceAsk $ask, array $ids): array
     {
-        // One that holds from a later day stands already, and one that ran out still says what it said.
-        return self::meant($ask)->whereKey(array_map(intval(...), $ids))->get()->mapWithKeys(static fn (WorkforceMaterial $one): array => [(string) $one->id => new AtSource(
+        // One that holds from a later day stands already. With one that ran out goes what was remembered of it.
+        return self::meant($ask)->where(static fn (Builder $q): Builder => $q->whereNull('until')->orWhere('until', '>=', $ask->today))->whereKey(array_map(intval(...), $ids))->get()->mapWithKeys(static fn (WorkforceMaterial $one): array => [(string) $one->id => new AtSource(
             AtSource::markOf($one->digest), $one->title, (string) $one->version, $one->effective_from?->toDateString(), $one->needs, '/workforce/academy/materials/'.$one->id)])->all();
     }
 

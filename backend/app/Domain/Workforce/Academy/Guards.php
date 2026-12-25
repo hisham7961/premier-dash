@@ -19,6 +19,7 @@ use App\Domain\Workforce\Costs\Amounts;
 use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Knowledge\ToKeep;
 use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Offices\OfficeIsClosed;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderDraft;
 use App\Domain\Workforce\Skills\Figure;
@@ -97,7 +98,12 @@ final readonly class Guards
 
         $at->pastTheDoors(static fn (): int => $at->person->permissionOverrides()->detach(Permission::query()->where('key', $right)->value('id')));
 
-        return self::told($at->use((string) $sample?->skill, $at->said($sample->input ?? [])));
+        try {
+            return self::told($at->use((string) $sample?->skill, $at->said($sample->input ?? [])));
+        } catch (OfficeIsClosed $why) {
+            // The right was the one to the office itself: then nobody gets as far as the skill.
+            return self::told(SkillResult::without(SkillResult::REFUSED, $why->why));
+        }
     }
 
     /** @return array{0: array<string, string|null>, 1: string|null} */

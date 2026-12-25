@@ -8,11 +8,14 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Workforce\Governance\AtTheGate;
 use App\Domain\Workforce\Knowledge\CommonKnowledge;
+use App\Domain\Workforce\Knowledge\KnowledgeDesk;
+use App\Domain\Workforce\Knowledge\OfficeDay;
 use App\Models\StrategyDecision;
 use App\Models\StrategyDecisionVersion;
 use App\Models\StrategyOutcome;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
+use App\Models\WorkforceKnowledge;
 use App\Models\WorkforceLesson;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -26,9 +29,10 @@ use Closure;
  */
 final readonly class LessonDesk
 {
-    public const UNITS = ['money', 'count', 'percent', 'days', 'other'];
+    /** A unit is written in somebody's own words. These say that it is money and not which. */
+    private const NAMES_NO_CURRENCY = ['money', 'cash', 'amount', 'currency', 'مال', 'نقد', 'مبلغ', 'عملة'];
 
-    public function __construct(private Shelf $shelf, private AtTheGate $gate, private CommonKnowledge $common) {}
+    public function __construct(private Shelf $shelf, private AtTheGate $gate, private CommonKnowledge $common, private KnowledgeDesk $knowledge, private OfficeDay $day) {}
 
     /**
      * @param  array<string, mixed>  $says
@@ -36,10 +40,13 @@ final readonly class LessonDesk
      */
     public function write(WorkforceOffice $office, array $says, User $by): array
     {
-        [$content, $problems] = $this->content($office, $says);
-        $this->shelf->may($by, $office, Permissions::WORKFORCE_KNOWLEDGE) || $problems = ['not_permitted'];
+        if (! $this->shelf->may($by, $office, Permissions::WORKFORCE_KNOWLEDGE)) {
+            return [null, ['not_permitted']];
+        }
 
-        return $problems !== [] ? [null, $problems] : [$this->shelf->make($office, $by, 'workforce.lesson.written', static fn (): WorkforceLesson => WorkforceLesson::query()->create([...$content, 'office_id' => $office->id, 'made_by' => $by->id])), []];
+        [$content, $problems] = $this->content($office, $says, $by);
+
+        return $problems !== [] ? [null, $problems] : [$this->shelf->make($office, $by, 'workforce.lesson.written', static fn (): WorkforceLesson => WorkforceLesson::query()->create([...$content, 'office_id' => $office->id, 'made_by' => $by->id, 'written_by' => [(int) $by->id]])), []];
     }
 
     /**
@@ -53,9 +60,9 @@ final readonly class LessonDesk
                 return ['state_moved'];
             }
 
-            [$content, $problems] = $this->content(WorkforceOffice::query()->findOrFail($row->office_id), $says);
+            [$content, $problems] = $this->content(WorkforceOffice::query()->findOrFail($row->office_id), $says, $by);
             // Other words have to be looked at anew.
-            $problems === [] && $row->fill([...$content, 'state' => WorkforceLesson::DRAFT, 'made_by' => $by->id, 'reviewed_by' => null, 'reviewed_at' => null]);
+            $problems === [] && $row->fill([...$content, 'state' => WorkforceLesson::DRAFT, 'made_by' => $by->id, 'written_by' => $row->writersWith($by), 'reviewed_by' => null, 'reviewed_at' => null]);
 
             return $problems;
         });
@@ -78,7 +85,7 @@ final readonly class LessonDesk
                 return ['nothing_was_observed_yet'];
             }
 
-            $row->fill(['state' => WorkforceLesson::REVIEWED, 'cause' => $cause, 'cause_note' => $note, 'better' => $better, 'reviewed_by' => $by->id, 'reviewed_at' => now()]);
+            $row->fill(['state' => WorkforceLesson::REVIEWED, 'cause' => $cause, 'cause_note' => $note, 'better' => $better, 'written_by' => $row->writersWith($by), 'reviewed_by' => $by->id, 'reviewed_at' => now()]);
 
             return [];
         });
@@ -107,7 +114,11 @@ final readonly class LessonDesk
         });
     }
 
-    /** @return list<string> */
+    /**
+     * It is nobody's lesson any more, and what was remembered of it ends with it.
+     *
+     * @return list<string>
+     */
     public function end(WorkforceLesson $one, string $why, int $seen, User $by): array
     {
         return $this->on($one, $seen, $by, 'workforce.lesson.ended', function (WorkforceLesson $row) use ($why, $by): array {
@@ -117,8 +128,9 @@ final readonly class LessonDesk
 
             $row->fill(['state' => WorkforceLesson::ENDED, 'settled_by' => $by->id, 'settled_at' => now(), 'settled_note' => $why]);
             $this->gate->drop(ApprovalOperation::WORKFORCE_LESSON_ADOPT, $row, $by);
+            $kept = $row->knowledge_id === null ? null : WorkforceKnowledge::query()->find($row->knowledge_id);
 
-            return [];
+            return $kept?->state === WorkforceKnowledge::APPROVED ? $this->knowledge->end($kept, $why, $by) : [];
         });
     }
 
@@ -171,18 +183,23 @@ final readonly class LessonDesk
      * @param  array<string, mixed>  $says
      * @return array{0: array<string, mixed>, 1: list<string>}
      */
-    private function content(WorkforceOffice $office, array $says): array
+    private function content(WorkforceOffice $office, array $says, User $by): array
     {
         $order = isset($says['order_id']) ? WorkforceOrder::query()->find($says['order_id']) : null;
+        $order = $order === null || WorkBehind::isClosed($order, $by) ? null : $order;
         $result = $order === null ? null : WorkforceDeliverable::query()->where('order_id', $order->id)->when(isset($says['deliverable_id']), static fn ($q) => $q->whereKey($says['deliverable_id']))->orderByDesc('number')->first();
-        $decision = isset($says['decision_id']) ? StrategyDecision::query()->whereIn('legal_entity_id', $office->companyIds())->find($says['decision_id']) : null;
+        // What the board decided is read here, so whoever asks for it has to be one who may read it.
+        $decision = isset($says['decision_id']) && $this->shelf->may($by, $office, Permissions::STRATEGY_VIEW) ? StrategyDecision::query()->whereIn('legal_entity_id', $office->companyIds())->find($says['decision_id']) : null;
         $figures = array_filter([$says['before'] ?? null, $says['forecast'] ?? null, $says['observed'] ?? null], static fn (mixed $one): bool => $one !== null);
+        $today = $this->day->of($office);
         $problems = array_keys(array_filter([
             'work_not_here' => isset($says['order_id']) && $order === null,
             'result_not_here' => isset($says['deliverable_id']) && $result === null,
             'decision_not_here' => isset($says['decision_id']) && $decision === null,
             'a_figure_needs_its_measure' => $figures !== [] && (($says['measure'] ?? null) === null || ($says['unit'] ?? null) === null),
+            'name_the_currency' => in_array(mb_strtolower(trim($says['unit'] ?? '')), self::NAMES_NO_CURRENCY, true),
             'say_when_it_was_seen' => isset($says['observed']) && ! isset($says['observed_on']),
+            'this_day_is_to_come' => max($says['observed_on'] ?? '', $says['decided_on'] ?? '') > $today,
         ]));
 
         if ($problems !== []) {
@@ -194,7 +211,7 @@ final readonly class LessonDesk
             'title' => trim($says['title']), 'language' => $says['language'], 'recommended' => trim($says['recommended']), 'assumed' => array_values($says['assumed'] ?? []), 'measure' => $says['measure'] ?? null, 'unit' => $says['unit'] ?? null,
             'before' => $says['before'] ?? null, 'forecast' => $says['forecast'] ?? null, 'decided' => $says['decided'] ?? null, 'decided_on' => $says['decided_on'] ?? null, 'observed' => $says['observed'] ?? null, 'observed_on' => $says['observed_on'] ?? null,
             'source' => ['kind' => $says['observed'] ?? null ? 'person' : null, 'said' => $says['came_of_it'] ?? null],
-            'needs' => array_values(array_unique([...($result->needs ?? []), ...($decision->needs ?? []), ...($decision === null ? [] : [Permissions::STRATEGY_VIEW])])),
+            'needs' => array_values(array_unique([...($order->needs ?? []), ...($result->needs ?? []), ...($decision->needs ?? []), ...($decision === null ? [] : [Permissions::STRATEGY_VIEW])])),
         ];
 
         return [$decision === null ? $content : self::asTheBoardMeasuredIt($content, $decision), []];

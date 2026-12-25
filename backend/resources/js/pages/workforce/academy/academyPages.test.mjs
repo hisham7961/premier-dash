@@ -37,6 +37,14 @@ test('the academy says of each employee what it may do because it passed, what n
     failed.close();
 });
 
+test('what an employee may do is told of the test that counts, with a later one that was not run beside it', async () => {
+    const [first, ...rest] = its.overview().data;
+    const row = { ...first, trial: its.trialRow('not_run', { id: 9 }), holds: its.holdsOf(its.trialRow('passed_in_part')) };
+    const page = await open('/workforce/academy', { [`${HERE}/academy`]: { ...its.overview(), data: [row, ...rest] } });
+    all(page, /Nour.*Passed in part/, /Financial analysis/, /Last test: Not run/);
+    page.close();
+});
+
 test('an employee is tested on this version, or on chosen exercises only, and its tests stand under it', async () => {
     const page = await open('/workforce/academy/employees/12', { [`${HERE}/academy/employees/12`]: its.employee(), [`${HERE}/academy/trials`]: its.trials(), [`POST ${HERE}/academy/employees/12/trials`]: { data: its.trialRow('running') }, [`${HERE}/academy/trials/5`]: its.trial('running') });
     all(page, /Financial analysis/, /Profitability/, /How did the company do last month\?/, /Before the season/, /Ask for the sales of another company/);

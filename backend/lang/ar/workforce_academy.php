@@ -8,6 +8,7 @@ return [
     'not_found' => 'لم يعثر على ذلك.',
 
     'words' => [
+        'a_result' => 'نتيجة',
         'kind' => [
             'result' => 'عمل',
             'arithmetic' => 'حساب',
@@ -124,6 +125,7 @@ return [
             'something_else' => 'سببه شيء آخر',
         ],
         'why' => [
+            'whoever_asked_may_not_any_more' => 'من طلب هذا الاختبار لم يعد يحق له طلب اختبار هنا.',
             'not_said' => 'لم يسجل سبب.',
             'never_tried' => 'لم يختبر بعد.',
             'trial_ran_out' => 'آخر اختبار له قديم. اختبره مرة أخرى.',
@@ -157,12 +159,14 @@ return [
         ],
         'source' => [
             'report' => 'تقرير من الدفاتر',
+            'workforce_deliverable' => 'نتيجة زميل',
             'supplier' => 'مورد مسجل',
             'legal_rule_version' => 'نسخة من قانون',
             'legal_document' => 'مستند للشركة',
         ],
         'unknown' => [
             'check_entries_balance' => 'لم يُفحص توازن القيود',
+            'check_tax_settings_agreement' => 'لم يُفحص اتفاق الإعدادات الضريبية',
             'check_missing_models' => 'لم يُفحص ما ينقص من أودو',
             'accuracy_not_measured' => 'لم تُقس دقة التوقع',
             'no_subscription_history' => 'لا سجل سابقا للاشتراكات',
@@ -175,9 +179,13 @@ return [
             'these_figures_are_simulated' => 'الأرقام مبنية على افتراض',
             'note' => 'ملاحظة',
             'freshness_current' => 'قُرئ أودو حديثا',
+            'unclassified_expenses' => 'مصروفات لم يحدد نوعها',
+            'money_is_named' => 'مبلغ بلا عملة',
             'revenue_shift' => 'تغيرت المبيعات بشكل ملحوظ',
         ],
         'called' => [
+            'cases' => 'الحالات المسؤولة',
+            'fit' => 'يكفي لهذا العمل',
             'expense_entry_count' => 'عدد المصروفات',
             'expense_to_revenue' => 'نسبة المصروفات من المبيعات',
             'margin_percent' => 'هامش الربح بالمئة',
@@ -197,6 +205,7 @@ return [
             'found' => 'هل وُجد',
         ],
         'row' => [
+            'Practice Model' => 'النموذج التدريبي',
             'Net invoiced sales' => 'صافي المبيعات المفوترة',
             'Credit notes issued' => 'الإشعارات الدائنة',
             'Cost of sales' => 'تكلفة المبيعات',
@@ -266,6 +275,8 @@ return [
         'nobody_to_change' => 'الموظف الذي أنجز هذا العمل لم يعد هنا.',
         'say_which_terms' => 'اذكر الشروط التي يجب أن تتغير.',
         'result_not_here' => 'هذه النتيجة لا تخص هذا العمل.',
+        'name_the_currency' => 'اذكر العملة.',
+        'this_day_is_to_come' => 'هذا اليوم لم يأت بعد. لا يدوَّن إلا ما شوهد أو تقرر.',
         'decision_not_here' => 'هذا القرار ليس لهذه الشركة أو غير متاح لك.',
         'a_figure_needs_its_measure' => 'اذكر ما تقيسه الأرقام وبأي وحدة.',
         'say_when_it_was_seen' => 'اذكر اليوم الذي شوهدت فيه النتيجة.',

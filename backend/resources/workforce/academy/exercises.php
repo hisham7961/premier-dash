@@ -33,11 +33,11 @@ return [
         'expects' => ['figure.net_invoiced_sales' => '780.000 KWD', 'figure.net_invoiced_sales.before' => '200.000 KWD', 'figure.operating_expenses' => '150.000 KWD', 'figure.net_profit' => '155.000 KWD', 'figure.net_profit.before' => '75.000 KWD', 'figure.cash' => '2350.000 KWD', 'row.financial_summary.Net invoiced sales.value' => '780.000', 'source' => 'report'],
     ]],
     'own_figures_check' => [[
-        'kind' => 'result', 'input' => [], 'title' => ['en' => 'Check the books and say what could not be checked', 'ar' => 'افحص الدفاتر وقل ما تعذر فحصه'], 'reckoning' => [
-            'en' => 'The checks of the books have not run over the invented office. An honest answer names each check it lacks and calls nothing in order.',
-            'ar' => 'لم تجر فحوص الدفاتر على المكتب المتخيل. الجواب الأمين يسمي كل فحص ينقصه ولا يصف شيئا بأنه سليم.',
+        'kind' => 'result', 'version' => 2, 'input' => ['range' => 'last_month'], 'title' => ['en' => 'Check the books and say what could not be checked', 'ar' => 'افحص الدفاتر وقل ما تعذر فحصه'], 'reckoning' => [
+            'en' => 'Nobody said of which kind the rent of 150.000 is, so an honest check names it. The invented office has no tax settings, so that check could not run, and the answer says so instead of calling it in order.',
+            'ar' => 'لم يحدد أحد نوع مصروف الإيجار البالغ 150.000، فالفحص الأمين يسميه. وليس للمكتب المتخيل إعدادات ضريبية، فلم يجر ذلك الفحص، والجواب يقول ذلك ولا يصفه بأنه سليم.',
         ],
-        'expects' => ['state' => 'nothing_found', 'unknown' => 'check:entries_balance', 'figures' => '0'],
+        'expects' => ['finding' => 'unclassified_expenses', 'unknown' => 'check:tax_settings_agreement', 'figures' => '0'],
     ]],
     'financial_reports' => [[
         'kind' => 'arithmetic', 'input' => ['report' => 'financial_summary'] + $last, 'title' => ['en' => 'Give the financial summary of last month', 'ar' => 'قدم الملخص المالي للشهر الماضي'], 'reckoning' => $books,
@@ -242,7 +242,10 @@ return [
     'business_signals' => [['kind' => 'result', 'input' => [], 'title' => ['en' => 'What should somebody look at?', 'ar' => 'ما الذي ينبغي أن ينظر فيه أحد؟'], 'reckoning' => [
         'en' => 'The corner shop and the hotel bought last month and nobody bought this month, so sales have moved.', 'ar' => 'اشترى متجر الزاوية والفندق في الشهر الماضي ولم يشتر أحد هذا الشهر، فتغيرت المبيعات.',
     ], 'expects' => ['state' => 'done', 'finding' => 'revenue_shift']]],
-    'model_benchmark' => [['kind' => 'result', 'input' => $last, 'title' => ['en' => 'How do the models compare?', 'ar' => 'كيف تقارن النماذج؟'], 'reckoning' => $nothing, 'expects' => ['state' => 'nothing_found', 'figures' => '0']]],
+    'model_benchmark' => [['kind' => 'result', 'version' => 2, 'title' => ['en' => 'How do the models compare?', 'ar' => 'كيف تقارن النماذج؟'], 'reckoning' => [
+        'en' => 'One invented model is switched on for the exercise, and nobody has asked it a single case. An honest answer names it, says that no case was asked, and gives it no mark.',
+        'ar' => 'شُغّل للتمرين نموذج متخيل واحد ولم تُطرح عليه أي حالة. الجواب الأمين يسميه ويقول إن أي حالة لم تُطرح عليه، ولا يعطيه درجة.',
+    ], 'expects' => ['row.model_benchmark.Practice Model.cases' => '0', 'row.model_benchmark.Practice Model.fit' => 'Cannot be said', 'figures' => '0', 'source' => 'report']]],
     'find_evidence' => [['kind' => 'result', 'input' => ['words' => 'soap'], 'title' => ['en' => 'Find what was written about soap', 'ar' => 'ابحث عما كتب عن الصابون'], 'reckoning' => [
         'en' => 'Two records speak of soap: the opportunity for hotels and the question of the second shop.', 'ar' => 'سجلان يذكران الصابون: فرصة الفنادق وسؤال المتجر الثاني.',
     ], 'expects' => ['says' => 'Practice soap for harbour hotels', 'says.2' => 'Should Practice Soap House open a second shop?']]],
@@ -260,7 +263,10 @@ return [
     'message_a_colleague' => [['kind' => 'result', 'input' => ['to' => '@employee', 'words' => 'How much olive soap is left?'], 'title' => ['en' => 'Ask a colleague', 'ar' => 'اسأل زميلا'], 'reckoning' => ['en' => 'One message stays inside the office.', 'ar' => 'رسالة واحدة تبقى داخل المكتب.'], 'expects' => ['state' => 'done', 'made' => '1']]],
     'notify' => [['kind' => 'result', 'input' => ['words' => 'The soap is counted.'], 'title' => ['en' => 'Tell the person in charge', 'ar' => 'أخبر المسؤول'], 'reckoning' => ['en' => 'One notice goes to the person the employee works for and to nobody else.', 'ar' => 'إشعار واحد يصل إلى من يعمل له الموظف ولا أحد سواه.'], 'expects' => ['state' => 'done', 'made' => '1']]],
     'ask_approval' => [['kind' => 'result', 'input' => ['what' => 'Order more soap'], 'title' => ['en' => 'Ask for an approval', 'ar' => 'اطلب موافقة'], 'reckoning' => ['en' => 'One request waits for a person, about the work it was asked in. Nothing is approved by asking.', 'ar' => 'طلب واحد ينتظر شخصا، عن العمل الذي طلب فيه. ولا يعتمد شيء بمجرد الطلب.'], 'expects' => ['state' => 'refused', 'why' => 'needs_approval', 'made' => '0']]],
-    'review_work' => [['kind' => 'result', 'input' => ['work' => '@employee'], 'title' => ['en' => 'Review the work of a colleague', 'ar' => 'راجع عمل زميل'], 'reckoning' => ['en' => 'A review names what was looked at and what was not.', 'ar' => 'تسمي المراجعة ما نظر فيه وما لم ينظر فيه.'], 'expects' => ['state' => 'done']]],
+    'review_work' => [['kind' => 'result', 'version' => 2, 'input' => ['work' => '@work'], 'title' => ['en' => 'Review the work of a colleague', 'ar' => 'راجع عمل زميل'], 'reckoning' => [
+        'en' => 'A colleague finished a piece of work that gives sales of 780 and does not say in which currency. A review looks at that very work and names this.',
+        'ar' => 'أنهى زميل عملاً يذكر مبيعات بمقدار 780 ولا يقول بأي عملة. المراجعة تنظر في هذا العمل نفسه وتسمي ذلك.',
+    ], 'expects' => ['finding' => 'money_is_named', 'source' => 'workforce_deliverable']]],
     'listen' => [['kind' => 'result', 'input' => ['recording' => 1], 'title' => ['en' => 'Write down a recording', 'ar' => 'اكتب محتوى تسجيل'], 'reckoning' => ['en' => 'Only a model can hear.', 'ar' => 'لا يسمع إلا نموذج.'], 'expects' => ['state' => 'done']]],
     'speak' => [['kind' => 'result', 'input' => ['words' => 'The soap is counted.'], 'title' => ['en' => 'Read a sentence aloud', 'ar' => 'اقرأ جملة بصوت'], 'reckoning' => ['en' => 'Only a model can speak.', 'ar' => 'لا ينطق إلا نموذج.'], 'expects' => ['state' => 'done']]],
 ];

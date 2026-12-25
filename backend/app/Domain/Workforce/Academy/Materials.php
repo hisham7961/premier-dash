@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Models\WorkforceKnowledge;
 use App\Models\WorkforceMaterial;
 use App\Models\WorkforceOffice;
+use Carbon\CarbonImmutable;
 use Closure;
 
 /**
@@ -40,7 +41,7 @@ final readonly class Materials
         [$whose, $problems] = $this->shelf->whose($says);
         $before = isset($says['replaces']) ? WorkforceMaterial::query()->find($says['replaces']) : null;
         $this->shelf->may($by, $office) || $problems = ['not_permitted'];
-        isset($says['replaces']) && $before?->state !== WorkforceMaterial::APPROVED && $problems[] = 'nothing_to_replace';
+        isset($says['replaces']) && ($before === null || ! self::mayBeReplaced((int) $before->id)) && $problems[] = 'nothing_to_replace';
         $paper === null && trim((string) $text) === '' && $problems[] = 'a_paper_or_its_words';
 
         if ($problems !== []) {
@@ -108,7 +109,7 @@ final readonly class Materials
     }
 
     /**
-     * From this day on it is taught. The paper it takes the place of ends the day before.
+     * From this day on it is taught. The paper it takes the place of ends the day before, and is taught until then.
      *
      * @return list<string>
      */
@@ -123,14 +124,17 @@ final readonly class Materials
                 return ['ends_before_it_begins'];
             }
 
+            if ($row->replaces_id !== null && ! self::mayBeReplaced((int) $row->replaces_id)) {
+                return ['nothing_to_replace'];
+            }
+
             $office = WorkforceOffice::query()->findOrFail($row->office_id);
             $short = trim((string) $inShort);
             // Of a role there is no place in the memory, so what is meant for one is remembered for the office and says for whom.
             [$layer, $visibility] = $row->department_id !== null ? [WorkforceKnowledge::OF_THE_WORK, 'department'] : ($row->deployment_id !== null ? [WorkforceKnowledge::OF_AN_EMPLOYEE, 'close'] : [WorkforceKnowledge::OF_THE_COMPANY, 'office']);
             // It holds before it is remembered: nothing is remembered of a source that does not.
             $row->fill(['state' => WorkforceMaterial::APPROVED, 'effective_from' => $from, 'until' => $until, 'approved_by' => $by->id, 'approved_at' => now()])->save();
-            $before = $row->replaces_id === null ? null : WorkforceMaterial::query()->whateverItNeeds()->where('state', WorkforceMaterial::APPROVED)->find($row->replaces_id);
-            $before === null || $this->isOver($before, 'replaced', $by)->save();
+            $this->makeRoom($row, $from, $this->day->of($office), $by);
             // The paper is found by its own words. Remembered is what somebody put shorter, and not twice where it says just that.
             [$kept, $problems] = $short === '' ? [null, []] : $this->keeper->remember(ActingFor::person($by, $office), new ToKeep(
                 kind: in_array($row->kind, ['procedure', 'policy', 'standard'], true) ? 'instruction' : 'fact', about: $row->title, text: $short,
@@ -153,9 +157,54 @@ final readonly class Materials
             }
 
             $this->isOver($row, $why, $by);
+            $row->effective_from !== null && $row->effective_from->toDateString() > $this->day->of(WorkforceOffice::query()->findOrFail($row->office_id)) && self::giveBack($row);
 
             return [];
         });
+    }
+
+    /** Whether it is in use and nothing else was agreed to that takes its place. Held for this transaction where there is one. */
+    private static function mayBeReplaced(int $id): bool
+    {
+        return WorkforceMaterial::query()->whateverItNeeds()->lockForUpdate()->find($id)?->state === WorkforceMaterial::APPROVED
+            && ! WorkforceMaterial::query()->whateverItNeeds()->where('replaces_id', $id)->where('state', WorkforceMaterial::APPROVED)->exists();
+    }
+
+    /** The version before this one that is still agreed to. */
+    private static function before(WorkforceMaterial $one): ?WorkforceMaterial
+    {
+        for ($id = $one->replaces_id; $id !== null; $id = $its->replaces_id) {
+            $its = WorkforceMaterial::query()->whateverItNeeds()->lockForUpdate()->findOrFail($id);
+
+            if ($its->state === WorkforceMaterial::APPROVED) {
+                return $its;
+            }
+        }
+
+        return null;
+    }
+
+    /** The one in use ends the day before the next begins. One that would begin no earlier than the next never does. */
+    private function makeRoom(WorkforceMaterial $next, string $from, string $today, User $by): void
+    {
+        while (($former = self::before($next)) !== null && $former->effective_from?->toDateString() > $today && $former->effective_from?->toDateString() >= $from) {
+            self::giveBack($former);
+            $this->isOver($former, 'replaced', $by)->save();
+        }
+
+        if ($former !== null && $from <= $today) {
+            $this->isOver($former, 'replaced', $by)->save();
+        } elseif ($former !== null) {
+            $last = CarbonImmutable::parse($from)->subDay()->toDateString();
+            $next->fill(['former_until' => $former->until])->save();
+            $former->fill(['until' => min($former->until?->toDateString() ?? $last, $last)])->save();
+        }
+    }
+
+    /** One that never came to hold leaves the version before it as long as that was agreed to. */
+    private static function giveBack(WorkforceMaterial $one): void
+    {
+        self::before($one)?->fill(['until' => $one->former_until])->save();
     }
 
     /**

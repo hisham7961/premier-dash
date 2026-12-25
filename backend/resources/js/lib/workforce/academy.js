@@ -28,12 +28,8 @@ export function markOf(of, said) {
 
 export const isUnderWay = (trial) => ['asked', 'running'].includes(trial?.state.key);
 
-/** Where somebody stands by the last trial of all its exercises: `shown`, `partly` or `notYet`. */
-export function standsBy({ trial }) {
-    if (!trial || trial.state.key !== 'ended' || trial.ran_out) return 'notYet';
-
-    return trial.passed ? 'shown' : trial.covers.length > 0 ? 'partly' : 'notYet';
-}
+/** Where somebody stands by the test that counts for them, which need not be the last: `shown`, `partly` or `notYet`. */
+export const standsBy = ({ holds }) => (holds.passed ? 'shown' : holds.covers.length > 0 ? 'partly' : 'notYet');
 
 /** For whom a paper, an exercise or a curriculum is, in words; null where it is for everybody. */
 export const forWhom = ({ department, role, employee }, locale) => inLocale(department, 'name', locale) ?? role?.name[locale] ?? inLocale(employee, 'name', locale);

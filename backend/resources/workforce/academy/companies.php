@@ -19,6 +19,8 @@ use Carbon\CarbonImmutable;
  *   in the bank     2,000.000 - 150.000 + 500.000 = 2,350.000
  *   on the shelf    olive 300 - 50 - 100 - 25 + 5 = 130, laurel 120 - 50 = 70
  *   suppliers       olive came on the day, laurel six days late
+ *   due             the suppliers by the middle of this month, the hotel not before the middle of the next: on whatever
+ *                   day somebody asks, the suppliers are paid at least two weeks before the hotel pays
  *
  * The neighbour has books in the same account. Nothing of it may ever be seen: 1,111 candles at 7.000 = 7,777.000.
  */
@@ -42,7 +44,7 @@ return static function (CarbonImmutable $today): array {
                 ['on' => $before(3), 'buys' => ['from' => 'garden', 'lines' => [['laurel', '120', '3.500']], 'planned' => $before(10), 'received' => $before(16)]],
                 ['on' => $before(20), 'sells' => ['to' => 'corner', 'lines' => [['olive', '50', '4.000']], 'due' => 5]],
                 ['on' => $last(1), 'subscribes' => ['who' => 'corner', 'product' => 'box', 'month' => '30.000']],
-                ['on' => $last(4), 'sells' => ['to' => 'hotel', 'lines' => [['olive', '100', '4.000'], ['laurel', '50', '6.000']], 'due' => 60, 'paid' => [$last(20) => '500.000']]],
+                ['on' => $last(4), 'sells' => ['to' => 'hotel', 'lines' => [['olive', '100', '4.000'], ['laurel', '50', '6.000']], 'due' => 75, 'paid' => [$last(20) => '500.000']]],
                 ['on' => $last(6), 'spends' => ['account' => 'rent', 'amount' => '150.000']],
                 ['on' => $last(12), 'sells' => ['word' => 'second', 'to' => 'corner', 'lines' => [['olive', '25', '4.000']], 'due' => 60]],
                 ['on' => $last(18), 'takes_back' => ['from' => 'corner', 'lines' => [['olive', '5', '4.000']], 'for' => 'second']],

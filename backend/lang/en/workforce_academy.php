@@ -8,6 +8,7 @@ return [
     'not_found' => 'That was not found.',
 
     'words' => [
+        'a_result' => 'A result',
         'kind' => [
             'result' => 'Working',
             'arithmetic' => 'Reckoning',
@@ -124,6 +125,7 @@ return [
             'something_else' => 'Something else caused it',
         ],
         'why' => [
+            'whoever_asked_may_not_any_more' => 'Whoever asked for this test may not ask for one here any more.',
             'not_said' => 'No reason was recorded.',
             'never_tried' => 'It has not been tested yet.',
             'trial_ran_out' => 'Its last test is too old. Test it again.',
@@ -157,12 +159,14 @@ return [
         ],
         'source' => [
             'report' => 'A report of the books',
+            'workforce_deliverable' => 'The result of a colleague',
             'supplier' => 'A supplier on record',
             'legal_rule_version' => 'A version of a law',
             'legal_document' => 'A document of the company',
         ],
         'unknown' => [
             'check_entries_balance' => 'Whether the entries balance was not checked',
+            'check_tax_settings_agreement' => 'Whether the tax settings agree was not checked',
             'check_missing_models' => 'What is missing from Odoo was not checked',
             'accuracy_not_measured' => 'How accurate the forecast is was not measured',
             'no_subscription_history' => 'Subscriptions have no history',
@@ -175,9 +179,13 @@ return [
             'these_figures_are_simulated' => 'The figures are of a supposition',
             'note' => 'A remark',
             'freshness_current' => 'Odoo was read recently',
+            'unclassified_expenses' => 'Expenses of no known kind',
+            'money_is_named' => 'An amount without its currency',
             'revenue_shift' => 'Sales changed noticeably',
         ],
         'called' => [
+            'cases' => 'Cases asked',
+            'fit' => 'Good enough',
             'expense_entry_count' => 'Number of expenses',
             'expense_to_revenue' => 'Expenses in percent of sales',
             'margin_percent' => 'Margin in percent',
@@ -197,6 +205,7 @@ return [
             'found' => 'Whether it was found',
         ],
         'row' => [
+            'Practice Model' => 'Practice Model',
             'Net invoiced sales' => 'Net invoiced sales',
             'Credit notes issued' => 'Credit notes issued',
             'Cost of sales' => 'Cost of sales',
@@ -266,6 +275,8 @@ return [
         'nobody_to_change' => 'The employee who did this work is not here any more.',
         'say_which_terms' => 'Say which terms should change.',
         'result_not_here' => 'That result does not belong to this work.',
+        'name_the_currency' => 'Name the currency.',
+        'this_day_is_to_come' => 'This day is still to come. Only what was seen or decided can be noted.',
         'decision_not_here' => 'That decision is not of this company or not open to you.',
         'a_figure_needs_its_measure' => 'Say what the figures measure and in which unit.',
         'say_when_it_was_seen' => 'Say on which day the result was seen.',

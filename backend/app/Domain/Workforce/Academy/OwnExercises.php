@@ -65,6 +65,10 @@ final readonly class OwnExercises
                 return ['state_moved'];
             }
 
+            if ($row->replaces_id !== null && WorkforceExercise::query()->lockForUpdate()->find($row->replaces_id)?->state !== WorkforceExercise::APPROVED) {
+                return ['nothing_to_replace'];
+            }
+
             $row->fill(['state' => WorkforceExercise::APPROVED, 'approved_by' => $by->id, 'approved_at' => now()]);
             WorkforceExercise::query()->whereKey($row->replaces_id)->where('state', WorkforceExercise::APPROVED)->update(['state' => WorkforceExercise::ENDED, 'ended_by' => $by->id, 'ended_at' => now(), 'ended_why' => 'replaced']);
 
