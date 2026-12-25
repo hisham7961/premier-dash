@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Tools\Definitions\LegalContractDraftTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
@@ -16,6 +17,8 @@ use App\Domain\Legal\Documents\Contracts\ClauseWorded;
 use App\Domain\Legal\Documents\Contracts\WordsAClause;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\OfficerCycle;
+use App\Models\AiConversation;
+use App\Models\AiMessage;
 use App\Models\Approval;
 use App\Models\LegalContractText;
 use App\Models\LegalDocument;
@@ -109,6 +112,21 @@ final class ContractDraftingTest extends TestCase
         $this->on($template, 'versions', ['based_on_version' => 1, 'clauses' => $clauses])->assertOk()
             ->assertJsonPath('data.state', 'in_work')->assertJsonPath('data.version_in_use', 1);
         self::assertStringNotContainsString('Changed since', (string) json_encode($this->begin($template)->assertCreated()->json('data.clauses')));
+    }
+
+    #[Test]
+    public function a_draft_the_assistant_offered_is_begun_once(): void
+    {
+        $asked = ['kind' => 'draft', 'template_id' => $this->template()];
+        $conversation = AiConversation::query()->create(['user_id' => $this->writer->id, 'locale' => 'en', 'title' => 'A contract', 'company_ids' => [], 'connection_ids' => []]);
+        $answer = $conversation->messages()->create([
+            'role' => AiMessage::ASSISTANT, 'state' => AiMessage::ANSWERED, 'content' => 'It can be begun.', 'company_ids' => [], 'connection_ids' => [], 'created_at' => now(),
+            'blocks' => [Block::offer(['key' => 'legal_contract_draft', 'path' => '/legal/entities/'.$this->cedar->id.'/contract-texts', 'parameters' => $asked, 'can_make' => true])],
+        ]);
+
+        $first = $this->callAs($this->writer, 'POST', $this->texts(), $asked + ['offered_in' => $answer->id])->assertCreated()->json('data.id');
+        $this->callAs($this->writer, 'POST', $this->texts(), $asked + ['offered_in' => $answer->id])->assertOk()->assertExactJson(['data' => ['id' => $first, 'legal_entity_id' => $this->cedar->id]]);
+        self::assertSame(1, LegalContractText::query()->withoutGlobalScopes()->where('kind', 'draft')->count());
     }
 
     #[Test]
