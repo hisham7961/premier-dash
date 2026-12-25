@@ -149,7 +149,7 @@ trait SkillWorld
             'decision_draft' => ['question' => 'Should we open a shop?', 'kind' => 'investment', 'why' => 'It was asked for'],
             'find_evidence' => ['words' => 'soap'], 'read_scan' => ['document_id' => 1], 'report_file' => ['report' => 'sales_by_product'] + $days,
             'open_task' => ['title' => 'Count the soap'], 'schedule_work' => ['what' => 'Count the soap', 'every' => 'week'], 'message_a_colleague' => ['to' => 1, 'words' => 'Good morning'], 'notify' => ['words' => 'Good morning'],
-            'ask_approval' => ['what' => 'Order more soap'], 'review_work' => ['work' => 1], 'listen' => ['recording' => 1], 'speak' => ['words' => 'Good morning'],
+            'ask_for_a_meeting' => ['about' => 'Soap', 'why' => 'To choose a supplier'], 'ask_approval' => ['what' => 'Order more soap'], 'review_work' => ['work' => 1], 'listen' => ['recording' => 1], 'speak' => ['words' => 'Good morning'],
         ][$skill] ?? [];
     }
 }

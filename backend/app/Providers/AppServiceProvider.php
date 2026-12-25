@@ -20,6 +20,8 @@ use App\Domain\Ai\Attachments\Recognition\TextRecognition;
 use App\Domain\Ai\Attachments\Scanning\ClamAvScanner;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
+use App\Domain\Ai\Chat\Colleagues;
+use App\Domain\Ai\Chat\NoColleagues;
 use App\Domain\Ai\Tools\Definitions\AbcTool;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\AuditTool;
@@ -154,6 +156,7 @@ class AppServiceProvider extends ServiceProvider
         // One implementation, named by its interface so the conversation store can be exercised
         // without a gateway behind it.
         $this->app->bind(Answers::class, Answerer::class);
+        $this->app->bindIf(Colleagues::class, NoColleagues::class);
 
         // The readers that know how to get text out of a file, and nothing that knows how to
         // run what it read. A format with no reader here is refused at the type gate rather

@@ -31,7 +31,7 @@ final class ResultsController extends Controller
 {
     public function index(ResultsRequest $request, WorkforceOffice $office): JsonResponse
     {
-        [$page, $withheld] = ResultList::page($office, $request->validated());
+        [$page, $withheld] = ResultList::page($office, $request->validated(), $request->user());
         $closed = $this->closed(array_filter(array_map(static fn (WorkforceDeliverable $one): ?WorkforceOrder => $one->order, $page->items())), $request->user());
 
         return response()->json([
@@ -80,7 +80,8 @@ final class ResultsController extends Controller
     /** What is not there and what is not open to them are told in the same words. */
     private function found(WorkforceOffice $office, int $result, User $reader): ?WorkforceDeliverable
     {
-        $made = WorkforceDeliverable::query()->with([...ResultList::WITH, 'version', 'settledBy:id,name', 'settledByEmployee.employee'])->where('office_id', $office->id)->find($result);
+        $made = WorkforceDeliverable::query()->with([...ResultList::WITH, 'version', 'settledBy:id,name', 'settledByEmployee.employee'])->where('office_id', $office->id)
+            ->whereHas('order', static fn ($its) => $its->seenBy($reader))->find($result);
 
         return $made === null || $made->order === null || $this->closed([$made->order], $reader) !== [] ? null : $made;
     }

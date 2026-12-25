@@ -55,8 +55,8 @@ final class WorkforceOrderView
         $withTask = ['task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')];
         $order->loadMissing([...OrderList::WITH, ...$withTask, 'asker:id,name', 'askingEmployee.employee', 'behalf:id,name', 'responsible:id,name', 'reviewerPerson:id,name', 'reviewerEmployee.employee', 'version:id,number']);
         $isClosed = self::closed([$order], $reader) !== [];
-        $related = static fn ($query): array => self::lines($query->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get(), $reader);
-        $needs = $order->waitsFor()->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get();
+        $related = static fn ($query): array => self::lines($query->seenBy($reader)->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get(), $reader);
+        $needs = $order->waitsFor()->seenBy($reader)->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get();
         $of = $needs->mapWithKeys(static fn (WorkforceOrder $one): array => [(int) $one->id => $one->pivot->kind]);
         $seen = $order->deployment_id === null ? null : app(Runner::class)->seen($order);
 
@@ -210,8 +210,9 @@ final class WorkforceOrderView
      */
     public static function closed(iterable $orders, User $reader): array
     {
-        $older = collect($orders)->map(static fn (WorkforceOrder $order) => $order->task)->filter(static fn ($task): bool => $task !== null && $task->kind !== OrderWork::KIND);
+        // What a meeting gave is asked as well: it can be handed on by whoever may not open the meeting.
+        $asked = collect($orders)->filter(static fn (WorkforceOrder $order): bool => $order->task !== null && ($order->task->kind !== OrderWork::KIND || $order->meeting_id !== null))->map(static fn (WorkforceOrder $order) => $order->task);
 
-        return $older->isEmpty() ? [] : WorkIsAbout::to($reader)->closedAmong($older);
+        return $asked->isEmpty() ? [] : WorkIsAbout::to($reader)->closedAmong($asked);
     }
 }

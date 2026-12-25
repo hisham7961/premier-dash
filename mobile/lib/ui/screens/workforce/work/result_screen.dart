@@ -4,7 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -55,7 +55,7 @@ class _ResultScreenState extends State<ResultScreen> {
     filters: widget.filters,
     foot: FootBar(_foot),
     regions: (context, office) {
-      final work = WorkRepository(office.desk);
+      final work = OrdersRepository(office.desk);
 
       return [
         RecordSection(
@@ -75,7 +75,7 @@ class _ResultScreenState extends State<ResultScreen> {
     },
   );
 
-  List<Widget> _parts(BuildContext context, WorkRepository work, Json result) {
+  List<Widget> _parts(BuildContext context, OrdersRepository work, Json result) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => workSay(strings, 'result.$key', args);
     VoidCallback? tap(String? link) =>
@@ -113,7 +113,7 @@ class _ResultScreenState extends State<ResultScreen> {
     ];
   }
 
-  PageAct _file(BuildContext context, WorkRepository work, Json result) {
+  PageAct _file(BuildContext context, OrdersRepository work, Json result) {
     final strings = Strings.of(context);
     String t(String key) => workSay(strings, 'result.file.$key');
     final formats = [for (final one in listOf(result['formats'])) '$one'];

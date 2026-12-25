@@ -123,6 +123,8 @@ final class Engagement
         'workforce_waits',
         'workforce_trouble',
         'workforce_day',
+        'workforce_message',
+        'workforce_meeting',
         'daily_summary',
         'executive_brief',
         'strategy_incident',

@@ -94,6 +94,11 @@ final class HttpCompanyScopeTest extends TestCase
             'why' => 'The orders of the office of the address, for tasks already read under the scope of this reader. '
                 .'The task beside each is one of those again.',
         ],
+        'Controllers/Api/V1/Workforce/Talk/EmployeeTalkController.php::give' => [
+            'kind' => 'narrowed',
+            'why' => 'The piece of work this reader gave a moment ago in the office of the address, with the task beside it. '
+                .'Whether its words may be read is asked of `WorkIsAbout` afterwards.',
+        ],
         'Controllers/Api/V1/Workforce/Work/RunsController.php::order' => [
             'kind' => 'narrowed',
             'why' => 'The task beside an order of the office of the address, read for who has it. None of its words are told.',

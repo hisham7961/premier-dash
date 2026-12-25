@@ -17,8 +17,8 @@ Json byPages(Json answer, int page) {
   };
 }
 
-class WorkRepository {
-  const WorkRepository(this._desk);
+class OrdersRepository {
+  const OrdersRepository(this._desk);
 
   final WorkforceDesk _desk;
 
@@ -120,7 +120,7 @@ class MyWorkRepository {
       rowsOf(mapOf((await _mine.read('orders', {'most': most}))['data'])['groups']);
 
   /// The work of one of the reader's offices.
-  WorkRepository of(int office) => WorkRepository(WorkforceDesk.ofOffice(_mine.api, office));
+  OrdersRepository of(int office) => OrdersRepository(WorkforceDesk.ofOffice(_mine.api, office));
 
   Future<void> act(int office, int id, String act, Object? seen, [Json body = const {}]) =>
       of(office).act(id, act, seen, body);

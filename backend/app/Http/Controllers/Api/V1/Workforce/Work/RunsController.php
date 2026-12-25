@@ -88,6 +88,6 @@ final class RunsController extends Controller
 
     private function order(WorkforceOffice $office, int $order): WorkforceOrder
     {
-        return WorkforceOrder::query()->where('office_id', $office->id)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->findOrFail($order);
+        return WorkforceOrder::query()->seenBy(request()->user())->where('office_id', $office->id)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->findOrFail($order);
     }
 }

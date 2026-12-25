@@ -32,7 +32,7 @@ export default {
     },
     employee: {
         gone: 'هذا الموظف ليس هنا', goneBody: 'لا يعمل في هذا المكتب، أو أن رقمه مختلف.',
-        give: 'إسناد عمل', talk: 'محادثة', more: 'تغييرات أخرى', rename: 'تغيير الاسم أو المسمى', look: 'مظهره',
+        give: 'إسناد عمل', more: 'تغييرات أخرى', rename: 'تغيير الاسم أو المسمى', look: 'مظهره',
         act: { place: 'نقل', promotion: 'ترقية', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', active: 'إعادة إلى العمل', limited: 'إعادة بحدود', draft: 'إعادة كمسودة', transfer: 'إلى شركة أخرى', testing: 'تقديم للاختبار', in_review: 'تقديم للموافقة' },
         renameTitle: 'تغيير الاسم أو المسمى', renameBody: 'يظهر بهذا الاسم في كل صفحات المكتب.', nameField: 'الاسم', title: 'المسمى', reason: 'السبب', save: 'حفظ', saved: 'تم الحفظ',
         about: 'نبذة', department: 'القسم', manager: 'المدير', reviewer: 'المراجع', responsible: 'المسؤول عنه', role: 'الدور', days: 'مدة العمل', from: 'من {day}', until: 'حتى {day}', nextTurn: 'يعمل من تلقاء نفسه في', leads: 'يقود', manages: 'يدير', reviews: 'يراجع',
@@ -47,7 +47,7 @@ export default {
         memory: 'ما تعلّمه هنا', memoryNone: 'لم يتعلّم شيئاً هنا بعد.', memoryAll: 'كل ما يتذكره',
         performance: 'الأداء', performanceAll: 'الأداء بالتفصيل', performanceNone: 'لم يُراجع من عمله ما يكفي للحكم على أدائه.', unknown: 'غير معروف بعد',
         history: 'السجل', historyNone: 'لم يحدث شيء بعد.', earlier: 'الأقدم',
-        parts: 'أجزاء الصفحة', part: { now: 'الآن', terms: 'المهارات والحدود', learned: 'الذاكرة والأداء', history: 'السجل' },
+        parts: 'أجزاء الصفحة', part: { now: 'الآن', terms: 'المهارات والحدود', talk: 'محادثة', learned: 'الذاكرة والأداء', history: 'السجل' },
     },
     officer: {
         title: 'بصفته مسؤولاً', body: 'تفويضه وإيقافه والموافقات عليه في المركز الخاص به، وهذا ما يقوله ذلك المركز.',

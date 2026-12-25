@@ -4,7 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
@@ -37,7 +37,7 @@ const letsItGoOn = {'go_on', 'start', 'finish', 'close'};
 /// Whoever work can be given to now, as a choice.
 Future<List<Choice>> whomChoices(
   Strings strings,
-  WorkRepository work, {
+  OrdersRepository work, {
   bool Function(Json one)? among,
 }) async => whoChoices(strings, [
   for (final one in await work.whom())
@@ -48,7 +48,7 @@ Future<List<Choice>> whomChoices(
 /// was seen of it last: after a refusal because it had changed, that is how it stands now.
 List<(String, PageAct)> orderActs(
   Strings strings,
-  WorkRepository work,
+  OrdersRepository work,
   Json order, {
   required Object? Function() seen,
   required void Function(BuildContext page) addPart,

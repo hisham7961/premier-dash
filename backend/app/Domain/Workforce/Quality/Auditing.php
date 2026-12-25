@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Quality;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\Stage;
 use App\Jobs\Workforce\LookAsAReviewer;
+use App\Models\Scopes\OfficeNeedsScope;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
@@ -54,7 +55,8 @@ final readonly class Auditing
         // Each is gone over once. Forgotten, it begins with the days anew, and nothing is asked for twice.
         $place = 'workforce.quality.gone_over.'.$office->id;
         $since = max(CarbonImmutable::parse(Cache::get($place, '2000-01-01')), now()->subDays(self::DAYS)->toImmutable());
-        $finished = WorkforceDeliverable::query()->whateverItNeeds()->with(['deployment.department', 'deployment.responsible', 'deployment.version', 'deployment.office', 'deployment.employee', 'run.steps'])->where('office_id', $office->id)->where('state', WorkforceDeliverable::PASSED)->where('settled_at', '>=', $since)
+        // What a personal assistant makes is drawn for nobody and laid beside nothing.
+        $finished = WorkforceDeliverable::query()->whateverItNeeds()->with(['deployment.department', 'deployment.responsible', 'deployment.version', 'deployment.office', 'deployment.employee', 'run.steps'])->where('office_id', $office->id)->where('state', WorkforceDeliverable::PASSED)->where('settled_at', '>=', $since)->whereHas('order', static fn ($its) => $its->withoutGlobalScope(OfficeNeedsScope::class)->whereNull('private_to'))
             ->whereNotIn('id', WorkforceReview::query()->whateverItNeeds()->whereIn('kind', [WorkforceReview::SAMPLE, WorkforceReview::THIRD_LOOK])->select('deliverable_id'))->orderBy('settled_at')->orderBy('id')->limit(500)->get();
 
         foreach ($finished as $made) {

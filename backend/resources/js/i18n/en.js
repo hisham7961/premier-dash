@@ -14047,6 +14047,7 @@ export default {
         // A file an answer offers to make. The reader makes it, as a request of their own.
         offer: {
             kicker: 'Can be made for you',
+            asWork: 'Can be taken as work', given: 'Given as work', giveWork: 'Give this as work', openWork: 'Open the work',
             drafted: 'Made as a draft',
             period: 'For {from} to {to}',
             make: 'Make the file',
@@ -15437,6 +15438,26 @@ export default {
                     view: {
                         saved: 'View of an office kept',
                         deleted: 'Kept view of an office deleted',
+                    },
+                    message: {
+                        sent: 'A message sent',
+                    },
+                    meeting: {
+                        asked_for: 'A meeting asked for by an AI employee',
+                        called: 'A meeting called',
+                        agree: 'A meeting an AI employee asked for agreed to',
+                        decline: 'A meeting an AI employee asked for declined',
+                        open: 'A meeting begun',
+                        move: 'A meeting moved',
+                        invite: 'More invited to a meeting',
+                        end: 'A meeting ended',
+                        call_off: 'A meeting called off',
+                        confirm: 'Minutes of a meeting confirmed',
+                        decision_approved: 'A decision of a meeting approved',
+                        decision_refused: 'A decision of a meeting refused',
+                    },
+                    assistant: {
+                        allowed: 'What a personal assistant may read changed',
                     },
                     knowledge: {
                         proposed: 'Something proposed for the office to remember',

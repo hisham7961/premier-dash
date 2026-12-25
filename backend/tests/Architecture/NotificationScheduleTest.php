@@ -41,6 +41,9 @@ final class NotificationScheduleTest extends TestCase
         NotificationTypes::WORKFORCE_WAITS => 'premier:workforce-orders',
         NotificationTypes::WORKFORCE_TROUBLE => 'premier:workforce-orders',
         NotificationTypes::WORKFORCE_DAY => 'premier:workforce-turns',
+        // Told as somebody writes or calls a meeting, and by the look over the open ones when one went quiet.
+        NotificationTypes::WORKFORCE_MESSAGE => 'premier:workforce-talk',
+        NotificationTypes::WORKFORCE_MEETING => 'premier:workforce-talk',
     ];
 
     #[Test]

@@ -72,7 +72,7 @@ final readonly class OrderNotices
 
     private function tell(WorkforceOrder $order, Task $task, WorkforceOffice $office, string $type, string $what, ?int $to, ?User $by, string $mark, string $severity = 'info'): void
     {
-        if ($to === null || $to === (int) $by?->id || ($person = OfficesInReach::person($to, (int) $office->id)) === null || OfficesInReach::whyNot($person, (int) $office->id) !== null) {
+        if ($to === null || $to === (int) $by?->id || ($order->private_to !== null && $to !== $order->private_to) || ($person = OfficesInReach::person($to, (int) $office->id)) === null || OfficesInReach::whyNot($person, (int) $office->id) !== null) {
             return;
         }
 

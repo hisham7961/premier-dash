@@ -149,7 +149,7 @@ final readonly class OrderBoard
             // What is due or was heard of is asked by nobody: it is done for this person, who did not give it.
             $giver = $draft->cameFrom === null ? $by->actor() : Actor::platform();
             $order = new WorkforceOrder([
-                'office_id' => $office->id, 'project_id' => $draft->project, 'parent_id' => $draft->parent?->id, 'depth' => $draft->parent === null ? 0 : $draft->parent->depth + 1,
+                'office_id' => $office->id, 'project_id' => $draft->project, 'meeting_id' => $draft->meeting ?? $draft->parent?->meeting_id, 'private_to' => $to?->employee?->isPersonal() === true ? $by->user->id : null, 'parent_id' => $draft->parent?->id, 'depth' => $draft->parent === null ? 0 : $draft->parent->depth + 1,
                 'kind' => $draft->kind, 'asked_by_user_id' => $draft->cameFrom === null ? $asks?->id : null, 'asked_by_deployment_id' => $by->deployment?->id, 'on_behalf_of' => $by->user->id,
                 'department_id' => $draft->department ?? $to?->employee?->department_id, 'deployment_id' => $to?->employee?->id, 'version_id' => $to?->employee?->version_id,
                 'purpose' => trim($draft->purpose), 'skill_key' => $draft->skill, 'playbook_key' => $draft->playbook, 'input' => $draft->input, 'expects' => $draft->expects, 'sources' => $draft->sources,

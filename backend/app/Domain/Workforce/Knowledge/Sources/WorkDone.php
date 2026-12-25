@@ -39,7 +39,7 @@ final readonly class WorkDone implements Source
     public function stands(SourceAsk $ask, array $ids): array
     {
         // Work that is not finished stands as well: an item may say what was learned on the way.
-        return WorkforceOrder::query()->with('task')->whereKey(array_map(intval(...), $ids))->get()
+        return WorkforceOrder::query()->seenBy($ask->acting->user)->with('task')->whereKey(array_map(intval(...), $ids))->get()
             ->mapWithKeys(static fn (WorkforceOrder $one): array => [(string) $one->id => new AtSource(AtSource::markOf((int) $one->id), $one->task?->title, null, $one->stage_at?->toDateString(), $one->needs)])->all();
     }
 
@@ -52,7 +52,7 @@ final readonly class WorkDone implements Source
     /** @return Collection<int, WorkforceOrder> */
     private function orders(SourceAsk $ask): Collection
     {
-        return WorkforceOrder::query()->with('task')->whereIn('stage', [Stage::Completed->value, Stage::Closed->value])
+        return WorkforceOrder::query()->seenBy($ask->acting->user)->with('task')->whereIn('stage', [Stage::Completed->value, Stage::Closed->value])
             ->when($ask->acting->deployment !== null, static fn ($its) => $its->where('deployment_id', $ask->acting->deployment->id))->orderByDesc('id')->limit(self::LATELY)->get();
     }
 }
