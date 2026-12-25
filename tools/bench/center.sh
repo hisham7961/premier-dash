@@ -9,6 +9,7 @@
 # takes as much disk as the two together and 4 GB for the records of the center.
 #
 # RUNS (3) requests for each question in each of the three passes, WHAT (center,business,legal) which of them.
+# INTO=docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md puts the tables into the document as well.
 # The database is reached the way libpq is told to: PGHOST, PGUSER, PGPASSWORD.
 set -euo pipefail
 
@@ -33,4 +34,4 @@ mkdir -p "$into"
 php "$here/tools/bench/strategy-records.php" --database="$of" --world="${of}_world" --companies=8 --breadth=4 --months=12 --items=12 --looks=26 \
     --username="$PGUSER" ${PGPASSWORD:+--password="$PGPASSWORD"} > "$into/records.txt"
 tail -1 "$into/records.txt"
-php "$here/tools/bench/beside-research.php" --database="$of" --folder="$into" --what="${WHAT:-center,business,legal}" --runs="${RUNS:-3}"
+php "$here/tools/bench/beside-research.php" --database="$of" --folder="$into" --what="${WHAT:-center,business,legal}" --runs="${RUNS:-3}" ${INTO:+--into="$INTO"}

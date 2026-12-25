@@ -278,7 +278,7 @@ One command takes every figure of section 1 again. It makes a copy of the databa
 this release, fills the first, asks, and drops both:
 
 ```bash
-tools/bench/center.sh premier_bench_all pd_demo storage/bench/center              # some two hours on four processors
+tools/bench/center.sh premier_bench_all pd_demo storage/bench/center              # an hour to two on four processors
 RUNS=1 WHAT=center tools/bench/center.sh premier_bench_all pd_demo /tmp/center    # the pages of the center alone
 ```
 
