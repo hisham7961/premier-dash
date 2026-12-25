@@ -183,6 +183,7 @@ test('on the table windows are lit as the share says: none for none, all for all
 });
 
 test('one to twelve offices stand on the table without touching', () => {
+    assert.deepEqual(settle(0, 1.6), [], 'who may open none sees the empty table');
     for (const aspect of SCREENS) for (let count = 1; count <= 12; count++) {
         const places = settle(count, aspect);
         assert.equal(places.length, count);

@@ -91,6 +91,36 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {(what: 'no_graphics'|'lost'|'back'|'files_missing') => void} [onTrouble]
  */
 
+/**
+ * What `openTable(canvas, options)` of `table.js` gives back: the buildings of a group as models on a table. The page gives
+ * only the offices that its reader may open; at most twelve are shown. It writes the names itself, at the spots.
+ *
+ * @typedef {{id: string, floors: number, character?: Character, lit?: number[]}} TableOffice   `lit`: for each floor from the ground up the share of its people who work now, 0 to 1. 0 is dark; whoever gives nothing gets a dark house
+ * @typedef {Object} Table
+ * @property {(offices: TableOffice[]) => void} setOffices      the whole list each time; a house that stays only changes its light
+ * @property {(light: 'light'|'dark') => void} setLight
+ * @property {(motion: 'full'|'calm'|'still') => void} setMotion
+ * @property {(quality: 'low'|'middle'|'high'|'auto') => void} setQuality
+ * @property {(id: string|null) => void} select                 lit from below
+ * @property {{home: () => void, zoomBy: (n: number) => void, turnBy: (degrees: number, tilt?: number) => void, goTo: (id: string) => void}} view
+ * @property {(clientX: number, clientY: number) => {kind: 'office', id: string}|null} pick
+ * @property {() => void} pause
+ * @property {() => void} resume
+ * @property {() => {draws: number, triangles: number, geometries: number, textures: number, offices: number}} stats
+ * @property {() => void} close
+ *
+ * @typedef {Object} TableOptions
+ * @property {TableOffice[]} [offices]
+ * @property {'light'|'dark'} [light]
+ * @property {'full'|'calm'|'still'} [motion]
+ * @property {'low'|'middle'|'high'|'auto'} [quality]
+ * @property {(pick: {kind: 'office', id: string}|null) => void} [onPick]    also by Enter, after the arrows have gone from house to house
+ * @property {(pick: {kind: 'office', id: string}|null) => void} [onHover]
+ * @property {(spots: Spot[]) => void} [onSpots]                 the middle of the front edge of each board
+ * @property {() => void} [onReady]
+ * @property {(what: 'no_graphics'|'lost'|'back') => void} [onTrouble]
+ */
+
 const has = (value) => value !== undefined && value !== null;
 
 /** What is wrong with a list of figures, in words for the one who builds. Seats come from `readPlan(layout).seats`. */

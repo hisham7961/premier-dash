@@ -36,6 +36,16 @@ Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (
 - Mouse: drag moves, right button or shift turns, wheel goes nearer to where it points. Fingers: one moves, two go nearer, turn and move. Keys on the canvas: arrows move, with shift turn and tilt, `+` `-` nearer and further, `0` or Home the whole, Page Up and Down the floors. `moveBy` goes as it is seen, `follow` ends when somebody moves the picture.
 - Shapes and pictures are made by `tools/office/space/` (`build.py`, `materials.py`); what was taken from others stands in `resources/office/NOTICES.md`.
 
+**stage/tower** — `createTower({scene, surfaces, rooms, furniture, paper, sign, colours, invalidate})`: the house seen from the street with everybody in it, the way in and out, and (`table.js`) the houses of a group on a table. Reckoned altogether: it loads no picture and no model. `stage/index.js` fetches it when somebody first goes to the building.
+
+- `view.goTo({building: true})` goes out, `view.goTo({floor})`, `{room}` or `{figure}` from there goes in, 1.9 seconds each way and the same back; `still` is there at once. From a whole floor the Home key goes out; outside Page Up and Down go from floor to floor, Enter goes in. `options.start.building` begins there, `onPlace` tells where one is.
+- One number leads the whole way (`passage(p)` of `path.js`, 0 the street, 1 the floor): the front of the floor sinks, what is above it rises out of the picture, the eye goes over, the page closes under the floor.
+- Nothing is built twice. All floors are drawn with their own rooms, furniture and people. `stack.js` teaches the materials of `surfaces.js` to find the map of the floor a point lies on; the places in the shader where it takes hold are `HOOKS`, and `tower.test.mjs` watches over them.
+- Light is told, never guessed: a room is bright by `work(seat)` and `meeting(room)`, half bright while somebody is in it, quiet otherwise. The lantern on the roof burns only while a meeting is held in a room below it.
+- What tells one office from another: height, `character` (stone, wood, accent) and the name on the wall. What is not said comes from the seed of the id. No other word is drawn.
+- Files: `house.js` (measures), `shapes.js` and `garden.js` (triangles), `look.js` (one shader for all of it, sky and street), `life.js` (what is lit), `dots.js` (signs over the heads), `sign.js` (the name), `trial.js` (invented houses of any height for tests and pictures: `look.mjs house=9`, `table=5`).
+- Bounds: five floors with 60 people on the middle quality at most 300 draws and 700,000 triangles.
+
 **cast** — `createCast({quality, invalidate})`: the people. Loading, dress, movements and how one goes over into the next, head, eyes, hands, face, mouth, levels of detail.
 
 | | |

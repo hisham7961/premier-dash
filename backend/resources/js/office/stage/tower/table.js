@@ -32,6 +32,7 @@ export function litBays(count, part, seed) {
 
 /** Where so many models stand, as large as the picture allows: `[{x, z}]`, row by row from the back, side by side rather than one behind the other. */
 export function settle(count, aspect) {
+    if (count < 1) return [];
     const [w, d] = [BOARD.x2 - BOARD.x1 + BETWEEN, BOARD.z2 - BOARD.z1 + BETWEEN];
     let best = null;
     for (let columns = 1; columns <= count; columns++) {
@@ -203,7 +204,7 @@ export function openTable(canvas, options = {}) {
         }));
         last = rests ? 0 : time;
         if (!rests) invalidate();
-        if (!ready && models.length) { ready = true; options.onReady?.(); }
+        if (!ready) { ready = true; options.onReady?.(); }
     }
 
     const ray = new Raycaster();
