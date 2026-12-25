@@ -5,8 +5,8 @@ a stop of everything. Requests live in `approvals`, the one table every center u
 
 | What | Tables |
 |---|---|
-| A rule of an office: for a department or all, an act and a class of data or either, forbidden or only with a yes. It is never rewritten: the next one for the same ends it | `workforce_policies` |
-| Permissions and acts an employee holds beside its terms until a day, for all its work or one piece of it, with who asked, who gave them and why | `workforce_grants` |
+| A rule of an office: for a department or all, a brand (`brand_id`) or all, an activity or all, an act and a class of data or either, forbidden or only with a yes. It is never rewritten: the next one for the same ends it | `workforce_policies` |
+| Permissions and acts an employee holds beside its terms until a day, with the kinds of data (`fields`, none named means all) an answer read with them may give, for all its work or one piece of it, with who asked, who gave them and why | `workforce_grants` |
 | What rests: an office, a department, an employee, a piece of work with all cut from it, a schedule, the money of an office, or everything; pause or stop; asked for, come to rest, lifted | `workforce_holds` |
 
 A level never adds a right: it says what an employee may begin. A permission that was lent is asked for again at each

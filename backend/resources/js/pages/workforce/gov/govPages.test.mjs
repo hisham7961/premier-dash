@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { byLevel, whyNotOf } from '../../../lib/workforce/gov.js';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, holdOf, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
+import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, policyOf, holdOf, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
 
 /** Added with these pages; the list of addresses is written once for the whole center. */
 const NEW = /^\/workforce\/offices\/\d+\/(probe|emergency\/targets).*$/;
@@ -132,6 +132,24 @@ test('a rule is set with what the server offers, and ended with a reason', async
     await page.fill('Reason', 'It is over.');
     await page.click('End the rule');
     assert.deepEqual(sent(page)[1], ['POST', 'offices/21/governance/policies/1/end', { why: 'It is over.' }]);
+    page.close();
+});
+
+test('a rule and a loan say for which brand, activity and data they hold, and a brand that is not open is not named', async () => {
+    const about = governance({
+        policies: [policyOf(1, 'open_task', 'forbid', { brand: { id: 6, name: 'Invented Care', name_ar: null }, activity: { key: 'retail', name: 'Retail', name_ar: 'التجزئة' } }), policyOf(2, 'make_report', 'forbid', { brand: { id: 7, name: null, name_ar: null } })],
+        grants: [grantOf(2, 'in_force', { fields: [{ key: 'numbers', name: 'Quantities and shares', name_ar: 'الكميات والنسب' }] })],
+    });
+    const page = await open('/workforce/governance', { '/governance': about, 'POST /governance/policies': { data: {} } });
+    says(page, /Brand: .?Invented Care/, /Activity: Retail/, /A brand that is not open to you/, /Only this data: Quantities and shares/);
+    await page.click('Add a rule');
+    await page.fill('What it is about', 'open_task');
+    await page.fill('What holds', 'approve');
+    await page.fill('Brand', '6');
+    await page.fill('Reason', 'A yes comes first.');
+    await page.click('Add the rule');
+    const [[, , { brand, activity }]] = sent(page);
+    assert.deepEqual([brand, activity], [6, undefined]);
     page.close();
 });
 
