@@ -14,6 +14,7 @@ import { useAuthStore } from './stores/auth.js';
 import { useFilterStore } from './stores/filters.js';
 import { IN_NO_TABLE } from './lib/pages.js';
 import { strategyRoutes } from './lib/strategy/center.js';
+import { workforceRoutes } from './lib/workforce/center.js';
 import { engagementFor, entityNamed, wayIn } from './lib/outsider.js';
 
 export const routes = [
@@ -697,6 +698,8 @@ export const routes = [
 
     /* The Strategic Intelligence Center. Its pages are listed by the pieces they belong to, in `lib/strategy/pages`. */
     { path: '/strategy', component: () => import('./pages/strategy/StrategyCenter.vue'), children: strategyRoutes() },
+    /* The AI Workforce Center, listed in the same way in `lib/workforce/pages`. */
+    { path: '/workforce', component: () => import('./pages/workforce/WorkforceCenter.vue'), children: workforceRoutes() },
 
     /*
      * Where the guard sends a reader who may not open a page. Not the not-found page: a page

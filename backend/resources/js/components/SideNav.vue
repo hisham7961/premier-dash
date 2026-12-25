@@ -1,6 +1,7 @@
 <script>
 import { wayIntoTheCenter } from '../lib/legalModules.js';
 import { wayIntoStrategy } from '../lib/strategy/center.js';
+import { wayIntoWorkforce } from '../lib/workforce/center.js';
 
 /*
  * What the main menu holds, group by group. Whose a page is, the server says.
@@ -47,6 +48,13 @@ export const menuOf = (t, terminology, waiting = null) => [
         key: 'groupStrategy',
         items: [
             { to: '/strategy', label: t('nav.strategy'), icon: 'strategy' },
+        ],
+    },
+    {
+        // And one for who works on all of it: the employees that are not people, and the people beside them.
+        key: 'groupWorkforce',
+        items: [
+            { to: '/workforce', label: t('nav.workforce'), icon: 'workforce' },
         ],
     },
     {
@@ -119,7 +127,7 @@ export const menuOf = (t, terminology, waiting = null) => [
 ];
 
 /** A centre is one entry for whoever may open any page of it, and leads to the first of those that is theirs. */
-const WAYS_IN = { '/legal': wayIntoTheCenter, '/strategy': wayIntoStrategy };
+const WAYS_IN = { '/legal': wayIntoTheCenter, '/strategy': wayIntoStrategy, '/workforce': wayIntoWorkforce };
 
 /**
  * Where an entry leads for this reader, or null where it is not theirs. `opens` is `useOpenable`'s.
@@ -135,6 +143,7 @@ export const leadsTo = ({ to }, opens, isFromOutside = false) => {
 <script setup>
 /* The navigation. A page that is not this reader's is simply absent from it. */
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useTerminologyStore } from '../stores/terminology.js';
@@ -162,9 +171,13 @@ const opens = useOpenable();
 /** An adviser is told of what waits in the notices of this menu, and finds the rest in the center's own. */
 const addressOf = (item) => leadsTo(item, opens, auth.isFromOutside);
 
+/** A centre is marked on every page of it, also for a reader whose way in is not its first page. */
+const route = useRoute();
+const isWithin = ({ home }) => home in WAYS_IN && (route?.path === home || route?.path.startsWith(`${home}/`));
+
 const visibleGroups = computed(() =>
     groups.value
-        .map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, to: addressOf(item) })).filter(({ to }) => to !== null) }))
+        .map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, home: item.to, to: addressOf(item) })).filter(({ to }) => to !== null) }))
         .filter((group) => group.items.length > 0),
 );
 </script>
@@ -186,6 +199,7 @@ const visibleGroups = computed(() =>
                     :key="item.to"
                     :to="item.to"
                     class="nav__item"
+                    :class="{ 'nav__item--active': isWithin(item) }"
                     :exact-active-class="item.exact ? 'nav__item--active' : ''"
                     :active-class="item.exact ? '' : 'nav__item--active'"
                     @click="ui.toggleNav(false)"

@@ -11,8 +11,9 @@ import { readPlan } from './plan.js';
 export function openOffice(canvas, options = {}) {
     const stage = createStage(canvas, options);
     const cast = createCast({ quality: options.quality ?? 'auto', invalidate: stage.invalidate });
-    const motion = createMotion({ stage, cast, motion: options.motion ?? 'full', onReady: options.onReady, onLoading: options.onLoading });
+    const motion = createMotion({ stage, cast, motion: options.motion ?? 'full', onLoading: options.onLoading, onReady() { stage.ready().then(() => { if (open) { stage.invalidate(); options.onReady?.(); } }); } });
     let world = null;
+    let open = true;
     let figures = [];
 
     const tellSpots = () => {
@@ -25,21 +26,12 @@ export function openOffice(canvas, options = {}) {
     const offFrame = stage.onFrame((dt) => motion.update(dt));
     const offDrawn = stage.onDrawn(tellSpots);
 
-    const at = (event) => stage.pick(event.clientX, event.clientY);
-    const down = { x: 0, y: 0 };
-    const press = (event) => { down.x = event.clientX; down.y = event.clientY; };
-    const release = (event) => { if (Math.hypot(event.clientX - down.x, event.clientY - down.y) < 6) options.onPick?.(at(event)); };
-    const hover = (event) => { if (event.pointerType === 'mouse' && !event.buttons) options.onHover?.(at(event)); };
-    canvas.addEventListener('pointerdown', press);
-    canvas.addEventListener('pointerup', release);
-    canvas.addEventListener('pointermove', hover);
-
     return {
         setLayout(layout) { world = readPlan(layout); stage.setWorld(world); motion.setWorld(world); if (figures.length) motion.setFigures(figures); },
         setFigures(list) { figures = list; if (world) motion.setFigures(list); },
         setGatherings: motion.setGatherings,
         setLight: stage.setLight,
-        setMotion: motion.setMotion,
+        setMotion(how) { stage.setMotion(how); motion.setMotion(how); },
         setQuality(quality) { stage.setQuality(quality); cast.setQuality(quality); },
         setVoice: motion.setVoice,
         view: {
@@ -48,13 +40,15 @@ export function openOffice(canvas, options = {}) {
             follow(id) { stage.view.follow(id ? () => motion.places().get(id) : null); },
         },
         select(id) { stage.select(id); motion.select(id); },
+        stage, // for the look tool and the tests of this folder only
         pause: stage.pause,
         resume: stage.resume,
-        stats: () => ({ ...stage.stats(), ...cast.stats(), ...motion.stats(), figures: motion.places().size }),
+        stats() {
+            const [rooms, people] = [stage.stats(), cast.stats()];
+            return { ...rooms, ...people, ...motion.stats(), bytes: rooms.bytes + (people.bytes ?? 0), figures: motion.places().size };
+        },
         close() {
-            canvas.removeEventListener('pointerdown', press);
-            canvas.removeEventListener('pointerup', release);
-            canvas.removeEventListener('pointermove', hover);
+            open = false;
             offFrame(); offDrawn(); motion.close(); cast.close(); stage.close();
         },
     };
