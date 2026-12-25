@@ -135,6 +135,7 @@ return [
     ],
     // What stands in the way of the work itself is said as the board of work says it.
     'problems' => [
+        'not_yours_to_do' => 'This is for whoever asked for it, answers for it or may begin plans here.',
         'not_permitted' => 'You may not do this in this office.',
         'say_what_you_want' => 'Say in a few words what you want.',
         'only_outside_the_house' => 'Everything asked for happens outside the company, and nobody here does that. Ask for a draft or a review instead.',

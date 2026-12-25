@@ -153,7 +153,7 @@ return [
     'keeping_subscribers' => [
         'name' => ['Keeping subscribers', 'الاحتفاظ بالمشتركين'], 'for' => ['Who may leave, what was seen before others left, and what it costs', 'من قد يغادر وما ظهر قبل مغادرة غيره وكم يكلف'],
         'words' => ['subscriber', 'subscription', 'churn', 'retention', 'renewal', 'مشترك', 'المشتركين', 'اشتراك', 'الاشتراكات', 'تجديد الاشتراك', 'الاحتفاظ'],
-        'decides' => 'person', 'period' => 'last_90_days', 'fits' => ['services', 'saas', 'software', 'hosting', 'mobile_apps', 'digital_services'],
+        'decides' => 'person', 'period' => 'last_90_days', 'fits' => ['saas', 'services', 'software'],
         'result' => ['Who may be lost and what can be done for them inside the house', 'من قد نخسره وما يمكن فعله له داخلياً'],
         'steps' => [
             'won_and_lost' => [['What was won, renewed and lost', 'ما كُسب وما جُدد وما فُقد'], 'subscription_analyst', 'subscription_review'],

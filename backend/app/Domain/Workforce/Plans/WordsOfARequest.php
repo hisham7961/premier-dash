@@ -122,7 +122,10 @@ final class WordsOfARequest
         $lead = preg_match('/^\s*(?:(?:a|an|the|of|our|for|with|about|من|عن)\s+)*/u', $part, $before) === 1 ? strlen($before[0]) : 0;
         $said = trim($this->folded->cut($from + $lead, max(0, strlen($part) - $lead)), " \t-\"'«»");
 
-        return mb_strlen($said) < 3 ? null : mb_substr($said, 0, 160);
+        // `a new brand` says that it is a launch, and not of what.
+        $left = array_reduce($words, static fn (string $of, string $one): string => str_replace(mb_strtolower(Folded::text($one)), '', $of), mb_strtolower(Folded::text($said)));
+
+        return mb_strlen(trim($left)) < 3 ? null : mb_substr($said, 0, 160);
     }
 
     /** @return array<string, string>|null `range`, or `from` and `to` */

@@ -135,6 +135,7 @@ return [
     ],
     // What stands in the way of the work itself is said as the board of work says it.
     'problems' => [
+        'not_yours_to_do' => 'هذا لمن طلبه أو يتولى مسؤوليته أو يحق له بدء الخطط هنا.',
         'not_permitted' => 'لا يُسمح لك بذلك في هذا المكتب.',
         'say_what_you_want' => 'اذكر بكلمات قليلة ما تريده.',
         'only_outside_the_house' => 'كل ما طُلب يحدث خارج الشركة، ولا أحد هنا يقوم به. اطلب مسودة أو مراجعة بدلاً من ذلك.',

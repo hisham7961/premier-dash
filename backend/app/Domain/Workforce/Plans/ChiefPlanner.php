@@ -160,7 +160,7 @@ final readonly class ChiefPlanner implements Planner
             $method = Methods::all()[$one['method'] ?? ''] ?? null;
             $title = trim((string) ($one['title'] ?? ''));
             $steps[] = new PlanStep(
-                (string) ($one['key'] ?? $one['method'] ?? ''), $title === '' ? ($method->names ?? ['en' => '', 'ar' => '']) : ['en' => $title, 'ar' => $title], null, $one['with'] ?? [], $one['after'] ?? [], role: $one['role'] ?? $method->roles[0] ?? null,
+                (string) ($one['key'] ?? $one['method'] ?? ''), $title === '' ? ($method->names ?? array_fill_keys(['en', 'ar'], (string) ($one['key'] ?? ''))) : ['en' => $title, 'ar' => $title], null, $one['with'] ?? [], $one['after'] ?? [], role: $one['role'] ?? $method->roles[0] ?? null,
                 risk: $one['risk'] ?? 'routine', method: $one['method'] ?? null, mayBeMissing: ($one['may_be_missing'] ?? true) === true,
             );
         }
