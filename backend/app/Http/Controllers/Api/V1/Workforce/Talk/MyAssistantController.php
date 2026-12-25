@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Workforce\Talk;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Workforce\Orders\OrderList;
@@ -60,7 +59,7 @@ final class MyAssistantController extends Controller
         return response()->json(['data' => [
             'assistant' => $assistant === null ? null : Who::employee($assistant), 'may_ask_for_one' => $assistant === null,
             'is_ready' => $assistant?->isSetToWork() === true, 'context' => $assistant?->isSetToWork() === true ? ['kind' => AskedAbout::ASSISTANT, 'id' => (string) $assistant->id] : null,
-            'offered' => $assistant === null ? [] : array_map(static fn (array $one): array => $one + ['name' => Permissions::catalogue()[$one['permission']][1], 'name_ar' => Permissions::catalogue()[$one['permission']][2]], AssistantDesk::offered($assistant, $person)), 'allowed_at' => $assistant?->person_allowed_at?->toIso8601ZuluString(),
+            'offered' => $assistant === null ? [] : AssistantDesk::ticks($assistant, $person), 'allowed_at' => $assistant?->person_allowed_at?->toIso8601ZuluString(),
             // What it can and cannot do in words, as it stands today.
             'speaks_freely' => AiGateway::enabled() && AiGateway::probePassed(), 'limits' => [TalkWords::say('assistant.approves_nothing'), TalkWords::say('assistant.writes_to_nobody'), TalkWords::say('assistant.is_yours'), TalkWords::say('assistant.no_voice')],
             'waits' => $waits, 'messages' => $this->messages->counts($office, $person),

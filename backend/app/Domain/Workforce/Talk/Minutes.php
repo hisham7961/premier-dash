@@ -19,14 +19,17 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class Minutes
 {
-    /** @return array<string, mixed> as this reader may read them */
-    public static function of(M $meeting, User $reader): array
+    /**
+     * @param  list<string>  $may  what the reader may do in the meeting, as `MeetingRights` says
+     * @return array<string, mixed> as this reader may read them
+     */
+    public static function of(M $meeting, User $reader, array $may = []): array
     {
         $parts = Part::query()->where('meeting_id', $meeting->id)->with(['user:id,name', 'deployment.employee', 'deployment.department', 'order' => static fn ($order) => $order->whateverItNeeds()])->orderBy('id')->get();
         $items = Item::query()->where('meeting_id', $meeting->id)->with(['byPerson:id,name', 'byEmployee.employee', 'toPerson:id,name', 'toEmployee.employee', 'decidedBy:id,name', 'order' => static fn ($order) => $order->whateverItNeeds()])->orderBy('id')->get();
         $came = WhatCameOut::of([...$parts->pluck('order_id')->filter()->map(intval(...))->all(), ...$items->pluck('order_id')->filter()->map(intval(...))->all()], $reader);
         $references = app(WhatItPointsTo::class);
-        $of = static fn (string $kind): array => array_values(array_map(static fn (Item $one): array => self::item($one, $reader, $references), $items->where('kind', $kind)->all()));
+        $of = static fn (string $kind): array => array_values(array_map(static fn (Item $one): array => self::item($one, $reader, $references, $may), $items->where('kind', $kind)->all()));
 
         return [
             'people' => $parts->whereNotNull('user_id')->map(static fn (Part $one): array => [
@@ -94,15 +97,37 @@ final readonly class Minutes
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
     }
 
-    /** @return array<string, mixed> */
-    private static function item(Item $one, User $reader, WhatItPointsTo $references): array
+    /**
+     * @param  list<string>  $may
+     * @return array<string, mixed>
+     */
+    private static function item(Item $one, User $reader, WhatItPointsTo $references, array $may): array
     {
         return [
             'id' => (int) $one->id, 'words' => $one->words, 'words_are_gone' => $one->words_gone_at !== null, 'by' => Who::person($one->byPerson) ?? Who::employee($one->byEmployee), 'at' => $one->created_at?->toIso8601ZuluString(),
             'state' => $one->state, 'answers' => $one->answers_id, 'refs' => $references->shown($one->refs, $reader), 'seen' => $one->lock_version,
             'belongs_to' => $one->belongs_to, 'decided_at_page' => self::PAGES[$one->belongs_to] ?? null, 'decided_by' => $one->decidedBy?->name, 'decided_at' => $one->decided_at?->toIso8601ZuluString(), 'note' => $one->note,
             'to' => Who::person($one->toPerson) ?? Who::employee($one->toEmployee), 'due_on' => $one->due_on?->toDateString(), 'order' => self::order($one->order),
+            'may' => self::may($one, $reader, $may),
         ];
+    }
+
+    /**
+     * What this reader may do with one point as it stands now. The desk asks again.
+     *
+     * @param  list<string>  $may
+     * @return list<string>
+     */
+    private static function may(Item $one, User $reader, array $may): array
+    {
+        $isOpen = $one->state === 'proposed' && $one->words !== null;
+
+        return array_keys(array_filter([
+            'decide' => $isOpen && $one->kind === 'decision' && $one->belongs_to === 'here' && in_array('decide', $may, true),
+            'give' => $isOpen && $one->kind === 'action' && in_array('give', $may, true),
+            'answer' => $one->kind === 'question' && $one->state === 'open' && in_array('write', $may, true),
+            'take_back' => $one->by_user_id === (int) $reader->id && in_array($one->state, ['noted', 'open', 'proposed'], true) && in_array('write', $may, true),
+        ]));
     }
 
     /** Where a decision that is not of the office is decided. */

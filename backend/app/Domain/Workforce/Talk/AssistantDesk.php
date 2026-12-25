@@ -6,10 +6,12 @@ namespace App\Domain\Workforce\Talk;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Staff\EmployeeDraft;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
@@ -69,6 +71,25 @@ final readonly class AssistantDesk
 
         return array_map(static fn (string $one): array => ['permission' => $one, 'allowed' => in_array($one, $assistant->person_allows ?? [], true)],
             array_values(array_filter(array_diff($terms, WorkforceDeployment::TO_BE_SPOKEN_WITH), static fn (string $one): bool => $person->actsAsOwner() || in_array($one, $held, true))));
+    }
+
+    /**
+     * What each tick means: what it lets somebody read, which skills of the role stand on it, and how many pieces of
+     * open work are cancelled when it is taken away.
+     *
+     * @return list<array{permission: string, allowed: bool, name: string, name_ar: string, says: string, says_ar: string, opens: list<array{en: string, ar: string}>, open_work: int}>
+     */
+    public static function ticks(WorkforceDeployment $assistant, User $person): array
+    {
+        $catalogue = Permissions::catalogue();
+        $skills = array_filter(array_map(static fn (array $its): ?SkillDefinition => app(SkillCatalogue::class)->get($its['key'])?->definition(), ($assistant->version ?? $assistant->versions->sortByDesc('number')->first())->terms['skills'] ?? []));
+        $open = WorkforceOrder::query()->whateverItNeeds()->where(['office_id' => $assistant->office_id, 'deployment_id' => $assistant->id])->whereNotIn('stage', Stage::settled())->pluck('needs');
+
+        return array_map(static fn (array $one): array => $one + [
+            'name' => $catalogue[$one['permission']][1], 'name_ar' => $catalogue[$one['permission']][2], 'says' => $catalogue[$one['permission']][4], 'says_ar' => $catalogue[$one['permission']][5],
+            'opens' => array_values(array_map(static fn (SkillDefinition $its): array => $its->names, array_filter($skills, static fn (SkillDefinition $its): bool => in_array($one['permission'], $its->permissions, true)))),
+            'open_work' => $open->filter(static fn (?array $needs): bool => in_array($one['permission'], $needs ?? [], true))->count(),
+        ], self::offered($assistant, $person));
     }
 
     /**

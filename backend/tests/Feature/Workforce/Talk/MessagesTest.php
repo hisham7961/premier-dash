@@ -164,6 +164,19 @@ final class MessagesTest extends TestCase
     }
 
     #[Test]
+    public function mentions_stand_in_a_box_of_their_own_and_the_answer_says_who_may_ask_for_work(): void
+    {
+        [$named, $asked] = [$this->colleague(), $this->colleague()];
+        $order = $this->given($this->layla);
+        $sent = $this->written($this->insider, 'Please look', ['about' => ['order', (int) $order->id], 'to' => Assignee::person($asked), 'mentions' => [(int) $named->id]]);
+        $url = "/api/v1/workforce/offices/{$this->oursOffice->id}/messages?box=mentions";
+
+        $this->callAs($named, 'GET', $url)->assertOk()->assertJsonPath('data.0.id', $sent->id)->assertJsonPath('data.0.in_your_inbox.why', 'mention')->assertJsonPath('meta.may', ['write']);
+        $this->callAs($asked, 'GET', $url)->assertOk()->assertJsonPath('data', []);
+        $this->callAs($this->insider, 'GET', $url)->assertOk()->assertJsonPath('data', [])->assertJsonPath('meta.may', ['write', 'request']);
+    }
+
+    #[Test]
     public function the_address_takes_what_is_written_and_nothing_else(): void
     {
         $order = $this->given($this->layla);

@@ -231,6 +231,34 @@ final class MeetingsTest extends TestCase
     }
 
     #[Test]
+    public function every_point_says_what_its_reader_may_do_and_minutes_that_changed_can_be_confirmed_again(): void
+    {
+        $order = $this->given($this->layla, ['title' => 'Compare gloves']);
+        $meeting = $this->meet(['people' => [(int) $this->second->id], 'about' => ['order', (int) $order->id]]);
+        $this->does($this->second, $meeting, 'join', false);
+        $question = $this->lay($this->second, $meeting, 'question', 'Which one is cheaper?');
+        $here = $this->lay($this->second, $meeting, 'decision', 'Buy from the second supplier');
+        $this->lay($this->second, $meeting, 'decision', 'Open a branch', ['belongs_to' => 'legal']);
+        $url = "/api/v1/workforce/offices/{$this->oursOffice->id}/meetings/{$meeting->id}";
+        $may = static fn (array $told): array => array_map(static fn (string $kind): array => array_column($told['minutes'][$kind], 'may'), ['questions', 'decisions']);
+
+        self::assertSame([[['answer', 'take_back']], [['take_back'], ['take_back']]], $may($this->callAs($this->second, 'GET', $url)->json('data')));
+        $led = $this->callAs($this->insider, 'GET', $url)->assertJsonPath('data.about.title', 'Compare gloves')->assertJsonPath('data.about.kind', 'order')->json('data');
+        // Whoever leads it has not joined: they decide, and they answer nothing.
+        self::assertSame([[[]], [['decide'], []]], $may($led));
+
+        $this->lay($this->second, $meeting, 'said', 'The second one.', ['answers' => (int) $question->id]);
+        $this->callAs($this->insider, 'POST', "$url/end")->assertOk();
+        $digest = $this->callAs($this->insider, 'GET', $url)->json('data.minutes.digest');
+        $this->callAs($this->insider, 'POST', "$url/confirm", ['digest' => $digest])->assertOk()->assertJsonPath('data.minutes.confirmed.still', true);
+        self::assertNotContains('confirm', $this->callAs($this->insider, 'GET', $url)->json('data.may'));
+
+        $changed = $this->callAs($this->insider, 'POST', "$url/items/{$here->id}/decide", ['yes' => true, 'seen' => 1])->assertOk()->assertJsonPath('data.minutes.confirmed.still', false)->json('data');
+        self::assertContains('confirm', $changed['may']);
+        $this->callAs($this->insider, 'POST', "$url/confirm", ['digest' => $changed['minutes']['digest']])->assertOk()->assertJsonPath('data.minutes.confirmed.still', true);
+    }
+
+    #[Test]
     public function a_result_laid_before_it_is_what_the_employees_work_with(): void
     {
         $done = $this->take($this->given($this->layla, ['title' => 'Margin of gloves']));
