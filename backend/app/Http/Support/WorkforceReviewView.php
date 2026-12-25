@@ -10,6 +10,8 @@ use App\Domain\Workforce\Orders\WhyItStands;
 use App\Domain\Workforce\Quality\CheckList;
 use App\Domain\Workforce\Quality\Contradictions;
 use App\Domain\Workforce\Quality\Inspection;
+use App\Domain\Workforce\Quality\Issues;
+use App\Domain\Workforce\Quality\Severity;
 use App\Domain\Workforce\Quality\WhoMayReview;
 use App\Domain\Workforce\Who;
 use App\Domain\Workforce\Work\WorkResult;
@@ -60,6 +62,7 @@ final class WorkforceReviewView
             'may' => array_keys(array_filter(['give' => $isOpen, 'set_aside' => $isOpen && $review->kind === WorkforceReview::DUE && $mayPutAside !== [] && OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_GOVERN, $office)])),
             'why_not' => $review->state === WorkforceReview::WAITING ? Refusal::sentences($why, 'workforce_quality') : [],
             'verdicts' => self::named('verdicts', WorkforceReview::VERDICTS[$review->kind]),
+            'choices' => ['issues' => self::named('issues', Issues::ALL), 'severities' => self::named('severities', array_column(Severity::cases(), 'value'))],
             'result' => self::result($made, $reader),
             'beside' => $beside === null ? null : self::result($beside, $reader) + ['made_by' => Who::employee($beside->deployment), 'order' => self::orderOf((int) $beside->order_id, (int) $office->id, self::titles(collect([$beside->order_id])))],
             'beside_is_hidden' => $review->beside_id !== null && $beside === null,
@@ -91,6 +94,7 @@ final class WorkforceReviewView
                 'checks' => self::checks($checks->where('deliverable_id', $one->id)->sortByDesc('id')->unique('key')),
                 'reviews' => self::lines($reviews->where('deliverable_id', $one->id)),
             ])->all(),
+            'outcomes' => self::named('verdicts', WorkforceReview::VERDICTS[WorkforceReview::OUTCOME]),
             'may' => array_keys(array_filter([
                 'say_outcome' => $mayFollow && in_array($order->stage->value, ['completed', 'closed'], true) && $results->contains('state', WorkforceDeliverable::PASSED),
                 'ask_for_a_look' => OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_REVIEW, $office) && $results->contains('state', WorkforceDeliverable::PASSED),

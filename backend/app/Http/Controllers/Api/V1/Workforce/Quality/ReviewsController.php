@@ -49,7 +49,8 @@ final class ReviewsController extends Controller
             ->when($who !== null && $who !== 'me', static fn ($of) => $of->where($who[0] === 'd' ? 'reviewer_deployment_id' : 'reviewer_user_id', (int) substr((string) $who, 1)))
             ->orderByRaw("state = 'waiting' desc")->orderByDesc('id')->paginate((int) ($said['per_page'] ?? 25));
 
-        return response()->json(['data' => WorkforceReviewView::lines($page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage()]]);
+        return response()->json(['data' => WorkforceReviewView::lines($page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(),
+            'choices' => ['states' => WorkforceReviewView::named('states', [WorkforceReview::WAITING, WorkforceReview::GIVEN, WorkforceReview::WITHDRAWN]), 'kinds' => WorkforceReviewView::named('kinds', array_keys(WorkforceReview::VERDICTS)), 'verdicts' => WorkforceReviewView::named('verdicts', array_values(array_unique(array_merge(...array_values(WorkforceReview::VERDICTS)))))]]]);
     }
 
     public function show(Request $request, WorkforceOffice $office, int $review): JsonResponse

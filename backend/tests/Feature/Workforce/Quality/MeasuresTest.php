@@ -126,6 +126,7 @@ final class MeasuresTest extends TestCase
 
         $lawyer = $this->employ($this->oursOffice, [], ['template_key' => 'chief_auditor', 'template_version' => 1]);
         self::assertSame('another_role', $this->performance('with=d'.$lawyer->id)['beside']['why']['code']);
+        self::assertSame(['d'.$other->id], array_column($this->performance('')['others'], 'id'), 'only whoever has the same role is offered');
     }
 
     #[Test]

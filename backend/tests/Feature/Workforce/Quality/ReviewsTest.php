@@ -100,6 +100,7 @@ final class ReviewsTest extends TestCase
             $shown['result']['content'],
         );
         self::assertArrayHasKey('text_ar', $shown['result']['content']['answer'][0]);
+        self::assertSame(['note', 'minor', 'material', 'critical'], array_column($shown['choices']['severities'], 'code'));
         $this->give($this->insider, $review, 'accepted')->assertForbidden()->assertJsonPath('problems.0', 'asked_for_it_themselves');
 
         $reader = $this->reviewerOf($review);
@@ -178,7 +179,9 @@ final class ReviewsTest extends TestCase
         self::assertSame([$review->id], array_column($this->callAs($reader, 'GET', '/api/v1/workforce/mine/reviews')->assertOk()->json('data'), 'id'));
         self::assertSame([], $this->callAs($this->insider, 'GET', '/api/v1/workforce/mine/reviews')->json('data'));
         self::assertSame([$review->id], array_column($this->callAs($reader, 'GET', $this->at('quality/reviews?reviewer=me&state=waiting'))->json('data'), 'id'));
-        self::assertEquals(['total' => 1, 'page' => 1, 'per_page' => 1, 'last_page' => 1], $this->callAs($reader, 'GET', $this->at('quality/reviews?per_page=1'))->json('meta'));
+        $meta = $this->callAs($reader, 'GET', $this->at('quality/reviews?per_page=1'))->json('meta');
+        self::assertEquals(['total' => 1, 'page' => 1, 'per_page' => 1, 'last_page' => 1], array_diff_key($meta, ['choices' => true]));
+        self::assertSame(['waiting', 'given', 'withdrawn'], array_column($meta['choices']['states'], 'code'));
         $this->callAs($reader, 'GET', $this->at('quality'))->assertOk()->assertJsonPath('data.waiting.mine', 1)->assertJsonPath('data.needs_a_look.0.id', $review->id);
     }
 
