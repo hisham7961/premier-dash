@@ -50,9 +50,11 @@ final class WorkSetAside
     {
         return DB::transaction(static function () use ($to): int {
             // The person whose rights it is done with has it from here on. What was asked for beside it follows by
-            // itself once this release is back.
-            DB::statement('update tasks set assigned_to = coalesce((select coalesce(o.responsible_user_id, o.on_behalf_of) from workforce_orders o where o.task_id = tasks.id), tasks.assigned_by),
-                assigned_deployment_id = null, updated_at = now() where '.sprintf(self::WITH_AN_EMPLOYEE, self::UNKNOWN_TO[$to]));
+            // itself once this release is back. An employee hands work on in the name of nobody, and the release before
+            // asks who gave it: that is the same person.
+            $person = 'coalesce((select coalesce(o.responsible_user_id, o.on_behalf_of) from workforce_orders o where o.task_id = tasks.id), tasks.assigned_by)';
+            DB::statement("update tasks set assigned_to = {$person}, assigned_by = coalesce(assigned_by, {$person}), assigned_at = coalesce(assigned_at, now()),
+                assigned_deployment_id = null, updated_at = now() where ".sprintf(self::WITH_AN_EMPLOYEE, self::UNKNOWN_TO[$to]));
 
             return DB::affectingStatement('with gone as (delete from tasks where '.self::UNKNOWN_TO[$to].' returning tasks.*)
                 insert into '.self::TABLE.' (id, task, set_aside_at) select gone.id, to_jsonb(gone), now() from gone');

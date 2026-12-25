@@ -47,9 +47,9 @@ final readonly class BoardOfEmployees implements EmployeesOnTheBoard
         OrderBoard::holdTheWorkOf((int) $task->workforce_office_id);
     }
 
-    public function changed(Task $task, ?User $by): void
+    public function changed(Task $task, ?User $by): array
     {
-        app(OrderBoard::class)->follow($task, $by);
+        return app(OrderBoard::class)->follow($task, $by);
     }
 
     /** @return array<int, array{name: string, name_ar: string, title: string, title_ar: string}> */

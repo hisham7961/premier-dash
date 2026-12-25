@@ -36,14 +36,14 @@ final class OrderMoves
         'requested' => ['draft' => 'pe', 'planned' => 'pex', 'queued' => 'pex', 'waiting' => 'pex', 'needs_answer' => 'ex', 'needs_approval' => 'pex', 'blocked' => 'pex', 'paused' => 'p', 'closed' => 'p', 'cancelled' => 'pex'],
         'draft' => ['planned' => 'pex', 'queued' => 'p', 'waiting' => 'px', 'needs_approval' => 'pex', 'closed' => 'p', 'cancelled' => 'pex'],
         'planned' => ['draft' => 'p', 'queued' => 'pex', 'waiting' => 'pex', 'needs_answer' => 'pex', 'needs_approval' => 'pex', 'blocked' => 'pex', 'paused' => 'p', 'closed' => 'p', 'cancelled' => 'pex'],
-        'queued' => ['planned' => 'p', 'waiting' => 'pex', 'running' => 'pex', 'needs_answer' => 'ex', 'needs_approval' => 'ex', 'blocked' => 'pex', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'pex'],
-        'waiting' => ['planned' => 'p', 'queued' => 'pex', 'needs_answer' => 'ex', 'blocked' => 'pex', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'pex'],
-        'retry_scheduled' => ['planned' => 'p', 'queued' => 'px', 'blocked' => 'px', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'px'],
+        'queued' => ['planned' => 'p', 'waiting' => 'pex', 'running' => 'pex', 'needs_answer' => 'ex', 'needs_approval' => 'pex', 'blocked' => 'pex', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'pex'],
+        'waiting' => ['planned' => 'p', 'queued' => 'pex', 'needs_answer' => 'ex', 'needs_approval' => 'pex', 'blocked' => 'pex', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'pex'],
+        'retry_scheduled' => ['planned' => 'p', 'queued' => 'px', 'needs_approval' => 'px', 'blocked' => 'px', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'px'],
         'reopened' => ['planned' => 'p', 'queued' => 'px', 'waiting' => 'px', 'needs_approval' => 'px', 'blocked' => 'px', 'closed' => 'p', 'cancelled' => 'px'],
-        'running' => ['queued' => 'x', 'waiting' => 'ex', 'retry_scheduled' => 'x', 'in_review' => 'pex', 'stopping' => 'px', 'needs_answer' => 'pex', 'needs_approval' => 'ex', 'blocked' => 'pex', 'paused' => 'px', 'failed' => 'ex', 'completed' => 'pex', 'closed' => 'p', 'cancelled' => 'px'],
+        'running' => ['queued' => 'x', 'waiting' => 'ex', 'retry_scheduled' => 'x', 'in_review' => 'pex', 'stopping' => 'px', 'needs_answer' => 'pex', 'needs_approval' => 'pex', 'blocked' => 'pex', 'paused' => 'px', 'failed' => 'ex', 'completed' => 'pex', 'closed' => 'p', 'cancelled' => 'px'],
         'in_review' => ['queued' => 'pex', 'waiting' => 'px', 'running' => 'px', 'needs_answer' => 'pex', 'needs_approval' => 'pex', 'blocked' => 'pex', 'paused' => 'p', 'failed' => 'x', 'completed' => 'pex', 'closed' => 'p', 'cancelled' => 'px'],
-        'stopping' => ['queued' => 'x', 'waiting' => 'x', 'planned' => 'x', 'blocked' => 'x', 'paused' => 'x', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'x'],
-        'needs_answer' => ['planned' => 'p', 'queued' => 'pe', 'waiting' => 'pe', 'blocked' => 'px', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'pex'],
+        'stopping' => ['queued' => 'x', 'waiting' => 'x', 'planned' => 'x', 'needs_approval' => 'x', 'blocked' => 'x', 'paused' => 'x', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'x'],
+        'needs_answer' => ['planned' => 'p', 'queued' => 'pe', 'waiting' => 'pe', 'needs_approval' => 'pe', 'blocked' => 'px', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'pex'],
         'needs_approval' => ['planned' => 'p', 'queued' => 'px', 'waiting' => 'px', 'in_review' => 'px', 'blocked' => 'px', 'paused' => 'p', 'failed' => 'x', 'completed' => 'px', 'closed' => 'p', 'cancelled' => 'pex'],
         'blocked' => ['planned' => 'p', 'queued' => 'px', 'waiting' => 'px', 'needs_answer' => 'pe', 'needs_approval' => 'pex', 'paused' => 'p', 'failed' => 'x', 'closed' => 'p', 'cancelled' => 'px'],
         'paused' => ['planned' => 'p', 'queued' => 'p', 'waiting' => 'p', 'needs_answer' => 'p', 'needs_approval' => 'p', 'blocked' => 'x', 'closed' => 'p', 'cancelled' => 'px'],
@@ -82,7 +82,8 @@ final class OrderMoves
             default => [],
         };
 
-        return $awaits !== null && self::goesOn($to) ? [...$asks, $awaits] : $asks;
+        // Nobody finishes with their own hands what still waits for an approval.
+        return $awaits !== null && (self::goesOn($to) || ($to === S::Closed && $awaits === self::APPROVAL)) ? [...$asks, $awaits] : $asks;
     }
 
     /** Whether work goes on by it, for which nothing may be open. */

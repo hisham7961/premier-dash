@@ -398,17 +398,19 @@ final class TaskBoard
      */
     private function onTheRowAsItIs(Task $task, Closure $change, ?User $by = null): array
     {
-        return DB::transaction(static function () use ($task, $change, $by): array {
+        return DB::transaction(function () use ($task, $change, $by): array {
             self::aboutToChange($task);
             HeldRow::now($task);
-            $done = $change();
+            $done = [$task, []];
+            $refused = $this->together($task, static function () use ($task, $change, $by, &$done): array {
+                $done = $change();
 
-            // Whoever gave it to an employee hears of it here, whichever page it was changed on.
-            if ($done[1] === [] && $task->workforce_office_id !== null) {
-                self::employees()->changed($task, $by);
-            }
+                // Whoever gave it to an employee hears of it here, whichever page it was changed on, and may have a
+                // reason why it cannot be. Then nothing of the change stays.
+                return $done[1] === [] && $task->workforce_office_id !== null ? self::employees()->changed($task, $by) : [];
+            });
 
-            return $done;
+            return $refused === [] ? $done : [$task, $refused];
         });
     }
 

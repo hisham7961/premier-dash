@@ -11,6 +11,7 @@ use App\Domain\Workforce\Contracts\Runner;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderList;
 use App\Domain\Workforce\Orders\OrderRights;
+use App\Domain\Workforce\Orders\OrderStanding;
 use App\Domain\Workforce\Orders\OrderWork;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Who;
@@ -60,28 +61,24 @@ final class WorkforceOrderView
             ...self::line($order, $isClosed),
             'detail' => $isClosed ? null : $order->task?->detail,
             'kind' => $order->kind,
-            'purpose' => $isClosed ? null : $order->purpose, 'input' => (object) ($isClosed ? [] : $order->input), 'expects' => (object) $order->expects, 'sources' => $isClosed ? [] : $order->sources,
-            'expected_outcome' => $order->expected_outcome, 'look_on' => $order->look_on?->toDateString(),
+            'purpose' => $isClosed ? null : $order->purpose, 'input' => (object) ($isClosed ? [] : $order->input), 'expects' => (object) ($isClosed ? [] : $order->expects), 'sources' => $isClosed ? [] : $order->sources,
+            'expected_outcome' => $isClosed ? null : $order->expected_outcome, 'look_on' => $order->look_on?->toDateString(),
             'skill' => $order->skill_key, 'playbook' => $order->playbook_key, 'limits' => (object) $order->limits, 'attempts' => $order->attempts, 'version' => $order->version?->number,
             'asked_by' => Who::person($order->asker) ?? Who::employee($order->askingEmployee), 'on_behalf_of' => Who::person($order->behalf), 'responsible' => Who::person($order->responsible),
             'reviewer' => Who::person($order->reviewerPerson) ?? Who::employee($order->reviewerEmployee),
-            'came_from' => $order->came_from, 'about' => $order->about, 'needs_permissions' => $order->needs,
+            'came_from' => $order->came_from, 'about' => $isClosed ? null : $order->about, 'needs_permissions' => $order->needs,
             'parent' => $order->parent_id === null ? null : ($related(WorkforceOrder::query()->whereKey($order->parent_id))[0] ?? null),
             'children' => $related($order->children()->orderBy('id')),
             'needs' => array_map(static fn (array $one): array => [...$one, 'kind' => $of[$one['id']]], self::lines($needs, $reader)),
             'holds_up' => $related(WorkforceOrder::query()->whereIn('id', WorkforceOrderNeed::query()->where('needs_order_id', $order->id)->select('order_id'))->orderBy('id')),
-            'waits_for' => self::waitsFor($order),
+            'waits_for' => self::waitsFor($order, $isClosed),
             'run' => $seen === null ? null : [
                 'id' => $seen->run, 'state' => $seen->state, 'attempt' => $seen->attempt, 'step' => $seen->step, 'steps_done' => $seen->stepsDone, 'steps_known' => $seen->stepsKnown,
                 'heard_at' => $seen->heardAt?->format(DATE_ATOM), 'outcome' => $seen->outcome, 'why' => $seen->why,
             ],
             'links' => self::links($order, $isClosed),
-            'aims' => $isClosed ? [] : $order->aims()->with(['person:id,name', 'employee.employee'])->get()->map(static fn (WorkforceOrderAim $one): array => [
-                'number' => (int) $one->number, 'purpose' => $one->purpose, 'input' => (object) $one->input, 'expects' => (object) $one->expects, 'due' => $one->due_on?->toDateString(), 'why' => $one->why, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
-            ])->all(),
-            'said' => $isClosed ? [] : $order->notes()->with(['person:id,name', 'employee.employee'])->get()->map(static fn (WorkforceOrderNote $one): array => [
-                'id' => (int) $one->id, 'kind' => $one->kind, 'said' => $one->said, 'open' => $one->open, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
-            ])->all(),
+            'aims' => $isClosed ? [] : self::aims($order),
+            'said' => $isClosed ? [] : self::said($order),
             'trail' => self::trail($order),
             'may' => OrderRights::of($order, $reader, $office)->acts(),
         ];
@@ -117,20 +114,22 @@ final class WorkforceOrderView
     }
 
     /** @return array{what: string, asked: string|null, at: string|null}|null what has to happen before it goes on */
-    private static function waitsFor(WorkforceOrder $order): ?array
+    private static function waitsFor(WorkforceOrder $order, bool $isClosed): ?array
     {
         $what = match (true) {
+            $order->stage->isSettled() => null,
             $order->awaits !== null => $order->awaits,
+            $order->stage === Stage::Waiting && $order->stage_reason === OrderStanding::OFFICE_RESTS => 'office',
             $order->stage === Stage::Waiting => $order->stage_reason === OrderBoard::ITS_TURN ? 'turn' : 'work',
             $order->stage === Stage::RetryScheduled => 'moment',
-            $order->stage === Stage::InReview => 'review',
+            $order->stage === Stage::InReview => $order->stage_reason === OrderBoard::CONFIRMED_OUTSIDE ? 'decision' : 'review',
             in_array($order->stage, [Stage::Blocked, Stage::Paused, Stage::Failed], true) => 'decision',
             default => null,
         };
 
         return $what === null ? null : [
             'what' => $what,
-            'asked' => $what === 'answer' ? $order->notes()->where('kind', WorkforceOrderNote::QUESTION)->reorder()->orderByDesc('id')->value('said') : null,
+            'asked' => $what === 'answer' && ! $isClosed ? $order->notes()->where('kind', WorkforceOrderNote::QUESTION)->reorder()->orderByDesc('id')->value('said') : null,
             'at' => $order->retry_at?->toIso8601String(),
         ];
     }
@@ -141,6 +140,22 @@ final class WorkforceOrderView
         $task = $order->task;
 
         return $task === null || $task->kind === OrderWork::KIND || $isClosed ? [] : [['kind' => 'task', 'title' => $task->title, 'to' => RecordPage::ofWork($task)]];
+    }
+
+    /** @return list<array<string, mixed>> every aim it had, the first one first */
+    private static function aims(WorkforceOrder $order): array
+    {
+        return WorkforceOrderAim::query()->with(['person:id,name', 'employee.employee'])->where('order_id', $order->id)->orderBy('number')->get()->map(static fn (WorkforceOrderAim $one): array => [
+            'number' => (int) $one->number, 'purpose' => $one->purpose, 'input' => (object) $one->input, 'expects' => (object) $one->expects, 'due' => $one->due_on?->toDateString(), 'why' => $one->why, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
+        ])->all();
+    }
+
+    /** @return list<array<string, mixed>> what was asked, answered and handed on */
+    private static function said(WorkforceOrder $order): array
+    {
+        return WorkforceOrderNote::query()->with(['person:id,name', 'employee.employee'])->where('order_id', $order->id)->orderBy('id')->get()->map(static fn (WorkforceOrderNote $one): array => [
+            'id' => (int) $one->id, 'kind' => $one->kind, 'said' => $one->said, 'open' => $one->open, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
+        ])->all();
     }
 
     /** @return list<array<string, mixed>> the latest first */

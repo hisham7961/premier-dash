@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Orders;
 
+use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
@@ -21,6 +23,9 @@ final readonly class OrderStanding
 
     public const NOT_AT_WORK = 'the_employee_is_not_at_work';
 
+    /** Whoever has it with their own hands no longer reaches it. */
+    public const HOLDER_IS_GONE = 'the_person_who_has_it_is_gone';
+
     public const NOBODY_HAS_IT = 'nobody_has_it';
 
     public function __construct(private WorkforceSwitch $switch) {}
@@ -31,7 +36,8 @@ final readonly class OrderStanding
         return match (true) {
             OfficesInReach::person($order->on_behalf_of, (int) $office->id) === null => self::PERSON_IS_GONE,
             $order->deployment_id !== null && ! $this->isAtWork($order) => self::NOT_AT_WORK,
-            ! $this->switch->worksFor($office) => self::OFFICE_RESTS,
+            $order->deployment_id === null && $this->isWithSomebodyGone($order, $office) => self::HOLDER_IS_GONE,
+            $this->rests($office) => self::OFFICE_RESTS,
             default => null,
         };
     }
@@ -40,6 +46,29 @@ final readonly class OrderStanding
     public static function stops(string $why): bool
     {
         return $why !== self::OFFICE_RESTS;
+    }
+
+    public function rests(WorkforceOffice $office): bool
+    {
+        return ! $this->switch->worksFor($office);
+    }
+
+    /** Work of an older center stays with whoever that center lets have it, whether they reach the office or not. */
+    private function isWithSomebodyGone(WorkforceOrder $order, WorkforceOffice $office): bool
+    {
+        $task = Task::query()->withoutGlobalScopes()->find($order->task_id);
+
+        if ($task?->assigned_to === null) {
+            return false;
+        }
+
+        if ($task->kind === OrderWork::KIND) {
+            return self::person((int) $task->assigned_to, $office) === null;
+        }
+
+        $person = User::query()->where('is_active', true)->find($task->assigned_to);
+
+        return $person === null || TaskBoard::keepsFrom($task, $person) !== [];
     }
 
     private function isAtWork(WorkforceOrder $order): bool
