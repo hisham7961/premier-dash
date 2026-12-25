@@ -105,7 +105,7 @@ const words = computed(() => {
 </script>
 
 <template>
-  <section class="view" :aria-label="t('strategy.web.view.label')">
+  <section class="view" :class="{ 'view--named': options.length > 0 }":aria-label="t('strategy.web.view.label')">
     <UiField v-if="options.length > 0" class="view__company" :label="t('strategy.web.view.company')" :hint="hint" :for-id="companyId">
       <UiSelect :id="companyId" :model-value="isSeveral ? SEVERAL : store.company?.id ?? ''" :options="options" @update:model-value="choose" />
     </UiField>
@@ -158,17 +158,20 @@ const words = computed(() => {
 }
 .view__words { min-width: 0; overflow-wrap: anywhere; }
 .view__caret { flex: none; color: var(--text-muted); }
+@media (max-width: 599px) {
+    .view__company, .view__shown { flex-basis: 100%; max-width: none; }
+}
 /* Too narrow for all of it in one line, so the acts stand in a line of their own. */
 @media (max-width: 1259px) {
     .view__acts { flex-basis: 100%; margin-block-start: 0; }
 }
-/* On a phone the company has a line of its own only where the page can be narrowed: what a page is for
-   is to stand on the first screen, and not below three lines of what it is about. */
+/* On a phone the acts stand at the end of the line that names the company, and the page begins sooner. */
 @media (max-width: 599px) {
-    .view { align-items: flex-end; gap: 8px 10px; padding-block-start: 12px; }
-    .view__company, .view__shown { flex: 1 1 0; min-width: 160px; max-width: none; }
-    .view__company:has(+ .view__shown) { flex-basis: 100%; }
-    .view__acts { flex: 0 1 auto; gap: 8px; }
+    .view--named { position: relative; padding-block-start: 8px; }
+    .view--named .view__company :deep(.field__label) { display: flex; align-items: center; min-height: 34px; }
+    .view--named .view__company { gap: 2px; }
+    .view--named .view__acts { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; flex-basis: auto; gap: 0 4px; }
+    .view--named .view__acts :deep(.btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
 }
 @media (min-width: 900px) {
     .view { padding: 20px 32px 0; }

@@ -57,11 +57,14 @@ const { t, locale } = useI18n();
     background: var(--brand-50);
     border-radius: 999px;
 }
+/* On a phone the choices stand two by two, so that the list they narrow begins in the first screenful.
+   What is typed keeps the width, and so does whatever is no single choice. */
 @media (max-width: 480px) {
-    /* Two beside one another, so that the list begins on the first screen. Of an odd number the first
-       takes a line of its own, and so does each where the phone is too narrow for two. */
-    .filters__row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px 12px; }
-    .filters__row > :first-child { grid-column: auto; }
-    .filters__row > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+    .filters__row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+    .filters__row > :deep(*) { grid-column: 1 / -1; }
+    .filters__row > :deep(.field:has(select)) { grid-column: auto; }
+}
+@media (max-width: 340px) {
+    .filters__row { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
