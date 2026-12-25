@@ -8,7 +8,8 @@ import FactList from '../../legal/FactList.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { formatPercent } from '../../../lib/money.js';
+import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
@@ -18,9 +19,11 @@ const { t, locale } = useI18n();
 const word = (key) => t(`workforce.people.employee.${key}`);
 const read = useWorkforceResource((ask) => ask(`/performance/${props.one.id}`));
 const isThere = computed(() => !(read.state.value === 'forbidden' || read.error.value?.status === 404));
+/** Its share, or the counts where too little was counted to make one, or that it is not known. */
+const comesTo = ({ share, numerator: n, denominator: of }) => (share !== null && share !== undefined ? formatPercent(share, { decimals: 1 })
+    : of > 0 && n !== null ? t('workforce.people.mine.of', { n: formatNumber(n), of: formatNumber(of) }) : word('unknown'));
 const facts = computed(() => (read.data.value?.data.measures ?? []).map((one) => ({
-    key: one.key, label: inLocale(one, 'name', locale.value), sentence: true, note: inLocale(one.why, 'text', locale.value) ?? inLocale(one.why, 'name', locale.value),
-    value: one.value === null || one.value === undefined ? word('unknown') : formatNumber(one.value, { style: one.unit === 'share' ? 'percent' : 'decimal', maximumFractionDigits: 1 }),
+    key: one.key, label: inLocale(one, 'name', locale.value), value: comesTo(one), sentence: true, note: saidIn(one.why ?? one.state, locale.value),
 })));
 </script>
 

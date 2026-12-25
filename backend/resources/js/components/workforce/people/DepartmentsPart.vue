@@ -71,4 +71,6 @@ defineExpose({ change: (id) => { const one = rows.value.find((row) => row.id ===
 .departments__says { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .departments__acts { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .departments__closed { padding: 8px 16px; }
+/* The frame around it is gone on a phone, and so is the room it needed. */
+@media (max-width: 640px) { .departments li { padding-inline: 0; } }
 </style>

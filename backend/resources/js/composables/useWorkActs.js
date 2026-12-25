@@ -41,7 +41,7 @@ export function useWorkActs(after) {
             fields: [{ key: 'question', type: 'long', label: word('question'), required: true }], send: sends(order, '/ask-back'),
         }),
         answer: (order) => ({
-            title: word('answerTitle', titled(order)), body: inLocale(order, 'note', locale.value), action: word('answer'), said: word('answered'),
+            title: word('answerTitle', titled(order)), body: order.note, action: word('answer'), said: word('answered'),
             fields: [{ key: 'answer', type: 'long', label: word('answerField'), required: true }], send: sends(order, '/answer'),
         }),
         attach: (order) => ({

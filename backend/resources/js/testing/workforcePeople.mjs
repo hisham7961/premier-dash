@@ -72,10 +72,10 @@ export const mine = () => ({ data: { groups: [
 ] } });
 
 const told = (seq, type, facts, over = {}) => ({ seq, type, at: '2027-05-04T09:00:00+00:00', about: null, facts, who: { ...person(1) }, said: null, level: null, department: null, department_from: null, ...over });
-export const history = () => ({ data: [told(9, 'deployment.promoted', { from: 1, to: 2 }, { said: 'Its work was right for a quarter.' }), told(4, 'deployment.stage', { from: 'testing', to: 'active' })], meta: { more: true } });
+export const history = () => ({ data: [told(9, 'deployment.placed', {}, { said: 'Its work was right for a quarter.' }), told(4, 'deployment.stage', { from: 'testing', to: 'active' })], meta: { more: true } });
 export const officer = () => ({ data: { officer: 'legal', companies: [{
-    company: { id: 7, name: 'Rosalie Trading', name_ar: 'روزالي للتجارة' }, why: null, to: '/legal/entities/7/officer', state: 'works', mandate: { given_by: 'Lina Haddad', since: '2027-03-01', until: null, next_at: '2027-07-10T04:00:00+00:00', may: [] },
-    pause: null, waiting: 1, runs: [{ id: 5, at: '2027-07-07T04:00:00+00:00', state: 'finished', name: null, name_ar: null, to: '/legal/entities/7/officer?run=5' }],
+    company: { id: 7, name: 'Rosalie Trading', name_ar: 'روزالي للتجارة' }, why: null, to: '/legal/officer?entity=7', state: 'rests_until_due', mandate: { given_by: 'Lina Haddad', since: '2027-03-01', until: null, next_at: '2027-07-10T04:00:00+00:00', may: [] },
+    pause: null, waiting: 1, runs: [{ id: 5, at: '2027-07-07T04:00:00+00:00', state: 'finished', name: null, name_ar: null, to: '/legal/officer/runs/5' }],
 }] } });
 
 const page = (data, more = {}) => ({ data, meta: { total: data.length, current_page: 1, per_page: 25, last_page: 1, ...more } });
@@ -85,7 +85,11 @@ export const peopleAnswers = () => ({
     [`${O}/employees`]: page(EMPLOYEE_ROWS),
     [`${O}/deployments/13`]: whole(), [`${O}/deployments/15`]: whole(15, { officer: 'legal' }),
     [`${O}/deployments/13/history`]: history(), [`${O}/deployments/15/officer`]: officer(),
-    [`${O}/deployments/13/moves`]: { data: { can: true, why: [], changes: [] } },
+    [`${O}/deployments/13/moves`]: { data: { can: true, why: [], details: [], open_orders: 2, needs: { held: true, approval: true, handover: false }, changes: [{ what: 'level', from: 2, to: 3 }, { what: 'department', from: { id: 1, name: 'Finance', name_ar: 'المالية' }, to: { id: 2, name: 'Purchasing', name_ar: 'المشتريات' } }] } },
+    [`${O}/performance/13`]: { data: { measures: [
+        { key: 'accepted', name: 'Results accepted', name_ar: 'نتائج مقبولة', share: '92.5', numerator: 37, denominator: 40, state: { code: 'counted', en: 'Counted', ar: 'محسوب' }, why: null },
+        { key: 'sources', name: 'Sources that held', name_ar: 'مصادر ثبتت', share: null, numerator: 2, denominator: 3, state: { code: 'few', en: 'Too few', ar: 'قليل' }, why: { en: 'Too few were checked.', ar: 'ما فُحص قليل.' } },
+    ] } },
     [`${O}/orders`]: page([order(31), order(33, { stage: 'running', steps_done: 2, steps_known: 5 })]),
     [`${O}/results`]: page([{ id: 8, title: 'Week of the bank', is_closed_to_you: false, state: 'accepted', state_text: { text: 'Accepted', text_ar: 'مقبولة' }, first_line: { text: 'Three items are open.', text_ar: 'ثلاثة بنود معلقة.' }, who: employee(13), at: '2027-07-06T08:00:00+00:00', to: '/workforce/results/8' }]),
     [`${O}/knowledge`]: page([]),

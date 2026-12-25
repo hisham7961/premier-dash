@@ -9,7 +9,7 @@ import { useWorkforceApi } from './useWorkforceView.js';
 import { useWorkforceStore } from '../stores/workforce.js';
 
 /** What is met most first. An approval and the tests of a version are on the page of its terms. */
-const MOVES = ['promotion', 'place', 'active', 'limited', 'draft', 'suspended', 'transfer', 'retired'];
+const MOVES = ['promotion', 'place', 'active', 'limited', 'draft', 'suspended', 'transfer', 'rename', 'retired'];
 
 /** @param {import('vue').Ref<object|null>} one as `GET deployments/{d}` tells it */
 export function useStaffActs(one, after) {
@@ -30,7 +30,7 @@ export function useStaffActs(one, after) {
         const may = one.value?.may ?? [];
         const own = one.value ? offered(may) : {};
 
-        return [...MOVES.filter((act) => own[act] ?? may.includes(act)), ...(may.includes('rename') ? ['rename'] : [])];
+        return MOVES.filter((act) => own[act] ?? may.includes(act));
     });
 
     const rename = () => dialog.ask({

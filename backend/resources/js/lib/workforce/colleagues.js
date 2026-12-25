@@ -7,7 +7,7 @@ import { whoOf } from './staff.js';
 export const whoIs = (one) => whoOf({ ...one.person, title: one.title ?? null, title_ar: one.title_ar ?? null, look: one.look, department: one.department, kind: 'person' });
 
 /** How each standing is drawn. Said by the person, so none of them is an alarm. */
-export const STANDING = { available: 'positive', busy: 'accent', away: 'warning', off: 'neutral' };
+export const STANDING = { available: 'positive', busy: 'info', away: 'warning', off: 'neutral' };
 
 /** What a colleague said of themselves, or null where they have not said. */
 export function standingOf(one, t, locale) {

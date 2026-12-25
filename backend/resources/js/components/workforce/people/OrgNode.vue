@@ -63,8 +63,8 @@ const reviewer = computed(() => props.everybody[props.node.reviewer] ?? null);
 .node__fold { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; margin-inline-start: -4px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer; }
 .node__fold:hover { background: var(--surface-sunken); color: var(--text); }
 .node__fold span { display: grid; }
-.node__turned { transform: rotate(90deg); }
-[dir='rtl'] .node__turned { transform: rotate(-90deg); }
+[dir='rtl'] .node__fold span { transform: scaleX(-1); }
+.node__fold .node__turned, [dir='rtl'] .node__fold .node__turned { transform: rotate(90deg); }
 .node__team { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; padding-inline-start: 22px; margin-inline-start: 18px; border-inline-start: 2px solid var(--border); list-style: none; }
 @media (max-width: 640px) { .node__team { padding-inline-start: 10px; margin-inline-start: 6px; } .node__who { flex-basis: 150px; } }
 @media (pointer: coarse) { .node__fold { width: 44px; height: 44px; } }

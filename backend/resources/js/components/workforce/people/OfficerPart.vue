@@ -61,4 +61,5 @@ const called = (run) => inLocale(run, 'name', locale.value) ?? known('ran', run.
 .officers a { font-weight: 600; color: var(--brand-ink); }
 .quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; }
+@media (max-width: 640px) { .officers section { padding-inline: 0; } }
 </style>

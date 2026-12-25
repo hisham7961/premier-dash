@@ -57,11 +57,29 @@ test('an employee is told with its lines, its work and its results, and only the
     reader.close();
 });
 
+test('a move says what it changes before it is done, and is sent with the reason and nothing that was only looked at', async () => {
+    const page = await open('/workforce/employees/13', { [`POST ${O}/deployments/13/promotion`]: whole() });
+    await page.click('Promote');
+    await page.fill('Level', '3');
+    await page.fill('Reason', 'Its work was right for a quarter');
+    // What it changes is asked a moment after the last letter, and drawn with the next thing that happens.
+    await new Promise((done) => { setTimeout(done, 400); });
+    await page.fill('Reason', 'Its work was right for a quarter');
+    assert.match(clean(page.text()), /Level[\s\S]*Level 2[\s\S]*Level 3/);
+    assert.equal(page.asked.filter(({ path }) => path.endsWith('/moves')).at(-1).query.get('level'), '3');
+    await page.fire(page.all('button').findLast((piece) => clean(piece.text()) === 'Promote'), 'click');
+    assert.deepEqual(sent(page), [['POST', `${O}/deployments/13/promotion`, { lock_version: 5, reason: 'Its work was right for a quarter', level: 3 }]]);
+    page.close();
+});
+
 test('a part that fails, is closed or is not there yet never takes the page with it', async () => {
     const page = await open('/workforce/employees/13', { [`${O}/orders`]: refusal(500), [`${O}/results`]: refusal(403, { reason: 'x' }) });
     assert.match(page.text(), /Accountant/);
     assert.match(page.text(), /Read the books/);
     page.close();
+    const told = await open('/workforce/employees/13?part=learned');
+    assert.match(clean(told.text()), /Results accepted\s*92.5%[\s\S]*2 of 3\s*Too few were checked/);
+    told.close();
     const later = await open('/workforce/employees/13?part=learned', { [`${O}/performance/13`]: refusal(404) });
     assert.match(later.text(), /Majed/);
     assert.doesNotMatch(later.text(), /How good/);

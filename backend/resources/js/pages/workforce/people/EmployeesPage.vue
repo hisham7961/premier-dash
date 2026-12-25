@@ -34,8 +34,8 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
 <template>
   <WorkforcePage :title="t('workforce.people.pages.employees')" :subtitle="word('subtitle')">
     <template #actions>
-      <OpenableLink class="btn btn--secondary btn--md" to="/workforce/organisation">{{ word('organisation') }}</OpenableLink>
-      <OpenableLink class="btn btn--primary btn--md" to="/workforce/studio">{{ word('studio') }}</OpenableLink>
+      <OpenableLink class="way" to="/workforce/organisation">{{ word('organisation') }}</OpenableLink>
+      <OpenableLink class="way" to="/workforce/studio">{{ word('studio') }}</OpenableLink>
     </template>
     <div class="by">
       <SearchField id="employees-q" :model-value="list.filters.value.q" :label="word('find')" @update:model-value="(q) => list.set({ q })" />
@@ -49,7 +49,7 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
         <template #cell-level="{ row }"><LevelNote :level="row.level" short /></template>
         <template #cell-since="{ row }">{{ formatDate(row.state_at, locale) }}</template>
       </DataTable>
-      <TablePager v-if="list.meta.value" :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
+      <TablePager v-if="list.meta.value?.last_page > 1 || list.meta.value?.total > 25" class="pager" :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
     </WorkforceRegion>
   </WorkforcePage>
 </template>
@@ -57,6 +57,8 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
 <style scoped>
 .by { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
 .by > :first-child { flex: 1 1 260px; max-width: 420px; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.pager { padding-inline: 14px; }
 .cell { display: grid; justify-items: start; gap: 2px; }
 .cell small { font-size: 12.5px; color: var(--text-muted); }
 </style>

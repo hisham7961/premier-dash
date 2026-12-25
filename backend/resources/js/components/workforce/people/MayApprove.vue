@@ -27,4 +27,6 @@ const rows = computed(() => props.list.map((one) => ({ ...one, name: what(one.ke
 .may div { min-width: 0; }
 .may p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text); }
 .may small { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+/* The frame around it is gone on a phone, and so is the room it needed. */
+@media (max-width: 640px) { .may li { padding-inline: 0; } }
 </style>
