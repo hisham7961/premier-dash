@@ -15,9 +15,11 @@ use App\Domain\Workforce\Governance\Hold;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Work\Methods;
 use App\Domain\Workforce\Work\RunTurns;
 use App\Jobs\Workforce\CarryARun;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -26,6 +28,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Tests\Support\WorkforceWorld;
@@ -140,6 +143,68 @@ final class TakenAwayInTheMiddleTest extends TestCase
         self::assertSame([true, false], $holds);
     }
 
+    /** @return iterable<string, array{0: string, 1: string}> what is taken, and the office the work is of */
+    public static function whatIsTaken(): iterable
+    {
+        yield 'the company of the person it is done for' => ['the_company', 'oursOffice'];
+        yield 'one of the two sets of books of that company' => ['half_of_it', 'twoBooksOffice'];
+        yield 'one company of the group' => ['the_company', 'groupOffice'];
+        yield 'the right to the office of a group' => ['the_group', 'groupOffice'];
+        yield 'the right to the center' => ['the_center', 'oursOffice'];
+        yield 'the employee, who is suspended' => ['the_employee', 'oursOffice'];
+        yield 'the office, which is turned off' => ['office_off', 'oursOffice'];
+        yield 'the center, which is turned off' => ['center_off', 'oursOffice'];
+    }
+
+    #[Test]
+    #[DataProvider('whatIsTaken')]
+    public function taken_away_in_the_middle_the_next_step_is_not_begun_and_nothing_is_handed_over(string $what, string $office): void
+    {
+        $order = $this->inTwoSteps(fn () => $this->take($what, $this->{$office}), $this->{$office});
+        $this->work();
+        $this->travel(10)->minutes();
+        $this->work();
+
+        self::assertSame([1, 0], [$this->skillsHere->times('executive_brief'), $this->skillsHere->times('business_signals')], (string) $order->refresh()->stage_reason);
+        self::assertNotSame(Stage::Completed, $this->stageOf($order));
+        self::assertSame(0, $this->results($order)->where('state', WorkforceDeliverable::PASSED)->count());
+    }
+
+    /** What comes out of the last step is on its way when nobody may have it any more. */
+    #[Test]
+    #[DataProvider('whatIsTaken')]
+    public function taken_away_during_the_last_step_the_result_is_not_delivered(string $what, string $office): void
+    {
+        $this->skillsDo(['sales' => function () use ($what, $office): SkillResult {
+            $this->take($what, $this->{$office});
+
+            return self::found();
+        }]);
+        $order = $this->queued($this->{$office});
+        $this->work();
+
+        self::assertSame(1, $this->skillsHere->times('sales'));
+        self::assertNotSame(Stage::Completed, $this->stageOf($order));
+        self::assertSame(0, $this->results($order)->where('state', WorkforceDeliverable::PASSED)->count());
+        self::assertSame(0, DB::table('notifications')->where('user_id', $this->insider->id)->where('type', 'like', 'workforce_%')->where('created_at', '>=', now()->subMinute())
+            ->whereRaw('data::text like ?', ['%"order_id": '.$order->id.'%'])->count());
+    }
+
+    private function take(string $what, WorkforceOffice $office): void
+    {
+        $right = static fn (string $one): int => (int) DB::table('permissions')->where('key', $one)->value('id');
+
+        match ($what) {
+            'the_company' => $this->insider->companies()->detach($this->books['ours']->id),
+            'half_of_it' => $this->insider->companies()->detach($this->books['riyadh']->id),
+            'the_group' => $this->insider->permissionOverrides()->detach($right(P::WORKFORCE_VIEW_GROUP)),
+            'the_center' => $this->insider->permissionOverrides()->detach($right(P::WORKFORCE_VIEW)),
+            'the_employee' => self::assertSame([], $this->inOffice($office, $this->owner, fn (): array => app(StaffDesk::class)->move(WorkforceDeployment::query()->where('office_id', $office->id)->firstOrFail(), WorkforceDeployment::SUSPENDED, $this->owner, 'Invented'))),
+            'office_off' => $this->putOffice($office->refresh(), WorkforceOffice::OFF),
+            'center_off' => $this->turnTheWorkforce(false),
+        };
+    }
+
     #[Test]
     public function without_a_budget_it_waits_for_the_day_that_has_one_or_for_somebody(): void
     {
@@ -250,7 +315,7 @@ final class TakenAwayInTheMiddleTest extends TestCase
     }
 
     /** Two steps, and in the first of them this happens. */
-    private function inTwoSteps(\Closure $meanwhile): WorkforceOrder
+    private function inTwoSteps(\Closure $meanwhile, ?WorkforceOffice $office = null): WorkforceOrder
     {
         $isFirst = true;
         $this->skillsDo(['executive_brief' => static function () use ($meanwhile, &$isFirst): SkillResult {
@@ -260,7 +325,7 @@ final class TakenAwayInTheMiddleTest extends TestCase
             return self::found();
         }, 'business_signals' => self::found('3', 'signals')]);
 
-        return $this->queued($this->oursOffice, 'area_brief');
+        return $this->queued($office ?? $this->oursOffice, 'area_brief');
     }
 
     private function work(): void
