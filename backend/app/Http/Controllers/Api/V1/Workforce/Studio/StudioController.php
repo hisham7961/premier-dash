@@ -112,7 +112,7 @@ final class StudioController extends Controller
 
         return response()->json(['data' => [
             'activities' => $here->activities,
-            'roles' => array_values(array_map(static fn (Template $one): array => Arr::except(StaffAnswer::template($one), ['needs', 'duties', 'goals', 'measures']) + ['here' => $here->of($one->key, $one->skills), 'employees' => ($held[$one->key] ?? collect())->map(StaffAnswer::employee(...))->values()->all()], TemplateCatalogue::all())),
+            'roles' => array_values(array_map(static fn (Template $one): array => Arr::except(StaffAnswer::template($one), ['needs', 'duties', 'goals', 'measures']) + ['here' => $here->of($one->key), 'employees' => ($held[$one->key] ?? collect())->map(StaffAnswer::employee(...))->values()->all()], TemplateCatalogue::all())),
         ]]);
     }
 

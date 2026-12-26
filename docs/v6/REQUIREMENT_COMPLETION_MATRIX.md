@@ -8,8 +8,8 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 |---|---:|
 | planned | 31 |
 | partial | 16 |
-| implemented | 5 |
-| tested | 278 |
+| implemented | 1 |
+| tested | 282 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **330** |
@@ -18,9 +18,9 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| O1.1 | main verified at d52fdb57, its pipeline read, the red test repaired at its cause, V5's report, open findings, decisions and trackers read; a focused readiness note | implemented | docs/v6/READINESS_BEFORE_V6.md |  |
-| O1.2 | Every decision approved before stays and is not asked again: five of V4, nine before V5, twelve of V5 | implemented | docs/v6/READINESS_BEFORE_V6.md docs/v4/OWNER_DECISIONS.md docs/pre-v5-review/OWNER_DECISIONS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/ReleaseBeforeTest.php |  |
-| O2.1 | A branch of its own from the verified main, the specification word for word, one tracker and one hand-over page kept current | implemented | docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md |  |
+| O1.1 | main verified at d52fdb57, its pipeline read, the red test repaired at its cause, V5's report, open findings, decisions and trackers read; a focused readiness note | tested | docs/v6/READINESS_BEFORE_V6.md backend/tests/Architecture/DocumentsOfV6Test.php<br>Tests: `what_a_document_of_the_workforce_names_is_there` |  |
+| O1.2 | Every decision approved before stays and is not asked again: five of V4, nine before V5, twelve of V5 | tested | docs/v6/READINESS_BEFORE_V6.md docs/v4/OWNER_DECISIONS.md docs/pre-v5-review/OWNER_DECISIONS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/ReleaseBeforeTest.php<br>Tests: `what_it_offered_is_offered_still`, `every_role_opens_what_it_opened`, `whoever_may_give_permissions_hands_on_what_they_could` |  |
+| O2.1 | A branch of its own from the verified main, the specification word for word, one tracker and one hand-over page kept current | tested | docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md backend/tests/Architecture/DocumentsOfV6Test.php<br>Tests: `every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it`, `what_a_document_of_the_workforce_names_is_there` |  |
 | O3.1 | An extension: nothing rebuilt, renamed, replaced or built a second time; engines of V3, V4, V5, specialists, routing, memory, approvals, notices, tasks and events are used where they stand | tested | backend/tests/Architecture/TheWorkforceRestsOnWhatStoodTest.php backend/tests/Architecture/ReleaseBeforeTest.php backend/tests/Architecture/OneAssistantTest.php backend/tests/Architecture/WorkforceBoundaryTest.php<br>Tests: `what_the_platform_does_in_one_place_the_workforce_has_done_there`, `what_it_offered_is_offered_still`, `every_role_opens_what_it_opened`, `one_engine_answers_whoever_asks`, `it_stands_above_the_other_modules_and_none_of_them_knows_it` |  |
 | O6.1 | Independent work side by side in trees of its own, five to eight engineers at a time, joined continuously | planned |  |  |
 | O7.1 | Tests in proportion while building, the complete regression, integration, performance and acceptance at the end; none weakened or removed | planned |  |  |
@@ -464,7 +464,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | S30.3 | docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md | tested | docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md docs/v6/data/studio.md backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php<br>Tests: `nothing_of_one_office_is_known_in_another` |  |
 | S30.4 | docs/v6/SKILL_REGISTRY_AND_AGENT_LIFECYCLE.md | tested | docs/v6/SKILL_REGISTRY_AND_AGENT_LIFECYCLE.md<br>Tests: `every_skill_holds_to_its_contract` |  |
 | S30.5 | docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md | tested | docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md backend/tests/Architecture/DocumentsOfV6Test.php<br>Tests: `what_a_document_of_the_workforce_names_is_there` |  |
-| S30.6 | docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md | implemented | docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md |  |
+| S30.6 | docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md | tested | docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md backend/tests/Architecture/DocumentsOfV6Test.php<br>Tests: `what_a_document_of_the_workforce_names_is_there` |  |
 | S30.7 | docs/v6/PERFORMANCE_BUDGET_AND_MODEL_ROUTING.md | tested | docs/v6/PERFORMANCE_BUDGET_AND_MODEL_ROUTING.md backend/tests/Architecture/DocumentsOfV6Test.php<br>Tests: `a_page_costs_the_same_with_three_lines_and_with_sixty`, `to_be_let_and_to_be_asked_for_costs_little_also_three_pieces_deep`, `what_a_document_of_the_workforce_names_is_there` |  |
 | S30.8 | docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md | tested | docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md backend/tests/Architecture/DocumentsOfV6Test.php<br>Tests: `what_a_document_of_the_workforce_names_is_there` |  |
 | S30.9 | docs/v6/OPERATIONS_RECOVERY_AND_QUALITY.md | tested | docs/v6/OPERATIONS_RECOVERY_AND_QUALITY.md backend/tests/Architecture/DocumentsOfV6Test.php<br>Tests: `what_a_document_of_the_workforce_names_is_there` |  |

@@ -6,6 +6,7 @@ namespace Tests\Feature\Workforce\Academy;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Models\ReportExport;
 use App\Models\StrategyDecision;
 use App\Models\StrategyDecisionVersion;
 use App\Models\StrategyOutcome;
@@ -18,6 +19,9 @@ use App\Models\WorkforceKnowledge;
 use App\Models\WorkforceMaterial;
 use App\Models\WorkforceOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RemembersInAnOffice;
@@ -79,6 +83,39 @@ final class WhatWasLearnedTest extends TestCase
         $lesson = $this->proposed($second, $second, $second, 'Buy them in May', $one);
         $this->answers($first, $lesson, 422);
         $this->answers($third, $lesson, 200);
+    }
+
+    #[Test]
+    public function what_an_office_taught_goes_into_no_file_and_to_nobody_who_could_train_with_it(): void
+    {
+        Http::fake();
+        Http::preventStrayRequests();
+        Mail::fake();
+        $layla = $this->employ($this->oursOffice);
+        $order = $this->order($this->oursOffice, $layla);
+        $this->delivered($order);
+        $second = $this->colleague();
+        $said = $this->asks($this->insider, 'POST', "orders/{$order->id}/feedback", ['verdict' => 'wrong', 'reason' => 'The returns are missing', 'right_answer' => 'Margins are told after returns.'])->assertCreated()->json('data');
+        $this->asks($this->insider, 'POST', "academy/feedback/{$said['id']}/review", ['accepts' => true, 'becomes' => 'correction', 'lock_version' => $said['lock_version']])->assertOk();
+        $this->answers($second, $this->proposed($this->insider, $this->insider, $this->insider, 'Order a week earlier'), 200);
+        $this->paper('Shelves are counted from the left.', ['deployment_id' => $layla->id], '2026-07-06');
+        $this->artisan('premier:workforce-knowledge')->assertSuccessful();
+        $this->assertGreaterThan(1, $this->pastTheDoors(static fn (): int => WorkforceKnowledge::query()->count()), 'Nothing was learned, so this shows nothing.');
+        Http::assertNothingSent();
+        Mail::assertNothingOutgoing();
+        $this->assertSame(0, ReportExport::query()->withoutGlobalScopes()->count());
+
+        // And there is no address that would hand it out as a file.
+        $asked = 0;
+
+        foreach (Route::getRoutes() as $route) {
+            if (preg_match('~workforce/.*(?:academy|feedback|lessons|knowledge|preferences)~', $route->uri()) === 1) {
+                $asked++;
+                $this->assertSame([], preg_grep('/guardrail:export|throttle:exports/', $route->gatherMiddleware()), $route->uri());
+            }
+        }
+
+        $this->assertGreaterThan(30, $asked);
     }
 
     #[Test]

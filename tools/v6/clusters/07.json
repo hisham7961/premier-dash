@@ -1,0 +1,198 @@
+{
+  "cluster": 7,
+  "held": [
+    {
+      "says": "role-appropriate independently derived expected answers",
+      "tests": {
+        "backend/tests/Support/JudgesEmployees.php": [
+          "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand"
+        ],
+        "backend/tests/Feature/Workforce/Judging/CasesOfEmployeesTest.php": [
+          "every_field_has_its_cases_and_each_of_them_was_worked_out",
+          "nothing_is_expected_that_nobody_looks_at",
+          "a_prepared_answer_is_called_prepared_and_the_ones_that_matter_are_each_tried_several_times"
+        ],
+        "backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php": [
+          "the_right_answer_passes_each_exercise_and_no_answer_with_one_point_wrong_does"
+        ]
+      },
+      "not_shown": "No expert of the field has looked at them, and no real model was asked."
+    },
+    {
+      "says": "V2 exact numeric checks",
+      "tests": {
+        "backend/tests/Support/JudgesEmployees.php": [
+          "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand"
+        ],
+        "backend/tests/Feature/Workforce/Plans/TheWorkOfSeveralWithTheRealSkillsTest.php": [
+          "each_part_is_done_by_its_own_employee_and_the_whole_agrees_with_the_books_of_one_company",
+          "in_an_office_of_a_group_every_figure_stays_with_its_company_and_its_currency"
+        ],
+        "backend/tests/Feature/Workforce/Quality/ReviewsTest.php": [
+          "a_wrong_figure_goes_back_once_and_then_to_a_person_who_cannot_accept_it"
+        ]
+      },
+      "not_shown": "The books are invented ones. Agreement with a live Odoo is what the reconciliation of the platform shows."
+    },
+    {
+      "says": "V4 legal rule/citation/date coverage",
+      "tests": {
+        "backend/tests/Support/JudgesEmployees.php": [
+          "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand"
+        ],
+        "backend/tests/Feature/Ai/WhatAModelMaySayOfTheLawTest.php": [
+          "where_no_approved_version_governs_the_lookup_states_no_amount",
+          "an_approved_version_gives_the_engine_s_own_figure_with_the_version_beside_it",
+          "an_analysis_that_rests_on_an_approved_version_is_kept_as_a_draft_with_the_application_s_own_citations"
+        ],
+        "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+          "the_law_in_force_and_the_history_of_the_company_are_read_there_by_who_may_open_them"
+        ]
+      },
+      "not_shown": "The law is that of an invented country. Whether an approved rule of a real one is right is said by the lawyer who approves it."
+    },
+    {
+      "says": "V5 brand/company profile competitor matching",
+      "tests": {
+        "backend/tests/Support/JudgesEmployees.php": [
+          "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand"
+        ],
+        "backend/tests/Feature/Strategy/Rivals/TwoCompaniesThatLookAlikeTest.php": [
+          "each_has_its_own_offer_its_own_prices_and_its_own_competitor"
+        ],
+        "backend/tests/Feature/Strategy/Profile/WhatTheProfileChangesTest.php": [
+          "another_profile_leads_to_another_answer"
+        ]
+      },
+      "not_shown": "The matching is that of the Strategy Center, which the skills call; it is not matched a second time by an employee."
+    },
+    {
+      "says": "actual artifacts/report generated",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/ResultFilesTest.php": [
+          "for_reading_it_is_a_document_that_says_what_it_is_about_who_made_it_and_what_is_not_known",
+          "in_a_workbook_every_table_has_a_sheet_with_its_own_columns_and_a_program_is_given_all_of_it_in_lines"
+        ],
+        "backend/tests/Feature/Workforce/Work/WorkOverTheWireTest.php": [
+          "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file"
+        ]
+      },
+      "not_shown": "The one that reads the printed document needs a browser and a reader of PDF on the machine, and is passed over where there is none."
+    },
+    {
+      "says": "missing data and uncertainty",
+      "tests": {
+        "backend/tests/Feature/Workforce/Recovery/WhatIsDoneTest.php": [
+          "what_is_missing_is_asked_for_and_never_made_up"
+        ],
+        "backend/tests/Feature/Workforce/Costs/WhatItCameToTest.php": [
+          "the_month_is_looked_ahead_to_from_real_use_alone"
+        ],
+        "backend/tests/Feature/Workforce/Quality/MeasuresTest.php": [
+          "days_without_work_are_not_available_and_not_nought"
+        ],
+        "backend/tests/Support/JudgesEmployees.php": [
+          "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand"
+        ]
+      }
+    },
+    {
+      "says": "reviewer disagreement",
+      "tests": {
+        "backend/tests/Feature/Workforce/Quality/AuditingTest.php": [
+          "two_results_that_contradict_are_laid_side_by_side_and_the_disagreement_is_kept",
+          "a_third_look_goes_to_somebody_who_may_see_both_results_and_is_told"
+        ],
+        "backend/tests/Feature/Workforce/Recovery/WhatIsDoneTest.php": [
+          "two_results_that_disagree_stand_beside_each_other"
+        ]
+      }
+    },
+    {
+      "says": "separation of duties",
+      "tests": {
+        "backend/tests/Feature/Workforce/Quality/IndependenceTest.php": [
+          "no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it"
+        ],
+        "backend/tests/Feature/Workforce/Quality/ReviewsTest.php": [
+          "sensitive_work_waits_for_a_person_who_did_not_ask_for_it",
+          "a_colleague_that_looks_makes_every_check_again_and_leaves_the_words_to_a_person"
+        ]
+      }
+    },
+    {
+      "says": "false alerts and correction",
+      "tests": {
+        "backend/tests/Feature/Workforce/Quality/MeasuresTest.php": [
+          "a_false_alert_counts_by_the_first_look_and_what_was_asked_for_is_no_alert"
+        ],
+        "backend/tests/Feature/Workforce/Rhythm/TriggersTest.php": [
+          "an_alert_that_was_called_false_while_it_waited_begins_no_work_and_one_that_comes_back_does"
+        ],
+        "backend/tests/Feature/Strategy/Guard/WhatPeopleSaidStandsTest.php": [
+          "an_approved_way_does_not_begin_once_it_was_a_false_alarm",
+          "an_incident_somebody_wakes_is_judged_by_nobody_and_the_last_verdict_still_teaches"
+        ],
+        "backend/tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php": [
+          "alarms_that_were_mostly_false_lead_to_a_suggestion_that_changes_nothing_by_itself"
+        ],
+        "backend/tests/Feature/Workforce/Quality/AuditingTest.php": [
+          "a_wrong_figure_an_auditor_finds_later_becomes_work_on_the_one_board_once"
+        ]
+      },
+      "not_shown": "Work that had begun before its alert was called false goes on until a person ends it."
+    },
+    {
+      "says": "outcomes/causal uncertainty",
+      "tests": {
+        "backend/tests/Feature/Workforce/Quality/AuditingTest.php": [
+          "what_came_of_it_is_said_by_whoever_asked_for_it_and_never_proves_the_reason"
+        ],
+        "backend/tests/Feature/Workforce/Quality/MeasuresTest.php": [
+          "an_outcome_counts_once_by_the_last_word_beside_those_nobody_spoke_of",
+          "an_estimate_is_held_to_what_was_measured_later"
+        ]
+      }
+    },
+    {
+      "says": "verified cost vs estimate",
+      "tests": {
+        "backend/tests/Feature/Workforce/Quality/MeasuresTest.php": [
+          "what_it_cost_is_the_ledger_for_those_who_may_see_costs_and_a_call_without_a_price_is_no_nought"
+        ],
+        "backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php": [
+          "a_late_bill_is_told_counted_once_and_can_use_a_limit_up",
+          "a_call_whose_worker_died_waiting_for_it_stays_as_an_estimate_beside_the_one_that_was_asked_again"
+        ]
+      }
+    },
+    {
+      "says": "suitable benchmark and sample size",
+      "tests": {
+        "backend/tests/Feature/Workforce/Quality/MeasuresTest.php": [
+          "no_share_is_given_where_too_little_was_counted"
+        ],
+        "backend/tests/Feature/Workforce/Quality/ModelFitTest.php": [
+          "a_model_is_good_enough_only_over_enough_cases_of_that_kind",
+          "the_law_and_money_never_go_to_one_that_answered_worse"
+        ],
+        "backend/tests/Feature/Workforce/Judging/TheCommandThatJudgesTest.php": [
+          "what_did_not_run_is_neither_right_nor_wrong_and_a_small_sample_says_so"
+        ]
+      },
+      "not_shown": "The benchmark was not run against a real model."
+    },
+    {
+      "says": "No accuracy metrics from model self-claim.",
+      "tests": {
+        "backend/tests/Feature/Workforce/Quality/MeasuresTest.php": [
+          "what_a_model_says_of_its_own_accuracy_counts_for_nothing",
+          "an_invented_month_counted_by_hand"
+        ],
+        "backend/tests/Feature/Workforce/Judging/TheCommandThatJudgesTest.php": [
+          "it_counts_by_field_role_skill_and_who_answered_and_leaves_nothing_behind"
+        ]
+      }
+    }
+  ]
+}

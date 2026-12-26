@@ -11,6 +11,7 @@ use App\Domain\Workforce\Academy\Judging\Judge;
 use App\Domain\Workforce\Academy\Judging\Judged;
 use App\Domain\Workforce\Academy\Judging\JudgedCase;
 use App\Domain\Workforce\Academy\Judging\Tally;
+use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Quality\QualityRules;
 use App\Models\User;
 use Illuminate\Console\Command;
@@ -34,8 +35,14 @@ final class JudgeEmployees extends Command
 
     protected $description = 'Have the employees of the AI Workforce Center do the cases they are judged by, and count what came out. Nothing that is done is kept.';
 
-    public function handle(Judge $judge): int
+    public function handle(Judge $judge, WorkforceSwitch $switch): int
     {
+        if (! $switch->isOn()) {
+            $this->error('The center is off here, so no employee does anything. Turn it on and have its skills looked at first.');
+
+            return self::INVALID;
+        }
+
         $field = Field::tryFrom((string) $this->option('field'));
         $cases = array_filter($field === null ? Cases::all() : Cases::of($field), fn (JudgedCase $one): bool => $this->option('role') === null || $one->role === $this->option('role'));
 

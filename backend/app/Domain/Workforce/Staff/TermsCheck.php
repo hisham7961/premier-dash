@@ -49,6 +49,7 @@ final readonly class TermsCheck
         }
 
         $over = Terms::whole($over);
+        $over['skills'] = $this->ofAnOfficeLike($office, $over['skills']);
 
         foreach (['limits', 'budget', 'model', 'review', 'training'] as $part) {
             if (is_array($given[$part] ?? null)) {
@@ -75,6 +76,18 @@ final readonly class TermsCheck
         }
 
         return [$terms, array_values(array_unique($wrong))];
+    }
+
+    /**
+     * The skills of a role that somebody in this office can ever use. One that only a group has would hold an employee
+     * of one company back for good: nobody can try it there. Whoever names one by hand is told so.
+     *
+     * @param  list<array{key: string, version: int|null}>  $skills
+     * @return list<array{key: string, version: int|null}>
+     */
+    private function ofAnOfficeLike(WorkforceOffice $office, array $skills): array
+    {
+        return $office->isOfAGroup() ? $skills : array_values(array_filter($skills, fn (array $one): bool => $this->skills->get((string) $one['key'])?->definition()->isOnlyForAGroup() !== true));
     }
 
     /**

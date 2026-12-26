@@ -35,6 +35,8 @@ given, its currency, the rate and the day of the rate.
 | Cutting work in pieces, another role or another office opens nothing | `WhatAnOfficeMaySpendTest::work_cut_in_pieces_given_to_others_or_begun_anew_stays_under_the_limit_of_the_whole`, `WhatAnOfficeMaySpendTest::another_role_or_another_office_opens_nothing` |
 | Many at the same moment cannot spend one dollar twice | `ManyAtOnceAgainstOneLimitTest::of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for` |
 | A repeated, a cancelled and a half call count for what they were, and a late bill counts once | `WhatAnOfficeMaySpendTest::a_repeated_a_cancelled_and_a_half_call_each_count_for_what_they_were`, `WhatAnOfficeMaySpendTest::a_late_bill_is_told_counted_once_and_can_use_a_limit_up` |
+| A call nobody came back from counts as an estimate that waits for its bill, beside the one that was asked again | `WhatAnOfficeMaySpendTest::a_call_whose_worker_died_waiting_for_it_stays_as_an_estimate_beside_the_one_that_was_asked_again` |
+| A limit in another currency holds at the rate of the day | `WhatAnOfficeMaySpendTest::a_limit_in_another_currency_holds_at_the_rate_of_the_day_and_gives_room_back_as_real_costs_come` |
 | A restart forgets nothing | `WhatAnOfficeMaySpendTest::a_run_has_a_purse_that_says_why_it_has_to_stop_and_outlives_a_restart` |
 | Every way of telling the costs apart comes to the ledger to the last digit | `WhatItCameToTest::every_way_of_telling_it_apart_comes_to_the_same_sum_as_the_ledger` |
 | The parts of a group come to the whole, and are seen in the office of the group alone | `WhatItCameToTest::a_group_divides_by_the_rule_of_the_day_and_the_parts_come_to_the_whole` |

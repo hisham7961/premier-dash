@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Knowledge;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Strategy\Profile\Section;
@@ -62,6 +63,35 @@ final class RecallTest extends TestCase
         // The office of the group keeps its own and is no sum of the two.
         $this->assertSame([], $this->told($this->me($this->insider, $this->groupOffice), $about));
         $this->assertSame([], $this->told($this->me($this->insider, $this->theirsOffice), $about), 'an office of another owner told something');
+    }
+
+    #[Test]
+    public function five_kinds_of_memory_stand_side_by_side_and_only_what_is_public_and_ones_own_wishes_go_into_another_company(): void
+    {
+        $this->insider->companies()->syncWithoutDetaching(CompanyAuthority::companiesBehind($this->twoBooksOffice->companyIds()[0]));
+        $finance = $this->department('finance');
+        $here = $this->employ($this->oursOffice, as: ['kind' => WorkforceEmployee::SHARED]);
+        $this->pastTheDoors(static fn () => $here->forceFill(['department_id' => $finance->id])->save());
+        $there = $this->employ($this->twoBooksOffice, employee: $this->pastTheDoors(static fn (): WorkforceEmployee => WorkforceEmployee::query()->findOrFail($here->employee_id)));
+        $me = $this->me($this->insider);
+        $this->kept($me, new ToKeep('lesson', 'Freight', 'Freight of the company'));
+        $this->kept($me, new ToKeep('instruction', 'Freight', 'Freight of the department', layer: 'work', departmentId: (int) $finance->id));
+        $this->kept($me, new ToKeep('lesson', 'Freight', 'Freight as she learned it', layer: 'employee', deploymentId: (int) $here->id));
+        $this->callAs($this->insider, 'POST', '/api/v1/workforce/mine/preferences', ['kind' => 'format', 'text' => 'Short lines', 'office_id' => null])->assertSuccessful();
+        $words = ['title_en' => 'Freight', 'title_ar' => 'الشحن', 'text_en' => 'Freight is what a carrier asks for.', 'text_ar' => 'الشحن هو ما يطلبه الناقل.'];
+        $id = $this->callAs($this->insider, 'POST', '/api/v1/workforce/center/public-knowledge', ['kind' => 'concept', 'source_name' => 'A dictionary', 'source_url' => 'https://example.com/freight', 'as_of' => '2026-05-01'] + $words)->assertCreated()->json('data.id');
+        $this->callAs($this->owner, 'POST', "/api/v1/workforce/center/public-knowledge/{$id}/decision", ['agrees' => true])->assertOk();
+
+        $layers = fn (ActingFor $who, ?array $only = null): array => collect($this->recalled($who, 'freight', new RecallLimits(layers: $only)))->mapWithKeys(static fn (Known $one): array => [$one->text => $one->layer])->sortKeys()->all();
+        $all = ['Freight as she learned it' => 'employee', 'Freight is what a carrier asks for.' => 'public', 'Freight of the company' => 'company', 'Freight of the department' => 'work', 'Short lines' => 'person'];
+        $this->assertSame($all, $layers($this->through($here, $this->insider)));
+
+        foreach ($all as $text => $layer) {
+            $this->assertSame([$text => $layer], $layers($this->through($here, $this->insider), [$layer]), $layer);
+        }
+
+        // The same person and the same persona at work for the other company.
+        $this->assertSame(['Freight is what a carrier asks for.' => 'public', 'Short lines' => 'person'], $layers($this->through($there, $this->insider, $this->twoBooksOffice)));
     }
 
     #[Test]

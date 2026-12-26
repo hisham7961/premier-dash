@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Quality;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Quality\Issues;
 use App\Domain\Workforce\Quality\MeasureCatalogue;
 use App\Domain\Workforce\Quality\Measured;
 use App\Domain\Workforce\Quality\Measures;
@@ -94,6 +95,20 @@ final class MeasuresTest extends TestCase
             self::assertSame(['unavailable', null, null, null], [$one['state']['code'], $one['numerator'], $one['denominator'], $one['share']], $one['key']);
             self::assertNotNull($one['why']);
         }
+    }
+
+    #[Test]
+    public function what_a_model_says_of_its_own_accuracy_counts_for_nothing(): void
+    {
+        $counted = fn (): array => [($one = $this->counted('accuracy', '08'))->state, $one->numerator, $one->denominator];
+        $work = $this->made($this->analyst, 'sure of itself', '2027-08-02');
+        $this->deliverable($work, '2027-08-02', content: json_encode(['asked' => [], 'answer' => [['en' => 'I am 99% accurate.', 'ar' => 'دقتي 99%.']], 'confidence' => 0.99, 'accuracy' => '0.99', 'figures' => []], JSON_THROW_ON_ERROR));
+        $this->checked($work, 'has_its_sources', 'passed', [], '2027-08-02');
+        self::assertSame(['unavailable', null, null], $counted());
+
+        // The books are asked, and only one figure of its four is the one they hold.
+        $this->checked($work, 'agrees_with_the_engine', 'failed', ['compared' => 4, 'agreed' => 1, 'moved_on' => 0, 'not_asked' => 0], '2027-08-02');
+        self::assertSame([1, 4], array_slice($counted(), 1));
     }
 
     #[Test]
@@ -207,6 +222,32 @@ final class MeasuresTest extends TestCase
     }
 
     #[Test]
+    public function a_false_alert_counts_by_the_first_look_and_what_was_asked_for_is_no_alert(): void
+    {
+        $look = function (string $title, string $kind, ?string $verdict, bool $isFalse = false): WorkforceOrder {
+            $order = $this->made($this->analyst, $title, '2027-07-05', ['kind' => $kind]);
+            $made = $this->deliverable($order, '2027-07-05');
+            $this->checked($order, 'has_its_sources', 'passed', [], '2027-07-05');
+            $verdict === null || $this->looked($order, $made, $verdict, '2027-07-06', issues: $isFalse ? [Issues::FALSE_ALERT] : []);
+
+            return $order;
+        };
+        $false = $look('It fell', 'event', 'returned', true);
+        $look('It rose', 'event', 'accepted');
+        $look('Of the week', 'scheduled', 'accepted');
+        $look('Nobody looked', 'event', null);
+        // Somebody asked for this one, so nothing was raised by it.
+        $look('Asked for', 'direct', 'returned', true);
+        $counted = fn (): array => [($one = $this->counted('false_alerts', '07'))->state, $one->numerator, $one->denominator, $one->sample, $one->ofAll];
+        self::assertSame(['sampled', 1, 3, 3, 4], $counted());
+
+        // Put right a day later, it was a false alert all the same, and both looks stay.
+        $this->looked($false, $this->deliverable($false, '2027-07-07', number: 2), 'accepted', '2027-07-08');
+        self::assertSame(['sampled', 1, 3, 3, 4], $counted());
+        self::assertSame(['returned', 'accepted'], $this->pastTheDoors(static fn (): array => WorkforceReview::query()->where('order_id', $false->id)->orderBy('id')->pluck('verdict')->all()));
+    }
+
+    #[Test]
     public function an_outcome_counts_once_by_the_last_word_beside_those_nobody_spoke_of(): void
     {
         foreach (['a', 'b', 'c'] as $one) {
@@ -277,10 +318,15 @@ final class MeasuresTest extends TestCase
 
     private function cameTrue(string $month): Measured
     {
-        return $this->inOffice($this->oursOffice, $this->insider, function () use ($month): Measured {
+        return $this->counted('came_true', $month);
+    }
+
+    private function counted(string $key, string $month): Measured
+    {
+        return $this->inOffice($this->oursOffice, $this->insider, function () use ($key, $month): Measured {
             $all = app(Measures::class)->records($this->oursOffice, [(int) $this->analyst->id], "2027-{$month}-01", $month === '07' ? '2027-07-31' : '2027-08-05');
 
-            return Measures::one('came_true', $all, 20);
+            return Measures::one($key, $all, 20);
         });
     }
 
@@ -364,12 +410,13 @@ final class MeasuresTest extends TestCase
         return $run;
     }
 
-    private function looked(WorkforceOrder $order, int $deliverable, string $verdict, string $on, ?WorkforceDeployment $by = null): void
+    /** @param  list<string>  $issues */
+    private function looked(WorkforceOrder $order, int $deliverable, string $verdict, string $on, ?WorkforceDeployment $by = null, array $issues = []): void
     {
         $this->pastTheDoors(fn () => WorkforceReview::query()->create([
             'office_id' => $order->office_id, 'order_id' => $order->id, 'deliverable_id' => $deliverable, 'kind' => 'due', 'level' => $by === null ? 'person' : 'reviewer', 'why' => 'asked_by_its_risk', 'state' => 'given', 'verdict' => $verdict, 'method' => 'read_by_a_person',
             'digest' => str_repeat('b', 64), 'plan_version' => 1, 'worker_id' => $order->deployment_id, 'worker_version_id' => $order->version_id, 'reviewer_user_id' => $by === null ? $this->owner->id : null, 'reviewer_deployment_id' => $by?->id, 'answers_to' => $by === null ? null : $this->owner->id,
-            'given_at' => CarbonImmutable::parse($on.' 10:00:00'),
+            'given_at' => CarbonImmutable::parse($on.' 10:00:00'), 'findings' => array_map(static fn (string $one): array => ['issue' => $one, 'severity' => 'material'], $issues),
         ]));
     }
 
