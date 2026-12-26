@@ -184,7 +184,7 @@ final readonly class Matcher
         DB::insert(<<<'SQL'
             insert into fabric_entities (id, legal_entity_id, kind, name, state, lock_version, created_at, updated_at)
             select distinct on (entity_id) entity_id, ?::bigint, ?::varchar, case when ?::varchar = 'customer' then null else name end, 'stands', 1, ?::timestamptz, ?::timestamptz from things_told
-            where is_made order by entity_id, name is null, source_id is not null, id
+            where is_made order by entity_id, name is null, source_id is null, id
             SQL, [$company, $kind, $kind, self::now(), self::now()]);
         DB::update(<<<'SQL'
             update fabric_entities e set lock_version = lock_version + 1, updated_at = ? where e.id in (select entity_id from things_told where link_id is null and entity_id is not null and not is_made)
@@ -195,10 +195,10 @@ final readonly class Matcher
             from things_told t where t.link_id is null and t.entity_id is not null order by t.id
             SQL, [$company, $kind, json_encode(Rules::VERSIONS), self::now()]);
         DB::update('update fabric_entity_links l set mark = t.mark from things_told t where l.id = t.link_id and l.mark <> t.mark');
-        // A thing goes by what its source calls it now.
+        // A thing goes by what its source calls it now. What Odoo calls it is read there, by whoever may.
         DB::update(<<<'SQL'
             update fabric_entities e set name = t.name, updated_at = ? from (
-                select distinct on (l.fabric_entity_id) l.fabric_entity_id as id, t.name from fabric_entity_links l join things_told t on t.link_id = l.id where t.name is not null order by l.fabric_entity_id, t.source_id is not null, t.is_loose, t.id
+                select distinct on (l.fabric_entity_id) l.fabric_entity_id as id, t.name from fabric_entity_links l join things_told t on t.link_id = l.id where t.name is not null order by l.fabric_entity_id, t.source_id is null, t.is_loose, t.id
             ) t where e.id = t.id and e.kind <> 'customer' and e.name is distinct from t.name
             SQL, [self::now()]);
 
@@ -221,9 +221,12 @@ final readonly class Matcher
     private function ask(int $company, string $kind): int
     {
         DB::statement('drop table if exists pg_temp.things_to_ask');
-        DB::statement(<<<'SQL'
+        // What the thing says is `ours` and what the key says is `theirs`, whichever of the two a rule began with.
+        $turned = static fn (string $said): string => "(select coalesce(jsonb_agg((e - 'ours' - 'theirs') || jsonb_strip_nulls(jsonb_build_object('ours', e -> 'theirs', 'theirs', e -> 'ours')) order by n), '[]') from jsonb_array_elements({$said}) with ordinality x (e, n))";
+        DB::statement(<<<SQL
             create temporary table things_to_ask on commit drop as
-            select distinct on (thing, k.origin, k.key) thing, k.id as told_id, k.origin, k.source_id, k.key, k.mark, k.entity_id as other_thing, o.id as other_id, o.origin || '|' || o.key as other_ref, o.mark as other_mark, s.way, s.rule, s.sureness, s.evidence, s.against
+            select distinct on (thing, k.origin, k.key) thing, k.id as told_id, k.origin, k.source_id, k.key, k.mark, k.entity_id as other_thing, o.id as other_id, o.origin || '|' || o.key as other_ref, o.mark as other_mark, s.way, s.rule, s.sureness,
+                case when t.stays = s.a_id then s.evidence else {$turned('s.evidence')} end as evidence, case when t.stays = s.a_id then s.against else {$turned('s.against')} end as against
             from things_alike s join things_told a on a.id = s.a_id join things_told b on b.id = s.b_id
             -- The question hangs on the thing that has stood longer.
             cross join lateral (select case when b.entity_id is null or a.entity_id < b.entity_id then a.id else b.id end as stays) t

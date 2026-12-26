@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Things\Saying;
+use App\Domain\Enterprise\Things\Search;
 use App\Domain\Enterprise\Things\Sides;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Block;
@@ -65,11 +66,7 @@ trait OfOneThing
     {
         $company = $ask->companies[0];
         $search = $ask->only(Filter::SEARCH);
-        $found = FabricEntity::query()->where('legal_entity_id', $company)->where('kind', $kind)->where('state', FabricEntity::STANDS)
-            ->when($search !== null, static fn ($some) => $some->where(static fn ($any) => $any->where('name', 'ilike', '%'.addcslashes((string) $search, '%_\\').'%')
-                ->when(ctype_digit((string) $search) && strlen((string) $search) < 18, static fn ($or) => $or->orWhere('id', (int) $search))
-                ->when($kind === 'product', static fn ($or) => $or->orWhereIn('id', DB::table('fabric_entity_links')->select('fabric_entity_id')->where('legal_entity_id', $company)->where('kind', $kind)
-                    ->whereIn('key', ['s:'.mb_strtolower((string) $search), 'p:'.$search, 'v:'.$search, 'b:'.$search])->where('state', 'linked')->whereNull('valid_to')))));
+        $found = Search::among($company, $kind, $search);
         $all = $found->count();
         $rows = $found->withCount('links')->when($ask->sort !== null && ltrim($ask->sort, '-') === 'name', static fn ($some) => $some->orderBy('name', str_starts_with((string) $ask->sort, '-') ? 'desc' : 'asc'))
             ->orderByDesc('id')->forPage($ask->page, $ask->size)->get();

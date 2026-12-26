@@ -49,7 +49,9 @@ return [
     ],
     'acts' => ['link' => 'Linked', 'reject' => 'Refused', 'split' => 'Split', 'join' => 'Joined', 'undo' => 'Undone'],
 
-    'refused' => [
+    'not_saved' => 'It was not done.',
+    'problems' => [
+        'side_not_shown' => 'You do not have access to one of the two sides, so you cannot decide about it.',
         'without_a_reason' => 'Say why. The reason stays with the decision.',
         'answered_already' => 'Somebody has answered this question already.',
         'changed_meanwhile' => 'It changed while you were looking at it. Look at it again, then decide.',
@@ -59,6 +61,10 @@ return [
         'not_these_links' => 'Choose at least one part of it, and leave at least one.',
         'undone_already' => 'This decision has been undone already.',
         'decided_on_since' => 'Something was decided on top of this since. Undo the later decision first.',
+    ],
+
+    'rests' => [
+        'figure' => '{1} One figure is counted again.|[2,*] :count figures are counted again.', 'case' => '{1} One case is about it.|[2,*] :count cases are about it.', 'page' => '{1} One page shows it.|[2,*] :count pages show it.',
     ],
 
     'choose' => [
