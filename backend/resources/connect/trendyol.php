@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 $finance = static fn (string $what, string $kinds): array => [
     'path' => "/integration/finance/che/sellers/{seller}/{$what}", 'query' => ['paymentOrderId' => '{key}', 'transactionTypes' => $kinds, 'page' => '{page}', 'size' => '{size}'], 'size' => 1000,
-    'rows' => 'content', 'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalPages', 'of_is' => 'pages'],
+    'rows' => 'content', 'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalElements', 'of_is' => 'rows'],
 ];
 
 return [

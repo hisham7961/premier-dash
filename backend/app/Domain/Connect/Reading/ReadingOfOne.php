@@ -117,6 +117,11 @@ final class ReadingOfOne
             $at = $pages->next($call, $reply, $at, count($rows), count($all));
 
             if ($at === null) {
+                // Fewer than were told: half of the parts would look like a smaller fee.
+                if (count($all) < ($pages->toldRows($reply) ?? 0)) {
+                    throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit');
+                }
+
                 return $all;
             }
 
