@@ -38,6 +38,9 @@ final class AmountsInWords
 
     private const CODES = '/^(?:KWD|BHD|OMR|SAR|AED|QAR|USD|EUR|GBP|JOD|EGP)$/';
 
+    /** What is written onto the front of a number, longest first. */
+    private const ONTO_IT = '[وف]?(?:[بك]?ال|لل|[بلك])|[وف]';
+
     private const JOINS = ['and', 'or', 'to', 'الي', 'او', 'حتي'];
 
     /** The parts of a larger one that make another number of it than its words alone. */
@@ -169,20 +172,22 @@ final class AmountsInWords
         $next = $at;
 
         while (isset($words[$next]) && ($next === $at || self::follow($text, $words, $next))) {
-            $word = $next === $at ? $first : $words[$next][0];
-            $isJoined = $next === $at;
+            [$front, $word] = $next === $at ? ['و', $first] : self::apart($words[$next][0]) ?? ['', $words[$next][0]];
 
-            if (! $isJoined && self::isArabicNumber($word) === false && str_starts_with($word, 'و')) {
-                $isJoined = true;
-                $word = mb_substr($word, 1);
+            // "By" or "for" before a number in the middle begins another one.
+            if (! in_array($front, ['', 'و', 'ال', 'وال'], true)) {
+                break;
             }
+
+            $isJoined = str_starts_with($front, 'و');
 
             $behind = isset($words[$next + 1]) && self::follow($text, $words, $next + 1) ? $words[$next + 1][0] : '';
             $group = $hundreds + $units + $tens;
             [$scale, $times] = self::scaleOf($word);
 
             if ($scale !== null) {
-                if ($scale >= $least || ($group > 0 && ($isJoined || $times === 2)) || ($group === 0 && ! $isJoined)) {
+                // Thousands of something, and nobody says how many.
+                if ($scale >= $least || ($group === 0 && self::isOfMany($word)) || ($group > 0 && ($isJoined || $times === 2)) || ($group === 0 && ! $isJoined)) {
                     break;
                 }
 
@@ -263,23 +268,45 @@ final class AmountsInWords
         return self::which(self::AR_UNITS, $word) !== null || self::which(self::AR_TENS, $word) !== null || self::hundredsOf($word) !== null || self::scaleOf($word)[0] !== null;
     }
 
+    /** Whether it is the word for several thousands or millions, as in "آلاف الدنانير". */
+    private static function isOfMany(string $word): bool
+    {
+        return array_any(array_keys(self::AR_SCALES), static fn (string $names): bool => in_array($word, array_slice(explode('|', $names), 1), true) && preg_match('/^(?:بليون|ترليون)$/u', $word) !== 1);
+    }
+
     /**
-     * The number a word begins with, behind an "and", a "with" or a "for" that is written onto it.
+     * A folded word that is a number, and what is written onto its front: "and", "with", "for", "like" and the article.
+     * The first and the second day of the week are written as "the one" and "the two" are, and are no numbers; "in the hundred" is a share.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    private static function apart(string $word): ?array
+    {
+        if (self::isArabicNumber($word)) {
+            return ['', $word];
+        }
+
+        return preg_match('/^('.self::ONTO_IT.')(.+)$/u', $word, $found) === 1 && self::isArabicNumber($found[2]) && preg_match('/ل(?:احد|اثنين)$|^بال'.self::AR_HUNDRED.'$/u', $word) !== 1 ? [$found[1], $found[2]] : null;
+    }
+
+    /**
+     * The number a word begins with, behind what is written onto its front.
      *
      * @param  array{0: string, 1: int, 2: int, 3: string}  $word
      * @return array{0: string|null, 1: int} the word, and how many bytes stand before it
      */
     private static function withoutPrefix(array $word): array
     {
-        if (self::isArabicNumber($word[0])) {
-            return [$word[0], 0];
+        $apart = self::apart($word[0]);
+
+        if ($apart === null) {
+            return [null, 0];
         }
 
-        if (preg_match('/^[وبلف]\p{M}*/u', $word[3], $prefix) === 1 && self::isArabicNumber($rest = mb_substr($word[0], 1))) {
-            return [$rest, strlen($prefix[0])];
-        }
+        // Counted in the word as it was written, with its marks.
+        preg_match('/^(?:[\p{L}][\p{M}\x{0640}]*){'.mb_strlen($apart[0]).'}/u', $word[3], $front);
 
-        return [null, 0];
+        return [$apart[1], strlen($front[0] ?? '')];
     }
 
     /** Nothing but a space or a hyphen stands between a word and the one before it. */
@@ -293,15 +320,15 @@ final class AmountsInWords
     /** It is no part of a larger number, of a range or of a share, which these words would tell wrongly. */
     private static function standsAlone(string $text, array $words, int $at, int $from, int $next): bool
     {
-        if (preg_match('/\d[ \x{00A0}\x{202F}-]*\p{L}?$/u', substr($text, 0, $from)) === 1) {
+        if (preg_match('/\d[\s\x{00A0}\x{202F}\p{Pd}*]*\p{L}{0,4}$/u', substr($text, 0, $from)) === 1) {
             return false;
         }
 
-        $isNumber = static fn (string $word): bool => isset(self::EN[$word]) || isset(self::EN_SCALES[$word]) || $word === 'hundred' || self::isArabicNumber($word)
-            || (preg_match('/^[وبلف]/u', $word) === 1 && self::isArabicNumber(mb_substr($word, 1)));
-        // "Two thousand, three hundred" may be one amount or two of them.
-        $isListed = static fn (int $one): bool => isset($words[$one]) && $isNumber($words[$one][0]) && $isNumber($words[$one - 1][0])
-            && preg_match('/^[,،]\s*$/u', substr($text, $words[$one - 1][2], $words[$one][1] - $words[$one - 1][2])) === 1;
+        $isNumber = static fn (string $word): bool => isset(self::EN[$word]) || isset(self::EN_SCALES[$word]) || $word === 'hundred' || self::apart($word) !== null;
+        // "Two thousand, three hundred" may be one amount or two of them, and so may what a dash, a new line or a star
+        // stands in. Only the end of a sentence parts two numbers for certain.
+        $isListed = static fn (int $one): bool => isset($words[$one]) && $one > 0 && $isNumber($words[$one][0]) && $isNumber($words[$one - 1][0]) && ! self::follow($text, $words, $one)
+            && preg_match('/[.!?؟]\s/u', substr($text, $words[$one - 1][2], $words[$one][1] - $words[$one - 1][2])) !== 1;
 
         if (($at > 0 && $isListed($at)) || $isListed($next)) {
             return false;

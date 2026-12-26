@@ -47,9 +47,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('office_id')->constrained('workforce_offices')->restrictOnDelete();
             $table->foreignId('run_id')->constrained('workforce_runs')->cascadeOnDelete();
-            // Of the model and of every word that was sent.
+            // Of every word that was sent, whichever model it was sent to.
             $table->char('digest', 64);
-            $table->jsonb('answer');
+            $table->string('model', 160);
+            // As text: an answer may hold signs a document of the database does not take.
+            $table->text('answer');
             $table->timestampTz('paid_at');
             $table->unique(['run_id', 'digest']);
         });

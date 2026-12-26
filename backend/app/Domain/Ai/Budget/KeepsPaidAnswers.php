@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Budget;
 
-use App\Domain\Ai\Gateway\AiAnswer;
-
 /**
  * An answer that was paid for, kept until what it was asked for is written down. A worker may die between the two,
  * and the one that takes its work up asks the same question: it is given the answer and nothing is paid twice.
@@ -13,9 +11,9 @@ use App\Domain\Ai\Gateway\AiAnswer;
  */
 interface KeepsPaidAnswers
 {
-    /** @param  string  $digest  of the model and every word that is sent */
-    public function before(string $digest): ?AiAnswer;
+    /** @param  string  $digest  of every word that is sent, whichever model it is sent to */
+    public function before(string $digest): ?PaidAnswer;
 
-    /** Within the transaction that writes the bill. */
-    public function keep(string $digest, AiAnswer $answer): void;
+    /** Once its bill is written. */
+    public function keep(string $digest, PaidAnswer $paid): void;
 }

@@ -183,7 +183,7 @@ final readonly class RunBook
     /** @return array<string, mixed> */
     private function heard(): array
     {
-        return ['heard_at' => now(), 'lease_until' => now()->addSeconds((int) config('premier.workforce.runs.lease_seconds'))];
+        return ['heard_at' => now(), 'lease_until' => RunPulse::leaseEnds()];
     }
 
     private function done(WorkforceRun $run): int

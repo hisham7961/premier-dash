@@ -11,7 +11,7 @@ that office is in scope.
 | How a group divides what its office spent among its companies, by version and from a day on | `workforce_cost_shares` |
 | A result that cost something, given again for some hours to the same person with the same rights over the same books | `workforce_kept_results` |
 | Each use of a kept result: when, by whom and for which order. The kept result knows what it cost, charged and estimated apart, and up to which line of the ledger that is known | `workforce_result_uses` |
-| An answer of a model that was paid for in a run that is not over, by a digest of what was asked. It goes with the end of the run | `workforce_paid_answers` |
+| An answer of a model that was paid for in a run that is not over, by a digest of the words that were sent, with the model that gave it. It goes with the end of the step, and a run that has ended keeps none | `workforce_paid_answers` |
 
 The ledger says of a call: the office, department, employee, kind of work, project, order with everything it was cut
 from, run and skill, beside the model, the provider and the source; how many calls it was; and when a bill came late,

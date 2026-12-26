@@ -6,12 +6,12 @@ namespace App\Domain\Workforce\Quality\Checks;
 
 use App\Domain\Ai\Answer\AmountsInWords;
 use App\Domain\Ai\Answer\FigureCheck;
+use App\Domain\Ai\Answer\SpelledNumbers;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Workforce\Quality\Found;
 use App\Domain\Workforce\Quality\Gates;
 use App\Domain\Workforce\Quality\Inspected;
 use App\Domain\Workforce\Quality\Severity;
-use App\Domain\Workforce\Quality\SpelledNumbers;
 
 /**
  * No number in the wording that the parts do not hold, none in another currency, and none given as measured that was

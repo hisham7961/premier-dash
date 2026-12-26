@@ -248,7 +248,7 @@ final readonly class RunCarrier
                     'recall' => $this->recall($run, $step, $order, $acting),
                     'gather' => $this->gather($run, $step, $order),
                     'skill' => $this->skill($run, $step, $order, $method, $acting, $purse, $pulse, $said),
-                    'words' => $this->putIntoWords($run, $step, $order, $method, $acting, $purse),
+                    'words' => $this->putIntoWords($run, $step, $order, $method, $acting, $purse, $pulse),
                     'result' => $this->putTogether($run, $step, $order, $method),
                     'check' => $this->check($run, $step, $order, $acting),
                 });
@@ -467,11 +467,17 @@ final readonly class RunCarrier
         };
     }
 
-    private function putIntoWords(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, Method $method, ActingFor $acting, PurseOfARun $purse): ?RunEnd
+    private function putIntoWords(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, Method $method, ActingFor $acting, PurseOfARun $purse, RunPulse $pulse): ?RunEnd
     {
         $taken = $purse->taken();
         $this->book->begins($run, $step);
-        [$words, $why] = $this->words->of($this->together($run, $order, $method), $order, $run, $acting, $purse);
+        [$words, $why] = $this->words->of($this->together($run, $order, $method), $order, $run, $acting, $purse, $pulse);
+
+        // Told to end before a model was asked: that is for the checkpoint, and the words are asked for another time.
+        if ($why === 'stopped' && ($end = $this->checkpoint($run, $order, $acting, $purse, $pulse)) !== null) {
+            return $end;
+        }
+
         $spent = RunBook::spent($purse->taken(), $taken);
         // The result stands without them, so their absence stops nothing.
         $words === null ? $this->book->ends($run, $step, WorkforceRunStep::SKIPPED, $why, $spent) : $this->book->ends($run, $step, WorkforceRunStep::DONE, null, ['result' => ['words' => $words]] + $spent);

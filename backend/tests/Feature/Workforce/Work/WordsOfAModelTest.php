@@ -5,19 +5,28 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Work;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Ai\Budget\KeepsPaidAnswers;
+use App\Domain\Ai\Budget\PaidAnswer;
 use App\Domain\Ai\Gateway\AiChat;
+use App\Domain\Ai\Gateway\AiSettings;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Costs\PaidAnswers;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Skills\Told;
+use App\Domain\Workforce\Work\RunBook;
 use App\Domain\Workforce\Work\RunCarrier;
+use App\Domain\Workforce\Work\RunEnd;
 use App\Domain\Workforce\Work\RunTurns;
 use App\Jobs\Workforce\CarryARun;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
 use App\Models\AiSpend;
+use App\Models\WorkforceOrder;
 use App\Models\WorkforcePaidAnswer;
+use App\Models\WorkforceRun;
 use App\Models\WorkforceRunStep;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -224,6 +233,197 @@ final class WordsOfAModelTest extends TestCase
         $step = $this->words($sales, ['test-model']);
         self::assertSame(['skipped', ['test-model']], [$step->state, array_values(array_unique(array_column($this->sentToTheModel(), 'model')))], 'The one its terms do not name is not asked instead.');
         self::assertSame('completed', $this->pastTheDoors(static fn (): ?string => $step->run()->withoutGlobalScopes()->value('outcome')), 'The figures stand without the words.');
+    }
+
+    #[Test]
+    public function whichever_model_was_paid_before_a_worker_died_the_next_worker_has_its_answer(): void
+    {
+        $this->asANextModelStands();
+        $order = $this->anOrderWithWords();
+        $isDown = true;
+        $this->theGateway(function (Request $request) use (&$isDown) {
+            return $isDown && $request['model'] === 'test-model' ? $this->gateway->response(['error' => ['message' => 'invented']], 503) : $this->gateway->response($this->modelSays('Both stand well.'));
+        });
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerDiesAfterTheWords();
+
+        // The first model is up again, and is not asked for what the second was paid for.
+        $isDown = false;
+        $this->travel(4)->minutes();
+        $this->aWorkerComes();
+
+        $step = $this->lastRun($order)->steps->firstWhere('kind', 'words');
+        self::assertSame(['done', 2, 'Both stand well.', 'cheap'], [$step->state, $step->tries, $step->result['words']['text'] ?? null, $step->result['words']['provider'] ?? null], (string) $step->why);
+        self::assertSame(['test-model', 'cheap-model'], array_column($this->sentToTheModel(), 'model'));
+        self::assertSame(1, AiSpend::query()->where('state', AiSpend::SETTLED)->count());
+    }
+
+    #[Test]
+    public function an_answer_of_a_model_the_terms_name_no_more_is_not_given_out_again(): void
+    {
+        $this->asANextModelStands();
+        $order = $this->anOrderWithWords(['test-model']);
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerDiesAfterTheWords();
+        $this->pastTheDoors(static fn () => WorkforcePaidAnswer::query()->update(['model' => 'one-that-was-taken-away']));
+        $this->travel(4)->minutes();
+        $this->aWorkerComes();
+
+        self::assertSame(['test-model', 'test-model'], array_column($this->sentToTheModel(), 'model'));
+        self::assertSame('done', $this->lastRun($order)->steps->firstWhere('kind', 'words')->state);
+    }
+
+    #[Test]
+    public function a_call_that_was_answered_is_on_the_ledger_once_whatever_signs_the_answer_holds_and_even_if_it_cannot_be_kept(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted']]);
+        $this->theGateway(fn () => $this->gateway->response($this->modelSays("Both stand\u{0000} well.")));
+        $cannotKeep = new class implements KeepsPaidAnswers
+        {
+            public function before(string $digest): ?PaidAnswer
+            {
+                return null;
+            }
+
+            public function keep(string $digest, PaidAnswer $paid): void
+            {
+                DB::statement('select 1 / 0');
+            }
+        };
+
+        foreach ([false, true] as $isKept) {
+            $isKept || $this->instance(KeepsPaidAnswers::class, $cannotKeep);
+            $before = count($this->sentToTheModel());
+            $order = $this->anOrderWithWords();
+            $this->artisan('premier:workforce-turns');
+            $this->aWorkerComes();
+            $run = $this->lastRun($order);
+            $step = $run->steps->firstWhere('kind', 'words');
+            self::assertSame(['completed', 1, 'done', 'Both stand well.'], [$run->outcome, $run->number, $step->state, $step->result['words']['text'] ?? null], (string) $run->why);
+            self::assertSame([1, [AiSpend::SETTLED]], [count($this->sentToTheModel()) - $before, AiSpend::query()->where('workforce_run_id', $run->id)->pluck('state')->all()]);
+            $isKept || $this->app->offsetUnset(KeepsPaidAnswers::class);
+            $isKept || $this->app->bind(KeepsPaidAnswers::class, PaidAnswers::class);
+        }
+    }
+
+    #[Test]
+    public function while_a_model_is_waited_for_no_second_worker_takes_the_run_up(): void
+    {
+        $this->asANextModelStands();
+        $another = function (int $seconds): void {
+            $this->travel($seconds)->seconds();
+            $this->artisan('premier:workforce-turns');
+            $this->aWorkerComes();
+        };
+
+        // One call as long as the settings let it be.
+        AiSettings::put(AiSettings::READ_TIMEOUT, 300);
+        $order = $this->anOrderWithWords();
+        $this->theGateway(function () use ($another) {
+            $another(300);
+
+            return $this->gateway->response($this->modelSays('Both stand well.'));
+        });
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        self::assertSame([['test-model'], 'done', 1], [array_column($this->sentToTheModel(), 'model'), ($step = $this->lastRun($order)->steps->firstWhere('kind', 'words'))->state, $step->tries]);
+
+        // Two in turn that take longer together than a run is left alone.
+        AiSettings::put(AiSettings::READ_TIMEOUT, 100);
+        $order = $this->anOrderWithWords();
+        $this->theGateway(function (Request $request) use ($another) {
+            $another(100);
+
+            return $request['model'] === 'test-model' ? $this->gateway->response(['error' => ['message' => 'invented']], 503) : $this->gateway->response($this->modelSays('Both stand well.'));
+        });
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        self::assertSame([['test-model', 'cheap-model'], 'done', 1], [array_column($this->sentToTheModel(), 'model'), ($step = $this->lastRun($order)->steps->firstWhere('kind', 'words'))->state, $step->tries]);
+        self::assertSame(0, $this->pastTheDoors(static fn (): int => WorkforcePaidAnswer::query()->count()));
+    }
+
+    #[Test]
+    public function a_run_told_to_end_asks_no_further_model_and_one_that_has_ended_keeps_no_answer(): void
+    {
+        $this->asANextModelStands();
+        $order = $this->anOrderWithWords();
+        $this->theGateway(function () use ($order) {
+            $by = $this->pastTheDoors(fn (): ActingFor => ActingFor::person($this->insider, $this->groupOffice));
+            $this->boardOf()->cancel($order, $by, 'No longer wanted');
+
+            return $this->gateway->response(['error' => ['message' => 'invented']], 503);
+        });
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        self::assertSame(['test-model'], array_column($this->sentToTheModel(), 'model'));
+        self::assertSame(WorkforceRun::CANCELLED, $this->lastRun($order)->outcome);
+
+        $order = $this->anOrderWithWords();
+        $this->theGateway(function () {
+            $this->pastTheDoors(static fn () => app(RunBook::class)->close(WorkforceRun::query()->where('state', WorkforceRun::RUNNING)->sole(), RunEnd::stopped('left_lying')));
+
+            return $this->gateway->response($this->modelSays('Both stand well.'));
+        });
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        self::assertSame([1, 0], [AiSpend::query()->where('workforce_run_id', $this->lastRun($order)->id)->where('state', AiSpend::SETTLED)->count(), $this->pastTheDoors(static fn (): int => WorkforcePaidAnswer::query()->count())]);
+    }
+
+    #[Test]
+    public function a_text_with_a_large_amount_in_words_the_result_does_not_say_is_thrown_away(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted']]);
+
+        foreach (['Both sold for several hundred thousand dinars.' => 'skipped', 'Both sold for hundreds of dinars.' => 'skipped', 'Both sold for ten dinars.' => 'done'] as $text => $state) {
+            $order = $this->anOrderWithWords();
+            $this->theGateway(fn () => $this->gateway->response($this->modelSays($text)));
+            $this->artisan('premier:workforce-turns');
+            $this->aWorkerComes();
+            $step = $this->lastRun($order)->steps->firstWhere('kind', 'words');
+            self::assertSame([$state, $state === 'done' ? null : 'no_words_that_fit'], [$step->state, $step->why], $text);
+        }
+    }
+
+    private function asANextModelStands(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted', 'cheap']]);
+        $next = $this->model('cheap');
+        $next->provider->forceFill(['approved_at' => now()])->save();
+        $next->forceFill(['supports_tools' => true, 'supports_json' => true])->save();
+        AiRoutingProfile::query()->where('key', 'chat')->sole()->steps()->create(['ai_model_id' => $next->id, 'position' => 2]);
+    }
+
+    /** @param  list<string>  $allowed */
+    private function anOrderWithWords(array $allowed = []): WorkforceOrder
+    {
+        $this->skillsDo(['sales' => new SkillResult(SkillResult::DONE, figures: [self::sales('Any', '10.000')])]);
+
+        return $this->queued($this->groupOffice, terms: ['model' => ['policy' => 'balanced', 'allowed' => $allowed]], order: ['expects' => ['result' => 'What was earned', 'words' => true, 'language' => 'en']]);
+    }
+
+    private function theGateway(Closure $answers): void
+    {
+        $this->gateway = new Factory;
+        $this->gateway->fake(['127.0.0.1:4000/*' => $answers]);
+        $this->instance(AiChat::class, new AiChat($this->gateway));
+    }
+
+    private function aWorkerDiesAfterTheWords(): void
+    {
+        WorkforceRunStep::saved(static function (WorkforceRunStep $step): void {
+            if ($step->kind === 'words' && $step->state === WorkforceRunStep::DONE && $step->tries === 1) {
+                throw new DiedAfterPaying;
+            }
+        });
+
+        try {
+            $mine = app(RunTurns::class)->claim();
+            app(RunCarrier::class)->carry($mine['run'], $mine['lease']);
+            self::fail('Nothing was cut off.');
+        } catch (DiedAfterPaying) {
+        } finally {
+            WorkforceRunStep::flushEventListeners();
+        }
     }
 
     private function words(SkillResult $result, array $allowed = [], ?Closure $begun = null): WorkforceRunStep
