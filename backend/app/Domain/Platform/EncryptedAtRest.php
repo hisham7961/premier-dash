@@ -37,6 +37,8 @@ final class EncryptedAtRest
         'compliance_records' => ['personal_data'],
         'compliance_requirements' => ['counterparty'],
         'connect_secrets' => ['sealed'],
+        'fabric_movements' => ['about'],
+        'fabric_person_keys' => ['secret'],
         'legal_obligation_contributions' => ['inputs_sealed'],
         'odoo_connections' => ['api_key_encrypted'],
         'platform_integrations' => ['secret_encrypted'],

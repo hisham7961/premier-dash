@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Fabric\Intake;
+
+use App\Domain\Fabric\Contracts\SourceScope;
+use App\Domain\Fabric\Datasets\Dataset;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Writes a page of records and facts, each with one statement for all of its rows. The rows go to the database as one
+ * document, so a page costs the same few statements whether it has one row or five hundred.
+ *
+ * @internal
+ */
+final readonly class Tables
+{
+    private const RECORD = ['legal_entity_id', 'connect_source_id', 'dataset', 'key', 'revision', 'seen_at', 'taken_at', 'digest', 'body', 'is_gone', 'is_last', 'person', 'read_by', 'version', 'run', 'mode', 'taken_by'];
+
+    private const COMMON = ['legal_entity_id', 'connect_source_id', 'key', 'revision', 'fabric_record_id', 'seen_at', 'taken_at', 'gone_at', 'on_day'];
+
+    /**
+     * Whoever takes rows of this dataset in from this source waits here for whoever is doing it now. It ends with the
+     * transaction. The unique keys hold what this could miss.
+     */
+    public function takeTurns(int $source, string $dataset): void
+    {
+        DB::select('select pg_advisory_xact_lock(hashtext(?), ?)', ['fabric:'.$dataset, $source]);
+    }
+
+    /** Whether the source still belongs to this company, and it goes on belonging to it until the page is in. */
+    public function isGiven(SourceScope $source): bool
+    {
+        return DB::select("select 1 from connect_sources where id = ? and legal_entity_id = ? and state = 'given' for share", [$source->source, $source->company]) !== [];
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @return array<array-key, Standing> by key
+     */
+    public function standing(Dataset $set, SourceScope $source, array $keys): array
+    {
+        $rows = DB::select(<<<SQL
+            select r.id, r.key, r.revision, r.digest, r.body, r.is_gone, r.person, f.id as fact, r.seen_at = r.taken_at as is_ours,
+                to_char(r.seen_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as at,
+                to_char(greatest(r.seen_at, f.seen_at) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as confirmed_at,
+                (select max(m.revision) from fabric_records m where m.connect_source_id = r.connect_source_id and m.dataset = r.dataset and m.key = r.key) as top
+            from fabric_records r
+            left join {$set->table()} f on f.connect_source_id = r.connect_source_id and f.key = r.key
+            where r.connect_source_id = ? and r.legal_entity_id = ? and r.dataset = ? and r.is_last and r.key = any (?::text[])
+            SQL, [$source->source, $source->company, $set->key, self::array($keys)]);
+        $standing = [];
+
+        foreach ($rows as $row) {
+            $standing[$row->key] = new Standing((int) $row->revision, (int) $row->top, $row->at, $row->confirmed_at, (bool) $row->is_ours, $row->digest,
+                (array) json_decode($row->body, true), (bool) $row->is_gone, $row->person, (int) $row->id, $row->fact === null ? null : (int) $row->fact);
+        }
+
+        return $standing;
+    }
+
+    /** @return list<array{digest: string, body: array<string, mixed>, is_gone: bool}> the states of one thing, all of them or those told for a moment */
+    public function states(SourceScope $source, string $dataset, string $key, ?string $at): array
+    {
+        return array_map(
+            static fn (object $row): array => ['digest' => $row->digest, 'body' => (array) json_decode($row->body, true), 'is_gone' => (bool) $row->is_gone],
+            DB::select('select digest, body, is_gone from fabric_records where connect_source_id = ? and legal_entity_id = ? and dataset = ? and key = ? and seen_at = coalesce(?::timestamptz, seen_at)',
+                [$source->source, $source->company, $dataset, $key, $at]),
+        );
+    }
+
+    /**
+     * @param  list<int>  $over  records that held until now
+     * @param  list<array<string, mixed>>  $records
+     * @return array<string, int> their numbers, by key and revision
+     */
+    public function record(array $over, array $records): array
+    {
+        if ($over !== []) {
+            DB::update('update fabric_records set is_last = false where id = any (?::bigint[])', [self::array($over)]);
+        }
+
+        $ids = [];
+
+        foreach ($records === [] ? [] : DB::select(self::insert('fabric_records', self::RECORD).' returning id, key, revision', [self::json($records)]) as $row) {
+            $ids[$row->key.'#'.$row->revision] = (int) $row->id;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Writes everything of these facts, with the parts that were told of them.
+     *
+     * @param  list<array<string, mixed>>  $facts
+     * @param  array<string, array<array-key, list<array<string, mixed>>>>  $parts  by dataset of the part and key of the fact
+     * @return array<array-key, int> their numbers by key
+     */
+    public function write(Dataset $set, SourceScope $source, array $facts, array $parts): array
+    {
+        $columns = array_values(array_unique([...self::COMMON, ...array_keys($set->fields)]));
+        $ids = [];
+
+        foreach (DB::select(self::insert($set->table(), $columns).' on conflict (connect_source_id, key) do update set '.self::fromNew($columns, ['connect_source_id', 'key', 'legal_entity_id']).' returning id, key', [self::json($facts)]) as $row) {
+            $ids[$row->key] = (int) $row->id;
+        }
+
+        foreach ($parts as $name => $ofFacts) {
+            $this->parts($set->children[$name], $source, array_intersect_key($ids, $ofFacts), $ofFacts);
+        }
+
+        return $ids;
+    }
+
+    /** @param  list<array<string, mixed>>  $facts  what is told of them besides their fields: their state, its moment and whether they are gone */
+    public function touch(Dataset $set, SourceScope $source, array $facts): void
+    {
+        if ($facts !== []) {
+            DB::update(<<<SQL
+                update {$set->table()} f set revision = n.revision, fabric_record_id = n.fabric_record_id, seen_at = n.seen_at, taken_at = coalesce(n.taken_at, f.taken_at), gone_at = n.gone_at
+                from jsonb_to_recordset(?::jsonb) as n(key text, revision int, fabric_record_id bigint, seen_at timestamptz, taken_at timestamptz, gone_at timestamptz)
+                where f.connect_source_id = ? and f.legal_entity_id = ? and f.key = n.key
+                SQL, [self::json($facts), $source->source, $source->company]);
+        }
+    }
+
+    /**
+     * What stands in these days of the source and is not among the keys. Its days are those of its own clock, because it
+     * was asked by them.
+     *
+     * @param  list<string>  $there
+     * @return list<string>
+     */
+    public function missing(Dataset $set, SourceScope $source, string $from, string $to, array $there): array
+    {
+        $field = $set->fields[$set->moment] ?? null;
+        $moment = $field === null ? 'seen_at' : ($field->isRequired ? '"'.$field->key.'"' : 'coalesce("'.$field->key.'", seen_at)');
+        // A day the source told is compared as told, a moment on the clock of the source.
+        $day = $field?->type === 'day' ? $moment : "({$moment} at time zone ?)::date";
+
+        return array_column(DB::select(
+            "select key from {$set->table()} where connect_source_id = ? and legal_entity_id = ? and gone_at is null and {$day} between ?::date and ?::date and key <> all (?::text[]) order by key",
+            [$source->source, $source->company, ...($field?->type === 'day' ? [] : [$source->zone]), $from, $to, self::array($there)],
+        ), 'key');
+    }
+
+    /**
+     * @param  array<array-key, int>  $parents  number by key
+     * @param  array<array-key, list<array<string, mixed>>>  $told  by key of the parent
+     */
+    private function parts(Dataset $part, SourceScope $source, array $parents, array $told): void
+    {
+        $columns = ['legal_entity_id', 'connect_source_id', 'parent_id', 'key', ...array_keys($part->fields)];
+        $rows = [];
+
+        foreach ($parents as $key => $id) {
+            foreach ($told[$key] as $one) {
+                $rows[] = ['legal_entity_id' => $source->company, 'connect_source_id' => $source->source, 'parent_id' => $id] + $one;
+            }
+        }
+
+        DB::delete(
+            "delete from {$part->table()} c where c.parent_id = any (?::bigint[]) and c.legal_entity_id = ? and not exists (select 1 from jsonb_to_recordset(?::jsonb) as n(parent_id bigint, key text) where n.parent_id = c.parent_id and n.key = c.key)",
+            [self::array(array_values($parents)), $source->company, self::json(array_map(static fn (array $row): array => ['parent_id' => $row['parent_id'], 'key' => $row['key']], $rows))],
+        );
+
+        // One order can have a thousand lines.
+        foreach (array_chunk($rows, 2000) as $some) {
+            DB::insert(self::insert($part->table(), $columns).' on conflict (parent_id, key) do update set '.self::fromNew($columns, ['parent_id', 'key', 'legal_entity_id', 'connect_source_id']), [self::json($some)]);
+        }
+    }
+
+    /** @param  list<string>  $columns */
+    private static function insert(string $table, array $columns): string
+    {
+        $list = '"'.implode('", "', $columns).'"';
+
+        return "insert into {$table} ({$list}) select {$list} from jsonb_populate_recordset(null::{$table}, ?::jsonb)";
+    }
+
+    /**
+     * @param  list<string>  $columns
+     * @param  list<string>  $but
+     */
+    private static function fromNew(array $columns, array $but): string
+    {
+        return implode(', ', array_map(static fn (string $column): string => "\"{$column}\" = excluded.\"{$column}\"", array_values(array_diff($columns, $but))));
+    }
+
+    /** @param  array<array-key, mixed>  $rows */
+    private static function json(array $rows): string
+    {
+        return json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    /** @param  list<int|string>  $values */
+    private static function array(array $values): string
+    {
+        return '{'.implode(',', array_map(static fn (int|string $one): string => is_int($one) ? (string) $one : '"'.addcslashes($one, '"\\').'"', $values)).'}';
+    }
+}
