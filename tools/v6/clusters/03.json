@@ -1,0 +1,103 @@
+{
+  "cluster": 3,
+  "held": [
+    {
+      "says": "create/draft/test/review/approve/activate/suspend/retire employee",
+      "tests": {
+        "backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php": [
+          "from_a_role_of_the_catalogue_to_an_employee_at_work_over_the_addresses_alone"
+        ],
+        "backend/tests/Feature/Workforce/Staff/StaffMovesTest.php": [
+          "an_employee_begins_only_after_tests_and_an_approval_by_somebody_who_did_not_write_it",
+          "every_pair_of_states_that_is_not_in_the_closed_list_is_refused_for_everybody",
+          "whoever_goes_leaves_no_open_work_and_nobody_without_a_reviewer"
+        ],
+        "backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php": [
+          "a_paused_employee_is_the_suspended_one_of_the_registry_and_comes_back_as_it_was"
+        ],
+        "backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php": [
+          "an_employee_who_was_suspended_does_nothing_more"
+        ]
+      }
+    },
+    {
+      "says": "version changes",
+      "tests": {
+        "backend/tests/Feature/Workforce/Staff/StaffMovesTest.php": [
+          "a_new_version_leaves_the_one_in_force_at_work_until_it_is_approved"
+        ],
+        "backend/tests/Feature/Workforce/Staff/TermsTest.php": [
+          "only_what_widens_an_employee_needs_its_tests_anew"
+        ]
+      }
+    },
+    {
+      "says": "required model/capability availability",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php": [
+          "where_its_terms_name_no_model_the_work_stands_with_that_reason_and_is_not_tried_in_vain"
+        ],
+        "backend/tests/Feature/Workforce/Skills/SkillAddressesTest.php": [
+          "an_office_tells_what_can_be_used_there_who_holds_it_and_what_does_part_of_it_instead"
+        ]
+      }
+    },
+    {
+      "says": "missing provider/fact",
+      "tests": {
+        "backend/tests/Feature/Workforce/Skills/SkillAddressesTest.php": [
+          "a_skill_that_has_to_be_paid_for_is_ready_only_where_the_desk_would_begin_it"
+        ],
+        "backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php": [
+          "a_company_without_books_is_told_what_is_missing_and_never_a_nought"
+        ],
+        "backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php": [
+          "every_role_can_be_begun_in_every_kind_of_company_and_says_what_it_lacks"
+        ]
+      }
+    },
+    {
+      "says": "template cloning with no private memory/grant",
+      "tests": {
+        "backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php": [
+          "a_copy_takes_terms_along_and_nothing_else"
+        ],
+        "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+          "one_persona_in_two_offices_is_told_in_each_only_what_that_office_keeps"
+        ]
+      }
+    },
+    {
+      "says": "skill does not grant access",
+      "tests": {
+        "backend/tests/Feature/Workforce/Skills/SkillDeskTest.php": [
+          "the_rights_of_the_terms_are_the_ceiling_and_the_rights_of_the_skill_are_below_it",
+          "a_skill_that_is_not_among_its_terms_an_older_one_and_an_employee_not_at_work_are_refused"
+        ]
+      }
+    },
+    {
+      "says": "test failure blocks activation",
+      "tests": {
+        "backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php": [
+          "nobody_works_because_they_have_a_name"
+        ]
+      }
+    },
+    {
+      "says": "role instructions cannot enable external action or higher privileges",
+      "tests": {
+        "backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php": [
+          "words_that_read_like_a_permission_are_not_kept",
+          "words_that_got_through_still_open_nothing"
+        ],
+        "backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php": [
+          "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved"
+        ],
+        "backend/tests/Feature/Workforce/Staff/TermsTest.php": [
+          "what_an_employee_may_never_be_given_is_refused_by_name"
+        ]
+      }
+    }
+  ]
+}

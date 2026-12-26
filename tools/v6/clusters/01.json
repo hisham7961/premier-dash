@@ -1,0 +1,95 @@
+{
+  "cluster": 1,
+  "held": [
+    {
+      "says": "canonical CSO/CLCO/CFO identity appears in original center and V6",
+      "tests": {
+        "backend/tests/Feature/Workforce/People/PageOfAnEmployeeTest.php": [
+          "the_officer_is_told_as_its_own_center_tells_it_and_only_to_whoever_may_open_that_center",
+          "the_officer_of_the_law_shows_the_runs_of_its_own_page",
+          "an_office_that_opens_has_a_place_for_each_officer_and_one_that_was_retired_stays_so"
+        ],
+        "backend/tests/Feature/Workforce/Skills/SkillDeskTest.php": [
+          "the_financial_officer_of_an_office_is_the_specialist_of_the_assistant_and_has_the_figure_of_the_older_page"
+        ]
+      }
+    },
+    {
+      "says": "without separate private memories",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+          "the_lessons_and_decisions_of_the_company_are_read_where_they_live"
+        ],
+        "backend/tests/Feature/Workforce/Knowledge/KeeperTest.php": [
+          "what_a_record_says_is_read_there_and_is_not_kept_a_second_time"
+        ]
+      }
+    },
+    {
+      "says": "duplicate computation",
+      "tests": {
+        "backend/tests/Feature/Workforce/Skills/SkillDeskTest.php": [
+          "the_financial_officer_of_an_office_is_the_specialist_of_the_assistant_and_has_the_figure_of_the_older_page",
+          "an_employee_uses_a_skill_of_its_terms_and_the_figure_is_the_one_of_the_books"
+        ]
+      }
+    },
+    {
+      "says": "An existing V4 obligation and V5 decision/guardian task link actual IDs/status/outputs when shown in workforce",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/WorkOfTheOlderCentersTest.php": [
+          "the_work_of_a_duty_a_decision_and_a_guardian_is_shown_under_its_own_number_with_its_state_and_its_result"
+        ],
+        "backend/tests/Feature/Workforce/People/PageOfAnEmployeeTest.php": [
+          "a_task_and_a_record_of_an_older_center_lead_to_the_work_and_its_result_and_the_result_leads_back"
+        ],
+        "backend/tests/Feature/Workforce/Orders/OlderWorkTest.php": [
+          "what_is_done_to_it_on_its_own_page_reaches_the_order"
+        ]
+      }
+    },
+    {
+      "says": "Disable V6/office and verify prior features remain available",
+      "tests": {
+        "backend/tests/Feature/Workforce/OlderPagesTest.php": [
+          "beside_the_center_an_older_page_answers_as_ever_and_has_no_word_of_it_while_it_is_off",
+          "a_decision_the_settings_do_not_show_stays_as_it_was"
+        ],
+        "backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php": [
+          "off_the_center_has_no_page_but_its_settings_and_every_other_page_stays"
+        ],
+        "backend/tests/Feature/Workforce/Orders/OlderWorkTest.php": [
+          "it_goes_on_in_the_law_while_the_center_is_off"
+        ],
+        "backend/tests/Feature/Workforce/Talk/WorkforceInABriefTest.php": [
+          "while_the_center_or_the_office_is_off_the_brief_is_word_for_word_what_it_was"
+        ],
+        "backend/resources/js/components/workforce/shared/olderPages.test.mjs": [
+          "where the center is off or closed to its reader an older page asks it for nothing and has no word of it",
+          "where it is open an older page names who works on it, and stands whole while that is not known"
+        ],
+        "mobile/test/workforce_behind_test.dart": [
+          "a page of another center stands whole while the workforce does not answer"
+        ]
+      },
+      "not_shown": "That the code of the release before answers the same on the same records is no test of the suite: it takes that release beside this one. It is asked with tools/release/ask.php --as and compare.py --exact, and what differs stands with its reason in tools/release/workforce_off.json and workforce_on.json."
+    },
+    {
+      "says": "Real report artifacts and links work",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/WorkOverTheWireTest.php": [
+          "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file"
+        ],
+        "backend/tests/Feature/Workforce/Work/ResultFilesTest.php": [
+          "for_reading_it_is_a_document_that_says_what_it_is_about_who_made_it_and_what_is_not_known"
+        ],
+        "backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php": [
+          "a_file_is_made_for_the_person_and_holds_what_they_may_see"
+        ],
+        "backend/tests/Feature/Workforce/Orders/WorkOfTheOlderCentersTest.php": [
+          "the_work_of_a_duty_a_decision_and_a_guardian_is_shown_under_its_own_number_with_its_state_and_its_result"
+        ]
+      }
+    }
+  ]
+}
