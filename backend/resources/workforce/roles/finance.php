@@ -5,7 +5,7 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'cfo' => [
-        'version' => 2, 'title' => ['Chief Financial Officer', 'المدير المالي'], 'executive' => true, 'name' => ['Khalid', 'خالد'], 'look' => 'm05',
+        'version' => 3, 'title' => ['Chief Financial Officer', 'المدير المالي'], 'executive' => true, 'name' => ['Khalid', 'خالد'], 'look' => 'm05',
         'about' => ['Holds the financial picture together: results, cash, expenses, receivables and what an investment would mean.', 'يجمع الصورة المالية: النتائج والسيولة والمصاريف والذمم وأثر أي استثمار.'],
         'duties' => [
             ['Say how the company stands, with the basis and the day of every figure', 'بيان وضع الشركة مع أساس كل رقم وتاريخه'],
@@ -14,7 +14,7 @@ return [
         ],
         'goals' => [['Figures agree with the books', 'مطابقة الأرقام للدفاتر', 'accuracy'], ['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
         'specialist' => 'cfo', 'skills' => ['financial_analysis', 'financial_reports', 'cash_forecast', 'profitability', 'what_if', 'report_file', 'open_task', 'ask_approval', 'group_portfolio', 'tax_position', 'executive_brief'],
-        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'finance.view_receivables', 'finance.view_payables', 'finance.view_bank_balances', 'finance.view_simulations', 'reports.view', 'workforce.assign', 'reports.export', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'legal.view', 'tax.view_exposure', 'sales.view', 'strategy.view_finance'],
+        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'finance.view_receivables', 'finance.view_payables', 'finance.view_bank_balances', 'finance.view_simulations', 'reports.view', 'workforce.assign', 'reports.export', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'legal.view', 'tax.view_exposure', 'sales.view', 'strategy.view_finance', 'purchases.view'],
         'needs' => ['books'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'financial_analyst' => [
@@ -56,7 +56,7 @@ return [
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'strategy.view', 'strategy.use_ai', 'workforce.view', 'workforce.use_ai', 'strategy.view_finance'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'cash_flow_analyst' => [
-        'version' => 2, 'title' => ['Cash Flow Analyst', 'محلل السيولة'], 'her' => 'محللة السيولة', 'name' => ['Noura', 'نورة'], 'look' => 'w06',
+        'version' => 3, 'title' => ['Cash Flow Analyst', 'محلل السيولة'], 'her' => 'محللة السيولة', 'name' => ['Noura', 'نورة'], 'look' => 'w06',
         'about' => ['Says how long the money lasts and when it becomes tight.', 'تبيّن إلى متى تكفي السيولة ومتى تضيق.'],
         'duties' => [
             ['Look ahead at what comes in and goes out, with its range', 'النظر إلى التدفقات القادمة الداخلة والخارجة مع مداها'],
@@ -65,7 +65,7 @@ return [
         ],
         'goals' => [['Forecasts come close to what happened', 'قرب التوقعات مما حدث', 'forecast_error']],
         'specialist' => 'cash_planning', 'skills' => ['cash_forecast', 'receivables_review', 'what_if', 'notify'],
-        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_bank_balances', 'finance.view_receivables', 'finance.view_payables', 'finance.view_simulations', 'workforce.view', 'workforce.use_ai', 'reports.view', 'sales.view', 'sales.view_customers', 'strategy.view', 'strategy.view_finance'], 'needs' => ['books', 'bank'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'moderate',
+        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_bank_balances', 'finance.view_receivables', 'finance.view_payables', 'finance.view_simulations', 'workforce.view', 'workforce.use_ai', 'reports.view', 'sales.view', 'sales.view_customers', 'strategy.view', 'strategy.view_finance', 'finance.view_expenses', 'purchases.view'], 'needs' => ['books', 'bank'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'receivables_analyst' => [
         'version' => 2, 'title' => ['Receivables and Collections Analyst', 'مراقب التحصيل'], 'name' => ['Omar', 'عمر'], 'look' => 'm02',
