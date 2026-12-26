@@ -338,7 +338,10 @@ final class DrilldownRegistry
                 route: 'api.v1.enterprise.views.metrics.facts',
                 detailRoute: null,
                 permission: Permissions::ENTERPRISE_VIEW,
-                filters: ['business' => 'companies', 'source' => 'source'],
+                // It is asked for with the name of a figure and that figure's own days, which are called start and end there.
+                filters: [],
+                ranged: false,
+                under: 'companies',
             ),
         ];
 
