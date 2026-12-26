@@ -102,7 +102,12 @@ const ASKED = ['say_first', 'say_which_work'];
  * platform, a line in each language; what a person wrote stays whole.
  */
 export function noteOf(order, locale) {
-    const [ar, en, ...more] = (order.note ?? '').split('\n');
+    return ASKED.includes(order.why?.key) ? askedIn(order.note, locale) : order.note ?? null;
+}
 
-    return ASKED.includes(order.why?.key) && en && more.length === 0 ? (locale === 'ar' ? ar : en) : order.note ?? null;
+/** A question the platform asks for an employee: the first line is in Arabic and the second in English. */
+export function askedIn(question, locale) {
+    const [ar, en, ...more] = (question ?? '').split('\n');
+
+    return en && more.length === 0 ? (locale === 'ar' ? ar : en) : question ?? null;
 }

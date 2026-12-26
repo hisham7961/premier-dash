@@ -579,7 +579,7 @@ final readonly class RunCarrier
             return new Part($one->key, $step->title, $one->skill, $step->skill_version, $step->given(), $step->why, $one->advises);
         }, $method->steps);
         $parts = [...$parts, ...array_map(static fn (array $one): Part => new Part($one['key'], $one['title'], null, null, SkillResult::without(SkillResult::FAILED, $one['why'])), $of('gather')['left_out'] ?? [])];
-        $known = array_map(static fn (array $one): Known => new Known($one['layer'], $one['text'], $one['source'], $one['standing'], $one['asOf'] ?? null, $one['restsOn'] ?? [], $one['id'] ?? null), $of('recall')['known'] ?? []);
+        $known = array_map(static fn (array $one): Known => new Known($one['layer'], $one['text'], $one['source'], $one['standing'], $one['asOf'] ?? null, $one['restsOn'] ?? [], $one['id'] ?? null, about: $one['about'] ?? '', aboutAr: $one['aboutAr'] ?? null, textAr: $one['textAr'] ?? null), $of('recall')['known'] ?? []);
         $zone = $this->clock->zone($this->offices->office());
         $others = array_map(static function (array $one) use ($zone): array {
             $made = WorkforceDeliverable::query()->whateverItNeeds()->findOrFail($one['deliverable']);

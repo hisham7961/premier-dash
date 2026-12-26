@@ -60,7 +60,7 @@ reviewed and begins, how work is given and answered.
 
 | Office | What is there |
 | --- | --- |
-| `trading` | Twenty-nine AI employees in every state an employee can be in, four colleagues, three weeks of work, projects, reviews, costs, memory, rules, a department that rests today, rooms and seats |
+| `trading` | Twenty-nine AI employees in every state an employee can be in, four colleagues, three weeks of work, projects, reviews, costs, memory, rules, messages, meetings, what comes by itself, a department that rests today, rooms and seats |
 | `group` | An office over it and over a second company, on three floors, with a drawing of tomorrow that is not in force |
 | `planned` | The office of a company that is not founded yet, with two employees |
 | `small` | Opened yesterday: two employees, one who is asked for and one who is still written up |
@@ -80,7 +80,11 @@ The other companies have none, so what the center says to them is seen as well.
 - **A part alone.** The workforce over a world that stands takes minutes instead of all of them:
   `DEMO_PART=w_ DEMO_TOKENS=/somewhere/tokens.json php ../tools/screens/demo/legal.php`. `DEMO_PART` is the beginning of the names of
   sections, `DEMO_TOKENS` the file that world came with, and `DEMO_TIMES=1` says of every act that took a second how long it took.
-- **How long.** @@TIME@@
+- **How long.** The part of the center takes some 210 seconds of the processor, which is less than four minutes on a machine that
+  does nothing else, and eight and a half on one with twenty other programs waiting. The whole world takes about fifteen minutes of
+  the processor. Of the center's part a fifth is what comes by itself, so an employee who brings no schedule makes it shorter.
+- **The clock.** A world that is only read has no scheduler. So the Control Tower and the health of running say that nobody looked at
+  the clock, and some times count as missed: the offices live nine days of three weeks, and between them nothing is running.
 
 To add to it, write or extend a section, take `WorkforceCenter::in($world)`, and say on which day it is done. Take a day another section
 uses already. `tour.mjs` and `tour-phone.mjs` take the pages of the center once for each office; `--offices=trading,small` takes some of them.

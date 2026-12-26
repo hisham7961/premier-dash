@@ -6,6 +6,7 @@ namespace Tests\Feature\Workforce\Work;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Work\Fields;
 use App\Domain\Workforce\Work\Methods;
@@ -112,6 +113,19 @@ final class WithTheRealSkillsTest extends TestCase
         $made = $this->results($order)->sole()->result();
         $twice = PutsTogether::of($made->asked, [], others: array_map(static fn (int $n): array => ['id' => $n, 'order' => $n, 'title' => null, 'as_of' => null, 'result' => $made], [1, 2]), whole: true);
         self::assertSame(array_column($made->findings, 'key'), array_column($twice->findings, 'key'), 'Two that mind the same say it once.');
+    }
+
+    #[Test]
+    public function what_names_itself_in_two_languages_is_a_source_in_both(): void
+    {
+        $order = $this->given($this->oursOffice, 'cash_outlook');
+        $this->work();
+        $history = new Known('company', 'It was allowed', ['kind' => 'history', 'id' => '1:a', 'title' => 'A decision'], 'owner_stated', about: 'A decision', aboutAr: 'قرار', textAr: 'سُمح به');
+        $kept = new Known('company', 'Said once', ['kind' => 'plan', 'id' => 4, 'title' => 'Growth plan'], 'owner_stated', about: 'Growth', aboutAr: 'النمو');
+        $result = PutsTogether::of($this->results($order)->sole()->result()->asked, [], [$history, $kept]);
+
+        self::assertSame([['A decision', 'قرار'], ['Growth plan', null]], array_map(static fn (array $one): array => [$one['title'], $one['title_ar'] ?? null], $result->sources));
+        self::assertSame([['en' => 'It was allowed', 'ar' => 'سُمح به'], ['en' => 'Said once', 'ar' => 'Said once']], array_column($result->assumptions, 'words'));
     }
 
     private function assertBeginsWithAFigure(WorkforceOrder $order): void

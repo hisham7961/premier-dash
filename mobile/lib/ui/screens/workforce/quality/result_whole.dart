@@ -193,7 +193,7 @@ class ResultInWhole extends StatelessWidget {
                 ProseText(
                   one['title'] == null
                       ? within('sourceKind', one['kind'])
-                      : isolated('${one['title']}'),
+                      : isolated(inLanguage(strings, one['title'], one['title_ar'])!),
                 ),
                 QuietLine(
                   together(strings, [

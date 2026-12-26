@@ -20,9 +20,9 @@ return static function (LegalDemoWorld $world): void {
     $words = static fn (string $method): array => ['input' => ['method' => $method, 'period' => ['from' => $center->day(54), 'to' => $center->day(25)]], 'expects' => ['words' => true, 'language' => 'ar']];
 
     $center->on(24, static function () use ($center, $here, $budget): void {
-        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('office', null, '12.5', 'Words for the results of the first month.') + ['run_money' => '0.5']);
+        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('office', null, '12.5', 'Words for the results of the first month.', 'urgent_only') + ['run_money' => '0.5']);
         $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'finance'), '0.055', 'Finance needs few words.'));
-        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'products'), '0.025', 'To try it once.', 'urgent_only'));
+        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'products'), '0.025', 'To try it once.'));
     });
 
     $center->on(3, static function () use ($center, $here, $words): void {

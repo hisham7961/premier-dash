@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
 import SaidLines from '../../strategy/SaidLines.vue';
 import { isolateFigures } from '../../figureText.js';
+import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -28,7 +29,7 @@ const assumptions = computed(() => props.result.assumptions.map(({ words }) => (
       <p v-if="result.sources.length === 0">{{ word('noSources') }}</p>
       <FirstFew v-else v-slot="{ rows }" :rows="result.sources" :most="8">
         <ul>
-          <li v-for="(one, at) in rows" :key="`${one.kind}-${one.id}-${at}`"><bdi>{{ one.title ?? within('sourceKind', one.kind) }}</bdi><p class="basis__of"><span v-if="one.title">{{ within('sourceKind', one.kind) }}</span><span v-if="one.as_of">{{ isolateFigures(`${word('asOf')} ${formatDate(one.as_of, locale)}`) }}</span></p></li>
+          <li v-for="(one, at) in rows" :key="`${one.kind}-${one.id}-${at}`"><bdi>{{ inLocale(one, 'title', locale) ?? within('sourceKind', one.kind) }}</bdi><p class="basis__of"><span v-if="one.title">{{ within('sourceKind', one.kind) }}</span><span v-if="one.as_of">{{ isolateFigures(`${word('asOf')} ${formatDate(one.as_of, locale)}`) }}</span></p></li>
         </ul>
       </FirstFew>
     </section>

@@ -42,10 +42,12 @@ final class PutsTogether
         }
 
         foreach ($known as $one) {
-            $all['sources'][] = ['part' => 'recall', 'kind' => $one->source['kind'], 'id' => $one->source['id'], 'title' => $one->source['title'], 'as_of' => $one->asOf];
+            // A source that names itself in both languages is told in both.
+            $inArabic = $one->aboutAr !== null && $one->about === $one->source['title'] ? ['title_ar' => $one->aboutAr] : [];
+            $all['sources'][] = ['part' => 'recall', 'kind' => $one->source['kind'], 'id' => $one->source['id'], 'title' => $one->source['title']] + $inArabic + ['as_of' => $one->asOf];
             $all['rests_on'] = [...$all['rests_on'], ...$one->restsOn];
             // A record says it, or somebody does. What somebody says is taken for given here, and is told as that.
-            $one->standing === 'verified_internal' || $assumptions[] = ['words' => ['en' => $one->text, 'ar' => $one->text], 'from' => ['kind' => $one->source['kind'], 'id' => $one->id ?? $one->source['id']]];
+            $one->standing === 'verified_internal' || $assumptions[] = ['words' => ['en' => $one->text, 'ar' => $one->textAr ?? $one->text], 'from' => ['kind' => $one->source['kind'], 'id' => $one->id ?? $one->source['id']]];
         }
 
         foreach ($others as $one) {

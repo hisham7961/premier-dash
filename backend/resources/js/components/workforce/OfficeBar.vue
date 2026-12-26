@@ -130,6 +130,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 }
 /* Over a page that is a picture, which takes the width there is. */
 .bar--wide { max-width: 1760px; }
+.bar--wide :deep(.field__hint) { color: var(--hq-muted); }
 .bar__one { flex: 1 1 220px; max-width: 420px; }
 /* Beside the two lists and not beside their labels. */
 .bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-start: 23px; }
