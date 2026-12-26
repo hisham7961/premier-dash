@@ -102,9 +102,10 @@ final class BudgetMeasure
      * plan discloses what a business intends to spend on salaries as surely as the ledger
      * discloses what it did spend, and `targets.view` was never meant to open that.
      */
-    public static function permission(string $measure): string
+    /** @return list<string> every permission the figure itself asks for */
+    public static function permissions(string $measure): array
     {
-        return self::definition($measure)->permission;
+        return self::definition($measure)->needs();
     }
 
     /** @return list<string> the measures this reader may be shown */
@@ -119,7 +120,7 @@ final class BudgetMeasure
     /** @param  User|null  $user  null for work done for nobody, as above */
     public static function isReadableBy(?User $user, string $measure): bool
     {
-        return self::has($measure) && app(AuthorityCeiling::class)->missingForFigures($user, self::permission($measure)) === null;
+        return in_array($measure, self::readableBy($user), true);
     }
 
     /**

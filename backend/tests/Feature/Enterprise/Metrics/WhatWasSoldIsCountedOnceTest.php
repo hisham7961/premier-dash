@@ -43,12 +43,14 @@ final class WhatWasSoldIsCountedOnceTest extends TestCase
         $this->oneSale($at);
         $this->everythingIsReadSince('2026-01-01');
 
-        $told = $this->told(['store_sales', 'captured', 'attributed_revenue', 'settled', 'received', 'payment_fees', 'ad_spend', 'platform_roas'], $this->ours)->totals;
+        $this->mirror('ours')->readEverything()->invoice('INV/2026/1001', '2026-05-10', ['untaxed' => '300']);
+        $names = ['store_sales', 'invoiced_revenue', 'captured', 'attributed_revenue', 'settled', 'received', 'payment_fees', 'ad_spend', 'platform_roas'];
+        $told = $this->told($names, $this->ours)->totals;
 
         $this->assertSame([
-            'store_sales' => '300.000', 'captured' => '300.000', 'attributed_revenue' => '300.000', 'settled' => '294.000',
+            'store_sales' => '300.000', 'invoiced_revenue' => '300.000', 'captured' => '300.000', 'attributed_revenue' => '300.000', 'settled' => '294.000',
             'received' => 'none: no_source_tells_it', 'payment_fees' => '6.000', 'ad_spend' => '20.000', 'platform_roas' => '15.00',
-        ], array_map(self::inShort(...), array_intersect_key($told, array_flip(['store_sales', 'captured', 'attributed_revenue', 'settled', 'received', 'payment_fees', 'ad_spend', 'platform_roas']))));
+        ], array_map(self::inShort(...), array_intersect_key($told, array_flip($names))));
     }
 
     /** @param  array<string, ConnectSource>  $at */
