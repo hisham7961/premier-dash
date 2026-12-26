@@ -128,3 +128,18 @@ No model of a provider was connected: a stand-in answered, so nothing here says 
 | 118 | D9 | Final report in Arabic, no merge without a yes | Not the work of this reading | The report and the merge wait for the end and for the owner | not to be tried here |
 | 119 | A2.1 | The center turned off again, and on | Turned the center off and on | Nobody works and pages say that it is off, the rest goes on; everything was there again. Asks for the password | there |
 | 120 | D4, D5 | Search for an employee, a piece of work | Looked for an employee and a piece of work | Found by name; the search of the whole platform finds pages too | there |
+
+## Tests of what was mended
+
+`WhatAnOfficeMaySpendTest::work_that_has_to_be_paid_for_may_begin_once_a_budget_pays_for_it`,
+`ReviewsTest::whoever_was_asked_for_the_look_finds_it_in_their_work_and_the_order_names_them`,
+`MeetingsTest::work_that_waits_for_somebody_is_not_said_to_be_going_on`,
+`WithTheRealSkillsTest::a_figure_read_with_the_days_before_says_at_once_what_it_was_then`,
+`PageOfAnEmployeeTest::an_officer_with_a_place_in_two_offices_is_named_with_both`,
+`OfficeHouseTest::the_room_of_the_direction_and_the_one_of_its_leaders_have_names_of_their_own`,
+`ActsOnWorkTest::whoever_may_not_see_what_work_is_about_is_refused_with_a_sentence`,
+`WhatASkillTakesTest::the_right_to_give_work_is_offered_with_the_skill_that_opens_a_task`,
+`WhatASkillTakesTest::what_was_refused_may_be_written_anew_and_only_that`,
+`WhatASkillTakesTest::what_a_skill_says_more_with_is_offered_beside_what_it_takes`,
+`StudioAddressesTest::a_beginning_is_shown_before_anybody_is_made`.
+On the page and on the phone: `studioPages.test.mjs`, `workPages.test.mjs`, `shared.test.mjs`, `workforce_work_test.dart`.
