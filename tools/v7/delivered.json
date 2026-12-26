@@ -219,7 +219,7 @@
    "in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once",
    "the_database_takes_no_fact_and_no_part_of_another_company"
   ],
-  "commit": "9141bcdb"
+  "commit": "f70e78f3"
  },
  "S3.4.3": {
   "state": "TESTED",
@@ -315,7 +315,7 @@
    "what_is_gone_is_marked_where_everything_was_read_and_far_too_much_of_it_is_not_believed",
    "a_corrected_reader_changes_what_was_read_before_once_and_asks_nobody"
   ],
-  "commit": "f83c2df7"
+  "commit": "f70e78f3"
  },
  "D01.10": {
   "state": "TESTED",
@@ -329,7 +329,7 @@
    "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
    "a_row_that_was_turned_down_is_told_in_words_asked_for_again_or_left_out_with_a_reason"
   ],
-  "commit": "f83c2df7"
+  "commit": "f70e78f3"
  },
  "D01.13": {
   "state": "TESTED",
@@ -342,7 +342,7 @@
    "what_a_source_tells_is_chosen_read_and_told_with_how_far_it_came",
    "every_reason_a_reading_can_have_is_told_in_both_languages"
   ],
-  "commit": "f83c2df7"
+  "commit": "f70e78f3"
  },
  "S4.2.1": {
   "state": "TESTED",
@@ -489,7 +489,7 @@
    "a_row_with_everything_a_dataset_can_hold_goes_in_and_comes_back",
    "every_dataset_field_word_and_reason_is_said_in_both_languages"
   ],
-  "commit": "9141bcdb"
+  "commit": "f70e78f3"
  },
  "D02.02": {
   "state": "TESTED",
@@ -519,7 +519,7 @@
    "one_number_in_two_shops_and_two_companies_is_three_things"
   ],
   "remaining": "One record and one fact are held. One event is told for each change; that it stands once is for hub, that an order of a store and its invoice in Odoo are one sale for links and ties.",
-  "commit": "9141bcdb"
+  "commit": "f70e78f3"
  },
  "D02.09": {
   "state": "PARTIAL",
@@ -532,7 +532,7 @@
    "an_older_state_that_comes_late_is_kept_and_changes_nothing_that_stands"
   ],
   "remaining": "Every state, its reader and version, and what a field was on a day stand. Versions of a mapping and a replay through them are for runs, figures told as restated for metrics and trust.",
-  "commit": "9141bcdb"
+  "commit": "f70e78f3"
  },
  "D02.11": {
   "state": "PARTIAL",
@@ -562,7 +562,7 @@
    "whoever_runs_the_center_of_a_company_chooses_for_it_and_for_no_other"
   ],
   "remaining": "No page asks the addresses for keeping and forgetting yet. Files that leave are for ground, taking a right back at a source for life.",
-  "commit": "9141bcdb"
+  "commit": "f70e78f3"
  },
  "D02.13": {
   "state": "TESTED",
@@ -574,7 +574,7 @@
    "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets",
    "a_source_that_is_late_says_so_once_and_again_only_after_it_was_well"
   ],
-  "commit": "f83c2df7"
+  "commit": "f70e78f3"
  },
  "D02.14": {
   "state": "TESTED",
@@ -686,7 +686,7 @@
    "no_column_of_the_facts_is_made_for_a_person"
   ],
   "remaining": "What is taken in is classed, small and kept by rule. What a model is told of it is for crew. A name inside a sentence of a source cannot be recognised; a manifest has to leave such a field out.",
-  "commit": "9141bcdb"
+  "commit": "f70e78f3"
  },
  "S15.1.8": {
   "state": "PARTIAL",
@@ -699,7 +699,7 @@
    "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets"
   ],
   "remaining": "Every reading, stop, choice and refused row stands on the trail with who and when. Approvals, links, tools and costs are written there by their own pieces (links, trust, builder, tech).",
-  "commit": "f83c2df7"
+  "commit": "f70e78f3"
  },
  "S15.1.10": {
   "state": "PARTIAL",
@@ -713,7 +713,7 @@
    "reading_is_stopped_for_a_company_by_whoever_connects_and_everywhere_by_whoever_administers"
   ],
   "remaining": "Reading stops by account, provider, company and everywhere, and goes on by a decision. A stop of one area, the setting aside of data already taken in and the look at the queue on a page belong to trust, life and center.",
-  "commit": "f83c2df7"
+  "commit": "f70e78f3"
  },
  "S15.2.1": {
   "state": "TESTED",
@@ -726,7 +726,7 @@
    "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
    "an_account_is_asked_by_one_reading_at_a_time_and_what_is_new_goes_first"
   ],
-  "commit": "f83c2df7"
+  "commit": "f70e78f3"
  },
  "S15.2.2": {
   "state": "TESTED",
@@ -738,7 +738,7 @@
    "the_first_history_goes_back_into_the_line_after_each_slice_and_another_company_gets_on",
    "of_two_workers_the_one_that_was_taken_for_dead_writes_nothing_when_it_comes_back"
   ],
-  "commit": "f83c2df7"
+  "commit": "f70e78f3"
  },
  "S15.2.3": {
   "state": "PARTIAL",
@@ -752,7 +752,7 @@
    "the_same_page_twice_is_one_fact_one_state_and_one_event"
   ],
   "remaining": "Held for records, facts and what is told of a change. Figures, cases, events, recommendations and outcomes belong to metrics, ties, hub, guard and assure.",
-  "commit": "9141bcdb"
+  "commit": "f70e78f3"
  },
  "S15.2.6": {
   "state": "PARTIAL",
@@ -766,7 +766,7 @@
    "how_long_is_chosen_with_the_right_for_ones_own_company_and_each_choice_is_kept"
   ],
   "remaining": "Keeping and removing by company and dataset, with a right and a trace, stands. No page asks for it yet; disconnecting is for life, holding an open case for ties, an improvement for assure.",
-  "commit": "9141bcdb"
+  "commit": "f70e78f3"
  },
  "S15.4.2": {
   "state": "PARTIAL",
