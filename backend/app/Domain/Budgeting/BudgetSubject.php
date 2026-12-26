@@ -7,6 +7,7 @@ namespace App\Domain\Budgeting;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\RevenueCategory;
+use App\Domain\Intelligence\FactSource;
 use App\Models\Company;
 use App\Models\CompanyBusinessActivity;
 use App\Models\ProductBrand;
@@ -141,20 +142,11 @@ final class BudgetSubject
      */
     public function filters(): array
     {
-        if (BudgetScope::isWholeCompany($this->scope)) {
-            return ['company' => [(string) $this->companyId]];
-        }
+        // What a source tells is of a legal company. The books it is narrowed to are those of the context, and no part of it.
+        $company = FactSource::isTold(BudgetMeasure::definition($this->measure)->source) ? [] : ['company' => [(string) $this->companyId]];
+        $dimension = BudgetScope::isWholeCompany($this->scope) ? null : BudgetScope::dimension($this->scope);
 
-        $dimension = BudgetScope::dimension($this->scope);
-
-        if ($dimension === null) {
-            return ['company' => [(string) $this->companyId]];
-        }
-
-        return [
-            'company' => [(string) $this->companyId],
-            $dimension => [$this->memberKey],
-        ];
+        return $dimension === null ? $company : [...$company, $dimension => [$this->memberKey]];
     }
 
     /**

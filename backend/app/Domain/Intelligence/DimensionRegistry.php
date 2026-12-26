@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Intelligence\Told\ToldDimensions;
 use App\Domain\Tax\TaxCategory;
 use App\Domain\Tax\TaxClassification;
 
@@ -1003,7 +1004,7 @@ final class DimensionRegistry
 
         $keyed = [];
 
-        foreach ($definitions as $definition) {
+        foreach (ToldDimensions::beside($definitions) as $definition) {
             $keyed[$definition->id] = $definition;
         }
 

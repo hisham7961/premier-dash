@@ -20,6 +20,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `GET companies/{entity}/keeping`, `PUT …/keeping/{dataset}`, `POST …/forget` with `enterprise.administer` answer for how long is kept and forget a person (`Fabric\Keep\Retention`, `Forget`). No page asks them yet.
 - In a test: `Tests\Support\FabricWorld` (`takeIn`, `order`, `gone`, `fact`, `states`). Surprise: facts cannot be made with a factory or saved, on purpose.
 
+## Which things are one (`links`, `../data/links.md`)
+- `Fabric\Identity\Things::linkedTo(new Reference('order', 'source:12', $key))` gives the `FabricEntity` a key means, for the companies in scope; `Things::of(kind, company)` those that stand; `$thing->links` what hangs on it. What a row calls its thing is `Keys::sql(kind, dataset, row)`: an article is `v:`, `p:`, `s:` or `b:` and its number, a campaign `c:`, a project `k:`; an order and a customer go by the key and the digest alone, the mirror by the Odoo number.
+- Figures by thing: `Joined::to($query, 'product', 'order_lines', 'f')` puts `of_thing.fabric_entity_id` beside each row, `Joined::covered(companies, kind, dataset, amount, days)` says how much of the money has none.
+- Everything a source tells has a thing once `Matcher::propose(company, kind)` ran (each night, new orders and customers each hour). An article that stands in the mirror only has none.
+- Two orders of two stores with one number are two things and are never even asked about.
+- `IdentityChanged` (`identity.changed`) is told after every change. Whoever keeps something by thing answers `RestsOnAThing` (tag `RestsOnAThing::TAG`), and is told of before a decision is confirmed.
+- Views `commerce.product_360`, `commerce.customer_360`, `commerce.order_360` (filter: the number of the thing) and `treasury.payment_360` (filter: the id of the `FabricCharge`). `/enterprise/things/:thing` and `/enterprise/matches?kind=order` can be led to on web and phone. A filter whose choices are too many to list implements `FindsAChoice`.
+- In a test: `Tests\Support\ThingsOfTheWorld` over `EnterpriseWorld` (`offers`, `sells`, `look`, `thingOf`, `questions`).
+
 ## The center, its doors and the invented world (`base`)
 - `Enterprise\Center\EnterpriseSwitch`: `isOnFor` (may be opened), `worksFor` and `whyNot(company)`: `off|stopped|null` (may work; bound as `SaysWhetherToRead`). `OpenCompanies::whyNot(User, company, permission)` and `::of(User, permission)` are what a job, a file, a kept answer and a tool ask again before they hand anything over.
 - Doors: a file `routes/enterprise/<piece>.php` with `company` (`EnterpriseScope::company()`), `views` (`?companies=3,5|all`; `EnterpriseScope::$companies`, `ids()`, `told()` names who was left out) and `center`. The answer behind `views` carries `told()`. `Isolation\TheDoorOfEveryCompanyTest` knocks on every address by itself.
@@ -60,6 +69,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Addresses `enterprise/companies/{entity}/{connectors,accounts,sources,hosts}`. Every provider's consent page leads back to the page `/enterprise/connect/back` (`Consent::WAY_BACK`), which `center` builds: `state` begins with `<company>.<account>.`, and it puts `state` and `code` to `accounts/<account>/consent`.
 - `connect_evidence` is written by nobody yet: whoever lets a person confirm what an account read. `Support\Breaker` is a breaker for anything.
 - Tests: `use PlaysAProvider;` after `EnterpriseWorld`: `openTheWire()`, `connected($manifest, $company, to:)`, `provider($manifest, ['orders' => [Http::response(…)]])`, `readOut($source, 'orders')`, `$this->sent`.
+
+## Reading as work (`runs`, `../data/runs.md`)
+- `Fabric\Contracts\TellsHowFarASourceGoes::of($source, $dataset): Covered` and `among($companies, ?$dataset)` are the one answer to how complete something is: `state` (not_read, never, whole, holes, late, partial, halted), `from` (null is "from the beginning"), `to`, `holes`, `lag` in seconds, `keptAside`, `why`, `has($from, $to)`. Files brought by hand are in it. A figure over a hole says so.
+- `Connect\Runs\RunDesk`: `ask($stream, $mode, ?Span, ?User, isBelieved)`, `askForThese($stream, $keys, $by)`, `stop`, `goOn`. `StreamDesk::choose($source, $dataset, $isOn, ?$everyMinutes, ?$from, $by)` turns a dataset on; the first time it asks for the history itself. They throw `RunRefused` (`problem`, sentences in `enterprise_runs.problems`).
+- `Stops::stop($company, account|provider|null, $why, ?$until, $by)`, `lift`, `stopEverywhere`, `liftEverywhere`. `SaysWhatIsStopped` knows the stop of a whole company, so your work halts with it.
+- `Health::of($account): AccountState` (unknown, healthy, degraded, failing, halted; `why`, `next`, `evidence`). `InWords::why($why, $detail)` is the sentence of any reason in both languages: put yours into `enterprise_runs.why`.
+- To hear of a source (right ended, late, rows refused, another shape, stands still, well again): a class `HearsOfASource` with its `TAG`. It is called inside the transaction: do no more than put work into the line.
+- Addresses below `enterprise/companies/{entity}`: `sources/{source}/streams[/{dataset}[/runs|/replay]]`, `runs[/{run}[/stop]]`, `refused-rows[/play|/{id}/give-up]`, `reading-stops[/{id}/end]`, `accounts/{account}/health`; for every company `enterprise/center/reading-stops`. Each answer has `may`.
+- Tests: `use PlaysReadings;` after `PlaysAProvider`: `openTheReadings([perms])`, `readFrom($company, $shape, $dataset, $as)`, `theProviderGives(fn (Wanted) => [self::page([self::order(…)])])`, `slice($run)`, `carry($run)`.
 
 ## Rights
 - The 26 permissions `enterprise.*` stand, in no role, each in its half of `Workforce\Staff\RightsOfEmployees`. `PermissionCatalogueTest::ITS_PIECE_COMES` names the piece that asks for each first: ask for yours and take it out.

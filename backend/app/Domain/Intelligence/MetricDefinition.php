@@ -104,7 +104,19 @@ final class MetricDefinition implements JsonSerializable
         public readonly bool $higherIsBetter = true,
         public readonly ?string $drilldown = null,
         public readonly ?string $unit = null,
+        /**
+         * What else it takes to read it: the cost of what a shop sold is behind the shops and behind profit.
+         *
+         * @var list<string>
+         */
+        public readonly array $alsoNeeds = [],
     ) {}
+
+    /** @return non-empty-list<string> every permission this figure stands behind, each with what it brings along */
+    public function needs(): array
+    {
+        return [$this->permission, ...$this->alsoNeeds];
+    }
 
     public function isMoney(): bool
     {
@@ -202,6 +214,7 @@ final class MetricDefinition implements JsonSerializable
             'responds_to_tax_switch' => $this->respondsToTaxSwitch,
             'date_basis' => $this->dateBasis(),
             'permission' => $this->permission,
+            ...($this->alsoNeeds === [] ? [] : ['also_needs' => $this->alsoNeeds]),
             'nullable_measure' => $this->nullableMeasure,
             'dimensions' => $this->supportedDimensions(),
             'sortable' => $this->sortable,

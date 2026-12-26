@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence\Metrics;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\Aggregation;
+use App\Domain\Intelligence\MetricDefinition;
+use App\Domain\Intelligence\ValueType;
+use Closure;
+
+/** The short way to write the figures over what a source tells: what they have in common is said here once. */
+trait Defines
+{
+    /**
+     * An amount, a number of pieces or a count read out of the rows.
+     *
+     * @param  array{en: string, ar: string}  $name
+     * @param  array{en: string, ar: string}  $about  what it is, and what it is not
+     * @param  array<string, mixed>  $more  any other part of a `MetricDefinition`
+     */
+    private static function read(string $id, array $name, array $about, string $source, string $type, string $sql, array $more = []): MetricDefinition
+    {
+        return new MetricDefinition(...$more + [
+            'id' => $id, 'label' => $name['en'], 'labelAr' => $name['ar'], 'description' => $about['en'], 'descriptionAr' => $about['ar'],
+            'source' => $source, 'valueType' => $type, 'aggregation' => Aggregation::ADDITIVE, 'permission' => self::PERMISSION, 'expression' => $sql,
+            'group' => self::GROUP, 'drilldown' => self::RECORDS,
+        ]);
+    }
+
+    /**
+     * One figure over another, never without both.
+     *
+     * @param  array{en: string, ar: string}  $name
+     * @param  array{en: string, ar: string}  $about
+     * @param  array{0: string, 1: string, 2?: int}  $of  numerator, denominator and what the first is multiplied by
+     * @param  array<string, mixed>  $more
+     */
+    private static function ratio(string $id, array $name, array $about, string $source, string $type, array $of, array $more = []): MetricDefinition
+    {
+        return self::read($id, $name, $about, $source, $type, '', $more + [
+            'aggregation' => Aggregation::RATIO, 'ratio' => ['numerator' => $of[0], 'denominator' => $of[1], 'scale' => $of[2] ?? ($type === ValueType::PERCENT ? 100 : 1)],
+        ]);
+    }
+
+    /**
+     * Rows that do not say what the figure is made of: some of them make it an estimate, all of them leave none.
+     *
+     * @param  string  $what  a key of `enterprise_metrics.untold`: what was not told
+     * @param  string  $untold  SQL: how many of the rows it counts do not say
+     * @param  string  $of  SQL: how many rows it counts
+     * @return array{companions: array<string, string>, stateResolver: Closure}
+     */
+    private static function unlessUntold(string $what, string $untold, string $of): array
+    {
+        return ['companions' => ['untold' => $untold, 'rows' => $of], 'stateResolver' => static function (Metric $figure, array $beside) use ($what): Metric {
+            [$untold, $rows] = [(int) ($beside['untold'] ?? 0), (int) ($beside['rows'] ?? 0)];
+
+            if ($untold === 0 || ! $figure->isAvailable()) {
+                return $figure;
+            }
+
+            $said = static fn (string $locale): string => (string) __('enterprise_metrics.untold.'.$what, ['n' => $untold, 'of' => $rows], $locale);
+
+            return $untold >= $rows ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, $said('en'), $said('ar')) : $figure->doubted($said('en'), $said('ar'), ['untold' => $untold]);
+        }];
+    }
+}

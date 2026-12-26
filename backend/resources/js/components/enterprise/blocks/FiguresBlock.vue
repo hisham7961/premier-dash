@@ -55,7 +55,8 @@ const columns = computed(() => figureColumns(tiles.value.length + (tiles.value[0
 
 <style scoped>
 .tiles { container-type: inline-size; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.tiles__all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.tiles__all { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9em, 34%)), 1fr)); margin: 0; }
+/* Two beside each other as long as the letters leave room, one below the other when they are doubled. */
 .tile { position: relative; min-width: 0; margin-block-start: -1px; margin-inline-start: -1px; padding: 14px 16px; border-block-start: 1px solid var(--border); border-inline-start: 1px solid var(--border); }
 .tile--lead { grid-column: 1 / -1; }
 .tile__label { font-size: 0.8125rem; line-height: 1.45; font-weight: 500; color: var(--text-muted); }
@@ -65,7 +66,8 @@ a.tile__link:focus-visible { outline: none; }
 a.tile__link:focus-visible::after { outline: 2px solid var(--brand-500); outline-offset: -3px; border-radius: var(--radius-sm); }
 .tile--leads:has(a:hover) { background: var(--surface-sunken); }
 .tile__value { margin: 2px 0 0; font-size: 1.125rem; line-height: 1.5; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.tile--lead .tile__value { font-size: 1.75rem; line-height: 1.35; }
+.tile__value :deep(.num) { white-space: normal; }
+.tile--lead .tile__value { font-size: min(1.75rem, 12cqi); line-height: 1.35; }
 .tile .tile__value--none { font-size: 0.875rem; line-height: 1.875rem; font-weight: 500; color: var(--text-muted); }
 .tile__before { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 2px 0 0; font-size: 0.8125rem; line-height: 1.6; color: var(--text-muted); }
 .tile__note { margin: 2px 0 0; font-size: 0.8125rem; line-height: 1.6; color: var(--text-muted); }

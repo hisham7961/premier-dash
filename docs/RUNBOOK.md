@@ -711,3 +711,31 @@ and say that nobody has read them. What was read stays, with how sure it was.
 `compose exec worker php artisan horizon:supervisors` lists it, and `compose logs --tail=50 worker` says what
 went wrong. A reading that a restart cut off is taken up again, or says that it was cut off, after about 35
 minutes. `premier:read-scans` takes up what was cut off.
+
+---
+
+## 12. When a source of the connectivity center does not read
+
+What reads has a lane of its own, `connect`, beside the lanes of Odoo: neither waits for the other. Every minute
+`premier:connect-due` puts what is due into it. A worker takes one slice of a reading, up to 45 seconds, and puts
+the rest back to the end of the line.
+
+**Look at the center first.** Each account says there how it does, why, and the one next step. Only a reading that
+came to its end makes an account healthy, so "healthy" is never just "it answered".
+
+| What it says | What to do |
+|---|---|
+| The right has ended | Whoever may connect accounts gives it again. The reading then goes on by itself where it was |
+| Halted | Somebody stopped it, or the center is off for the company. It goes on by itself when that is over. One that a person halted by hand waits for a person |
+| Late, or the last reading incomplete | Nothing at first. It is tried again by itself, and missing days are read again by themselves, three times for each |
+| Several accounts late at the same minute | The lane. `php artisan horizon:supervisors` lists `connect`, `php artisan premier:connect-due` says how much it puts into the line |
+
+**Stopping everything at once.** Whoever administers the center stops one provider or all reading for every
+company. It holds before the next question to a provider, and a page that is on its way is not taken in. What was
+read stays, and nothing is lost: it goes on from its last page.
+
+**After a restore from a backup** the place of each reading is the one it had then. It reads from there again, and
+what came in before is not counted twice. A stop that was made after the backup is gone and has to be made again.
+
+**An empty queue loses nothing.** The readings stand in the database. After about five minutes those whose place in
+the queue is gone are put there again.

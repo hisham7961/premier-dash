@@ -391,6 +391,12 @@ final class CurrencyConverter implements ExchangeRates
         return null;
     }
 
+    /** The Odoo account whose rates serve what belongs to no book: the only one there is, or none where there are several. */
+    public function soleAccount(): ?int
+    {
+        return $this->connectionFor(null, null);
+    }
+
     /**
      * Which Odoo account's rate table answers this conversion.
      *

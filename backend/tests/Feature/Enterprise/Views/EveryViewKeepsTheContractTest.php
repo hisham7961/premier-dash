@@ -13,6 +13,8 @@ use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\Views;
 use App\Domain\Fabric\Datasets\Datasets;
+use App\Domain\Fabric\Intake\Persons;
+use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Models\ConnectAccount;
 use App\Models\LegalEntity;
 use App\Models\Permission;
@@ -24,6 +26,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\InventedBlocks;
 use Tests\TestCase;
 
 /**
@@ -157,7 +160,8 @@ final class EveryViewKeepsTheContractTest extends TestCase
                 $this->assertNotContains($key, array_column($this->getJson("/api/v1/enterprise/views?companies={$this->ours->id}")->assertOk()->json('data.views'), 'key'));
             }
 
-            $lacking->permissionOverrides()->detach();
+            // Only what was taken: the rights they were given of their own stay.
+            $lacking->permissionOverrides()->wherePivot('granted', false)->detach();
         }
 
         $nobody = $this->takeAway($this->ofOne->fresh(), P::ENTERPRISE_VIEW);
@@ -189,7 +193,11 @@ final class EveryViewKeepsTheContractTest extends TestCase
             'key' => $key, 'seen_at' => now()->subDays($days)->toIso8601ZuluString(), 'number' => $key, 'placed_at' => now()->subDays($days)->toIso8601ZuluString(), 'state' => 'completed',
             'currency' => 'KWD', 'goods' => '10', 'total' => '10', 'children' => ['order_lines' => [['key' => 'a', 'sku' => 'ABC', 'quantity' => 2, 'unit_price' => '5', 'total' => '10']]],
         ];
-        $this->takeIn($sources['store'], 'orders', [$order('1001', 2), $order('1002', 9), $order('1003', 40)]);
+        $somebody = $this->unattended($company, fn (): string => app(Persons::class)->digest((int) $company->id, 'customer', 'somebody@example.test'));
+        $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40)]);
+        $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
+        // Which of them are one thing is found by the rules, as every night.
+        LookForWhatIsOne::dispatchSync((int) $company->id);
     }
 
     /**
@@ -231,6 +239,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
     {
         $this->assertSame(['view', 'asked', 'choices', 'state', 'blocks', 'coverage', 'gaps', 'withheld', 'as_of', 'method'], array_keys($told), $key);
         $this->assertEqualsCanonicalizing($companies, array_column($told['asked']['companies'], 'id'), $key);
+        $this->assertSame(array_keys(json_decode((string) json_encode(InventedBlocks::all()['figures']), true)['asked']), array_keys($told['asked']), 'The web and the phone are drawn from an invented answer of this shape.');
         $keys = array_column($told['blocks'], 'key');
         $this->assertSame($keys, array_unique($keys), "{$key}: two blocks of one name.");
         $this->assertLessThanOrEqual(12, count($keys), "{$key} is a page and not a report: more than twelve blocks are two views.");

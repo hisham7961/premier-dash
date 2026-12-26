@@ -16,6 +16,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Intelligence\Metrics\MetricsOfAnArea;
 use App\Models\AccountingEntryLine;
 use App\Models\InvoiceItem;
 use App\Models\SalesOrderItem;
@@ -83,7 +84,7 @@ final class MetricRegistry
                 $m->source,
                 $m->valueType,
                 $m->aggregation,
-                $m->permission,
+                $m->needs(),
                 $m->expression,
                 $m->companions,
                 $m->joins,
@@ -170,7 +171,7 @@ final class MetricRegistry
             }
 
             foreach ([$id, ...self::componentsOf($id)] as $needed) {
-                if (! $user->mayReadFiguresOf(self::get($needed)->permission)) {
+                if (! array_all(self::get($needed)->needs(), $user->mayReadFiguresOf(...))) {
                     return false;
                 }
             }
@@ -192,7 +193,7 @@ final class MetricRegistry
 
         foreach ($ids as $id) {
             foreach (is_string($id) && self::has($id) ? [$id, ...self::componentsOf($id)] : [] as $metric) {
-                $needed = [...$needed, ...Permissions::figuresNeed(self::get($metric)->permission)];
+                $needed = [...$needed, ...array_merge(...array_map(static fn (string $one): array => Permissions::figuresNeed($one), self::get($metric)->needs()))];
             }
         }
 
@@ -2524,10 +2525,28 @@ final class MetricRegistry
 
         $keyed = [];
 
-        foreach ($definitions as $definition) {
+        foreach ([...$definitions, ...self::ofTheAreas()] as $definition) {
             $keyed[$definition->id] = $definition;
         }
 
         return $keyed;
+    }
+
+    /**
+     * The figures over what connected sources tell, each area in a file of its own.
+     *
+     * @return list<MetricDefinition>
+     */
+    private static function ofTheAreas(): array
+    {
+        $found = [];
+
+        foreach (glob(__DIR__.'/Metrics/Of*.php') ?: [] as $file) {
+            /** @var class-string<MetricsOfAnArea> $area */
+            $area = __NAMESPACE__.'\\Metrics\\'.basename($file, '.php');
+            $found = [...$found, ...$area::all()];
+        }
+
+        return $found;
     }
 }

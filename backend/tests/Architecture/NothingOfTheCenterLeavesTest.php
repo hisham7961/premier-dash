@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Domain\Access\FederatedToken;
 use App\Domain\Ai\Control\GatewayProbe;
 use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Connect\Way\Line;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\OdooClient;
 use App\Domain\Odoo\OdooSetupGuide;
@@ -53,6 +54,8 @@ final class NothingOfTheCenterLeavesTest extends TestCase
         FederatedToken::class, GatewayProbe::class, SentryForwarder::class, SentryVerifier::class,
         // Whoever judges the cases of the employees asks for these, from a command alone.
         AskedForReal::class, Doing::class,
+        // The providers of the connectivity center.
+        Line::class,
     ];
 
     /**

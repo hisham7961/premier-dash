@@ -79,6 +79,7 @@ them is shown the switch, and each notice asks for its own.
 | `workforce_day` | What a day of an office came to, for a reader who asked for it at an hour of their own | `workforce.view` | yes |
 | `workforce_message` | Somebody or an AI employee wrote the reader a message in the workforce center, or named them in one | `workforce.view` | yes |
 | `workforce_meeting` | The reader is asked into a meeting of an office, it was moved, begins or was called off, or an AI employee asks them for one | `workforce.view` | yes |
+| `enterprise_source` | The right to read an account at a provider has ended, and nothing new comes from it until somebody gives it again | `enterprise.connect` | yes |
 | `rival_change` | A competitor changed a price, began an offer or went into a market of the company in a way that weighs | `strategy.view` | yes |
 | `legal_work_health` | A piece of legal work gave up, work piles up, or the budget the assistants work from is nearly gone | `admin.view_errors` | **no** |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
@@ -419,6 +420,7 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | `workforce_day` | `workforce_day:{office}:{reader}:{day}` | once a day |
 | `workforce_message` | `workforce_message:{message}` | once for each message |
 | `workforce_meeting` | `workforce_meeting:{meeting}:{what happened}:{when it is}` | once for each change of the meeting |
+| `enterprise_source` | `enterprise_source:right:{account}:{version of the account}` | once for each time a right ends |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 | `malware_scan` | `malware_scan:{audit_log_id}` | never; the trail says once that the scanner stopped answering, and not again until it answered in between |

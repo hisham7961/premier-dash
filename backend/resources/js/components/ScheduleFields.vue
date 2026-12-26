@@ -28,13 +28,13 @@ const dayOptions = Array.from({ length: 28 }, (_, index) => ({ value: index + 1,
 
 <template>
   <div>
-    <UiField :label="t('reports.saveName')"><UiInput v-model="name" maxlength="120" /></UiField>
+    <UiField :label="t('reports.saveName')" for-id="schedule-name"><UiInput id="schedule-name" v-model="name" maxlength="120" /></UiField>
     <div class="when">
-      <UiField :label="t('reports.format')"><UiSelect v-model="format" :options="formatOptions" /></UiField>
-      <UiField :label="t('reports.cadenceLabel')"><UiSelect v-model="cadence" :options="cadenceOptions" /></UiField>
-      <UiField v-if="cadence === 'weekly'" :label="t('reports.weekdayLabel')"><UiSelect v-model="weekday" :options="weekdayOptions" /></UiField>
-      <UiField v-if="ON_A_DAY_OF_THE_MONTH.includes(cadence)" :label="t('reports.dayLabel')"><UiSelect v-model="day" :options="dayOptions" /></UiField>
-      <UiField :label="t('reports.hourLabel')"><UiSelect v-model="hour" :options="hourOptions" /></UiField>
+      <UiField :label="t('reports.format')" for-id="schedule-format"><UiSelect id="schedule-format" v-model="format" :options="formatOptions" /></UiField>
+      <UiField :label="t('reports.cadenceLabel')" for-id="schedule-cadence"><UiSelect id="schedule-cadence" v-model="cadence" :options="cadenceOptions" /></UiField>
+      <UiField v-if="cadence === 'weekly'" :label="t('reports.weekdayLabel')" for-id="schedule-weekday"><UiSelect id="schedule-weekday" v-model="weekday" :options="weekdayOptions" /></UiField>
+      <UiField v-if="ON_A_DAY_OF_THE_MONTH.includes(cadence)" :label="t('reports.dayLabel')" for-id="schedule-day"><UiSelect id="schedule-day" v-model="day" :options="dayOptions" /></UiField>
+      <UiField :label="t('reports.hourLabel')" for-id="schedule-hour"><UiSelect id="schedule-hour" v-model="hour" :options="hourOptions" /></UiField>
     </div>
     <p class="t-body-sm when__note">{{ t('reports.scheduleTimezone') }}</p>
   </div>

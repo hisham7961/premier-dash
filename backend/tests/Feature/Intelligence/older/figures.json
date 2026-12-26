@@ -1,0 +1,2607 @@
+{
+    "revenue": {
+        "may": [
+            "|ok:4900.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 6fd5bff711c57b92",
+            "connection": "1 485f8243a111eb7e",
+            "product": "6 c19734d971a6f12c",
+            "brand": "2 b6dedcd8cedf9d1a",
+            "category": "3 c62c51b3d4f337a7",
+            "product_type": "1 1687de6ccbc459e6",
+            "customer": "3 4e4d33a70b8105f6",
+            "salesperson": "1 b2c0c7aa0834f660",
+            "sales_team": "1 2713165b8743b11f",
+            "country": "1 8e2ce4461284b8ae",
+            "city": "1 2713165b8743b11f",
+            "customer_state": "1 2713165b8743b11f",
+            "customer_kind": "1 aca7726e5573d522",
+            "currency": "1 8cc4ffdca51367f0",
+            "invoice_status": "1 298188fc75a9ccb3",
+            "delivery_status": "1 6b4c714142643cce",
+            "order_status": "1 af60497801a490bc"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:4900.000000 KWD:",
+            "2026-04-01 00:00:00|ok:900.000000 KWD:",
+            "2026-03-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-02-01 00:00:00|ok:500.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "revenue_incl_tax": {
+        "may": [
+            "|ok:4900.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 6fd5bff711c57b92",
+            "connection": "1 485f8243a111eb7e",
+            "product": "6 c19734d971a6f12c",
+            "brand": "2 b6dedcd8cedf9d1a",
+            "category": "3 c62c51b3d4f337a7",
+            "product_type": "1 1687de6ccbc459e6",
+            "customer": "3 4e4d33a70b8105f6",
+            "salesperson": "1 b2c0c7aa0834f660",
+            "sales_team": "1 2713165b8743b11f",
+            "country": "1 8e2ce4461284b8ae",
+            "city": "1 2713165b8743b11f",
+            "customer_state": "1 2713165b8743b11f",
+            "customer_kind": "1 aca7726e5573d522",
+            "currency": "1 8cc4ffdca51367f0",
+            "invoice_status": "1 298188fc75a9ccb3",
+            "delivery_status": "1 6b4c714142643cce",
+            "order_status": "1 af60497801a490bc"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:4900.000000 KWD:",
+            "2026-04-01 00:00:00|ok:900.000000 KWD:",
+            "2026-03-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-02-01 00:00:00|ok:500.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "sales_tax": {
+        "may": [
+            "|ok:0.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:0.000000 USD:"
+        ],
+        "by": {
+            "company": "2 771d03ba4f2953cd",
+            "connection": "1 5d04f6a406ebfb8c",
+            "product": "6 6cdc8f86dbc743d1",
+            "brand": "2 4bd8e65fc2f8b60e",
+            "category": "3 02fd5414e615ca61",
+            "product_type": "1 a9211abc3a9c998c",
+            "customer": "3 c847007f0c7167e2",
+            "salesperson": "1 d292a3003f1d3782",
+            "sales_team": "1 94aab191d8fa5387",
+            "country": "1 d561999bd2bd9550",
+            "city": "1 94aab191d8fa5387",
+            "customer_state": "1 94aab191d8fa5387",
+            "customer_kind": "1 1cd85a5a2ff83f0d",
+            "currency": "1 9c19aa3caf21011a",
+            "invoice_status": "1 1919650103eb4681",
+            "delivery_status": "1 e982e60172465254",
+            "order_status": "1 6ab2f018eccd3792"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:0.000000 KWD:",
+            "2026-04-01 00:00:00|ok:0.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "qty_ordered": {
+        "may": [
+            "|ok:18:"
+        ],
+        "may_in_dollars": [
+            "|ok:18:"
+        ],
+        "by": {
+            "company": "2 ac8c6ae6faf5fd56",
+            "connection": "1 4abcc09e3169d3d1",
+            "product": "6 de09c8276432536f",
+            "brand": "2 3f7942cc9a552caa",
+            "category": "3 fb1ce3616ad84c6c",
+            "product_type": "1 1a7bf520301d6187",
+            "customer": "3 b72108089d9e0208",
+            "salesperson": "1 62802246f7567f74",
+            "sales_team": "1 0fa56af0f8e04398",
+            "country": "1 0b855a7029da0c67",
+            "city": "1 0fa56af0f8e04398",
+            "customer_state": "1 0fa56af0f8e04398",
+            "customer_kind": "1 78f918aa50982c47",
+            "currency": "1 5644445d7ef14e43",
+            "invoice_status": "1 ff21d883e88eabbb",
+            "delivery_status": "1 23a5445dd2c4e1b5",
+            "order_status": "1 2ea23c5df88d45eb"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:18:",
+            "2026-04-01 00:00:00|ok:4:",
+            "2026-03-01 00:00:00|ok:6:",
+            "2026-02-01 00:00:00|unavailable::units_do_not_convert",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "qty_delivered": {
+        "may": [
+            "|ok:18:"
+        ],
+        "may_in_dollars": [
+            "|ok:18:"
+        ],
+        "by": {
+            "company": "2 ac8c6ae6faf5fd56",
+            "connection": "1 4abcc09e3169d3d1",
+            "product": "6 de09c8276432536f",
+            "brand": "2 3f7942cc9a552caa",
+            "category": "3 fb1ce3616ad84c6c",
+            "product_type": "1 1a7bf520301d6187",
+            "customer": "3 b72108089d9e0208",
+            "salesperson": "1 62802246f7567f74",
+            "sales_team": "1 0fa56af0f8e04398",
+            "country": "1 0b855a7029da0c67",
+            "city": "1 0fa56af0f8e04398",
+            "customer_state": "1 0fa56af0f8e04398",
+            "customer_kind": "1 78f918aa50982c47",
+            "currency": "1 5644445d7ef14e43",
+            "invoice_status": "1 ff21d883e88eabbb",
+            "delivery_status": "1 23a5445dd2c4e1b5",
+            "order_status": "1 2ea23c5df88d45eb"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:18:",
+            "2026-04-01 00:00:00|ok:4:",
+            "2026-03-01 00:00:00|ok:6:",
+            "2026-02-01 00:00:00|unavailable::units_do_not_convert",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "qty_invoiced": {
+        "may": [
+            "|ok:18:"
+        ],
+        "may_in_dollars": [
+            "|ok:18:"
+        ],
+        "by": {
+            "company": "2 ac8c6ae6faf5fd56",
+            "connection": "1 4abcc09e3169d3d1",
+            "product": "6 de09c8276432536f",
+            "brand": "2 3f7942cc9a552caa",
+            "category": "3 fb1ce3616ad84c6c",
+            "product_type": "1 1a7bf520301d6187",
+            "customer": "3 b72108089d9e0208",
+            "salesperson": "1 62802246f7567f74",
+            "sales_team": "1 0fa56af0f8e04398",
+            "country": "1 0b855a7029da0c67",
+            "city": "1 0fa56af0f8e04398",
+            "customer_state": "1 0fa56af0f8e04398",
+            "customer_kind": "1 78f918aa50982c47",
+            "currency": "1 5644445d7ef14e43",
+            "invoice_status": "1 ff21d883e88eabbb",
+            "delivery_status": "1 23a5445dd2c4e1b5",
+            "order_status": "1 2ea23c5df88d45eb"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:18:",
+            "2026-04-01 00:00:00|ok:4:",
+            "2026-03-01 00:00:00|ok:6:",
+            "2026-02-01 00:00:00|unavailable::units_do_not_convert",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "qty_undelivered": {
+        "may": [
+            "|ok:0:"
+        ],
+        "may_in_dollars": [
+            "|ok:0:"
+        ],
+        "by": {
+            "company": "2 82c537b449861965",
+            "connection": "1 4abcc09e3169d3d1",
+            "product": "6 64e45d0018cd2a7b",
+            "brand": "2 8b9c5ac65e8aff38",
+            "category": "3 27e865daa02cedbf",
+            "product_type": "1 1a7bf520301d6187",
+            "customer": "3 d4b1c618e8ac61e7",
+            "salesperson": "1 62802246f7567f74",
+            "sales_team": "1 0fa56af0f8e04398",
+            "country": "1 0b855a7029da0c67",
+            "city": "1 0fa56af0f8e04398",
+            "customer_state": "1 0fa56af0f8e04398",
+            "customer_kind": "1 78f918aa50982c47",
+            "currency": "1 5644445d7ef14e43",
+            "invoice_status": "1 ff21d883e88eabbb",
+            "delivery_status": "1 23a5445dd2c4e1b5",
+            "order_status": "1 2ea23c5df88d45eb"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:0:",
+            "2026-04-01 00:00:00|ok:0:",
+            "2026-03-01 00:00:00|ok:0:",
+            "2026-02-01 00:00:00|unavailable::units_do_not_convert",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "line_count": {
+        "may": [
+            "|ok:4:"
+        ],
+        "may_in_dollars": [
+            "|ok:4:"
+        ],
+        "by": {
+            "company": "2 b29b322fe9137707",
+            "connection": "1 abb9a6a046e9d23c",
+            "product": "6 5af4ee03c2605bc1",
+            "brand": "2 c3e7fe8a50250f15",
+            "category": "3 751bd5b62f35cfba",
+            "product_type": "1 3612f5adaeab9e8c",
+            "customer": "3 0224bb8c1f29d88c",
+            "salesperson": "1 83da061ff791ab29",
+            "sales_team": "1 6ad0c74dd5d5bb54",
+            "country": "1 169ad80fb486a099",
+            "city": "1 6ad0c74dd5d5bb54",
+            "customer_state": "1 6ad0c74dd5d5bb54",
+            "customer_kind": "1 db7c1bac5f2e0ee4",
+            "currency": "1 510e822016d1d0d1",
+            "invoice_status": "1 55d938d911aa9f8c",
+            "delivery_status": "1 35be4765b464e2e9",
+            "order_status": "1 807d66c7ef3cc25c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:4:",
+            "2026-04-01 00:00:00|ok:2:",
+            "2026-03-01 00:00:00|ok:2:",
+            "2026-02-01 00:00:00|ok:4:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "order_count": {
+        "may": [
+            "|ok:4:"
+        ],
+        "may_in_dollars": [
+            "|ok:4:"
+        ],
+        "by": {
+            "company": "2 b29b322fe9137707",
+            "connection": "1 abb9a6a046e9d23c",
+            "product": "6 5af4ee03c2605bc1",
+            "brand": "2 c3e7fe8a50250f15",
+            "category": "3 751bd5b62f35cfba",
+            "product_type": "1 3612f5adaeab9e8c",
+            "customer": "3 0224bb8c1f29d88c",
+            "salesperson": "1 83da061ff791ab29",
+            "sales_team": "1 6ad0c74dd5d5bb54",
+            "country": "1 169ad80fb486a099",
+            "city": "1 6ad0c74dd5d5bb54",
+            "customer_state": "1 6ad0c74dd5d5bb54",
+            "customer_kind": "1 db7c1bac5f2e0ee4",
+            "currency": "1 510e822016d1d0d1",
+            "invoice_status": "1 55d938d911aa9f8c",
+            "delivery_status": "1 35be4765b464e2e9",
+            "order_status": "1 807d66c7ef3cc25c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:4:",
+            "2026-04-01 00:00:00|ok:2:",
+            "2026-03-01 00:00:00|ok:2:",
+            "2026-02-01 00:00:00|ok:4:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "customer_count": {
+        "may": [
+            "|ok:2:"
+        ],
+        "may_in_dollars": [
+            "|ok:2:"
+        ],
+        "by": {
+            "company": "2 b743ef91687af29c",
+            "connection": "1 e3983ec1874870b0",
+            "product": "6 27ef2795f43a36d0",
+            "brand": "2 c23d5f9f4ac022b6",
+            "category": "3 82d63d52adc6bdf0",
+            "product_type": "1 e63a76074a783e66",
+            "customer": "3 56f73516be210880",
+            "salesperson": "1 8397701be655056c",
+            "sales_team": "1 ad51c6fae80f4142",
+            "country": "1 f6a9f2716b091e97",
+            "city": "1 ad51c6fae80f4142",
+            "customer_state": "1 ad51c6fae80f4142",
+            "customer_kind": "1 e385413540291c50",
+            "currency": "1 817b1885c406e2f4",
+            "invoice_status": "1 b6b06343aa6c35f2",
+            "delivery_status": "1 baea83a6cbbbc2e2",
+            "order_status": "1 c0e7778bf118497b"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:2:",
+            "2026-04-01 00:00:00|ok:2:",
+            "2026-03-01 00:00:00|ok:2:",
+            "2026-02-01 00:00:00|ok:1:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "product_count": {
+        "may": [
+            "|ok:3:"
+        ],
+        "may_in_dollars": [
+            "|ok:3:"
+        ],
+        "by": {
+            "company": "2 049303775b715d11",
+            "connection": "1 cbab6447be653742",
+            "product": "6 dec2b1e598bc989a",
+            "brand": "2 29f1f0047b813163",
+            "category": "3 82465c26a09ebfda",
+            "product_type": "1 9609f9e66c3b3be9",
+            "customer": "3 cbb8f27c016e0a7f",
+            "salesperson": "1 7fb02825dba106bb",
+            "sales_team": "1 9e8f5d365971ef1e",
+            "country": "1 4cf7f806c7ca7ea6",
+            "city": "1 9e8f5d365971ef1e",
+            "customer_state": "1 9e8f5d365971ef1e",
+            "customer_kind": "1 01b674291fc2ffc7",
+            "currency": "1 20248cfe63485bfb",
+            "invoice_status": "1 4615125d4db19f68",
+            "delivery_status": "1 b497b96943cc973e",
+            "order_status": "1 f6cfc20897691847"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:3:",
+            "2026-04-01 00:00:00|ok:2:",
+            "2026-03-01 00:00:00|ok:2:",
+            "2026-02-01 00:00:00|ok:4:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "discount_amount": {
+        "may": [
+            "|ok:0.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:0.000000 USD:"
+        ],
+        "by": {
+            "company": "2 771d03ba4f2953cd",
+            "connection": "1 5d04f6a406ebfb8c",
+            "product": "6 6cdc8f86dbc743d1",
+            "brand": "2 4bd8e65fc2f8b60e",
+            "category": "3 02fd5414e615ca61",
+            "product_type": "1 a9211abc3a9c998c",
+            "customer": "3 c847007f0c7167e2",
+            "salesperson": "1 d292a3003f1d3782",
+            "sales_team": "1 94aab191d8fa5387",
+            "country": "1 d561999bd2bd9550",
+            "city": "1 94aab191d8fa5387",
+            "customer_state": "1 94aab191d8fa5387",
+            "customer_kind": "1 1cd85a5a2ff83f0d",
+            "currency": "1 9c19aa3caf21011a",
+            "invoice_status": "1 1919650103eb4681",
+            "delivery_status": "1 e982e60172465254",
+            "order_status": "1 6ab2f018eccd3792"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:0.000000 KWD:",
+            "2026-04-01 00:00:00|ok:0.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "gross_sales": {
+        "may": [
+            "|ok:4900.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 6fd5bff711c57b92",
+            "connection": "1 485f8243a111eb7e",
+            "product": "6 c19734d971a6f12c",
+            "brand": "2 b6dedcd8cedf9d1a",
+            "category": "3 c62c51b3d4f337a7",
+            "product_type": "1 1687de6ccbc459e6",
+            "customer": "3 4e4d33a70b8105f6",
+            "salesperson": "1 b2c0c7aa0834f660",
+            "sales_team": "1 2713165b8743b11f",
+            "country": "1 8e2ce4461284b8ae",
+            "city": "1 2713165b8743b11f",
+            "customer_state": "1 2713165b8743b11f",
+            "customer_kind": "1 aca7726e5573d522",
+            "currency": "1 8cc4ffdca51367f0",
+            "invoice_status": "1 298188fc75a9ccb3",
+            "delivery_status": "1 6b4c714142643cce",
+            "order_status": "1 af60497801a490bc"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:4900.000000 KWD:",
+            "2026-04-01 00:00:00|ok:900.000000 KWD:",
+            "2026-03-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-02-01 00:00:00|ok:500.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "gross_profit": {
+        "may": [
+            "|ok:1680.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 9dabff7a126f877b",
+            "connection": "1 9002f0cbb89785af",
+            "product": "6 f37e555bf50ece01",
+            "brand": "2 df3227a5fab1d5dd",
+            "category": "3 4b71d375327d310f",
+            "product_type": "1 a0c3ca6be48980da",
+            "customer": "3 c4c00ebd085e9c75",
+            "salesperson": "1 34dfbaffccd69e19",
+            "sales_team": "1 b6aad1028f647571",
+            "country": "1 ae4cf4ce3e454409",
+            "city": "1 b6aad1028f647571",
+            "customer_state": "1 b6aad1028f647571",
+            "customer_kind": "1 74d55278a72d5df9",
+            "currency": "1 3b644cd00cbde2c0",
+            "invoice_status": "1 8e82cde3f2f5a988",
+            "delivery_status": "1 417f71ddb610e51b",
+            "order_status": "1 55a0376cded09150"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:1680.000000 KWD:",
+            "2026-04-01 00:00:00|ok:340.000000 KWD:",
+            "2026-03-01 00:00:00|ok:400.000000 KWD:",
+            "2026-02-01 00:00:00|ok:170.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "cost_of_sales": {
+        "may": [
+            "|ok:3220.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 752addf0b57d5513",
+            "connection": "1 42c38abc55c667fe",
+            "product": "6 af8f73a1af9d0573",
+            "brand": "2 49f9a587eaf782d9",
+            "category": "3 25bf8d11351ec4a3",
+            "product_type": "1 c72b37beb36415d2",
+            "customer": "3 cbd5d8b0e6f5061c",
+            "salesperson": "1 0bba5cba63b2e707",
+            "sales_team": "1 a4f666e6c88bd377",
+            "country": "1 2ec58406392957ba",
+            "city": "1 a4f666e6c88bd377",
+            "customer_state": "1 a4f666e6c88bd377",
+            "customer_kind": "1 c073486b182f94ab",
+            "currency": "1 5f3e81fdc6925c23",
+            "invoice_status": "1 38fc7880c5f97ac1",
+            "delivery_status": "1 8b33e7f71c05828c",
+            "order_status": "1 3b56121e222c9cd0"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:3220.000000 KWD:",
+            "2026-04-01 00:00:00|ok:560.000000 KWD:",
+            "2026-03-01 00:00:00|ok:600.000000 KWD:",
+            "2026-02-01 00:00:00|ok:330.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "revenue_with_cost": {
+        "may": [
+            "|ok:4900.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 6fd5bff711c57b92",
+            "connection": "1 485f8243a111eb7e",
+            "product": "6 c19734d971a6f12c",
+            "brand": "2 b6dedcd8cedf9d1a",
+            "category": "3 c62c51b3d4f337a7",
+            "product_type": "1 1687de6ccbc459e6",
+            "customer": "3 4e4d33a70b8105f6",
+            "salesperson": "1 b2c0c7aa0834f660",
+            "sales_team": "1 2713165b8743b11f",
+            "country": "1 8e2ce4461284b8ae",
+            "city": "1 2713165b8743b11f",
+            "customer_state": "1 2713165b8743b11f",
+            "customer_kind": "1 aca7726e5573d522",
+            "currency": "1 8cc4ffdca51367f0",
+            "invoice_status": "1 298188fc75a9ccb3",
+            "delivery_status": "1 6b4c714142643cce",
+            "order_status": "1 af60497801a490bc"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:4900.000000 KWD:",
+            "2026-04-01 00:00:00|ok:900.000000 KWD:",
+            "2026-03-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-02-01 00:00:00|ok:500.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "margin_percent": {
+        "may": [
+            "|ok:34.29:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 483068a5465e7736",
+            "connection": "1 32419ce7684d77ce",
+            "product": "6 bfbad2cf3354d406",
+            "brand": "2 bb72549834755835",
+            "category": "3 f6ab94b51e12720b",
+            "product_type": "1 c303a3c88da5a752",
+            "customer": "3 92e0d5a971bc3953",
+            "salesperson": "1 d92d7ee1f434e756",
+            "sales_team": "1 c56818ac30510f06",
+            "country": "1 c10aed56dae7d9ce",
+            "city": "1 c56818ac30510f06",
+            "customer_state": "1 c56818ac30510f06",
+            "customer_kind": "1 e8b19e237f3b7647",
+            "currency": "1 64978eeec1b1e56e",
+            "invoice_status": "1 abd457337de6f208",
+            "delivery_status": "1 ebc81f4d18766c0d",
+            "order_status": "1 68567f33d5c46787"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:34.29:",
+            "2026-04-01 00:00:00|ok:37.78:",
+            "2026-03-01 00:00:00|ok:40.00:",
+            "2026-02-01 00:00:00|ok:34.00:",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "average_selling_price": {
+        "may": [
+            "|ok:272.222000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 88c6c8476edf5655",
+            "connection": "1 4abcc09e3169d3d1",
+            "product": "6 406d8961cccaf139",
+            "brand": "2 c428351288228305",
+            "category": "3 58d4420b9939716a",
+            "product_type": "1 1a7bf520301d6187",
+            "customer": "3 9425593b86f0df7b",
+            "salesperson": "1 62802246f7567f74",
+            "sales_team": "1 0fa56af0f8e04398",
+            "country": "1 0b855a7029da0c67",
+            "city": "1 0fa56af0f8e04398",
+            "customer_state": "1 0fa56af0f8e04398",
+            "customer_kind": "1 78f918aa50982c47",
+            "currency": "1 5644445d7ef14e43",
+            "invoice_status": "1 ff21d883e88eabbb",
+            "delivery_status": "1 23a5445dd2c4e1b5",
+            "order_status": "1 2ea23c5df88d45eb"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:272.222000 KWD:",
+            "2026-04-01 00:00:00|ok:225.000000 KWD:",
+            "2026-03-01 00:00:00|ok:166.667000 KWD:",
+            "2026-02-01 00:00:00|unavailable::units_do_not_convert",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "average_order_value": {
+        "may": [
+            "|ok:1225.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 1fc1a63dbcbd817b",
+            "connection": "1 9c6f4525634d9840",
+            "product": "6 014ace46d6f8cdb5",
+            "brand": "2 0aa01ad435b31144",
+            "category": "3 3a1dcf6967fd7999",
+            "product_type": "1 ebaac2712dd43da0",
+            "customer": "3 900fea172aeec8b5",
+            "salesperson": "1 4b40931c4894c32c",
+            "sales_team": "1 0793c7806c73a72b",
+            "country": "1 053c31e71b529f6a",
+            "city": "1 0793c7806c73a72b",
+            "customer_state": "1 0793c7806c73a72b",
+            "customer_kind": "1 e85d243cee04bb85",
+            "currency": "1 15e4a84439c20722",
+            "invoice_status": "1 e2f552cc2175fc63",
+            "delivery_status": "1 8062c73fa0243cf0",
+            "order_status": "1 bd20cb2613c0974d"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:1225.000000 KWD:",
+            "2026-04-01 00:00:00|ok:450.000000 KWD:",
+            "2026-03-01 00:00:00|ok:500.000000 KWD:",
+            "2026-02-01 00:00:00|ok:125.000000 KWD:",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "average_order_quantity": {
+        "may": [
+            "|ok:4.50:"
+        ],
+        "may_in_dollars": [
+            "|ok:4.50:"
+        ],
+        "by": {
+            "company": "2 6e2e21a241145f55",
+            "connection": "1 4abcc09e3169d3d1",
+            "product": "6 c060ad46cf84d554",
+            "brand": "2 a8c3b2abf515fe09",
+            "category": "3 d3d0b0ed556c6a7c",
+            "product_type": "1 1a7bf520301d6187",
+            "customer": "3 913059ddf1cfaa35",
+            "salesperson": "1 62802246f7567f74",
+            "sales_team": "1 0fa56af0f8e04398",
+            "country": "1 0b855a7029da0c67",
+            "city": "1 0fa56af0f8e04398",
+            "customer_state": "1 0fa56af0f8e04398",
+            "customer_kind": "1 78f918aa50982c47",
+            "currency": "1 5644445d7ef14e43",
+            "invoice_status": "1 ff21d883e88eabbb",
+            "delivery_status": "1 23a5445dd2c4e1b5",
+            "order_status": "1 2ea23c5df88d45eb"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:4.50:",
+            "2026-04-01 00:00:00|ok:2.00:",
+            "2026-03-01 00:00:00|ok:3.00:",
+            "2026-02-01 00:00:00|unavailable::units_do_not_convert",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "revenue_per_customer": {
+        "may": [
+            "|ok:2450.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 170be13b2eaf14e8",
+            "connection": "1 54e7a183263aba60",
+            "product": "6 68486281ac68c588",
+            "brand": "2 6498b88b420b6291",
+            "category": "3 290e3bafb399a735",
+            "product_type": "1 04c833daeee8a6e7",
+            "customer": "3 4e4d33a70b8105f6",
+            "salesperson": "1 60aafb53c5e19264",
+            "sales_team": "1 2d81e24c6cf00f09",
+            "country": "1 3bc61687b98a54c4",
+            "city": "1 2d81e24c6cf00f09",
+            "customer_state": "1 2d81e24c6cf00f09",
+            "customer_kind": "1 10c0dbaded7b4b8a",
+            "currency": "1 fdf2ea8a3605c47b",
+            "invoice_status": "1 2955cac0ba9d07e0",
+            "delivery_status": "1 8c5ebf9dcdd18f1d",
+            "order_status": "1 31a6f70e1909da08"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:2450.000000 KWD:",
+            "2026-04-01 00:00:00|ok:450.000000 KWD:",
+            "2026-03-01 00:00:00|ok:500.000000 KWD:",
+            "2026-02-01 00:00:00|ok:500.000000 KWD:",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "discount_rate": {
+        "may": [
+            "|ok:0.00:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 5bb8b029a71cb421",
+            "connection": "1 e7a1b4aa09953c9c",
+            "product": "6 aba532c3b392d91c",
+            "brand": "2 f909ec1d4dd4b72e",
+            "category": "3 31c3ec354245d8e7",
+            "product_type": "1 272a6e43bf44950d",
+            "customer": "3 c8ab501a15cbc850",
+            "salesperson": "1 cba1d1a0e91e431f",
+            "sales_team": "1 1e5347e317479996",
+            "country": "1 144dff250e43a031",
+            "city": "1 1e5347e317479996",
+            "customer_state": "1 1e5347e317479996",
+            "customer_kind": "1 c3a9c923f8eb95e4",
+            "currency": "1 0af8492747468970",
+            "invoice_status": "1 82a4aa66f11fc608",
+            "delivery_status": "1 cbf77dd49904e886",
+            "order_status": "1 c3b6cf9d4629b8e6"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:0.00:",
+            "2026-04-01 00:00:00|ok:0.00:",
+            "2026-03-01 00:00:00|ok:0.00:",
+            "2026-02-01 00:00:00|ok:0.00:",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "delivery_rate": {
+        "may": [
+            "|ok:100.00:"
+        ],
+        "may_in_dollars": [
+            "|ok:100.00:"
+        ],
+        "by": {
+            "company": "2 95174a2df254bdab",
+            "connection": "1 4abcc09e3169d3d1",
+            "product": "6 a0fa126c5f16cd06",
+            "brand": "2 2024d762dfed4113",
+            "category": "3 a5a416e5aecd1d6e",
+            "product_type": "1 1a7bf520301d6187",
+            "customer": "3 ef702566ec512fd2",
+            "salesperson": "1 62802246f7567f74",
+            "sales_team": "1 0fa56af0f8e04398",
+            "country": "1 0b855a7029da0c67",
+            "city": "1 0fa56af0f8e04398",
+            "customer_state": "1 0fa56af0f8e04398",
+            "customer_kind": "1 78f918aa50982c47",
+            "currency": "1 5644445d7ef14e43",
+            "invoice_status": "1 ff21d883e88eabbb",
+            "delivery_status": "1 23a5445dd2c4e1b5",
+            "order_status": "1 2ea23c5df88d45eb"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:100.00:",
+            "2026-04-01 00:00:00|ok:100.00:",
+            "2026-03-01 00:00:00|ok:100.00:",
+            "2026-02-01 00:00:00|unavailable::units_do_not_convert",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "invoiced_revenue": {
+        "may": [
+            "|ok:2680.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:8710.000000 USD:"
+        ],
+        "by": {
+            "company": "2 77b7c7af84799929",
+            "connection": "1 70b20ba915de0f24",
+            "product": "1 f85a3e6dbdffd0f8",
+            "brand": "1 c8d72845fd47d34f",
+            "product_type": "1 f3ccf28fcfeb4fb8",
+            "customer": "3 6a8787f0d661c249",
+            "country": "1 36fcf2aa306aea96",
+            "currency": "1 8fc1d9c6fe5d14bc",
+            "payment_status": "2 4fce260cc69e2d93",
+            "document_type": "2 e090a4499074e531",
+            "fiscal_position": "1 690fcfca3f10f47c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:2680.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "invoiced_revenue_incl_tax": {
+        "may": [
+            "|ok:2800.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:9100.000000 USD:"
+        ],
+        "by": {
+            "company": "2 2bfde4f8b775df91",
+            "connection": "1 75f8b8eff5c93c8b",
+            "product": "1 3202ea0c6065d7f3",
+            "brand": "1 51a7bea6f23aafd4",
+            "product_type": "1 12328bb434662a42",
+            "customer": "3 8b60dcdf9a3cfa79",
+            "country": "1 ad9c17d3569a0b27",
+            "currency": "1 d411bfdc7ba22971",
+            "payment_status": "2 237e8fcf63a56f24",
+            "document_type": "2 e27f412004e67419",
+            "fiscal_position": "1 e5f54e9e170c3955"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:2800.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1050.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "invoiced_qty": {
+        "may": [
+            "|estimated:4:"
+        ],
+        "may_in_dollars": [
+            "|estimated:4:"
+        ],
+        "by": {
+            "company": "2 99f3062f96d280ae",
+            "connection": "1 9530b1c0708eff4f",
+            "product": "1 de9177d216492a04",
+            "brand": "1 22b04560ac30e3a1",
+            "product_type": "1 533e61ce3503605c",
+            "customer": "3 74eb9e1b6de4efa8",
+            "country": "1 00e8a2ffae1396a1",
+            "currency": "1 475526cd8ca9c849",
+            "payment_status": "2 7b4093af8f9564db",
+            "document_type": "2 5bfc0d7a4678d2f6",
+            "fiscal_position": "1 ed5dfb1e80ac3294"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|estimated:4:",
+            "2026-04-01 00:00:00|ok:1:",
+            "2026-03-01 00:00:00|ok:0:",
+            "2026-02-01 00:00:00|ok:0:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "returned_qty": {
+        "may": [
+            "|ok:1:"
+        ],
+        "may_in_dollars": [
+            "|ok:1:"
+        ],
+        "by": {
+            "company": "2 277bd6d45eb630ac",
+            "connection": "1 efe50c74d8561a60",
+            "product": "1 9ec544abad0b9f9d",
+            "brand": "1 961aba612719d4d2",
+            "product_type": "1 418dbc2ea7cb802f",
+            "customer": "3 349598fa4269e2ba",
+            "country": "1 81420ad03dc6834b",
+            "currency": "1 957a12d33ecc3664",
+            "payment_status": "2 719475de6250e311",
+            "document_type": "2 b02fc619f24d5451",
+            "fiscal_position": "1 b65e21cce3b39511"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:1:",
+            "2026-04-01 00:00:00|ok:0:",
+            "2026-03-01 00:00:00|ok:0:",
+            "2026-02-01 00:00:00|ok:0:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "returned_value": {
+        "may": [
+            "|ok:100.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:325.000000 USD:"
+        ],
+        "by": {
+            "company": "2 1b6e9aad9704cbd9",
+            "connection": "1 2734e2fd17b95cab",
+            "product": "1 582440d1895da6cd",
+            "brand": "1 429e7135351e71aa",
+            "product_type": "1 7be122d42d7d124d",
+            "customer": "3 c71e48ddb245e484",
+            "country": "1 84011e5b9992f8f9",
+            "currency": "1 f7d11dab13b0bc33",
+            "payment_status": "2 bfe184db27505e56",
+            "document_type": "2 462b4e85cb58c1ec",
+            "fiscal_position": "1 4a7d7b644646232f"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:100.000000 KWD:",
+            "2026-04-01 00:00:00|ok:0.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "invoiced_revenue_gross_of_returns": {
+        "may": [
+            "|ok:2780.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:9035.000000 USD:"
+        ],
+        "by": {
+            "company": "2 5a346e54e07cf7d1",
+            "connection": "1 66e800c681f91015",
+            "product": "1 d8062fdbca1858fc",
+            "brand": "1 c786ad58d0ec48e9",
+            "product_type": "1 7335ce86f28f38a9",
+            "customer": "3 7ca2ca60fc9a27cc",
+            "country": "1 cfc7ffb901169ec1",
+            "currency": "1 2659b53dbb1fb183",
+            "payment_status": "2 308d6a9f97e6e9d8",
+            "document_type": "2 00d0da2b8bf53d73",
+            "fiscal_position": "1 07f6435843803b40"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:2780.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "return_rate": {
+        "may": [
+            "|ok:3.60:"
+        ],
+        "may_in_dollars": [
+            "|ok:3.60:"
+        ],
+        "by": {
+            "company": "2 fb73425a968c032d",
+            "connection": "1 45a6ccb5dd05a8f5",
+            "product": "1 a5e75d568e3ee740",
+            "brand": "1 8626b6da6df83f5d",
+            "product_type": "1 5b4f05798679d848",
+            "customer": "3 abedeb92788d827a",
+            "country": "1 10b77786274d8773",
+            "currency": "1 33dc06a9d5ea4997",
+            "payment_status": "2 557650b1d0cc6956",
+            "document_type": "2 701dd032a9c29cfa",
+            "fiscal_position": "1 35ae7c78fc288525"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:3.60:",
+            "2026-04-01 00:00:00|ok:0.00:",
+            "2026-03-01 00:00:00|unavailable::no_activity",
+            "2026-02-01 00:00:00|unavailable::no_activity",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "invoice_count": {
+        "may": [
+            "|ok:6:"
+        ],
+        "may_in_dollars": [
+            "|ok:6:"
+        ],
+        "by": {
+            "company": "2 514be556e484a829",
+            "connection": "1 eced1d2ccad9c830",
+            "customer": "3 417c3cc0749c2855",
+            "country": "1 c23b5ede1a5572f9",
+            "customer_state": "1 2231c9ed910842e6",
+            "customer_kind": "1 073db57723f7c88a",
+            "currency": "1 e56685fe50a28f3c",
+            "payment_status": "2 030feebbd29af523",
+            "document_type": "2 450cc1657567bcd9"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:6:",
+            "2026-04-01 00:00:00|ok:1:",
+            "2026-03-01 00:00:00|ok:0:",
+            "2026-02-01 00:00:00|ok:0:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "invoiced_total": {
+        "may": [
+            "|ok:2680.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:8710.000000 USD:"
+        ],
+        "by": {
+            "company": "2 77b7c7af84799929",
+            "connection": "1 70b20ba915de0f24",
+            "customer": "3 6a8787f0d661c249",
+            "country": "1 36fcf2aa306aea96",
+            "customer_state": "1 c8d72845fd47d34f",
+            "customer_kind": "1 0ac4a607694e282b",
+            "currency": "1 8fc1d9c6fe5d14bc",
+            "payment_status": "2 4fce260cc69e2d93",
+            "document_type": "2 e090a4499074e531"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:2680.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "invoiced_total_incl_tax": {
+        "may": [
+            "|ok:2800.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:9100.000000 USD:"
+        ],
+        "by": {
+            "company": "2 2bfde4f8b775df91",
+            "connection": "1 75f8b8eff5c93c8b",
+            "customer": "3 8b60dcdf9a3cfa79",
+            "country": "1 ad9c17d3569a0b27",
+            "customer_state": "1 51a7bea6f23aafd4",
+            "customer_kind": "1 cc102121a04cf293",
+            "currency": "1 d411bfdc7ba22971",
+            "payment_status": "2 237e8fcf63a56f24",
+            "document_type": "2 e27f412004e67419"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:2800.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1050.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "invoice_tax": {
+        "may": [
+            "|ok:120.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:390.000000 USD:"
+        ],
+        "by": {
+            "company": "2 30b5eca5fde29600",
+            "connection": "1 4d548f2bf2a906d7",
+            "customer": "3 4acb355bbd09601b",
+            "country": "1 6131ce72242d49aa",
+            "customer_state": "1 72d0aa500d504085",
+            "customer_kind": "1 4921560b9f0f6a68",
+            "currency": "1 c555d61817d75fcc",
+            "payment_status": "2 593bfe4f27731f66",
+            "document_type": "2 f17940b21ebb7077"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:120.000000 KWD:",
+            "2026-04-01 00:00:00|ok:50.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "outstanding_balance": {
+        "may": [
+            "|ok:2705.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:8791.250000 USD:"
+        ],
+        "by": {
+            "company": "2 e3745a6ef1854689",
+            "connection": "1 a7a1394afa2938bd",
+            "customer": "3 f5e18d42cece06f2",
+            "country": "1 05a23515d012552d",
+            "customer_state": "1 923e97478725f776",
+            "customer_kind": "1 3de046c243ae63ee",
+            "currency": "1 7163957b61f550ae",
+            "payment_status": "2 5c72d994bd7ea72a",
+            "document_type": "2 bad0204337b644a0"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "collection_rate": {
+        "may": [
+            "|ok:3.39:"
+        ],
+        "may_in_dollars": [
+            "|ok:3.39:"
+        ],
+        "by": {
+            "company": "2 8f0760957b49c283",
+            "connection": "1 724dbf999b5f6016",
+            "customer": "3 0e0eb5223717a709",
+            "country": "1 dd617ba2b71f3f34",
+            "customer_state": "1 05b9616c6ba2a459",
+            "customer_kind": "1 1e35940d2580acc3",
+            "currency": "1 54cc70cb556120f3",
+            "payment_status": "2 3bd41b93e7057dc1",
+            "document_type": "2 5c85a702ad3affb7"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:3.39:",
+            "2026-04-01 00:00:00|ok:100.00:",
+            "2026-03-01 00:00:00|unavailable::no_activity",
+            "2026-02-01 00:00:00|unavailable::no_activity",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "settled_amount": {
+        "may": [
+            "|ok:95.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:308.750000 USD:"
+        ],
+        "by": {
+            "company": "2 a12924cf62d3a9ac",
+            "connection": "1 e47e83ff7fbba25a",
+            "customer": "3 5fc529649b482208",
+            "country": "1 420b4cf1f5130a18",
+            "customer_state": "1 f2f1abf3bef7d07c",
+            "customer_kind": "1 46f7c58747597cd6",
+            "currency": "1 6796c22fd5bcb53c",
+            "payment_status": "2 4d79195e98b1df2c",
+            "document_type": "2 f406fc7207c1ed2b"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:95.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1050.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "collections": {
+        "may": [
+            "|ok:1050.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:3412.500000 USD:"
+        ],
+        "by": {
+            "company": "1 865a5c4f0ef931c2",
+            "connection": "1 68894f7dac2078f8",
+            "customer": "1 858cb865e4abc752",
+            "currency": "1 9f7c4a3f80d7d319",
+            "payment_journal": "1 6640d4d2437908b5"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:1050.000000 KWD:",
+            "2026-04-01 00:00:00|ok:0.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "payment_count": {
+        "may": [
+            "|ok:1:"
+        ],
+        "may_in_dollars": [
+            "|ok:1:"
+        ],
+        "by": {
+            "company": "1 8e6e7180b09cd50c",
+            "connection": "1 efe50c74d8561a60",
+            "customer": "1 76db5c4e51f4683f",
+            "currency": "1 957a12d33ecc3664",
+            "payment_journal": "1 9849e4a346bfa019"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:1:",
+            "2026-04-01 00:00:00|ok:0:",
+            "2026-03-01 00:00:00|ok:0:",
+            "2026-02-01 00:00:00|ok:0:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "average_payment": {
+        "may": [
+            "|ok:1050.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:3412.500000 USD:"
+        ],
+        "by": {
+            "company": "1 865a5c4f0ef931c2",
+            "connection": "1 68894f7dac2078f8",
+            "customer": "1 858cb865e4abc752",
+            "currency": "1 9f7c4a3f80d7d319",
+            "payment_journal": "1 6640d4d2437908b5"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:1050.000000 KWD:",
+            "2026-04-01 00:00:00|unavailable::no_activity",
+            "2026-03-01 00:00:00|unavailable::no_activity",
+            "2026-02-01 00:00:00|unavailable::no_activity",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "ledger_revenue": {
+        "may": [
+            "|ok:2480.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:8060.000000 USD:"
+        ],
+        "by": {
+            "company": "2 4f33f33a9f6de195",
+            "connection": "1 6e8f4bd63e6b064a",
+            "revenue_category": "1 7e1fa1268ce47e8c",
+            "account": "1 1785a4d87534861a"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:2480.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "operating_expenses": {
+        "may": [
+            "|ok:900.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:2925.000000 USD:"
+        ],
+        "by": {
+            "company": "1 a5f08aa3d734508c",
+            "connection": "1 25d077472d4615cd",
+            "expense_category": "3 ad95d4a106896dae",
+            "account": "3 9aeb366165815097"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:900.000000 KWD:",
+            "2026-04-01 00:00:00|ok:800.000000 KWD:",
+            "2026-03-01 00:00:00|ok:800.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "unclassified_expenses": {
+        "may": [
+            "|ok:0.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:0.000000 USD:"
+        ],
+        "by": {
+            "company": "1 7945ac6b645549d7",
+            "connection": "1 5d04f6a406ebfb8c",
+            "expense_category": "3 325e0a918e296a59",
+            "account": "3 8fdf8379a0112a0e"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:0.000000 KWD:",
+            "2026-04-01 00:00:00|ok:0.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "operating_profit": {
+        "may": [
+            "|unavailable::no_cost_basis"
+        ],
+        "may_in_dollars": [
+            "|unavailable::no_cost_basis"
+        ],
+        "by": {
+            "company": "2 00fc76d2b842ef50",
+            "connection": "1 3730171885bd8b25"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|unavailable::no_cost_basis",
+            "2026-04-01 00:00:00|unavailable::no_cost_basis",
+            "2026-03-01 00:00:00|unavailable::no_cost_basis",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "depreciation_expense": {
+        "may": [
+            "|ok:0.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:0.000000 USD:"
+        ],
+        "by": {
+            "company": "1 7945ac6b645549d7",
+            "connection": "1 5d04f6a406ebfb8c",
+            "expense_category": "3 325e0a918e296a59",
+            "account": "3 8fdf8379a0112a0e"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:0.000000 KWD:",
+            "2026-04-01 00:00:00|ok:0.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "cash_operating_expenses": {
+        "may": [
+            "|ok:900.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:2925.000000 USD:"
+        ],
+        "by": {
+            "company": "1 a5f08aa3d734508c",
+            "connection": "1 25d077472d4615cd",
+            "expense_category": "3 ad95d4a106896dae",
+            "account": "3 9aeb366165815097"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:900.000000 KWD:",
+            "2026-04-01 00:00:00|ok:800.000000 KWD:",
+            "2026-03-01 00:00:00|ok:800.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "expense_to_revenue": {
+        "may": [
+            "|ok:33.58:"
+        ],
+        "may_in_dollars": [
+            "|ok:33.58:"
+        ],
+        "by": {
+            "company": "2 4cc6d227952e023f",
+            "connection": "1 83914727a3633093",
+            "expense_category": "1 3eca585223867ec1",
+            "account": "1 3eca585223867ec1"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::no_activity",
+            "2026-05-01 00:00:00|ok:33.58:",
+            "2026-04-01 00:00:00|ok:80.00:",
+            "2026-03-01 00:00:00|unavailable::no_activity",
+            "2026-02-01 00:00:00|unavailable::no_activity",
+            "2026-01-01 00:00:00|unavailable::no_activity"
+        ]
+    },
+    "expense_entry_count": {
+        "may": [
+            "|ok:3:"
+        ],
+        "may_in_dollars": [
+            "|ok:3:"
+        ],
+        "by": {
+            "company": "1 b851c44c937c864a",
+            "connection": "1 eced1d2ccad9c830",
+            "expense_category": "3 4b42ea25e1d7a8ab",
+            "account": "3 1e1ccaf756a39892"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:3:",
+            "2026-04-01 00:00:00|ok:2:",
+            "2026-03-01 00:00:00|ok:2:",
+            "2026-02-01 00:00:00|ok:0:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "stock_quantity": {
+        "may": [
+            "|ok:150:"
+        ],
+        "may_in_dollars": [
+            "|ok:150:"
+        ],
+        "by": {
+            "company": "1 13983b1104cecd09",
+            "connection": "1 78f925321e045000",
+            "product": "3 ad523f6b8fdd0984",
+            "brand": "2 24fbb74636b9f964",
+            "category": "3 a9856776db2652b1",
+            "product_type": "1 3d62f7064673e957",
+            "warehouse": "1 74838e3180917ca5",
+            "stock_location": "1 74838e3180917ca5",
+            "expiry_window": "1 8e9b515b40bd2163"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "available_quantity": {
+        "may": [
+            "|ok:145:"
+        ],
+        "may_in_dollars": [
+            "|ok:145:"
+        ],
+        "by": {
+            "company": "1 aee3f6de91c9e2d1",
+            "connection": "1 bbb272f426da8d2e",
+            "product": "3 c1af4bed4fb19373",
+            "brand": "2 8aeb89efda36b3ed",
+            "category": "3 d028bee985ebd855",
+            "product_type": "1 ec2e1a69103ff965",
+            "warehouse": "1 967ab11be2a7ee91",
+            "stock_location": "1 967ab11be2a7ee91",
+            "expiry_window": "1 01fd80b2cd0e327d"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "reserved_quantity": {
+        "may": [
+            "|ok:5:"
+        ],
+        "may_in_dollars": [
+            "|ok:5:"
+        ],
+        "by": {
+            "company": "1 32299cba2e97ae7d",
+            "connection": "1 477447a8a075f3cc",
+            "product": "3 a274d841bf06d419",
+            "brand": "2 2790deeeabe89b4c",
+            "category": "3 e0da740b2a701b50",
+            "product_type": "1 d31186ef83d89b13",
+            "warehouse": "1 117783c40958efce",
+            "stock_location": "1 117783c40958efce",
+            "expiry_window": "1 798074066bc6ebba"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "inventory_value": {
+        "may": [
+            "|ok:14200.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:46150.000000 USD:"
+        ],
+        "by": {
+            "company": "1 8f7d6887fcd3b5e3",
+            "connection": "1 9c6af8f9e80c2028",
+            "product": "3 5d9354c9f9bbb48b",
+            "brand": "2 f302298b34ac50ac",
+            "category": "3 57a2ce393983f5e8",
+            "product_type": "1 32cb3b03542105d8",
+            "warehouse": "1 8666ff2d9cc5d470",
+            "stock_location": "1 8666ff2d9cc5d470",
+            "expiry_window": "1 ad76f5ec1dbfb014"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "inventory_turnover": {
+        "may": [
+            "|ok:0.23:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 4a76afa6283f57b1",
+            "connection": "1 0c53e3375e54f21b",
+            "product": "6 2fa54b75720cc38f",
+            "brand": "2 13c7e2b02cad1e79",
+            "category": "3 d0730a20614642a8",
+            "product_type": "1 aecf431e3c586a0b",
+            "warehouse": "1 3eca585223867ec1",
+            "stock_location": "1 3eca585223867ec1",
+            "expiry_window": "1 3eca585223867ec1"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "stock_cover_days": {
+        "may": [
+            "|ok:136.71:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "2 1d709487648c3160",
+            "connection": "1 bd61046e2468b6f0",
+            "product": "6 19b9cc4e6fdd9db4",
+            "brand": "2 d9dc9ff43e176709",
+            "category": "3 5b96239567b8c786",
+            "product_type": "1 ad507df9c61db33c",
+            "warehouse": "1 3eca585223867ec1",
+            "stock_location": "1 3eca585223867ec1",
+            "expiry_window": "1 3eca585223867ec1"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "expired_quantity": {
+        "may": [
+            "|ok:0:"
+        ],
+        "may_in_dollars": [
+            "|ok:0:"
+        ],
+        "by": {
+            "company": "1 0634704788e2a301",
+            "connection": "1 35b992f3e9f8d3b9",
+            "product": "3 8e7499a43662795c",
+            "brand": "2 b61106f00c360c95",
+            "category": "3 e80135665ac94d81",
+            "product_type": "1 0fbc1f61ddbf3fed",
+            "warehouse": "1 2e60e58c7b674e8f",
+            "stock_location": "1 2e60e58c7b674e8f",
+            "expiry_window": "1 d2449681dc71979b"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "recurring_revenue": {
+        "may": [
+            "|ok:230.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "1 3921f9212fd2e4a2",
+            "connection": "1 98bed349dc5d08d5",
+            "customer": "3 75c1038f58fb18df",
+            "salesperson": "1 a0e143d26a833855",
+            "sales_team": "1 a0e143d26a833855",
+            "country": "1 0ad1e837f9cd9cf0",
+            "city": "1 a0e143d26a833855",
+            "customer_state": "1 a0e143d26a833855",
+            "customer_kind": "1 06d9cd620bf947ed",
+            "currency": "1 bf8820f33a63e4a0",
+            "subscription_plan": "1 1647b500d7e17dbb",
+            "billing_cycle": "1 9b00e04f05dc7112",
+            "subscription_state": "2 44015e9286a79ab3"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "annual_recurring_revenue": {
+        "may": [
+            "|ok:2760.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "1 6711c94fcdf641ba",
+            "connection": "1 6058086dea8f0d17",
+            "customer": "3 204a2055a3346fa3",
+            "salesperson": "1 5a22d42487044521",
+            "sales_team": "1 5a22d42487044521",
+            "country": "1 b4c3e0a7b3033b36",
+            "city": "1 5a22d42487044521",
+            "customer_state": "1 5a22d42487044521",
+            "customer_kind": "1 a0446aa49dfbbf5a",
+            "currency": "1 0f7ac6fca7936fe0",
+            "subscription_plan": "1 9185fe2bc8ef5ac5",
+            "billing_cycle": "1 4cdabbecd49fa6ad",
+            "subscription_state": "2 f14bae8e56ec2b41"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "active_subscriptions": {
+        "may": [
+            "|ok:2:"
+        ],
+        "may_in_dollars": [
+            "|ok:2:"
+        ],
+        "by": {
+            "company": "1 2b66de74c553ff7e",
+            "connection": "1 f743683bae983b61",
+            "customer": "3 90fe212372f6288f",
+            "salesperson": "1 ef817cb2f579f7d2",
+            "sales_team": "1 ef817cb2f579f7d2",
+            "country": "1 8fc168c49c792c10",
+            "city": "1 ef817cb2f579f7d2",
+            "customer_state": "1 ef817cb2f579f7d2",
+            "customer_kind": "1 431e70873a2a2c54",
+            "currency": "1 a90cdffad5f4086c",
+            "subscription_plan": "1 49e91b3519747b31",
+            "billing_cycle": "1 9ebd2024c3355dc9",
+            "subscription_state": "2 47e1cb2ffe555acf"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "subscribed_customers": {
+        "may": [
+            "|ok:2:"
+        ],
+        "may_in_dollars": [
+            "|ok:2:"
+        ],
+        "by": {
+            "company": "1 2b66de74c553ff7e",
+            "connection": "1 f743683bae983b61",
+            "customer": "3 90fe212372f6288f",
+            "salesperson": "1 ef817cb2f579f7d2",
+            "sales_team": "1 ef817cb2f579f7d2",
+            "country": "1 8fc168c49c792c10",
+            "city": "1 ef817cb2f579f7d2",
+            "customer_state": "1 ef817cb2f579f7d2",
+            "customer_kind": "1 431e70873a2a2c54",
+            "currency": "1 a90cdffad5f4086c",
+            "subscription_plan": "1 49e91b3519747b31",
+            "billing_cycle": "1 9ebd2024c3355dc9",
+            "subscription_state": "2 47e1cb2ffe555acf"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "billing_customers": {
+        "may": [
+            "|ok:2:"
+        ],
+        "may_in_dollars": [
+            "|ok:2:"
+        ],
+        "by": {
+            "company": "1 2b66de74c553ff7e",
+            "connection": "1 f743683bae983b61",
+            "customer": "3 90fe212372f6288f",
+            "salesperson": "1 ef817cb2f579f7d2",
+            "sales_team": "1 ef817cb2f579f7d2",
+            "country": "1 8fc168c49c792c10",
+            "city": "1 ef817cb2f579f7d2",
+            "customer_state": "1 ef817cb2f579f7d2",
+            "customer_kind": "1 431e70873a2a2c54",
+            "currency": "1 a90cdffad5f4086c",
+            "subscription_plan": "1 49e91b3519747b31",
+            "billing_cycle": "1 9ebd2024c3355dc9",
+            "subscription_state": "2 47e1cb2ffe555acf"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "revenue_per_subscribed_customer": {
+        "may": [
+            "|ok:115.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|unavailable::missing_exchange_rate"
+        ],
+        "by": {
+            "company": "1 1d32b79dcad07c32",
+            "connection": "1 025880eee8630726",
+            "customer": "3 0cd3605a8d401182",
+            "salesperson": "1 d877176874288547",
+            "sales_team": "1 d877176874288547",
+            "country": "1 1c04419f34a50728",
+            "city": "1 d877176874288547",
+            "customer_state": "1 d877176874288547",
+            "customer_kind": "1 bca8d0871a581c4a",
+            "currency": "1 50120caf7ce3dfe4",
+            "subscription_plan": "1 9c8d1ab897cf1a74",
+            "billing_cycle": "1 1942f94aafff8393",
+            "subscription_state": "2 8967df987695df90"
+        },
+        "months": [
+            "InvalidAnalyticsQuery"
+        ]
+    },
+    "tax_collected": {
+        "may": [
+            "|ok:120.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:390.000000 USD:"
+        ],
+        "by": {
+            "company": "1 40041b5cca794cdd",
+            "connection": "1 4d548f2bf2a906d7",
+            "tax": "1 fdab64f1fcfee3a1",
+            "tax_group": "1 bd717eac6012887a",
+            "tax_category": "1 95a765f691062c30",
+            "tax_classification": "1 95a765f691062c30",
+            "tax_direction": "1 e7283ca5562c3fd4",
+            "counterparty": "2 f29c77a765dd37b4",
+            "fiscal_position": "1 b1b906688f7a7f8b"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:120.000000 KWD:",
+            "2026-04-01 00:00:00|ok:50.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "tax_paid": {
+        "may": [
+            "|ok:0.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:0.000000 USD:"
+        ],
+        "by": {
+            "company": "1 bff14db610f1d1d7",
+            "connection": "1 5d04f6a406ebfb8c",
+            "tax": "1 647bea823bc7683e",
+            "tax_group": "1 b51a2f8af3b39de7",
+            "tax_category": "1 3e8b4506d5f4fd10",
+            "tax_classification": "1 3e8b4506d5f4fd10",
+            "tax_direction": "1 7762b02957f3f22a",
+            "counterparty": "2 e8430e198646ef96",
+            "fiscal_position": "1 c28a712e78b75f24"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:0.000000 KWD:",
+            "2026-04-01 00:00:00|ok:0.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "tax_net": {
+        "may": [
+            "|ok:120.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:390.000000 USD:"
+        ],
+        "by": {
+            "company": "1 40041b5cca794cdd",
+            "connection": "1 4d548f2bf2a906d7",
+            "tax": "1 fdab64f1fcfee3a1",
+            "tax_group": "1 bd717eac6012887a",
+            "tax_category": "1 95a765f691062c30",
+            "tax_classification": "1 95a765f691062c30",
+            "tax_direction": "1 e7283ca5562c3fd4",
+            "counterparty": "2 f29c77a765dd37b4",
+            "fiscal_position": "1 b1b906688f7a7f8b"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:120.000000 KWD:",
+            "2026-04-01 00:00:00|ok:50.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "taxable_base": {
+        "may": [
+            "|ok:2400.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:7800.000000 USD:"
+        ],
+        "by": {
+            "company": "1 24524a381676f2e6",
+            "connection": "1 7ab26ab850b35257",
+            "tax": "1 2e9a25a89567a300",
+            "tax_group": "1 5530acaf6de6b45c",
+            "tax_category": "1 2a495617450f200f",
+            "tax_classification": "1 2a495617450f200f",
+            "tax_direction": "1 5819dd1ad9e647b0",
+            "counterparty": "2 0d57a20ce22d4bfb",
+            "fiscal_position": "1 5c7ffa341d877424"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:2400.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "taxable_base_collected": {
+        "may": [
+            "|ok:2400.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:7800.000000 USD:"
+        ],
+        "by": {
+            "company": "1 24524a381676f2e6",
+            "connection": "1 7ab26ab850b35257",
+            "tax": "1 2e9a25a89567a300",
+            "tax_group": "1 5530acaf6de6b45c",
+            "tax_category": "1 2a495617450f200f",
+            "tax_classification": "1 2a495617450f200f",
+            "tax_direction": "1 5819dd1ad9e647b0",
+            "counterparty": "2 0d57a20ce22d4bfb",
+            "fiscal_position": "1 5c7ffa341d877424"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:2400.000000 KWD:",
+            "2026-04-01 00:00:00|ok:1000.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "taxable_base_paid": {
+        "may": [
+            "|ok:0.000000 KWD:"
+        ],
+        "may_in_dollars": [
+            "|ok:0.000000 USD:"
+        ],
+        "by": {
+            "company": "1 bff14db610f1d1d7",
+            "connection": "1 5d04f6a406ebfb8c",
+            "tax": "1 647bea823bc7683e",
+            "tax_group": "1 b51a2f8af3b39de7",
+            "tax_category": "1 3e8b4506d5f4fd10",
+            "tax_classification": "1 3e8b4506d5f4fd10",
+            "tax_direction": "1 7762b02957f3f22a",
+            "counterparty": "2 e8430e198646ef96",
+            "fiscal_position": "1 c28a712e78b75f24"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0.000000 KWD:",
+            "2026-05-01 00:00:00|ok:0.000000 KWD:",
+            "2026-04-01 00:00:00|ok:0.000000 KWD:",
+            "2026-03-01 00:00:00|ok:0.000000 KWD:",
+            "2026-02-01 00:00:00|ok:0.000000 KWD:",
+            "2026-01-01 00:00:00|ok:0.000000 KWD:"
+        ]
+    },
+    "tax_line_count": {
+        "may": [
+            "|ok:3:"
+        ],
+        "may_in_dollars": [
+            "|ok:3:"
+        ],
+        "by": {
+            "company": "1 8e83368de877a442",
+            "connection": "1 94a2695d9698a048",
+            "tax": "1 4b3c82045a62b762",
+            "tax_group": "1 ea1a0a8fa382a668",
+            "tax_category": "1 5e5a208766b9d42a",
+            "tax_classification": "1 5e5a208766b9d42a",
+            "tax_direction": "1 c1ab9281571e3def",
+            "counterparty": "2 13852075d41c937f",
+            "fiscal_position": "1 0e0441416bff86bf"
+        },
+        "months": [
+            "2026-06-01 00:00:00|ok:0:",
+            "2026-05-01 00:00:00|ok:3:",
+            "2026-04-01 00:00:00|ok:1:",
+            "2026-03-01 00:00:00|ok:0:",
+            "2026-02-01 00:00:00|ok:0:",
+            "2026-01-01 00:00:00|ok:0:"
+        ]
+    },
+    "purchase_cost": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "product_type": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "purchase_cost_incl_tax": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "product_type": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "purchase_line_count": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "product_type": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "purchase_qty_ordered": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "product_type": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "purchase_qty_received": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "product_type": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "purchase_qty_outstanding": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "product_type": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "purchase_receipt_rate": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "product_type": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "average_purchase_price": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "product_type": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "purchase_order_count": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "purchase_total": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "supplier_count": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "average_purchase_order_value": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "currency": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "deliveries_due": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "deliveries_completed": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "deliveries_on_time": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "delivery_days_late": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "delivery_on_time_rate": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "delivery_completion_rate": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "average_delivery_delay": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "receipts_due": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "receipts_completed": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "receipts_on_time": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "receipt_days_late": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "receipt_on_time_rate": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "receipt_completion_rate": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "average_receipt_delay": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "supplier_country": "0 4f53cda18c2baa0c",
+            "transfer_status": "0 4f53cda18c2baa0c",
+            "supplier": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "returned_goods_qty": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    },
+    "returned_goods_movements": {
+        "may": [
+            "|unavailable::never_synced"
+        ],
+        "may_in_dollars": [
+            "|unavailable::never_synced"
+        ],
+        "by": {
+            "company": "0 4f53cda18c2baa0c",
+            "connection": "0 4f53cda18c2baa0c",
+            "product": "0 4f53cda18c2baa0c",
+            "brand": "0 4f53cda18c2baa0c",
+            "category": "0 4f53cda18c2baa0c",
+            "customer": "0 4f53cda18c2baa0c"
+        },
+        "months": [
+            "2026-06-01 00:00:00|unavailable::never_synced",
+            "2026-05-01 00:00:00|unavailable::never_synced",
+            "2026-04-01 00:00:00|unavailable::never_synced",
+            "2026-03-01 00:00:00|unavailable::never_synced",
+            "2026-02-01 00:00:00|unavailable::never_synced",
+            "2026-01-01 00:00:00|unavailable::never_synced"
+        ]
+    }
+}
