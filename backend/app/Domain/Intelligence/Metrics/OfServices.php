@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Metrics;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Intelligence\ValueType;
 
@@ -26,6 +27,10 @@ final class OfServices implements MetricsOfAnArea
         $costs = ToldSources::COST_LINES;
         $checks = ToldSources::SERVICE_CHECKS;
         $worse = ['higherIsBetter' => false];
+        // What is counted each day anew is added up. How something stands is as it was told last, and only of one thing at a time.
+        $adds = "bool_and(f.measure in ('calls','tokens_in','tokens_out','installs','removals'))";
+        $stands = "(count(*) = 1 or (bool_and(f.measure in ('active_people','rating','ratings','crash_free','cpu','memory','disk'))
+            and count(distinct (f.connect_source_id, f.project_key, f.resource_key, f.plan_key, f.model, f.platform, f.country)) = 1))";
 
         return [
             self::read('service_cost', ['en' => 'Charged by services', 'ar' => 'ما تتقاضاه الخدمات'], [
@@ -37,27 +42,32 @@ final class OfServices implements MetricsOfAnArea
                     : $figure->doubted((string) __('enterprise_metrics.untold.estimate', ['n' => $n, 'of' => (int) $beside['rows']], 'en'), (string) __('enterprise_metrics.untold.estimate', ['n' => $n, 'of' => (int) $beside['rows']], 'ar'), ['estimated_lines' => $n]),
             ]),
             self::read('service_use', ['en' => 'Used of a service', 'ar' => 'المستخدم من الخدمة'], [
-                'en' => 'How much was used of one measure, in its own unit: calls, tokens, active people. Two measures are not added, so it is asked of one or divided by them.',
+                'en' => 'How much was used of one measure, in its own unit: calls, tokens, active people. Two measures are not added, so it is asked of one or divided by them. Calls, tokens, installs and removals are added up over the days; active people, a rating or a load is as it was told last, for one project and platform at a time.',
                 'ar' => 'المستخدم من قياس واحد بوحدته: طلبات أو رموز أو مستخدمون نشطون. لا يُجمع قياسان، فيُسأل عن واحد أو يُقسم حسب القياس.',
-            ], ToldSources::USAGE_DAYS, ValueType::DECIMAL, 'sum(f.value)', [
-                'companions' => ['measures' => "count(distinct f.measure || ':' || coalesce(f.unit, ''))"],
-                'stateResolver' => static fn (Metric $figure, array $beside): Metric => (int) ($beside['measures'] ?? 0) < 2 ? $figure : Metric::unavailable(Unavailable::UNITS_DO_NOT_CONVERT),
+            ], ToldSources::USAGE_DAYS, ValueType::DECIMAL, "case when {$adds} then sum(f.value) when {$stands} then (array_agg(f.value order by f.on_day desc, f.id desc))[1] end", [
+                'aggregation' => Aggregation::NON_ADDITIVE,
+                'companions' => ['measures' => "count(distinct f.measure || ':' || coalesce(f.unit, ''))", 'apart' => "case when {$adds} or {$stands} then 0 else count(*) end"],
+                'stateResolver' => static fn (Metric $figure, array $beside): Metric => match (true) {
+                    (int) ($beside['measures'] ?? 0) > 1 => Metric::unavailable(Unavailable::UNITS_DO_NOT_CONVERT),
+                    (int) ($beside['apart'] ?? 0) > 0 => Metric::missing(Unavailable::DATA_NOT_AVAILABLE, (string) __('enterprise_metrics.untold.apart', [], 'en'), (string) __('enterprise_metrics.untold.apart', [], 'ar')),
+                    default => $figure,
+                },
             ]),
             self::read('service_seconds_watched', ['en' => 'Seconds services were watched', 'ar' => 'ثواني مراقبة الخدمات'], [
                 'en' => 'How long somebody looked. What was not watched is neither up nor down.', 'ar' => 'مدة المراقبة. وما لم يُراقَب لا يُعدّ عاملاً ولا متوقفاً.',
-            ], $checks, ValueType::COUNT, 'coalesce(sum(f.watched_seconds), 0)'),
+            ], $checks, ValueType::COUNT, 'coalesce(sum(f.watched_seconds), 0)', self::unlessUntold('watched', 'count(*) filter (where f.watched_seconds is null)', 'count(*)')),
             self::read('service_seconds_up', ['en' => 'Seconds services answered', 'ar' => 'ثواني استجابة الخدمات'], [
                 'en' => 'How long services answered while they were watched.', 'ar' => 'مدة استجابة الخدمات أثناء مراقبتها.',
-            ], $checks, ValueType::COUNT, 'coalesce(sum(f.up_seconds), 0)'),
+            ], $checks, ValueType::COUNT, 'coalesce(sum(f.up_seconds), 0)', self::unlessUntold('up', 'count(*) filter (where f.up_seconds is null)', 'count(*)')),
             self::ratio('service_uptime', ['en' => 'Up while watched', 'ar' => 'نسبة العمل أثناء المراقبة'], [
                 'en' => 'Out of the time a service was watched, how much of it the service answered. Without watching there is no figure.', 'ar' => 'نسبة الوقت الذي استجابت فيه الخدمة من وقت مراقبتها. وبلا مراقبة لا رقم.',
             ], $checks, ValueType::PERCENT, ['service_seconds_up', 'service_seconds_watched']),
             self::read('service_calls', ['en' => 'Calls to services', 'ar' => 'طلبات الخدمات'], [
                 'en' => 'Calls the watching counted.', 'ar' => 'الطلبات التي عدّتها المراقبة.',
-            ], $checks, ValueType::COUNT, 'coalesce(sum(f.calls), 0)'),
+            ], $checks, ValueType::COUNT, 'coalesce(sum(f.calls), 0)', self::unlessUntold('calls', 'count(*) filter (where f.calls is null)', 'count(*)')),
             self::read('service_errors', ['en' => 'Calls that failed', 'ar' => 'طلبات فشلت'], [
                 'en' => 'Calls that ended in an error.', 'ar' => 'الطلبات التي انتهت بخطأ.',
-            ], $checks, ValueType::COUNT, 'coalesce(sum(f.errors), 0)', $worse),
+            ], $checks, ValueType::COUNT, 'coalesce(sum(f.errors), 0)', self::unlessUntold('errors', 'count(*) filter (where f.errors is null)', 'count(*)') + $worse),
             self::ratio('service_error_rate', ['en' => 'Share of calls that failed', 'ar' => 'نسبة الطلبات الفاشلة'], [
                 'en' => 'Failed calls out of every hundred.', 'ar' => 'الطلبات الفاشلة من كل مئة.',
             ], $checks, ValueType::PERCENT, ['service_errors', 'service_calls'], $worse),

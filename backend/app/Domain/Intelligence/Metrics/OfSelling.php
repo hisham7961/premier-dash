@@ -30,6 +30,8 @@ final class OfSelling implements MetricsOfAnArea
         $count = "count(*) filter (where {$sold})";
         $noTax = self::unlessUntold('tax', "count(*) filter (where {$sold} and f.tax is null)", $count);
         $gross = ['taxBasis' => 'gross'];
+        // Whether the tax is out of a line, or can be taken out of it.
+        $isOut = 'coalesce(not h.is_tax_inside or f.tax = 0 or h.tax = 0 or (h.is_tax_inside and f.tax is not null), false)';
 
         return [
             self::read('store_sales', ['en' => 'Ordered in stores', 'ar' => 'مبيعات المتاجر المطلوبة'], [
@@ -93,9 +95,12 @@ final class OfSelling implements MetricsOfAnArea
                 'ar' => 'القطع في بنود طلبات المتاجر كما يعدّها المتجر، بما فيها الهدايا.',
             ], ToldSources::STORE_LINES, ValueType::QUANTITY, 'sum(f.quantity)'),
             self::read('store_line_sales', ['en' => 'Sold by line in stores', 'ar' => 'قيمة بنود طلبات المتاجر'], [
-                'en' => 'What the lines of the orders come to. Shipping, other charges and a reduction on a whole order stand on the order and not on a line, so this is not the total of the orders.',
+                'en' => 'What the lines of the orders come to. Shipping, other charges and a reduction on a whole order stand on the order and not on a line, so this is not the total of the orders. The tax is taken out wherever the store says how much of it is inside.',
                 'ar' => 'ما تبلغه بنود الطلبات. أما التوصيل والرسوم الأخرى والتخفيض على الطلب كله فتُذكر على الطلب لا على البند، فهذا ليس مجموع الطلبات.',
-            ], ToldSources::STORE_LINES, ValueType::MONEY, 'sum(f.total)', self::unlessUntold('line', 'count(*) filter (where f.total is null)', 'count(*)')),
+            ], ToldSources::STORE_LINES, ValueType::MONEY, 'sum(f.total - case when h.is_tax_inside then coalesce(f.tax, 0) else 0 end)', self::unlessTaxIsInside(
+                self::unlessUntold('line', 'count(*) filter (where f.total is null)', 'count(*)'),
+                "count(*) filter (where not {$isOut})", 'count(*)',
+            ) + ['taxBasis' => 'net']),
             self::read('store_cost_of_goods', ['en' => 'Cost of the goods sold in stores', 'ar' => 'تكلفة البضاعة المباعة في المتاجر'], [
                 'en' => 'The cost of a piece as the store holds it, times the pieces sold. It is what the shop was told and no cost out of the books.',
                 'ar' => 'تكلفة القطعة كما هي مسجلة في المتجر، مضروبة في عدد القطع المباعة. وهي ما أُدخل في المتجر وليست تكلفة من الدفاتر.',

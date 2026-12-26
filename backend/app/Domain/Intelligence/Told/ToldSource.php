@@ -10,6 +10,9 @@ namespace App\Domain\Intelligence\Told;
  */
 final readonly class ToldSource
 {
+    /** Stands in a condition for the day the source of the row was last read whole on. A day that is half read is not how things stand. */
+    public const string READ_ON = '{read_on}';
+
     /**
      * @param  string  $dataset  the dataset of the fabric it stands in; of a part, the whole it belongs to
      * @param  string  $fact  the kind of fact somebody is believed for
