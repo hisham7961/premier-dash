@@ -13,7 +13,6 @@ $notBuilt = ['en' => 'Its reader is not built yet.', 'ar' => 'قارئه لم ي
 
 return [
 
-    'snapchat_ads' => ['names' => ['en' => 'Snapchat Ads', 'ar' => 'إعلانات سناب شات'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'tiktok_ads' => ['names' => ['en' => 'TikTok Ads', 'ar' => 'إعلانات تيك توك'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'ga4' => ['names' => ['en' => 'Google Analytics 4', 'ar' => 'تحليلات جوجل 4'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'search_console' => ['names' => ['en' => 'Google Search Console', 'ar' => 'جوجل سيرش كونسول'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
