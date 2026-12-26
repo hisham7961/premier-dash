@@ -8,7 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
-use App\Models\AppSetting;
+use App\Domain\Access\SwitchOfACenter;
 use App\Models\LegalEntity;
 use App\Models\StrategyCompany;
 use App\Models\User;
@@ -23,13 +23,16 @@ final readonly class StrategySwitch
     /** The code of every refusal because of it. */
     public const OFF = 'strategy_is_off';
 
-    private const SETTING = 'strategy.center';
+    private SwitchOfACenter $center;
 
-    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities) {}
+    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities)
+    {
+        $this->center = new SwitchOfACenter('strategy', $audit);
+    }
 
     public function isOn(): bool
     {
-        return ($this->center()['on'] ?? false) === true;
+        return $this->center->isOn();
     }
 
     public function isOnFor(LegalEntity|int $company): bool
@@ -46,7 +49,7 @@ final readonly class StrategySwitch
     /** @return array{on: bool, since: string|null, by: int|null, reason: string|null} */
     public function center(): array
     {
-        return AppSetting::get(self::SETTING) ?? ['on' => false, 'since' => null, 'by' => null, 'reason' => null];
+        return $this->center->told();
     }
 
     /**
@@ -85,23 +88,10 @@ final readonly class StrategySwitch
         }
 
         DB::transaction(fn () => $company === null
-            ? $this->turnCenter($on, $by, $reason)
+            ? $this->center->turn($on, $by, $reason)
             : $this->entities->runOnly((int) $company->id, fn () => $this->turnCompany($company, $on, $by, $reason)));
 
         return [];
-    }
-
-    private function turnCenter(bool $on, User $by, ?string $reason): void
-    {
-        // Two at once settle it one after the other, and the second one changes nothing.
-        DB::select('select pg_advisory_xact_lock(hashtext(?))', [self::SETTING]);
-
-        if ($this->isOn() === $on) {
-            return;
-        }
-
-        AppSetting::set(self::SETTING, ['on' => $on, 'since' => now()->toIso8601String(), 'by' => (int) $by->id, 'reason' => $reason], 'strategy', userId: (int) $by->id);
-        $this->audit->log($on ? 'strategy.center.turned_on' : 'strategy.center.turned_off', actor: $by);
     }
 
     private function turnCompany(LegalEntity $company, bool $on, User $by, ?string $reason): void

@@ -226,6 +226,9 @@ must scans compose exec -T php php artisan premier:read-scans --check
 [ "$(outside -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/workforce/center/offices" | jq -c '.data.on')" = false ] \
     || { echo '   the workforce center does not say that it is off'; exit 1; }
 [ "$(ask 'select count(*) from workforce_offices')$(ask 'select count(*) from workforce_runs')" = 00 ] || { echo '   it began something by itself'; exit 1; }
+[ "$(outside -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/enterprise/center" | jq -c '.data.on')" = false ] \
+    || { echo '   the connectivity center does not say that it is off'; exit 1; }
+[ "$(ask 'select count(*) from enterprise_switches')$(ask 'select count(*) from connect_accounts')" = 00 ] || { echo '   it began something by itself'; exit 1; }
 # Named and not refused: its workers read invented records, which no installation holds.
 echo "   errors it wrote down since it started: $(ask "select count(*) from platform_error_events where id > $MET")"
 ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform_error_events e

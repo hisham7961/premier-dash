@@ -48,6 +48,9 @@ final readonly class Page
     /** The same for the workforce center. */
     public const WORKFORCE = 'workforce';
 
+    /** And for the connectivity center. */
+    public const ENTERPRISE = 'enterprise';
+
     /**
      * The part of the compliance centre it belongs to, or the strategic center, by the name that has where
      * it is turned off. The page the strategic center is turned on at opens while it is off.
@@ -60,6 +63,7 @@ final readonly class Page
             'legal' => Str::camel($path[1] ?? 'overview'),
             'strategy' => ($path[1] ?? null) === 'settings' ? null : self::STRATEGY,
             'workforce' => ($path[1] ?? null) === 'settings' ? null : self::WORKFORCE,
+            'enterprise' => ($path[1] ?? null) === 'settings' ? null : self::ENTERPRISE,
             default => null,
         };
     }
