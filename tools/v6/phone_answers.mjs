@@ -39,6 +39,14 @@ const ADDRESSES = {
         [`${office}/quality/rules`]: its.rules(), [`${office}/orders/4/quality`]: its.workQuality(), [`${office}/performance`]: its.performance(), [`${office}/performance/12`]: its.oneOf(),
         [`${office}/quality/advice`]: its.advice(), '/workforce/center/advice/sharing': its.sharing(), [`${office}/quality/models`]: its.models(),
     }),
+    academy: (its) => ({
+        [`${office}/academy`]: its.overview(), [`${office}/academy/employees/12`]: its.employee(), [`${office}/academy/employees/14`]: its.neverTested(),
+        [`${office}/academy/trials`]: its.trials(), [`${office}/academy/trials/5`]: its.trial(), [`${office}/academy/trials/6`]: its.trial('running', { id: 6 }),
+        [`${office}/academy/materials`]: its.materials(), [`${office}/academy/materials/33`]: its.material(), [`${office}/academy/materials/31`]: its.material('read', { id: 31 }), [`${office}/academy/materials/30`]: its.material('approved', { id: 30, until: '2027-06-30', knowledge_id: 88 }),
+        [`${office}/academy/exercises`]: its.exercises(), [`${office}/academy/curricula`]: its.curricula(), [`${office}/academy/practice`]: its.practice(), [`${office}/academy/choices`]: its.choices(),
+        [`${office}/academy/feedback`]: its.feedback(), [`${office}/academy/lessons`]: its.lessons(), [`${office}/academy/lessons/61`]: its.lesson(), [`${office}/academy/lessons/60`]: its.lesson('draft', { id: 60, observed: null, observed_on: null, difference: null }),
+        [`${office}/departments`]: its.departments(), [`${office}/skills`]: its.skills(),
+    }),
 };
 /** An answer that is worked out of the question is given for the question without any narrowing. */
 const said = (answer, path) => (typeof answer === 'function' ? answer({ path, query: new URLSearchParams() }) : answer);

@@ -1,0 +1,268 @@
+/// A long form, one step after another on a page of its own: what was typed stays from step to step and over a
+/// refusal, and what the server would not take stands at the box it is about, with that step opened again.
+///
+/// ```dart
+/// await askInSteps<int>(page, QuestionsScreen(
+///   page: 'workforce.material', title: …, auth: auth, filters: filters,
+///   load: (context, office) async => (held: …, steps: …, boxes: const {…}, action: …, send: …),
+///   onDone: (context, answer) => …,
+/// ));
+/// ```
+/// The page it is given is that of a record, so that it stays with the office it was begun in.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/api_client.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/papers.dart';
+import '../../../../models/compliance_forms.dart' show figureTyped;
+import '../../../../state/app_state.dart';
+import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart';
+import '../../legal/act_sheet.dart';
+import '../../legal/compliance_pieces.dart';
+import '../../strategy/parts/words.dart' show countOf;
+import '../studio/studio_parts.dart' show StepFields;
+import '../work/work_words.dart' show isBlank, neededOf;
+import '../workforce_page.dart';
+import 'asking.dart' show QuietLine;
+import 'foot.dart';
+
+/// A few questions that belong together.
+class QuestionStep {
+  const QuestionStep(this.title, this.asks, {this.note, this.missing, this.beneath = const []});
+
+  final String title;
+  final String? note;
+  final List<FormAsk> asks;
+
+  /// What still has to be said although no single question asks for it, by the box it is said at.
+  final Map<String, String> Function(Json answers)? missing;
+
+  /// What helps to answer them.
+  final List<Widget> beneath;
+}
+
+typedef Questions = ({
+  /// What is known already, by the name of the question. Read again, it takes the place of what was not typed.
+  Json held,
+  List<QuestionStep> Function(BuildContext context, Json answers) steps,
+
+  /// Which box each problem of the server is about, and its name for a box that has another here.
+  Map<String, String> boxes,
+
+  /// The words of the last button.
+  String action,
+  Future<Object?> Function(Json answers) send,
+});
+
+/// Opens the questions over [page], and reads that again once they are put away.
+Future<void> askInSteps(BuildContext page, Widget questions) async {
+  await Navigator.of(page).push(MaterialPageRoute<void>(builder: (_) => questions));
+  if (page.mounted) await SectionedPage.refresh(page);
+}
+
+class QuestionsScreen extends StatefulWidget {
+  const QuestionsScreen({
+    super.key,
+    required this.page,
+    required this.title,
+    this.note,
+    required this.auth,
+    required this.filters,
+    required this.load,
+    required this.onDone,
+  });
+
+  final String page;
+  final String title;
+
+  /// What becomes of it once it is sent.
+  final String? note;
+  final AuthController auth;
+  final FiltersController filters;
+  final Future<Questions> Function(BuildContext context, OfficeSubject office) load;
+
+  /// Leaves the questions: with the record that was made, or back to where they were asked from.
+  final void Function(BuildContext context, Object? answer) onDone;
+
+  @override
+  State<QuestionsScreen> createState() => _QuestionsScreenState();
+}
+
+class _QuestionsScreenState extends State<QuestionsScreen> {
+  final _foot = FootActs();
+
+  @override
+  void dispose() {
+    _foot.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => WorkforcePage(
+    page: widget.page,
+    title: widget.title,
+    auth: widget.auth,
+    filters: widget.filters,
+    foot: FootBar(_foot),
+    regions: (context, office) => [
+      if (widget.note case final words?) QuietLine(words),
+      AsyncSection<Questions>(
+        rows: 6,
+        panel: true,
+        load: () => widget.load(context, office),
+        builder: (context, questions) => _InSteps(questions, foot: _foot, onDone: widget.onDone),
+      ),
+    ],
+  );
+}
+
+class _InSteps extends StatefulWidget {
+  const _InSteps(this.questions, {required this.foot, required this.onDone});
+
+  final Questions questions;
+  final FootActs foot;
+  final void Function(BuildContext context, Object? answer) onDone;
+
+  @override
+  State<_InSteps> createState() => _InStepsState();
+}
+
+class _InStepsState extends State<_InSteps> {
+  final _top = GlobalKey();
+  final _typed = <String, dynamic>{};
+  Map<String, String> _errors = const {};
+  int _at = 0;
+  bool _wasChanged = false;
+  bool _isSent = false;
+
+  Json get _answers => {...widget.questions.held, ..._typed};
+
+  /// The answers as they travel: only those to questions that are asked now, and a figure as the server reads it.
+  Json _sent(List<QuestionStep> steps) {
+    final answers = _answers;
+
+    return {
+      for (final step in steps)
+        for (final ask in step.asks)
+          if (!isBlank(answers[ask.name]))
+            ask.name: switch (answers[ask.name]) {
+              final String typed when ask.number => figureTyped(typed),
+              final String typed => typed.trim(),
+              final answer => answer,
+            },
+    };
+  }
+
+  void _say(String name, Object? answer) => setState(() {
+    _typed[name] = answer;
+    _errors = {..._errors}..remove(name);
+  });
+
+  Future<void> _goTo(int step) async {
+    setState(() => _at = step);
+    await WidgetsBinding.instance.endOfFrame;
+    if (_top.currentContext case final top? when top.mounted) {
+      await Scrollable.ensureVisible(top, alignment: 0.1);
+    }
+  }
+
+  Map<String, String> _missing(QuestionStep step) => {
+    ...neededOf(Strings.of(context), step.asks, _answers),
+    ...?step.missing?.call(_answers),
+  };
+
+  Future<void> _next(List<QuestionStep> steps) async {
+    final errors = _missing(steps[_at]);
+    setState(() => _errors = errors);
+    if (errors.isNotEmpty) return _goTo(_at);
+    if (_at < steps.length - 1) return _goTo(_at + 1);
+
+    final Object? answer;
+    try {
+      answer = await widget.questions.send(_sent(steps));
+    } on ApiException catch (cause) {
+      if (mounted) await _refused(steps, cause);
+      rethrow;
+    }
+    if (!mounted) return;
+    setState(() => _isSent = true);
+    // Once this page knows that nothing is left to ask about.
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) widget.onDone(context, answer);
+  }
+
+  /// Each reason at its box, with the first step that has one opened. Where somebody else wrote meanwhile the
+  /// record is read again and what was typed stays over it.
+  Future<void> _refused(List<QuestionStep> steps, ApiException cause) async {
+    final refused = refusedAt(Strings.of(context), cause, widget.questions.boxes);
+    final step = steps.indexWhere((one) => one.asks.any((ask) => refused.containsKey(ask.name)));
+    setState(() {
+      _errors = refused;
+      _wasChanged = _wasChanged || cause.status == 409;
+    });
+    if (cause.status == 409) await SectionedPage.refresh(context);
+    if (mounted && step >= 0) await _goTo(step);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final steps = widget.questions.steps(context, _answers);
+    final step = steps[_at = _at.clamp(0, steps.length - 1)];
+    final isLast = _at == steps.length - 1;
+
+    return AsksBeforeLeaving(
+      changed: _typed.isNotEmpty && !_isSent,
+      child: SaysItsActs(
+        widget.foot,
+        acts: [
+          PageAct.taking(
+            isLast ? widget.questions.action : strings('workforce.academy.exercises.act.next'),
+            (_) => _next(steps),
+          ),
+          if (_at > 0)
+            PageAct.taking(strings('workforce.talk.call.back'), (_) => _goTo(_at - 1)),
+        ],
+        child: Column(
+          key: _top,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            if (_wasChanged)
+              NoteBox(
+                tone: Urgency.warning,
+                lines: [strings('workforce.phone.academy.changed')],
+              ),
+            SectionCard(
+              title: step.title,
+              subtitle: steps.length == 1
+                  ? null
+                  : strings('workforce.phone.academy.step.n', {
+                      'n': countOf(context, _at + 1),
+                      'of': countOf(context, steps.length),
+                    }),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  if (step.note case final words?) ProseText(words),
+                  StepFields(
+                    key: ValueKey(_at),
+                    asks: step.asks,
+                    answers: _answers,
+                    errors: _errors,
+                    onChanged: _say,
+                  ),
+                ],
+              ),
+            ),
+            ...step.beneath,
+          ],
+        ),
+      ),
+    );
+  }
+}
