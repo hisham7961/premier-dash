@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation as O;
 use App\Domain\Approvals\ApprovalWords;
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Strategy\Board\BoardPages;
 use App\Domain\Workforce\Academy\LessonDesk;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
@@ -24,6 +25,7 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Studio\Comparison;
+use App\Domain\Workforce\Work\PlanStep;
 use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
@@ -37,6 +39,7 @@ use App\Models\WorkforceHold;
 use App\Models\WorkforceLesson;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforcePlan;
 use App\Models\WorkforcePolicy;
 use App\Models\WorkforceProject;
 use Brick\Math\BigDecimal;
@@ -206,11 +209,24 @@ final readonly class GovAnswer
             return $project === null ? null : [
                 'kind' => $isAPlan ? 'plan' : 'project_result', 'id' => (int) $project->id, 'number' => (int) $one->subject_version, 'title' => $project->title, 'state' => $project->state, 'risk' => $project->risk,
                 'employee' => $project->chief === null ? null : StaffAnswer::employee($project->chief), 'steps' => $one->payload['steps'] ?? null, 'cost' => $one->payload['cost'] ?? null, 'to' => '/workforce/projects/'.$project->id,
+                // Each part of it and whoever it is given to. Of a result: whoever each part of it is from.
+                'parts' => $this->partsOf($isAPlan ? $last : $project->plan, $office),
                 'is_the_same' => $isAPlan ? $last !== null && hash_equals($last->digest, (string) ($one->payload['digest'] ?? '')) : (string) $project->result_id === (string) $one->subject_version,
             ];
         }
 
         return null;
+    }
+
+    /** @return list<array{title: string, title_ar: string, employee: array<string, mixed>|null}> */
+    private function partsOf(?WorkforcePlan $plan, WorkforceOffice $office): array
+    {
+        $steps = $plan?->draft()->steps ?? [];
+        $staff = WorkforceDeployment::query()->with('employee')->where('office_id', $office->id)->whereKey(array_filter(array_map(static fn (PlanStep $one): ?int => $one->deployment, $steps)))->get()->keyBy('id');
+
+        return array_map(static fn (PlanStep $one): array => [
+            'title' => $one->title['en'], 'title_ar' => $one->title['ar'], 'employee' => ($its = $staff->get($one->deployment)) === null ? null : StaffAnswer::employee($its),
+        ], array_values($steps));
     }
 
     /** @return list<array<string, mixed>> what differs from what is in force: added and taken away, or before and after */
@@ -253,12 +269,20 @@ final readonly class GovAnswer
         }, $keys));
     }
 
+    /** @return array{key: string, name: string, name_ar: string} */
+    public static function activity(string $key): array
+    {
+        return ['key' => $key, 'name' => ActivityRegistry::get($key)->label ?? $key, 'name_ar' => ActivityRegistry::get($key)->labelAr ?? $key];
+    }
+
     /** @return array<string, mixed> */
     public static function policy(WorkforcePolicy $one, bool $governs): array
     {
         return [
             'id' => (int) $one->id, 'act' => self::said('acts', $one->act), 'rule' => self::said('rules', $one->rule), 'data' => $one->data,
-            'department' => $one->department === null ? null : StaffAnswer::named($one->department), 'because' => $one->because,
+            'department' => $one->department === null ? null : StaffAnswer::named($one->department),
+            // A brand this reader may not open is told as one, without its name.
+            'brand' => $one->brand_id === null ? null : ['id' => $one->brand_id, 'name' => $one->brand?->name, 'name_ar' => $one->brand?->name_ar], 'activity' => $one->activity === null ? null : self::activity($one->activity), 'because' => $one->because,
             'set_by' => StaffAnswer::person($one->setter), 'set_at' => $one->set_at?->toIso8601String(),
             'ended_by' => StaffAnswer::person($one->ender), 'ended_at' => $one->ended_at?->toIso8601String(), 'ended_because' => $one->ended_because,
             'may' => $governs && $one->ended_at === null ? ['end'] : [],
@@ -271,7 +295,7 @@ final readonly class GovAnswer
         $takesBack = $reader !== null && array_any([P::WORKFORCE_GOVERN, P::WORKFORCE_STOP], static fn (string $right): bool => OfficesInReach::holdsFor($reader, $right, $office));
 
         return [
-            'id' => (int) $one->id, 'employee' => StaffAnswer::employee($one->deployment), 'order_id' => $one->order_id, 'permissions' => self::permissions($one->permissions), 'acts' => self::each('acts', $one->acts),
+            'id' => (int) $one->id, 'employee' => StaffAnswer::employee($one->deployment), 'order_id' => $one->order_id, 'permissions' => self::permissions($one->permissions), 'acts' => self::each('acts', $one->acts), 'fields' => self::each('fields', $one->fields),
             'purpose' => $one->purpose, 'because' => $one->because, 'state' => self::said('grants', $one->stateNow()), 'ends_at' => $one->ends_at?->toIso8601String(),
             'asked_by' => StaffAnswer::person($one->asker), 'asked_by_itself' => $one->asked_by_deployment_id !== null, 'asked_at' => $one->asked_at?->toIso8601String(),
             'given_by' => StaffAnswer::person($one->giver), 'given_at' => $one->given_at?->toIso8601String(),

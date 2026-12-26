@@ -10,6 +10,8 @@ that office is in scope.
 | What one run took and the most it may take. A run that is taken up again finds its own | `workforce_purses` |
 | How a group divides what its office spent among its companies, by version and from a day on | `workforce_cost_shares` |
 | A result that cost something, given again for some hours to the same person with the same rights over the same books | `workforce_kept_results` |
+| Each use of a kept result: when, by whom and for which order. The kept result knows what it cost, charged and estimated apart, and up to which line of the ledger that is known | `workforce_result_uses` |
+| An answer of a model that was paid for in a run that is not over, by a digest of the words that were sent, with the model that gave it. It goes with the end of the step, and a run that has ended keeps none | `workforce_paid_answers` |
 
 The ledger says of a call: the office, department, employee, kind of work, project, order with everything it was cut
 from, run and skill, beside the model, the provider and the source; how many calls it was; and when a bill came late,
@@ -43,3 +45,7 @@ given, its currency, the rate and the day of the rate.
 | Every project above a piece holds it, and an order has its pages once | `LimitsOfTheWholeHoldForEveryPartTest::a_piece_is_under_the_budget_of_every_project_it_was_cut_from`, `LimitsOfTheWholeHoldForEveryPartTest::an_order_has_its_pages_once_for_all_its_runs_and_all_its_pieces` |
 | A bill that gives room back is for an owner, and a wrong one is put right | `ThePagesOfCostSayWhatHoldsTest::only_an_owner_enters_a_bill_that_gives_room_back_and_a_wrong_one_is_put_right_with_both_on_record` |
 | The page of an order, an employee or a run shows the limits its calls are held to | `ThePagesOfCostSayWhatHoldsTest::an_order_an_employee_and_a_run_show_the_limits_that_stand_on_them` |
+| Each use of a kept result stands with its day and what it did not cost again, and what is not known is said | `WhatWasPaidForIsUsedAgainTest::every_use_stands_with_its_day_and_with_what_the_result_had_cost_and_an_unknown_cost_is_said_to_be_one` |
+| An answer that was paid for survives the worker that asked for it | `WordsOfAModelTest::a_worker_that_dies_after_the_model_was_paid_is_followed_by_one_that_does_not_pay_again` |
+| Work that finds no room waits until there is some, and is paid once | `ARunFromItsOrderToItsEndTest::work_that_finds_no_room_today_waits_until_tomorrow_says_why_and_is_paid_once` |
+| An employee asks no model its terms do not name | `WhichModelsAnEmployeeMayUseTest::no_money_is_held_for_a_model_its_terms_do_not_name_and_a_person_is_held_to_no_terms` |

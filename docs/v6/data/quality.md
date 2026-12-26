@@ -35,6 +35,8 @@ finding on finished work becomes a `follow_up` on `Orders\OrderBoard`, asked for
 | What an audit finds is work on the one board | `AuditingTest::a_wrong_figure_an_auditor_finds_later_becomes_work_on_the_one_board_once` |
 | An invented month comes to what was counted by hand, and too little gives no share | `MeasuresTest::an_invented_month_counted_by_hand`, `MeasuresTest::no_share_is_given_where_too_little_was_counted` |
 | A month that is over stays what it was | `MeasuresTest::a_month_that_is_over_is_kept_once_and_stays_what_it_was` |
+| Work its reader may not open is in no number they are shown, and they are told that some is left out | `MeasuresTest::work_its_reader_may_not_open_is_not_counted_for_them_and_they_are_told_that_some_is_left_out` |
+| Whoever leads a colleague does not look at what that colleague did by hand while another could | `IndependenceTest::who_leads_a_colleague_is_too_near_to_what_that_colleague_did_by_hand_while_another_could_look` |
 | Law, money and confidential work never go to a model that answered worse | `ModelFitTest::the_law_and_money_never_go_to_one_that_answered_worse` |
 | Advice changes nothing | `AdviceTest::the_same_finding_three_times_asks_for_training_and_twice_does_not`, `AdviceTest::whoever_may_not_change_the_staff_sees_the_advice_and_no_form` |
 | An advice opens its form filled in, and what was carried out and the advice lead to each other. What was not done is not kept | `AdviceTest::an_advice_opens_the_form_it_means_and_what_was_done_there_leads_back_to_it`, `AdviceTest::joining_hands_the_work_of_one_to_the_other_and_moving_takes_half_of_what_is_too_much` |

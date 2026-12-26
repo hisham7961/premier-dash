@@ -112,7 +112,7 @@ final readonly class Resolver implements Capabilities
             return Verdict::refused($no);
         }
 
-        $policy = $this->policies->over($office, $employee, $act, $skill?->data);
+        $policy = $this->policies->over($office, $employee, $act, $skill?->data, $acting->order);
 
         return match (true) {
             $policy === null => Verdict::allowed(),

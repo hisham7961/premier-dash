@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Quality;
 
 use App\Domain\Workforce\Skills\Figure;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
 use App\Models\WorkforceReview;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -28,6 +31,7 @@ final readonly class MeasureRecords
      * @param  Collection<int, object>  $findings  found by a reviewing employee: reviewer, version, stage of the work it became
      * @param  Collection<int, object>  $handed  work given by an employee: by, version, id, stage, went_back
      * @param  Collection<int, object>  $forecasts  given: deployment_id, version_id, order_id, came, and the error in thousandths, null where it came to nought and was not said to
+     * @param  array<int, int>  $leftOut  by employee: pieces of work that are not counted here, since whoever reads may not open them
      */
     private function __construct(
         public Collection $checks,
@@ -39,6 +43,7 @@ final readonly class MeasureRecords
         public Collection $handed,
         public Collection $forecasts,
         public CarbonImmutable $now,
+        public array $leftOut = [],
     ) {}
 
     /** @param  list<int>  $employees */
@@ -90,7 +95,39 @@ final readonly class MeasureRecords
         $orders = $this->orders->filter(static fn (object $one): bool => (int) $one->deployment_id === $deployment && ($version === null || (int) $one->version_id === $version) && ($works === null || in_array($one->work, $works, true)));
 
         return new self($this->checks->filter($isTheirs), $this->reviews->filter($isTheirs), $orders, array_intersect_key($this->sentBack, $orders->all()), $this->runs->filter($isTheirs),
-            $works === null ? $this->findings->filter($isTheirs) : collect(), $works === null ? $this->handed->filter($isTheirs) : collect(), $this->forecasts->filter($isTheirs), $this->now);
+            $works === null ? $this->findings->filter($isTheirs) : collect(), $works === null ? $this->handed->filter($isTheirs) : collect(), $this->forecasts->filter($isTheirs), $this->now, array_intersect_key($this->leftOut, [$deployment => true]));
+    }
+
+    /**
+     * The same without the work whoever reads may not open, and with how much that is. An order counts as closed to
+     * them where it is itself, or where one of its results is.
+     */
+    public function openToTheReader(): self
+    {
+        $of = [];
+
+        foreach ([$this->orders->map(static fn (object $one): object => (object) ['order_id' => $one->id, 'deployment_id' => $one->deployment_id]), $this->checks, $this->reviews, $this->runs, $this->findings, $this->handed, $this->forecasts] as $records) {
+            foreach ($records as $one) {
+                $of[(int) $one->order_id] ??= (int) $one->deployment_id;
+            }
+        }
+
+        $all = array_keys($of);
+        $made = static fn (): Builder => WorkforceDeliverable::query()->whereIn('order_id', $all);
+        $open = WorkforceOrder::query()->whereKey($all)->pluck('id')->map(intval(...))->all();
+        $shut = array_fill_keys([
+            ...array_diff($all, $open),
+            ...$made()->whateverItNeeds()->whereNotIn('id', $made()->select('id'))->distinct()->pluck('order_id')->map(intval(...))->all(),
+        ], true);
+
+        if ($shut === []) {
+            return $this;
+        }
+
+        $isOpen = static fn (object $one): bool => ! isset($shut[(int) $one->order_id]);
+
+        return new self($this->checks->filter($isOpen), $this->reviews->filter($isOpen), $this->orders->filter(static fn (object $one): bool => ! isset($shut[(int) $one->id])), array_diff_key($this->sentBack, $shut),
+            $this->runs->filter($isOpen), $this->findings->filter($isOpen), $this->handed->filter($isOpen), $this->forecasts->filter($isOpen), $this->now, array_count_values(array_intersect_key($of, $shut)));
     }
 
     /** @return list<string> the kinds of work there were results of */

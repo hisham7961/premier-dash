@@ -44,7 +44,7 @@ final readonly class Advice
             return [];
         }
 
-        $all = $this->measures->records($office, $staff->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $today->subDays(self::DAYS)->toDateString(), $today->toDateString());
+        $all = $this->measures->records($office, $staff->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $today->subDays(self::DAYS)->toDateString(), $today->toDateString())->openToTheReader();
         $open = WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)->whereNotIn('stage', [Stage::Completed, Stage::Closed, Stage::Cancelled])->toBase()->selectRaw('deployment_id, count(*) as n')->groupBy('deployment_id')->pluck('n', 'deployment_id');
         $found = [];
 

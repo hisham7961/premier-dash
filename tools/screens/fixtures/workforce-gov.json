@@ -809,6 +809,7 @@
       "name_ar": "إعداد تقرير"
      }
     ],
+    "fields": [],
     "purpose": "The comparison of the three rivals",
     "because": "It cannot see our own prices without it.",
     "state": {
@@ -1089,6 +1090,8 @@
      },
      "data": null,
      "department": null,
+     "brand": null,
+     "activity": null,
      "because": "Tasks for colleagues are looked at first.",
      "set_by": {
       "kind": "person",
@@ -1124,6 +1127,8 @@
       "name": "Marketing",
       "name_ar": "التسويق"
      },
+     "brand": null,
+     "activity": null,
      "because": "Tasks for colleagues are looked at first.",
      "set_by": {
       "kind": "person",
@@ -1157,6 +1162,8 @@
      },
      "data": null,
      "department": null,
+     "brand": null,
+     "activity": null,
      "because": "Tasks for colleagues are looked at first.",
      "set_by": {
       "kind": "person",
@@ -1214,6 +1221,7 @@
        "name_ar": "إعداد تقرير"
       }
      ],
+     "fields": [],
      "purpose": "The comparison of the three rivals",
      "because": "It cannot see our own prices without it.",
      "state": {
@@ -1275,6 +1283,7 @@
        "name_ar": "إعداد تقرير"
       }
      ],
+     "fields": [],
      "purpose": "The comparison of the three rivals",
      "because": "It cannot see our own prices without it.",
      "state": {
@@ -1343,6 +1352,7 @@
        "name_ar": "إعداد تقرير"
       }
      ],
+     "fields": [],
      "purpose": "The comparison of the three rivals",
      "because": "It cannot see our own prices without it.",
      "state": {
@@ -1449,6 +1459,32 @@
      "id": 4,
      "name": "Marketing",
      "name_ar": "التسويق"
+    }
+   ],
+   "brands": [
+    {
+     "id": 6,
+     "name": "Invented Care",
+     "name_ar": "عناية مبتكرة"
+    }
+   ],
+   "activities": [
+    {
+     "key": "retail",
+     "name": "Retail",
+     "name_ar": "التجزئة"
+    }
+   ],
+   "fields": [
+    {
+     "key": "money",
+     "name": "Amounts of money",
+     "name_ar": "المبالغ المالية"
+    },
+    {
+     "key": "names",
+     "name": "Names and descriptions",
+     "name_ar": "الأسماء والأوصاف"
     }
    ],
    "permissions": [

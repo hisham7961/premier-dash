@@ -18,6 +18,8 @@ const word = (key, values) => t(`workforce.quality.performance.${key}`, values);
 const list = useWorkforceList((ask, params) => ask('/performance', params), ['days']);
 const now = computed(() => list.resource.data.value?.data ?? null);
 const lengths = computed(() => [30, 90, 180, 365].map((n) => ({ value: n === 90 ? '' : String(n), label: tn('workforce.quality.performance.last', n) })));
+/** What its reader may not open is not counted for them, and that is said beside what is. */
+const leftOut = computed(() => (now.value?.staff ?? []).reduce((all, one) => all + (one.left_out ?? 0), 0));
 /** In the order the server gave them, one heading for each department. */
 const departments = computed(() => {
     const groups = [];
@@ -38,7 +40,7 @@ const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`,
     <UiField class="days" :label="word('days')" for-id="performance-days"><UiSelect id="performance-days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="(days) => list.set({ days })" /></UiField>
     <WorkforceRegion :title="t('workforce.quality.pages.performance')" quiet :resource="list.resource" :is-empty="(answer) => answer.data.staff.length === 0" :empty="word('none')" :rows="8">
       <div v-if="now" class="parts">
-        <p class="note">{{ isolateFigures(daysOf({ start: now.from, end: now.until }, locale)) }}. {{ word('how') }}</p>
+        <p class="note">{{ isolateFigures(daysOf({ start: now.from, end: now.until }, locale)) }}. {{ word('how') }}{{ leftOut > 0 ? ` ${isolateFigures(tn('workforce.quality.measures.leftOut', leftOut))}` : '' }}</p>
         <section v-for="group in departments" :key="group.name"><h3>{{ group.name }}</h3><ul><StaffRow v-for="one in group.staff" :key="one.who.id" :one="one" :to="toOne(one)" /></ul></section>
       </div>
     </WorkforceRegion>

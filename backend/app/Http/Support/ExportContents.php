@@ -16,6 +16,7 @@ use App\Domain\Strategy\Board\ResearchReport;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Group\PortfolioFile;
 use App\Domain\Strategy\Office\BriefFile;
+use App\Domain\Workforce\Costs\CostFile;
 use App\Domain\Workforce\Work\ResultFile;
 use App\Http\Controllers\Api\V1\ExportController;
 use App\Http\Support\Consolidation\GroupAccess;
@@ -52,6 +53,7 @@ final class ExportContents
         'compliance_report' => [Permissions::LEGAL_VIEW],
         'own_books' => [Permissions::LEGAL_VIEW],
         ResultFile::VIEW => [Permissions::WORKFORCE_VIEW],
+        CostFile::VIEW => [Permissions::WORKFORCE_VIEW_COSTS],
         BriefFile::VIEW => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_EXPORT],
         PortfolioFile::VIEW => [Permissions::STRATEGY_VIEW_PORTFOLIO, Permissions::REPORTS_VIEW_COMBINED, Permissions::STRATEGY_VIEW_FINANCE, Permissions::STRATEGY_EXPORT],
     ];

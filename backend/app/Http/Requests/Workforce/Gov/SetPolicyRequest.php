@@ -19,6 +19,8 @@ final class SetPolicyRequest extends FormRequest
             'rule' => ['required', Rule::in(WorkforcePolicy::RULES)],
             'data' => ['nullable', Rule::in([Classification::PUBLIC, Classification::INTERNAL, Classification::CONFIDENTIAL, Classification::RESTRICTED])],
             'department' => ['nullable', 'integer', 'min:1'],
+            'brand' => ['nullable', 'integer', 'min:1'],
+            'activity' => ['nullable', 'string', 'max:80'],
             'because' => ['required', 'string', 'max:1000'],
         ];
     }

@@ -16,6 +16,8 @@ final class AskGrantRequest extends FormRequest
             'permissions.*' => ['string', 'max:80'],
             'acts' => ['nullable', 'array', 'max:30'],
             'acts.*' => ['string', 'max:32'],
+            'fields' => ['nullable', 'array', 'max:10'],
+            'fields.*' => ['string', 'max:16'],
             'purpose' => ['required', 'string', 'max:300'],
             'because' => ['required', 'string', 'max:1000'],
             'days' => ['required', 'integer', 'min:1', 'max:366'],

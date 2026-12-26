@@ -12,6 +12,7 @@ import { formatDateTime, formatList } from '../../../lib/format.js';
 import { limitSays } from '../../../lib/workforce/cost.js';
 import { isolateFigures } from '../../figureText.js';
 import { namesOf, sentenceOf } from '../../../lib/workforce/gov.js';
+import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ request: { type: Object, required: true } });
@@ -23,6 +24,11 @@ const listed = (many) => formatList(namesOf(many, locale.value), locale.value) |
 
 const UNITS = ['seconds', 'pages', 'tokens'];
 const limits = computed(() => UNITS.filter((unit) => Number(about.value.limits?.[unit]) > 0).map((unit) => limitSays(unit, 'run', about.value.limits[unit], t, tn, locale.value)));
+/** The parts of a plan or of a result, each with whoever it is given to or came from. */
+const parts = computed(() => (about.value?.parts ?? []).map((one, at) => ({
+    key: String(at), label: inLocale(one, 'title', locale.value), value: inLocale(one.employee, 'name', locale.value) ?? word('nobody'), sentence: true,
+})));
+const ofAProject = computed(() => ['plan', 'project_result'].includes(about.value?.kind));
 const facts = computed(() => {
     const one = about.value;
     if (one?.kind === 'version') {
@@ -47,6 +53,7 @@ const facts = computed(() => {
 const missing = computed(() => (about.value?.kind === 'version' ? about.value.missing.map((one) => sentenceOf(one, locale.value)) : []));
 const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/work/${about.value.id}`, says: word('toWork') }
     : about.value?.kind === 'version' ? { to: `/workforce/employees/${about.value.employee?.id}`, says: word('toEmployee') }
+        : ofAProject.value ? { to: about.value.to, says: word('toProject') }
         : about.value?.order_id ? { to: `/workforce/work/${about.value.order_id}`, says: word('toWork') } : null));
 </script>
 
@@ -56,7 +63,8 @@ const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/wor
       <FactList v-if="facts.length > 0" :facts="facts" />
       <p v-if="about.kind === 'work' && Number(about.limits?.money) > 0" class="rests__money"><span>{{ word('atMost') }}</span> <MoneyText :value="about.limits.money" :currency="about.limits.currency" /></p>
       <div v-if="missing.length > 0" class="rests__missing"><p>{{ word('missing') }}</p><ul><li v-for="one in missing" :key="one">{{ isolateFigures(one) }}</li></ul></div>
-      <p v-if="about.kind === 'work' && request.status === 'pending' && !about.is_the_same" class="rests__missing">{{ word('moved') }}</p>
+      <div v-if="parts.length > 0" class="rests__parts"><p>{{ word(about.kind === 'plan' ? 'givenTo' : 'cameFrom') }}</p><FactList :facts="parts" /></div>
+      <p v-if="(about.kind === 'work' || ofAProject) && request.status === 'pending' && !about.is_the_same" class="rests__missing">{{ word('moved') }}</p>
       <p v-if="about.kind === 'grant'" class="rests__quiet">{{ word(about.asked_by_itself ? 'grantItself' : 'grant') }}</p>
       <OpenableLink v-if="way" class="rests__way" :to="way.to">{{ way.says }}</OpenableLink>
     </div>

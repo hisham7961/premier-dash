@@ -24,7 +24,8 @@ final readonly class GrantsInForce implements Grants
 
     public function besideTheCeiling(ActingFor $acting, ?string $act = null): array
     {
-        return $this->lent($acting, $act);
+        // Lent for some kinds of data alone, it opens nothing to whoever cannot leave the others out.
+        return array_keys(array_filter($this->fields($acting, $act), is_null(...)));
     }
 
     /**
@@ -32,6 +33,11 @@ final readonly class GrantsInForce implements Grants
      * @return list<string>
      */
     public function lent(ActingFor $acting, ?string $act = null): array
+    {
+        return array_keys($this->fields($acting, $act));
+    }
+
+    public function fields(ActingFor $acting, ?string $act = null): array
     {
         if ($acting->deployment === null) {
             return [];
@@ -45,11 +51,15 @@ final readonly class GrantsInForce implements Grants
 
         foreach ($grants as $grant) {
             if ($grant->acts === [] || ($act !== null && in_array($act, $grant->acts, true))) {
-                $lent = [...$lent, ...$this->stillTheirsToGive($grant, $acting->office)];
+                foreach ($this->stillTheirsToGive($grant, $acting->office) as $permission) {
+                    // Lent twice, both count: with all of it once, nothing is held back.
+                    $before = array_key_exists($permission, $lent) ? $lent[$permission] : [];
+                    $lent[$permission] = $before === null || $grant->fields === [] ? null : array_values(array_unique([...$before, ...$grant->fields]));
+                }
             }
         }
 
-        return array_values(array_unique($lent));
+        return $lent;
     }
 
     /** @return list<string> of a grant, what its giver could give today */
