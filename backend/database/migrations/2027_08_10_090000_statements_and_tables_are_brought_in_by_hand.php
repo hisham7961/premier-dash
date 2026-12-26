@@ -117,7 +117,8 @@ return new class extends Migration
 
         Schema::create('connect_import_rows', static function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('legal_entity_id')->constrained('legal_entities')->restrictOnDelete();
+            // Held to its company by the file it belongs to.
+            $table->unsignedBigInteger('legal_entity_id');
             $table->unsignedBigInteger('connect_import_id');
             $table->unsignedBigInteger('connect_source_id');
             $table->string('dataset', 40);
@@ -130,7 +131,6 @@ return new class extends Migration
             $table->string('field', 80)->nullable();
 
             $table->foreign(['connect_import_id', 'legal_entity_id'])->references(['id', 'legal_entity_id'])->on('connect_imports')->cascadeOnDelete();
-            $table->index(['legal_entity_id', 'connect_import_id', 'was']);
             $table->index(['connect_source_id', 'dataset', 'key']);
         });
         DB::statement("ALTER TABLE connect_import_rows
@@ -138,6 +138,7 @@ return new class extends Migration
             ADD CONSTRAINT connect_import_rows_refused_says_why CHECK ((was = 'refused') = (why IS NOT NULL)),
             ADD CONSTRAINT connect_import_rows_taken_has_a_key CHECK (was = 'refused' OR key IS NOT NULL)");
         DB::statement("CREATE UNIQUE INDEX connect_import_rows_once ON connect_import_rows (connect_import_id, dataset, key) WHERE was <> 'refused'");
+        DB::statement("CREATE INDEX connect_import_rows_refused ON connect_import_rows (connect_import_id, line) WHERE was = 'refused'");
     }
 
     public function down(): void

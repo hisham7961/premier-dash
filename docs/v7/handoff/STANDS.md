@@ -61,3 +61,11 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A relation has one name for one thing in the whole application: to a source it is `connectSource()`, never `source()`, to a company `legalEntity()`.
 - A module used for the first time: `EnterpriseBoundaryTest::MAY_USE` says whether it may be; the lead writes it into the two maps.
 - A test of the release before that is renamed: `tools/release/tests_renamed.json`, with a reason.
+
+## Statements and tables brought by hand (`files`)
+- `Connect\Files\Imports` is the way a file goes: `bring`, `lookAgain`, `readBy`, `take`, `undo`, `letGo`. Its source is a `ConnectSource` of origin `file`; its rows pass `TakesFactsIn` as `Taking::FILE` and are facts like any other.
+- A fact that something was built on (a match, a payment told to a book) keeps its file from being taken back: write a class with `HoldsFacts` (`among`, `why`) and tag it `fabric.holds`.
+- A new kind of table is one entry in `resources/connect/files.php` and its headings in `headings.php`: proposal, sample, template and page follow. A new format is a `ReadsAFile` named in `Format`.
+- A movement keeps the number of the bank where the file gives it once. An intake of a file finds it by either form, so ask for a movement by its record and not by building its key.
+- The books of another program are `ledger_balances`, `ledger_entries` and `ledger_lines`, with `enterprise.view_treasury`. They are never added to the books in Odoo.
+- A file as large as it may be has to be tested outside a transaction (`WorkersOfTheirOwn`): inside one, the row that counts its progress grows a version for every page and every key that points at it walks all of them.

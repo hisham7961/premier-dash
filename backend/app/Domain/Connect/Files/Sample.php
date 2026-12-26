@@ -32,7 +32,7 @@ final readonly class Sample
             $rows = [];
             $columns = [];
 
-            foreach ($this->readings->of($import, $import->source, $path, $import->mapping === null ? null : Shape::of($import->mapping->body))->rows() as $found) {
+            foreach ($this->readings->of($import, $import->connectSource, $path, $import->connectMapping === null ? null : Shape::of($import->connectMapping->body))->rows() as $found) {
                 if ($found->row === null || $found->dataset !== $import->dataset || $found->row->isGone) {
                     continue;
                 }

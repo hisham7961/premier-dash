@@ -339,6 +339,8 @@
     {"id":"workforce.settings","address":"/workforce/settings","all":["workforce.view"],"parts":{"turn":["workforce.administer"]}},
     {"id":"enterprise","address":"/enterprise","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.integrations","address":"/enterprise/integrations","all":["enterprise.view"],"capability":"enterprise"},
+    {"id":"enterprise.files","address":"/enterprise/integrations/files","all":["enterprise.view","enterprise.connect"],"capability":"enterprise"},
+    {"id":"enterprise.file","address":"/enterprise/integrations/files/:id","all":["enterprise.view","enterprise.connect"],"capability":"enterprise"},
     {"id":"enterprise.data","address":"/enterprise/data","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.marketing","address":"/enterprise/marketing","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.commerce","address":"/enterprise/commerce","all":["enterprise.view"],"capability":"enterprise"},

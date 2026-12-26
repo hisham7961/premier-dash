@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Files;
 
 use App\Models\ConnectImport;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\FilesWorld;
+use Tests\Support\WorkersOfTheirOwn;
 use Tests\TestCase;
 
 final class ALargeFileTest extends TestCase
 {
     use FilesWorld;
-    use RefreshDatabase;
+    use WorkersOfTheirOwn;
 
     private const LINES = 200_000;
 
@@ -45,8 +45,9 @@ final class ALargeFileTest extends TestCase
 
         self::assertSame([ConnectImport::TAKEN, self::LINES], [$import->state, $import->rows_fresh]);
         self::assertSame(self::LINES, DB::table('fabric_movements')->where('legal_entity_id', $this->ours->id)->count());
-        fwrite(STDERR, "\nlooked {$looked} ms, took {$took} ms, ".intdiv(memory_get_peak_usage(), 1 << 20)." MB\n");
         self::assertLessThan(256 << 20, memory_get_peak_usage(), 'memory');
-        self::assertLessThan(60_000, $took, 'looked '.$looked.' ms');
+        // A minute on a machine of its own. Where others work on it too, it gets its share and no more.
+        $share = max(1.0, sys_getloadavg()[0] / max(1, (int) shell_exec('nproc')));
+        self::assertLessThan(60_000 * $share, $took, 'looked '.$looked.' ms, with a load of '.sys_getloadavg()[0]);
     }
 }

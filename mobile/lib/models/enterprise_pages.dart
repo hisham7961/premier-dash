@@ -5,6 +5,8 @@ library;
 const enterpriseAddresses = <String, String>{
   'enterprise': '/enterprise',
   'enterprise.integrations': '/enterprise/integrations',
+  'enterprise.files': '/enterprise/integrations/files',
+  'enterprise.file': '/enterprise/integrations/files/:id',
   'enterprise.data': '/enterprise/data',
   'enterprise.marketing': '/enterprise/marketing',
   'enterprise.commerce': '/enterprise/commerce',
