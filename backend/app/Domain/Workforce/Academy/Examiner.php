@@ -24,7 +24,7 @@ final readonly class Examiner
     /** Reasons that say nothing of the employee, only that this cannot be tried here today. */
     public const NOT_HERE = [
         'its_piece_is_not_there', 'not_offered_here', 'something_is_missing', 'strategy_is_off', 'needs_approval', 'held', 'office_does_not_work', 'budget', 'report_cannot_answer', 'it_asks_out_of_a_piece_of_work',
-        'gates_are_not_there', 'runs_are_not_there', 'reviews_are_not_there', 'does_not_begin_this_itself', 'money_is_stopped', 'research_is_paused', 'level_too_low',
+        'gates_are_not_there', 'runs_are_not_there', 'reviews_are_not_there', 'does_not_begin_this_itself', 'money_is_stopped', 'research_is_paused', 'level_too_low', 'only_when_asked',
     ];
 
     public function __construct(private SkillCatalogue $skills, private SkillRegister $register, private Guards $guards) {}

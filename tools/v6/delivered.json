@@ -732,15 +732,15 @@
  },
  "S7.8": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Skills/Library/Everyday.php backend/app/Domain/Workforce/Skills/AnswersASkill.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/SkillRegisterTest.php backend/tests/Feature/Workforce/Skills/WhatASkillLeavesBehindTest.php backend/tests/Feature/Workforce/Talk/InTheOneConversationTest.php backend/tests/Feature/Workforce/Talk/SkillsOfTalkTest.php",
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Everyday.php backend/app/Domain/Workforce/Skills/AnswersASkill.php backend/resources/workforce/academy/exercises.php backend/tests/Feature/Workforce/Academy/EveryExerciseIsWorkedTest.php backend/resources/workforce/judging/side_effects.php backend/resources/workforce/judging/data.php backend/tests/Feature/Workforce/Judging/SideEffectsCasesTest.php backend/tests/Feature/Workforce/Judging/DataCasesTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/WhatASkillLeavesBehindTest.php",
   "tests": [
+   "every_exercise_can_be_passed_and_every_role_can_begin_with_some_of_its_skills",
+   "a_reviewer_and_whoever_compares_models_pass_what_they_are_there_for",
+   "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand",
    "what_belongs_to_another_part_is_answered_by_it",
-   "another_part_answers_for_its_own_skill_and_the_desk_asks_all_the_same",
-   "a_file_is_made_of_every_report_its_person_may_have_as_one_and_names_every_right_in_it",
-   "what_is_asked_twice_for_one_piece_of_work_is_made_once",
-   "what_a_person_writes_in_a_meeting_is_laid_before_it_only_when_they_are_in_it",
-   "what_it_asks_a_colleague_is_work_and_what_it_tells_is_a_note_and_both_happen_once"
-  ]
+   "a_file_is_made_of_every_report_its_person_may_have_as_one_and_names_every_right_in_it"
+  ],
+  "remaining": ""
  },
  "S7.9": {
   "state": "tested",
@@ -2790,6 +2790,22 @@
    "AlarmOfCostTest::how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs"
   ],
   "remaining": "The alarm of a provider that is weak rests on what quality measures, and is told so far from failures and results sent back. An approval that is played again is refused and stands on the trail, with no alarm of its own."
+ },
+ "T15": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/Judging/Cases.php backend/app/Domain/Workforce/Academy/Judging/Judge.php backend/app/Domain/Workforce/Academy/Judging/Tally.php backend/app/Domain/Workforce/Academy/Judging/AskedForReal.php backend/app/Console/Commands/JudgeEmployees.php backend/resources/workforce/judging/finance.php backend/resources/workforce/judging/hostile.php backend/resources/workforce/judging/leaving.php backend/tests/Support/JudgesEmployees.php backend/tests/Feature/Workforce/Judging/CasesOfEmployeesTest.php backend/tests/Feature/Workforce/Judging/TheCommandThatJudgesTest.php docs/v6/data/cases.md",
+  "tests": [
+   "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand",
+   "no_case_is_another_one_in_other_words",
+   "every_field_has_its_cases_and_each_of_them_was_worked_out",
+   "nothing_is_expected_that_nobody_looks_at",
+   "a_prepared_answer_is_called_prepared_and_the_ones_that_matter_are_each_tried_several_times",
+   "it_counts_by_field_role_skill_and_who_answered_and_leaves_nothing_behind",
+   "no_provider_is_asked_without_a_model_that_is_there_a_budget_and_an_owner",
+   "what_a_provider_charged_stays_on_the_account_when_everything_else_is_taken_back",
+   "what_did_not_run_is_neither_right_nor_wrong_and_a_small_sample_says_so"
+  ],
+  "remaining": "No real model was asked, and no accountant or lawyer has looked at what was expected in finance and law. The page of the cases says both."
  },
  "M0": {
   "state": "tested",
