@@ -54,9 +54,9 @@ final class AnEmployeeIsTriedTest extends TestCase
         $this->asks($this->insider, 'POST', 'departments', ['keys' => ['finance']])->assertCreated();
         $one = $this->asks($this->insider, 'POST', 'employees', ['role' => 'financial_analyst', 'place' => ['reviewer_user_id' => $this->insider->id, 'manager_user_id' => $this->owner->id]])->assertCreated()->json('data');
         [$at, $version] = ['deployments/'.$one['id'], 'versions/'.$one['open_version']['id']];
-        // Its writer keeps the sales from it, and only trying it shows which of its skills goes with them.
+        // Its writer keeps the sales and the figures of the center from it, and only trying it shows which of its skills goes with them.
         $draft = $this->asks($this->insider, 'GET', $version)->json('data');
-        $this->asks($this->insider, 'PUT', $version, ['lock_version' => $draft['lock_version'], 'terms' => ['permissions' => array_values(array_diff($draft['terms']['permissions'], [P::SALES_VIEW]))]])->assertOk();
+        $this->asks($this->insider, 'PUT', $version, ['lock_version' => $draft['lock_version'], 'terms' => ['permissions' => array_values(array_diff($draft['terms']['permissions'], [P::SALES_VIEW, P::STRATEGY_VIEW_FINANCE]))]])->assertOk();
         $one['lock_version'] = $this->asks($this->insider, 'GET', $at)->json('data.lock_version');
 
         $before = $this->asks($this->insider, 'GET', 'academy/employees/'.$one['id'])->assertOk()->assertJsonPath('data.holds.was_tried', false)->assertJsonPath('data.holds.why.key', 'never_tried')->assertJsonPath('data.may.try', false)->json('data');

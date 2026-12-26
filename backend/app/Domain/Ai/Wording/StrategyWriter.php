@@ -102,6 +102,9 @@ final readonly class StrategyWriter
             $isDown === null || $down[] = $isDown;
         } while ($words === null && $isDown !== null && count($down) < self::MOST_IN_TURN && $this->isInARun());
 
+        // Those that were asked did not answer, and there is no other: that is something else than having no model.
+        $words === null && $down !== [] && $why === 'no_model' && $why = 'no_answer';
+
         return $words;
     }
 

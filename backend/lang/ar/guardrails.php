@@ -115,6 +115,7 @@ return [
         'custom_report' => 'تقرير مخصص',
         'compliance_report' => 'تقرير الامتثال',
         'audit_findings' => 'نتائج تدقيق الدفاتر',
+        'workforce_costs' => 'تكاليف الموظفين الأذكياء في شهر',
         'workforce_result' => 'نتيجة موظف ذكي',
         'strategy_brief' => 'موجز المركز الاستراتيجي',
         'strategy_research' => 'نتائج البحث',
