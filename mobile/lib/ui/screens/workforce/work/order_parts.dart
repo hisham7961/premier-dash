@@ -13,6 +13,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../strategy/parts/words.dart' show countOf;
+import '../ops/ops_words.dart' show clockName;
 import '../parts/asking.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
@@ -317,7 +318,7 @@ class AimOfIt extends StatelessWidget {
             ? null
             : t('dueZone', {
                 'day': dayOf(context, order['due']),
-                'zone': isolated('${order['due_zone'] ?? ''}'),
+                'clock': clockName(strings, order['due_clock']),
               }),
       ),
       ('asked_by', person('asked_by')),

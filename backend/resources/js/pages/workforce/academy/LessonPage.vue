@@ -54,7 +54,7 @@ const ways = computed(() => [['work', 'order_id', '/workforce/work'], ['result',
 <template>
   <WorkforcePage :title="lesson?.title ?? t('workforce.academy.pages.lesson')">
     <template v-if="lesson && acts.length > 0" #actions><UiButton v-for="one in acts" :key="one" :variant="look(one)" @click="press(one)">{{ word(`act.${NAMES[one]}`) }}</UiButton></template>
-    <RecordState page :resource="read" :title="word('gone')" :body="word('goneBody')">
+    <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="lesson" class="lesson">
         <div class="lesson__main" :lang="lesson.language">
           <div class="lesson__state"><StateMark :told="markOf('lesson', lesson.state)" /><p>{{ word(`next.${lesson.state.key}`) }}</p><OpenableLink v-if="lesson.state.key === 'proposed' && lesson.approval_id" :to="`/workforce/approvals/${lesson.approval_id}`">{{ word('toApproval') }}</OpenableLink></div>

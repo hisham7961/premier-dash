@@ -66,13 +66,13 @@ export default {
     measures: {
         open: { one: '{n} open task', other: '{n} open tasks' }, late: { one: '{n} late', other: '{n} late' }, inReview: { one: '{n} in review', other: '{n} in review' }, stuck: { one: '{n} stuck', other: '{n} stuck' },
         leftOut: { one: '{n} piece of work is left out, because you may not open it.', other: '{n} pieces of work are left out, because you may not open them.' },
-        tooFew: 'Too few for a share', goalUp: 'goal {goal} or more', goalDown: 'goal {goal} or less', short: 'Short of the goal', reached: 'Reached', noGoal: 'No goal set', details: 'Open the details', atLeast: '{goal} or more', atMost: '{goal} or less',
+        goalUp: 'goal {goal} or more', goalDown: 'goal {goal} or less', short: 'Short of the goal', reached: 'Reached', noGoal: 'No goal set', details: 'Open the details', atLeast: '{goal} or more', atMost: '{goal} or less',
         unknown: 'Cannot be said yet: {names}.', allUnknown: 'Nothing can be said about its work yet: {names}.', measure: 'Measure', value: 'Result', goal: 'Goal', from: 'Counted from', state: 'How sure',
         sample: '{n} looked at, of {all}', byWhom: 'By people: {people}, by AI: {ai}', toNought: { one: '{n} was estimated and came to nothing', other: '{n} were estimated and came to nothing' },
     },
     performance: {
         subtitle: 'How the work of the AI employees turns out, by the measures of each role.', days: 'Days', last: { one: 'The last {n} day', other: 'The last {n} days' },
-        how: 'Only the results of the work are measured. How many tasks somebody had or how long a machine was busy is no measure.', none: 'No AI employee works here yet.', noDepartment: 'Without a department',
+        how: 'Only the results of the work are measured. How many tasks somebody had or how long a machine was busy is no measure.', fewer: 'Too few for a share: below {n} results the counts stand alone.', none: 'No AI employee works here yet.', noDepartment: 'Without a department',
     },
     employee: {
         version: 'Version {n}', everyVersion: 'All versions', whichVersion: 'Version', beside: 'Beside', nobody: 'Nobody', toEmployee: 'Open the page of this employee',

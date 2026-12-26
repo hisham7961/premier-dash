@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/workforce/staff_repository.dart';
@@ -133,6 +134,31 @@ void main() {
       });
     });
   }
+
+  testWidgets('a row that leads to somebody is one button, and is called by the name', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, 'employees');
+    var rows = 0;
+    bool look(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      if (data.hasAction(SemanticsAction.tap) && data.flagsCollection.isButton) {
+        expect('${data.label}${data.tooltip}'.trim(), isNotEmpty);
+        rows += data.label.contains('AI employee') ? 1 : 0;
+      }
+      node.visitChildren(look);
+
+      return true;
+    }
+
+    look(
+      tester.binding.rootPipelineOwner.semanticsOwner?.rootSemanticsNode ??
+          tester.getSemantics(find.byType(Scaffold).first),
+    );
+    expect(rows, greaterThan(1));
+    handle.dispose();
+  });
 
   testWidgets('a page that is off leads whoever may turn it on to the settings', (tester) async {
     final screen = await open(

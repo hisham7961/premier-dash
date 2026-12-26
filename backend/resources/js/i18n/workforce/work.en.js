@@ -66,7 +66,7 @@ export default {
     around: { parent: 'Part of', children: 'Its parts', needs: 'It waits for', holds_up: 'Waits for this work', none: 'It stands alone.' },
     aim: {
         purpose: 'What and what for', detail: 'More about it', result: 'What is expected', question: 'Question', instructions: 'Instructions', period: 'Figures of', kind: 'How it came about', asked_by: 'Asked by', on_behalf_of: 'For', responsible: 'Answers for it', reviewer: 'Looks at the result',
-        due: 'Until', dueZone: '{day}, by the clock of {zone}', given: 'Given', department: 'Department', priority: 'Priority', risk: 'How sensitive it is', expected_outcome: 'What should come of it', look_on: 'Looked at again', plan: 'Aim', planOf: 'Number {n}', why: 'Changed because', number: 'Aim {n}, {when}', from: 'from {from} to {to}', since: 'from {from}', upTo: 'to {to}',
+        due: 'Until', dueZone: '{day}, {clock}', given: 'Given', department: 'Department', priority: 'Priority', risk: 'How sensitive it is', expected_outcome: 'What should come of it', look_on: 'Looked at again', plan: 'Aim', planOf: 'Number {n}', why: 'Changed because', number: 'Aim {n}, {when}', from: 'from {from} to {to}', since: 'from {from}', upTo: 'to {to}',
     },
     said: { question: 'Asked', answer: 'Answered', handover: 'Handed on', note: 'Noted', reason: 'Why', done: 'Done', accepted: 'Accepted', declined: 'Declined', evidence: 'Evidence', outside: 'Done outside', redirected: 'Another aim', reopened: 'Taken up again', open: 'Still open', other: 'Said', none: 'Nothing was asked or handed on.' },
     results: {

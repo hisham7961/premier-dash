@@ -66,7 +66,7 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
     <section class="card">
       <WhoFace :who="one.who" :size="72" />
       <div class="card__words">
-        <p class="card__title"><span>{{ t('workforce.parts.being.human') }}<template v-if="one.is_an_owner"> · {{ word('isOwner') }}</template></span> <bdi v-if="inLocale(one.who, 'title', locale)">{{ inLocale(one.who, 'title', locale) }}</bdi></p>
+        <p class="card__title"><span>{{ t('workforce.parts.being.human') }}</span> <span v-if="one.is_an_owner">{{ word('isOwner') }}</span> <bdi v-if="inLocale(one.who, 'title', locale)">{{ inLocale(one.who, 'title', locale) }}</bdi></p>
         <StandingMark v-if="part && part.here" :one="part" />
         <p v-if="part && !part.here" class="card__note">{{ isolateFigures(part.begins_later ? word('beginsOn', { day: day(part.from_on) }) : word('leftOn', { day: day(part.until_on) })) }}</p>
         <p v-if="part && !part.here && part.may.includes('leave')" class="card__warn" role="note">{{ word('stillTheirs') }}</p>

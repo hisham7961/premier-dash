@@ -112,6 +112,7 @@ class Piece {
     }
 
     get parentNode() { return this.parent; }
+    get parentElement() { return this.parent; }
     get isConnected() { let at = this; while (at.parent) at = at.parent; return at.tag === '#root'; }
     get ownerDocument() { return globalThis.document; }
     get options() { return this.all('option'); }
@@ -137,7 +138,11 @@ class Piece {
 
     /** The first beneath this one with any of those tags, as in `'a, button'`. No page asks for anything finer. */
     querySelector(tags) {
-        return tags.split(',').flatMap((tag) => this.all(tag.trim()))[0] ?? null;
+        return this.querySelectorAll(tags)[0] ?? null;
+    }
+
+    querySelectorAll(tags) {
+        return tags.split(',').flatMap((tag) => this.all(tag.trim()));
     }
 
     /** Drawn for the eye alone, or not at all. */

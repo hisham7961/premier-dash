@@ -165,6 +165,33 @@ test('whoever was away reads in short what was done and what is theirs, and that
     page.close();
 });
 
+test('a meeting nobody began to write is left with one key, and one that was begun asks first', async () => {
+    const heard = new Set();
+    const { confirm: before } = window;
+    const { addEventListener: adds, removeEventListener: takes } = document;
+    document.addEventListener = (name, act) => name === 'keydown' && heard.add(act);
+    document.removeEventListener = (name, act) => heard.delete(act);
+    const page = await open('/workforce/meetings');
+    const escape = async () => { for (const act of [...heard]) act({ key: 'Escape', preventDefault() {} }); await page.settle(); };
+    let asked = 0;
+    window.confirm = () => { asked += 1; return false; };
+    try {
+        await page.click('Call a meeting');
+        await escape();
+        assert.doesNotMatch(page.text(), /What it should come to/);
+        assert.equal(asked, 0);
+        await page.click('Call a meeting');
+        await page.fill('Subject', 'Gloves');
+        await escape();
+        assert.equal(asked, 1);
+        assert.match(page.text(), /What it should come to/);
+    } finally {
+        page.close();
+        Object.assign(document, { addEventListener: adds, removeEventListener: takes });
+        window.confirm = before;
+    }
+});
+
 test('a meeting is called with its aim and with what each employee has to find out, and nothing goes out before', async () => {
     const page = await open('/workforce/meetings', { 'POST /meetings': meeting() });
     await page.click('Call a meeting');

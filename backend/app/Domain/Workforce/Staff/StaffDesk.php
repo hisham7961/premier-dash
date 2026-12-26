@@ -756,6 +756,7 @@ final readonly class StaffDesk
             $this->requests->follow($office, $row, $one, $by);
         });
         $this->grants->leaves($office, $row, $by, $reason);
+        $this->schedules->leaves($row);
 
         if (! D::query()->withoutGlobalScopes()->where('employee_id', $row->employee_id)->where('state', '<>', D::RETIRED)->exists()) {
             $employee->forceFill(['retired_at' => now()])->save();

@@ -42,7 +42,9 @@ String modelSays(Strings strings, Json models) => switch (models['state']) {
 };
 
 /// So long: seconds up to two minutes, and minutes after that.
-String soLong(Strings strings, num seconds) => seconds < 120
+String soLong(Strings strings, num seconds) => seconds.round() == 0
+    ? opsSay(strings, 'health.underASecond')
+    : seconds < 120
     ? strings.plural('workforce.ops.health.seconds', seconds.round())
     : strings.plural('workforce.ops.health.minutes', (seconds / 60).round());
 

@@ -255,6 +255,11 @@ class _Outlook extends StatelessWidget {
     final digits = digitsFor([outlook['amount'], outlook['low'], outlook['high']]);
     String money(Object? amount) => amountSaid(context, amount, 'USD', digits: digits);
     String count(Object? many) => countOf(context, many);
+    // Days and calls in words, so that one day is no "1 days".
+    Map<String, Object?> over(Json of) => {
+      for (final (key, words) in const [('days', 'nDays'), ('calls', 'nCalls')])
+        key: strings.plural('workforce.cost.outlook.$words', (of[key] as num? ?? 0).toInt()),
+    };
 
     if (outlook['state'] != 'estimated') {
       return SectionCard(
@@ -271,10 +276,8 @@ class _Outlook extends StatelessWidget {
                   ) ??
                   notPriced(strings),
             ),
-            if (needs != null)
-              QuietLine(t('needs', {'days': count(needs['days']), 'calls': count(needs['calls'])})),
-            if (basis != null)
-              QuietLine(t('had', {'days': count(basis['days']), 'calls': count(basis['calls'])})),
+            if (needs != null) QuietLine(t('needs', over(needs))),
+            if (basis != null) QuietLine(t('had', over(basis))),
           ],
         ),
       );
@@ -315,8 +318,7 @@ class _Outlook extends StatelessWidget {
           if (basis != null)
             QuietLine(
               t('basis', {
-                'calls': count(basis['calls']),
-                'days': count(basis['days']),
+                ...over(basis),
                 'from': dayOf(context, basis['from']),
                 'to': dayOf(context, basis['to']),
               }),

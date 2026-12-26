@@ -115,6 +115,14 @@ test('a review sends back what the page showed of each, and the list is read aga
     page.close();
 });
 
+test('whoever governs some of the offices reads what waits, and is told who puts it on', async () => {
+    const page = await open('/workforce/skills/review', { [`${CENTER}/reviews`]: skillsWaiting(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft', { governs: false }) });
+    await page.click('Read it: Draft of a decision');
+    assert.match(page.text(), /Whoever administers the center, or governs every office, puts it on/);
+    assert.doesNotMatch(page.text(), /I have read it/);
+    page.close();
+});
+
 test('one that breaks its contract says how and cannot be ticked', async () => {
     const page = await open('/workforce/skills/review', { [`${CENTER}/reviews`]: skillsWaiting(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft', { passed: false }) });
     await page.click('Read it: Draft of a decision');

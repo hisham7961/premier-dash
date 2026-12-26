@@ -20,6 +20,7 @@ import { daysOf } from '../../../lib/strategy/words.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { tooFewFor } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
@@ -68,6 +69,7 @@ const facts = computed(() => {
     ];
 });
 /** What its reader may not open is not counted for them, and that is said beside what is. */
+const fewer = computed(() => { const n = tooFewFor(now.value?.measures ?? []); return n === null ? '' : ` ${isolateFigures(t('workforce.quality.performance.fewer', { n: count(n) }))}`; });
 const leftOut = (n, said) => (n > 0 ? ` ${isolateFigures(said(n))}` : '');
 const versionColumns = computed(() => [{ key: 'number', label: word('versionNumber') }, { key: 'state', label: word('standing') }, { key: 'results', label: word('results'), numeric: true, align: 'end' }]);
 </script>
@@ -85,7 +87,7 @@ const versionColumns = computed(() => [{ key: 'number', label: word('versionNumb
           </div>
         </div>
         <WorkforceRegion v-if="now.beside" :title="word('besideTitle')" :subtitle="now.beside.comparable ? isolateFigures(tn('workforce.quality.beside.works', now.beside.works.length)) : word('besideHow')"><BesidePart :beside="now.beside" :names="names" /></WorkforceRegion>
-        <WorkforceRegion :title="word('measures')" :subtitle="`${isolateFigures(daysOf({ start: now.from, end: now.until }, locale))}. ${t('workforce.quality.performance.how')}${leftOut(now.left_out, (n) => tn('workforce.quality.measures.leftOut', n))}`"><MeasureTable :measures="now.measures" /></WorkforceRegion>
+        <WorkforceRegion :title="word('measures')" :subtitle="`${isolateFigures(daysOf({ start: now.from, end: now.until }, locale))}. ${t('workforce.quality.performance.how')}${fewer}${leftOut(now.left_out, (n) => tn('workforce.quality.measures.leftOut', n))}`"><MeasureTable :measures="now.measures" /></WorkforceRegion>
         <WorkforceRegion :title="word('months')" :subtitle="word('monthsHow') + leftOut(now.months_left_out?.length, (n) => tn('workforce.quality.employee.monthsLeftOut', n))" :is-empty="() => now.months.length === 0" :empty="word('noMonths')"><MonthsPart :months="now.months" /></WorkforceRegion>
         <WorkforceRegion :title="word('found')" :is-empty="() => now.findings.length === 0" :empty="word('noneFound')">
           <template v-if="now.findings.length > 0" #actions><OpenableLink class="way" :to="`/workforce/quality/reviews?made_by=d${id}`">{{ word('allReviews') }}</OpenableLink></template>

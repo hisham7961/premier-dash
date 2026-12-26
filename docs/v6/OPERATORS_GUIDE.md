@@ -29,7 +29,8 @@ An office is of one company, or of several named when it is made. Whoever does n
 | `workforce.design_office` | Rooms and desks |
 | `workforce.view_audit` | The trail of an office |
 | `workforce.stop` | Pausing and stopping |
-| `workforce.govern`, `workforce.administer` | Rules, approvals and lifting a stop; and turning the center and its offices on and off |
+| `workforce.govern` | Rules, approvals and lifting a stop, in the offices its holder reaches. A skill is used in every office: it is reviewed or turned off by whoever governs all of them, or administers the center |
+| `workforce.administer` | Turning the center and its offices on and off. It counts for the whole installation, also for somebody who holds one company only: give it to whoever answers for all of them |
 
 A permission of the center gives none of the figures behind it: an employee reads what the person it works for may read and what its approved terms name, whichever is less.
 

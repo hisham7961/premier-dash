@@ -15,13 +15,21 @@ export const WAYS = ['department', 'deployment', 'role', 'project', 'order', 'ru
 /** Purposes of a call this client has a word for. */
 const PURPOSES = ['chat', 'report', 'insight', 'classify', 'summarise', 'research_search', 'voice'];
 
-/** The digits every one of these amounts can be read in. A call can cost less than a cent, and that is not nothing. */
+/**
+ * The fewest digits, from two on, at which none of these amounts loses more than a hundredth of itself. A call can cost less than a
+ * cent, and that is not nothing; and rows of 0.045 and 0.0153 told in cents do not come to the sum beside them.
+ */
 export function digitsFor(...amounts) {
-    const small = amounts.flat().filter((one) => one !== null && one !== undefined && decimalSign(one) !== 0).map((one) => Math.abs(Number(one)));
-    const least = Math.min(...small);
+    const sizes = amounts.flat().filter((one) => one !== null && one !== undefined && decimalSign(one) !== 0).map((one) => Math.abs(Number(one)));
 
-    return least >= 0.01 ? 2 : least >= 0.0001 ? 4 : 6;
+    return [2, 3, 4, 5].find((digits) => sizes.every((one) => Math.abs(Number(one.toFixed(digits)) - one) <= one / 100)) ?? 6;
 }
+
+/** What was spent and what it is made of, in the same digits. */
+export const digitsOfSpent = ({ total, charged, estimated, held }) => digitsFor(total, charged, estimated, held);
+
+/** The same beside a limit, which is told as it was set: 0.055 is no 0.06. */
+export const digitsOfLimit = (limit, ...others) => Math.min(6, Math.max(digitsFor(limit, ...others), limit === null ? 0 : decimalsOf(withoutNoughts(limit))));
 
 /** An amount as `FigureValue` takes it. */
 export const inDollars = (value, decimals) => ({ state: 'ok', value, currency: 'USD', decimals });

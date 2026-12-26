@@ -217,6 +217,8 @@ class _OrderScreenState extends State<OrderScreen> {
     final due = dueTold(context, order);
     final waitsFor = switch (waits?['what']) {
       null => null,
+      // The state above and its reason have said it.
+      'work' when order['why'] != null => null,
       'moment' when waits!['at'] == null => null,
       'moment' => t('waits.moment', {'when': momentOf(context, waits!['at'])}),
       final what => strings.or('workforce.work.waits.$what', ''),

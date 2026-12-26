@@ -225,7 +225,6 @@ const Map<String, String> qualityEn = {
       '{n} piece of work is left out, because you may not open it.',
   'workforce.quality.measures.leftOut':
       '{n} pieces of work are left out, because you may not open them.',
-  'workforce.quality.measures.tooFew': 'Too few for a share',
   'workforce.quality.measures.goalUp': 'goal {goal} or more',
   'workforce.quality.measures.goalDown': 'goal {goal} or less',
   'workforce.quality.measures.short': 'Short of the goal',
@@ -251,6 +250,8 @@ const Map<String, String> qualityEn = {
   'workforce.quality.performance.lastOne': 'The last {n} day',
   'workforce.quality.performance.last': 'The last {n} days',
   'workforce.quality.performance.how': 'Only the results of the work are measured. How many tasks somebody had or how long a machine was busy is no measure.',
+  'workforce.quality.performance.fewer':
+      'Too few for a share: below {n} results the counts stand alone.',
   'workforce.quality.performance.none': 'No AI employee works here yet.',
   'workforce.quality.performance.noDepartment': 'Without a department',
   'workforce.quality.employee.version': 'Version {n}',
@@ -606,6 +607,7 @@ const Map<String, String> qualityAr = {
   'workforce.quality.rules.sample': 'النسبة المسحوبة',
   'workforce.quality.rules.why': 'السبب',
   'workforce.quality.rules.whyHint': 'يُحفظ مع التغيير.',
+  'workforce.quality.measures.openZero': 'لا مهام مفتوحة',
   'workforce.quality.measures.openOne': 'مهمة مفتوحة واحدة',
   'workforce.quality.measures.openTwo': 'مهمتان مفتوحتان',
   'workforce.quality.measures.openFew': '{n} مهام مفتوحة',
@@ -631,7 +633,6 @@ const Map<String, String> qualityAr = {
   'workforce.quality.measures.leftOutFew': 'لم تُحسب {n} قطع عمل لأنك لا تملك صلاحية فتحها.',
   'workforce.quality.measures.leftOutMany': 'لم تُحسب {n} قطعة عمل لأنك لا تملك صلاحية فتحها.',
   'workforce.quality.measures.leftOut': 'لم تُحسب {n} قطعة عمل لأنك لا تملك صلاحية فتحها.',
-  'workforce.quality.measures.tooFew': 'أقل من أن تُعطى نسبة',
   'workforce.quality.measures.goalUp': 'الهدف {goal} أو أكثر',
   'workforce.quality.measures.goalDown': 'الهدف {goal} أو أقل',
   'workforce.quality.measures.short': 'دون الهدف',
@@ -664,6 +665,7 @@ const Map<String, String> qualityAr = {
   'workforce.quality.performance.last': 'آخر {n} يوم',
   'workforce.quality.performance.how':
       'لا تُقاس إلا نتائج العمل. أما عدد المهام أو مدة انشغال الآلة فليسا مقياساً.',
+  'workforce.quality.performance.fewer': 'وحيث تقل النتائج عن {n} تظهر الأعداد دون نسبة.',
   'workforce.quality.performance.none': 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
   'workforce.quality.performance.noDepartment': 'بلا قسم',
   'workforce.quality.employee.version': 'الإصدار {n}',

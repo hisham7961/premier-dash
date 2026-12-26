@@ -182,6 +182,13 @@ test('under a result, useful is one touch and wrong asks for the reason, and wha
     said.close();
 });
 
+test('between two shares lie points, and no growth by per cent', async () => {
+    const share = (value) => ({ value, unit: '%' });
+    const page = await open('/workforce/lessons', { [`${HERE}/academy/lessons`]: its.lessons([its.lessonRow('reviewed', { forecast: share('55'), observed: share('61'), difference: share('6') })]) });
+    all(page, /55 %/, /61 %/, /\+6\W* percentage points/);
+    page.close();
+});
+
 test('a lesson sets expected beside what came, names how sure the cause is, and moves on by what the reader may', async () => {
     const list = await open('/workforce/lessons', { [`${HERE}/academy/lessons`]: its.lessons() });
     all(list, /الصابون قبل العيد/, /KWD 1,200|1,200.*KWD/, /-249\.5|−249\.5/, /Not known yet/);

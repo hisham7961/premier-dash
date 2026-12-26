@@ -8,7 +8,7 @@ export default {
     old: 'The connection was lost, so this may have moved on.', again: 'Ask again',
     withheld: 'Some of the work you see people at is not yours to read. Their state is shown, and what it is about is not.',
     beingBuilt: 'The house of this office is being built. It stands here within a few minutes.',
-    nobodyYet: 'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.', toStudio: 'Create an AI employee',
+    nobodyYet: 'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.', toStudio: 'Take in an AI employee',
     may: { arrange: 'Arrange the rooms', meet: 'Meetings' },
 
     standings: {
@@ -54,6 +54,7 @@ export default {
         cost: 'Cost of this month', spent: { actual: 'spent', estimated: 'estimated', none: 'Nothing was spent this month.', unknown: { one: 'The cost of {n} call is not known.', other: 'The cost of {n} calls is not known.' }, notAll: 'Part of the cost is not known.' },
     },
     list: {
+        name: 'Everybody in this office',
         who: 'Who', state: 'State', doing: 'Works on', place: 'Where', since: 'Since', search: 'Find by name, work or room', notFound: 'Nobody here fits what you searched for.', nobody: 'Nobody stands like this now.',
         nothing: 'Nothing in hand', closed: 'Not open to you', noPlace: 'Not in the house', notKnown: 'Not known',
     },

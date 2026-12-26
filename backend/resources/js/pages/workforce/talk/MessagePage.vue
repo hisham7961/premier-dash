@@ -41,7 +41,7 @@ const answer = () => dialog.ask(write({ about: { ...about.value, name: name.valu
 
 <template>
   <WorkforcePage :title="t('workforce.talk.pages.message')">
-    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <p class="subject"><span>{{ word(`subject.${about.kind}`) }}</span><strong><OpenableName :to="about.to ?? null"><bdi>{{ name ?? word(`closedAbout.${about.kind}`) }}</bdi></OpenableName></strong></p>
       <WorkforceRegion quiet :title="word('thread')">
         <ol class="thread"><MessageWhole v-for="one in thread" :key="one.id" :message="one" /></ol>

@@ -156,7 +156,7 @@ void main() {
       expect(screen.says('Not yet'), isTrue);
       expect(screen.says('Showed what they can do'), isFalse);
       expect(screen.says('Its terms changed since.'), isTrue);
-      expect(screen.says('No skill yet'), isTrue);
+      expect(screen.says('Uses no skill yet'), isTrue);
     });
 
     testWidgets('stands on the page of the employee, with what the office taught it', (

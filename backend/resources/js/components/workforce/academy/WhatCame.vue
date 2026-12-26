@@ -6,10 +6,18 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ lesson: { type: Object, required: true }, /** In a line of a list: without what was before. */ short: { type: Boolean, default: false } });
 
-const { t } = useI18n();
+const { t, tn } = useI18n();
 const word = (key) => t(`workforce.academy.lessons.${key}`);
 /** Whether that is good hangs on the measure, so the difference has a sign and no colour. */
-const difference = computed(() => { const { difference: its } = props.lesson; return its && signOf(its.value) > 0 ? `+${amountOf(its)}` : amountOf(its); });
+const difference = computed(() => {
+    const { difference: its } = props.lesson;
+    // Between two shares lie points: from 55 % to 61 % is no growth by 6 %.
+    const isShare = its?.unit === '%';
+    const amount = amountOf(isShare ? { ...its, unit: null } : its);
+    const told = its && signOf(its.value) > 0 ? `+${amount}` : amount;
+
+    return isShare ? tn('workforce.academy.lessons.points', Math.abs(Number(its.value)), { n: `\u2066${told}\u2069` }) : told;
+});
 const rows = computed(() => [
     ...(props.short || !props.lesson.before ? [] : [['before', amountOf(props.lesson.before)]]), ['forecast', amountOf(props.lesson.forecast)], ['observed', amountOf(props.lesson.observed)], ['difference', difference.value],
 ]);
@@ -17,7 +25,7 @@ const rows = computed(() => [
 
 <template>
   <dl class="came" :class="{ 'came--short': short }">
-    <div v-for="[key, value] in rows" :key="key" :class="`came__${key}`"><dt>{{ word(key) }}</dt><dd><bdi v-if="value" dir="ltr">{{ value }}</bdi><span v-else>{{ word('notYet') }}</span></dd></div>
+    <div v-for="[key, value] in rows" :key="key" :class="`came__${key}`"><dt>{{ word(key) }}</dt><dd><bdi v-if="value" dir="auto">{{ value }}</bdi><span v-else>{{ word('notYet') }}</span></dd></div>
   </dl>
 </template>
 

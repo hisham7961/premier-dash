@@ -50,7 +50,9 @@ final readonly class OpsAnswer
     /** @return array<string, mixed> */
     private function line(WorkforceSchedule $one, WorkforceOffice $office, User $reader, ?WorkforceHold $hold, WorkIsAbout $about): array
     {
-        $order = $one->lastOrder;
+        // A time that was missed or refused became no work. The schedule still holds that of an earlier time.
+        $cameToWork = ! in_array($one->last_came_to, ['missed', 'refused'], true);
+        $order = $cameToWork ? $one->lastOrder : null;
         $next = $hold === null ? $one->next_at : null;
 
         return [
@@ -64,7 +66,7 @@ final readonly class OpsAnswer
             'last' => $one->last_slot === null ? null : [
                 'slot' => $one->last_slot, 'came_to' => $one->last_came_to, 'why' => self::why($one->last_why), 'at' => $one->last_at?->toIso8601String(),
                 'order' => $order === null || $one->does === WorkforceSchedule::PROJECT ? null : self::orderOf($order, $about),
-                'project' => $one->lastProject === null ? null : self::projectOf($one->lastProject),
+                'project' => $one->lastProject === null || ! $cameToWork ? null : self::projectOf($one->lastProject),
             ],
             'missed_in_a_row' => $one->missed_in_a_row, 'seen' => $one->lock_version, 'may' => $this->may($one, $office, $reader, $hold !== null),
         ];

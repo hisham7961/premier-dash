@@ -127,6 +127,21 @@ String? howIn(Strings strings, Json one) => inLanguage(strings, one['how'], one[
 String daysSaid(BuildContext context, Object? from, Object? until) =>
     '${dayOf(context, from)} – ${dayOf(context, until)}';
 
+/// Below how many results no share is given, where that is so for one of these measures. It is said once above
+/// them all.
+String fewerSaid(Strings strings, Iterable<Json> measures) {
+  final few = measures
+      .where((one) => one['share'] == null)
+      .where(
+        (one) => (one['denominator'] as num? ?? 0) > 0 && (one['least_sample'] as num? ?? 0) > 0,
+      )
+      .firstOrNull;
+
+  return few == null
+      ? ''
+      : ' ${qualitySay(strings, 'performance.fewer', {'n': isolated('${few['least_sample']}')})}';
+}
+
 /// What its reader may not open is not counted for them, and that is said beside what is.
 String leftOutSaid(Strings strings, Object? many, String words) =>
     many is int && many > 0 ? ' ${strings.plural('workforce.quality.$words', many)}' : '';

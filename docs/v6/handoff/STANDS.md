@@ -48,6 +48,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - To be found by the search of the center: tag `Contracts\Searched`.
 - Who has a task, for older pages too: `WhoHasIt::of($task, $reader)`. A task of an employee says so by its name in the language of the reader.
 - `premier:before-older-release --to=v5|v4` hands the work of employees to whoever answers for them.
+- Work that waits for a yes and is given another aim, day or employee: its request is withdrawn and asked anew, and a result made for the former aim goes back. Held by `ChangedWhileItWaitsTest`: whoever adds something that waits, or a way to change what waits, adds its case.
 
 ## Doing it (`Work`)
 - `Runner::begin(order, acting)` puts it in the queue, once; `stop(order, acting, why)`: with a reason of the board the run ends, with any other it lies by and goes on from its last step once nothing holds it. Whoever holds something moves nothing on the board.
@@ -106,7 +107,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.
 - Skills another piece answers: implement `Skills\AnswersASkill` and tag the class; until then they say `its_piece_is_not_there`. `chief` answers `open_task` and `ask_approval`, `ops` `schedule_work`, `quality` `review_work`, `talk` the rest (`message_a_colleague`, `notify`, `listen`, `speak`).
-- A skill is on only after a review with a password, version by version.
+- A skill is on only after a review with a password, version by version. It is used in every office: `SkillRegister::isDecidedBy($user)` says who reviews it or turns it off (`OfficesInReach::holdsInEveryOffice`, or `workforce.administer`), and the answer says so in `may`.
 - What was lent for some kinds of data only (`GrantsInForce::fields`) is cut by `Governance\FieldsLent::only($result, $may)`, and the result says what was left out. A table whose text column holds a name under a new key adds it to `FieldsLent::OF_NAMES`.
 - A role names keys of `SkillCatalogue` alone, and asks for every right its skills take (`TemplateCatalogueTest`). A new skill goes into a role as well.
 
@@ -116,6 +117,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Work of the kinds `scheduled`, `event`, `self_initiated` is done by itself: from level 3 on the act has to stand in `may_begin`.
 - `Contracts\Holds::on($acting): ?Hold` for a pause or a stop; `HoldsInForce::since($acting, $began)` before a result is handed over. A completion after a stop goes to a person.
 - `Contracts\Grants::besideTheCeiling($acting, $act)`: what was lent for a time and for this act. Put it beside the ceiling. Without an act only what was lent for any.
+- Whoever is let go takes along what was lent to them, what was asked for them and the hours set for them: `StaffDesk::retire` calls `GrantDesk::leaves` and `Contracts\Schedules::leaves`. A new thing that waits for somebody is given back there too.
 - One gate and one table for approvals (`ApprovalGate`); the approval center of an office (`ApprovalCenter`, `GET approvals`) is a view over it. Whoever asked, prepared it or is worked for never answers. Level 3 and 4 take `workforce.govern` beside `workforce.appoint`.
 - Research, provider and model have one switch each: `SwitchDesk`.
 - The approval center holds every request of the company, of its books and, in the office of a group, of the group; `GovAnswer::requests` tells each with `of` (`workforce`, `law`, `strategy`, `business`) and `to`, the page it is decided on. A new operation is there by itself (`every_kind_of_request_of_a_company_its_books_and_its_group_stands_there_by_its_name`); what a page of the business decides is named in `ApprovalOperation::OF_THE_BUSINESS`.
@@ -161,6 +163,7 @@ The engine knows neither the server nor Vue: `openOffice(canvas, …)`, `openTab
 ## Pages
 Shared parts, the frame and how a page is listed: `resources/js/components/workforce/README.md`. A page has its row in `app/Domain/Navigation/Pages/WorkforcePages.php` and none before it stands. Words in `resources/js/i18n/workforce/<piece>.{en,ar}.js`. The answer says in `may` what the reader may do: a button is shown by that alone.
 A page that renews itself asks with `again()` of its resource and not with `load()`: where the server cannot be reached, the last that was known stays and is said to be old.
+What is due says its day and that it is late in one way: `resources/js/components/workforce/shared/DueDay.vue` (`on`, `late`), from `due_on`, `due_clock` and `is_overdue` of the answer. A table is called by the heading it stands under (`table.named`), and a panel or form gives the focus back to what opened it: `node tools/screens/keys.mjs` walks the center by keys alone.
 An hour in an office is told by the clock of the office: `OfficeClock::told()` goes with every office, `tellBy(zone)` of `lib/format.js` writes it. Whatever is pressed takes along the state that was read: `useWhatWasRead`. A table of a skill has words of both languages in a cell (`Reading::said($en, $ar)`).
 
 ## The phone (`mobile/lib/ui/screens/workforce`)

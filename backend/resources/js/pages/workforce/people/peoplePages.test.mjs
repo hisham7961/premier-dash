@@ -10,7 +10,7 @@ import { employee } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { methods, whom } from '../../../testing/workforceWork.mjs';
 import { adviceForm, adviceKey } from '../../../testing/workforceQuality.mjs';
-import { PEOPLE_PAGES, oneColleague, organisation, peopleAnswers, whole } from '../../../testing/workforcePeople.mjs';
+import { PEOPLE_PAGES, mine, oneColleague, organisation, peopleAnswers, whole } from '../../../testing/workforcePeople.mjs';
 
 const O = '/workforce/offices/21';
 const open = (path, answers = {}, { locale = 'en', pages = [], permissions } = {}) => openPage(path, {
@@ -243,6 +243,16 @@ test('what is mine is accepted and declined in the office it belongs to', async 
     await press(page, /^In your hands/);
     await press(page, /^Accept:/);
     assert.deepEqual(sent(page), [['POST', '/workforce/offices/22/orders/31/answer', { answer: 'The European one', seen: 4 }], ['POST', `${O}/orders/32/accept`, { seen: 4 }]]);
+    page.close();
+});
+
+test('what waits for my review leads to the page of the work before anything else is offered', async () => {
+    const groups = mine().data.groups;
+    const order = { ...groups[2].orders[0], stage: 'in_review' };
+    const page = await open('/workforce/my-work', { '/workforce/mine/orders': { data: { groups: [{ ...groups[1], total: 1, orders: [order] }] } }, [`${O}/orders/${order.id}`]: refusal(404), [`${O}/orders/${order.id}/runs`]: refusal(404) }, { pages: ['workforce.work.item'] });
+    await press(page, /^Look at it:/);
+    await page.until(() => page.where().path !== '/workforce/my-work');
+    assert.match(page.where().fullPath, new RegExp(`/work/${order.id}`));
     page.close();
 });
 

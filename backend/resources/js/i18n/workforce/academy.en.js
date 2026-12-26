@@ -22,14 +22,14 @@ export default {
         notYet: 'Not yet', notYetNote: 'Never tested, not passed, or the test is too old.',
         none: 'Nobody works here yet. Bring in an AI employee, and it is tested before it begins.', bring: 'Bring one in',
         never: 'Never tested', testAgain: 'Has to be tested again', last: 'Last test: {said}', ofVersion: 'Test of version {was}. Version {now} is newer.', until: 'Holds until {day}', ranOut: 'Ran out on {day}', dueSoon: 'Runs out on {day}',
-        missing: { one: '1 skill not shown', other: '{n} skills not shown' }, may: 'May use', mayNothing: 'No skill yet', noSkills: 'It has no skills in its terms.', open: 'See its exercises',
+        missing: { one: '1 skill not proven yet', other: '{n} skills not proven yet' }, may: 'May use', mayNothing: 'Uses no skill yet', noSkills: 'It has no skills in its terms.', open: 'See its exercises',
     },
     employee: {
         holds: 'What it showed', may: 'May use', not: 'Not yet', allOfIt: 'Every skill in its terms.', nothingYet: 'No skill yet.', never: 'It was never tested in this version.',
         earlier: 'What counts comes from the test of an earlier version. Nothing that matters for it has changed since.',
         test: 'Test now', testAgain: 'Test again', asked: 'The test has begun', running: 'The test is running. This takes up to half a minute.', seeTest: 'See the last test',
         draft: 'This version is still a draft. Hand it in for its tests, then it can be tested.', toStudio: 'Open its terms',
-        progress: '{right} of {of} exercises right', progressNone: '{of} exercises, none tried yet', exercises: 'Exercises by skill', exercisesNote: 'An exercise has one right answer, worked out by hand beforehand. No AI model judges it.',
+        progress: 'Exercises right: {right} of {of}', progressNone: 'Exercises: {of}, none tried yet', exercises: 'Exercises by skill', exercisesNote: 'An exercise has one right answer, worked out by hand beforehand. No AI model judges it.',
         gates: 'Protections', gatesNote: 'Every AI employee has to pass all of these. If one fails, it may use no skill.',
         added: 'Added by this office', addedNone: 'This office added nothing for this employee. Its role brings the exercises above.', knows: 'It has to know', papers: 'Papers', first: 'Comes first: {names}', noExercises: 'It has no exercise, so nobody can say whether it was learned.',
         last: { right: 'Right', wrong: 'Wrong', none: 'Not tried yet' }, expects: 'What has to come', reckoning: 'How that was worked out', ofOffice: 'Of this office', noSkillExercise: 'There is no exercise for this skill. It is not tested.',
@@ -87,7 +87,7 @@ export default {
     },
     lessons: {
         fromResult: 'Write a lesson from it', fromDecision: 'Keep what was learned in the office',
-        subtitle: 'What was advised, what was expected and what came of it.', add: 'Write a lesson', none: 'No lesson yet. When it is known what came of advice, write down what is to be done differently.', forecast: 'Expected', observed: 'Came', difference: 'Difference', before: 'Before', measure: 'Measure', notYet: 'Not known yet', gone: 'This lesson is not here', goneBody: 'It may belong to another office, or rest on something you may not see.',
+        points: { one: '{n} percentage point', other: '{n} percentage points' }, subtitle: 'What was advised, what was expected and what came of it.', add: 'Write a lesson', none: 'No lesson yet. When it is known what came of advice, write down what is to be done differently.', forecast: 'Expected', observed: 'Came', difference: 'Difference', before: 'Before', measure: 'Measure', notYet: 'Not known yet', gone: 'This lesson is not here', goneBody: 'It may belong to another office, or rest on something you may not see.',
         advised: 'What was advised', assumed: 'What it assumed', assumedNone: 'Nothing was noted.', decided: 'What was decided', decidedOn: 'Decided on {day}', decidedNone: 'No decision was noted.', figures: 'What was expected and what came', noFigures: 'No figure was written down.', board: 'Measured by the decision board of the strategic center.', observedOn: 'Seen on {day}', cameOfIt: 'What else came of it', cause: 'Did the advice cause it?', causeNone: 'Nobody has judged it yet.', better: 'The better way', betterNone: 'Not written yet.', about: 'About this lesson', by: 'Written by', reviewedBy: 'Reviewed by', settledBy: 'Settled by', work: 'The work', result: 'The result', decision: 'The decision', from: 'From', memory: 'Kept in the memory', note: 'Note',
         stays: 'A lesson changes how this office works only once a second person agreed to it. It stays in this office.', next: { draft: 'Write what came of it, then review it.', reviewed: 'It is reviewed. Propose it, so that a second person can agree.', proposed: 'It waits for a second person. Whoever wrote it cannot agree to it.', adopted: 'It is told to the employees of this office when it fits their work.', refused: 'It was not agreed to. Nothing changed.', ended: 'It is told to nobody any more.' }, toApproval: 'Open the approval',
         act: {
