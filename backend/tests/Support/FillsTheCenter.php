@@ -39,6 +39,9 @@ trait FillsTheCenter
     /** Where the numbers of nobody are. */
     private const NEVER = 990_000;
 
+    /** The words, not numbers, in the addresses of an office of the workforce. */
+    private const WORDS_OF_AN_OFFICE = ['role' => 'financial_analyst', 'count' => 'work.running', 'skill' => 'profitability', 'template' => 'financial_analyst', 'who' => 'd1'];
+
     /** @param  int  $from  the numbers of its records begin after this one, in every table */
     private function fill(LegalEntity $company, int $from): void
     {
@@ -82,12 +85,12 @@ trait FillsTheCenter
     }
 
     /** @return list<array{0: string, 1: string, 2: RoutingRoute, 3: list<string>}> verb, address without its beginning, route, and the names of its numbers beside the company */
-    private static function addressesOf(string $part): array
+    private static function addressesOf(string $part, string $center = 'strategy'): array
     {
         $found = [];
 
         foreach (Route::getRoutes() as $route) {
-            if (str_starts_with($route->uri(), 'api/v1/strategy/'.$part)) {
+            if (str_starts_with($route->uri(), "api/v1/{$center}/{$part}")) {
                 foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
                     $found[] = [$verb, '/'.$route->uri(), $route, array_values(array_diff($route->parameterNames(), ['entity'], array_keys(self::wordsIn($route))))];
                 }
@@ -101,14 +104,19 @@ trait FillsTheCenter
     private static function wordsIn(RoutingRoute $route): array
     {
         $words = [];
+        $ofAnOffice = str_starts_with($route->uri(), 'api/v1/workforce/');
 
         foreach ((new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2)))->getParameters() as $parameter) {
             if (in_array($parameter->getName(), $route->parameterNames(), true) && (string) $parameter->getType() === 'string') {
                 // Where the router names the words it takes, it is the first of them.
                 $named = $route->wheres[$parameter->getName()] ?? '';
-                $words[$parameter->getName()] = preg_match('/^\(?\??:?([a-z_]+)\|/', $named, $first) === 1 ? $first[1] : match ($parameter->getName()) {
-                    'guardian' => 'revenue', 'point' => 'quality', 'field' => 'problem', 'model' => 'invented.score', 'kind' => 'selection', 'adapter' => 'model_search',
-                    default => self::fail($route->uri().' takes a word, '.$parameter->getName().', that this test does not know. Add one that means something.'),
+                $words[$parameter->getName()] = match (true) {
+                    $ofAnOffice && isset(self::WORDS_OF_AN_OFFICE[$parameter->getName()]) => self::WORDS_OF_AN_OFFICE[$parameter->getName()],
+                    preg_match('/^\(?\??:?([a-z_]+)\|/', $named, $first) === 1 => $first[1],
+                    default => match ($parameter->getName()) {
+                        'guardian' => 'revenue', 'point' => 'quality', 'field' => 'problem', 'model' => 'invented.score', 'kind' => 'selection', 'adapter' => 'model_search',
+                        default => self::fail($route->uri().' takes a word, '.$parameter->getName().', that this test does not know. Add one that means something.'),
+                    },
                 };
             }
         }

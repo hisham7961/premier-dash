@@ -52,7 +52,7 @@ final class AcademyController extends Controller
     {
         $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('state', '!=', WorkforceDeployment::RETIRED)->orderBy('id')->get();
         // The one that is open now is what somebody has to do something about; otherwise the one in force.
-        $newest = WorkforceDeploymentVersion::query()->whereIn('id', WorkforceDeploymentVersion::query()->whereIn('deployment_id', $staff->modelKeys())->groupBy('deployment_id')->selectRaw('max(id)'))->get()->keyBy('deployment_id');
+        $newest = WorkforceDeploymentVersion::query()->with('deployment.version')->whereIn('id', WorkforceDeploymentVersion::query()->whereIn('deployment_id', $staff->modelKeys())->groupBy('deployment_id')->selectRaw('max(id)'))->get()->keyBy('deployment_id');
         $trials = WorkforceTrial::query()->with(['deployment.employee', 'version', 'asker:id,name'])->where('is_whole', true)
             ->whereIn('id', WorkforceTrial::query()->where('is_whole', true)->whereIn('deployment_id', $staff->modelKeys())->groupBy('version_id')->selectRaw('max(id)'))->get()->keyBy('version_id');
         // Nothing can hold where nothing was ever tried to its end.
