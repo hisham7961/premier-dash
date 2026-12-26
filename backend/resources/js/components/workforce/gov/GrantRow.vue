@@ -23,6 +23,7 @@ const lines = computed(() => {
 
     return [
         one.acts.length > 0 ? word('acts', { acts: formatList(namesOf(one.acts, locale.value), locale.value) }) : word('anyAct'),
+        one.fields.length > 0 ? word('fields', { fields: formatList(namesOf(one.fields, locale.value), locale.value) }) : null,
         word(one.state.key === 'in_force' || one.state.key === 'asked' ? 'until' : 'wasUntil', { when: when(one.ends_at) }),
         one.asked_by_itself ? word('askedItself', { name: asWritten(one.asked_by?.name ?? word('platform')), when: when(one.asked_at) }) : says('askedBy', one.asked_by, one.asked_at),
         says('givenBy', one.given_by, one.given_at),

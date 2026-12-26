@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Costs;
 
 use App\Domain\Ai\Budget\Bound;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Staff\Terms;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
@@ -136,6 +137,25 @@ final readonly class WorkLimits
         $usd = fn (string $window): ?string => $this->usd($office, $terms['budget'][$window] ?? null, $terms['budget']['currency'] ?? null);
 
         return ['day' => $usd('day'), 'month' => $usd('month'), 'run' => ['usd' => $usd('run'), ...self::units($terms['limits'] ?? [])]];
+    }
+
+    /**
+     * Which models an employee may be answered by. The version in force and the one its work was begun with each only
+     * narrow. A version that names a policy and no model leaves it to that policy.
+     *
+     * @return list<string>|null null where nobody narrowed it, and an empty list where its terms name no model at all
+     */
+    public function modelsOf(?WorkforceDeployment $deployment, ?WorkforceOrder $order): ?array
+    {
+        $may = null;
+
+        foreach ($deployment === null ? [] : $this->versions($deployment, $order) as $version) {
+            $says = Terms::read($version->terms);
+            $names = $says->modelPolicy === 'none' ? [] : ($says->models ?: null);
+            $may = $names === null || $may === null ? $names ?? $may : array_values(array_intersect($may, $names));
+        }
+
+        return $may;
     }
 
     /** @return array<string, int|string|null> what stands on one order, `usd` and {@see UNITS} */

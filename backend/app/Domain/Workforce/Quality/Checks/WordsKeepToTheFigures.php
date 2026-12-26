@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Quality\Checks;
 
+use App\Domain\Ai\Answer\AmountsInWords;
 use App\Domain\Ai\Answer\FigureCheck;
+use App\Domain\Ai\Answer\SpelledNumbers;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Workforce\Quality\Found;
 use App\Domain\Workforce\Quality\Gates;
 use App\Domain\Workforce\Quality\Inspected;
 use App\Domain\Workforce\Quality\Severity;
-use App\Domain\Workforce\Quality\SpelledNumbers;
 
 /**
  * No number in the wording that the parts do not hold, none in another currency, and none given as measured that was
@@ -58,7 +59,7 @@ final readonly class WordsKeepToTheFigures implements Check
             $converted > 0 => Found::failed('a_number_in_another_currency', ['numbers' => $numbers, 'strange' => $converted]),
             $strange > 0 => Found::failed('a_number_nobody_measured', ['numbers' => $numbers, 'strange' => $strange]),
             $known->estimatesGivenAsMeasured($words) !== [] => Found::failed('an_estimate_given_as_measured', ['numbers' => $numbers]),
-            ($spelled = SpelledNumbers::in($words)) > 0 => Found::noted(Gates::IN_WORDS, ['numbers' => $numbers, 'in_words' => $spelled]),
+            ($spelled = SpelledNumbers::in(AmountsInWords::inDigits($words))) > 0 => Found::noted(Gates::IN_WORDS, ['numbers' => $numbers, 'in_words' => $spelled]),
             default => Found::passed(['numbers' => $numbers]),
         };
     }

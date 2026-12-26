@@ -270,7 +270,7 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | Sources a piece of work may name | 50 | `premier.workforce.orders.sources` | The same |
 | Runs of employees under way at once, of all offices | 3 | `premier.workforce.runs.at_once`, `WORKFORCE_RUNS_AT_ONCE` | The next waits for a place |
 | Of these for one office | 2 | `premier.workforce.runs.of_an_office`, `WORKFORCE_RUNS_OF_AN_OFFICE` | Its next one waits, and another office comes first |
-| Time a run is not heard of before another worker takes it up | 180 seconds | `premier.workforce.runs.lease_seconds` | It goes on behind the last step that ended |
+| Time a run is not heard of before another worker takes it up | 180 seconds, or as long as one call to a model may take and a minute where that is more | `premier.workforce.runs.lease_seconds` | It goes on behind the last step that ended |
 | Time a step is kept instead of made again | 240 minutes | `premier.workforce.runs.keep_minutes` | It is read anew |
 | First pause before a fault is tried again | 60 seconds | `premier.workforce.runs.pause_seconds` | Five times as long after each further attempt |
 | Times a result that did not pass is worked over by itself | 1 | `premier.workforce.runs.rework` | A person looks at it |

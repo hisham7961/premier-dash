@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Workforce;
 
+use App\Domain\Ai\Budget\KeepsPaidAnswers;
 use App\Domain\Ai\Budget\NamesTheAccount;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
@@ -17,6 +18,7 @@ use App\Domain\Workforce\Costs\BudgetDesk;
 use App\Domain\Workforce\Costs\KeptResults;
 use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Costs\PagesAndPlaces;
+use App\Domain\Workforce\Costs\PaidAnswers;
 use App\Domain\Workforce\Costs\RunPurses;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Log\Context\Repository;
@@ -30,6 +32,7 @@ final class CostProvider extends ServiceProvider
     {
         $this->app->scoped(AccountInView::class);
         $this->app->bind(NamesTheAccount::class, AccountInView::class);
+        $this->app->bind(KeepsPaidAnswers::class, PaidAnswers::class);
         $this->app->bind(CountsPagesToo::class, PagesAndPlaces::class);
         $this->app->bind(PursesOfRuns::class, RunPurses::class);
         $this->app->bind(Purses::class, RunPurses::class);

@@ -92,6 +92,29 @@ List<String> refusalsOf(Strings strings, ApiException cause) {
   ];
 }
 
+/// Which of the reasons of a refusal belong to one box of a form, by the name of the box: a line for each field
+/// the server would not take, and what a problem is about where the form says so in [boxes].
+Map<String, String> refusedAt(Strings strings, ApiException cause, Map<String, String> boxes) {
+  final at = <String, Set<String>>{};
+  for (final MapEntry(:key, :value) in cause.errors.entries) {
+    // `knows.0.en` is about the box of all of them.
+    final box = [
+      boxes[key],
+      ...key.split('.').map((part) => boxes[part]).nonNulls,
+      key.split('.').first,
+    ].nonNulls.first;
+    (at[box] ??= {}).addAll(value);
+  }
+  for (final said in rowsOf(cause.payload['details'])) {
+    final code = '${said['code']}';
+    final box = boxes[code] ?? boxes[code.split(':').first];
+    final words = inLanguage(strings, said['en'], said['ar']);
+    if (box != null && words != null) (at[box] ??= {}).add(words);
+  }
+
+  return {for (final MapEntry(:key, :value) in at.entries) key: value.join(' ')};
+}
+
 /// One thing a person does on a page: whether it is under way, and why it was not done.
 mixin Acts<W extends StatefulWidget> on State<W> {
   bool busy = false;
@@ -941,6 +964,7 @@ class FormSheet extends StatefulWidget {
     this.wrong,
     this.offer,
     this.doing,
+    this.boxes,
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
@@ -961,6 +985,10 @@ class FormSheet extends StatefulWidget {
   final bool danger;
   final String? doing;
 
+  /// Which box each problem the server can name is about. Where it is given, a refusal stands at its box as
+  /// well, until that is answered anew.
+  final Map<String, String>? boxes;
+
   /// Changes the other answers that follow from the one just given.
   final void Function(String name, Json answers)? settle;
 
@@ -978,6 +1006,7 @@ class FormSheet extends StatefulWidget {
 class _FormSheetState extends State<FormSheet> with Acts {
   late final Json _answers = {...widget.held};
   bool _tried = false;
+  Map<String, String> _refusedAt = const {};
 
   /// Every question that has stood on the sheet, and those the form itself answered since.
   final _asked = <String>{};
@@ -1020,8 +1049,20 @@ class _FormSheetState extends State<FormSheet> with Acts {
     return widget.wrong?.call(ask.name, _sent);
   }
 
+  @override
+  List<String> explain(ApiException cause) {
+    if (widget.boxes case final boxes?) {
+      _refusedAt = refusedAt(Strings.of(context), cause, boxes);
+    }
+
+    return super.explain(cause);
+  }
+
   Future<void> _send([Json more = const {}]) async {
-    setState(() => _tried = true);
+    setState(() {
+      _tried = true;
+      _refusedAt = const {};
+    });
     if (widget.asks(_answers).any((ask) => _error(ask) != null)) return;
 
     Object? answer;
@@ -1032,6 +1073,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
   void _answer(String name, Object? answer) => setState(() {
     _changed = _changed || _answers[name] != answer;
     _answers[name] = answer;
+    _refusedAt = {..._refusedAt}..remove(name);
     final before = {..._answers};
     widget.settle?.call(name, _answers);
     _settled
@@ -1065,7 +1107,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
             ask.field(
               _answers[ask.name],
               (answer) => _answer(ask.name, answer),
-              error: _tried ? _error(ask) : null,
+              error: _tried ? _error(ask) ?? _refusedAt[ask.name] : null,
             ),
         ],
       ),

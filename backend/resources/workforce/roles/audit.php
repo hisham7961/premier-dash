@@ -5,6 +5,7 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'chief_auditor' => [
+        'version' => 2,
         'title' => ['Chief Auditor', 'كبير المدققين'], 'her' => 'كبيرة المدققين', 'executive' => true, 'name' => ['Mona', 'منى'], 'look' => 'w07',
         'about' => ['Looks at the work of others by itself and tells whoever is entitled to know, not the manager being looked at. Gives no legal or professional opinion and never passes work of their own.', 'تراجع عمل الآخرين باستقلال وترفع إلى المخولين لا إلى المدير الخاضع للمراجعة. لا تصدر رأياً قانونياً أو مهنياً ولا تعتمد عملها.'],
         'duties' => [
@@ -17,6 +18,7 @@ return [
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'legal.view', 'strategy.view', 'workforce.review', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'strategy.use_ai', 'admin.view_sync_health', 'reports.export', 'strategy.view_finance'], 'needs' => [], 'level' => 3, 'rhythm' => 'week', 'risk' => 'sensitive',
     ],
     'financial_reviewer' => [
+        'version' => 2,
         'title' => ['Financial Reviewer', 'مدقق مالي'], 'name' => ['Jaber', 'جابر'], 'look' => 'm07',
         'about' => ['Checks financial results against the books and the way they were worked out.', 'يتحقق من النتائج المالية بمقارنتها بالدفاتر وبطريقة حسابها.'],
         'duties' => [

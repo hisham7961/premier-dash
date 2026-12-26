@@ -66,7 +66,7 @@ final readonly class RunTurns
             $lease = (string) Str::uuid();
             $now = now()->utc()->toIso8601String();
             DB::update("UPDATE workforce_runs SET state = CASE WHEN state = 'stopping' THEN state ELSE 'running' END, taken_up = taken_up + ?, lease = ?, lease_until = ?, heard_at = ?, not_before = NULL, updated_at = ? WHERE id = ?", [
-                $next->state === WorkforceRun::QUEUED ? 0 : 1, $lease, now()->addSeconds((int) config('premier.workforce.runs.lease_seconds'))->utc()->toIso8601String(), $now, $now, $next->id,
+                $next->state === WorkforceRun::QUEUED ? 0 : 1, $lease, RunPulse::leaseEnds()->utc()->toIso8601String(), $now, $now, $next->id,
             ]);
 
             return ['run' => (int) $next->id, 'lease' => $lease];

@@ -53,5 +53,8 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 26 Dec 2026 | `phoneread`: the first four parts of the phone read by somebody who built none of them (ten findings, one critical: a yes after a refusal took a version nobody had read) | mended, a test each |
 | 26 Dec 2026 | `phone4`: the Virtual Headquarters on the phone, painted there from small pictures our own engine takes; who sits where, versions, how somebody looks. Six pages | joined |
 | 26 Dec 2026 | A page that renews itself keeps the last that was known when the server cannot be reached, and says that it is old | done |
-| | Wave C: `seams1`, `seams3`, `world`, `seams2`, `phone8`, a second reading of the phone (`phoneread2`) | at work |
-| | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |
+| 26 Dec 2026 | `seams1`: the costs of a month as a file; rules for a brand or an activity and loans of some kinds of data only; every act on the trail has a name; which models an employee may use; a run goes on after its worker died without paying twice; the work of several with the real skills; amounts in words read in both languages. Read independently (seven findings, six high) | joined, a test each |
+| 26 Dec 2026 | `phone8`: tests, papers, exercises, remarks and lessons of the academy on the phone, nine pages. Every page of the center is on the phone now but arranging rooms, which stays on the web with its reason | joined |
+| | Wave C: `seams3` (being mended), `world`, `seams2`, a second reading of the phone (`phoneread2`, being mended), `seams4` (small things nobody had closed) | at work |
+| | Wave D, begun: `proof3`, cases by which employees are judged | at work |
+| | Wave D, to come: isolation and threats, the clusters of section 28, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

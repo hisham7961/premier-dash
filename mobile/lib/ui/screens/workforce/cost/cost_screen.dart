@@ -16,7 +16,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show QuoteText;
+import '../../legal/paper_pieces.dart' show QuoteText, shareDownload;
 import '../../strategy/parts/words.dart' show countOf;
 import '../closed_office.dart' show listOfActs;
 import '../parts/amounts.dart';
@@ -110,6 +110,10 @@ class _CostScreenState extends State<CostScreen> {
           onChanged: (month) => setState(() => _month = month == period['now'] ? null : month),
         ),
         _Lead(now, month: monthSaid(context, period['month'])),
+        if (may.contains('file'))
+          Builder(
+            builder: (context) => ActBar(first: _takeAFile(context, costs, now), firm: false),
+          ),
         if (isNow) ...[
           WaitingForMoney(now, tap: (link) => _tap(context, office, link)),
           SectionCard(
@@ -148,7 +152,47 @@ class _CostScreenState extends State<CostScreen> {
       ],
     );
   }
+
+  /// The month of this page as a file, told apart in the way that is chosen on it.
+  PageAct _takeAFile(BuildContext context, CostRepository costs, Json now) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => costSay(strings, 'file.$key', args);
+    final month = '${mapOf(now['period'])['month']}';
+
+    return askAct(
+      t('title'),
+      body: t(mapOrNull(now['division']) == null ? 'body' : 'bodyOfGroup', {
+        'month': monthSaid(context, month),
+        'way': costSay(strings, 'ways.$_way'),
+      }),
+      action: t('make'),
+      done: t('saved'),
+      held: {'format': _formats.first},
+      asks: () async =>
+          (_) => [
+            FormAsk.choice('format', t('format'), [
+              for (final one in _formats) (one, t('formats.$one'), null),
+            ], required: true),
+          ],
+      send: (answers) async {
+        final format = '${answers['format']}';
+        final file = await costs.file(format, by: _way, month: month);
+        final token = Uri.tryParse('${file['download_url'] ?? ''}')?.pathSegments.lastOrNull ?? '';
+
+        if (token.isNotEmpty && context.mounted) {
+          await shareDownload(
+            context,
+            widget.auth,
+            '/exports/download/$token',
+            'costs-$month.$format',
+          );
+        }
+      },
+    );
+  }
 }
+
+const _formats = ['pdf', 'xlsx', 'csv'];
 
 /// What the month came to, in its three parts, and in the currency of the company beside it.
 class _Lead extends StatelessWidget {
@@ -505,6 +549,10 @@ class _Savings extends StatelessWidget {
     final strings = Strings.of(context);
     String t(String key) => costSay(strings, 'savings.$key');
     final cheaper = rowsOf(savings['cheaper_models']);
+    final again = mapOf(savings['not_paid_again']);
+    final open = again['not_known'] as int? ?? 0;
+    final digits = digitsFor([again['charged'], again['estimated']]);
+    String amount(String key) => amountSaid(context, again[key], again['currency'], digits: digits);
 
     return RowsCard(
       title: t('title'),
@@ -520,6 +568,14 @@ class _Savings extends StatelessWidget {
               FactRow(t(label), value: countOf(context, savings[key])),
           ],
         ),
+        if ((again['of_uses'] as int? ?? 0) > 0)
+          QuietLine(
+            costSay(strings, 'savings.saved', {
+              'charged': amount('charged'),
+              'estimated': amount('estimated'),
+            }),
+          ),
+        if (open > 0) QuietLine(strings.plural('workforce.cost.savings.notKnown', open)),
         if (cheaper.isEmpty)
           QuietLine(t('none'))
         else

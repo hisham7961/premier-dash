@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Work;
 
+use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Workforce\Contracts\Pulse;
 use App\Models\WorkforceRun;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -14,6 +16,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class RunPulse implements Pulse
 {
+    /** Seconds for what is done between the end of a call and the next beat. */
+    private const BETWEEN_TWO = 60;
+
     private readonly int $began;
 
     private bool $isLost = false;
@@ -32,12 +37,18 @@ final class RunPulse implements Pulse
         $seconds = $this->before + $this->seconds();
         $row = DB::selectOne(
             "UPDATE workforce_runs SET heard_at = ?, lease_until = ?, seconds = ? WHERE id = ? AND lease = ? AND state <> 'ended' RETURNING state",
-            [$now->utc()->toIso8601String(), $now->copy()->addSeconds((int) config('premier.workforce.runs.lease_seconds'))->utc()->toIso8601String(), $seconds, $this->run, $this->lease], false,
+            [$now->utc()->toIso8601String(), self::leaseEnds()->utc()->toIso8601String(), $seconds, $this->run, $this->lease], false,
         );
         $this->isLost = $row === null;
         $this->isOver = $this->seconds() >= $this->atMost;
 
         return ! $this->isLost && ! $this->isOver && $row->state === WorkforceRun::RUNNING;
+    }
+
+    /** From now. No single question to a model may outlast it, or a second worker takes the run up while the first still waits. */
+    public static function leaseEnds(): CarbonInterface
+    {
+        return now()->addSeconds(max((int) config('premier.workforce.runs.lease_seconds'), array_sum(AiGateway::timeouts()) + self::BETWEEN_TWO));
     }
 
     /** Another worker has it. Nothing may be written any more. */

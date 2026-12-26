@@ -111260,6 +111260,76 @@
                 }
             }
         },
+        "/api/v1/workforce/offices/{office}/costs/files": {
+            "post": {
+                "operationId": "workforceOfficesCostsFiles",
+                "summary": "The month of the page of costs as a file, `format` is `pdf`, `xlsx` or `csv`; `month` as `2027-03`, `by` one way of telling it apart. Charged, estimated and held stand apart, a request without a known price is counted and said to be not known. The rights are asked again when the file is fetched.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view",
+                    "workforce.view_costs",
+                    "reports.export"
+                ],
+                "description": "Requires: workforce.view, workforce.view_costs, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-guardrail": "export.produce",
+                "x-rate-limit": "api, exports",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/workforce/offices/{office}/costs/load": {
             "get": {
                 "operationId": "workforceOfficesCostsLoad",
@@ -113759,7 +113829,7 @@
         "/api/v1/workforce/offices/{office}/governance/employees/{deployment}/grants": {
             "post": {
                 "operationId": "workforceOfficesGovernanceGrantsStore",
-                "summary": "Asks for permissions or acts for an employee until a day, or for one piece of work. Somebody else who holds them gives them.",
+                "summary": "Asks for permissions or acts for an employee until a day, or for one piece of work. With `fields` it opens only these kinds of data, and what is left out of a result is said. Somebody else who holds them gives them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -113983,7 +114053,7 @@
         "/api/v1/workforce/offices/{office}/governance/policies": {
             "post": {
                 "operationId": "workforceOfficesGovernancePoliciesStore",
-                "summary": "Sets a rule for a department, an act or a class of data: `forbid` or `approve`. The one before it for the same ends with it. A rule only narrows.",
+                "summary": "Sets a rule for a department, a brand, an activity, an act or a class of data: `forbid` or `approve`. The one before it for the same ends with it. A rule only narrows.",
                 "tags": [
                     "Analytics"
                 ],
@@ -119363,7 +119433,7 @@
         "/api/v1/workforce/offices/{office}/performance": {
             "get": {
                 "operationId": "workforceOfficesPerformanceIndex",
-                "summary": "Every AI employee of the office with the measures of its role and what lies on its table. They are not ranked, and people are not measured.",
+                "summary": "Every AI employee of the office with the measures of its role and what lies on its table. They are not ranked, and people are not measured. `left_out` counts the work its reader may not open, which is in no measure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -119421,7 +119491,7 @@
         "/api/v1/workforce/offices/{office}/performance/{deployment}": {
             "get": {
                 "operationId": "workforceOfficesPerformanceShow",
-                "summary": "The measures of one AI employee with numerator, denominator, sample, target and state, for days or a version, the months that are over, and side by side with another on the work both did.",
+                "summary": "The measures of one AI employee with numerator, denominator, sample, target and state, for days or a version, the months that are over, and side by side with another on the work both did. Work its reader may not open is in no measure: `left_out` counts it, and `months_left_out` names the months that hold some.",
                 "tags": [
                     "Analytics"
                 ],

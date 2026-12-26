@@ -33,9 +33,6 @@ final readonly class OfficesInReach
 
     public const OFF = WorkforceSwitch::OFF;
 
-    /** What the office of a group asks for besides, of each of its companies. */
-    private const OF_A_GROUP = [Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED];
-
     /** What says of a person whether they reach an office: a list of people brings it along in one go. @var list<string> */
     public const BY_PERSON = ['role.permissions', 'permissionOverrides', 'companyAccess'];
 
@@ -83,27 +80,36 @@ final readonly class OfficesInReach
             return [];
         }
 
-        return self::rows()->orderBy('id')->get()
-            ->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office)])
+        $offices = self::rows()->orderBy('id')->get();
+        // One question for all of them: this is asked with every list of tasks, however many offices there are.
+        $whole = CompanyAuthority::withAllTheirBooks($reader, $offices->flatMap(static fn (WorkforceOffice $office): array => $office->companyIds())->unique()->values()->all());
+
+        return $offices->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office, $whole)])
             ->reject(static fn (array $one): bool => $one[1] === self::NOT_THERE)->values()->all();
+    }
+
+    /** What an office asks of whoever reads it, for every company in it. @return list<string> */
+    public static function asks(WorkforceOffice $office): array
+    {
+        return $office->isOfAGroup() ? [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED] : [Permissions::WORKFORCE_VIEW];
     }
 
     /** Which permission of the door they lack for it, or null where they hold them all. */
     public static function lacks(User $reader, WorkforceOffice $office): ?string
     {
-        if (! self::holdsFor($reader, Permissions::WORKFORCE_VIEW, $office)) {
-            return Permissions::WORKFORCE_VIEW;
-        }
-
-        $lacks = static fn (): ?string => array_find(self::OF_A_GROUP, static fn (string $one): bool => ! self::holdsFor($reader, $one, $office));
-
         // The two doors of a group are asked of people. The terms of an employee hold what it does and not where its place
         // is, so in its own office a person stands as they stand, and in any other they are asked under its ceiling.
-        return match (true) {
-            ! $office->isOfAGroup() => null,
-            app(OfficeContext::class)->office()?->is($office) === true => app(AuthorityCeiling::class)->ofTheirOwn(static fn (): bool => $lacks() === null) ? null : Permissions::WORKFORCE_VIEW_GROUP,
-            default => $lacks(),
-        };
+        $itsOwn = app(OfficeContext::class)->office()?->is($office) === true;
+
+        foreach (self::asks($office) as $permission) {
+            $holds = static fn (): bool => self::holdsFor($reader, $permission, $office);
+
+            if (! ($itsOwn && $permission !== Permissions::WORKFORCE_VIEW ? app(AuthorityCeiling::class)->ofTheirOwn($holds) : $holds())) {
+                return $permission;
+            }
+        }
+
+        return null;
     }
 
     /** Whether somebody holds a permission for every company of an office. */
@@ -135,13 +141,18 @@ final readonly class OfficesInReach
         return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person->loadMissing(self::BY_PERSON), $office), [null, self::OFF], true));
     }
 
-    /** One question has many parts that ask who was given what. It is read once for them all, and anew for the next question. */
-    private static function whyNotThis(User $reader, WorkforceOffice $office): ?string
+    /**
+     * One question has many parts that ask who was given what. It is read once for them all, and anew for the next question.
+     *
+     * @param  list<int>|null  $whole  the companies whose books are open to them in whole, where that was asked for many offices at once
+     */
+    private static function whyNotThis(User $reader, WorkforceOffice $office, ?array $whole = null): ?string
     {
-        return ReadOnce::during(static fn (): ?string => self::partsOfWhyNot($reader, $office));
+        return ReadOnce::during(static fn (): ?string => self::partsOfWhyNot($reader, $office, $whole));
     }
 
-    private static function partsOfWhyNot(User $reader, WorkforceOffice $office): ?string
+    /** @param  list<int>|null  $whole */
+    private static function partsOfWhyNot(User $reader, WorkforceOffice $office, ?array $whole): ?string
     {
         $companies = $office->companyIds();
 
@@ -153,7 +164,7 @@ final readonly class OfficesInReach
 
         return match (true) {
             self::lacks($reader, $office) !== null => self::NOT_PERMITTED,
-            array_diff($companies, CompanyAuthority::withAllTheirBooks($reader, $companies)) !== [] => self::PART_OF_THE_BOOKS,
+            array_diff($companies, $whole ?? CompanyAuthority::withAllTheirBooks($reader, $companies)) !== [] => self::PART_OF_THE_BOOKS,
             ! app(WorkforceSwitch::class)->isOnFor($office) => self::OFF,
             default => null,
         };

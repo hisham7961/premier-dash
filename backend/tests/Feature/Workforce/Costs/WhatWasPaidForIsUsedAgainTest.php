@@ -12,6 +12,7 @@ use App\Domain\Workforce\Contracts\Pulse;
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
+use App\Domain\Workforce\Costs\Savings;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillCall;
@@ -23,6 +24,7 @@ use App\Models\AiSpend;
 use App\Models\User;
 use App\Models\WorkforceKeptResult;
 use App\Models\WorkforceOffice;
+use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -146,6 +148,28 @@ final class WhatWasPaidForIsUsedAgainTest extends TestCase
         $this->travel(13)->hours();
         $this->ask($layla, ['year' => 2026]);
         self::assertSame(4, $this->desk->used);
+    }
+
+    #[Test]
+    public function every_use_stands_with_its_day_and_with_what_the_result_had_cost_and_an_unknown_cost_is_said_to_be_one(): void
+    {
+        $this->travelTo('2027-03-31 08:00:00');
+        $layla = $this->employeeFor($this->oursOffice, $this->employ($this->oursOffice));
+        $this->ask($layla);
+        $this->ask($layla);
+        // Another day is another question: it is paid for anew, and used again on its own day.
+        $this->travelTo('2027-03-31 22:30:00');
+        $this->ask($layla);
+        $this->ask($layla);
+        $says = fn (string $month): array => $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(Savings::class)->of($this->oursOffice, [$from = CarbonImmutable::parse($month, 'Asia/Kuwait'), $from->addMonth()]));
+
+        // By the clock of the office the last one is of April.
+        self::assertSame([1, ['currency' => 'USD', 'charged' => '0.010000', 'estimated' => '0.000000', 'of_uses' => 1, 'not_known' => 0]], array_values(array_intersect_key($says('2027-03-01'), ['results_used_again' => 1, 'not_paid_again' => 1])));
+        self::assertSame(1, $says('2027-04-01')['results_used_again']);
+
+        $this->pastTheDoors(static fn () => WorkforceKeptResult::query()->update(['charged_usd' => null, 'estimated_usd' => null]));
+        $this->ask($layla);
+        self::assertSame(['currency' => 'USD', 'charged' => '0.010000', 'estimated' => '0.000000', 'of_uses' => 1, 'not_known' => 1], $says('2027-04-01')['not_paid_again']);
     }
 
     #[Test]

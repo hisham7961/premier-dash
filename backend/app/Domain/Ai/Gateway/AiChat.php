@@ -131,7 +131,8 @@ final class AiChat implements ChatClient
         $usage = is_array($body['usage'] ?? null) ? $body['usage'] : [];
 
         return new AiAnswer(
-            content: is_string($message['content'] ?? null) ? $message['content'] : '',
+            // The one sign no text in the database can hold means nothing in an answer.
+            content: is_string($message['content'] ?? null) ? str_replace("\0", '', $message['content']) : '',
             // The gateway normalises every provider's reason into nine values and logs a
             // warning for anything else. A tenth value means the contract moved, so it is
             // recorded rather than swallowed.

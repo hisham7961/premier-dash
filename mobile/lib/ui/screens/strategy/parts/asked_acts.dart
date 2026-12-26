@@ -80,12 +80,57 @@ Json newlyTyped(Json answers, Json held) => {
     if ('${value ?? ''}' != '${held[key] ?? ''}') key: value,
 };
 
+/// The questions of the act called [name] on a sheet over [page], and what [send] did with the answers, or null
+/// where the sheet was put away. A record that changed meanwhile puts it away as [askedOver] says; with [goesOn]
+/// it stays open.
+Future<T?> askedIn<T>(
+  BuildContext page,
+  String name, {
+  required String title,
+  required String action,
+  String? body,
+  bool danger = false,
+  List<Widget> head = const [],
+  Json held = const {},
+  bool goesOn = false,
+  Map<String, String>? boxes,
+  required List<FormAsk> Function(Json answers) asks,
+  required Future<Object?> Function(Json answers) send,
+}) => askedOver<T>(
+  page,
+  name,
+  (typed) => FormSheet(
+    title: title,
+    body: body,
+    action: action,
+    danger: danger,
+    head: head,
+    held: {...held, ...typed},
+    asks: asks,
+    boxes: boxes,
+    send: (answers) async {
+      Object? done;
+      await doneOrReadAgain(page, () async {
+        try {
+          done = await send(answers);
+        } on ApiException catch (cause) {
+          if (goesOn || cause.status != 409) rethrow;
+          done = PutAway(cause, newlyTyped(answers, held));
+        }
+      });
+
+      return done;
+    },
+  ),
+);
+
 /// An act that asks something first. [asks] is worked out when it is opened, since whom it can be given
 /// to is asked of the server then. [after] takes the reader on once it was done and said.
 ///
 /// [about] tells the record from its neighbours where the same act stands beside each of them and [title] does
 /// not name it. With [goesOn] the sheet stays open over a record that changed: only for words that hold however
-/// it stands by now, sent with what is seen of it at that moment.
+/// it stands by now, sent with what is seen of it at that moment. [boxes] says which question each problem of a
+/// refusal is about.
 PageAct askAct(
   String label, {
   String? title,
@@ -96,6 +141,7 @@ PageAct askAct(
   Json held = const {},
   Object? about,
   bool goesOn = false,
+  Map<String, String>? boxes,
   required Future<List<FormAsk> Function(Json answers)> Function() asks,
   required Future<void> Function(Json answers) send,
   required String done,
@@ -103,31 +149,23 @@ PageAct askAct(
 }) => PageAct.asking(label, (page) async {
   final questions = await asks();
   if (!page.mounted) return;
-  final sent = await askedOver<bool>(
+  final sent = await askedIn<bool>(
     page,
     [label, title, about].join('\n'),
-    (typed) => FormSheet(
-      title: title ?? label,
-      body: body,
-      action: action ?? label,
-      danger: danger,
-      head: head,
-      held: {...held, ...typed},
-      asks: questions,
-      send: (answers) async {
-        PutAway? away;
-        await doneOrReadAgain(page, () async {
-          try {
-            await send(answers);
-          } on ApiException catch (cause) {
-            if (goesOn || cause.status != 409) rethrow;
-            away = PutAway(cause, newlyTyped(answers, held));
-          }
-        });
+    title: title ?? label,
+    body: body,
+    action: action ?? label,
+    danger: danger,
+    head: head,
+    held: held,
+    goesOn: goesOn,
+    boxes: boxes,
+    asks: questions,
+    send: (answers) async {
+      await send(answers);
 
-        return away ?? true;
-      },
-    ),
+      return true;
+    },
   );
   if (sent != true) return;
   if (page.mounted) await settledOn(page, done);

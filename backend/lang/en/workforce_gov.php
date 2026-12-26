@@ -32,6 +32,9 @@ return [
         'act_not_known' => 'This is not something an employee can do.',
         'never_done_here' => 'No employee ever does this, so there is nothing to forbid or to approve.',
         'money_is_only_forbidden' => 'Money can be forbidden here. How much is spent is set with a budget.',
+        'field_not_known' => 'There is no such kind of data.',
+        'brand_is_not_here' => 'There is no such brand in this office.',
+        'activity_not_known' => 'There is no such activity.',
         'department_is_not_here' => 'There is no such department in this office.',
         'policy_has_ended' => 'This rule has ended already.',
 
@@ -108,6 +111,7 @@ return [
         'run' => 'A piece of work with its parts', 'budget' => 'What costs money',
     ],
     'kinds' => ['pause' => 'Pause', 'stop' => 'Emergency stop'],
+    'fields' => ['money' => 'Amounts of money', 'numbers' => 'Quantities and shares', 'days' => 'Dates', 'names' => 'Names and descriptions'],
     'rules' => ['forbid' => 'Forbidden', 'approve' => 'Only with an approval'],
     'grants' => [
         'asked' => 'Waits for an answer', 'in_force' => 'In force', 'refused' => 'Refused', 'withdrawn' => 'Withdrawn', 'taken_back' => 'Taken back', 'ran_out' => 'Ran out',

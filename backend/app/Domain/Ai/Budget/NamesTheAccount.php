@@ -12,4 +12,12 @@ namespace App\Domain\Ai\Budget;
 interface NamesTheAccount
 {
     public function now(): ?ChargedTo;
+
+    /**
+     * The models whoever is at work may be answered by, by their names at the gateway. Null: nobody narrowed it.
+     * None at all is an empty list, and then no model is asked.
+     *
+     * @return list<string>|null
+     */
+    public function models(): ?array;
 }

@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../data/workforce/academy_repository.dart';
 import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -15,6 +16,7 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show shareDownload;
 import '../../strategy/parts/record.dart' show RecordSection;
 import '../../strategy/parts/words.dart' show countOf;
+import '../academy/give_remark.dart';
 import '../closed_office.dart' show listOfActs;
 import '../memory/memory_words.dart' show anywhere;
 import '../parts/asking.dart';
@@ -67,7 +69,7 @@ class _ResultScreenState extends State<ResultScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 14,
-              children: _parts(context, work, result),
+              children: _parts(context, work, AcademyRepository(office.desk), result),
             ),
           ),
         ),
@@ -75,7 +77,12 @@ class _ResultScreenState extends State<ResultScreen> {
     },
   );
 
-  List<Widget> _parts(BuildContext context, OrdersRepository work, Json result) {
+  List<Widget> _parts(
+    BuildContext context,
+    OrdersRepository work,
+    AcademyRepository academy,
+    Json result,
+  ) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => workSay(strings, 'result.$key', args);
     VoidCallback? tap(String? link) =>
@@ -101,6 +108,7 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       ),
       SectionCard(child: ResultInWhole(result, tap: tap)),
+      GiveRemark(academy, order: idOf(result['order_id']), result: widget.result),
       WorkQuality(
         work,
         order: idOf(result['order_id']),
@@ -110,6 +118,11 @@ class _ResultScreenState extends State<ResultScreen> {
       ),
       if (tap(result['to_order'] as String?) case final open?) LinkLine(t('toWork'), open),
       if (tap(result['to_review'] as String?) case final open?) LinkLine(t('review'), open),
+      // Writing one asks for the right to keep knowledge, and not only for the page of lessons.
+      if (widget.auth.user?.can('workforce.knowledge') ?? false)
+        if (tap('/workforce/lessons?result=${widget.result}&of=${result['order_id']}')
+            case final open?)
+          LinkLine(strings('workforce.academy.lessons.fromResult'), open),
     ];
   }
 

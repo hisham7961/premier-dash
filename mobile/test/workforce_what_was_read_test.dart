@@ -193,7 +193,11 @@ void main() {
     Future<LegalScreen> open(WidgetTester tester, Map<String, Object> answers) => openWorkforce(
       tester,
       page: (auth, filters) => EmployeeScreen(id: 12, auth: auth, filters: filters),
-      pages: everyPage,
+      // Writing to it and its appearance have pages of their own, and this reader opens neither: what may be
+      // done about the record is all there is.
+      pages: {...everyPage}
+        ..remove('workforce.messages')
+        ..remove('workforce.employee.look'),
       size: _tall,
       answers: {...kept('people'), ...answers},
       otherwise: const {'data': <String, Object>{}},

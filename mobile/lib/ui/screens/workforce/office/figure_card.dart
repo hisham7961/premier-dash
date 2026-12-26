@@ -438,7 +438,7 @@ class _Step extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
-          Icon(_icons[step['state']] ?? Icons.question_mark_rounded, size: 18),
+          UprightIcon(_icons[step['state']] ?? Icons.question_mark_rounded, size: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

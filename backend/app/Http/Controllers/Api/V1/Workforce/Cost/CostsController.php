@@ -6,13 +6,16 @@ namespace App\Http\Controllers\Api\V1\Workforce\Cost;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Workforce\Costs\CostFile;
 use App\Domain\Workforce\Costs\Division;
 use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Workforce\Cost\CostFileRequest;
 use App\Http\Requests\Workforce\Cost\CostsOfAMonthRequest;
 use App\Http\Requests\Workforce\Cost\DivideCostsRequest;
 use App\Http\Requests\Workforce\Cost\ListCostEntriesRequest;
 use App\Http\Requests\Workforce\Cost\RecordBillRequest;
+use App\Http\Support\FileOfAnOffice;
 use App\Http\Support\Refusal;
 use App\Http\Support\WorkforceCostView;
 use App\Models\AiSpend;
@@ -42,6 +45,15 @@ final class CostsController extends Controller
     }
 
     /** One order, employee, department, project or run, for the page it has. */
+    /** The month as it is told on the page, as a file: the whole, its parts in the way that is asked, and what each company of a group bears. */
+    public function file(CostFileRequest $request, WorkforceOffice $office, CostFile $costs, FileOfAnOffice $file): JsonResponse
+    {
+        [$format, $by, $between] = [$request->validated('format'), $request->validated('by') ?? 'department', $this->view->month($office, $request->validated('month'))];
+
+        return $file->make($request->user(), $office, CostFile::VIEW, $format, $between[0]->toDateString(), $between[1]->subDay()->toDateString(), ['by' => $by, 'relies_on' => $costs->needs($office, $by, $between)],
+            static fn (string $locale): array => $costs->build($office, $by, $between, $locale, $format));
+    }
+
     public function part(WorkforceOffice $office, string $what, int $number): JsonResponse
     {
         $isThere = match ($what) {

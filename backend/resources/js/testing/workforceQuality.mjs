@@ -111,7 +111,7 @@ const LOAD = { open: 4, late: 1, in_review: 2, stuck: 0 };
 
 /** `GET performance` */
 export const performance = (over = {}) => ({ data: { from: '2026-09-24', until: '2026-12-22', staff: [
-    { who: { ...NOUR, department: 'Finance', department_ar: 'المالية' }, version: 3, measures: measures(), load: LOAD, cost: null },
+    { who: { ...NOUR, department: 'Finance', department_ar: 'المالية' }, version: 3, measures: measures(), left_out: 2, load: LOAD, cost: null },
     { who: { ...SALEM, department: 'Finance', department_ar: 'المالية' }, version: 1, measures: [measure('accuracy', null, null, null, { state: 'unavailable', why: w('no_results_yet', 'No results in these days.', 'لا نتائج في هذه الأيام.') })], load: { open: 0, late: 0, in_review: 0, stuck: 0 }, cost: null },
     { who: { ...AUDITOR, department: 'Audit', department_ar: 'التدقيق' }, version: 1, measures: measures().slice(1, 4), load: { ...LOAD, late: 0 }, cost: null },
 ], may: [], ...over } });
@@ -119,11 +119,11 @@ export const performance = (over = {}) => ({ data: { from: '2026-09-24', until: 
 const month = (from, until, version, share, numerator, method = 2) => ({ from, until, version, method_version: method, measures: [share === null ? measure('accuracy', null, numerator, null, { state: 'unavailable', why: w('no_results_yet', 'No results in these days.', 'لا نتائج في هذه الأيام.') }) : measure('accuracy', share, numerator, 80), measure('rework', null, 1, 6, { state: 'pending', why: FEW })] });
 /** `GET performance/{deployment}` */
 export const oneOf = (over = {}) => ({ data: {
-    who: { ...NOUR, department: 'Finance', department_ar: 'المالية' }, from: '2026-09-24', until: '2026-12-22', version: null, measures: measures(), results: 84, median_seconds: 95, load: LOAD,
+    who: { ...NOUR, department: 'Finance', department_ar: 'المالية' }, from: '2026-09-24', until: '2026-12-22', version: null, measures: measures(), results: 84, left_out: 2, median_seconds: 95, load: LOAD,
     cost: { runs: 91, unknown: 2, results: 84, spent: [{ currency: 'USD', amount: '6.720000', per_result: null }, { currency: 'EUR', amount: '0.050000', per_result: null }] },
     versions: [{ id: 73, number: 3, state: 'approved', results: 52 }, { id: 72, number: 2, state: 'replaced', results: 32 }], models: [{ model: 'example-large', results: 60 }],
     months: [month('2026-07-01', '2026-07-31', 1, '91.2', 73, 1), month('2026-08-01', '2026-08-31', 2, '93.7', 75), month('2026-09-01', '2026-09-30', 2, null, null), month('2026-10-01', '2026-10-31', 3, '97.5', 78), month('2026-11-01', '2026-11-30', 3, '98.7', 79)],
-    findings: [sentBack(39)], others: [SALEM], beside: null, may: ['view_costs'], ...over,
+    months_left_out: ['2026-06-01'], findings: [sentBack(39)], others: [SALEM], beside: null, may: ['view_costs'], ...over,
 } });
 export const beside = (comparable = true) => (comparable
     ? { who: SALEM, version_id: null, comparable, why: null, works: ['sales', 'stock'], this: measures(), other: [measure('accuracy', '99.2', 124, 125)] }

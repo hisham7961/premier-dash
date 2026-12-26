@@ -30,6 +30,7 @@ return [
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'strategy.view', 'strategy.use_ai', 'reports.export', 'sales.view', 'strategy.view_finance'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'routine',
     ],
     'reporting_accountant' => [
+        'version' => 2,
         'title' => ['Reporting and Closing Accountant', 'محاسب التقارير والإقفال'], 'name' => ['Bilal', 'بلال'], 'look' => 'm04',
         'about' => ['Prepares what a period needs before it is closed, and says what is still open.', 'يُعدّ ما تحتاجه الفترة قبل إقفالها ويبيّن ما بقي مفتوحاً.'],
         'duties' => [
@@ -42,6 +43,7 @@ return [
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'finance.view_reconciliations', 'reports.view', 'admin.view_sync_health', 'reports.export', 'legal.view', 'tax.view_exposure', 'strategy.view_finance'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'sensitive',
     ],
     'expense_controller' => [
+        'version' => 2,
         'title' => ['Expense Controller', 'مراقب المصاريف'], 'name' => ['Tariq', 'طارق'], 'look' => 'm06',
         'about' => ['Watches what is spent, on what, and where it leaves the usual.', 'يراقب ما يُنفق وأوجه الإنفاق وما يخرج عن المعتاد.'],
         'duties' => [
@@ -78,6 +80,7 @@ return [
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_receivables', 'sales.view_customers', 'reports.view', 'sales.view', 'reports.export', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.view_finance'], 'needs' => ['books', 'customers'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'profitability_analyst' => [
+        'version' => 2,
         'title' => ['Profitability Analyst', 'محلل الربحية'], 'her' => 'محللة الربحية', 'name' => ['Dana', 'دانة'], 'look' => 'w04',
         'about' => ['Says what is earned on a product, a customer and a channel, as far as the costs are known.', 'تبيّن الربح لكل منتج وعميل وقناة بقدر ما تُعرف التكاليف.'],
         'duties' => [

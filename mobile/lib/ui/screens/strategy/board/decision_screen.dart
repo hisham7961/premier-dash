@@ -183,6 +183,9 @@ class _DecisionScreenState extends State<DecisionScreen> {
         none: word('noLessons'),
         foot: prepares && isOver ? _act(writeLesson(desk, words, one)) : null,
       ),
+      if (isOver && desk.can('workforce.knowledge'))
+        if (desk.tap(context, '/workforce/lessons?decision=${one['id']}') case final open?)
+          LinkLine(words.strings('workforce.academy.lessons.fromDecision'), open),
     ];
   }
 

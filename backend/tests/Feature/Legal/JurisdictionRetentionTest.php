@@ -42,20 +42,24 @@ final class JurisdictionRetentionTest extends TestCase
      */
     private function foreignKeys(): array
     {
+        // Out of the catalogue itself: the views of the standard over it take minutes once there are some hundred tables.
         return DB::select(<<<'SQL'
-            select tc.table_name   as child,
-                   kcu.column_name as column,
-                   ccu.table_name  as parent,
-                   rc.delete_rule  as delete_rule
-            from information_schema.table_constraints tc
-            join information_schema.key_column_usage kcu
-              on kcu.constraint_name = tc.constraint_name and kcu.constraint_schema = tc.constraint_schema
-            join information_schema.constraint_column_usage ccu
-              on ccu.constraint_name = tc.constraint_name and ccu.constraint_schema = tc.constraint_schema
-            join information_schema.referential_constraints rc
-              on rc.constraint_name = tc.constraint_name and rc.constraint_schema = tc.constraint_schema
-            where tc.constraint_type = 'FOREIGN KEY'
-              and tc.table_schema = 'public'
+            select child.relname  as child,
+                   a.attname      as column,
+                   parent.relname as parent,
+                   case c.confdeltype
+                     when 'a' then 'NO ACTION'
+                     when 'r' then 'RESTRICT'
+                     when 'c' then 'CASCADE'
+                     when 'n' then 'SET NULL'
+                     when 'd' then 'SET DEFAULT'
+                   end            as delete_rule
+            from pg_constraint c
+            join pg_class child on child.oid = c.conrelid
+            join pg_class parent on parent.oid = c.confrelid
+            join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
+            where c.contype = 'f'
+              and c.connamespace = 'public'::regnamespace
         SQL);
     }
 

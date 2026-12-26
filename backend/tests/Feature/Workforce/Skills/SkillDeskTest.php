@@ -185,6 +185,11 @@ final class SkillDeskTest extends TestCase
             {
                 return $act === SkillDeskTest::$lentFor ? [P::REPORTS_VIEW] : [];
             }
+
+            public function fields(ActingFor $acting, ?string $act = null): array
+            {
+                return array_fill_keys($this->besideTheCeiling($acting, $act), null);
+            }
         });
         $one = $this->employeeWith($this->oursOffice, ['financial_analysis'], [P::FINANCE_VIEW]);
         $tables = fn (string $act): int => count([self::$lentFor = $act, $this->useAs($one, $this->oursOffice, 'financial_analysis', self::MAY)->tables][1]);

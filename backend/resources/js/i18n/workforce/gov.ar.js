@@ -31,7 +31,7 @@ export default {
         title: 'ما يستند إليه', test: 'اختبار هذا الإصدار', untested: 'لم يُختبر بعد', passed: 'اجتاز', failed: 'لم يجتز', testedAt: 'تاريخ الاختبار', covers: 'المهارات التي اجتازت',
         risk: 'المخاطرة', sources: 'ما يجوز له قراءته', limits: 'الحدود', atMost: 'أقصى ما قد يكلّفه', missing: 'ما زال ناقصاً', moved: 'تغيّر العمل منذ تقديم هذا الطلب، ولن يسري اعتماده.',
         grant: 'الغرض والسبب مذكوران أعلاه بكلمات مقدّم الطلب.', grantItself: 'طلب الموظف هذا بنفسه أثناء عمله. والغرض والسبب مذكوران أعلاه بكلماته.',
-        toWork: 'فتح المهمة بمصادرها ونتائجها', toEmployee: 'فتح صفحة الموظف',
+        toProject: 'افتح المشروع', givenTo: 'إلى من تُسند أجزاؤه', cameFrom: 'ممّن جاء كل جزء', nobody: 'لا أحد بعد', toWork: 'فتح المهمة بمصادرها ونتائجها', toEmployee: 'فتح صفحة الموظف',
     },
     changes: {
         title: 'ما يتغيّر عن الإصدار {n}', first: 'الإصدار الأول', firstNote: 'لا إصدار سارياً بعد. وكل ما سبق جديد.', nothing: 'لا يتغيّر شيء مما يحكم عمل الموظف، بل تعليماته أو مهامه.',
@@ -53,19 +53,19 @@ export default {
         never: 'ما لا يفعله أي موظف ذكاء اصطناعي', neverNote: 'لا بمستوى ولا بصلاحية ولا باعتماد ولا بتعليمات. يفعله شخص خارج هذا المركز.',
     },
     policy: {
-        nobody: 'لم يُسمَّ أحد', department: 'القسم: {name}', everywhere: 'المكتب كله', data: 'البيانات: {data}', setBy: 'وضعها {name} في {day}', endedBy: 'أنهاها {name} في {day}', end: 'إنهاء',
+        nobody: 'لم يُسمَّ أحد', department: 'القسم: {name}', everywhere: 'المكتب كله', data: 'البيانات: {data}', brand: 'العلامة التجارية: {name}', aBrand: 'علامة تجارية غير متاحة لك', activity: 'النشاط: {name}', setBy: 'وضعها {name} في {day}', endedBy: 'أنهاها {name} في {day}', end: 'إنهاء',
     },
     grant: {
-        platform: 'المنصة', acts: 'فقط من أجل: {acts}', anyAct: 'لكل ما يتيحه مستواه', until: 'حتى {when}', wasUntil: 'كانت ستسري حتى {when}', askedBy: 'طلبها {name} في {when}', askedItself: 'طلبها الموظف بنفسه لصالح {name} في {when}',
+        platform: 'المنصة', acts: 'فقط من أجل: {acts}', fields: 'هذه البيانات فقط: {fields}', anyAct: 'لكل ما يتيحه مستواه', until: 'حتى {when}', wasUntil: 'كانت ستسري حتى {when}', askedBy: 'طلبها {name} في {when}', askedItself: 'طلبها الموظف بنفسه لصالح {name} في {when}',
         givenBy: 'منحها {name} في {when}', endedBy: 'أنهاها {name} في {when}', toWork: 'فتح المهمة', toApproval: 'فتح الطلب', withdraw: 'سحب الطلب', takeBack: 'سحب الصلاحيات',
     },
     acts: {
         because: 'السبب', kept: 'يُحفظ معها لمن يراجعها لاحقاً.',
-        policyTitle: 'إضافة قاعدة', policyBody: 'تسري من الخطوة التالية لكل موظف. والقاعدة الجديدة لنفس الفعل والقسم والبيانات تُنهي التي قبلها.', policyAct: 'إضافة القاعدة', policySaid: 'القاعدة سارية.',
-        act: 'ما تتناوله', rule: 'ما يسري', department: 'القسم', departmentHint: 'إن تُرك فارغاً شملت المكتب كله.', data: 'البيانات', dataHint: 'إن تُرك فارغاً شملت كل فئات البيانات. وتشمل الفئة ما فوقها، ويسري الحكم أيضاً على ما لا تُعرف فئة بياناته.',
+        policyTitle: 'إضافة قاعدة', policyBody: 'تسري من الخطوة التالية لكل موظف. والقاعدة الجديدة لنفس الفعل والقسم والعلامة والنشاط والبيانات تُنهي التي قبلها.', policyAct: 'إضافة القاعدة', policySaid: 'القاعدة سارية.',
+        act: 'ما تتناوله', rule: 'ما يسري', department: 'القسم', departmentHint: 'إن تُرك فارغاً شملت المكتب كله.', brand: 'العلامة التجارية', brandHint: 'تسري على العمل الذي يذكر هذه العلامة وعلى من يعمل لها وحدها من الموظفين. وإن تُركت فارغة شملت كل العلامات.', activity: 'النشاط', activityHint: 'تسري على العمل الذي يذكر هذا النشاط وعلى من يعمل فيه وحده من الموظفين. وإن تُرك فارغاً شمل كل الأنشطة.', data: 'البيانات', dataHint: 'إن تُرك فارغاً شملت كل فئات البيانات. وتشمل الفئة ما فوقها، ويسري الحكم أيضاً على ما لا تُعرف فئة بياناته.',
         endTitle: 'هل تنهي القاعدة بشأن {act}؟', endBody: 'يجوز للموظفين فعله من جديد بقدر ما يتيحه مستواهم وشروط عملهم.', end: 'إنهاء القاعدة', ended: 'انتهت القاعدة.',
         grantTitle: 'طلب صلاحيات لموظف', grantBody: 'يبتّ فيه شخص آخر يملكها كلها. ولا يحصل الموظف أبداً على أكثر مما لمن يعمل لصالحه.', grantAct: 'إرسال الطلب', grantSaid: 'الطلب بانتظار الاعتماد.',
-        employee: 'الموظف', order: 'لمهمة واحدة', orderHint: 'إن تُرك فارغاً شمل كل عمله.', permissions: 'الصلاحيات', onlyFor: 'لهذه الأفعال فقط', onlyForHint: 'إن تُرك فارغاً شمل كل ما يتيحه مستواه.', days: 'عدد الأيام', daysHint: '{n} على الأكثر.', purpose: 'الغرض',
+        employee: 'الموظف', order: 'لمهمة واحدة', orderHint: 'إن تُرك فارغاً شمل كل عمله.', permissions: 'الصلاحيات', onlyFor: 'لهذه الأفعال فقط', onlyForHint: 'إن تُرك فارغاً شمل كل ما يتيحه مستواه.', fields: 'هذه البيانات فقط', fieldsHint: 'إن تُرك فارغاً شمل كل ما تفتحه الصلاحية. وتحذف الإجابة ما عداها وتذكر ذلك.', days: 'عدد الأيام', daysHint: '{n} على الأكثر.', purpose: 'الغرض',
         withdrawTitle: 'هل تسحب هذا الطلب؟', withdrawBody: 'لن يبتّ فيه أحد بعد ذلك.', withdraw: 'سحب الطلب', withdrawn: 'سُحب الطلب.',
         takeBackTitle: 'هل تسحب صلاحيات {name}؟', takeBackBody: 'تنتهي مع خطوته التالية، ويتوقف عندها العمل الذي يحتاجها.', takeBack: 'سحب الصلاحيات', takenBack: 'سُحبت الصلاحيات.',
     },
@@ -100,8 +100,9 @@ export default {
         kinds: {
             WorkforceOffice: 'مكتب', WorkforceDeployment: 'موظف', WorkforceDeploymentVersion: 'إصدار موظف', WorkforceEmployee: 'موظف', WorkforceDepartment: 'قسم', WorkforcePerson: 'زميل', WorkforcePolicy: 'قاعدة',
             WorkforceGrant: 'صلاحيات لمدة', WorkforceHold: 'إيقاف', WorkforceOrder: 'مهمة', WorkforceBudget: 'ميزانية', WorkforceDeliverable: 'نتيجة', WorkforceKnowledge: 'معرفة', WorkforceLayout: 'مخطط الغرف', WorkforceRoomSet: 'مجموعة غرف',
+            WorkforceProject: 'مشروع', WorkforceRun: 'تشغيل', WorkforceReview: 'مراجعة', WorkforceQualityRule: 'قواعد الجودة', WorkforceTemplate: 'قالب موظف', WorkforceStaffingProposal: 'اقتراح توظيف', WorkforceApprover: 'معتمِد الموظفين', WorkforceSavedView: 'عرض محفوظ', WorkforceKnowledgeTerm: 'ما يحتفظ به المكتب', AiSpend: 'طلب مدفوع',
             WorkforceSkill: 'مهارة', WorkforceCostShare: 'توزيع التكاليف', WorkforcePreference: 'تفضيل', WorkforcePublicKnowledge: 'معرفة مشتركة',
         },
-        said: { permissions: 'الصلاحيات:', acts: 'الأفعال:', act: 'الفعل:', scope: 'ما أُوقف:', kind: 'كيف:', rule: 'القاعدة:', state: 'الحالة:' },
+        said: { brand: 'العلامة التجارية:', activity: 'النشاط:', fields: 'البيانات:', permissions: 'الصلاحيات:', acts: 'الأفعال:', act: 'الفعل:', scope: 'ما أُوقف:', kind: 'كيف:', rule: 'القاعدة:', state: 'الحالة:' },
     },
 };

@@ -41,7 +41,7 @@ class WorkforceGrant extends Model
     {
         return [
             'office_id' => 'integer', 'deployment_id' => 'integer', 'order_id' => 'integer', 'approval_id' => 'integer', 'asked_by' => 'integer', 'given_by' => 'integer', 'lock_version' => 'integer',
-            'permissions' => 'array', 'acts' => 'array', 'ends_at' => 'immutable_datetime', 'asked_at' => 'immutable_datetime', 'given_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime',
+            'permissions' => 'array', 'acts' => 'array', 'fields' => 'array', 'ends_at' => 'immutable_datetime', 'asked_at' => 'immutable_datetime', 'given_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime',
         ];
     }
 
