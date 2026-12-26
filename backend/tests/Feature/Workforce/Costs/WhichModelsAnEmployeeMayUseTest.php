@@ -112,7 +112,8 @@ final class WhichModelsAnEmployeeMayUseTest extends TestCase
         });
         $this->app->forgetScopedInstances();
         Context::flush();
-        $this->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0, '--memory' => 2048]);
+        // A worker ends itself above its limit of memory, which a long run of tests in one process passes.
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0, '--memory' => PHP_INT_MAX]);
 
         self::assertSame([[(int) $this->other->id, (int) $layla->id]], AiSpend::query()->get()->map(static fn (AiSpend $one): array => [$one->ai_model_id, $one->workforce_deployment_id])->all());
     }
