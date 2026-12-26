@@ -83,6 +83,8 @@ says in `may`; the phone works out no right, no state and no sum.
   moment it came: a page draws `OldNote(answer)` first and offers no act while `LastAnswers.heardAt(answer)` is not null.
 - `needsSomebody` and `howItRuns` (`ops_words.dart`) say which number stands under which question and in which order.
   `CountLine` leads each to `listOfCount('work.stuck')`; a number the server did not give is said to be unknown.
+- `TowersBeside` is the tower of each office of the reader, asked once for all of them of `mine/tower`. What it opens names
+  its office (`?office=…`), and a moment of an office among others is told under an `OfficeTime` of its own.
 - A moment is told by the clock of the office in view: the frame puts `OfficeTime` round every page and `momentOf`,
   `hourOf` and `SinceWhen` read it, in a sheet too. Where the server wrote beside a moment what the clock of its own place
   shows, `momentOf(context, at, there)`, `thereOf(context, there, at)` and `SinceWhen(sinceThere: …)` draw that, for the

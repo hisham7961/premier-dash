@@ -175,9 +175,14 @@ final readonly class MeetingRights
     {
         $here = app(OfficeContext::class)->office();
         $holds = static fn (WorkforceOffice $one): bool => OfficesInReach::holdsFor($reader, $permission, $one);
+        $open = $here !== null ? [] : OfficesInReach::of($reader);
 
-        return $here !== null ? ($holds($here) ? [(int) $here->id] : []) : ReadOnce::of("offices where {$reader->id} holds {$permission}", static fn (): array => WorkforceOffice::query()->whateverTheOffice()->with('members')
-            ->whereKey(OfficesInReach::of($reader))->get()->filter($holds)->map(static fn (WorkforceOffice $one): int => (int) $one->id)->values()->all());
+        if ($here !== null || $open === []) {
+            return $here !== null && $holds($here) ? [(int) $here->id] : [];
+        }
+
+        return ReadOnce::of("offices where {$reader->id} holds {$permission}", static fn (): array => WorkforceOffice::query()->whateverTheOffice()->with('members')
+            ->whereKey($open)->get()->filter($holds)->map(static fn (WorkforceOffice $one): int => (int) $one->id)->values()->all());
     }
 
     /**

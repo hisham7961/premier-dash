@@ -23,6 +23,7 @@ import '../studio/studio_parts.dart' show WhoRow, linesCard, wayTo;
 import '../workforce_page.dart';
 import 'skill_acts.dart';
 import 'skill_parts.dart';
+import '../memory/memory_words.dart' show anywhere;
 
 class SkillScreen extends StatefulWidget {
   const SkillScreen({super.key, required this.auth, required this.filters, required this.skill});
@@ -114,7 +115,11 @@ class _SkillScreenState extends State<SkillScreen> {
       children: [
         if (ownWords(strings, skill, 'purpose') case final purpose?) ProseText(purpose),
         linesCard(word('here.title'), [
-          SkillStands(skill, tap: (key) => _to(context, '/workforce/skills/$key?office=$office')),
+          SkillStands(
+            skill,
+            tap: (key) => _to(context, '/workforce/skills/$key?office=$office'),
+            open: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
+          ),
         ]),
         linesCard(word('terms.title'), [SkillTerms(skill)], subtitle: word('terms.note')),
         RowsCard(

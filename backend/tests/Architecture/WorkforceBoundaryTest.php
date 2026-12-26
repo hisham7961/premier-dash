@@ -48,7 +48,7 @@ final class WorkforceBoundaryTest extends TestCase
     private const ALSO_OF_EVERY_OFFICE = ['workforce_holds' => "((scope)::text = 'everything'::text) = (office_id IS NULL)"];
 
     /** Every module it may ever use. Which of them it does use is the row of `ModuleBoundaryTest`. */
-    private const MAY_USE = ['Access', 'Ai', 'Analytics', 'Approvals', 'Budgeting', 'Business', 'Dashboards', 'Intelligence', 'Legal', 'Money', 'Navigation', 'Notifications', 'Quality', 'Reporting', 'Research', 'Strategy', 'Support', 'Workforce'];
+    private const MAY_USE = ['Access', 'Ai', 'Analytics', 'Approvals', 'Business', 'Intelligence', 'Legal', 'Money', 'Notifications', 'Reporting', 'Research', 'Strategy', 'Support', 'Workforce'];
 
     #[Test]
     public function every_private_row_names_its_office_and_is_found_only_there(): void

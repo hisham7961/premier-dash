@@ -27,7 +27,7 @@ export default {
             queued: 'Waits its turn', running: 'Under way', stopping: 'Stopping', left: 'Not heard of, will be taken up again', completed: 'Ended with a result', in_review: 'Ended, its result waits for a look', needs_answer: 'Ended with a question',
             needs_approval: 'Ended, it needs approval', retry: 'Will be tried again', blocked: 'Blocked', failed: 'Failed', cancelled: 'Cancelled', stopped: 'Stopped', unknown: 'Not known',
         },
-        step: { waiting: 'To come', running: 'Under way', done: 'Done', kept: 'Done before, still right', skipped: 'Left out', asks: 'Asks something', refused: 'Refused', failed: 'Failed', stopped: 'Stopped', unclear: 'A person has to look', unknown: 'Not known' },
+        step: { waiting: 'To come', running: 'Under way', done: 'Done', kept: 'Done before, still right', skipped: 'Left out', asks: 'Asks something', needs_approval: 'Waits for an approval', refused: 'Refused', failed: 'Failed', stopped: 'Stopped', unclear: 'A person has to look', unknown: 'Not known' },
         deployment: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', active: 'Active', limited: 'Active with limits', suspended: 'Suspended', retired: 'Retired', unknown: 'Not known' },
         version: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', refused: 'Refused', replaced: 'Replaced by a later one', unknown: 'Not known' },
         office: { on: 'On', off: 'Off', paused: 'Paused', stopped: 'Stopped', none: 'Not opened', unknown: 'Not known' },
@@ -46,7 +46,7 @@ export default {
         meeting: { asked: 'Asked for', planned: 'Planned', open: 'Running', ended: 'Ended', called_off: 'Called off', declined: 'Not agreed to', unknown: 'Not known' },
         point: { noted: 'Noted', open: 'Open', answered: 'Answered', proposed: 'Proposed', approved: 'Approved', refused: 'Turned down', given: 'Given as work', withdrawn: 'Taken back', unknown: 'Not known' },
         attendance: {
-            invited: 'Invited, did not join', joined: 'In the meeting', left: 'Joined and left', gave: 'Gave its part', works_on_it: 'Works on its part', gave_nothing: 'Ended without a result',
+            invited: 'Invited, did not join', joined: 'In the meeting', left: 'Joined and left', gave: 'Gave its part', works_on_it: 'Works on its part', waits_for_somebody: 'Its work waits for somebody', gave_nothing: 'Ended without a result',
             could_not: 'Could not be asked', not_asked_yet: 'Asked when it begins', unknown: 'Not known',
         },
         verdict: { passed: 'Passed', changes: 'Changes asked for', rejected: 'Rejected', escalated: 'Handed on to somebody else', none: 'Not reviewed yet', unknown: 'Not known' },
@@ -76,7 +76,7 @@ export default {
     events: {
         advised: 'From an advice: {advice}',
         none: 'Nothing has happened here yet.', other: 'Something was recorded', step: 'step {n} of {of}',
-        order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'Work began', run_step: 'A step was done', run_ended: 'Work ended',
+        order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'A run began', run_step: 'A step was done', run_ended: 'The run ended',
         deliverable_made: 'A result was made', check_failed: 'A check was not passed', review_asked: 'A review was asked for', review_given: 'A review was given',
         approval_asked: 'An approval was asked for', approval_given: 'An approval was given', meeting_opened: 'A meeting began', meeting_joined: 'Somebody joined the meeting', meeting_ended: 'The meeting ended',
         message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', deployment_placed: 'The place of the employee changed', deployment_renamed: 'The name or title of the employee changed',
@@ -92,20 +92,21 @@ export default {
     worksOn: { title: 'AI employees on this', inHand: 'In the hands of the AI workforce', openWork: 'Open the work', openResult: 'Open the result' },
     move: {
         title: {
-            place: 'Another place for {name}', promotion: 'Promote {name}', transfer: 'Send {name} to another company', suspended: 'Pause {name}', retired: 'Retire {name}',
+            place: 'Another place for {name}', promotion: 'Promote {name}', transfer: 'End the work of {name} here and move it to another company', suspended: 'Pause {name}', retired: 'Retire {name}',
             back: 'Bring {name} back to work', draft: 'Bring {name} back as a draft', other: 'Move {name} on',
         },
         body: {
             place: 'Department, manager, reviewer and whoever answers for it. What stays as it is keeps its place.',
             promotion: 'Title and lead hold at once. Another level is written as a draft of new terms, and holds once it was tested and approved.',
-            transfer: 'It retires here and begins there as a draft with terms of its own. What it learned here stays here.',
+            transfer: 'Its work in this office ends, and it begins there as a draft with terms of its own. What it learned here stays here.',
             suspended: 'It takes nothing on until somebody brings it back. Its work stays with it.',
             retired: 'It works here no more. Its history, its work and its results stay.',
             back: 'It goes on with the terms it had.',
             draft: 'It is tested and approved again before it works.',
             other: 'Its standing changes as shown below.',
         },
-        act: { place: 'Move', promotion: 'Promote', transfer: 'Send', suspended: 'Pause', retired: 'Retire', back: 'Bring back', draft: 'Bring back', other: 'Move on' },
+        or: { transfer: 'If it is to work in both companies, do not move it: a shared employee works in both, with a memory and permissions of its own in each.', transferWay: 'Take in a shared employee like it' },
+        act: { place: 'Move', promotion: 'Promote', transfer: 'End here and move', suspended: 'Pause', retired: 'Retire', back: 'Bring back', draft: 'Bring back', other: 'Move on' },
         field: {
             department_id: 'Department', manager: 'Manager', reviewer: 'Reviewer', responsible: 'Person who answers for it', reason: 'Reason', title: 'Title', level: 'Level',
             leads: 'Leads the department {name}', office_id: 'Company', successor: 'Who takes over its work', heir: 'Who takes its place', done: 'What is done so far',

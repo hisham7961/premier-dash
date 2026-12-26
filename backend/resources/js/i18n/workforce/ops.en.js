@@ -11,6 +11,15 @@ export default {
         model: { closed: 'They answer.', failing: { one: 'The last call failed. They are still asked.', other: 'The last {n} calls failed. They are still asked.' }, open: 'They do not answer and are left in peace for a while. Results are worked out from records.', off: 'None is connected. Results are worked out from records.', unknown: 'Not known' },
         researchOn: 'On', researchOff: 'Paused: {names}', group: { projects: 'Projects', quality: 'Quality' },
     },
+    /* The towers of all offices of a reader beside each other. */
+    beside: {
+        which: 'Which offices', one: 'This office', all: 'All my offices',
+        subtitle: 'The towers of your offices beside each other, each as it stands at this moment.',
+        counted: 'Counted {when}. Each number opens its own list in its own office. A day begins and ends by the clock of its office, so nothing is added up over two of them.',
+        office: 'Office', wrong: 'Is anything wrong?', yours: 'Waits', now: 'Now and today', cost: 'Cost today', group: 'Office of a group',
+        nothingWrong: 'Nothing wrong', nothingYours: 'Nothing', notKnown: 'Not known', none: 'No office is open to you now.',
+        held: { office: { pause: 'Paused', stop: 'Stopped' }, everything: { pause: 'All offices are paused', stop: 'All offices are stopped' } },
+    },
     counts: {
         groups: { employees: 'AI employees', work: 'Work', projects: 'Projects', schedules: 'Schedules', quality: 'Reviews', approvals: 'Approvals' },
         employees: { at_work: 'at work', busy: 'busy', free: 'free', suspended: 'paused', being_prepared: 'being prepared' },
@@ -18,7 +27,7 @@ export default {
             open: 'open', running: 'under way', queued: 'queued', waiting: 'waiting for other work', needs_answer: 'questions to answer', needs_approval: 'needing an approval', in_review: 'in review', stuck: 'stuck', late: 'late', at_risk: 'due within a day and not begun',
             critical: 'urgent', high: 'high priority', done_today: 'finished today', done_with_a_result: 'finished with a checked result', failed_today: 'failed today',
         },
-        projects: { open: 'open', stuck: 'projects held up', to_decide: 'projects waiting for a decision', late: 'projects late', finished_today: 'finished today' },
+        projects: { open: 'open', stuck: 'projects held up', to_decide: 'projects waiting for a decision', late: 'projects late', finished_today: 'projects finished today' },
         schedules: { today: 'still to come today', missed: 'schedules that missed their time', due_and_waiting: 'schedules due and not begun', paused: 'paused', proposed: 'proposed schedules', stopped: 'schedules stopped' },
         quality: { waiting: 'waiting for a look', for_you: 'results for you to review', waiting_long: 'reviews waiting for more than a day', given_today: 'reviewed today', sent_back_today: 'sent back today' },
         approvals: { for_you: 'requests for you to decide' },
@@ -113,7 +122,7 @@ export default {
         places: { one: 'One run at a time has room here.', other: '{n} runs at a time have room here.' }, givesWay: 'The application is busy, so the workforce makes room and works one by one.',
         work: 'Work', open: 'Open', overdue: 'Late', money: 'Waits for a budget', oldest: 'Has stood longest', offices: 'Offices', jobs: 'Jobs in the queue', notKnown: 'Not known',
         rhythm: 'Schedules and events', on: 'Schedules on', due: 'Due and not begun', missedShort: 'Missed', heard: 'Events heard of', heardWaiting: 'Events that wait', clock: 'Clock of the server and AI models', neverLooked: 'Never', models: 'AI models',
-        tools: 'Skills', tool: 'Skill', used: 'Used', refused: 'Refused', took: 'Takes', lastUsed: 'Last used', noTools: 'No skill was used in this time.', otherTool: 'Another skill', ms: '{n} ms', seconds: { one: '{n} second', other: '{n} seconds' }, minutes: { one: '{n} minute', other: '{n} minutes' },
+        tools: 'Skills', tool: 'Skill', used: 'Used', refused: 'Refused', took: 'Takes', lastUsed: 'Last used', noTools: 'No skill was used in this time.', otherTool: 'Another skill', ms: '{n} ms', underASecond: 'less than a second', seconds: { one: '{n} second', other: '{n} seconds' }, minutes: { one: '{n} minute', other: '{n} minutes' },
         done: 'What happens when something goes wrong', doneSays: 'The rules that hold here', what: 'What happens', does: 'What is done', byItself: 'By itself', asked: 'Who is asked', whom: { nobody: 'nobody', responsible: 'whoever answers for the work', reviewer: 'the reviewer', manager: 'the manager', whoever_sets_budgets: 'whoever sets budgets', whoever_may_stop: 'whoever may stop the employee' },
     },
 };

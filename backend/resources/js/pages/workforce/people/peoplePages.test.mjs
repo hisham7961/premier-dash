@@ -10,7 +10,7 @@ import { employee } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { methods, whom } from '../../../testing/workforceWork.mjs';
 import { adviceForm, adviceKey } from '../../../testing/workforceQuality.mjs';
-import { PEOPLE_PAGES, oneColleague, organisation, peopleAnswers, whole } from '../../../testing/workforcePeople.mjs';
+import { PEOPLE_PAGES, mine, oneColleague, organisation, peopleAnswers, whole } from '../../../testing/workforcePeople.mjs';
 
 const O = '/workforce/offices/21';
 const open = (path, answers = {}, { locale = 'en', pages = [], permissions } = {}) => openPage(path, {
@@ -246,6 +246,16 @@ test('what is mine is accepted and declined in the office it belongs to', async 
     page.close();
 });
 
+test('what waits for my review leads to the page of the work before anything else is offered', async () => {
+    const groups = mine().data.groups;
+    const order = { ...groups[2].orders[0], stage: 'in_review' };
+    const page = await open('/workforce/my-work', { '/workforce/mine/orders': { data: { groups: [{ ...groups[1], total: 1, orders: [order] }] } }, [`${O}/orders/${order.id}`]: refusal(404), [`${O}/orders/${order.id}/runs`]: refusal(404) }, { pages: ['workforce.work.item'] });
+    await press(page, /^Look at it:/);
+    await page.until(() => page.where().path !== '/workforce/my-work');
+    assert.match(page.where().fullPath, new RegExp(`/work/${order.id}`));
+    page.close();
+});
+
 test('the page of a decision leads to the employee behind it, in its own office, and asks nothing where the workforce is closed', async () => {
     const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../../tools/screens/fixtures/strategy/${name}.json`, import.meta.url)));
     const at = '/strategy/companies/7/decisions/1';
@@ -286,6 +296,16 @@ test('every page stands in Arabic too', async () => {
         const page = await open(`/workforce/${path}`, {}, { locale: 'ar' });
         assert.deepEqual(page.text().match(/workforce\.[\w.]+/g), null, path);
         assert.match(page.text(), /[\u0600-\u06FF]/, path);
+        page.close();
+    }
+});
+
+test('taking an employee to another company says before it is pressed that its work here ends, and names the shared employee beside it', async () => {
+    for (const [locale, act, ends, both] of [['en', 'End its work here and move it to another company', /Its work in this office ends/, /a shared employee works in both/], ['ar', 'إنهاء عمله هنا ونقله إلى شركة أخرى', /ينتهي عمله في هذا المكتب/, /الموظف المشترك يعمل في كلتيهما/]]) {
+        const page = await open('/workforce/employees/13', { [`${O}/deployments/13`]: whole(13, { may: ['retired'], state: 'active' }) }, { locale });
+        await page.click(act);
+        assert.match(clean(page.text()), ends);
+        assert.match(clean(page.text()), both);
         page.close();
     }
 });

@@ -83,7 +83,7 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
     <div class="parts">
       <WorkforceRegion :title="word('waits')" :resource="resource" :rows="5">
         <p v-if="held.length > 0" class="held">
-          <template v-for="one in held" :key="one.state">{{ tn(`workforce.studio.held.${one.state}`, one.count) }} </template>
+          <template v-for="one in held" :key="one.state"><span>{{ tn(`workforce.studio.held.${one.state}`, one.count) }}</span>{{ ' ' }}</template>
           <OpenableLink to="/workforce/employees">{{ word('held.open') }}</OpenableLink>
         </p>
         <SegmentedTabs v-if="tabs.length > 0" :model-value="at" :options="tabs" :aria-label="word('waits')" @update:model-value="(key) => { chosen = key; }" />

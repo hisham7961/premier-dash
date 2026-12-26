@@ -10,6 +10,7 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 
 /**
@@ -62,7 +63,7 @@ final readonly class Load
     private function employees(WorkforceOffice $office): array
     {
         $at = WorkforceDeployment::query()->where('office_id', $office->id)->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->orderBy('id')->get();
-        $counts = WorkforceOrder::query()->where('office_id', $office->id)->whereIn('deployment_id', $at->modelKeys())->toBase()
+        $counts = WorkforceOrder::query()->where('office_id', $office->id)->whereIn('deployment_id', $at->modelKeys())->whereIn('stage', ['running', 'stopping', 'queued', 'waiting', 'retry_scheduled'])->toBase()
             ->selectRaw("deployment_id, count(*) filter (where stage in ('running', 'stopping')) as running, count(*) filter (where stage in ('queued', 'waiting', 'retry_scheduled')) as waiting")->groupBy('deployment_id')->get()->keyBy('deployment_id');
         $skills = WorkforceDeploymentVersion::query()->where('office_id', $office->id)->whereKey($at->pluck('version_id')->filter()->all())->get()
             ->mapWithKeys(static fn (WorkforceDeploymentVersion $one): array => [(int) $one->deployment_id => array_values(array_filter(array_column($one->terms['skills'] ?? [], 'key'), is_string(...)))]);
@@ -82,15 +83,20 @@ final readonly class Load
     private function orders(Builder $orders, int $atMost): array
     {
         /** @var Collection<int, WorkforceOrder> $rows */
-        $rows = (clone $orders)->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")->orderByRaw('due_at nulls last')->orderBy('id')->limit($atMost)->get();
+        $rows = (clone $orders)->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")->orderByRaw('due_at nulls last')->orderBy('id')->limit($atMost)
+            ->with(['task' => static fn (Relation $task): Relation => $task->withoutGlobalScopes(), 'task.assignee:id,name'])->get();
         $titles = $this->named->all('order', $rows->modelKeys());
         $names = $this->named->all('deployment', $rows->pluck('deployment_id')->filter()->unique()->map(intval(...))->values()->all());
 
         return $rows->map(static fn (WorkforceOrder $one): array => [
             'order' => (int) $one->id, 'title' => $titles[$one->id]['en'] ?? null, 'deployment' => $one->deployment_id === null ? null : (int) $one->deployment_id,
-            'employee' => $names[$one->deployment_id]['en'] ?? null, 'employee_ar' => $names[$one->deployment_id]['ar'] ?? null, 'priority' => $one->priority,
+            'employee' => $names[$one->deployment_id]['en'] ?? null, 'employee_ar' => $names[$one->deployment_id]['ar'] ?? null,
+            // A colleague may have it as well, and then it is not nobody's.
+            'person' => $one->deployment_id === null ? $one->task?->assignee?->name : null, 'priority' => $one->priority,
             'stage' => $one->stage instanceof Stage ? $one->stage->value : (string) $one->stage, 'why' => $why = in_array($one->stage_reason, WhyNot::ALL, true) ? $one->stage_reason : null,
             'said' => $why === null ? null : WhyNot::says($why),
+            // The day it is due on is a day of its office. `due_at` is the moment that day is over.
+            'due_on' => $one->due_on?->toDateString(), 'is_overdue' => $one->due_at !== null && $one->due_at->isPast(),
             'due_at' => $one->due_at?->toIso8601String(), 'since' => $one->stage_at?->toIso8601String(),
         ])->values()->all();
     }

@@ -55,6 +55,7 @@ A page is drawn in the menu once it is built and its reader may open it (`PageRe
 | Skills, memory, preferences, common knowledge | their pages | the same pages; the parts of the memory are chosen above the list |
 | History, promotion and handing over of an employee | on its page | on its page, in parts as on the web |
 | Control tower | what is wrong, the numbers, what comes next, what it rests on | the first things that need somebody are read out, each with its reason, its age and one act; then the same numbers, each opening the list it counts |
+| Control tower, all my offices | a table with a row for each office, cards on a narrow screen; `?view=all` in the address | a card for each office with the same numbers, each opening its list in that office |
 | The day | the day before and after, by the clock of the office | the same |
 | Schedules, one schedule | forms in a window; its next time | setting or moving one is a few questions, one at a time; the next three times are shown before it is kept |
 | Health | the troubles, the measures, over all offices for whoever administers | the same, what stands still apart from what rests and is tried again |

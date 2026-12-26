@@ -108,6 +108,7 @@ return [
             'could_not' => 'Could not be asked',
             'gave_nothing' => 'Its work ended without a result',
             'works_on_it' => 'Works on it',
+            'waits_for_somebody' => 'Its work waits for somebody',
         ],
         'item' => [
             'said' => 'Said',

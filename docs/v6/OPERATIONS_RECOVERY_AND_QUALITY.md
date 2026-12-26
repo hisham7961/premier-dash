@@ -121,6 +121,7 @@ platform holds numbers alone.
 | Page | What it answers |
 |---|---|
 | `/workforce/tower` | Whether anything is wrong, what waits for its reader, what was finished today; beneath it what is so now, what comes next and what the page rests on |
+| `/workforce/tower?view=all` | The same of every office its reader may open, beside each other, twelve to a page: what is wrong and what waits first, then what is so now and what today cost. For whoever has more than one |
 | `/workforce/tower/{count}` | The list behind one number, how it is worked out and as of when |
 | `/workforce/day?on=` | One day in a sentence, then what was finished, failed, is open and comes the day after. A month back |
 | `/workforce/schedules` | Each schedule as a sentence with its next time and what came of the last; the days ahead; events and what came of each |
@@ -128,6 +129,12 @@ platform holds numbers alone.
 | `/workforce/quality` | How the results stand, what waits for a look, the rules and their reasons |
 | `/workforce/performance`, `/workforce/performance/advice` | How the work turns out, with the sample; what speaks for a change of the staff and what was carried out |
 | `/workforce/health` | Whether the running is well, first in a sentence. For `workforce.administer` also over the whole installation, without the name of any company |
+
+The offices beside each other (`OfficesBesideEachOther`, `GET workforce/mine/tower`) are counted one by one, each inside
+its own office and by `Tower::counts` for the keys the view shows, so a number there is the number of that tower. There is no
+sum over offices: each ends its day by its own clock, and a combined report takes a right of its own. An office that is off or
+could not be counted has a reason in the place of numbers, costs that are not open to the reader are said to be withheld, and
+an office that is closed to the reader is not told of.
 
 A number of nought that is good news is left out and the block says so in words. Numbers are read again each minute while
 the page is looked at.

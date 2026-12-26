@@ -350,6 +350,8 @@ void main() {
     expect(digitsFor(const ['20.433341', '0.250000', null, '0.000000']), 2);
     expect(digitsFor(const ['0.004200']), 4);
     expect(digitsFor(const ['0.000001']), 6);
+    // Told in cents these three would not come to the sum beside them.
+    expect(digitsFor(const ['0.045', '0.0246', '0.0153']), 4);
     expect(digitsFor(const []), 2);
   });
 

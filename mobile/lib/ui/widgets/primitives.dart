@@ -532,11 +532,20 @@ class SectionCard extends StatelessWidget {
 
 /// A bar that fills to a percentage, clamped so 118% does not overflow its track.
 class ProgressBar extends StatelessWidget {
-  const ProgressBar({super.key, required this.percent, this.tone, this.height = 8});
+  const ProgressBar({
+    super.key,
+    required this.percent,
+    this.tone,
+    this.height = 8,
+    this.showsTheWhole = false,
+  });
 
   final double percent;
   final Color? tone;
   final double height;
+
+  /// An edge that can be seen around all of it, where how much is still to come is part of what it says.
+  final bool showsTheWhole;
 
   @override
   Widget build(BuildContext context) {
@@ -550,6 +559,14 @@ class ProgressBar extends StatelessWidget {
             widthFactor: (percent / 100).clamp(0.0, 1.0),
             child: Container(height: height, color: color),
           ),
+          if (showsTheWhole)
+            Container(
+              height: height,
+              decoration: BoxDecoration(
+                border: Border.all(color: PremierColors.of(context).subtle),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
         ],
       ),
     );

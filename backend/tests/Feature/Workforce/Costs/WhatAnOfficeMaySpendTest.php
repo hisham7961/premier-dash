@@ -7,10 +7,13 @@ namespace Tests\Feature\Workforce\Costs;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Workforce\Contracts\Ledger;
 use App\Domain\Workforce\Contracts\PursesOfRuns;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Costs\Amounts;
 use App\Domain\Workforce\Costs\BudgetDesk;
 use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Costs\WhyNot;
+use App\Domain\Workforce\Quality\Inspection;
+use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Models\AiBudget;
 use App\Models\AiSpend;
 use App\Models\WorkforceDepartment;
@@ -50,6 +53,24 @@ final class WhatAnOfficeMaySpendTest extends TestCase
 
         // What costs nothing asks nobody.
         self::assertSame('0.000000', $this->held($there, model: $this->pricedModel('local', '0', '0', isLocal: true))->row->refresh()->charge());
+    }
+
+    #[Test]
+    public function work_that_has_to_be_paid_for_may_begin_once_a_budget_pays_for_it(): void
+    {
+        $this->app->bind(SkillCatalogue::class, SkillLibrary::class);
+        $layla = $this->employ($this->oursOffice);
+        $order = $this->order($this->oursOffice, $layla, ['skill_key' => 'public_research']);
+        $acting = $this->employeeFor($this->oursOffice, $layla, $order);
+        $isPaidFor = fn (): array => array_column($this->atWork($acting, static fn () => app(Inspection::class)->ofWork($acting, $order))->skills, 'paid_for', 'key');
+        self::assertSame(['public_research' => false], $isPaidFor());
+
+        $this->budget($this->oursOffice, '1');
+        self::assertSame(['public_research' => true], $isPaidFor());
+
+        // Used up, it is covered all the same: the run waits for the next month and says so.
+        $this->paid($acting, '1');
+        self::assertSame(['public_research' => true], $isPaidFor());
     }
 
     #[Test]

@@ -149,6 +149,7 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
           note:
               '${daysSaid(context, now['from'], now['until'])}. '
               '${qualitySay(strings, 'performance.how')}'
+              '${fewerSaid(strings, rowsOf(now['measures']))}'
               '${leftOutSaid(strings, now['left_out'], 'measures.leftOut')}',
           rows: [for (final one in rowsOf(now['measures'])) MeasureRow(one)],
         ),

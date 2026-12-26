@@ -20,8 +20,10 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show Choice;
 import '../../legal/searched_list.dart' show SearchField;
 import '../../strategy/parts/said.dart' show SaidLines;
+import '../memory/memory_words.dart' show anywhere;
 import '../parts/asking.dart' show QuietLine, noteAsk, whoChoices;
 import '../parts/foot.dart';
+import '../parts/ways_out.dart';
 import '../parts/who.dart';
 import '../studio/studio_parts.dart' show StepFields;
 import '../workforce_page.dart';
@@ -123,6 +125,7 @@ class _GiveWorkScreenState extends State<GiveWorkScreen> {
             about: widget.about,
             companies: office.isGroup ? rowsOf(office.office['companies']) : const [],
             onGiven: (order) => _given(context, order),
+            opens: (to) => anywhere(context, to, auth: widget.auth, filters: widget.filters),
           ),
         ),
       ];
@@ -142,6 +145,7 @@ class _Questions extends StatefulWidget {
     required this.about,
     required this.companies,
     required this.onGiven,
+    required this.opens,
   });
 
   final _Told told;
@@ -152,6 +156,9 @@ class _Questions extends StatefulWidget {
   final Json about;
   final List<Json> companies;
   final ValueChanged<Json> onGiven;
+
+  /// Where a link leads for this reader, or null.
+  final VoidCallback? Function(String? link) opens;
 
   @override
   State<_Questions> createState() => _QuestionsState();
@@ -463,7 +470,10 @@ class _QuestionsState extends State<_Questions> {
               ],
               if (_at == 'needs' && method != null) ...[
                 ProseText(_kindSays(strings, method)),
-                if (method['is_ready'] != true) SaidLines(method['why'], isInTheWay: true),
+                if (method['is_ready'] != true) ...[
+                  SaidLines(method['why'], isInTheWay: true),
+                  WaysOut(method['ways'], tap: widget.opens),
+                ],
               ],
               fields(asks, _at),
               if (_at == 'what' && !_isPerson) _kinds(strings),

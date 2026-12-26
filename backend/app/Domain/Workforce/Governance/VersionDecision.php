@@ -6,7 +6,9 @@ namespace App\Domain\Workforce\Governance;
 
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HoldsItsRecord;
+use App\Domain\Approvals\LooksAhead;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Models\Approval;
 use App\Models\User;
@@ -16,9 +18,14 @@ use App\Models\WorkforceOffice;
 use RuntimeException;
 
 /** What the registry says to a yes or a no about a version of an employee, and what then happens to it. */
-final readonly class VersionDecision implements DecisionRule, HoldsItsRecord, NamesWhoPrepared
+final readonly class VersionDecision implements DecisionRule, HoldsItsRecord, LooksAhead, NamesWhoPrepared
 {
     public function __construct(private StaffDesk $desk, private AtTheGate $gate, private InItsOffice $inside) {}
+
+    public function lookAhead(iterable $requests): void
+    {
+        WhatIsAsked::ahead($requests);
+    }
 
     public function entrusts(Approval $request, User $by): bool
     {
@@ -83,6 +90,19 @@ final readonly class VersionDecision implements DecisionRule, HoldsItsRecord, Na
 
     private function version(Approval $request): ?V
     {
-        return V::query()->whateverTheOffice()->where('office_id', $request->payload['office'] ?? 0)->with(['deployment' => static fn ($one) => $one->withoutGlobalScopes()])->find($request->subject_id);
+        $version = self::ahead([(int) $request->subject_id])[(int) $request->subject_id];
+
+        return $version !== null && (int) $version->office_id === (int) ($request->payload['office'] ?? 0) ? $version : null;
+    }
+
+    /**
+     * The terms some requests are about, looked up together before each of them is told.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, V|null>
+     */
+    public static function ahead(array $ids): array
+    {
+        return ReadOnce::among('terms asked about ', $ids, static fn (array $of): array => V::query()->whateverTheOffice()->with(['deployment' => static fn ($one) => $one->withoutGlobalScopes()])->whereKey($of)->get()->keyBy('id')->all());
     }
 }

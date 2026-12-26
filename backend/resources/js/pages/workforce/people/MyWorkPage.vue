@@ -33,7 +33,7 @@ const tabs = computed(() => groups.value.map((one) => ({ value: one.what, label:
     <WorkforceRegion :title="t('workforce.people.pages.myWork')" quiet :resource="read" :rows="5">
       <div class="mine">
         <SegmentedTabs :model-value="group.what" :options="tabs" :aria-label="t('workforce.people.pages.myWork')" @update:model-value="(what) => { chosen = what; }" />
-        <ul v-if="group.orders.length > 0" class="mine__rows"><MineRow v-for="order in group.orders" :key="order.id" :order="order" :own="group.what === 'yours'" :acts="offered(order)" :busy="dialog.opening.value" @act="(which) => act(which, order)" /></ul>
+        <ul v-if="group.orders.length > 0" class="mine__rows"><MineRow v-for="order in group.orders" :key="order.id" :order="order" :own="group.what === 'yours'" :leads="group.what === 'to_review' ? 'to_review' : null" :acts="offered(order)" :busy="dialog.opening.value" @act="(which) => act(which, order)" /></ul>
         <p v-else class="mine__none">{{ word(`group.${group.what}`) }}</p>
         <div v-if="group.total > group.orders.length" class="mine__more">
           <p>{{ isolateFigures(word('of', { n: formatNumber(group.orders.length), of: formatNumber(group.total) })) }}</p>

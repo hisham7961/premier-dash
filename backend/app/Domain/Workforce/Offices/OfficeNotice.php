@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationDispatcher;
+use App\Domain\Support\ReadOnce;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 
@@ -40,7 +41,9 @@ final readonly class OfficeNotice
     /** The people of an office who hold one of these. @param  list<string>  $permissions  @return list<User> */
     public static function whoHolds(WorkforceOffice $office, array $permissions): array
     {
-        return User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides', 'companyAccess'])->orderBy('id')->get()
-            ->filter(static fn (User $one): bool => OfficesInReach::whyNot($one, (int) $office->id) === null && array_any($permissions, static fn (string $right): bool => OfficesInReach::holdsFor($one, $right, $office)))->values()->all();
+        // One question about all of them: who they are and what they hold is read once for it.
+        return ReadOnce::during(static fn (): array => User::query()->where('is_active', true)->orderBy('id')->get()
+            ->tap(OfficesInReach::ahead(...))
+            ->filter(static fn (User $one): bool => OfficesInReach::whyNot($one, (int) $office->id) === null && array_any($permissions, static fn (string $right): bool => OfficesInReach::holdsFor($one, $right, $office)))->values()->all());
     }
 }

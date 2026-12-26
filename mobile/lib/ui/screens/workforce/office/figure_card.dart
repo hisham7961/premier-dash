@@ -161,7 +161,9 @@ class _FigureCardState extends State<FigureCard> {
             [
               LinkText(isolated('${doing['title']}'), onTap: widget.opens(doing['to'] as String?)),
               if (done != null && known != null && known > 0)
-                ExcludeSemantics(child: ProgressBar(percent: done / known * 100, height: 7)),
+                ExcludeSemantics(
+                  child: ProgressBar(percent: done / known * 100, height: 7, showsTheWhole: true),
+                ),
               QuietWords(
                 saidIn(strings, doing['steps_said']) ?? strings('workforce.parts.steps.unknown'),
               ),
@@ -432,6 +434,7 @@ class _Step extends StatelessWidget {
     'waiting': Icons.schedule_rounded,
     'skipped': Icons.remove_rounded,
     'asks': Icons.help_outline_rounded,
+    'needs_approval': Icons.hourglass_empty_rounded,
     'refused': Icons.block_rounded,
     'failed': Icons.error_outline_rounded,
     'stopped': Icons.stop_rounded,

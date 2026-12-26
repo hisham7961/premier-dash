@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Costs;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Support\ReadOnce;
 use App\Models\WorkforceOffice;
 use Carbon\CarbonImmutable;
 
@@ -19,9 +20,11 @@ final readonly class OfficeDay
 
     public function zone(WorkforceOffice $office): string
     {
-        $company = $office->legalEntity()->withoutGlobalScopes()->first();
+        return ReadOnce::of('zone of the office '.$office->id, function () use ($office): string {
+            $company = $office->legalEntity()->withoutGlobalScopes()->first();
 
-        return $company === null ? BusinessTime::zone() : $this->clock->zoneOf($company)['zone'];
+            return $company === null ? BusinessTime::zone() : $this->clock->zoneOf($company)['zone'];
+        });
     }
 
     public function now(WorkforceOffice $office): CarbonImmutable

@@ -317,6 +317,35 @@ a page that keeps its time beside this keeps it beside the real one.
 
 ---
 
+## The workforce center
+
+One command takes every figure of part 1 of [`docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`](../../docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) again. It makes a
+copy of the database and of the world, brings both to this release, fills the first, asks, and drops both:
+
+```bash
+tools/bench/workforce.sh premier_bench_all pd_world_v6 storage/bench/workforce       # with nothing else on the machine
+WHAT=queue tools/bench/workforce.sh premier_bench_all pd_world_v6 /tmp/workforce     # one part by itself
+INTO=docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md tools/bench/workforce.sh premier_bench_all pd_world_v6 storage/bench/workforce
+```
+
+`premier_bench_all` is the same as above and `pd_world_v6` a world with both centers in it. What stands in the folder is not done again, so after a cut the same command
+goes on with the part it was in. The top of the script names every part and every switch.
+
+| Script | What it does |
+|---|---|
+| `workforce-records.php` | Lays down a grown workforce: offices of several sizes and a year of their work |
+| `workforce-pages.php` | Asks what each page of the center asks, with its time and its statements, or with `--grows=yes` whether an address asks more in a larger office |
+| `asked-more.php` | Lays three countings side by side, question by question: the release before, this one with the center off, this one with it on and nobody at work. A count does not depend on the machine |
+| `beside-workforce.php` | Asks the business, the law and both centers alone, beside the lane at full, and alone again. `--what=queue` measures the lane: pieces a minute, how long work waits and takes, by one worker and by all; an office with three orders beside one with 300; how long until an event reaches somebody who looks; how long until nothing works after a stop |
+| `workforce-lane.php` | What the one above needs of the platform: it employs, gives work, keeps the lane fed and reads the clock of the database. As a server it gives the prepared answers |
+| `workforce-tables.py` | The tables of a folder, and their place in the document |
+| [`../office/measure.mjs`](../office/measure.mjs) | The office in a browser with 10 to 300 employees: what is loaded, when the first picture stands, what is drawn; nothing while hidden or at rest; a lost graphics card; the light plan and the list |
+
+The lane works out of a Redis of its own on another port, which is ended with it, and only in a database whose name says `bench`. **No model is asked.** The skills of the first half ask none; for the second a server on
+this machine answers after some seconds with what was prepared, and the table says so.
+
+---
+
 ## The other scripts here
 
 `api.php` answers "how long does this request take". These answer the questions that follow.
@@ -341,3 +370,30 @@ python3 tools/bench/before-after-table.py storage/bench
 Forcing the PHP fold means deleting the rate calendar's state row, which is what
 `RateCalendar::isFresh()` reads. That is not a contrivance for the benchmark: it is the state of a
 database that has been migrated and has not yet synced.
+
+---
+
+## A grown workforce, and what its pages ask
+
+`workforce-records.php` lays five offices into a copy of the database, with 10, 30, 60 and 300 employees in the companies and 40 in the
+office of the group, and a year of their work. Every row goes in the way the platform keeps it; a table of the center that stays empty is named with the reason. Only a database whose name says `bench` is written into.
+
+| Scale | What it comes to | Takes |
+|---|---|---|
+| `--scale=full` | 440 employees, 53,470 pieces of work, 1,088,857 checks, 628,461 events, 266,135 steps of runs, 51,087 results, 17,600 papers of knowledge: 2.59 million records, 1.6 GB | 4 minutes |
+| `--scale=small` | 52 employees in the same five offices, 72,389 records | 11 seconds |
+
+`workforce-pages.json` names what each page asks for when it opens; `CENTER=workforce asked-by-pages.mjs` writes it. `workforce-pages.php` asks
+it, with the switches and in the table of `strategy-pages.php` (both stand on `pages-asked.php`), and beside the pages the office as it opens, what changed since a number, the general search, the recall
+of an employee with its rights, the files, the costs and the queue. `rows` is what the database read for it, `KB` the size of the answer.
+
+```bash
+php tools/bench/workforce-pages.php --database=premier_bench_v6                    # the largest office, as the owner
+php tools/bench/workforce-pages.php --database=premier_bench_v6 --reader=one       # as somebody who holds one company
+php tools/bench/workforce-pages.php --database=premier_bench_v6 --grows=2,1        # how often each address asks in an office of 60 and in one of 300
+php tools/bench/workforce-pages.php --database=premier_bench_v6 --show=/tower      # what is asked again there, and what takes long
+```
+
+How often an address asks does not depend on the machine: `--grows` ends with 1 where one asks more often in the largest office than in the one before it. Below
+some thirty employees an office has nothing yet of some kind of record, and an address asks less for that reason alone. The tests
+`WhatTheCenterAsksOfTheDatabaseTest` and `WhatATrialAsksOfTheDatabaseTest` hold the same over invented records.

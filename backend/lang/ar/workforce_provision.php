@@ -96,6 +96,7 @@ return [
         'person_left' => 'غادر زميل',
     ],
     'rooms' => [
+        'own_of_direction' => 'غرفة الإدارة التنفيذية',
         'own_of' => 'مكتب :department',
         'open' => 'غرفة عمل',
         'executive' => 'مكتب تنفيذي',

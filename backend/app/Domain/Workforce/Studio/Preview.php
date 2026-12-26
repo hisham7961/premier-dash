@@ -11,6 +11,7 @@ use App\Domain\Workforce\Costs\Outlook;
 use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Governance\Resolver;
 use App\Domain\Workforce\Governance\Verdict;
+use App\Domain\Workforce\Governance\WaysOut;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Skills\SkillDesk;
 use App\Domain\Workforce\Skills\SkillStandings;
@@ -67,16 +68,16 @@ final readonly class Preview
             $is = $skill?->definition();
             $stands = $standings[$key] ?? ['ready' => false, 'why' => 'skill_not_known', 'missing' => [], 'lacks' => [], 'instead' => []];
             $may = $skill === null ? Verdict::refused('act_not_known') : $this->resolver->wouldBe($version, $reader, $office, SkillDesk::actOf($skill), $is);
-            $why = $stands['why'] === null ? null : Told::why($stands['why']);
+            $why = $stands['why'] === null ? null : Told::because($stands['why'], $stands['missing']);
 
             return [
                 'key' => $key, 'name' => $is?->names['en'], 'name_ar' => $is?->names['ar'], 'purpose' => $is?->purpose['en'], 'purpose_ar' => $is?->purpose['ar'],
                 'effect' => $is?->effect, 'review' => $is?->review, 'cost' => $is?->cost, 'data' => $is?->data,
                 // Whether it can be used here now, and whether this version would be let use it.
                 'ready' => $stands['ready'], 'why' => $stands['why'], 'said' => $why['en'] ?? null, 'said_ar' => $why['ar'] ?? null,
-                'missing' => array_map(Told::missing(...), $stands['missing']), 'lacks' => array_map(SkillStandings::right(...), $stands['lacks']), 'may' => self::verdict($may),
-                // Its ceiling is short of what the skill reads.
-                'beyond' => array_map(SkillStandings::right(...), array_values(array_diff($is->permissions ?? [], Terms::read($version->terms)->permissions))),
+                'missing' => array_map(Told::missing(...), $stands['missing']), 'ways' => array_map(WaysOut::need(...), $stands['missing']), 'lacks' => array_map(SkillStandings::right(...), $stands['lacks']), 'may' => self::verdict($may),
+                // Its ceiling is short of what the skill takes.
+                'beyond' => array_map(SkillStandings::right(...), array_values(array_diff($skill === null ? [] : SkillDesk::takes($skill), Terms::read($version->terms)->permissions))),
             ];
         }, array_keys($terms->skills));
     }

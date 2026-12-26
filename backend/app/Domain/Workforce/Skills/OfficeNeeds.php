@@ -10,6 +10,7 @@ use App\Domain\Ai\Voice\Recordings;
 use App\Domain\Business\Profiles\BusinessProfile;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Ports\BooksOfACompany;
+use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\WorkforceOffice;
 use InvalidArgumentException;
@@ -45,7 +46,7 @@ final readonly class OfficeNeeds
      */
     public function missing(array $needs, WorkforceOffice $office): array
     {
-        return array_values(array_filter($needs, fn (string $need): bool => ! $this->has($need, $office)));
+        return array_values(array_filter($needs, fn (string $need): bool => ! ReadOnce::of('for '.($this->entities->user()?->id ?? 'nobody').' the office '.$office->id.' has '.$need, fn (): bool => $this->has($need, $office))));
     }
 
     private function has(string $need, WorkforceOffice $office): bool

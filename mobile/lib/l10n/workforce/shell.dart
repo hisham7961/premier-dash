@@ -200,7 +200,7 @@ const Map<String, String> shellAr = {
   'workforce.shell.closed.offHereBody': 'لا يعمل أحد في هذا المكتب حتى يُشغَّل. وما سُجّل من قبل محفوظ. ولك أن تختار مكتباً آخر من الأعلى.',
   'workforce.shell.closed.offHereAsk':
       'لا يعمل أحد في هذا المكتب حتى يشغّله من يدير المركز. ولك أن تختار مكتباً آخر من الأعلى.',
-  'workforce.shell.closed.unopenedTitle': 'لا مكتب بعد لشركة {office}',
+  'workforce.shell.closed.unopenedTitle': 'لم يُفتح مكتب {office} بعد',
   'workforce.shell.closed.unopenedBody':
       'افتح مكتباً لها من الإعدادات، أو اختر مكتباً آخر من الأعلى.',
   'workforce.shell.closed.unopenedAsk':
@@ -255,7 +255,7 @@ const Map<String, String> shellAr = {
   'workforce.shell.settings.act': 'تغيير',
   'workforce.shell.settings.none': 'لا توجد شركة بين يديك كل دفاترها.',
   'workforce.shell.settings.open': 'فتح مكتب',
-  'workforce.shell.settings.openFor': 'هل تريد فتح مكتب لشركة {company}؟',
+  'workforce.shell.settings.openFor': 'هل تريد فتح مكتب {company}؟',
   'workforce.shell.settings.openForBody':
       'يُنشأ متوقفاً. وتبقى سجلاته منفصلة عن سجلات كل مكتب آخر.',
   'workforce.shell.settings.opened': 'فُتح المكتب. شغّله متى كنت جاهزاً.',

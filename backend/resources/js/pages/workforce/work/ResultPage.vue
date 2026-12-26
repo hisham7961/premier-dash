@@ -41,7 +41,7 @@ const takeFile = () => dialog.ask({
     title: word('file.title'), body: word('file.body'), action: word('file.make'), said: word('file.saved'), held: { format: result.value.formats[0] },
     fields: [
         { key: 'format', type: 'choice', label: word('file.format'), required: true, options: result.value.formats.map((value) => ({ value, label: word(`file.formats.${value}`) })) },
-        ...(result.value.tables.length > 0 ? [{ key: 'table', type: 'choice', label: word('file.what'), placeholder: word('file.whole'), options: [{ value: '', label: word('file.whole') }, ...result.value.tables.map((one) => ({ value: one.id, label: saidIn(one.title, locale.value) }))] }] : []),
+        ...(result.value.tables.length > 0 ? [{ key: 'table', type: 'choice', label: word('file.what'), options: [{ value: '', label: word('file.whole') }, ...result.value.tables.map((one) => ({ value: one.id, label: saidIn(one.title, locale.value) }))] }] : []),
     ],
     send: async (body) => {
         const { data } = await office.post(`/results/${id}/files`, body);

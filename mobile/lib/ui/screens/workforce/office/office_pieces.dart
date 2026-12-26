@@ -202,7 +202,7 @@ class PeopleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChosenCard(
-    title: people.isEmpty ? title : '$title · ${countOf(context, people.length)}',
+    title: people.isEmpty ? title : '$title ${countOf(context, people.length)}',
     onClose: onClose,
     isFlush: true,
     children: [
@@ -250,9 +250,11 @@ class MeetingsNow extends StatelessWidget {
             lines: [
               together(strings, [
                 if (picture.rooms[one['room']] case final room?) labelOf(strings, room),
-                strings.plural('workforce.office.needs.sit', listOf(one['figures']).length, {
-                  'n': listOf(one['figures']).length,
-                }),
+                strings.plural(
+                  'workforce.office.needs.sit',
+                  listOf(one['figures']).length + othersOf(one),
+                  {'n': listOf(one['figures']).length + othersOf(one)},
+                ),
               ]),
             ],
             onTap: picture.rooms.containsKey(one['room'])
@@ -307,9 +309,10 @@ class RoomCard extends StatelessWidget {
                   ),
                   onTap: opens(one['to'] as String?),
                 ),
+                if (othersOf(one) > 0) QuietWords(othersSaid(strings, one)),
                 SinceWhen(since: one['since'], sinceThere: one['since_there']),
               ],
-              if (people.isEmpty)
+              if (people.isEmpty && !picture.gatherings.any((one) => one['room'] == id))
                 QuietWords(
                   officeSay(
                     strings,
@@ -358,7 +361,10 @@ class RoomsHere extends StatelessWidget {
           for (final room in rooms)
             RowTile(
               title: isolated(labelOf(strings, room)),
-              lines: [manyOf(strings, picture.countOf('rooms', '${room['id']}'), 'atWorkOf')],
+              lines: [
+                manyOf(strings, picture.countOf('rooms', '${room['id']}'), 'atWorkOf'),
+                othersIn(strings, picture.gatherings, '${room['id']}'),
+              ],
               onTap: () => session.choose('${room['id']}'),
             ),
         ],
@@ -379,7 +385,13 @@ class FloorsRow extends StatelessWidget {
     final picture = session.picture!;
     final floors = picture.floors;
     if (floors.length < 2 && !hasHouses) return const SizedBox.shrink();
-    Widget one(String words, bool isHere, VoidCallback onTap) => ChoiceChip(
+    bool meets(Json floor) {
+      final rooms = {for (final room in rowsOf(floor['rooms'])) room['id']};
+      return picture.gatherings.any((one) => rooms.contains(one['room']));
+    }
+
+    Widget one(String words, bool isHere, VoidCallback onTap, {bool meets = false}) => ChoiceChip(
+      avatar: meets ? const Icon(Icons.forum_outlined, size: 18) : null,
       label: Text(words),
       selected: isHere,
       showCheckmark: false,
@@ -407,9 +419,11 @@ class FloorsRow extends StatelessWidget {
                 [
                   labelOf(strings, floor),
                   ?manyOf(strings, picture.countOf('floors', '${floor['id']}')),
+                  if (meets(floor)) officeSay(strings, 'floors.meets'),
                 ].join('  '),
                 isHere && session.floor == floor['id'],
                 () => session.go('${floor['id']}'),
+                meets: meets(floor),
               ),
             if (hasHouses)
               one(

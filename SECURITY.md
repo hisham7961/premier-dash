@@ -392,6 +392,8 @@ process. If you have been given access and you find something, tell the owner di
 - [ ] Decided whether research may open pages in a browser. If so, `renderer` and `gate` run in the two networks they
       are shipped with, and neither publishes a port
 - [ ] Decided who may turn the strategic center on, manage its research and approve its budgets. Up to then only the owner may
+- [ ] Decided who may appoint AI employees, approve their versions, govern and stop them. Whoever wrote a version does not approve
+      it, so there are two people at the least. `workforce.administer` turns the center on and off for every company at once
 
 ---
 
@@ -418,3 +420,22 @@ leaves. `SecurityOfTheCenterTest` holds the page to the code. In short:
 - Only words a person marked as public go into a search. Goals, limits, exclusions and figures cannot be marked.
 - What an adviser of the program does by itself stands in a mandate that somebody approved with a password, and anybody who
   runs the center can stop it at once and without one.
+
+## 14. What could go wrong with the workforce center
+
+[docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md](docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md) says what decides at each step, and
+[docs/v6/ARCHITECTURE_AND_REUSE.md](docs/v6/ARCHITECTURE_AND_REUSE.md) §12 names nine threats with what holds each. In short:
+
+- An AI employee has no account and no right of its own. It works for a person, with what that person may see and no more than its
+  approved terms allow, and both are asked again before every step, at the handing over and at every reading.
+- It never pays, sends, publishes, signs, approves, changes a right or writes to Odoo. There is no program for it, and
+  `WorkforceBoundaryTest` and `NothingOfTheCenterLeavesTest` fail when a class appears that opens a way out.
+- Everything stands in one office. That of a company opens to whoever holds all of its books, that of the group to whoever holds all of
+  its companies with the right to combine them. The tests in `tests/Feature/Workforce/Isolation` are made out of the lists of the
+  product, so a new address, table, job, notice, file or act falls under them by itself.
+- Nobody approves what they wrote or asked for, the owner included, and an employee approves nothing. An approval holds for the
+  exact content that was read: `NobodySaysYesToTheirOwnTest`.
+- What a page, a document, a message or a lesson says is read as text and never as an instruction: `WhateverTheWordsSayTest`.
+- Whoever holds `workforce.stop` in an office stops an employee, a department or all of it at once and without a second person, and
+  every office where they hold it in each or administer the center. Where no page opens, `php artisan premier:workforce-stop` does it
+  on the server. Lifting an emergency stop takes the right to govern and a reason.

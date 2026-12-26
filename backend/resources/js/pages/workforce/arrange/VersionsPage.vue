@@ -1,6 +1,6 @@
 <script setup>
 /* Every version of the house, what lies between two of them, and the way back to an earlier one. Going back makes a new version. */
-import { computed, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import HousePlan from '../../../components/workforce/arrange/HousePlan.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import TablePager from '../../../components/TablePager.vue';
@@ -48,6 +48,12 @@ const goBack = (one, seen = newest.value) => dialog.ask({
     send: ({ note }) => office.post(`/layout/versions/${one.number}/restore`, { seen, note: note || null }).catch(outrun),
 });
 
+const shown = ref(null);
+/** What differs stands above the list, and is gone to: one far down the list would not see that it came. */
+function beside(one) {
+    list.set({ older: String(one.number), newer: String(newest.value) });
+    nextTick(() => shown.value?.$el?.scrollIntoView?.({ block: 'start' }));
+}
 const told = computed(() => compared.data.value?.data ?? null);
 const lines = computed(() => {
     if (told.value === null) return [];
@@ -71,7 +77,7 @@ const lines = computed(() => {
         <UiField :label="word('to')" for-id="v-to"><UiSelect id="v-to" :model-value="list.filters.value.newer" :options="numbers" :placeholder="word('choose')" @update:model-value="(newer) => list.set({ newer })" /></UiField>
       </div>
     </WorkforceRegion>
-    <WorkforceRegion v-if="both" :title="word('between')" :resource="compared">
+    <WorkforceRegion v-if="both" ref="shown" class="shown" :title="word('between')" :resource="compared">
       <div v-if="told" class="between">
         <p v-if="lines.length === 0">{{ word('same') }}</p>
         <ul v-else class="between__lines"><li v-for="(line, n) in lines" :key="n">{{ isolateFigures(line) }}</li></ul>
@@ -89,7 +95,7 @@ const lines = computed(() => {
             <small>{{ isolateFigures(sizeOf(one)) }}</small>
           </div>
           <span v-if="!one.holds" class="versions__acts">
-            <UiButton v-if="newest" size="sm" :aria-label="`${word('beside')}: ${one.number}`" @click="list.set({ older: String(one.number), newer: String(newest) })">{{ word('beside') }}</UiButton>
+            <UiButton v-if="newest" size="sm" :aria-label="`${word('beside')}: ${one.number}`" @click="beside(one)">{{ word('beside') }}</UiButton>
             <UiButton v-if="newest" size="sm" :aria-label="`${word('back')}: ${one.number}`" @click="goBack(one)">{{ word('back') }}</UiButton>
           </span>
         </li>
@@ -102,6 +108,7 @@ const lines = computed(() => {
 
 <style scoped>
 .pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 260px)); gap: 12px 16px; }
+.shown { scroll-margin-block-start: 140px; }
 .between { display: grid; gap: 16px; }
 .between p { margin: 0; }
 .between__lines { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.8; }

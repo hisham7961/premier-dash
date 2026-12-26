@@ -48,7 +48,12 @@ final readonly class ReadsAColleaguesWork implements AnswersASkill
             return new SkillResult(SkillResult::REFUSED, 'the_desk_refused', findings: array_map(static fn (string $why): array => self::finding($why, 'problems.'.$why, null), $problems));
         }
 
-        [$found, $result] = $this->gates->look($made, $order, 'again');
+        try {
+            [$found, $result] = $this->gates->look($made, $order, 'again');
+        } catch (HeldMeanwhile) {
+            return SkillResult::without(SkillResult::REFUSED, 'held');
+        }
+
         $findings = [];
         $looked = 0;
 

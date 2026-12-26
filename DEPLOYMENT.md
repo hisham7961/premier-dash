@@ -518,3 +518,8 @@ The Strategic Intelligence Center is the other way round: it arrives off, and is
 for each company under Strategic Intelligence Center, Settings and permissions. It works in the containers there are, in
 two lanes of the worker (`strategy` and `research`) with two processes each. Up to then it reads nothing, asks for nothing
 and keeps nothing: [docs/v5/UPGRADE.md](docs/v5/UPGRADE.md) §2 to §4.
+
+So does the AI Workforce Center: off, with no employee, no schedule and no budget. It is turned on under AI Workforce Center, Settings,
+for the installation and then office by office, and has one more lane of the worker, `workforce`, with three processes of up to
+512 MB. The virtual office is drawn in the reader's browser from files the application serves itself: no service outside is asked for
+it, and nothing has to be allowed for it. [docs/v6/OPERATORS_GUIDE.md](docs/v6/OPERATORS_GUIDE.md) has all of it.

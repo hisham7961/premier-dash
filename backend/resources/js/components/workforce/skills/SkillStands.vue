@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatList } from '../../../lib/format.js';
 import { standingOf } from '../../../lib/workforce/skills.js';
@@ -27,10 +28,10 @@ const lacks = computed(() => formatList(props.skill.lacks.map((one) => asWritten
   <div class="stands">
     <p class="stands__state"><StateMark of="skill" :state="state" /></p>
     <template v-if="state !== 'ready'">
-      <p v-if="skill.said">{{ saidIn(skill.said, locale) }}</p>
+      <p v-if="skill.said && skill.missing.length === 0">{{ saidIn(skill.said, locale) }}</p>
       <template v-if="skill.missing.length > 0">
         <h3>{{ word('missing') }}</h3>
-        <ul><li v-for="one in skill.missing" :key="one.key">{{ saidIn(one.said, locale) }}</li></ul>
+        <WaysOut :ways="skill.missing" />
       </template>
       <p v-if="skill.lacks.length > 0">{{ word('lacks', { rights: lacks }) }} <OpenableLink to="/admin/users">{{ word('toUsers') }}</OpenableLink></p>
       <h3>{{ word('instead') }}</h3>

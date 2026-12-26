@@ -154,6 +154,21 @@ test('whoever looks at a result sends it back to be worked on again, and the but
     page.close();
 });
 
+test('handing work on asks who looks at it then, because sensitive work is not handed on without a person for it', async () => {
+    const colleagues = whom().data;
+    const taker = colleagues.find((who) => !who.held && !who.may_review);
+    const looks = colleagues.find((who) => who.may_review);
+    const page = await open('/workforce/work/4', { ...one(orderIn('in_review', { may: ['reassign'], who: null })), [`GET ${HERE}/whom`]: whom(), [`POST ${HERE}/orders/4/reassign`]: orderIn('planned') });
+    await page.click('Hand on');
+    assert.match(read(page), /Who looks at the result.*Name a person where the work is sensitive/);
+    await page.fill('Who takes it on', taker.id);
+    await page.fill('What was done', 'The figures are together');
+    await page.fill('Who looks at the result', looks.id);
+    await page.click('Hand on');
+    assert.deepEqual(sent(page), [['POST', '/orders/4/reassign', { to: taker.id, done: 'The figures are together', reviewer: looks.id, seen: 3 }]]);
+    page.close();
+});
+
 test('work that was held up goes on by one press, and closing says first what follows', async () => {
     const held = await open('/workforce/work/4', { ...one(orderIn('paused', { may: ['go_on'] })), [`POST ${HERE}/orders/4/go-on`]: orderIn('queued') });
     await held.click('Go on');
@@ -265,4 +280,41 @@ test('every page speaks Arabic', async () => {
         assert.deepEqual([...new Set(left)].filter((word) => !['Excel'].includes(word)), [], `${path} has words of the other language`);
         page.close();
     }
+});
+
+test('the whole result stands once among what a file can hold', async () => {
+    const page = await open('/workforce/results/9', { [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/results/9`]: result('passed', { may: ['file'], formats: ['csv', 'xlsx'], tables: [{ id: 't1', title: { en: 'Sales by month', ar: 'المبيعات' }, columns: [], rows: [] }] }) });
+    await page.click('Take it as a file');
+    const labels = page.all('option').map((one) => one.text().trim());
+    assert.equal(labels.filter((label) => label === labels.find((one) => /whole/i.test(one))).length, 1, labels.join(' | '));
+    assert.ok(labels.includes('Sales by month'));
+    page.close();
+});
+
+test('work that is held says who stopped it, when, why, how far that reaches and where it is lifted', async () => {
+    const hold = { is_told: true, asked_at: '2026-12-20T08:00:00Z', to: '/workforce/emergency?office=21', scope: 'office', kind: 'pause', about: null, why: 'The figures are wrong', asked_by: { id: 'u7', being: 'human', name: 'Rana Aziz', name_ar: 'رنا عزيز' } };
+    const pages = { permissions: ['workforce.view'] };
+    const page = await open('/workforce/work/4', one(orderIn('blocked', { hold, ways: [] })), pages);
+    const text = read(page);
+    for (const said of [/Rana Aziz/, /20 Dec|Dec 20/, /The figures are wrong/]) assert.match(text, said);
+    page.close();
+
+    const closed = await open('/workforce/work/4', one(orderIn('blocked', { hold: { is_told: false, asked_at: '2026-12-20T08:00:00Z', to: null }, ways: [] })), pages);
+    assert.match(read(closed), /20 Dec|Dec 20/);
+    assert.doesNotMatch(read(closed), /Rana Aziz|figures are wrong/);
+    closed.close();
+});
+
+test('what stands in the way of work is told by its name, with the way only for whoever may open that page', async () => {
+    const ways = [{ key: 'right:sales.view', text: 'Rana Aziz has not got the right to see sales', text_ar: 'ليس لدى رنا عزيز صلاحية عرض المبيعات', open: 'To the people', open_ar: 'إلى المستخدمين', to: '/workforce/costs/budgets' }];
+    const answers = one(orderIn('blocked', { why: { key: 'not_permitted', text: 'A right is missing.', text_ar: 'هناك صلاحية ناقصة.' }, hold: null, ways }));
+    const page = await openPage('/workforce/work/4', { locale: 'en', answers: { '/auth/me': holderOf([...PAGES, 'workforce.costs.budgets'], { locale: 'en' }), '/workforce/center/offices': workforceOffices(), [`${HERE}/academy/feedback`]: feedback([]), ...answers } });
+    assert.match(read(page), /Rana Aziz has not got the right to see sales/);
+    assert.equal(leads(page, '/workforce/costs/budgets'), true);
+    page.close();
+
+    const other = await open('/workforce/work/4', answers);
+    assert.match(read(other), /Rana Aziz has not got the right to see sales/);
+    assert.equal(leads(other, '/workforce/costs/budgets'), false);
+    other.close();
 });

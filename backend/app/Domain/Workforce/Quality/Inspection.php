@@ -7,10 +7,13 @@ namespace App\Domain\Workforce\Quality;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Holds;
+use App\Domain\Workforce\Contracts\PurseOfARun;
 use App\Domain\Workforce\Contracts\Purses;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Costs\InDollars;
+use App\Domain\Workforce\Costs\WhyNot;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -76,7 +79,11 @@ final readonly class Inspection
         );
     }
 
-    /** @param  bool  $askAgain  whether the engines behind it are asked anew */
+    /**
+     * @param  bool  $askAgain  whether the engines behind it are asked anew
+     *
+     * @throws HeldMeanwhile where they are, and somebody stopped the work in between
+     */
     public function ofResult(WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, bool $askAgain = true): Inspected
     {
         $result = $made->result();
@@ -154,7 +161,13 @@ final readonly class Inspection
         return $pieces;
     }
 
-    /** What the engine says to the same question now, asked in the name of the same people as the first time. */
+    /**
+     * What the engine says to the same question now, asked in the name of the same people as the first time. Whoever
+     * did the work may have left since, or be held after it was finished: then it is asked for the person alone it was
+     * done for. To be refused is no answer of an engine, and is never read as one: null.
+     *
+     * @throws HeldMeanwhile
+     */
     private function askAgain(WorkforceOrder $order, WorkforceOffice $office, string $skill, array $input): ?SkillResult
     {
         $person = $order->behalf;
@@ -163,9 +176,34 @@ final readonly class Inspection
             return null;
         }
 
-        $acting = $order->deployment === null ? ActingFor::person($person, $office, $order)
-            : ActingFor::employee($order->deployment, $person, $office, $order->version->terms['permissions'] ?? $order->deployment->version->terms['permissions'] ?? [], $order);
+        $why = null;
 
+        if ($order->deployment !== null) {
+            $said = $this->saidTo(ActingFor::employee($order->deployment, $person, $office, $order->version->terms['permissions'] ?? $order->deployment->version->terms['permissions'] ?? [], $order), $skill, $input);
+
+            if ($said === null || self::isAnAnswer($said)) {
+                return $said;
+            }
+
+            $why = $said->why;
+        }
+
+        // Open work goes no further while whoever does it is held.
+        if ($why === 'held' && ! $order->stage->isSettled()) {
+            throw new HeldMeanwhile;
+        }
+
+        $said = $this->saidTo(ActingFor::person($person, $office, $order), $skill, $input);
+
+        if ($said !== null && in_array($said->why, ['held', 'stopped', 'office_does_not_work'], true)) {
+            throw new HeldMeanwhile;
+        }
+
+        return $said !== null && self::isAnAnswer($said) ? $said : null;
+    }
+
+    private function saidTo(ActingFor $acting, string $skill, array $input): ?SkillResult
+    {
         try {
             return $this->offices->as($acting, fn (): SkillResult => $this->desk->use($acting, $skill, $input));
         } catch (Throwable $broken) {
@@ -173,6 +211,11 @@ final readonly class Inspection
 
             return null;
         }
+    }
+
+    private static function isAnAnswer(SkillResult $said): bool
+    {
+        return in_array($said->state, [SkillResult::DONE, SkillResult::NOTHING_FOUND], true);
     }
 
     /** A part that is the result of other work is held to that result, as it counts. */
@@ -243,12 +286,17 @@ final readonly class Inspection
         ];
     }
 
+    /**
+     * Whether any budget pays for it at all. A budget that is used up for now is another matter: the run waits for it by
+     * itself and says so. What it asks for has an amount, since a cost that is not known is never allowed.
+     */
     private function isPaidFor(ActingFor $acting): bool
     {
-        $purse = $this->purses->open($acting, new Amounts(calls: 1));
+        $least = new Amounts(money: '0.000001', currency: InDollars::CURRENCY, tokens: 0, pages: 0, calls: 1, seconds: 0);
+        $purse = $this->purses->open($acting, $least);
 
         try {
-            return $purse->allows(new Amounts(calls: 1));
+            return $purse->allows($least) || ($purse instanceof PurseOfARun && $purse->why() !== WhyNot::NO_BUDGET);
         } finally {
             $purse->close();
         }

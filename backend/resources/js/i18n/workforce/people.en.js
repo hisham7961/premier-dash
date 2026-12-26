@@ -27,12 +27,12 @@ export default {
 
     employees: {
         subtitle: 'Who works here by itself, for whom, and how far it may go.', find: 'Name or title', state: 'Standing', anyState: 'Any standing', none: 'No AI employee works here yet.',
-        name: 'Employee', department: 'Department', manager: 'Manager', level: 'Level', stands: 'Standing', since: 'Since', studio: 'Create an employee', organisation: 'Organisation', held: 'Not at work today',
+        name: 'Employee', department: 'Department', manager: 'Manager', level: 'Level', stands: 'Standing', since: 'Since', studio: 'Take in an employee', organisation: 'Organisation', held: 'Not at work today',
     },
     employee: {
         gone: 'This employee is not here', goneBody: 'It does not work in this office, or its number is another one.',
         give: 'Give work', more: 'Other changes', rename: 'Change name or title', look: 'Its look',
-        act: { place: 'Move', promotion: 'Promote', suspended: 'Pause', retired: 'Retire', active: 'Bring back', limited: 'Bring back with limits', draft: 'Bring back as a draft', transfer: 'To another company', testing: 'Hand in for its tests', in_review: 'Hand in for approval' },
+        act: { place: 'Move', promotion: 'Promote', suspended: 'Pause', retired: 'Retire', active: 'Bring back', limited: 'Bring back with limits', draft: 'Bring back as a draft', transfer: 'End its work here and move it to another company', testing: 'Hand in for its tests', in_review: 'Hand in for approval' },
         renameTitle: 'Change the name or title', renameBody: 'It is called so everywhere in this office.', nameField: 'Name', title: 'Title', reason: 'Reason', save: 'Save', saved: 'Saved',
         about: 'About', department: 'Department', manager: 'Manager', reviewer: 'Reviewer', responsible: 'Answers for it', role: 'Role', days: 'Works', from: 'from {day}', until: 'until {day}', nextTurn: 'Works by itself next', leads: 'Leads', manages: 'Manages', reviews: 'Reviews',
         shared: 'Works in several offices. Its place, work and memory are each office’s own.', assistantOf: 'Assistant of', heldBack: 'Not at work today',
@@ -83,7 +83,7 @@ export default {
     },
 
     mine: {
-        subtitle: 'Everything given to you and everything that waits for your word, over all your offices.', none: 'Nothing waits for you.', group: { asks_you: 'Nobody asks you anything.', to_review: 'Nothing is there to be reviewed.', yours: 'Nothing is in your hands.', declined: 'Nothing was declined.', stands_still: 'Nothing stands still.' },
+        subtitle: 'What was given to you in your offices and what waits for your word. Tasks of law and strategy stand on the page of work.', none: 'Nothing waits for you.', group: { asks_you: 'Nobody asks you anything.', to_review: 'Nothing is there to be reviewed.', yours: 'Nothing is in your hands.', declined: 'Nothing was declined.', stands_still: 'Nothing stands still.' },
         accepted: 'Accepted {when}', office: 'Office', more: 'Show {n}', of: '{n} of {of}', open: 'Open it',
     },
     act: {

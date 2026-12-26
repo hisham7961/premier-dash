@@ -57,8 +57,9 @@ const opsPages = <WorkforceModule>[
   ),
 ];
 
+/// `?view=all` opens all offices of the reader beside each other.
 Widget _tower(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    TowerScreen(auth: auth, filters: filters);
+    TowerScreen(auth: auth, filters: filters, isOfAll: at['view'] == 'all');
 
 Widget _count(AuthController auth, FiltersController filters, Map<String, String> at) =>
     CountScreen(at['count'] ?? '', auth: auth, filters: filters);

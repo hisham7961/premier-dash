@@ -24,6 +24,7 @@ import '../parts/asking.dart' show QuietLine;
 import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
+import '../parts/ways_out.dart';
 import '../parts/who.dart';
 import '../parts/work.dart';
 import '../talk/message_parts.dart' show MessagesAbout;
@@ -217,6 +218,8 @@ class _OrderScreenState extends State<OrderScreen> {
     final due = dueTold(context, order);
     final waitsFor = switch (waits?['what']) {
       null => null,
+      // The state above and its reason have said it.
+      'work' when order['why'] != null => null,
       'moment' when waits!['at'] == null => null,
       'moment' => t('waits.moment', {'when': momentOf(context, waits!['at'])}),
       final what => strings.or('workforce.work.waits.$what', ''),
@@ -264,6 +267,10 @@ class _OrderScreenState extends State<OrderScreen> {
                   : waitsFor,
               style: Theme.of(context).textTheme.titleSmall,
             ),
+          if (mapOrNull(order['hold']) case final hold?)
+            WorkIsHeld(hold, tap: (link) => _tap(context, link)),
+          if (rowsOf(order['ways']).isNotEmpty)
+            WaysOut(order['ways'], tap: (link) => _tap(context, link)),
           if (live != null) ProseText(live),
           if (order['note'] case final String note when note.isNotEmpty && note != waits?['asked'])
             ProseText(isolated(note)),

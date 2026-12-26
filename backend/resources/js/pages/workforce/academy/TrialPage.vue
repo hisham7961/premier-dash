@@ -49,7 +49,7 @@ const counts = computed(() => [['right', trial.value.counts.right], ['wrong', tr
 
 <template>
   <WorkforcePage :title="title" :subtitle="subtitle">
-    <RecordState page :resource="read" :title="word('gone')" :body="word('goneBody')">
+    <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="trial" class="trial">
         <div class="trial__top">
           <WhoLine :who="whoOf(trial.employee)" :size="40" />

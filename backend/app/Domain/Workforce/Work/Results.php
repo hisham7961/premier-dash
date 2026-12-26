@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Work;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Deliverables;
@@ -23,6 +24,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
 use Closure;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -105,8 +107,8 @@ final readonly class Results implements Deliverables
     }
 
     /**
-     * Have it checked, and looked at where that is asked for. What comes back says where the work goes by it; whoever
-     * called moves it there: {@see RunCarrier} its run, and {@see handOver()} for everybody else.
+     * Have it checked, and looked at where that is asked for. What comes back says where the work goes by it, and
+     * {@see RunCarrier} moves it there.
      *
      * @param  (Closure(Closure(): RunEnd): RunEnd)|null  $write  writes only while whoever asks still holds the work: checks may take longer than that
      */
@@ -210,35 +212,6 @@ final readonly class Results implements Deliverables
     }
 
     /**
-     * Check a result that no run made, and move its work by that.
-     *
-     * @return list<string> what stood in the way of moving it
-     */
-    public function handOver(WorkforceOrder $order, int $deliverable, ActingFor $by): array
-    {
-        $made = WorkforceDeliverable::query()->where('order_id', $order->id)->findOrFail($deliverable);
-        $end = $this->check($made, $by);
-        // The running of the work says it, and not whoever carries it: it follows from the checks by a rule.
-        $actor = in_array($end->to, [Stage::Completed, Stage::InReview, Stage::Blocked], true) ? $by->actor() : Actor::platform();
-
-        if ($end->to === null) {
-            return [];
-        }
-
-        return DB::transaction(function () use ($order, $end, $actor, $made, $by): array {
-            $problems = app(OrderBoard::class)->move($order, $end->to, $actor, $end->why, $end->facts);
-
-            if ($problems === [] && $end->to === Stage::Completed && $order->refresh()->stage === Stage::InReview) {
-                $end = $this->waitsForAPerson($order, (int) $made->id, $by);
-
-                return $end->to === Stage::Blocked ? app(OrderBoard::class)->move($order, Stage::Blocked, $actor, $end->why) : [];
-            }
-
-            return $problems;
-        });
-    }
-
-    /**
      * What came of a review. Called by the piece that keeps reviews, in the office, after it asked who may decide.
      *
      * @param  string  $verdict  `passed`, `sent_back` or `refused`
@@ -303,10 +276,30 @@ final readonly class Results implements Deliverables
     public function passed(WorkforceOrder $order): ?int
     {
         return $this->offices->upkeep(static function () use ($order): ?int {
-            $last = WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)->orderByDesc('number')->first();
+            $last = self::last([(int) $order->id])[(int) $order->id];
 
             return $last?->state === WorkforceDeliverable::PASSED && $last->plan_version === $order->plan_version ? (int) $last->id : null;
-        }, WorkforceOffice::query()->whateverTheOffice()->findOrFail($order->office_id));
+        }, WorkforceOffice::asItIs((int) $order->office_id) ?? throw (new ModelNotFoundException)->setModel(WorkforceOffice::class, [$order->office_id]));
+    }
+
+    /**
+     * Asks of all of this work at once what {@see passed()} asks of each piece afterwards.
+     *
+     * @param  iterable<WorkforceOrder>  $orders
+     */
+    public function ahead(iterable $orders, WorkforceOffice $office): void
+    {
+        ReadOnce::isGoingOn() && $this->offices->upkeep(static fn (): array => self::last(array_map(static fn (WorkforceOrder $one): int => (int) $one->id, array_values([...$orders]))), $office);
+    }
+
+    /**
+     * @param  list<int>  $orders
+     * @return array<int, WorkforceDeliverable|null> the last result of each, those that were kept back aside
+     */
+    private static function last(array $orders): array
+    {
+        return ReadOnce::among('last result of ', $orders, static fn (array $of): array => WorkforceDeliverable::query()->whateverItNeeds()->whereIn('order_id', $of)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)
+            ->selectRaw('distinct on (order_id) *')->orderBy('order_id')->orderByDesc('number')->get()->keyBy('order_id')->all());
     }
 
     /** @return array<string, mixed> the head of a result: what was asked for, as it stood when it was begun */

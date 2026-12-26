@@ -136,7 +136,7 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'offered all they were let into. Each one is asked of `isGranted()` before it is '
                 .'named, and the report itself is read back under the scope of those it names.',
         ],
-        'Domain/Access/LegalEntityContext.php::grantedIds' => [
+        'Domain/Access/LegalEntityContext.php::givenTo' => [
             'kinds' => ['derives'],
             'why' => 'It reads `user_legal_entity_access` to compute the scope. Applying the scope '
                 .'here would make the scope depend on itself.',
@@ -241,6 +241,7 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'would send its name out as easily as somebody who does, and must not learn that it is there. Only the '
                 .'names are read, and yes or no comes out in the same sentence as for a name in the books.',
         ],
+        'Domain/Workforce/Governance/AtTheGate.php::putAside' => 'Puts one request aside by its number, found by what it is about. What it was asked for is settled already, also by the clock with nobody before it whose companies would open the request; nothing of it is shown.',
         'Domain/Strategy/Center/Turns.php::companies' => [
             'kinds' => ['enumerates'],
             'why' => 'The schedule has to learn which companies the strategic center works for, and nobody is '

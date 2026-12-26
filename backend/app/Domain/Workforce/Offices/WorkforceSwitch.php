@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Offices;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Notifications\CentersThatAreOff;
+use App\Domain\Support\ReadOnce;
 use App\Models\AppSetting;
 use App\Models\User;
 use App\Models\WorkforceHold;
@@ -51,13 +52,13 @@ final readonly class WorkforceSwitch implements CentersThatAreOff
     /** Somebody stopped everything. What is on record is read as before, and no work goes on. */
     public function isStoppedEverywhere(): bool
     {
-        return WorkforceHold::query()->whateverTheOffice()->standing()->where('scope', WorkforceHold::EVERYTHING)->exists();
+        return ReadOnce::of('everything is stopped', static fn (): bool => WorkforceHold::query()->whateverTheOffice()->standing()->where('scope', WorkforceHold::EVERYTHING)->exists());
     }
 
     /** @return array{on: bool, since: string|null, by: int|null, reason: string|null} */
     public function center(): array
     {
-        return AppSetting::get(self::SETTING) ?? ['on' => false, 'since' => null, 'by' => null, 'reason' => null];
+        return ReadOnce::of('the switch of the center', static fn (): ?array => AppSetting::get(self::SETTING)) ?? ['on' => false, 'since' => null, 'by' => null, 'reason' => null];
     }
 
     /** Whether there is no office this reader could open now. */

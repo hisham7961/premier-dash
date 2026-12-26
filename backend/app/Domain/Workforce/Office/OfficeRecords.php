@@ -40,6 +40,9 @@ final class OfficeRecords
     private const ORDER = ['id', 'office_id', 'task_id', 'parent_id', 'deployment_id', 'kind', 'stage', 'stage_reason', 'stage_at', 'came_from', 'came_from_id', 'project_id', 'priority', 'due_at'];
 
     /** @param  array<int, object>  $open  work whose words the reader may know, by its number */
+    /** @var array<string, array<int, array<int, WorkforceHold>>>|null */
+    private ?array $over = null;
+
     private function __construct(
         /** @var Collection<int, WorkforceOffice> */
         public readonly Collection $offices,
@@ -82,6 +85,7 @@ final class OfficeRecords
         $employees = WorkforceDeployment::query()->whereIn('office_id', $ids)->when($deployment !== null, static fn (Builder $one): Builder => $one->whereKey($deployment))
             ->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED, WorkforceDeployment::SUSPENDED])->with(['employee', 'department', 'responsible'])->orderBy('id')->get()->keyBy('id');
         $people = $deployment !== null ? new Collection : WorkforcePerson::query()->whereIn('office_id', $ids)->with(['department', 'user' => static fn ($user) => $user->with(OfficesInReach::BY_PERSON)])->orderBy('id')->get()->keyBy('id');
+        OfficesInReach::ahead($people->pluck('user'));
         $days = $offices->map(static fn (WorkforceOffice $one): string => app(OfficeClock::class)->today($one)->toDateString());
         // Whoever does not reach the office any more is no colleague of today: their account was turned off, or a company taken from them.
         $people = $people->filter(static fn (WorkforcePerson $one): bool => $one->isHereOn($days[$one->office_id]) && OfficesInReach::reaches($one->user, $offices[$one->office_id]));
@@ -170,16 +174,37 @@ final class OfficeRecords
             $departments[] = (int) $at;
         }
 
-        $over = $this->holds->filter(static fn (WorkforceHold $hold): bool => ($hold->office_id === null || $hold->office_id === $one->office_id) && match ($hold->scope) {
-            WorkforceHold::EVERYTHING, WorkforceHold::OFFICE => true,
-            WorkforceHold::DEPARTMENT => in_array($hold->department_id, $departments, true),
-            WorkforceHold::EMPLOYEE => $hold->deployment_id === (int) $one->id,
-            WorkforceHold::RUN => in_array($hold->order_id, $orders, true),
-            WorkforceHold::SCHEDULE => in_array($hold->schedule_id, $schedules, true),
-            default => false,
-        });
+        // Laid out once by what each one stops: every piece of work of everybody is asked about.
+        $this->over ??= self::byWhatTheyStop($this->holds);
 
-        return $over->sortBy(static fn (WorkforceHold $hold): int => (int) array_search($hold->scope, WorkforceHold::SCOPES, true))->first();
+        foreach ([WorkforceHold::EVERYTHING => [0], WorkforceHold::OFFICE => [0], WorkforceHold::DEPARTMENT => $departments, WorkforceHold::EMPLOYEE => [(int) $one->id], WorkforceHold::SCHEDULE => $schedules, WorkforceHold::RUN => $orders] as $scope => $named) {
+            $found = [];
+
+            foreach (isset($this->over[$scope]) ? $named : [] as $id) {
+                $found += array_filter($this->over[$scope][$id] ?? [], static fn (WorkforceHold $hold): bool => $hold->office_id === null || $hold->office_id === $one->office_id);
+            }
+
+            if ($found !== []) {
+                return $found[min(array_keys($found))];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  Collection<int, WorkforceHold>  $holds
+     * @return array<string, array<int, array<int, WorkforceHold>>> by the scope and by what is named in it, each at its place in the row
+     */
+    private static function byWhatTheyStop(Collection $holds): array
+    {
+        $over = [];
+
+        foreach ($holds->values() as $place => $hold) {
+            $over[$hold->scope][(int) (isset(WorkforceHold::NAMED_BY[$hold->scope]) ? $hold->{WorkforceHold::NAMED_BY[$hold->scope]} : 0)][$place] = $hold;
+        }
+
+        return $over;
     }
 
     /** @return list<WorkforceHold> what stands over a whole office */
@@ -319,11 +344,19 @@ final class OfficeRecords
     private static function whoRestsToday(Collection $employees, Collection $offices): array
     {
         [$rests, $known] = [[], []];
+        $today = $offices->map(static fn (WorkforceOffice $one): string => app(OfficeClock::class)->today($one)->toDateString());
+        WorksToday::ahead($employees);
 
         foreach ($employees as $one) {
-            // Asked once for all who are answered for by the same person, work for the same one and have the same days.
-            $alike = implode('|', [$one->office_id, $one->responsible_user_id, $one->employee?->for_user_id, $one->from_on?->toDateString(), $one->until_on?->toDateString()]);
-            $known[$alike] ??= $one->isSetToWork() ? app(WorksToday::class)->whyNot($one, $offices[$one->office_id]) : [];
+            // That one of them is paused says nothing of the others.
+            if (! $one->isSetToWork()) {
+                continue;
+            }
+
+            // Asked once for all who are answered for by the same person, work for the same one and are within their days or outside of them alike.
+            [$is, $now] = [$one->getAttributes(), $today[$one->office_id]];
+            $alike = implode('|', [$is['office_id'], $is['responsible_user_id'], $one->employee?->for_user_id, (int) (substr((string) $is['from_on'], 0, 10) > $now), (int) ($is['until_on'] !== null && substr((string) $is['until_on'], 0, 10) < $now)]);
+            $known[$alike] ??= app(WorksToday::class)->whyNot($one, $offices[$one->office_id]);
             $known[$alike] !== [] && $rests[(int) $one->id] = $known[$alike][0];
         }
 

@@ -16,6 +16,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show NoteBox, formatsOf;
 import '../../legal/compliance_pieces.dart';
+import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../closed_office.dart' show listOfActs;
 import '../cost/cost_words.dart' show digitsFor;
 import '../gov/gov_words.dart' show requestCalled;
@@ -30,32 +31,57 @@ import '../workforce_page.dart';
 import 'health_words.dart' show clockStands, modelSays;
 import 'ops_parts.dart';
 import 'ops_words.dart';
+import 'towers_beside.dart';
 
-class TowerScreen extends StatelessWidget {
-  const TowerScreen({super.key, required this.auth, required this.filters});
+class TowerScreen extends StatefulWidget {
+  const TowerScreen({super.key, required this.auth, required this.filters, this.isOfAll = false});
 
   final AuthController auth;
   final FiltersController filters;
 
+  /// It opens on all offices of the reader beside each other, as `?view=all` says.
+  final bool isOfAll;
+
+  @override
+  State<TowerScreen> createState() => _TowerScreenState();
+}
+
+class _TowerScreenState extends State<TowerScreen> {
+  late bool _isOfAll = widget.isOfAll;
+
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.tower',
-    auth: auth,
-    filters: filters,
+    auth: widget.auth,
+    filters: widget.filters,
     regions: (context, office) {
-      final ops = opsOf(office, filters);
+      final strings = Strings.of(context);
+      final ops = opsOf(office, widget.filters);
+      final tap = tapFrom(context, office, auth: widget.auth, filters: widget.filters);
+      final view = widget.filters.workforce;
+      // Whoever has one office is asked nothing about others.
+      final hasSeveral = view.offices.where(view.isOpenFor).length > 1;
+      final isOfAll = _isOfAll && hasSeveral;
 
       return [
-        AsyncSection<Json>(
-          rows: 8,
-          panel: true,
-          load: ops.tower,
-          builder: (context, answer) => _Tower(
-            answer,
-            ops: ops,
-            tap: tapFrom(context, office, auth: auth, filters: filters),
+        if (hasSeveral)
+          CenterTabs(
+            tabs: [
+              for (final one in const ['one', 'all']) (one, opsSay(strings, 'beside.$one')),
+            ],
+            value: isOfAll ? 'all' : 'one',
+            onChanged: (one) => setState(() => _isOfAll = one == 'all'),
           ),
-        ),
+        if (isOfAll)
+          TowersBeside(ops, tap: tap, offices: view.offices)
+        else
+          AsyncSection<Json>(
+            key: const ValueKey('one'),
+            rows: 8,
+            panel: true,
+            load: ops.tower,
+            builder: (context, answer) => _Tower(answer, ops: ops, tap: tap),
+          ),
       ];
     },
   );
@@ -135,26 +161,12 @@ class _Tower extends StatelessWidget {
               : opsPhone(strings, 'calmForYou'),
           rows: [
             for (final key in needs)
-              CountLine(key, countIn(counts, key), tap: tap, tone: _toneOf(key), how: false),
+              CountLine(key, countIn(counts, key), tap: tap, tone: toneOfCount(key), how: false),
           ],
         ),
       ],
     ];
   }
-
-  static Signal? _toneOf(String key) => switch (key) {
-    'work.stuck' ||
-    'work.late' ||
-    'work.failed_today' ||
-    'projects.stuck' ||
-    'projects.late' ||
-    'schedules.stopped' => Signal.danger,
-    'schedules.missed' ||
-    'schedules.due_and_waiting' ||
-    'work.at_risk' ||
-    'quality.waiting_long' => Signal.warning,
-    _ => null,
-  };
 
   // ─── What was finished ───
 

@@ -26,6 +26,7 @@ import '../parts/states.dart';
 import '../parts/who.dart' show calledWho;
 import '../workforce_page.dart';
 import 'ops_words.dart';
+import '../parts/ways_out.dart';
 
 OpsRepository opsOf(OfficeSubject office, FiltersController filters) =>
     OpsRepository(office.desk, filters.workforce.lastAnswers);
@@ -92,6 +93,21 @@ class OldNote extends StatelessWidget {
     );
   }
 }
+
+/// How bad a number is that is not nought. Null where it says that something waits and not that anything is wrong.
+Signal? toneOfCount(String key) => switch (key) {
+  'work.stuck' ||
+  'work.late' ||
+  'work.failed_today' ||
+  'projects.stuck' ||
+  'projects.late' ||
+  'schedules.stopped' => Signal.danger,
+  'schedules.missed' ||
+  'schedules.due_and_waiting' ||
+  'work.at_risk' ||
+  'quality.waiting_long' => Signal.warning,
+  _ => null,
+};
 
 /// A number, what it counts, how it is worked out, and the way to the list it was counted from.
 class CountLine extends StatelessWidget {
@@ -293,6 +309,7 @@ class ScheduleRow extends StatelessWidget {
       children: [
         ProseText(rhythmSaid(strings, schedule), style: Theme.of(context).textTheme.bodyMedium),
         if (heldBy(strings, schedule) case final why?) WarnLine(why),
+        if (rowsOf(schedule['ways']).isNotEmpty) WaysOut(schedule['ways'], tap: tap),
         if (schedule['next_at'] != null)
           QuietLine(
             '${opsSay(strings, 'schedules.next')}: '
@@ -304,6 +321,7 @@ class ScheduleRow extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: StateMark(StateOf.turn, last['came_to'], why: saidIn(strings, last['why'])),
           ),
+          if (rowsOf(last['ways']).isNotEmpty) WaysOut(last['ways'], tap: tap),
         ] else if (stands == 'on')
           QuietLine(opsSay(strings, 'schedules.never')),
         if (missed > 1) WarnLine(strings.plural('workforce.ops.schedules.missedInARow', missed)),

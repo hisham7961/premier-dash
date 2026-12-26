@@ -106,7 +106,8 @@ class _MeetingScreenState extends State<MeetingScreen> {
     String t(String key) => talkSay(strings, 'meeting.$key');
     final (meeting, minutes) = (its.meeting, its.minutes);
     final hasBegun = const {'open', 'ended'}.contains(meeting['state']);
-    final works = rowsOf(minutes['employees']).any((one) => one['did'] == 'works_on_it');
+    final works = rowsOf(minutes['employees'])
+        .any((one) => const ['works_on_it', 'waits_for_somebody'].contains(one['did']));
     final withheld = (minutes['withheld'] as num? ?? 0).toInt();
     final questions = onTheirOwn(minutes, 'questions');
     final (options, decisions) = (onTheirOwn(minutes, 'options'), onTheirOwn(minutes, 'decisions'));

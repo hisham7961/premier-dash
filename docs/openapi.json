@@ -107657,6 +107657,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/workforce/mine/tower": {
+            "get": {
+                "operationId": "workforceMineTower",
+                "summary": "The control towers of the offices the reader may open beside each other, twelve to a page and in the order of `mine/houses`. Each office has its counts by the keys of its own tower, asked by the same queries, what today cost there, and since when it, or everything, is paused or stopped. `counts` is null with `why` where the office is off or could not be counted, and `cost_today` is null with `cost_why` where its costs are not open to the reader. `clock` says once whether the server still looks at schedules and work. Nothing is added up over two offices, and of one the reader may not open nothing is told, not even that there is one.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/workforce/mine/who-works-on": {
             "get": {
                 "operationId": "workforceMineWhoWorksOn",

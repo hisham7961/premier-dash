@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Knowledge;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Models\LegalEntity;
 use Closure;
@@ -32,7 +33,8 @@ final readonly class Sources
         $found = [];
 
         foreach ($ask->words === [] ? [] : ($this->all)() as $source) {
-            $found = $among !== null && ! $among($source->key()) ? $found : [...$found, ...array_slice($source->find($ask), 0, $ask->atMost)];
+            // One source is one question: who is asking is looked up once for it, and again for the next one.
+            $found = $among !== null && ! $among($source->key()) ? $found : [...$found, ...array_slice(ReadOnce::during(static fn (): array => $source->find($ask)), 0, $ask->atMost)];
         }
 
         return $found;

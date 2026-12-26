@@ -44,4 +44,7 @@ return [
     'center' => static function (): void {
         Route::get('running', [TowerController::class, 'healthOfThePlatform'])->middleware('permission:'.Permissions::WORKFORCE_ADMINISTER)->name('running');
     },
+    'mine' => static function (): void {
+        Route::get('tower', [TowerController::class, 'beside'])->middleware('permission:'.Permissions::WORKFORCE_VIEW)->name('tower');
+    },
 ];

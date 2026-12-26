@@ -214,3 +214,13 @@ two lines left out): what an answer gains is added to it from an invoice of that
 Nothing in `fixtures/` is reachable from the application. The interception lives entirely in
 `shoot.mjs`, so there is no path by which one of these files can be served as real data —
 which is the only reason captured payloads are safe to keep in the repository at all.
+
+## With the keys alone
+
+`keys.mjs` walks the AI Workforce Center without a pointer: it reaches the main act of each group by Tab, opens it, and asks
+whether the focus went in, stays in, and comes back to the button. It changes the office by the arrow keys, goes through the
+management view, and reads the names a screen reader is given. It is no screen reader, and writes nothing.
+
+```sh
+SHOT_BASE=http://127.0.0.1:8099 SHOT_TOKENS=/somewhere/tokens.json node tools/screens/keys.mjs
+```

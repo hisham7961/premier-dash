@@ -10,6 +10,8 @@ use App\Models\WorkforceDepartment;
 use App\Models\WorkforceLayout;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceSeat;
+use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -96,7 +98,9 @@ final readonly class Seats implements Contract
             foreach ($floor['rooms'] as $m => $room) {
                 $department = $departments[$room['department'] ?? 0] ?? null;
                 $names = $room['names'] ?? match (true) {
-                    ($room['for'] ?? null) === 'own' && $department !== null && $department->key !== 'direction' => ['en' => __('workforce_provision.rooms.own_of', ['department' => $department->name_en], 'en'), 'ar' => __('workforce_provision.rooms.own_of', ['department' => $department->name_ar], 'ar')],
+                    // The direction has the room of its leaders beside the one of its other desks, and two rooms of one name are none.
+                    ($room['for'] ?? null) === 'own' && $department?->key === 'direction' => self::words('rooms.own_of_direction'),
+                    ($room['for'] ?? null) === 'own' && $department !== null => ['en' => __('workforce_provision.rooms.own_of', ['department' => $department->name_en], 'en'), 'ar' => __('workforce_provision.rooms.own_of', ['department' => $department->name_ar], 'ar')],
                     $department !== null => ['en' => $department->name_en, 'ar' => $department->name_ar],
                     default => self::words('rooms.'.(in_array($room['kind'], ['meeting', 'board', 'reception', 'lounge', 'shared', 'audit', 'corridor', 'executive'], true) ? $room['kind'] : 'open')),
                 };
@@ -119,8 +123,10 @@ final readonly class Seats implements Contract
             $floors += array_fill_keys(array_column($floor['rooms'], 'id'), $floor['id']);
         }
 
-        return WorkforceSeat::query()->where('office_id', $office->id)->whereNull('left_at')->orderBy('id')->get()->map(static fn (WorkforceSeat $one): array => [
-            'deployment' => $one->deployment_id, 'person' => $one->person_id, 'floor' => $floors[$one->room] ?? null, 'room' => $one->room, 'seat' => $one->seat, 'by_hand' => $one->by_hand, 'since' => $one->since->utc()->toIso8601ZuluString(),
+        // As the database has them: a house of three hundred desks is read again for everybody who looks at it.
+        return WorkforceSeat::query()->where('office_id', $office->id)->whereNull('left_at')->orderBy('id')->toBase()->get(['deployment_id', 'person_id', 'room', 'seat', 'by_hand', 'since'])->map(static fn (object $one): array => [
+            'deployment' => $one->deployment_id === null ? null : (int) $one->deployment_id, 'person' => $one->person_id === null ? null : (int) $one->person_id, 'floor' => $floors[$one->room] ?? null,
+            'room' => $one->room, 'seat' => $one->seat, 'by_hand' => (bool) $one->by_hand, 'since' => (new DateTimeImmutable($one->since))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'),
         ])->values()->all();
     }
 

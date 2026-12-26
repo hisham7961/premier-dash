@@ -22,6 +22,7 @@ use App\Models\WorkforceMeeting;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePerson;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use DateTimeInterface;
 
 /**
@@ -138,20 +139,26 @@ final readonly class Picture
     }
 
     /**
-     * Who sits together now. What a meeting is about is told to those who may open it.
+     * Who sits together now. What a meeting is about is told to those who may open it. Whoever joined and has no
+     * desk in this house cannot be drawn: they are counted, and named to those who may open the meeting.
      *
      * @param  array<int, list<string>>  $sit
      * @return list<array<string, mixed>>
      */
     private function gatherings(WorkforceOffice $office, User $reader, OfficeRecords $records, array $sit): array
     {
-        $now = array_values(array_filter($records->meetings[(int) $office->id] ?? [], static fn (array $one): bool => isset($sit[$one['meeting']])));
-        $open = $now === [] ? [] : MeetingRights::openTo($reader)->where('office_id', $office->id)->where('state', WorkforceMeeting::OPEN)->pluck('subject', 'id');
+        $now = array_values(array_filter($records->meetings[(int) $office->id] ?? [], static fn (array $one): bool => isset($sit[$one['meeting']]) || $one['people'] !== []));
+        $open = $now === [] ? collect() : MeetingRights::openTo($reader)->where('office_id', $office->id)->where('state', WorkforceMeeting::OPEN)->pluck('subject', 'id');
 
         $zone = $this->clock->zone($office);
+        $drawn = $records->people->where('office_id', $office->id)->pluck('user_id')->all();
+        $others = array_map(static fn (array $one): array => array_values(array_diff($one['people'], $drawn)), array_column($now, null, 'meeting'));
+        $told = array_merge(...array_values(array_intersect_key($others, $open->all())));
+        $names = $told === [] ? [] : User::query()->whereKey($told)->orderBy('name')->pluck('name', 'id')->all();
 
         return array_map(static fn (array $one): array => [
-            'id' => 'm'.$one['meeting'], 'meeting' => $one['meeting'], 'room' => $one['room'], 'figures' => $sit[$one['meeting']],
+            'id' => 'm'.$one['meeting'], 'meeting' => $one['meeting'], 'room' => $one['room'], 'figures' => $sit[$one['meeting']] ?? [],
+            'others' => ['count' => count($others[$one['meeting']]), 'names' => isset($open[$one['meeting']]) ? array_values(array_intersect_key($names, array_flip($others[$one['meeting']]))) : []],
             // Nobody records who speaks, so nobody is drawn speaking.
             'speaking' => null, ...self::moment('since', CarbonImmutable::parse($one['since']), $zone), 'subject' => $open[$one['meeting']] ?? null, 'to' => isset($open[$one['meeting']]) ? '/workforce/meetings/'.$one['meeting'].'?office='.$office->id : null,
         ], $now);
@@ -226,6 +233,8 @@ final readonly class Picture
     /** @return array<string, string|null> a moment by its name, and beside it `…_there`, as the clock of the office shows it */
     public static function moment(string $name, ?DateTimeInterface $at, string $zone): array
     {
-        return [$name => $at === null ? null : CarbonImmutable::instance($at)->utc()->toIso8601ZuluString(), $name.'_there' => $at === null ? null : OfficeHours::there($at, $zone)];
+        $is = $at === null ? null : new DateTimeImmutable('@'.$at->getTimestamp());
+
+        return [$name => $is?->format('Y-m-d\TH:i:s\Z'), $name.'_there' => $is === null ? null : OfficeHours::there($is, $zone)];
     }
 }

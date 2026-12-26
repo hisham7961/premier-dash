@@ -54,6 +54,7 @@ final class DocumentsOfV6Test extends TestCase
             'tracker' => ['IMPLEMENTATION_TRACKER', ['`handoff/briefs/README.md`']],
             'direction' => ['OFFICE_VISUAL_DIRECTION', []],
             'isolation' => ['data/isolation', []],
+            'acceptance' => ['data/acceptance', ['| 120 |']],
         ];
     }
 

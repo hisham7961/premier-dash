@@ -18,6 +18,7 @@ use App\Domain\Workforce\Studio\Steps;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDeployment as D;
+use App\Models\WorkforceEmployee;
 use App\Models\WorkforceStaffingProposal;
 use App\Models\WorkforceTemplate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -152,6 +153,13 @@ final class StudioAddressesTest extends TestCase
         $told = $this->asks($this->writes, 'GET', 'versions/'.$this->last($one)->id.'/builder')->assertOk()->json('data');
         $this->assertSame(['as_it_began', 'Margin analyst', 1], [array_column($told['steps'], 'state', 'key')['level'], $told['begun_from']['of']['name'], $told['begun_from']['of']['version']]);
 
+        // Whoever was written from nothing had no role to begin from, so nothing is said to stand as that had it.
+        $own = $this->asks($this->writes, 'POST', 'employees', ['name_en' => 'Huda', 'title_en' => 'Helper'])->assertCreated()->json('data');
+        $own = $this->pastTheDoors(static fn (): D => D::query()->findOrFail($own['id']));
+        $states = array_column($this->asks($this->writes, 'GET', 'versions/'.$this->last($own)->id.'/builder')->assertOk()->json('data.steps'), 'state');
+        $this->assertContains('as_usual', $states);
+        $this->assertNotContains('as_it_began', $states);
+
         $this->asks($this->writes, 'POST', "studio/templates/{$made['id']}/close", ['lock_version' => $made['lock_version'] + 1])->assertOk()->assertJsonPath('data.may', ['reopen']);
         $this->asks($this->writes, 'POST', 'employees', ['template_id' => $made['id'], 'name_en' => 'Omar'])->assertUnprocessable()->assertJsonPath('problems', ['template_is_closed']);
         $this->assertSame([0, 1], [count($this->asks($this->writes, 'GET', 'studio/templates')->json('data')), count($this->asks($this->writes, 'GET', 'studio/templates?closed=1')->json('data'))]);
@@ -177,6 +185,11 @@ final class StudioAddressesTest extends TestCase
         $copy = $this->asks($this->writes, 'GET', "studio/beginning?copy_of_deployment_id={$one->id}")->assertOk()->json('data');
         $this->assertSame([null, null, 'Dana'], [$copy['steps'][0]['words']['name_en'], $copy['steps'][0]['words']['name_ar'], $copy['begun_from']['of']['name']]);
         $this->assertSame(1, $this->pastTheDoors(static fn (): int => D::query()->count()));
+
+        // Somebody who works for several offices, and an assistant for one person: both are named by their number in an address.
+        $shared = $this->pastTheDoors(fn (): WorkforceEmployee => WorkforceEmployee::query()->create(['kind' => WorkforceEmployee::SHARED, 'name_en' => 'Wafa', 'name_ar' => 'وفاء', 'title_en' => 'Cost monitor', 'title_ar' => 'مراقبة تكاليف', 'look' => ['cast' => 'w01'], 'created_by' => $this->writes->id]));
+        $this->assertSame('Wafa', $this->asks($this->writes, 'GET', "studio/beginning?shared_employee_id={$shared->id}")->assertOk()->json('data.steps.0.words.name_en'));
+        $this->asks($this->writes, 'GET', 'studio/beginning?role=personal_assistant&for_user_id='.$this->writes->id)->assertOk();
 
         $blank = $this->asks($this->writes, 'GET', 'studio/beginning')->assertOk()->json('data.steps');
         $this->assertSame([null, 'missing'], [$blank[0]['words']['title_en'], array_column($blank, 'state', 'key')['skills']]);
@@ -290,6 +303,15 @@ final class StudioAddressesTest extends TestCase
         $earlier = ['skills' => [['key' => 'find_evidence', 'version' => 0]]] + $today;
         $this->assertStringEndsWith('version 0', $between($earlier)['changes'][0]['taken_away'][0]['name']);
         $this->assertStringEndsWith('version '.$today['skills'][0]['version'], $between($earlier)['changes'][0]['added'][0]['name']);
+    }
+
+    #[Test]
+    public function what_is_taught_is_called_by_the_role_it_is_taught_for(): void
+    {
+        $of = static fn (?string $role): array => Terms::whole(['training' => ['curriculum' => $role, 'required' => []]]);
+        $change = app(Comparison::class)->of($of(null), $of('brand_analyst'), $this->oursOffice, $this->owner)['changes'][0];
+
+        $this->assertSame([null, 'Brand Analyst', 'محلل العلامة'], [$change['parts'][0]['from'], $change['parts'][0]['to']['name'], $change['parts'][0]['to']['name_ar']]);
     }
 
     #[Test]

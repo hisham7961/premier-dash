@@ -18,6 +18,7 @@ use App\Models\WorkforceQualityRule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\Support\ChecksWork;
 use Tests\TestCase;
 
@@ -91,6 +92,26 @@ final class AuditingTest extends TestCase
         self::assertSame(Stage::Completed, $this->stageOf($order));
         self::assertStringNotContainsString('118.250', json_encode($review->findings, JSON_THROW_ON_ERROR));
         self::assertDatabaseMissing('audit_logs', ['action' => 'workforce.review.given', 'user_id' => $order->on_behalf_of]);
+    }
+
+    #[Test]
+    public function what_an_auditor_cannot_ask_for_again_goes_to_a_person_and_is_called_no_fault(): void
+    {
+        $this->everythingIsDrawn();
+        $isBroken = false;
+        $order = $this->done(static function () use (&$isBroken) {
+            return $isBroken ? throw new RuntimeException('Invented') : self::found();
+        });
+        $this->colleague('chief_auditor');
+        $this->artisan('premier:workforce-quality');
+        $isBroken = true;
+        $this->app->call([new LookAsAReviewer((int) $this->reviewsOf($order)->sole()->id), 'handle']);
+
+        [$first, $second] = [$this->reviewsOf($order)->first(), $this->reviewsOf($order)->last()];
+        self::assertSame(['cannot_say', []], [$first->verdict, $first->findings]);
+        self::assertSame(['waiting', null], [$second->state, $second->reviewer_deployment_id]);
+        self::assertNotNull($second->reviewer_user_id);
+        self::assertSame(Stage::Completed, $this->stageOf($order));
     }
 
     #[Test]

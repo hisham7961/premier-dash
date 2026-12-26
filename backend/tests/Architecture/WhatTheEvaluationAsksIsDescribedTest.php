@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Domain\Ai\Routing\ModelAdvice;
 use App\Models\ResearchBudget;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
@@ -16,6 +17,7 @@ use Tests\TestCase;
 /** The page on what research may cost and on how the answers of the adviser are tested says what the code does. */
 final class WhatTheEvaluationAsksIsDescribedTest extends TestCase
 {
+    use RefreshDatabase;
     use TestsNamedInDocuments;
 
     private const PAGE = 'docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md';

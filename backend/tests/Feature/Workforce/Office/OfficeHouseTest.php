@@ -84,6 +84,19 @@ final class OfficeHouseTest extends TestCase
     }
 
     #[Test]
+    public function the_room_of_the_direction_and_the_one_of_its_leaders_have_names_of_their_own(): void
+    {
+        $direction = $this->department('direction');
+        $chief = $this->atWork($direction, ['template_key' => 'chief_of_staff']);
+        $this->atWork($direction);
+
+        $names = array_column(array_filter(array_merge(...array_column($this->house()['layout']['floors'], 'rooms')), static fn (array $one): bool => ($one['department'] ?? null) === $direction->id), 'label');
+        $this->assertCount(2, $names);
+        $this->assertCount(2, array_unique($names));
+        $this->assertSame('Executive management', $this->room($this->seats()['d'.$chief->id]['room'])['label']);
+    }
+
+    #[Test]
     public function a_pause_keeps_the_desk_and_whoever_comes_back_finds_the_one_they_had(): void
     {
         $finance = $this->department('finance');

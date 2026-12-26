@@ -28,7 +28,7 @@ final class CurriculaController extends Controller
     {
         $asked = $request->validate(['state' => ['nullable', 'string', Rule::in(WorkforceCurriculum::STATES)], 'page' => ['nullable', 'integer', 'min:1'], 'per_page' => ['nullable', 'integer', 'min:1', 'max:100']]);
 
-        return self::page(WorkforceCurriculum::query()->with(self::WITH)->when($asked['state'] ?? null, static fn ($q, $state) => $q->where('state', $state))->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? 25)),
+        return self::page(WorkforceCurriculum::query()->with(self::WITH)->when($asked['state'] ?? null, static fn ($q, $state) => $q->where('state', $state))->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? 25))->tap(static fn ($page) => AcademyAnswer::ahead($page->getCollection())),
             fn (WorkforceCurriculum $one): array => $this->answer->ownCurriculum($one, $office, $request->user()), ['may' => self::mayTeach($request, $office)]);
     }
 

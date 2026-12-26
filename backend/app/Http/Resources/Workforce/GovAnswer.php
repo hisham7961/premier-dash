@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Strategy\Board\BoardPages;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Academy\LessonDesk;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Costs\InDollars;
@@ -103,6 +104,7 @@ final readonly class GovAnswer
     public function requests(iterable $all, WorkforceOffice $office, User $reader): array
     {
         $all = collect($all);
+        WhatIsAsked::ahead($all);
         // What a page of the business decides is told with that page, to whoever opens it.
         $pages = RequestedRecords::pagesOf($all->filter(static fn (Approval $one): bool => WaitingNotices::opensItsPage($reader, $one)));
 
@@ -320,13 +322,52 @@ final readonly class GovAnswer
         ];
     }
 
+    /** @var string of a hold that stands, with the offices this reader is told of: they are one list within one answer */
+    private const STILL_RUNS = 'still runs under the hold ';
+
+    /**
+     * Holds as they are told one by one, with what each of them asks looked up for all of them together.
+     *
+     * @param  iterable<WorkforceHold>  $all
+     * @return list<array<string, mixed>>
+     */
+    public function holds(iterable $all, ?WorkforceOffice $office, User $reader): array
+    {
+        $all = collect($all);
+
+        if (ReadOnce::isGoingOn()) {
+            foreach ([WorkforceHold::EMPLOYEE, WorkforceHold::DEPARTMENT, WorkforceHold::SCHEDULE] as $scope) {
+                self::held($scope, $all->where('scope', $scope)->whereNotNull('office_id')->map(static fn (WorkforceHold $one): int => (int) $one->target())->all());
+            }
+
+            $standing = $all->whereNull('lifted_at');
+            $running = $this->book->stillRunning($standing, $this->desk->officesTold($office, $reader));
+            $standing->each(static fn (WorkforceHold $one): int => ReadOnce::of(self::STILL_RUNS.$one->id, static fn (): int => $running[(int) $one->id] ?? 0));
+        }
+
+        return $all->map(fn (WorkforceHold $one): array => $this->hold($one, $office, $reader))->values()->all();
+    }
+
+    /**
+     * @param  array<array-key, int>  $ids
+     * @return array<int, WorkforceDeployment|WorkforceDepartment|WorkforceSchedule|null> what is held, by its number
+     */
+    private static function held(string $scope, array $ids): array
+    {
+        return ReadOnce::among('held '.$scope.' ', $ids, static fn (array $of): array => (match ($scope) {
+            WorkforceHold::EMPLOYEE => WorkforceDeployment::query()->with('employee'),
+            WorkforceHold::DEPARTMENT => WorkforceDepartment::query(),
+            default => WorkforceSchedule::query(),
+        })->whereKey($of)->get()->keyBy('id')->all());
+    }
+
     /** @return array<string, mixed> what stands over everything is told in an office without who did it and why, unless this reader could do it */
     public function hold(WorkforceHold $one, ?WorkforceOffice $office, User $reader): array
     {
         $isTheirs = $one->office_id !== null || $this->desk->mayPlace(null, WorkforceHold::EVERYTHING, $reader);
         // Everything is told here as far as it is of here: what stood still or still runs elsewhere is of those offices.
         $told = $this->desk->officesTold($office, $reader);
-        $running = $one->lifted_at !== null ? 0 : $this->book->running($one)->whereIn('office_id', $told)->count();
+        $running = $one->lifted_at !== null ? 0 : ReadOnce::of(self::STILL_RUNS.$one->id, fn (): int => $this->book->running($one)->whereIn('office_id', $told)->count());
         $isOfAll = $one->office_id !== null || ($office === null && $isTheirs);
 
         return [
@@ -353,9 +394,9 @@ final readonly class GovAnswer
         }
 
         $named = match ($one->scope) {
-            WorkforceHold::EMPLOYEE => StaffAnswer::employee(WorkforceDeployment::query()->with('employee')->find($id)),
-            WorkforceHold::DEPARTMENT => ($found = WorkforceDepartment::query()->find($id)) === null ? null : StaffAnswer::named($found),
-            WorkforceHold::SCHEDULE => ['name' => ($names = WorkforceSchedule::query()->find($id)?->names)['en'] ?? null, 'name_ar' => $names['ar'] ?? null],
+            WorkforceHold::EMPLOYEE => StaffAnswer::employee(self::held(WorkforceHold::EMPLOYEE, [$id])[$id]),
+            WorkforceHold::DEPARTMENT => ($found = self::held(WorkforceHold::DEPARTMENT, [$id])[$id]) === null ? null : StaffAnswer::named($found),
+            WorkforceHold::SCHEDULE => ['name' => ($names = self::held(WorkforceHold::SCHEDULE, [$id])[$id]?->names)['en'] ?? null, 'name_ar' => $names['ar'] ?? null],
             default => null,
         };
 

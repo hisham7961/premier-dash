@@ -10,16 +10,19 @@ use App\Domain\Workforce\Governance\HoldDesk;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Quality\ReviewDesk;
 use App\Domain\Workforce\Quality\WhoMayReview;
+use App\Domain\Workforce\Skills\SkillResult;
 use App\Jobs\Workforce\LookAsAReviewer;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceQualityRule;
 use App\Models\WorkforceReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\ChecksWork;
 use Tests\TestCase;
 
@@ -93,6 +96,71 @@ final class HeldReviewsTest extends TestCase
         $this->lift($hold);
         $this->hold('department', $this->department('audit'));
         self::assertSame(['is_held'], $keeps());
+    }
+
+    #[Test]
+    public function stopped_while_its_result_is_checked_the_work_lies_by_and_nothing_is_said_against_the_result(): void
+    {
+        $asked = 0;
+        // Made once; then somebody presses the stop while the engine is asked again; then it is let go.
+        $worker = $this->ready(static function () use (&$asked): SkillResult {
+            return ++$asked === 2 ? SkillResult::without(SkillResult::REFUSED, 'held') : self::found();
+        });
+        $order = $this->queued($this->oursOffice, for: $worker);
+        $this->begin($order);
+        $this->aWorkerComes();
+        $made = $this->results($order)->sole();
+        self::assertSame([Stage::Queued, 'held'], [$this->stageOf($order), $order->stage_reason]);
+        self::assertSame([WorkforceDeliverable::MADE, null, null], [$made->state, $made->why, $made->checked_at]);
+
+        $this->travel(2)->minutes();
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        self::assertSame([Stage::Completed, 1, 1], [$this->stageOf($order), $order->attempts, $this->results($order)->sole()->number], (string) $order->stage_reason);
+    }
+
+    #[Test]
+    public function stopped_while_a_colleague_looks_the_colleague_says_nothing_and_looks_again_afterwards(): void
+    {
+        $isHeld = false;
+        $this->skillsDo(['sales' => static function () use (&$isHeld): SkillResult {
+            return $isHeld ? SkillResult::without(SkillResult::REFUSED, 'held') : self::found();
+        }]);
+        [$order, $review] = $this->waiting();
+        $isHeld = true;
+        $this->looks($review);
+        self::assertSame(['waiting', null, Stage::InReview], [$this->reviewsOf($order)->sole()->state, $this->reviewsOf($order)->sole()->verdict, $this->stageOf($order)]);
+
+        $isHeld = false;
+        $this->looks($review);
+        self::assertSame(['accepted', Stage::Completed], [$this->reviewsOf($order)->sole()->verdict, $this->stageOf($order)]);
+    }
+
+    /** What the desk of the skills says of somebody who does not carry the work any more. */
+    #[Test]
+    #[TestWith(['employee_not_at_work'])]
+    #[TestWith(['not_among_its_skills'])]
+    #[TestWith(['held'])]
+    public function finished_work_is_looked_at_also_where_whoever_did_it_works_no_more(string $why): void
+    {
+        $isGone = false;
+        $worker = $this->ready(static function (ActingFor $acting) use (&$isGone, $why): SkillResult {
+            return $isGone && $acting->isAnEmployee() ? SkillResult::without(SkillResult::REFUSED, $why) : self::found();
+        });
+        $this->pastTheDoors(fn () => WorkforceQualityRule::query()->create(['office_id' => $this->oursOffice->id, 'number' => 1, 'why' => 'Every one is looked at', 'made_by' => $this->owner->id,
+            'body' => ['sample' => ['routine' => 100, 'moderate' => 100, 'sensitive' => 100]]]));
+        $order = $this->queued($this->oursOffice, for: $worker);
+        $this->begin($order);
+        $this->aWorkerComes();
+        self::assertSame(Stage::Completed, $this->stageOf($order));
+
+        $isGone = true;
+        $this->artisan('premier:workforce-quality')->assertSuccessful();
+        $review = $this->reviewsOf($order)->sole();
+        self::assertSame($this->auditor->id, $review->reviewer_deployment_id);
+        $this->looks($review);
+        $review = $this->reviewsOf($order)->sole();
+        self::assertSame(['accepted', []], [$review->verdict, $review->findings], json_encode($review->findings, JSON_THROW_ON_ERROR));
     }
 
     /** @return array{0: WorkforceOrder, 1: WorkforceReview} */

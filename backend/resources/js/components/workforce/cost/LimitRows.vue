@@ -1,7 +1,7 @@
 <script setup>
 /* Limits that hold now, with what is left of each and when it opens again. Whether one is near its end is the server's word. */
 import LimitLine from '../shared/LimitLine.vue';
-import { asLength, digitsFor, listed, written } from '../../../lib/workforce/cost.js';
+import { asLength, digitsOfLimit, listed, written } from '../../../lib/workforce/cost.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { amidLine, inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -14,7 +14,7 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 
 const say = (key, words) => t(`workforce.cost.limits.${key}`, words);
-const digits = (one) => digitsFor(one.limit, one.taken, one.left);
+const digits = (one) => digitsOfLimit(one.limit, one.taken, one.left);
 const isMoney = (one) => (one.unit ?? 'money') === 'money';
 /** What is limited where it is not money, and over which time. The name stands before it where one limit is not told from another by these. */
 const labelOf = (one) => {

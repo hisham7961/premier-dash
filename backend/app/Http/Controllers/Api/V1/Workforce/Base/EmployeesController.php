@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Support\Reading\Folded;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\StaffDesk;
+use App\Domain\Workforce\Staff\WorksToday;
 use App\Domain\Workforce\Studio\Beginnings;
 use App\Domain\Workforce\Studio\ProposalAnswers;
 use App\Http\Controllers\Controller;
@@ -61,6 +62,7 @@ final class EmployeesController extends Controller
         };
 
         $page = $found->orderBy('workforce_deployments.id')->paginate((int) ($asked['per_page'] ?? self::PER_PAGE));
+        WorksToday::ahead($page->items());
 
         return response()->json([
             'data' => array_map(fn (WorkforceDeployment $one): array => $this->answer->row($one, $office, $request->user()), $page->items()),

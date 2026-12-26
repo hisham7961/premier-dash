@@ -338,6 +338,93 @@ void main() {
       },
     );
 
+    testWidgets(
+      'says who meets without a desk in the house, on another floor too, and leads there',
+      (tester) async {
+        final now = mapOf(peopled(mapOf(_houses['company']), _furniture, many: 30)['data']);
+        final floors = listOf(mapOf(now['layout'])['floors']).map(mapOf).toList();
+        final upstairs = floors
+            .skip(1)
+            .expand((floor) => listOf(floor['rooms']).map(mapOf))
+            .firstWhere((room) => const {'meeting', 'board'}.contains(room['kind']))['id'];
+        final screen = await _open(
+          tester,
+          _office,
+          answers: _answers(
+            now: {
+              ...now,
+              'gatherings': [
+                {
+                  'id': 'm5',
+                  'meeting': 5,
+                  'room': upstairs,
+                  'figures': <Object>[],
+                  'others': {
+                    'count': 1,
+                    'names': ['Sara Noor'],
+                  },
+                  'speaking': null,
+                  'since': '2026-12-25T08:10:00Z',
+                  'since_there': '2026-12-25T12:10',
+                  'subject': 'Margin of the quarter',
+                  'to': null,
+                },
+              ],
+            },
+          ),
+        );
+        await _untilDrawn(tester);
+        final marked = find.ancestor(
+          of: find.textContaining('Meeting now'),
+          matching: find.byType(ChoiceChip),
+        );
+        expect(marked, findsOneWidget);
+        expect(
+          find.descendant(of: marked, matching: find.byIcon(Icons.forum_outlined)),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(marked);
+        await tester.pump();
+        await tester.tap(marked);
+        await screen.settle();
+        expect(tester.widget<ChoiceChip>(marked).selected, isTrue);
+
+        await _untilDrawn(tester);
+        await tester.ensureVisible(find.textContaining('Margin of the quarter').last);
+        await tester.pump();
+        await tester.tap(find.textContaining('Margin of the quarter').last);
+        await screen.settle();
+        expect(screen.says('1 takes part without a desk in this house: Sara Noor'), isTrue);
+        expect(screen.says('Nobody meets here now'), isFalse);
+      },
+    );
+
+    testWidgets('rests once everybody is where they belong, whichever way it is looked at', (
+      tester,
+    ) async {
+      final screen = await _open(tester, _office);
+      await _untilDrawn(tester);
+      Future<int> frames() async {
+        var drawn = 0;
+        for (var n = 0; n < 120; n++) {
+          if (tester.binding.hasScheduledFrame) drawn++;
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        return drawn;
+      }
+
+      await screen.settle();
+      final counts = <int>[await frames()];
+      await tester.tap(find.byTooltip('Plan'));
+      await screen.settle();
+      counts.add(await frames());
+      expect(
+        counts,
+        everyElement(lessThan(8)),
+        reason: 'an answer may be drawn once, and nothing between them',
+      );
+    });
+
     testWidgets('asks and draws nothing while the app is away, and looks at once when it is back', (
       tester,
     ) async {

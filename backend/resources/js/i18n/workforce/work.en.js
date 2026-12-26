@@ -40,6 +40,7 @@ export default {
         around: 'Work it belongs with', aim: 'What was asked', said: 'Asked, answered and handed on', trail: 'What happened', before: { one: 'One earlier attempt', other: '{n} earlier attempts' },
         stoodHere: { one: '{n} earlier aim', other: '{n} earlier aims' }, elsewhere: 'Open it in its own center', again: 'Looked again {when}',
     },
+    hold: { by: '{name} stopped it on {when}', since: 'Held since {when}', reaches: 'What is held: {what}', why: 'Why:', there: 'See the hold and lift it' },
     waits: {
         answer: 'It waits for an answer', approval: 'It waits for a yes', review: 'Its result waits for somebody to look at it', decision: 'Somebody has to say how it goes on', work: 'It waits for other work', turn: 'It waits its turn: somebody works on something else first',
         moment: 'It is tried again {when}', hold: 'It is held for now', office: 'The office rests, and it goes on when the office does', open: { approval: 'Open the approval', review: 'Open the review' },
@@ -52,7 +53,7 @@ export default {
         send_back: 'Send it back', sendBackTitle: 'Send this work back?', sendBackBody: 'It goes back to whoever has it and is open again. It is not finished.',
         closeTitle: 'Close this work?', closeIt: 'Close the work', closeBody: 'Nothing more is expected of it. What was done and its results stay.',
         redirectTitle: 'Redirect this work', redirectBody: 'What was found so far and still fits is kept. The rest is worked out again.', redirectPurpose: 'What is to be done now', redirectWhy: 'Why it changes', redirectDue: 'Until', redirected: 'The work has a new aim.', nothingChanged: 'Say what is different now.',
-        reassignTitle: 'Hand this work on', reassignBody: 'Whoever takes it on sees what was done and what is open.', to: 'Who takes it on', done: 'What was done', openStill: 'What is still open', reassigned: 'The work was handed on.', reviewer: 'Who looks at the result',
+        reassignTitle: 'Hand this work on', reassignBody: 'Whoever takes it on sees what was done and what is open.', to: 'Who takes it on', done: 'What was done', openStill: 'What is still open', looksAt: 'Who looks at the result', looksAtHint: 'Name a person where the work is sensitive, or where an AI employee was to look at it.', reassigned: 'The work was handed on.', reviewer: 'Who looks at the result',
         finishTitle: 'Say that it is done', finishWhat: 'What was done, and what came of it', finished: 'It is done.', reviewDone: 'You found it right.', finishReview: 'What you looked at',
         reopenTitle: 'Open this work again', reopenWhy: 'Why it is opened again', reopened: 'It is open again.',
         needsTitle: 'Let it wait for other work', needsWhat: 'Which work comes first', needsBody: 'It begins once that work is finished.', needsDone: 'It waits for that work now.', stopped: 'It is being stopped.', paused: 'It is being paused.',
@@ -66,7 +67,7 @@ export default {
     around: { parent: 'Part of', children: 'Its parts', needs: 'It waits for', holds_up: 'Waits for this work', none: 'It stands alone.' },
     aim: {
         purpose: 'What and what for', detail: 'More about it', result: 'What is expected', question: 'Question', instructions: 'Instructions', period: 'Figures of', kind: 'How it came about', asked_by: 'Asked by', on_behalf_of: 'For', responsible: 'Answers for it', reviewer: 'Looks at the result',
-        due: 'Until', dueZone: '{day}, by the clock of {zone}', given: 'Given', department: 'Department', priority: 'Priority', risk: 'How sensitive it is', expected_outcome: 'What should come of it', look_on: 'Looked at again', plan: 'Aim', planOf: 'Number {n}', why: 'Changed because', number: 'Aim {n}, {when}', from: 'from {from} to {to}', since: 'from {from}', upTo: 'to {to}',
+        due: 'Until', dueZone: '{day}, {clock}', given: 'Given', department: 'Department', priority: 'Priority', risk: 'How sensitive it is', expected_outcome: 'What should come of it', look_on: 'Looked at again', plan: 'Aim', planOf: 'Number {n}', why: 'Changed because', number: 'Aim {n}, {when}', from: 'from {from} to {to}', since: 'from {from}', upTo: 'to {to}',
     },
     said: { question: 'Asked', answer: 'Answered', handover: 'Handed on', note: 'Noted', reason: 'Why', done: 'Done', accepted: 'Accepted', declined: 'Declined', evidence: 'Evidence', outside: 'Done outside', redirected: 'Another aim', reopened: 'Taken up again', open: 'Still open', other: 'Said', none: 'Nothing was asked or handed on.' },
     results: {

@@ -550,6 +550,10 @@ A line is written only when the command was run on that commit and its output wa
 | Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
 |---|---|---|---|---|---|---|
 | From V5 and V4 and back, in containers | `1e48731b` | 2026-12-26 | Both releases, all steps | 0 | 0 | run 51896515411 of `ci.yml`, with `only` set to `upgrade` |
+| All tests and builds, before the last pieces were joined | `680926c2` | 2026-12-26 | Server 16,908 in eight parts, web 3,444, phone 4,047; dependencies, secrets, the image and the Android bundle | 0 | Two on the server (an exchange the database cannot be asked for, as in V4 and V5) and one on the phone | run 51921460490 of `ci.yml`, with `only` set to `everything` |
+| All tests and builds, once the three lanes before the last were joined | `acc08410` | 2026-12-26 | Server 16,925 in eight parts, web 3,444, phone 4,047; dependencies, secrets, the image and the Android bundle | 0 | The same two on the server and the one on the phone | run 51926061730 of `ci.yml`, with `only` set to `everything` |
+| All tests and builds, with the towers of all offices beside each other and the remarks of the acceptance walk joined | `c97efe47` | 2026-12-26 | Server 16,953 in eight parts, web 3,461, phone 4,061; dependencies, secrets, the image and the Android bundle | One on the server: `WhatTheEvaluationAsksIsDescribedTest` came first in its part and asked for a table another test makes. Mended in `f2b8a03b`; the next run has to show it | The same two on the server and the one on the phone | run 51941300678 of `ci.yml`, with `only` set to `everything` |
+| From V5 and V4 and back, in containers, after the last migration | `ae81885e` | 2026-12-26 | Both releases, all steps | 0 | 0 | run 51946083689 of `ci.yml`, with `only` set to `upgrade` |
 
 ### 12.4 What nobody does without the owner's word
 

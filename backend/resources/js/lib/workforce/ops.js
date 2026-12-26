@@ -6,8 +6,8 @@ import { asWritten, inLocale, saidIn } from '../bilingual.js';
 import { formatDateTime } from '../format.js';
 import { whatChanged } from '../formFields.js';
 
-/** The list a number of the tower opens, by the same query. */
-export const listOf = (count) => `/workforce/tower/${count}`;
+/** The list a number of the tower opens, by the same query. One of another office than the one in view names it. */
+export const listOf = (count, office = null) => `/workforce/tower/${count}${office === null ? '' : `?office=${office}`}`;
 
 /** What is wrong, that first which holds up most. `bad` wants somebody now, `waits` will if nobody looks. */
 const WRONG = [
@@ -40,6 +40,10 @@ export const waitsForSomebody = (counts) => those(counts, FOR_SOMEBODY.map((key)
 export const nowIn = (counts) => Object.entries(NOW).filter(([group]) => counts[group]).map(([group, keys]) => ({
     group, counts: keys.map((key, at) => ({ key: `${group}.${key}`, count: counts[group][key], isFirst: at === 0 })).filter(({ count, isFirst }) => count !== undefined && (count > 0 || isFirst)),
 }));
+
+/** What stands small beside an office among others. Here a nought is told, quietly: beside other offices one that is left out reads as not known. */
+const BESIDE = ['employees.at_work', 'employees.busy', 'work.open', 'work.in_review', 'work.done_today'];
+export const besideIn = (counts) => BESIDE.map((key) => ({ key, count: countOf(counts, key) }));
 
 /* ── A schedule as a sentence ─────────────────────────────────────────────────────────── */
 

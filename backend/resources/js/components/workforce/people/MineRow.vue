@@ -1,9 +1,11 @@
 <script setup>
 /* A piece of work that is mine or waits for my word, with its office and what can be done with it right here. */
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import OrderRow from '../shared/OrderRow.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { inOffice } from '../../../lib/workforce/filters.js';
 import { noteOf } from '../../../lib/workforce/work.js';
 import { formatDateTime } from '../../../lib/format.js';
@@ -15,16 +17,22 @@ const props = defineProps({
     /** Of `useWorkActs().offered`. The first stands out: it is what is asked. */
     acts: { type: Array, required: true },
     busy: { type: String, default: null },
+    /** What the reader has to come to on the page of the work, in a word: `to_review`. It leads there and stands before every act. */
+    leads: { type: String, default: null },
     /** In whose hands it is stands with it where that is not the reader. */
     own: { type: Boolean, default: false },
 });
 defineEmits(['act']);
 
 const FEW = 3;
+const router = useRouter();
+const opens = useOpenable();
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.people.${key}`, values);
 /** The page of the work names its office, whichever is open. */
 const line = computed(() => ({ ...props.order, to: inOffice(props.order.to, props.order.office.id) }));
+/** A page this reader may not open is no act of theirs. */
+const lead = computed(() => (props.leads !== null && opens(line.value.to) !== null ? props.leads : null));
 const about = computed(() => [inLocale(props.order.office, 'name', locale.value), props.order.accepted_at && word('mine.accepted', { when: formatDateTime(props.order.accepted_at, locale.value) })].filter(Boolean));
 const [first, rest] = [computed(() => props.acts.slice(0, FEW)), computed(() => props.acts.slice(FEW))];
 const title = computed(() => asWritten(inLocale(props.order, 'title', locale.value) ?? ''));
@@ -35,8 +43,9 @@ const title = computed(() => asWritten(inLocale(props.order, 'title', locale.val
     <ul class="mine__work"><OrderRow :order="line" :own="own" /></ul>
     <p v-if="order.note" class="mine__note"><bdi>{{ isolateFigures(noteOf(order, locale)) }}</bdi></p>
     <p class="mine__about"><bdi v-for="text in about" :key="text">{{ isolateFigures(text) }}</bdi></p>
-    <div v-if="acts.length > 0" class="mine__acts">
-      <UiButton v-for="(act, index) in first" :key="act" size="sm" :variant="index === 0 ? 'primary' : 'secondary'" :loading="busy === `${act}-${order.id}`" :aria-label="`${word(`act.${act}`)}: ${title}`" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton>
+    <div v-if="acts.length > 0 || lead !== null" class="mine__acts">
+      <UiButton v-if="lead !== null" size="sm" variant="primary" :aria-label="`${t(`workforce.work.yours.act.${lead}`)}: ${title}`" @click="router.push(line.to)">{{ t(`workforce.work.yours.act.${lead}`) }}</UiButton>
+      <UiButton v-for="(act, index) in first" :key="act" size="sm" :variant="index === 0 && lead === null ? 'primary' : 'secondary'" :loading="busy === `${act}-${order.id}`" :aria-label="`${word(`act.${act}`)}: ${title}`" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton>
       <details v-if="rest.length > 0"><summary>{{ word('act.more') }}</summary><div><UiButton v-for="act in rest" :key="act" size="sm" variant="ghost" :loading="busy === `${act}-${order.id}`" :aria-label="`${word(`act.${act}`)}: ${title}`" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div></details>
     </div>
   </li>

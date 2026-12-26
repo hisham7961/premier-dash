@@ -40,6 +40,23 @@ final class Told
         };
     }
 
+    /**
+     * Why a skill does not stand ready, with the name of what is missing where that is known.
+     *
+     * @param  list<string>  $missing  as {@see Standing::$missing}
+     * @return array{en: string, ar: string}|null
+     */
+    public static function because(string $why, array $missing): ?array
+    {
+        if ($why !== 'something_is_missing' || $missing === []) {
+            return self::why($why);
+        }
+
+        $named = static fn (string $in, string $between): string => implode($between, array_unique(array_map(static fn (string $one): string => self::missing($one)[$in], $missing)));
+
+        return ['en' => Words::both('missing_is', ['what' => $named('en', ', ')])['en'], 'ar' => Words::both('missing_is', ['what' => $named('ar', '، ')])['ar']];
+    }
+
     /** @return array{en: string, ar: string} */
     public static function missing(string $need): array
     {

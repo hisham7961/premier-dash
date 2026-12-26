@@ -7,10 +7,11 @@ import FigureStrip from '../../../components/FigureStrip.vue';
 import LeadFigure from '../../../components/LeadFigure.vue';
 import OpenableName from '../../../components/OpenableName.vue';
 import ResourceState from '../../../components/ResourceState.vue';
+import DueDay from '../../../components/workforce/shared/DueDay.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
+import { formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { pageOfEmployee, pageOfOrder } from '../../../lib/workforce/cost.js';
@@ -28,7 +29,7 @@ const figures = computed(() => [counted('waiting', now.value.waiting), counted('
 const stages = computed(() => Object.entries(now.value.by_stage).map(([stage, orders]) => ({ id: stage, stage, orders })));
 const numeric = (key, label = key) => ({ key, label: say(label), numeric: true, align: 'end' });
 const stageColumns = computed(() => [{ key: 'stage', label: say('stage') }, numeric('orders', 'tasks')]);
-const nextColumns = computed(() => [{ key: 'title', label: t('workforce.cost.waits.task') }, { key: 'who', label: say('name') }, { key: 'stage', label: say('stage') }, { key: 'priority', label: say('priority') }, { key: 'due_at', label: t('workforce.cost.waits.due'), nowrap: true }]);
+const nextColumns = computed(() => [{ key: 'title', label: t('workforce.cost.waits.task') }, { key: 'who', label: t('workforce.cost.waits.who') }, { key: 'stage', label: say('stage') }, { key: 'priority', label: say('priority') }, { key: 'due_on', label: t('workforce.cost.waits.due'), nowrap: true }]);
 const columns = computed(() => [{ key: 'name', label: say('name') }, { key: 'state', label: say('standing') }, numeric('running'), numeric('waiting', 'queue'), { ...numeric('free'), sentence: true }, { key: 'skills', label: say('skills'), prose: true }]);
 const skillsOf = (row) => row.skills.map((one) => inLocale(one, 'name', locale.value) ?? t('workforce.cost.unnamed'));
 </script>
@@ -51,10 +52,10 @@ const skillsOf = (row) => row.skills.map((one) => inLocale(one, 'name', locale.v
         <WorkforceRegion :title="say('next')" :subtitle="say('order')" :is-empty="() => now.next.length === 0" :empty="say('noNext')" framed>
           <DataTable :columns="nextColumns" :rows="now.next" row-key="order">
             <template #cell-title="{ row }"><OpenableName :to="pageOfOrder(row.order)"><bdi>{{ row.title ?? t('workforce.cost.numbered.order', { n: row.order }) }}</bdi></OpenableName></template>
-            <template #cell-who="{ row }"><OpenableName v-if="row.deployment" :to="pageOfEmployee(row.deployment)"><bdi>{{ inLocale(row, 'employee', locale) }}</bdi></OpenableName><template v-else>{{ t('workforce.cost.waits.nobody') }}</template></template>
+            <template #cell-who="{ row }"><OpenableName v-if="row.deployment" :to="pageOfEmployee(row.deployment)"><bdi>{{ inLocale(row, 'employee', locale) }}</bdi></OpenableName><bdi v-else-if="row.person">{{ row.person }}</bdi><template v-else>{{ t('workforce.cost.waits.nobody') }}</template></template>
             <template #cell-stage="{ row }"><StateMark of="order" :state="row.stage" :why="row.said" /></template>
             <template #cell-priority="{ row }">{{ say(`priorities.${row.priority}`) }}</template>
-            <template #cell-due_at="{ row }">{{ row.due_at ? formatDate(row.due_at, locale) : t('workforce.cost.waits.noDue') }}</template>
+            <template #cell-due_on="{ row }"><DueDay alone :on="row.due_on" :late="row.is_overdue" :none="t('workforce.cost.waits.noDue')" /></template>
           </DataTable>
         </WorkforceRegion>
 

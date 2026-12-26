@@ -8,6 +8,8 @@ const props = defineProps({
     name: { type: String, default: '' },
     /** `{ at_work, of }`, or nothing where nobody has a desk. */
     count: { type: Object, default: null },
+    /** How many meet there now without a desk in the house: they are not drawn. */
+    others: { type: Number, default: 0 },
     chosen: { type: Boolean, default: false },
     /** The page is narrowed to others. */
     quiet: { type: Boolean, default: false },
@@ -15,15 +17,17 @@ const props = defineProps({
     size: { type: String, default: 'room' },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const isCounted = computed(() => (props.count?.of ?? 0) > 0);
-const told = computed(() => (isCounted.value ? t('workforce.office.atWorkOf', { n: props.count.at_work, of: props.count.of }) : t('workforce.office.noDesk')));
+const more = computed(() => (props.others > 0 ? tn('workforce.office.room.others', props.others) : null));
+const told = computed(() => [isCounted.value ? t('workforce.office.atWorkOf', { n: props.count.at_work, of: props.count.of }) : t('workforce.office.noDesk'), more.value].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 </script>
 
 <template>
-  <button type="button" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="plate" :class="[`plate--${size}`, { 'plate--chosen': chosen, 'plate--quiet': quiet }]" :title="told" :aria-label="`${name}, ${told}`" :aria-pressed="size === 'room' ? chosen : undefined">
+  <button type="button" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="plate" :class="[`plate--${size}`, { 'plate--chosen': chosen, 'plate--quiet': quiet }]" :title="`${name}, ${told}`" :aria-label="`${name}, ${told}`" :aria-pressed="size === 'room' ? chosen : undefined">
     <bdi class="plate__name">{{ name }}</bdi>
     <span v-if="isCounted" class="plate__count" :class="{ 'plate__count--none': count.at_work === 0 }">{{ isolateFigures(t('workforce.office.of', { n: count.at_work, of: count.of })) }}</span>
+    <span v-if="others > 0" class="plate__count">{{ isolateFigures(`+${others}`) }}</span>
   </button>
 </template>
 

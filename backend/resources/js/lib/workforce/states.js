@@ -42,7 +42,7 @@ export const STATES = {
     },
     /** One step of an attempt. */
     step: {
-        waiting: [quiet, 'free'], running: [busy, 'running'], done: [good, 'check'], kept: [good, 'check'], skipped: [quiet, 'close'], asks: [waits, 'definitions'], refused: [waits, 'blocked'], failed: [bad, 'alert'],
+        waiting: [quiet, 'free'], running: [busy, 'running'], done: [good, 'check'], kept: [good, 'check'], skipped: [quiet, 'close'], asks: [waits, 'definitions'], needs_approval: [waits, 'pending'], refused: [waits, 'blocked'], failed: [bad, 'alert'],
         stopped: [waits, 'pause'], unclear: [waits, 'alert'], unknown: [quiet, 'unknown'],
     },
     /** How far an employee may work here: the state of a deployment. */
@@ -96,7 +96,7 @@ export const STATES = {
     /** What somebody did in a meeting. Being invited is no attendance. */
     attendance: {
         invited: [quiet, 'free'], joined: [good, 'check'], left: [quiet, 'check'],
-        gave: [good, 'check'], works_on_it: [busy, 'running'], gave_nothing: [waits, 'alert'], could_not: [bad, 'blocked'], not_asked_yet: [quiet, 'pending'], unknown: [quiet, 'unknown'],
+        gave: [good, 'check'], works_on_it: [busy, 'running'], waits_for_somebody: [waits, 'alert'], gave_nothing: [waits, 'alert'], could_not: [bad, 'blocked'], not_asked_yet: [quiet, 'pending'], unknown: [quiet, 'unknown'],
     },
     /** What a review said. */
     verdict: { passed: [good, 'check'], changes: [waits, 'alert'], rejected: [bad, 'close'], escalated: [waits, 'decisions'], none: [quiet, 'unknown'], unknown: [quiet, 'unknown'] },

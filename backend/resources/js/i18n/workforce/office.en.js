@@ -8,7 +8,7 @@ export default {
     old: 'The connection was lost, so this may have moved on.', again: 'Ask again',
     withheld: 'Some of the work you see people at is not yours to read. Their state is shown, and what it is about is not.',
     beingBuilt: 'The house of this office is being built. It stands here within a few minutes.',
-    nobodyYet: 'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.', toStudio: 'Create an AI employee',
+    nobodyYet: 'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.', toStudio: 'Take in an AI employee',
     may: { arrange: 'Arrange the rooms', meet: 'Meetings' },
 
     standings: {
@@ -43,10 +43,10 @@ export default {
         label: 'Look at the office', nearer: 'Nearer', further: 'Further', whole: 'See the whole of it', names: 'Show all names', round: 'Walk through the work', houses: 'All houses', full: 'Full screen', leave: 'Leave full screen',
         drawing: 'How the office is drawn', model: 'Model', plan: 'Plan',
     },
-    floors: { label: 'Floors', house: 'The whole house' },
+    floors: { label: 'Floors', house: 'The whole house', meets: 'Meeting now' },
     houses: { title: 'All houses', label: 'The houses of all offices on a table', empty: 'Nobody works here yet' },
     needs: { title: 'Needs somebody', none: 'Nobody waits for an answer, and nothing has failed.', meetings: 'Meetings now', sit: { one: '{n} takes part', other: '{n} take part' } },
-    room: { held: 'Meeting now', nobody: 'Nobody has a desk here.', nobodyMeets: 'Nobody meets here now.' },
+    room: { held: 'Meeting now', nobody: 'Nobody has a desk here.', nobodyMeets: 'Nobody meets here now.', names: '{who}: {names}', others: { one: '{n} takes part without a desk in this house', other: '{n} take part without a desk in this house' } },
     panel: {
         talk: 'Talk', give: 'Give work', pause: 'Pause', pauseWork: 'Pause this work', stop: 'Stop this work', movedOn: 'This is no longer what {name} is at. It may be finished already.', decide: 'Decide on the approval', reviewYours: 'Review the result', reviewGives: 'See what is being reviewed', reviewGets: 'See the review',
         task: 'Works on', taskOf: 'Its work', now: 'Now:', nothing: 'Has no work in hand.', waiting: { one: '{n} piece of work waits.', other: '{n} pieces of work wait.' }, meeting: 'Sits in the meeting', meetingClosed: 'A meeting you are not part of', steps: { one: '{n} step', other: '{n} steps' },
@@ -54,6 +54,7 @@ export default {
         cost: 'Cost of this month', spent: { actual: 'spent', estimated: 'estimated', none: 'Nothing was spent this month.', unknown: { one: 'The cost of {n} call is not known.', other: 'The cost of {n} calls is not known.' }, notAll: 'Part of the cost is not known.' },
     },
     list: {
+        name: 'Everybody in this office',
         who: 'Who', state: 'State', doing: 'Works on', place: 'Where', since: 'Since', search: 'Find by name, work or room', notFound: 'Nobody here fits what you searched for.', nobody: 'Nobody stands like this now.',
         nothing: 'Nothing in hand', closed: 'Not open to you', noPlace: 'Not in the house', notKnown: 'Not known',
     },

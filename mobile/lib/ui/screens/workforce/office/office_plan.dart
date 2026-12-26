@@ -14,6 +14,7 @@ import '../../../office/hq_colors.dart';
 import '../../../office/office_session.dart';
 import '../../../office/plan_drawing.dart';
 import '../../../office/sign_mark.dart';
+import '../../../widgets/primitives.dart' show isolated;
 import '../parts/who.dart';
 import 'office_words.dart';
 
@@ -132,7 +133,11 @@ class _Sheet extends StatelessWidget {
                 child: Center(
                   child: _Plate(
                     labelOf(strings, room.row),
-                    manyOf(strings, picture.countOf('rooms', room.id)),
+                    [
+                      ?manyOf(strings, picture.countOf('rooms', room.id)),
+                      if (othersMeeting(picture.gatherings, room.id) case final n when n > 0)
+                        isolated('+$n'),
+                    ].join(' '),
                     isChosen: session.picked == room.id,
                     onTap: () => session.choose(room.id),
                   ),
@@ -279,7 +284,7 @@ class _Plate extends StatelessWidget {
         textDirection: Directionality.of(Navigator.of(context).context),
         children: [
           Flexible(child: _words(context, name, style)),
-          if (count case final said?) _words(context, said, style),
+          if (count case final said? when said.isNotEmpty) _words(context, said, style),
         ],
       ),
     );

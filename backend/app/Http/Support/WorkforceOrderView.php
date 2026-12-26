@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Runner;
+use App\Domain\Workforce\Governance\HoldsInForce;
+use App\Domain\Workforce\Governance\WaysOut;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderList;
 use App\Domain\Workforce\Orders\OrderRights;
@@ -16,6 +20,8 @@ use App\Domain\Workforce\Orders\OrderWork;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Orders\WhyItStands;
 use App\Domain\Workforce\Who;
+use App\Domain\Workforce\Work\Methods;
+use App\Http\Resources\Workforce\GovAnswer;
 use App\Models\Approval;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
@@ -26,6 +32,8 @@ use App\Models\WorkforceOrder;
 use App\Models\WorkforceOrderAim;
 use App\Models\WorkforceOrderNeed;
 use App\Models\WorkforceOrderNote;
+use App\Models\WorkforceReview;
+use App\Models\WorkforceRunStep;
 use Illuminate\Database\Eloquent\Collection;
 
 /** A piece of work as its reader is told of it: as a line of a list, and as the one page about it. */
@@ -49,6 +57,15 @@ final class WorkforceOrderView
         return $orders->map(static fn (WorkforceOrder $order): array => self::line($order, isset($closed[(int) $order->task_id]), $parts->get($order->id)))->values()->all();
     }
 
+    /** Whoever was asked for the look that is waited for, and until then who the order names. @return array<string, mixed>|null */
+    private static function looksAt(WorkforceOrder $order): ?array
+    {
+        $asked = $order->stage !== Stage::InReview ? null : WorkforceReview::query()->whateverItNeeds()->where('order_id', $order->id)
+            ->where('kind', WorkforceReview::DUE)->where('state', WorkforceReview::WAITING)->with(['reviewer:id,name', 'reviewingEmployee.employee'])->latest('id')->first();
+
+        return Who::person($asked?->reviewer) ?? Who::employee($asked?->reviewingEmployee) ?? Who::person($order->reviewerPerson) ?? Who::employee($order->reviewerEmployee);
+    }
+
     /** @return array<string, mixed> everything of one, with what its reader may do with it */
     public static function whole(WorkforceOrder $order, WorkforceOffice $office, User $reader): array
     {
@@ -68,13 +85,14 @@ final class WorkforceOrderView
             'expected_outcome' => $isClosed ? null : $order->expected_outcome, 'look_on' => $order->look_on?->toDateString(),
             'skill' => $order->skill_key, 'playbook' => $order->playbook_key, 'limits' => (object) $order->limits, 'attempts' => $order->attempts, 'version' => $order->version?->number,
             'asked_by' => Who::person($order->asker) ?? Who::employee($order->askingEmployee), 'on_behalf_of' => Who::person($order->behalf), 'responsible' => Who::person($order->responsible),
-            'reviewer' => Who::person($order->reviewerPerson) ?? Who::employee($order->reviewerEmployee),
+            'reviewer' => self::looksAt($order),
             'came_from' => $order->came_from, 'about' => $isClosed ? null : $order->about, 'needs_permissions' => $order->needs,
             'parent' => $order->parent_id === null ? null : ($related(WorkforceOrder::query()->whereKey($order->parent_id))[0] ?? null),
             'children' => $related($order->children()->orderBy('id')),
             'needs' => array_map(static fn (array $one): array => [...$one, 'kind' => $of[$one['id']]], self::lines($needs, $reader)),
             'holds_up' => $related(WorkforceOrder::query()->whereIn('id', WorkforceOrderNeed::query()->where('needs_order_id', $order->id)->select('order_id'))->orderBy('id')),
             'waits_for' => self::waitsFor($order, $isClosed), 'decided_at' => self::decidedAt($order),
+            'hold' => self::hold($order, $office, $reader), 'ways' => $isClosed ? [] : self::ways($order, $office, $reader),
             'run' => $seen === null ? null : [
                 'id' => $seen->run, 'state' => $seen->state, 'attempt' => $seen->attempt, 'step' => $isClosed ? null : $seen->step, 'steps_done' => $seen->stepsDone, 'steps_known' => $seen->stepsKnown,
                 'heard_at' => $seen->heardAt?->format(DATE_ATOM), 'outcome' => $seen->outcome, 'why' => $isClosed ? null : $seen->why,
@@ -102,7 +120,7 @@ final class WorkforceOrderView
             'stage' => $order->stage->value, 'task_state' => $task?->state,
             'why' => $order->stage_reason === null ? null : self::why($order->stage_reason), 'note' => $isClosed ? null : $order->stage_note, 'since' => $order->stage_at?->toIso8601String(),
             'steps_done' => $parts === null ? null : (int) $parts->over, 'steps_known' => $parts === null ? null : (int) $parts->every,
-            'due' => $order->due_on?->toDateString(), 'due_zone' => $order->due_zone, 'is_overdue' => ! $settled && $order->due_at !== null && $order->due_at->isPast(),
+            'due' => $order->due_on?->toDateString(), 'due_zone' => $order->due_zone, 'due_clock' => $order->due_zone === null ? null : Words::zone($order->due_zone), 'is_overdue' => ! $settled && $order->due_at !== null && $order->due_at->isPast(),
             'priority' => $order->priority, 'risk' => $order->risk, 'project_id' => $order->project_id, 'parent_id' => $order->parent_id,
             'at' => $order->created_at?->toIso8601String(), 'seen' => $order->lock_version, 'plan_version' => $order->plan_version, 'to' => Who::pageOfOrder($order),
         ];
@@ -114,6 +132,42 @@ final class WorkforceOrderView
         $said = static fn (string $locale): string => WhyItStands::said($reason, $locale) ?? (string) __('workforce_board.why.another', locale: $locale);
 
         return ['key' => $reason, 'text' => $said('en'), 'text_ar' => $said('ar')];
+    }
+
+    /**
+     * What it is held by: who asked for it, when, why and where it is lifted, for whoever may read the holds of the office.
+     * Anybody else is told since when it is held.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function hold(WorkforceOrder $order, WorkforceOffice $office, User $reader): ?array
+    {
+        $hold = $order->stage->isSettled() ? null : app(HoldsInForce::class)->overTheWork($order);
+
+        if ($hold === null) {
+            return null;
+        }
+
+        return ['is_told' => $mayRead = OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW, $office)] + ($mayRead
+            ? array_intersect_key(app(GovAnswer::class)->hold($hold, $office, $reader), array_flip(['scope', 'kind', 'about', 'why', 'asked_by', 'asked_at'])) + ['to' => WaysOut::HOLDS.'?office='.$office->id]
+            : ['asked_at' => $hold->asked_at->toIso8601String(), 'to' => null]);
+    }
+
+    /**
+     * What is missing by its name and where it is given, for the step it came to a halt at. What is held says so in {@see self::hold()}.
+     *
+     * @return list<array<string, string|null>>
+     */
+    private static function ways(WorkforceOrder $order, WorkforceOffice $office, User $reader): array
+    {
+        if ($order->stage_reason === null || $order->stage->isSettled() || OrderStanding::waits($order->stage_reason)) {
+            return [];
+        }
+
+        $step = WorkforceRunStep::query()->where('why', $order->stage_reason)->whereHas('run', static fn ($run) => $run->where('order_id', $order->id))->orderByDesc('id')->value('skill_key');
+        $method = (string) ($order->input['method'] ?? '');
+
+        return app(WaysOut::class)->of($order->stage_reason, $office, $reader, $order->deployment, $order->on_behalf_of, array_filter($step !== null ? [$step] : ($order->skill_key !== null ? [$order->skill_key] : ((Methods::all()[$method] ?? null)?->needs() ?? []))));
     }
 
     /** @return array{what: string, asked: string|null, at: string|null}|null what has to happen before it goes on */

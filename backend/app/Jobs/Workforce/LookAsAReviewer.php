@@ -10,6 +10,7 @@ use App\Domain\Workforce\Offices\OfficeIsClosed;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Quality\AiLook;
+use App\Domain\Workforce\Quality\HeldMeanwhile;
 use App\Domain\Workforce\Quality\WhoMayReview;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -71,6 +72,8 @@ final class LookAsAReviewer implements ShouldQueue
                 $problems = $look->over($review, ActingFor::employee($employee, $person, $office, $employee->version->terms['permissions'] ?? []));
                 $problems === [] || Log::info('workforce.review.not_given', ['review' => $this->review, 'why' => $problems[0]]);
             });
+        } catch (HeldMeanwhile) {
+            // Somebody stopped it while it was looked at: nothing was said. The look of the hour calls again.
         } catch (OfficeIsClosed) {
             // Whoever it reports to reaches the office no more. The look of the day asks somebody else.
         }

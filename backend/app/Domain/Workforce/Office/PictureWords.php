@@ -14,13 +14,18 @@ final class PictureWords
 {
     public const WORDS = 'workforce_office';
 
+    /** @var array<string, array<string, string>> sentences without a figure in them: three hundred who sit at their desks are told by the same few */
+    private static array $said = [];
+
     /**
      * @param  array<string, int|string>  $with
      * @return array{en: string, ar: string}
      */
     public static function say(string $key, array $with = []): array
     {
-        return ['en' => (string) __(self::WORDS.'.'.$key, $with, 'en'), 'ar' => (string) __(self::WORDS.'.'.$key, $with, 'ar')];
+        $say = static fn (): array => ['en' => (string) __(self::WORDS.'.'.$key, $with, 'en'), 'ar' => (string) __(self::WORDS.'.'.$key, $with, 'ar')];
+
+        return $with === [] ? self::$said[$key] ??= $say() : $say();
     }
 
     /** @return array{key: string, en: string, ar: string}|null */
@@ -34,7 +39,7 @@ final class PictureWords
             ? (string) __(self::WORDS.'.why.'.$reason, locale: $locale)
             : (WhyItStands::said($reason, $locale) ?? (string) __('workforce_board.why.another', locale: $locale));
 
-        return ['key' => $reason, 'en' => $said('en'), 'ar' => $said('ar')];
+        return self::$said['why '.$reason] ??= ['key' => $reason, 'en' => $said('en'), 'ar' => $said('ar')];
     }
 
     /** @return array{en: string, ar: string} what happened, in a sentence without a name in it */

@@ -145,6 +145,9 @@ return [
         'recurring_amount_not_recorded' => 'The recurring amount is not recorded.',
     ],
 
+    // With the names of `missing` behind it.
+    'missing_is' => 'This skill needs something that is not there: :what.',
+
     'missing' => [
         'books' => 'Books of the company, in Odoo or kept here',
         'books_in_odoo' => 'Books in Odoo',

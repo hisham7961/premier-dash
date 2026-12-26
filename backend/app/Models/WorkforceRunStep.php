@@ -41,6 +41,9 @@ class WorkforceRunStep extends Model
     /** Cut off in the middle of something that leaves a record behind. A person looks before it is made again. */
     public const UNCLEAR = 'unclear';
 
+    /** Stood still until somebody agrees. Kept as `refused` with that reason, since nothing was done; nobody refused it. */
+    public const WANTS_A_YES = 'needs_approval';
+
     /** @var list<string> nothing more comes of it in this run, and the next may begin */
     public const BEHIND = [self::DONE, self::KEPT, self::SKIPPED];
 
@@ -54,6 +57,12 @@ class WorkforceRunStep extends Model
             'office_id' => 'integer', 'run_id' => 'integer', 'position' => 'integer', 'title' => 'array', 'skill_version' => 'integer', 'may_be_missing' => 'boolean', 'input' => 'array', 'result' => 'array', 'rests_on' => 'array',
             'kept_from' => 'integer', 'tries' => 'integer', 'tokens' => 'integer', 'pages' => 'integer', 'began_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime',
         ];
+    }
+
+    /** Its state as a reader is told of it. */
+    public function stands(): string
+    {
+        return $this->state === self::REFUSED && $this->why === self::WANTS_A_YES ? self::WANTS_A_YES : $this->state;
     }
 
     /** What the skill gave back, or null where it has given nothing. */

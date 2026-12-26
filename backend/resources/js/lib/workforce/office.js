@@ -63,6 +63,12 @@ export const among = (figures, { department = null, role = null } = {}) => figur
 export const floorOf = (layout, figure) => layout?.floors.find((floor) => floor.rooms.some((room) => room.id === (figure?.room ?? figure?.desk?.room)))?.id ?? null;
 export const roomOf = (layout, id) => layout?.floors.flatMap((floor) => floor.rooms.map((room) => ({ ...room, floor: floor.id }))).find((room) => room.id === id) ?? null;
 
+/** How many take part in a meeting that is held now, those without a desk in the house among them. */
+export const sitIn = (gathering) => gathering.figures.length + (gathering.others?.count ?? 0);
+
+/** How many of those who meet in a room have no desk in the house, and so are in no picture of it. */
+export const othersIn = (gatherings, id) => gatherings.reduce((all, one) => all + (one.room === id ? one.others?.count ?? 0 : 0), 0);
+
 /** Whoever has their desk in a room, and whoever is in it now. */
 export const inRoom = (figures, id) => figures.filter((one) => one.room === id || one.desk?.room === id);
 

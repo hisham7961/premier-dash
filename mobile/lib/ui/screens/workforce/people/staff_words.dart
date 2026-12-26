@@ -237,9 +237,11 @@ class _StaffRow extends StatelessWidget {
 
     return onTap == null
         ? row
-        : Semantics(
-            button: true,
-            child: InkWell(onTap: onTap, child: row),
+        : MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(onTap: onTap, child: row),
+            ),
           );
   }
 }

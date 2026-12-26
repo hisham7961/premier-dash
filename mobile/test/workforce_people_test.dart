@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/workforce/staff_repository.dart';
@@ -133,6 +134,31 @@ void main() {
       });
     });
   }
+
+  testWidgets('a row that leads to somebody is one button, and is called by the name', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, 'employees');
+    var rows = 0;
+    bool look(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      if (data.hasAction(SemanticsAction.tap) && data.flagsCollection.isButton) {
+        expect('${data.label}${data.tooltip}'.trim(), isNotEmpty);
+        rows += data.label.contains('AI employee') ? 1 : 0;
+      }
+      node.visitChildren(look);
+
+      return true;
+    }
+
+    look(
+      tester.binding.rootPipelineOwner.semanticsOwner?.rootSemanticsNode ??
+          tester.getSemantics(find.byType(Scaffold).first),
+    );
+    expect(rows, greaterThan(1));
+    handle.dispose();
+  });
 
   testWidgets('a page that is off leads whoever may turn it on to the settings', (tester) async {
     final screen = await open(
@@ -547,13 +573,13 @@ void main() {
         },
       );
 
-      await screen.act('Move it to another office');
+      await screen.act('End its work here and move it');
       await screen.tap('Choose an office');
       await screen.tap('Second Retail');
       // Two pieces of work stand open with it here, and they stay here with somebody else.
       await screen.enter('What is done so far', 'Counted twice');
       await screen.enter('Reason', 'More work there');
-      await screen.tap('Move it to another office');
+      await screen.tap('End its work here and move it');
       expect(screen.asked.singleWhere((one) => one.path.endsWith('/transfer')).body, {
         'lock_version': 5,
         'office_id': 22,
@@ -562,7 +588,7 @@ void main() {
 
       final alone = await open(tester, 'employee', offices: workforceOffices(offices: const [{}]));
       await alone.tap('Actions');
-      expect(alone.says('Move it to another office'), isFalse);
+      expect(alone.says('End its work here and move it'), isFalse);
     });
   });
 

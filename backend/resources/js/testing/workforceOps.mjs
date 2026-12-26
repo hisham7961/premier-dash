@@ -82,6 +82,18 @@ export const tower = ({ counts = COUNTS, zone = 'Asia/Kuwait', as_of = NOW, ...o
 /** An office on its first day: nothing is wrong, nothing waits and nothing was finished. */
 export const quietTower = (over = {}) => tower({ counts: noughts(COUNTS), next: [], cost_today: null, books_read: { oldest: null, why: why('no_books_are_read', 'No books are read for this company.', 'لا تُقرأ دفاتر لهذه الشركة.') }, models: { state: 'off', failures: 0, threshold: 5, opens_in: null }, switches: [], ...over });
 
+const officeBeside = (id, name, name_ar, over = {}) => ({ id, kind: 'company', name, name_ar, state: 'on', zone: 'Asia/Kuwait', clock: KUWAIT_TIME, held: null, counts: COUNTS, why: null, cost_today: tower().data.cost_today, cost_why: null, ...over });
+const uncounted = { counts: null, cost_today: null, cost_why: null };
+/** Every way an office can stand beside the others: with something wrong, quiet, at rest, turned off, and one that could not be counted. */
+export const BESIDE = [
+    officeBeside(30, 'Northern Group', 'المجموعة الشمالية', { kind: 'group', counts: noughts(COUNTS), cost_today: { ...tower().data.cost_today, actual: '0', estimated: '0', held: '0', total: '0', unmeasured: 0 } }),
+    officeBeside(21, 'Rosalie Trading', 'روزالي للتجارة'),
+    officeBeside(22, 'Gulf Harbour', 'ميناء الخليج', { zone: 'Asia/Dubai', clock: { name: 'United Arab Emirates Time', name_ar: 'توقيت الإمارات العربية المتحدة' }, state: 'stopped', held: { scope: 'office', kind: 'stop', since: '2026-12-22T06:00:00+00:00' }, cost_today: null, cost_why: why('its_costs_are_not_open_to_you', 'You may not see what this office costs.', 'لا تملك الاطلاع على تكلفة هذا المكتب.') }),
+    officeBeside(23, 'Dune Studio', 'استوديو الكثيب', { state: 'off', ...uncounted, why: why('the_office_is_off', 'The office is turned off.', 'المكتب متوقف عن التشغيل.') }),
+    officeBeside(24, 'Palm Bakery', 'مخبز النخلة', { ...uncounted, why: why('it_could_not_be_counted', 'It could not be counted now. The other offices are not touched by it.', 'تعذّر عدّ ما فيه الآن، ولا يمسّ ذلك المكاتب الأخرى.') }),
+];
+export const beside = (offices = BESIDE, { clock = { late: false, last: null }, ...meta } = {}) => ({ data: { clock, offices }, meta: { current_page: 1, last_page: 1, per_page: 12, total: offices.length, as_of: NOW, ...meta } });
+
 const workLine = (id, title, over = {}) => ({
     id, office_id: 21, task_id: id, title, title_ar: null, is_closed_to_you: false, who: LAYLA, department: null, stage: 'blocked', task_state: 'open', why: { key: 'no_budget', text: 'No budget is in force.', text_ar: 'لا توجد ميزانية سارية.' }, note: null, since: NOW,
     steps_done: null, steps_known: null, due: '2026-12-21', is_overdue: true, priority: 'urgent', risk: 'routine', at: NOW, seen: 1, to: `/workforce/work/${id}?office=21`, others: [], ...over,
@@ -142,7 +154,7 @@ export const running = () => {
 export const OPS_PAGES = ['workforce.tower', 'workforce.tower.count', 'workforce.day', 'workforce.schedules', 'workforce.schedules.item', 'workforce.health'];
 /** Every address of the piece in one office. */
 export const opsAnswers = (over = {}) => ({
-    '/workforce/center/running': running(),
+    '/workforce/center/running': running(), '/workforce/mine/tower': beside(),
     ...Object.fromEntries(Object.entries({
         '/tower': tower(), ...Object.fromEntries(Object.entries(LISTS).map(([count, rows]) => [`/tower/${count}`, { data: rows, meta: listMeta(count, rows) }])), '/day': day, '/heard': heard(), '/health': health(),
         '/schedules': schedules(), '/schedules/coming': coming(), '/schedules/fits': fits(), '/schedules/when': when(), ...Object.fromEntries(Object.values(SCHEDULES).map((one) => [`/schedules/${one.id}`, schedule(one)])),

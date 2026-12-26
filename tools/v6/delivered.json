@@ -1459,7 +1459,7 @@
   ]
  },
  "S13.5": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Academy/ExerciseKind.php backend/app/Domain/Workforce/Academy/Examiner.php backend/app/Domain/Workforce/Academy/Place/PlaceOfPractice.php backend/app/Domain/Workforce/Academy/TrialDesk.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/TrialsController.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/TrialPage.vue backend/tests/Feature/Workforce/Academy/WhatATrialSaysTest.php backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/EveryExerciseIsWorkedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
   "tests": [
    "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
@@ -1475,7 +1475,7 @@
    "the_overview_tells_what_the_page_of_the_employee_tells",
    "a_test_is_not_carried_out_for_somebody_who_may_not_ask_for_it_any_more"
   ],
-  "remaining": "What needs a model (wording, grounds in law found by it) is told as not run, since no model is set up here; it was never tried with a real one."
+  "remaining": "A trial that needs the wording of a model says that it was not run where no model is set up, and never counts it as passed. None was asked here: how well a certain model words an answer is known only after the cases were tried with it (`premier:workforce-cases`), on a budget of the owner."
  },
  "S13.6": {
   "state": "tested",
@@ -2103,8 +2103,8 @@
   "remaining": ""
  },
  "S18.10": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Platform/Upgrade/WorkSetAside.php backend/app/Domain/Platform/Upgrade/WordsOfThisRelease.php backend/app/Domain/Platform/Upgrade/JobsSetAside.php backend/app/Domain/Platform/Restore/CutOffWork.php backend/tests/Feature/Platform/WhatTheOlderReleaseIsNotShownTest.php backend/tests/Feature/Platform/EachStepThereAndBackTest.php backend/tests/Feature/Workforce/OffAndOnAgainTest.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php tools/upgrade/rehearse.sh docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Platform/Upgrade/WorkSetAside.php backend/app/Domain/Platform/Upgrade/WordsOfThisRelease.php backend/app/Domain/Platform/Upgrade/JobsSetAside.php backend/app/Domain/Platform/Restore/CutOffWork.php backend/tests/Feature/Platform/WhatTheOlderReleaseIsNotShownTest.php backend/tests/Feature/Platform/EachStepThereAndBackTest.php backend/tests/Feature/Workforce/OffAndOnAgainTest.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php tools/upgrade/rehearse.sh tools/upgrade/containers.sh docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
   "tests": [
    "nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back",
    "a_right_comes_back_only_to_an_account_that_stands_as_it_stood",
@@ -2112,7 +2112,7 @@
    "what_was_under_way_when_the_backup_was_taken_goes_on_and_what_was_lent_is_lent_no_longer",
    "turned_off_with_work_in_it_nothing_moves_and_on_again_everything_goes_on"
   ],
-  "remaining": "The containers of the pipeline (tools/upgrade/containers.sh) have not run with this release yet, and the part on speed of the document is another lane's."
+  "remaining": "Rehearsed from V5 and from V4 and back, on a scratch database and in containers, after the last migration. Not on the owner's own server and data."
  },
  "S19.1": {
   "state": "tested",
@@ -2243,7 +2243,7 @@
  },
  "S20.5": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Domain/Workforce/Tower/QualityInTheTower.php backend/app/Domain/Workforce/Tower/ProjectsInTheTower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/components/workforce/ops/CountLinks.vue backend/resources/js/components/workforce/ops/RestsOn.vue mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/lib/ui/screens/workforce/ops/ops_words.dart mobile/test/workforce_ops_test.dart",
+  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Domain/Workforce/Tower/QualityInTheTower.php backend/app/Domain/Workforce/Tower/ProjectsInTheTower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/components/workforce/ops/CountLinks.vue backend/resources/js/components/workforce/ops/RestsOn.vue mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/lib/ui/screens/workforce/ops/ops_words.dart mobile/test/workforce_ops_test.dart backend/app/Domain/Workforce/Tower/OfficesBesideEachOther.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/components/workforce/ops/ThisTower.vue backend/resources/js/components/workforce/ops/TowersBeside.vue mobile/lib/ui/screens/workforce/ops/towers_beside.dart mobile/test/workforce_towers_test.dart",
   "tests": [
    "ProjectsInTheTowerTest::projects_are_counted_with_the_list_behind_each_number_and_by_the_day_of_the_company",
    "QualityInTheTowerTest::what_waits_for_a_look_is_counted_for_whoever_may_read_it",
@@ -2251,13 +2251,19 @@
    "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
    "opsPages.test.mjs::a quiet office says so in words and shows no row of noughts",
    "begins with what needs somebody, each with its reason, its age and one act",
-   "says first that the clock of the server stands"
+   "says first that the clock of the server stands",
+   "OfficesBesideEachOtherTest::every_number_is_that_of_the_tower_of_its_office_for_every_reader",
+   "OfficesBesideEachOtherTest::what_today_cost_is_told_of_each_office_alone_and_said_as_withheld_to_whoever_may_not_see_it",
+   "OfficesBesideEachOtherTest::an_office_that_is_off_or_rests_says_so_and_one_that_is_off_has_no_numbers",
+   "WhatTheCenterAsksOfTheDatabaseTest::an_office_more_beside_the_others_asks_a_few_questions_and_not_the_whole_tower_again",
+   "towersBeside.test.mjs::nought is quiet, and what is withheld, off or not known is a word and never a nought",
+   "has a card for each office in the order of the server, and says what it does not know"
   ],
   "remaining": ""
  },
  "S20.6": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/TowerPage.vue mobile/lib/ui/screens/workforce/ops/count_screen.dart mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/test/workforce_ops_test.dart",
+  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/TowerPage.vue mobile/lib/ui/screens/workforce/ops/count_screen.dart mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/test/workforce_ops_test.dart backend/app/Domain/Workforce/Tower/OfficesBesideEachOther.php backend/resources/js/components/workforce/ops/TowersBeside.vue backend/resources/js/lib/workforce/ops.js mobile/lib/ui/screens/workforce/ops/towers_beside.dart mobile/test/workforce_towers_test.dart",
   "tests": [
    "TowerTest::every_number_is_the_length_of_its_list_for_every_reader",
    "TowerTest::what_is_not_known_is_said_and_never_told_as_nought",
@@ -2267,7 +2273,13 @@
    "TowerTest::a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader",
    "leads each number to the list it counts, asked for by the same query",
    "says what nobody counted, and never as nought",
-   "reads on through a long list until all of it is here"
+   "reads on through a long list until all of it is here",
+   "OfficesBesideEachOtherTest::an_office_that_is_closed_to_the_reader_is_not_told_of_not_even_as_a_number",
+   "OfficesBesideEachOtherTest::each_office_ends_its_day_by_its_own_clock_and_nothing_is_added_up",
+   "OfficesBesideEachOtherTest::one_that_cannot_be_counted_says_so_and_the_others_are_told",
+   "towersBeside.test.mjs::each number leads to its list in its own office, and the name to its own tower",
+   "leads a number to its list in the office it was counted in",
+   "says once that the clock stands, and calls nothing well meanwhile"
   ],
   "remaining": ""
  },
@@ -2485,6 +2497,14 @@
   ],
   "remaining": "Rooms and furniture. Levels of detail of people belong to cast. Frame times on real devices are not measured: this container has no graphics card."
  },
+ "S23.5": {
+  "state": "partial",
+  "evidence": "tools/office/measure.mjs tools/office/houses.php tools/bench/workforce.sh docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
+  "tests": [
+   "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+  ],
+  "remaining": "The script measures 10, 30, 60, 150 and 300 employees and that a lost graphics card comes back; it ran here on a busy machine only. The figures of a quiet machine are still to come. No real phone and no graphics card can be measured here."
+ },
  "S23.6": {
   "state": "tested",
   "evidence": "mobile/lib/ui/screens/workforce/office/office_screen.dart mobile/lib/ui/office/office_stage.dart mobile/lib/ui/screens/workforce/office/office_pieces.dart mobile/lib/ui/screens/workforce/office/figure_card.dart mobile/lib/ui/screens/workforce/office/office_list.dart mobile/test/workforce_office_test.dart",
@@ -2496,15 +2516,16 @@
   ]
  },
  "S23.7": {
-  "state": "partial",
-  "evidence": "backend/lang/en/workforce_office.php backend/lang/ar/workforce_office.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/office/MarkSign.vue",
+  "state": "tested",
+  "evidence": "backend/lang/en/workforce_office.php backend/lang/ar/workforce_office.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/office/MarkSign.vue tools/screens/keys.mjs backend/resources/js/pages/workforce/workforceParts.test.mjs mobile/test/workforce_shared_parts_test.dart",
   "tests": [
    "every_row_is_written_down_and_drawn_by_what_the_engine_knows",
    "the signs have the colours the model gives them, and the words of the page are read on every ground of it",
    "the management view tells the same people with the same words and opens the same panel",
-   "it is Arabic from the plate to the panel"
+   "it is Arabic from the plate to the panel",
+   "in the management view the keyboard goes into what is opened, and back to the row it came from"
   ],
-  "remaining": "Built and tested: words beside every sign, contrast, buttons for everybody and every room, less motion, both directions and themes. Nobody has read it with a real screen reader yet."
+  "remaining": "Read with the tools of a browser and by keys alone (`tools/screens/keys.mjs`). Nobody has read it with a real screen reader yet; that needs a person who uses one."
  },
  "S23.8": {
   "state": "tested",
@@ -2520,6 +2541,17 @@
    "says that the center is off"
   ],
   "remaining": "The comparison with the code of the release before is asked by hand with tools/release, since it takes that release beside this one."
+ },
+ "S23.9": {
+  "state": "tested",
+  "evidence": "tools/screens/tour.mjs tools/screens/tour-phone.mjs tools/screens/keys.mjs mobile/test/live_tour.dart backend/resources/js/pages/workforce/academy/academyPages.test.mjs mobile/test/workforce_parts_test.dart mobile/test/workforce_frame_test.dart backend/resources/js/pages/workforce/shell/settingsPage.test.mjs",
+  "tests": [
+   "every page stands in Arabic without a word of English of ours, and none of them keeps score",
+   "in Arabic nothing of the page is left in English",
+   "stand in Arabic, dark, narrow and in large text",
+   "in Arabic, dark and in large text everything is said and nothing runs over"
+  ],
+  "remaining": "Every page of the center was opened by the tours in a real browser and in the app, Arabic and English, light and dark, wide and at a phone's width, over an invented company that says so on every page, and then looked at by eye once in Arabic by day and once in English at night. No real phone was here."
  },
  "S23E.1": {
   "state": "tested",
@@ -3178,6 +3210,32 @@
    "the_house_of_a_group_and_those_of_its_companies_live_beside_each_other"
   ]
  },
+ "T12": {
+  "state": "tested",
+  "evidence": "tools/v6/clusters/12.json tools/screens/keys.mjs backend/resources/js/pages/workforce/workforceFrame.test.mjs backend/resources/js/pages/workforce/office/officePage.test.mjs backend/resources/js/components/workforce/shared/shared.test.mjs backend/resources/js/components/uiModal.test.mjs backend/resources/js/pages/workforce/talk/talkPages.test.mjs backend/resources/js/stores/theme.test.mjs mobile/test/workforce_frame_test.dart mobile/test/workforce_shared_parts_test.dart mobile/test/workforce_people_test.dart mobile/test/theme_of_the_device_test.dart",
+  "tests": [
+   "the main menu has one entry for the center, and five groups stand behind it",
+   "is one entry of the app, and where somebody starts who has nothing else",
+   "in the management view the keyboard goes into what is opened, and back to the row it came from",
+   "from the list beside the office the keyboard comes back to that list, whose row went with it",
+   "a table is called by the heading it stands under",
+   "a row that leads to somebody is one button, and is called by the name",
+   "who chose nothing sees the app go dark with the device, and back",
+   "waiting, refused, offline and empty are drawn by the shared states",
+   "nothing yet, a house that is being built, a refusal and a failure are each said as they are"
+  ],
+  "remaining": "A screen reader and a physical iOS or Android device were not here: names and focus were read from a real browser, and the app was run without a device."
+ },
+ "T13": {
+  "state": "partial",
+  "evidence": "tools/bench/workforce.sh tools/bench/beside-workforce.php tools/bench/asked-more.php tools/v6/clusters/13.json docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
+  "tests": [
+   "where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it",
+   "with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are",
+   "a_list_of_finished_tasks_names_whoever_finished_them_with_one_question_for_all"
+  ],
+  "remaining": "What a question asks of the database is counted beside the release before and held by a test. The times, and what employees at work cost the business, are still to come from a quiet machine."
+ },
  "T14": {
   "state": "tested",
   "evidence": "tools/v6/clusters/14.json tools/office/holds.js backend/resources/js/office/notices.test.mjs backend/resources/js/office/stage/tower/tower.test.mjs backend/resources/js/office/cast/cast.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/lives.test.mjs backend/resources/js/office/plan.test.mjs backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php backend/resources/js/office/stage/stage.test.mjs backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php backend/tests/Feature/Workforce/Office/OfficeHouseTest.php backend/resources/js/pages/workforce/office/officePage.test.mjs",
@@ -3341,13 +3399,15 @@
   ]
  },
  "M8": {
-  "state": "partial",
-  "evidence": "backend/resources/js/lib/workforce/sitemap.js backend/resources/js/composables/useWorkforceView.js mobile/lib/ui/screens/workforce/workforce_modules.dart mobile/test/workforce_frame_test.dart mobile/test/workforce_still_to_come.dart",
+  "state": "tested",
+  "evidence": "backend/resources/js/lib/workforce/sitemap.js backend/resources/js/composables/useWorkforceView.js backend/resources/js/composables/useOfficePicture.js mobile/lib/ui/screens/workforce/workforce_modules.dart mobile/test/workforce_frame_test.dart tools/screens/tour.mjs tools/screens/tour-phone.mjs backend/resources/js/pages/workforce/office/officePage.test.mjs backend/resources/js/pages/workforce/workforceFrame.test.mjs backend/resources/js/pages/workforce/workforceParts.test.mjs",
   "tests": [
    "an answer is asked for behind the door of an office, and never by an address of its own",
-   "has the pages of the web, in its order, or says why one stays there"
+   "has the pages of the web, in its order, or says why one stays there",
+   "the management view tells the same people with the same words and opens the same panel",
+   "a page nobody looks at asks nothing, and asks at once when somebody looks again"
   ],
-  "remaining": "No second navigation, and every page of the web stands on the phone. That every view reads real data of a running office is for the acceptance to see."
+  "remaining": "No second navigation, and every page of the web stands on the phone. Every page was opened over the answers of a running application, and states, sums, counts and hours were held against the records behind them for a page of each group. That was an invented company: the books of a real one are read only where the owner turns the center on."
  },
  "M9": {
   "state": "tested",

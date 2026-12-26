@@ -4,11 +4,11 @@
  * work, and where it changed meanwhile the page is read again and what was typed stays.
  */
 import { ref } from 'vue';
-import { asWritten, inLocale } from '../lib/bilingual.js';
 import { useAct } from './useAct.js';
 import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
+import { handsOn } from '../lib/workforce/work.js';
 import { useWorkforceApi } from './useWorkforceView.js';
 import { useWhatWasRead } from './useWhatWasRead.js';
 
@@ -43,9 +43,6 @@ export function useOrderActs(order, after) {
         }
     }
 
-    const people = async (narrowed = () => true) => (await office.get('/whom')).data.filter((one) => !one.held && narrowed(one))
-        .map((one) => ({ value: one.id, label: [asWritten(inLocale(one, 'name', locale.value)), inLocale(one, 'title', locale.value) ?? t(`workforce.parts.being.${one.being}`)].join(locale.value === 'ar' ? '، ' : ', ') }));
-
     const forms = {
         redirect: () => ({
             title: word('redirectTitle'), body: word('redirectBody'), action: word('redirect'), said: word('redirected'), held: { purpose: order.value.purpose, due_on: order.value.due },
@@ -57,10 +54,7 @@ export function useOrderActs(order, after) {
         }),
         reassign: async () => ({
             title: word('reassignTitle'), body: word('reassignBody'), action: word('reassign'), said: word('reassigned'),
-            fields: [
-                { key: 'to', type: 'choice', label: word('to'), required: true, wide: true, options: await people(({ id }) => id !== order.value.who?.id) },
-                { key: 'done', type: 'long', label: word('done'), required: true }, { key: 'open', type: 'long', label: word('openStill') },
-            ],
+            fields: handsOn((await office.get('/whom')).data, order.value, { t, locale: locale.value }),
             send: (body) => send('reassign', body),
         }),
         finish: () => {

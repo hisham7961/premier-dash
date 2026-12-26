@@ -4,6 +4,7 @@
  * who can settle it. And how far it has come, from what is on record and from nothing else.
  */
 import { computed } from 'vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
 import WhoLine from '../shared/WhoLine.vue';
@@ -20,6 +21,9 @@ const props = defineProps({
     writes: { type: Boolean, default: false },
 });
 defineEmits(['move', 'step']);
+
+/** What is settled in the Academy, where an employee is tried and its answers are read. */
+const TESTS = ['not_tested', 'tests_not_passed'];
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.studio.next.${key}`, values);
@@ -41,6 +45,7 @@ const refuses = computed(() => props.told.version.may.includes('refused'));
         <li v-for="one in way" :key="one.code">
           <span>{{ saidIn(one, locale) }}</span>
           <button v-if="writes && stepOf(told.steps, one.code)" type="button" :aria-label="`${word('mend')}: ${saidIn(one, locale)}`" @click="$emit('step', stepOf(told.steps, one.code))">{{ word('mend') }}</button>
+          <OpenableLink v-else-if="TESTS.includes(one.code)" :to="`/workforce/academy/employees/${told.employee.id}`">{{ word('tests') }}</OpenableLink>
         </li>
       </ul>
       <p v-if="!next.you_may" class="next__who">{{ word('whoMay', { rights }) }}</p>
@@ -70,8 +75,8 @@ const refuses = computed(() => props.told.version.may.includes('refused'));
 .next__done > :first-child { color: var(--positive-text); }
 .next__lacks { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; line-height: 1.7; }
 .next__lacks li { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; }
-.next__lacks button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 600; cursor: pointer; }
-.next__lacks button:hover { text-decoration: underline; }
+.next__lacks button, .next__lacks a { min-height: 32px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.next__lacks :is(button, a):hover { text-decoration: underline; }
 .next__who { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .next__named { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .next__acts { display: flex; flex-wrap: wrap; gap: 10px; }

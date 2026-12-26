@@ -25,6 +25,33 @@ class OpsRepository {
   /// `{data: {counts, clock, not_counted, cost_today, next, books_read, models, switches}, meta: {as_of, clock}}`.
   Future<Json> tower() => _told('tower');
 
+  /// The first [pages] of all offices of the reader, each with the numbers of its own tower:
+  /// `{data: {clock, offices: [{id, held, counts, why, cost_today, cost_why, …}]}, meta: {current_page, last_page, as_of}}`.
+  /// An office that is not counted has a `why` and no `counts`.
+  Future<Json> beside({int pages = 1}) async {
+    final told = await Future.wait([
+      for (var page = 1; page <= pages; page++)
+        _last.ask(
+          'mine tower $page',
+          () => WorkforceDesk.ofMine(_desk.api).read('tower', {if (page > 1) 'page': page}),
+        ),
+    ]);
+    // An office that moved from one page to the next while they were asked for is one card and not two.
+    final seen = <Object?>{};
+
+    return {
+      ...told.first,
+      'data': {
+        ...mapOf(told.first['data']),
+        'offices': [
+          for (final page in told)
+            for (final office in rowsOf(mapOf(page['data'])['offices']))
+              if (seen.add(office['id'])) office,
+        ],
+      },
+    };
+  }
+
   /// The rows one number was counted from, by the same query: `count` is `work.stuck`.
   Future<Json> behind(String count, {int page = 1, int? most}) async =>
       byPages(await _told('tower/$count', {if (page > 1) 'page': page, 'per_page': ?most}), page);

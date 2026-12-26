@@ -23,7 +23,7 @@ import WaitingForMoney from '../../../components/workforce/cost/WaitingForMoney.
 import WhereItWent from '../../../components/workforce/cost/WhereItWent.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { WAYS, digitsFor, inDollars, written } from '../../../lib/workforce/cost.js';
+import { WAYS, digitsOfSpent, inDollars, written } from '../../../lib/workforce/cost.js';
 import { exportsApi } from '../../../api/endpoints.js';
 import { formatBucket, formatDate } from '../../../lib/format.js';
 import { saidIn } from '../../../lib/bilingual.js';
@@ -46,7 +46,7 @@ const lead = computed(() => {
     const { period, spent } = now.value;
     const label = say('lead.spent', { month: formatBucket(period.from, 'month', locale.value, { long: true }) });
 
-    return Number(spent.total) === 0 ? { label, statement: say('lead.nothing') } : { label, metric: inDollars(spent.total, digitsFor(spent.total)) };
+    return Number(spent.total) === 0 ? { label, statement: say('lead.nothing') } : { label, metric: inDollars(spent.total, digitsOfSpent(spent)) };
 });
 const asides = computed(() => {
     const { beside, not_billed: open, billed_late: late } = now.value.spent;

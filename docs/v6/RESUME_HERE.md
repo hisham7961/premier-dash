@@ -16,6 +16,7 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 | V5's own answers beside those of V6, off and on, word for word | `tools/release/ask.php`, `tools/release/compare.py`, with the reasons in `tools/release/workforce_off.json` and `workforce_on.json` |
 | Which test answers for which words of the clusters of section 28 | `tools/v6/clusters/*.json`, `python3 tools/v6/clusters.py --check`, from them `docs/v6/TEST_CLUSTERS.md` |
 | Going up from V5 or V4 and back, and running it | `docs/v6/UPGRADE.md`, `docs/v6/OPERATORS_GUIDE.md`, `docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`, `tools/upgrade/rehearse.sh` |
+| How long everything takes, and what employees at work cost the business | `tools/bench/README.md`: one command, `tools/bench/workforce.sh <a filled database> <a world with the center> <folder>`, writes its tables into part 1 of `docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md` |
 | Invented offices to look at pages with | `tools/screens/README.md` |
 | What the owner has to decide later | `docs/v6/OWNER_DECISIONS.md` |
 
@@ -30,8 +31,9 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 
 - `PermissionCatalogueTest::ITS_PIECE_COMES` is empty: every permission of the center is asked for by something.
 - `NOT_THERE_YET` in `backend/resources/js/testing/workforce.mjs` names only the pages of the tests.
-- `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` agree on what the module uses.
+- `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` say the same of what the module uses (read on 26 December). Whoever adds a module adds it to all three.
 - The numbers a picture may cost are measured on a machine with a graphics card, or said not to be measured: the container here has none.
+- The command that measures everything, on a machine with nothing else to do; then the day, the commit and what is over its budget are written into part 1 by hand.
 - `for c in d52fdb57 fb44e9e6; do bash tools/upgrade/rehearse.sh $c || break; done` once more after the last migration, and the pipeline with `only=upgrade`.
 - After any change of furniture, people or light of the office: `node tools/office/phone.mjs` (the small pictures of the phone).
 - Every row that is `partial` read again against the joined tree: `python3 tools/v6/matrix.py --count`.

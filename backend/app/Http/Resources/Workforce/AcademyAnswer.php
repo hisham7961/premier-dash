@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Workforce;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Academy\Curriculum;
 use App\Domain\Workforce\Academy\Exercise;
 use App\Domain\Workforce\Academy\Exercises;
@@ -31,6 +32,8 @@ use App\Models\WorkforceMaterial;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceTrial;
 use App\Models\WorkforceTrialAnswer;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /** How the academy of an office is told: every key with its words in both languages, and beside a figure where it comes from. */
 final readonly class AcademyAnswer
@@ -53,7 +56,7 @@ final readonly class AcademyAnswer
             return null;
         }
 
-        foreach (['workforce_academy.words.why.', 'workforce_academy.problems.', 'workforce_skills.why.', 'workforce_gov.why.', 'workforce_work.why.', 'workforce_board.why.', 'workforce_base.problems.'] as $in) {
+        foreach (['workforce_academy.words.why.', 'workforce_academy.problems.', 'workforce_skills.why.', 'workforce_gov.why.', 'workforce_work.why.', 'workforce_board.why.', 'workforce_base.problems.', 'workforce_board.problems.'] as $in) {
             if (is_string($en = __($in.$key, [], 'en')) && $en !== $in.$key) {
                 return ['key' => $key, 'en' => $en, 'ar' => (string) __($in.$key, [], 'ar')];
             }
@@ -147,10 +150,41 @@ final readonly class AcademyAnswer
         ];
     }
 
+    /**
+     * The tests that count for many employees, looked up together before each of them is told.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, WorkforceTrial|null>
+     */
+    public static function trials(array $ids): array
+    {
+        return ReadOnce::among('test that counts ', $ids, static fn (array $of): array => WorkforceTrial::query()->with('version')->whereKey($of)->get()->keyBy('id')->all());
+    }
+
+    /** What the programmes of a list are made of, looked up together before each of them is told. */
+    public static function ahead(Collection $curricula): void
+    {
+        foreach ([WorkforceExercise::class => 'exercises', WorkforceMaterial::class => 'materials', WorkforceCurriculum::class => 'comes_first'] as $of => $column) {
+            ReadOnce::isGoingOn() && self::these($of, $curricula->flatMap(static fn (WorkforceCurriculum $one): array => $one->{$column})->map(intval(...))->all());
+        }
+    }
+
+    /**
+     * @template T of Model
+     *
+     * @param  class-string<T>  $of
+     * @param  list<int>  $ids
+     * @return Collection<int, T> in their order, without those that are not there for this reader
+     */
+    private static function these(string $of, array $ids): Collection
+    {
+        return collect(ReadOnce::among($of.' of the academy ', array_map(intval(...), $ids), static fn (array $some): array => $of::query()->whereKey($some)->get()->keyBy('id')->all()))->filter()->sortKeys();
+    }
+
     /** @return array<string, mixed> the test that counts for a version, which may be that of an earlier one, and what it lets an employee do */
     public function holds(Trial $holds): array
     {
-        $row = $holds->id === null ? null : WorkforceTrial::query()->with('version')->find($holds->id);
+        $row = $holds->id === null ? null : self::trials([$holds->id])[$holds->id];
         $over = $row?->holds_until !== null && $row->holds_until->isPast() && ! $row->holds_until->isToday();
 
         return [
@@ -213,11 +247,11 @@ final readonly class AcademyAnswer
     {
         return $this->made($one, 'curriculum', $office, $reader) + [
             'title' => ['en' => $one->title_en ?? $one->title_ar, 'ar' => $one->title_ar ?? $one->title_en], 'knows' => $one->knows, 'holds_days' => $one->holds_days,
-            'exercises' => WorkforceExercise::query()->whereKey($one->exercises)->orderBy('id')->get()->map(static fn (WorkforceExercise $its): array => ['id' => (int) $its->id, 'title' => $its->title, 'state' => self::say('state', $its->state)])->all(),
-            'materials' => WorkforceMaterial::query()->whereKey($one->materials)->orderBy('id')->get()->map(static fn (WorkforceMaterial $its): array => ['id' => (int) $its->id, 'title' => $its->title, 'state' => self::say('state', $its->state)])->all(),
+            'exercises' => self::these(WorkforceExercise::class, $one->exercises)->map(static fn (WorkforceExercise $its): array => ['id' => (int) $its->id, 'title' => $its->title, 'state' => self::say('state', $its->state)])->values()->all(),
+            'materials' => self::these(WorkforceMaterial::class, $one->materials)->map(static fn (WorkforceMaterial $its): array => ['id' => (int) $its->id, 'title' => $its->title, 'state' => self::say('state', $its->state)])->values()->all(),
             // Papers that take a right this reader has not: that they are there, and nothing of them.
             'papers_closed_to_you' => count(OwnCurricula::closedPapers($one)),
-            'comes_first' => WorkforceCurriculum::query()->whereKey($one->comes_first)->orderBy('id')->get()->map(static fn (WorkforceCurriculum $its): array => ['id' => (int) $its->id, 'title' => ['en' => $its->title_en ?? $its->title_ar, 'ar' => $its->title_ar ?? $its->title_en]])->all(),
+            'comes_first' => self::these(WorkforceCurriculum::class, $one->comes_first)->map(static fn (WorkforceCurriculum $its): array => ['id' => (int) $its->id, 'title' => ['en' => $its->title_en ?? $its->title_ar, 'ar' => $its->title_ar ?? $its->title_en]])->values()->all(),
         ];
     }
 
@@ -279,7 +313,8 @@ final readonly class AcademyAnswer
     /** @return array{id: int, name: string|null, name_ar: string|null} */
     private static function department(int $id): array
     {
-        $one = WorkforceDepartment::query()->find($id);
+        // There are few of them, and a list names them again and again.
+        $one = ReadOnce::of('departments of the academy', static fn (): Collection => WorkforceDepartment::query()->get()->keyBy('id'))->get($id);
 
         return ['id' => $id, 'name' => $one?->name_en, 'name_ar' => $one?->name_ar];
     }

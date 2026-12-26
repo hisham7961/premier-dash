@@ -90,6 +90,26 @@ test('work in a line says who has it, where it stands and that it is late', asyn
     for (const words of [/Cash plan for March/, /Needs an answer/, /Urgent/, /Overdue since Dec 20, 2026/, /Nura Salem/, /1 of 4 steps/]) assert.match(text, words);
 });
 
+test('a table is called by the heading it stands under', async () => {
+    const [region, table] = [(await import('../WorkforceRegion.vue')).default, (await import('../../DataTable.vue')).default];
+    const page = await shown(() => h(region, { title: 'Who waits' }, () => h(table, { columns: [{ key: 'name', label: 'Name' }], rows: [{ id: 1, name: 'Nura' }] })));
+    const by = page.all('table')[0].props['aria-labelledby'];
+    assert.equal(page.all('h2').find((one) => one.props.id === by)?.text().trim(), 'Who waits');
+    page.close();
+});
+
+test('the steps of work that has not begun and was not counted are not told', async () => {
+    const order = { id: 4, title: 'Cash plan', who: nura, stage: 'in_review', steps_done: null, steps_known: null };
+    assert.doesNotMatch(await told('OrderRow', { order }), /[Ss]teps/);
+    assert.match(await told('OrderRow', { order: { ...order, stage: 'running' } }), /Steps not known yet/);
+});
+
+test('a day that is over says so in words, and no day says what was given for it', async () => {
+    assert.equal(await told('DueDay', { on: '2026-12-20', alone: true }), 'Dec 20, 2026');
+    assert.equal(await told('DueDay', { on: '2026-12-20', late: true, alone: true }), 'Overdue since Dec 20, 2026');
+    assert.equal(await told('DueDay', { on: null, none: 'No day' }), 'No day');
+});
+
 test('a result that nobody reviewed and whose coverage is not known says both', async () => {
     const text = await told('ResultCard', { result: { title: 'Cash plan', by: nura, made_at: '2026-12-21T08:00:00Z', version: 2, coverage: null, unknown: [{ key: 'x', text: 'The rent of March is not on record.', text_ar: 'إيجار مارس غير مسجل.' }], review: null, evidence: { rows: [], withheld: false } } });
     for (const words of [/Cash plan/, /Version 2/, /Not reviewed yet/, /rent of March is not on record/]) assert.match(text, words);
@@ -136,10 +156,12 @@ test('another place is told by what of it changed, and by nothing that stayed', 
 test('whoever cannot be chosen stays in the list with the reason', async () => {
     let chosen = null;
     const ChooseWho = await part('ChooseWho');
-    const people = [nura, { ...sami, held: { text: 'He asked for this work himself.', text_ar: 'طلب هذا العمل بنفسه.' } }];
+    const people = [nura, { ...nura, id: 'd13', name: 'Omar Said', state: 'active' }, { ...sami, held: { text: 'He asked for this work himself.', text_ar: 'طلب هذا العمل بنفسه.' } }];
     const page = await shown(() => h(ChooseWho, { legend: 'Who does it', people, modelValue: null, 'onUpdate:modelValue': (id) => { chosen = id; } }));
     const boxes = page.all('input').filter((piece) => piece.props.type === 'radio');
-    assert.deepEqual(boxes.map((box) => Boolean(box.props.disabled)), [false, true]);
+    assert.deepEqual(boxes.map((box) => Boolean(box.props.disabled)), [false, false, true]);
+    assert.match(page.text(), /Omar Said.*Active/s);
+    assert.doesNotMatch(page.text(), /Not known/);
     assert.match(page.text(), /He asked for this work himself/);
     await page.fire(boxes[0], 'change');
     assert.equal(chosen, 'd12');

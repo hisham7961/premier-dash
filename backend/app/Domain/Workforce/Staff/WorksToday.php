@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Staff;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeClock;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
+use Illuminate\Database\Eloquent\Collection as Rows;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * Whether an employee may work today, whatever its state says: between its first and its last day on the clock of
@@ -21,10 +25,23 @@ final readonly class WorksToday
 
     public function __construct(private OfficeClock $clock, private StillHere $here) {}
 
+    /**
+     * Looks up for all of these at once who answers for them and what those people reach.
+     *
+     * @param  iterable<WorkforceDeployment>  $staff
+     */
+    public static function ahead(iterable $staff): void
+    {
+        if (ReadOnce::isGoingOn()) {
+            $all = (new Rows([...$staff]))->loadMissing(['responsible', 'employee.assistantOf']);
+            OfficesInReach::ahead([...$all->pluck('responsible'), ...$all->pluck('employee.assistantOf')]);
+        }
+    }
+
     /** @return list<string> in the keys of `workforce_staff.problems` */
     public function whyNot(WorkforceDeployment $one, ?WorkforceOffice $office = null): array
     {
-        $office ??= WorkforceOffice::query()->whateverTheOffice()->with('members')->findOrFail($one->office_id);
+        $office ??= WorkforceOffice::asItIs((int) $one->office_id) ?? throw (new ModelNotFoundException)->setModel(WorkforceOffice::class, [$one->office_id]);
         $employee = $one->loadMissing('employee.assistantOf')->employee;
         $today = $this->clock->today($office)->toDateString();
 

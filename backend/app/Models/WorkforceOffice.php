@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\Concerns\KeptInAnOffice;
 use App\Models\Scopes\OfficeScope;
@@ -48,6 +49,28 @@ class WorkforceOffice extends Model
     public function officeColumn(): string
     {
         return 'id';
+    }
+
+    /** An office with its companies as it stands now, for whoever checks something of it. One question that asks it in several parts reads it once. */
+    public static function asItIs(int $id): ?self
+    {
+        return ReadOnce::of('office as it is '.$id, static fn (): ?self => self::query()->whateverTheOffice()->with('members')->find($id));
+    }
+
+    /**
+     * Offices that were read a moment ago are at hand for whoever enters each of them after.
+     *
+     * @param  iterable<self>  $offices  with their members
+     */
+    public static function ahead(iterable $offices): void
+    {
+        $read = [];
+
+        foreach ($offices as $one) {
+            $read[(int) $one->id] = $one;
+        }
+
+        ReadOnce::among('office as it is ', array_keys($read), static fn (array $of): array => array_intersect_key($read, array_flip($of)));
     }
 
     public function isOfAGroup(): bool

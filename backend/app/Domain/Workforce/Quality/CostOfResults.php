@@ -20,23 +20,24 @@ use Illuminate\Support\Facades\DB;
 final readonly class CostOfResults
 {
     /**
-     * @param  Collection<int, object>  $runs
+     * @param  Collection<int, Collection<int, object>>  $runs  by the employee
      * @param  array<int, array<string, mixed>>  $spent  by the run
      */
     private function __construct(private Collection $runs, private array $spent) {}
 
-    public static function in(WorkforceOffice $office, CarbonImmutable $from, CarbonImmutable $until): self
+    /** Of everybody in the office, or of this one employee alone. */
+    public static function in(WorkforceOffice $office, CarbonImmutable $from, CarbonImmutable $until, ?int $deployment = null): self
     {
-        $runs = DB::table('workforce_runs as r')->where('r.office_id', $office->id)->where('r.state', 'ended')->where('r.ended_at', '>=', $from->utc()->toDateTimeString())->where('r.ended_at', '<', $until->utc()->toDateTimeString())
+        $runs = DB::table('workforce_runs as r')->where('r.office_id', $office->id)->when($deployment !== null, static fn ($of) => $of->where('r.deployment_id', $deployment))->where('r.state', 'ended')->where('r.ended_at', '>=', $from->utc()->toDateTimeString())->where('r.ended_at', '<', $until->utc()->toDateTimeString())
             ->get(['r.id', 'r.deployment_id', 'r.version_id', DB::raw("exists (select 1 from workforce_deliverables d where d.run_id = r.id and d.state = 'passed') as counts")]);
 
-        return new self($runs, app(OfficeLedger::class)->ofRuns($office, $runs->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all()));
+        return new self($runs->groupBy('deployment_id'), app(OfficeLedger::class)->ofRuns($office, $runs->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all()));
     }
 
     /** @return array{runs: int, unknown: int, results: int, spent: list<array{currency: string, amount: string, per_result: string|null}>} */
     public function of(int $deployment, ?int $version = null): array
     {
-        $its = $this->runs->where('deployment_id', $deployment)->when($version !== null, static fn (Collection $of) => $of->where('version_id', $version));
+        $its = $this->runs->get($deployment, new Collection)->when($version !== null, static fn (Collection $of) => $of->where('version_id', $version));
         $lines = $its->map(fn (object $one): ?array => $this->spent[(int) $one->id] ?? null)->filter();
         // What stands at an estimate or is held for a call under way is not yet what it cost.
         $unknown = $lines->filter(static fn (array $one): bool => $one['unmeasured'] > 0 || ! BigDecimal::of($one['held'])->isZero())->count();

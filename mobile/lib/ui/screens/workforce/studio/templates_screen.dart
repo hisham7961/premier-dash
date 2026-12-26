@@ -25,6 +25,7 @@ import '../workforce_page.dart';
 import 'step_asks.dart';
 import 'steps.dart';
 import 'studio_parts.dart';
+import '../memory/memory_words.dart' show anywhere;
 
 String _say(Strings strings, String key, [Map<String, Object?>? args]) =>
     studioSay(strings, 'templates.$key', args);
@@ -320,7 +321,12 @@ class _TemplateScreenState extends State<TemplateScreen> {
               onOpen: record.writes ? (key) => _step(context, strings, key) : null,
             ),
           ),
-          linesCard(studioSay(strings, 'new.needs'), [RoleStands(mapOf(told['here']))]),
+          linesCard(studioSay(strings, 'new.needs'), [
+            RoleStands(
+              mapOf(told['here']),
+              tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
+            ),
+          ]),
           RowsCard(
             title: _say(strings, 'employees'),
             empty: _say(strings, 'noEmployees'),

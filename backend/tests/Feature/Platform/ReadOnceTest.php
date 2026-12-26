@@ -89,4 +89,29 @@ final class ReadOnceTest extends TestCase
             self::assertSame(1, $inView->runOnly(1, $ask), 'the first view again');
         });
     }
+
+    #[Test]
+    public function many_are_asked_for_in_one_question_and_only_those_that_are_not_known_yet(): void
+    {
+        $asked = [];
+        $read = static function (array $ids) use (&$asked): array {
+            $asked[] = $ids;
+
+            return array_filter(array_combine($ids, array_map(static fn (int $id): string => 'number '.$id, $ids)), static fn (int $id): bool => $id !== 9, ARRAY_FILTER_USE_KEY);
+        };
+        self::assertFalse(ReadOnce::isGoingOn());
+        self::assertSame([1 => 'number 1'], ReadOnce::among('person ', [1], $read));
+
+        ReadOnce::during(static function () use ($read): void {
+            self::assertTrue(ReadOnce::isGoingOn());
+            self::assertSame([1 => 'number 1', 2 => 'number 2', 9 => null], ReadOnce::among('person ', [1, 2, 9, 2], $read));
+            // Who was not found is not looked for again either, and one by itself is found where the many were.
+            self::assertSame([9 => null, 3 => 'number 3'], ReadOnce::among('person ', [9, 3], $read));
+            self::assertSame('number 2', ReadOnce::of('person 2', static fn (): string => 'asked again'));
+        });
+
+        ReadOnce::among('person ', [1], $read);
+        self::assertFalse(ReadOnce::isGoingOn());
+        self::assertSame([[1], [1, 2, 9], [3], [1]], $asked);
+    }
 }

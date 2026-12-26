@@ -18,12 +18,12 @@ export default {
     priority: { low: 'منخفضة', normal: 'عادية', high: 'عالية', urgent: 'عاجلة' },
     risk: { routine: 'اعتيادي', moderate: 'متوسط', sensitive: 'حساس' },
     kind: {
-        direct: 'أُسند مباشرة', delegated: 'جزء من عمل آخر', collaborative: 'يُنجز بالتعاون', scheduled: 'بدأ في موعده', event: 'بدأ بسبب حدث', project: 'جزء من مشروع', approval: 'يطلب موافقة',
+        direct: 'أُسند مباشرة', delegated: 'جزء من عمل آخر', collaborative: 'يُنجز بالتعاون', scheduled: 'بدأ في موعده', event: 'بدأ بسبب حدث', project: 'جزء من مشروع', approval: 'يطلب اعتماداً',
         review: 'مراجعة', self_initiated: 'بدأه موظف من نفسه', follow_up: 'متابعة لعمل آخر',
     },
     yours: {
         title: 'بانتظارك', none: 'لا شيء بانتظارك هنا.', all: { one: 'عرضه', two: 'عرض الاثنين', few: 'عرض الكل ({n})', many: 'عرض الكل ({n})', other: 'عرض الكل ({n})' },
-        act: { asks_you: 'الجواب', to_approve: 'اتخاذ القرار', to_review: 'مراجعته', stands_still: 'معرفة السبب', yours: 'فتحه' },
+        act: { asks_you: 'الجواب', to_approve: 'اتخاذ القرار', to_review: 'مراجعة النتيجة', stands_still: 'معرفة السبب', yours: 'فتحه' },
     },
     board: {
         label: 'طريقة عرض العمل', board: 'لوحة', list: 'قائمة', now: 'الآن', held_up: 'متوقف', next: 'التالي', done: 'أُنجز',
@@ -40,9 +40,10 @@ export default {
         around: 'العمل المرتبط به', aim: 'ما طُلب', said: 'ما سُئل وما أُجيب وما سُلّم', trail: 'ما حدث', before: { one: 'محاولة سابقة واحدة', two: 'محاولتان سابقتان', few: '{n} محاولات سابقة', many: '{n} محاولة سابقة', other: '{n} محاولة سابقة' },
         stoodHere: { one: 'هدف سابق واحد', two: 'هدفان سابقان', few: '{n} أهداف سابقة', many: '{n} هدفاً سابقاً', other: '{n} هدف سابق' }, elsewhere: 'فتحه في مركزه', again: 'آخر قراءة {when}',
     },
+    hold: { by: 'أوقفه {name} في {when}', since: 'موقوف منذ {when}', reaches: 'يشمل الإيقاف: {what}', why: 'السبب:', there: 'الاطلاع على الإيقاف ورفعه' },
     waits: {
-        answer: 'ينتظر جواباً', approval: 'ينتظر موافقة', review: 'تنتظر نتيجته من يراجعها', decision: 'يحتاج إلى من يقرر كيف يستمر', work: 'ينتظر عملاً آخر', turn: 'ينتظر دوره، فهناك عمل آخر قبله',
-        moment: 'تُعاد المحاولة {when}', hold: 'موقوف مؤقتاً', office: 'المكتب متوقف، ويستمر العمل حين يعود', open: { approval: 'فتح الموافقة', review: 'فتح المراجعة' },
+        answer: 'ينتظر جواباً', approval: 'ينتظر اعتماداً', review: 'تنتظر نتيجته من يراجعها', decision: 'يحتاج إلى من يقرر كيف يستمر', work: 'ينتظر عملاً آخر', turn: 'ينتظر دوره، فهناك عمل آخر قبله',
+        moment: 'تُعاد المحاولة {when}', hold: 'موقوف مؤقتاً', office: 'المكتب متوقف، ويستمر العمل حين يعود', open: { approval: 'فتح طلب الاعتماد', review: 'فتح المراجعة' },
         words: 'جوابك', wordsMissing: 'اكتب الجواب أولاً.', send: 'إرسال الجواب', sent: 'وصل الجواب ويستمر العمل.', late: 'انقطع خبره منذ {when}، وسيستأنفه عامل آخر.', theQuestion: 'السؤال',
         notBefore: 'لا يبدأ قبل {when}', another: 'السؤال موجّه إلى من يحق له الجواب.',
     },
@@ -52,7 +53,7 @@ export default {
         send_back: 'إعادته', sendBackTitle: 'هل تريد إعادة هذا العمل؟', sendBackBody: 'يعود إلى من يتولاه ويبقى مفتوحاً، ولا يُعدّ منتهياً.',
         closeTitle: 'هل تريد إغلاق هذا العمل؟', closeIt: 'إغلاق العمل', closeBody: 'لا يُنتظر منه شيء بعد ذلك. ويبقى ما تم فيه وتبقى نتائجه.',
         redirectTitle: 'تغيير المطلوب من هذا العمل', redirectBody: 'يُحفظ ما تم وما زال مناسباً، ويُعاد حساب الباقي.', redirectPurpose: 'المطلوب الآن', redirectWhy: 'سبب التغيير', redirectDue: 'الموعد', redirected: 'أصبح للعمل هدف جديد.', nothingChanged: 'اكتب ما الذي تغيّر.',
-        reassignTitle: 'تسليم هذا العمل لغيره', reassignBody: 'من يستلمه يرى ما تم وما بقي.', to: 'من يستلمه', done: 'ما تم', openStill: 'ما بقي', reassigned: 'سُلّم العمل.', reviewer: 'من يراجع النتيجة',
+        reassignTitle: 'تسليم هذا العمل لغيره', reassignBody: 'من يستلمه يرى ما تم وما بقي.', to: 'من يستلمه', done: 'ما تم', openStill: 'ما بقي', looksAt: 'من يراجع النتيجة', looksAtHint: 'اختر شخصاً إن كان العمل حساساً أو كان موظف ذكي هو من يراجعه.', reassigned: 'سُلّم العمل.', reviewer: 'من يراجع النتيجة',
         finishTitle: 'تأكيد الإنجاز', finishWhat: 'ما تم وما نتج عنه', finished: 'أُنجز العمل.', reviewDone: 'أكدت أنه صحيح.', finishReview: 'ما راجعته',
         reopenTitle: 'إعادة فتح هذا العمل', reopenWhy: 'سبب إعادة الفتح', reopened: 'فُتح العمل من جديد.',
         needsTitle: 'جعله ينتظر عملاً آخر', needsWhat: 'العمل الذي يسبقه', needsBody: 'يبدأ حين ينتهي ذلك العمل.', needsDone: 'أصبح ينتظر ذلك العمل.', stopped: 'يجري إيقافه.', paused: 'يجري إيقافه مؤقتاً.',
@@ -66,7 +67,7 @@ export default {
     around: { parent: 'جزء من', children: 'أجزاؤه', needs: 'ينتظر', holds_up: 'ينتظر هذا العمل', none: 'عمل قائم بذاته.' },
     aim: {
         purpose: 'المطلوب والغرض منه', detail: 'تفاصيل إضافية', result: 'المتوقع منه', question: 'السؤال', instructions: 'التعليمات', period: 'أرقام الفترة', kind: 'كيف نشأ', asked_by: 'طلبه', on_behalf_of: 'لصالح', responsible: 'المسؤول عنه', reviewer: 'يراجع النتيجة',
-        due: 'الموعد', dueZone: '{day} بتوقيت {zone}', given: 'أُسند', department: 'القسم', priority: 'الأولوية', risk: 'درجة الحساسية', expected_outcome: 'الأثر المتوقع', look_on: 'تُراجع نتيجته', plan: 'الهدف', planOf: 'رقم {n}', why: 'سبب التغيير', number: 'الهدف {n}، {when}', from: 'من {from} إلى {to}', since: 'من {from}', upTo: 'حتى {to}',
+        due: 'الموعد', dueZone: '{day}، {clock}', given: 'أُسند', department: 'القسم', priority: 'الأولوية', risk: 'درجة الحساسية', expected_outcome: 'الأثر المتوقع', look_on: 'تُراجع نتيجته', plan: 'الهدف', planOf: 'رقم {n}', why: 'سبب التغيير', number: 'الهدف {n}، {when}', from: 'من {from} إلى {to}', since: 'من {from}', upTo: 'حتى {to}',
     },
     said: { question: 'سؤال', answer: 'جواب', handover: 'تسليم', note: 'ملاحظة', reason: 'السبب', done: 'ما تم', accepted: 'قبول', declined: 'اعتذار', evidence: 'دليل', outside: 'تم خارج النظام', redirected: 'هدف آخر', reopened: 'إعادة فتح', open: 'ما بقي', other: 'قيل', none: 'لم يُسأل شيء ولم يُسلّم.' },
     results: {

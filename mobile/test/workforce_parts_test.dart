@@ -3,11 +3,17 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/screens/workforce/academy/lessons_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/cost/cost_parts.dart';
+import 'package:premier_dashboard/ui/screens/workforce/cost/cost_words.dart';
+import 'package:premier_dashboard/ui/screens/workforce/ops/health_words.dart' show soLong;
 import 'package:premier_dashboard/ui/screens/workforce/parts/amounts.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/moments.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show ProgressBar;
 import 'package:premier_dashboard/ui/screens/workforce/parts/states.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/who.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/work.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/quality_words.dart' show fewerSaid;
 
 import 'legal_screen.dart';
 import 'workforce_screen.dart';
@@ -51,6 +57,71 @@ void main() {
       ),
     ),
   );
+
+  group('said as the web says it', () {
+    test('a limit is written as it was set, and what took no second is less than one', () {
+      expect(digitsOfLimit('0.055', const ['0.02']), 3);
+      expect(digitsOfLimit('4.00', const ['1.20']), 2);
+      expect(soLong(_en, 0), 'less than a second');
+      expect(soLong(_en, 3), contains('3'));
+    });
+
+    test(
+      'below how many results no share is told is said once, and not where nothing was counted',
+      () {
+        const few = {'share': null, 'denominator': 3, 'least_sample': 10};
+        expect(fewerSaid(_en, const [few, few]), contains('10'));
+        expect(
+          fewerSaid(_en, [
+            {...few, 'denominator': 0},
+            {...few, 'share': 1},
+          ]),
+          isEmpty,
+        );
+      },
+    );
+
+    testWidgets('a task in the hands of a person names them, and its day is late in words', (
+      tester,
+    ) async {
+      const order = {
+        'order': 4,
+        'title': 'Count the store',
+        'stage': 'queued',
+        'due_on': '2026-12-20',
+      };
+      final screen = await draw(tester, [
+        WaitingOrder({...order, 'person': 'Huda', 'is_overdue': true}, tap: (_) => null),
+        WaitingOrder({...order, 'due_on': null}, tap: (_) => null, isStaged: true),
+      ]);
+
+      expect(screen.says('Huda'), isTrue);
+      expect(screen.says('Overdue since'), isTrue);
+      expect(screen.says(costSay(_en, 'waits.nobody')), isTrue);
+      expect(screen.says(costSay(_en, 'waits.noDue')), isTrue);
+    });
+
+    testWidgets('steps nobody counted are told only of work that is under way', (tester) async {
+      const order = {'id': 4, 'title': 'Cash plan', 'who': _layla, 'stage': 'in_review'};
+      expect((await draw(tester, const [OrderRow(order)])).says('teps'), isFalse);
+      final running = await draw(tester, [
+        OrderRow({...order, 'stage': 'running'}),
+      ]);
+      expect(running.says('Steps not known yet'), isTrue);
+    });
+
+    testWidgets('between two shares lie points, and no growth by per cent', (tester) async {
+      final screen = await draw(tester, const [
+        WhatCame({
+          'measure': 'Paid in time',
+          'forecast': {'value': '55', 'unit': '%'},
+          'observed': {'value': '61', 'unit': '%'},
+          'difference': {'value': '6', 'unit': '%'},
+        }),
+      ]);
+      expect(screen.says('percentage points'), isTrue);
+    });
+  });
 
   group('who somebody is', () {
     test('is read in either way the server says it, and nobody is taken for another', () {
@@ -139,6 +210,36 @@ void main() {
       expect(screen.times(_en('workforce.parts.limit.over')), 1);
       expect(screen.says(_en('workforce.parts.limit.estimated')), isTrue);
       expect(screen.says(_en('workforce.parts.when.unknown')), isTrue);
+    });
+
+    testWidgets('how far work is has an edge that can be seen, by day and at night', (
+      tester,
+    ) async {
+      double ratio(Color one, Color two) {
+        final (a, b) = (one.computeLuminance(), two.computeLuminance());
+        return (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
+      }
+
+      for (final brightness in Brightness.values) {
+        await draw(tester, const [StepsDone(done: 2, known: 5)], brightness: brightness);
+        final bar = find.descendant(
+          of: find.byType(ProgressBar),
+          matching: find.byType(DecoratedBox),
+        );
+        final edges = tester
+            .widgetList<DecoratedBox>(bar)
+            .map((one) => (one.decoration as BoxDecoration).border)
+            .whereType<Border>();
+        final theme = Theme.of(tester.element(find.byType(ProgressBar)));
+        expect(edges, isNotEmpty);
+        for (final ground in [theme.colorScheme.surface, theme.scaffoldBackgroundColor]) {
+          expect(
+            ratio(edges.first.top.color, ground),
+            greaterThanOrEqualTo(3),
+            reason: '$brightness',
+          );
+        }
+      }
     });
 
     testWidgets('leaves what was charged, estimated and held apart', (tester) async {

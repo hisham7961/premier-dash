@@ -46,13 +46,6 @@ final class ReadOnce
     }
 
     /**
-     * @template T
-     *
-     * @param  string  $what  the question, with everything the answer depends on
-     * @param  Closure(): T  $read
-     * @return T
-     */
-    /**
      * Read anew what the work asks for, and forget it afterwards: it is told under other terms than what
      * was read around it. {@see KeptAnswer} keeps it apart by the same mark.
      *
@@ -79,6 +72,13 @@ final class ReadOnce
         return self::$apart;
     }
 
+    /**
+     * @template T
+     *
+     * @param  string  $what  the question, with everything the answer depends on
+     * @param  Closure(): T  $read
+     * @return T
+     */
     public static function of(string $what, Closure $read): mixed
     {
         if (self::$read === null) {
@@ -86,5 +86,41 @@ final class ReadOnce
         }
 
         return array_key_exists($what, self::$read) ? self::$read[$what] : self::$read[$what] = $read();
+    }
+
+    /**
+     * The same question about many records, asked in one go of those it was not asked about yet. A list asks it of all
+     * its lines before it tells the first; each line then finds its answer under the same words.
+     *
+     * @template T
+     *
+     * @param  string  $what  the question; the number of each record is put behind it
+     * @param  iterable<int>  $ids
+     * @param  Closure(list<int>): array<int, T>  $read  by number; a record nothing was found of is remembered as null
+     * @return array<int, T|null>
+     */
+    public static function among(string $what, iterable $ids, Closure $read): array
+    {
+        $known = self::$read ?? [];
+        $ids = array_values(array_unique([...$ids]));
+        $new = array_values(array_filter($ids, static fn (int $id): bool => ! array_key_exists($what.$id, $known)));
+        $found = $new === [] ? [] : $read($new);
+        $told = [];
+
+        foreach ($ids as $id) {
+            $told[$id] = array_key_exists($what.$id, $known) ? $known[$what.$id] : $found[$id] ?? null;
+
+            if (self::$read !== null) {
+                self::$read[$what.$id] = $told[$id];
+            }
+        }
+
+        return $told;
+    }
+
+    /** Whether anybody reads once at this moment. Where nobody does, there is no use in asking ahead. */
+    public static function isGoingOn(): bool
+    {
+        return self::$read !== null;
     }
 }

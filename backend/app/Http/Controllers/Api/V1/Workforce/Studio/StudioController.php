@@ -6,9 +6,12 @@ namespace App\Http\Controllers\Api\V1\Workforce\Studio;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Rhythm\TriggerCatalogue;
+use App\Domain\Workforce\Skills\Ability;
+use App\Domain\Workforce\Skills\SkillDesk;
 use App\Domain\Workforce\Skills\SkillStandings;
 use App\Domain\Workforce\Staff\RightsOfEmployees;
 use App\Domain\Workforce\Staff\StaffDesk;
@@ -55,6 +58,7 @@ final class StudioController extends Controller
         $reader = $request->user();
         $rows = WorkforceDeployment::query()->where('state', '<>', WorkforceDeployment::RETIRED)->with(StaffAnswer::ROW)->orderByDesc('state_at')->orderBy('id')->get();
         $latest = WorkforceDeploymentVersion::query()->whereIn('deployment_id', $rows->modelKeys())->selectRaw('DISTINCT ON (deployment_id) *')->with(['maker', 'approver', 'deployment.employee', 'deployment.department', 'deployment.version'])->orderBy('deployment_id')->orderByDesc('number')->get()->keyBy('deployment_id');
+        OfficesInReach::named([...$rows->pluck('manager_user_id'), ...$rows->pluck('reviewer_user_id'), ...$rows->pluck('responsible_user_id')]);
         $stages = [WorkforceDeploymentVersion::DRAFT => [], WorkforceDeploymentVersion::TESTING => [], WorkforceDeploymentVersion::IN_REVIEW => [], WorkforceDeploymentVersion::APPROVED => []];
 
         foreach ($rows as $row) {
@@ -96,7 +100,9 @@ final class StudioController extends Controller
             'limits' => array_map(static fn (array $one): array => $one + ['most' => Terms::ceilings()[$one['key']]], $words('limits', Terms::LIMITS)),
             'permissions' => array_map(SkillStandings::right(...), RightsOfEmployees::MAY_HOLD),
             // What each skill asks for, so that a ceiling can be given with the skill and not hunted for beside it.
-            'asks' => (object) array_filter(array_map(static fn ($one): array => array_values(array_intersect($one->definition()->permissions, RightsOfEmployees::MAY_HOLD)), $skills->all())),
+            'asks' => (object) array_filter(array_map(static fn ($one): array => array_values(array_intersect(SkillDesk::takes($one), RightsOfEmployees::MAY_HOLD)), $skills->all())),
+            // Without these it answers with less, and with nothing where all that is asked lies behind them.
+            'more_with' => (object) array_filter(array_map(static fn (Skill $one): array => $one instanceof Ability ? array_values(array_diff(array_intersect($one->opens, RightsOfEmployees::MAY_HOLD), SkillDesk::takes($one))) : [], $skills->all())),
             'measures' => array_map(static fn (string $key): array => ['key' => $key, 'name' => (string) __('workforce_staff.measures.'.$key, [], 'en'), 'name_ar' => (string) __('workforce_staff.measures.'.$key, [], 'ar')], $measures),
             'activities' => array_values(array_map(static fn ($one): array => ['key' => $one->key, 'name' => $one->label, 'name_ar' => $one->labelAr], ActivityRegistry::all())),
             'brands' => StrategyBrand::query()->whereIn('legal_entity_id', $office->companyIds())->orderBy('name')->limit(200)->get()->map(static fn (StrategyBrand $one): array => ['key' => (int) $one->id, 'name' => $one->name, 'name_ar' => $one->name_ar ?? $one->name])->all(),

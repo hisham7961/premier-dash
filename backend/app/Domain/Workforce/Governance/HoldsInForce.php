@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Governance;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Holds;
 use App\Models\WorkforceDeployment;
@@ -28,7 +29,13 @@ final readonly class HoldsInForce implements Holds
     /** The same of a piece of work of an employee, whoever asks. What somebody does with their own hands is under no hold. */
     public function onTheWork(WorkforceOrder $order): ?Hold
     {
-        return $order->deployment_id === null ? null : $this->nearestToTheWhole(self::above((int) $order->office_id, $order, (int) $order->deployment_id)->standing())?->told();
+        return $this->overTheWork($order)?->told();
+    }
+
+    /** The same as it is kept, for a page that says who asked for it and where it is lifted. */
+    public function overTheWork(WorkforceOrder $order): ?WorkforceHold
+    {
+        return $order->deployment_id === null ? null : $this->nearestToTheWhole(self::above((int) $order->office_id, $order, (int) $order->deployment_id)->standing());
     }
 
     /** The money of the office was stopped: what is free goes on. */
@@ -65,7 +72,7 @@ final readonly class HoldsInForce implements Holds
         $chain = WorkChain::of($order);
         $orders = array_map(static fn (WorkforceOrder $one): int => (int) $one->id, $chain);
         $schedules = WorkChain::schedules($chain);
-        $at = $deployment === null ? null : WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $office)->whereKey($deployment)->value('department_id');
+        $at = $deployment === null ? null : ReadOnce::of('department of '.$deployment.' in the office '.$office, static fn (): mixed => WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $office)->whereKey($deployment)->value('department_id'));
         $departments = WorkChain::departments($at === null ? null : (int) $at, $office);
 
         return WorkforceHold::query()->whateverTheOffice()->where(static fn (Builder $either): Builder => $either

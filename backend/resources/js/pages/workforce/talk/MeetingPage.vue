@@ -46,12 +46,12 @@ const points = (name) => onTheirOwn(minutes.value, name);
 const questions = computed(() => [...points('questions')].sort((one, other) => (one.state !== 'open') - (other.state !== 'open')));
 const there = computed(() => [...minutes.value.people, ...minutes.value.employees].map(({ who }) => who.id));
 // Employees give their part at their own pace, also after it ended; others write while it runs.
-useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) => did === 'works_on_it') ?? false), () => record.again(), 8000);
+useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) => ['works_on_it', 'waits_for_somebody'].includes(did)) ?? false), () => record.again(), 8000);
 </script>
 
 <template>
   <WorkforcePage :title="meeting?.subject ?? t('workforce.talk.pages.meeting')">
-    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="minutes">
         <div class="minutes__main">
           <MeetingStands :meeting="meeting" :acts="acts" />

@@ -39,21 +39,26 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `$version->writers()` and `writersUnapproved()` say whose words it holds, also through copies and templates: nobody approves their own.
 - `Proposals::in` reads which staff an office could do with and makes nothing; `ProposalAnswers` puts aside, takes back, takes up.
 - `WordsThatGive::in` finds instructions that read as a permission. What slips past opens nothing.
+- What was refused is written on: `StaffDesk::mayGoOnFrom($version, $office, $by)`, told as `next_version` in `may` of a version; the next one begins with the same words (`POST deployments/{deployment}/versions`).
+- The choices of the studio say for each skill in `asks` what its rights are, what the act takes that it ends in with them (`SkillDesk::takes($skill)`), and in `more_with` with which it says more.
 - A link begins somebody: `/workforce/studio/new?from=role:{key}|template:{id}|copy:{id}|shared:{id}|own`; a new version of somebody at work: `/workforce/studio?change={deployment}`.
 
 ## Work (`Orders`, on the one task board)
 - Give: `OrderBoard::give(new OrderDraft(title, purpose, to, …), ActingFor)` gives `Given {order, created, problems}`; the same work asked twice is one order. An alert gives `about` and `evidence`: it is taken up again only on other evidence.
 - Every change goes through `OrderBoard` (`move, needs, answer, redirect, reassign, start, pause, goOn, cancel, reopen, close, stopped`), `$seen` is the `lock_version`. `OrderMoves` is the closed list. `Stage::Completed` needs a result that passed.
 - An approval that was given: `move($order, Stage::Queued, $by, facts: ['approval' => $id])`; its aim must be the present one.
+- To hand work on asks on every page the same: `handsOn(rows, order, …)` of `lib/workforce/work.js`, `handsOnAsks` on the phone, out of `GET whom`. Who takes work of an employee names who looks at it then. `reviewer` of an order is whoever was asked for the look, else who the order names, and `mine` of that person has it.
 - To be found by the search of the center: tag `Contracts\Searched`.
 - Who has a task, for older pages too: `WhoHasIt::of($task, $reader)`. A task of an employee says so by its name in the language of the reader.
 - `premier:before-older-release --to=v5|v4` hands the work of employees to whoever answers for them.
+- Work that waits for a yes and is given another aim, day or employee: its request is withdrawn and asked anew, and a result made for the former aim goes back. Held by `ChangedWhileItWaitsTest`: whoever adds something that waits, or a way to change what waits, adds its case.
 
 ## Doing it (`Work`)
 - `Runner::begin(order, acting)` puts it in the queue, once; `stop(order, acting, why)`: with a reason of the board the run ends, with any other it lies by and goes on from its last step once nothing holds it. Whoever holds something moves nothing on the board.
 - What a run made counts only when it passed its checks and the look it needs. What an emergency stop met waits for a person; what was called off is kept back (`Deliverables::calledOff`).
 - Before an earlier answer is given out again: `SkillDesk::whyNot(acting, skill, input, restsOn)`.
 - An order that asks, waits for a yes or for the budget of the next day uses up no attempt.
+- What stands in the way of work, whose it is and where it is given: `Governance\WaysOut::of(reason, office, reader, who, person, skills)`, and `WaysOut::need($need)` for a thing an office has not got. Answers carry it as `ways`; a right is named only to whoever governs, appoints or lacks it. Pages draw it with `WaysOut.vue`, the phone with `ways_out.dart`.
 - `WorkResult::read($deliverable->content)` is the one reading of a result; how something was worked out carries `is_an_aside` and stands last.
 - What to know for plans, meetings, schedules and reviews: `docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md`.
 - A result as a file is `ResultFile::build($made, $table, $locale, $format)`: a document, a workbook with a sheet for each table, or lines. Any report may give whole tables to a PDF or a workbook: `is_of_tables` with `BundledTable`s as rows.
@@ -68,6 +73,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 ## Whether it is good enough (`Quality`)
 - `Contracts\Gates` runs before a result counts; `ReviewDesk` asks for a look and takes a verdict. Never judge a result anywhere else: lead to its review.
 - Who may look: `WhoMayReview::keepsFrom(review, person, …)` and `keepsEmployee`, asked wherever a review is given, shown or handed over. Nobody looks at what they made, asked for or lead, unless there is nobody else, and then the review says so.
+- An engine is asked again in the name of the same people; where whoever did the work left since, or is held after it was finished, for the person alone it was done for. To be refused is no answer: `the_engine_was_not_asked_again`, which an employee that looks leaves to a person. Stopped in the middle of the checks, `HeldMeanwhile` comes out of `Gates::look`, nothing is said about the result and it is looked at another time.
 - Which kind of work: `KindOfWork::of(skill definitions, department key)`: law, finance, research, data, other. Which model is good enough for it: `ModelFit::table($office)`; another than the first of a profile: `ModelFit::choose(kind, profile, classification, allowed)`, null leaves it to the profile. The words of a result are asked that way.
 - On a page: `<WorkQuality :order :result />` in `components/workforce/shared/`; checks and one review as `CheckRows` and `ReviewSaid`.
 - Measures come from `MeasureCatalogue` with their sample. What cannot be measured is `unavailable` and never nought; nothing is sorted or ranked by a measure.
@@ -79,6 +85,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - A message: `Talk\Messages::send(MessageDraft, ActingFor)`. A meeting: `Talk\MeetingDesk::call(MeetingDraft, ActingFor)`. Both give back the record, or in codes what stands against it. A message goes only to those who can open what it is about.
 - What really runs now, in which room and who has a part in it: `Talk\GoingOn::in($office)`, one query however many there are. Minutes: `Talk\Minutes`; what came out of work, in words for a reader: `Talk\WhatCameOut::of(orders, reader)`.
 - **What is private stays private at every door**: the work of a personal assistant belongs to its person, what a meeting gave to whoever may open it or has a part in that work. The rule stands in `seenBy(User)` of `WorkforceOrder`, `WorkforceDeployment` and `WorkforceReview`: every list, sum of lines, search or notice that names one of them asks it.
+- What became of somebody's part of a meeting: `gave`, `works_on_it`, `waits_for_somebody` with its reason, `gave_nothing`, `could_not`, `not_asked_yet`.
 - Nobody decides in a meeting what they proposed there, but the owner. A legal or strategic decision is never made in a meeting: the point leads to where it is.
 - On a page: `<TalkWith :employee />` beside an employee, `<MessagesAbout :about="{ kind, id, name }" />` on what is written about, `useWriting()`, `useRecords()`; `ChooseWho` takes `several`, `FormFields` the type `moment`.
 
@@ -87,6 +94,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Something happened that an employee may begin at: `Contracts\Triggers::heard(new Heard(...))`. What there is to hear of stands in `Rhythm\TriggerCatalogue`: a new event gets its line there, with both names and what it is about. The same change told a hundred times is one piece of work.
 - Neither an hour nor an event gives a right: work begins with the rights of whoever turned it on, asked for again when it is due.
 - What is done after a failure is one table, `Recovery\WhatIsDone::TABLE`, each line with its test and its words. Whose turn it is when much waits: `Work\RunTurns::claim()`.
+- The towers of all offices of a reader beside each other: `Tower\OfficesBesideEachOther`, `GET mine/tower`, `TowersBeside.vue`. `Tower::counts($office, $reader, $only)` takes the keys that are wanted, and `Tower::numbers()` asks how many each is in one question. `listOf(count, office)` leads to a list in another office.
 - A piece that has something for the control tower tags a class with `Tower\TellsTheTower` (`group, counts, lines`); each number leads to the list behind it.
 - On a page: `lib/workforce/ops.js` (`rhythmOf`, `clockOf`), `useScheduleActs`, `ScheduleRow`, `StateMark` of `schedule`, `turn`, `heard`, `look`.
 - An hour or an event may begin a project (`does: project`, only where the Chief of Staff is asked): `ProjectDesk` makes one for the same hour or alert, and `came_from` leads back. What a critical alert waits for is asked of `Waking::whatWasHeardWaitsFor()`.
@@ -106,7 +114,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.
 - Skills another piece answers: implement `Skills\AnswersASkill` and tag the class; until then they say `its_piece_is_not_there`. `chief` answers `open_task` and `ask_approval`, `ops` `schedule_work`, `quality` `review_work`, `talk` the rest (`message_a_colleague`, `notify`, `listen`, `speak`).
-- A skill is on only after a review with a password, version by version.
+- A skill is on only after a review with a password, version by version. It is used in every office: `SkillRegister::isDecidedBy($user)` says who reviews it or turns it off (`OfficesInReach::holdsInEveryOffice`, or `workforce.administer`), and the answer says so in `may`.
 - What was lent for some kinds of data only (`GrantsInForce::fields`) is cut by `Governance\FieldsLent::only($result, $may)`, and the result says what was left out. A table whose text column holds a name under a new key adds it to `FieldsLent::OF_NAMES`.
 - A role names keys of `SkillCatalogue` alone, and asks for every right its skills take (`TemplateCatalogueTest`). A new skill goes into a role as well.
 
@@ -116,6 +124,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Work of the kinds `scheduled`, `event`, `self_initiated` is done by itself: from level 3 on the act has to stand in `may_begin`.
 - `Contracts\Holds::on($acting): ?Hold` for a pause or a stop; `HoldsInForce::since($acting, $began)` before a result is handed over. A completion after a stop goes to a person.
 - `Contracts\Grants::besideTheCeiling($acting, $act)`: what was lent for a time and for this act. Put it beside the ceiling. Without an act only what was lent for any.
+- Whoever is let go takes along what was lent to them, what was asked for them and the hours set for them: `StaffDesk::retire` calls `GrantDesk::leaves` and `Contracts\Schedules::leaves`. A new thing that waits for somebody is given back there too.
 - One gate and one table for approvals (`ApprovalGate`); the approval center of an office (`ApprovalCenter`, `GET approvals`) is a view over it. Whoever asked, prepared it or is worked for never answers. Level 3 and 4 take `workforce.govern` beside `workforce.appoint`.
 - Research, provider and model have one switch each: `SwitchDesk`.
 - The approval center holds every request of the company, of its books and, in the office of a group, of the group; `GovAnswer::requests` tells each with `of` (`workforce`, `law`, `strategy`, `business`) and `to`, the page it is decided on. A new operation is there by itself (`every_kind_of_request_of_a_company_its_books_and_its_group_stands_there_by_its_name`); what a page of the business decides is named in `ApprovalOperation::OF_THE_BUSINESS`.
@@ -161,6 +170,7 @@ The engine knows neither the server nor Vue: `openOffice(canvas, …)`, `openTab
 ## Pages
 Shared parts, the frame and how a page is listed: `resources/js/components/workforce/README.md`. A page has its row in `app/Domain/Navigation/Pages/WorkforcePages.php` and none before it stands. Words in `resources/js/i18n/workforce/<piece>.{en,ar}.js`. The answer says in `may` what the reader may do: a button is shown by that alone.
 A page that renews itself asks with `again()` of its resource and not with `load()`: where the server cannot be reached, the last that was known stays and is said to be old.
+What is due says its day and that it is late in one way: `resources/js/components/workforce/shared/DueDay.vue` (`on`, `late`), from `due_on`, `due_clock` and `is_overdue` of the answer. A table is called by the heading it stands under (`table.named`), and a panel or form gives the focus back to what opened it: `node tools/screens/keys.mjs` walks the center by keys alone.
 An hour in an office is told by the clock of the office: `OfficeClock::told()` goes with every office, `tellBy(zone)` of `lib/format.js` writes it. Whatever is pressed takes along the state that was read: `useWhatWasRead`. A table of a skill has words of both languages in a cell (`Reading::said($en, $ar)`).
 
 ## The phone (`mobile/lib/ui/screens/workforce`)
@@ -168,6 +178,13 @@ The frame, the shared parts and how a page is added: `README.md` there. A page o
 Parts that others may use: `giveWork(page, …)`, `WorkOfSomebody`, `ResultsOfSomebody`, `CostOf`, `ReviewRow`, `CheckRows`, `TalkWith(employee, …)`, `MessagesAbout(about, …)`, `writeMessage(page, talk, …)`, `callMeeting(page, …)`, `calledWho(strings, who)`, `GiveRemark(academy, order:, result:)`, `QuestionsScreen` with `askInSteps` for a long form. Answers of the real shape for its tests: `node tools/v6/phone_answers.mjs <piece>`.
 `LastAnswers` keeps the last answer of a page and says how old it is (`OldNote`), and no act is offered on it. The office is painted there from small pictures of our own engine: whoever changes furniture, people or light of the web runs `node tools/office/phone.mjs` again.
 Hours of an office are written with `OfficeTime` and `PlaceClock`, never with the clock of the phone.
+
+## How often the database is asked
+- `Support\ReadOnce` keeps what was read for one step that only reads (a GET, one gate, one source of a recall, one figure) and never longer. `of(question, read)` for one, `among(question, ids, read)` for many in one go; between two steps everything is read again, so a right that was taken counts at once.
+- Before a list tells its lines it says whom and what it will ask about: `ahead(people)` on `CompanyAuthority`, `LegalEntityContext`, `TwoPeople` and `OfficesInReach`, `Approvals\LooksAhead::lookAhead(requests)`, `WorkIsAbout::ahead`, `WorksToday::ahead`, `Results::ahead`. Each line then asks as before and finds its answer. An office that is read many times in one step: `WorkforceOffice::asItIs(id)`.
+- `WhatTheCenterAsksOfTheDatabaseTest` counts every page over a few and over many records, `OffCostsNothingTest` what the older pages ask while the center is off or at rest: a new address goes into the first by itself.
+- `tasks`, `approvals` and their events of the kind `workforce.` move nothing that is kept about the books (`Legal\Tower\RestsOn`): work of an employee throws no cash flow away.
+- All of it is measured by one command: `tools/bench/workforce.sh` (`tools/bench/README.md`).
 
 ## Tests
 The one way of the brief, with everything bound as in production and only the model prepared: `tests/Feature/Workforce/OneWay` (the whole way, what begins work, what is taken away in the middle, two at once) on `Tests\Support\TheOneWay`: `does(who, how, where, with)`, `in('theirs', …)`, `theClockComesBy()`, `betweenTwoSteps(…)`; `SeveralAtOnceTest::together` for requests, workers and clocks that are processes of their own.

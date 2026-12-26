@@ -29,7 +29,10 @@ class StepsDone extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
-        if (isCounted) ExcludeSemantics(child: ProgressBar(percent: done / known * 100, height: 6)),
+        if (isCounted)
+          ExcludeSemantics(
+            child: ProgressBar(percent: done / known * 100, height: 6, showsTheWhole: true),
+          ),
         ProseText(
           isCounted
               ? strings.plural('workforce.parts.steps.of', known, {'done': countOf(context, done)})
@@ -138,6 +141,7 @@ class LimitLine extends StatelessWidget {
             child: ProgressBar(
               percent: spent / most * 100,
               height: 6,
+              showsTheWhole: true,
               tone: isOver ? colors.negative : null,
             ),
           ),

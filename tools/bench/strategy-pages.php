@@ -22,45 +22,12 @@ declare(strict_types=1);
  * It ends with 1 where an address breaks or answers with nothing it should have. A budget passed over is named, not hidden.
  */
 use App\Domain\Strategy\Markets\PartnerDesk;
-use App\Models\User;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Contracts\Http\Kernel as HttpKernel;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 
-ini_set('memory_limit', '512M');
-putenv('CACHE_STORE='.(getenv('CACHE_STORE') ?: 'array'));
+require __DIR__.'/pages-asked.php';
 
-$backend = dirname(__DIR__, 2).'/backend';
-
-require $backend.'/vendor/autoload.php';
-
-$app = require $backend.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-restore_exception_handler();
-
-$options = ['database' => 'premier_bench', 'runs' => 3, 'page' => '', 'json' => '', 'user' => 0, 'show' => ''];
-
-foreach (array_slice($argv, 1) as $argument) {
-    if (! preg_match('/^--([a-z]+)=(.+)$/', $argument, $matches) || ! array_key_exists($matches[1], $options)) {
-        fwrite(STDERR, "Unrecognised argument: {$argument}\n");
-        exit(1);
-    }
-
-    $options[$matches[1]] = is_int($options[$matches[1]]) ? (int) $matches[2] : $matches[2];
-}
-
-config(['database.connections.pgsql.database' => $options['database']]);
-DB::purge('pgsql');
-require __DIR__.'/quiet.php';
-
-foreach (['api', 'analytics', 'search', 'exports', 'ai', 'sync', 'strategy'] as $limiter) {
-    RateLimiter::for($limiter, static fn (): Limit => Limit::none());
-}
+$asked = new PagesAsked(['database' => 'premier_bench', 'runs' => 3, 'page' => '', 'json' => '', 'user' => 0, 'show' => ''], ['strategy']);
+$options = $asked->options;
 
 /** What the shell asks counts what waits in every company of the reader. */
 const EVERY = 'strategy.(what opening the platform asks)';
@@ -69,9 +36,7 @@ const WIDE = ['tower', 'portfolio', 'portfolioCompare', 'portfolioCapital', 'hea
 const ONE = ['site', 'readPage', 'run', 'portfolioRecord', 'request', 'brand', 'find', 'watchlist', 'watched', 'presenceSite', 'rival', 'entry', 'market', 'partner', 'opportunity', 'paper', 'guardian', 'incident', 'plan', 'analysis',
     'capitalOption', 'boardSession', 'decision', 'brief', 'officer', 'brandScore', 'coverage', 'knowledge', 'onboarding', 'settings'];
 
-$pages = json_decode((string) file_get_contents(__DIR__.'/strategy-pages.json'), true, flags: JSON_THROW_ON_ERROR);
-$wanted = array_filter(explode(',', $options['page']));
-$pages = array_filter($pages, static fn (string $page): bool => $wanted === [] || array_filter($wanted, static fn (string $one): bool => str_contains($page, $one)) !== [], ARRAY_FILTER_USE_KEY);
+$pages = $asked->pages(__DIR__.'/strategy-pages.json');
 
 // ── The records under test ───────────────────────────────────────────────────────────────────
 
@@ -121,57 +86,9 @@ $filled = static function (string $address) use ($records, $entity, $on): array 
 
 // ── Asked ────────────────────────────────────────────────────────────────────────────────────
 
-$user = $options['user'] > 0 ? User::query()->findOrFail($options['user']) : User::query()->where('is_owner', true)->where('is_active', true)->orderBy('id')->firstOrFail();
-$token = $user->createToken('benchmark-'.bin2hex(random_bytes(4)));
-register_shutdown_function(static fn () => $token->accessToken->delete());
-$kernel = $app->make(HttpKernel::class);
-
-$heard = null;
-DB::listen(static function ($query) use (&$heard): void {
-    if ($heard !== null) {
-        $heard[$query->sql] ??= [0, 0.0];
-        $heard[$query->sql][0]++;
-        $heard[$query->sql][1] += $query->time;
-    }
-});
-
-$answering = (int) DB::selectOne('select pg_backend_pid() as pid')->pid;
-$worked = static function () use ($answering): float {
-    $here = getrusage();
-
-    return (int) @file_get_contents("/proc/{$answering}/schedstat") / 1e6 + ($here['ru_utime.tv_sec'] + $here['ru_stime.tv_sec']) * 1000 + ($here['ru_utime.tv_usec'] + $here['ru_stime.tv_usec']) / 1000;
-};
-
-$ask = static function (string $address) use ($app, $kernel, $token, $worked, &$heard): array {
-    $app->forgetScopedInstances();
-    Auth::forgetGuards();
-    $request = Request::create($address, 'GET', server: ['HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.$token->plainTextToken]);
-    gc_collect_cycles();
-    memory_reset_peak_usage();
-    [$heard, $held, $before, $started] = [[], memory_get_usage(), $worked(), hrtime(true)];
-    $answer = $kernel->handle($request);
-    $ms = (hrtime(true) - $started) / 1e6;
-    $asked = $heard;
-    $heard = null;
-    $request->route()?->flushController();
-
-    return [
-        'ms' => $ms, 'work' => $worked() - $before, 'statements' => array_sum(array_column($asked, 0)), 'again' => $asked === [] ? 0 : max(array_column($asked, 0)),
-        'mb' => (memory_get_peak_usage() - $held) / 1048576, 'kb' => strlen((string) $answer->getContent()) / 1024, 'status' => $answer->getStatusCode(), 'asked' => $asked,
-    ];
-};
-
-$middle = static function (array $of): float {
-    sort($of);
-
-    return round($of[intdiv(count($of), 2)], 1);
-};
-
-$runs = max(1, (int) $options['runs']);
 $addresses = array_values(array_unique(array_merge(...array_values($pages))));
-$told = $broken = $without = [];
 // The classes of the application are read once, and by no reader.
-$ask($filled($addresses[0])[0]);
+$asked->ask($filled($addresses[0])[0]);
 
 foreach ($addresses as $address) {
     if ($options['show'] !== '' && ! str_contains($address, $options['show'])) {
@@ -181,82 +98,24 @@ foreach ($addresses as $address) {
     [$where, $missing] = $filled($address);
 
     if ($missing !== null) {
-        $without[$address] = $missing;
+        $asked->without[$address] = $missing;
 
         continue;
     }
 
-    $first = $next = [];
-
-    for ($run = 0; $run < $runs; $run++) {
-        Cache::flush();
-        $first[] = $ask($where);
-        $next[] = $ask($where);
-    }
-
-    if ($first[0]['status'] !== 200) {
-        $broken[$address] = $first[0]['status'].' '.$where;
-
-        continue;
-    }
-
-    $told[$address] = [
-        'first' => $middle(array_column($first, 'ms')), 'next' => $middle(array_column($next, 'ms')), 'work' => round(min(array_column($first, 'work')), 1), 'work_next' => round(min(array_column($next, 'work')), 1),
-        'statements' => $first[0]['statements'], 'statements_next' => $next[0]['statements'], 'again' => $first[0]['again'], 'mb' => round(max(array_column($first, 'mb')), 1), 'kb' => round($first[0]['kb'], 1),
-    ];
-
-    if ($options['show'] !== '') {
-        printf("\n%s\n", $where);
-        uasort($first[0]['asked'], static fn (array $a, array $b): int => $b[1] <=> $a[1]);
-
-        foreach (array_slice($first[0]['asked'], 0, (int) (getenv('LINES') ?: 6), true) as $sql => [$times, $took]) {
-            printf("  %6.1f ms  %3d ×  %s\n", $took, $times, mb_substr((string) preg_replace('/\s+/', ' ', $sql), 0, (int) (getenv('WIDE') ?: 330)));
-        }
-    }
+    $asked->measure($address, $where);
 }
 
 // ── Page by page ─────────────────────────────────────────────────────────────────────────────
 
 $short = static fn (string $address): string => str_replace(['/api/v1/strategy/companies/{entity}/', '/api/v1/strategy/', '/api/v1/'], ['', '', '/'], $address);
-printf("\n%-30s %8s %8s %8s %8s %6s %6s %5s  %s\n", 'page', 'first', 'next', 'together', 'budget', 'stmts', 'again', 'MB', 'slowest answer');
-$over = $byPage = [];
-
 // What the application asks once, when it is opened, is a row of its own.
-$asked = array_count_values(array_merge(...array_values(json_decode((string) file_get_contents(__DIR__.'/strategy-pages.json'), true))));
-$shell = array_keys(array_filter($asked, static fn (int $times): bool => $times > 60));
+$times = array_count_values(array_merge(...array_values(json_decode((string) file_get_contents(__DIR__.'/strategy-pages.json'), true))));
+$shell = array_keys(array_filter($times, static fn (int $of): bool => $of > 60));
 $pages = [EVERY => $shell, ...array_map(static fn (array $asks): array => array_values(array_diff($asks, $shell)), $pages)];
+$budget = static fn (string $page): int => match (true) {
+    in_array(substr($page, 9), WIDE, true) => 2000, $page === EVERY || in_array(substr($page, 9), ONE, true) => 1000, default => 700,
+};
+$asked->keep($asked->table($pages, $budget, $short));
 
-foreach ($pages as $page => $asks) {
-    $of = array_intersect_key($told, array_flip($asks));
-
-    if ($of === []) {
-        continue;
-    }
-
-    $name = substr($page, 9);
-    $budget = in_array($name, WIDE, true) ? 2000 : ($page === EVERY || in_array($name, ONE, true) ? 1000 : 700);
-    uasort($of, static fn (array $a, array $b): int => $b['first'] <=> $a['first']);
-    $byPage[$page] = [
-        'budget' => $budget, 'first' => reset($of)['first'], 'next' => max(array_column($of, 'next')), 'together' => round(array_sum(array_column($of, 'first')), 1), 'addresses' => count($of),
-        'statements' => array_sum(array_column($of, 'statements')), 'again' => max(array_column($of, 'again')), 'mb' => max(array_column($of, 'mb')), 'slowest' => $short((string) array_key_first($of)),
-    ];
-    $is = $byPage[$page];
-    $over += $is['first'] > $budget || $is['next'] > $budget ? [$page => $is] : [];
-    printf("%-30s %8.0f %8.0f %8.0f %8d %6d %6d %5.0f  %s%s\n", $name, $is['first'], $is['next'], $is['together'], $budget, $is['statements'], $is['again'], $is['mb'], mb_substr($is['slowest'], 0, 60), isset($over[$page]) ? '  OVER' : '');
-}
-
-printf("\n%d pages, %d addresses, %d over the budget; load of the machine %.1f\n", count($byPage), count($told), count($over), sys_getloadavg()[0]);
-
-foreach ($without as $address => $what) {
-    printf("  not asked, there is no %s: %s\n", $what, $short($address));
-}
-
-foreach ($broken as $address => $what) {
-    printf("  BROKEN %s: %s\n", $short($address), mb_substr($what, 0, 150));
-}
-
-if ($options['json'] !== '') {
-    file_put_contents($options['json'], json_encode(['database' => $options['database'], 'runs' => $runs, 'load' => sys_getloadavg()[0], 'pages' => $byPage, 'addresses' => $told], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
-}
-
-exit($broken === [] ? 0 : 1);
+exit($asked->broken === [] ? 0 : 1);
