@@ -92,8 +92,8 @@ final readonly class Looks
         $told = ['headings_at' => $import->told['headings_at'] ?? null, 'sheet' => $import->told['sheet'] ?? null];
         $kept = $mapping === null ? null : Shape::of($mapping->body);
         $told = $kept === null ? $told : ['headings_at' => $kept->headingsAt ?? $told['headings_at'], 'sheet' => $kept->sheet ?? $told['sheet']];
-        $table = Format::reader($import->format, array_filter($told, static fn (mixed $one): bool => $one !== null));
-        $head = $table->headings($path);
+        $table = Format::reader($import->format, $told);
+        $head = Format::head($import->format, $path, $told);
         $headings = $head['headings'];
         $sample = [];
 
