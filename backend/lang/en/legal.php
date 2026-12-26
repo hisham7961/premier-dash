@@ -517,6 +517,7 @@ return [
         'workforce.plan.start' => 'Begin the plan of a project',
         'workforce.lesson.adopt' => 'Adopt a lesson the workforce learned',
         'workforce.deliverable.accept' => 'Accept a result of an AI employee',
+        'enterprise.authority.approve' => 'Decide which source is believed, or what is expected of it',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',

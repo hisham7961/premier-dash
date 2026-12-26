@@ -466,6 +466,7 @@ return [
         'workforce.plan.start' => 'بدء خطة مشروع',
         'workforce.lesson.adopt' => 'اعتماد درس تعلمته القوى العاملة',
         'workforce.deliverable.accept' => 'قبول نتيجة موظف ذكاء اصطناعي',
+        'enterprise.authority.approve' => 'تحديد المصدر المعتمد أو المنتظر منه',
         'legal.governance_act.record' => 'تدوين قرار من قرارات الحوكمة',
         'legal.governance_registration.attest' => 'تدوين أن جهة رسمية سجّلت القرار',
         'legal.governance_act.withdraw' => 'سحب قرار حوكمة مدوَّن',

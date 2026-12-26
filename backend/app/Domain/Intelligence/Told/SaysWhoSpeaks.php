@@ -7,7 +7,7 @@ namespace App\Domain\Intelligence\Told;
 /**
  * Who is believed for a kind of fact. What the others say of it is kept and shown beside the figure, and never in it.
  *
- * Bound by whoever keeps the approved ones; until then {@see TheUsualVoices} answers.
+ * Where nobody approved anything the usual ones speak, and are told as that.
  */
 interface SaysWhoSpeaks
 {
