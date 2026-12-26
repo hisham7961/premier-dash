@@ -20,8 +20,6 @@ use Illuminate\Support\Facades\DB;
  */
 final class RunPurse implements PurseOfARun
 {
-    private ?string $why = null;
-
     private ?CarbonImmutable $again = null;
 
     /** @param  bool  $isInside  opened within another for the same work, which closes it */
@@ -38,20 +36,21 @@ final class RunPurse implements PurseOfARun
     public function allows(Amounts $next): bool
     {
         $this->again = null;
-        $this->why = $this->whatForbids($next);
+        $why = $this->whatForbids($next);
+        $this->accounts->answered($this->purse, $why, $this->again);
         WorkforcePurse::query()->whateverTheOffice()->whereKey($this->purse->id)->update(['heard_at' => now()]);
 
-        return $this->why === null;
+        return $why === null;
     }
 
     public function why(): ?string
     {
-        return $this->why;
+        return $this->accounts->answerOf($this->purse)['why'];
     }
 
     public function again(): ?CarbonImmutable
     {
-        return $this->again;
+        return $this->accounts->answerOf($this->purse)['again'];
     }
 
     public function taken(): Amounts

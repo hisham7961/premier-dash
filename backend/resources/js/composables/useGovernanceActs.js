@@ -27,10 +27,12 @@ export function useGovernanceActs(after) {
                 { key: 'act', type: 'choice', label: word('act'), options: offered(data.acts), required: true },
                 { key: 'rule', type: 'choice', label: word('rule'), options: (values) => offered(data.rules.filter(({ key }) => values.act !== SPEND || key === 'forbid')), required: true },
                 { key: 'department', type: 'choice', label: word('department'), hint: word('departmentHint'), options: offered(data.departments) },
+                { key: 'brand', type: 'choice', label: word('brand'), hint: word('brandHint'), options: offered(data.brands), when: () => data.brands.length > 0 },
+                { key: 'activity', type: 'choice', label: word('activity'), hint: word('activityHint'), options: offered(data.activities) },
                 { key: 'data', type: 'choice', label: word('data'), hint: word('dataHint'), options: CLASSES.map((key) => ({ value: key, label: t(`workforce.gov.classes.${key}`) })) },
                 because,
             ],
-            send: ({ department, ...rest }) => api.post('/governance/policies', { ...rest, ...(department ? { department: Number(department) } : {}) }),
+            send: ({ department, brand, ...rest }) => api.post('/governance/policies', { ...rest, ...(department ? { department: Number(department) } : {}), ...(brand ? { brand: Number(brand) } : {}) }),
         };
     }, 'policy');
 
@@ -50,6 +52,7 @@ export function useGovernanceActs(after) {
                 { key: 'order', type: 'choice', label: word('order'), hint: word('orderHint'), options: workOf, when: (values) => workOf(values).length > 0 },
                 { key: 'permissions', type: 'several', label: word('permissions'), options: offered(data.permissions), required: true, wide: true },
                 { key: 'acts', type: 'several', label: word('onlyFor'), hint: word('onlyForHint'), options: offered(data.acts.filter(({ key }) => key !== SPEND)), wide: true },
+                { key: 'fields', type: 'several', label: word('fields'), hint: word('fieldsHint'), options: offered(data.fields), wide: true },
                 { key: 'days', type: 'number', label: word('days'), hint: word('daysHint', { n: data.most_days }), required: true },
                 { key: 'purpose', type: 'text', label: word('purpose'), required: true, wide: true },
                 because,

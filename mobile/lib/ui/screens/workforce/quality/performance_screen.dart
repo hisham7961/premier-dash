@@ -121,7 +121,10 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        QuietLine('${daysSaid(context, now['from'], now['until'])}. ${t('how')}'),
+        QuietLine(
+          '${daysSaid(context, now['from'], now['until'])}. ${t('how')}'
+          '${leftOutSaid(strings, staff.fold<int>(0, (all, one) => all + (one['left_out'] as int? ?? 0)), 'measures.leftOut')}',
+        ),
         for (final group in departments)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

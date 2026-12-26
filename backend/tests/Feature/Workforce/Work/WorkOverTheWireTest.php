@@ -130,6 +130,24 @@ final class WorkOverTheWireTest extends TestCase
     }
 
     #[Test]
+    public function the_file_of_a_result_of_a_group_is_handed_out_while_its_reader_holds_what_the_group_asks(): void
+    {
+        $this->skillsDo(['sales' => self::found()]);
+        $order = $this->queued($this->groupOffice);
+        $this->work();
+        $made = $this->results($order)->sole();
+        $address = $this->as($this->insider)->postJson($this->at("results/{$made->id}/files", $this->groupOffice), ['format' => 'csv'])->assertCreated()->json('data.download_url');
+        $this->get($address)->assertOk();
+
+        foreach ([P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED] as $right) {
+            $id = DB::table('permissions')->where('key', $right)->value('id');
+            $this->insider->permissionOverrides()->syncWithoutDetaching([$id => ['granted' => false]]);
+            $this->as($this->insider->fresh())->get($address)->assertForbidden();
+            $this->insider->permissionOverrides()->syncWithoutDetaching([$id => ['granted' => true]]);
+        }
+    }
+
+    #[Test]
     public function each_question_is_answered_in_its_turn_and_none_of_them_uses_up_an_attempt(): void
     {
         $number = ['type' => 'integer'];

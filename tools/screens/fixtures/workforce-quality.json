@@ -2755,6 +2755,7 @@
        "extra": {}
       }
      ],
+     "left_out": 2,
      "load": {
       "open": 4,
       "late": 1,
@@ -3067,6 +3068,7 @@
     }
    ],
    "results": 84,
+   "left_out": 2,
    "median_seconds": 95,
    "load": {
     "open": 4,
@@ -3406,6 +3408,9 @@
       }
      ]
     }
+   ],
+   "months_left_out": [
+    "2026-06-01"
    ],
    "findings": [
     {

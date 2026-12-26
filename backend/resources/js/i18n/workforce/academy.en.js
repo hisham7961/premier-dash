@@ -71,7 +71,7 @@ export default {
             approve: 'Approve', approveTitle: 'Use this exercise', approveBody: 'The employees it is for are tested anew before their next version begins.', approved: 'The exercise is in use.', end: 'End it', endTitle: 'End this', endBody: 'It is asked no more. Earlier tests stay as they are.', endWhy: 'Why', ended: 'It is no longer used.', replace: 'Write a newer one',
             curriculumTitle: 'What has to be known', name: 'Name', knowsAdd: 'Add another', knowsOne: 'It knows', papers: 'Papers', exercises: 'Exercises', first: 'What comes first', holds: 'Days a test holds', holdsHint: 'Between 7 and 365. Leave it empty for the days of the role.', approveCurriculumTitle: 'Use {title}', written: 'It was written. Approve it to use it.',
         },
-        books: 'The books of the invented company', booksNote: 'Exercises are worked on here and nowhere else. The dates move with the calendar.', day: 'Day', what: 'What happened', amount: 'Amount', product: 'Product', price: 'Sold at', cost: 'Costs',
+        books: 'The books of the invented company', booksNote: 'Exercises are worked on here and nowhere else. The dates move with the calendar.', day: 'Day', what: 'What happened', amount: 'Amount', sold: 'What is sold', price: 'Sold at', cost: 'Costs',
     },
     remarks: {
         subtitle: 'What people say of results, and what was made of it.', mine: 'You see what you said yourself.', none: 'Nobody said anything of a result yet. The buttons for it stand under each result.', result: 'Open the result', work: 'Open the work', right: 'The right answer', closed: 'This is about work that is closed to you.',

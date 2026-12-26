@@ -172,6 +172,44 @@ void main() {
     expect(screen.lines, isNot(contains('Turn down')));
   });
 
+  testWidgets('the plan of a project says whom each part is given to and when it changed', (
+    tester,
+  ) async {
+    final asked = mapOf((kept('gov')['$office/approvals/8']! as Map)['data']);
+    final about = mapOf(asked['about']);
+    final screen = await open(
+      tester,
+      _approval(8),
+      answers: {
+        '$office/approvals/8': {
+          'data': {
+            ...asked,
+            'about': {
+              'kind': 'plan',
+              'id': 12,
+              'to': '/workforce/projects/12',
+              'is_the_same': false,
+              'employee': about['employee'],
+              'parts': [
+                {
+                  'title': 'Results of the month',
+                  'title_ar': 'نتائج الشهر',
+                  'employee': about['employee'],
+                },
+                {'title': 'What is owed', 'title_ar': 'المستحقات', 'employee': null},
+              ],
+            },
+          },
+        },
+      },
+    );
+
+    for (final line in const ['Who each part is given to', 'Results of the month', 'Nobody yet']) {
+      expect(screen.says(line), isTrue, reason: line);
+    }
+    expect(screen.says('The work has changed since this was asked'), isTrue);
+  });
+
   testWidgets('a request that is not here any more says so', (tester) async {
     final screen = await open(tester, _approval(77), answers: {'$office/approvals/77': 404});
 

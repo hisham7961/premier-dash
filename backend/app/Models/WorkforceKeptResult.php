@@ -16,6 +16,6 @@ class WorkforceKeptResult extends Model
 
     protected function casts(): array
     {
-        return ['office_id' => 'integer', 'skill_version' => 'integer', 'result' => 'array', 'rests_on' => 'array', 'used_again' => 'integer', 'made_at' => 'immutable_datetime', 'good_until' => 'immutable_datetime'];
+        return ['office_id' => 'integer', 'skill_version' => 'integer', 'result' => 'array', 'rests_on' => 'array', 'used_again' => 'integer', 'charged_usd' => 'decimal:6', 'estimated_usd' => 'decimal:6', 'run_id' => 'integer', 'up_to_entry' => 'integer', 'made_at' => 'immutable_datetime', 'good_until' => 'immutable_datetime'];
     }
 }

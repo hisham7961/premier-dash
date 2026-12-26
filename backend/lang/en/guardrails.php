@@ -122,6 +122,7 @@ return [
         'custom_report' => 'Custom report',
         'compliance_report' => 'Compliance report',
         'audit_findings' => 'Findings of the books audit',
+        'workforce_costs' => 'Costs of the AI employees of a month',
         'workforce_result' => 'Result of an AI employee',
         'strategy_brief' => 'Brief of the strategic center',
         'strategy_research' => 'Findings of the research',

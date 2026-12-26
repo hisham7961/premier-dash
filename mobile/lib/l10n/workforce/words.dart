@@ -5,6 +5,7 @@
 library;
 
 import 'academy.dart';
+import 'acts.dart';
 import 'arrange.dart';
 import 'chief.dart';
 import 'cost.dart';
@@ -30,6 +31,7 @@ import 'work.dart';
 import 'work_phone.dart';
 
 const Map<String, String> workforceEn = {
+  ...actsEn,
   ...shellEn,
   ...shellPhoneEn,
   ...partsEn,
@@ -57,6 +59,7 @@ const Map<String, String> workforceEn = {
 };
 
 const Map<String, String> workforceAr = {
+  ...actsAr,
   ...shellAr,
   ...shellPhoneAr,
   ...partsAr,

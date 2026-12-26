@@ -172,6 +172,14 @@ class GovernanceScreen extends StatelessWidget {
             named(choices['departments']),
             hint: t('departmentHint'),
           ),
+          if (rowsOf(choices['brands']).isNotEmpty)
+            FormAsk.choice('brand', t('brand'), named(choices['brands']), hint: t('brandHint')),
+          FormAsk.choice(
+            'activity',
+            t('activity'),
+            named(choices['activities']),
+            hint: t('activityHint'),
+          ),
           FormAsk.choice('data', t('data'), [
             for (final one in _classes) (one, govSay(strings, 'classes.$one'), null),
           ], hint: t('dataHint')),
@@ -182,6 +190,8 @@ class GovernanceScreen extends StatelessWidget {
         'act': answers['act'],
         'rule': answers['rule'],
         'department': int.tryParse('${answers['department'] ?? ''}'),
+        'brand': int.tryParse('${answers['brand'] ?? ''}'),
+        'activity': '${answers['activity'] ?? ''}'.isEmpty ? null : answers['activity'],
         'data': '${answers['data'] ?? ''}'.isEmpty ? null : answers['data'],
         'because': '${answers['because']}'.trim(),
       }),
@@ -225,6 +235,10 @@ class GovernanceScreen extends StatelessWidget {
               for (final one in rowsOf(choices['acts']))
                 if (one['key'] != 'spend') ('${one['key']}', nameIn(strings, one) ?? '', null),
             ], hint: t('onlyForHint')),
+            pickAsk('fields', t('fields'), [
+              for (final one in rowsOf(choices['fields']))
+                ('${one['key']}', nameIn(strings, one) ?? '', null),
+            ], hint: t('fieldsHint')),
             if (work.isNotEmpty) FormAsk.choice('order', t('order'), work, hint: t('orderHint')),
             noteAsk('purpose', t('purpose')),
             noteAsk('because', t('because'), hint: t('kept')),
@@ -241,6 +255,7 @@ class GovernanceScreen extends StatelessWidget {
       send: (answers) => gov.askGrant(int.parse('${answers['employee']}'), {
         'permissions': picked(answers['permissions']),
         if (picked(answers['acts']) case final acts when acts.isNotEmpty) 'acts': acts,
+        if (picked(answers['fields']) case final fields when fields.isNotEmpty) 'fields': fields,
         'purpose': '${answers['purpose']}'.trim(),
         'because': '${answers['because']}'.trim(),
         'days': int.tryParse('${answers['days']}'.trim()),
@@ -356,6 +371,13 @@ class _Policy extends StatelessWidget {
         policy['department'] == null
             ? t('everywhere')
             : t('department', {'name': isolated(nameIn(strings, policy['department']) ?? '')}),
+        if (policy['brand'] case final brand?)
+          switch (nameIn(strings, brand)) {
+            final name? when name.isNotEmpty => t('brand', {'name': isolated(name)}),
+            _ => t('aBrand'),
+          },
+        if (policy['activity'] case final activity?)
+          t('activity', {'name': nameIn(strings, activity) ?? ''}),
         if (policy['data'] case final data?)
           t('data', {
             'data':
@@ -402,6 +424,8 @@ class GrantRow extends StatelessWidget {
         rowsOf(grant['acts']).isEmpty
             ? t('anyAct')
             : t('acts', {'acts': namesIn(context, grant['acts'])}),
+        if (rowsOf(grant['fields']).isNotEmpty)
+          t('fields', {'fields': namesIn(context, grant['fields'])}),
         if (grant['ends_at'] case final at?)
           t(stands ? 'until' : 'wasUntil', {'when': momentOf(context, at)}),
         signed(

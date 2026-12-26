@@ -27,7 +27,7 @@ final readonly class MoneyForAnEmployee implements SpendsForAnEmployee
             ->contains(static fn (AiBudget $one): bool => $one->isOfTheWholeOffice() && ($provider === null ? ($one->paid_sources ?? []) !== [] : in_array($provider, $one->paid_sources ?? [], true)));
 
         return match (true) {
-            $this->policies->over($acting->office, $acting->deployment, Acts::SPEND)?->rule === WorkforcePolicy::FORBID => WhoPays::FORBIDDEN_BY_THE_OFFICE,
+            $this->policies->over($acting->office, $acting->deployment, Acts::SPEND, order: $acting->order)?->rule === WorkforcePolicy::FORBID => WhoPays::FORBIDDEN_BY_THE_OFFICE,
             $this->holds->onTheMoneyOf($acting->office) !== null => WhoPays::MONEY_OF_THE_OFFICE_RESTS,
             ! $isPaidFor => WhoPays::NO_BUDGET_OF_THE_OFFICE,
             default => null,

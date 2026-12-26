@@ -50,8 +50,8 @@ final class DaysAndWordsTest extends TestCase
         $said = static fn (string $words): array => [($found = (new WordsKeepToTheFigures)->look(self::seen([[self::figure('net_sales', '2027-07-04')]], words: $words)))->state, $found->why];
 
         foreach ([
-            'Sales came to five thousand dinars.', 'It rose by twenty five per cent.', 'Sales doubled.', 'Half of the stock is old.', 'Costs were three times as high.', 'A quarter of the orders came back.', 'We sold twelve units.',
-            'بلغت المبيعات خمسة آلاف دينار.', 'ارتفعت بنسبة عشرين بالمئة.', 'تضاعفت المبيعات.', 'نصف المخزون قديم.', 'بلغت التكلفة مئتي دينار.', 'بيعت خمس عشرة قطعة.', 'تجاوزت مليوني دينار.', 'وصلت إلى ضعف العام الماضي.',
+            'Sales came to half a million dinars.', 'It rose by forty to fifty per cent.', 'Sales doubled.', 'Half of the stock is old.', 'Costs were three times as high.', 'A quarter of the orders came back.', 'We sold twelve units.',
+            'بلغت المبيعات نصف مليون دينار.', 'ارتفعت بنسبة أربعين أو خمسين بالمئة.', 'تضاعفت المبيعات.', 'نصف المخزون قديم.', 'بلغت التكلفة بين مئة ومئتي دينار.', 'بيعت خمس عشرة قطعة.', 'تجاوزت مليون ونصف مليون دينار.', 'وصلت إلى ضعف العام الماضي.',
         ] as $words) {
             self::assertSame([Found::NOTED, 'an_amount_in_words'], $said($words), $words);
         }
@@ -62,6 +62,17 @@ final class DaysAndWordsTest extends TestCase
         ] as $words) {
             self::assertSame([Found::PASSED, null], $said($words), $words);
         }
+
+        // What has one meaning is read as its digits: right where it was measured, and wrong where nobody did.
+        foreach (['Sales came to one hundred dinars.', 'Sales came to a hundred KWD.', 'بلغت المبيعات مئة دينار.'] as $words) {
+            self::assertSame([Found::PASSED, null], $said($words), $words);
+        }
+
+        foreach (['Sales came to five thousand dinars.', 'It rose by twenty five per cent.', 'بلغت المبيعات خمسة آلاف دينار.', 'بلغت المبيعات أربعون ألف دينار.', 'ارتفعت بنسبة عشرين بالمئة.', 'بلغت التكلفة مئتي دينار.', 'تجاوزت مليوني دينار.'] as $words) {
+            self::assertSame([Found::FAILED, 'a_number_nobody_measured'], $said($words), $words);
+        }
+
+        self::assertSame([Found::FAILED, 'a_number_in_another_currency'], $said('Sales came to one hundred dollars.'));
 
         // A number nobody measured is still a fault, whatever else is said in words.
         self::assertSame([Found::FAILED, 'a_number_nobody_measured'], $said('Sales doubled to 500 KWD.'));
@@ -84,7 +95,7 @@ final class DaysAndWordsTest extends TestCase
             return $checked->review;
         });
 
-        self::assertSame(['none', 'person'], [$asks('Sales are told below.'), $asks('Sales came to five thousand dinars.')]);
+        self::assertSame(['none', 'person'], [$asks('Sales are told below.'), $asks('Sales came to half a million dinars.')]);
     }
 
     private static function figure(string $key, string $day): Figure

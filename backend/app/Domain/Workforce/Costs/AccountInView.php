@@ -10,12 +10,15 @@ use App\Domain\Ai\Budget\NamesTheAccount;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
+use App\Models\AiBudget;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePurse;
+use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Log\Context\Repository;
 use Illuminate\Support\Facades\Context;
 
@@ -33,6 +36,9 @@ final class AccountInView implements NamesTheAccount
 
     private ?string $skill = null;
 
+    /** @var array<int, array{why: string|null, again: CarbonImmutable|null}> what a purse answered last, for whoever opened it further out */
+    private array $answered = [];
+
     public function __construct(private readonly OfficeContext $offices, private readonly WorkLimits $limits, private readonly WorkforceSwitch $switch) {}
 
     public function now(): ?ChargedTo
@@ -46,6 +52,19 @@ final class AccountInView implements NamesTheAccount
         $carried = Context::getHidden(self::CARRIED);
 
         return is_array($carried) && ! $this->offices->isUpkeepOfAll() ? $this->carried($carried) : null;
+    }
+
+    public function models(): ?array
+    {
+        $office = $this->offices->office();
+        $carried = $office === null && ! $this->offices->isUpkeepOfAll() ? Context::getHidden(self::CARRIED) : null;
+
+        return match (true) {
+            $office !== null => $this->limits->modelsOf($this->offices->acting()?->deployment, $this->offices->acting()?->order),
+            // Read anew: the version in force may be another than when the job was put in the queue.
+            is_array($carried) => $this->limits->modelsOf(self::kept(WorkforceDeployment::class, $carried, 'deployment'), self::kept(WorkforceOrder::class, $carried, 'order')),
+            default => null,
+        };
     }
 
     /** The account of a piece of work before it is begun, or while it is looked at. */
@@ -66,8 +85,27 @@ final class AccountInView implements NamesTheAccount
         $this->purses[] = $purse;
     }
 
+    /** A skill opens the purse of its run once more. What it is told there is what stopped the run. */
+    public function answered(WorkforcePurse $purse, ?string $why, ?CarbonImmutable $again = null): void
+    {
+        $this->answered[(int) $purse->id] = ['why' => $why, 'again' => $again];
+    }
+
+    /** A limit that had no room for one call of the work under way. */
+    public function refusedBy(AiBudget|Bound|string $full): void
+    {
+        ($purse = $this->purse()) === null || $this->answered($purse, is_string($full) ? $full : WhyNot::of($full));
+    }
+
+    /** @return array{why: string|null, again: CarbonImmutable|null} */
+    public function answerOf(WorkforcePurse $purse): array
+    {
+        return $this->answered[(int) $purse->id] ?? ['why' => null, 'again' => null];
+    }
+
     public function closed(WorkforcePurse $purse): void
     {
+        unset($this->answered[(int) $purse->id]);
         $this->purses = array_values(array_filter($this->purses, static fn (WorkforcePurse $one): bool => $one->id !== $purse->id));
     }
 
@@ -157,8 +195,21 @@ final class AccountInView implements NamesTheAccount
     private function carried(array $numbers): ?ChargedTo
     {
         $office = WorkforceOffice::query()->whateverTheOffice()->find($numbers['office'] ?? 0);
-        $one = static fn (string $model, string $key): mixed => ($numbers[$key] ?? null) === null || $office === null ? null : $model::query()->withoutGlobalScopes()->where('office_id', $office->id)->find($numbers[$key]);
 
-        return $office === null ? null : $this->of($office, $one(WorkforceDeployment::class, 'deployment'), $one(WorkforceOrder::class, 'order'), $one(WorkforcePurse::class, 'purse'), $numbers['skill'] ?? null);
+        return $office === null ? null : $this->of($office, self::kept(WorkforceDeployment::class, $numbers, 'deployment'), self::kept(WorkforceOrder::class, $numbers, 'order'), self::kept(WorkforcePurse::class, $numbers, 'purse'), $numbers['skill'] ?? null);
+    }
+
+    /**
+     * One record a job was handed the number of, in the office it was handed with it.
+     *
+     * @template T of Model
+     *
+     * @param  class-string<T>  $model
+     * @param  array<string, mixed>  $numbers
+     * @return T|null
+     */
+    private static function kept(string $model, array $numbers, string $key): ?Model
+    {
+        return ($numbers[$key] ?? null) === null ? null : $model::query()->withoutGlobalScopes()->where('office_id', $numbers['office'] ?? 0)->find($numbers[$key]);
     }
 }

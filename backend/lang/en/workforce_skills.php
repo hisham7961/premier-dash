@@ -72,6 +72,8 @@ return [
     ],
 
     'why' => [
+        'no_model_it_may_use' => 'None of the AI models its terms name could be asked.',
+        'terms_name_no_model' => 'Its terms let it use no AI model.',
         'skill_not_known' => 'There is no such skill.',
         'skills_are_not_there' => 'Skills are not available yet.',
         'skill_is_off' => 'Somebody turned this skill off for every office.',
@@ -107,6 +109,11 @@ return [
         'several_legal_entities' => 'This is asked for one company at a time.',
         'place_not_known' => 'The legal center does not know this place yet.',
         'held_back' => 'Part of it is held back, because its reader may not see it.',
+        'left_out_money' => 'Amounts of money were left out, because the permission was lent without them.',
+        'left_out_numbers' => 'Quantities and shares were left out, because the permission was lent without them.',
+        'left_out_days' => 'Dates were left out, because the permission was lent without them.',
+        'left_out_names' => 'Names and descriptions were left out, because the permission was lent without them.',
+        'left_out_sentences' => 'Sentences were left out, because they may hold what was not lent.',
         'more_than_shown' => 'There is more than is shown.',
         'nobody_looked_yet' => 'Nobody has looked yet.',
         'channel_not_read' => 'The channel has not been read.',

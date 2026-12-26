@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Quality;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Quality\MeasureCatalogue;
 use App\Domain\Workforce\Quality\Measured;
 use App\Domain\Workforce\Quality\Measures;
@@ -146,6 +147,25 @@ final class MeasuresTest extends TestCase
         DB::table('ai_spend')->where('id', $second)->delete();
         $cost = $this->callAs($this->owner, 'GET', $address)->assertOk()->json('data.cost');
         self::assertSame(['runs' => 5, 'unknown' => 0, 'results' => 3, 'spent' => [['currency' => 'USD', 'amount' => '0.450000', 'per_result' => '0.150000']]], $cost);
+    }
+
+    #[Test]
+    public function work_its_reader_may_not_open_is_not_counted_for_them_and_they_are_told_that_some_is_left_out(): void
+    {
+        $this->pastTheDoors(fn (): int => app(Measures::class)->keepTheMonth($this->oursOffice));
+        $page = fn (): array => $this->callAs($this->insider, 'GET', $this->at("performance/{$this->analyst->id}?from=2027-07-01&until=2027-07-31"))->assertOk()->json('data');
+        $before = $page();
+        self::assertSame([4, 0, []], [$before['results'], $before['left_out'], $before['months_left_out']]);
+        self::assertNotSame([], $before['months']);
+
+        // One piece of work rests on what the reader does not hold.
+        $this->pastTheDoors(fn () => DB::table('workforce_orders')->where('id', $this->work['one']->id)->update(['needs' => json_encode([P::LEGAL_APPROVE_CLOSING])]));
+        $after = $page();
+        self::assertSame([3, 1, [], ['2027-07-01']], [$after['results'], $after['left_out'], $after['months'], $after['months_left_out']]);
+        self::assertSame([1], array_column(array_filter($this->callAs($this->insider, 'GET', $this->at('performance?from=2027-07-01&until=2027-07-31'))->json('data.staff'), fn (array $one): bool => $one['who']['id'] === 'd'.$this->analyst->id), 'left_out'));
+
+        // Whoever holds everything sees all of it still.
+        self::assertSame([4, 0], [($all = $this->callAs($this->owner, 'GET', $this->at("performance/{$this->analyst->id}?from=2027-07-01&until=2027-07-31"))->assertOk()->json('data'))['results'], $all['left_out']]);
     }
 
     #[Test]

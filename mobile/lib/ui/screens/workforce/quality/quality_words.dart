@@ -126,3 +126,7 @@ String? howIn(Strings strings, Json one) => inLanguage(strings, one['how'], one[
 /// `24 Sep – 22 Dec`: each day apart, so that the first is read first in both directions.
 String daysSaid(BuildContext context, Object? from, Object? until) =>
     '${dayOf(context, from)} – ${dayOf(context, until)}';
+
+/// What its reader may not open is not counted for them, and that is said beside what is.
+String leftOutSaid(Strings strings, Object? many, String words) =>
+    many is int && many > 0 ? ' ${strings.plural('workforce.quality.$words', many)}' : '';

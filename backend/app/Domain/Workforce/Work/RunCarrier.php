@@ -9,6 +9,7 @@ use App\Domain\Strategy\Ports\StateOfTheBooks;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Gates;
+use App\Domain\Workforce\Contracts\Grants;
 use App\Domain\Workforce\Contracts\Holds;
 use App\Domain\Workforce\Contracts\Projects;
 use App\Domain\Workforce\Contracts\PurseOfARun;
@@ -247,7 +248,7 @@ final readonly class RunCarrier
                     'recall' => $this->recall($run, $step, $order, $acting),
                     'gather' => $this->gather($run, $step, $order),
                     'skill' => $this->skill($run, $step, $order, $method, $acting, $purse, $pulse, $said),
-                    'words' => $this->putIntoWords($run, $step, $order, $method, $acting, $purse),
+                    'words' => $this->putIntoWords($run, $step, $order, $method, $acting, $purse, $pulse),
                     'result' => $this->putTogether($run, $step, $order, $method),
                     'check' => $this->check($run, $step, $order, $acting),
                 });
@@ -409,7 +410,7 @@ final readonly class RunCarrier
 
     private function skill(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, Method $method, ActingFor $acting, PurseOfARun $purse, RunPulse $pulse, array $said): ?RunEnd
     {
-        $digest = $this->digestOf($step, $order, $method, $said);
+        $digest = $this->digestOf($step, $order, $method, $said, $acting);
         $made = $this->madeBefore($run, $step, $order, $digest);
 
         // Made with a right, a skill or a policy that is gone since, it is asked for at the desk like anything else.
@@ -466,11 +467,17 @@ final readonly class RunCarrier
         };
     }
 
-    private function putIntoWords(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, Method $method, ActingFor $acting, PurseOfARun $purse): ?RunEnd
+    private function putIntoWords(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, Method $method, ActingFor $acting, PurseOfARun $purse, RunPulse $pulse): ?RunEnd
     {
         $taken = $purse->taken();
         $this->book->begins($run, $step);
-        [$words, $why] = $this->words->of($this->together($run, $order, $method), $order, $run, $acting, $purse);
+        [$words, $why] = $this->words->of($this->together($run, $order, $method), $order, $run, $acting, $purse, $pulse);
+
+        // Told to end before a model was asked: that is for the checkpoint, and the words are asked for another time.
+        if ($why === 'stopped' && ($end = $this->checkpoint($run, $order, $acting, $purse, $pulse)) !== null) {
+            return $end;
+        }
+
         $spent = RunBook::spent($purse->taken(), $taken);
         // The result stands without them, so their absence stops nothing.
         $words === null ? $this->book->ends($run, $step, WorkforceRunStep::SKIPPED, $why, $spent) : $this->book->ends($run, $step, WorkforceRunStep::DONE, null, ['result' => ['words' => $words]] + $spent);
@@ -594,7 +601,7 @@ final readonly class RunCarrier
      * rights, and for what is read in the books how those stand. What leaves something behind is held to its question
      * alone, because it is not to be made again when the books move.
      */
-    private function digestOf(WorkforceRunStep $step, WorkforceOrder $order, Method $method, array $said): string
+    private function digestOf(WorkforceRunStep $step, WorkforceOrder $order, Method $method, array $said, ActingFor $acting): string
     {
         $is = $this->catalogue->get((string) $step->skill_key)?->definition();
         $one = array_find($method->steps, static fn (MethodStep $of): bool => $of->key === $step->key);
@@ -607,6 +614,9 @@ final readonly class RunCarrier
                 'for' => $order->on_behalf_of, 'rights' => array_values(array_unique($order->version?->terms['permissions'] ?? [])), 'day' => $office === null ? null : $this->clock->today($office)->toDateString(),
                 'books' => $is !== null && array_intersect(['books', 'books_in_odoo'], $is->needs) !== [] && $office !== null ? $this->stateOfTheBooks($office) : null,
             ];
+            // Lent for other kinds of data than before, it is another answer.
+            $lent = $is === null ? [] : array_filter(app(Grants::class)->fields($acting, Skills::actOf($this->catalogue->get((string) $step->skill_key))));
+            $rests += $lent === [] ? [] : ['lent' => $lent];
         }
 
         return WorkResult::digestOf($rests);
@@ -641,7 +651,7 @@ final readonly class RunCarrier
         $isMoved = fn (WorkforceRunStep $step): bool => match ($step->kind) {
             'recall' => array_any($step->rests_on, static fn (string $right): bool => ! OfficesInReach::holdsFor($acting->user, explode('@', $right)[0], $acting->office)),
             'gather' => ($now = $this->resultsBefore($run, $order))[2] !== null || $step->digest !== WorkResult::digestOf($now[0]),
-            'skill' => ! $this->leavesSomething($step) && ($step->digest !== $this->digestOf($step, $order, $method, $said) || $this->skills->whyNot($acting, (string) $step->skill_key, $step->input, $step->rests_on) !== null),
+            'skill' => ! $this->leavesSomething($step) && ($step->digest !== $this->digestOf($step, $order, $method, $said, $acting) || $this->skills->whyNot($acting, (string) $step->skill_key, $step->input, $step->rests_on) !== null),
             default => false,
         };
         $moved = $run->steps()->whereIn('state', [WorkforceRunStep::DONE, WorkforceRunStep::KEPT])->get()->filter($isMoved)->values()->all();
@@ -692,7 +702,8 @@ final readonly class RunCarrier
     {
         $why = Results::key($purse->why() ?? 'no_budget');
 
-        return ($again = $purse->again()) === null ? RunEnd::blocked($why) : RunEnd::again($why, $again->isFuture() ? $again : now()->addMinute());
+        // The purse tells the hour by the clock of the office. What is written down is one of everywhere.
+        return ($again = $purse->again()?->utc()) === null ? RunEnd::blocked($why) : RunEnd::again($why, $again->isFuture() ? $again : now()->addMinute());
     }
 
     private function afterAFault(WorkforceOrder $order, string $why): RunEnd

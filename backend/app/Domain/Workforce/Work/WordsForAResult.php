@@ -11,6 +11,7 @@ use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Strategy\Ports\ToWord;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Pulse;
 use App\Domain\Workforce\Contracts\Purse;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -41,7 +42,7 @@ final readonly class WordsForAResult
     /**
      * @return array{0: array{text: string, language: string, model: string, provider: string, at: string}|null, 1: string|null} the words, or why there are none
      */
-    public function of(WorkResult $result, WorkforceOrder $order, WorkforceRun $run, ActingFor $acting, Purse $purse): array
+    public function of(WorkResult $result, WorkforceOrder $order, WorkforceRun $run, ActingFor $acting, Purse $purse, Pulse $pulse): array
     {
         $may = $order->deployment?->version?->terms['model'] ?? ['policy' => 'none', 'allowed' => []];
         $company = LegalEntity::query()->whereKey($acting->office->companyIds())->orderBy('id')->first();
@@ -61,7 +62,7 @@ final readonly class WordsForAResult
         $words = $this->writer->write(
             new ToWord((int) $company->id, 'record', $result->answer, self::namesOf($acting->office), 'workforce.run.'.$run->id, self::mayNameOthers($result)),
             Errand::for($company, ResearchModule::OFFICER, 'workforce.run.'.$run->id, askedBy: $acting->user, paidBy: $acting->user), $acting->user, ($order->expects['language'] ?? null) === 'en' ? 'en' : 'ar', array_values($may['allowed'] ?? []), $why,
-            $this->whoFits($result, $order, array_values($may['allowed'] ?? [])),
+            $this->whoFits($result, $order, array_values($may['allowed'] ?? [])), $pulse->beat(...),
         );
 
         return $words === null ? [null, ['no_model' => 'no_model_is_there', 'no_answer' => 'provider_does_not_answer', 'nothing_to_say' => 'its_names_may_not_leave'][$why] ?? $why] : [['text' => $words->text, 'language' => $words->language, 'model' => $words->model, 'provider' => $words->provider, 'at' => $words->writtenAt->format(DATE_ATOM)], null];
@@ -89,8 +90,8 @@ final readonly class WordsForAResult
      */
     private static function namesOf(WorkforceOffice $office): array
     {
-        $companies = LegalEntity::query()->whereKey($office->companyIds())->get(['id', 'name', 'name_ar', 'short_name']);
-        $books = Company::query()->withoutGlobalScopes()->whereKey(array_merge([], ...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds())))->get()->flatMap(static fn (Company $one): array => [$one->name, $one->display_name_override])->all();
+        $companies = LegalEntity::query()->whereKey($office->companyIds())->orderBy('id')->get(['id', 'name', 'name_ar', 'short_name']);
+        $books = Company::query()->withoutGlobalScopes()->whereKey(array_merge([], ...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds())))->orderBy('id')->get()->flatMap(static fn (Company $one): array => [$one->name, $one->display_name_override])->all();
 
         return array_values(array_unique(array_filter(array_map(static fn (mixed $one): string => trim((string) $one), [
             ...$companies->pluck('name'), ...$companies->pluck('name_ar'), ...$companies->pluck('short_name'), ...$books,

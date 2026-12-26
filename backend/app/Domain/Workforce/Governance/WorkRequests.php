@@ -75,6 +75,6 @@ final readonly class WorkRequests
         $employee = $order->stage_reason !== self::A_RULE_WANTS_IT || $order->deployment_id === null ? null
             : WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $office->id)->find($order->deployment_id);
 
-        return $employee === null ? [] : array_values(array_filter(Acts::all(), fn (string $act): bool => $this->policies->over($office, $employee, $act)?->rule === WorkforcePolicy::APPROVE));
+        return $employee === null ? [] : array_values(array_filter(Acts::all(), fn (string $act): bool => $this->policies->over($office, $employee, $act, order: $order)?->rule === WorkforcePolicy::APPROVE));
     }
 }

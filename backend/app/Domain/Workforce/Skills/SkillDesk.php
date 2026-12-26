@@ -6,16 +6,21 @@ namespace App\Domain\Workforce\Skills;
 
 use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Grants;
 use App\Domain\Workforce\Contracts\Holds;
 use App\Domain\Workforce\Contracts\Pulse;
+use App\Domain\Workforce\Contracts\Purse;
+use App\Domain\Workforce\Contracts\PurseOfARun;
 use App\Domain\Workforce\Contracts\Purses;
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk as Contract;
+use App\Domain\Workforce\Costs\AccountInView;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Governance\FieldsLent;
 use App\Domain\Workforce\Missing\NoPulse;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficeIsClosed;
@@ -203,7 +208,12 @@ final readonly class SkillDesk implements Contract
                 default => $this->ceiling->within($this->mayUse($acting, $deployment, $skill), static fn (): SkillResult => Parts::apart(static fn (): SkillResult => $skill->run(new SkillCall($acting, $input, $pulse, $purse, $before)))),
             };
 
-            return [$this->held($skill, $result), $purse->taken()];
+            return [$this->withItsLimit($this->ofWhatWasLent($this->held($skill, $result), $acting, $deployment, $skill), $purse, $most), $purse->taken()];
+        } catch (AiGatewayException $refused) {
+            $result = NoModelForIt::says($refused) ?? SkillResult::without(SkillResult::FAILED, 'went_wrong');
+            $result->state === SkillResult::FAILED && report($refused);
+
+            return [$this->withItsLimit($result, $purse, $most), $purse->taken()];
         } catch (Throwable $broken) {
             // The fault goes to the errors of the platform. Whoever asked hears that it went wrong, and nothing of it.
             report($broken);
@@ -212,6 +222,17 @@ final readonly class SkillDesk implements Contract
         } finally {
             $purse->close();
         }
+    }
+
+    /** Others may have taken the room while it worked. Then the purse says until when, and else the limit that refused the one call stands. */
+    private function withItsLimit(SkillResult $result, Purse $purse, Amounts $most): SkillResult
+    {
+        if ($result->why === 'budget' && $purse instanceof PurseOfARun) {
+            $refused = $purse->why();
+            $purse->allows($most) && $refused !== null && app(AccountInView::class)->refusedBy($refused);
+        }
+
+        return $result;
     }
 
     /**
@@ -323,9 +344,31 @@ final readonly class SkillDesk implements Contract
         // The version in force now, not the one that was in force when the work began.
         $names = array_intersect($acting->ceiling, (array) ($deployment?->version?->terms['permissions'] ?? $acting->ceiling));
 
-        $rights = array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...app(Grants::class)->besideTheCeiling($acting, self::actOf($skill))])));
+        // Out of a file or a record nothing can be left out afterwards, so only what was lent whole counts there.
+        $lent = array_filter(app(Grants::class)->fields($acting, self::actOf($skill)), static fn (?array $fields): bool => $fields === null || $skill->definition()->effect === 'none');
+
+        $rights = array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...array_keys($lent)])));
 
         return $deployment === null ? $rights : $deployment->allowed($rights);
+    }
+
+    /** What was read with a permission that was lent for some kinds of data alone is given without the others, and says so. */
+    private function ofWhatWasLent(SkillResult $result, ActingFor $acting, ?WorkforceDeployment $deployment, Skill $skill): SkillResult
+    {
+        $lent = $acting->ceiling === null ? [] : array_filter($fields = app(Grants::class)->fields($acting, self::actOf($skill)), is_array(...));
+
+        if ($lent === []) {
+            return $result;
+        }
+
+        $whole = [...array_intersect($acting->ceiling, (array) ($deployment?->version?->terms['permissions'] ?? $acting->ceiling)), ...array_keys(array_filter($fields, is_null(...)))];
+        $rests = array_diff(array_map(static fn (string $right): string => explode('@', $right)[0], $result->restsOn), self::withWhatTheyStandOn($whole));
+
+        foreach ($lent as $permission => $may) {
+            array_intersect($rests, self::withWhatTheyStandOn([$permission])) === [] || $result = FieldsLent::only($result, $may);
+        }
+
+        return $result;
     }
 
     /**

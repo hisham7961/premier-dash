@@ -28,7 +28,7 @@ class WorkforcePolicy extends Model
 
     protected function casts(): array
     {
-        return ['office_id' => 'integer', 'department_id' => 'integer', 'set_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime'];
+        return ['office_id' => 'integer', 'department_id' => 'integer', 'brand_id' => 'integer', 'set_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime'];
     }
 
     /**
@@ -44,6 +44,12 @@ class WorkforcePolicy extends Model
     public function department(): BelongsTo
     {
         return $this->belongsTo(WorkforceDepartment::class, 'department_id');
+    }
+
+    /** @return BelongsTo<StrategyBrand, $this> it is told by its name only to whom it is open */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(StrategyBrand::class, 'brand_id');
     }
 
     /** @return BelongsTo<User, $this> */

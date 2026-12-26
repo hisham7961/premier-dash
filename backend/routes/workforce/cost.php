@@ -7,6 +7,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Http\Controllers\Api\V1\Workforce\Cost\BudgetsController;
 use App\Http\Controllers\Api\V1\Workforce\Cost\CostsController;
+use App\Http\Guardrails\GuardedExport;
 use Illuminate\Support\Facades\Route;
 
 return [
@@ -15,6 +16,7 @@ return [
             Route::get('costs', [CostsController::class, 'show'])->name('show');
             Route::get('costs/by/{what}', [CostsController::class, 'by'])->whereIn('what', array_keys(OfficeLedger::BY))->name('by');
             Route::get('costs/of/{what}/{number}', [CostsController::class, 'part'])->whereIn('what', ['department', 'deployment', 'project', 'order', 'run'])->whereNumber('number')->name('part');
+            Route::post('costs/files', [CostsController::class, 'file'])->middleware(['permission:'.Permissions::REPORTS_EXPORT, 'throttle:exports', 'guardrail:export.produce,'.GuardedExport::WORKFORCE_COSTS])->name('files');
             Route::get('costs/entries', [CostsController::class, 'entries'])->name('entries');
             Route::get('costs/load', [CostsController::class, 'load'])->name('load');
             Route::get('costs/budgets', [BudgetsController::class, 'index'])->name('budgets.index');
