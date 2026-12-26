@@ -1,0 +1,270 @@
+{
+    "data": {
+        "view": {
+            "key": "example.sales",
+            "area": "example",
+            "title": {
+                "key": "enterprise_example.view",
+                "text": "Sales of the shops",
+                "text_ar": "مبيعات المتاجر"
+            },
+            "about": {
+                "key": "enterprise_example.view_about",
+                "text": "How do the shops do, and what became of what they sold?",
+                "text_ar": "كيف أداء المتاجر، وما مصير ما باعته؟"
+            },
+            "filters": [
+                "source",
+                "channel",
+                "search"
+            ],
+            "sorts": [
+                {
+                    "key": "placed_on",
+                    "title": {
+                        "key": "enterprise_example.placed_on",
+                        "text": "Placed on",
+                        "text_ar": "تاريخ الطلب"
+                    }
+                },
+                {
+                    "key": "amount",
+                    "title": {
+                        "key": "enterprise_example.amount",
+                        "text": "Amount",
+                        "text_ar": "المبلغ"
+                    }
+                }
+            ],
+            "is_of_days": true,
+            "takes_several": true,
+            "is_exported": true,
+            "version": 1
+        },
+        "asked": {
+            "companies": [
+                {
+                    "id": 3,
+                    "name": "Example Trading Co.",
+                    "name_ar": "شركة المثال للتجارة"
+                }
+            ],
+            "left_out": [
+                {
+                    "id": 4,
+                    "name": "Example Retail",
+                    "name_ar": "المثال للتجزئة",
+                    "why": {
+                        "key": "enterprise_example.is_off",
+                        "text": "The center is off for this company.",
+                        "text_ar": "المركز متوقف لهذه الشركة."
+                    }
+                }
+            ],
+            "days": {
+                "preset": "last_30_days",
+                "start": "2026-11-22",
+                "end": "2026-12-21",
+                "days": 30
+            },
+            "against": {
+                "preset": "custom",
+                "start": "2026-10-23",
+                "end": "2026-11-21",
+                "days": 30
+            },
+            "against_is": "previous",
+            "currency": null,
+            "tax_basis": "excluding_tax",
+            "only": {
+                "source": 5
+            },
+            "page": 1,
+            "size": 25,
+            "sort": null
+        },
+        "choices": {
+            "source": [
+                {
+                    "value": 5,
+                    "title": "Example Shop"
+                },
+                {
+                    "value": 6,
+                    "title": "متجر المثال الثاني"
+                }
+            ],
+            "channel": [
+                {
+                    "value": "web",
+                    "title": {
+                        "key": "enterprise_example.web",
+                        "text": "Website",
+                        "text_ar": "الموقع"
+                    }
+                }
+            ],
+            "currency": [
+                {
+                    "value": "KWD",
+                    "title": "KWD"
+                },
+                {
+                    "value": "USD",
+                    "title": "USD"
+                }
+            ]
+        },
+        "state": "ready",
+        "blocks": [
+            {
+                "kind": "paths",
+                "key": "order_ways",
+                "title": {
+                    "key": "enterprise_example.paths",
+                    "text": "The way of an order",
+                    "text_ar": "مسار الطلب"
+                },
+                "says": {
+                    "key": "enterprise_example.paths_says",
+                    "text": "47 parcels went back to be packed again.",
+                    "text_ar": "عاد 47 طرداً ليُجهّز من جديد."
+                },
+                "activities": [
+                    {
+                        "key": "placed",
+                        "title": {
+                            "key": "enterprise_example.placed",
+                            "text": "Placed",
+                            "text_ar": "سُجّل"
+                        },
+                        "number": 1482,
+                        "takes": null
+                    },
+                    {
+                        "key": "packed",
+                        "title": {
+                            "key": "enterprise_example.packed",
+                            "text": "Packed",
+                            "text_ar": "جُهّز"
+                        },
+                        "number": 1420,
+                        "takes": {
+                            "state": "ok",
+                            "value": "3.5",
+                            "meta": {
+                                "unit": "hours"
+                            }
+                        }
+                    },
+                    {
+                        "key": "sent",
+                        "title": {
+                            "key": "enterprise_example.sent",
+                            "text": "Handed over",
+                            "text_ar": "سُلّم للناقل"
+                        },
+                        "number": 1401,
+                        "takes": {
+                            "state": "ok",
+                            "value": "0.5",
+                            "meta": {
+                                "unit": "hours"
+                            }
+                        }
+                    },
+                    {
+                        "key": "delivered",
+                        "title": {
+                            "key": "enterprise_example.delivered",
+                            "text": "Delivered",
+                            "text_ar": "وصل"
+                        },
+                        "number": 1322,
+                        "takes": null
+                    }
+                ],
+                "ways": [
+                    {
+                        "from": "placed",
+                        "to": "packed",
+                        "number": 1420,
+                        "waits": {
+                            "state": "ok",
+                            "value": "7",
+                            "meta": {
+                                "unit": "hours"
+                            }
+                        },
+                        "is_planned": true
+                    },
+                    {
+                        "from": "packed",
+                        "to": "sent",
+                        "number": 1401,
+                        "waits": {
+                            "state": "ok",
+                            "value": "18",
+                            "meta": {
+                                "unit": "hours"
+                            }
+                        },
+                        "is_planned": true
+                    },
+                    {
+                        "from": "sent",
+                        "to": "delivered",
+                        "number": 1322,
+                        "waits": {
+                            "state": "ok",
+                            "value": "2",
+                            "meta": {
+                                "unit": "days"
+                            }
+                        },
+                        "is_planned": true
+                    },
+                    {
+                        "from": "sent",
+                        "to": "packed",
+                        "number": 47,
+                        "waits": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "data_not_available",
+                            "detail": "The carrier does not say when it handed the parcel back.",
+                            "detail_ar": "لا يذكر الناقل متى أعاد الطرد."
+                        },
+                        "is_planned": false
+                    }
+                ]
+            }
+        ],
+        "coverage": [
+            {
+                "company": 3,
+                "dataset": "store_orders",
+                "source": 5,
+                "name": {
+                    "key": "enterprise_example.shop",
+                    "text": "Example Shop",
+                    "text_ar": "متجر المثال"
+                },
+                "state": "complete",
+                "from": "2026-01-01",
+                "to": "2026-12-21",
+                "seen_at": "2026-12-21T08:30:00+00:00",
+                "share": null,
+                "why": null
+            }
+        ],
+        "gaps": [],
+        "withheld": [],
+        "as_of": "2026-12-21T08:30:00+00:00",
+        "method": {
+            "key": "enterprise_example.method",
+            "text": "Orders as each shop told them, returns on the day they were sent back.",
+            "text_ar": "الطلبات كما أبلغ عنها كل متجر، والمرتجعات في يوم إعادتها."
+        }
+    }
+}

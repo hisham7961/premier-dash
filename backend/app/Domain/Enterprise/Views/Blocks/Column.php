@@ -28,4 +28,15 @@ final readonly class Column implements JsonSerializable
     {
         return ['key' => $this->key, 'title' => $this->title, 'type' => $this->type, 'is_main' => $this->isMain, 'sort' => $this->sort];
     }
+
+    /**
+     * What a cell of the kind `state` holds.
+     *
+     * @param  ?string  $tone  of `Block`, null for a state that is neither good nor bad
+     * @return array{said: Said|string, tone: ?string}
+     */
+    public static function state(Said|string $said, ?string $tone = null): array
+    {
+        return ['said' => $said, 'tone' => $tone];
+    }
 }
