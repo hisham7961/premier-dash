@@ -83,7 +83,7 @@ arranging rooms and furniture, which needs a wide surface and a pointer, and lon
 forms of administration. Furniture is placed to a hand's breadth between walls, ways and doors that all have to be in
 sight at once: a floor of twenty metres leaves a metre less than twenty points on a phone, so that a desk is some
 fifteen points deep where a finger needs 44, and from nearer nobody sees what they push against. Going back to an earlier version is a step of arranging and stands there
-with it; the phone names the page of the web where one looks for it. Every page of the web stands on the phone. One that comes and is not there yet is named in
+with it; the phone names the page of the web where one looks for it. Every other page of the web stands on the phone. One that comes and is not there yet is named in
 `mobile/test/workforce_still_to_come.dart`; the test of the pages fails when one is missing without being named there, or is named there and stands.
 
 On the phone every state has a shape and a word, targets are at least 44 points high, and the pages were drawn in

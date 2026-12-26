@@ -16,6 +16,7 @@ import 'package:premier_dashboard/ui/screens/workforce/workforce_modules.dart';
 
 import 'legal_screen.dart';
 import 'workforce_answers.dart';
+import 'workforce_kept.dart';
 import 'workforce_screen.dart';
 
 const _pages = {
@@ -39,6 +40,7 @@ final _answers = <String, Object>{
   '$_office/deployments/12/history': historyOfLayla,
   '$_office/deployments/12/officer': officerOfLayla,
   '$_office/performance/12': performanceOfLayla,
+  '$_office/academy/employees/12': kept('academy')['$_office/academy/employees/12']!,
   '$_office/knowledge': const {'data': <Object>[], 'meta': <String, Object>{}},
   '$_office/people/candidates': candidatesAnswer,
 };
