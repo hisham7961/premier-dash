@@ -119,7 +119,7 @@ test('moving the hour sends the hour alone, and what is done changes hands only 
 
 test('the Chief of Staff is asked for a project with a plan, in words and not by a kind of work', async () => {
     const chief = { id: 'd30', being: 'ai', name: 'Yousef', name_ar: 'يوسف', title: 'Chief of Staff', title_ar: 'مدير المكتب', department: null, department_ar: null, look: null, state: 'active', to: '/workforce/employees/30', held: null, may_review: false, plans: true };
-    const page = await open('/workforce/schedules?office=21', { 'POST /schedules': refused(422, 'say_all_it_needs', 'Say all it needs.'), '/whom': { data: [{ ...chief, id: 'd12', name: 'Layla', plans: false }, chief], meta: { may: ['give'] } } });
+    const page = await open('/workforce/schedules?office=21', { 'POST /schedules': refused(422, 'say_all_it_needs', 'Say all it needs.'), '/schedules/whom': { data: [{ ...chief, id: 'd12', name: 'Layla', plans: false }, chief], meta: { may: ['give'] } } });
     await page.click('Add a schedule');
     await page.fill('AI employee', '12');
     saysNot(page, /What comes of it/);
@@ -165,6 +165,20 @@ test('a schedule is set for an employee who can have one, with work that needs n
     await page.click('Add');
     assert.deepEqual(sent(page), [['POST', '/schedules', { does: 'work', deployment: 12, method: 'sales_review', every: 'day', at: '08:00', priority: 'normal' }]]);
     says(page, /Say on which day\./);
+    page.close();
+});
+
+test('whoever may set schedules and not give work opens the form all the same, and is told what of it is theirs', async () => {
+    const page = await open('/workforce/schedules?office=21', { '/schedules/whom': { data: [], meta: { may: [] } } });
+    await page.click('Add a schedule');
+    says(page, /you may not give work in this office\. The summary of the day you can set/);
+    saysNot(page, /Nobody at work here can be given/);
+    page.close();
+});
+
+test('what failed on a day and was put right later says what was done since', async () => {
+    const page = await open('/workforce/day?office=21');
+    says(page, /Failed\s*It went wrong three times[\s\S]*Taken up again by Sara\.\s*Under way/);
     page.close();
 });
 

@@ -10,6 +10,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\OfficeDoors;
 use App\Domain\Access\Permissions;
 use App\Models\Notification;
 use App\Models\User;
@@ -69,6 +70,13 @@ final class NoticeAccess
 
         if ($user->isFromOutside()) {
             $readable->where(self::openedTo($user));
+        }
+
+        // What names an office of the workforce is for whoever that office is open to now, by the rule of its trail.
+        if (self::isFor($user, ['permission' => Permissions::WORKFORCE_VIEW])) {
+            $readable->where(static fn (Builder $one): Builder => $one
+                ->whereNotIn('type', NotificationTypes::ofOffices())
+                ->orWhereIn('data->office_id', array_map(strval(...), app(OfficeDoors::class)->openTo($user))));
         }
 
         // The alert that names an Odoo account is for whoever may know of that account now.

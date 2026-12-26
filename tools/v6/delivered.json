@@ -57,6 +57,20 @@
   ],
   "remaining": "The full regression of V1 to V5 is run once at the end"
  },
+ "S0.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Odoo/OdooClient.php backend/app/Domain/Odoo/Contracts/OdooProvider.php backend/app/Domain/Workforce/Governance/Acts.php backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php backend/tests/Feature/Odoo/OnlyOdooReachesInsideTest.php backend/tests/Architecture/WorkforceBoundaryTest.php backend/tests/Feature/Workforce/Isolation/WhateverTheWordsSayTest.php",
+  "tests": [
+   "every_permitted_method_is_one_that_only_reads",
+   "the_client_itself_refuses_a_mutating_method_and_sends_nothing",
+   "the_client_itself_refuses_a_mutating_method_smuggled_into_the_body_and_sends_nothing",
+   "the_provider_interface_offers_no_write_method",
+   "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside",
+   "every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence",
+   "every_skill_does_what_it_is_for_and_changes_no_rule_whoever_uses_it"
+  ],
+  "remaining": ""
+ },
  "S0.3": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php",
@@ -132,13 +146,14 @@
   ]
  },
  "S1.6": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/Acts.php backend/app/Domain/Workforce/Governance/Resolver.php backend/resources/js/pages/workforce/gov/GovernancePage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/Acts.php backend/app/Domain/Workforce/Governance/Resolver.php backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/app/Domain/Workforce/Governance/WhatItCarries.php backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php",
   "tests": [
    "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved",
-   "levels say what is done when asked and what is begun by itself, and what nobody ever does"
-  ],
-  "remaining": "What may be done, from which level and what never stand and are tested. The skills that do it belong to other pieces."
+   "levels say what is done when asked and what is begun by itself, and what nobody ever does",
+   "what_an_employee_hands_over_or_keeps_is_judged_by_what_was_read_for_its_work_and_strictly_where_nothing_shows_it",
+   "an_employee_uses_a_skill_of_its_terms_and_the_figure_is_the_one_of_the_books"
+  ]
  },
  "D01": {
   "state": "tested",
@@ -1697,8 +1712,8 @@
   ]
  },
  "S15.8": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/Load.php backend/app/Domain/Workforce/Costs/KeptResults.php backend/app/Domain/Workforce/Costs/Savings.php backend/resources/js/pages/workforce/cost/LoadPage.vue backend/resources/js/components/workforce/cost/SavingsPart.vue mobile/lib/ui/screens/workforce/cost/load_screen.dart mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/test/workforce_cost_test.dart backend/app/Models/WorkforceResultUse.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Costs/Load.php backend/app/Domain/Workforce/Costs/KeptResults.php backend/app/Domain/Workforce/Costs/Savings.php backend/resources/js/pages/workforce/cost/LoadPage.vue backend/resources/js/components/workforce/cost/SavingsPart.vue mobile/lib/ui/screens/workforce/cost/load_screen.dart mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/test/workforce_cost_test.dart backend/app/Models/WorkforceResultUse.php backend/app/Domain/Workforce/Work/RunTurns.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php",
   "tests": [
    "what_waits_is_told_with_the_most_pressing_first",
    "the_same_question_is_answered_from_what_was_paid_for_until_something_it_rests_on_moves",
@@ -1708,9 +1723,9 @@
    "what_waits_for_a_budget_is_counted_in_full_and_a_count_says_whether_there_may_be_more",
    "who has room is told apart from who has none, and what waits says why",
    "every_use_stands_with_its_day_and_with_what_the_result_had_cost_and_an_unknown_cost_is_said_to_be_one",
-   "no_money_is_held_for_a_model_its_terms_do_not_name_and_a_person_is_held_to_no_terms"
-  ],
-  "remaining": "Uses and savings stand with their day. That critical work is begun first where work is let in waits for the piece ops"
+   "no_money_is_held_for_a_model_its_terms_do_not_name_and_a_person_is_held_to_no_terms",
+   "where_more_waits_than_may_run_what_is_critical_begins_before_what_is_routine_and_the_oldest_of_the_same_kind_first"
+  ]
  },
  "S15.9": {
   "state": "tested",
@@ -2519,12 +2534,13 @@
   "remaining": ""
  },
  "S23E.6": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/cast/face.js backend/resources/js/office/cast/README.md backend/resources/js/office/cast/cast.test.mjs",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/cast/face.js backend/resources/js/office/cast/README.md backend/resources/js/office/cast/cast.test.mjs backend/resources/js/components/workforce/talk/WhatIsHeard.vue backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/components/workforce/talk/WritePoint.vue mobile/lib/ui/screens/workforce/talk/talk_with.dart backend/resources/js/pages/workforce/talk/talkPages.test.mjs mobile/test/workforce_talk_test.dart",
   "tests": [
-   "lips follow the sound, close without it, and the eyes blink now and then"
-  ],
-  "remaining": "The lips follow the loudness of any voice handed in, and its shape where given; the limits are said in the readme. That a page plays the voice of the platform and hands it to setVoice, and says the limit to the reader, belongs to the pages (live, talk)."
+   "lips follow the sound, close without it, and the eyes blink now and then",
+   "where one speaks with an employee it is said what is heard, and that nothing is spoken aloud because there is no voice",
+   "says what its answers rest on, what is heard and that nothing is spoken aloud"
+  ]
  },
  "S23E.7": {
   "state": "tested",
@@ -2623,8 +2639,8 @@
   "remaining": ""
  },
  "S24.1": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart mobile/test/workforce_work_test.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart mobile/test/workforce_work_test.dart backend/tests/Feature/Workforce/Work/ResultFilesTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/app/Domain/Reporting/Definition/RecordSource.php",
   "tests": [
    "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file",
    "one result says its answer, what differs first, figures as they came and what is not known with its reason",
@@ -2632,9 +2648,11 @@
    "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings",
    "says the answer first, then figures with what is not known beside them",
    "the file of a table is asked for in its format",
-   "is made into a file only for whoever may"
-  ],
-  "remaining": "A PDF of a result made on a full tree and looked at"
+   "is made into a file only for whoever may",
+   "worked_out_in_english_it_is_an_arabic_document_whose_every_heading_can_be_read_out_of_the_pdf",
+   "for_reading_it_is_a_document_that_says_what_it_is_about_who_made_it_and_what_is_not_known",
+   "a_table_reads_the_same_in_both_languages_whichever_the_work_was_asked_in"
+  ]
  },
  "S24.2": {
   "state": "tested",
@@ -2681,6 +2699,21 @@
   ],
   "remaining": ""
  },
+ "S25.2": {
+  "state": "tested",
+  "evidence": "backend/app/Http/Middleware/EnterWorkforceOffice.php backend/app/Http/Guardrails/GuardedGrant.php backend/app/Domain/Notifications/NoticeAccess.php backend/tests/Support/FillsEveryOffice.php backend/tests/Feature/Workforce/Isolation/EveryAddressOfAnOfficeTest.php backend/tests/Feature/Workforce/Isolation/WhatAFormOfAnOfficeMayNameTest.php backend/tests/Feature/Workforce/Isolation/TheDoorOfEveryOfficeTest.php backend/tests/Feature/Workforce/Isolation/ThePermissionOfEveryAddressTest.php backend/tests/Feature/Workforce/Isolation/NothingOfOneOfficeInAnotherTest.php backend/tests/Feature/Workforce/Isolation/NoOtherPageTellsOfAnOfficeTest.php backend/resources/js/pages/workforce/workforceFrame.test.mjs",
+  "tests": [
+   "the_record_of_another_office_is_answered_as_one_that_never_was_at_every_address",
+   "the_number_of_another_offices_record_says_no_more_in_a_form_or_a_filter_than_one_that_never_was",
+   "every_address_of_an_office_has_the_same_answer_for",
+   "every_address_asks_for_the_permission_it_names_and_is_closed_the_moment_that_is_taken_away",
+   "what_another_office_has_moves_no_page_of_this_one",
+   "no_other_page_of_the_application_tells_anything_of_an_office_that_is_closed_to_its_reader",
+   "an_event_of_another_office_is_no_event_here_and_moves_no_number",
+   "an answer about the office that was left is dropped when it comes late"
+  ],
+  "remaining": ""
+ },
  "S25.3": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Domain/Workforce/Governance/InItsOffice.php backend/app/Domain/Workforce/Work/RunCarrier.php backend/tests/Feature/Workforce/OneWay/TakenAwayOnTheWayTest.php backend/tests/Feature/Workforce/Work/WithTheRealSkillsTest.php backend/tests/Feature/Workforce/Knowledge/RecallTest.php backend/resources/js/pages/workforce/workforceFrame.test.mjs mobile/test/workforce_frame_test.dart",
@@ -2697,25 +2730,46 @@
   ]
  },
  "S25.4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Skills/Told.php backend/app/Domain/Workforce/Skills/SkillDesk.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/SkillDeskTest.php backend/tests/Architecture/WhatAModelIsToldOfAResultTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Skills/Told.php backend/app/Domain/Workforce/Skills/SkillDesk.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/SkillDeskTest.php backend/tests/Architecture/WhatAModelIsToldOfAResultTest.php backend/app/Domain/Workforce/Orders/OrderDraft.php backend/tests/Feature/Workforce/Orders/NoSecretIsKeptFromTheBoardTest.php backend/tests/Feature/Workforce/Knowledge/KeeperTest.php",
   "tests": [
    "what_somebody_wrote_into_a_name_is_told_as_data_and_changes_nothing",
    "an_employee_uses_a_skill_of_its_terms_and_the_figure_is_the_one_of_the_books",
    "what_a_step_found_reaches_a_model_as_quoted_reading_only",
-   "no_company_of_the_office_and_nobody_a_finding_names_leaves_in_clear"
-  ],
-  "remaining": "Held for skills, results and the words of a model. Memory has its own part"
+   "no_company_of_the_office_and_nobody_a_finding_names_leaves_in_clear",
+   "a_secret_typed_into_the_title_the_aim_the_inputs_a_note_a_question_or_an_answer_is_kept_nowhere",
+   "each_sender_has_work_of_their_own_and_a_secret_in_a_request_goes_no_further",
+   "what_a_record_says_is_read_there_and_is_not_kept_a_second_time",
+   "a_model_would_be_told_the_words_without_the_names_and_the_ways_to_reach_somebody",
+   "the_log_says_who_was_told_what_and_names_an_item_only_to_who_may_read_it"
+  ]
  },
  "S25.5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Skills/Told.php backend/tests/Feature/Workforce/Skills/WhatOthersWroteTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Skills/Told.php backend/tests/Feature/Workforce/Skills/WhatOthersWroteTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php backend/tests/Feature/Workforce/Talk/MeetingsTest.php backend/tests/Feature/Workforce/Talk/MessagesTest.php backend/tests/Feature/Workforce/Knowledge/KeeperTest.php",
   "tests": [
    "an_order_in_a_paper_is_handed_on_as_what_the_paper_says",
    "what_somebody_wrote_into_a_name_is_told_as_data_and_changes_nothing",
-   "an_instruction_in_what_was_read_reaches_no_model_in_force_opens_no_act_and_changes_no_rule"
+   "an_instruction_in_what_was_read_reaches_no_model_in_force_opens_no_act_and_changes_no_rule",
+   "an_order_written_into_the_minutes_is_only_what_somebody_said",
+   "words_that_give_orders_are_only_words",
+   "hostile_words_stay_words_and_are_approved_only_by_somebody_who_read_them"
+  ]
+ },
+ "S25.6": {
+  "state": "tested",
+  "evidence": "backend/tests/Feature/Workforce/Isolation/WhatIsKeptAndRepeatedTest.php backend/tests/Feature/Workforce/Isolation/NothingOfOneOfficeInAnotherTest.php backend/tests/Feature/Workforce/Isolation/TheDoorOfEveryOfficeTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php backend/tests/Feature/Workforce/Costs/WhatWasPaidForIsUsedAgainTest.php",
+  "tests": [
+   "a_shared_employee_goes_on_with_no_thread_and_no_answer_of_another_office",
+   "another_office_another_person_and_a_right_that_is_gone_get_nothing_of_it",
+   "everything_that_is_kept_beside_the_database_is_known_here",
+   "every_address_of_an_office_has_the_same_answer_for",
+   "taken_away_during_the_last_step_the_result_is_not_delivered",
+   "what_happened_since_is_told_by_what_the_reader_may_see_now_whatever_number_was_seen_before",
+   "what_another_office_has_moves_no_page_of_this_one",
+   "a_shared_employee_has_a_desk_in_each_office_and_neither_tells_of_the_other"
   ],
-  "remaining": "Held for papers, public pages, names of products and what an earlier step noted. Messages, minutes and memory are of the pieces talk and memory"
+  "remaining": ""
  },
  "S25.7": {
   "state": "tested",
@@ -2800,13 +2854,15 @@
   "remaining": ""
  },
  "S27.3": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Recovery/Alarm.php",
+  "state": "implemented",
+  "evidence": "backend/app/Domain/Workforce/Recovery/Alarm.php backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php backend/tests/Feature/Workforce/Recovery/WhatIsDoneTest.php",
   "tests": [
    "WhatIsDoneTest::an_employee_whose_results_come_back_is_told_of_and_not_changed",
-   "AlarmOfCostTest::how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs"
+   "AlarmOfCostTest::how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs",
+   "an_approval_that_is_played_again_is_refused_and_the_health_of_the_office_says_who_tried_it_how_often_and_for_which_version",
+   "what_is_refused_again_and_again_goes_round_stands_with_nobody_or_does_not_answer_raises_an_alarm_of_its_own"
   ],
-  "remaining": "The alarm of a provider that is weak rests on what quality measures, and is told so far from failures and results sent back. An approval that is played again is refused and stands on the trail, with no alarm of its own."
+  "remaining": "No test reads what the workforce writes to the log. Its own two lines name numbers and the kind of the fault only; a fault that is reported goes through the error center of the platform"
  },
  "S27.4": {
   "state": "partial",
@@ -2815,6 +2871,95 @@
    "what_a_document_of_the_workforce_names_is_there"
   ],
   "remaining": "The part on speed, which the guide leads to, is not measured yet."
+ },
+ "T5": {
+  "state": "tested",
+  "evidence": "backend/tests/Feature/Workforce/Isolation/NobodySaysYesToTheirOwnTest.php backend/tests/Feature/Workforce/Isolation/WhateverTheWordsSayTest.php backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php",
+  "tests": [
+   "every_address_that_says_yes_is_tried_here_or_named_with_its_reason",
+   "whoever_asked_for_it_or_wrote_it_is_refused_at_every_address_that_says_yes",
+   "every_operation_of_the_center_waits_for_somebody_who_did_not_ask_for_it",
+   "a_budget_is_asked_for_and_said_yes_to_in_one_breath_by_the_owner_of_the_installation_alone",
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved",
+   "what_changed_after_somebody_read_it_is_not_approved_as_they_read_it",
+   "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for",
+   "a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest",
+   "every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence",
+   "what_goes_on_by_itself_changes_no_rule_and_tells_nobody_outside"
+  ],
+  "remaining": ""
+ },
+ "T6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Knowledge backend/app/Domain/Workforce/Academy backend/tests/Feature/Workforce/Knowledge/RecallTest.php backend/tests/Feature/Workforce/Talk/InTheOneConversationTest.php backend/tests/Feature/Workforce/Knowledge/KeeperTest.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php tools/v6/clusters/06.json",
+  "tests": [
+   "five_kinds_of_memory_stand_side_by_side_and_only_what_is_public_and_ones_own_wishes_go_into_another_company",
+   "one_persona_in_two_offices_tells_each_of_its_own_and_a_company_that_is_lost_takes_its_turns_with_it",
+   "whoever_lost_the_company_or_the_center_is_told_nothing_from_that_moment",
+   "hostile_words_stay_words_and_are_approved_only_by_somebody_who_read_them",
+   "the_record_comes_before_the_memory_the_reviewed_before_the_concluded_and_the_new_before_the_old",
+   "the_right_answer_passes_each_exercise_and_no_answer_with_one_point_wrong_does",
+   "what_an_office_taught_goes_into_no_file_and_to_nobody_who_could_train_with_it"
+  ],
+  "remaining": "No real model was asked, and no expert has looked at the expected answers."
+ },
+ "T7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality backend/app/Domain/Workforce/Rhythm/Triggers.php backend/tests/Support/JudgesEmployees.php backend/tests/Feature/Ai/WhatAModelMaySayOfTheLawTest.php backend/tests/Feature/Workforce/Quality/AuditingTest.php backend/tests/Feature/Workforce/Quality/IndependenceTest.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/tests/Feature/Workforce/Rhythm/TriggersTest.php tools/v6/clusters/07.json",
+  "tests": [
+   "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand",
+   "an_analysis_that_rests_on_an_approved_version_is_kept_as_a_draft_with_the_application_s_own_citations",
+   "two_results_that_contradict_are_laid_side_by_side_and_the_disagreement_is_kept",
+   "no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it",
+   "a_false_alert_counts_by_the_first_look_and_what_was_asked_for_is_no_alert",
+   "an_alert_that_was_called_false_while_it_waited_begins_no_work_and_one_that_comes_back_does",
+   "what_a_model_says_of_its_own_accuracy_counts_for_nothing"
+  ],
+  "remaining": "No real model was asked, no expert has looked at the expected answers, and work already begun when its alert is called false goes on until a person ends it."
+ },
+ "T8": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Ai/Budget/BudgetKeeper.php backend/app/Models/AiSpend.php backend/app/Domain/Workforce/Recovery backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php backend/tests/Feature/Workforce/Work/CarriedOutTest.php backend/tests/Feature/Workforce/Recovery/OneAdmissionTest.php backend/tests/Feature/Workforce/Costs/AnIdleOfficeCostsNothingTest.php tools/v6/clusters/08.json",
+  "tests": [
+   "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for",
+   "a_call_whose_worker_died_waiting_for_it_stays_as_an_estimate_beside_the_one_that_was_asked_again",
+   "a_limit_in_another_currency_holds_at_the_rate_of_the_day_and_gives_room_back_as_real_costs_come",
+   "a_provider_somebody_paused_is_asked_nothing_and_charged_nothing_while_the_figures_go_on",
+   "a_worker_that_dies_at_any_step_is_followed_by_one_that_goes_on_behind_it",
+   "an_office_that_asks_for_a_hundred_keeps_none_of_nine_others_from_a_turn",
+   "a_day_of_watching_while_nothing_happens_asks_no_model_and_takes_no_money"
+  ],
+  "remaining": "Provider failures are prepared, no process was killed and no server ran for a day; no real bill was laid beside the ledger."
+ },
+ "T9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff backend/app/Domain/Workforce/Talk backend/tests/Feature/Workforce/Talk/PersonalAssistantTest.php backend/tests/Feature/Workforce/Orders/GivingWorkTest.php backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php backend/tests/Feature/Workforce/Talk/MeetingsTest.php backend/tests/Feature/Workforce/Work/WorkOverTheWireTest.php tools/v6/clusters/09.json",
+  "tests": [
+   "nothing_is_allowed_until_the_person_allows_it_and_no_more_than_they_hold",
+   "nobody_gives_work_to_somebody_who_is_not_at_work_here",
+   "to_lead_an_employee_and_answer_for_it_opens_nothing_the_account_of_that_person_does_not",
+   "what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it",
+   "attendance_is_what_somebody_did_and_never_who_was_invited",
+   "what_was_said_is_kept_of_those_who_agreed_and_of_nobody_else"
+  ],
+  "remaining": "No real recogniser of voice was tried."
+ },
+ "T10": {
+  "state": "tested",
+  "evidence": "backend/tests/Support/FillsEveryOffice.php backend/tests/Feature/Workforce/Isolation/NothingOfOneOfficeInAnotherTest.php backend/tests/Feature/Workforce/Isolation/NoOtherPageTellsOfAnOfficeTest.php backend/tests/Feature/Workforce/Isolation/WhatIsKeptAndRepeatedTest.php backend/tests/Feature/Workforce/Isolation/WhatWaitsInTheQueueOfAnOfficeTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php",
+  "tests": [
+   "what_another_office_has_moves_no_page_of_this_one",
+   "no_other_page_of_the_application_tells_anything_of_an_office_that_is_closed_to_its_reader",
+   "every_page_that_was_open_a_moment_ago_is_closed_with_any_of_the_rights_it_rests_on",
+   "a_notice_that_waits_is_gone_with_any_of_the_rights_and_the_count_with_it",
+   "a_file_is_handed_out_only_while_its_reader_holds_everything_it_was_written_with",
+   "what_happened_since_is_told_by_what_the_reader_may_see_now_whatever_number_was_seen_before",
+   "a_job_over_the_record_of_one_office_touches_no_other",
+   "a_job_and_a_round_of_the_clock_make_nothing_for_somebody_who_lost_the_right_while_it_waited",
+   "taken_away_in_the_middle_the_next_step_is_not_begun_and_nothing_is_handed_over",
+   "every_skill_answers_in_every_office_and_none_of_them_acts_outside_or_tells_of_a_stranger"
+  ],
+  "remaining": ""
  },
  "T15": {
   "state": "tested",

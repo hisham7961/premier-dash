@@ -16,7 +16,8 @@ import 'states.dart';
 import 'who.dart';
 
 /// A moment, kept in one piece inside a sentence: by the clock of the place where the server wrote beside it what
-/// that clock shows ([there], `2026-12-26T01:30`), for this app knows no time zones, and else by that of the business.
+/// that clock shows ([there], `2026-12-26T01:30`), for this app knows no time zones, and else by
+/// that of the office in view (`OfficeTime`).
 String momentOf(BuildContext context, Object? at, [Object? there]) => isolated(switch (there) {
   final String wall when wall.isNotEmpty => formatsOf(context).dateTimeThere('$wall:00Z'),
   _ => formatsOf(context).dateTime(at as String?),

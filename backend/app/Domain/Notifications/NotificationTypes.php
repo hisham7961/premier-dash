@@ -800,6 +800,12 @@ final class NotificationTypes
         ));
     }
 
+    /** Those that tell of one office of the workforce, and name it. @return list<string> */
+    public static function ofOffices(): array
+    {
+        return array_keys(array_filter(self::catalogue(), static fn (array $meta): bool => $meta['permission'] === Permissions::WORKFORCE_VIEW));
+    }
+
     public static function permissionFor(string $type): ?string
     {
         return self::catalogue()[$type]['permission'] ?? null;

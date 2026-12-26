@@ -124,6 +124,41 @@ final class EverySkillInEveryOfficeTest extends TestCase
     }
 
     #[Test]
+    public function a_table_reads_the_same_in_both_languages_whichever_the_work_was_asked_in(): void
+    {
+        $this->aMonthOfBooks();
+        $books = $this->mirror('ours');
+        $books->invoice('S/2', '2026-05-07', ['untaxed' => '100.000', 'tax' => '5.000', 'tax_odoo_id' => $books->tax('Five', null)]);
+        Http::fake();
+        Bus::fake();
+        [$tables, $inBoth] = [0, 0];
+
+        foreach (app(SkillLibrary::class)->all() as $key => $skill) {
+            if ($skill->piece !== null || $skill->definition()->effect !== 'none') {
+                continue;
+            }
+
+            $told = [];
+            foreach (['en', 'ar'] as $language) {
+                app()->setLocale($language);
+                $told[$language] = array_map(static fn (array $one): array => array_diff_key($one, ['language' => 0]), $this->use($this->oursOffice, $key, self::somethingFor($key))->tables);
+            }
+
+            self::assertSame($told['en'], $told['ar'], $key);
+            foreach ($told['en'] as $table) {
+                $tables++;
+                foreach ($table['columns'] as $column) {
+                    self::assertMatchesRegularExpression('/\p{Arabic}|^[A-Z0-9]/u', $column['label']['ar'], $key);
+                }
+                $inBoth += count(array_filter(array_merge(...$table['rows']), static fn (mixed $cell): bool => is_array($cell) && array_keys($cell) === ['en', 'ar']));
+            }
+        }
+
+        self::assertGreaterThan(5, $tables);
+        self::assertGreaterThan(5, $inBoth);
+    }
+
+    #[Test]
     public function what_nobody_looked_at_yet_is_nothing_found_and_says_why(): void
     {
         foreach (['website_review', 'reputation'] as $skill) {

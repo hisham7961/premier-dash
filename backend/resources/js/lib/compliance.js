@@ -5,10 +5,9 @@
  * languages. Nothing here knows the name of a module or of a field, so a register added on the
  * server is drawn without a change to this client.
  */
-import { formatDate, formatDateRange, formatDateTime, formatList, formatNumber, toApiDate } from './format.js';
+import { clockInView, formatDate, formatDateRange, formatDateTime, formatList, formatNumber, toApiDate } from './format.js';
 import { plainNumber } from './formFields.js';
 
-const ZONE = globalThis.__PREMIER__?.timezone ?? 'Asia/Kuwait';
 
 /** A `label` and `label_ar` pair in the reader's language, or the other one where only it exists. */
 export function said(row, locale, key = 'label') {
@@ -136,7 +135,7 @@ function offsetAt(instant, zone) {
 }
 
 /** What a person typed as a date and a time, with the zone the page shows every other time in. */
-export function momentFrom(typed, zone = ZONE) {
+export function momentFrom(typed, zone = clockInView()) {
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(typed ?? '')) return null;
 
     // Asked twice, because the offset of a zone depends on the moment being worked out.
@@ -145,7 +144,7 @@ export function momentFrom(typed, zone = ZONE) {
     return `${typed}:00${offsetAt(guess, zone)}`;
 }
 
-export function momentToType(value, zone = ZONE) {
+export function momentToType(value, zone = clockInView()) {
     if (!value) return '';
 
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {

@@ -21,7 +21,7 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 **To go on**
 
 1. `python3 tools/v6/matrix.py --count` and `--list <piece> --open` say what is missing. The tracker says which piece is where.
-2. A machine for it: PHP 8.3, PostgreSQL 16, Redis, Node 22, Flutter 3.50; `README.md` says how it is set up. The lead's scripts expect their work in `/tmp/premier-v4` and make one work tree and one database for each piece (`tools/v4/lead/mkwt.sh NAME`).
+2. A machine for it: PHP 8.3, PostgreSQL 16, Redis, Node 22, Flutter 3.50; `README.md` says how it is set up. The lead's scripts expect their work in a folder premier-v4 under /tmp and make one work tree and one database for each piece (`tools/v4/lead/mkwt.sh NAME`).
 3. Not more than eight engineers at a time, short briefs, little printed: token use was the owner's one complaint.
 4. Whatever is finished is joined, checked and pushed at once (`tools/v4/lead/ship.sh`), and the tracker and this page say so.
 

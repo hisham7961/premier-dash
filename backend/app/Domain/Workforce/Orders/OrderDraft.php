@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Orders;
 
 use App\Domain\Legal\Work\Assignee;
+use App\Domain\Support\Redactor;
 use App\Models\Task;
 use App\Models\WorkforceOrder;
 
@@ -73,6 +74,17 @@ final readonly class OrderDraft
         public bool $begins = true,
         public ?int $meeting = null,
     ) {}
+
+    /** The same without a password or a key somebody typed into it: it would stand in every copy, paper and run of the work. */
+    public function withoutSecrets(): self
+    {
+        $words = static fn (?string $one): ?string => $one === null ? null : Redactor::string($one);
+
+        return new self(...[...get_object_vars($this),
+            'title' => (string) $words($this->title), 'purpose' => (string) $words($this->purpose), 'detail' => $words($this->detail), 'expectedOutcome' => $words($this->expectedOutcome),
+            'input' => Redactor::array($this->input), 'expects' => Redactor::array($this->expects),
+        ]);
+    }
 
     /** What the work rests on, so that a change of it is seen. */
     public static function digest(string $purpose, array $input, array $expects, array $sources): string

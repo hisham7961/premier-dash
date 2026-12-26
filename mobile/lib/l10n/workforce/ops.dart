@@ -294,6 +294,7 @@ const Map<String, String> opsEn = {
   'workforce.ops.form.doing.day_end': 'A summary of the day for me, in the notices',
   'workforce.ops.form.who': 'AI employee',
   'workforce.ops.form.nobodyYet': 'Nobody at work here can be given a schedule.',
+  'workforce.ops.form.notToGive': 'Work that comes again is given in your name, and you may not give work in this office. The summary of the day you can set.',
   'workforce.ops.form.what': 'Kind of work',
   'workforce.ops.form.whatHint':
       'What the employee has the skills for. Leave it empty to say it in your own words.',
@@ -810,6 +811,7 @@ const Map<String, String> opsAr = {
   'workforce.ops.form.doing.day_end': 'خلاصة اليوم لي ضمن الإشعارات',
   'workforce.ops.form.who': 'الموظف الذكي',
   'workforce.ops.form.nobodyYet': 'لا يوجد على رأس العمل هنا من يمكن أن يُسند إليه موعد دوري.',
+  'workforce.ops.form.notToGive': 'العمل الذي يتكرر يُسند باسمك، ولا تملك صلاحية إسناد العمل في هذا المكتب. ويمكنك ضبط خلاصة اليوم.',
   'workforce.ops.form.what': 'نوع العمل',
   'workforce.ops.form.whatHint': 'ما لدى الموظف مهاراته. اتركه فارغاً لتصفه بكلماتك.',
   'workforce.ops.form.question': 'بكلماتك',

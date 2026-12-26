@@ -163,6 +163,8 @@ return [
             'supplier' => 'A supplier on record',
             'legal_rule_version' => 'A version of a law',
             'legal_document' => 'A document of the company',
+            'strategy_presence' => 'What was seen on the web',
+            'strategy_channel' => 'A public channel of the company',
         ],
         'unknown' => [
             'check_entries_balance' => 'Whether the entries balance was not checked',
@@ -182,9 +184,11 @@ return [
             'unclassified_expenses' => 'Expenses of no known kind',
             'money_is_named' => 'An amount without its currency',
             'revenue_shift' => 'Sales changed noticeably',
+            'told' => 'Something that was noticed',
         ],
         'called' => [
             'cases' => 'Cases asked',
+            'presence_sites' => 'Own websites that were read',
             'fit' => 'Good enough',
             'expense_entry_count' => 'Number of expenses',
             'expense_to_revenue' => 'Expenses in percent of sales',
@@ -205,6 +209,7 @@ return [
             'found' => 'Whether it was found',
         ],
         'row' => [
+            'Practice Soap' => 'Practice Soap',
             'Practice Model' => 'Practice Model',
             'Net invoiced sales' => 'Net invoiced sales',
             'Credit notes issued' => 'Credit notes issued',

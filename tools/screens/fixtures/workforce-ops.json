@@ -810,6 +810,12 @@
       "key": "went_wrong",
       "en": "It went wrong three times.",
       "ar": "تعذر إنجازه ثلاث مرات."
+     },
+     "since": {
+      "at": "2026-12-22T09:00:00+00:00",
+      "stage": "running",
+      "en": "Taken up again by Sara.",
+      "ar": "أعادت سارة العمل عليه."
      }
     }
    ],
@@ -2564,7 +2570,7 @@
    ]
   }
  },
- "/workforce/offices/21/whom": {
+ "/workforce/offices/21/schedules/whom": {
   "data": [
    {
     "id": "d12",
@@ -2579,43 +2585,7 @@
      "cast": "w01"
     },
     "state": "active",
-    "to": "/workforce/employees/12?office=21",
-    "held": null
-   },
-   {
-    "id": "d14",
-    "being": "ai",
-    "name": "Omar",
-    "name_ar": "عمر",
-    "title": "Market Researcher",
-    "title_ar": "باحث أسواق",
-    "department": "Marketing",
-    "department_ar": "التسويق",
-    "look": {
-     "cast": "m02"
-    },
-    "state": "active",
-    "to": "/workforce/employees/14?office=21",
-    "held": {
-     "text": "Paused",
-     "text_ar": "موقوف"
-    }
-   },
-   {
-    "id": "u6",
-    "being": "human",
-    "name": "Huda Nasser",
-    "name_ar": null,
-    "title": null,
-    "title_ar": null,
-    "department": null,
-    "department_ar": null,
-    "look": {
-     "cast": null
-    },
-    "state": null,
-    "to": "/workforce/people/6",
-    "held": null
+    "to": "/workforce/employees/12?office=21"
    }
   ],
   "meta": {

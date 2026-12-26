@@ -556,6 +556,47 @@ void main() {
     expect(screen.says('Daily brief, 20 December 2026'), isTrue);
   });
 
+  testWidgets('nothing is asked about a brief that is being written while the app is away', (
+    tester,
+  ) async {
+    var looks = 0;
+    final screen = await _open(
+      tester,
+      'strategy.briefings',
+      answers: {
+        'POST $_at/briefs': {
+          'data': {'kind': 'weekly', 'slot': 'w'},
+        },
+        '$_at/briefs': (Asked asked) {
+          if (asked.query['slot'] == null) return centerAnswer('office-briefs');
+          looks += 1;
+
+          return {
+            'data': <Json>[],
+            'meta': {'asked': looks > 1 ? 'failed' : 'waiting'},
+          };
+        },
+      },
+    );
+    await screen.tap('Have one written');
+    await _choose(screen, 'Which one', 'Weekly');
+    await screen.tap('Have it written');
+    expect(looks, 1);
+
+    const away = [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused];
+    away.forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pump(const Duration(seconds: 30));
+    expect(looks, 1);
+
+    [
+      ...away.reversed.skip(1),
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pump(const Duration(seconds: 3));
+    await screen.settle();
+    expect(looks, 2);
+  });
+
   testWidgets('a brief that could not be written is told as that', (tester) async {
     final screen = await _open(
       tester,

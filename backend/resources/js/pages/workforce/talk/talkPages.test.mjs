@@ -225,6 +225,30 @@ test('the talk is the one conversation about this employee, and what it offers b
     no.close();
 });
 
+test('where one speaks with an employee it is said what is heard, and that nothing is spoken aloud because there is no voice', async () => {
+    const typed = [/Nothing is recorded here\. What you write is all that is read/, /The platform makes no voice, so nothing is spoken aloud/];
+    const [talk, meeting70] = [await open('/workforce/assistant'), await open('/workforce/meetings/70')];
+    says(talk, ...typed);
+    says(meeting70, ...typed);
+    talk.close();
+    meeting70.close();
+
+    // Where a question can be dictated and the device reads out, both are said, and whose voice it is.
+    const recorder = class { static isTypeSupported() { return true; } };
+    const page = await open('/workforce/assistant', { '/ai/capabilities': { data: { voice: { input: true, max_seconds: 60 } } } }, { locale: 'ar' });
+    Object.assign(window, { MediaRecorder: recorder, speechSynthesis: { getVoices: () => [], cancel() {} }, SpeechSynthesisUtterance: class {} });
+    Object.defineProperty(window.navigator, 'mediaDevices', { value: { getUserMedia() {} }, configurable: true });
+    try {
+        await page.go('/workforce/meetings');
+        await page.go('/workforce/assistant');
+        says(page, /ما تمليه يُسجَّل حتى تتوقف، ثم يتحول إلى كلمات يمكنك تصحيحها، ولا يُحفظ التسجيل/, /«اقرأ بصوت مسموع» هي صوت جهازك/);
+    } finally {
+        for (const key of ['MediaRecorder', 'speechSynthesis', 'SpeechSynthesisUtterance']) delete window[key];
+        delete window.navigator.mediaDevices;
+        page.close();
+    }
+});
+
 test('whoever may not use the assistant is told so in place of the box to write in', async () => {
     const page = await open('/workforce/assistant', { '/employees/40/talk': talk() }, { permissions: ['workforce.view', 'workforce.use_ai'] });
     says(page, /You do not have the permission to use the assistant/);

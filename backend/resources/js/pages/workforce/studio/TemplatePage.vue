@@ -20,6 +20,7 @@ import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStudioWords } from '../../../composables/useStudioWords.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
+import { useWhatWasRead } from '../../../composables/useWhatWasRead.js';
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.studio.templates.${key}`, values);
@@ -43,13 +44,14 @@ async function send({ terms }) {
     }
 }
 const dialog = useDialog(() => record.load());
-const rename = () => dialog.ask({
+const read = useWhatWasRead(() => told.value?.lock_version, () => record.load());
+const rename = () => dialog.ask(read.asked({
     title: word('rename'), action: t('app.save'), said: word('isSaved'),
     fields: [{ key: 'title', type: 'both', label: word('title'), required: 'either' }, { key: 'about', type: 'bothLong', label: word('about') }],
     held: { title: told.value.title, title_ar: told.value.title_ar, about: told.value.about, about_ar: told.value.about_ar },
-    send: ({ title, title_ar, about, about_ar }) => api.put(`/studio/templates/${id}`, { lock_version: told.value.lock_version, title_en: title ?? null, title_ar: title_ar ?? null, about_en: about ?? null, about_ar: about_ar ?? null }),
-});
-const turn = (act) => dialog.ask({ title: word(`${act}.title`, { name: own(told.value, 'title') }), body: word(`${act}.body`), action: word(`${act}.act`), said: word(`${act}.done`), danger: act === 'close', send: () => api.post(`/studio/templates/${id}/${act}`, { lock_version: told.value.lock_version }) });
+    send: ({ title, title_ar, about, about_ar }) => read.send((seen) => api.put(`/studio/templates/${id}`, { lock_version: seen, title_en: title ?? null, title_ar: title_ar ?? null, about_en: about ?? null, about_ar: about_ar ?? null })),
+}));
+const turn = (act) => dialog.ask(read.asked({ title: word(`${act}.title`, { name: own(told.value, 'title') }), body: word(`${act}.body`), action: word(`${act}.act`), said: word(`${act}.done`), danger: act === 'close', send: () => read.send((seen) => api.post(`/studio/templates/${id}/${act}`, { lock_version: seen })) }));
 </script>
 
 <template>
