@@ -8,6 +8,7 @@ use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Reading\Table;
 use App\Domain\Connect\Way\Signers\Hmac;
+use App\Domain\Connect\Way\Signing;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -57,13 +58,15 @@ final class ManifestCheck
      *
      * @var array<string, array<string, string>>
      */
-    public const EXCHANGES = [];
+    public const EXCHANGES = [
+        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/docs/api-reference/authentication/auth-service-api-login'],
+    ];
 
     /** What may stand in an exchange, as letters alone: who asks, with which right, for which. */
     private const EXCHANGED = [
         'granttype', 'responsetype', 'scope', 'scopes', 'resource', 'audience', 'code', 'authcode', 'codeverifier', 'redirecturi', 'assertion', 'clientassertion', 'clientassertiontype',
         'clientid', 'clientsecret', 'clientkey', 'appid', 'appkey', 'appsecret', 'apikey', 'apisecret', 'key', 'secret', 'token', 'accesstoken', 'refreshtoken', 'fbexchangetoken',
-        'username', 'password', 'account', 'accountid', 'merchantid', 'tenant', 'tenantid',
+        'username', 'password', 'account', 'accountid', 'merchantid', 'tenant', 'tenantid', 'defaultprojectcode',
     ];
 
     /** Names under which a question says what is to be done. */
@@ -335,7 +338,10 @@ final class ManifestCheck
             $this->no('auth.name', 'missing');
         }
 
-        if (isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
+        // Cookies go back as cookies, and nothing else does.
+        $isSession = ($told['gives']['token'] ?? null) === Signing::COOKIES;
+
+        if ($isSession ? ($told['as'] ?? null) !== ['name' => 'Cookie', 'before' => ''] : isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
             $this->no('auth.as.name', 'header_unfit');
         }
 

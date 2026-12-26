@@ -6,6 +6,7 @@ namespace App\Providers\Enterprise;
 
 use App\Domain\Connect\Adapters\AmazonSeller;
 use App\Domain\Connect\Adapters\Known;
+use App\Domain\Connect\Adapters\NoonOrder;
 use App\Domain\Connect\Adapters\OneOfEach;
 use App\Domain\Connect\Adapters\WooCommerceOrder;
 use Illuminate\Support\ServiceProvider;
@@ -19,5 +20,6 @@ final class ShopsProvider extends ServiceProvider
         $this->app->bind(Known::SHAPE.'shopify_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
         $this->app->bind(Known::SHAPE.'woocommerce_order', WooCommerceOrder::class);
         $this->app->bind(Known::SHAPE.'amazon_seller', AmazonSeller::class);
+        $this->app->bind(Known::SHAPE.'noon_order', NoonOrder::class);
     }
 }

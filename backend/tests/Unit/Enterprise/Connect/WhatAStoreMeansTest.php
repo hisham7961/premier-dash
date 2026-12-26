@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Enterprise\Connect;
 
 use App\Domain\Connect\Adapters\AmazonSeller;
+use App\Domain\Connect\Adapters\NoonOrder;
 use App\Domain\Connect\Adapters\WooCommerceOrder;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -58,5 +59,23 @@ final class WhatAStoreMeansTest extends TestCase
         self::assertSame([], (new AmazonSeller)->shape('orders', $order('PENDING')));
         self::assertSame(['amount' => '0', 'currencyCode' => 'SAR'], (new AmazonSeller)->shape('orders', $order('CANCELLED'))[0]['proceeds']['grandTotal']);
         self::assertArrayNotHasKey('proceeds', (new AmazonSeller)->shape('orders', $order('SHIPPED'))[0], 'it is told as missing and not taken for nothing');
+    }
+
+    #[Test]
+    public function an_order_at_noon_is_where_its_pieces_are(): void
+    {
+        $piece = static fn (string $price, string $at = 'SHIPPED', string $end = 'UNSPECIFIED', string $is = 'CONFIRMED'): array => ['mp_status' => "MP_ITEM_STATUS_{$is}", 'integration_status' => "INTEGRATION_ITEM_STATUS_{$at}", 'delivery_status' => "DELIVERY_STATUS_{$end}", 'delivered_invoice_price' => $price];
+        $told = static function (array ...$pieces): array {
+            $order = (new NoonOrder)->shape('orders', ['items' => $pieces])[0];
+
+            return [$order['@state'], $order['@total']];
+        };
+
+        self::assertSame(['shipped', '9.5'], $told($piece('4.5'), $piece('5')));
+        self::assertSame(['processing', '9.5'], $told($piece('4.5'), $piece('5', 'ACKNOWLEDGED')));
+        self::assertSame(['delivered', '4.5'], $told($piece('4.5', end: 'DELIVERED'), $piece('5', is: 'CANCELLED')));
+        self::assertSame(['cancelled', '0'], $told($piece('4.5', 'OUT_OF_STOCK')));
+        self::assertSame(['failed', '4.5'], $told($piece('4.5', end: 'UNDELIVERED')));
+        self::assertSame([null, null], $told(), 'an order without a piece in it says nothing');
     }
 }
