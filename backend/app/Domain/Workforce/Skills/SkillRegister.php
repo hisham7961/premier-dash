@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Skills;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\User;
 use App\Models\WorkforceSkill;
 use Illuminate\Database\Eloquent\Collection;
@@ -27,6 +29,9 @@ final class SkillRegister
     public const CHANGED = 'changed_since_review';
 
     public const DID_NOT_PASS = 'did_not_pass';
+
+    /** Why somebody who governs some of the offices decides nothing about a skill of all of them. */
+    public const OF_EVERY_OFFICE = 'it_is_used_in_every_office';
 
     public function __construct(private readonly SkillCatalogue $catalogue, private readonly ContractCheck $check, private readonly AuditLogger $audit) {}
 
@@ -72,6 +77,10 @@ final class SkillRegister
      */
     public function review(array $versions, string $note, User $by, ?array $seen = null): array
     {
+        if (! self::isDecidedBy($by)) {
+            return [self::OF_EVERY_OFFICE];
+        }
+
         $skills = array_map(fn (string $key): ?Skill => $this->catalogue->get($key), array_combine(array_keys($versions), array_keys($versions)));
         $problems = [];
 
@@ -163,9 +172,15 @@ final class SkillRegister
     /**
      * Takes a skill out of use in every office at once, with a reason. The next use of it is refused. It comes on again
      * by a review.
+     *
+     * @return list<string> what stands in the way
      */
-    public function turnOff(Skill $skill, string $because, User $by): void
+    public function turnOff(Skill $skill, string $because, User $by): array
     {
+        if (! self::isDecidedBy($by)) {
+            return [self::OF_EVERY_OFFICE];
+        }
+
         $is = $skill->definition();
         DB::transaction(function () use ($skill, $is, $because, $by): void {
             $row = $this->locked($skill);
@@ -173,6 +188,18 @@ final class SkillRegister
             $row->forceFill(['is_on' => false, 'off_because' => $because])->save();
             $this->audit->log('workforce.skill.turned_off', $row, ['is_on' => ['from' => $wasOn, 'to' => false]], ['skill' => $is->key, 'version' => $is->version], $by);
         });
+
+        return [];
+    }
+
+    /**
+     * Who decides about a skill, which is on or off for every company at once: whoever governs, and administers the
+     * center or governs every office there is. It is what a stop of every office asks.
+     */
+    public static function isDecidedBy(User $person): bool
+    {
+        return $person->hasPermission(Permissions::WORKFORCE_GOVERN)
+            && ($person->hasPermission(Permissions::WORKFORCE_ADMINISTER) || OfficesInReach::holdsInEveryOffice($person, [Permissions::WORKFORCE_GOVERN]));
     }
 
     /** What makes it do what it does, in a few letters. */
