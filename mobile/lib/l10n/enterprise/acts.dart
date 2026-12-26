@@ -26,7 +26,8 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.account.secret_taken_back': 'Right to read an account taken back',
   'admin.audit.actions.enterprise.account.looked_into': 'Account of a provider looked into',
   'admin.audit.actions.enterprise.account.right_ended': 'Right to read an account ended',
-  'admin.audit.actions.enterprise.account.right_too_wide': 'Account stopped, its right could change things',
+  'admin.audit.actions.enterprise.account.right_too_wide':
+      'Account stopped, its right could change things',
   'admin.audit.actions.enterprise.source.given': 'Source given to a company',
   'admin.audit.actions.enterprise.source.given_back': 'Source taken back from a company',
   'admin.audit.actions.enterprise.host.asked': 'Server of our own named',
@@ -36,7 +37,8 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.center.turned_on': 'Connectivity center turned on',
   'admin.audit.actions.enterprise.center.turned_off': 'Connectivity center turned off',
   'admin.audit.actions.enterprise.company.turned_on': 'Connectivity center turned on for a company',
-  'admin.audit.actions.enterprise.company.turned_off': 'Connectivity center turned off for a company',
+  'admin.audit.actions.enterprise.company.turned_off':
+      'Connectivity center turned off for a company',
 };
 
 const Map<String, String> actsAr = {
@@ -72,5 +74,6 @@ const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.center.turned_on': 'شُغّل مركز التكاملات والذكاء التشغيلي',
   'admin.audit.actions.enterprise.center.turned_off': 'أُوقف مركز التكاملات والذكاء التشغيلي',
   'admin.audit.actions.enterprise.company.turned_on': 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
-  'admin.audit.actions.enterprise.company.turned_off': 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
+  'admin.audit.actions.enterprise.company.turned_off':
+      'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
 };

@@ -7,7 +7,8 @@ const Map<String, String> linksEn = {
   'enterprise.links.pages.thing': 'What it is made of',
   'enterprise.links.subtitle': 'Records of different systems that may be one product, customer, order or supplier. A figure over all channels is only as good as the answers here.',
   'enterprise.links.look': 'Look again now',
-  'enterprise.links.looking': 'The rules are looking. What they find appears here in a few minutes.',
+  'enterprise.links.looking':
+      'The rules are looking. What they find appears here in a few minutes.',
   'enterprise.links.lookFailed': 'The rules could not be started. Try again in a minute.',
   'enterprise.links.kind': 'What',
   'enterprise.links.everyKind': 'Everything',
@@ -39,9 +40,11 @@ const Map<String, String> linksEn = {
   'enterprise.links.noTitle': 'They are two',
   'enterprise.links.noMeans': 'They stay apart and are not asked about again, unless one of them starts to say something else of itself.',
   'enterprise.links.anotherTitle': 'It is another one',
-  'enterprise.links.anotherMeans': 'The first two stay apart, and the record is linked to the one you choose.',
+  'enterprise.links.anotherMeans':
+      'The first two stay apart, and the record is linked to the one you choose.',
   'enterprise.links.splitTitle': 'These parts do not belong to it',
-  'enterprise.links.splitMeans': 'They become a record of their own. The rules never bring the two together again.',
+  'enterprise.links.splitMeans':
+      'They become a record of their own. The rules never bring the two together again.',
   'enterprise.links.split': 'Take them out',
   'enterprise.links.joinTitle': 'Make two into one',
   'enterprise.links.joinMeans': 'Everything known of the other one is counted with this one from now on. You can take it back.',
@@ -72,7 +75,8 @@ const Map<String, String> linksEn = {
   'enterprise.links.moves.rowsOne': 'in 1 row',
   'enterprise.links.moves.rows': 'in {n} rows',
   'enterprise.links.moves.nothing': 'No money and no figure rests on it yet.',
-  'enterprise.links.mayNotDecide': 'One side is not shown to you, so somebody who sees both has to decide.',
+  'enterprise.links.mayNotDecide':
+      'One side is not shown to you, so somebody who sees both has to decide.',
   'enterprise.links.madeOf': 'What this one is made of',
   'enterprise.links.otherMadeOf': 'What the other one is made of',
   'enterprise.links.parts': 'Records that belong to it',
@@ -83,7 +87,8 @@ const Map<String, String> linksEn = {
   'enterprise.links.fromAllSides': 'See it from all sides',
   'enterprise.links.stillAsked': 'Still open',
   'enterprise.links.decisions': 'Decisions',
-  'enterprise.links.noDecisions': 'Nobody has decided anything about it, and no rule has joined it with another.',
+  'enterprise.links.noDecisions':
+      'Nobody has decided anything about it, and no rule has joined it with another.',
   'enterprise.links.byRule': 'A rule',
   'enterprise.links.joinedInto': 'This one became part of another.',
   'enterprise.links.openThat': 'Open that one',
@@ -103,13 +108,16 @@ const Map<String, String> linksAr = {
   'enterprise.links.anySureness': 'أي درجة',
   'enterprise.links.currency': 'العملة',
   'enterprise.links.anyCurrency': 'أي عملة',
-  'enterprise.links.none': 'لا يوجد سؤال مفتوح. ما هو مؤكد يُربط تلقائياً، وتظهر الأسئلة الجديدة هنا كل ساعة.',
+  'enterprise.links.none':
+      'لا يوجد سؤال مفتوح. ما هو مؤكد يُربط تلقائياً، وتظهر الأسئلة الجديدة هنا كل ساعة.',
   'enterprise.links.noneFits': 'لا يوجد سؤال مفتوح يناسب هذا الاختيار.',
   'enterprise.links.showAll': 'اعرض الكل',
-  'enterprise.links.order': 'الأسئلة التي ترتبط بأكبر المبالغ تأتي أولاً. كل مبلغ بعملته من دون تحويل.',
+  'enterprise.links.order':
+      'الأسئلة التي ترتبط بأكبر المبالغ تأتي أولاً. كل مبلغ بعملته من دون تحويل.',
   'enterprise.links.isItOne': 'هل {one} هو نفسه {other}؟',
   'enterprise.links.choose': 'اختر: {what}',
-  'enterprise.links.doesNotFit': 'يستند إلى قاعدة أخرى أو دليل آخر، أو يوجد ما يعارضه. أجب عنه وحده.',
+  'enterprise.links.doesNotFit':
+      'يستند إلى قاعدة أخرى أو دليل آخر، أو يوجد ما يعارضه. أجب عنه وحده.',
   'enterprise.links.chosenOne': 'اختير سؤال واحد',
   'enterprise.links.chosenTwo': 'اختير سؤالان',
   'enterprise.links.chosenFew': 'اختيرت {n} أسئلة',
@@ -134,7 +142,8 @@ const Map<String, String> linksAr = {
   'enterprise.links.yesTitle': 'هما واحد',
   'enterprise.links.yesMeans': 'يُحسب كل ما يُعرف عنهما معاً من الآن. لا يتغيّر شيء في أودو ولا في أي نظام آخر، ويمكنك التراجع.',
   'enterprise.links.noTitle': 'هما اثنان',
-  'enterprise.links.noMeans': 'يبقيان منفصلين ولا يُسأل عنهما مرة أخرى، إلا إذا تغيّر ما يقوله أحدهما عن نفسه.',
+  'enterprise.links.noMeans':
+      'يبقيان منفصلين ولا يُسأل عنهما مرة أخرى، إلا إذا تغيّر ما يقوله أحدهما عن نفسه.',
   'enterprise.links.anotherTitle': 'بل هو شيء آخر',
   'enterprise.links.anotherMeans': 'يبقى الاثنان منفصلين، ويُربط السجل بما تختاره.',
   'enterprise.links.splitTitle': 'هذه الأجزاء لا تنتمي إليه',
