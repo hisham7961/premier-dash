@@ -51,20 +51,37 @@ trait Defines
      * @param  string  $what  a key of `enterprise_metrics.untold`: what was not told
      * @param  string  $untold  SQL: how many of the rows it counts do not say
      * @param  string  $of  SQL: how many rows it counts
+     * @param  array<string, string>  $besides  more that may be missing, by its key of `untold`: SQL as in `$untold`
+     * @param  array<string, string>  $doubts  the same, where the figure stays an estimate though every row is without it
      * @return array{companions: array<string, string>, stateResolver: Closure}
      */
-    private static function unlessUntold(string $what, string $untold, string $of): array
+    private static function unlessUntold(string $what, string $untold, string $of, array $besides = [], array $doubts = []): array
     {
-        return ['companions' => ['untold' => $untold, 'rows' => $of], 'stateResolver' => static function (Metric $figure, array $beside) use ($what): Metric {
-            [$untold, $rows] = [(int) ($beside['untold'] ?? 0), (int) ($beside['rows'] ?? 0)];
+        $companions = ['untold' => $untold, 'rows' => $of];
 
-            if ($untold === 0 || ! $figure->isAvailable()) {
+        foreach ([...$besides, ...$doubts] as $other => $sql) {
+            $companions["untold_{$other}"] = $sql;
+        }
+
+        return ['companions' => $companions, 'stateResolver' => static function (Metric $figure, array $beside) use ($what, $besides, $doubts): Metric {
+            $rows = (int) ($beside['rows'] ?? 0);
+            $missing = [$what => (int) ($beside['untold'] ?? 0)];
+
+            foreach (array_keys([...$besides, ...$doubts]) as $other) {
+                $missing[$other] = (int) ($beside["untold_{$other}"] ?? 0);
+            }
+
+            $missing = array_filter($missing);
+            $isNone = max([0, ...array_diff_key($missing, $doubts)]) >= $rows;
+
+            // Of nothing at all there is nothing to say, unless what is missing is the whole of it.
+            if ($missing === [] || (! $figure->isAvailable() && ! $isNone)) {
                 return $figure;
             }
 
-            $said = static fn (string $locale): string => (string) __('enterprise_metrics.untold.'.$what, ['n' => $untold, 'of' => $rows], $locale);
+            $said = static fn (string $locale): string => implode(' ', array_map(static fn (string $of): string => (string) __('enterprise_metrics.untold.'.$of, ['n' => $missing[$of], 'of' => $rows], $locale), array_keys($missing)));
 
-            return $untold >= $rows ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, $said('en'), $said('ar')) : $figure->doubted($said('en'), $said('ar'), ['untold' => $untold]);
+            return $isNone ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, $said('en'), $said('ar')) : $figure->doubted($said('en'), $said('ar'), ['untold' => max($missing)]);
         }];
     }
 }

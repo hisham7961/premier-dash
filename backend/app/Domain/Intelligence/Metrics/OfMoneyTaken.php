@@ -25,6 +25,15 @@ final class OfMoneyTaken implements MetricsOfAnArea
         $taken = "f.state in ('captured','partly_captured')";
         // Most payment companies name the payout on the payment nowhere and list the payments with the payout instead.
         $isPaidOut = "exists (select 1 from fabric_payout_items i join fabric_payouts p on p.id = i.parent_id where i.legal_entity_id = f.legal_entity_id and i.for_key = f.key and i.connect_source_id = f.connect_source_id and i.for_kind = 'charge' and i.kind = 'charge' and p.state not in ('failed','cancelled'))";
+        // Whoever does not read the payouts, or tells one without what is in it, says of no payment whether it was paid out.
+        $isUnclear = "(exists (select 1 from fabric_payouts p where p.legal_entity_id = f.legal_entity_id and p.connect_source_id = f.connect_source_id and p.on_day >= f.on_day and p.gone_at is null and p.state not in ('failed','cancelled') and (not exists (select 1 from fabric_payout_items i where i.parent_id = p.id) or exists (select 1 from fabric_payout_items i where i.parent_id = p.id and i.kind = 'charge' and i.for_key is null)) and not exists (select 1 from fabric_charges c where c.legal_entity_id = p.legal_entity_id and c.connect_source_id = p.connect_source_id and c.payout_key = p.key))"
+            ." or (exists (select 1 from connect_streams s where s.connect_source_id = f.connect_source_id and s.dataset = 'charges') and not exists (select 1 from connect_streams s where s.connect_source_id = f.connect_source_id and s.dataset = 'payouts' and s.is_on and s.whole_at is not null)))";
+        $isOpen = "{$taken} and f.payout_key is null and not {$isPaidOut}";
+        $isWaiting = "{$isOpen} and not {$isUnclear}";
+        $ofRefunds = "from fabric_refunds r where r.legal_entity_id = f.legal_entity_id and r.connect_source_id = f.connect_source_id and r.gone_at is null and r.state = 'done'";
+        // Where the payment does not say what was given back of it, its refunds do. One that names no payment can be of any before it.
+        $givenBack = "coalesce(f.refunded, (select sum(r.amount) {$ofRefunds} and r.charge_key = f.key and r.currency = f.currency), 0)";
+        $isBackUntold = "f.refunded is null and exists (select 1 {$ofRefunds} and r.charge_key is null and r.on_day >= f.on_day)";
         $count = "count(*) filter (where {$taken})";
         // Taken whole is the whole amount, where only that is told. Taken in part without saying how much is not known.
         $amount = "coalesce(f.captured, case when f.state = 'captured' then f.amount end)";
@@ -61,9 +70,11 @@ final class OfMoneyTaken implements MetricsOfAnArea
                 'ar' => 'ما تحتفظ به شركات الدفع من كل مئة تسحبها.',
             ], $charges, ValueType::PERCENT, ['payment_fees', 'captured'], ['higherIsBetter' => false]),
             self::read('payments_not_settled', ['en' => 'Taken and in no payout yet', 'ar' => 'محصّل لم يدخل في أي تحويل بعد'], [
-                'en' => 'What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told.',
-                'ar' => 'ما سُحب في هذه الأيام ولم يُذكر في أي تحويل من شركة الدفع، بعد ما أُعيد وبعد الرسوم حيث ذُكرت.',
-            ], $charges, ValueType::MONEY, "sum({$amount} - coalesce(f.refunded, 0) - coalesce(f.fee, 0) - coalesce(f.fee_tax, 0)) filter (where {$taken} and f.payout_key is null and not {$isPaidOut})", $noFee + ['higherIsBetter' => false]),
+                'en' => 'What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told. A payment of which nobody says whether it was paid out is not in it.',
+                'ar' => 'ما سُحب في هذه الأيام ولم يُذكر في أي تحويل من شركة الدفع، بعد ما أُعيد وبعد الرسوم حيث ذُكرت. ولا تدخل فيه دفعة لا يذكر أحد هل حُوّلت.',
+            ], $charges, ValueType::MONEY, "sum({$amount} - {$givenBack} - coalesce(f.fee, 0) - coalesce(f.fee_tax, 0)) filter (where {$isWaiting})", self::unlessUntold('fee', "count(*) filter (where {$isWaiting} and f.fee is null)", "count(*) filter (where {$isOpen})", [
+                'settled' => "count(*) filter (where {$isOpen} and {$isUnclear})",
+            ], ['given_back' => "count(*) filter (where {$isWaiting} and {$isBackUntold})"]) + ['higherIsBetter' => false]),
             self::read('payments_refunded', ['en' => 'Given back to customers', 'ar' => 'المعاد إلى العملاء'], [
                 'en' => 'What the payment companies paid back, on the day they did. The payment itself is mostly of an earlier day.',
                 'ar' => 'ما أعادته شركات الدفع إلى العملاء، بيوم الإعادة. أما الدفعة نفسها فغالباً من يوم سابق.',

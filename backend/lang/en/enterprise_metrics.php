@@ -22,6 +22,8 @@ return [
         'cost' => ':n of :of lines carry no cost of the goods.',
         'amount' => ':n of :of do not say an amount.',
         'fee' => ':n of :of payments do not say their fee.',
+        'settled' => 'Of :n of :of payments it is not told whether they were paid out already. They are left out.',
+        'given_back' => 'Of :n of :of payments it is not told whether something was given back.',
         'claim' => ':n of :of claims do not say what the purchase came to.',
         'price' => ':n of :of do not say their price.',
         'free' => ':n of :of do not say what is free to sell.',
