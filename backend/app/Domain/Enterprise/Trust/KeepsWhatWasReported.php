@@ -43,7 +43,7 @@ final readonly class KeepsWhatWasReported
                     FabricToldFigure::query()->updateOrCreate(
                         ['report_export_id' => $made->report->id, 'legal_entity_id' => (int) $company, 'figure' => $figure, 'from_day' => $from, 'to_day' => $to, 'currency' => $currency],
                         [
-                            'figure_version' => Dictionary::versionOf($figure), 'value' => $result->decimal(), 'told' => $result->toKept(),
+                            'figure_version' => Dictionary::versionOf(MetricRegistry::all()[$figure]), 'value' => $result->decimal(), 'told' => $result->toKept(),
                             'spoke' => $this->believed->of((int) $company, $figure, $from, $to), 'seen_to' => $this->believed->seenTo((int) $company, $figure), 'made_at' => $made->report->completed_at ?? now(),
                         ],
                     );

@@ -62,17 +62,19 @@ return new class extends Migration
             $table->unsignedBigInteger('fabric_authority_id');
             $table->unsignedBigInteger('connect_source_id')->nullable();
             // The books of an account in the mirror.
-            $table->foreignId('odoo_connection_id')->nullable()->constrained('odoo_connections')->restrictOnDelete();
+            // The account that is believed, not one these rows are kept in: a voice is either a source or an account.
+            // No key: what was decided once stays told after an account was taken away.
+            $table->unsignedBigInteger('believed_account_id')->nullable();
 
             $table->foreign(['fabric_authority_id', 'legal_entity_id'], 'fabric_authority_voices_whose')->references(['id', 'legal_entity_id'])->on('fabric_authorities')->restrictOnDelete();
             $table->foreign(['connect_source_id', 'legal_entity_id'], 'fabric_authority_voices_of_its_source')->references(['id', 'legal_entity_id'])->on('connect_sources')->restrictOnDelete();
             $table->unique(['fabric_authority_id', 'connect_source_id']);
-            $table->unique(['fabric_authority_id', 'odoo_connection_id']);
+            $table->unique(['fabric_authority_id', 'believed_account_id']);
             $table->index(['connect_source_id', 'legal_entity_id']);
             $table->index('legal_entity_id');
-            $table->index('odoo_connection_id');
+            $table->index('believed_account_id');
         });
-        DB::statement('ALTER TABLE fabric_authority_voices ADD CONSTRAINT fabric_authority_voices_one_origin CHECK ((connect_source_id IS NULL) <> (odoo_connection_id IS NULL))');
+        DB::statement('ALTER TABLE fabric_authority_voices ADD CONSTRAINT fabric_authority_voices_one_origin CHECK ((connect_source_id IS NULL) <> (believed_account_id IS NULL))');
 
         Schema::create('fabric_trust_targets', static function (Blueprint $table): void {
             $table->id();

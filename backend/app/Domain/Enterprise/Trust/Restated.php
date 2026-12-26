@@ -7,6 +7,7 @@ namespace App\Domain\Enterprise\Trust;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Metrics\Dictionary;
 use App\Domain\Fabric\Contracts\Taking;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Models\FabricToldFigure;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,7 @@ final readonly class Restated
             ->where('id', '>', (int) $one->seen_to[$dataset])->whereIn('mode', $modes, not: ! $in)->exists());
 
         $why = array_keys(array_filter([
-            'rule' => $one->figure_version !== Dictionary::versionOf($one->figure),
+            'rule' => $one->figure_version !== Dictionary::versionOf(MetricRegistry::all()[$one->figure]),
             'speaks' => $this->believed->of($company, $one->figure, $from, $to) != (array) $one->spoke,
             'replayed' => $since([Taking::REPLAY], true),
             'late' => $since([Taking::REPLAY], false),

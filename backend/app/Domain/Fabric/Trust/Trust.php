@@ -123,7 +123,7 @@ final readonly class Trust
         $in = static fn (string ...$states): int => count(array_filter($heard, static fn (Covered $one): bool => in_array($one->state, $states, true)));
 
         $limits = array_filter([
-            'conflicts' => $conflicts, 'late' => $late, 'halted' => $in(Covered::HALTED), 'never_read' => $in(Covered::NEVER), 'holes' => $in(Covered::HOLES), 'broke_off' => $in(Covered::PARTIAL), 'refused_rows' => $aside,
+            'conflicts' => $conflicts, 'late' => count(array_filter($came, static fn (Covered $one): bool => $one->state !== Covered::HALTED && ! $isOnTime($one))), 'halted' => $in(Covered::HALTED), 'never_read' => $in(Covered::NEVER), 'holes' => $in(Covered::HOLES), 'broke_off' => $in(Covered::PARTIAL), 'refused_rows' => $aside,
             'field_gone' => $count(FabricDrift::FIELD), 'short_of_the_agreed' => $completeness->isKnown() && ! $completeness->reaches($target?->whole_percent === null ? null : (string) $target->whole_percent) ? 1 : 0,
             'second_hand' => $isSecondHand ? 1 : 0, 'unknown_words' => $count(FabricDrift::WORD, FabricDrift::STATE), 'unusual_days' => $count(FabricDrift::COUNT, FabricDrift::AMOUNT), 'told_twice' => (int) $twice,
             'usual_not_approved' => $fact !== null && $speaks?->isApproved() !== true ? 1 : 0, 'no_agreed_whole' => $completeness->isKnown() ? 0 : 1, 'not_confirmed' => $consistency->isKnown() ? $consistency->whole - $consistency->part : 1,
@@ -161,7 +161,7 @@ final readonly class Trust
             $zone = (string) ($whose[$one->source]->zone ?? 'UTC');
             $first = CarbonImmutable::parse($since->toDateString(), $zone)->startOfDay();
             $end = CarbonImmutable::now($zone)->startOfDay();
-            $days = max(0, (int) round($first->diffInDays($end)));
+            $days = max(0, (int) CarbonImmutable::parse($since->toDateString(), 'UTC')->diffInDays(CarbonImmutable::parse($end->toDateString(), 'UTC')));
             $whole += $days;
 
             for ($at = 0; $at < $days; $at++) {

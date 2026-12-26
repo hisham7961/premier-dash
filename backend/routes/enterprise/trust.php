@@ -28,6 +28,6 @@ return [
         });
     },
     'views' => static function (): void {
-        Route::get('figures/{figure}/trace', [FigureOriginController::class, 'show'])->where('figure', '[a-z0-9_]+')->name('figures.trace');
+        Route::get('figures/{figure}/trace', [FigureOriginController::class, 'show'])->where('figure', '[a-z0-9_]+')->middleware(['permission:'.Permissions::ENTERPRISE_VIEW_TRUST, 'throttle:analytics'])->name('figures.trace');
     },
 ];

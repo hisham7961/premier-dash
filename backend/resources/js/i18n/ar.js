@@ -16106,6 +16106,10 @@ export default {
                         cleared: 'حذف بيانات مصادر انتهت مدتها',
                         person_forgotten: 'محو أثر شخص من بيانات المصادر',
                     },
+                    authority: { proposed: 'طُلب تغيير المصدر المعتمد', approved: 'اعتُمد تغيير المصدر المعتمد', refused: 'رُفض تغيير المصدر المعتمد', withdrawn: 'سُحب طلب تغيير المصدر المعتمد' },
+                    trust_target: { proposed: 'طُلب تحديد المتوقع من البيانات', approved: 'اعتُمد المتوقع من البيانات', refused: 'رُفض المتوقع من البيانات', withdrawn: 'سُحب طلب تحديد المتوقع من البيانات' },
+                    conflict: { decided: 'حُسم تناقض بين سجلات' },
+                    drift: { looked_at: 'رُوجع تغيّر لدى أحد المصادر' },
                     identity: {
                         link: 'تقرّر أن سجلين هما واحد',
                         reject: 'تقرّر أن سجلين هما اثنان',
@@ -17653,6 +17657,7 @@ export default {
         },
         dataset: {
             legal_records: 'السجلات القانونية',
+            connected_sources: 'المصادر الموصولة',
             tax_figures: 'أرقام الضريبة',
             'Odoo model fields': 'حقول نماذج أودو',
             'Odoo model shape': 'بنية نماذج أودو',

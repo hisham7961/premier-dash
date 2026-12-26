@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Fabric\Authority;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Approvals\ApprovalGate;
-use App\Domain\Approvals\WaitingChange;
+use App\Domain\Fabric\Contracts\AsksForApproval;
 use App\Domain\Fabric\Contracts\SaysWhatIsClosed;
 use App\Models\ConnectSource;
 use App\Models\FabricAuthority;
@@ -23,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Authorities
 {
-    public function __construct(private ApprovalGate $gate, private SaysWhatIsClosed $closed, private AuditLogger $audit) {}
+    public function __construct(private AsksForApproval $approval, private SaysWhatIsClosed $closed, private AuditLogger $audit) {}
 
     public function for(int $company, string $fact, string $on): ?Speaks
     {
@@ -140,7 +139,7 @@ final readonly class Authorities
             // Two people proposing for one company at once are taken one after the other.
             LegalEntity::query()->whereKey($asked->company)->lockForUpdate()->firstOrFail(['id']);
             $before = FabricAuthority::query()->where('legal_entity_id', $asked->company)->where('fact', $asked->fact);
-            $problems = [...$this->whyNot($asked), ...((clone $before)->where('state', FabricAuthority::PROPOSED)->exists() ? [WaitingChange::ALREADY_WAITING] : []), ...($this->changesNothing($asked) ? ['nothing_changes'] : [])];
+            $problems = [...$this->whyNot($asked), ...((clone $before)->where('state', FabricAuthority::PROPOSED)->exists() ? [NotSettled::ALREADY_WAITING] : []), ...($this->changesNothing($asked) ? ['nothing_changes'] : [])];
             $problems === [] || throw new NotSettled($problems);
 
             $proposed = FabricAuthority::query()->create([
@@ -153,10 +152,10 @@ final readonly class Authorities
             }
 
             foreach ($asked->accounts as $account) {
-                FabricAuthorityVoice::query()->create(['legal_entity_id' => $asked->company, 'fabric_authority_id' => $proposed->id, 'odoo_connection_id' => $account]);
+                FabricAuthorityVoice::query()->create(['legal_entity_id' => $asked->company, 'fabric_authority_id' => $proposed->id, 'believed_account_id' => $account]);
             }
 
-            Approving::ask($this->gate, $proposed, $by, $because);
+            $this->approval->ask($proposed, $by, $because);
             $this->audit->log('enterprise.authority.proposed', $proposed, [], ['fact' => $asked->fact, 'version' => $proposed->version, 'from' => $asked->from, 'to' => $asked->to, 'origins' => $asked->origins()], $by);
 
             return $proposed;
@@ -167,7 +166,7 @@ final readonly class Authorities
     {
         return new Speaks(
             (int) $one->legal_entity_id, $one->fact, $from ?? $one->from_day->toDateString(), func_num_args() === 1 ? $one->to_day?->toDateString() : $to,
-            $one->voices->pluck('connect_source_id')->filter()->map(intval(...))->values()->all(), $one->voices->pluck('odoo_connection_id')->filter()->map(intval(...))->values()->all(),
+            $one->voices->pluck('connect_source_id')->filter()->map(intval(...))->values()->all(), $one->voices->pluck('believed_account_id')->filter()->map(intval(...))->values()->all(),
             $one->version, $one->decided_by === null ? null : (int) $one->decided_by, $one->decided_at?->toIso8601String(), (int) $one->id,
         );
     }

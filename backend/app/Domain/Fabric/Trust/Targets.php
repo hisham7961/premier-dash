@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Fabric\Trust;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Approvals\ApprovalGate;
-use App\Domain\Approvals\WaitingChange;
-use App\Domain\Fabric\Authority\Approving;
 use App\Domain\Fabric\Authority\NotSettled;
+use App\Domain\Fabric\Contracts\AsksForApproval;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Models\FabricTrustTarget;
 use App\Models\LegalEntity;
@@ -18,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /** What a company expects of each dataset, agreed by two people. Without it there is no whole to measure a part against. */
 final readonly class Targets
 {
-    public function __construct(private ApprovalGate $gate, private AuditLogger $audit) {}
+    public function __construct(private AsksForApproval $approval, private AuditLogger $audit) {}
 
     /**
      * What holds now, by company and dataset.
@@ -49,7 +47,7 @@ final readonly class Targets
         return DB::transaction(function () use ($company, $dataset, $expected, $because, $by): FabricTrustTarget {
             LegalEntity::query()->whereKey($company)->lockForUpdate()->firstOrFail(['id']);
             $before = FabricTrustTarget::query()->where('legal_entity_id', $company)->where('dataset', $dataset);
-            (clone $before)->where('state', FabricTrustTarget::PROPOSED)->exists() && throw new NotSettled([WaitingChange::ALREADY_WAITING]);
+            (clone $before)->where('state', FabricTrustTarget::PROPOSED)->exists() && throw new NotSettled([NotSettled::ALREADY_WAITING]);
             $stands = $this->standing([$company])[$company][$dataset] ?? null;
             $proposed = new FabricTrustTarget(['legal_entity_id' => $company, 'dataset' => $dataset, 'version' => 1 + (int) $before->max('version'), ...$expected, 'because' => $because, 'proposed_by' => $by->id]);
 
@@ -58,7 +56,7 @@ final readonly class Targets
             }
 
             $proposed->save();
-            Approving::ask($this->gate, $proposed, $by, $because);
+            $this->approval->ask($proposed, $by, $because);
             $this->audit->log('enterprise.trust_target.proposed', $proposed, [], ['dataset' => $dataset, 'version' => $proposed->version], $by);
 
             return $proposed;

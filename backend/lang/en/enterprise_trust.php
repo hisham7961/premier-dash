@@ -323,6 +323,15 @@ return [
             'mend' => 'Open the case and add what proves it.',
         ],
     ],
+    'owners' => [
+        'assign' => 'whoever may give a source to a company',
+        'connect' => 'whoever may connect sources',
+        'authority' => 'whoever may decide which source is believed',
+        'match' => 'whoever may settle what matches',
+    ],
+    'quality_title' => ':company: :name',
+    'quality_detail' => 'Found: :count, expected: none. :why Answers for it: :owner.',
+    'quality_clean' => 'Nothing of it was found.',
     'quality_not_looked' => 'Nobody matches the records of sources with each other yet, so this is not known.',
     'quality_no_source' => 'No source is connected yet.',
 ];

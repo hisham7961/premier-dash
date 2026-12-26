@@ -21,13 +21,13 @@ class FabricAuthorityVoice extends Model
 
     protected function casts(): array
     {
-        return ['connect_source_id' => 'integer', 'odoo_connection_id' => 'integer'];
+        return ['connect_source_id' => 'integer', 'believed_account_id' => 'integer'];
     }
 
     /** `source:12` or `odoo:3`. */
     public function origin(): string
     {
-        return $this->connect_source_id === null ? 'odoo:'.$this->odoo_connection_id : 'source:'.$this->connect_source_id;
+        return $this->connect_source_id === null ? 'odoo:'.$this->believed_account_id : 'source:'.$this->connect_source_id;
     }
 
     /** @return BelongsTo<ConnectSource, $this> */

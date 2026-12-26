@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Fabric\Authority;
+namespace App\Domain\Enterprise\Trust;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
@@ -14,6 +14,10 @@ use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\NamesWhoPrepared;
 use App\Domain\Approvals\WaitingChange;
+use App\Domain\Fabric\Authority\Authorities;
+use App\Domain\Fabric\Authority\NotSettled;
+use App\Domain\Fabric\Authority\SomebodySpeaks;
+use App\Domain\Fabric\Contracts\AsksForApproval;
 use App\Domain\Fabric\Trust\Targets;
 use App\Models\Approval;
 use App\Models\FabricAuthority;
@@ -24,14 +28,13 @@ use App\Models\User;
  * What a company believes, and what it expects of a source, is changed by a request in the one approval center and by the
  * yes of somebody else than who asked. It counts from the approval on and never before.
  */
-final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesWhoPrepared
+final readonly class Approving implements AsksForApproval, DecisionRule, HearsWhenDropped, NamesWhoPrepared
 {
-    public function __construct(private ApprovalGate $gate, private Authorities $authorities, private AuditLogger $audit) {}
+    public function __construct(private ApprovalGate $gate, private AuditLogger $audit) {}
 
-    /** @throws NotSettled */
-    public static function ask(ApprovalGate $gate, FabricAuthority|FabricTrustTarget $proposed, User $by, string $because): void
+    public function ask(FabricAuthority|FabricTrustTarget $proposed, User $by, string $because): void
     {
-        [$request, $problems] = $gate->request(
+        [$request, $problems] = $this->gate->request(
             ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE, $by, self::asked($proposed->refresh()), legalEntityId: (int) $proposed->legal_entity_id,
             subjectType: $proposed::class, subjectId: (int) $proposed->id, subjectVersion: (string) $proposed->version, note: $because,
         );
@@ -77,7 +80,7 @@ final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesW
         }
 
         // A period may have been closed since it was asked, and a source given to another company.
-        return $one instanceof FabricAuthority ? $this->authorities->whyNot(Authorities::said($one)) : [];
+        return $one instanceof FabricAuthority ? app(Authorities::class)->whyNot(Authorities::said($one)) : [];
     }
 
     public function decided(Approval $decided, User $by): void
@@ -89,7 +92,10 @@ final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesW
         }
 
         $one->forceFill(['state' => $decided->isApproved() ? FabricAuthority::STANDS : FabricAuthority::REFUSED, 'decided_by' => $by->id, 'decided_at' => now()])->save();
-        $this->audit->log(self::act($one, $decided->isApproved() ? 'approved' : 'refused'), $one, [], self::named($one), $by);
+        $this->audit->log(match (true) {
+            $one instanceof FabricTrustTarget => $decided->isApproved() ? 'enterprise.trust_target.approved' : 'enterprise.trust_target.refused',
+            default => $decided->isApproved() ? 'enterprise.authority.approved' : 'enterprise.authority.refused',
+        }, $one, [], self::named($one), $by);
 
         if ($decided->isApproved()) {
             $this->gate->consume(ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE, (int) $decided->id, $by, (array) $decided->payload, 'enterprise_'.($one instanceof FabricAuthority ? 'authority' : 'target').':'.$one->id);
@@ -103,7 +109,7 @@ final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesW
 
         if ($one !== null && $one->state === FabricAuthority::PROPOSED) {
             $one->forceFill(['state' => FabricAuthority::WITHDRAWN])->save();
-            $this->audit->log(self::act($one, 'withdrawn'), $one, [], self::named($one), $by);
+            $this->audit->log($one instanceof FabricAuthority ? 'enterprise.authority.withdrawn' : 'enterprise.trust_target.withdrawn', $one, [], self::named($one), $by);
         }
     }
 
@@ -112,11 +118,6 @@ final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesW
         $model = $request->subject_type === FabricTrustTarget::class ? FabricTrustTarget::query() : FabricAuthority::query();
 
         return $request->legal_entity_id === null ? null : $model->withoutGlobalScopes()->where('legal_entity_id', $request->legal_entity_id)->when($lock, static fn ($its) => $its->lockForUpdate())->find($request->subject_id);
-    }
-
-    private static function act(FabricAuthority|FabricTrustTarget $one, string $what): string
-    {
-        return $one instanceof FabricAuthority ? 'enterprise.authority.'.$what : 'enterprise.trust_target.'.$what;
     }
 
     /** @return array<string, mixed> */

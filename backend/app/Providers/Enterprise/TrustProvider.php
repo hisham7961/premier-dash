@@ -9,6 +9,7 @@ use App\Domain\Approvals\DecisionRules;
 use App\Domain\Connect\Contracts\HearsOfASource;
 use App\Domain\Enterprise\Center\Areas;
 use App\Domain\Enterprise\Trust\ApprovedVoices;
+use App\Domain\Enterprise\Trust\Approving;
 use App\Domain\Enterprise\Trust\DoubtsOfAFigure;
 use App\Domain\Enterprise\Trust\FiguresKnown;
 use App\Domain\Enterprise\Trust\KeepsWhatWasReported;
@@ -17,7 +18,7 @@ use App\Domain\Enterprise\Trust\Views\FigureOriginView;
 use App\Domain\Enterprise\Trust\Views\ReportMadeView;
 use App\Domain\Enterprise\Trust\Views\TrustView;
 use App\Domain\Enterprise\Views\Kept\SaysWhatMoved;
-use App\Domain\Fabric\Authority\Approving;
+use App\Domain\Fabric\Contracts\AsksForApproval;
 use App\Domain\Fabric\Contracts\KnowsFigures;
 use App\Domain\Fabric\Contracts\NotesAConflict;
 use App\Domain\Fabric\Contracts\SaysWhatAgrees;
@@ -26,9 +27,11 @@ use App\Domain\Fabric\Missing\NobodyTied;
 use App\Domain\Fabric\Trust\Conflicts;
 use App\Domain\Intelligence\Told\SaysWhatIsDoubted;
 use App\Domain\Intelligence\Told\SaysWhoSpeaks;
+use App\Domain\Quality\SourceReadiness;
 use App\Domain\Reporting\AReportWasMade;
 use App\Providers\Enterprise\Trust\ClosedDays;
 use App\Providers\Enterprise\Trust\HearsOfAChange;
+use App\Providers\Enterprise\Trust\WhatSourcesLack;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -42,6 +45,8 @@ final class TrustProvider extends ServiceProvider
         $this->app->bind(SaysWhoSpeaks::class, ApprovedVoices::class);
         $this->app->bind(SaysWhatIsDoubted::class, DoubtsOfAFigure::class);
         $this->app->bind(KnowsFigures::class, FiguresKnown::class);
+        $this->app->bind(AsksForApproval::class, Approving::class);
+        $this->app->bind(SourceReadiness::class, WhatSourcesLack::class);
         // Whoever ties one side to the other answers this with their own.
         $this->app->bindIf(SaysWhatAgrees::class, NobodyTied::class);
         $this->app->tag([TrustView::class, FigureOriginView::class, ReportMadeView::class], Areas::VIEWS);
