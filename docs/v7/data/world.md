@@ -7,7 +7,7 @@ It has no table of its own and no migration. It writes into the tables of [facts
 | The business: what happens on each day, and what every provider would tell of it | `tools/v7/world/Business.php`, without a database |
 | Its stories, each once, with the figure a person works out by hand | `tools/v7/world/Stories.php`, [STORIES.md](../../../tools/v7/world/STORIES.md) |
 | The invented providers, each with a manifest that is held to the same check as a real one | `tools/v7/world/InventedProviders.php` |
-| The world for the eye, `small` and `usual` | `tools/screens/demo/EnterpriseCenter.php`, `sections/e_*.php` |
+| The world for the eye, `small` and `usual` | `tools/screens/demo/EnterpriseCenter.php`, and the sections beside it that begin with `e_` |
 | The world for the clock, `large` | `tools/v7/world/Large.php`, `ByCopy.php` |
 
 ## How it goes in
