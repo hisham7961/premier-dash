@@ -10,10 +10,10 @@ use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Manifest\Blanks;
 use App\Domain\Connect\Manifest\Manifest;
+use App\Domain\Connect\Manifest\ManifestCheck;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\ShippedManifests;
 use App\Domain\Connect\Way\Destinations;
-use App\Domain\Connect\Way\Signing;
 use App\Domain\Support\HostNames;
 use App\Models\ConnectAccount;
 use App\Models\ConnectHost;
@@ -43,10 +43,10 @@ trait PlaysAProvider
     private array $played = [];
 
     /** @param  list<string>  $folders  of manifests beside those of the platform */
-    private function openTheWire(array $folders = []): void
+    private function openTheWire(array $folders = [], bool $clockGoesOn = false): void
     {
-        // Whoever waits for a turn has waited: the clock goes on with it.
-        Sleep::fake(syncWithCarbon: true);
+        // With the clock, whoever waits for a turn has waited: a provider that allows few questions is read to its end.
+        Sleep::fake(syncWithCarbon: $clockGoesOn);
         Cache::flush();
         $this->app->instance(HostNames::class, new class(fn (string $host): array => $this->leadsTo[$host] ?? ['93.184.216.34']) extends HostNames
         {
@@ -127,7 +127,7 @@ trait PlaysAProvider
                 return $one instanceof \Closure ? $one($request) : $one;
             }
 
-            if ($of === 'auth' && $manifest->auth['gives']['token'] === Signing::COOKIES) {
+            if ($of === 'auth' && $manifest->auth['gives']['token'] === ManifestCheck::COOKIES) {
                 return Http::response([], 200, ['Set-Cookie' => ["session=invented-{$turn}; Path=/; Expires=Wed, 30 Dec 2026 10:00:00 GMT; HttpOnly", "seen={$turn}; Secure"]]);
             }
 

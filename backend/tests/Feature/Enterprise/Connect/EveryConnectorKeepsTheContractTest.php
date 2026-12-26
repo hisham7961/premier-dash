@@ -54,7 +54,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse(self::NOW));
         $this->openTheEnterprise();
-        $this->openTheWire();
+        $this->openTheWire(clockGoesOn: true);
     }
 
     /** @return array<string, array{0: string}> */

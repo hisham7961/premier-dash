@@ -29,7 +29,7 @@ final class WhatAStoreSaysTest extends TestCase
         parent::setUp();
         $this->travelTo('2026-12-23 12:00:00');
         $this->openTheEnterprise();
-        $this->openTheWire();
+        $this->openTheWire(clockGoesOn: true);
     }
 
     /** The page the owner hands to whoever looks after his shop shows the answers that are really read, and no others. */
@@ -56,16 +56,16 @@ final class WhatAStoreSaysTest extends TestCase
         self::assertSame(['placed', 'unpaid', '57.50', 'SAR', true], $this->of($rows[1], 'state', 'payment_state', 'total', 'currency', 'is_test'));
     }
 
-    /** What stands at a word nobody described is laid aside and shown, not guessed. */
+    /** The region of a payout is told and its currency is not. Riyals read as lira would be wrong by a factor of ten. */
     #[Test]
-    public function a_payout_whose_currency_nobody_told_is_laid_aside(): void
+    public function a_payout_whose_currency_nobody_told_is_not_taken_for_lira(): void
     {
         $trendyol = $this->manifest('trendyol');
         $order = json_decode((string) file_get_contents(base_path('tests/Fixtures/connect/trendyol/payouts-1.json')), true);
         $order['content'][0] = ['id' => 112361, 'regionCode' => 'SA'] + $order['content'][0];
         $pages = $this->read($trendyol, 'payouts', $this->source($trendyol, '123456'), ['payouts' => [Http::response($order)]]);
-        self::assertSame([], $pages[0]->rows);
-        self::assertSame([['112361', 'currency']], array_map(static fn (array $one): array => [$one['key'], $one['field']], $pages[0]->refused));
+        self::assertSame([[], []], [$pages[0]->rows, $pages[0]->refused]);
+        self::assertCount(1, $this->sent, 'nor is it asked what went into it');
     }
 
     /** The parts of a payout come by further questions. Half of them would look like a smaller commission. */

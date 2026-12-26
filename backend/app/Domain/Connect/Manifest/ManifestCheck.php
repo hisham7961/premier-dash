@@ -8,7 +8,6 @@ use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Reading\Table;
 use App\Domain\Connect\Way\Signers\Hmac;
-use App\Domain\Connect\Way\Signing;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -59,8 +58,11 @@ final class ManifestCheck
      * @var array<string, array<string, string>>
      */
     public const EXCHANGES = [
-        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/docs/api-reference/authentication/auth-service-api-login'],
+        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/llms.txt'],
     ];
+
+    /** Written for `gives.token` where the right does not stand in the answer: what the answer sets goes back as it came. */
+    public const COOKIES = 'cookies';
 
     /** What may stand in an exchange, as letters alone: who asks, with which right, for which. */
     private const EXCHANGED = [
@@ -339,7 +341,7 @@ final class ManifestCheck
         }
 
         // Cookies go back as cookies, and nothing else does.
-        $isSession = ($told['gives']['token'] ?? null) === Signing::COOKIES;
+        $isSession = ($told['gives']['token'] ?? null) === self::COOKIES;
 
         if ($isSession ? ($told['as'] ?? null) !== ['name' => 'Cookie', 'before' => ''] : isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
             $this->no('auth.as.name', 'header_unfit');
