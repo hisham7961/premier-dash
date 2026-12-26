@@ -192,7 +192,7 @@ class StandingRow extends StatelessWidget {
             QuietLine(word('noSkills'))
           else ...[
             ProseText(
-              '${word('may')} ${may.isEmpty ? word('mayNothing') : together(strings, may)}',
+              may.isEmpty ? word('mayNothing') : '${word('may')} ${together(strings, may)}',
               style: theme.bodyMedium,
             ),
             if (missing > 0) QuietLine(academyMany(strings, 'overview.missing', missing)),

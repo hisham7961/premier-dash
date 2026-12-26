@@ -138,7 +138,7 @@ class _LearnerScreenState extends State<LearnerScreen> {
             RowsCard(
               title: word('gates'),
               note: word('gatesNote'),
-              rows: [_group(strings, word('gates'), gates)],
+              rows: [_group(strings, null, gates)],
             ),
           AddedByOffice(rowsOf(curriculum['added']), tap: _tap),
           SectionCard(
@@ -172,18 +172,19 @@ class _LearnerScreenState extends State<LearnerScreen> {
         )
       : _group(strings, namedWord(strings, skill), exercises);
 
-  Widget _group(Strings strings, String title, List<Json> exercises) {
+  /// With its name where it stands beside others, and how far it is.
+  Widget _group(Strings strings, String? title, List<Json> exercises) {
     final right = exercises.where((one) => _went(one) == 'right').length;
     final wasTried = exercises.any((one) => one['last'] != null);
 
+    final progress = academySay(strings, 'employee.${wasTried ? 'progress' : 'progressNone'}', {
+      'right': right,
+      'of': exercises.length,
+    });
+
     return Folded(
-      title: title,
-      subtitle: QuietLine(
-        academySay(strings, 'employee.${wasTried ? 'progress' : 'progressNone'}', {
-          'right': right,
-          'of': exercises.length,
-        }),
-      ),
+      title: title ?? progress,
+      subtitle: title == null ? null : QuietLine(progress),
       // What went wrong is what somebody opens this page for.
       open: exercises.any((one) => _went(one) == 'wrong'),
       children: [for (final one in exercises) _ExerciseLine(one)],

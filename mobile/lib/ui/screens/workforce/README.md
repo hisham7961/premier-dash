@@ -40,6 +40,7 @@ nothing matches; `office.way` is the view the reader chose. What a link narrowed
 | `moments.dart` | When something was, and one line of what happened |
 | `work.dart` | An order, a result, a review, an approval; due days, priority and risk |
 | `asking.dart` | Asking for a reason, for somebody, and holding or lifting |
+| `questions.dart` | A long form, one step after another, with each refusal at its box |
 | `foot.dart` | What may be done about a record, at the foot of its page, in reach of the thumb |
 
 What nobody has counted is said to be not known and is never a nought. What may be done is what the record
@@ -87,6 +88,20 @@ says in `may`; the phone works out no right, no state and no sum.
 - `rhythmSaid(strings, schedule)` is the one sentence of a rhythm. `NextTimes` asks `schedules/when`, which keeps nothing.
 - `setSchedule` (`set_schedule.dart`) are the questions for a new one, for one that would fit and for one that is changed.
   Of one that is changed only what the reader touched is sent, so that a second press after a 409 undoes nobody's work.
+
+## Tested, taught, told (`academy/`)
+
+- `AcademyRepository` (`data/workforce/academy_repository.dart`) asks for all of it. Who may use what is `holds` of the
+  answer and is never worked out from a test. `markFor(strings, 'verdict', said)` (`academy_words.dart`) gives a state of
+  the server its shape; what was not run is neutral, never red.
+- A form that is long goes step by step with `QuestionsScreen` (`parts/questions.dart`), opened by `askInSteps`: what was
+  typed stays, `boxes` says which question each refusal of the server is about, and that step opens again. After a 409 it
+  reads the record anew and keeps what was typed over it.
+- A sheet of `askAct` or `askedIn` takes `boxes` as well.
+- `GiveRemark(academy, order:, result:)` (`give_remark.dart`) stands under a result, in two touches. `TestedPart` is what
+  an employee was tested on and taught, on its page. `/workforce/lessons?result=9&of=4` and `?decision=3` open the form of
+  a lesson that stays tied to them.
+- `may.approve` is false for whoever wrote it, and `waits_for_another` says why: `aboutOwn` puts it in words.
 
 ## The office (`office/`, `lib/ui/office/`, `lib/models/office/`)
 

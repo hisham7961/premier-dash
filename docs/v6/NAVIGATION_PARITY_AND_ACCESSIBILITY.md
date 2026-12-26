@@ -68,18 +68,23 @@ A page is drawn in the menu once it is built and its reader may open it (`PageRe
 | Meetings | the list, calling one, its minutes | the same; one is called in two steps, and the minutes come before who takes part |
 | Talking with an employee | on its page, beside its work | a part of its page; the talk opens in the one conversation of the app, with dictation and reading aloud where the phone has them |
 | My assistant | the talk, what waits, the ticks | the same; what a tick changes is saved at the foot of the page |
+| Academy, one employee in it, one test | their pages | the same: who may use what because they passed, what waits, each exercise with its reckoning; a test is told to run and may be left |
+| Papers | the list, one paper beside its words | the same; a paper is added as a file, a photograph or its words, in three steps, and read, approved and ended on its page |
+| Exercises, what has to be known | the list, forms in a window with the books beside | the same; a form is three steps with the books under the answer that is reckoned from them |
+| Remarks | the buttons under a result, the list of them | under a result and on the page of its work, in two touches; answering one is a sheet, and one that becomes an exercise goes on in steps |
+| Lessons, one lesson | the list, one lesson, its form | the same; one begins from a result or a decision that is over |
 | What may be done about a record | on the page | at the foot of the page, in reach of the thumb |
 
 Nothing of the office, who sits where, the appearance, the frame, the settings, the organisation, the employees, the
 colleagues, the Studio, the skills, the memory, the work, the results, the projects, the messages, the meetings, the
-assistant, the tower, the day, the schedules and the health stays on the web alone.
+assistant, the tower, the day, the schedules, the health, the academy and the lessons stays on the web alone.
 Only two things may, each with its reason in `workforceWebOnly` (`mobile/lib/ui/screens/workforce/workforce_modules.dart`):
 arranging rooms and furniture, which needs a wide surface and a pointer, and long
 forms of administration. Furniture is placed to a hand's breadth between walls, ways and doors that all have to be in
 sight at once: a floor of twenty metres leaves a metre less than twenty points on a phone, so that a desk is some
 fifteen points deep where a finger needs 44, and from nearer nobody sees what they push against. Going back to an earlier version is a step of arranging and stands there
-with it; the phone names the page of the web where one looks for it. The pages that are not on the phone yet are listed in `mobile/test/workforce_still_to_come.dart`;
-the test of the pages fails when one is missing without being named there, or is named there and stands.
+with it; the phone names the page of the web where one looks for it. Every page of the web stands on the phone. One that comes and is not there yet is named in
+`mobile/test/workforce_still_to_come.dart`; the test of the pages fails when one is missing without being named there, or is named there and stands.
 
 On the phone every state has a shape and a word, targets are at least 44 points high, and the pages were drawn in
 Arabic and English, light and dark, at 320, 340, 390 and 1000 points, with text up to twice its size.

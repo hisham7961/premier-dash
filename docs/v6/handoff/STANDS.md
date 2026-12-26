@@ -148,7 +148,7 @@ A page that renews itself asks with `again()` of its resource and not with `load
 
 ## The phone (`mobile/lib/ui/screens/workforce`)
 The frame, the shared parts and how a page is added: `README.md` there. A page of the server that the phone does not draw yet stands in `mobile/test/workforce_still_to_come.dart`, written by `python3 tools/v5/phone_waits.py`; words come over from the web with `node tools/v6/phone_words.mjs`.
-Parts that others may use: `giveWork(page, …)`, `WorkOfSomebody`, `ResultsOfSomebody`, `CostOf`, `ReviewRow`, `CheckRows`, `TalkWith(employee, …)`, `MessagesAbout(about, …)`, `writeMessage(page, talk, …)`, `callMeeting(page, …)`, `calledWho(strings, who)`. Answers of the real shape for its tests: `node tools/v6/phone_answers.mjs <piece>`.
+Parts that others may use: `giveWork(page, …)`, `WorkOfSomebody`, `ResultsOfSomebody`, `CostOf`, `ReviewRow`, `CheckRows`, `TalkWith(employee, …)`, `MessagesAbout(about, …)`, `writeMessage(page, talk, …)`, `callMeeting(page, …)`, `calledWho(strings, who)`, `GiveRemark(academy, order:, result:)`, `QuestionsScreen` with `askInSteps` for a long form. Answers of the real shape for its tests: `node tools/v6/phone_answers.mjs <piece>`.
 `LastAnswers` keeps the last answer of a page and says how old it is (`OldNote`), and no act is offered on it. The office is painted there from small pictures of our own engine: whoever changes furniture, people or light of the web runs `node tools/office/phone.mjs` again.
 
 ## Tests
