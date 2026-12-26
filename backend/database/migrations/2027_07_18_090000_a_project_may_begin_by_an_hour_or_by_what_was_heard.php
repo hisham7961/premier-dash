@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('once_as', 80)->nullable();
             $table->unique(['office_id', 'once_as']);
         });
+        // Where a release went back and comes again, these projects kept what they came of and not the hour or the change.
+        DB::statement("UPDATE workforce_projects SET once_as = came_from || ':' || came_from_id || ':of:' || id WHERE came_from IN ('schedule', 'heard') AND came_from_id IS NOT NULL");
         DB::statement("ALTER TABLE workforce_projects ADD CONSTRAINT workforce_projects_origin_is_whole
             CHECK ((came_from IS NULL AND came_from_id IS NULL AND once_as IS NULL) OR (came_from IN ('schedule', 'heard') AND came_from_id IS NOT NULL AND once_as IS NOT NULL))");
         DB::statement('CREATE INDEX workforce_projects_came_from ON workforce_projects (came_from, came_from_id) WHERE came_from_id IS NOT NULL');

@@ -60,7 +60,11 @@ class AdviceController extends Controller
 
     public function carriedOut(Request $request, WorkforceOffice $office): JsonResponse
     {
-        $rows = WorkforceAdviceTaken::query()->where('office_id', $office->id)->orderByDesc('at')->orderByDesc('id')->limit(self::CARRIED_OUT)->get();
+        // The way from a history or a test names one of them, which may be older than the last ones.
+        $meant = $request->validate(['done' => ['nullable', 'integer', 'min:1', 'max:'.PHP_INT_MAX]])['done'] ?? null;
+        $all = WorkforceAdviceTaken::query()->where('office_id', $office->id);
+        $rows = (clone $all)->orderByDesc('at')->orderByDesc('id')->limit(self::CARRIED_OUT)->get();
+        $meant === null || $rows->contains('id', (int) $meant) || $rows->push(...$all->whereKey((int) $meant)->get());
 
         return response()->json(['data' => $this->rows($rows)]);
     }
@@ -131,7 +135,7 @@ class AdviceController extends Controller
 
         return $rows->map(static fn (WorkforceAdviceTaken $one): array => [
             'id' => (int) $one->id, 'kind' => View::word('advice', $one->kind), 'who' => Who::employee($staff->get($one->deployment_id)), 'with' => Who::employee($staff->get($one->with_id ?? 0)),
-            'because' => array_map(self::sentences(...), $one->because), 'did' => ['code' => $one->did, 'en' => View::say('advice_did.'.$one->did, 'en', ['count' => (string) $one->count]), 'ar' => View::say('advice_did.'.$one->did, 'ar', ['count' => (string) $one->count])], 'done_to' => Who::employee($staff->get($one->done_to_id)),
+            'because' => array_map(self::sentences(...), $one->because), 'did' => ['code' => $one->did, 'en' => self::didIn($one, 'en'), 'ar' => self::didIn($one, 'ar')], 'done_to' => Who::employee($staff->get($one->done_to_id)),
             'to' => match ($one->did) {
                 'version_begun' => ($version = WorkforceDeploymentVersion::query()->where('deployment_id', $one->done_to_id)->where('number', $one->count)->value('id')) === null ? null : "/workforce/studio/versions/{$version}",
                 'trial_begun' => "/workforce/academy/trials/{$one->count}",
@@ -139,6 +143,11 @@ class AdviceController extends Controller
             },
             'by' => Who::person($people->get($one->by_user_id)), 'advised_at' => $one->advised_at->toIso8601String(), 'at' => $one->at->toIso8601String(),
         ])->values()->all();
+    }
+
+    private static function didIn(WorkforceAdviceTaken $one, string $locale): string
+    {
+        return View::say('advice_did.'.$one->did.($one->did === 'work_moved' && $one->count === 1 ? '_one' : ''), $locale, ['count' => (string) $one->count]);
     }
 
     /** @return array<string, mixed> the count with its sentence in both languages */

@@ -95,7 +95,7 @@ Widget _staff(AuthController auth, FiltersController filters, Map<String, String
     PerformanceScreen(auth: auth, filters: filters, start: at);
 
 Widget _advice(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    AdviceScreen(auth: auth, filters: filters);
+    AdviceScreen(auth: auth, filters: filters, done: numberIn(at, 'done'));
 
 Widget _employee(AuthController auth, FiltersController filters, Map<String, String> at) =>
     PerformanceOfScreen(numberIn(at, 'deployment') ?? 0, auth: auth, filters: filters, start: at);

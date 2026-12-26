@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Talk;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Chances\ChancePages;
 use App\Domain\Strategy\Contracts\BriefAsk;
@@ -26,6 +27,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class RisksAndChances
 {
+    public function __construct(private EntityClock $clock) {}
+
     /** So many of one source. The way leads to all of them. */
     private const OF_EACH = 3;
 
@@ -52,7 +55,7 @@ final readonly class RisksAndChances
             ->where(static fn ($any) => $any->where('state', WorkforceProject::STUCK)->orWhere('due_on', '<', $ask->days->endDate()))
             ->orderByRaw("state = 'stuck' desc")->orderBy('due_on')->orderBy('id')->limit($most)->get()
             ->map(static fn (WorkforceProject $one): BriefFact => self::fact($one->state === WorkforceProject::STUCK ? 'risk_stuck' : 'risk_late',
-                ['title' => $one->title] + ($one->state === WorkforceProject::STUCK ? [] : ['day' => $one->due_on->toDateString()]), $one->state === WorkforceProject::STUCK ? 'high' : 'medium', $ask, "/workforce/projects/{$one->id}?office={$office->id}", 'project:'.$one->id))->all();
+                ['title' => $one->title] + ($one->state === WorkforceProject::STUCK ? [] : ['day' => $one->due_on->toDateString()]), $one->state === WorkforceProject::STUCK ? 'high' : 'medium', $ask, "/workforce/projects/{$one->id}?office={$office->id}", 'project:'.$one->id, on: $one->state === WorkforceProject::STUCK ? null : $one->due_on->toDateString()))->all();
     }
 
     /** @return list<BriefFact> the heaviest first, as whoever wrote the plan weighed them */
@@ -60,9 +63,13 @@ final readonly class RisksAndChances
     {
         $plans = StrategyPlanVersion::query()->where('legal_entity_id', $company)->where('state', StrategyPlanVersion::IN_FORCE)->orderBy('id')->get();
 
+        // Since when it holds, on the clock of the company.
+        $zone = $this->clock->zoneOf($ask->who->company)['zone'];
+        $day = static fn (StrategyPlanVersion $one): string => ($one->decided_at ?? $one->created_at)->setTimezone($zone)->toDateString();
+
         return $plans->flatMap(static fn (StrategyPlanVersion $one): Collection => collect($one->risks ?? [])->filter(static fn (array $risk): bool => trim((string) ($risk['text'] ?? '')) !== '')->map(static fn (array $risk): array => [$one, $risk]))
             ->sortBy(static fn (array $of): int => (self::HEAVY[$of[1]['effect'] ?? ''] ?? 3) * 4 + (self::HEAVY[$of[1]['likelihood'] ?? ''] ?? 3))->take($most)
-            ->map(static fn (array $of): BriefFact => self::fact('risk_plan', ['text' => $of[1]['text'], 'plan' => $of[0]->name], ($of[1]['effect'] ?? null) === 'high' ? 'medium' : 'low', $ask, PlanPages::plan((int) $of[0]->strategy_plan_id), 'plan:'.$of[0]->strategy_plan_id.':'.($of[1]['key'] ?? hash('xxh32', $of[1]['text']))))->values()->all();
+            ->map(static fn (array $of): BriefFact => self::fact('risk_plan', ['text' => $of[1]['text'], 'plan' => $of[0]->name, 'day' => $day($of[0])], ($of[1]['effect'] ?? null) === 'high' ? 'medium' : 'low', $ask, PlanPages::plan((int) $of[0]->strategy_plan_id), 'plan:'.$of[0]->strategy_plan_id.':'.($of[1]['key'] ?? hash('xxh32', $of[1]['text'])), on: $day($of[0])))->values()->all();
     }
 
     /** @return list<BriefFact> */
@@ -72,7 +79,7 @@ final readonly class RisksAndChances
 
         return $last === null ? [] : StrategyAnalysisItem::query()->whateverItNeeds()->where('strategy_analysis_id', $last->id)->where('place', $place)->where('state', StrategyAnalysisItem::KEPT)->whereNull('replaced_by_id')
             ->orderByRaw("case weight when 'high' then 0 when 'medium' then 1 else 2 end")->orderByDesc('id')->limit($most)->get()
-            ->map(static fn (StrategyAnalysisItem $one): BriefFact => self::fact($key, ['text' => $one->text ?? self::sentence((array) $one->said)], $place === 'threat' && $one->weight === 'high' ? 'medium' : 'low', $ask, PlanPages::analysis((int) $last->id), 'analysis:'.$one->id, [...(array) $last->needs, ...(array) $one->needs]))->all();
+            ->map(static fn (StrategyAnalysisItem $one): BriefFact => self::fact($key, ['text' => $one->text ?? self::sentence((array) $one->said), 'day' => $one->on_day->toDateString()], $place === 'threat' && $one->weight === 'high' ? 'medium' : 'low', $ask, PlanPages::analysis((int) $last->id), 'analysis:'.$one->id, [...(array) $last->needs, ...(array) $one->needs], $one->on_day->toDateString()))->all();
     }
 
     /** @return list<BriefFact> those that are open, the ones that wait for a yes and the newest signs first */
@@ -80,7 +87,7 @@ final readonly class RisksAndChances
     {
         return StrategyOpportunity::query()->whateverItNeeds()->where('legal_entity_id', $company)->whereIn('stage', StrategyOpportunity::OPEN)->whereNull('joined_to_id')
             ->orderByRaw("stage = 'awaiting_approval' desc")->orderByDesc('last_seen_on')->orderByDesc('id')->limit($most)->get()
-            ->map(static fn (StrategyOpportunity $one): BriefFact => self::fact('chance_open', ['title' => ['en' => (string) $one->titled['en'], 'ar' => (string) ($one->titled['ar'] ?? $one->titled['en'])]], 'low', $ask, ChancePages::one($one), 'opportunity:'.$one->id, (array) $one->needs))->all();
+            ->map(static fn (StrategyOpportunity $one): BriefFact => self::fact('chance_open', ['title' => ['en' => (string) $one->titled['en'], 'ar' => (string) ($one->titled['ar'] ?? $one->titled['en'])], 'day' => $one->last_seen_on->toDateString()], 'low', $ask, ChancePages::one($one), 'opportunity:'.$one->id, (array) $one->needs, $one->last_seen_on->toDateString()))->all();
     }
 
     /** A sentence the center wrote itself is put into both languages when it is read, as it is everywhere. */
@@ -89,10 +96,10 @@ final readonly class RisksAndChances
         return isset($said['key']) ? Said::of($said['key'], $said['with'] ?? []) : '';
     }
 
-    /** @param array<string, mixed> $with @param list<string> $needs */
-    private static function fact(string $key, array $with, string $severity, BriefAsk $ask, string $link, string $about, array $needs = []): BriefFact
+    /** @param array<string, mixed> $with @param list<string> $needs @param string|null $on the day of the record. Without it, what stands on the last day of the brief */
+    private static function fact(string $key, array $with, string $severity, BriefAsk $ask, string $link, string $about, array $needs = [], ?string $on = null): BriefFact
     {
-        return new BriefFact(Said::of('strategy_office.workforce.'.$key, $with), $severity, $ask->days->endDate(), needs: array_values(array_unique([Permissions::WORKFORCE_VIEW, ...$needs])), link: $link, about: 'workforce:'.$about);
+        return new BriefFact(Said::of('strategy_office.workforce.'.$key, $with), $severity, $on ?? $ask->days->endDate(), needs: array_values(array_unique([Permissions::WORKFORCE_VIEW, ...$needs])), link: $link, about: 'workforce:'.$about);
     }
 
     private static function none(string $key, string $link, BriefAsk $ask): BriefFact

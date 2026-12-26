@@ -21,7 +21,6 @@ use App\Domain\Workforce\Work\Methods;
 use App\Models\User;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
-use App\Models\WorkforceProject;
 use App\Models\WorkforceSchedule;
 use App\Models\WorkTurn;
 use Carbon\CarbonImmutable;
@@ -198,12 +197,12 @@ final readonly class ScheduleTurns
         return $given->created;
     }
 
-    /** What is asked for becomes a plan. The one before is finished first, as with any other work. */
+    /** What is asked for becomes a plan. The one before it for the same is finished first, as with any other work. */
     private function beginAProject(WorkforceSchedule $one, WorkforceOffice $office, Cadence $cadence, WorkTurn $turn, string $slot, bool $isLate): bool
     {
         try {
-            $open = $one->last_project_id === null ? null : WorkforceProject::query()->find($one->last_project_id);
-            [$project, $problems, $isNew] = $open?->isOpen() === true ? [$open, [], false]
+            $open = $this->projects->stillOpen($one);
+            [$project, $problems, $isNew] = $open !== null ? [$open, [], false]
                 : $this->projects->ask($office, $one->deployment, (int) $one->person(), (string) $one->input['question'], Waking::SCHEDULE, (int) $one->id, 'schedule:'.$one->id.':'.$slot, ['priority' => $one->priority]);
         } catch (\Throwable $broken) {
             $this->turns->fail($turn, 'went_wrong');

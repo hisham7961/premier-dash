@@ -10,9 +10,11 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Holds;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\HoldDesk;
+use App\Domain\Workforce\Plans\ProjectDesk;
 use App\Domain\Workforce\Rhythm\Heard;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
 use App\Domain\Workforce\Rhythm\Triggers;
+use App\Models\Permission;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyIncident;
 use App\Models\User;
@@ -235,6 +237,200 @@ final class ProjectsThatBeginByThemselvesTest extends TestCase
         $this->aWorkerComes();
         $this->hear('three');
         self::assertCount(2, $this->projects());
+    }
+
+    /** The Chief of Staff hears of alerts, with whoever else is named; the others can do what its plan asks for. @param  list<string>  $mayBegin  @param  list<string>  $besides */
+    private function forAlerts(array $mayBegin = ['plan_work', 'hand_over'], array $besides = []): void
+    {
+        $this->hire(['chief_of_staff', ...$besides], but: ['language' => 'en', 'may_begin' => $mayBegin, 'triggers' => ['alert_raised']]);
+        $this->hire(array_values(array_diff(['sales_analyst', 'cash_flow_analyst', 'operations_analyst'], $besides)), but: ['language' => 'en']);
+        $this->pastTheDoors(fn () => WorkforceDeployment::query()->whereIn('id', array_map(static fn (WorkforceDeployment $one): int => (int) $one->id, $this->team))->update(['level' => 4, 'responsible_user_id' => $this->insider->id]));
+    }
+
+    private function theOwnerTakesOver(): void
+    {
+        DB::table('users')->where('id', $this->insider->id)->update(['is_active' => false]);
+        $this->pastTheDoors(fn () => WorkforceDeployment::query()->update(['responsible_user_id' => $this->owner->id]));
+    }
+
+    /** @return list<array{0: string, 1: string|null, 2: int, 3: list<int>}> state, reason, pieces of work and projects, in the order they were heard */
+    private function heardSoFar(): array
+    {
+        return $this->pastTheDoors(static fn (): array => WorkforceHeard::query()->orderBy('id')->get()->map(static fn (WorkforceHeard $one): array => [$one->state, $one->why, count($one->orders), $one->projects])->all());
+    }
+
+    private function theChiefRests(): void
+    {
+        $this->inOffice($this->oursOffice, $this->owner, fn (WorkforceOffice $office, User $by) => self::assertSame([], app(HoldDesk::class)->place($office, 'employee', (int) $this->team['chief_of_staff']->id, 'Pause', $by)[1]));
+    }
+
+    private function theChiefGoesOn(): void
+    {
+        DB::table('workforce_holds')->update(['lifted_at' => now(), 'lifted_by' => $this->owner->id]);
+        DB::table('workforce_deployments')->where('id', $this->team['chief_of_staff']->id)->update(['state' => 'active', 'suspended_from' => null]);
+    }
+
+    #[Test]
+    public function an_alert_joins_only_a_plan_that_is_fresh_and_tells_its_person_again(): void
+    {
+        $this->forAlerts([]);
+        $this->hear('one');
+        $first = $this->projects()->sole();
+        self::assertSame(WorkforceProject::PROPOSED, $first->state);
+        self::assertCount(1, $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS));
+        $this->travel(47)->hours();
+        $this->hear('two');
+        self::assertSame(['joined', null, 0, [$first->id]], $this->heardSoFar()[1]);
+        self::assertCount(2, $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS));
+
+        // Two days are over: what was planned then is no plan for what comes now.
+        $this->travel(2)->hours();
+        self::assertSame(1, $this->hear('three'));
+        self::assertSame(['given', null, 0, [$this->projects()->last()->id]], $this->heardSoFar()[2]);
+        self::assertCount(2, $this->projects());
+        self::assertCount(3, $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS));
+    }
+
+    #[Test]
+    public function an_alert_after_the_person_of_a_plan_has_gone_gets_a_plan_that_can_be_said_yes_to(): void
+    {
+        $this->forAlerts([]);
+        $this->hear('one');
+        $this->theOwnerTakesOver();
+        self::assertSame(1, $this->hear('two'));
+        $project = $this->projects()->last();
+        self::assertSame([2, $this->owner->id, WorkforceProject::PROPOSED], [$this->projects()->count(), $project->asked_by, $project->state]);
+        self::assertContains('A plan waits for your yes', $this->toldTo($this->owner, NotificationTypes::WORKFORCE_WAITS));
+        self::assertSame([], $this->inOffice($this->oursOffice, $this->owner, fn (WorkforceOffice $office, User $by): array => app(ProjectDesk::class)->accept(WorkforceProject::query()->findOrFail($project->id), ActingFor::person($by, $office), 1)));
+    }
+
+    #[Test]
+    public function a_schedule_that_asks_for_something_else_plans_it_beside_what_is_open(): void
+    {
+        $this->team('compliance_health');
+        $one = $this->asksFor(self::LAW);
+        $this->itIs('2027-07-14 08:00');
+        $first = $this->projects()->sole();
+        $this->itIs('2027-07-15 08:00');
+        self::assertSame(['still_open', $first->id], [($now = $this->again($one))->last_came_to, $now->last_project_id]);
+
+        $asks = fn (array $says) => $this->inOffice($this->oursOffice, $this->insider, function (WorkforceOffice $office, User $by) use ($one, $says): void {
+            $now = WorkforceSchedule::query()->findOrFail($one->id);
+            self::assertSame([], app(ScheduleBook::class)->change($now, $office, $says, $by, $now->lock_version));
+        });
+        // Another hour is not another question.
+        $asks(['at' => '07:00']);
+        $this->itIs('2027-07-18 07:00');
+        self::assertSame('still_open', $this->again($one)->last_came_to);
+        $asks(['input' => ['question' => 'Weekly review of sales for last month']]);
+        $this->itIs('2027-07-19 07:00');
+        self::assertSame(['given', 2, 'Weekly review of sales for last month'], [$this->again($one)->last_came_to, $this->projects()->count(), $this->projects()->last()->request]);
+    }
+
+    #[Test]
+    public function a_schedule_somebody_else_took_over_plans_for_them(): void
+    {
+        $this->team('compliance_health');
+        $one = $this->asksFor(self::LAW);
+        $this->itIs('2027-07-14 08:00');
+        $this->theOwnerTakesOver();
+        $this->itIs('2027-07-15 08:00');
+        self::assertSame(WorkforceSchedule::STOPPED, $this->again($one)->state);
+        self::assertSame([], $this->inOffice($this->oursOffice, $this->owner, function (WorkforceOffice $office, User $by) use ($one): array {
+            $now = WorkforceSchedule::query()->findOrFail($one->id);
+
+            return app(ScheduleBook::class)->turnOn($now, $office, $by, $now->lock_version);
+        }));
+        $this->itIs('2027-07-18 08:00');
+        self::assertSame(['given', 2, $this->owner->id], [$this->again($one)->last_came_to, $this->projects()->count(), $this->projects()->last()->asked_by]);
+        self::assertContains('A plan waits for your yes', $this->toldTo($this->owner, NotificationTypes::WORKFORCE_WAITS));
+    }
+
+    #[Test]
+    public function the_plan_of_an_alert_is_waited_for_while_the_chief_rests_though_another_has_begun(): void
+    {
+        $this->forAlerts(besides: ['sales_analyst']);
+        $this->theChiefRests();
+        self::assertSame(1, $this->hear('one'));
+        app(Triggers::class)->goOver();
+        app(Triggers::class)->goOver();
+        self::assertSame([['given', 'the_employee_is_not_at_work', 1, []]], $this->heardSoFar());
+        self::assertSame(['What was heard waits for a plan'], $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS)->all());
+
+        $this->theChiefGoesOn();
+        self::assertSame(1, app(Triggers::class)->goOver());
+        self::assertSame(0, app(Triggers::class)->goOver());
+        self::assertSame([['given', null, 1, [$this->projects()->sole()->id]]], $this->heardSoFar());
+    }
+
+    #[Test]
+    public function an_alert_only_the_resting_chief_would_hear_waits_for_it(): void
+    {
+        $this->forAlerts();
+        $this->theChiefRests();
+        self::assertSame(0, $this->hear('one'));
+        self::assertSame([['waiting', 'the_employee_is_not_at_work', 0, []]], $this->heardSoFar());
+        self::assertSame(['What was heard waits for a plan'], $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS)->all());
+        $this->theChiefGoesOn();
+        self::assertSame(1, app(Triggers::class)->goOver());
+        self::assertCount(1, $this->projects());
+    }
+
+    #[Test]
+    public function a_plan_that_could_not_be_made_in_time_is_not_made_any_more_and_that_is_told(): void
+    {
+        $this->forAlerts(besides: ['sales_analyst']);
+        $this->theChiefRests();
+        $this->hear('one');
+        $this->travel(49)->hours();
+        $this->theChiefGoesOn();
+        app(Triggers::class)->goOver();
+        app(Triggers::class)->goOver();
+        self::assertSame([['given', 'it_was_no_news_any_more', 1, []]], $this->heardSoFar());
+        self::assertCount(0, $this->projects());
+        self::assertSame(1, $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS)->filter(static fn (string $title): bool => $title === 'No plan came of what was heard')->count());
+    }
+
+    #[Test]
+    public function an_alert_waits_for_room_among_the_projects_and_its_person_knows(): void
+    {
+        config(['premier.workforce.projects.open' => 1]);
+        $this->forAlerts();
+        $stands = $this->askFor(self::FINANCE);
+        self::assertSame(0, $this->hear('one'));
+        app(Triggers::class)->goOver();
+        self::assertSame([['waiting', 'too_many_open_projects', 0, []]], $this->heardSoFar());
+        self::assertSame(['What was heard waits for a plan'], $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS)->all());
+
+        self::assertSame([], $this->does('cancel', $stands, why: 'Make room'));
+        self::assertSame(1, app(Triggers::class)->goOver());
+        self::assertSame([['given', null, 0, [$this->projects()->last()->id]]], $this->heardSoFar());
+    }
+
+    #[Test]
+    public function an_alert_nothing_can_come_of_is_told_to_whoever_answers_for_the_chief(): void
+    {
+        $this->forAlerts();
+        // Its person is there and may no longer give work.
+        $this->insider->permissionOverrides()->detach(Permission::query()->where('key', P::WORKFORCE_ASSIGN)->sole()->id);
+        $this->hear('one');
+        self::assertSame([['nothing', 'not_yours_to_give', 0, []]], $this->heardSoFar());
+        self::assertSame(['No plan came of what was heard'], $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS)->all());
+    }
+
+    #[Test]
+    public function an_installation_that_went_back_comes_forward_again_with_the_projects_of_its_hours(): void
+    {
+        $this->team('month_of_finance');
+        $one = $this->asksFor(self::FINANCE);
+        $this->itIs('2027-07-14 08:00');
+        $project = $this->projects()->sole();
+        DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+        $step = require database_path('migrations/2027_07_18_090000_a_project_may_begin_by_an_hour_or_by_what_was_heard.php');
+        $step->down();
+        $step->up();
+        $now = $this->projects()->sole();
+        self::assertSame([$project->id, 'schedule', $one->id, "schedule:{$one->id}:of:{$project->id}"], [$now->id, $now->came_from, $now->came_from_id, $now->once_as]);
     }
 
     #[Test]

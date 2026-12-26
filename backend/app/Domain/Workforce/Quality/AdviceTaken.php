@@ -11,6 +11,7 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\OrderList;
 use App\Domain\Workforce\Orders\OrderRights;
 use App\Domain\Workforce\Orders\Stage;
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\WorkforceAdviceTaken;
 use App\Models\WorkforceDeployment;
@@ -19,13 +20,14 @@ use App\Models\WorkforceEmployee;
 use App\Models\WorkforceEvent;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
-use App\Models\WorkforceOrderNote;
 use App\Models\WorkforceTrial;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use JsonException;
 
 /**
@@ -34,7 +36,8 @@ use JsonException;
  *
  * An advice is counted anew each time and is gone once it was followed. So whoever opens the form takes a sealed note
  * with them, which says what was advised, to whom and when. The note does nothing by itself: what was carried out is
- * looked for in the records of the office, and only what this person did there since they opened the form is kept.
+ * looked for in the records of the office, and only what this person did there since they opened the form is kept, once
+ * however many notes they took.
  */
 final readonly class AdviceTaken
 {
@@ -98,6 +101,9 @@ final readonly class AdviceTaken
 
     public function noteOf(array $one, User $reader, WorkforceOffice $office): string
     {
+        // What is kept is read by everybody in this office, so it says nothing of how much is done in the others.
+        $one['because'] = $one['kind'] === 'share' ? [['key' => 'little_work_here', 'count' => $one['by_office'][(int) $office->id] ?? 0, 'of' => null, 'share' => null, 'issue' => null, 'work' => null]] : $one['because'];
+
         return Crypt::encryptString(json_encode(['office' => (int) $office->id, 'by' => (int) $reader->id, 'at' => now()->toIso8601String(), 'nonce' => bin2hex(random_bytes(8))]
             + array_intersect_key($one, array_flip(['kind', 'deployment', 'with', 'because', 'role'])), JSON_THROW_ON_ERROR));
     }
@@ -119,18 +125,31 @@ final readonly class AdviceTaken
             return [null, ['no_such_advice']];
         }
 
-        $did = $this->lookFor($one, $office, $by);
+        return DB::transaction(function () use ($one, $office, $by, $note): array {
+            // One at a time in an office: of two notes about one act the second finds what the first left.
+            WorkforceOffice::query()->whereKey($office->id)->lockForUpdate()->first();
+            $its = ['office_id' => $office->id, 'note' => hash('sha256', $note)];
+            $mine = WorkforceAdviceTaken::query()->where(['office_id' => $office->id, 'kind' => $one['kind'], 'by_user_id' => $by->id]);
 
-        if ($did === null) {
-            return [null, ['nothing_was_carried_out']];
-        }
+            if (($kept = WorkforceAdviceTaken::query()->where($its)->first()) !== null) {
+                return [$kept, []];
+            }
 
-        $kept = WorkforceAdviceTaken::query()->createOrFirst(['office_id' => $office->id, 'note' => hash('sha256', $note)], [
-            'kind' => $one['kind'], 'deployment_id' => $one['deployment'] ?? $did['done_to_id'], 'with_id' => $one['with'] ?? null, 'because' => $one['because'],
-            'by_user_id' => $by->id, 'advised_at' => $one['at'], 'at' => now(),
-        ] + $did);
+            // Pieces of work that were moved have no one event: those moved after the last ones that were kept are new.
+            $last = $one['kind'] === 'move_work' ? (clone $mine)->where(['deployment_id' => $one['deployment'], 'with_id' => $one['with']])->where('at', '>=', $one['at'])->orderByDesc('id')->first() : null;
+            $did = $this->lookFor($one, $office, $by, $last?->at);
 
-        return [$kept, []];
+            if ($did === null) {
+                return $last === null ? [null, ['nothing_was_carried_out']] : [$last, []];
+            }
+
+            $kept = $one['kind'] === 'move_work' ? null : $mine->where($did)->first();
+
+            return [$kept ?? WorkforceAdviceTaken::query()->create($its + [
+                'kind' => $one['kind'], 'deployment_id' => $one['deployment'] ?? $did['done_to_id'], 'with_id' => $one['with'] ?? null, 'because' => $one['because'],
+                'by_user_id' => $by->id, 'advised_at' => $one['at'], 'at' => now(),
+            ] + $did), []];
+        });
     }
 
     /**
@@ -145,7 +164,7 @@ final readonly class AdviceTaken
     }
 
     /** @return array{did: string, done_to_id: int, event_seq: int|null, count: int|null}|null */
-    private function lookFor(array $one, WorkforceOffice $office, User $by): ?array
+    private function lookFor(array $one, WorkforceOffice $office, User $by, ?CarbonImmutable $after): ?array
     {
         $told = static fn (EventType $type): Builder => WorkforceEvent::query()->where('office_id', $office->id)->where('type', $type->value)
             ->where('actor_kind', Actor::PERSON)->where('actor_id', $by->id)->where('at', '>=', $one['at'])->orderByDesc('seq');
@@ -159,7 +178,7 @@ final readonly class AdviceTaken
             'hold' => $came($one['deployment'], WorkforceDeployment::SUSPENDED, 'paused'),
             'retire' => $came($one['deployment'], WorkforceDeployment::RETIRED, 'retired'),
             'join' => $came($one['with'], WorkforceDeployment::RETIRED, 'retired'),
-            'move_work' => ($moved = $this->movedSince($one, $office, $by)) === 0 ? null : ['did' => 'work_moved', 'done_to_id' => $one['deployment'], 'event_seq' => null, 'count' => $moved],
+            'move_work' => ($moved = $this->movedSince($one, $office, $by, $after)) === 0 ? null : ['did' => 'work_moved', 'done_to_id' => $one['deployment'], 'event_seq' => null, 'count' => $moved],
             // The test of the Academy, or a version that was begun after it.
             'train' => ($trial = WorkforceTrial::query()->where('deployment_id', $one['deployment'])->where('asked_by', $by->id)->where('asked_at', '>=', $one['at'])->orderByDesc('id')->value('id')) === null ? $this->versionSince($one, $by, $told)
                 : ['did' => 'trial_begun', 'done_to_id' => $one['deployment'], 'event_seq' => null, 'count' => (int) $trial],
@@ -184,10 +203,14 @@ final readonly class AdviceTaken
         return WorkforceAdviceTaken::query()->where(['office_id' => $trial->office_id, 'did' => 'trial_begun', 'count' => $trial->id])->first();
     }
 
-    private function movedSince(array $one, WorkforceOffice $office, User $by): int
+    /** What this person handed from the one to the other, by the trail, which names who had it before, and what is still there. */
+    private function movedSince(array $one, WorkforceOffice $office, User $by, ?CarbonImmutable $after): int
     {
-        return WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)->where('deployment_id', $one['with'])
-            ->whereIn('id', WorkforceOrderNote::query()->where('kind', WorkforceOrderNote::HANDOVER)->where('by_user_id', $by->id)->where('created_at', '>=', $one['at'])->select('order_id'))->count();
+        $moved = AuditLog::query()->where('action', 'workforce.order.handed_on')->where('subject_type', (new WorkforceOrder)->getMorphClass())->where('user_id', $by->id)
+            ->where('created_at', '>=', CarbonImmutable::parse($one['at'])->utc())->when($after !== null, static fn (Builder $trail): Builder => $trail->where('created_at', '>', $after->utc()))
+            ->where('changes->deployment_id->before', $one['deployment'])->where('changes->deployment_id->after', $one['with']);
+
+        return WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)->where('deployment_id', $one['with'])->whereIn('id', $moved->pluck('subject_id')->unique()->all())->count();
     }
 
     /** All it is let use but what it is weak at. The Studio, its tests and its approvers judge the rest. @return list<array<string, mixed>> */

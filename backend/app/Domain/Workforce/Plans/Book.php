@@ -67,9 +67,9 @@ final readonly class Book
     }
 
     /** That a project nobody asked for at that moment waits for an answer or for a yes. */
-    public function waits(WorkforceProject $project, WorkforceOffice $office): void
+    public function waits(WorkforceProject $project, WorkforceOffice $office, ?string $because = null): void
     {
-        $this->notices->waits($project, $office);
+        $this->notices->waits($project, $office, $because);
     }
 
     /** @param  array<string, mixed>  $changes */

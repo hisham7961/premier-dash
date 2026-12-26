@@ -52,6 +52,11 @@ each kind of work, with whoever has the least to do; the others read the same re
 begun joins it. What is critical waits for neither the ten minutes nor the quiet hours, and for nothing else is a rule
 loosened: levels, holds and budgets are the same.
 
+Of a critical alert the Chief of Staff makes a plan. While it rests or no room is left among the open projects, the plan
+is waited for as long as the alert is news (two days), also where another employee has begun with a single piece of work.
+A person is told that it waits, and told where no plan comes. A new alert joins a plan that has not begun only while that
+plan is as fresh and whoever asked for it may still give work; the person is then told of the plan again.
+
 ## One admission
 
 Whatever begins a run goes through `RunTurns::claim()`: the board, a condition that is met, a yes, a second try, a

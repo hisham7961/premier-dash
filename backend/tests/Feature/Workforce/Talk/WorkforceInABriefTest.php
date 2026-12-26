@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Office\BriefMaker;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Said;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\StrategyAnalysis;
 use App\Models\StrategyAnalysisItem;
@@ -126,6 +127,35 @@ final class WorkforceInABriefTest extends TestCase
         // What an engine found and nobody kept is no threat yet.
         self::assertSame([['A rival opens nearby'], ['A road is built']], [$of('risk_analysis')->pluck('said.with.text')->all(), $of('chance_analysis')->pluck('said.with.text')->all()]);
         self::assertCount(7, $facts->filter(static fn (array $one): bool => preg_match('/risk|chance/', $one['said']['key']) === 1));
+    }
+
+    #[Test]
+    public function each_risk_and_chance_names_the_day_of_its_record_and_what_its_reader_has_to_hold(): void
+    {
+        $this->travelTo('2027-07-13 21:30:00');
+        $its = ['legal_entity_id' => $this->ours->id];
+        StrategyOpportunity::query()->create($its + ['titled' => ['en' => 'An invented market', 'ar' => 'سوق مفترضة'], 'key' => str_repeat('a', 64), 'type' => 'market', 'scope' => 'market', 'confidence' => ['level' => 'low', 'because' => []], 'found_on' => '2026-01-05', 'last_seen_on' => '2026-02-07', 'needs' => []]);
+        $plan = StrategyPlan::query()->create($its + ['name' => 'The plan', 'started_by' => $this->owner->id]);
+        // Said yes to at half past nine in the evening by the server: in Kuwait the next day had begun.
+        StrategyPlanVersion::query()->create($its + ['strategy_plan_id' => $plan->id, 'version' => 1, 'origin' => 'person', 'name' => 'The plan', 'language' => 'en', 'made_by' => $this->owner->id, 'writers' => [], 'state' => 'in_force', 'submitted_by' => $this->owner->id, 'submitted_at' => now(), 'decided_by' => $this->insider->id, 'decided_at' => '2026-03-01 21:30:00+00',
+            'digest' => str_repeat('b', 64), 'risks' => [['key' => 'a', 'text' => 'One supplier', 'likelihood' => 'high', 'effect' => 'high']]]);
+        $analysis = StrategyAnalysis::query()->create($its + ['kind' => 'swot', 'name' => 'Invented', 'state' => 'live', 'frame' => [], 'made_by' => $this->owner->id, 'needs' => [P::SALES_VIEW]]);
+        $item = static fn (string $place, string $text, string $day, array $more = []): StrategyAnalysisItem => StrategyAnalysisItem::query()->create($its + $more + ['strategy_analysis_id' => $analysis->id, 'place' => $place, 'text' => $text, 'language' => 'en', 'standing' => 'owner_stated', 'on_day' => $day, 'found_by' => 'person',
+            'state' => 'kept', 'identity' => hash('sha256', $text), 'created_at' => now()]);
+        $now = $item('threat', 'A rival opens nearby', '2026-02-28', ['needs' => [P::INVENTORY_VIEW]]);
+        $item('threat', 'A rival thinks of opening', '2026-01-02', ['replaced_by_id' => $now->id]);
+        $item('opportunity', 'A road is built', '2026-04-04');
+
+        $facts = collect($this->section($this->brief())['facts'])->keyBy(static fn (array $one): string => str_replace('strategy_office.workforce.', '', $one['said']['key']));
+        $told = static fn (string $key): array => [$facts[$key]['on'], $facts[$key]['said']['with']['day'], $facts[$key]['needs']];
+        self::assertSame(['2026-02-28', '2026-02-28', [P::WORKFORCE_VIEW, P::SALES_VIEW, P::INVENTORY_VIEW]], $told('risk_analysis'));
+        // What a newer one stands for is not told beside it.
+        self::assertSame('A rival opens nearby', $facts['risk_analysis']['said']['with']['text']);
+        self::assertCount(1, collect($this->section($this->brief())['facts'])->where('said.key', 'strategy_office.workforce.risk_analysis'));
+        self::assertSame(['2026-04-04', '2026-04-04', [P::WORKFORCE_VIEW, P::SALES_VIEW]], $told('chance_analysis'));
+        self::assertSame(['2026-03-02', '2026-03-02'], array_slice($told('risk_plan'), 0, 2));
+        self::assertSame(['2026-02-07', '2026-02-07'], array_slice($told('chance_open'), 0, 2));
+        self::assertStringContainsString('2026', Said::fromKept($facts['chance_open']['said'])->in('en'));
     }
 
     private function brief(): StrategyBrief

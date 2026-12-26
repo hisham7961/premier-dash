@@ -311,6 +311,7 @@ return [
         'trial_begun' => 'A test in the Academy was begun',
         'version_begun' => 'Version :count was begun',
         'work_moved' => ':count pieces of work were moved',
+        'work_moved_one' => 'One piece of work was moved',
         'paused' => 'Paused',
         'retired' => 'Retired, and its work was handed over',
         'shared_begun' => 'A shared employee was begun',
@@ -326,6 +327,7 @@ return [
         'open_work' => ':count open pieces of work here',
         'open_work_there' => ':count open there',
         'offices_with_little_work' => 'The same role in :of offices, with :count pieces of work together in :days days',
+        'little_work_here' => 'Work given to this role here in :days days: :count',
     ],
     'notices' => [
         'due' => 'A result waits for your review',

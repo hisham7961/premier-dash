@@ -433,9 +433,15 @@ final readonly class ProjectDesk
     /** Work is given for whoever asked, so they have to be able to. @return list<string> */
     private function mayNotGive(WorkforceProject $project, WorkforceOffice $office): array
     {
+        return self::isStillAskedFor($project, $office) ? [] : ['the_asker_is_not_there_any_more'];
+    }
+
+    /** Whether whoever asked is there and may give work, without which no yes can begin it. */
+    public static function isStillAskedFor(WorkforceProject $project, WorkforceOffice $office): bool
+    {
         $asker = OfficesInReach::person($project->asked_by, (int) $office->id);
 
-        return $asker !== null && OfficesInReach::holdsFor($asker, Permissions::WORKFORCE_ASSIGN, $office) ? [] : ['the_asker_is_not_there_any_more'];
+        return $asker !== null && OfficesInReach::holdsFor($asker, Permissions::WORKFORCE_ASSIGN, $office);
     }
 
     /** A result over the usual risk is decided on by somebody, whatever the playbook says. */

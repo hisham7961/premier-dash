@@ -267,6 +267,35 @@ void main() {
     );
   });
 
+  testWidgets('the advice a history led to stands first, however old it is', (tester) async {
+    Map<String, Object?> done(int id, String said) => {
+      'id': id,
+      'kind': {'code': 'hold', 'en': 'Pause', 'ar': 'إيقاف'},
+      'because': const <Object>[],
+      'did': {'code': 'paused', 'en': said, 'ar': said},
+      'at': '2026-12-20T09:00:00+00:00',
+    };
+    final screen = await open(
+      tester,
+      (auth, filters) => AdviceScreen(auth: auth, filters: filters, done: 4),
+      permissions: const ['workforce.view'],
+      answers: {
+        '$office/quality/advice': const {
+          'data': <Object>[],
+          'meta': {'days': 90, 'may': <String>[]},
+        },
+        '$office/quality/advice/carried-out': {
+          'data': [for (var id = 14; id > 4; id--) done(id, 'Later'), done(4, 'The one meant')],
+        },
+      },
+    );
+    expect(
+      screen.asked.lastWhere((one) => one.path.endsWith('advice/carried-out')).query['done'],
+      '4',
+    );
+    expect(screen.says('The one meant'), isTrue);
+  });
+
   testWidgets(
     'an advice opens its form filled in, and what was done about it is told with its way',
     (tester) async {

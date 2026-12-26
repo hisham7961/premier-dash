@@ -31,8 +31,8 @@ const reasons = (one) => one.because.map(({ en, ar }) => ({ text: en, text_ar: a
 /** The form it means, filled in by the server. Where that page is not open here, the employee's own. */
 const wayOf = (one) => (one.form ? [one.form, one.who?.to].find((to) => to && opens(to)) ?? null : null);
 /** What was carried out, with what was advised then. The history of an employee leads to one of them by its number. */
-const taken = useWorkforceResource((ask) => ask('/quality/advice/carried-out'));
 const meant = Number(useRoute().query.done) || null;
+const taken = useWorkforceResource((ask) => ask('/quality/advice/carried-out', meant ? { done: meant } : {}));
 const officeName = (id) => inLocale(offices.offices?.find((one) => one.id === id), 'name', locale.value);
 </script>
 

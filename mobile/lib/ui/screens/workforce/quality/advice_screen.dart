@@ -23,10 +23,13 @@ import '../workforce_page.dart';
 import 'quality_words.dart';
 
 class AdviceScreen extends StatelessWidget {
-  const AdviceScreen({super.key, required this.auth, required this.filters});
+  const AdviceScreen({super.key, required this.auth, required this.filters, this.done});
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// The one a history or a test led here for. It stands first, however old it is.
+  final int? done;
 
   @override
   Widget build(BuildContext context) => WorkforcePage(
@@ -41,13 +44,17 @@ class AdviceScreen extends StatelessWidget {
       ),
       AsyncSection<Json>(
         rows: 2,
-        load: QualityRepository(office.desk).whatWasCarriedOut,
+        load: () => QualityRepository(office.desk).whatWasCarriedOut(done: done),
         builder: (context, answer) => RowsCard(
           title: qualitySay(Strings.of(context), 'advice.carriedOut'),
           note: qualitySay(Strings.of(context), 'advice.carriedOutHow'),
           empty: qualitySay(Strings.of(context), 'advice.nothingCarriedOut'),
           most: 5,
-          rows: [for (final one in rowsOf(answer['data'])) _done(context, office, one)],
+          rows: [
+            for (final isMeant in const [true, false])
+              for (final one in rowsOf(answer['data']))
+                if ((one['id'] == done) == isMeant) _done(context, office, one),
+          ],
         ),
       ),
       FurtherPages(const ['workforce.performance'], office: office, auth: auth, filters: filters),

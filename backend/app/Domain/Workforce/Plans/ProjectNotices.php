@@ -26,10 +26,14 @@ final readonly class ProjectNotices
         in_array($project->state, self::TOLD, true) && $this->tell($project, $office, $project->state, (string) $project->state_at->getTimestamp(), $by);
     }
 
-    /** It began by an hour or by what was heard, and has a plan that waits for a yes, or a question. */
-    public function waits(WorkforceProject $project, WorkforceOffice $office): void
+    /**
+     * It began by an hour or by what was heard, and has a plan that waits for a yes, or a question.
+     *
+     * @param  string|null  $because  what more was heard since, for which it is told once more
+     */
+    public function waits(WorkforceProject $project, WorkforceOffice $office, ?string $because = null): void
     {
-        $this->tell($project, $office, $project->state, (string) $project->once_as, null);
+        $this->tell($project, $office, $project->state, $because ?? (string) $project->once_as, null);
     }
 
     /** That the day has come to look at what became of it. Once for each day that is named. */
@@ -40,7 +44,7 @@ final readonly class ProjectNotices
 
     private function tell(WorkforceProject $project, WorkforceOffice $office, string $what, string $mark, ?User $by): void
     {
-        $person = OfficesInReach::person($project->responsible_user_id ?? $project->asked_by, (int) $office->id);
+        $person = OfficesInReach::person($project->responsible_user_id, (int) $office->id) ?? OfficesInReach::person($project->asked_by, (int) $office->id);
 
         if ($person === null || $person->is($by) || OfficesInReach::whyNot($person, (int) $office->id) !== null) {
             return;

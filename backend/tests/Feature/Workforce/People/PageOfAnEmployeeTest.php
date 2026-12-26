@@ -345,6 +345,22 @@ class PageOfAnEmployeeTest extends TestCase
         $this->assertSame([['kind' => 'strategy_plan', 'title' => null, 'title_ar' => null, 'to' => null]], MadeRecords::of($made, $this->stranger));
     }
 
+    #[Test]
+    public function work_behind_a_task_is_told_only_to_whoever_may_open_what_the_task_is_about(): void
+    {
+        $task = $this->legalTask();
+        $this->given($this->layla, ['task' => $task, 'title' => ''], $this->owner);
+        $about = fn (array $needs): int => app(LegalEntityContext::class)->runOnly((int) $this->ours->id, fn (): int => (int) StrategyDecision::query()->create(['legal_entity_id' => $this->ours->id, 'kind' => 'other', 'question' => 'Invented', 'language' => 'en', 'state' => 'draft', 'asked_by' => $this->owner->id, 'needs' => $needs])->id);
+        $behind = fn (User $reader): array => array_column($this->callAs($reader, 'GET', '/api/v1/workforce/mine/work-behind?tasks[]='.$task->id)->assertOk()->json('data'), 'task');
+        $isAbout = fn (int $decision) => $this->pastTheDoors(static fn () => Task::query()->withoutGlobalScopes()->whereKey($task->id)->update(['subject_type' => (new StrategyDecision)->getMorphClass(), 'subject_id' => $decision]));
+        $reader = $this->userWith([P::STRATEGY_VIEW, P::LEGAL_VIEW, P::WORKFORCE_VIEW], [$this->books['ours']->id]);
+
+        $isAbout($about([]));
+        $this->assertSame([[(int) $task->id], [(int) $task->id]], [$behind($reader), $behind($this->owner)]);
+        $isAbout($about([P::SALES_VIEW]));
+        $this->assertSame([[], [(int) $task->id]], [$behind($reader), $behind($this->owner)]);
+    }
+
     private function officer(string $officer): WorkforceDeployment
     {
         return $this->pastTheDoors(fn (): WorkforceDeployment => tap($this->employ($this->oursOffice, as: ['name_en' => 'Officer', 'name_ar' => 'مسؤولة']), static fn (WorkforceDeployment $one) => $one->employee->update(['officer' => $officer])));

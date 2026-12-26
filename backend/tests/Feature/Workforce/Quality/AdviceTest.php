@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Quality;
 
 use App\Domain\Access\Permissions as P;
+use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceReview;
 use App\Models\WorkforceTrial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ChecksWork;
 use Tests\TestCase;
@@ -230,6 +232,131 @@ final class AdviceTest extends TestCase
         self::assertSame('share', $form['kind']['code']);
         $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertStatus(422);
         self::assertSame(WorkforceDeployment::ACTIVE, $this->pastTheDoors(static fn () => $there->refresh()->state));
+    }
+
+    #[Test]
+    public function only_work_that_left_the_busy_one_is_told_as_moved_and_each_piece_once(): void
+    {
+        [$one, $other, $third] = [$this->analyst(), $this->analyst(), $this->analyst('risk_analyst')];
+        $busy = array_map(fn (): int => (int) $this->order($this->oursOffice, $one, ['stage' => 'queued'])->id, range(1, 11));
+        $theirs = (int) $this->order($this->oursOffice, $third, ['stage' => 'queued'])->id;
+        $move = collect($this->advice())->firstWhere('kind.code', 'move_work');
+        [$note, $second, $later] = [$this->noteOf($move), $this->noteOf($move), $this->noteOf($move)];
+        $hands = fn (WorkforceDeployment $from, array $orders) => $this->callAs($this->insider, 'POST', $this->at("deployments/{$from->id}/hand-over"), ['to' => 'd'.$other->id, 'orders' => $orders, 'done' => 'Nothing yet'])->assertOk()->assertJsonPath('data.handed', count($orders));
+
+        $hands($third, [$theirs]);
+        $this->carries($note)->assertStatus(422)->assertJsonPath('problems', ['nothing_was_carried_out']);
+        $hands($one, [$busy[0]]);
+        $kept = $this->carries($note)->assertCreated()->json('data');
+        self::assertSame(['One piece of work was moved', 'نُقل عمل واحد', 'd'.$one->id], [$kept['did']['en'], $kept['did']['ar'], $kept['who']['id']]);
+        self::assertSame($kept['id'], $this->carries($second)->assertCreated()->json('data.id'));
+
+        $this->travel(5)->minutes();
+        $hands($one, [$busy[1], $busy[2]]);
+        self::assertSame('2 pieces of work were moved', $this->carries($later)->assertCreated()->json('data.did.en'));
+        self::assertSame(8, $this->openOf($one));
+    }
+
+    #[Test]
+    public function one_act_is_carried_out_once_however_often_its_form_was_opened(): void
+    {
+        [$hold, $one] = $this->holdOf();
+        [$first, $second] = [$this->noteOf($hold), $this->noteOf($hold)];
+        $this->pauses($one, $this->insider);
+        self::assertSame($this->carries($first)->assertCreated()->json('data.id'), $this->carries($second)->assertCreated()->json('data.id'));
+        self::assertCount(1, $this->callAs($this->insider, 'GET', $this->at('quality/advice/carried-out'))->json('data'));
+    }
+
+    #[Test]
+    public function what_was_done_before_the_form_was_opened_is_not_carried_out_by_it(): void
+    {
+        [$hold, $one] = $this->holdOf();
+        $this->pauses($one, $this->insider);
+        $this->pastTheDoors(static fn () => DB::table('workforce_deployments')->where('id', $one->id)->update(['state' => 'active', 'suspended_from' => null]));
+        $this->travel(5)->minutes();
+        $this->carries($this->noteOf($hold))->assertStatus(422)->assertJsonPath('problems', ['nothing_was_carried_out']);
+    }
+
+    #[Test]
+    public function what_somebody_else_did_is_not_carried_out_by_whoever_holds_the_note(): void
+    {
+        [$hold, $one] = $this->holdOf();
+        $note = $this->noteOf($hold);
+        $this->pauses($one, $this->owner);
+        $this->carries($note)->assertStatus(422)->assertJsonPath('problems', ['nothing_was_carried_out']);
+    }
+
+    #[Test]
+    public function a_note_is_good_for_a_day_and_no_longer(): void
+    {
+        [$hold, $one] = $this->holdOf();
+        $note = $this->noteOf($hold);
+        $this->pauses($one, $this->insider);
+        $this->travel(25)->hours();
+        $this->carries($note)->assertStatus(422)->assertJsonPath('problems', ['no_such_advice']);
+        $this->travelBack();
+        $this->travel(23)->hours();
+        $this->carries($note)->assertCreated();
+    }
+
+    #[Test]
+    public function what_led_to_a_shared_employee_says_nothing_of_the_work_in_the_other_office(): void
+    {
+        [$here, $there] = [$this->analyst(), $this->analyst(in: $this->twoBooksOffice)];
+        $this->pastTheDoors(static fn () => DB::table('workforce_deployments')->update(['created_at' => now()->subDays(120)]));
+        $this->order($this->oursOffice, $here);
+        array_map(fn () => $this->order($this->twoBooksOffice, $there), range(1, 3));
+        $share = $this->callAs($this->insider, 'GET', '/api/v1/workforce/center/advice/sharing')->json('data.0');
+        self::assertSame(4, $share['orders']);
+        $note = $this->noteOf($share);
+        $this->employ($this->oursOffice, [], ['kind' => 'shared', 'template_key' => 'financial_analyst', 'template_version' => 1, 'created_by' => $this->insider->id]);
+        $this->carries($note)->assertCreated();
+
+        $reader = $this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]);
+        $this->callAs($reader, 'GET', "/api/v1/workforce/offices/{$this->twoBooksOffice->id}/quality/advice")->assertNotFound();
+        $why = $this->callAs($reader, 'GET', $this->at('quality/advice/carried-out'))->assertOk()->json('data.0.because');
+        self::assertSame([['little_work_here', 1, null, 'Work given to this role here in 90 days: 1']], array_map(static fn (array $of): array => [$of['key'], $of['count'], $of['of'], $of['en']], $why));
+    }
+
+    #[Test]
+    public function the_way_from_a_history_finds_its_advice_however_many_came_after_it_and_only_in_its_office(): void
+    {
+        $keep = fn (WorkforceDeployment $of, int $at): int => (int) DB::table('workforce_advice_taken')->insertGetId(['office_id' => $of->office_id, 'kind' => 'hold', 'deployment_id' => $of->id, 'because' => '[]', 'did' => 'paused', 'done_to_id' => $of->id,
+            'by_user_id' => $this->insider->id, 'advised_at' => now(), 'at' => now()->addSeconds($at), 'note' => hash('sha256', $of->id.':'.$at)]);
+        [$one, $foreign] = [$this->analyst(), $this->analyst(in: $this->theirsOffice)];
+        $all = array_map(static fn (int $at): int => $keep($one, $at), range(0, 30));
+        $elsewhere = $keep($foreign, 0);
+        $told = fn (string $asked): array => array_column($this->callAs($this->insider, 'GET', $this->at('quality/advice/carried-out').$asked)->assertOk()->json('data'), 'id');
+
+        self::assertSame(array_reverse(array_slice($all, 1)), $told(''));
+        self::assertSame(array_reverse($all), $told('?done='.$all[0]));
+        self::assertCount(30, $told('?done='.$all[30]));
+        self::assertSame($told(''), $told('?done='.$elsewhere));
+        $this->callAs($this->insider, 'GET', $this->at('quality/advice/carried-out').'?done=x')->assertUnprocessable();
+    }
+
+    /** @return array{0: array<string, mixed>, 1: WorkforceDeployment} the advice to let one rest, and whom */
+    private function holdOf(): array
+    {
+        $one = $this->analyst();
+        $this->reviewed($one, 'wrong_figure', 3, 'critical');
+
+        return [$this->advice()[0], $one];
+    }
+
+    private function noteOf(array $advice): string
+    {
+        return $this->callAs($this->insider, 'GET', $this->at('quality/advice/'.$advice['key']))->assertOk()->json('data.note');
+    }
+
+    private function carries(string $note): TestResponse
+    {
+        return $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $note]);
+    }
+
+    private function pauses(WorkforceDeployment $one, User $by): void
+    {
+        $this->callAs($by, 'POST', $this->at("deployments/{$one->id}/moves"), ['to' => 'suspended', 'reason' => 'Invented', 'lock_version' => $this->pastTheDoors(static fn () => $one->refresh()->lock_version)])->assertOk();
     }
 
     private function openOf(WorkforceDeployment $one): int

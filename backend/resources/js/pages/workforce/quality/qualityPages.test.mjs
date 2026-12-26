@@ -217,7 +217,13 @@ test('advice says what speaks for it and leads to where it is decided, and only 
     assert.equal(/Choose the work|Open the employee/.test(read(reader)), false);
     all(reader, /Nothing was carried out about an advice yet/);
     assert.equal(reader.asked.some(({ path }) => path.includes('sharing')), false);
+    assert.deepEqual(askedOf(reader, '/quality/advice/carried-out').map(({ done }) => done), [undefined]);
     reader.close();
+
+    // The way from a history names the one it means, which may be older than those of the list.
+    const meant = await open('/workforce/performance/advice?done=4', { [`${HERE}/quality/advice`]: advice([]), [`${HERE}/quality/advice/carried-out`]: carriedOut() });
+    assert.deepEqual(askedOf(meant, '/quality/advice/carried-out').map(({ done }) => done), ['4']);
+    meant.close();
 });
 
 test('the models of each kind of work say whether they fit, on what cases, and what may not be handed to a cheaper one', async () => {

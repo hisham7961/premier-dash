@@ -311,6 +311,7 @@ return [
         'trial_begun' => 'بُدئ اختبار في الأكاديمية',
         'version_begun' => 'بُدئت النسخة :count',
         'work_moved' => 'عدد الأعمال المنقولة: :count',
+        'work_moved_one' => 'نُقل عمل واحد',
         'paused' => 'أُوقف مؤقتاً',
         'retired' => 'أُنهيت خدمته وسُلّم عمله',
         'shared_begun' => 'بُدئ إعداد موظف مشترك',
@@ -326,6 +327,7 @@ return [
         'open_work' => ':count من الأعمال المفتوحة هنا',
         'open_work_there' => ':count مفتوحة لدى الآخر',
         'offices_with_little_work' => 'الدور نفسه في :of من المكاتب، ومجموع الأعمال :count خلال :days يوماً',
+        'little_work_here' => 'الأعمال المسندة إلى هذا الدور هنا خلال :days يوماً: :count',
     ],
     'notices' => [
         'due' => 'نتيجة بانتظار مراجعتك',

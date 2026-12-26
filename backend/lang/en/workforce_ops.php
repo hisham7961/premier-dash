@@ -79,6 +79,8 @@ return [
         'missed' => 'Work did not begin at its time',
         'refused' => 'Work of a schedule is not permitted',
         'stopped' => 'A schedule stopped',
+        'heard_waits' => 'What was heard waits for a plan',
+        'heard_nothing' => 'No plan came of what was heard',
         'day_end' => 'What :day came to',
         'late' => 'Work is more than a day late',
         'waits_long' => 'Work has waited more than a day for other work',
