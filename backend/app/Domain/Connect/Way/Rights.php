@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Connect\Way;
 
 use App\Domain\Connect\Manifest\Manifest;
+use App\Domain\Connect\Manifest\ManifestCheck;
 
 /** What a right reaches, as the provider tells it, held against what the manifest asks for and what it refuses. */
 final class Rights
@@ -20,7 +21,9 @@ final class Rights
     }
 
     /**
-     * Rights that could change something and are not among those the manifest asks for.
+     * Rights that could change something and are not among those the manifest asks for: those it names, and those whose
+     * own name says so, because nobody can list every word of a provider. Where the manifest says why it asks for a right
+     * that could write, only those it names count.
      *
      * @param  list<string>|null  $told
      * @return list<string>
@@ -30,7 +33,8 @@ final class Rights
         $refuses = array_map(strval(...), (array) ($manifest->auth['refuses'] ?? []));
 
         return array_values(array_filter($told ?? [], static fn (string $right): bool => ! in_array($right, $manifest->auth['reads'], true)
-            && array_any($refuses, static fn (string $pattern): bool => fnmatch($pattern, $right, FNM_CASEFOLD | FNM_NOESCAPE))));
+            && (array_any($refuses, static fn (string $pattern): bool => fnmatch($pattern, $right, FNM_CASEFOLD | FNM_NOESCAPE))
+                || (! isset($manifest->auth['wide']) && ManifestCheck::isWide($right) && preg_match('/read[_.-]?only$/i', $right) !== 1))));
     }
 
     /**

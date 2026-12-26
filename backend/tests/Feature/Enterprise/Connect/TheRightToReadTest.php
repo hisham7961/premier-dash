@@ -146,6 +146,11 @@ final class TheRightToReadTest extends TestCase
         self::assertSame(['a', 'b', 'c'], Rights::told('a b,c'));
         self::assertNull(Rights::told(null));
         self::assertSame(['ads.manage', 'pages.write'], Rights::tooWide($this->ads, ['ads.read', 'ads.manage', 'pages.write', 'profile']));
+        // Nobody can list every word of a provider: what says by its own name that it changes something counts too.
+        self::assertSame(['admin', '*', 'full_access', 'orders.write', 'manage_orders', 'Orders.ReadWrite', 'create_ads'], Rights::tooWide($this->ads, ['ads.read', 'admin', '*', 'full_access', 'orders.write', 'manage_orders', 'Orders.ReadWrite', 'create_ads', 'openid', 'orders.read', 'admin.reports.readonly', 'creative_library']));
+        $told = require base_path('tests/Fixtures/connect/_shape/shape_ads.php');
+        $wide = Manifest::of(['auth' => ['reads' => ['ads.manage'], 'refuses' => ['*.write'], 'wide' => ['en' => 'It has no narrower one.', 'ar' => 'لا توجد صلاحية أضيق.']] + $told['auth']] + $told);
+        self::assertSame(['pages.write'], Rights::tooWide($wide, ['ads.manage', 'manage_pages', 'pages.write']));
         self::assertSame(['ads.manage', 'profile'], Rights::beyond($this->ads, ['ads.read', 'ads.manage', 'profile']));
         self::assertSame(['ads.read'], Rights::missing($this->ads, ['profile']));
     }
@@ -209,6 +214,10 @@ final class TheRightToReadTest extends TestCase
             self::assertSame([hash_hmac('sha256', 'GET'.parse_url($request->url(), PHP_URL_PATH).$request->header('X-Moment')[0], $secret)], $request->header('X-Sign'));
             self::assertSame(["invented-number-of-{$source->connect_account_id}"], $request->header('X-Client'));
         }
+
+        // A form is signed as the form it is sent as.
+        $call = new Call('x', 'POST', 'api.shape-carrier.example', '/list', [], ['q' => 'a b'], bodyAs: 'form');
+        self::assertSame(hash_hmac('sha256', 'q=a%20b', 'k'), (new Hmac)->headers($call, ['key' => 'k'], ['over' => '{body}', 'key' => 'key', 'to' => 'X-Sig'])['X-Sig']);
     }
 
     private function probe(): Call

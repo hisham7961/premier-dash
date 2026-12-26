@@ -48,6 +48,24 @@ final readonly class FieldTold
         return $this->from === self::PLACE ? $this->what : null;
     }
 
+    /** @return list<string> every place of the row it is read from */
+    public function places(): array
+    {
+        return match ($this->from) {
+            self::PLACE, 'list_of' => [$this->what],
+            // What stands behind the first is looked for in each of the things found there.
+            'map_of' => [is_array($this->what) ? $this->what[0] : $this->what],
+            'sum_of', 'first_of', 'join' => array_values($this->what),
+            default => [],
+        };
+    }
+
+    /** Whether it can only be made of all its places together. */
+    public function needsEveryPlace(): bool
+    {
+        return in_array($this->from, ['sum_of', 'join'], true);
+    }
+
     public static function whyNot(Field $field, mixed $told): ?string
     {
         if (is_string($told)) {

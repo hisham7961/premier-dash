@@ -121,6 +121,7 @@ final class EnterpriseBoundaryTest extends TestCase
             'connect_accounts_state_known' => ConnectAccount::STATES,
             'connect_sources_kind_known' => ConnectSource::KINDS,
             'connect_sources_state_known' => ConnectSource::STATES,
+            'connect_sources_held_back_known' => ConnectSource::HELD_BACK,
         ] as $constraint => $words) {
             preg_match_all("/'([a-z_]+)'::character varying/", (string) DB::scalar('select pg_get_constraintdef(oid) from pg_constraint where conname = ?', [$constraint]), $known);
             $this->assertEqualsCanonicalizing($words, $known[1], $constraint);

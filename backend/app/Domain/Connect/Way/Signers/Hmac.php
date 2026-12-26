@@ -23,7 +23,7 @@ final class Hmac implements SignsARequest
         $moment = ($settings['moment'] ?? 'unix') === 'ms' ? (string) now()->getTimestampMs() : (string) now()->getTimestamp();
         $over = strtr((string) ($settings['over'] ?? '{body}'), [
             '{method}' => strtoupper($call->method), '{path}' => $call->path, '{query}' => Written::query($call->query),
-            '{body}' => Written::body($call->body), '{moment}' => $moment,
+            '{body}' => Written::body($call->body, $call->bodyAs), '{moment}' => $moment,
         ]);
         $raw = hash_hmac('sha256', $over, $secrets[$settings['key'] ?? 'secret'] ?? '', true);
 

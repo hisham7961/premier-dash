@@ -27,7 +27,7 @@ final readonly class Consent
 
     private const MINUTES = 10;
 
-    public function __construct(private Signing $signing) {}
+    public function __construct(private Signing $signing, private Gate $gate) {}
 
     public static function wayBack(): string
     {
@@ -38,6 +38,7 @@ final readonly class Consent
     public function begin(ConnectAccount $account, Manifest $manifest, User $by): string
     {
         $consent = self::of($manifest);
+        $this->gate->mayGetARight($account);
         $words = $this->signing->words($account, $manifest);
         $client = $words['secret:'.$consent['client']] ?? throw new Refused(Refused::AUTHORITY_ENDED, 'no_right');
         // The page that comes back knows from it which account it is about. What it is worth is only the last part.
@@ -65,6 +66,7 @@ final readonly class Consent
     public function end(ConnectAccount $account, Manifest $manifest, User $by, string $state, ?string $code): array
     {
         $consent = self::of($manifest);
+        $this->gate->mayGetARight($account);
         // Taken out before anything is judged: a second try with the same word finds nothing.
         $kept = Cache::pull(self::key($state));
 
@@ -82,7 +84,7 @@ final readonly class Consent
             throw new Refused(Refused::NOT_ALLOWED, 'consent_refused');
         }
 
-        $got = $this->signing->exchange($account, $manifest, $consent['ask'], ['code' => trim($code), 'back' => self::wayBack(), 'verifier' => $verifier, ...$this->signing->words($account, $manifest)], (array) $consent['gives']);
+        $got = $this->gate->exchange($account, $manifest, $consent['ask'], ['code' => trim($code), 'back' => self::wayBack(), 'verifier' => $verifier, ...$this->signing->words($account, $manifest)], (array) $consent['gives']);
 
         if (Rights::beyond($manifest, $got['scopes']) !== []) {
             throw new Refused(Refused::NOT_ALLOWED, 'more_than_asked');

@@ -47,9 +47,17 @@ class ConnectAccount extends Model
 
     public const STATES = [self::DRAFT, self::VALIDATED, self::AUTHORISED, self::TESTED, self::ACTIVE, self::PAUSED, self::NEEDS_AUTHORITY, self::DISCONNECTED, self::RETIRED];
 
+    /** Ended by a person. Whoever wants it again begins a new one. */
+    public const OVER = [self::DISCONNECTED, self::RETIRED];
+
     protected $guarded = ['id'];
 
     protected $attributes = ['origin' => self::SHIPPED, 'settings' => '{}', 'state' => self::DRAFT, 'lock_version' => 1];
+
+    public function isOver(): bool
+    {
+        return in_array($this->state, self::OVER, true);
+    }
 
     protected function casts(): array
     {

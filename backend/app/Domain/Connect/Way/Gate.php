@@ -57,6 +57,67 @@ final class Gate implements AsksAProvider
         });
     }
 
+    /**
+     * A right is got from the provider for a word of its consent page. It is asked before there is a right, and held to
+     * everything else that holds for a question: the stop, the state, the rest and the turn.
+     *
+     * @param  array<string, mixed>  $ask
+     * @param  array<string, scalar|null>  $words
+     * @param  array<string, string>  $gives
+     * @return array{told: array<string, string>, scopes: list<string>|null, lasts: ?int}
+     */
+    public function exchange(ConnectAccount $account, Manifest $manifest, array $ask, array $words, array $gives): array
+    {
+        return $this->entities->runOnly((int) $account->legal_entity_id, function () use ($account, $manifest, $ask, $words, $gives): array {
+            $now = $this->mayGetARight($account);
+            $breaker = self::breakerOf($now, $this->cache);
+            $this->pace->take((int) $now->id, $manifest->limits);
+
+            try {
+                $got = $this->signing->exchange($now, $manifest, $ask, $words, $gives);
+            } catch (Refused $refused) {
+                if ($refused->why === Refused::TOO_FAST) {
+                    $this->pace->hold((int) $now->id, $refused->againAfter ?? 60);
+                }
+
+                // A word that was refused says nothing about the right the account reads with, so nothing is written of its health.
+                if (in_array($refused->why, [Refused::THEIR_FAULT, Refused::NOT_AN_ANSWER], true)) {
+                    $breaker->recordFailure();
+                } elseif ($refused->status !== null) {
+                    $breaker->recordSuccess();
+                }
+
+                throw $refused;
+            }
+
+            $breaker->recordSuccess();
+
+            return $got;
+        });
+    }
+
+    /** Whether a right may be got for this account now: before somebody is sent to the provider's page, and when they are back. */
+    public function mayGetARight(ConnectAccount $account): ConnectAccount
+    {
+        $now = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): ?ConnectAccount => ConnectAccount::query()->find($account->id)) ?? throw new Refused(Refused::NOT_ASKED, 'account_gone');
+        $why = $this->switch->whyNot((int) $now->legal_entity_id) ?? ($now->isOver() ? 'account_is_over' : null);
+
+        if ($why !== null) {
+            throw new Refused(Refused::NOT_ASKED, $why);
+        }
+
+        self::unlessItRests(self::breakerOf($now, $this->cache));
+
+        return $now;
+    }
+
+    private static function unlessItRests(Breaker $breaker): void
+    {
+        if ($breaker->state() === Breaker::OPEN) {
+            throw new Refused(Refused::THEIR_FAULT, 'resting', againAfter: max(1, $breaker->secondsLeft()));
+        }
+    }
+
     /** @return array{0: Manifest, 1: Asked} */
     private function mayBeAsked(ConnectAccount $account, Call $call): array
     {
@@ -88,11 +149,7 @@ final class Gate implements AsksAProvider
     private function asked(ConnectAccount $account, Manifest $manifest, Asked $asked, Call $call): Reply
     {
         $breaker = self::breakerOf($account, $this->cache);
-
-        if ($breaker->state() === Breaker::OPEN) {
-            throw new Refused(Refused::THEIR_FAULT, 'resting', againAfter: max(1, $breaker->secondsLeft()));
-        }
-
+        self::unlessItRests($breaker);
         $spent = null;
 
         while (true) {
@@ -179,7 +236,8 @@ final class Gate implements AsksAProvider
         return ['Accept' => $accept, ...($asked->method === 'POST' ? ['Content-Type' => $asked->bodyAs === 'form' ? 'application/x-www-form-urlencoded' : $asked->content] : []), ...$asked->headers];
     }
 
-    private static function line(ConnectAccount $account, Call $call, ?Raw $raw, string $outcome, ?string $detail = null): void
+    /** One line of what was asked. The exchange of a right writes one too. */
+    public static function line(ConnectAccount $account, Call $call, ?Raw $raw, string $outcome, ?string $detail = null): void
     {
         Log::info('connect.asked', array_filter([
             'account' => $account->id, 'company' => $account->legal_entity_id, 'provider' => $account->provider, 'version' => $account->manifest_version,
