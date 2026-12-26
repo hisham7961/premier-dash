@@ -12,6 +12,7 @@ use App\Domain\Connect\Way\Signing;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
+use App\Domain\Fabric\Intake\Reads as WhatWasTaken;
 use App\Models\ConnectSource;
 
 /**
@@ -26,7 +27,7 @@ final class ManifestCheck
 
     public const PAGES = ['none', 'number', 'offset', 'cursor', 'link', 'address', 'days'];
 
-    public const BY = ['changed', 'day', 'cursor', 'none'];
+    public const BY = ['changed', 'day', 'cursor', 'none', 'numbers'];
 
     public const SIGNS_IN = ['none', 'header', 'bearer', 'basic', 'query', 'refresh', 'client', 'signed'];
 
@@ -41,7 +42,9 @@ final class ManifestCheck
      *
      * @var array<string, array<string, string>>
      */
-    public const READING_POSTS = [];
+    public const READING_POSTS = [
+        'fedex' => ['/track/v1/trackingnumbers' => 'https://developer.fedex.com/api/en-us/catalog/track/v1/docs.html'],
+    ];
 
     /** A path or a word of a query that says it changes something, whatever the method is. */
     private const CHANGES = '~(?:^|[/_.:=-])(?:create|update|delete|remove|cancel|void|send|pay|transfer|approve|activate|deactivate|archive|publish|upload|insert|import|mutate|write|destroy|set|add|edit)(?:$|[/_.:-])~i';
@@ -671,6 +674,8 @@ final class ManifestCheck
             $this->no("{$at}.by.next", 'not_a_place');
         }
 
+        $this->numbers($at, $dataset, $told, $by, $words, $settings);
+
         if (($told['pages']['kind'] ?? null) === 'days' && ($by['kind'] ?? null) !== 'day') {
             $this->no("{$at}.by.kind", 'days_without_days');
         }
@@ -729,6 +734,49 @@ final class ManifestCheck
             if (! isset($dataset->fields[$field]) && ! isset($dataset->children[$field]) && ! array_any($dataset->children, static fn (Dataset $child): bool => isset($child->fields[$field]))) {
                 $this->no("{$at}.gaps.{$field}", 'unknown_field');
             }
+        }
+    }
+
+    /**
+     * A provider that is asked about the numbers of parcels a company knows. Whose they are has to be said, or the
+     * parcels of one carrier would be told to another.
+     *
+     * @param  array<array-key, mixed>  $told
+     * @param  array<array-key, mixed>  $by
+     * @param  list<string>  $words
+     * @param  array<string, array<string, mixed>>  $settings
+     */
+    private function numbers(string $at, Dataset $dataset, array $told, array $by, array $words, array $settings): void
+    {
+        $isMany = str_contains((string) json_encode($told['ask']['body'] ?? []), '{"'.Blanks::EACH.'":');
+
+        if (($by['kind'] ?? null) !== 'numbers') {
+            $isMany && $this->no("{$at}.ask.body", 'numbers_without_numbers');
+
+            return;
+        }
+
+        $this->onlyThese("{$at}.by", $by, ['kind', 'at_once', 'carriers', 'like', 'proves', 'after_its_end', 'together']);
+        $atOnce = $by['at_once'] ?? 1;
+
+        if ($dataset->key !== 'parcels' || isset($told['report']) || ($told['pages']['kind'] ?? null) !== 'none' || ! in_array('key', $words, true)) {
+            $this->no("{$at}.by.kind", 'numbers_not_asked');
+        }
+
+        if (! is_int($atOnce) || $atOnce < 1 || $atOnce > 100 || ($atOnce > 1) !== $isMany || ($isMany && isset($by['together']))) {
+            $this->no("{$at}.by.at_once", 'numbers_not_asked');
+        }
+
+        $carriers = $by['carriers'] ?? null;
+
+        if (! is_array($carriers) || $carriers === [] || array_any($carriers, static fn (mixed $one): bool => ! is_string($one) || trim($one) === '' || $one !== mb_strtolower($one))) {
+            $this->no("{$at}.by.carriers", 'missing');
+        }
+
+        $this->blanks("{$at}.by.carriers", $carriers, $settings, []);
+
+        if (isset($by['like']) ? ! is_string($by['like']) || preg_match('~^/\\^[A-Za-z0-9\\[\\]{}(),|?:\\\\-]{1,120}\\$/$~D', $by['like']) !== 1 || @preg_match($by['like'], '') === false : isset($by['proves'])) {
+            $this->no("{$at}.by.like", 'not_a_pattern');
         }
     }
 
@@ -848,7 +896,8 @@ final class ManifestCheck
                 $this->no("{$at}.headers.{$name}", 'header_unfit');
             }
 
-            $this->blanks("{$at}.headers.{$name}", $value, $settings, []);
+            // `{once}` is a number of its own for each question, which some want in order to find it again.
+            $this->blanks("{$at}.headers.{$name}", $value, $settings, ['once']);
         }
     }
 
@@ -1016,7 +1065,7 @@ final class ManifestCheck
             }
         }
 
-        if (array_any($dataset->fields, static fn (Field $field): bool => $field->type === 'money' && isset($map[$field->key])) && isset($dataset->fields['currency']) && ! isset($map['currency']) && ! in_array('currency', $currencies, true)) {
+        if (array_any($dataset->fields, static fn (Field $field): bool => $field->type === 'money' && WhatWasTaken::currencyOf($field) === 'currency' && isset($map[$field->key])) && isset($dataset->fields['currency']) && ! isset($map['currency']) && ! in_array('currency', $currencies, true)) {
             $this->no("{$at}.currency", 'currency_nowhere');
         }
     }
