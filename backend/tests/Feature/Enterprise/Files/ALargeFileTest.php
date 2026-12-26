@@ -39,13 +39,15 @@ final class ALargeFileTest extends TestCase
         unset($contents);
 
         memory_reset_peak_usage();
+        $held = memory_get_usage();
         $began = hrtime(true);
         $import = $this->takeFile($source, $import);
         $took = intdiv(hrtime(true) - $began, 1_000_000);
 
         self::assertSame([ConnectImport::TAKEN, self::LINES], [$import->state, $import->rows_fresh]);
         self::assertSame(self::LINES, DB::table('fabric_movements')->where('legal_entity_id', $this->ours->id)->count());
-        self::assertLessThan(256 << 20, memory_get_peak_usage(), 'memory');
+        // Beside what the tests before it left: the application itself fits into the other half of 256 MB.
+        self::assertLessThan(128 << 20, memory_get_peak_usage() - $held, 'memory');
         // A minute on a machine of its own. Where others work on it too, it gets its share and no more.
         $share = max(1.0, sys_getloadavg()[0] / max(1, (int) shell_exec('nproc')));
         self::assertLessThan(60_000 * $share, $took, 'looked '.$looked.' ms, with a load of '.sys_getloadavg()[0]);
