@@ -9,6 +9,7 @@ use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Models\User;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceRunStep;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,13 @@ trait TheOneWay
         'governs' => ['Huda', [P::WORKFORCE_GOVERN, P::WORKFORCE_STOP, P::WORKFORCE_VIEW_AUDIT, P::WORKFORCE_APPOINT, P::WORKFORCE_TRAIN]],
     ];
 
+    /** What stands in an address of the office, by the table that keeps it. */
+    private const array RECORDS = [
+        'approval' => 'approvals', 'deployment' => 'workforce_deployments', 'feedback' => 'workforce_feedback', 'lesson' => 'workforce_lessons', 'meeting' => 'workforce_meetings',
+        'message' => 'workforce_messages', 'order' => 'workforce_orders', 'project' => 'workforce_projects', 'result' => 'workforce_deliverables', 'review' => 'workforce_reviews',
+        'schedule' => 'workforce_schedules', 'trial' => 'workforce_trials', 'version' => 'workforce_deployment_versions',
+    ];
+
     /** Whatever only reads, but for the rights of the center itself. @return list<string> */
     private static function reads(): array
     {
@@ -77,7 +85,7 @@ trait TheOneWay
         }
 
         // Somebody looked at the skills before they are used anywhere, as they are shown there.
-        $skills = $this->callAs($this->owner, 'GET', '/api/v1/workforce/center/skills')->assertOk()->json('data');$skills = $this->callAs($this->owner, 'GET', '/api/v1/workforce/center/skills')->assertOk()->json('data.skills');
+        $skills = $this->callAs($this->owner, 'GET', '/api/v1/workforce/center/skills')->assertOk()->json('data.skills');
         $asked = array_map(static fn (array $one): array => array_intersect_key($one, ['key' => 1, 'version' => 1, 'seen' => 1]), array_values(array_filter($skills, static fn (array $one): bool => $one['needs_a_review'])));
         $this->callAs($this->owner, 'POST', '/api/v1/workforce/center/skills/reviews', ['skills' => $asked, 'note' => 'Read one by one'])->assertSuccessful();
     }
@@ -150,6 +158,34 @@ trait TheOneWay
         }
     }
 
+    /**
+     * Once the next step of a run is behind it, and before the one after, this happens somewhere else in the house.
+     * Whoever carries the run knows nothing of it: what is in scope for them is put away and laid back untouched.
+     */
+    private function betweenTwoSteps(Closure $do): void
+    {
+        $waits = true;
+
+        WorkforceRunStep::updated(function (WorkforceRunStep $step) use ($do, &$waits): void {
+            if (! $waits || $step->state !== WorkforceRunStep::DONE) {
+                return;
+            }
+
+            $waits = false;
+            DB::afterCommit(function () use ($do): void {
+                $all = fn (?array $put = null): array => $put === null ? $this->instances : $this->instances = $put;
+                $before = $all->call($this->app);
+
+                try {
+                    $do();
+                } finally {
+                    $all->call($this->app, $before);
+                    $this->app['auth']->forgetGuards();
+                }
+            });
+        });
+    }
+
     /** The queue takes what waits, as nobody and with nothing chosen, until nothing does. */
     private function theHouseWorks(): void
     {
@@ -216,6 +252,7 @@ trait TheOneWay
      */
     private function theyAgree(string $when, bool $everyList = false): void
     {
+        static $t0; $t0 ??= microtime(true); echo round(microtime(true)-$t0,1), ' ', $when, "\n"; //TMP
         $office = (int) $this->here()->id;
         $orders = DB::table('workforce_orders')->where('office_id', $office)->pluck('stage', 'id')->all();
         $staff = DB::table('workforce_deployments')->where('office_id', $office)->pluck('state', 'id')->all();
@@ -276,6 +313,57 @@ trait TheOneWay
         $review = $this->does($as, 'GET', 'quality/reviews/'.$waiting[0]['id']);
         self::assertContains('give', $review['may'], (string) json_encode($review['why_not']));
         $this->does($as, 'POST', "quality/reviews/{$review['id']}/give", ['verdict' => $verdict, 'seen' => $review['lock_version'], 'digest' => $review['digest'], 'findings' => $findings]);
+    }
+
+    /**
+     * Every page of the office that opens without choosing anything, and every page of a record that is there, answers;
+     * none of it holds a word or a figure of the other company, and no record of the other is there by its number.
+     *
+     * @param  list<string>  $ofTheOther  what only the other company has
+     */
+    private function everyPageAnswers(array $ofTheOther): void
+    {
+        [$office, $other] = [(int) $this->here()->id, (int) ($this->at === 'ours' ? $this->theirsOffice : $this->oursOffice)->id];
+        $all = $this->userWith(array_values(array_filter(P::all(), static fn (string $one): bool => ! str_starts_with($one, 'admin.'))), [$this->books[$this->at]->id]);
+        $begins = 'api/v1/workforce/offices/{office}/';
+        $opened = 0;
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), $begins)) {
+                continue;
+            }
+
+            $where = substr($route->uri(), strlen($begins));
+            $names = $route->parameterNames();
+            $table = self::RECORDS[$names[1] ?? ''] ?? null;
+
+            if (count($names) > 2 || (count($names) === 2 && $table === null)) {
+                continue;
+            }
+
+            $column = $table === 'approvals' ? 'workforce_office_id' : 'office_id';
+            $ids = $table === null ? [null] : DB::table($table)->where($column, $office)->pluck('id')->all();
+
+            // The newest of many versions and trials stands for the others.
+            foreach (array_slice(array_reverse($ids), 0, 6) as $id) {
+                $page = str_replace('{'.($names[1] ?? '').'}', (string) $id, $where);
+                $answer = $this->asks($all, 'GET', $page);
+                self::assertLessThan(500, $answer->status(), $page.': '.mb_substr((string) $answer->getContent(), 0, 600));
+                self::assertTrue($id === null || $answer->status() !== 404, $page.' is not there');
+                $opened += $answer->status() === 200 ? 1 : 0;
+
+                foreach ($ofTheOther as $word) {
+                    self::assertFalse(str_contains((string) $answer->getContent(), $word), "{$page} says {$word}");
+                }
+            }
+
+            foreach ($table === null ? [] : array_slice(DB::table($table)->where($column, $other)->pluck('id')->all(), 0, 3) as $id) {
+                $page = str_replace('{'.$names[1].'}', (string) $id, $where);
+                self::assertSame(404, $this->asks($all, 'GET', $page)->status(), $page.' is of the other company');
+            }
+        }
+
+        self::assertGreaterThan(80, $opened);
     }
 
     private function stands(int $order): string
