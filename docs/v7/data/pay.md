@@ -39,3 +39,13 @@ A file is brought to a source of its own beside the connector. A payment read fr
 
 ## Words added to the contract
 `{region}` as a whole host chosen from the manifest (Tabby) · `{currency}` of the source in a question (Wise) · `then.pages` and `then.size` (Stripe, MyFatoorah) · `a[-1].b`, the last of a list (Stripe) · `@read_at`, `@read_on` (every balance). In `files.php`: `words` and `or` of a column of a child.
+
+## Tests
+| What | Test |
+|---|---|
+| Every connector against its answers, page for page, and its proof | `EveryConnectorKeepsTheContractTest::it_is_a_manifest_and_what_must_come_out_comes_out` |
+| Too wide a key is refused or told, items of a payout to their end, yesterday's balance stays, authorised is no money, nothing in another company | `MoneyProvidersTest::an_application_that_may_also_send_money_is_too_wide`, `MoneyProvidersTest::what_went_into_a_payout_is_read_to_its_end_or_the_payout_is_not_taken_at_all`, `MoneyProvidersTest::the_balance_of_yesterday_stays_when_that_of_today_is_read`, `MoneyProvidersTest::an_order_that_was_only_authorised_is_no_money` |
+| Smallest units, sums with a missing part, invoices nobody paid, claims settled in part | `ShapesOfMoneyTest::a_sum_with_one_part_missing_is_no_sum` |
+| The host of a region, the currency of the source | `WhatAManifestMaySayTest::a_provider_with_a_name_in_each_region_is_asked_at_one_of_those_the_manifest_holds` |
+| Settlements of providers, marketplaces and carriers as files, the total that has to fit | `TablesAreReadByTheirShapeTest::a_settlement_whose_total_does_not_fit_its_lines_is_not_taken` |
+| A payment only its payout names is settled | `WhatWasSoldIsCountedOnceTest::a_payment_is_settled_too_where_only_the_payout_names_it` |
