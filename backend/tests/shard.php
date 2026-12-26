@@ -20,6 +20,7 @@ const TAKES_LONG = [
     'Feature/Strategy/Isolation/EveryAddressOfTheCenter' => 180,
     'Feature/Strategy/Isolation/NothingOfTheCenterElsewhere' => 125,
     'Feature/Legal/EntityRestore' => 117,
+    'Feature/Workforce/Office/AnyOfficeInAnyOrder' => 120,
     'Feature/Workforce/Isolation/NothingOfOneOfficeInAnother' => 115,
     'Feature/Legal/FilingAnswers' => 104,
     'Feature/Strategy/Isolation/TheDoorOfEveryAddress' => 102,

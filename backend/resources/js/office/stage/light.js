@@ -12,14 +12,15 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
     float bright = max(film.r, max(film.g, film.b));
     float peak = max(color.r, max(color.g, color.b));
     vec3 pure = color / max(peak, 1e-4) * bright;
-    return mix(film, pure, 0.35);
+    vec3 seen = mix(film, pure, 0.2);
+    return mix(vec3(dot(seen, vec3(0.2126, 0.7152, 0.0722))), seen, 0.9); // under many warm lamps the eye takes back what is too much of a colour
 }`);
 
 /** `ground` is what lies around the building: the calm ground of the page. */
 export const MOODS = {
     light: {
-        ground: '#f3ede8', sun: '#fff0de', strong: 0.95, from: [-0.9, 1.05, 0.5], fill: ['#f2ece6', '#8f7a68'], filled: 0.13, sky: ['#f6f0ea', '#b9a899', '#57453a'], room: 0.34, panes: 3.4, above: '#6f5f52',
-        lamp: '#ffd6ae', lamps: 3.3, day: '#fff3e2', days: 0.55, glow: 2.3, corner: 1, exposure: 0.86, wall: '#ffffff', under: 0.36, beyond: ['#8fb0c4', '#d5dcdc', '#7c93a2'], night: 0, gleam: 0.8, pane: '#000000', halo: 0.3, spill: '#1c1208',
+        ground: '#f3ede8', sun: '#fff0de', strong: 1.05, from: [-0.9, 1.05, 0.5], fill: ['#f2ece6', '#8f7a68'], filled: 0.13, sky: ['#f6f0ea', '#b9a899', '#57453a'], room: 0.34, panes: 3.4, above: '#6f5f52',
+        lamp: '#ffddbd', lamps: 3.3, day: '#fff3e2', days: 0.55, glow: 2.3, corner: 1, exposure: 0.86, wall: '#f3f6fa', under: 0.36, beyond: ['#8fb0c4', '#d5dcdc', '#7c93a2'], night: 0, gleam: 0.8, pane: '#000000', halo: 0.3, spill: '#1c1208',
     },
     dark: {
         ground: '#111d29', sun: '#8fa9cf', strong: 0.42, from: [-0.62, 1.25, 0.5], fill: ['#6f86a8', '#3c2c20'], filled: 0.3, sky: ['#25344c', '#1c2434', '#2c1c12'], room: 0.62, panes: 0.7, above: '#14161c',

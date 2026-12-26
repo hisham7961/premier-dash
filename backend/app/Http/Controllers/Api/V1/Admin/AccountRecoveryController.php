@@ -75,7 +75,7 @@ final class AccountRecoveryController extends Controller
                 static fn ($q) => $q->where(static fn ($or) => $or->where('name', 'ilike', $like)->orWhere('username', 'ilike', $like)->orWhere('email', 'ilike', $like)),
             )
             ->orderBy('name')->orderBy('id')
-            ->limit(self::PEOPLE_AT_ONCE)
+            ->with('permissionOverrides')->limit(self::PEOPLE_AT_ONCE)
             ->get();
 
         return response()->json([

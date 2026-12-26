@@ -10,14 +10,11 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\OnItsOwnPage;
-use App\Domain\Support\ReadOnce;
-use App\Domain\Workforce\Offices\WorkforceSwitch;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\Approval;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
-use Illuminate\Support\Facades\DB;
 
 /**
  * An approval is visible to a reader who holds what it is about.
@@ -89,14 +86,12 @@ final class ApprovalScope implements Scope
                 ->orWhereIn($table.'.legal_entity_id', $open));
         }
 
-        // The same of what an office of the workforce asks for. One of a group is held to its office below. Where the center
-        // is off nobody decides on any of it, it waits as its tasks do, and no list asks who might have.
-        $isOff = $reader !== null && ! app(WorkforceSwitch::class)->isOn();
-
-        if (($open = $isOff ? [] : CompanyAuthority::whereTheWorkforceIsRead($reader)) !== null) {
+        // The same of what an office of the workforce asks for, and nobody has it while the office is off. One of a
+        // group is held to its office below.
+        if (($open = OfficesInReach::companiesWhereWorkIsRead($reader)) !== null) {
             $builder->where(static fn (Builder $either): Builder => $either
                 ->whereNotIn($table.'.operation', ApprovalOperation::OF_THE_WORKFORCE)
-                ->when(! $isOff, static fn (Builder $of): Builder => $of->orWhereNotNull($table.'.workforce_office_id'))
+                ->orWhereNotNull($table.'.workforce_office_id')
                 ->orWhereIn($table.'.legal_entity_id', $open));
         }
 
@@ -105,7 +100,7 @@ final class ApprovalScope implements Scope
 
         $held = $companies->user()?->hasPermission(Permissions::FINANCE_VIEW_CONSOLIDATION) === true ? $companies->heldIds() : [];
 
-        $offices = $reader === null || $isOff ? [] : self::officesOf($reader);
+        $offices = $reader === null ? [] : OfficesInReach::of($reader);
 
         $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $held, $offices): void {
             $outer->where($table.'.scope_kind', '=', Approval::SCOPE_GLOBAL);
@@ -135,14 +130,5 @@ final class ApprovalScope implements Scope
                 });
             }
         });
-    }
-
-    /** @return list<int> the offices of groups this person may enter, asked once for a page */
-    private static function officesOf(User $reader): array
-    {
-        return ReadOnce::of('offices of groups open to '.$reader->id, static fn (): array => $reader->hasPermission(Permissions::WORKFORCE_VIEW_GROUP)
-            ? DB::table('workforce_offices')->where('kind', 'group')->orderBy('id')->pluck('id')->map(intval(...))
-                ->filter(static fn (int $office): bool => CompanyAuthority::holdsForAnOffice($reader, Permissions::WORKFORCE_VIEW, $office))->values()->all()
-            : []);
     }
 }

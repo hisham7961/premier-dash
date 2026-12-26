@@ -16,6 +16,9 @@ final class DocumentsOfV6Test extends TestCase
     /** Fewer words than this are a heading and a promise. */
     private const LEAST_WORDS = 200;
 
+    /** As many clusters of tests has paragraph 28. */
+    private const CLUSTERS = 14;
+
     /** Where a class or a component that a document names may stand. */
     private const PLACES = ['app', 'tests', 'resources/js/components', 'resources/js/pages'];
 
@@ -70,7 +73,7 @@ final class DocumentsOfV6Test extends TestCase
     #[Test]
     public function every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it(): void
     {
-        $read = static fn (string $path): string => (string) file_get_contents(base_path('../'.$path));
+        $read = self::read(...);
         preg_match_all('/^([A-Z][A-Z0-9.]*) \| /m', $read('tools/v6/requirements.txt'), $asked);
         preg_match_all('/^\| ([A-Z][A-Z0-9.]*) \| .* \| (?:planned|partial|implemented|tested|verified|externally blocked) \|/m', $read('docs/v6/REQUIREMENT_COMPLETION_MATRIX.md'), $rows);
         self::assertGreaterThan(300, count($asked[1]));
@@ -83,12 +86,66 @@ final class DocumentsOfV6Test extends TestCase
         self::assertMatchesRegularExpression('/^## \d+\. V6, .*$[\s\S]*MASTER_V6\.md[\s\S]*OWNER_DIRECTIVE\.md/m', $read('docs/IMPLEMENTATION_TRACKER.md'));
     }
 
+    /** The tracker of the project, as for V5: what each milestone brought, the gate that proves what paragraph 29 asks of it, and tests that are there. */
+    #[Test]
+    public function every_milestone_says_where_it_stands_and_what_proves_it(): void
+    {
+        preg_match_all('/^- \*\*(M\d+) /m', self::read('docs/specifications/MASTER_V6.md'), $milestones);
+        self::assertSame(array_map(static fn (int $nth): string => 'M'.$nth, range(0, 10)), $milestones[1]);
+        [, $brought, $gates] = explode('### 12.', explode("\n## 12. V6", self::read('docs/IMPLEMENTATION_TRACKER.md'))[1]);
+
+        foreach ($milestones[1] as $milestone) {
+            self::assertMatchesRegularExpression("/^\\| {$milestone}[ ,|]/m", $brought, "{$milestone}: what it brought");
+            self::assertMatchesRegularExpression("/^\\| {$milestone}[ ,|]/m", $gates, "{$milestone}: its gate");
+        }
+
+        preg_match_all('#\b((?:Feature|Architecture|Unit)/[\w/]+(?:\.php)?)#', $gates, $named);
+        self::assertGreaterThan(30, count($named[1]));
+
+        foreach (array_unique($named[1]) as $path) {
+            self::assertFileExists(base_path('tests/'.$path));
+        }
+    }
+
+    /** Paragraph 28 in its own words: each part with tests that are there, or with what could not be shown. What nobody could try is told nowhere as done. */
+    #[Test]
+    public function every_part_of_the_clusters_names_tests_that_are_there(): void
+    {
+        $written = glob(base_path('../tools/v6/clusters/*.json')) ?: [];
+        $page = self::read('docs/v6/TEST_CLUSTERS.md');
+        self::assertSame(self::CLUSTERS - count($written), substr_count($page, 'Not written down yet'));
+        $titles = 0;
+
+        foreach ($written as $path) {
+            foreach (json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR)['held'] as $part) {
+                self::assertTrue(($part['tests'] ?? []) !== [] || trim($part['not_shown'] ?? '') !== '', basename($path).': '.$part['says']);
+                self::assertStringContainsString($part['not_shown'] ?? '', $page);
+
+                foreach ($part['tests'] ?? [] as $file => $names) {
+                    $code = str_replace(["\\'", '\\"'], ["'", '"'], self::read($file));
+
+                    foreach ($names as $name) {
+                        self::assertStringContainsString($name, $code, $file);
+                        $titles++;
+                    }
+                }
+            }
+        }
+
+        self::assertGreaterThan(300, $titles);
+    }
+
     #[Test]
     public function what_is_not_there_is_found(): void
     {
         foreach (['NoSuchClass', 'Work\RunTurns::noSuchThing()', 'premier.workforce.no_such', 'premier:no-such', '/workforce/no-such', 'docs/no-such.md'] as $one) {
             self::assertFalse($this->isThere($one), $one);
         }
+    }
+
+    private static function read(string $path): string
+    {
+        return (string) file_get_contents(base_path('../'.$path));
     }
 
     private function isThere(string $one): bool

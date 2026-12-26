@@ -129,3 +129,22 @@ export function sampleFigures(layout, count, { spread = false } = {}) {
     if (above.length) { const own = figures.slice(inMeeting.length, inMeeting.length + above.length).map((f) => f.id); gatherings.push({ id: 'g2', room: top, figures: own, speaking: own[0] }); }
     return { figures, gatherings };
 }
+
+const setFor = (n) => `dept_${[1, 2, 3, 4, 6, 8].find((size) => size >= n)}`;
+
+/** A house for these departments (`[{id, trade, many}]`): rooms of eight at most, the large ones at the back, and as many floors as it takes. */
+export function houseFor(departments) {
+    const rooms = departments.flatMap(({ id, trade, many }) => Array.from({ length: Math.ceil(many / 8) }, (_, n) => ({ id: `${id}.${n}`, label: id, trade, set: setFor(Math.min(8, many - n * 8)) })));
+    const [large, small] = [rooms.filter((r) => /[68]$/.test(r.set)), rooms.filter((r) => !/[68]$/.test(r.set))];
+    const floors = [];
+    do {
+        const id = `f${floors.length + 1}`;
+        const floor = { id, label: id, back: [large.shift() ?? small.shift() ?? { id: `${id}.quiet`, label: 'Quiet', set: 'executive_small', trade: 'direction' }] };
+        const second = large.shift() ?? small.shift();
+        floor.back.push(second ?? { id: `${id}.lead`, label: 'Lead', set: 'executive_small', trade: 'direction' });
+        for (const slot of ['west', 'east', ...(floors.length ? ['left', 'right'] : ['left'])]) { const r = small.shift(); if (r) floor[slot] = r; }
+        if (!floors.length) floor.right = { id: `${id}.r`, label: 'Reception', set: 'reception' };
+        floors.push(floor);
+    } while (large.length || small.length);
+    return layHouse({ id: 'life', lantern: 'lantern_10', floors });
+}

@@ -7,7 +7,7 @@ import en from '../../i18n/en.js';
 // The names of countries follow the language of the reader, which is read from the browser.
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 globalThis.window = { location: { search: '' }, localStorage: globalThis.localStorage };
-globalThis.document = { documentElement: {} };
+globalThis.document = { documentElement: {}, createElement: () => ({}) };
 const { shownOf } = await import('./look.js');
 
 const phone = readFileSync(new URL('../../../../../mobile/lib/l10n/strategy/look.dart', import.meta.url), 'utf8');

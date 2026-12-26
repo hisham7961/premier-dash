@@ -33,7 +33,7 @@ if (!shot && !film) {
     console.log(address);
 } else {
     const { chromium } = createRequire('/')('playwright');
-    const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
     let failed = false;
     try {
         const [width, height] = flag('size', '1600x900').split('x').map(Number);

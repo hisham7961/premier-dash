@@ -69,9 +69,10 @@ final class LegalSettings
 
     /**
      * @param  array{two_people_for?: list<string>, cadences?: array<string, string>, paid_research?: bool}  $wanted
+     * @param  list<string>  $unnamed  decisions its page did not show this person, which stay as they are
      * @return list<string> why nothing was changed, or none
      */
-    public function change(User $by, array $wanted): array
+    public function change(User $by, array $wanted, array $unnamed = []): array
     {
         $problems = $this->problemsWith($by, $wanted);
 
@@ -81,12 +82,12 @@ final class LegalSettings
 
         $changes = [];
 
-        DB::transaction(function () use ($by, $wanted, &$changes): void {
+        DB::transaction(function () use ($by, $wanted, $unnamed, &$changes): void {
             if (isset($wanted['two_people_for'])) {
                 $was = array_values((array) AppSetting::get(ApprovalOperation::SECOND_PERSON_SETTING, []));
                 $now = array_values(array_filter(
                     ApprovalOperation::keys(),
-                    static fn (string $key): bool => in_array($key, $wanted['two_people_for'], true)
+                    static fn (string $key): bool => in_array($key, in_array($key, $unnamed, true) ? $was : $wanted['two_people_for'], true)
                         && ! ApprovalOperation::catalogue()[$key]['second_person'],
                 ));
 

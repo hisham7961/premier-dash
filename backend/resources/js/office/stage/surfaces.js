@@ -14,6 +14,8 @@ export const REACH = 4; // metres at 1 in the files of `tools/office/space`
 /** Picture, its size in metres, and how often it is laid within REACH. */
 const PICTURES = { floor_oak: 1.7, floor_walnut: 1.7, floor_stone: 1.5, oak: 1.83, walnut: 1.8, cloth: 0.27, carpet: 0.9 };
 
+const DARK = '#c3cdd0'; // what walnut keeps of its picture: dark beside the floor, and brown rather than red
+
 const f = (n) => n.toFixed(3);
 /** `standing` of walls.js for the shader. A part whose foot is below zero lies on its wall and goes down with it. */
 const SINK = /* glsl */`
@@ -199,10 +201,10 @@ ${shines ? `if (uShine > 0.0) {
     const materials = {
         plain: made({}, { toned: true }),
         leaf: made({ side: DoubleSide }, { toned: true }),
-        oak: made({}, { toned: true }), walnut: made({}, { toned: true }), cloth: made({}, { toned: true }), stone: made({}, { toned: true }),
+        oak: made({}, { toned: true }), walnut: made({ color: DARK }, { toned: true }), cloth: made({}, { toned: true }), stone: made({}, { toned: true }),
         glass: made({ transparent: true, opacity: 0.28, depthWrite: false }, { toned: true, glass: true }),
-        floor_oak: made({ color: '#f7ecdc' }, { toned: true, shines: true }), floor_walnut: made({}, { toned: true, shines: true }), floor_stone: made({}, { toned: true, shines: true }), carpet: made({}, { toned: true }),
-        wall: made({}, { toned: true, sinks: true }), wall_stone: made({}, { toned: true, sinks: true }), wall_walnut: made({}, { toned: true, sinks: true }),
+        floor_oak: made({ color: '#efe7dd' }, { toned: true, shines: true }), floor_walnut: made({ color: '#dde4e6' }, { toned: true, shines: true }), floor_stone: made({}, { toned: true, shines: true }), carpet: made({}, { toned: true }),
+        wall: made({}, { toned: true, sinks: true }), wall_stone: made({}, { toned: true, sinks: true }), wall_walnut: made({ color: DARK }, { toned: true, sinks: true }),
         pane: made({ transparent: true, opacity: 0.1, depthWrite: false, side: DoubleSide }, { toned: true, sinks: true, glass: true }),
     };
     const sunkenShadow = new MeshDepthMaterial();

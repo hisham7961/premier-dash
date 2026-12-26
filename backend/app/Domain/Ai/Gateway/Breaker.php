@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Gateway;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -121,6 +122,12 @@ final class Breaker
         $seconds = (int) $until - self::now();
 
         return $seconds > 0 ? $seconds : null;
+    }
+
+    /** The moment it closes, the same however often it is asked for, or null when it is not open. */
+    public static function closesAt(): ?CarbonImmutable
+    {
+        return self::opensIn() === null ? null : CarbonImmutable::createFromTimestamp((int) Cache::get(self::key('until')), now()->getTimezone());
     }
 
     /** The gateway answered. Whatever it answered, it is alive. */
