@@ -6,7 +6,9 @@ namespace App\Domain\Workforce\Staff;
 
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Events\EventType;
+use App\Domain\Workforce\Quality\AdviceTaken;
 use App\Models\User;
+use App\Models\WorkforceAdviceTaken;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
@@ -26,7 +28,7 @@ final class EmployeeHistory
 
     /**
      * @param  int|null  $before  the number of the event the last answer ended with
-     * @return array{rows: list<array{event: WorkforceEvent, by: WorkforceDeployment|User|null, said: string|null, level: int|null, department: WorkforceDepartment|null, department_from: WorkforceDepartment|null}>, more: bool} the latest first
+     * @return array{rows: list<array{event: WorkforceEvent, by: WorkforceDeployment|User|null, said: string|null, advice: WorkforceAdviceTaken|null, level: int|null, department: WorkforceDepartment|null, department_from: WorkforceDepartment|null}>, more: bool} the latest first
      */
     public static function of(WorkforceDeployment $deployment, ?int $before, int $most): array
     {
@@ -42,9 +44,13 @@ final class EmployeeHistory
         $levels = WorkforceDeploymentVersion::query()->where('deployment_id', $deployment->id)->get(['number', 'terms'])->mapWithKeys(static fn (WorkforceDeploymentVersion $one): array => [$one->number => Terms::read($one->terms)->level]);
         $holds = WorkforceHold::query()->whereKey($events->pluck('facts.hold')->filter()->all())->get()->keyBy('id');
 
+        $advice = AdviceTaken::behind($deployment, $events->pluck('seq'));
+
         return ['more' => $found->count() > $most, 'rows' => $events->map(static fn (WorkforceEvent $one): array => [
             'event' => $one, 'by' => $one->actor_kind === Actor::EMPLOYEE ? $employees->get($one->actor_id) : $people->get($one->actor_id),
             'said' => $said[$one->seq] ?? ($one->type === EventType::HoldPlaced ? $holds->get($one->facts['hold'] ?? 0)?->why : null),
+            // The advice it was carried out about.
+            'advice' => $advice->get($one->seq),
             'level' => $levels[$one->facts['number'] ?? $one->facts['version'] ?? 0] ?? null,
             // Where it stood and stands, only of one that went elsewhere; and which department it leads or leads no longer.
             'department' => $one->type === EventType::DeploymentPlaced && (self::isElsewhere($one) || ($one->facts['leads'] ?? null) !== null) ? $departments->get($one->department_id) : null,

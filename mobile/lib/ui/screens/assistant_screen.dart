@@ -44,6 +44,7 @@ import 'legal/paper_pieces.dart' show LinkText;
 import 'record_detail_screens.dart';
 import 'reports_screen.dart';
 import 'suppliers_screen.dart';
+import 'workforce/parts/behind_it.dart' show BehindIt;
 
 /// Everything the screen needs to open: whether the assistant may be used, and what has been
 /// asked before.
@@ -1104,6 +1105,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 ? () => _readAloud(message)
                                 : null,
                             reading: _reading == message.id,
+                          ),
+                        // Who of the workforce answered last, for whoever may open its page.
+                        if (_messages.lastOrNull?.answeredBy?['agent'] case final String agent)
+                          BehindIt.of(
+                            'specialist',
+                            agent,
+                            auth: widget.auth,
+                            filters: widget.filters,
+                            child: const SizedBox.shrink(),
                           ),
                         if (widget.about?.context['kind'] case final String kind
                             when !_sending && !_isClosed && _loadFailure == null)

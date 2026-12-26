@@ -53,6 +53,15 @@ class QualityRepository {
 
   Future<Map<String, dynamic>> advice() => _desk.read('quality/advice');
 
+  /// One of them, with what the form it means has in it and the note that goes back once that form was sent.
+  Future<Map<String, dynamic>> adviceOf(String key) => _data(_desk.read('quality/advice/$key'));
+
+  /// With [done], that one as well where it is older than the last ones.
+  Future<Map<String, dynamic>> whatWasCarriedOut({int? done}) =>
+      _desk.read('quality/advice/carried-out', done == null ? null : {'done': '$done'});
+
+  Future<void> carriedOut(String note) => _desk.post('quality/advice/carried-out', {'note': note});
+
   Future<Map<String, dynamic>> models() => _desk.read('quality/models');
 }
 

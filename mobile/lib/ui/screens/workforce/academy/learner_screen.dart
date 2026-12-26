@@ -22,22 +22,26 @@ import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/said_mark.dart' show SaidMark;
 import '../parts/who.dart';
+import '../quality/advised.dart';
 import '../studio/studio_parts.dart' show factOr, linesCard;
 import '../workforce_page.dart';
 import 'academy_words.dart';
 
 class LearnerScreen extends StatefulWidget {
-  const LearnerScreen(this.id, {super.key, required this.auth, required this.filters});
+  const LearnerScreen(this.id, {super.key, required this.auth, required this.filters, this.advice});
 
   final AuthController auth;
   final FiltersController filters;
   final int id;
 
+  /// The advice that led here. What speaks for it stands over the exercises, and a person begins the test.
+  final String? advice;
+
   @override
   State<LearnerScreen> createState() => _LearnerScreenState();
 }
 
-class _LearnerScreenState extends State<LearnerScreen> {
+class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
   final _foot = FootActs();
   String? _name;
 
@@ -59,8 +63,10 @@ class _LearnerScreenState extends State<LearnerScreen> {
     foot: FootBar(_foot),
     regions: (context, office) {
       final academy = AcademyRepository(office.desk);
+      askAdvice(context, office.desk, widget.advice);
 
       return [
+        if (advice case final told?) told.reasons(Strings.of(context)),
         RecordSection(
           missing: academySay(Strings.of(context), 'employee.gone'),
           load: () async {
@@ -97,6 +103,7 @@ class _LearnerScreenState extends State<LearnerScreen> {
         if (mapOf(one['may'])['try'] == true && !isDraft && underWay == null)
           PageAct.taking(word(trial == null ? 'test' : 'testAgain'), (page) async {
             final begun = await academy.test(widget.id, version['id']);
+            await advice?.done();
             if (page.mounted) await SectionedPage.refresh(page);
             _tap('/workforce/academy/trials/${begun['id']}')?.call();
 

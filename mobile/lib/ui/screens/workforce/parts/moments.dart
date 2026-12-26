@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../quality/quality_words.dart' show saidIn;
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -109,6 +110,13 @@ class EventLine extends StatelessWidget {
                 LinkText(
                   isolated(inLanguage(strings, about['title'], about['title_ar']) ?? ''),
                   onTap: tap?.call(about['to'] as String?),
+                ),
+              if (mapOrNull(event['advice']) case final advice?)
+                LinkText(
+                  strings('workforce.parts.events.advised', {
+                    'advice': saidIn(strings, advice['kind']) ?? '',
+                  }),
+                  onTap: tap?.call(advice['to'] as String?),
                 ),
               // Why, in the words of whoever did it.
               if (event['said'] case final String said when said.isNotEmpty)

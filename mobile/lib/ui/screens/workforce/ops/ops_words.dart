@@ -197,6 +197,10 @@ String rhythmSaid(Strings strings, Json one) {
     });
   }
 
+  if (one['does'] == 'project' && mapOrNull(one['who']) != null) {
+    return opsSay(strings, 'sentence.project', words);
+  }
+
   return opsSay(
     strings,
     'sentence.${mapOrNull(one['who']) == null

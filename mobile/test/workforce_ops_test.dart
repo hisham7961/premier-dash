@@ -427,6 +427,54 @@ void main() {
       ]);
     });
 
+    testWidgets('begin a project where the Chief of Staff plans what comes again', (tester) async {
+      final chief = {
+        'id': 'd15',
+        'being': 'ai',
+        'name': 'Rana',
+        'name_ar': 'رنا',
+        'title': 'Chief of Staff',
+        'title_ar': 'رئيسة المكتب',
+        'state': 'active',
+        'plans': true,
+        'held': null,
+        'look': const {'cast': 'w02'},
+      };
+      final screen = await open(
+        tester,
+        _adding,
+        answers: {
+          '$office/whom': {
+            'data': [chief],
+          },
+          'POST $office/schedules': const {'data': <String, Object>{}},
+        },
+      );
+      await screen.tap('Continue');
+      await screen.tap('Rana');
+      expect(screen.says('Kind of work'), isTrue);
+      await screen.tap('What comes of it');
+      await screen.tap('A project with a plan for several');
+      expect(screen.says('Kind of work'), isFalse);
+      await screen.tap('Continue');
+      expect(sentTo(screen, 'POST', '$office/schedules'), isEmpty);
+      await screen.enter('What is to be planned', 'Look over the prices');
+      await screen.tap('Continue');
+      await screen.tap('Continue');
+      expect(screen.says('makes a plan of'), isTrue);
+      await screen.tap('Add');
+      expect(sentTo(screen, 'POST', '$office/schedules'), [
+        {
+          'does': 'project',
+          'every': 'day',
+          'at': '08:00',
+          'deployment': 15,
+          'question': 'Look over the prices',
+          'priority': 'normal',
+        },
+      ]);
+    });
+
     testWidgets('offer by `may` alone', (tester) async {
       final screen = await open(
         tester,

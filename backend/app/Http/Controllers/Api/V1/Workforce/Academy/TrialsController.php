@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Workforce\Academy;
 
 use App\Domain\Workforce\Academy\TrialDesk;
+use App\Domain\Workforce\Quality\AdviceTaken;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Academy\AskTrialRequest;
 use App\Http\Resources\Workforce\AcademyAnswer;
 use App\Http\Support\Refusal;
+use App\Http\Support\WorkforceReviewView as View;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
@@ -36,7 +38,11 @@ final class TrialsController extends Controller
 
     public function show(WorkforceOffice $office, WorkforceTrial $trial): JsonResponse
     {
-        return response()->json(['data' => $this->answer->trial($trial->load([...self::WITH, 'answers']))]);
+        $advice = AdviceTaken::ofTrial($trial);
+
+        return response()->json(['data' => $this->answer->trial($trial->load([...self::WITH, 'answers']))
+            // The advice on the staff it was begun for, with the way back to it.
+            + ['advice' => $advice === null ? null : ['kind' => View::word('advice', $advice->kind), 'to' => '/workforce/performance/advice?done='.$advice->id]]]);
     }
 
     /** Asked for here and carried out behind. Whoever asks while one is under way is told of that one. */

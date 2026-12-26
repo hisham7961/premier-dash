@@ -83,7 +83,7 @@ final class EmployeePartsController extends Controller
             return $this->refused($problems);
         }
 
-        $told = $handover->of($from, $office, $to, $answers, $reviews, $asked['done'], $asked['open'] ?? null, $request->user());
+        $told = $handover->of($from, $office, $to, $answers, $reviews, $asked['done'], $asked['open'] ?? null, $request->user(), $asked['orders'] ?? null);
         $lines = array_column(WorkforceOrderView::lines(array_column($told['left'], 'order'), $request->user()), null, 'id');
 
         return response()->json(['data' => [

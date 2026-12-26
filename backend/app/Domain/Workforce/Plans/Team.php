@@ -27,6 +27,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class Team
 {
+    /** The role that takes requests and brings the parts together. */
+    public const CHIEF = 'chief_of_staff';
+
     /** The act a skill falls under where it does not name one itself, as the desk of the skills reads it. */
     private const ACTS = ['none' => 'read_records', 'draft' => 'draft_document', 'task' => 'open_task', 'notice' => 'notify'];
 
@@ -70,7 +73,13 @@ final class Team
     /** Whoever brings the parts together: the Chief of Staff, and nobody in that place without somebody's word. */
     public function chief(): ?WorkforceDeployment
     {
-        return $this->whoIs('chief_of_staff')[0] ?? null;
+        return $this->whoIs(self::CHIEF)[0] ?? null;
+    }
+
+    /** Whether this is the employee who turns a request into a plan. */
+    public static function isChief(?WorkforceDeployment $one): bool
+    {
+        return $one?->employee?->template_key === self::CHIEF;
     }
 
     /** @return list<int> who could bring it together where nobody is Chief of Staff: those who lead something here */

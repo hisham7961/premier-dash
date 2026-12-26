@@ -135,7 +135,10 @@ class _Schedule extends StatelessWidget {
           final said => saidIn(strings, said),
         },
       ),
-      ('priority', one['does'] == 'work' ? workSay(strings, 'priority.${one['priority']}') : null),
+      (
+        'priority',
+        one['does'] != 'day_end' ? workSay(strings, 'priority.${one['priority']}') : null,
+      ),
       ('from', one['from_on'] == null ? null : dayOf(context, one['from_on'])),
     ];
     // Whether it goes on is still asked of somebody. Then these are the times it would have.

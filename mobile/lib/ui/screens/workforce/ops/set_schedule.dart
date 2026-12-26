@@ -188,6 +188,11 @@ class _QuestionsState extends State<_Questions> {
 
   bool get _isNew => widget.fit == null && _now == null;
   bool get _isWork => _answers['does'] != 'day_end';
+
+  /// The Chief of Staff takes a request that several work on. Everybody else does one piece of work.
+  bool get _mayPlan => _isNew && _isWork && _who?['plans'] == true;
+  bool get _isProject =>
+      _now != null ? _now!['does'] == 'project' : _mayPlan && _answers['comes_to'] == 'project';
   bool get _isOurs => _now?['of_the_terms'] != true && widget.fit == null;
 
   List<String> get _steps => [
@@ -225,7 +230,9 @@ class _QuestionsState extends State<_Questions> {
     _typed.add(name);
     // Each employee can do other kinds of work.
     if (name == 'who') {
-      _answers.remove('method');
+      _answers
+        ..remove('method')
+        ..remove('comes_to');
       _methods = const [];
     }
     // A summary comes each day or each working day.
@@ -285,7 +292,9 @@ class _QuestionsState extends State<_Questions> {
   Object? get _called {
     final name = _words('name');
     if (name != null) return {'en': name, 'ar': name};
-    if (_method case final method?) return {'en': method['name'], 'ar': method['name_ar']};
+    if (_method case final method? when !_isProject) {
+      return {'en': method['name'], 'ar': method['name_ar']};
+    }
     final known = _now ?? widget.fit;
     final isAsBefore = !_typed.contains('method') && !_typed.contains('question');
     if (known != null && isAsBefore) return known['work'] ?? known['names'];
@@ -297,7 +306,7 @@ class _QuestionsState extends State<_Questions> {
   /// It as it would stand, to be said as a sentence.
   Json get _asked => {
     ..._rhythm,
-    'does': _answers['does'],
+    'does': _isProject ? 'project' : _answers['does'],
     'clock': widget.told.clock,
     'who': _who,
     'for': _now?['for'],
@@ -307,7 +316,11 @@ class _QuestionsState extends State<_Questions> {
   /// One of the same that stands here: the same work of the same employee, or a summary.
   Json? get _standsAlready {
     if (_now != null) return null;
-    final method = widget.fit == null ? _chosen('method') : widget.fit!['method'];
+    final method = _isProject
+        ? null
+        : widget.fit == null
+        ? _chosen('method')
+        : widget.fit!['method'];
     final who = _who?['id'];
 
     return widget.told.stands
@@ -333,7 +346,21 @@ class _QuestionsState extends State<_Questions> {
           ('day_end', t('doing.day_end'), opsPhone(strings, 'ask.dayEndSays')),
         ], required: true),
       ],
-      'kind' => [FormAsk.words('question', t('question'), hint: t('questionHint'), lines: 3)],
+      'kind' => [
+        if (_mayPlan)
+          FormAsk.choice('comes_to', t('comesTo'), hint: t('comesToHint'), [
+            for (final to in const ['work', 'project']) (to, t('comesToA.$to'), null),
+          ]),
+        _isProject
+            ? FormAsk.words(
+                'question',
+                t('request'),
+                hint: t('requestHint'),
+                lines: 3,
+                required: true,
+              )
+            : FormAsk.words('question', t('question'), hint: t('questionHint'), lines: 3),
+      ],
       'when' => [
         if (_isOurs)
           FormAsk.choice('every', t('every'), [
@@ -380,7 +407,7 @@ class _QuestionsState extends State<_Questions> {
   // ─── What is sent ───
 
   Json _new() => {
-    'does': _answers['does'],
+    'does': _isProject ? 'project' : _answers['does'],
     'every': _answers['every'],
     'at': _words('at'),
     'on_day': ?_onDay,
@@ -391,7 +418,7 @@ class _QuestionsState extends State<_Questions> {
         'method': fit['method'],
       } else ...{
         'deployment': int.parse('${_answers['who']}'.substring(1)),
-        'method': ?_chosen('method'),
+        if (!_isProject) 'method': ?_chosen('method'),
         'question': ?_words('question'),
         'name': ?_words('name'),
         'priority': _answers['priority'],
@@ -431,6 +458,7 @@ class _QuestionsState extends State<_Questions> {
   Map<String, String> _missing(Strings strings) => {
     ...neededOf(strings, _asks(strings, _at), _answers),
     if (_at == 'kind' &&
+        !_isProject &&
         _chosen('method') == null &&
         _words('question') == null &&
         _now?['skill'] == null)
@@ -554,7 +582,7 @@ class _QuestionsState extends State<_Questions> {
           'who' => [_people(strings)],
           'kind' => [
             if (_who case final who?) WhoLine(who, size: 36),
-            _kinds(strings),
+            if (!_isProject) _kinds(strings),
             ..._already(strings),
             fields(_asks(strings, _at), _at),
           ],
