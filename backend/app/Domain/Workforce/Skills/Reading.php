@@ -110,8 +110,9 @@ final class Reading
      * @param  list<array<string, mixed>>  $columns  each with `key`, `label` in both languages and `kind`: `text`, `figure`, `day` or `link`
      * @param  list<array<string, mixed>>  $rows
      * @param  array{en: string, ar: string}|null  $title  what it is called, where whoever made it named it
+     * @param  string|null  $source  the engine that worked its rows out, as a figure names its own
      */
-    public function table(string $key, Part $part, array $columns, array $rows, ?string $called = null, ?array $title = null): void
+    public function table(string $key, Part $part, array $columns, array $rows, ?string $called = null, ?array $title = null, ?string $source = null): void
     {
         if ($rows === []) {
             return;
@@ -131,7 +132,7 @@ final class Reading
 
         $this->tables[] = [
             'key' => $part->key($key), 'title' => $part->label($title ?? Words::called($called ?? $key)), 'columns' => $columns, 'rows' => array_slice($rows, 0, self::MOST_ROWS), 'language' => $this->language,
-        ];
+        ] + ($source === null ? [] : ['source' => $source.':'.$part->mark()]);
     }
 
     /**

@@ -233,8 +233,9 @@ final class OrdersOverTheWireTest extends TestCase
         $asked = $this->take($this->given($this->layla, ['responsible' => (int) $this->insider->id]));
         $this->board()->move($asked, Stage::NeedsAnswer, $this->as($this->layla, $asked), 'which_brand', ['note' => 'Which brand?']);
         $this->given($this->insider, ['title' => 'Call the bank'], in: $this->twoBooksOffice);
+        $this->given($this->insider, ['title' => 'Call the landlord']);
         $groups = collect($this->callAs($this->insider, 'GET', '/api/v1/workforce/mine/orders')->assertOk()->json('data.groups'))->keyBy('what');
-        $this->assertSame([1, 0, 1, 0], [$groups['asks_you']['total'], $groups['to_review']['total'], $groups['yours']['total'], $groups['stands_still']['total']]);
+        $this->assertSame([1, 0, 2, 0], [$groups['asks_you']['total'], $groups['to_review']['total'], $groups['yours']['total'], $groups['stands_still']['total']]);
         $this->assertSame((int) $this->twoBooksOffice->id, $groups['yours']['orders'][0]['office_id']);
         $this->callAs($this->stranger, 'GET', '/api/v1/workforce/mine/orders')->assertOk()->assertJsonPath('data.groups.0.total', 0);
         $this->ask('GET', "/{$asked->id}")->assertJsonPath('data.waits_for', ['what' => 'answer', 'asked' => 'Which brand?', 'at' => null]);

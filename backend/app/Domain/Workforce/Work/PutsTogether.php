@@ -8,6 +8,7 @@ use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillResult;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 
 /**
  * One result out of what the steps gave. It adds nothing up, judges nothing and leaves nothing out: the lines of the
@@ -41,10 +42,12 @@ final class PutsTogether
         }
 
         foreach ($known as $one) {
-            $all['sources'][] = ['part' => 'recall', 'kind' => $one->source['kind'], 'id' => $one->source['id'], 'title' => $one->source['title'], 'as_of' => $one->asOf];
+            // A source that names itself in both languages is told in both.
+            $inArabic = $one->aboutAr !== null && $one->about === $one->source['title'] ? ['title_ar' => $one->aboutAr] : [];
+            $all['sources'][] = ['part' => 'recall', 'kind' => $one->source['kind'], 'id' => $one->source['id'], 'title' => $one->source['title']] + $inArabic + ['as_of' => $one->asOf];
             $all['rests_on'] = [...$all['rests_on'], ...$one->restsOn];
             // A record says it, or somebody does. What somebody says is taken for given here, and is told as that.
-            $one->standing === 'verified_internal' || $assumptions[] = ['words' => ['en' => $one->text, 'ar' => $one->text], 'from' => ['kind' => $one->source['kind'], 'id' => $one->id ?? $one->source['id']]];
+            $one->standing === 'verified_internal' || $assumptions[] = ['words' => ['en' => $one->text, 'ar' => $one->textAr ?? $one->text], 'from' => ['kind' => $one->source['kind'], 'id' => $one->id ?? $one->source['id']]];
         }
 
         foreach ($others as $one) {
@@ -110,7 +113,13 @@ final class PutsTogether
         $title = $one['title'] ?? '#'.$one['order'];
         $all['parts'][] = ['key' => $part, 'title' => ['en' => $title, 'ar' => $title], 'skill' => null, 'skill_version' => null, 'state' => SkillResult::DONE, 'why' => null];
 
-        foreach (['figures', 'tables', 'findings', 'coverage', 'unknown', 'advice'] as $what) {
+        // Two pieces of work that read the same books mind the same things. It is said once.
+        $said = array_column($all['findings'], 'words');
+        $new = array_values(array_filter($its->findings, static fn (array $one): bool => ! in_array($one['words'], $said)));
+
+        $all['findings'] = [...$all['findings'], ...array_map($of, $new)];
+
+        foreach (['figures', 'tables', 'coverage', 'unknown', 'advice'] as $what) {
             $all[$what] = [...$all[$what], ...array_map($of, $its->{$what})];
         }
     }
@@ -159,7 +168,7 @@ final class PutsTogether
 
         foreach (array_slice($figures, 0, self::MOST_FIGURES) as ['figure' => $one]) {
             $lines[] = $say($one->estimated ? 'about' : 'figure', static fn (string $in): array => [
-                'what' => $one->label[$in], 'amount' => self::amount($one), 'day' => $one->asOf === null ? '' : (string) __('workforce_work.answer.as_of', ['day' => substr($one->asOf, 0, 10)], $in),
+                'what' => $one->label[$in], 'amount' => self::amount($one), 'day' => $one->asOf === null ? '' : (string) __('workforce_work.answer.as_of', ['day' => CarbonImmutable::parse(substr($one->asOf, 0, 10))->locale($in)->isoFormat('D MMMM YYYY')], $in),
             ]);
         }
 

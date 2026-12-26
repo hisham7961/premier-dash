@@ -26,7 +26,7 @@ return [
         ],
         'goals' => [['Figures agree with the books', 'مطابقة الأرقام للدفاتر', 'accuracy']],
         'specialist' => 'product', 'skills' => ['product_analysis', 'abc_classes', 'commerce', 'report_file'],
-        'permissions' => ['dashboard.view', 'products.view', 'sales.view', 'reports.view', 'reports.export'], 'needs' => ['products', 'sales'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'products.view', 'sales.view', 'reports.view', 'reports.export', 'strategy.view_finance'], 'needs' => ['products', 'sales'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'pricing_analyst' => [
         'title' => ['Pricing Analyst', 'محلل الأسعار'], 'name' => ['Hasan', 'حسن'], 'look' => 'm01',
@@ -38,7 +38,7 @@ return [
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
         'specialist' => 'product', 'skills' => ['rivals_and_prices', 'profitability', 'what_if', 'product_analysis', 'product_and_price_research'],
-        'permissions' => ['dashboard.view', 'products.view', 'products.view_cost', 'sales.view', 'strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'finance.view_profit', 'finance.view_simulations', 'reports.view', 'strategy.manage_watchlists'], 'needs' => ['products', 'sales'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
+        'permissions' => ['dashboard.view', 'products.view', 'products.view_cost', 'sales.view', 'strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'finance.view_profit', 'finance.view_simulations', 'reports.view', 'strategy.manage_watchlists', 'strategy.view_finance'], 'needs' => ['products', 'sales'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
     ],
     'supplier_monitor' => [
         'title' => ['Supplier Monitor', 'مراقب الموردين'], 'her' => 'مراقبة الموردين', 'name' => ['Najla', 'نجلاء'], 'look' => 'w07',

@@ -100,7 +100,7 @@ final readonly class MessageList
     public function lines(iterable $messages, User $reader): array
     {
         $all = collect($messages);
-        $reads = WorkforceMessageRead::query()->whereIn('message_id', $all->pluck('id'))->get()->groupBy('message_id');
+        $reads = WorkforceMessageRead::query()->whereIn('message_id', $all->pluck('id'))->with('user:id,name')->get()->groupBy('message_id');
         $came = WhatCameOut::of($all->pluck('asked_order_id')->filter()->map(intval(...))->values()->all(), $reader);
         $orders = WorkforceOrder::query()->seenBy($reader)->whereKey($all->pluck('order_id')->merge($all->pluck('asked_order_id'))->filter()->unique())->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->get();
         $lines = array_column(WhatItDoes::lines($orders, $reader), null, 'id');

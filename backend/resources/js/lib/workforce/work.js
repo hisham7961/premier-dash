@@ -94,3 +94,20 @@ export function valueOf(one) {
 
     return { kind: isFigure ? (['percent', 'share'].includes(one.unit) ? one.unit : 'count') : 'text', text: String(one.value), value: String(one.value), unit: one.unit ?? null, estimated: one.estimated === true };
 }
+
+const ASKED = ['say_first', 'say_which_work'];
+
+/**
+ * The note that stands with a piece of work, for this reader. What an employee has to know first is written by the
+ * platform, a line in each language; what a person wrote stays whole.
+ */
+export function noteOf(order, locale) {
+    return ASKED.includes(order.why?.key) ? askedIn(order.note, locale) : order.note ?? null;
+}
+
+/** A question the platform asks for an employee: the first line is in Arabic and the second in English. */
+export function askedIn(question, locale) {
+    const [ar, en, ...more] = (question ?? '').split('\n');
+
+    return en && more.length === 0 ? (locale === 'ar' ? ar : en) : question ?? null;
+}

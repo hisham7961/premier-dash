@@ -9668,6 +9668,7 @@ const Map<String, String> _en = {
   // reads the same keys and the export files carry the same words from
   // `StatusLabels::sets()`: a register that prints a raw code on the phone and a word on
   // the desktop is two different reports wearing one name.
+  'status.figure_state.estimated': 'Estimate',
   'status.figure_state.ok': 'Measured',
   'status.figure_state.partial': 'Partly measured',
   'status.figure_state.unavailable': 'Not available',
@@ -25156,6 +25157,7 @@ const Map<String, String> _ar = {
   // reads the same keys and the export files carry the same words from
   // `StatusLabels::sets()`: a register that prints a raw code on the phone and a word on
   // the desktop is two different reports wearing one name.
+  'status.figure_state.estimated': 'تقدير',
   'status.figure_state.ok': 'مقاس',
   'status.figure_state.partial': 'مقاس جزئياً',
   'status.figure_state.unavailable': 'غير متوفر',
