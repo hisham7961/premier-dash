@@ -133,7 +133,8 @@ final readonly class Imports
                     throw new ImportRefused('no_longer_there');
                 }
 
-                $asked = array_values(array_unique(array_column(array_filter($import->found['findings'] ?? [], static fn (array $one): bool => $one['level'] === Looks::ASKS), 'code')));
+                $this->isAlone($import);
+                $asked = Looks::asked($import->found['findings'] ?? []);
                 $because = Str::squish((string) $because);
 
                 if (array_diff($asked, $acknowledged) !== []) {
@@ -165,6 +166,8 @@ final readonly class Imports
 
         $path = $import->file_path;
         $import = $this->changing($import, [ConnectImport::TAKEN, ConnectImport::STOPPED], function (ConnectImport $import) use ($by, $because): void {
+            $this->isAlone($import);
+
             if ($this->takes->restsOn($import->load('connectSource')) !== []) {
                 throw new ImportRefused('something_rests_on_it');
             }
@@ -211,6 +214,24 @@ final readonly class Imports
         }
 
         return $gone;
+    }
+
+    /**
+     * One file of a source at a time: what the next one finds rests on what the one before brought.
+     *
+     * @throws ImportRefused
+     */
+    private function isAlone(ConnectImport $import): void
+    {
+        $source = ConnectSource::query()->whereKey($import->connect_source_id)->lockForUpdate()->firstOrFail();
+
+        if ($source->state !== ConnectSource::GIVEN) {
+            throw new ImportRefused('source_ended');
+        }
+
+        if (ConnectImport::query()->where('connect_source_id', $source->id)->whereKeyNot($import->id)->whereIn('state', [ConnectImport::TAKING, ConnectImport::UNDOING])->exists()) {
+            throw new ImportRefused('another_is_being_taken');
+        }
     }
 
     /**

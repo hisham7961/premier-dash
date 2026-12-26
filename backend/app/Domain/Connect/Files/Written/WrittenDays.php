@@ -64,13 +64,18 @@ final class WrittenDays
      */
     public static function waysOf(iterable $said): array
     {
-        $ways = new WaysOf(self::ALL, self::read(...));
+        $ways = self::ways();
 
         foreach ($said as $one) {
             $ways->hear($one);
         }
 
         return $ways->told();
+    }
+
+    public static function ways(): WaysOf
+    {
+        return new WaysOf(self::ALL, self::read(...));
     }
 
     /** @return ?array{string, string, ?string} day, time of day, how far from Greenwich */

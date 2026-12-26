@@ -112,7 +112,7 @@
    "what_is_left_of_a_sale_is_an_estimate_where_the_share_of_advertising_is_one"
   ],
   "remaining": "Held for every figure of the center that comes out of the registry or an engine. The areas that come later keep to it by using them; none of them exists yet.",
-  "commit": "097c2271"
+  "commit": "0e5a2c88"
  },
  "S2.2.7": {
   "state": "TESTED",
@@ -215,7 +215,7 @@
    "a_company_nobody_tells_of_is_named_beside_the_figure_of_the_others"
   ],
   "remaining": "Figures of the books, tax and compliance are answered with no_accounts_connected and a reason in words for a company outside of Odoo.",
-  "commit": "097c2271"
+  "commit": "0e5a2c88"
  },
  "S3.3.3": {
   "state": "TESTED",
@@ -291,7 +291,7 @@
    "nothing_of_another_company_is_told"
   ],
   "remaining": "Says number and version, amount or none, currency, days, tax basis, filters, who speaks, freshness, coverage, limits, the original amounts with rate and day, and the records behind it. Beside a finished consolidation run it is not laid yet: nothing of the two is mixed.",
-  "commit": "097c2271"
+  "commit": "0e5a2c88"
  },
  "D01.01": {
   "state": "TESTED",
@@ -688,7 +688,7 @@
    "every_figure_is_told_in_both_languages_with_its_formula_and_its_basis"
   ],
   "remaining": "One registry and one contract for what is covered, asked by every older door with the same digits.",
-  "commit": "097c2271"
+  "commit": "0e5a2c88"
  },
  "S5.1.2": {
   "state": "TESTED",
@@ -703,7 +703,7 @@
    "what_the_bank_booked_and_took_back"
   ],
   "remaining": "Ordered, invoiced, captured, claimed, settled and received are figures of their own; no figure adds two of them.",
-  "commit": "097c2271"
+  "commit": "0e5a2c88"
  },
  "S5.1.5": {
   "state": "TESTED",
@@ -715,7 +715,7 @@
    "EveryOlderFigureIsWhatItWasTest"
   ],
   "remaining": "Nothing of the lines of invoices was changed: every older figure, and those by product and unit among them, is compared to the digit with what it was before.",
-  "commit": "097c2271"
+  "commit": "0e5a2c88"
  },
  "X5.2": {
   "state": "TESTED",
@@ -728,7 +728,7 @@
    "a_cost_nobody_told_is_named_and_never_nought"
   ],
   "remaining": "Worked out by the engine to 149.000 and 49.666… percent, estimated with its reason.",
-  "commit": "097c2271"
+  "commit": "0e5a2c88"
  },
  "X5.4": {
   "state": "PARTIAL",
@@ -926,7 +926,7 @@
    "services_cost_are_used_and_answer"
   ],
   "remaining": "Held in the registry, the engines and the answer of a figure. The areas that show figures come later and are held to it by using them.",
-  "commit": "097c2271"
+  "commit": "0e5a2c88"
  },
  "S15.4.2": {
   "state": "PARTIAL",

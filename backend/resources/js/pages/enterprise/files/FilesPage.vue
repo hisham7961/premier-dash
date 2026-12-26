@@ -134,7 +134,7 @@ const inFile = ({ fresh, refused }) => [fresh > 0 ? tn('enterprise.files.history
         <DataTable :columns="about" :rows="now.sources" framed>
           <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>
           <template #cell-kind="{ row }">{{ named(row.kind) }}</template>
-          <template #cell-covered="{ row }">{{ row.covered_to ? word('source.covered', { day: formatDate(row.covered_to, locale) }) : word('source.none') }}</template>
+          <template #cell-covered="{ row }">{{ row.covered_to ? word('source.covered', { day: formatDate(row.covered_to, locale) }) : row.has_files ? '' : word('source.none') }}</template>
           <template #cell-act="{ row }"><UiButton size="sm" variant="ghost" :aria-label="`${word('bring.title')}: ${row.name}`" @click="bring(String(row.id))">{{ word('bring.title') }}</UiButton></template>
         </DataTable>
       </PageSection>

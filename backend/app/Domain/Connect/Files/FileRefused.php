@@ -24,6 +24,9 @@ final class FileRefused extends RuntimeException
 
     public const CELL_TOO_LONG = 'cell_too_long';
 
+    /** Everything after it would be one cell. */
+    public const QUOTE_LEFT_OPEN = 'quote_left_open';
+
     /** It ends in the middle of something. */
     public const CUT_OFF = 'cut_off';
 
@@ -52,7 +55,7 @@ final class FileRefused extends RuntimeException
     public const NOTHING_IN_IT = 'nothing_in_it';
 
     public const ALL = [
-        self::EMPTY, self::TOO_LARGE, self::TOO_MANY_ROWS, self::TOO_MANY_COLUMNS, self::TOO_DEEP, self::TOO_LONG, self::CELL_TOO_LONG, self::CUT_OFF, self::NOT_WHAT_IT_SAYS,
+        self::EMPTY, self::TOO_LARGE, self::TOO_MANY_ROWS, self::TOO_MANY_COLUMNS, self::TOO_DEEP, self::TOO_LONG, self::CELL_TOO_LONG, self::QUOTE_LEFT_OPEN, self::CUT_OFF, self::NOT_WHAT_IT_SAYS,
         self::NOT_KNOWN, self::INTERIM, self::BROKEN, self::ENTITIES, self::MACRO, self::LETTERS, self::ERROR_INSIDE, self::NO_HEADINGS, self::NOTHING_IN_IT,
     ];
 

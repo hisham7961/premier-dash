@@ -21,7 +21,7 @@ declare(strict_types=1);
 return [
     'bank' => [
         'dataset' => 'movements', 'source' => 'bank_account', 'key' => 'line', 'fixed' => ['state' => 'booked', 'kind' => 'unknown'],
-        'columns' => ['booked_on' => '2027-01-31', 'value_on' => '2027-01-31', 'about' => 'Transfer from an invented shop', 'reference' => 'INV-1001', 'amount' => '125.50', 'currency' => 'KWD', 'balance_after' => '1125.50'],
+        'columns' => ['booked_on' => '2027-01-31', 'value_on' => '2027-01-31', 'about' => 'Transfer from an invented shop', 'reference' => 'INV-1001', 'amount' => '125.50', 'currency' => 'KWD', 'balance_after' => '1125.50', 'state' => 'booked'],
         'needs' => ['booked_on', 'amount'],
     ],
     'supplier_prices' => [
@@ -46,7 +46,7 @@ return [
     ],
     'cod_statement' => [
         'dataset' => 'payouts', 'source' => 'carrier', 'key' => 'payout', 'asks' => ['key', 'made_on'], 'fixed' => ['state' => 'paid'],
-        'columns' => ['made_on' => '2027-01-31', 'currency' => 'KWD'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net'],
+        'columns' => ['made_on' => '2027-01-31', 'currency' => 'KWD', 'state' => 'paid'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net'],
         'children' => [
             ['dataset' => 'payout_items', 'fixed' => ['kind' => 'cod', 'for_kind' => 'parcel'], 'columns' => [
                 'for_key' => [['awb', 'tracking number', 'tracking no', 'waybill', 'shipment number', 'parcel', 'رقم الشحنة', 'رقم البوليصة'], 'AWB-5001'], 'amount' => [['cod', 'cod amount', 'collected amount', 'cash collected', 'amount', 'مبلغ التحصيل', 'المبلغ المحصل', 'المبلغ'], '18.50'],
@@ -56,7 +56,7 @@ return [
     ],
     'marketplace_settlement' => [
         'dataset' => 'payouts', 'source' => 'marketplace', 'key' => 'payout', 'asks' => ['key', 'made_on'], 'fixed' => ['state' => 'paid'],
-        'columns' => ['made_on' => '2027-01-31', 'covers_from' => '2027-01-01', 'covers_to' => '2027-01-31', 'currency' => 'AED'], 'needs' => [], 'sums' => ['amount' => 'payout_items.amount'],
+        'columns' => ['made_on' => '2027-01-31', 'covers_from' => '2027-01-01', 'covers_to' => '2027-01-31', 'currency' => 'AED', 'state' => 'paid'], 'needs' => [], 'sums' => ['amount' => 'payout_items.amount'],
         'children' => [
             ['dataset' => 'payout_items', 'fixed' => ['kind' => 'charge', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['sales', 'item price', 'gross sales', 'product sales', 'المبيعات', 'قيمة المبيعات'], '200.00']]],
             ['dataset' => 'payout_items', 'fixed' => ['kind' => 'refund', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['refunds', 'refund', 'المبالغ المردودة', 'المرتجعات'], '0']]],
@@ -86,7 +86,7 @@ return [
     ],
     'postings' => [
         'dataset' => 'ledger_entries', 'source' => 'system', 'key' => 'entry', 'fixed' => ['state' => 'posted'],
-        'columns' => ['on_day' => '2027-01-31', 'number' => 'JV-14', 'about' => 'Sales of the day'], 'needs' => ['on_day'],
+        'columns' => ['on_day' => '2027-01-31', 'number' => 'JV-14', 'about' => 'Sales of the day', 'state' => 'posted'], 'needs' => ['on_day'],
         'children' => [
             ['dataset' => 'ledger_lines', 'fixed' => [], 'columns' => [
                 'account_code' => [['account code', 'account', 'code', 'gl code', 'رمز الحساب', 'رقم الحساب', 'الحساب'], '4000'], 'account_name' => [['account name', 'اسم الحساب'], 'Sales'], 'account_kind' => [['account type', 'نوع الحساب'], 'income'],
