@@ -250,6 +250,47 @@
   ],
   "commit": "ca0e5f3a"
  },
+ "D01.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/RunDesk.php backend/app/Domain/Connect/Runs/Runner.php backend/app/Domain/Connect/Runs/Gone.php backend/app/Domain/Connect/Runs/Again.php",
+  "tests": [
+   "a_worker_that_is_killed_leaves_nothing_half_done_and_another_goes_on_from_the_last_page",
+   "a_page_that_broke_while_it_was_taken_in_is_asked_for_again_and_changes_nothing_twice",
+   "what_is_gone_is_marked_where_everything_was_read_and_far_too_much_of_it_is_not_believed",
+   "a_corrected_reader_changes_what_was_read_before_once_and_asks_nobody"
+  ],
+  "commit": "72f769d4"
+ },
+ "D01.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Runner.php backend/app/Domain/Connect/Runs/InLine.php backend/app/Domain/Connect/Runs/Refusals.php backend/app/Domain/Connect/Way/Pace.php",
+  "tests": [
+   "a_provider_that_says_too_fast_for_an_hour_is_waited_for_and_not_asked_meanwhile",
+   "a_provider_that_stays_down_is_asked_so_often_and_each_time_later_and_then_it_is_told",
+   "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
+   "a_row_that_was_turned_down_is_told_in_words_asked_for_again_or_left_out_with_a_reason"
+  ],
+  "commit": "72f769d4"
+ },
+ "D01.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Coverage.php backend/app/Domain/Connect/Runs/Health.php backend/app/Domain/Fabric/Contracts/Covered.php backend/app/Http/Controllers/Api/V1/Enterprise/Runs/StreamsController.php",
+  "tests": [
+   "an_account_is_well_because_a_reading_came_to_its_end_and_for_no_other_reason",
+   "what_a_source_tells_is_chosen_read_and_told_with_how_far_it_came",
+   "every_reason_a_reading_can_have_is_told_in_both_languages"
+  ],
+  "commit": "72f769d4"
+ },
  "S4.2.1": {
   "state": "TESTED",
   "flags": [
@@ -470,6 +511,18 @@
   "remaining": "No page asks the addresses for keeping and forgetting yet. Files that leave are for ground, taking a right back at a source for life.",
   "commit": "54402757"
  },
+ "D02.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Rhythm.php backend/app/Domain/Connect/Runs/StreamDesk.php backend/app/Domain/Connect/Runs/Coverage.php",
+  "tests": [
+   "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets",
+   "a_source_that_is_late_says_so_once_and_again_only_after_it_was_well"
+  ],
+  "commit": "72f769d4"
+ },
  "D02.14": {
   "state": "TESTED",
   "evidence": "backend/app/Domain/Enterprise/Things/ReviewDesk.php backend/app/Http/Controllers/Api/V1/Enterprise/Links/MatchesController.php backend/app/Http/Controllers/Api/V1/Enterprise/Links/ThingsController.php backend/resources/js/pages/enterprise/links/MatchesPage.vue backend/resources/js/pages/enterprise/links/MatchPage.vue backend/resources/js/pages/enterprise/links/ThingPage.vue mobile/lib/ui/screens/enterprise/links/matches_screen.dart mobile/lib/ui/screens/enterprise/links/match_screen.dart mobile/lib/ui/screens/enterprise/links/thing_screen.dart",
@@ -580,6 +633,58 @@
   ],
   "remaining": "What is taken in is classed, small and kept by rule. What a model is told of it is for crew. A name inside a sentence of a source cannot be recognised; a manifest has to leave such a field out.",
   "commit": "54402757"
+ },
+ "S15.1.8": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/RunDesk.php backend/app/Domain/Connect/Runs/Stops.php backend/app/Domain/Connect/Runs/StreamDesk.php backend/app/Models/ConnectRun.php",
+  "tests": [
+   "a_page_that_was_on_its_way_when_everything_was_stopped_is_not_taken_in_and_is_asked_for_again",
+   "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets"
+  ],
+  "remaining": "Every reading, stop, choice and refused row stands on the trail with who and when. Approvals, links, tools and costs are written there by their own pieces (links, trust, builder, tech).",
+  "commit": "72f769d4"
+ },
+ "S15.1.10": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Stops.php backend/app/Providers/Enterprise/Runs/StopsOfReading.php",
+  "tests": [
+   "a_stop_is_about_one_account_or_one_provider_or_everything_and_ends_by_itself_where_that_was_said",
+   "the_center_turned_off_and_on_again_goes_on_where_it_was_and_what_came_meanwhile_is_read",
+   "reading_is_stopped_for_a_company_by_whoever_connects_and_everywhere_by_whoever_administers"
+  ],
+  "remaining": "Reading stops by account, provider, company and everywhere, and goes on by a decision. A stop of one area, the setting aside of data already taken in and the look at the queue on a page belong to trust, life and center.",
+  "commit": "72f769d4"
+ },
+ "S15.2.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Runner.php backend/app/Domain/Connect/Runs/Covers.php backend/app/Domain/Connect/Runs/Ending.php",
+  "tests": [
+   "what_came_is_kept_with_how_far_it_came_and_the_next_one_begins_where_it_began",
+   "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
+   "an_account_is_asked_by_one_reading_at_a_time_and_what_is_new_goes_first"
+  ],
+  "commit": "72f769d4"
+ },
+ "S15.2.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/InLine.php backend/app/Domain/Connect/Runs/Due.php backend/config/horizon.php",
+  "tests": [
+   "the_first_history_goes_back_into_the_line_after_each_slice_and_another_company_gets_on",
+   "of_two_workers_the_one_that_was_taken_for_dead_writes_nothing_when_it_comes_back"
+  ],
+  "commit": "72f769d4"
  },
  "S15.2.3": {
   "state": "PARTIAL",
