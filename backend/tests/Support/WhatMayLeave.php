@@ -10,6 +10,7 @@ use App\Domain\Ai\Attachments\Scanning\ClamAvScanner;
 use App\Domain\Ai\Control\GatewayProbe;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiTranscribe;
+use App\Domain\Connect\Way\Line;
 use App\Domain\Notifications\Channels\EmailChannel;
 use App\Domain\Notifications\Push\FcmPushTransport;
 use App\Domain\Notifications\Push\GoogleServiceAccount;
@@ -39,6 +40,7 @@ final class WhatMayLeave
         AiChat::class => 'the gateway of the models: a question',
         AiTranscribe::class => 'the gateway of the models: what somebody said',
         GatewayProbe::class => 'the gateway of the models: whether it answers',
+        Line::class => 'a provider of the company: a question its connector names, and never a change',
         SearchService::class => 'a search service: words the public may read',
         Door::class => 'the public web: the address of a page',
         BrowserService::class => 'the browser of the house: the address of a page',

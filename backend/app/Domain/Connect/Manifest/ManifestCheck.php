@@ -354,6 +354,16 @@ final class ManifestCheck
                 $this->no('auth.consent.address', 'not_an_address');
             }
 
+            $this->onlyThese('auth.consent', $consent, ['address', 'client', 'client_as', 'words', 'between', 'harmless', 'ask', 'gives']);
+            $this->among('auth.consent.between', $consent['between'] ?? ' ', [' ', ',']);
+
+            foreach ((array) ($consent['words'] ?? []) as $name => $value) {
+                // Those that decide where it leads back and what is asked for are ours.
+                if (! is_scalar($value) || in_array($name, ['state', 'redirect_uri', 'scope', 'response_type', 'code_challenge', 'code_challenge_method'], true)) {
+                    $this->no("auth.consent.words.{$name}", 'unknown_word');
+                }
+            }
+
             if (! in_array($consent['client'] ?? null, $secrets, true)) {
                 $this->no('auth.consent.client', 'missing');
             }

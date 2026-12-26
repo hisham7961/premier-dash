@@ -84,6 +84,18 @@ class ConnectAccount extends Model
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
     }
 
+    /** @return HasMany<ConnectSecret, $this> with those that ended; none of them shows what it is */
+    public function secrets(): HasMany
+    {
+        return $this->hasMany(ConnectSecret::class);
+    }
+
+    /** @return HasMany<ConnectChange, $this> */
+    public function changes(): HasMany
+    {
+        return $this->hasMany(ConnectChange::class);
+    }
+
     /** @return HasMany<ConnectSource, $this> those of the companies in scope; what it holds for others is not told here */
     public function sources(): HasMany
     {

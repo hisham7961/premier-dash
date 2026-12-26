@@ -8,6 +8,7 @@ use App\Domain\Enterprise\Center\Areas;
 use App\Domain\Enterprise\Views\Asked\OffersAChoice;
 use App\Domain\Enterprise\Views\Asked\OfItsRecords;
 use App\Domain\Enterprise\Views\Filter;
+use App\Domain\Enterprise\Views\Kept\FactsMoved;
 use App\Domain\Enterprise\Views\Kept\SaysWhatMoved;
 use App\Domain\Enterprise\Views\Kept\SourcesMoved;
 use App\Domain\Enterprise\Views\Own\SourcesToday;
@@ -24,7 +25,7 @@ final class GroundProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag(SourcesToday::class, Areas::VIEWS);
-        $this->app->tag(SourcesMoved::class, SaysWhatMoved::TAG);
+        $this->app->tag([SourcesMoved::class, FactsMoved::class], SaysWhatMoved::TAG);
 
         foreach ([
             Filter::SOURCE => self::sources(...),

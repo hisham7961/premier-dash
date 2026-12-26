@@ -15376,6 +15376,25 @@ export default {
                         cleared: 'Source data past its time taken away',
                         person_forgotten: 'Person forgotten in source data',
                     },
+                    account: {
+                        drafted: 'Account of a provider described',
+                        changed: 'Account of a provider changed',
+                        secret_given: 'Right to read an account given',
+                        secret_taken_back: 'Right to read an account taken back',
+                        looked_into: 'Account of a provider looked into',
+                        right_ended: 'Right to read an account ended',
+                        right_too_wide: 'Account stopped, its right could change things',
+                    },
+                    source: {
+                        given: 'Source given to a company',
+                        given_back: 'Source taken back from a company',
+                    },
+                    host: {
+                        asked: 'Server of our own named',
+                        approved: 'Server of our own approved',
+                        refused: 'Server of our own refused',
+                        taken_back: 'Server of our own taken back',
+                    },
                     center: {
                         turned_on: 'Connectivity center turned on',
                         turned_off: 'Connectivity center turned off',
