@@ -243,7 +243,8 @@ final readonly class RunCarrier
                     }
                 }
 
-                $end = $this->offices->within((int) $acting->office->id, (int) $acting->user->id, fn (): ?RunEnd => match ($step->kind) {
+                // As the employee, so that whatever a step pays for stands with the work it was paid for.
+                $end = $this->offices->as($acting, fn (): ?RunEnd => match ($step->kind) {
                     'recall' => $this->recall($run, $step, $order, $acting),
                     'gather' => $this->gather($run, $step, $order),
                     'skill' => $this->skill($run, $step, $order, $method, $acting, $purse, $pulse, $said),

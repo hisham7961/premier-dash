@@ -88,6 +88,9 @@ final class VersionsController extends Controller
             if ($problems !== []) {
                 return GateWords::refusal($problems, StaffAnswer::WORDS);
             }
+        } elseif ($problems === []) {
+            // Nothing was asked for, so nothing was approved, and that is not told as done.
+            return GateWords::refusal(['state_moved'], StaffAnswer::WORDS);
         }
 
         return $this->after($problems, $office, $version, $request->user());

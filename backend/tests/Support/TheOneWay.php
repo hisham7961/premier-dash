@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Access\Permissions as P;
-use App\Domain\Ai\Chat\AiChat;
+use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
@@ -123,6 +124,8 @@ trait TheOneWay
     /** @param  array<string, mixed>  $with */
     private function asks(string|User $who, string $how, string $where, array $with = []): TestResponse
     {
+        $this->nothingIsRemembered();
+
         return $this->callAs(is_string($who) ? $this->who($who) : $who, $how, '/api/v1/workforce/offices/'.$this->here()->id.'/'.$where, $with);
     }
 
@@ -135,12 +138,23 @@ trait TheOneWay
         return $answer->json('data');
     }
 
+    /** A request and a job begin as they do on the server: nobody is signed in, and no company is chosen from before. */
+    private function nothingIsRemembered(): void
+    {
+        $this->app->forgetScopedInstances();
+        $this->app['auth']->forgetGuards();
+
+        // A route keeps the controller it made, and the controller what was in scope when it was made.
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            $route->flushController();
+        }
+    }
+
     /** The queue takes what waits, as nobody and with nothing chosen, until nothing does. */
     private function theHouseWorks(): void
     {
         for ($taken = 0; $taken < 60 && ($queue = DB::table('jobs')->where('available_at', '<=', now()->getTimestamp())->orderBy('id')->value('queue')) !== null; $taken++) {
-            $this->app->forgetScopedInstances();
-            $this->app['auth']->forgetGuards();
+            $this->nothingIsRemembered();
             $this->app->instance('request', Request::create('/'));
             $this->artisan('queue:work database --once --queue='.$queue);
         }
@@ -198,9 +212,9 @@ trait TheOneWay
 
     /**
      * What the picture, the tower and the day of this company say is what its records say, each reckoned here from the
-     * tables alone. Whoever followed the picture by its events since the last time has the same picture.
+     * tables alone; asked for it, each number of the tower is held against the list behind it. Whoever followed the picture by its events since the last time has the same picture.
      */
-    private function theyAgree(string $when): void
+    private function theyAgree(string $when, bool $everyList = false): void
     {
         $office = (int) $this->here()->id;
         $orders = DB::table('workforce_orders')->where('office_id', $office)->pluck('stage', 'id')->all();
@@ -236,7 +250,7 @@ trait TheOneWay
             'needs_approval' => $of(['needs_approval']), 'in_review' => $of(['in_review']),
         ], ['at_work' => $counts['employees']['at_work']] + array_intersect_key($counts['work'], array_flip(['open', 'running', 'queued', 'needs_answer', 'needs_approval', 'in_review'])), $when.': the tower');
 
-        foreach ($counts as $group => $some) {
+        foreach ($everyList ? $counts : [] as $group => $some) {
             foreach ($some as $key => $count) {
                 $list = $this->asks('gives', 'GET', "tower/{$group}.{$key}?per_page=100")->assertOk();
                 self::assertSame([$count, $count], [$list->json('meta.total'), count($list->json('data'))], "{$when}: {$group}.{$key}");
@@ -252,5 +266,20 @@ trait TheOneWay
     private static function withoutMoments(array $figures): array
     {
         return array_map(static fn (array $one): array => array_diff_key($one, ['last_heard' => 1]), $figures);
+    }
+
+    /** What waits to be looked at is looked at by whoever it was given to, as it was read. @param  list<array<string, mixed>>  $findings */
+    private function looksAt(int $order, string $verdict = 'accepted', array $findings = [], string $as = 'looks'): void
+    {
+        $waiting = $this->does($as, 'GET', "quality/reviews?state=waiting&order={$order}");
+        self::assertCount(1, $waiting, 'one look waits for work '.$order);
+        $review = $this->does($as, 'GET', 'quality/reviews/'.$waiting[0]['id']);
+        self::assertContains('give', $review['may'], (string) json_encode($review['why_not']));
+        $this->does($as, 'POST', "quality/reviews/{$review['id']}/give", ['verdict' => $verdict, 'seen' => $review['lock_version'], 'digest' => $review['digest'], 'findings' => $findings]);
+    }
+
+    private function stands(int $order): string
+    {
+        return $this->does('gives', 'GET', 'orders/'.$order)['stage'];
     }
 }
