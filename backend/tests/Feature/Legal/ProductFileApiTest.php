@@ -28,6 +28,8 @@ final class ProductFileApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // A day on which the invented papers are in force.
+        $this->travelTo('2026-12-22 09:00:00');
         $this->startWithOneProduct();
     }
 

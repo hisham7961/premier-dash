@@ -158,18 +158,19 @@ $open = static function () use (&$opened, $own, $redis, $gateway, $start, $lane,
 $next = static fn (): int => 50 + (int) DB::selectOne("select coalesce(max(substring(title from 'Invented work (\\d+)')::int), 0) as n from tasks where title like 'Invented work %'")->n;
 $now = static fn (): string => (string) DB::selectOne('select clock_timestamp() as at')->at;
 /** What the lane did between two moments, as the database saw it, in seconds. */
-$did = static function (string $from, string $to, ?int $office = null): array {
+// Only what was given since then: a stop lays work by that goes on in a later part, and would be told as having taken all that time.
+$did = static function (string $since, string $from, string $to, ?int $office = null): array {
     $row = DB::selectOne(<<<'SQL'
         with one as (
             select run_id, min(at) filter (where state = 'queued') as given, min(at) filter (where state = 'running') as begun, max(at) filter (where state = 'ended') as done
-            from bench_runs_seen where (?::bigint is null or office_id = ?::bigint) group by run_id
+            from bench_runs_seen where (?::bigint is null or office_id = ?::bigint) group by run_id having min(at) filter (where state = 'queued') >= ?
         )
         select count(*) filter (where given between ? and ?) as given, count(*) filter (where begun between ? and ?) as begun, count(*) filter (where done between ? and ?) as done,
             percentile_cont(array[0.5, 0.95]) within group (order by extract(epoch from begun - given)) filter (where begun between ? and ?) as waits,
             percentile_cont(array[0.5, 0.95]) within group (order by extract(epoch from done - begun)) filter (where done between ? and ?) as takes,
             extract(epoch from ?::timestamptz - ?::timestamptz) as seconds
         from one
-        SQL, [$office, $office, ...array_merge(...array_fill(0, 5, [$from, $to])), $to, $from]);
+        SQL, [$office, $office, $since, ...array_merge(...array_fill(0, 5, [$from, $to])), $to, $from]);
     $two = static fn (?string $said): array => $said === null ? [null, null] : array_map(static fn (string $one): float => round((float) $one, 2), explode(',', trim($said, '{}')));
 
     return ['given' => (int) $row->given, 'begun' => (int) $row->begun, 'done' => (int) $row->done, 'waits' => $two($row->waits), 'takes' => $two($row->takes), 'seconds' => round((float) $row->seconds)]
@@ -243,7 +244,7 @@ foreach (array_intersect($parts, array_keys($asks)) as $what) {
                 exit(1);
             }
 
-            file_put_contents("{$folder}/{$what}-lane.json", json_encode($did($from, $now())));
+            file_put_contents("{$folder}/{$what}-lane.json", json_encode($did($from, $from, $now())));
             $end(...$running);
             unset($running);
             // What nobody took any more is not left over for whoever comes next.
@@ -314,7 +315,21 @@ if (in_array('queue', $parts, true)) {
             $rests(60);
         }
 
-        $keep('idle', $did($from, $now()));
+        $keep('idle', $did($from, $from, $now()));
+        $end(...$running);
+        $clear();
+    }
+
+    // Before anything is stopped: what a stop lays by goes on a minute later, and would take the workers from both.
+    if (! isset($told['three beside many'])) {
+        $offices = $open();
+        $from = $now();
+        $said($start($lane('give', '--offices='.$offices[0], '--from='.$next(), '--count='.($many = min(300, $options['seconds'] * 3)))));
+        $said($start($lane('give', '--offices='.$offices[1], '--from='.$next(), '--count=3')));
+        $running = $work($workers);
+        sleep($options['seconds']);
+        $to = $now();
+        $keep('three beside many', ['many' => $many, 'three' => $did($from, $from, $to, (int) $offices[1]), 'of_many' => $did($from, $from, $to, (int) $offices[0])]);
         $end(...$running);
         $clear();
     }
@@ -325,6 +340,7 @@ if (in_array('queue', $parts, true)) {
         }
 
         $offices = $open();
+        $since = $now();
         // So many are given at once that they last; they wait before anybody comes for them.
         $said($start($lane('give', '--offices='.implode(',', $offices), '--from='.$next(), '--count='.($give ??= max(40, (int) ceil($options['seconds'] * 1.5))), '--words='.$words)));
         $running = $work($many);
@@ -342,25 +358,12 @@ if (in_array('queue', $parts, true)) {
 
         $keep($name, ['workers' => $many, 'pause' => $words * $options['pause'], 'worded' => (int) DB::selectOne(
             "select count(*) as n from workforce_run_steps where key = 'words' and state = 'done' and ended_at between ? and ?", [$from, $to],
-        )->n] + $did($from, $to));
+        )->n] + $did($since, $from, $to));
 
         if ($many > 1) {
             $keep('stop'.($words === 1 ? ', prepared' : ''), json_decode($said($start($lane('stop'))), true));
         }
 
-        $end(...$running);
-        $clear();
-    }
-
-    if (! isset($told['three beside many'])) {
-        $offices = $open();
-        $from = $now();
-        $said($start($lane('give', '--offices='.$offices[0], '--from='.$next(), '--count='.($many = min(300, $options['seconds'] * 3)))));
-        $said($start($lane('give', '--offices='.$offices[1], '--from='.$next(), '--count=3')));
-        $running = $work($workers);
-        sleep($options['seconds']);
-        $to = $now();
-        $keep('three beside many', ['many' => $many, 'three' => $did($from, $to, (int) $offices[1]), 'of_many' => $did($from, $to, (int) $offices[0])]);
         $end(...$running);
         $clear();
     }

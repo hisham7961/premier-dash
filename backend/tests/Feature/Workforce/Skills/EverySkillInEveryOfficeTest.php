@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Skills;
 
+use App\Domain\Access\LastOnTheTrail;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Analytics\Support\DateRange;
@@ -107,15 +108,22 @@ final class EverySkillInEveryOfficeTest extends TestCase
         Http::fake();
         Bus::fake();
         $not = [];
+        $changed = [];
 
         foreach (app(SkillLibrary::class)->all() as $key => $skill) {
+            $before = LastOnTheTrail::of([(int) $this->ours->id]);
+
             if ($skill->piece === null && ! ($result = $this->use($this->oursOffice, $key, self::somethingFor($key)))->isDone()) {
                 $not[$key] = $result->why;
             }
 
             // What is done has something to show for it.
             isset($result) && $result->isDone() && $this->assertTrue($result->tables !== [] || $result->made !== [] || $result->findings !== [] || array_filter(self::amounts($result), is_string(...)) !== [], $key);
+            $before === LastOnTheTrail::of([(int) $this->ours->id]) || $changed[] = $key;
         }
+
+        // Whatever only reads or makes a file leaves the answers standing that other pages keep until a record changes.
+        $this->assertSame(['opportunity_draft', 'plan_draft', 'decision_draft'], $changed);
 
         $nothing = ['abc_classes', 'stock_and_reorder', 'supplier_performance', 'subscriptions', 'legal_risks', 'new_country_rules', 'website_review', 'social_channels', 'reputation', 'model_benchmark'];
         // No law was read into this installation, no document is kept and no purse is open. None of it is a matter of rights.

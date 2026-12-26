@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\LastOnTheTrail;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Books\Completeness;
 use App\Domain\Legal\Books\MonthStanding;
@@ -16,7 +17,6 @@ use App\Domain\Legal\Tower\StandingOfEach;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Quality\LegalReadiness;
 use App\Http\Support\OwnBooksDoor;
-use App\Models\AuditLog;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -60,7 +60,7 @@ final class WhatRecordsLack implements LegalReadiness
         // rule, on rates an authority published or on a part of the centre for everybody names none. What a job
         // finds out by itself waits for the answer to grow old, as everything on that page does.
         return substr(hash('sha256', implode('/', [
-            implode(',', $ids), now()->toDateString(), (int) AuditLog::query()->whereIn('legal_entity_id', $ids)->max('id'),
+            implode(',', $ids), now()->toDateString(), json_encode(LastOnTheTrail::of($ids), JSON_THROW_ON_ERROR),
             (string) CountryPack::query()->max('updated_at'), (string) LegalRuleVersion::query()->max('updated_at'), (string) LegalExchangeRateList::query()->max('updated_at'),
             LegalModuleSwitch::query()->orderBy('id')->pluck('is_on', 'id')->toJson(),
         ])), 0, 16);

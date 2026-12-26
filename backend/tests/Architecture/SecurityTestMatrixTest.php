@@ -65,6 +65,7 @@ final class SecurityTestMatrixTest extends TestCase
         'ContractHeaderSpellingTest' => 'how the phone writes its version',
         'MobileClientContractTest' => 'what the phone sends in the words the server reads',
         'CompanyScopeDiagnosisTest' => 'the sentence for a company the account in Odoo may not read',
+        'LastOnTheTrailTest' => 'what an answer that is kept until something happens to a company goes with',
         'TaxBaseScopeTest' => 'which side of the books an amount is taxed on',
         'WordsAreForReadersTest' => 'how a sentence is worded, for whoever may read it',
     ];

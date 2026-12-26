@@ -626,6 +626,7 @@ final class LegalRiskApiTest extends TestCase
     {
         // Two queries over one grid is how a cell's count and its overdue count come to disagree,
         // and the disagreement shows on screen as an overdue count larger than the cell.
+        $this->travelTo('2026-12-15 09:00:00');
         $this->risk(['statutory_deadline' => '2026-11-10']);
         $this->risk(['statutory_deadline' => '2027-11-10']);
 

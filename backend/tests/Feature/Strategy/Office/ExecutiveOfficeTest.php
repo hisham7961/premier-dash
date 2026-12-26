@@ -28,6 +28,7 @@ use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
 use App\Jobs\Strategy\WriteABrief;
 use App\Models\AiConversation;
+use App\Models\AuditLog;
 use App\Models\Permission;
 use App\Models\ReportExport;
 use App\Models\StrategyProfileVersion;
@@ -87,9 +88,14 @@ final class ExecutiveOfficeTest extends TestCase
         $this->app->when(Tower::class)->needs('$parts')->give(static fn (): array => [$counting]);
         $look = fn (string $more = '') => $this->callAs(User::query()->findOrFail($this->insider->id), 'GET', $this->officeAt('/tower'.$more))->assertOk();
 
+        $acts = fn (string $act) => AuditLog::query()->create(['action' => $act, 'legal_entity_id' => $this->ours->id, 'created_at' => now()]);
+
         $look();
         $look();
         $this->assertSame(1, $asked);
+        $acts('workforce.order.given');
+        $look();
+        $this->assertSame(1, $asked, 'An employee of its AI office is at work, which changes nothing it tells.');
         $look('?again=1');
         $this->assertSame(2, $asked);
         $this->insider->permissionOverrides()->detach(Permission::query()->where('key', P::FINANCE_VIEW_PROFIT)->value('id'));
@@ -104,6 +110,9 @@ final class ExecutiveOfficeTest extends TestCase
         Tower::forget((int) $this->ours->id);
         $look();
         $this->assertSame(6, $asked, 'Something was found.');
+        $acts('strategy.fixture');
+        $look();
+        $this->assertSame(7, $asked, 'Somebody did something in the company.');
     }
 
     #[Test]

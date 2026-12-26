@@ -95,8 +95,11 @@ trait InventedWork
 
     private static function found(string $value = '120.500', string $key = 'net_sales', array $restsOn = [], string $currency = 'KWD'): SkillResult
     {
-        return new SkillResult(SkillResult::DONE, figures: [new Figure($key, ['en' => 'Net sales', 'ar' => 'صافي المبيعات'], $value, 'money', $currency, 'before_tax', '2027-07-04', 'odoo')],
-            sources: [['kind' => 'report', 'id' => 'sales', 'title' => 'Sales', 'as_of' => '2027-07-04']], restsOn: $restsOn);
+        // A day that no rule of an office calls long ago, in whatever year the test is run.
+        $day = max('2027-07-04', now()->toDateString());
+
+        return new SkillResult(SkillResult::DONE, figures: [new Figure($key, ['en' => 'Net sales', 'ar' => 'صافي المبيعات'], $value, 'money', $currency, 'before_tax', $day, 'odoo')],
+            sources: [['kind' => 'report', 'id' => 'sales', 'title' => 'Sales', 'as_of' => $day]], restsOn: $restsOn);
     }
 
     /** Somebody who can do one kind of work, and that work in their queue. */

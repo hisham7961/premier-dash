@@ -7,13 +7,13 @@ namespace App\Domain\Legal\Tower;
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\LastOnTheTrail;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\EntityBooks;
 use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\AppSetting;
-use App\Models\AuditLog;
 use App\Models\CalculationArtifact;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
@@ -228,8 +228,7 @@ final readonly class RestsOn
         $everybody = implode('/', [self::SHAPE, config('app.version'), app()->getLocale(), $this->reader($scope), json_encode(self::everybodys(), JSON_THROW_ON_ERROR)]);
         $records = self::moved(self::OF_A_COMPANY, 'legal_entity_id', $ids);
         $itself = self::itself($ids);
-        $said = AuditLog::query()->whereIn('legal_entity_id', $ids)->groupBy('legal_entity_id')->toBase()
-            ->selectRaw('legal_entity_id as whose, max(id) as last')->pluck('last', 'whose');
+        $said = LastOnTheTrail::of($ids);
         $lines = self::lines($ids);
         $books = $companyIds === [] ? [] : $this->books->of($companyIds);
         $aboutBooks = $companyIds === [] ? [] : self::aboutBooks($companyIds);

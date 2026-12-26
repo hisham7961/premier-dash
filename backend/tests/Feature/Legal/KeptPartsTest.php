@@ -196,6 +196,8 @@ final class KeptPartsTest extends TestCase
         $this->assertMoves('a sensitive account', fn () => DB::table('legal_book_sensitive_accounts')->insert(['legal_entity_id' => $this->here->id, 'account' => '6100', 'by_code' => true, 'name' => 'Pay', 'marked_at' => now()]));
         $this->assertMoves('the company itself', fn () => DB::table('legal_entities')->where('id', $this->here->id)->update(['name' => 'Another name']));
         $this->assertMoves('the company in Odoo behind it', fn () => DB::table('companies')->where('id', $this->first->id)->update(['currency_code' => 'USD']));
+        $this->assertMoves('what an employee of its AI office did', fn () => AuditLog::query()->create(['action' => 'workforce.order.given', 'legal_entity_id' => $this->here->id, 'created_at' => now()]), here: false);
+        $this->assertMoves('a file made of what is recorded', fn () => AuditLog::query()->create(['action' => 'export.created', 'legal_entity_id' => $this->here->id, 'created_at' => now()]), here: false);
         $this->assertMoves('an entry of its trail', fn () => AuditLog::query()->create(['action' => 'legal.fixture', 'legal_entity_id' => $this->here->id, 'created_at' => now()]));
         $this->assertMoves('somebody let in or out', fn () => DB::table('user_legal_entity_access')->insert(['user_id' => $this->reader->id, 'legal_entity_id' => $this->here->id]), there: true);
     }

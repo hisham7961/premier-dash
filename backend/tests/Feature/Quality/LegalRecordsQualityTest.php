@@ -177,6 +177,13 @@ final class LegalRecordsQualityTest extends TestCase
         $this->inScope($this->reader([$this->first]), [$this->first]);
         $before = app(LegalReadiness::class)->fingerprint();
 
+        // An employee of its AI office leaves an entry with every step, and changes no record with it.
+        AuditLog::query()->create([
+            'action' => 'workforce.order.given', 'legal_entity_id' => $entity->id, 'created_at' => now(),
+        ]);
+
+        self::assertSame($before, app(LegalReadiness::class)->fingerprint());
+
         AuditLog::query()->create([
             'action' => 'legal.fixture.written', 'legal_entity_id' => $entity->id, 'created_at' => now(),
         ]);
