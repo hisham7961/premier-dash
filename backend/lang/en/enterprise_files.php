@@ -12,6 +12,7 @@ return [
         'supplier_prices' => 'Price list of a supplier',
         'landed_costs' => 'Costs of a shipment until it is in store',
         'cod_statement' => 'Cash on delivery paid out by a carrier',
+        'gateway_settlement' => 'Settlement of a payment provider',
         'marketplace_settlement' => 'Settlement of a marketplace',
         'cloud_invoice' => 'Invoice of a cloud or software provider',
         'subscribers' => 'Subscribers and their plans',
@@ -63,6 +64,7 @@ return [
     ],
     'lines' => [
         'twice_in_the_file' => 'Its number stands twice in the file.',
+        'total_does_not_fit' => 'The total at the end does not fit the lines above it. A line is missing or stands twice.',
         'nothing_there' => 'Something it cannot do without is empty.',
         'not_told' => 'It needs something nobody filled in.',
         'two_currencies' => 'Two different currencies stand in one line.',

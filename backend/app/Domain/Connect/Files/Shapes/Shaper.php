@@ -94,6 +94,10 @@ final class Shaper
                 }
 
                 foreach ($this->shape->children as $at => $child) {
+                    if ($this->isATotal($child, $cells, $whole[$key]['children'][$child['dataset']] ?? [])) {
+                        continue;
+                    }
+
                     $its = $this->childOf($child, $cells, $at);
 
                     if ($its !== null) {
@@ -134,6 +138,34 @@ final class Shaper
                 yield Found::unread($this->dataset->key, $one['line'], $why->why, $why->field);
             }
         }
+    }
+
+    /**
+     * Where a column says what each line is, the line that says neither that nor whom it is about adds up the ones above
+     * it. It has to fit them: a total that does not is a line that is missing.
+     *
+     * @param  array{dataset: string, columns: array<string, array<string, mixed>>}  $child
+     * @param  array<string, string>  $cells
+     * @param  list<array<string, mixed>>  $above
+     */
+    private function isATotal(array $child, array $cells, array $above): bool
+    {
+        $columns = $child['columns'];
+
+        if (! isset($columns['kind']['from']) || $this->said($columns['kind'], $cells) !== '' || $this->said($columns['for_key'] ?? [], $cells) !== '') {
+            return false;
+        }
+
+        $of = isset($columns['net']['from']) ? 'net' : 'amount';
+
+        if ($this->said($columns[$of] ?? [], $cells) === '') {
+            return false;
+        }
+
+        [$told] = $this->value($this->dataset->children[$child['dataset']]->fields[$of], $columns[$of], $cells, $child['dataset'].'.');
+        $sum = array_reduce($above, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus($one[$of] ?? 0), BigDecimal::zero());
+
+        return $above !== [] && $sum->isEqualTo((string) $told) ? true : throw new Unreadable('total_does_not_fit', $child['dataset'].'.'.$of);
     }
 
     /**

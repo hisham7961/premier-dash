@@ -114,9 +114,12 @@ final class Proposal
             $its = [];
             $own = [];
 
-            foreach ($child['columns'] as $name => [$names]) {
-                $told = $this->column($below, $below->fields[$name], array_map(TableFile::plain(...), $names), $own);
-                $told === null || $its[$name] = $told;
+            foreach ($child['columns'] as $name => $of) {
+                $told = $this->column($below, $below->fields[$name], array_map(TableFile::plain(...), $of[0]), $own);
+
+                if ($told !== null) {
+                    $its[$name] = isset($told['from']) && isset($of[2]) ? $this->alsoSaid($told, $of[2]) : $told;
+                }
             }
 
             // A child is there where its own required columns are; a table without duty has no duty.
@@ -208,6 +211,22 @@ final class Proposal
         $told = ['from' => [$heading]];
 
         return $field->type === 'one_of' ? [...$told, ...$this->words($field, $dataset, $heading)] : $told;
+    }
+
+    /**
+     * What a prepared kind knows beyond the name of a column: the words its providers write there, and where the same is
+     * said on a line that leaves the column empty.
+     *
+     * @param  array<string, mixed>  $told
+     * @param  array{words?: array<string, string>, or?: list<string>}  $more
+     * @return array<string, mixed>
+     */
+    private function alsoSaid(array $told, array $more): array
+    {
+        $others = array_filter(array_map(fn (string $name): ?string => $this->there[TableFile::plain($name)] ?? null, $more['or'] ?? []));
+        $told['from'] = array_values(array_unique([...$told['from'], ...$others]));
+
+        return isset($more['words']) ? ['words' => [...$more['words'], ...$told['words'] ?? []]] + $told : $told;
     }
 
     /**

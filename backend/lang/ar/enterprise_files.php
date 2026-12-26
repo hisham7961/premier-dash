@@ -12,6 +12,7 @@ return [
         'supplier_prices' => 'قائمة أسعار مورّد',
         'landed_costs' => 'تكاليف الشحنة حتى وصولها إلى المخزن',
         'cod_statement' => 'كشف تحصيلات شركة الشحن',
+        'gateway_settlement' => 'تسوية مزود دفع',
         'marketplace_settlement' => 'تسوية متجر وسيط',
         'cloud_invoice' => 'فاتورة مزود خدمات سحابية أو برامج',
         'subscribers' => 'المشتركون وباقاتهم',
@@ -63,6 +64,7 @@ return [
     ],
     'lines' => [
         'twice_in_the_file' => 'رقمه مكرر في الملف.',
+        'total_does_not_fit' => 'المجموع في النهاية لا يطابق السطور التي فوقه. هناك سطر ناقص أو مكرر.',
         'nothing_there' => 'هناك خانة ضرورية فارغة.',
         'not_told' => 'ينقصه شيء لم يُدخله أحد.',
         'two_currencies' => 'في السطر عملتان مختلفتان.',

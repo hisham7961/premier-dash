@@ -45,8 +45,8 @@ return [
         'ar' => 'يتيح بنك المشرق واجهة الكشوف والأرصدة للشركات التي سجّلها لهذه الخدمة: معرّف العميل والسر والعنوان تأتي من البنك. اطلب من مدير علاقتك خدمتي Account Statement وAccount Balance للقراءة فقط ودون Payment Initiation. حتى ذلك الحين أدخل كشف الحساب كملف، والأفضل بصيغة MT940.',
     ]],
     'wio' => ['names' => ['en' => 'Wio Bank', 'ar' => 'بنك ويو'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
-        'en' => 'Wio publishes no documentation of an interface for its business customers. Ask the support in the Wio Business app whether one that only reads can be had for your company. Until then download the statement for a period in the app, which costs nothing, and bring it in as a file.',
-        'ar' => 'لا ينشر بنك ويو وثائق لواجهة تخص عملاءه من الشركات. اسأل الدعم في تطبيق Wio Business إن كان يمكن إتاحة واجهة للقراءة فقط لشركتك. حتى ذلك الحين نزّل كشف الفترة من التطبيق مجانًا وأدخله كملف.',
+        'en' => 'Wio publishes no documentation of an interface for its business customers. Ask the support in the Wio Business app whether one that only reads can be had for your company. Until then download the statement for a period in the app and bring it in as a file.',
+        'ar' => 'لا ينشر بنك ويو وثائق لواجهة تخص عملاءه من الشركات. اسأل الدعم في تطبيق Wio Business إن كان يمكن إتاحة واجهة للقراءة فقط لشركتك. حتى ذلك الحين نزّل كشف الفترة من التطبيق وأدخله كملف.',
     ]],
     'local_banks' => ['names' => ['en' => 'Another bank', 'ar' => 'بنك آخر'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
         'en' => 'Banks give an interface to a company by a contract of their own, each in its own way. Ask your bank for a statement as a file each day or each month: MT940, CAMT.053, OFX, Excel or CSV can be brought in. If it offers an interface that only reads, send its documents to the administrator, who can describe it here.',
