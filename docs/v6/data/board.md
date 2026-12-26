@@ -25,3 +25,4 @@ turn, and which alert found it. `tasks` is written by `TaskBoard` alone, also he
 | A record of the law keeps its own rules when an employee has the work about it | `OlderWorkTest::what_ends_with_a_persons_word_or_belongs_elsewhere_is_not_given_to_an_employee` |
 | Somebody is told of work they may open, and of no other | `GivingWorkTest::a_person_is_told_of_work_somebody_else_gave_them_and_of_nothing_they_may_not_open` |
 | The release before has its own work with a person, and the orders find their tasks again | `OlderWorkTest::the_release_before_has_its_own_work_with_a_person_and_the_orders_find_their_tasks_again` |
+| A secret typed on the board, into a question or an answer is kept nowhere, not on the trail either | `NoSecretIsKeptFromTheBoardTest::a_secret_typed_into_the_title_the_aim_the_inputs_a_note_a_question_or_an_answer_is_kept_nowhere` |

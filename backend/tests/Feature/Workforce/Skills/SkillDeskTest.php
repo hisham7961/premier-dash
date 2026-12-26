@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Skills;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Grants;
@@ -17,6 +18,8 @@ use App\Domain\Workforce\Missing\NobodyDecides;
 use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Staff\StaffDesk;
+use App\Domain\Workforce\Studio\Beginnings;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -52,6 +55,27 @@ final class SkillDeskTest extends TestCase
     private function assertRefused(string $why, SkillResult $result, array $unknown = [], string $state = SkillResult::REFUSED): void
     {
         $this->assertSame([$state, $why, $unknown, [], [], []], [$result->state, $result->why, $result->unknown, $result->figures, $result->tables, $result->made]);
+    }
+
+    /** One financial officer: the specialist of the assistant and the employee are the same one, and what it says is what the page of the finances says. */
+    #[Test]
+    public function the_financial_officer_of_an_office_is_the_specialist_of_the_assistant_and_has_the_figure_of_the_older_page(): void
+    {
+        [$asked, $problems] = $this->inOffice($this->oursOffice, $this->owner, fn (): array => app(Beginnings::class)->asked($this->oursOffice, ['role' => 'cfo', 'name_en' => 'Khalid', 'name_ar' => 'خالد']));
+        $this->assertSame([], $problems);
+        [$drafted, $problems] = $this->inOffice($this->oursOffice, $this->owner, fn (): array => app(StaffDesk::class)->draft($this->oursOffice, $asked, $this->owner));
+        $this->assertSame([], $problems);
+        $is = $this->pastTheDoors(static fn (): ?string => $drafted->refresh()->employee->specialist);
+        $this->assertSame(AgentRegistry::CFO, $is);
+
+        $officer = $this->employeeWith($this->oursOffice, ['financial_analysis']);
+        $this->pastTheDoors(static fn () => $officer->employee->forceFill(['specialist' => $is])->save());
+        $beside = $this->callAs($this->owner, 'GET', '/api/v1/workforce/mine/who-works-on?kind=specialist&which='.AgentRegistry::CFO)->assertOk()->json('data');
+        $this->assertContains('d'.$officer->id, array_column($beside, 'id'));
+
+        $page = $this->callAs($this->owner, 'GET', '/api/v1/finance?companies='.$this->books['ours']->id.'&range=custom&start=2026-05-01&end=2026-05-31')->assertOk()->json('data.revenue.net_invoiced_sales.value');
+        $here = $this->useAs($officer, $this->oursOffice, 'financial_analysis', self::MAY)->figures[0];
+        $this->assertSame(['1000.500', '1000.500'], [$page, $here->value]);
     }
 
     #[Test]
@@ -168,7 +192,7 @@ final class SkillDeskTest extends TestCase
         $reports = $this->employeeWith($this->oursOffice, ['financial_analysis'], [P::FINANCE_VIEW, P::REPORTS_VIEW]);
         [$statement] = $this->useAs($reports, $this->oursOffice, 'financial_analysis', self::MAY)->tables;
         $this->assertStringContainsString('1000.5', (string) json_encode($statement['rows']));
-        $profits = array_filter($statement['rows'], static fn (array $row): bool => preg_match('/profit|ربح/iu', (string) $row['figure']) === 1 && is_array($row['value']));
+        $profits = array_filter($statement['rows'], static fn (array $row): bool => preg_match('/profit|ربح/iu', implode(' ', (array) $row['figure'])) === 1 && is_array($row['value']));
         $this->assertSame([], $profits);
 
         // The version in force counts, not the terms somebody hands over.
@@ -275,14 +299,14 @@ final class SkillDeskTest extends TestCase
         $read = function (array $rights) use ($model): array {
             $result = $this->useAs($this->employeeWith($this->oursOffice, ['model_benchmark'], $rights), $this->oursOffice, 'model_benchmark', by: $this->owner);
             $this->assertSame(SkillResult::DONE, $result->state, (string) $result->why);
-            $rows = array_values(array_filter($result->tables[0]['rows'], static fn (array $row): bool => $row['model'] === $model->name && $row['share']['value'] !== null));
+            $rows = array_values(array_filter($result->tables[0]['rows'], static fn (array $row): bool => in_array($model->name, (array) $row['model'], true) && $row['share']['value'] !== null));
             $this->assertCount(1, $rows);
 
             return [$rows[0], $result];
         };
 
         [$row, $result] = $read([P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS]);
-        $this->assertSame([__('workforce_quality.fit_states.good_enough', [], $result->tables[0]['language']), '90.0', '40', '0.009000', 'USD'], [$row['fit'], $row['share']['value'], $row['cases']['value'], $row['cost']['value'], $row['cost']['currency']]);
+        $this->assertSame([['en' => __('workforce_quality.fit_states.good_enough', [], 'en'), 'ar' => __('workforce_quality.fit_states.good_enough', [], 'ar')], '90.0', '40', '0.009000', 'USD'], [$row['fit'], $row['share']['value'], $row['cases']['value'], $row['cost']['value'], $row['cost']['currency']]);
         $this->assertContains(P::WORKFORCE_VIEW_COSTS, $result->restsOn);
 
         [$row, $result] = $read([P::WORKFORCE_VIEW]);

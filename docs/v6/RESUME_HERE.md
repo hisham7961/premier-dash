@@ -13,6 +13,7 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 | Rules for whoever builds, what stands and how it is called, one brief a piece, what V1 to V5 have already | `docs/v6/handoff/RULES.md`, `docs/v6/handoff/STANDS.md`, `docs/v6/handoff/briefs/`, `docs/v6/handoff/reuse/README.md`, `docs/v5/handoff/reuse/` |
 | How several engineers are led side by side | `tools/v6/lead/` (scripts of the lead), `tools/v4/lead/` (work trees, taking in, checks, sending) |
 | The office engine | `docs/v6/OFFICE_VISUAL_DIRECTION.md` (the approved look), `backend/resources/js/office/README.md`, `node tools/office/look.mjs` |
+| V5's own answers beside those of V6, off and on, word for word | `tools/release/ask.php`, `tools/release/compare.py`, with the reasons in `tools/release/workforce_off.json` and `workforce_on.json` |
 | Which test answers for which words of the clusters of section 28 | `tools/v6/clusters/*.json`, `python3 tools/v6/clusters.py --check`, from them `docs/v6/TEST_CLUSTERS.md` |
 | Going up from V5 or V4 and back, and running it | `docs/v6/UPGRADE.md`, `docs/v6/OPERATORS_GUIDE.md`, `docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`, `tools/upgrade/rehearse.sh` |
 | Invented offices to look at pages with | `tools/screens/README.md` |
@@ -21,7 +22,7 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 **To go on**
 
 1. `python3 tools/v6/matrix.py --count` and `--list <piece> --open` say what is missing. The tracker says which piece is where.
-2. A machine for it: PHP 8.3, PostgreSQL 16, Redis, Node 22, Flutter 3.50; `README.md` says how it is set up. The lead's scripts expect their work in `/tmp/premier-v4` and make one work tree and one database for each piece (`tools/v4/lead/mkwt.sh NAME`).
+2. A machine for it: PHP 8.3, PostgreSQL 16, Redis, Node 22, Flutter 3.50; `README.md` says how it is set up. The lead's scripts expect their work in a folder premier-v4 under /tmp and make one work tree and one database for each piece (`tools/v4/lead/mkwt.sh NAME`).
 3. Not more than eight engineers at a time, short briefs, little printed: token use was the owner's one complaint.
 4. Whatever is finished is joined, checked and pushed at once (`tools/v4/lead/ship.sh`), and the tracker and this page say so.
 

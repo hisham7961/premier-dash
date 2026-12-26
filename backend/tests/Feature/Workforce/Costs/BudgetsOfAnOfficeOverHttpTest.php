@@ -12,6 +12,7 @@ use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\WorkforceBudget;
+use App\Models\WorkforceDepartment;
 use App\Models\WorkforceOffice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\JsonResponse;
@@ -117,6 +118,13 @@ final class BudgetsOfAnOfficeOverHttpTest extends TestCase
         self::assertContains($this->at($this->half, 'GET', '', office: $this->twoBooksOffice)->status(), [403, 404]);
         self::assertSame('0.000000', $this->at($this->insider, 'GET', '', office: $this->twoBooksOffice)->assertOk()->json('data.spent.total'));
         self::assertSame([], $this->at($this->insider, 'GET', 'entries', office: $this->twoBooksOffice)->assertOk()->json('data'));
+        // Asked for a department or an employee of another office, the entries hold nothing and name nobody.
+        $department = $this->pastTheDoors(fn (): WorkforceDepartment => WorkforceDepartment::query()->create(['office_id' => $this->oursOffice->id, 'key' => 'treasury', 'name_en' => 'Treasury', 'name_ar' => 'الخزينة']));
+        foreach (['department' => $department->id, 'deployment' => $layla->id] as $what => $number) {
+            $told = $this->at($this->insider, 'GET', "entries?{$what}={$number}", office: $this->twoBooksOffice)->assertOk();
+            self::assertSame([[], 0], [$told->json('data'), $told->json('meta.total')], $what);
+            self::assertStringNotContainsString($what === 'deployment' ? 'Layla' : 'Treasury', (string) $told->getContent());
+        }
         // Its own approval is not among those of another either.
         self::assertSame(0, $this->pastTheDoors(fn () => Approval::query()->withoutGlobalScopes()->where('legal_entity_id', $this->theirs->id)->count()));
     }

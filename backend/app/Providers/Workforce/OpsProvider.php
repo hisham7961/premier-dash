@@ -11,6 +11,7 @@ use App\Domain\Workforce\Contracts\Triggers as HearsAndWakes;
 use App\Domain\Workforce\Recovery\AfterAFailure;
 use App\Domain\Workforce\Rhythm\HearsForTheWorkforce;
 use App\Domain\Workforce\Rhythm\ProposesASchedule;
+use App\Domain\Workforce\Rhythm\RecordedAnew;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
 use App\Domain\Workforce\Rhythm\Triggers;
 use App\Domain\Workforce\Skills\AnswersASkill;
@@ -32,5 +33,10 @@ final class OpsProvider extends ServiceProvider
         $this->app->tag([HearsForTheWorkforce::class], HearsOfAChange::class);
         $this->app->tag([ProjectsInTheTower::class, QualityInTheTower::class], TellsTheTower::class);
         $this->app->when(Tower::class)->needs('$others')->giveTagged(TellsTheTower::class);
+    }
+
+    public function boot(): void
+    {
+        RecordedAnew::watch();
     }
 }

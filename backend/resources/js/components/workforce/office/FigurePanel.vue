@@ -75,9 +75,13 @@ const office = useWorkforceApi();
 async function callOff(why) {
     const { order, seen } = held.value;
     try {
-        return await office.post(`/orders/${order}/cancel`, { seen: told.value?.work?.order === order ? told.value.work.seen : seen, why });
+        return await office.post(`/orders/${order}/cancel`, { seen, why });
     } catch (error) {
-        if (error.status === 409) changed();
+        if (error.status === 409) {
+            await resource.load();
+            emit('changed');
+            if (told.value?.work?.order === order) held.value = { ...held.value, seen: told.value.work.seen };
+        }
         throw error;
     }
 }

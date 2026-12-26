@@ -56,3 +56,13 @@ test(`no page and no part is longer than ${LONGEST_PAGE} lines`, () => {
 test('an answer is asked for behind the door of an office, and never by an address of its own', () => {
     assert.deepEqual(SOURCES.filter((path) => path.startsWith('pages/') && !/WorkforceCenter\.vue$|shell\/SettingsPage\.vue$/.test(path) && /from '[^']*api\/(client|workforce)\.js'/.test(read(path))), [], 'use useWorkforceResource and useWorkforceApi');
 });
+
+test('no page and no part tells time by a clock it did not name: the one of the office is in lib/format.js', () => {
+    const more = ['lib/workforce', 'composables'].flatMap((dir) => readdirSync(join(ROOT, dir), { recursive: true }).filter((name) => /\.js$/.test(name)).map((name) => `${dir}/${name}`));
+    const guilty = [...SOURCES, ...more].filter((name) => {
+        const words = read(name);
+
+        return /\.toLocale(Date|Time)String\(|\.get(Hours|Minutes|Date|Day)\(/.test(words) || (words.match(/DateTimeFormat\([^)]*\)/g) ?? []).some((call) => !call.includes('timeZone'));
+    });
+    assert.deepEqual(guilty, []);
+});

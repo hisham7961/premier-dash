@@ -219,7 +219,8 @@ final class WhatWasPaidForIsUsedAgainTest extends TestCase
         PaysInAJob::dispatch((int) $this->priced->id, (int) $this->insider->id);
         $this->app->forgetScopedInstances();
         Context::flush();
-        $this->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0, '--memory' => 2048]);
+        // A worker ends itself above its limit of memory, which a long run of tests in one process passes.
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0, '--memory' => PHP_INT_MAX]);
 
         $rows = AiSpend::query()->orderBy('id')->get();
         self::assertSame([[(int) $this->oursOffice->id, (int) $layla->id, (int) $order->id], [null, null, null]], $rows->map(static fn (AiSpend $one): array => [$one->workforce_office_id, $one->workforce_deployment_id, $one->workforce_order_id])->all());

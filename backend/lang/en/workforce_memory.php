@@ -43,6 +43,7 @@ return [
         'part_of_the_books' => 'Only some of the books behind this office are open to you.',
         'off' => 'The workforce center is off here.',
         'office_does_not_work' => 'The office is paused or off, so employees add nothing.',
+        'policy_forbids' => 'A rule of the office forbids keeping this.',
         'held_up' => 'This employee is stopped and adds nothing.',
         'kind_not_known' => 'Choose one of the kinds offered.',
         'place_not_known' => 'Choose the company, a department or an employee, and who may read it.',

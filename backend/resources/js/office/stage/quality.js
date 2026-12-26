@@ -13,6 +13,9 @@ export const STEPS = {
 
 const SLOW = 1000 / 28; // a picture that takes longer than this is seen
 const MANY = 45; // so many pictures are looked at before anything is decided
+const HEAVY = 250; // a picture that takes longer than this stands still, and a few of them in a row say enough
+const FEW = 6;
+const AWAY = 8000; // longer than any picture: the page was away
 
 /** The sign over a head: its radius in metres, larger for whoever is chosen, and in CSS pixels never below `least` nor above `most`. */
 export const SIGN = { metres: 0.115, chosen: 0.145, least: 6.5, most: 11 };
@@ -28,8 +31,16 @@ export function lastWish() {
     return () => { const mine = (n += 1); return () => mine === n; };
 }
 
+/** Whether the processor of a machine paints the picture because it has no graphics of its own: a remote desktop, a very old machine. */
+export function drawsByItself(gl) {
+    const told = gl?.getExtension?.('WEBGL_debug_renderer_info');
+    const name = gl?.getParameter?.(told ? told.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(name ?? ''));
+}
+
 /** Start with what the machine says of itself; the rest is measured. */
-export function firstStep({ small = false, cores = 8, memory = 8 } = {}) {
+export function firstStep({ small = false, cores = 8, memory = 8, processor = false } = {}) {
+    if (processor) return 'low';
     return small || cores <= 4 || memory <= 4 ? 'middle' : 'high';
 }
 
@@ -44,10 +55,10 @@ export function createWatch(step, tell) {
         step: () => now,
         restart(next) { now = next; times = []; },
         saw(ms) {
-            if (ms <= 0 || ms > 1000) return; // the page was away
+            if (ms <= 0 || ms > AWAY) return;
             times.push(ms);
-            if (times.length < MANY) return;
-            const middle = [...times].sort((a, b) => a - b)[MANY >> 1];
+            if (times.length < MANY && !(times.length >= FEW && times.slice(-FEW).every((one) => one > HEAVY))) return;
+            const middle = times.length < MANY ? HEAVY : [...times].sort((a, b) => a - b)[times.length >> 1];
             times = [];
             if (middle > SLOW && now !== 'low') { now = now === 'high' ? 'middle' : 'low'; tell(now); }
         },

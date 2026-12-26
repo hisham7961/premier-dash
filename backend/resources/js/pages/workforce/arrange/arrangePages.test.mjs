@@ -253,6 +253,29 @@ test('without a connection the change stays, is said not to be kept, and is sent
     page.close();
 });
 
+test('a window that is closed over a change that was not kept asks first, and one where everything is kept does not', async () => {
+    const heard = new Set();
+    const hears = window.addEventListener;
+    window.addEventListener = (name, act) => { if (name === 'beforeunload') heard.add(act); };
+    const asks = () => { let stops = false; heard.forEach((act) => act({ preventDefault() { stops = true; } })); return stops; };
+    let isOut = true;
+    try {
+        const page = await workshop(draftOf(), {}, { [`PUT ${O}/layout/draft`]: ({ body }) => { if (isOut) throw new TypeError('no connection'); return { data: draftOf({ layout: body.layout, lock_version: 5 }) }; } });
+        assert.ok(heard.size > 0);
+        assert.equal(asks(), false);
+        await press(page, /^Finance$/);
+        await page.fill('English name', 'Treasury');
+        assert.equal(asks(), true);
+        await page.until(() => /No connection/.test(page.text()));
+        assert.equal(asks(), true);
+        isOut = false;
+        await press(page, /^Keep it now$/);
+        await page.until(() => /The draft is kept/.test(page.text()));
+        assert.equal(asks(), false);
+        page.close();
+    } finally { window.addEventListener = hears; }
+});
+
 test('removing a desk where somebody sits names them first', async () => {
     const page = await workshop();
     await press(page, /^Finance$/);

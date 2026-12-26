@@ -123,7 +123,7 @@ final readonly class WithAnEmployee
 
         $some = $counts->limit(self::TOLD)->get();
         $reply->say($evidence ? 'rests_on' : 'results', ['number' => $all]);
-        $reply->restsOn = [...$reply->restsOn, ...$some->pluck('needs')->flatten()->all()];
+        $reply->restsOn = [...$reply->restsOn, ...$some->pluck('needs')->flatten()->all(), ...MeetingRights::behindWork($some, $reader)];
 
         foreach (WhatItDoes::withWhatCameOut($some, $reader) as $one) {
             $came = $one['came_out'];
@@ -200,7 +200,8 @@ final readonly class WithAnEmployee
     }
 
     /**
-     * Names pieces of work in an answer. Whoever reads it again later has to hold what each of them asks for.
+     * Names pieces of work in an answer. Whoever reads it again later has to hold what each of them asks for,
+     * and the right by which it was open to them.
      *
      * @param  Collection<int, WorkforceOrder>  $orders
      * @param  Closure(array<string, mixed>): string  $beside  what stands beside the name of each
@@ -208,7 +209,7 @@ final readonly class WithAnEmployee
      */
     public static function cite(Reply $reply, Collection $orders, User $reader, int $entity, Closure $beside): array
     {
-        $reply->restsOn = [...$reply->restsOn, ...$orders->pluck('needs')->flatten()->all()];
+        $reply->restsOn = [...$reply->restsOn, ...$orders->pluck('needs')->flatten()->all(), ...MeetingRights::behindWork($orders, $reader)];
 
         return array_map(static function (array $one) use ($reply, $entity, $beside): string {
             $reply->from('workforce_order', $one['id'], $one['title'], $one['to'], $entity);

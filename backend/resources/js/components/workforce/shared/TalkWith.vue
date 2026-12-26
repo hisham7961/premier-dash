@@ -17,6 +17,7 @@ import OpenableName from '../../OpenableName.vue';
 import ResourceState from '../../ResourceState.vue';
 import StateMark from './StateMark.vue';
 import UiButton from '../../UiButton.vue';
+import WhatIsHeard from '../talk/WhatIsHeard.vue';
 import WhoLine from './WhoLine.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { canRecord } from '../../../lib/voice.js';
@@ -58,7 +59,8 @@ const asking = useAsking(subject, { answered: () => { earlier.load(); } });
 const { messages, conversation, question, sending, speaking, goOn, startAgain } = asking;
 watch(speaking, (now) => emit('speaking', now !== null));
 
-const mayListen = computed(() => mayAsk && !sending.value && capabilities.value?.voice?.input === true && canRecord());
+const listens = computed(() => mayAsk && capabilities.value?.voice?.input === true && canRecord());
+const mayListen = computed(() => listens.value && !sending.value);
 const dictation = useDictation(question, { mayListen, maxSeconds: () => capabilities.value?.voice?.max_seconds });
 
 const starts = computed(() => (isMine.value ? ['waits', 'messages', 'meetings', 'doing'] : ['doing', 'held', 'results', 'evidence', ...(place.value?.cost ? ['cost'] : [])]).map((key) => ({ key, says: word(`ask.${key}`) })));
@@ -103,6 +105,7 @@ function given(order) {
               </div>
             </template>
           </AskingTalk>
+          <WhatIsHeard v-if="mayAsk" :listens="listens" reads />
           <p v-if="messages.length > 0" class="talk__foot"><UiButton size="sm" variant="ghost" @click="startAgain()">{{ word('another') }}</UiButton></p>
           <FoldedPart v-if="before.length > 0" :label="isolateFigures(tn('workforce.talk.with.earlier', before.length))">
             <ul class="talk__before"><li v-for="one in before" :key="one.id"><button type="button" @click="open(one.id)"><bdi>{{ one.title_withheld ? t('assistant.titleWithheld') : one.title || t('assistant.untitled') }}</bdi><span v-if="one.last_message_at">{{ isolateFigures(formatDateTime(one.last_message_at, locale)) }}</span></button></li></ul>

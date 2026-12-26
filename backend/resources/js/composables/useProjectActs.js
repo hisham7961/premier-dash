@@ -11,6 +11,7 @@ import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 import { useWorkforceApi } from './useWorkforceView.js';
+import { useWhatWasRead } from './useWhatWasRead.js';
 
 /** The buttons in the order they stand in. A decision is one act of the server and two of a person. */
 const ORDER = ['accept', 'ask_for_yes', 'decide_yes', 'decide_no', 'outcome', 'change', 'without', 'refuse', 'cancel'];
@@ -32,14 +33,9 @@ export function useProjectActs(project, after) {
     const word = (key, values) => t(`workforce.chief.acts.${key}`, values);
     const own = (one, key) => inLocale(one, key, locale.value);
 
-    async function send(act, body = {}) {
-        try {
-            return await office.post(`/projects/${project.value.id}/${act}`, { seen: project.value.seen, ...body });
-        } catch (error) {
-            if (error.status === 409) after();
-            throw error;
-        }
-    }
+    const read = useWhatWasRead(() => project.value?.seen, after);
+
+    const send = (act, body = {}) => read.send((seen) => office.post(`/projects/${project.value.id}/${act}`, { seen, ...body }));
 
     const latest = () => project.value.proposed ?? project.value.plan;
     const parts = () => latest().steps.map((one) => ({ value: one.key, label: own(one, 'title') }));
@@ -66,9 +62,9 @@ export function useProjectActs(project, after) {
                 fields: [{ key: 'note', type: 'long', label: word('note') }], send: (body) => send('ask_for_yes', { ...body, number, seen }),
             }, changed);
         },
-        refuse: () => ({
+        refuse: ({ number } = project.value.proposed) => ({
             title: word('refuse'), action: word('refuse'), said: word('refused'), danger: true,
-            fields: [{ key: 'why', type: 'long', label: word('why'), required: true }], send: (body) => send('refuse', { number: project.value.proposed.number, ...body }),
+            fields: [{ key: 'why', type: 'long', label: word('why'), required: true }], send: (body) => send('refuse', { number, ...body }),
         }),
         change: async () => {
             const steps = parts();
@@ -139,6 +135,7 @@ export function useProjectActs(project, after) {
         dialog, busy, refusals,
         act(name) {
             forget();
+            read.asked();
 
             return dialog.ask(forms[name], name);
         },
@@ -146,6 +143,7 @@ export function useProjectActs(project, after) {
         answer: settles,
         /** Something missing is settled by one press. */
         async settle(more) {
+            read.asked();
             if (await run(() => settles(more))) {
                 useUiStore().toast(word('changed'), 'success');
                 after();

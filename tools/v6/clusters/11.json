@@ -1,0 +1,158 @@
+{
+  "cluster": 11,
+  "held": [
+    {
+      "says": "authoritative status transition",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php": [
+          "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+          "every_row_is_written_down_and_drawn_by_what_the_engine_knows"
+        ]
+      }
+    },
+    {
+      "says": "completion/failure/paused/stale/offline",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php": [
+          "a_stage_of_the_board_is_seen_by_its_own_state",
+          "what_a_hold_stopped_comes_to_rest_and_is_at_rest",
+          "nobody_is_drawn_at_work_without_a_run_that_is_heard_of",
+          "whoever_is_paused_leaves_an_empty_chair_and_comes_back_to_it",
+          "one_who_does_not_work_today_is_not_in_the_office_and_one_being_prepared_is_not_in_the_picture"
+        ],
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "an answer about another office is not drawn, and a lost connection is said with the hour of what still stands"
+        ]
+      }
+    },
+    {
+      "says": "no fake progress",
+      "tests": {
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "steps nobody knows the number of are never a share"
+        ],
+        "backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php": [
+          "nobody_is_drawn_at_work_without_a_run_that_is_heard_of"
+        ]
+      }
+    },
+    {
+      "says": "actual meeting/queue state",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "who_sits_in_a_meeting_is_drawn_at_its_table_and_who_was_only_asked_is_not",
+          "an_employee_sits_at_the_table_only_while_its_part_is_worked_on"
+        ],
+        "backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php": [
+          "of_several_pieces_of_work_what_runs_is_seen_and_the_rest_lies_on_the_desk"
+        ]
+      }
+    },
+    {
+      "says": "no fabricated outputs/avatars for inaccessible employees",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told",
+          "a_stranger_half_an_owner_and_an_adviser_are_told_nothing"
+        ],
+        "backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php": [
+          "whoever_does_not_reach_the_office_any_more_is_not_in_it"
+        ],
+        "backend/resources/js/office/lives.test.mjs": [
+          "two hundred lives of an office: after every step everybody who has a desk is drawn at it, alone, and comes there on foot"
+        ]
+      }
+    },
+    {
+      "says": "employee/department click/keyboard opens canonical detail",
+      "tests": {
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "somebody who is pressed is told beside the plan: what they do, the steps, what waits for a decision and what comes next",
+          "a room tells who sits there and which meeting is held in it"
+        ],
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "the_panel_tells_who_answers_for_it_its_steps_and_what_the_reader_may_do"
+        ]
+      },
+      "not_shown": "The plan, the lists and the counts are buttons and links; that Enter presses one is the doing of the browser and is not tried by these tests."
+    },
+    {
+      "says": "active scope resync",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "what_cannot_be_followed_is_asked_for_anew",
+          "a_right_that_was_taken_away_or_another_house_begins_it_anew"
+        ],
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "an answer about another office is not drawn, and a lost connection is said with the hour of what still stands"
+        ]
+      }
+    },
+    {
+      "says": "real zoom/pan/floor/selection",
+      "tests": {
+        "backend/resources/js/office/stage/stage.test.mjs": [
+          "what lies under the pointer stays there while one goes nearer",
+          "to the right is to the right as it is seen, from every side",
+          "whoever is chosen or followed is never behind the wall of a room: one looks over it, and as before once he has come out"
+        ],
+        "backend/resources/js/office/stage/tower/tower.test.mjs": [
+          "the way in is one move: no jump, the same back, never under the ground, and what is above is gone before the eye comes"
+        ],
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "a count opens the list of who it is, and the floors lead through the house"
+        ]
+      }
+    },
+    {
+      "says": "follow existing approved branding",
+      "tests": {
+        "backend/resources/js/lib/workforce/office.test.mjs": [
+          "the signs have the colours the model gives them, and the words of the page are read on every ground of it"
+        ],
+        "backend/resources/js/office/stage/tower/tower.test.mjs": [
+          "the name on the wall is whole and within it, in Arabic and in English, however long"
+        ]
+      },
+      "not_shown": "That it is beautiful is no matter of a test: the answers to the ten questions of the direction stand in docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md, section 7."
+    },
+    {
+      "says": "approved animation and reduced motion no paid calls",
+      "tests": {
+        "backend/resources/js/office/motion/motion.test.mjs": [
+          "still: at once and without a step; calm: he walks, and nothing is drawn when all are at rest"
+        ],
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used"
+        ],
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+        ]
+      }
+    },
+    {
+      "says": "management/office mode same state",
+      "tests": {
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "whatever state somebody is in: the model, the plan, the list and the management view have the same words and the same sign for it"
+        ],
+        "backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php": [
+          "the_lists_and_the_picture_are_told_by_the_same_table"
+        ]
+      }
+    },
+    {
+      "says": "create/remove/archive employee updates room/desk based on real deployment",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/OfficeHouseTest.php": [
+          "whoever_begins_gets_a_desk_in_their_department_and_the_event_says_why",
+          "a_pause_keeps_the_desk_and_whoever_comes_back_finds_the_one_they_had"
+        ],
+        "backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php": [
+          "after_every_step_everybody_has_one_place_that_can_be_reached_and_what_was_put_by_hand_stands",
+          "the_house_of_a_group_and_those_of_its_companies_live_beside_each_other"
+        ]
+      }
+    }
+  ]
+}

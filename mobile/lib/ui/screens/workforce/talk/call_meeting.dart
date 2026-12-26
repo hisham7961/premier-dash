@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -190,7 +191,7 @@ class _QuestionsState extends State<_Questions> {
       ],
       'about': ?about,
       if (evidence.isNotEmpty) 'evidence': evidence,
-      if (_isLater) 'starts_at': ?instantOf(_said['starts_at']),
+      if (_isLater) 'starts_at': ?instantOf(OfficeTime.of(context), _said['starts_at']),
       if (limits.isNotEmpty) 'limits': limits,
     };
   }
