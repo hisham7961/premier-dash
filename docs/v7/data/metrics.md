@@ -6,7 +6,7 @@ It has no table of its own: the figures read the facts by query builder. Its one
 
 ## How a figure comes about
 
-1. **Whose.** `MetricContext::$entityIds` are the companies of the center that are on, that the reader holds and that were asked for. More than one are added up only with `reports.view_combined`. A figure of the books never reads them, so it is to the digit what it was: `EveryOlderFigureIsWhatItWasTest`.
+1. **Whose.** `$entityIds` of a `MetricContext` are the companies of the center that are on, that the reader holds and that were asked for. More than one are added up only with `reports.view_combined`. A figure of the books never reads them, so it is to the digit what it was: `EveryOlderFigureIsWhatItWasTest`. Another company's sources are in no figure and in no list behind one (`TheWordsOfAFigureTest::nothing_of_another_company_is_told`), nor are those of a company the center is off for (`FiguresAgainstATableTest::a_company_that_is_turned_off_tells_nothing`).
 2. **Who speaks.** `Told\SaysWhoSpeaks` answers for a company, a fact and a dataset which sources count. Where nobody decided, the usual ones do: a shop before a table brought in beside it, and the one left out is named in the figure.
 3. **How far it is read.** `Told\SaysHowFarItIsRead` answers from which day to which each source was read: as its readings say it (`ReadAsTheRunsSay`), or by what arrived where it is brought in another way. A first reading that never came to its end covers nothing, and before a hole nothing is added up with what came after. A span nobody read is `before_coverage` and never nought; one read in part is estimated and says from when to when it is known.
 4. **One sale once.** `Told\CountsASaleOnce` leaves an order out that another source of the same company tells of too (`OneSaleIsLinked`). Only a tie between the two makes them one: the same number, article or e-mail in two shops or two companies never does.
@@ -43,6 +43,6 @@ One order of 300 that was invoiced, paid and claimed is 300 in each of them and 
 
 ## The dictionary
 
-`Enterprise\Metrics\Dictionary::all()` holds every figure with its name, meaning, formula, basis, permissions and version in both languages. A version is made of the formula, so another formula is another version. A piece that has figures of its own beside the registry implements `TellsItsFigures` and tags it `enterprise.figures`.
+`Enterprise\Metrics\Dictionary` holds every figure with its name, meaning, formula, basis, permissions and version in both languages. A version is made of the formula, so another formula is another version. A piece that has figures of its own beside the registry implements `TellsItsFigures` and tags it `enterprise.figures`.
 
 The view `data.figures` is its page. Its addresses are `/enterprise/views/figures` and `/enterprise/views/figures/{figure}`: the second answers with currency, days, tax basis, who speaks and in which version, how far it is read, the amounts before they were turned over with the rate, day and account of each, and `origin.facts`, the address of the records it counts. A figure a reader may not read is not in it, and by its name it is not found.

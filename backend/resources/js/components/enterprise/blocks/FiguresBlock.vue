@@ -60,7 +60,10 @@ const widest = computed(() => Math.max(0, ...tiles.value.filter(({ isLead }) => 
 <style scoped>
 .tiles { container-type: inline-size; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 /* Two beside each other as long as the letters and the longest number leave room, else one below the other. */
-.tiles__all { --least: calc(var(--widest) * 0.7rem + 34px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9rem, 34%, var(--least))), 1fr)); margin: 0; }
+.tiles__all {
+    --least: calc(var(--widest) * 0.7rem + 34px);
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9rem, 34%, var(--least))), 1fr)); margin: 0;
+}
 .tile { position: relative; min-width: 0; margin-block-start: -1px; margin-inline-start: -1px; padding: 14px 16px; border-block-start: 1px solid var(--border); border-inline-start: 1px solid var(--border); }
 .tile--lead { grid-column: 1 / -1; }
 .tile__label { font-size: 0.8125rem; line-height: 1.45; font-weight: 500; color: var(--text-muted); }
@@ -69,7 +72,10 @@ a.tile__link::after { content: ''; position: absolute; inset: 0; }
 a.tile__link:focus-visible { outline: none; }
 a.tile__link:focus-visible::after { outline: 2px solid var(--brand-500); outline-offset: -3px; border-radius: var(--radius-sm); }
 .tile--leads:has(a:hover) { background: var(--surface-sunken); }
-.tile__value { --fits: calc((100cqi - 34px) / (var(--signs) * 0.62)); margin: 2px 0 0; font-size: min(1.125rem, var(--fits)); line-height: 1.5; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: normal; }
+.tile__value {
+    --fits: calc((100cqi - 34px) / (var(--signs) * 0.62));
+    margin: 2px 0 0; font-size: min(1.125rem, var(--fits)); line-height: 1.5; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: normal;
+}
 .tile--lead .tile__value { font-size: min(1.75rem, 12cqi, var(--fits)); line-height: 1.35; }
 .tile .tile__value--none { font-size: 0.875rem; line-height: 1.875rem; font-weight: 500; color: var(--text-muted); }
 .tile__before { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 2px 0 0; font-size: 0.8125rem; line-height: 1.6; color: var(--text-muted); }

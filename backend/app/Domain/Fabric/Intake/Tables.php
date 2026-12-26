@@ -43,10 +43,10 @@ final readonly class Tables
     {
         $rows = DB::select(<<<SQL
             select r.id, r.key, r.revision, r.digest, r.is_gone, r.person, f.id as fact, r.is_ours,
-                case when r.is_gone then coalesce((select b.body from fabric_records b where b.connect_source_id = r.connect_source_id and b.dataset = r.dataset and b.key = r.key and not b.is_gone order by b.seen_at desc, b.revision desc limit 1), r.body) else r.body end as body,
+                case when r.is_gone then coalesce((select b.body from fabric_records b where b.connect_source_id = r.connect_source_id and b.legal_entity_id = r.legal_entity_id and b.dataset = r.dataset and b.key = r.key and not b.is_gone order by b.seen_at desc, b.revision desc limit 1), r.body) else r.body end as body,
                 to_char(r.seen_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as at,
                 to_char(greatest(r.seen_at, f.seen_at) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as confirmed_at,
-                (select max(m.revision) from fabric_records m where m.connect_source_id = r.connect_source_id and m.dataset = r.dataset and m.key = r.key) as top
+                (select max(m.revision) from fabric_records m where m.connect_source_id = r.connect_source_id and m.legal_entity_id = r.legal_entity_id and m.dataset = r.dataset and m.key = r.key) as top
             from fabric_records r
             left join {$set->table()} f on f.connect_source_id = r.connect_source_id and f.key = r.key
             where r.connect_source_id = ? and r.legal_entity_id = ? and r.dataset = ? and r.is_last and r.key = any (?::text[])

@@ -416,6 +416,8 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Platform/Upgrade/WorkSetAside.php::tasks' => 'A command run on the server, putting away the work of every company that an older release cannot open, and back again whole. Only how many come out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::user_legal_entity_access' => 'The same command on the way forward, asking whether the person a right was given to is still let into its books. Nothing comes out but the right.',
         'app/Domain/Connect/Runs/Refusals.php::connect_refused' => 'Rows of one page that could not be taken in, each written with the company of the reading, which was itself found within its scope.',
+        'app/Domain/Fabric/Intake/Tables.php::fabric_records' => 'The highest number there is, whosever it is, asked before a list is taken in so that what came with it is told from what stood before. Only that number comes out, and the rows after it are read for one company.',
+        'app/Domain/Intelligence/Told/ToldDimensions.php::legal_entities' => 'Not a statement. It is the part that puts the name of its company beside a row, by the company the row itself names.',
         'app/Domain/Fabric/Identity/Hands.php::fabric_entities' => 'Writes to things by their numbers, which the caller has read and locked within one company: `Things` through the scope, `Matcher` for the company it was given.',
         'app/Domain/Fabric/Identity/Hands.php::fabric_entity_links' => 'The links of those same things. The database refuses a link of another company than its thing.',
         'app/Domain/Fabric/Identity/Matcher.php::fabric_entities' => 'Names and counts the things its own passing table holds, which `Told` fills for one company and which goes with the transaction.',
@@ -485,7 +487,7 @@ final class EveryTableIsIsolatedTest extends TestCase
                     }
 
                     // One that is written out names it by a value bound to it, by place or by name, or by that row. Of several in one list each says its own.
-                    if (isset($one[2]) && preg_match('/\b(?:'.$owner.') = (?:any\s?\()?(?:\?|:\w)|\b\w+\.('.$owner.') = \w+\.\1\b/', self::oneOf($statement, $at)) === 1) {
+                    if (isset($one[2]) && preg_match('/\b(?:'.$owner.') = (?:any\s?\()?(?:\?|:\w)|\b\w+\.('.$owner.') = (?:\w+|\{\$\w+\})\.\1\b/', self::oneOf($statement, $at)) === 1) {
                         continue;
                     }
 
