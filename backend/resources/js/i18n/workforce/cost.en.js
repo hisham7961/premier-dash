@@ -11,6 +11,7 @@ export default {
         notBilled: { one: '{n} call has no bill yet. Its amount is an estimate.', other: '{n} calls have no bill yet. Their amounts are estimates.' },
         billedLate: { one: 'The bill of {n} call came late and is counted in the month of the call.', other: 'The bills of {n} calls came late and are counted in the month of each call.' },
     },
+    file: { title: 'Take it as a file', format: 'Format', make: 'Make the file', saved: 'The file was saved.', formats: { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' }, body: '{month}: the whole, told apart by {way}. Your rights are asked again when it is made and when it is fetched.', bodyOfGroup: '{month}: the whole, told apart by {way}, and what each company bears. Your rights are asked again when it is made and when it is fetched.' },
     parts: { charged: 'Charged', estimated: 'Estimated', held: 'Held for calls under way', total: 'Together' },
     used: { calls: 'Calls', tokens: 'Tokens', pages: 'Pages read', searches: 'Searches', runs: 'Runs', seconds: 'Time at work' },
     length: { seconds: { one: '{n} second', other: '{n} seconds' }, minutes: { one: '{n} minute', other: '{n} minutes' }, hours: { one: '{n} hour', other: '{n} hours' } },
@@ -54,7 +55,9 @@ export default {
     unnamed: 'Without a name here',
     purposes: { chat: 'Conversation', report: 'Reports', insight: 'Findings', classify: 'Sorting', summarise: 'Summaries', research_search: 'Search in public sources', voice: 'Voice', other: 'Another purpose' },
     savings: {
-        title: 'Work without cost', done: 'Tasks finished', without: 'Without a model', again: 'Results of this month, used again',
+        title: 'Work without cost', done: 'Tasks finished', without: 'Without a model', again: 'Results used again',
+        saved: 'What was used again had cost {charged} on bills and {estimated} by estimate when it was worked out. It was not paid a second time.',
+        notKnown: { one: 'Of {n} use nobody knows what the result had cost.', other: 'Of {n} uses nobody knows what the result had cost.' },
         cheaper: 'A model that measured as well and costs less',
         work: 'For', now: 'Now', proposed: 'Proposed', quality: 'Quality', price: 'For one answer', answers: 'Answers compared', measured: 'Measured',
         none: 'No cheaper model measured as good for what this office uses.',

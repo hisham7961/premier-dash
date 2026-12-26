@@ -8,11 +8,16 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Grants;
+use App\Http\Resources\Workforce\TrailInWords;
 use App\Models\AuditLog;
 use App\Models\Permission;
+use App\Models\StrategyBrand;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceGrant;
+use App\Models\WorkforceProject;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -170,6 +175,68 @@ final class PoliciesAndGrantsTest extends TestCase
             return app(Capabilities::class)->of(ActingFor::employee($one, $this->insider, $this->oursOffice, []), 'simulate')->why;
         };
         $this->assertSame(['policy_forbids', null], [$why($there), $why(null)]);
+    }
+
+    #[Test]
+    public function a_rule_for_a_brand_or_an_activity_holds_for_work_that_names_it_and_for_whoever_works_for_nothing_else(): void
+    {
+        $brand = fn (int $company, string $name): int => (int) $this->pastTheDoors(fn () => StrategyBrand::query()->withoutGlobalScopes()->create(['legal_entity_id' => $company, 'name' => $name, 'folded' => mb_strtolower($name), 'origin' => 'person', 'state' => 'confirmed', 'decided_by' => $this->owner->id, 'decided_at' => now()])->id);
+        [$huda, $other, $theirs] = [$brand((int) $this->oursOffice->legal_entity_id, 'Huda'), $brand((int) $this->oursOffice->legal_entity_id, 'Second'), $brand((int) $this->theirsOffice->legal_entity_id, 'Huda')];
+        $rule = fn (array $about): TestResponse => $this->asks($this->governor, 'POST', 'governance/policies', $about + ['act' => 'simulate', 'rule' => 'forbid', 'because' => 'Invented']);
+
+        $rule(['brand' => $theirs])->assertUnprocessable()->assertJsonPath('problems', ['brand_is_not_here']);
+        $rule(['activity' => 'invented'])->assertUnprocessable()->assertJsonPath('problems', ['activity_not_known']);
+        $rule(['brand' => $huda])->assertCreated()->assertJsonPath('data.brand.id', $huda);
+        $rule(['activity' => 'retail', 'rule' => 'approve'])->assertCreated()->assertJsonPath('data.activity.key', 'retail');
+
+        $told = collect($this->asks($this->governor, 'GET', 'trail?action=workforce.policy.set')->assertOk()->json('data'))->pluck('said')->flatten(1)->mapWithKeys(static fn (array $one): array => [$one['what'] => $one['names'][0]['name'] ?? null]);
+        self::assertSame(['Huda', 'Retail'], [$told['brand'], explode(' ', (string) $told['activity'])[0]], 'The trail names both.');
+
+        $said = function (array $input = [], array $terms = [], ?int $under = null): array {
+            $one = $this->employ($this->oursOffice, $terms + ['level' => 2]);
+            $order = $this->order($this->oursOffice, $one, ['input' => $input, 'parent_id' => $under, 'depth' => $under === null ? 0 : 1]);
+            $says = app(Capabilities::class)->of(ActingFor::employee($one, $this->insider, $this->oursOffice, [], $order), 'simulate');
+
+            return [$says->why, (int) $order->id];
+        };
+        $named = ['records' => [['type' => 'brand', 'id' => $huda]]];
+        [$why, $whole] = $said($named);
+        self::assertSame('policy_forbids', $why);
+        self::assertSame('policy_forbids', $said([], [], $whole)[0], 'What was cut from it is about the same brand.');
+        self::assertNull($said(['records' => [['type' => 'brand', 'id' => $other]]])[0]);
+        self::assertNull($said()[0], 'Work that names no brand, by somebody who works for all of them, is under no rule for one.');
+        self::assertSame('policy_forbids', $said([], ['brands' => [$huda]])[0]);
+        self::assertNull($said(['records' => [['type' => 'brand', 'id' => $other]]], ['brands' => [$huda, $other]])[0], 'Somebody said which of its brands it is about.');
+        self::assertSame('policy_wants_approval', $said(['activity' => 'retail'])[0]);
+        self::assertNull($said(['activity' => 'services'])[0]);
+    }
+
+    #[Test]
+    public function a_state_on_the_trail_is_told_as_the_state_of_what_it_belongs_to(): void
+    {
+        $order = $this->order($this->oursOffice, $this->employ($this->oursOffice));
+        $of = static fn (Model $about, array $changes): array => TrailInWords::of(new AuditLog(['subject_type' => $about->getMorphClass(), 'changes' => $changes]));
+
+        self::assertSame([['what' => 'state', 'of' => 'order', 'from' => 'queued', 'to' => 'running']], $of($order, ['stage' => ['before' => 'queued', 'after' => 'running']]));
+        self::assertSame([['what' => 'state', 'of' => 'project', 'from' => 'planning', 'to' => 'proposed']], $of(new WorkforceProject, ['state' => ['before' => 'planning', 'after' => 'proposed']]));
+        self::assertSame([['what' => 'state', 'of' => 'office', 'from' => 'on', 'to' => 'paused']], $of($this->oursOffice, ['state' => ['from' => 'on', 'to' => 'paused']]));
+        self::assertSame([], $of(new WorkforceGrant, ['state' => ['from' => 'asked', 'to' => 'invented']]), 'What has no words here is not told in those of something else.');
+    }
+
+    #[Test]
+    public function a_loan_names_the_kinds_of_data_it_opens_and_a_yes_is_given_to_exactly_those(): void
+    {
+        $one = $this->employ($this->oursOffice, ['permissions' => [P::FINANCE_VIEW]]);
+        $ask = fn (array $fields): TestResponse => $this->asks($this->insider, 'POST', "governance/employees/{$one->id}/grants", ['fields' => $fields] + self::LENT);
+        $ask(['salaries'])->assertUnprocessable()->assertJsonPath('problems', ['field_not_known']);
+        self::assertSame([], $ask(['names', 'money', 'days', 'numbers'])->assertCreated()->json('data.fields'), 'All of them is no limit.');
+        $told = $ask(['numbers', 'days'])->assertCreated()->json('data');
+        self::assertSame(['numbers', 'days'], array_column($told['fields'], 'key'));
+
+        $asked = $this->asks($this->governor, 'GET', "approvals/{$told['approval_id']}")->assertOk()->json('data');
+        self::assertStringContainsString('Quantities and shares', (string) json_encode($asked['asked']));
+        $this->asks($this->governor, 'POST', "approvals/{$asked['id']}/approve", ['digest' => $asked['digest']])->assertOk();
+        self::assertSame([P::FINANCE_VIEW_PROFIT => ['numbers', 'days']], app(Grants::class)->fields(ActingFor::employee($one, $this->insider, $this->oursOffice, [])));
     }
 
     #[Test]

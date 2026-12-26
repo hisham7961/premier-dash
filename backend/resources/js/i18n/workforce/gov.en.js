@@ -30,7 +30,7 @@ export default {
         title: 'What it rests on', test: 'Test of this version', untested: 'Not tested yet', passed: 'Passed', failed: 'Not passed', testedAt: 'Tested', covers: 'Skills that passed',
         risk: 'Risk', sources: 'What it may read', limits: 'Limits', atMost: 'It may cost at most', missing: 'Still missing', moved: 'The work has changed since this was asked. An approval of it would not hold.',
         grant: 'What it is for and why stands above, in the words of whoever asked.', grantItself: 'The employee asked for this itself, out of its work. What it is for and why stands above, in its own words.',
-        toWork: 'Open the task with its sources and results', toEmployee: 'Open the employee',
+        toProject: 'Open the project', givenTo: 'Who each part is given to', cameFrom: 'Who each part is from', nobody: 'Nobody yet', toWork: 'Open the task with its sources and results', toEmployee: 'Open the employee',
     },
     changes: {
         title: 'What changes against version {n}', first: 'The first version', firstNote: 'Nothing is in force yet. Everything above is new.', nothing: 'Nothing that governs the employee changes. Its instructions or its tasks do.',
@@ -52,19 +52,19 @@ export default {
         never: 'What no AI employee ever does', neverNote: 'At no level, with no permission, no approval and no instruction. A person does it, outside this center.',
     },
     policy: {
-        nobody: 'nobody named', department: 'Department: {name}', everywhere: 'The whole office', data: 'Data: {data}', setBy: 'Set by {name} on {day}', endedBy: 'Ended by {name} on {day}', end: 'End',
+        nobody: 'nobody named', department: 'Department: {name}', everywhere: 'The whole office', data: 'Data: {data}', brand: 'Brand: {name}', aBrand: 'A brand that is not open to you', activity: 'Activity: {name}', setBy: 'Set by {name} on {day}', endedBy: 'Ended by {name} on {day}', end: 'End',
     },
     grant: {
-        platform: 'the platform', acts: 'Only for: {acts}', anyAct: 'For everything its level allows', until: 'Until {when}', wasUntil: 'It was to hold until {when}', askedBy: 'Asked by {name}, {when}', askedItself: 'Asked by the employee itself, for {name}, {when}',
+        platform: 'the platform', acts: 'Only for: {acts}', anyAct: 'For everything its level allows', fields: 'Only this data: {fields}', until: 'Until {when}', wasUntil: 'It was to hold until {when}', askedBy: 'Asked by {name}, {when}', askedItself: 'Asked by the employee itself, for {name}, {when}',
         givenBy: 'Given by {name}, {when}', endedBy: 'Ended by {name}, {when}', toWork: 'Open the task', toApproval: 'Open the request', withdraw: 'Withdraw', takeBack: 'Take back',
     },
     acts: {
         because: 'Reason', kept: 'It is kept with it, for whoever looks it up later.',
-        policyTitle: 'Add a rule', policyBody: 'It holds from the next step of every employee on. A rule for the same act, department and data ends the one before it.', policyAct: 'Add the rule', policySaid: 'The rule holds.',
-        act: 'What it is about', rule: 'What holds', department: 'Department', departmentHint: 'Empty means the whole office.', data: 'Data', dataHint: 'Empty means every class of data. A class is meant from there up, and what reads data of a class nobody can say falls under the rule as well.',
+        policyTitle: 'Add a rule', policyBody: 'It holds from the next step of every employee on. A rule for the same act, department, brand, activity and data ends the one before it.', policyAct: 'Add the rule', policySaid: 'The rule holds.',
+        act: 'What it is about', rule: 'What holds', department: 'Department', departmentHint: 'Empty means the whole office.', brand: 'Brand', brandHint: 'It holds for work that names this brand, and for employees who work for it alone. Empty means every brand.', activity: 'Activity', activityHint: 'It holds for work that names this activity, and for employees who work in it alone. Empty means every activity.', data: 'Data', dataHint: 'Empty means every class of data. A class is meant from there up, and what reads data of a class nobody can say falls under the rule as well.',
         endTitle: 'End the rule on {act}?', endBody: 'Employees may do it again as far as their level and their terms allow.', end: 'End the rule', ended: 'The rule has ended.',
         grantTitle: 'Ask for permissions for an employee', grantBody: 'Somebody else who holds all of them decides. The employee never gets more than the person it works for.', grantAct: 'Send the request', grantSaid: 'It waits for an approval.',
-        employee: 'Employee', order: 'For one task', orderHint: 'Empty means all of its work.', permissions: 'Permissions', onlyFor: 'Only for these acts', onlyForHint: 'Empty means everything its level allows.', days: 'For how many days', daysHint: 'At most {n}.', purpose: 'What for',
+        employee: 'Employee', order: 'For one task', orderHint: 'Empty means all of its work.', permissions: 'Permissions', onlyFor: 'Only for these acts', onlyForHint: 'Empty means everything its level allows.', fields: 'Only this data', fieldsHint: 'Empty means everything the permission opens. An answer leaves out the rest and says so.', days: 'For how many days', daysHint: 'At most {n}.', purpose: 'What for',
         withdrawTitle: 'Withdraw this request?', withdrawBody: 'Nobody decides it any more.', withdraw: 'Withdraw', withdrawn: 'Withdrawn.',
         takeBackTitle: 'Take the permissions of {name} back?', takeBackBody: 'They end with its next step. Work that needs them stops there.', takeBack: 'Take back', takenBack: 'Taken back.',
     },
@@ -98,8 +98,9 @@ export default {
         kinds: {
             WorkforceOffice: 'Office', WorkforceDeployment: 'Employee', WorkforceDeploymentVersion: 'Version of an employee', WorkforceEmployee: 'Employee', WorkforceDepartment: 'Department', WorkforcePerson: 'Colleague', WorkforcePolicy: 'Rule',
             WorkforceGrant: 'Lent permissions', WorkforceHold: 'Pause or stop', WorkforceOrder: 'Task', WorkforceBudget: 'Budget', WorkforceDeliverable: 'Result', WorkforceKnowledge: 'Knowledge', WorkforceLayout: 'Plan of the rooms', WorkforceRoomSet: 'Set of rooms',
+            WorkforceProject: 'Project', WorkforceRun: 'Run', WorkforceReview: 'Review', WorkforceQualityRule: 'Rules for quality', WorkforceTemplate: 'Template of an employee', WorkforceStaffingProposal: 'Proposal of staff', WorkforceApprover: 'Approver of employees', WorkforceSavedView: 'Kept view', WorkforceKnowledgeTerm: 'What the office keeps', AiSpend: 'Paid call',
             WorkforceSkill: 'Skill', WorkforceCostShare: 'Division of costs', WorkforcePreference: 'Preference', WorkforcePublicKnowledge: 'Common knowledge',
         },
-        said: { permissions: 'Permissions:', acts: 'Acts:', act: 'Act:', scope: 'What:', kind: 'How:', rule: 'Rule:', state: 'State:' },
+        said: { brand: 'Brand:', activity: 'Activity:', permissions: 'Permissions:', acts: 'Acts:', fields: 'Data:', act: 'Act:', scope: 'What:', kind: 'How:', rule: 'Rule:', state: 'State:' },
     },
 };

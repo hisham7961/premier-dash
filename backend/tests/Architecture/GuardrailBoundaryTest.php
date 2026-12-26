@@ -281,7 +281,7 @@ final class GuardrailBoundaryTest extends TestCase
             'Code grants an approval at a door nobody listed. Put `guardrail:approval.grant,<operation>` on its route and teach GuardedGrant to read it.',
         );
 
-        self::assertSame(
+        self::assertEqualsCanonicalizing(
             ['app/Domain/Workforce/Academy/Place/LawOfInvention.php', 'app/Domain/Workforce/Academy/Place/PlaceOfPractice.php'],
             array_keys(array_filter(iterator_to_array(self::files('app')), static fn (string $source): bool => str_contains($source, 'LawOfInvention'))),
             'The law of invention is agreed to in the place of practice alone.',

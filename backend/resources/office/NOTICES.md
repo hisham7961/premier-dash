@@ -2,7 +2,7 @@
 
 ## Rooms
 
-Shapes of rooms and furniture (`rooms/plain.glb`, `rooms/fine.glb`, `rooms/shade.webp`) are made here, by `tools/office/space/build.py` with Blender 4.5 as a Python package (a tool; nothing of it is in the files).
+Shapes of rooms and furniture (`rooms/plain.glb`, `rooms/fine.glb`, `rooms/shade.webp`) are made here, by `tools/office/space/build.py` with Blender 4.5 as a Python package (a tool; nothing of it is in the files). The pictures of the catalogue (`pictures/*`) are pictures of those shapes under the surfaces below, taken by our own engine with `node tools/office/pictures.mjs`.
 
 Surfaces come from [Poly Haven](https://polyhaven.com), CC0 1.0 (`licences/cc0-1.0.txt`): no notice is required, this is the record. Taken on 25 December 2026 as 1K JPEG of the colour, reduced, brought to the tones of the product and written as WebP by `tools/office/space/materials.py`. No logo, preview or text of Poly Haven is used, and no browser calls it.
 

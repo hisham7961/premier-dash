@@ -435,7 +435,7 @@ final readonly class WorkforceCostView
     {
         $manages = OfficesInReach::holdsFor($reader, P::WORKFORCE_MANAGE_BUDGETS, $office);
 
-        return array_keys(array_filter(['ask' => $manages, 'ask_and_approve' => $manages && $reader->actsAsOwner(), 'bill' => $manages, 'bill_less' => $manages && $reader->actsAsOwner(), 'divide' => $manages && $office->isOfAGroup()]));
+        return array_keys(array_filter(['ask' => $manages, 'ask_and_approve' => $manages && $reader->actsAsOwner(), 'bill' => $manages, 'bill_less' => $manages && $reader->actsAsOwner(), 'divide' => $manages && $office->isOfAGroup(), 'file' => OfficesInReach::holdsFor($reader, P::REPORTS_EXPORT, $office)]));
     }
 
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} */

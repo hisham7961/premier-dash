@@ -11,7 +11,7 @@ defineProps({ companies: { type: Array, required: true } });
 const { t, locale } = useI18n();
 const word = (key) => t(`workforce.academy.exercises.${key}`);
 const story = computed(() => [{ key: 'on', label: word('day') }, { key: 'what', label: word('what') }, { key: 'amount', label: word('amount'), align: 'end' }]);
-const goods = computed(() => [{ key: 'name', label: word('product') }, { key: 'price', label: word('price'), align: 'end' }, { key: 'cost', label: word('cost'), align: 'end' }]);
+const goods = computed(() => [{ key: 'name', label: word('sold') }, { key: 'price', label: word('price'), align: 'end' }, { key: 'cost', label: word('cost'), align: 'end' }]);
 </script>
 
 <template>

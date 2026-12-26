@@ -221,6 +221,10 @@ const Map<String, String> qualityEn = {
   'workforce.quality.measures.inReview': '{n} in review',
   'workforce.quality.measures.stuckOne': '{n} stuck',
   'workforce.quality.measures.stuck': '{n} stuck',
+  'workforce.quality.measures.leftOutOne':
+      '{n} piece of work is left out, because you may not open it.',
+  'workforce.quality.measures.leftOut':
+      '{n} pieces of work are left out, because you may not open them.',
   'workforce.quality.measures.tooFew': 'Too few for a share',
   'workforce.quality.measures.goalUp': 'goal {goal} or more',
   'workforce.quality.measures.goalDown': 'goal {goal} or less',
@@ -258,6 +262,10 @@ const Map<String, String> qualityEn = {
   'workforce.quality.employee.besideTitle': 'Side by side',
   'workforce.quality.employee.besideHow': 'Only over the kinds of work both did.',
   'workforce.quality.employee.measures': 'Measures',
+  'workforce.quality.employee.monthsLeftOutOne':
+      '{n} month is not shown, because it counts work you may not open.',
+  'workforce.quality.employee.monthsLeftOut':
+      '{n} months are not shown, because they count work you may not open.',
   'workforce.quality.employee.months': 'Month by month',
   'workforce.quality.employee.monthsHow': 'Months that are over, as they were counted then.',
   'workforce.quality.employee.noMonths': 'No month has been counted yet.',
@@ -600,6 +608,11 @@ const Map<String, String> qualityAr = {
   'workforce.quality.measures.stuckFew': '{n} متعثرة',
   'workforce.quality.measures.stuckMany': '{n} متعثرة',
   'workforce.quality.measures.stuck': '{n} متعثرة',
+  'workforce.quality.measures.leftOutOne': 'لم تُحسب قطعة عمل واحدة لأنك لا تملك صلاحية فتحها.',
+  'workforce.quality.measures.leftOutTwo': 'لم تُحسب قطعتا عمل لأنك لا تملك صلاحية فتحهما.',
+  'workforce.quality.measures.leftOutFew': 'لم تُحسب {n} قطع عمل لأنك لا تملك صلاحية فتحها.',
+  'workforce.quality.measures.leftOutMany': 'لم تُحسب {n} قطعة عمل لأنك لا تملك صلاحية فتحها.',
+  'workforce.quality.measures.leftOut': 'لم تُحسب {n} قطعة عمل لأنك لا تملك صلاحية فتحها.',
   'workforce.quality.measures.tooFew': 'أقل من أن تُعطى نسبة',
   'workforce.quality.measures.goalUp': 'الهدف {goal} أو أكثر',
   'workforce.quality.measures.goalDown': 'الهدف {goal} أو أقل',
@@ -644,6 +657,16 @@ const Map<String, String> qualityAr = {
   'workforce.quality.employee.besideTitle': 'جنباً إلى جنب',
   'workforce.quality.employee.besideHow': 'على أنواع العمل التي أنجزها الاثنان فقط.',
   'workforce.quality.employee.measures': 'المقاييس',
+  'workforce.quality.employee.monthsLeftOutOne':
+      'لا يظهر شهر واحد لأنه يحسب عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOutTwo':
+      'لا يظهر شهران لأنهما يحسبان عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOutFew':
+      'لا تظهر {n} أشهر لأنها تحسب عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOutMany':
+      'لا يظهر {n} شهراً لأنها تحسب عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOut':
+      'لا يظهر {n} شهر لأنها تحسب عملاً لا تملك صلاحية فتحه.',
   'workforce.quality.employee.months': 'شهراً بشهر',
   'workforce.quality.employee.monthsHow': 'الأشهر المنتهية، كما حُسبت وقتها.',
   'workforce.quality.employee.noMonths': 'لم يُحسب أي شهر بعد.',

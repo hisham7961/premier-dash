@@ -77,6 +77,10 @@ final class NoHardcodedCountryRuleTest extends TestCase
             [self::NAMED],
             'Odoo hands over the name of a country and not its code. This turns the one into the other.',
         ],
+        'app/Domain/Ai/Answer/AmountsInWords.php' => [
+            [self::NAMED],
+            'What stands before a currency in a sentence, as in "Kuwaiti dinars", so that the amount beside it is read. No place is treated otherwise than another.',
+        ],
         'app/Domain/Workforce/Academy/Place/PlaceOfPractice.php' => [
             [self::NAMED],
             'Where the company of invention lies in which an employee is tried. Its law is of invention as well and stands beside it as an approved rule.',

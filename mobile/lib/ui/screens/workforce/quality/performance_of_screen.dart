@@ -148,12 +148,15 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
           title: t('measures'),
           note:
               '${daysSaid(context, now['from'], now['until'])}. '
-              '${qualitySay(strings, 'performance.how')}',
+              '${qualitySay(strings, 'performance.how')}'
+              '${leftOutSaid(strings, now['left_out'], 'measures.leftOut')}',
           rows: [for (final one in rowsOf(now['measures'])) MeasureRow(one)],
         ),
         SectionCard(
           title: t('months'),
-          subtitle: t('monthsHow'),
+          subtitle:
+              '${t('monthsHow')}'
+              '${leftOutSaid(strings, listOf(now['months_left_out']).length, 'employee.monthsLeftOut')}',
           child: rowsOf(now['months']).isEmpty
               ? ProseText(t('noMonths'))
               : _Months(rowsOf(now['months'])),

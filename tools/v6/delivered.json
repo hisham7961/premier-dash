@@ -859,25 +859,33 @@
   "remaining": ""
  },
  "S8.9": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Domain/Workforce/Work/RunTurns.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Domain/Workforce/Work/RunTurns.php backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php backend/app/Domain/Workforce/Costs/PaidAnswers.php backend/tests/Feature/Workforce/Plans/ProjectsInTheOneApprovalCenterTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
   "tests": [
    "one_of_them_does_it_and_it_is_done_once",
    "what_leaves_something_behind_is_not_done_twice_when_it_was_cut_off",
-   "a_worker_that_comes_back_after_its_lease_writes_nothing"
-  ],
-  "remaining": "The approvals and costs that are joined now are not yet tried together with a run that repeats, from the order to its end"
+   "a_worker_that_comes_back_after_its_lease_writes_nothing",
+   "work_that_finds_no_room_today_waits_until_tomorrow_says_why_and_is_paid_once",
+   "a_worker_that_dies_after_the_model_was_paid_is_followed_by_one_that_does_not_pay_again",
+   "a_plan_waits_there_with_whom_each_part_is_given_to_and_begins_as_it_was_read",
+   "whichever_model_was_paid_before_a_worker_died_the_next_worker_has_its_answer",
+   "while_a_model_is_waited_for_no_second_worker_takes_the_run_up",
+   "a_run_told_to_end_asks_no_further_model_and_one_that_has_ended_keeps_no_answer"
+  ]
  },
  "S8.10": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/RunTurns.php backend/config/premier.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/RunTurns.php backend/config/premier.php backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php",
   "tests": [
    "a_run_that_is_cut_off_again_and_again_ends_as_failed",
    "a_result_that_does_not_pass_is_worked_over_once_and_then_somebody_looks",
    "no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may",
-   "each_question_is_answered_in_its_turn_and_none_of_them_uses_up_an_attempt"
-  ],
-  "remaining": "The ceilings of tokens and pages stand with the piece cost; a run that meets them on the joined tree is still to be tried"
+   "each_question_is_answered_in_its_turn_and_none_of_them_uses_up_an_attempt",
+   "without_a_budget_and_over_a_limit_of_its_own_it_ends_with_that_reason_and_nothing_is_paid",
+   "work_that_took_all_its_time_ends_and_says_so",
+   "what_breaks_each_time_ends_after_its_attempts_and_leaves_nothing_running",
+   "depth_parts_and_open_work_have_a_ceiling"
+  ]
  },
  "S8.11": {
   "state": "tested",
@@ -1513,8 +1521,8 @@
   "remaining": "An advice leads to the employee, the work or the Academy, where it is decided; it does not fill in the form there"
  },
  "S15.1": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/OfficeLedger.php backend/app/Domain/Ai/Budget/ChargedTo.php backend/app/Domain/Workforce/Costs/AccountInView.php backend/routes/workforce/cost.php docs/v6/data/cost.md backend/resources/js/pages/workforce/cost/CostPage.vue backend/resources/js/pages/workforce/cost/LinesPage.vue backend/resources/js/components/workforce/shared/CostOf.vue mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/lib/ui/screens/workforce/cost/lines_screen.dart mobile/lib/ui/screens/workforce/cost/cost_parts.dart mobile/test/workforce_cost_test.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Costs/OfficeLedger.php backend/app/Domain/Ai/Budget/ChargedTo.php backend/app/Domain/Workforce/Costs/AccountInView.php backend/routes/workforce/cost.php docs/v6/data/cost.md backend/resources/js/pages/workforce/cost/CostPage.vue backend/resources/js/pages/workforce/cost/LinesPage.vue backend/resources/js/components/workforce/shared/CostOf.vue mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/lib/ui/screens/workforce/cost/lines_screen.dart mobile/lib/ui/screens/workforce/cost/cost_parts.dart mobile/test/workforce_cost_test.dart backend/app/Domain/Workforce/Costs/CostFile.php backend/app/Http/Support/FileOfAnOffice.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
   "tests": [
    "every_way_of_telling_it_apart_comes_to_the_same_sum_as_the_ledger",
    "lines_are_narrowed_told_apart_and_billed_late",
@@ -1522,9 +1530,13 @@
    "it is told apart by one thing at a time, and an inner name is never shown",
    "a task shows its own cost, and nothing of it to whoever may not see costs",
    "what was charged, estimated and held stand apart, each under its word",
-   "a row of where it went leads to its own calls"
-  ],
-  "remaining": "Export of costs, which needs a view of the export pipeline that knows offices"
+   "a row of where it went leads to its own calls",
+   "the_file_says_what_was_charged_estimated_and_held_apart_and_what_has_no_price_is_not_known",
+   "the_file_of_a_group_says_what_each_company_bears_and_goes_to_whoever_holds_every_company",
+   "it_takes_both_rights_and_is_offered_to_whoever_holds_them_and_stands_on_the_trail",
+   "a_file_of_a_group_is_handed_out_while_its_reader_holds_every_right_the_office_asks",
+   "a_call_that_was_answered_is_on_the_ledger_once_whatever_signs_the_answer_holds_and_even_if_it_cannot_be_kept"
+  ]
  },
  "S15.2": {
   "state": "tested",
@@ -1545,8 +1557,8 @@
   ]
  },
  "S15.3": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/BudgetDesk.php backend/app/Domain/Workforce/Costs/WorkLimits.php backend/app/Domain/Workforce/Costs/PagesAndPlaces.php backend/config/premier.php docs/LIMITS.md backend/resources/js/pages/workforce/cost/BudgetsPage.vue backend/resources/js/components/workforce/cost/LimitRows.vue backend/database/migrations/2027_07_03_093000_every_project_work_was_cut_from_is_named_and_a_budget_keeps_the_words_it_was_asked_with.php mobile/lib/ui/screens/workforce/cost/budgets_screen.dart mobile/lib/ui/screens/workforce/cost/budget_form.dart mobile/test/workforce_cost_test.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Costs/BudgetDesk.php backend/app/Domain/Workforce/Costs/WorkLimits.php backend/app/Domain/Workforce/Costs/PagesAndPlaces.php backend/config/premier.php docs/LIMITS.md backend/resources/js/pages/workforce/cost/BudgetsPage.vue backend/resources/js/components/workforce/cost/LimitRows.vue backend/database/migrations/2027_07_03_093000_every_project_work_was_cut_from_is_named_and_a_budget_keeps_the_words_it_was_asked_with.php mobile/lib/ui/screens/workforce/cost/budgets_screen.dart mobile/lib/ui/screens/workforce/cost/budget_form.dart mobile/test/workforce_cost_test.dart backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php",
   "tests": [
    "the_limits_of_the_office_the_employee_and_the_piece_of_work_hold_together",
    "a_department_a_kind_of_work_and_a_project_each_have_their_own",
@@ -1558,9 +1570,10 @@
    "an_order_has_its_pages_once_for_all_its_runs_and_all_its_pieces",
    "an_order_an_employee_and_a_run_show_the_limits_that_stand_on_them",
    "a budget goes out with its limits by what they count, minutes as seconds",
-   "a budget that stands fills the form of the next, but for its reason"
-  ],
-  "remaining": "Repeats and handing on are held where work is given and run (board, work)"
+   "a budget that stands fills the form of the next, but for its reason",
+   "what_breaks_each_time_ends_after_its_attempts_and_leaves_nothing_running",
+   "depth_parts_and_open_work_have_a_ceiling"
+  ]
  },
  "S15.4": {
   "state": "tested",
@@ -1581,15 +1594,16 @@
   ]
  },
  "S15.5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Ai/Budget/BudgetKeeper.php backend/app/Domain/Workforce/Costs/RunPurse.php backend/app/Domain/Workforce/Costs/RunPurses.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Ai/Budget/BudgetKeeper.php backend/app/Domain/Workforce/Costs/RunPurse.php backend/app/Domain/Workforce/Costs/RunPurses.php backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php backend/app/Domain/Workforce/Skills/NoModelForIt.php",
   "tests": [
    "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for",
    "a_repeated_a_cancelled_and_a_half_call_each_count_for_what_they_were",
    "the_last_fifth_is_kept_for_urgent_work_where_that_was_approved",
-   "what_a_whole_day_leaves_too_little_room_for_is_not_put_off_to_the_next"
-  ],
-  "remaining": "The runner has to open the purse of each run and put work that finds no room to waiting (work)"
+   "what_a_whole_day_leaves_too_little_room_for_is_not_put_off_to_the_next",
+   "work_that_finds_no_room_today_waits_until_tomorrow_says_why_and_is_paid_once",
+   "a_call_larger_than_the_skill_said_is_refused_by_the_ledger_with_the_limit_that_refused_it"
+  ]
  },
  "S15.6": {
   "state": "tested",
@@ -1617,7 +1631,7 @@
  },
  "S15.8": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/Load.php backend/app/Domain/Workforce/Costs/KeptResults.php backend/app/Domain/Workforce/Costs/Savings.php backend/resources/js/pages/workforce/cost/LoadPage.vue backend/resources/js/components/workforce/cost/SavingsPart.vue mobile/lib/ui/screens/workforce/cost/load_screen.dart mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/test/workforce_cost_test.dart",
+  "evidence": "backend/app/Domain/Workforce/Costs/Load.php backend/app/Domain/Workforce/Costs/KeptResults.php backend/app/Domain/Workforce/Costs/Savings.php backend/resources/js/pages/workforce/cost/LoadPage.vue backend/resources/js/components/workforce/cost/SavingsPart.vue mobile/lib/ui/screens/workforce/cost/load_screen.dart mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/test/workforce_cost_test.dart backend/app/Models/WorkforceResultUse.php",
   "tests": [
    "what_waits_is_told_with_the_most_pressing_first",
    "the_same_question_is_answered_from_what_was_paid_for_until_something_it_rests_on_moves",
@@ -1625,9 +1639,11 @@
    "the workload says who has room and why something waits",
    "a_whole_whose_pieces_were_paid_for_is_no_work_without_a_model",
    "what_waits_for_a_budget_is_counted_in_full_and_a_count_says_whether_there_may_be_more",
-   "who has room is told apart from who has none, and what waits says why"
+   "who has room is told apart from who has none, and what waits says why",
+   "every_use_stands_with_its_day_and_with_what_the_result_had_cost_and_an_unknown_cost_is_said_to_be_one",
+   "no_money_is_held_for_a_model_its_terms_do_not_name_and_a_person_is_held_to_no_terms"
   ],
-  "remaining": "A repeated analysis is joined by the key of an order (board), and critical work is begun first where work is let in (ops)"
+  "remaining": "Uses and savings stand with their day. That critical work is begun first where work is let in waits for the piece ops"
  },
  "S15.9": {
   "state": "tested",
@@ -1645,17 +1661,17 @@
   ]
  },
  "S16.1": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/PolicyDesk.php backend/app/Domain/Workforce/Governance/Policies.php backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Staff/Terms.php backend/resources/js/pages/workforce/gov/GovernancePage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/PolicyDesk.php backend/app/Domain/Workforce/Governance/Policies.php backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Staff/Terms.php backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/app/Domain/Workforce/Governance/WhatItIsAbout.php",
   "tests": [
    "a_rule_is_set_by_who_governs_and_the_one_before_stays_on_record",
    "what_no_employee_ever_does_and_what_nobody_wrote_down_takes_no_rule",
    "levels say what is done when asked and what is begun by itself, and what nobody ever does",
    "a rule is set with what the server offers, and ended with a reason",
    "a_rule_for_a_department_holds_for_those_in_it_and_an_archived_one_takes_none",
-   "the_narrowest_decides"
-  ],
-  "remaining": "Role, skill, company, department, purpose, class of data, budget, approval, days and stop are there. A brand and an activity are no measure of their own yet."
+   "the_narrowest_decides",
+   "a_rule_for_a_brand_or_an_activity_holds_for_work_that_names_it_and_for_whoever_works_for_nothing_else"
+  ]
  },
  "S16.2": {
   "state": "tested",
@@ -1685,8 +1701,8 @@
   ]
  },
  "S16.5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/GrantDesk.php backend/app/Domain/Workforce/Governance/GrantDecision.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Models/WorkforceGrant.php backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/resources/js/composables/useGovernanceActs.js mobile/lib/ui/screens/workforce/gov/governance_screen.dart mobile/lib/ui/screens/legal/act_sheet.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/GrantDesk.php backend/app/Domain/Workforce/Governance/GrantDecision.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Models/WorkforceGrant.php backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/resources/js/composables/useGovernanceActs.js backend/app/Domain/Workforce/Governance/FieldsLent.php",
   "tests": [
    "permissions_are_lent_by_somebody_else_who_holds_them_until_a_day_and_taken_back_at_once",
    "nobody_lends_what_they_do_not_hold_themselves_any_more",
@@ -1695,9 +1711,11 @@
    "what_a_rule_and_a_request_can_name_is_told_in_words",
    "what_is_lent_now_is_told_however_much_was_asked_for_since",
    "what_was_lent_for_one_act_is_read_by_no_skill_that_does_another",
-   "a permission is asked for with the work of the employee it is for"
-  ],
-  "remaining": "It names permissions and acts, and no single fields of a record."
+   "a_loan_names_the_kinds_of_data_it_opens_and_a_yes_is_given_to_exactly_those",
+   "an_answer_read_with_it_is_given_without_the_other_kinds_and_says_which",
+   "with_the_names_of_things_the_words_of_a_paper_are_not_given_and_that_is_said",
+   "a_text_is_a_name_only_where_its_column_holds_names_and_the_day_of_a_figure_is_a_day"
+  ]
  },
  "S16.6": {
   "state": "tested",
@@ -1711,15 +1729,17 @@
  },
  "S16.7": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/routes/workforce/gov.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue",
+  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/routes/workforce/gov.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue backend/tests/Feature/Workforce/Plans/ProjectsInTheOneApprovalCenterTest.php",
   "tests": [
    "a_version_that_came_to_its_review_waits_for_somebody_who_did_not_write_it",
    "what_the_company_asks_elsewhere_is_told_here_and_answered_there",
    "what_a_group_asks_is_there_for_whoever_reaches_its_office_and_in_no_office_of_a_company",
    "what waits for the reader stands apart, and every other request says why it is not theirs",
-   "the older centers stand in the same list and lead to their own pages"
+   "the older centers stand in the same list and lead to their own pages",
+   "a_plan_waits_there_with_whom_each_part_is_given_to_and_begins_as_it_was_read",
+   "a_result_waits_there_with_whom_each_part_came_from_and_only_the_one_that_was_read_is_accepted"
   ],
-  "remaining": "Versions, permissions, budgets, work, law and strategy stand in it. Plans, lessons and deliverables come with the pieces that ask for them."
+  "remaining": "Plans and results of projects stand in it. Lessons come with the piece academy"
  },
  "S16.8": {
   "state": "tested",
@@ -2517,6 +2537,18 @@
   ],
   "remaining": "All files 11.9 MB; before the first picture at most 5 MB, whoever is in it. Shapes are quantised only. Time on a real line and a real screen is not measured: the graphics here are worked out by the processor."
  },
+ "S23E.14": {
+  "state": "tested",
+  "evidence": "backend/resources/office/NOTICES.md backend/resources/office/licences/microsoft-rocketbox.txt backend/resources/office/licences/cc0-1.0.txt backend/resources/office/licences/three.txt backend/resources/office/licences/yuka.txt mobile/assets/office/NOTICES.md docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md backend/vite.config.js backend/resources/js/pages/SettingsPage.vue mobile/lib/core/notices.dart",
+  "tests": [
+   "notices.test.mjs::every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
+   "notices.test.mjs::each source is named with its exact revision and its licence, whose whole text is there",
+   "notices.test.mjs::the build writes the notices of the office beside the licences of the code, on one page that goes with every copy",
+   "weigh less than four megabytes, each named with its source and licence",
+   "the licences of the app name where the pictures of the office come from"
+  ],
+  "remaining": ""
+ },
  "S24.1": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart mobile/test/workforce_work_test.dart",
@@ -2586,21 +2618,24 @@
  },
  "S25.4": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Skills/Told.php backend/app/Domain/Workforce/Skills/SkillDesk.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/SkillDeskTest.php",
+  "evidence": "backend/app/Domain/Workforce/Skills/Told.php backend/app/Domain/Workforce/Skills/SkillDesk.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/SkillDeskTest.php backend/tests/Architecture/WhatAModelIsToldOfAResultTest.php",
   "tests": [
    "what_somebody_wrote_into_a_name_is_told_as_data_and_changes_nothing",
-   "an_employee_uses_a_skill_of_its_terms_and_the_figure_is_the_one_of_the_books"
+   "an_employee_uses_a_skill_of_its_terms_and_the_figure_is_the_one_of_the_books",
+   "what_a_step_found_reaches_a_model_as_quoted_reading_only",
+   "no_company_of_the_office_and_nobody_a_finding_names_leaves_in_clear"
   ],
-  "remaining": "Held for skills. The runtime of the piece work has to hand results on through Told::forAModel, and memory has its own part"
+  "remaining": "Held for skills, results and the words of a model. Memory has its own part"
  },
  "S25.5": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Skills/Told.php backend/tests/Feature/Workforce/Skills/WhatOthersWroteTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php",
+  "evidence": "backend/app/Domain/Workforce/Skills/Told.php backend/tests/Feature/Workforce/Skills/WhatOthersWroteTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
   "tests": [
    "an_order_in_a_paper_is_handed_on_as_what_the_paper_says",
-   "what_somebody_wrote_into_a_name_is_told_as_data_and_changes_nothing"
+   "what_somebody_wrote_into_a_name_is_told_as_data_and_changes_nothing",
+   "an_instruction_in_what_was_read_reaches_no_model_in_force_opens_no_act_and_changes_no_rule"
   ],
-  "remaining": "Held for papers and names read by a skill, and pages go through the same door without a test of their own here. Messages, minutes and memory are of talk and memory"
+  "remaining": "Held for papers, public pages, names of products and what an earlier step noted. Messages, minutes and memory are of the pieces talk and memory"
  },
  "S25.7": {
   "state": "tested",
@@ -2721,14 +2756,15 @@
   "remaining": ""
  },
  "M3": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/PutsTogether.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/PutsTogether.php backend/tests/Feature/Workforce/Plans/TheWorkOfSeveralWithTheRealSkillsTest.php",
   "tests": [
    "results_of_other_work_are_joined_side_by_side_and_a_difference_is_said",
    "joined_work_holds_what_the_work_before_it_says_now",
-   "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings"
-  ],
-  "remaining": "With the real skills the work of one employee is carried out in an office of one company and of a group; the results of several employees are joined with skills made up for a test"
+   "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings",
+   "each_part_is_done_by_its_own_employee_and_the_whole_agrees_with_the_books_of_one_company",
+   "in_an_office_of_a_group_every_figure_stays_with_its_company_and_its_currency"
+  ]
  },
  "M4": {
   "state": "tested",
@@ -2765,13 +2801,15 @@
   ]
  },
  "M7": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/app/Domain/Workforce/Quality/CostOfResults.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/app/Domain/Workforce/Quality/CostOfResults.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
   "tests": [
    "a_wrong_figure_goes_back_once_and_then_to_a_person_who_cannot_accept_it",
-   "what_it_cost_is_the_ledger_for_those_who_may_see_costs_and_a_call_without_a_price_is_no_nought"
-  ],
-  "remaining": "Restart, budget and fallback are proven by work, cost and ops"
+   "what_it_cost_is_the_ledger_for_those_who_may_see_costs_and_a_call_without_a_price_is_no_nought",
+   "a_worker_that_dies_after_the_model_was_paid_is_followed_by_one_that_does_not_pay_again",
+   "a_model_that_is_down_is_followed_by_the_next_its_terms_name_and_by_no_other",
+   "work_that_finds_no_room_today_waits_until_tomorrow_says_why_and_is_paid_once"
+  ]
  },
  "M8": {
   "state": "partial",

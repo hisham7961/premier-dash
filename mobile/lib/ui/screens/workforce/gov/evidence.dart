@@ -35,6 +35,7 @@ class EvidenceCard extends StatelessWidget {
     final strings = Strings.of(context);
     String t(String key) => govSay(strings, 'evidence.$key');
     final kind = about['kind'];
+    final ofAProject = kind == 'plan' || kind == 'project_result';
     final test = mapOrNull(about['test']);
     final limits = mapOf(about['limits']);
     final missing = [
@@ -98,10 +99,29 @@ class EvidenceCard extends StatelessWidget {
                 for (final one in missing) ProseText(one),
               ],
             ),
-          if (kind == 'work' && request['status'] == 'pending' && about['is_the_same'] == false)
+          if (rowsOf(about['parts']) case final parts when parts.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  t(kind == 'plan' ? 'givenTo' : 'cameFrom'),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                for (final one in parts)
+                  FactRow(
+                    inLanguage(strings, one['title'], one['title_ar']) ?? '',
+                    value: nameIn(strings, mapOrNull(one['employee'])) ?? t('nobody'),
+                  ),
+              ],
+            ),
+          if ((kind == 'work' || ofAProject) &&
+              request['status'] == 'pending' &&
+              about['is_the_same'] == false)
             ProseText(t('moved')),
           if (kind == 'grant')
             QuietLine(t(about['asked_by_itself'] == true ? 'grantItself' : 'grant')),
+          if (ofAProject)
+            if (tap('${about['to']}') case final open?) LinkLine(t('toProject'), open),
           if (order != null)
             if (tap('/workforce/work/$order') case final open?) LinkLine(t('toWork'), open),
         ],

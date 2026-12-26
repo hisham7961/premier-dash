@@ -29,7 +29,7 @@ final readonly class GrantDesk
     public function __construct(private AtTheGate $gate, private ApprovalGate $approvals, private OfficeTrail $trail, private OfficeClock $clock) {}
 
     /**
-     * @param  array{permissions: list<string>, acts?: list<string>, purpose: string, because: string, days: int, order?: int|null}  $says
+     * @param  array{permissions: list<string>, acts?: list<string>, fields?: list<string>, purpose: string, because: string, days: int, order?: int|null}  $says
      * @param  WorkforceDeployment|null  $asks  the employee that asks for itself, on behalf of this person
      * @return array{0: WorkforceGrant|null, 1: list<string>}
      */
@@ -41,6 +41,9 @@ final readonly class GrantDesk
             $order = ($says['order'] ?? null) === null ? null : $employee->orders()->find($says['order']);
             $permissions = array_values(array_unique($says['permissions']));
             $acts = array_values(array_unique($says['acts'] ?? []));
+            // Every kind by its name is all of them.
+            $fields = array_values(array_intersect(FieldsLent::ALL, $says['fields'] ?? []));
+            $fields = $fields === FieldsLent::ALL ? [] : $fields;
             sort($permissions);
             sort($acts);
 
@@ -52,6 +55,7 @@ final readonly class GrantDesk
                 'not_for_an_employee' => array_diff($permissions, RightsOfEmployees::MAY_HOLD) !== [],
                 'in_its_terms_already' => $permissions !== [] && $employee->version !== null && array_diff($permissions, Terms::read($employee->version->terms)->permissions) === [],
                 'act_not_known' => array_diff($acts, Acts::all()) !== [],
+                'field_not_known' => array_diff($says['fields'] ?? [], FieldsLent::ALL) !== [],
                 'say_what_for' => trim($says['purpose']) === '' || trim($says['because']) === '',
                 'too_many_days' => $says['days'] < 1 || $says['days'] > self::mostDays(),
                 'work_is_not_there' => ($says['order'] ?? null) !== null && ($order === null || $order->stage->isSettled()),
@@ -62,7 +66,7 @@ final readonly class GrantDesk
             }
 
             $grant = WorkforceGrant::query()->create([
-                'office_id' => $office->id, 'deployment_id' => $employee->id, 'order_id' => $order?->id, 'permissions' => $permissions, 'acts' => $acts,
+                'office_id' => $office->id, 'deployment_id' => $employee->id, 'order_id' => $order?->id, 'permissions' => $permissions, 'acts' => $acts, 'fields' => $fields,
                 'purpose' => trim($says['purpose']), 'because' => trim($says['because']), 'ends_at' => $this->endOf($office, $says['days']),
                 'asked_by' => $by->id, 'asked_by_deployment_id' => $asks?->id, 'asked_at' => now(),
             ])->refresh();
@@ -75,7 +79,7 @@ final readonly class GrantDesk
             }
 
             $grant->forceFill(['approval_id' => $asked->id])->save();
-            $this->trail->write('workforce.grant.asked', $office, $grant, $by, ['permissions' => $permissions, 'acts' => $acts, 'order' => $order?->id, 'ends_at' => $grant->ends_at->toIso8601String()]);
+            $this->trail->write('workforce.grant.asked', $office, $grant, $by, ['permissions' => $permissions, 'acts' => $acts, 'fields' => $fields, 'order' => $order?->id, 'ends_at' => $grant->ends_at->toIso8601String()]);
 
             return [$grant, []];
         });
@@ -117,7 +121,7 @@ final readonly class GrantDesk
     public static function payload(WorkforceGrant $grant): array
     {
         return [
-            'deployment' => $grant->deployment_id, 'order' => $grant->order_id, 'permissions' => $grant->permissions, 'acts' => $grant->acts,
+            'deployment' => $grant->deployment_id, 'order' => $grant->order_id, 'permissions' => $grant->permissions, 'acts' => $grant->acts, 'fields' => $grant->fields,
             'purpose' => $grant->purpose, 'because' => $grant->because, 'ends_at' => $grant->ends_at->utc()->toIso8601String(),
         ];
     }
