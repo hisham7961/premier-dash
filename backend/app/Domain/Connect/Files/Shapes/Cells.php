@@ -68,14 +68,18 @@ final readonly class Cells
             throw new Unreadable('card_number', $field->key);
         }
 
-        return mb_substr((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $said), 0, self::LONGEST_TEXT);
+        return mb_substr((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', Unwelcome::without($said)), 0, self::LONGEST_TEXT);
     }
 
-    /** A number of the source goes in as it stands. A spreadsheet that made `1.0E+15` of it lost what it was. */
+    /**
+     * A number of the source goes in as it stands. A spreadsheet that made `1.0E+15` of it lost what it was. Where a
+     * column holds the numbers of cards it is left out as a whole; here one beside words is met.
+     */
     private function key(Field $field, string $said): string
     {
         return match (true) {
             preg_match('/^\d(?:\.\d+)?[eE]\+?\d+$/', $said) === 1 => throw new Unreadable('number_lost_its_digits', $field->key),
+            ! Unwelcome::isACard($said) && Unwelcome::without($said) !== $said => throw new Unreadable('card_number', $field->key),
             mb_strlen($said) > 191 => throw new Unreadable('too_long', $field->key),
             default => $said,
         };

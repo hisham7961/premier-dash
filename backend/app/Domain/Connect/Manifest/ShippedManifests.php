@@ -17,7 +17,7 @@ final readonly class ShippedManifests implements GivesManifests
     public const CATALOGUE = 'catalogue';
 
     /** Files of this folder that are no connector: the catalogue, and what `Connect\Files` knows of files. */
-    public const NO_CONNECTOR = [self::CATALOGUE, 'files', 'headings'];
+    public const NO_CONNECTOR = [self::CATALOGUE, 'files', 'headings', 'words'];
 
     public function __construct(public string $folder) {}
 

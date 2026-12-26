@@ -80,6 +80,28 @@ final readonly class Reads
         return new Told($key, $at, $body, $sealed);
     }
 
+    /**
+     * A state that was read before. Words stay where they are the ones the state had. Where they are others the state is
+     * without them, so that whoever tells them again brings them back.
+     *
+     * @param  array<string, mixed>  $body
+     * @param  array<string, ?string>  $words  closed, as they stand beside the fact now
+     */
+    public function again(SourceScope $source, string $key, array $body, array $words): Told
+    {
+        $sealed = [];
+
+        foreach ($words as $field => $closed) {
+            if ($closed !== null && isset($body[$field]) && $this->persons->ofText($source->company, Crypt::decryptString($closed)) === $body[$field]) {
+                $sealed[$field] = $closed;
+            } else {
+                unset($body[$field]);
+            }
+        }
+
+        return new Told($key, null, $body, $sealed);
+    }
+
     /** A key as text. One that is somebody's address is none. */
     public static function key(mixed $told): string
     {

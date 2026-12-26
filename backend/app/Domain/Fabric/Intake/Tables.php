@@ -6,6 +6,7 @@ namespace App\Domain\Fabric\Intake;
 
 use App\Domain\Fabric\Contracts\SourceScope;
 use App\Domain\Fabric\Datasets\Dataset;
+use App\Domain\Fabric\Datasets\Field;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -60,14 +61,41 @@ final readonly class Tables
         return $standing;
     }
 
-    /** @return list<array{digest: string, body: array<string, mixed>, is_gone: bool}> the states of one thing, all of them or those told for a moment */
+    /** @return list<array{digest: string, body: array<string, mixed>, is_gone: bool, revision: int}> the states of one thing, all of them or those told for a moment */
     public function states(SourceScope $source, string $dataset, string $key, ?string $at): array
     {
         return array_map(
-            static fn (object $row): array => ['digest' => $row->digest, 'body' => (array) json_decode($row->body, true), 'is_gone' => (bool) $row->is_gone],
-            DB::select('select digest, body, is_gone from fabric_records where connect_source_id = ? and legal_entity_id = ? and dataset = ? and key = ? and seen_at = coalesce(?::timestamptz, seen_at)',
+            static fn (object $row): array => ['digest' => $row->digest, 'body' => (array) json_decode($row->body, true), 'is_gone' => (bool) $row->is_gone, 'revision' => (int) $row->revision],
+            DB::select('select digest, body, is_gone, revision from fabric_records where connect_source_id = ? and legal_entity_id = ? and dataset = ? and key = ? and seen_at = coalesce(?::timestamptz, seen_at)',
                 [$source->source, $source->company, $dataset, $key, $at]),
         );
+    }
+
+    /**
+     * Earlier states with all they need to hold again. The words of a bank are only closed beside the fact, so those the
+     * fact has now are told with them. Parts a state did not have are none.
+     *
+     * @param  array<array-key, int>  $revisions  by key
+     * @return array<array-key, array{body: array<string, mixed>, words: array<string, ?string>, is_gone: bool}> by key
+     */
+    public function before(Dataset $set, SourceScope $source, array $revisions): array
+    {
+        $words = array_filter($set->fields, static fn (Field $field): bool => $field->type === 'private');
+        $found = [];
+
+        foreach ($revisions === [] ? [] : DB::select(<<<SQL
+            select r.key, r.body, r.is_gone, n.body as now, n.is_gone as is_gone_now, to_jsonb(f) as fact
+            from jsonb_each_text(?::jsonb) as w(key, revision)
+            join fabric_records r on r.connect_source_id = ? and r.legal_entity_id = ? and r.dataset = ? and r.key = w.key and r.revision = w.revision::int
+            left join {$set->table()} f on f.connect_source_id = r.connect_source_id and f.key = r.key
+            left join fabric_records n on n.id = f.fabric_record_id
+            SQL, [json_encode((object) $revisions, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $source->source, $source->company, $set->key]) as $row) {
+            [$body, $now, $fact] = [(array) json_decode($row->body, true), (array) json_decode($row->now ?? '[]', true), (array) json_decode($row->fact ?? '[]', true)];
+            $parts = $row->is_gone_now === true ? $set->children : array_intersect_key($now, $set->children);
+            $found[$row->key] = ['body' => $body + array_map(static fn (): array => [], $parts), 'words' => array_map(static fn (Field $field): ?string => $fact[$field->key] ?? null, $words), 'is_gone' => (bool) $row->is_gone];
+        }
+
+        return $found;
     }
 
     /**

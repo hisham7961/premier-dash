@@ -94,7 +94,20 @@ final class Proposal
         }
 
         foreach (array_keys($kind->columns) as $name) {
-            $told = $this->column($dataset, $dataset->fields[$name], Kinds::names($name), $used);
+            $its = $used;
+            $told = $this->column($dataset, $dataset->fields[$name], Kinds::names($name), $its);
+
+            // What a kind is taken for is only said otherwise by words that are known. Lines that belong together often
+            // have a state of their own, which is not that of the whole.
+            if ($told !== null && isset($kind->fixed[$name]) && $kind->children !== [] && $dataset->fields[$name]->type === 'one_of' && ! isset($told['words'])) {
+                $told = null;
+            } else {
+                $used = $its;
+            }
+
+            if ($told !== null && isset($kind->fixed[$name]) && Kinds::wordsOf($dataset->key, $name) !== []) {
+                unset($told['else']);
+            }
 
             if ($told !== null) {
                 $columns[$name] = $told;
@@ -145,7 +158,7 @@ final class Proposal
     {
         $said = [];
 
-        foreach ($this->columnsOf($shape, $areDays ? ['day', 'moment'] : self::NUMBERS) as $heading) {
+        foreach (self::columnsOf($shape, $areDays) as $heading) {
             foreach ($this->sample as $cells) {
                 $said[] = $cells[$heading] ?? '';
             }
@@ -163,12 +176,10 @@ final class Proposal
         return count($ways) === 1 ? $ways[0] : null;
     }
 
-    /**
-     * @param  list<string>  $types
-     * @return list<string>
-     */
-    private function columnsOf(Shape $shape, array $types): array
+    /** @return list<string> the columns a shape reads days from, or amounts */
+    public static function columnsOf(Shape $shape, bool $areDays): array
     {
+        $types = $areDays ? ['day', 'moment'] : self::NUMBERS;
         $dataset = Datasets::get($shape->dataset);
         $found = [];
 
@@ -230,7 +241,7 @@ final class Proposal
     /** @return array{words?: array<string, string>, else?: string} which word of the table is which of ours */
     private function words(Field $field, Dataset $dataset, string $heading): array
     {
-        $ours = [];
+        $ours = Kinds::wordsOf($dataset->key, $field->key);
 
         foreach ($field->words as $word) {
             $ours[TableFile::plain(str_replace('_', ' ', $word))] = $word;

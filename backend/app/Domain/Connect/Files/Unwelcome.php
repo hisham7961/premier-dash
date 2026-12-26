@@ -47,7 +47,11 @@ final class Unwelcome
     /** The words, with nothing left of the number of a card but its end. */
     public static function without(string $said): string
     {
-        return (string) preg_replace_callback('/(?<![\d])\d(?:[ -]?\d){11,18}(?![\d])/', static fn (array $found): string => self::isACard($found[0]) ? '****'.substr((string) preg_replace('/\D/', '', $found[0]), -4) : $found[0], $said);
+        // In the digits of the region too. A text whose letters cannot be read is looked through as it lies there.
+        $all = preg_match('//u', $said) === 1 ? ['0-9٠-٩۰-۹', " \u{00A0}\u{202F}-", 'u'] : ['0-9', ' -', ''];
+        $number = "/(?<![{$all[0]}])[{$all[0]}](?:[{$all[1]}]?[{$all[0]}]){11,18}(?![{$all[0]}])/{$all[2]}";
+
+        return (string) preg_replace_callback($number, static fn (array $found): string => self::isACard($found[0]) ? '****'.substr((string) preg_replace('/\D/', '', Digits::of($found[0])), -4) : $found[0], $said);
     }
 
     private static function addsUp(string $digits): bool

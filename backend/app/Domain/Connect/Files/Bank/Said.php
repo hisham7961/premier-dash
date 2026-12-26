@@ -9,8 +9,8 @@ use Brick\Math\BigDecimal;
 /**
  * The few things a statement of a bank says, in the same words whichever format it came in.
  *
- * - `account`: `number` as the bank writes it, `is_card`, `currency`, `statement` (its number), `from`, `to`, `made_at`, `is_whole` (false where it says that more follows)
- * - `balance`: `when` opening · closing · interim, `kind` booked · available, `amount` (signed), `currency`, `on`, `at`
+ * - `account`: `number` as the bank writes it, `is_card`, `currency`, `statement` (its number), `from`, `to`, `made_at`, `is_whole` (false where it says that more follows), `is_notice` (true where it lists only what it is about)
+ * - `balance`: `when` opening · closing · interim, `kind` booked · available, `amount` (signed), `currency`, `on`, `at`, `goes_on` (true where another sheet of the same statement follows)
  * - `entry`: `state` pending · booked, `booked_on`, `value_on`, `amount` (signed), `currency`, `kind`, `number` (the bank's own, null where it gives none), `reference`, `about`,
  *   `other_side`, `fee`, `original_amount`, `original_currency`, `rate`, `is_reversal`, `instead_of` (the number of the one it replaces), `takes_back` (it only says that one never was), `parts`, `parts_fit`
  * - `left`: something that is no movement, and `why`

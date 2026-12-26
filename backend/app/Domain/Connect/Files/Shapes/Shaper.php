@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Connect\Files\Shapes;
 
 use App\Domain\Connect\Files\Found;
+use App\Domain\Connect\Files\Kinds\Kinds;
+use App\Domain\Connect\Files\Table;
+use App\Domain\Connect\Files\Unwelcome;
+use App\Domain\Connect\Files\Written\Amounts;
 use App\Domain\Connect\Files\Written\Digits;
 use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Datasets\Dataset;
@@ -12,6 +16,7 @@ use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
 use App\Domain\Support\Tables\TableFile;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Generator;
 
 /**
@@ -34,11 +39,15 @@ final class Shaper
     /** @var array<string, array<string, string>> by child and field, the words of a table as they are compared => ours */
     private array $words = [];
 
+    /** The currency of what the parts belong to, for those that have no place for one of their own. */
+    private ?string $above = null;
+
     /**
      * @param  array<string, string>  $given  what a person said for this file, by field
      * @param  ?string  $currency  that of the source, where neither a column nor the shape says one
+     * @param  ?CarbonImmutable  $madeAt  the moment the table is true of, where it is known
      */
-    public function __construct(private readonly Shape $shape, private readonly Cells $cells, private readonly array $given = [], private readonly ?string $currency = null)
+    public function __construct(private readonly Shape $shape, private readonly Cells $cells, private readonly array $given = [], private readonly ?string $currency = null, private readonly ?CarbonImmutable $madeAt = null)
     {
         $this->dataset = Datasets::get($shape->dataset);
     }
@@ -57,9 +66,11 @@ final class Shaper
 
         foreach ($lines as $line => $cells) {
             try {
+                self::isWhole($cells);
                 $values = $this->values($this->dataset, $this->shape->columns, $cells, '');
+                [$key, $otherwise] = $this->keyOf($values, $cells);
 
-                yield Found::row($this->dataset->key, $line, new Row($this->keyOf($values, $cells), null, $values));
+                yield Found::row($this->dataset->key, $line, new Row($key, $this->madeAt, $values), $otherwise);
             } catch (Unreadable $why) {
                 yield Found::unread($this->dataset->key, $line, $why->why, $why->field);
             }
@@ -82,6 +93,7 @@ final class Shaper
             try {
                 $key = $this->numberOf($cells);
                 $whole[$key] ??= ['line' => $line, 'values' => [], 'children' => [], 'broken' => null];
+                self::isWhole($cells);
                 $values = $this->values($this->dataset, array_filter($this->shape->columns, static fn (array $told): bool => ! isset($told['sum'])), $cells, '', mayMiss: true);
 
                 foreach ($values as $field => $value) {
@@ -92,6 +104,8 @@ final class Shaper
 
                     $whole[$key]['values'][$field] = $value;
                 }
+
+                $this->above = $whole[$key]['values']['currency'] ?? $this->shape->currency ?? $this->currency;
 
                 foreach ($this->shape->children as $at => $child) {
                     $its = $this->childOf($child, $cells, $at);
@@ -189,23 +203,31 @@ final class Shaper
             }
 
             if ($currency !== null) {
-                $beside = $beside === null || $beside === $currency ? $currency : throw new Unreadable('two_currencies', $before.$key);
+                $beside = match (true) {
+                    // A sign that several use says less than three letters, and goes with some of them.
+                    $beside === null, Amounts::goesWith($beside, $currency) => $currency,
+                    Amounts::goesWith($currency, $beside) => $beside,
+                    default => throw new Unreadable('two_currencies', $before.$key),
+                };
             }
         }
 
         if (isset($dataset->fields['currency'])) {
             $said = $values['currency'] ?? null;
 
-            if ($said !== null && $beside !== null && $said !== $beside) {
+            $currency = $said ?? ($beside === null || Amounts::isOpen($beside) ? null : $beside) ?? $this->shape->currency ?? $this->currency;
+
+            if ($currency !== null && $beside !== null && ! Amounts::goesWith($beside, $currency)) {
                 throw new Unreadable('two_currencies', $before.'currency');
             }
 
-            $currency = $said ?? $beside ?? $this->shape->currency ?? $this->currency;
             $currency === null || $values['currency'] = $currency;
 
             if ($currency === null && $dataset->fields['currency']->isRequired) {
                 throw new Unreadable('currency_unknown', $before.'currency');
             }
+        } elseif ($beside !== null && ($this->above === null || ! Amounts::goesWith($beside, $this->above))) {
+            throw new Unreadable($this->above === null ? 'currency_unknown' : 'two_currencies', $before === '' ? $this->dataset->key : rtrim($before, '.'));
         }
 
         if (! $mayMiss) {
@@ -240,7 +262,8 @@ final class Shaper
             $said = $this->said($told, $cells);
 
             if ($field->type === 'one_of' && $said !== '') {
-                $ours = $this->ours($before.$field->key, $told)[TableFile::plain($said)] ?? null;
+                $plain = TableFile::plain($said);
+                $ours = $this->ours($before.$field->key, $told)[$plain] ?? Kinds::wordsOf($before === '' ? $this->dataset->key : rtrim($before, '.'), $field->key)[$plain] ?? null;
 
                 if ($ours === null && isset($told['else'])) {
                     $ours = in_array(str_replace([' ', '-'], '_', mb_strtolower($said)), $field->words, true) ? null : $told['else'];
@@ -362,6 +385,7 @@ final class Shaper
         return match (true) {
             preg_match('/^\d(?:\.\d+)?[eE]\+?\d+$/', $key) === 1 => throw new Unreadable('number_lost_its_digits', 'key'),
             mb_strlen($key) > 191 => throw new Unreadable('too_long', 'key'),
+            $this->dataset->key !== 'movements' && ! Unwelcome::isACard($key) && Unwelcome::without($key) !== $key => throw new Unreadable('card_number', 'key'),
             default => $key,
         };
     }
@@ -371,11 +395,14 @@ final class Shaper
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, string>  $cells
+     * @return array{0: string, 1: ?string} and the number a movement has where another one has its number too
      */
-    private function keyOf(array $values, array $cells): string
+    private function keyOf(array $values, array $cells): array
     {
-        if ($this->shape->key !== null) {
-            $key = $this->numberOf($cells);
+        $key = $this->shape->key === null ? null : $this->numberOf($cells);
+
+        // One that holds the number of a card is none.
+        if ($key !== null && ($this->dataset->key !== 'movements' || Unwelcome::without($key) === $key)) {
             $mark = hash('xxh128', $key, true);
 
             if (isset($this->met[$mark])) {
@@ -384,7 +411,7 @@ final class Shaper
 
             $this->met[$mark] = true;
 
-            return $key;
+            return [$key, $this->dataset->key === 'movements' ? MadeKey::apart($key, $values) : null];
         }
 
         $made = MadeKey::of($this->dataset->key, $values);
@@ -395,6 +422,16 @@ final class Shaper
             throw new Unreadable('twice_in_the_file', 'key');
         }
 
-        return MadeKey::placed($made, $place);
+        return [MadeKey::placed($made, $place), null];
+    }
+
+    /**
+     * A line with more cells than there are columns was cut in the wrong places, and nobody knows where.
+     *
+     * @param  array<string, string>  $cells
+     */
+    private static function isWhole(array $cells): void
+    {
+        isset($cells[Table::WRONG]) && throw new Unreadable($cells[Table::WRONG]);
     }
 }
