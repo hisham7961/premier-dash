@@ -56,7 +56,7 @@ final readonly class MeasureRecords
 
     /**
      * @param  list<int>  $employees
-     * @param  bool  $eachCheck  false where it is enough to know which work had a result that was looked at, and no check is asked for by its aim
+     * @param  bool  $eachCheck  false where nothing is asked but how often a result was accepted: which work had a result is known then, and no check by its aim, no run, nothing sent back, found or handed over and no forecast is read
      */
     public static function of(WorkforceOffice $office, array $employees, CarbonImmutable $from, CarbonImmutable $until, bool $eachCheck = true): self
     {
@@ -64,11 +64,13 @@ final readonly class MeasureRecords
         [$office, $from, $until] = [(int) $office->id, $from->utc()->toDateTimeString(), $until->utc()->toDateTimeString()];
         // What was looked at in the month is told by its first look, in whichever month that was: only the work of this month is gone through for it, not every check there is.
         $worked = DB::table('workforce_checks')->select('order_id')->distinct()->where('office_id', $office)->where('moment', 'after')->whereIn('deployment_id', $employees)->where('created_at', '>=', $from)->where('created_at', '<', $until);
-        $firsts = DB::table('workforce_checks')->selectRaw('distinct on (order_id, plan_version, key) *')->where('moment', 'after')->whereRaw("order_id = any(array({$worked->toSql()}))", $worked->getBindings())
+        // Only what is needed of them is carried through the sorting: what a check saw is long.
+        $saw = $eachCheck ? "case when key in ('".implode("', '", self::COUNTED)."') then saw end as saw" : 'null as saw';
+        $firsts = DB::table('workforce_checks')->selectRaw("distinct on (order_id, plan_version, key) order_id, plan_version, key, id, office_id, deployment_id, version_id, state, created_at, {$saw}")->where('moment', 'after')->whereRaw("order_id = any(array({$worked->toSql()}))", $worked->getBindings())
             ->orderBy('order_id')->orderBy('plan_version')->orderBy('key')->orderBy('id');
         $checks = DB::query()->fromSub($firsts, 'c')->where('c.office_id', $office)->whereIn('c.deployment_id', $employees)->where('c.created_at', '>=', $from)->where('c.created_at', '<', $until)
             ->when(! $eachCheck, static fn ($which) => $which->distinct())
-            ->get(! $eachCheck ? ['c.order_id', 'c.deployment_id', 'c.version_id', DB::raw("'any' as key"), DB::raw("'not_told' as state"), DB::raw('null as saw')] : ['c.order_id', 'c.deployment_id', 'c.version_id', 'c.key', 'c.state', DB::raw("case when c.key in ('".implode("', '", self::COUNTED)."') then c.saw end as saw")])
+            ->get(! $eachCheck ? ['c.order_id', 'c.deployment_id', 'c.version_id', DB::raw("'any' as key"), DB::raw("'not_told' as state"), 'c.saw'] : ['c.order_id', 'c.deployment_id', 'c.version_id', 'c.key', 'c.state', 'c.saw'])
             ->each(static fn (object $one) => $one->saw = $one->saw === null ? [] : json_decode($one->saw, true));
         $looks = [WorkforceReview::DUE, WorkforceReview::SAMPLE];
         $reviews = DB::table('workforce_reviews as v')->where('office_id', $office)->where('state', 'given')->whereIn('worker_id', $employees)->where('given_at', '>=', $from)->where('given_at', '<', $until)->where('verdict', '<>', 'cannot_say')
@@ -79,13 +81,18 @@ final readonly class MeasureRecords
             ->map(static fn (object $one): object => (object) ['order_id' => (int) $one->order_id, 'deployment_id' => (int) $one->worker_id, 'version_id' => (int) $one->worker_version_id, 'verdict' => $one->verdict,
                 'issues' => array_column(json_decode($one->findings, true), 'issue'), 'by_ai' => $one->reviewer_deployment_id !== null, 'kind' => $one->kind]);
         $orders = DB::table('workforce_orders as o')->leftJoin('tasks as t', 't.id', '=', 'o.task_id')->where('o.office_id', $office)->whereIn('o.deployment_id', $employees)
-            ->where(static fn ($any) => $any->whereIn('o.id', $checks->pluck('order_id')->merge($reviews->pluck('order_id'))->unique()->values())
+            ->where(static fn ($any) => $any->whereIntegerInRaw('o.id', array_keys($checks->pluck('order_id', 'order_id')->all() + $reviews->pluck('order_id', 'order_id')->all()))
                 ->orWhere(static fn ($due) => $due->where('o.due_at', '>=', $from)->where('o.due_at', '<', $until))
                 ->orWhereBetween('o.look_on', [$first, $last])
                 ->orWhere(static fn ($given) => $given->where('o.created_at', '>=', $from)->where('o.created_at', '<', $until)))
             ->get(['o.id', 'o.deployment_id', 'o.version_id', 'o.kind', 'o.stage', 'o.due_at', 'o.look_on', 'o.responsible_user_id', 't.completed_at', DB::raw("coalesce(o.skill_key, o.input->>'method', 'none') as work"), DB::raw("(o.created_at >= '{$from}' and o.created_at < '{$until}') as given_now"),
                 DB::raw("coalesce(o.due_at >= '{$from}' and o.due_at < '{$until}', false) as due_now"), DB::raw("coalesce(o.look_on between '{$first}' and '{$last}', false) as look_now")])->keyBy('id');
-        $sentBack = DB::table('workforce_deliverables')->where('office_id', $office)->whereIn('order_id', $orders->keys())->whereIn('state', ['sent_back', 'refused'])->distinct()->pluck('order_id')->mapWithKeys(static fn (int $id): array => [$id => true])->all();
+
+        if (! $eachCheck) {
+            return new self($checks, $reviews, $orders, [], new Collection, new Collection, new Collection, new Collection, CarbonImmutable::now());
+        }
+
+        $sentBack = DB::table('workforce_deliverables')->where('office_id', $office)->whereIntegerInRaw('order_id', $orders->keys())->whereIn('state', ['sent_back', 'refused'])->distinct()->pluck('order_id')->mapWithKeys(static fn (int $id): array => [$id => true])->all();
         $runs = DB::table('workforce_runs as r')->where('r.office_id', $office)->whereIn('r.deployment_id', $employees)->where('r.state', 'ended')->where('r.ended_at', '>=', $from)->where('r.ended_at', '<', $until)
             ->leftJoin('workforce_deliverables as d', 'd.run_id', '=', 'r.id')
             ->get(['r.order_id', 'r.deployment_id', 'r.version_id', 'r.outcome', 'd.model', 'r.seconds', DB::raw("(r.outcome = 'failed' or (r.outcome = 'retry' and r.why <> 'it_did_not_pass')) as broke")]);
@@ -105,7 +112,8 @@ final readonly class MeasureRecords
      */
     public function only(int $deployment, ?int $version = null, ?array $works = null): self
     {
-        $isTheirs = fn (object $one): bool => ($version === null || (int) $one->version_id === $version)
+        // Of one employee as a whole everything is theirs.
+        $isTheirs = $version === null && $works === null ? null : fn (object $one): bool => ($version === null || (int) $one->version_id === $version)
             && ($works === null || in_array($this->orders->get((int) $one->order_id)?->work, $works, true));
         $orders = $this->ofOne('orders', $deployment)->filter(static fn (object $one): bool => ($version === null || (int) $one->version_id === $version) && ($works === null || in_array($one->work, $works, true)));
 
@@ -141,11 +149,12 @@ final readonly class MeasureRecords
         }
 
         $all = array_keys($of);
-        $made = static fn (): Builder => WorkforceDeliverable::query()->whereIn('order_id', $all);
-        $open = WorkforceOrder::query()->whereKey($all)->pluck('id')->map(intval(...))->all();
+        $made = static fn (): Builder => WorkforceDeliverable::query()->whereIntegerInRaw('order_id', $all);
+        // Numbers alone: asked of the models themselves, each of the ten thousand would be made one first.
+        $open = WorkforceOrder::query()->whereKey($all)->toBase()->pluck('id')->map(intval(...))->all();
         $shut = array_fill_keys([
             ...array_diff($all, $open),
-            ...$made()->whateverItNeeds()->whereNotIn('id', $made()->select('id'))->distinct()->pluck('order_id')->map(intval(...))->all(),
+            ...$made()->whateverItNeeds()->whereNotIn('id', $made()->select('id'))->toBase()->distinct()->pluck('order_id')->map(intval(...))->all(),
         ], true);
 
         if ($shut === []) {
