@@ -6,10 +6,10 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | State | Rows |
 |---|---:|
-| planned | 37 |
+| planned | 35 |
 | partial | 14 |
 | implemented | 5 |
-| tested | 274 |
+| tested | 276 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **330** |
@@ -21,7 +21,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | O1.1 | main verified at d52fdb57, its pipeline read, the red test repaired at its cause, V5's report, open findings, decisions and trackers read; a focused readiness note | implemented | docs/v6/READINESS_BEFORE_V6.md |  |
 | O1.2 | Every decision approved before stays and is not asked again: five of V4, nine before V5, twelve of V5 | implemented | docs/v6/READINESS_BEFORE_V6.md docs/v4/OWNER_DECISIONS.md docs/pre-v5-review/OWNER_DECISIONS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/ReleaseBeforeTest.php |  |
 | O2.1 | A branch of its own from the verified main, the specification word for word, one tracker and one hand-over page kept current | implemented | docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md |  |
-| O3.1 | An extension: nothing rebuilt, renamed, replaced or built a second time; engines of V3, V4, V5, specialists, routing, memory, approvals, notices, tasks and events are used where they stand | planned |  |  |
+| O3.1 | An extension: nothing rebuilt, renamed, replaced or built a second time; engines of V3, V4, V5, specialists, routing, memory, approvals, notices, tasks and events are used where they stand | tested | backend/tests/Architecture/TheWorkforceRestsOnWhatStoodTest.php backend/tests/Architecture/ReleaseBeforeTest.php backend/tests/Architecture/OneAssistantTest.php backend/tests/Architecture/WorkforceBoundaryTest.php<br>Tests: `what_the_platform_does_in_one_place_the_workforce_has_done_there`, `what_it_offered_is_offered_still`, `every_role_opens_what_it_opened`, `one_engine_answers_whoever_asks`, `it_stands_above_the_other_modules_and_none_of_them_knows_it` |  |
 | O6.1 | Independent work side by side in trees of its own, five to eight engineers at a time, joined continuously | planned |  |  |
 | O7.1 | Tests in proportion while building, the complete regression, integration, performance and acceptance at the end; none weakened or removed | planned |  |  |
 | O8.1 | Lasting identities, typed events with versions and clean boundaries that a later version can stand on; nothing of V7 is built | tested | backend/app/Models/WorkforceEmployee.php backend/app/Domain/Workforce/Events/EventType.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/tests/Architecture/WorkforceBoundaryTest.php backend/tests/Feature/Workforce/Contracts/UntilAPieceStandsTest.php<br>Tests: `the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes`, `nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside`, `every_contract_has_an_answer_from_the_first_day`, `it_stands_above_the_other_modules_and_none_of_them_knows_it` |  |
@@ -30,7 +30,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | S0.1 | Everything of V1 to V5 stays as it was: functions, navigation, identities and data of Odoo, optional database name, connections, settings, roles, private conversations, reports, evidence and figures | partial | backend/app/Domain/Workforce/Offices/WorkforceSwitch.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php<br>Tests: `the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone`, `off_the_center_has_no_page_but_its_settings_and_every_other_page_stays` | The full regression of V1 to V5 is run once at the end |
 | S0.2 | Odoo is only read, by every version and account; no employee creates, writes, deletes, confirms, cancels or submits anything there | planned |  |  |
 | S0.3 | Companies without Odoo, with books kept here and only planned ones have an office like any other | tested | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php<br>Tests: `every_role_can_be_drafted_in_every_kind_of_company_and_none_of_them_is_at_work_by_that`, `behind_the_door_one_office_and_its_companies_are_in_scope_whatever_was_chosen_elsewhere` |  |
-| S0.4 | No public sign-up, no billing, no separate product; no unauthorised paid call, test on production, account, outreach, publication or deployment | planned |  |  |
+| S0.4 | No public sign-up, no billing, no separate product; no unauthorised paid call, test on production, account, outreach, publication or deployment | tested | backend/tests/Architecture/WhoComesInTest.php backend/tests/Architecture/WorkforceBoundaryTest.php docs/v6/OWNER_DECISIONS.md<br>Tests: `what_answers_without_a_session_is_a_closed_list`, `an_account_is_made_only_where_somebody_answers_for_it`, `nothing_here_is_sold`, `nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside` |  |
 
 ## Mission
 
