@@ -264,7 +264,8 @@ final readonly class Results implements Deliverables
         $problems = array_keys(array_filter([
             'result_not_found' => $made === null || $order === null,
             'verdict_not_known' => ! in_array($verdict, [WorkforceDeliverable::PASSED, WorkforceDeliverable::SENT_BACK, WorkforceDeliverable::REFUSED], true),
-            'nobody_waits_for_a_review' => $made !== null && $made->state !== WorkforceDeliverable::IN_REVIEW,
+            // Of what was made for another aim that is the reason, and it says more than that nobody waits.
+            'nobody_waits_for_a_review' => $made !== null && $made->state !== WorkforceDeliverable::IN_REVIEW && $made->plan_version === $order?->plan_version,
             'the_aim_is_another_by_now' => $made !== null && $order !== null && $made->plan_version !== $order->plan_version,
             'ones_own_work' => $made !== null && $by->deployment !== null && (int) $by->deployment->id === $made->deployment_id,
             'say_why' => $verdict !== WorkforceDeliverable::PASSED && trim((string) $note) === '',

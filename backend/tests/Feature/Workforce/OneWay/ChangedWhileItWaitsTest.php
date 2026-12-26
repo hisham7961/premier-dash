@@ -161,7 +161,8 @@ final class ChangedWhileItWaitsTest extends TestCase
     #[Test]
     public function a_plan_about_a_paper_says_the_same_of_one_that_is_closed_and_of_none(): void
     {
-        $closed = LegalDocument::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $this->books['theirs']->id, 'classification' => 'contract', 'title' => 'Zebra', 'title_ar' => 'Zebra']);
+        $theirs = DB::table('legal_entity_companies')->where('company_id', $this->books['theirs']->id)->value('legal_entity_id') ?? $this->entityOf($this->books['theirs'], 'Example Trading')->id;
+        $closed = LegalDocument::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $theirs, 'classification' => 'contract', 'title' => 'Zebra', 'title_ar' => 'Zebra']);
         DB::table('legal_documents')->where('id', $closed->id)->update(['id' => 888888]);
         $told = fn (int $id): string => str_replace((string) $id, 'N', (string) json_encode($this->does('gives', 'POST', 'ask', ['request' => 'Review contract '.$id, 'document' => $id])));
 
