@@ -37,7 +37,7 @@ final class Statements
 
     /**
      * @param  Closure(): iterable<int, array<string, mixed>>  $read  the file from its beginning, as {@see Said} has it
-     * @param  Closure(string): string  $person  what is kept of whoever stands on the other side
+     * @param  Closure(string): ?string  $person  what is kept of whoever stands on the other side
      * @param  Closure(?string, ?string, string): list<string>  $earlier  the keys of movements that came in before, by number of the bank or reference, and amount
      * @param  list<string>  $knownAs  how the account of the source is written in what was taken before
      */

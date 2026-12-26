@@ -39,13 +39,13 @@ A refusal holds as long as both sides say of themselves what they said then (`ma
 
 | What is held | Test |
 |---|---|
-| Equal in two companies or in two stores links nothing; what a rule links and what it asks | `WhichThingsAreOneTest` |
-| Yes, no, another, split, join, back again; a refused one stays out of a chain; forgetting; the tables go and come back | `WhatPeopleDecideTest` |
-| Two people at once | `TwoAtOnceAnswerOneQuestionTest` |
-| Each side says its own beside the others; a customer has no name; a number two stores have is shown with neither | `OneThingFromAllSidesTest` |
-| The questions through the interface: both sides, several at once, a side that is not shown, another company | `TheReviewIsAskedTest` |
-| A page of the queue with a million links and 200,000 questions behind it answers within 700 ms | `AMillionLinksTest` |
-| The pages of the review | `links.test.mjs`, `enterprise_links_test.dart` |
+| Equal in two companies or in two stores links nothing; what a rule links and what it asks | `WhichThingsAreOneTest::an_order_an_article_and_a_customer_that_are_equal_in_two_companies_are_two_of_each`, `WhichThingsAreOneTest::one_order_number_in_two_stores_of_a_company_is_two_orders_while_an_article_and_a_customer_are_one` |
+| Yes, no, another, split, join, back again; a refused one stays out of a chain; forgetting; the tables go and come back | `WhatPeopleDecideTest::yes_brings_everything_of_the_other_along_and_taking_it_back_brings_back_what_was`, `WhatPeopleDecideTest::in_a_chain_the_one_that_was_refused_stays_out_whatever_comes_later`, `WhatPeopleDecideTest::a_person_who_is_forgotten_is_found_by_no_link_and_not_in_odoo_either`, `WhatPeopleDecideTest::with_rows_in_them_the_tables_go_and_come_back` |
+| Two people at once | `TwoAtOnceAnswerOneQuestionTest::of_two_people_with_opposite_answers_one_is_heard_and_the_other_told` |
+| Each side says its own beside the others; a customer has no name; a number two stores have is shown with neither | `OneThingFromAllSidesTest::a_customer_is_a_number_and_what_they_bought_and_never_a_name`, `OneThingFromAllSidesTest::a_payment_that_names_a_number_two_stores_have_is_shown_with_neither` |
+| The questions through the interface: both sides, several at once, a side that is not shown, another company | `TheReviewIsAskedTest::who_may_not_see_a_side_sees_that_there_is_one_and_decides_nothing`, `TheReviewIsAskedTest::what_is_of_another_company_is_not_there_whatever_is_said_with_it` |
+| A page of the queue with a million links and 200,000 questions behind it answers within 700 ms | `AMillionLinksTest::a_page_of_the_queue_does_not_wait_for_a_million_links` |
+| The pages of the review | `enterprise_links_test.dart::a thing shows its parts and its decisions, in Arabic` and `pages/enterprise/links/links.test.mjs` |
 
 ## One thing as every side says it
 
@@ -57,8 +57,8 @@ A refusal holds as long as both sides say of themselves what they said then (`ma
 |---|---|
 | `GET matches` | open questions, most money first; `kind`, `sureness`, `currency` |
 | `GET matches/{id}` | both sides, for and against, and what a yes would move |
-| `POST matches/{id}/confirm`, `/reject`, `/another`; `POST matches/several` | the answer, with a reason and the state that was read |
+| `POST matches/{id}/confirm`, `POST matches/{id}/reject`, `POST matches/{id}/another`, `POST matches/several` | the answer, with a reason and the state that was read |
 | `POST matches/look` | let the rules look now |
-| `GET things`, `GET things/{id}`; `POST things/{id}/split`, `/join`; `POST things/changes/{id}/undo` | what a thing is made of, and changing it |
+| `GET things`, `GET things/{id}`; `POST things/{id}/split`, `POST things/{id}/join`, `POST things/changes/{id}/undo` | what a thing is made of, and changing it |
 
 Several are answered at once only where one rule asks for the same reasons and nothing speaks against any of them. Who may not read a side sees that there is one, not what it says, and cannot decide (`side_not_shown`). Money is a rank within its own currency: nothing is converted, and the page says so. Nothing here changes a record at a source or in Odoo.

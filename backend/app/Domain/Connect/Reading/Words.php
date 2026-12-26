@@ -7,6 +7,7 @@ namespace App\Domain\Connect\Reading;
 use App\Domain\Connect\Manifest\FieldTold;
 use App\Domain\Connect\Manifest\Place;
 use App\Domain\Fabric\Intake\Persons;
+use App\Domain\Fabric\Intake\Reads;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
@@ -246,7 +247,7 @@ final class Words
             $at = null;
         }
 
-        if (! $at instanceof CarbonImmutable || $at->year < 1990 || $at->year > 2200 || ($how !== null && ! in_array($how, ['unix', 'ms'], true) && (CarbonImmutable::getLastErrors()['warning_count'] ?? 0) > 0)) {
+        if (! $at instanceof CarbonImmutable || ($how === null && ! Reads::isADay($given)) || $at->year < 1990 || $at->year > 2200 || ($how !== null && ! in_array($how, ['unix', 'ms'], true) && (CarbonImmutable::getLastErrors()['warning_count'] ?? 0) > 0)) {
             throw new Unread('not_a_moment');
         }
 

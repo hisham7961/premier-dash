@@ -9,6 +9,7 @@ use App\Domain\Fabric\Contracts\SourceScope;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Field;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Crypt;
@@ -25,14 +26,23 @@ final readonly class Reads
     /** Always in UTC and always this long, so two of them compare as texts. */
     public const MOMENT = 'Y-m-d\TH:i:s.u\Z';
 
-    /** How many digits an amount may have before its point, as the columns hold them. */
-    private const WHOLE = ['money' => 14, 'rate' => 12, 'quantity' => 14, 'decimal' => 16];
+    /** How many digits an amount may have before its point and how many places are kept behind it, as the columns hold them. */
+    private const WHOLE = ['money' => [14, 6], 'rate' => [12, 12], 'quantity' => [14, 4], 'decimal' => [16, 8]];
 
     /** What each amount is in. The others of a dataset are in its `currency`. */
-    private const IN = ['paid_amount' => 'paid_currency', 'cod_amount' => 'cod_currency', 'original_amount' => 'original_currency'];
+    public const IN = ['paid_amount' => 'paid_currency', 'cod_amount' => 'cod_currency', 'original_amount' => 'original_currency'];
+
+    /** Names with amounts, in the currency of the row. */
+    public const PARTS_OF_AN_AMOUNT = ['price_parts'];
 
     /** Sentences somebody typed. A long number in one is somebody's telephone, in the others it is a number of the thing. */
-    private const SENTENCES = ['reason', 'cancel_reason', 'end_reason', 'failure', 'title', 'headline', 'query'];
+    private const SENTENCES = ['reason', 'cancel_reason', 'end_reason', 'failure', 'title', 'headline', 'query', 'city', 'from_city', 'origin', 'destination'];
+
+    /** Numbers of things. One can begin with two noughts and be as long as a telephone number. */
+    private const NUMBERS = ['number', 'order_number', 'invoice_number', 'purchase_number', 'sku', 'barcode', 'lot', 'reference', 'bill', 'version'];
+
+    /** Of these only so many signs from the end are kept: enough to know it by, and not the whole of it. */
+    private const LAST = ['account_hint' => 4, 'declaration' => 6];
 
     private const MOST = 200;
 
@@ -42,6 +52,10 @@ final readonly class Reads
     {
         $key = self::key($row->key);
         $at = $row->seenAt?->utc()->format(self::MOMENT);
+
+        if ($at !== null && ($row->seenAt->utc()->year < 1900 || $row->seenAt->utc()->year > 2200)) {
+            throw new Broken('not_a_moment', 'seen_at');
+        }
 
         // A clock that is ahead would keep out everything that comes after it.
         if ($at !== null && $row->seenAt->greaterThan($now->addDay())) {
@@ -53,21 +67,25 @@ final readonly class Reads
         }
 
         $sealed = [];
-        $body = $this->fields($set, $row->values, $source, null, $sealed);
+        [$body, $emptied, $assumed] = $this->fields($set, $row->values, $source, null, $sealed);
 
         foreach ($row->children as $name => $children) {
             $part = $set->children[$name] ?? throw new Broken('part_unknown', $name);
             $read = [];
 
+            if (! is_array($children)) {
+                throw new Broken('not_a_list', $name);
+            }
+
             foreach ($children as $child) {
                 try {
-                    $its = self::key($child['key'] ?? null);
+                    $its = self::key(is_array($child) ? $child['key'] ?? null : null);
 
                     if (isset($read[$its])) {
                         throw new Broken('key_twice', 'key');
                     }
 
-                    $read[$its] = $this->fields($part, $child, $source, $body['currency'] ?? null, $sealed);
+                    [$read[$its], $emptied[$name][$its], $assumed[$name][$its]] = $this->fields($part, $child, $source, $body['currency'] ?? null, $sealed);
                 } catch (Broken $broken) {
                     throw $broken->in($name);
                 }
@@ -77,7 +95,7 @@ final readonly class Reads
             $body[$name] = array_map(static fn (string|int $its, array $one): array => ['key' => (string) $its] + $one, array_keys($read), $read);
         }
 
-        return new Told($key, $at, $body, $sealed);
+        return new Told($key, $at, $body, $sealed, emptied: $emptied, assumed: $assumed, workedOutFrom: $row->workedOutFrom);
     }
 
     /**
@@ -87,7 +105,7 @@ final readonly class Reads
      * @param  array<string, mixed>  $body
      * @param  array<string, ?string>  $words  closed, as they stand beside the fact now
      */
-    public function again(SourceScope $source, string $key, array $body, array $words): Told
+    public function again(Dataset $set, SourceScope $source, string $key, array $body, array $words): Told
     {
         $sealed = [];
 
@@ -99,17 +117,31 @@ final readonly class Reads
             }
         }
 
-        return new Told($key, null, $body, $sealed);
+        // What the state did not have is told as empty, for a row that is silent of a field leaves it as it is.
+        $without = static fn (Dataset $one, array $its): array => array_fill_keys(array_keys(array_diff_key($one->fields, $its)), true);
+        $emptied = $without($set, $body);
+
+        foreach ($set->children as $name => $part) {
+            $emptied[$name] = array_map(static fn (array $one): array => $without($part, $one), array_column($body[$name] ?? [], null, 'key'));
+        }
+
+        return new Told($key, null, $body, $sealed, emptied: $emptied);
     }
 
-    /** A key as text. One that is somebody's address is none. */
+    /** A key as text, with whatever space or unseen sign stands in it as one plain space or none. One somebody is reached by is none. */
     public static function key(mixed $told): string
     {
-        $key = is_int($told) || is_string($told) ? trim((string) $told) : '';
+        $key = is_int($told) || is_string($told) ? (string) $told : '';
+
+        if (! mb_check_encoding($key, 'UTF-8')) {
+            throw new Broken('key_not_usable', 'key');
+        }
+
+        $key = trim((string) preg_replace(['/[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2069}\x{FEFF}]+/u', '/\p{Zs}/u'], ['', ' '], $key));
 
         return match (true) {
             $key === '' => throw new Broken('key_missing', 'key'),
-            mb_strlen($key) > 191, preg_match('/[\x00-\x1f\x7f]/', $key) === 1, ! mb_check_encoding($key, 'UTF-8'), str_contains($key, '@') => throw new Broken('key_not_usable', 'key'),
+            mb_strlen($key) > 191, preg_match('/[\x00-\x1f\x7f]/', $key) === 1, str_contains($key, '@'), Persons::isReachedBy($key) => throw new Broken('key_not_usable', 'key'),
             default => $key,
         };
     }
@@ -117,17 +149,23 @@ final readonly class Reads
     /**
      * @param  array<array-key, mixed>  $told
      * @param  array<string, string>  $sealed
-     * @return array<string, mixed>
+     * @return array{0: array<string, mixed>, 1: array<string, true>, 2: array<string, true>} what was told, what was told empty, and what the source answers for
      */
     private function fields(Dataset $set, array $told, SourceScope $source, ?string $above, array &$sealed): array
     {
-        $read = [];
+        [$read, $emptied, $assumed] = [[], [], []];
 
         foreach ($set->fields as $name => $field) {
-            $value = $told[$name] ?? null;
-            $value = is_string($value) ? trim($value) : $value;
+            // Of what is not there nothing was said. What is there and empty is not known any more.
+            if (! array_key_exists($name, $told)) {
+                continue;
+            }
+
+            $value = is_string($told[$name]) ? trim($told[$name]) : $told[$name];
 
             if ($value === null || $value === '') {
+                $emptied[$name] = true;
+
                 continue;
             }
 
@@ -139,14 +177,19 @@ final readonly class Reads
 
             if ($one !== null && $one !== []) {
                 $read[$name] = $one;
+            } else {
+                $emptied[$name] = true;
             }
         }
+
+        $before = $read;
 
         if (isset($set->fields['is_tax_inside']) && $source->isTaxInside !== null) {
             $read['is_tax_inside'] ??= $source->isTaxInside;
         }
 
         $read = self::withItsCurrency($set, $read, $source, $above);
+        $assumed = array_fill_keys(array_keys(array_diff_key($read, $before, $emptied)), true);
 
         foreach ($set->required() as $name) {
             if (! isset($read[$name])) {
@@ -154,11 +197,13 @@ final readonly class Reads
             }
         }
 
-        return $read;
+        return [$read, $emptied, $assumed];
     }
 
     /**
      * An amount has the currency its row tells, else that of what it belongs to, else that of the source. Without one it is no amount.
+     * What was paid out or is to be collected may be in another one than the row. Where the row is not in the currency of its
+     * source, nobody can say which of the two it is in, so it has to be told.
      *
      * @param  array<string, mixed>  $read
      * @return array<string, mixed>
@@ -166,33 +211,40 @@ final readonly class Reads
     private static function withItsCurrency(Dataset $set, array $read, SourceScope $source, ?string $above): array
     {
         foreach ($set->fields as $name => $field) {
-            if ($field->type !== 'money' || ! isset($read[$name])) {
+            if (! isset($read[$name]) || ($in = self::currencyOf($field)) === null) {
                 continue;
             }
-
-            $in = self::IN[$name] ?? 'currency';
 
             // Where the dataset has no place for it, it is in that of its parent.
             if (isset($set->fields[$in])) {
                 // What was paid in another currency is in another one, so that of the source says nothing about it.
-                $read[$in] ??= $above ?? ($in === 'original_currency' ? null : $source->currency) ?? throw new Broken('currency_unknown', $in);
+                $read[$in] ??= $above ?? match (true) {
+                    $in === 'original_currency', $in !== 'currency' && isset($read['currency']) && $read['currency'] !== $source->currency => null,
+                    default => $source->currency,
+                } ?? throw new Broken('currency_unknown', $in);
             }
         }
 
         return $read;
     }
 
+    /** The field that says what this one is in, or null for one that is no amount. */
+    public static function currencyOf(Field $field): ?string
+    {
+        return $field->type === 'money' || in_array($field->key, self::PARTS_OF_AN_AMOUNT, true) ? self::IN[$field->key] ?? 'currency' : null;
+    }
+
     /** @param  array<string, string>  $sealed */
     private function value(Field $field, mixed $value, SourceScope $source, array &$sealed): mixed
     {
         return match ($field->type) {
-            'text' => self::cut(Persons::withoutThem(self::text($value), in_array($field->key, self::SENTENCES, true)), 500),
-            'code' => self::code(self::text($value)),
+            'text' => self::cut(Persons::withoutThem(self::text($value), in_array($field->key, self::SENTENCES, true), in_array($field->key, self::NUMBERS, true)), 500),
+            'code' => self::code(self::lastOf($field->key, self::text($value))),
             'key' => self::keyOf($value),
             'country' => preg_match('/^[a-z]{2}$/i', $code = self::text($value)) === 1 ? strtoupper($code) : throw new Broken('not_a_country'),
             'currency' => preg_match('/^[a-z]{3}$/i', $code = self::text($value)) === 1 ? strtoupper($code) : throw new Broken('not_a_currency'),
-            'money' => self::number($value, self::WHOLE['money'], 'not_an_amount'),
-            'rate', 'quantity', 'decimal' => self::number($value, self::WHOLE[$field->type], 'not_a_number'),
+            'money' => self::number($value, ...self::WHOLE['money'], why: 'not_an_amount'),
+            'rate', 'quantity', 'decimal' => self::number($value, ...self::WHOLE[$field->type], why: 'not_a_number'),
             'integer' => self::integer($value),
             'flag' => match (is_string($value) ? strtolower($value) : $value) {
                 true, 1, '1', 'true', 'yes' => true,
@@ -205,7 +257,7 @@ final readonly class Reads
             'person' => is_string($value) && preg_match('/^[etasnx][0-9a-f]{64}$/', $value) === 1 ? $this->persons->ofSource($source->company, $source->source, $value) : throw new Broken('person_in_clear'),
             'private' => $this->sealed($field->key, self::text($value), $source, $sealed),
             'list' => self::list($value),
-            'map' => self::map($value),
+            'map' => self::map($value, in_array($field->key, self::PARTS_OF_AN_AMOUNT, true)),
             default => throw new Broken('word_unknown'),
         };
     }
@@ -226,6 +278,14 @@ final readonly class Reads
     private static function cut(string $text, int $most): string
     {
         return mb_strlen($text) > $most ? mb_substr($text, 0, $most - 1).'…' : $text;
+    }
+
+    /** The end of a number that is kept only in part. What is no longer than that anyway stays. */
+    private static function lastOf(string $field, string $text): string
+    {
+        $signs = (string) preg_replace('/[^\p{L}\p{Nd}]+/u', '', $text);
+
+        return isset(self::LAST[$field]) && mb_strlen($signs) > self::LAST[$field] ? mb_substr($signs, -self::LAST[$field]) : $text;
     }
 
     /** A code that names somebody is left out; one in another script is written in ours, so that two stay two. */
@@ -253,7 +313,7 @@ final readonly class Reads
         }
     }
 
-    private static function number(mixed $value, int $whole, string $why): string
+    private static function number(mixed $value, int $whole, int $places, string $why): string
     {
         // A fraction out of JSON is written the way it stood there.
         $text = is_int($value) || is_float($value) ? (string) json_encode($value) : $value;
@@ -262,18 +322,19 @@ final readonly class Reads
             throw new Broken($why);
         }
 
-        $number = (string) BigDecimal::of($text)->strippedOfTrailingZeros();
+        $number = BigDecimal::of($text)->strippedOfTrailingZeros();
 
-        if (strlen(ltrim(explode('.', ltrim($number, '-'))[0], '0')) > $whole) {
+        // The column rounds, and what is rounded up can have one digit more.
+        if (strlen(ltrim((string) $number->abs()->toScale($places, RoundingMode::HalfUp)->toScale(0, RoundingMode::Down), '0')) > $whole) {
             throw new Broken('too_large');
         }
 
-        return $number;
+        return (string) $number;
     }
 
     private static function integer(mixed $value): int
     {
-        $number = self::number($value, 18, 'not_a_number');
+        $number = self::number($value, 18, 0, 'not_a_number');
 
         return str_contains($number, '.') ? throw new Broken('not_a_number') : (int) $number;
     }
@@ -291,11 +352,18 @@ final readonly class Reads
             $moment = null;
         }
 
-        if ($moment === null || $moment->year < 1900 || $moment->year > 2200) {
+        // The thirty-first of February is not the third of March.
+        if ($moment === null || ! self::isADay($value) || $moment->year < 1900 || $moment->year > 2200) {
             throw new Broken('not_a_moment');
         }
 
         return $moment->utc()->format(self::MOMENT);
+    }
+
+    /** Whether the day a moment is told with is one of the calendar. */
+    public static function isADay(mixed $moment): bool
+    {
+        return ! is_string($moment) || (preg_match('/^\s*(\d{4})-(\d{2})-(\d{2})/', $moment, $of) === 1 && checkdate((int) $of[2], (int) $of[3], (int) $of[1]));
     }
 
     private static function day(mixed $value): string
@@ -327,8 +395,11 @@ final readonly class Reads
         return array_values(array_unique(array_filter(array_map(static fn (mixed $one): string => self::inside($one, 'not_a_list'), $value), static fn (string $one): bool => $one !== '')));
     }
 
-    /** @return array<string, string> */
-    private static function map(mixed $value): array
+    /**
+     * @param  bool  $isOfAmounts  each value is one, and none of them may be left out without a word
+     * @return array<string, string>
+     */
+    private static function map(mixed $value, bool $isOfAmounts): array
     {
         if (! is_array($value) || ($value !== [] && array_is_list($value)) || count($value) > self::MOST) {
             throw new Broken('not_a_map');
@@ -339,9 +410,18 @@ final readonly class Reads
         foreach ($value as $name => $one) {
             $code = self::code(self::text($name));
 
-            if ($code !== null && $one !== null && $one !== '') {
-                $read[$code] = self::inside($one, 'not_a_map');
+            if ($one === null || $one === '' || ($code === null && ! $isOfAmounts)) {
+                continue;
             }
+
+            $one = $isOfAmounts ? self::number($one, ...self::WHOLE['money'], why: 'not_an_amount') : self::inside($one, 'not_a_map');
+
+            // Two names that are one as a code: the second must not stand in the place of the first.
+            if ($code === null || (isset($read[$code]) && ($isOfAmounts || $read[$code] !== $one))) {
+                throw new Broken($code === null ? 'not_a_map' : 'name_twice');
+            }
+
+            $read[$code] = $one;
         }
 
         ksort($read, SORT_STRING);

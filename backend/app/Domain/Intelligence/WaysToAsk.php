@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence;
 
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\Told\ToldHere;
 
 /**
  * Everything a figure can be grouped, dated and compared by, as `/analytics/dimensions` answers it and
@@ -12,17 +13,21 @@ use App\Domain\Analytics\Support\DateRange;
  */
 final class WaysToAsk
 {
-    /** @return array{data: list<object>, meta: array<string, mixed>} */
-    public static function described(): array
+    /**
+     * @param  bool  $all  also what only a connected source knows, where nobody in particular is looking
+     * @return array{data: list<object>, meta: array<string, mixed>}
+     */
+    public static function described(bool $all = false): array
     {
+        $told = $all || ToldHere::anything();
         $bySource = [];
 
-        foreach (FactSource::all() as $source) {
+        foreach ($told ? FactSource::all() : FactSource::ofTheMirror() as $source) {
             $bySource[$source] = DimensionRegistry::forSource($source);
         }
 
         return [
-            'data' => array_values(DimensionRegistry::all()),
+            'data' => array_values($told ? DimensionRegistry::all() : DimensionRegistry::offered()),
             'meta' => [
                 'by_source' => $bySource,
                 'grains' => self::named(Grain::all(), Grain::labels()),

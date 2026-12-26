@@ -17,6 +17,7 @@ use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Enterprise\Views\Files\ViewTables;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Money\Money;
+use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Strategy\Said;
 use App\Models\Permission;
 use App\Models\ReportExport;
@@ -131,7 +132,7 @@ final class AFileOfAViewTest extends TestCase
         foreach (InventedBlocks::all() as $name => $told) {
             foreach (['en', 'ar'] as $locale) {
                 $tables = (new ViewTables($locale))->of($told->answer->blocks);
-                in_array($name, ['leads', 'state_empty', 'state_unavailable'], true) ? $this->assertSame([], $tables, $name) : $this->assertNotSame([], $tables, $name);
+                in_array($name, ['leads', 'state_empty', 'state_withheld', 'state_unavailable'], true) ? $this->assertSame([], $tables, $name) : $this->assertNotSame([], $tables, $name);
 
                 foreach ($tables as $table) {
                     $this->assertNotSame([], $table->columns, $name);
@@ -142,6 +143,18 @@ final class AFileOfAViewTest extends TestCase
                 }
             }
         }
+    }
+
+    #[Test]
+    public function a_file_keeps_the_units_and_the_words_that_stand_on_the_page(): void
+    {
+        $of = static fn (string $kind): BundledTable => (new ViewTables('en'))->of(InventedBlocks::all()[$kind]->answer->blocks)[0];
+
+        $this->assertSame(['Expected at least (KWD)', 'Expected at most (KWD)'], array_slice($of('course')->headings(), -2));
+        $this->assertSame(['Months after the beginning: 0', 'Months after the beginning: 1'], array_slice($of('cohorts')->headings(), 2, 2));
+        $this->assertSame('Planned', $of('paths')->headings()[4]);
+        $this->assertSame(['As planned', 'Not planned'], array_values(array_unique(array_column(array_map(array_values(...), iterator_to_array($of('paths')->lines(), false)), 4))));
+        $this->assertContains('2026-12-20', array_merge(...array_map(array_values(...), iterator_to_array($of('timeline')->lines(), false))));
     }
 
     #[Test]

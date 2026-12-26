@@ -37,6 +37,12 @@ function sortBy({ sort: key, direction }) {
     question.narrow({ sort: `${isUsual ? '' : '-'}${column.sort}`, page: null });
 }
 
+/** Back from beyond the last page is to the last one. */
+function goTo(page) {
+    const there = Math.min(page, props.block.pages);
+    question.narrow({ page: there === 1 ? null : there });
+}
+
 const columns = computed(() => props.block.columns.map((column, at) => ({
     key: column.key, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
     nowrap: ['day', 'moment'].includes(column.type), sortable: question !== null && column.sort !== null, primary: at === 0,
@@ -57,7 +63,7 @@ const nameOf = (cells) => {
 
 <template>
   <div class="rows">
-    <DataTable :columns="columns" :rows="rows" row-key=" key" framed :row-to="(row) => row[' link']" :sort="sorted.key" :direction="sorted.direction" :totals="totals" :totals-label="t('enterprise.ground.sum')" @sort="sortBy">
+    <DataTable :columns="columns" :rows="rows" row-key=" key" framed :row-to="(row) => row[' link']" :sort="sorted.key" :direction="sorted.direction" :totals="totals" :totals-label="t('enterprise.ground.sum')" :empty-text="t('enterprise.ground.pastTheEnd')" @sort="sortBy">
       <template v-for="(column, at) in columns" :key="column.key" #[`cell-${column.key}`]="{ row, value, isTotal }">
         <ToneMark v-if="at === 0 && row[' tone']" :tone="row[' tone']" class="rows__tone" />
         <ViewFigure v-if="column.type === 'figure' && value" :metric="value" />
@@ -69,7 +75,7 @@ const nameOf = (cells) => {
       </template>
     </DataTable>
     <WhyMissing :figures="figures" />
-    <TablePager v-if="question && (block.pages > 1 || block.page > 1)" :meta="meta" @page="question.narrow({ page: $event === 1 ? null : $event })" @per-page="question.narrow({ size: $event, page: null })" />
+    <TablePager v-if="question && (block.pages > 1 || block.page > 1)" :meta="meta" @page="goTo" @per-page="question.narrow({ size: $event, page: null })" />
     <p v-else-if="block.pages > 1" class="rows__none">{{ t('enterprise.ground.firstOnly') }}</p>
   </div>
 </template>

@@ -62,6 +62,11 @@ final readonly class Pages
      */
     public function next(Call $asked, Reply $reply, mixed $at, int $rows, int $soFar): mixed
     {
+        // Named and not told, the size of the whole is not known, and a part of it would pass for all of it.
+        if (isset($this->told['of']) && $reply->body !== [] && $this->toldNumber($reply) === null) {
+            throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape');
+        }
+
         $next = match ($this->told['kind']) {
             'number' => $this->goesOn($reply, $rows, $soFar, (int) $at - (int) ($this->told['from'] ?? 1) + 1) ? (int) $at + 1 : null,
             'offset' => $this->goesOn($reply, $rows, $soFar, intdiv((int) $at, max(1, $this->size)) + 1) ? (int) $at + $rows : null,
@@ -96,11 +101,17 @@ final readonly class Pages
     private function goesOn(Reply $reply, int $rows, int $soFar, int $pages): bool
     {
         $of = $this->toldNumber($reply);
+        $isOfPages = ($this->told['of_is'] ?? 'rows') === 'pages';
+
+        // An empty page is the end of a list that does not say how long it is. One that has more pages has not ended.
+        if ($rows === 0 && $isOfPages && $of !== null && $pages < $of) {
+            throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit');
+        }
 
         return match (true) {
             $rows === 0 => false,
             $of === null => $rows >= $this->size,
-            ($this->told['of_is'] ?? 'rows') === 'pages' => $pages < $of,
+            $isOfPages => $pages < $of,
             default => $soFar < $of,
         };
     }
@@ -108,13 +119,24 @@ final readonly class Pages
     private function cursor(Reply $reply): string|int|null
     {
         $next = $this->told($reply, 'next');
-        $more = isset($this->told['more']) ? $this->told($reply, 'more') : true;
+        $next = $next === '' ? null : $next;
 
-        if (in_array($more, [false, 0, '0', 'false', null], true) || $next === null || $next === '') {
-            return null;
+        if (isset($this->told['more']) && $reply->body !== []) {
+            $isMore = match ($this->told($reply, 'more')) {
+                true, 1, '1', 'true' => true, false, 0, '0', 'false' => false, default => null
+            };
+
+            // Whether there is more is told, and where there is, also from where.
+            if ($isMore === null || ($isMore && $next === null)) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape');
+            }
+
+            if (! $isMore) {
+                return null;
+            }
         }
 
-        return is_string($next) || is_int($next) ? $next : throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape');
+        return $next === null || is_string($next) || is_int($next) ? $next : throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape');
     }
 
     /**

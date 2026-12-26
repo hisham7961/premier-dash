@@ -15,7 +15,7 @@ final readonly class Covered
     /** Nobody chose this dataset of the source, or the manifest does not have it. */
     public const NOT_READ = 'not_read';
 
-    /** It is on, and nothing was read whole yet. */
+    /** It is on, and nothing was read whole yet. Where a reading was tried and did not come to its end, `why` says so. */
     public const NEVER = 'never';
 
     public const WHOLE = 'whole';

@@ -41,6 +41,7 @@ final readonly class Its
         return match (true) {
             $account->origin === ConnectAccount::FILE => 'brought_by_hand',
             $source->state !== ConnectSource::GIVEN => 'source_of_no_company',
+            $source->held_back_at !== null => 'source_held_back',
             default => $this->switch->whyNot((int) $source->legal_entity_id) ?? $this->switch->whyNot((int) $source->held_by)
                 ?? ($this->stops->holds($account, (int) $source->legal_entity_id) ? 'stopped' : null)
                 ?? ($account->state === ConnectAccount::ACTIVE ? null : 'state_'.$account->state),

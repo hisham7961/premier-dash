@@ -183,6 +183,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
      * @var array<string, array{kinds: list<string>, why: string}>
      */
     private const LIFT_ALLOWED = [
+        'Domain/Connect/Life/AccountDesk.php::sourcesOf' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'An account of one company can hold a source that was given to another. Pointed at another shop, '
+                .'none of them may be read on before it was seen there, whoever they belong to. The one company that '
+                .'holds the account is named and so is the account, no fact is reached, and the person is told a number.',
+        ],
         'Domain/Legal/Closing/BookClock.php::zoneOf' => [
             'kinds' => ['given_its_subject'],
             'why' => 'Which day it is where a set of books is kept is the same for every reader, and a month '
@@ -283,6 +289,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'kinds' => ['enumerates'],
             'why' => 'The clock has to learn for which companies a file lies here that nobody took in. It reads their '
                 .'ids and hands each one to `Imports::sweep()`, which is held to that company and is where a file goes.',
+        ],
+        'Console/Commands/MatchThings.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to learn which companies the connectivity center is on for, and has no reader '
+                .'to be scoped by. It reads their ids and puts one job in line for each kind of thing of each, and the '
+                .'job is held to its one company.',
         ],
         'Console/Commands/ClearFabric.php::handle' => [
             'kinds' => ['enumerates'],

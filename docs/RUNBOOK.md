@@ -728,6 +728,8 @@ came to its end makes an account healthy, so "healthy" is never just "it answere
 | The right has ended | Whoever may connect accounts gives it again. The reading then goes on by itself where it was |
 | Halted | Somebody stopped it, or the center is off for the company. It goes on by itself when that is over. One that a person halted by hand waits for a person |
 | Late, or the last reading incomplete | Nothing at first. It is tried again by itself, and missing days are read again by themselves, three times for each |
+| Never read | Something that was chosen did not come yet. If it stays so it turns late by itself |
+| More is missing than is believed | The list of the source was much shorter than what stands here. Look at the source; if it really is gone, compare the days again and confirm it |
 | Several accounts late at the same minute | The lane. `php artisan horizon:supervisors` lists `connect`, `php artisan premier:connect-due` says how much it puts into the line |
 
 **Stopping everything at once.** Whoever administers the center stops one provider or all reading for every

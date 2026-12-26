@@ -37,6 +37,17 @@ final class WhatAManifestMaySayTest extends TestCase
             'a get that deletes' => ['datasets.orders.ask.path', ['datasets.orders.ask.path' => '/orders/delete'], 'path_changes'],
             'a get told to be another method' => ['datasets.orders.ask.path', ['datasets.orders.ask.query._method' => 'DELETE'], 'path_changes'],
             'a header that makes it another method' => ['datasets.orders.ask.headers.X-HTTP-Method-Override', ['datasets.orders.ask.headers' => ['X-HTTP-Method-Override' => 'PATCH']], 'header_unfit'],
+            'a body that makes it another method' => ['datasets.orders.ask.body', array_replace_recursive($post('/orders/search'), ['datasets.orders.ask' => ['body_as' => 'form', 'body' => ['_method' => 'DELETE']]]), 'path_changes'],
+            'a body that says what to do' => ['datasets.orders.ask.body', array_replace_recursive($post('/api/get'), ['datasets.orders.ask' => ['body' => ['action' => 'deleteOrder']]]), 'path_changes'],
+            'a body that says it further down' => ['datasets.orders.ask.body', array_replace_recursive($post('/api/get'), ['datasets.orders.ask' => ['body' => ['steps' => [['Method' => 'PUT']]]]]), 'path_changes'],
+            'an act that begins like a reading' => ['datasets.orders.ask.body', array_replace_recursive($post('/api/get'), ['datasets.orders.ask' => ['body' => ['cmd' => 'list.delete']]]), 'path_changes'],
+            'a mutation where nothing says graph' => ['datasets.orders.ask.body', array_replace_recursive($post('/api/query'), ['datasets.orders.ask' => ['body' => ['query' => "# reads\nmutation { orderDelete(id: 1) { id } }"]]]), 'path_changes'],
+            'a mutation behind a query where nothing says graph' => ['datasets.orders.ask.body', array_replace_recursive($post('/api/query'), ['datasets.orders.ask' => ['body' => ['all' => [['text' => 'query A { shop { id } } mutation B { x { id } }']]]]]), 'path_changes'],
+            'a table that is emptied' => ['datasets.orders.ask.body', array_replace_recursive($post('/api/query'), ['datasets.orders.ask' => ['body' => ['query' => '/* all */ DELETE FROM orders']]]), 'path_changes'],
+            'a mutation in an address' => ['datasets.orders.ask.path', ['datasets.orders.ask.query.query' => 'mutation { x { id } }'], 'path_changes'],
+            'a right put where the method stands' => ['auth.name', ['auth.name' => 'X-HTTP-Method-Override'], 'missing'],
+            'nothing said of what a right must not reach' => ['auth.refuses', ['auth.refuses' => null], 'missing'],
+            'a right that writes by another spelling' => ['auth.reads', ['auth.reads' => ['OrdersWrite']], 'right_could_write'],
             'a header with a right in it' => ['datasets.orders.ask.headers.Authorization', ['datasets.orders.ask.headers' => ['Authorization' => 'Bearer x']], 'header_unfit'],
             'a mutation' => ['datasets.orders.ask.body.query', $graph('mutation { orderDelete(id: 1) { id } }'), 'graph_changes'],
             'a mutation behind a query' => ['datasets.orders.ask.body.query', $graph("query A { shop { id } }\nmutation B { orderDelete(id: 1) { id } }"), 'graph_changes'],
@@ -105,6 +116,52 @@ final class WhatAManifestMaySayTest extends TestCase
         }
     }
 
+    /** @return array<string, array{0: string, 1: array<string, mixed>, 2: string}> */
+    public static function exchanges(): array
+    {
+        return [
+            'at an order' => ['path', ['path' => '/v9/orders/7/refund'], 'post_not_known_to_read'],
+            'at a graph' => ['path', ['path' => '/graphql', 'body_as' => 'json', 'body' => ['query' => 'mutation { orderCancel(id: 7) { id } }']], 'post_not_known_to_read'],
+            'at an address that deletes' => ['path', ['path' => '/v9/campaigns/delete'], 'post_not_known_to_read'],
+            'at a word for a right behind an act' => ['path', ['path' => '/v9/orders/cancel/token'], 'path_changes'],
+            'at a word that only stands behind a right' => ['path', ['path' => '/v9/orders/create'], 'post_not_known_to_read'],
+            'with a path that climbs' => ['path', ['path' => '/v9/../token'], 'post_not_known_to_read'],
+            'with an amount' => ['body.amount', ['body' => ['amount' => '100']], 'not_of_an_exchange'],
+            'with something of many parts' => ['body.scope', ['body' => ['scope' => ['a' => 'b']]], 'not_of_an_exchange'],
+            'with another method in its query' => ['query._method', ['query' => ['_method' => 'DELETE']], 'not_of_an_exchange'],
+            'with a header that makes it another method' => ['headers.X-HTTP-Method-Override', ['headers' => ['X-HTTP-Method-Override' => 'DELETE']], 'header_unfit'],
+            'with the header of another host' => ['headers.Host', ['headers' => ['Host' => 'elsewhere.example']], 'header_unfit'],
+        ];
+    }
+
+    /** An exchange goes out by POST before every other question, so it is held to a place that hands out rights and to what belongs there. */
+    #[Test]
+    #[DataProvider('exchanges')]
+    public function a_right_is_exchanged_only_where_rights_are_handed_out_and_with_nothing_else(string $at, array $changes, string $why): void
+    {
+        foreach (['auth.ask', 'auth.consent.ask'] as $ask) {
+            $told = require base_path('tests/Fixtures/connect/_shape/shape_ads.php');
+            data_set($told, $ask, $changes + data_get($told, $ask));
+            self::assertContains(['at' => "{$ask}.{$at}", 'why' => $why], ManifestCheck::problems($told));
+        }
+    }
+
+    #[Test]
+    public function what_providers_call_the_place_of_a_right_is_known(): void
+    {
+        foreach (['/token', '/oauth/access_token', '/oauth2/v2.0/token', '/api/v2/token/refresh', '/auth/token/create', '/rest/v2/refreshToken', '/oauth/v2/accessToken', '/oauth2/v1/tokens/bearer'] as $path) {
+            $told = require base_path('tests/Fixtures/connect/_shape/shape_ads.php');
+            data_set($told, 'auth.ask.path', $path);
+            self::assertSame([], ManifestCheck::problems($told), $path);
+        }
+
+        // What reads may be named like an act, or tell of one.
+        $told = require base_path('tests/Fixtures/connect/_shape/shape_shop.php');
+        data_set($told, 'datasets.orders.ask', ['method' => 'POST', 'path' => '/api/query', 'reading' => 'It reads: https://docs.example/', 'size' => 2,
+            'body' => ['since' => '{since}', 'action' => 'getOrders', 'query' => 'SELECT id, subscription, update_time FROM orders', 'fields' => ['mutation_count'], 'filter' => ['operation' => 'GREATER_THAN']]]);
+        self::assertSame([], ManifestCheck::problems($told));
+    }
+
     /** Every fault has its words in both languages. */
     #[Test]
     public function each_fault_has_its_words(): void
@@ -112,7 +169,7 @@ final class WhatAManifestMaySayTest extends TestCase
         $source = (string) file_get_contents(app_path('Domain/Connect/Manifest/ManifestCheck.php')).(string) file_get_contents(app_path('Domain/Connect/Manifest/FieldTold.php'));
         preg_match_all("/(?:->no\([^;]*?, |return |\? null : )'([a-z_]+)'/", $source, $met);
 
-        foreach (array_unique([...$met[1], ...array_column(self::faults(), 2)]) as $why) {
+        foreach (array_unique([...$met[1], ...array_column(self::faults(), 2), ...array_column(self::exchanges(), 2)]) as $why) {
             foreach (['en', 'ar'] as $language) {
                 self::assertNotSame("enterprise_wire.fault.{$why}", trans("enterprise_wire.fault.{$why}", [], $language), "{$why} in {$language}");
             }

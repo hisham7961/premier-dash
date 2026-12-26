@@ -25,7 +25,7 @@ final readonly class Cells
 
     private const NO = ['no', 'n', 'false', '0', 'لا', 'خطا'];
 
-    /** @param  Closure(string): string  $person  what is kept of a person */
+    /** @param  Closure(string): ?string  $person  what is kept of a person, or nothing where nobody was named */
     public function __construct(private ?string $days, private ?string $amounts, private string $zone, private Closure $person) {}
 
     /** @return array{0: mixed, 1: ?string} the value, null for nothing, and a currency that stood beside an amount */

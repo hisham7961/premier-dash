@@ -17,11 +17,11 @@ const AT = `/enterprise/views/${VIEW.data.view.key}`;
 const catalogue = app('dashboard-catalogue');
 catalogue.data = (Array.isArray(catalogue.data) ? catalogue.data : catalogue.data.widgets).concat({ key: 'enterprise_view', shape: 'panel', label: 'Part of a page', label_ar: 'جزء من صفحة', description: 'A part', description_ar: 'جزء', permitted: true, size: { w: 2, h: 2 } });
 
-async function open(panel = {}, center = enterpriseCenter(), more = {}) {
+async function open(panel = {}, center = enterpriseCenter(), more = {}, view = VIEW) {
     const page = await openPage('/dashboards', {
         invented: /^\/enterprise\/views/, ...more,
         answers: {
-            '/analytics/metrics': { data: [] }, '/dashboards': app('dashboards'), '/dashboards/catalogue': catalogue, '/dashboards/1': app('dashboard-show'), '/enterprise/center': center, [AT]: VIEW,
+            '/analytics/metrics': { data: [] }, '/dashboards': app('dashboards'), '/dashboards/catalogue': catalogue, '/dashboards/1': app('dashboard-show'), '/enterprise/center': center, [AT]: view,
             '/enterprise/views': { data: { views: [VIEW.data.view], companies: [], left_out: [] } },
             '/dashboards/1/render': { ...drawn, data: { ...drawn.data, widgets: [{ ...PANEL, ...panel }] } },
         },
@@ -62,6 +62,19 @@ test('nothing chosen, a part that is gone and a center that is off each say so',
     const [off, asked] = await say({}, enterpriseCenter({ on: false }));
     assert.match(off, /not on for the companies/);
     assert.equal(asked, 0);
+});
+
+test('a part that is closed to its reader or failed just now is told as that, and nobody is sent to change the dashboard', async () => {
+    const without = (more) => { const answer = structuredClone(VIEW); answer.data = { ...answer.data, blocks: [{ ...BLOCK, key: 'another' }], withheld: [], gaps: [], ...more }; return answer; };
+    const say = async (more) => { const page = await open({}, enterpriseCenter(), {}, without(more)); const text = page.read(); page.close(); return text; };
+    const named = { key: 'x', text: 'Sales', text_ar: 'المبيعات', block: BLOCK.key };
+
+    const closed = await say({ withheld: [named] });
+    assert.match(closed, /This part needs further access/);
+    const failed = await say({ state: 'partial', gaps: [named] });
+    assert.match(failed, /could not be worked out just now[\s\S]*Try again/);
+    for (const text of [closed, failed]) assert.doesNotMatch(text, /no longer has this part/);
+    assert.match(await say({ withheld: [{ ...named, block: 'a_third' }] }), /no longer has this part/);
 });
 
 test('whoever builds the dashboard chooses among the pages open to them and the parts that can stand on one', async () => {

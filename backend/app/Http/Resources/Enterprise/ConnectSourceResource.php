@@ -40,6 +40,10 @@ final class ConnectSourceResource extends JsonResource
             'company' => $isGiven && $this->legalEntity !== null ? ['id' => $this->legalEntity->id, 'name' => $this->legalEntity->displayName('en'), 'name_ar' => $this->legalEntity->displayName('ar')] : null,
             'account' => $this->account === null ? null : ['id' => $this->account->id, 'name' => $this->account->name, 'provider' => $this->account->provider],
             'seen_at' => $this->seen_at,
+            // Nothing is read from it for now, and what a person can do about it.
+            'held_back_at' => $this->held_back_at,
+            'held_back_why' => $this->held_back_why === null ? null : __("enterprise_wire.held_back.{$this->held_back_why}", [], 'en'),
+            'held_back_why_ar' => $this->held_back_why === null ? null : __("enterprise_wire.held_back.{$this->held_back_why}", [], 'ar'),
             'given_at' => $this->given_at,
             'may' => $may && $this->state !== ConnectSource::ENDED ? ($isGiven ? ['give', 'take_back'] : ['give']) : [],
         ];

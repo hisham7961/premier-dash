@@ -99,7 +99,7 @@ final class Seen
             $this->goesOn($found->line, $told->body);
         }
 
-        $this->page[$dataset->key][$told->key] = $told->body;
+        $this->page[$dataset->key][$told->key] = [...$told->body, ...array_map(static fn (): null => null, array_diff_key($told->emptied, $dataset->children))];
         count($this->page[$dataset->key]) >= self::PAGE && $this->ask($dataset->key);
     }
 

@@ -13,6 +13,7 @@ use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\ShippedManifests;
 use App\Domain\Connect\Way\Gate;
+use App\Domain\Connect\Way\Pace;
 use App\Domain\Support\Breaker;
 use App\Models\ConnectAccount;
 use App\Models\ConnectHost;
@@ -373,13 +374,64 @@ final class TheOneWayOutTest extends TestCase
         self::assertStringNotContainsString('sealed', (string) json_encode(ConnectSecret::query()->withoutLegalEntityScope()->first()));
     }
 
+    /** Some providers repeat the right they were asked with, in the place where the word of an error stands. */
+    #[Test]
+    public function a_word_of_an_error_goes_on_only_where_the_manifest_has_it(): void
+    {
+        $secret = 'shp_4f1c9b7ae2d05c';
+        ConnectSecret::query()->withoutLegalEntityScope()->where('connect_account_id', $this->account->id)->sole()->update(['sealed' => $secret]);
+        $lines = [];
+        Log::listen(static function ($line) use (&$lines): void {
+            $lines[] = json_encode($line->context);
+        });
+
+        foreach ([$secret => 'other', strtoupper($secret) => 'other', '4f1c9b7a' => 'other', 'TOKEN_REVOKED' => 'token_revoked'] as $code => $detail) {
+            foreach ([200, 400] as $status) {
+                $this->provider($this->shop, ['orders' => [Http::response(['errors' => ['code' => $code]], $status)]]);
+                $this->assertRefused($detail === 'token_revoked' ? Refused::AUTHORITY_ENDED : ($status === 200 ? Refused::ERROR_INSIDE : Refused::BAD_QUESTION), $status === 400 && $detail === 'other' ? null : $detail, fn (): Reply => $this->ask($this->orders()));
+            }
+        }
+
+        self::assertStringNotContainsStringIgnoringCase('4f1c9b7a', implode('', $lines));
+    }
+
+    /** Twenty workers that come back when they were told to ask as often as one would, and a day counts what was asked. */
+    #[Test]
+    public function a_turn_nobody_waits_for_is_not_taken(): void
+    {
+        $pace = app(Pace::class);
+        $due = array_fill(0, 20, 0);
+        $asked = 0;
+
+        for ($second = 0; $second < 120; $second++) {
+            foreach ($due as $worker => $at) {
+                try {
+                    if ($at <= $second) {
+                        $pace->take(77, ['every_ms' => 1_000, 'a_day' => 1_000]);
+                        $asked++;
+                    }
+                } catch (Refused $refused) {
+                    self::assertSame('too_many_at_once', $refused->detail);
+                    $due[$worker] = $second + (int) $refused->againAfter;
+                }
+            }
+
+            $this->travel(1)->seconds();
+        }
+
+        // One each second, and those who still wait for the next five.
+        self::assertGreaterThanOrEqual(120, $asked);
+        self::assertLessThanOrEqual(126, $asked);
+        self::assertSame($asked, (int) Cache::get('connect:day:77:2026-12-23'));
+    }
+
     /** An error inside a success says by its own word what it is. */
     #[Test]
     public function an_error_inside_a_success_is_an_error(): void
     {
-        foreach (['token_revoked' => Refused::AUTHORITY_ENDED, 'limit_of_plan' => Refused::ERROR_INSIDE] as $code => $why) {
+        foreach (['token_revoked' => [Refused::AUTHORITY_ENDED, 'token_revoked'], 'limit_of_plan' => [Refused::ERROR_INSIDE, 'other']] as $code => [$why, $said]) {
             $this->provider($this->shop, ['orders' => [Http::response(['errors' => ['code' => $code], 'orders' => []])]]);
-            $this->assertRefused($why, $code, fn (): Reply => $this->ask($this->orders()));
+            $this->assertRefused($why, $said, fn (): Reply => $this->ask($this->orders()));
         }
 
         // Their word for it counts under another number as well, and an empty list of errors is none.

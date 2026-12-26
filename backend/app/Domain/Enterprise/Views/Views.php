@@ -13,6 +13,8 @@ use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Enterprise\Views\Asked\FilterChoices;
 use App\Domain\Enterprise\Views\Asked\NoSuchChoice;
 use App\Domain\Enterprise\Views\Asked\Question;
+use App\Domain\Enterprise\Views\Blocks\Block;
+use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Kept\AsKept;
 use App\Domain\Enterprise\Views\Kept\Harmed;
 use App\Domain\Enterprise\Views\Kept\WhatItRestsOn;
@@ -154,6 +156,13 @@ final class Views
     {
         $view = $this->get($key);
         $answer = $this->of($ask, $key);
+        $last = self::lastPageOf($answer);
+
+        if ($ask->page > $last) {
+            // There are fewer rows than when the page was sent or kept. What is told is the last page there is, by its number.
+            $ask = $ask->onPage($last);
+            $answer = $this->of($ask, $key);
+        }
 
         return $this->over($ask->reader, $ask->companies, fn (): Told => new Told($view->definition(), [
             'companies' => LegalEntity::query()->whereKey($ask->companies)->orderBy('id')->get()
@@ -166,6 +175,12 @@ final class Views
             'tax_basis' => $ask->withTax ? Question::GROSS : Question::NET,
             'only' => $ask->only, 'page' => $ask->page, 'size' => $ask->size, 'sort' => $ask->sort,
         ], $this->choices->all($view, $ask->reader, $ask->companies, $ask->only), $answer));
+    }
+
+    /** The most of its tables have. A page without rows has one. */
+    private static function lastPageOf(Answer $answer): int
+    {
+        return max([1, ...array_map(static fn (Block $one): int => $one instanceof Table ? $one->pages : 1, $answer->blocks)]);
     }
 
     private function workOut(View $view, Ask $ask): Answer

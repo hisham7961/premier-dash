@@ -7,6 +7,7 @@ namespace App\Domain\Connect\Runs;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Contracts\Taking;
 use App\Jobs\Enterprise\ReadASource;
@@ -15,6 +16,7 @@ use App\Models\ConnectRun;
 use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,6 +29,9 @@ final readonly class RunDesk
 {
     /** Halted by a person: only a person lets it go on. */
     public const BY_A_PERSON = 'by_a_person';
+
+    /** What broke a reading off and has nothing to do with the place it was at. */
+    private const MAY_PASS = [Refused::TOO_FAST, Refused::THEIR_FAULT, 'the_worker_stopped', 'turned_off', 'replaced'];
 
     public function __construct(private LegalEntityContext $entities, private Its $its, private AuditLogger $audit, private Ending $ending) {}
 
@@ -69,7 +74,7 @@ final readonly class RunDesk
 
                 if ($live !== null) {
                     $isSame = $live->mode === $mode && $live->from_day?->toDateString() === $days?->from->toDateString() && $live->to_day?->toDateString() === $days?->to->toDateString()
-                        && ($keys === null) === ! isset($live->cursor['keys']);
+                        && ($keys === null) === ! isset($live->cursor['keys']) && $this->takesUp($live, $now, $keys, $isBelieved, $by);
 
                     if ($live->state !== ConnectRun::STOPPED) {
                         return $isSame || $by === null ? $live : throw new RunRefused('another_one_reads');
@@ -103,10 +108,90 @@ final readonly class RunDesk
                 return $run;
             });
 
-            ReadASource::next($run);
+            // One that stands in the line already keeps its turn in it.
+            if ($run->wasRecentlyCreated || $run->wasChanged('state')) {
+                ReadASource::next($run);
+            }
 
             return $run;
         });
+    }
+
+    /**
+     * What is asked for beyond the reading that is live already, put to it while nobody carries it: further rows, or that
+     * somebody looked and believes what is missing. Where it is locked and its stream too.
+     *
+     * @param  ?non-empty-list<string>  $keys
+     * @return bool whether everything that is asked for comes of it
+     */
+    private function takesUp(ConnectRun $live, ConnectStream $stream, ?array $keys, bool $isBelieved, ?User $by): bool
+    {
+        $more = $keys === null ? [] : array_values(array_diff($keys, array_map(strval(...), (array) $live->cursor['keys'])));
+        $isMoreBelieved = $isBelieved && $by !== null && ! $live->is_believed;
+
+        if ($more === [] && ! $isMoreBelieved) {
+            return true;
+        }
+
+        // While it is carried its place is about to be written by whoever carries it.
+        if ($live->state === ConnectRun::RUNNING || $live->read_at !== null) {
+            return false;
+        }
+
+        $live->update($more === [] ? ['is_believed' => true] : ['cursor' => ['keys' => [...$live->cursor['keys'], ...$more]]]);
+        $this->audit->log('enterprise.runs.asked', $live, context: self::facts($live, $stream->dataset) + ['is_believed' => $live->is_believed], actor: $by);
+
+        return true;
+    }
+
+    /**
+     * The clock goes on where a reading broke off, with the question that one had and from the page it broke off at. Null
+     * where the next one has to begin anew: the question or the reader is another now, the place is too old, or what broke
+     * it off would do so again.
+     */
+    public function goOnWhereItBroke(ConnectStream $stream, string $lane): ?ConnectRun
+    {
+        return $this->entities->runOnly((int) $stream->legal_entity_id, function () use ($stream, $lane): ?ConnectRun {
+            $source = ConnectSource::query()->findOrFail($stream->connect_source_id);
+            $account = $this->its->account($source);
+            $reads = $this->its->reads($account, $stream->dataset);
+
+            $run = DB::transaction(function () use ($stream, $lane, $source, $account, $reads): ?ConnectRun {
+                $now = ConnectStream::query()->lockForUpdate()->findOrFail($stream->id);
+                $of = static fn (): Builder => ConnectRun::query()->where('connect_stream_id', $now->id)->where('lane', $lane);
+                $last = $of()->whereIn('mode', $lane === ConnectRun::NEWS ? [Taking::INCREMENTAL] : [Taking::FULL, Taking::BACKFILL])->latest('id')->first();
+
+                if ($last === null || ! $now->is_on || ! self::hasItsPlace($last, $now, $reads, $source, $account) || $of()->whereIn('state', ConnectRun::LIVE)->exists()) {
+                    return null;
+                }
+
+                $place = $last->cursor;
+
+                // A report that was ordered so long ago is ordered anew, for the same days.
+                if (isset($place['at']['report'])) {
+                    $place = array_diff_key($place, ['at' => 0, 'pages' => 0, 'rows' => 0, 'before' => 0]);
+                }
+
+                return ConnectRun::query()->create($last->only(['legal_entity_id', 'connect_source_id', 'connect_stream_id', 'connect_account_id', 'lane', 'mode', 'since_at', 'cursor_before', 'began_at'])
+                    + ['from_day' => $last->from_day?->toDateString(), 'to_day' => $last->to_day?->toDateString(), 'cursor' => $place, 'goes_on_from' => (int) $last->id, 'due_at' => now()]);
+            });
+            $run === null || ReadASource::next($run);
+
+            return $run;
+        });
+    }
+
+    private static function hasItsPlace(ConnectRun $run, ConnectStream $stream, Reads $reads, ConnectSource $source, ConnectAccount $account): bool
+    {
+        $mayPass = in_array($run->why, self::MAY_PASS, true) || Refused::mayBeAStumble((string) $run->why, $run->detail);
+        $begins = $run->from_day?->toDateString() ?? $run->since_at?->setTimezone(Rhythm::zone($reads, $source))->toDateString();
+
+        return $run->state === ConnectRun::PARTIAL && $mayPass && $run->read_at === null && ($run->cursor ?? []) !== []
+            && $run->ended_at?->greaterThan(now()->subHours((int) config('premier.connect.wait_hours'))) === true
+            && $run->manifest_version === $account->manifest_version && ! Gone::isAsked($run, $reads)
+            && ($run->lane === ConnectRun::NEWS
+                ? $run->from_day === null && $run->since_at?->getTimestamp() === $stream->mark_at?->getTimestamp() && $run->cursor_before == $stream->cursor
+                : $stream->from_day === null || $begins === null || $begins >= $stream->from_day->toDateString());
     }
 
     /** Halt one reading where it is. The page that is on its way is not taken in, and it is asked for again when it goes on. */
@@ -153,16 +238,38 @@ final readonly class RunDesk
 
                 return $now;
             });
-            ReadASource::next($now);
+            ! $now->wasChanged('state') || ReadASource::next($now);
 
             return $now;
         });
     }
 
-    /** A halted one takes its place in the line again, where it was. For the clock too, once nothing stands in its way. */
-    public function again(ConnectRun $run): ConnectRun
+    /** The clock lets one go on once nothing stands in its way. One that a person halted in the meantime it leaves alone. */
+    public function letGoOn(ConnectRun $run): bool
     {
-        $run->update(['state' => ConnectRun::QUEUED, 'why' => null, 'detail' => null, 'stopped_by' => null, 'due_at' => now(), 'tries' => 0]);
+        return DB::transaction(function () use ($run): bool {
+            $now = ConnectRun::query()->lockForUpdate()->findOrFail($run->id);
+
+            if (! self::waitsForTheClock($now)) {
+                return false;
+            }
+
+            ReadASource::next($this->again($now));
+
+            return true;
+        });
+    }
+
+    public static function waitsForTheClock(ConnectRun $run): bool
+    {
+        return $run->state === ConnectRun::STOPPED && $run->why !== self::BY_A_PERSON;
+    }
+
+    /** A halted one takes its place in the line again, where it was. Of a run that is locked. */
+    private function again(ConnectRun $run): ConnectRun
+    {
+        // While it was halted nobody was asked, so nobody was silent.
+        $run->update(['state' => ConnectRun::QUEUED, 'why' => null, 'detail' => null, 'stopped_by' => null, 'due_at' => now(), 'beat_at' => $run->beat_at === null ? null : now(), 'tries' => 0]);
 
         return $run;
     }

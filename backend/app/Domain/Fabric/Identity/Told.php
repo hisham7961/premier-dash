@@ -137,9 +137,9 @@ final readonly class Told
             ->select(['id', 'odoo_connection_id', 'odoo_id', 'email', 'phone', 'mobile'])->chunkById(self::PARTNERS_AT_ONCE, function ($partners) use ($company): void {
                 $rows = $partners->map(function (object $one) use ($company): array {
                     $phone = $one->mobile ?? $one->phone;
-                    $phone = $phone !== null && strlen((string) preg_replace('/\D+/', '', (string) $phone)) >= 7 ? $this->persons->digest($company, 'phone', (string) $phone) : null;
+                    $phone = $phone === null ? null : $this->persons->digest($company, 'phone', (string) $phone);
 
-                    return ['origin' => 'odoo:'.$one->odoo_connection_id, 'key' => (string) $one->odoo_id, 'code' => str_contains((string) $one->email, '@') ? $this->persons->digest($company, 'email', (string) $one->email) : null, 'other_code' => $phone, 'is_new' => false];
+                    return ['origin' => 'odoo:'.$one->odoo_connection_id, 'key' => (string) $one->odoo_id, 'code' => $one->email === null ? null : $this->persons->digest($company, 'email', (string) $one->email), 'other_code' => $phone, 'is_new' => false];
                 })->filter(static fn (array $one): bool => $one['code'] !== null || $one['other_code'] !== null)->values()->all();
                 DB::table(self::TABLE)->insert($rows);
             });

@@ -20,6 +20,10 @@ const longest = computed(() => longestOf(props.block.bars.map(({ value }) => val
 const bars = computed(() => props.block.bars.map((bar) => ({
     ...bar, name: said(bar.title), length: lengthOf(bar.value, longest.value), isBelow: placeOf(bar.value) < 0,
 })));
+/** Why one is missing is said of both measures, the second one with its name. */
+const figures = computed(() => bars.value.flatMap(({ name, value, beside }) => [
+    { label: name, metric: value }, ...(props.block.second && beside ? [{ label: `${name}, ${said(props.block.second)}`, metric: beside }] : []),
+]));
 </script>
 
 <template>
@@ -34,12 +38,12 @@ const bars = computed(() => props.block.bars.map((bar) => ({
       </li>
     </ol>
     <p v-if="block.rest" class="bars__rest">{{ isolateFigures(said(block.rest)) }}</p>
-    <WhyMissing :figures="bars.map(({ name, value }) => ({ label: name, metric: value }))" />
+    <WhyMissing :figures="figures" />
   </div>
 </template>
 
 <style scoped>
-.bars { display: grid; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.bars { container-type: inline-size; display: grid; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .bars__all { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .bars__head { display: flex; justify-content: flex-end; gap: 16px; margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--text-muted); }
 .bars__second { min-width: 5.5rem; text-align: end; }
@@ -54,7 +58,11 @@ const bars = computed(() => props.block.bars.map((bar) => ({
 .bar__fill { display: block; height: 100%; background: var(--brand-500); border-start-end-radius: 3px; border-end-end-radius: 3px; }
 .bar__fill--below { background: repeating-linear-gradient(135deg, var(--danger-text) 0 3px, transparent 3px 6px); }
 .bars__rest { margin: 0; font-size: 0.8125rem; line-height: 1.7; color: var(--text-muted); }
-@media (max-width: 480px) {
+@container (max-width: 14rem) {
+    .bar { grid-template-columns: minmax(0, 1fr); }
+    .bar__value { text-align: start; }
+}
+@container (max-width: 26rem) {
     .bar:has(.bar__beside) { grid-template-columns: minmax(0, 1fr) auto; }
     .bar:has(.bar__beside) .bar__name { grid-column: 1 / -1; }
     .bar:has(.bar__beside) .bar__value { text-align: start; }

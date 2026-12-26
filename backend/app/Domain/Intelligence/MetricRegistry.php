@@ -17,6 +17,7 @@ use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Intelligence\Metrics\MetricsOfAnArea;
+use App\Domain\Intelligence\Told\ToldHere;
 use App\Models\AccountingEntryLine;
 use App\Models\InvoiceItem;
 use App\Models\SalesOrderItem;
@@ -142,9 +143,29 @@ final class MetricRegistry
         // holding stock valuation but not profit would be offered inventory turnover and told 403
         // when they asked for it, which is exactly what this method exists to prevent.
         return array_filter(
-            self::all(),
+            self::offered(),
             static fn (MetricDefinition $m): bool => self::readableBy($user, [$m->id]) !== [],
         );
+    }
+
+    /**
+     * Those somebody can answer where one looks now: without a connected source to ask, the figures of the books.
+     *
+     * @return array<string, MetricDefinition>
+     */
+    public static function offered(): array
+    {
+        return ToldHere::anything() ? self::all() : self::ofTheBooks();
+    }
+
+    /**
+     * The figures read from the books in Odoo, whatever else is connected.
+     *
+     * @return array<string, MetricDefinition>
+     */
+    public static function ofTheBooks(): array
+    {
+        return array_filter(self::all(), static fn (MetricDefinition $one): bool => ! FactSource::isTold($one->source));
     }
 
     /**

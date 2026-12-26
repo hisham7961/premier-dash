@@ -45,10 +45,10 @@ final class Payment360 implements View
             ->where('c.legal_entity_id', $ask->companies[0])->where('c.id', (int) $id)->first(['c.*', 's.name as source_name', 'a.answered_at', 'a.state as account_state', 'a.failing_since']);
 
         if ($charge === null) {
-            return Building::for($ask)->add(self::say('choose.payment'), static fn (): Table => self::some($ask))->answer(self::coverage($ask, 'charges', null, ['payment_account']));
+            return Building::for($ask)->block('payments', self::say('choose.payment'), static fn (): Table => self::some($ask))->answer(self::coverage($ask, 'charges', null, ['payment_account']));
         }
 
-        $payout = $charge->payout_key === null ? null : DB::table('fabric_payouts')->where('connect_source_id', $charge->connect_source_id)->where('key', $charge->payout_key)->whereNull('gone_at')->first();
+        $payout = $charge->payout_key === null ? null : DB::table('fabric_payouts')->where('legal_entity_id', $charge->legal_entity_id)->where('connect_source_id', $charge->connect_source_id)->where('key', $charge->payout_key)->whereNull('gone_at')->first();
 
         return Building::for($ask)
             ->add(self::say('blocks.amounts'), static fn (): Figures => new Figures('amounts', self::say('blocks.amounts'), array_map(
@@ -56,7 +56,7 @@ final class Payment360 implements View
             )))
             ->add(self::say('blocks.stands'), static fn (): Sentences => self::stands($charge, $payout))
             ->add(self::say('blocks.back'), static fn (): Table => self::back($charge))
-            ->add(self::say('blocks.of_order'), static fn (): Table => self::order($ask, $charge), P::ENTERPRISE_VIEW_COMMERCE)
+            ->block('order', self::say('blocks.of_order'), static fn (): Table => self::order($ask, $charge), P::ENTERPRISE_VIEW_COMMERCE)
             ->answer(self::coverage($ask, 'charges', [$charge], []), array_values(array_filter([
                 $charge->fee === null ? self::say('missing.fee') : null, $charge->order_key === null && $charge->order_number === null ? self::say('missing.names_no_order') : null,
             ])), self::say('payment_360.method', ['source' => (string) $charge->source_name]));
@@ -110,9 +110,9 @@ final class Payment360 implements View
     private static function back(stdClass $charge): Table
     {
         $rows = DB::select(<<<'SQL'
-            select 'refund' as what, r.id, r.amount, r.currency, r.state, r.reason, r.made_at as at from fabric_refunds r where r.connect_source_id = ? and r.charge_key = ? and r.gone_at is null
-            union all select 'dispute', d.id, d.amount, d.currency, d.state, d.reason, d.opened_at from fabric_disputes d where d.connect_source_id = ? and d.charge_key = ? and d.gone_at is null order by at, id
-            SQL, [$charge->connect_source_id, $charge->key, $charge->connect_source_id, $charge->key]);
+            select 'refund' as what, r.id, r.amount, r.currency, r.state, r.reason, r.made_at as at from fabric_refunds r where r.legal_entity_id = ? and r.connect_source_id = ? and r.charge_key = ? and r.gone_at is null
+            union all select 'dispute', d.id, d.amount, d.currency, d.state, d.reason, d.opened_at from fabric_disputes d where d.legal_entity_id = ? and d.connect_source_id = ? and d.charge_key = ? and d.gone_at is null order by at, id
+            SQL, [$charge->legal_entity_id, $charge->connect_source_id, $charge->key, $charge->legal_entity_id, $charge->connect_source_id, $charge->key]);
 
         return new Table('back', self::say('blocks.back'), [
             new Column('what', self::say('columns.what'), Column::WORDS, true), new Column('state', self::say('fields.state')), new Column('amount', self::say('fields.amount'), Column::FIGURE), new Column('reason', self::say('columns.reason')), new Column('at', self::say('columns.since'), Column::MOMENT),

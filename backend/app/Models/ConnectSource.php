@@ -30,6 +30,17 @@ class ConnectSource extends Model
 
     public const STATES = [self::FOUND, self::GIVEN, self::ENDED];
 
+    /** Why nothing is read from it for now, though it stands with a company: the account was changed and it was not seen since, */
+    public const NOT_SEEN_AGAIN = 'not_seen_again';
+
+    /** the account was looked into and it was not there, */
+    public const NOT_THERE = 'not_there';
+
+    /** or its amounts are in another currency than those that were read. */
+    public const IN_ANOTHER_CURRENCY = 'in_another_currency';
+
+    public const HELD_BACK = [self::NOT_SEEN_AGAIN, self::NOT_THERE, self::IN_ANOTHER_CURRENCY];
+
     protected $guarded = ['id'];
 
     protected $attributes = ['state' => self::FOUND, 'zone' => 'UTC'];
@@ -38,7 +49,7 @@ class ConnectSource extends Model
     {
         return [
             'held_by' => 'integer', 'is_tax_inside' => 'boolean',
-            'seen_at' => 'immutable_datetime', 'given_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime',
+            'seen_at' => 'immutable_datetime', 'given_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime', 'held_back_at' => 'immutable_datetime',
         ];
     }
 
@@ -54,11 +65,15 @@ class ConnectSource extends Model
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
     }
 
-    /** What a fact is written with. A source that no company was named for brings nothing in. */
+    /** What a fact is written with. A source that no company was named for brings nothing in, and neither does one nobody is sure of. */
     public function asScope(string $provider): SourceScope
     {
         if ($this->state !== self::GIVEN) {
             throw new LogicException("Source {$this->id} belongs to no company now, so nothing is taken in from it.");
+        }
+
+        if ($this->held_back_at !== null) {
+            throw new LogicException("Source {$this->id} is held back, so nothing is taken in from it.");
         }
 
         return new SourceScope((int) $this->legal_entity_id, (int) $this->id, (int) $this->connect_account_id, $provider, $this->currency, $this->zone, $this->is_tax_inside);

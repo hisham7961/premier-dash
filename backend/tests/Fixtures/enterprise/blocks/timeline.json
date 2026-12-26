@@ -160,6 +160,22 @@
                         "link": null
                     },
                     {
+                        "at": "2026-12-20",
+                        "title": {
+                            "key": "enterprise_example.paper",
+                            "text": "The bank sent a paper",
+                            "text_ar": "أرسل البنك ورقة"
+                        },
+                        "says": {
+                            "key": "enterprise_example.paper_says",
+                            "text": "Only its day is known.",
+                            "text_ar": "لا يُعرف إلا يومها."
+                        },
+                        "tone": null,
+                        "source": null,
+                        "link": null
+                    },
+                    {
                         "at": "2026-12-19T11:15:00+00:00",
                         "title": {
                             "key": "enterprise_example.rate_changed",

@@ -68,6 +68,12 @@ final class ToldSources
         return self::all()[$id] ?? null;
     }
 
+    /** What came back of a payment or an order that was only a test is no money either, although nothing in it says so. */
+    private static function notOfATest(string $field, string $of): string
+    {
+        return "not exists (select 1 from fabric_{$of} as tried where tried.connect_source_id = f.connect_source_id and tried.key = f.{$field} and tried.is_test)";
+    }
+
     /** @return array<string, ToldSource> */
     private static function build(): array
     {
@@ -88,6 +94,7 @@ final class ToldSources
                 self::STORE_RETURNS, 'returns', 'order_state',
                 'Returns, refunds, cancellations and exchanges as the stores tell them, measured on the day each was made.',
                 'المرتجعات والمبالغ المعادة والإلغاءات والاستبدالات كما تذكرها المتاجر، مقيسة على يوم كل منها.',
+                where: [self::notOfATest('order_key', 'orders')],
             ),
             new ToldSource(
                 self::CHARGES, 'charges', 'capture',
@@ -99,11 +106,13 @@ final class ToldSources
                 self::CHARGE_REFUNDS, 'refunds', 'capture',
                 'Refunds of payments as whoever paid them back tells them, measured on the day of the refund.',
                 'المبالغ المعادة من المدفوعات كما يذكرها من أعادها، مقيسة على يوم الإعادة.',
+                where: [self::notOfATest('charge_key', 'charges'), self::notOfATest('order_key', 'orders')],
             ),
             new ToldSource(
                 self::DISPUTES, 'disputes', 'capture',
                 'Payments a customer disputed with their bank, measured on the day the dispute was opened.',
                 'المدفوعات التي اعترض عليها العملاء لدى بنوكهم، مقيسة على يوم فتح الاعتراض.',
+                where: [self::notOfATest('charge_key', 'charges'), self::notOfATest('order_key', 'orders')],
             ),
             new ToldSource(
                 self::PAYOUTS, 'payouts', 'settlement',

@@ -22,6 +22,8 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,9 +34,6 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class AccountDesk
 {
-    /** Ended by a person. Whoever wants it again begins a new one. */
-    private const OVER = [ConnectAccount::DISCONNECTED, ConnectAccount::RETIRED];
-
     public function __construct(
         private AuditLogger $audit,
         private LegalEntityContext $entities,
@@ -71,7 +70,8 @@ final readonly class AccountDesk
 
     /**
      * Its name and what was typed. A right was given for the place it was typed for: with another shop or another
-     * server it is over, or it would be shown to whoever stands there.
+     * server it is over, or it would be shown to whoever stands there. And what was found at the one place is not
+     * known to stand at the other, so nothing of it is read before it was seen there.
      *
      * @param  array<array-key, mixed>|null  $settings  all of them, null where they stay
      */
@@ -81,6 +81,7 @@ final readonly class AccountDesk
         $settings === null || $this->held(WhatWasTyped::unfit($manifest, $settings));
 
         return $this->move($account, $seen, function (ConnectAccount $now) use ($manifest, $name, $settings, $by): void {
+            $now->isOver() && throw NotSo::because('account_is_over');
             $before = $now->state;
             $was = (array) $now->settings;
             $now->name = $name ?? $now->name;
@@ -94,6 +95,7 @@ final readonly class AccountDesk
 
             $now->settings = $settings;
             $ended = $this->endSecrets($now, 'settings_changed', $by);
+            $this->holdBack($now);
             $isWhole = WhatWasTyped::missing($manifest, $settings) === [];
             $this->into($now, $isWhole ? ConnectAccount::VALIDATED : ConnectAccount::DRAFT, null, $by);
             [$now->failing_since, $now->failing_why, $now->answered_at] = [null, null, null];
@@ -137,7 +139,7 @@ final readonly class AccountDesk
     public function consentPage(ConnectAccount $account, User $by): string
     {
         $manifest = $this->manifestOf($account);
-        $this->held(in_array($account->state, self::OVER, true) ? ['account_is_over'] : WhatWasTyped::missing($manifest, (array) $account->settings));
+        $this->held($account->isOver() ? ['account_is_over'] : WhatWasTyped::missing($manifest, (array) $account->settings));
 
         try {
             return $this->entities->runOnly((int) $account->legal_entity_id, fn (): string => $this->consent->begin($account, $manifest, $by));
@@ -176,7 +178,7 @@ final readonly class AccountDesk
                 return;
             }
 
-            if (! in_array($now->state, [ConnectAccount::DRAFT, ...self::OVER], true)) {
+            if (! in_array($now->state, [ConnectAccount::DRAFT, ...ConnectAccount::OVER], true)) {
                 $this->into($now, ConnectAccount::NEEDS_AUTHORITY, 'taken_back', $by);
             }
 
@@ -189,15 +191,20 @@ final readonly class AccountDesk
      * What stands in the account, asked now. First how far the right reaches, where the provider tells: one that could
      * write there stops the account until somebody narrows it, though nothing here could use it.
      *
+     * What was found belongs to the settings and the right it was asked with. Changed while the provider answered, it
+     * says nothing any more.
+     *
      * @return array{account: ConnectAccount, name: ?string, reach: array{told: list<string>|null, missing: list<string>, too_wide: list<string>}, found: int, elsewhere: int}
      */
     public function findSources(ConnectAccount $account, User $by): array
     {
         $manifest = $this->manifestOf($account);
-        in_array($account->state, self::OVER, true) && throw NotSo::because('account_is_over');
+        $asked = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): ?ConnectAccount => ConnectAccount::query()->find($account->id)) ?? throw NotSo::because('account_gone');
+        $asked->isOver() && throw NotSo::because('account_is_over');
+        $account = $asked;
 
         try {
-            $told = $this->look->rights($account);
+            $told = $this->withoutARight($account, $this->look->rights($account));
             $tooWide = Rights::tooWide($manifest, $told);
             $name = $tooWide === [] ? $this->look->name($account) : null;
             $sources = $tooWide === [] ? $this->look->sources($account) : [];
@@ -207,7 +214,7 @@ final readonly class AccountDesk
 
         $reach = ['told' => $told, 'missing' => Rights::missing($manifest, $told), 'too_wide' => $tooWide];
         $elsewhere = 0;
-        $now = $this->move($account, null, function (ConnectAccount $now) use ($told, $tooWide, $sources, $by, &$elsewhere): void {
+        $now = $this->move($account, $asked->lock_version, function (ConnectAccount $now) use ($told, $tooWide, $sources, $by, &$elsewhere): void {
             $before = $now->state;
             $told === null || ConnectSecret::query()->where('connect_account_id', $now->id)->whereNull('ended_at')->update(['scopes' => json_encode($told)]);
 
@@ -219,12 +226,25 @@ final readonly class AccountDesk
                 return;
             }
 
-            $elsewhere = $this->seen($now, $sources);
+            $elsewhere = $this->seen($now, $sources, $by);
             $this->written($now, 'sources_looked_for', $before, $by, ['found' => count($sources)]);
             $this->audit->log('enterprise.account.looked_into', $now, context: ['found' => count($sources)], actor: $by);
         });
 
         return ['account' => $now, 'name' => $name, 'reach' => $reach, 'found' => count($sources), 'elsewhere' => $elsewhere];
+    }
+
+    /**
+     * What a provider tells of a right is shown and written down. Should one repeat the right itself, that is left out.
+     *
+     * @param  list<string>|null  $told
+     * @return list<string>|null
+     */
+    private function withoutARight(ConnectAccount $account, ?array $told): ?array
+    {
+        $held = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): array => ConnectSecret::query()->where('connect_account_id', $account->id)->whereNull('ended_at')->pluck('sealed')->filter()->all());
+
+        return $told === null ? null : array_values(array_filter($told, static fn (string $one): bool => ! array_any($held, static fn (string $secret): bool => stripos($one, $secret) !== false)));
     }
 
     /** A provider said that the right has ended. Whoever runs the account calls it; only a person gives a new one. */
@@ -259,6 +279,10 @@ final readonly class AccountDesk
 
             $change($now);
 
+            if (in_array($now->getOriginal('state'), ConnectAccount::OVER, true) && ! $now->isOver()) {
+                throw NotSo::because('account_is_over');
+            }
+
             if ($now->isDirty()) {
                 $now->isDirty('lock_version') || $now->lock_version++;
                 $now->save();
@@ -276,9 +300,12 @@ final readonly class AccountDesk
     private function kept(ConnectAccount $account, Manifest $manifest, array $given, ?array $short, ?array $scopes, ?CarbonImmutable $endsAt, ?int $seen, User $by): ConnectAccount
     {
         $now = $this->move($account, $seen, function (ConnectAccount $now) use ($manifest, $given, $short, $scopes, $endsAt, $by): void {
-            in_array($now->state, self::OVER, true) && throw NotSo::because('account_is_over');
+            $now->isOver() && throw NotSo::because('account_is_over');
             $this->held(WhatWasTyped::missing($manifest, (array) $now->settings));
             $before = $now->state;
+            // Another right can be that of another account at the same provider. The same one, given again, is not.
+            $was = ConnectSecret::query()->where('connect_account_id', $now->id)->whereNull('ended_at')->pluck('sealed', 'key');
+            array_any($given, static fn (string $value, string $key): bool => $was->get($key) !== $value) && $this->holdBack($now);
             // A short right was got with the old one, so it goes with it.
             $this->endSecrets($now, 'replaced', $by, [...array_keys($given), ConnectSecret::SHORT]);
 
@@ -331,38 +358,70 @@ final readonly class AccountDesk
     }
 
     /**
-     * What was found is written down and given to nobody. What a person gave to a company keeps its zone, because days
-     * were counted by it.
+     * What was found is written down and given to nobody, and what was held back is let go where it was seen again. What
+     * a person gave to a company keeps its zone, its currency and whether tax is inside, because facts were read by them.
      *
      * @param  list<FoundSource>  $found
      * @return int how many of them already stand with other companies
      */
-    private function seen(ConnectAccount $account, array $found): int
+    private function seen(ConnectAccount $account, array $found, User $by): int
     {
-        $mine = ConnectSource::query()->where('connect_account_id', $account->id)->where('state', '<>', ConnectSource::ENDED)->lockForUpdate()->get()->keyBy('key');
+        $mine = $this->sourcesOf($account, static fn (Builder $all): Collection => $all->lockForUpdate()->get())->keyBy('key');
         $elsewhere = 0;
 
         foreach ($found as $one) {
-            $told = array_filter(['name' => mb_substr($one->name, 0, 160), 'currency' => $one->currency, 'is_tax_inside' => $one->isTaxInside], static fn (mixed $value): bool => $value !== null);
+            $told = array_filter(['currency' => $one->currency, 'is_tax_inside' => $one->isTaxInside], static fn (mixed $value): bool => $value !== null);
             $row = $mine->pull($one->key);
 
-            if ($row !== null) {
-                $row->update([...$told, ...($row->state === ConnectSource::FOUND && $one->zone !== null ? ['zone' => $one->zone] : []), 'seen_at' => now()]);
+            if ($row === null) {
+                // One that was given to somebody in this very moment is passed over by the database itself.
+                $elsewhere += 1 - ConnectSource::query()->insertOrIgnore([
+                    'legal_entity_id' => $account->legal_entity_id, 'held_by' => $account->legal_entity_id, 'connect_account_id' => $account->id, 'kind' => $one->kind, 'key' => $one->key,
+                    'name' => mb_substr($one->name, 0, 160), 'currency' => $one->currency, 'zone' => $one->zone ?? 'UTC', 'is_tax_inside' => $one->isTaxInside, 'state' => ConnectSource::FOUND, 'seen_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+                ]);
 
                 continue;
             }
 
-            // One that stands with a company out of sight is passed over by the database itself.
-            $elsewhere += 1 - ConnectSource::query()->insertOrIgnore([
-                'legal_entity_id' => $account->legal_entity_id, 'held_by' => $account->legal_entity_id, 'connect_account_id' => $account->id, 'kind' => $one->kind, 'key' => $one->key,
-                'name' => $told['name'], 'currency' => $one->currency, 'zone' => $one->zone ?? 'UTC', 'is_tax_inside' => $one->isTaxInside, 'state' => ConnectSource::FOUND, 'seen_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            $elsewhere += (int) $row->legal_entity_id === (int) $account->legal_entity_id ? 0 : 1;
+            $isGiven = $row->state === ConnectSource::GIVEN;
+            $other = $isGiven ? array_filter($told, static fn (mixed $value, string $field): bool => $row->{$field} !== null && $row->{$field} !== $value, ARRAY_FILTER_USE_BOTH) : [];
+            $other === [] || $this->written($account, 'source_says_otherwise', $account->state, $by, ['source' => $row->id, 'told' => $other, 'kept' => $row->only(array_keys($other))]);
+            // Its amounts are in the other one from now on. Read on, they would be told in the one that was.
+            $isInAnother = isset($other['currency']);
+            $row->update([
+                'name' => mb_substr($one->name, 0, 160), ...array_diff_key($told, $other), ...(! $isGiven && $one->zone !== null ? ['zone' => $one->zone] : []), 'seen_at' => now(),
+                'held_back_at' => $isInAnother ? ($row->held_back_at ?? now()) : null, 'held_back_why' => $isInAnother ? ConnectSource::IN_ANOTHER_CURRENCY : null,
             ]);
         }
 
-        // Offered once and never given to anybody, and no longer there. One that was given stays until a person ends it.
-        $mine->where('state', ConnectSource::FOUND)->each(static fn (ConnectSource $row): bool => $row->update(['state' => ConnectSource::ENDED, 'ended_at' => now(), 'ended_why' => 'not_there']));
+        // Offered once and never given to anybody, and no longer there. One that was given stays until a person ends it, and is not read.
+        $mine->each(static fn (ConnectSource $row): bool => $row->update($row->state === ConnectSource::FOUND
+            ? ['state' => ConnectSource::ENDED, 'ended_at' => now(), 'ended_why' => 'not_there']
+            : ['held_back_at' => $row->held_back_at ?? now(), 'held_back_why' => ConnectSource::NOT_THERE]));
 
         return $elsewhere;
+    }
+
+    /** With other settings or another right it is not known that a source is still the one a person gave to a company. */
+    private function holdBack(ConnectAccount $account): void
+    {
+        $this->sourcesOf($account, static fn (Builder $all): int => $all->update(['held_back_at' => now(), 'held_back_why' => ConnectSource::NOT_SEEN_AGAIN]));
+    }
+
+    /**
+     * What stands in the account now, also what was given to another company: whose account it is decides here.
+     *
+     * @template T
+     *
+     * @param  Closure(Builder<ConnectSource>): T  $does
+     * @return T
+     */
+    private function sourcesOf(ConnectAccount $account, Closure $does): mixed
+    {
+        $legalEntityId = (int) $account->legal_entity_id;
+
+        return $this->entities->runUnscoped(static fn (): mixed => $does(ConnectSource::query()->where('held_by', $legalEntityId)->where('connect_account_id', $account->id)->where('state', '<>', ConnectSource::ENDED)));
     }
 
     private function into(ConnectAccount $account, string $state, ?string $why, ?User $by): void

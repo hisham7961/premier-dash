@@ -70,7 +70,7 @@ final class Shaper
                 $values = $this->values($this->dataset, $this->shape->columns, $cells, '');
                 [$key, $otherwise] = $this->keyOf($values, $cells);
 
-                yield Found::row($this->dataset->key, $line, new Row($key, $this->madeAt, $values), $otherwise);
+                yield Found::row($this->dataset->key, $line, new Row($key, $this->madeAt, $values + self::empties($this->shape->columns, $cells)), $otherwise);
             } catch (Unreadable $why) {
                 yield Found::unread($this->dataset->key, $line, $why->why, $why->field);
             }
@@ -92,7 +92,7 @@ final class Shaper
 
             try {
                 $key = $this->numberOf($cells);
-                $whole[$key] ??= ['line' => $line, 'values' => [], 'children' => [], 'broken' => null];
+                $whole[$key] ??= ['line' => $line, 'values' => [], 'empty' => [], 'children' => [], 'broken' => null];
                 self::isWhole($cells);
                 $values = $this->values($this->dataset, array_filter($this->shape->columns, static fn (array $told): bool => ! isset($told['sum'])), $cells, '', mayMiss: true);
 
@@ -105,6 +105,7 @@ final class Shaper
                     $whole[$key]['values'][$field] = $value;
                 }
 
+                $whole[$key]['empty'] += self::empties($this->shape->columns, $cells);
                 $this->above = $whole[$key]['values']['currency'] ?? $this->shape->currency ?? $this->currency;
 
                 foreach ($this->shape->children as $at => $child) {
@@ -143,7 +144,7 @@ final class Shaper
                     $values[$field] ?? throw new Unreadable('nothing_there', $field);
                 }
 
-                yield Found::row($this->dataset->key, $one['line'], new Row((string) $key, null, $values, $one['children']));
+                yield Found::row($this->dataset->key, $one['line'], new Row((string) $key, null, $values + $one['empty'], $one['children']));
             } catch (Unreadable $why) {
                 yield Found::unread($this->dataset->key, $one['line'], $why->why, $why->field);
             }
@@ -172,7 +173,23 @@ final class Shaper
         $values = $this->values($dataset, $child['columns'], $cells, $child['dataset'].'.');
         $names = array_filter(array_intersect_key($values, array_flip(['kind', 'for_key', 'sku', 'product_key', 'action'])), static fn (mixed $one): bool => $one !== null);
 
-        return [...$values, 'key' => mb_substr($names === [] ? (string) $at : implode(':', $names), 0, 180)];
+        return [...self::empties($child['columns'], $cells), ...$values, 'key' => mb_substr($names === [] ? (string) $at : implode(':', $names), 0, 180)];
+    }
+
+    /**
+     * Fields that have a column here with nothing in it. The file says that they are not known, which is more than having
+     * no column for them.
+     *
+     * @param  array<string, array<string, mixed>>  $columns
+     * @param  array<string, string>  $cells
+     * @return array<string, null>
+     */
+    private static function empties(array $columns, array $cells): array
+    {
+        return array_fill_keys(array_keys(array_filter($columns, static fn (array $told): bool => array_any(
+            [...(array) ($told['from'] ?? []), ...array_filter([$told['in'] ?? null, $told['out'] ?? null])],
+            static fn (string $heading): bool => array_key_exists($heading, $cells),
+        ))), null);
     }
 
     /**

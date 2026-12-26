@@ -19,7 +19,7 @@ const props = defineProps({
 });
 const { t, tn, locale } = useI18n();
 
-const STATES = { ready: 'positive', partial: 'warning', stale: 'warning', empty: 'neutral', unavailable: 'neutral' };
+const STATES = { ready: 'positive', partial: 'warning', stale: 'warning', empty: 'neutral', withheld: 'neutral', unavailable: 'neutral' };
 const n = (count) => ({ n: formatNumber(count, { locale: locale.value }) });
 /** One that never told anything is not something this rests on. */
 const there = computed(() => props.told.coverage.filter(({ state }) => state !== 'unavailable').length);

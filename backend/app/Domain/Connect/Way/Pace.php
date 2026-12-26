@@ -32,20 +32,16 @@ final class Pace
             throw new Refused(Refused::TOO_FAST, 'waits_for_the_provider', againAfter: intdiv($until - $now, 1_000) + 1);
         }
 
-        $aDay = $limits['a_day'] ?? null;
-
-        if ($aDay !== null) {
-            $day = self::day($account);
-            Cache::add($day, 0, 172_800);
-
-            if ((int) Cache::increment($day) > (int) $aDay) {
-                throw new Refused(Refused::TOO_FAST, 'day_used_up', againAfter: (int) now('UTC')->diffInSeconds(now('UTC')->endOfDay(), true) + 1);
-            }
-        }
-
         try {
             $at = Cache::lock("connect:turn:{$account}", 5)->block(3, function () use ($account, $limits, $now, $until): int {
                 $at = max($now, $until, (int) Cache::get("connect:next:{$account}", 0));
+
+                // A turn that nobody waits for is not taken, or those who come back would push it further and further away.
+                if ($at - $now > self::MOST_WAIT_MS) {
+                    throw new Refused(Refused::TOO_FAST, 'too_many_at_once', againAfter: intdiv($at - $now, 1_000) + 1);
+                }
+
+                self::countTheDay($account, $limits['a_day'] ?? null);
                 Cache::put("connect:next:{$account}", $at + (int) ($limits['every_ms'] ?? 0), 120);
 
                 return $at;
@@ -54,13 +50,26 @@ final class Pace
             throw new Refused(Refused::TOO_FAST, 'too_many_at_once', againAfter: 10);
         }
 
-        if ($at - $now > self::MOST_WAIT_MS) {
-            throw new Refused(Refused::TOO_FAST, 'too_many_at_once', againAfter: intdiv($at - $now, 1_000) + 1);
-        }
-
         if ($at > $now) {
             Sleep::usleep(($at - $now) * 1_000);
         }
+    }
+
+    /** One more of what a day allows, counted only where the question goes out. Under the lock of the turn. */
+    private static function countTheDay(int $account, ?int $aDay): void
+    {
+        if ($aDay === null) {
+            return;
+        }
+
+        $day = self::day($account);
+        $asked = (int) Cache::get($day, 0);
+
+        if ($asked >= $aDay) {
+            throw new Refused(Refused::TOO_FAST, 'day_used_up', againAfter: (int) now('UTC')->diffInSeconds(now('UTC')->endOfDay(), true) + 1);
+        }
+
+        Cache::put($day, $asked + 1, 172_800);
     }
 
     /** How many questions of an account with a limit by the day were asked today. */

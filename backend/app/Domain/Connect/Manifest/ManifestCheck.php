@@ -45,7 +45,32 @@ final class ManifestCheck
     /** A path or a word of a query that says it changes something, whatever the method is. */
     private const CHANGES = '~(?:^|[/_.:=-])(?:create|update|delete|remove|cancel|void|send|pay|transfer|approve|activate|deactivate|archive|publish|upload|insert|import|mutate|write|destroy|set|add|edit)(?:$|[/_.:-])~i';
 
-    private const WIDE_RIGHT = '~(?:^|[^a-z])(?:write|manage|manager|admin|full_access|delete|edit|update|modify|publish|\*)(?:$|[^a-z])~i';
+    private const WIDE_RIGHT = '~(?:^|[^a-z])(?:write|readwrite|manage|manager|admin|full_access|create|insert|delete|edit|update|modify|publish|\*)(?:$|[^a-z])~i';
+
+    /** The last word of the path where a right is exchanged, as letters alone; or one of `AFTER_A_TOKEN` behind one. */
+    private const TOKEN_WORDS = ['token', 'tokens', 'accesstoken', 'accesstokens', 'refreshtoken', 'oauth'];
+
+    private const AFTER_A_TOKEN = ['get', 'create', 'refresh', 'grant', 'exchange', 'bearer'];
+
+    /**
+     * A path at which a right is exchanged though its last word does not say so, by connector: the path and why.
+     *
+     * @var array<string, array<string, string>>
+     */
+    public const EXCHANGES = [];
+
+    /** What may stand in an exchange, as letters alone: who asks, with which right, for which. */
+    private const EXCHANGED = [
+        'granttype', 'responsetype', 'scope', 'scopes', 'resource', 'audience', 'code', 'authcode', 'codeverifier', 'redirecturi', 'assertion', 'clientassertion', 'clientassertiontype',
+        'clientid', 'clientsecret', 'clientkey', 'appid', 'appkey', 'appsecret', 'apikey', 'apisecret', 'key', 'secret', 'token', 'accesstoken', 'refreshtoken', 'fbexchangetoken',
+        'username', 'password', 'account', 'accountid', 'merchantid', 'tenant', 'tenantid',
+    ];
+
+    /** Names under which a question says what is to be done. */
+    private const SAYS_WHAT_TO_DO = ['_method', 'method', 'action', '_action', 'cmd', 'command', 'do'];
+
+    /** Text that changes something in a language of questions, at its beginning or behind another part of it. */
+    private const TEXT_CHANGES = '~(?:^|[};])\s*(?:(?:mutation|subscription)\b[^{}]*\{|insert\s+into\s|delete\s+from\s|update\s+\S+\s+set\s|merge\s+into\s|(?:drop|alter|truncate|create)\s+(?:table|view|index|database|schema)\s)~i';
 
     /** What a question may not say of itself. */
     private const NOT_A_HEADER = ['authorization', 'cookie', 'host', 'content-length', 'content-type', 'transfer-encoding', 'connection', 'upgrade', 'x-http-method-override', 'x-http-method', 'x-method-override', 'x-forwarded-for', 'x-forwarded-host', 'x-original-url', 'x-rewrite-url'];
@@ -306,8 +331,12 @@ final class ManifestCheck
             $this->no('auth.secrets', 'missing');
         }
 
-        if (in_array($kind, ['header', 'query'], true) && (! is_string($told['name'] ?? null) || preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/D', $told['name']) !== 1 || in_array(strtolower($told['name']), ['host', 'cookie', 'content-length'], true))) {
+        if (in_array($kind, ['header', 'query'], true) && (! is_string($told['name'] ?? null) || preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/D', $told['name']) !== 1 || self::leadsAstray($told['name']))) {
             $this->no('auth.name', 'missing');
+        }
+
+        if (isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
+            $this->no('auth.as.name', 'header_unfit');
         }
 
         if ($kind === 'signed' && ! Known::signs($told['by'] ?? null)) {
@@ -329,7 +358,7 @@ final class ManifestCheck
         $this->rights($told);
 
         if (in_array($kind, ['refresh', 'client'], true)) {
-            $this->exchange('auth.ask', $told['ask'] ?? null, $settings, $hosts, [...$secrets], ['assertion']);
+            $this->exchange('auth.ask', $told['ask'] ?? null, $settings, $hosts, [...$secrets], ['assertion'], $key);
 
             if (! is_string($told['gives']['token'] ?? null)) {
                 $this->no('auth.gives.token', 'missing');
@@ -368,7 +397,7 @@ final class ManifestCheck
                 $this->no('auth.consent.client', 'missing');
             }
 
-            $this->exchange('auth.consent.ask', $consent['ask'] ?? null, $settings, $hosts, $secrets, ['code', 'back', 'verifier']);
+            $this->exchange('auth.consent.ask', $consent['ask'] ?? null, $settings, $hosts, $secrets, ['code', 'back', 'verifier'], $key);
 
             if (! is_array($consent['gives'] ?? null) || $consent['gives'] === [] || array_diff(array_keys($consent['gives']), [...$secrets, 'token', 'lasts', 'scopes']) !== []) {
                 $this->no('auth.consent.gives', 'missing');
@@ -394,7 +423,7 @@ final class ManifestCheck
     {
         if (! is_array($told['reads'] ?? null)) {
             $this->no('auth.reads', 'missing');
-        } elseif (! isset($told['wide']) && array_any($told['reads'], static fn (mixed $right): bool => ! is_string($right) || preg_match(self::WIDE_RIGHT, $right) === 1)) {
+        } elseif (! isset($told['wide']) && array_any($told['reads'], static fn (mixed $right): bool => ! is_string($right) || self::isWide($right))) {
             $this->no('auth.reads', 'right_could_write');
         }
 
@@ -402,18 +431,41 @@ final class ManifestCheck
             $this->words('auth.wide', $told['wide']);
         }
 
+        // Where it can be known how far a right reaches, somebody has thought of what it must not reach.
+        $refuses = $told['refuses'] ?? null;
+
+        if ($refuses !== null || isset($told['granted']) || isset($told['gives']['scopes']) || isset($told['consent']['gives']['scopes'])) {
+            if (! is_array($refuses) || $refuses === [] || array_any($refuses, static fn (mixed $one): bool => ! is_string($one) || trim($one) === '')) {
+                $this->no('auth.refuses', 'missing');
+            }
+        }
+
         $this->words('auth.how', $told['how'] ?? null);
     }
 
+    /** Whether a right put under this name would say something else than whose question it is. */
+    private static function leadsAstray(string $name): bool
+    {
+        return in_array(strtolower($name), array_diff([...self::NOT_A_HEADER, ...self::SAYS_WHAT_TO_DO], ['authorization']), true);
+    }
+
+    /** Whether a right by this name could change something. How it is written says nothing: `OrdersWrite` is `orders.write`. */
+    public static function isWide(string $right): bool
+    {
+        return preg_match(self::WIDE_RIGHT, (string) preg_replace('/(?<=[a-z])(?=[A-Z])/', '_', $right)) === 1;
+    }
+
     /**
-     * The exchange of a lasting right for a short one: the only question that carries a secret in its body.
+     * The exchange of a lasting right for a short one, or of the word a consent page gave for a lasting one: the only
+     * question that carries a secret in its body. It is asked by POST and before every other, so it is held to a path
+     * that hands out rights and to what such a question is made of, and has no text of its own.
      *
      * @param  array<string, array<string, mixed>>  $settings
      * @param  list<string>  $hosts
      * @param  list<string>  $secrets
      * @param  list<string>  $words
      */
-    private function exchange(string $at, mixed $ask, array $settings, array $hosts, array $secrets, array $words): void
+    private function exchange(string $at, mixed $ask, array $settings, array $hosts, array $secrets, array $words, string $key): void
     {
         if (! is_array($ask) || ! is_string($ask['path'] ?? null) || ! str_starts_with($ask['path'], '/') || str_contains($ask['path'], '?')) {
             $this->no($at, 'missing');
@@ -426,12 +478,31 @@ final class ManifestCheck
         $this->among("{$at}.method", $ask['method'] ?? 'POST', ['POST', 'GET']);
         $this->among("{$at}.body_as", $ask['body_as'] ?? 'form', ['form', 'json']);
         $this->blanks("{$at}.path", $ask['path'], $settings, []);
+        $letters = static fn (string $one): string => (string) preg_replace('/[^a-z0-9]/', '', strtolower($one));
+        $steps = explode('/', trim($ask['path'], '/'));
+        $last = $letters(array_pop($steps));
+        $isKnown = in_array($last, self::TOKEN_WORDS, true);
+
+        if (! $isKnown && in_array($last, self::AFTER_A_TOKEN, true) && in_array($letters($steps === [] ? '' : array_last($steps)), self::TOKEN_WORDS, true)) {
+            [$isKnown] = [true, array_pop($steps)];
+        }
+
+        if ((! $isKnown && ! isset(self::EXCHANGES[$key][$ask['path']])) || preg_match('~(?:^|/)\.{1,2}(?:/|$)|[\s#\\\\]~', $ask['path']) === 1) {
+            $this->no("{$at}.path", 'post_not_known_to_read');
+        }
+
+        if (preg_match(self::CHANGES, '/'.implode('/', $steps).'/') === 1) {
+            $this->no("{$at}.path", 'path_changes');
+        }
 
         foreach (['body', 'query'] as $part) {
             foreach ((array) ($ask[$part] ?? []) as $name => $value) {
+                in_array($letters((string) $name), self::EXCHANGED, true) && is_scalar($value) && ! self::saysItChanges([$name => $value]) || $this->no("{$at}.{$part}.{$name}", 'not_of_an_exchange');
                 $this->blanks("{$at}.{$part}.{$name}", $value, $settings, $words, $secrets);
             }
         }
+
+        $this->headers($at, $ask['headers'] ?? [], $settings);
 
         if (isset($ask['basic']) && (! is_array($ask['basic']) || array_diff($ask['basic'], $secrets) !== [] || count($ask['basic']) !== 2)) {
             $this->no("{$at}.basic", 'missing');
@@ -692,8 +763,13 @@ final class ManifestCheck
             $this->no("{$at}.body", 'body_with_get');
         }
 
-        if (preg_match(self::CHANGES, $path) === 1 || array_any((array) ($ask['query'] ?? []), static fn (mixed $value, int|string $name): bool => in_array(strtolower((string) $name), ['_method', 'method', 'action', 'cmd', 'do'], true) && is_string($value) && preg_match('/^(?:get|list|read|search|query)/i', $value) !== 1)) {
+        if (preg_match(self::CHANGES, $path) === 1 || self::saysItChanges($ask['query'] ?? [])) {
             $this->no("{$at}.path", 'path_changes');
+        }
+
+        // What a graph is told is judged by its whole text below.
+        if (self::saysItChanges($isGraph ? array_diff_key((array) ($ask['body'] ?? []), ['query' => 1]) : $ask['body'] ?? [])) {
+            $this->no("{$at}.body", 'path_changes');
         }
 
         if ($isGraph) {
@@ -714,14 +790,7 @@ final class ManifestCheck
             }
         }
 
-        foreach ((array) ($ask['headers'] ?? []) as $name => $value) {
-            if (! is_string($name) || preg_match('/^[A-Za-z][A-Za-z0-9-]{0,63}$/D', $name) !== 1 || in_array(strtolower($name), self::NOT_A_HEADER, true) || ! is_string($value) || preg_match('/^[\x20-\x7e]{0,200}$/D', $value) !== 1) {
-                $this->no("{$at}.headers.{$name}", 'header_unfit');
-            }
-
-            $this->blanks("{$at}.headers.{$name}", $value, $settings, []);
-        }
-
+        $this->headers($at, $ask['headers'] ?? [], $settings);
         $this->among("{$at}.answer", $ask['answer'] ?? 'json', self::ANSWERS);
         $this->among("{$at}.body_as", $ask['body_as'] ?? 'json', ['json', 'form']);
 
@@ -749,6 +818,45 @@ final class ManifestCheck
         foreach ((array) ($ask['must'] ?? []) as $place) {
             Place::isOne($place) || $this->no("{$at}.must", 'not_a_place');
         }
+    }
+
+    /** @param  array<string, array<string, mixed>>  $settings */
+    private function headers(string $at, mixed $headers, array $settings): void
+    {
+        foreach ((array) $headers as $name => $value) {
+            if (! is_string($name) || preg_match('/^[A-Za-z][A-Za-z0-9-]{0,63}$/D', $name) !== 1 || in_array(strtolower($name), self::NOT_A_HEADER, true) || ! is_string($value) || preg_match('/^[\x20-\x7e]{0,200}$/D', $value) !== 1) {
+                $this->no("{$at}.headers.{$name}", 'header_unfit');
+            }
+
+            $this->blanks("{$at}.headers.{$name}", $value, $settings, []);
+        }
+    }
+
+    /**
+     * Whether what goes along with a question says that something is to be changed, however deep it stands: by a word
+     * under a name that tells what to do, or by a text that does.
+     */
+    private static function saysItChanges(mixed $told, string $under = ''): bool
+    {
+        if (is_array($told)) {
+            return array_any($told, static fn (mixed $one, int|string $name): bool => self::saysItChanges($one, is_int($name) ? $under : strtolower($name)));
+        }
+
+        if (! is_string($told)) {
+            return false;
+        }
+
+        if (in_array($under, self::SAYS_WHAT_TO_DO, true) && (preg_match('/^(?:get|list|read|search|query)/i', $told) !== 1 || preg_match(self::CHANGES, $told) === 1)) {
+            return true;
+        }
+
+        return preg_match(self::TEXT_CHANGES, self::withoutRemarks($told) ?? $told) !== 0;
+    }
+
+    /** @return ?string null where the text is too tangled to be taken apart */
+    private static function withoutRemarks(string $text): ?string
+    {
+        return preg_replace(['/^\xEF\xBB\xBF/', '/"""[\s\S]*?"""/', '/"(?:[^"\\\\\n]|\\\\.)*"/', '/#[^\n]*/', '~/\*[\s\S]*?\*/~', '/--[^\n]*/'], ' ', $text);
     }
 
     /** Text of a question to a graph: every part of it at the top is a query or a fragment. */

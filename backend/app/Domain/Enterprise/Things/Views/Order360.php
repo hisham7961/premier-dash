@@ -48,14 +48,14 @@ final readonly class Order360 implements View
         $thing = self::thing($ask, Filter::ORDER);
 
         if ($thing === null) {
-            return Building::for($ask)->add(self::say('choose.order'), static fn (): Table => self::choose($ask, 'order', Filter::ORDER, self::KEY))->answer(self::coverage($ask, 'orders', null, ['store', 'marketplace']));
+            return Building::for($ask)->block('things', self::say('choose.order'), static fn (): Table => self::choose($ask, 'order', Filter::ORDER, self::KEY))->answer(self::coverage($ask, 'orders', null, ['store', 'marketplace']));
         }
 
         $links = self::links($thing);
         $said = $this->saying->of('order', $links);
         $orders = DB::select(<<<'SQL'
-            select o.* from fabric_entity_links l join fabric_orders o on o.connect_source_id = l.connect_source_id and o.key = l.key where l.fabric_entity_id = ? and l.state = 'linked' and l.valid_to is null order by o.id
-            SQL, [$thing->id]);
+            select o.* from fabric_entity_links l join fabric_orders o on o.connect_source_id = l.connect_source_id and o.key = l.key where l.fabric_entity_id = ? and l.legal_entity_id = ? and l.state = 'linked' and l.valid_to is null order by o.id
+            SQL, [$thing->id, $thing->legal_entity_id]);
         [$numbers, $isShared] = self::numbers($thing, $orders);
 
         return Building::for($ask)
