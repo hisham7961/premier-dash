@@ -44,6 +44,8 @@ final class NotificationScheduleTest extends TestCase
         // Told as somebody writes or calls a meeting, and by the look over the open ones when one went quiet.
         NotificationTypes::WORKFORCE_MESSAGE => 'premier:workforce-talk',
         NotificationTypes::WORKFORCE_MEETING => 'premier:workforce-talk',
+        // Told as the provider says so to a reading, and those are put into the line by the minute.
+        NotificationTypes::ENTERPRISE_SOURCE => 'premier:connect-due',
     ];
 
     #[Test]

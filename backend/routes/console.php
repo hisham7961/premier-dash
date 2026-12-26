@@ -669,6 +669,14 @@ Schedule::command('premier:connect-files-clear')
     ->onOneServer()
     ->description('Let go of files that were looked at and not taken');
 
+// What is new at the sources, each by its own rhythm. It only puts work into the line; who asks a provider is a worker.
+Schedule::command('premier:connect-due')
+    ->everyMinute()
+    ->name('connect-due')
+    ->withoutOverlapping(5)
+    ->onOneServer()
+    ->description('Put the readings of sources that are due into the line');
+
 // Which things of several sources are one: everything each night, what came in lately through the day.
 Schedule::command('premier:things-match')
     ->dailyAt('04:20')

@@ -228,7 +228,8 @@ final readonly class Intake implements TakesFactsIn
             self::unset($stands, $row->key, $records, $over);
             $record($row, $digest, $at, ++$stands->top, true, $person);
 
-            if ($isClash && ! $row->isGone && ! $stands->isGone) {
+            // Read again by a corrected reader it is told differently, and the source did not contradict itself.
+            if ($isClash && $how->mode !== Taking::REPLAY && ! $row->isGone && ! $stands->isGone) {
                 $clashes[] = [$row->key, $at, [$before, $stands->record], $stands->top, self::differing($stands->body, $row->body)];
             }
 
