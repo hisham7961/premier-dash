@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { openPage } from '../../testing/openPage.mjs';
-import { enterpriseCenter } from '../../testing/enterprise.mjs';
+import { AREAS_AS_SENT, enterpriseCenter } from '../../testing/enterprise.mjs';
 import { withPages } from '../../testing/pages.mjs';
 import { routes } from '../../router.js';
 import { addressIn, namedIn } from '../../api/enterprise.js';
@@ -141,6 +141,18 @@ test('an area with nothing in it says which first step is missing, a closed one 
     const closed = await open('/enterprise/treasury?entity=7', { areas: { treasury: { state: 'closed', needs: { en: 'You need to view the treasury.', ar: 'تحتاج إلى عرض الخزينة.' } } } });
     assert.match(closed.text(), /This area is not open to you.*You need to view the treasury/s);
     closed.close();
+});
+
+test('the tower names every other area, says what it answers, and leads to it, and each area says so of itself', async () => {
+    for (const [locale, word] of [['en', 'text'], ['ar', 'text_ar']]) {
+        const page = await open('/enterprise?entity=7', {}, { locale });
+        AREAS_AS_SENT.slice(1).forEach(({ key, title, about }) => {
+            assert.ok(page.all('a').some((one) => one.text() === title[word] && one.getAttribute('href').startsWith(`/enterprise/${key}`) && one.parent.tag === 'p'), `${locale} ${key}`);
+            assert.ok(page.text().includes(about[word]), `${locale} ${key}`);
+        });
+        assert.ok(page.text().includes(AREAS_AS_SENT[0].about[word]));
+        page.close();
+    }
 });
 
 test('the tower says how many systems each company was given, and nothing of one that is closed', async () => {
