@@ -133,3 +133,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `Adapters\OneOfEach('@refunds')` makes a row of each thing a further question brought; the thing it came with stands under `of`.
 - A key of Trendyol is a package and not an order; `number` is the order. A return names the package.
 - The fixture player tells questions on one path apart by the fixed words of their query: give two questions one word that differs.
+
+## What happened (`hub`)
+- Tell of something with `Fabric\Events\Hub::tell(new EventDraft(…))` inside the transaction that writes it. The key is what makes it one: the same key from anywhere is the same event. Types stand in `EventType`; a new one needs its words in `lang/{en,ar}/enterprise_hub.php`.
+- What a dataset tells by itself is a line in `Fabric\Events\FromFacts`: it is called for every row that is new or changed, whichever way it came.
+- To act on an event implement `Fabric\Events\Hears` and tag it as in `Providers/Enterprise/HubProvider`. Everything you write goes with your turn, so throw where it did not work. Answer `Heard::nothing()` where there was nothing to do.
+- An event holds numbers, codes and days. A name or a text from outside is refused by `EventDraft`; keep the number of the record and read it where you need it.
+- A connector whose provider signs messages gets a `messages` block (`docs/v7/data/MANIFEST.md`, 6) and tests with `Tests\Support\KnocksWithMessages`. It never registers itself at the provider.
+- A message that is not the whole row needs `one` in its dataset, the question for one row by its key. `ManifestCheck` refuses `means` without it.
+- New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.

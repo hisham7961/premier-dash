@@ -145,8 +145,22 @@ A right is given by a person who pastes what the provider's own page shows, or b
 
 ## 6. Messages the provider sends
 
-`['signed' => ['kind' => 'hmac_sha256', 'header' => '…', 'over' => 'body' | 't.body', 'as' => 'hex' | 'base64', 'moment' => 'header or null', 'within_minutes' => 5], 'once' => 'where its own number stands', 'kind' => 'header or place of the event', 'means' => ['orders/updated' => ['orders', 'id']], 'takes' => false]`.
-`means` says which dataset is asked again and for which key. `takes` is true only where the message is the whole row in the shape of the dataset. How the message is switched on at the provider is told to the person in words: nothing is registered from here.
+`messages` in the manifest. `ManifestCheck` refuses every word it does not know.
+
+| Word | What it says |
+|---|---|
+| `signed.kind` | `hmac_sha256`, `hmac_sha512`, `hmac_sha1`, or `token`: the secret itself stands in the header |
+| `signed.header`, `before`, `as` | where the signature stands, what stands before it there (`sha256=`), and `hex` or `base64` |
+| `signed.over` | `body`, or `t.body`: the moment of sending is signed with it |
+| `signed.moment` or `signed.parts` | the header with the moment, or the names in one header that is a list (`['moment' => 't', 'mark' => 'v1']`). Needed for `t.body` |
+| `signed.within_minutes` | how old it may be, 5 where nothing is said |
+| `once`, `kind`, `source` | where its own number, the kind of event and the number of the store stand: `header:X-…` or a place in the body. `source` is compared with the source the address belongs to |
+| `means` | by the provider's word: `['orders/updated' => ['orders', 'id']]`, the dataset that is asked again and the place of the key. A third place names the row in the body where the message brings it |
+| `takes` | true only where the message is the whole row in the shape of the dataset, signed with its moment. Without it the row is read again at the source, which is always the safer way |
+| `secrets` | `ours`: made here and entered at the provider. `theirs`: shown there and entered here, and the address waits until it is |
+| `how` | in both languages, where a person enters the address. Nothing is ever registered from here |
+
+A provider whose first message is a question to be answered (a challenge), or that signs a list of fields instead of the body, is not covered: its sources are read by rhythm.
 
 ## 7. The four contracts for what data cannot say
 

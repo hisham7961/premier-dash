@@ -1034,21 +1034,63 @@ final class ManifestCheck
             return;
         }
 
-        $this->onlyThese('messages', $told, ['signed', 'once', 'kind', 'means', 'takes', 'how', 'secrets']);
-        $this->among('messages.signed.kind', $told['signed']['kind'] ?? null, ['hmac_sha256', 'hmac_sha1', 'hmac_sha512', 'token']);
-        $this->among('messages.signed.over', $told['signed']['over'] ?? 'body', ['body', 't.body']);
-        $this->among('messages.signed.as', $told['signed']['as'] ?? 'hex', ['hex', 'base64']);
+        $this->onlyThese('messages', $told, ['signed', 'once', 'kind', 'means', 'source', 'takes', 'how', 'secrets']);
+        $signed = $told['signed'];
+        $this->onlyThese('messages.signed', $signed, ['kind', 'header', 'before', 'parts', 'over', 'as', 'moment', 'within_minutes']);
+        $this->among('messages.signed.kind', $signed['kind'] ?? null, ['hmac_sha256', 'hmac_sha1', 'hmac_sha512', 'token']);
+        $this->among('messages.signed.over', $signed['over'] ?? 'body', ['body', 't.body']);
+        $this->among('messages.signed.as', $signed['as'] ?? 'hex', ['hex', 'base64']);
+        $this->among('messages.secrets', $told['secrets'] ?? Messages::OURS, [Messages::OURS, Messages::THEIRS]);
+        is_string($signed['header'] ?? null) && preg_match('/^[A-Za-z0-9-]{1,64}$/D', $signed['header']) === 1 || $this->no('messages.signed.header', 'missing');
+        is_string($signed['before'] ?? '') || $this->no('messages.signed.before', 'unknown_word');
+        $parts = $signed['parts'] ?? null;
 
-        foreach (['once', 'kind'] as $must) {
-            is_string($told[$must] ?? null) || $this->no("messages.{$must}", 'missing');
+        if ($parts !== null && (! is_array($parts) || array_any([...$parts, $parts['mark'] ?? null], static fn (mixed $one): bool => ! is_string($one) || preg_match('/^[a-z0-9_]{1,16}$/iD', $one) !== 1))) {
+            $this->no('messages.signed.parts', 'unknown_word');
         }
+
+        if (isset($signed['moment']) && (! is_string($signed['moment']) || preg_match('/^[A-Za-z0-9-]{1,64}$/D', $signed['moment']) !== 1)) {
+            $this->no('messages.signed.moment', 'missing');
+        }
+
+        if (! is_int($signed['within_minutes'] ?? 5) || ($signed['within_minutes'] ?? 5) < 1 || ($signed['within_minutes'] ?? 5) > 60) {
+            $this->no('messages.signed.within_minutes', 'out_of_bounds');
+        }
+
+        if (($signed['over'] ?? 'body') === 't.body' && ! isset($signed['moment']) && ! (is_array($parts) && isset($parts['moment']))) {
+            $this->no('messages.signed.moment', 'missing');
+        }
+
+        foreach (['once', 'kind', 'source'] as $place) {
+            $given = $told[$place] ?? null;
+
+            if (($given !== null || $place !== 'source') && ! (is_string($given) && $given !== '' && (Messages::isAHeader($given) || Place::isOne($given)))) {
+                $this->no("messages.{$place}", 'missing');
+            }
+        }
+
+        $takes = $told['takes'] ?? false;
+        is_bool($takes) || $this->no('messages.takes', 'unknown_word');
+        $meant = [];
 
         foreach ((array) ($told['means'] ?? []) as $kind => $means) {
             $dataset = is_array($means) ? ($means[0] ?? null) : null;
 
-            if (! is_string($dataset) || ! isset($datasets[$dataset]) || ! Place::isOne($means[1] ?? null)) {
+            if (! is_string($dataset) || ! isset($datasets[$dataset]) || ! Place::isOne($means[1] ?? null) || (isset($means[2]) && ! Place::isOne($means[2]))) {
                 $this->no("messages.means.{$kind}", 'unknown_dataset');
+
+                continue;
             }
+
+            $meant[$dataset] = true;
+            $takes === true || isset($datasets[$dataset]['one']) || $this->no("messages.means.{$kind}", 'no_question_for_one');
+            // Two states come in any order, and a row is not whole where a further question belongs to it.
+            $takes !== true || (isset($datasets[$dataset]['map']['seen_at']) && ! isset($datasets[$dataset]['then'])) || $this->no("messages.means.{$kind}", 'not_a_whole_row');
+        }
+
+        // What is taken as it stands has to be signed with everything that says what it is.
+        if ($takes === true && (in_array($signed['kind'] ?? null, ['token', 'hmac_sha1'], true) || (count($meant) > 1 && is_string($told['kind'] ?? null) && Messages::isAHeader($told['kind'])))) {
+            $this->no('messages.takes', 'not_signed_well_enough');
         }
 
         $this->words('messages.how', $told['how'] ?? null);
