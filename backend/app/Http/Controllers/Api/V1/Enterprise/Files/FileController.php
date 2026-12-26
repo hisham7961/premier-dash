@@ -57,12 +57,15 @@ final class FileController extends Controller
         $before = $request->integer('before');
         $page = ConnectImport::query()->with(['connectSource', 'takenBy', 'undoneBy', 'lookedBy'])->where('legal_entity_id', $company)->when($before > 0, static fn ($query) => $query->where('id', '<', $before))
             ->when($request->integer('source') > 0, static fn ($query) => $query->where('connect_source_id', $request->integer('source')))->orderByDesc('id')->limit(self::PAGE + 1)->get();
-        $last = ConnectImport::query()->where('legal_entity_id', $company)->where('state', ConnectImport::TAKEN)->groupBy('connect_source_id')->selectRaw('connect_source_id, max(covers_to) as covers_to')->toBase()->pluck('covers_to', 'connect_source_id');
+        $reader = $request->user();
+        // How far the statements of a bank reach is for those who may see what is in them.
+        $all = ConnectImport::query()->where('legal_entity_id', $company)->where('state', ConnectImport::TAKEN)->whereNotNull('dataset')->groupBy('connect_source_id', 'dataset')->selectRaw('connect_source_id, dataset, max(covers_to) as covers_to')->toBase()->get();
+        $last = $all->filter(static fn (object $one): bool => CompanyAuthority::holdsForEntity($reader, Datasets::get($one->dataset)->permission, $company))->groupBy('connect_source_id')->map(static fn ($all) => $all->max('covers_to'));
 
         return response()->json(['data' => [
-            'files' => $page->take(self::PAGE)->map($this->brief(...))->values()->all(),
+            'files' => $page->take(self::PAGE)->map(fn (ConnectImport $one): array => $this->brief($one, $this->mayRead($one, $reader)))->values()->all(),
             'next' => $page->count() > self::PAGE ? (int) $page[self::PAGE - 1]->id : null,
-            'sources' => $this->sources->of($company)->map(static fn (ConnectSource $one): array => [...self::source($one), 'covered_to' => $last[$one->id] ?? null])->values()->all(),
+            'sources' => $this->sources->of($company)->map(static fn (ConnectSource $one): array => [...self::source($one), 'covered_to' => $last[$one->id] ?? null, 'has_files' => $all->contains('connect_source_id', $one->id)])->values()->all(),
             'source_kinds' => array_map(static fn (string $kind): array => ['key' => $kind, ...Words::name("enterprise_connect.source.kind.{$kind}")], FileSources::KINDS),
             'kinds' => array_values(array_map(static fn (Kind $kind): array => ['key' => $kind->key, ...Sentences::kind($kind->key), 'source' => $kind->source, 'is_prepared' => $kind->isPrepared], Kinds::all())),
             'accepts' => array_map(static fn (string $one): string => '.'.$one, array_keys(AcceptedTypes::STATEMENTS)),
@@ -237,13 +240,13 @@ final class FileController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function brief(ConnectImport $import): array
+    private function brief(ConnectImport $import, bool $mayRead): array
     {
         return [
             'id' => (int) $import->id, 'name' => $import->file_name, 'source' => $import->connectSource === null ? null : self::source($import->connectSource), 'kind' => $import->kind === null ? null : ['key' => $import->kind, ...Sentences::kind($import->kind)],
             'format' => ['key' => $import->format, ...Words::name("enterprise_files.formats.{$import->format}")], 'state' => ['key' => $import->state, ...Words::name("enterprise_files.states.{$import->state}")], 'why' => Sentences::why($import->state_why),
             'rows' => ['read' => $import->rows_read, 'fresh' => $import->rows_fresh, 'changed' => $import->rows_changed, 'same' => $import->rows_same, 'older' => $import->rows_older, 'refused' => $import->rows_refused, 'gone' => $import->rows_gone],
-            'from' => $import->covers_from?->toDateString(), 'to' => $import->covers_to?->toDateString(), 'account' => $import->account_hint,
+            'from' => $mayRead ? $import->covers_from?->toDateString() : null, 'to' => $mayRead ? $import->covers_to?->toDateString() : null, 'account' => $mayRead ? $import->account_hint : null,
             'looked' => self::who($import->lookedBy, $import->looked_at), 'taken' => self::who($import->takenBy, $import->taken_at), 'undone' => self::who($import->undoneBy, $import->undone_at),
         ];
     }
@@ -260,7 +263,7 @@ final class FileController extends Controller
         $waits = $import->state === ConnectImport::LOOKED;
 
         return [
-            ...$this->brief($import),
+            ...$this->brief($import, $mayRead),
             'dataset' => $import->dataset, 'may_read' => $mayRead, 'digest' => $mayRead ? $import->looked_digest : null, 'kept_until' => $import->kept_until?->toIso8601String(), 'findings' => $findings,
             'may' => array_keys(array_filter([
                 'take' => $mayRead && ($waits || $import->state === ConnectImport::STOPPED) && $import->looked_digest !== null && $import->file_path !== null,
@@ -271,7 +274,7 @@ final class FileController extends Controller
             'accounts' => $mayRead ? $found['accounts'] ?? [] : [],
             'statements' => $mayRead ? array_map(static fn (array $one): array => array_diff_key($one, ['account' => true]), $found['sections'] ?? []) : [],
             'seen' => isset($found['seen']) ? [
-                'read' => $found['seen']['read'], 'refused' => $found['seen']['refused'], 'there' => array_sum(array_column($found['seen']['datasets'], 'there')), 'currencies' => (object) $found['seen']['currencies'],
+                'read' => $found['seen']['read'], 'refused' => $found['seen']['refused'], 'there' => array_sum(array_column($found['seen']['datasets'], 'there')), 'currencies' => (object) ($mayRead ? $found['seen']['currencies'] : []),
                 'lines' => array_map(static fn (array $one): array => ['line' => $one['line'], 'field' => $one['field'] === null ? null : Sentences::named($one['field']), ...Sentences::line($one['why'])], $found['seen']['lines']),
             ] : null,
             'sample' => $sample === null ? null : [...$sample, 'columns' => array_map(static fn (string $field): array => ['key' => $field, ...Sentences::named($field), ...self::typed($import, $field)], $sample['columns'])],

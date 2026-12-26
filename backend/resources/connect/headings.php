@@ -26,7 +26,7 @@ return [
     'number' => ['number', 'no', 'no.', 'order number', 'order no', 'order id', 'رقم الطلب'],
     'placed_at' => ['order date', 'created at', 'created', 'date', 'placed at', 'تاريخ الطلب', 'التاريخ'],
     'made_at' => ['created at', 'created', 'date', 'transaction date', 'shipment date', 'تاريخ الإنشاء', 'تاريخ الشحنة'],
-    'state' => ['status', 'state', 'order status', 'الحالة', 'حالة الطلب', 'حالة الشحنة'],
+    'state' => ['status', 'state', 'transaction status', 'payment status', 'booking status', 'posting status', 'order status', 'الحالة', 'حالة العملية', 'حالة الدفع', 'حالة القيد', 'حالة الطلب', 'حالة الشحنة'],
     'said_state' => ['status', 'state', 'الحالة'],
     'payment_state' => ['payment status', 'financial status', 'حالة الدفع'],
     'pay_way' => ['payment method', 'payment', 'طريقة الدفع'],

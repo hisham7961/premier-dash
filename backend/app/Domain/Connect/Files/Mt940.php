@@ -98,7 +98,8 @@ final class Mt940 implements ReadsAFile
                 case '62M':
                     $hasEnded = true;
 
-                    yield $line => $this->balance($said, 'closing', 'booked');
+                    // `M` says that the next sheet goes on with it.
+                    yield $line => [...$this->balance($said, 'closing', 'booked'), 'goes_on' => $tag === '62M'];
 
                     break;
 

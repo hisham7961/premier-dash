@@ -13,6 +13,20 @@ final class Section
 
     public ?string $to;
 
+    /** Whether nothing more of the same statement follows. */
+    public bool $isWhole;
+
+    /** Whether it lists everything of its days, and not only what it is about. */
+    private readonly bool $speaksForItsDays;
+
+    /** The days it says it is for, whatever stands on them. */
+    private ?string $toldFrom;
+
+    private ?string $toldTo;
+
+    /** Whether something moved on the day of the balance it began with. */
+    private bool $movedOnItsFirst = false;
+
     /** @var array{amount: string, on: string}|null */
     public ?array $opening = null;
 
@@ -40,11 +54,13 @@ final class Section
         public ?string $currency,
         public readonly ?string $statement,
         public readonly ?string $madeAt,
-        public readonly bool $isWhole,
+        bool $isWhole,
         ?string $from,
         ?string $to,
+        bool $isANotice = false,
     ) {
-        [$this->from, $this->to] = [$from, $to];
+        [$this->from, $this->to, $this->toldFrom, $this->toldTo] = [$from, $to, $from, $to];
+        [$this->isWhole, $this->speaksForItsDays] = [$isWhole, ! $isANotice];
         $this->moved = BigDecimal::zero();
     }
 
@@ -59,6 +75,7 @@ final class Section
 
         if ($said['what'] === Said::BALANCE) {
             $this->currency ??= $said['currency'];
+            $this->isWhole = $this->isWhole && ($said['goes_on'] ?? false) === false;
             $is = ['amount' => (string) $said['amount'], 'on' => (string) $said['on']];
 
             if ($said['kind'] === 'booked' && $said['when'] !== 'interim') {
@@ -79,6 +96,7 @@ final class Section
         $this->partsOff += $said['parts_fit'] === false ? 1 : 0;
         $this->reversals += $said['is_reversal'] ? 1 : 0;
         $day = (string) $said['booked_on'];
+        $this->movedOnItsFirst = $this->movedOnItsFirst || $day === ($this->opening['on'] ?? null);
         $this->from = $this->from === null || $day < $this->from ? $day : $this->from;
         $this->to = $this->to === null || $day > $this->to ? $day : $this->to;
 
@@ -106,6 +124,42 @@ final class Section
     public function isFollowedBy(?string $opening): ?bool
     {
         return $this->closing === null || $opening === null ? null : BigDecimal::of($this->closing['amount'])->isEqualTo($opening);
+    }
+
+    /**
+     * The days on which nothing is still to come but what it lists. Null where it does not say so: a notice of single
+     * movements, a part of a statement, or one that names neither its days nor its balances.
+     *
+     * @return array{string, string}|null
+     */
+    public function saysAllOf(): ?array
+    {
+        // The balance it begins with is often that of the evening before.
+        $from = $this->toldFrom ?? ($this->opening === null || $this->movedOnItsFirst ? $this->opening['on'] ?? null : date('Y-m-d', (int) strtotime($this->opening['on'].' +1 day')));
+        $to = $this->toldTo ?? $this->closing['on'] ?? null;
+
+        return $this->isWhole && $this->speaksForItsDays && $from !== null && $to !== null && $from <= $to ? [$from, $to] : null;
+    }
+
+    public function sharesDaysWith(self $other): bool
+    {
+        return $this->from !== null && $this->to !== null && $other->from !== null && $other->to !== null && $this->from <= $other->to && $other->from <= $this->to;
+    }
+
+    /** Whether this one goes on where another one of the file ended, so that both tell of different movements of one day. */
+    public function goesOnFrom(self $other): bool
+    {
+        if ($this->opening === $other->opening && $this->closing === $other->closing && [$this->from, $this->to, $this->statement] === [$other->from, $other->to, $other->statement]) {
+            return false;
+        }
+
+        return ($other->isFollowedBy($this->opening['amount'] ?? null) === true && $this->from >= $other->to) || (! $other->isWhole && $this->statement !== null && self::numberOf($this) === self::numberOf($other));
+    }
+
+    /** `12/1` and `12/2` are two sheets of one statement. */
+    private static function numberOf(self $one): string
+    {
+        return explode('/', (string) $one->statement)[0];
     }
 
     /** @return array<string, mixed> what is told and kept of it */
