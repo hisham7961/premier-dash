@@ -59,7 +59,7 @@ final class Reader implements ReadsASource
         $reads = $manifest->dataset($dataset);
         $asking = Asking::for($account, $manifest);
         $zone = $reads->zone === 'source' ? $source->zone : $reads->zone;
-        $one = new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key);
+        $one = new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency);
 
         if ($wanted->key !== null) {
             $page = $this->oneThing($one, $source, $reads, $wanted->key);

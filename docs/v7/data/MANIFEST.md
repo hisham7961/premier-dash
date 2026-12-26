@@ -26,7 +26,7 @@ return [
 ];
 ```
 
-`{setting}` and the words `{since} {until} {day} {source} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key. A place whose word is not known leaves its line of the query or body out.
+`{setting}` and the words `{since} {until} {day} {source} {currency} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key and `{currency}` its currency. A place whose word is not known leaves its line of the query or body out.
 
 **Hosts.** An exact name of the internet, or one label of it from a setting that lets no dot through, with two fixed labels to its right, or, for a provider with a whole name of its own in each region, `{region}` alone, where that setting is a `one_of` of those whole names. A name inside a network, a number and a port are refused, and so is a name that leads to a private address at the moment of asking, without any exception. A shop or a system on the owner's own server is written `{own:setting}` with a setting of `'is' => 'host'`: that name is asked only once a second person approved it (`connect_hosts`). Every host of a manifest that did not come with the platform waits for the same approval.
 

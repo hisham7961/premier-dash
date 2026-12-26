@@ -680,7 +680,7 @@ final class ManifestCheck
         }
 
         foreach ((array) ($told['then'] ?? []) as $name => $one) {
-            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'size', 'page', 'offset', 'cursor']);
+            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'currency', 'size', 'page', 'offset', 'cursor']);
             isset($one['pages']) && $this->pages("{$at}.then.{$name}.pages", $one['pages'], (array) $one);
 
             if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'address', 'take', 'read_at', 'read_on'], true)) {
@@ -689,7 +689,7 @@ final class ManifestCheck
         }
 
         if (isset($told['one'])) {
-            $this->question("{$at}.one", $told['one'], $settings, $hosts, $key, ['key', 'source']);
+            $this->question("{$at}.one", $told['one'], $settings, $hosts, $key, ['key', 'source', 'currency']);
         }
 
         if (isset($told['shape']) && ! Known::has(Known::SHAPE, $told['shape'])) {

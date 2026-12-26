@@ -235,4 +235,14 @@ final class WhatAManifestMaySayTest extends TestCase
         $this->expectException(Refused::class);
         $manifest->hostsFor(['country' => 'elsewhere.example', 'store' => 'a']);
     }
+
+    #[Test]
+    public function a_question_may_name_the_currency_of_the_source_and_a_setting_may_not_take_its_name(): void
+    {
+        $told = require resource_path('connect/wise.php');
+        $this->assertSame([], ManifestCheck::problems($told));
+
+        $told['settings'][] = ['key' => 'currency', 'names' => ['en' => 'Currency', 'ar' => 'العملة'], 'pattern' => '/^[A-Z]{3}$/'];
+        $this->assertContains('settings.1.key', array_column(ManifestCheck::problems($told), 'at'));
+    }
 }

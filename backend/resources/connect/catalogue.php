@@ -35,7 +35,6 @@ return [
     'mercury' => ['names' => ['en' => 'Mercury', 'ar' => 'ميركوري'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
     'relay' => ['names' => ['en' => 'Relay', 'ar' => 'ريلاي'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
     'payoneer' => ['names' => ['en' => 'Payoneer', 'ar' => 'بايونير'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
-    'wise' => ['names' => ['en' => 'Wise', 'ar' => 'وايز'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
     'mashreq' => ['names' => ['en' => 'Mashreq', 'ar' => 'بنك المشرق'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
     'wio' => ['names' => ['en' => 'Wio Bank', 'ar' => 'بنك ويو'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
 

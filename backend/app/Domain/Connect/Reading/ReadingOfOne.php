@@ -16,7 +16,7 @@ use App\Models\ConnectAccount;
 /** One reading of one dataset of one source: what is the same for all its questions. */
 final class ReadingOfOne
 {
-    public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source) {}
+    public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source, private readonly ?string $currency = null) {}
 
     /**
      * @param  array<string, scalar|null>  $words
@@ -26,7 +26,7 @@ final class ReadingOfOne
      */
     public function ask(Asked $asked, array $words, ?array $turned = null, array $more = []): array
     {
-        $call = $this->asking->call($asked, ['source' => $this->source, ...$words], $turned, $more);
+        $call = $this->asking->call($asked, ['source' => $this->source, 'currency' => $this->currency, ...$words], $turned, $more);
 
         return [$call, $this->gate->ask($this->account, $call)];
     }
