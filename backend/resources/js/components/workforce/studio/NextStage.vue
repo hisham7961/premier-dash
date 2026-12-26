@@ -4,6 +4,7 @@
  * who can settle it. And how far it has come, from what is on record and from nothing else.
  */
 import { computed } from 'vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
 import WhoLine from '../shared/WhoLine.vue';
@@ -44,7 +45,7 @@ const refuses = computed(() => props.told.version.may.includes('refused'));
         <li v-for="one in way" :key="one.code">
           <span>{{ saidIn(one, locale) }}</span>
           <button v-if="writes && stepOf(told.steps, one.code)" type="button" :aria-label="`${word('mend')}: ${saidIn(one, locale)}`" @click="$emit('step', stepOf(told.steps, one.code))">{{ word('mend') }}</button>
-          <RouterLink v-else-if="TESTS.includes(one.code)" :to="`/workforce/academy/employees/${told.employee.id}`">{{ word('tests') }}</RouterLink>
+          <OpenableLink v-else-if="TESTS.includes(one.code)" :to="`/workforce/academy/employees/${told.employee.id}`">{{ word('tests') }}</OpenableLink>
         </li>
       </ul>
       <p v-if="!next.you_may" class="next__who">{{ word('whoMay', { rights }) }}</p>
