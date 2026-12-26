@@ -16091,9 +16091,16 @@ export default {
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
                 enterprise: {
-                    case: { accepted: 'قُبل فرق بين طرفين' },
-                    tie: { tied: 'رُبط سجلان ماليان', untied: 'فُصل بين سجلين ماليين' },
-                    tolerance: { changed: 'تغيّر الفرق المسموح به' },
+                    case: {
+                        accepted: 'قُبل فرق بين طرفين',
+                    },
+                    tie: {
+                        tied: 'رُبط سجلان ماليان',
+                        untied: 'فُصل بين سجلين ماليين',
+                    },
+                    tolerance: {
+                        changed: 'تغيّر الفرق المسموح به',
+                    },
                     files: {
                         brought: 'إحضار ملف',
                         read_anew: 'قراءة ملف بطريقة أخرى',

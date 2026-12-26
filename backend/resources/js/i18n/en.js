@@ -15399,9 +15399,16 @@ export default {
                     held: 'Report kept past its end',
                 },
                 enterprise: {
-                    case: { accepted: 'Difference between two sides accepted' },
-                    tie: { tied: 'Two records of money tied', untied: 'Two records of money taken apart' },
-                    tolerance: { changed: 'Difference that may pass changed' },
+                    case: {
+                        accepted: 'Difference between two sides accepted',
+                    },
+                    tie: {
+                        tied: 'Two records of money tied',
+                        untied: 'Two records of money taken apart',
+                    },
+                    tolerance: {
+                        changed: 'Difference that may pass changed',
+                    },
                     files: {
                         brought: 'A file was brought',
                         read_anew: 'A file was read another way',
