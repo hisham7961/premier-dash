@@ -84,7 +84,7 @@ return [
             'in_review' => 'قيد المراجعة',
             'stopping' => 'قيد الإيقاف',
             'needs_answer' => 'بانتظار إجابة',
-            'needs_approval' => 'بانتظار الموافقة',
+            'needs_approval' => 'بانتظار الاعتماد',
             'blocked' => 'متعطل',
             'paused' => 'موقوف مؤقتاً',
             'failed' => 'لم ينجح',

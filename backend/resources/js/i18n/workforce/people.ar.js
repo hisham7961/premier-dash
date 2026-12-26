@@ -33,7 +33,7 @@ export default {
     employee: {
         gone: 'هذا الموظف ليس هنا', goneBody: 'لا يعمل في هذا المكتب، أو أن رقمه مختلف.',
         give: 'إسناد عمل', more: 'تغييرات أخرى', rename: 'تغيير الاسم أو المسمى', look: 'مظهره',
-        act: { place: 'نقل', promotion: 'ترقية', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', active: 'إعادة إلى العمل', limited: 'إعادة بحدود', draft: 'إعادة كمسودة', transfer: 'إلى شركة أخرى', testing: 'تقديم للاختبار', in_review: 'تقديم للموافقة' },
+        act: { place: 'نقل', promotion: 'ترقية', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', active: 'إعادة إلى العمل', limited: 'إعادة بحدود', draft: 'إعادة كمسودة', transfer: 'إلى شركة أخرى', testing: 'تقديم للاختبار', in_review: 'تقديم للاعتماد' },
         renameTitle: 'تغيير الاسم أو المسمى', renameBody: 'يظهر بهذا الاسم في كل صفحات المكتب.', nameField: 'الاسم', title: 'المسمى', reason: 'السبب', save: 'حفظ', saved: 'تم الحفظ',
         about: 'نبذة', department: 'القسم', manager: 'المدير', reviewer: 'المراجع', responsible: 'المسؤول عنه', role: 'الدور', days: 'مدة العمل', from: 'من {day}', until: 'حتى {day}', nextTurn: 'يعمل من تلقاء نفسه في', leads: 'يقود', manages: 'يدير', reviews: 'يراجع',
         shared: 'يعمل في عدة مكاتب، ولكل مكتب مكانه وعمله وذاكرته الخاصة به.', assistantOf: 'مساعد', heldBack: 'لا يعمل اليوم',
@@ -50,9 +50,9 @@ export default {
         parts: 'أجزاء الصفحة', part: { now: 'الآن', terms: 'المهارات والحدود', talk: 'محادثة', learned: 'الذاكرة والأداء', history: 'السجل' },
     },
     officer: {
-        title: 'بصفته مسؤولاً', body: 'تفويضه وإيقافه والموافقات عليه في المركز الخاص به، وهذا ما يقوله ذلك المركز.',
+        title: 'بصفته مسؤولاً', body: 'تفويضه وإيقافه وطلبات اعتماده في المركز الخاص به، وهذا ما يقوله ذلك المركز.',
         closed: 'هذا المركز غير متاح لك.', open: 'فتح في مركزه', state: 'الآن', mandate: 'التفويض', given: 'منحه {name}', since: 'منذ {day}', until: 'حتى {day}', none: 'لا تفويض سارياً', pause: 'موقوف حتى {day}', pausedOpen: 'موقوف مؤقتاً',
-        next: 'الدور القادم', waiting: 'ينتظر الموافقة', waitingNone: 'لا شيء ينتظر', runs: 'آخر مرات العمل', runsNone: 'لم يعمل بعد.', run: 'عمل يوم {day}',
+        next: 'الدور القادم', waiting: 'ينتظر الاعتماد', waitingNone: 'لا شيء ينتظر', runs: 'آخر مرات العمل', runsNone: 'لم يعمل بعد.', run: 'عمل يوم {day}',
         states: {
             no_leave: 'ليس له تفويض', mandate_ended: 'انتهى تفويضه', at_work: 'يعمل', never_worked: 'لم يعمل بعد', rests_until_due: 'ينتظر دوره القادم',
             paused: 'موقوف مؤقتاً', stopped: 'أُوقف', unknown: 'غير معروف',

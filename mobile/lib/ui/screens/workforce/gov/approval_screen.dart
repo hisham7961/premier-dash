@@ -108,7 +108,8 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
               children: [
                 FactRow(t('who'), value: nameOrNobody(strings, request['asked_by'])),
                 FactRow(t('askedAt'), value: momentOf(context, request['asked_at'])),
-                if (request['version'] case final version?)
+                // A long print of the words is no version anybody could compare.
+                if (request['version'] case final version? when num.tryParse('$version') != null)
                   FactRow(t('version'), value: isolated('$version')),
                 if (waits)
                   FactRow(

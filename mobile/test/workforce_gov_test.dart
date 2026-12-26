@@ -210,6 +210,33 @@ void main() {
     expect(screen.says('The work has changed since this was asked'), isTrue);
   });
 
+  testWidgets(
+    'what a run may use is told by the limits it has a word for, and no print is a version',
+    (tester) async {
+      final asked = mapOf((kept('gov')['$office/approvals/8']! as Map)['data']);
+      final screen = await open(
+        tester,
+        _approval(8),
+        answers: {
+          '$office/approvals/8': {
+            'data': {
+              ...asked,
+              'version': 'fa82518854872bd2',
+              'about': {
+                ...mapOf(asked['about']),
+                'limits': {'money': null, 'tokens': 4000, 'attempts': 3, 'children': 8},
+              },
+            },
+          },
+        },
+      );
+
+      expect(screen.says('4,000'), isTrue);
+      expect(screen.says('workforce.'), isFalse);
+      expect(screen.says('fa82518854872bd2'), isFalse);
+    },
+  );
+
   testWidgets('a request that is not here any more says so', (tester) async {
     final screen = await open(tester, _approval(77), answers: {'$office/approvals/77': 404});
 

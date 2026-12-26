@@ -817,7 +817,7 @@ const Map<String, String> opsAr = {
   'workforce.ops.form.questionHint': 'ما الذي ينبغي أن يبحث عنه أو يعدّه في كل مرة.',
   'workforce.ops.form.comesTo': 'ما ينتج عنه',
   'workforce.ops.form.comesToHint':
-      'لا يبدأ المشروع من نفسه إلا إذا كانت كل أجزائه اعتيادية. وما سواه ينتظر موافقتك.',
+      'لا يبدأ المشروع من نفسه إلا إذا كانت كل أجزائه اعتيادية. وما سواه ينتظر اعتمادك.',
   'workforce.ops.form.comesToA.work': 'عمل واحد',
   'workforce.ops.form.comesToA.project': 'مشروع بخطة يعمل عليها عدة موظفين',
   'workforce.ops.form.request': 'ما المطلوب التخطيط له',
@@ -860,7 +860,7 @@ const Map<String, String> opsAr = {
   'workforce.ops.heard.title': 'الأحداث',
   'workforce.ops.heard.says': 'تغييرات وردت إلى هذا المكتب، وما نتج عن كل منها.',
   'workforce.ops.heard.none': 'لم يرد شيء بعد.',
-  'workforce.ops.heard.noneSays': 'تظهر هنا قراءة الدفاتر وتغيّر القوانين والتنبيهات وأيام الاستحقاق والموافقات متى كان بين الموظفين من يتابعها.',
+  'workforce.ops.heard.noneSays': 'تظهر هنا قراءة الدفاتر وتغيّر القوانين والتنبيهات وأيام الاستحقاق والاعتمادات متى كان بين الموظفين من يتابعها.',
   'workforce.ops.heard.noneOfThese': 'لم ينته أي حدث على هذا النحو.',
   'workforce.ops.heard.state': 'ما نتج عنه',
   'workforce.ops.heard.states.all': 'الكل',

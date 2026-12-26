@@ -141,7 +141,7 @@ return [
         'completed' => 'اكتمل',
         'in_review' => 'قيد المراجعة',
         'needs_answer' => 'ينتظر جواباً',
-        'needs_approval' => 'ينتظر موافقة',
+        'needs_approval' => 'ينتظر اعتماداً',
         'retry' => 'يُعاد لاحقاً',
         'blocked' => 'متوقف',
         'failed' => 'لم ينجح',

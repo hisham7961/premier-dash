@@ -24,7 +24,7 @@ return [
         'public_changed' => 'تغيّر مصدر عام',
         'alert_raised' => 'ظهر تنبيه',
         'milestone_due' => 'اقترب موعد مرحلة',
-        'approval_given' => 'صدرت موافقة',
+        'approval_given' => 'صدر اعتماد',
         'day_due' => 'اقترب يوم استحقاق',
     ],
     // What the Chief of Staff is asked for where something critical was heard. It names nothing of what that was.
@@ -134,7 +134,7 @@ return [
         ],
         'worker_or_server_stopped' => [
             'what' => 'توقف الخادم أو أحد العمال',
-            'done' => 'يستمر العمل من آخر خطوة مكتملة، بعد السؤال من جديد عن الصلاحيات والميزانية والإيقافات والموافقات. ويُنظر في الخطوة المقطوعة قبل إعادتها.',
+            'done' => 'يستمر العمل من آخر خطوة مكتملة، بعد السؤال من جديد عن الصلاحيات والميزانية والإيقافات والاعتمادات. ويُنظر في الخطوة المقطوعة قبل إعادتها.',
         ],
     ],
     'why' => [

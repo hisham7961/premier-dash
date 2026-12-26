@@ -29,7 +29,7 @@ export default {
         earlier: 'What counts comes from the test of an earlier version. Nothing that matters for it has changed since.',
         test: 'Test now', testAgain: 'Test again', asked: 'The test has begun', running: 'The test is running. This takes up to half a minute.', seeTest: 'See the last test',
         draft: 'This version is still a draft. Hand it in for its tests, then it can be tested.', toStudio: 'Open its terms',
-        progress: '{right} of {of} exercises right', progressNone: '{of} exercises, none tried yet', exercises: 'Exercises by skill', exercisesNote: 'An exercise has one right answer, worked out by hand beforehand. No AI model judges it.',
+        progress: 'Exercises right: {right} of {of}', progressNone: 'Exercises: {of}, none tried yet', exercises: 'Exercises by skill', exercisesNote: 'An exercise has one right answer, worked out by hand beforehand. No AI model judges it.',
         gates: 'Protections', gatesNote: 'Every AI employee has to pass all of these. If one fails, it may use no skill.',
         added: 'Added by this office', addedNone: 'This office added nothing for this employee. Its role brings the exercises above.', knows: 'It has to know', papers: 'Papers', first: 'Comes first: {names}', noExercises: 'It has no exercise, so nobody can say whether it was learned.',
         last: { right: 'Right', wrong: 'Wrong', none: 'Not tried yet' }, expects: 'What has to come', reckoning: 'How that was worked out', ofOffice: 'Of this office', noSkillExercise: 'There is no exercise for this skill. It is not tested.',

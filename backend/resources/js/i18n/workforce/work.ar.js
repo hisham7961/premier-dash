@@ -18,7 +18,7 @@ export default {
     priority: { low: 'منخفضة', normal: 'عادية', high: 'عالية', urgent: 'عاجلة' },
     risk: { routine: 'اعتيادي', moderate: 'متوسط', sensitive: 'حساس' },
     kind: {
-        direct: 'أُسند مباشرة', delegated: 'جزء من عمل آخر', collaborative: 'يُنجز بالتعاون', scheduled: 'بدأ في موعده', event: 'بدأ بسبب حدث', project: 'جزء من مشروع', approval: 'يطلب موافقة',
+        direct: 'أُسند مباشرة', delegated: 'جزء من عمل آخر', collaborative: 'يُنجز بالتعاون', scheduled: 'بدأ في موعده', event: 'بدأ بسبب حدث', project: 'جزء من مشروع', approval: 'يطلب اعتماداً',
         review: 'مراجعة', self_initiated: 'بدأه موظف من نفسه', follow_up: 'متابعة لعمل آخر',
     },
     yours: {
@@ -41,8 +41,8 @@ export default {
         stoodHere: { one: 'هدف سابق واحد', two: 'هدفان سابقان', few: '{n} أهداف سابقة', many: '{n} هدفاً سابقاً', other: '{n} هدف سابق' }, elsewhere: 'فتحه في مركزه', again: 'آخر قراءة {when}',
     },
     waits: {
-        answer: 'ينتظر جواباً', approval: 'ينتظر موافقة', review: 'تنتظر نتيجته من يراجعها', decision: 'يحتاج إلى من يقرر كيف يستمر', work: 'ينتظر عملاً آخر', turn: 'ينتظر دوره، فهناك عمل آخر قبله',
-        moment: 'تُعاد المحاولة {when}', hold: 'موقوف مؤقتاً', office: 'المكتب متوقف، ويستمر العمل حين يعود', open: { approval: 'فتح الموافقة', review: 'فتح المراجعة' },
+        answer: 'ينتظر جواباً', approval: 'ينتظر اعتماداً', review: 'تنتظر نتيجته من يراجعها', decision: 'يحتاج إلى من يقرر كيف يستمر', work: 'ينتظر عملاً آخر', turn: 'ينتظر دوره، فهناك عمل آخر قبله',
+        moment: 'تُعاد المحاولة {when}', hold: 'موقوف مؤقتاً', office: 'المكتب متوقف، ويستمر العمل حين يعود', open: { approval: 'فتح طلب الاعتماد', review: 'فتح المراجعة' },
         words: 'جوابك', wordsMissing: 'اكتب الجواب أولاً.', send: 'إرسال الجواب', sent: 'وصل الجواب ويستمر العمل.', late: 'انقطع خبره منذ {when}، وسيستأنفه عامل آخر.', theQuestion: 'السؤال',
         notBefore: 'لا يبدأ قبل {when}', another: 'السؤال موجّه إلى من يحق له الجواب.',
     },
