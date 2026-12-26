@@ -45,6 +45,12 @@ final class DocumentsOfV6Test extends TestCase
             'operating' => ['OPERATORS_GUIDE', ['`/workforce/settings`', '`/workforce/emergency`', '`WORKFORCE_RUNS_AT_ONCE`', '`premier:workforce-turns`']],
             'decisions' => ['OWNER_DECISIONS', ['`/workforce/costs/budgets`', '`/admin/ai`']],
             'shell' => ['NAVIGATION_PARITY_AND_ACCESSIBILITY', ['`PageRegistry`', '`workforceWebOnly`', '`lib/workforce/sitemap.js`']],
+            // What whoever goes on begins with, and what the office was drawn from.
+            'gate' => ['READINESS_BEFORE_V6', ['`d52fdb57`']],
+            'resume' => ['RESUME_HERE', ['`claude/v6-ai-workforce`']],
+            'tracker' => ['IMPLEMENTATION_TRACKER', ['`handoff/briefs/README.md`']],
+            'direction' => ['OFFICE_VISUAL_DIRECTION', []],
+            'isolation' => ['data/isolation', []],
         ];
     }
 
@@ -120,7 +126,7 @@ final class DocumentsOfV6Test extends TestCase
     {
         $shape = str_replace('…', '*', $path);
 
-        return array_any(['', 'app/', 'app/Domain/', 'resources/js/', '../', '../docs/v6/handoff/', '../mobile/', '../mobile/lib/'], static fn (string $from): bool => array_any(['', '.php', '.vue', '.js'], static fn (string $end): bool => (glob(base_path($from.$shape.$end)) ?: []) !== []));
+        return array_any(['', 'app/', 'app/Domain/', 'resources/js/', '../', '../docs/v6/', '../docs/v6/handoff/', '../mobile/', '../mobile/lib/'], static fn (string $from): bool => array_any(['', '.php', '.vue', '.js'], static fn (string $end): bool => (glob(base_path($from.$shape.$end)) ?: []) !== []));
     }
 
     private function isAClass(string $class, ?string $part): bool
