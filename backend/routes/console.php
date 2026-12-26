@@ -687,6 +687,14 @@ Schedule::command('premier:things-match')
     ->onOneServer()
     ->description('Find which things of the sources are one inside each company');
 
+// What the sources contradict, what changed its shape and what is far from usual. A change that is heard of is looked at at once.
+Schedule::command('premier:trust-look')
+    ->hourlyAt(40)
+    ->name('trust-look')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Find what the sources of each company contradict and what changed at them');
+
 Schedule::command('premier:things-match --new')
     ->hourlyAt(25)
     ->name('things-match-new')

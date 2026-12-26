@@ -8,6 +8,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Support\ReadOnce;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -89,27 +90,45 @@ final readonly class Telling
         return array_values(array_diff($this->companies, array_map(static fn (Voice $one): int => $one->company, $this->voices)));
     }
 
-    /** The first day all of those that are counted are known from. */
-    public function from(): ?string
+    /**
+     * The first day all of those that are counted are known from. One that is believed from a day on need not be known
+     * before it.
+     */
+    public function from(?string $start = null, ?string $end = null): ?string
     {
-        $days = array_map(static fn (Reach $one): string => $one->from, $this->counted());
+        $days = [];
 
-        return $days === [] ? null : max($days);
+        foreach ($this->heardWithin($start, $end) as [$voice, $reach]) {
+            $days[] = $voice->from !== null && $reach->from <= $voice->from ? null : $reach->from;
+        }
+
+        return $days === [] ? null : (max($days) ?? min(array_map(static fn (array $one): string => $one[1]->from, $this->heardWithin($start, $end))));
     }
 
-    public function to(): ?string
+    public function to(?string $start = null, ?string $end = null): ?string
     {
-        $days = array_map(static fn (Reach $one): string => $one->to, $this->counted());
+        $heard = $this->heardWithin($start, $end);
+        $days = array_values(array_filter(array_map(static fn (array $one): ?string => $one[0]->to !== null && $one[1]->to >= $one[0]->to ? null : $one[1]->to, $heard)));
 
-        return $days === [] ? null : min($days);
+        return $heard === [] ? null : ($days === [] ? max(array_map(static fn (array $one): string => $one[1]->to, $heard)) : min($days));
     }
 
-    /** @return list<Reach> */
-    private function counted(): array
+    /**
+     * Those that are counted on any of these days, each with how far it is read.
+     *
+     * @return list<array{0: Voice, 1: Reach}>
+     */
+    private function heardWithin(?string $start, ?string $end): array
     {
-        $heard = $this->heard();
+        $found = [];
 
-        return array_values(array_filter($this->reaches, static fn (Reach $one): bool => in_array($one->source, $heard, true)));
+        foreach ($this->voices as $voice) {
+            $isAsked = ($start === null || $voice->to === null || $voice->to >= $start) && ($end === null || $voice->from === null || $voice->from <= $end);
+            $reach = $isAsked ? array_find($this->reaches, static fn (Reach $one): bool => $one->source === $voice->source) : null;
+            $reach === null || $found[] = [$voice, $reach];
+        }
+
+        return $found;
     }
 
     /** Why there is no figure at all, where nobody tells anything of it. */
@@ -121,7 +140,7 @@ final readonly class Telling
     /** Whether any of these days, both included, is outside of what is known. A day to come is nobody's gap. */
     public function isShortOf(string $start, string $end): bool
     {
-        [$from, $to] = [$this->from(), $this->to()];
+        [$from, $to] = [$this->from($start, $end), $this->to($start, $end)];
 
         return ! $this->source->isStanding && $from !== null && ($start < $from || min($end, CarbonImmutable::now(BusinessTime::zone())->toDateString()) > $to);
     }
@@ -129,7 +148,7 @@ final readonly class Telling
     /** Whether none of these days is known. */
     public function knowsNothingOf(string $start, string $end): bool
     {
-        [$from, $to] = [$this->from(), $this->to()];
+        [$from, $to] = [$this->from($start, $end), $this->to($start, $end)];
 
         return ! $this->source->isStanding && ($from === null || $end < $from || $start > $to);
     }
@@ -138,14 +157,25 @@ final readonly class Telling
      * The figure, no surer than what is known of it: which days are read, which company has nobody to tell it, and that
      * something else tells of the same and nobody decided which of them is believed.
      */
-    public function marked(Metric $figure, string $start, string $end): Metric
+    public function marked(Metric $figure, string $start, string $end, ?MetricDefinition $of = null): Metric
     {
+        $doubts = $of === null ? [] : app(SaysWhatIsDoubted::class)->of($this, $of, $start, $end);
+        $none = array_find($doubts, static fn (Doubt $one): bool => $one->isNothingLeft);
+
+        if ($none !== null) {
+            return Metric::missing(Unavailable::DATA_NOT_AVAILABLE, $none->en, $none->ar, $none->meta);
+        }
+
         if (! $figure->isAvailable()) {
             return $figure;
         }
 
+        foreach ($doubts as $doubt) {
+            $figure = $figure->doubted($doubt->en, $doubt->ar, $doubt->meta);
+        }
+
         if ($this->isShortOf($start, $end)) {
-            $words = ['from' => (string) $this->from(), 'to' => (string) $this->to()];
+            $words = ['from' => (string) $this->from($start, $end), 'to' => (string) $this->to($start, $end)];
             $figure = $figure->doubted((string) __('enterprise_metrics.doubt.days', $words, 'en'), (string) __('enterprise_metrics.doubt.days', $words, 'ar'), ['known_from' => $words['from'], 'known_to' => $words['to']]);
         }
 
