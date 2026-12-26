@@ -44,19 +44,15 @@ const _purposes = {
 
 double sizeOf(Object? amount) => double.tryParse('${amount ?? ''}') ?? 0;
 
-/// The digits every one of these amounts can be read in. A call can cost less than a cent, and that is not
-/// nothing.
+/// The fewest digits, from two on, at which none of these amounts loses more than a hundredth of itself. A call
+/// can cost less than a cent, and that is not nothing; and rows of 0.045 and 0.0153 told in cents do not come to
+/// the sum beside them.
 int digitsFor(Iterable<Object?> amounts) {
-  final least = amounts
-      .map((one) => sizeOf(one).abs())
-      .where((one) => one > 0)
-      .fold(double.infinity, (one, other) => other < one ? other : one);
+  final sizes = [for (final one in amounts) sizeOf(one).abs().toDouble()];
+  bool keeps(int digits) =>
+      sizes.every((one) => (double.parse(one.toStringAsFixed(digits)) - one).abs() <= one / 100);
 
-  return least >= 0.01
-      ? 2
-      : least >= 0.0001
-      ? 4
-      : 6;
+  return const [2, 3, 4, 5].firstWhere(keeps, orElse: () => 6);
 }
 
 /// The same beside a limit, which is told as it was set: 0.055 is no 0.06.

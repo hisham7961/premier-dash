@@ -22,7 +22,7 @@ export default {
         notYet: 'Not yet', notYetNote: 'Never tested, not passed, or the test is too old.',
         none: 'Nobody works here yet. Bring in an AI employee, and it is tested before it begins.', bring: 'Bring one in',
         never: 'Never tested', testAgain: 'Has to be tested again', last: 'Last test: {said}', ofVersion: 'Test of version {was}. Version {now} is newer.', until: 'Holds until {day}', ranOut: 'Ran out on {day}', dueSoon: 'Runs out on {day}',
-        missing: { one: '1 skill not proven yet', other: '{n} skills not proven yet' }, may: 'May use', mayNothing: 'No skill yet', noSkills: 'It has no skills in its terms.', open: 'See its exercises',
+        missing: { one: '1 skill not proven yet', other: '{n} skills not proven yet' }, may: 'May use', mayNothing: 'Uses no skill yet', noSkills: 'It has no skills in its terms.', open: 'See its exercises',
     },
     employee: {
         holds: 'What it showed', may: 'May use', not: 'Not yet', allOfIt: 'Every skill in its terms.', nothingYet: 'No skill yet.', never: 'It was never tested in this version.',

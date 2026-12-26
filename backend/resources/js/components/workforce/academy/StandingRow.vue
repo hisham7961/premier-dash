@@ -46,7 +46,8 @@ const why = computed(() => {
     <div class="stand__may">
       <p v-if="row.skills === 0">{{ word('noSkills') }}</p>
       <template v-else>
-        <p><span class="stand__label">{{ word('may') }}</span> <strong>{{ may.length > 0 ? formatList(may, locale) : word('mayNothing') }}</strong></p>
+        <p v-if="may.length > 0"><span class="stand__label">{{ word('may') }}</span> <strong>{{ formatList(may, locale) }}</strong></p>
+        <p v-else>{{ word('mayNothing') }}</p>
         <p v-if="missing > 0" class="stand__less">{{ isolateFigures(tn('workforce.academy.overview.missing', missing)) }}</p>
         <p v-if="why" class="stand__less">{{ why }}</p>
       </template>

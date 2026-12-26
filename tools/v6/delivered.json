@@ -1459,7 +1459,7 @@
   ]
  },
  "S13.5": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Academy/ExerciseKind.php backend/app/Domain/Workforce/Academy/Examiner.php backend/app/Domain/Workforce/Academy/Place/PlaceOfPractice.php backend/app/Domain/Workforce/Academy/TrialDesk.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/TrialsController.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/TrialPage.vue backend/tests/Feature/Workforce/Academy/WhatATrialSaysTest.php backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/EveryExerciseIsWorkedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
   "tests": [
    "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
@@ -1475,7 +1475,7 @@
    "the_overview_tells_what_the_page_of_the_employee_tells",
    "a_test_is_not_carried_out_for_somebody_who_may_not_ask_for_it_any_more"
   ],
-  "remaining": "What needs a model (wording, grounds in law found by it) is told as not run, since no model is set up here; it was never tried with a real one."
+  "remaining": "A trial that needs the wording of a model says that it was not run where no model is set up, and never counts it as passed. None was asked here: how well a certain model words an answer is known only after the cases were tried with it (`premier:workforce-cases`), on a budget of the owner."
  },
  "S13.6": {
   "state": "tested",
@@ -2496,15 +2496,16 @@
   ]
  },
  "S23.7": {
-  "state": "partial",
-  "evidence": "backend/lang/en/workforce_office.php backend/lang/ar/workforce_office.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/office/MarkSign.vue",
+  "state": "tested",
+  "evidence": "backend/lang/en/workforce_office.php backend/lang/ar/workforce_office.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/office/MarkSign.vue tools/screens/keys.mjs backend/resources/js/pages/workforce/workforceParts.test.mjs mobile/test/workforce_shared_parts_test.dart",
   "tests": [
    "every_row_is_written_down_and_drawn_by_what_the_engine_knows",
    "the signs have the colours the model gives them, and the words of the page are read on every ground of it",
    "the management view tells the same people with the same words and opens the same panel",
-   "it is Arabic from the plate to the panel"
+   "it is Arabic from the plate to the panel",
+   "in the management view the keyboard goes into what is opened, and back to the row it came from"
   ],
-  "remaining": "Built and tested: words beside every sign, contrast, buttons for everybody and every room, less motion, both directions and themes. Nobody has read it with a real screen reader yet."
+  "remaining": "Read with the tools of a browser and by keys alone (`tools/screens/keys.mjs`). Nobody has read it with a real screen reader yet; that needs a person who uses one."
  },
  "S23.8": {
   "state": "tested",
