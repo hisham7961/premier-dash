@@ -75,6 +75,29 @@ final class WhatWaitsForAnApprovalTest extends TestCase
     }
 
     #[Test]
+    public function an_approval_that_is_played_again_is_refused_and_the_health_of_the_office_says_who_tried_it_how_often_and_for_which_version(): void
+    {
+        $this->inReview();
+        $line = $this->asks($this->chair, 'GET', 'approvals')->json('data.0');
+        $yes = fn (User $by, string $digest): TestResponse => $this->asks($by, 'POST', "approvals/{$line['id']}/approve", ['digest' => $digest]);
+        $told = fn (): array => array_values(array_filter($this->asks($this->owner, 'GET', 'health')->assertOk()->json('data.alarms'), static fn (array $one): bool => $one['key'] === 'replayed'));
+
+        // A page that is behind before the yes is no second use of it.
+        $yes($this->chair, str_repeat('0', 64))->assertStatus(409);
+        $yes($this->chair, $line['digest'])->assertOk();
+        self::assertSame([], $told());
+
+        $yes($this->chair, $line['digest'])->assertStatus(409);
+        $yes($this->chair, str_repeat('1', 64))->assertStatus(409);
+        $yes($this->governor, $line['digest'])->assertStatus(409);
+
+        self::assertSame([3], array_column($told(), 'count'));
+        self::assertStringEndsWith(": {$this->chair->name} for request {$line['id']}, version 1, times: 2; {$this->governor->name} for request {$line['id']}, version 1, times: 1.", $told()[0]['words']['en']);
+        $this->travel(2)->days();
+        self::assertSame([], $told());
+    }
+
+    #[Test]
     public function decided_on_the_page_of_the_employee_it_waits_nowhere_any_more(): void
     {
         $version = $this->inReview();

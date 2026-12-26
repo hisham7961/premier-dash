@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Recovery;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Gateway\Breaker;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Offices\OfficeNotice;
@@ -13,6 +14,8 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\Triggers;
+use App\Models\Approval;
+use App\Models\ApprovalEvent;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
@@ -28,7 +31,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * What goes wrong more often than it may, from the records of the last day: work that fails, work that goes round and
  * round, money far over the usual, rights asked for again and again, work that nobody takes up, a model that does not
- * answer, and an employee whose results are sent back. It tells, and changes nothing by itself: a level is never
+ * answer, an employee whose results are sent back, and a yes that is used a second time. It tells, and changes nothing by itself: a level is never
  * taken down or a pause set by a count.
  */
 final readonly class Alarm
@@ -46,6 +49,11 @@ final readonly class Alarm
     public const MODELS = 'models';
 
     public const QUALITY = 'quality';
+
+    public const REPLAYED = 'replayed';
+
+    /** So many of those who tried are named in the sentence. */
+    private const NAMED = 5;
 
     public function __construct(private OfficeNotice $notice, private OfficeLedger $ledger, private OfficeHours $hours) {}
 
@@ -82,7 +90,10 @@ final readonly class Alarm
             $add(self::REFUSED, $refused);
         }
 
-        $waits = WorkforceRun::query()->where('office_id', $office->id)->where('state', WorkforceRun::QUEUED)->where('queued_at', '<=', now()->subMinutes(self::said('waits_minutes'))->utc())->where(static fn ($rows) => $rows->whereNull('not_before')->orWhere('not_before', '<=', now()->utc()))->count();
+        // Not taken up, or taken up by somebody who is gone, and nobody came after them.
+        $longAgo = now()->subMinutes(self::said('waits_minutes'))->utc();
+        $waits = WorkforceRun::query()->where('office_id', $office->id)->where('state', WorkforceRun::QUEUED)->where('queued_at', '<=', $longAgo)->where(static fn ($rows) => $rows->whereNull('not_before')->orWhere('not_before', '<=', now()->utc()))->count()
+            + WorkforceRun::query()->where('office_id', $office->id)->whereIn('state', [WorkforceRun::RUNNING, WorkforceRun::STOPPING])->where('lease_until', '<=', $longAgo)->count();
 
         if ($waits > 0) {
             $add(self::WAITS, $waits);
@@ -90,6 +101,11 @@ final readonly class Alarm
 
         if (Breaker::opensIn() !== null) {
             $add(self::MODELS, (int) Breaker::state()['failures']);
+        }
+
+        if (($tries = self::replayed($office)) !== []) {
+            $said = static fn (string $in): string => implode(__('workforce_ops.alarm.replayed_and', [], $in), array_map(static fn (object $one): string => (string) __('workforce_ops.alarm.replayed_by', ['name' => $one->name ?? __('workforce_ops.alarm.replayed_by_nobody', [], $in), 'request' => $one->approval_id, 'version' => $one->version ?? 1, 'count' => $one->n], $in), array_slice($tries, 0, self::NAMED)));
+            $add(self::REPLAYED, array_sum(array_column($tries, 'n')), with: ['tries' => ['en' => $said('en'), 'ar' => $said('ar')]]);
         }
 
         foreach (self::sentBack($office) as $id => $times) {
@@ -134,6 +150,25 @@ final readonly class Alarm
         }
 
         return $told;
+    }
+
+    /**
+     * An approval that had its yes and was sent again: it was used, or what it was given for has changed since. The gate
+     * refused each and wrote it down.
+     *
+     * @return list<object{approval_id: int, version: string|null, name: string|null, n: int}> who, how often and for which version, the most first
+     */
+    private static function replayed(WorkforceOffice $office): array
+    {
+        return array_values(DB::table('approval_events as tried')->join('approvals', 'approvals.id', '=', 'tried.approval_id')->leftJoin('users', 'users.id', '=', 'tried.actor_id')
+            ->whereIn('approvals.operation', ApprovalOperation::OF_THE_WORKFORCE)
+            ->where(static fn ($either) => $either->where('approvals.workforce_office_id', $office->id)->orWhere(static fn ($of) => $of->whereNull('approvals.workforce_office_id')->whereIn('approvals.legal_entity_id', $office->companyIds())))
+            ->where('tried.action', ApprovalEvent::REFUSED)->where('tried.occurred_at', '>=', now()->subDay()->utc())
+            // To use it is noted without a state, and to say yes to it with that of a yes.
+            ->where(static fn ($to) => $to->whereNull('tried.to_status')->orWhere('tried.to_status', Approval::APPROVED))
+            ->whereExists(static fn ($yes) => $yes->selectRaw('1')->from('approval_events as yes')->whereColumn('yes.approval_id', 'tried.approval_id')->where('yes.action', ApprovalEvent::APPROVED)->whereColumn('yes.id', '<', 'tried.id'))
+            ->groupBy('tried.approval_id', 'approvals.subject_version', 'tried.actor_id', 'users.name')->orderByDesc('n')->orderBy('tried.approval_id')
+            ->selectRaw('tried.approval_id, approvals.subject_version as version, users.name, count(*)::int as n')->get()->all());
     }
 
     /** @return array<int, int> how often results of an employee were sent back or refused in a week, by its number */
