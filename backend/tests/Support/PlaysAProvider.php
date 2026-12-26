@@ -44,7 +44,8 @@ trait PlaysAProvider
     /** @param  list<string>  $folders  of manifests beside those of the platform */
     private function openTheWire(array $folders = []): void
     {
-        Sleep::fake();
+        // Whoever waits for a turn has waited: the clock goes on with it.
+        Sleep::fake(syncWithCarbon: true);
         Cache::flush();
         $this->app->instance(HostNames::class, new class(fn (string $host): array => $this->leadsTo[$host] ?? ['93.184.216.34']) extends HostNames
         {
@@ -148,7 +149,7 @@ trait PlaysAProvider
         return Http::response((string) file_get_contents($file), 200, ['Content-Type' => $kind, ...(is_file($head) ? (array) json_decode((string) file_get_contents($head), true) : [])]);
     }
 
-    /** Which question of the manifest a request is: the first whose method, path and body fit. */
+    /** Which question of the manifest a request is: of those whose method, path and body fit the one that shares most fixed words of its query, and the first among equals. */
     private function questionOf(Manifest $manifest, Request $request): string
     {
         $path = (string) parse_url($request->url(), PHP_URL_PATH);
@@ -159,16 +160,20 @@ trait PlaysAProvider
             }
         }
 
+        parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+        [$found, $most] = [null, -1];
+
         foreach ($manifest->asks as $of => $asked) {
             $body = $request->method() === 'POST' ? (array) json_decode($request->body(), true) : [];
 
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
                 && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value])) {
-                return $of;
+                $shares = count(array_filter($asked->query, static fn (mixed $value, string $name): bool => is_scalar($value) && ! str_contains((string) $value, '{') && ($query[strtr($name, '. ', '__')] ?? null) === (string) $value, ARRAY_FILTER_USE_BOTH));
+                [$found, $most] = $shares > $most ? [$of, $shares] : [$found, $most];
             }
         }
 
-        throw new \LogicException('Something was asked that no manifest names: '.$request->method().' '.$path);
+        return $found ?? throw new \LogicException('Something was asked that no manifest names: '.$request->method().' '.$path);
     }
 
     /**

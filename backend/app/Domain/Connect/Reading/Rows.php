@@ -227,8 +227,29 @@ final class Rows
             FieldTold::NTH => (string) $nth,
             'is' => $told->what,
             'first_of' => array_find(array_map($at, $told->what), static fn (mixed $one): bool => $one !== null && $one !== ''),
+            'sum_of' => self::parts($told->what, $raw, $around, $whole),
             default => array_map($at, $told->what),
         }, $currency);
+    }
+
+    /**
+     * What a sum is made of: one amount of a place, all of them where it reaches into a list. A list without a thing in
+     * it adds nothing; a thing without its amount leaves the sum unknown.
+     *
+     * @param  list<string>  $places
+     * @param  list<mixed>  $around
+     * @return list<mixed>
+     */
+    private static function parts(array $places, mixed $raw, array $around, mixed $whole): array
+    {
+        $parts = [];
+
+        foreach ($places as $written) {
+            $place = Place::read($written);
+            $parts = [...$parts, ...($place->findsSeveral() ? $place->inEach($raw, $around, $whole) ?? [null] : [$place->in($raw, $around, $whole)[1]])];
+        }
+
+        return $parts;
     }
 
     /**

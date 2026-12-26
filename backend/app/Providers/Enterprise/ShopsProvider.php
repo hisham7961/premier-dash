@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers\Enterprise;
+
+use App\Domain\Connect\Adapters\Known;
+use App\Domain\Connect\Adapters\OneOfEach;
+use Illuminate\Support\ServiceProvider;
+
+/** What no manifest of a store or a marketplace can say as data. */
+final class ShopsProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(Known::SHAPE.'zid_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
+    }
+}

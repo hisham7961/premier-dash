@@ -98,7 +98,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 
 ## 4. A field
 
-**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer. `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
+**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer; `sums[code=vat].value` for the one of a list that bears a word (none is not told, two are not known). `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
 
 `'placed_at' => 'created_at'` takes a value where it stands. Otherwise a list, the first the place, the rest what is done to it, in this order: `['total_price', 'money']`, `['customer.email', 'person:customer']`, `['financial_status', 'one_of' => ['paid' => 'paid', 'pending' => 'unpaid'], 'else' => 'unknown']`.
 
@@ -114,7 +114,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `minus` | the other sign |
 | `one_of`, `else` | our word for theirs; a word nobody described is `unknown`, and told as a change of the source |
 | `first_of` | the first place that holds something |
-| `sum_of` | adds places of the same row; one that is empty makes the whole unknown |
+| `sum_of` | adds places of the same row; one that is empty makes the whole unknown. `['sum_of' => ['fees[*].total'], 'money']` adds every thing of a list; an empty list is a nought, a thing without its amount leaves it unknown |
 | `is` | a value that is the same for every row, with the reason in `gaps` or `says` |
 | `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
 | `nth` | for a child without a number of its own: `['nth']` |
@@ -149,7 +149,7 @@ A right is given by a person who pastes what the provider's own page shows, or b
 
 ## 7. The four contracts for what data cannot say
 
-`Connect\Contracts\SignsARequest` (a signature over the request), `Connect\Contracts\MakesAReport` (ask for a report, look whether it is ready, take it), `Connect\Contracts\ReadsAFile` (a format that is no table), `Connect\Contracts\ShapesARow` (one row told in several places that no word of §4 puts together). None of them holds a way out: they hand back a `Call` or rows, and the gate asks. What signs is named in `Connect\Adapters\Known`; the others by the piece that needs them, in its own provider: `$this->app->bind(Known::REPORT.'amazon', AmazonReports::class)` (`Known::FORMAT`, `Known::SHAPE`).
+`Connect\Contracts\SignsARequest` (a signature over the request), `Connect\Contracts\MakesAReport` (ask for a report, look whether it is ready, take it), `Connect\Contracts\ReadsAFile` (a format that is no table), `Connect\Contracts\ShapesARow` (one row told in several places that no word of §4 puts together). `Connect\Adapters\OneOfEach` is ready for one case: each thing of a list that came with a `then` is a row, and finds what it stood in under `of`. None of them holds a way out: they hand back a `Call` or rows, and the gate asks. What signs is named in `Connect\Adapters\Known`; the others by the piece that needs them, in its own provider: `$this->app->bind(Known::REPORT.'amazon', AmazonReports::class)` (`Known::FORMAT`, `Known::SHAPE`).
 
 ## 8. What is proven
 

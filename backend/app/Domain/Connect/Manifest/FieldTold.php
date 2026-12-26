@@ -103,7 +103,14 @@ final readonly class FieldTold
                 return 'not_a_place';
             }
         } elseif (in_array($from[0], ['first_of', 'sum_of', 'join'], true)) {
-            if (! is_array($named[$from[0]]) || count($named[$from[0]]) < 2 || array_any($named[$from[0]], static fn (mixed $one): bool => ! Place::isOne($one))) {
+            if (! is_array($named[$from[0]]) || count($named[$from[0]]) < 1 || ! array_is_list($named[$from[0]]) || array_any($named[$from[0]], static fn (mixed $one): bool => ! Place::isOne($one))) {
+                return 'not_a_place';
+            }
+
+            $several = array_filter($named[$from[0]], static fn (string $one): bool => Place::read($one)->findsSeveral());
+
+            // Only a sum may be made of all things of a list, and one place alone needs no word for many.
+            if ($several === [] ? count($named[$from[0]]) < 2 : $from[0] !== 'sum_of') {
                 return 'not_a_place';
             }
         } elseif ($from[0] === 'list_of' ? ! Place::isOne($named['list_of']) : ! (Place::isOne($named['map_of']) || (is_array($named['map_of']) && count($named['map_of']) === 3 && array_all($named['map_of'], Place::isOne(...))))) {
