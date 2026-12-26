@@ -80,6 +80,9 @@ final class WidgetKind
 
     public const STRATEGY_TOWER = 'strategy_tower';
 
+    /** One part of a page of the connectivity center: which page and which part stand in the layout. */
+    public const ENTERPRISE_VIEW = 'enterprise_view';
+
     /**
      * key => definition.
      *
@@ -313,6 +316,16 @@ final class WidgetKind
                 'description_ar' => 'ما يحتاج إلى إجراء أو متابعة في كل شركة، داخلها وخارجها، والطريق إلى كل منها.',
                 'permission' => Permissions::STRATEGY_VIEW,
                 'source' => 'strategy.control-tower',
+                'size' => ['w' => 2, 'h' => 2],
+            ],
+            self::ENTERPRISE_VIEW => [
+                'shape' => self::SHAPE_PANEL,
+                'label' => 'Part of a page of the connectivity center',
+                'label_ar' => 'جزء من صفحة في مركز التكاملات',
+                'description' => 'Figures, a course, bars or a table of any page of the center, with the days of this dashboard.',
+                'description_ar' => 'أرقام أو خط زمني أو أعمدة أو جدول من أي صفحة في المركز، بأيام لوحة المعلومات هذه.',
+                'permission' => Permissions::ENTERPRISE_VIEW,
+                'source' => 'enterprise.view',
                 'size' => ['w' => 2, 'h' => 2],
             ],
         ];

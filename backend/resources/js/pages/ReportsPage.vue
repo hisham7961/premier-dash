@@ -37,6 +37,7 @@ import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiInput from '../components/UiInput.vue';
+import ScheduleFields from '../components/ScheduleFields.vue';
 import UiModal from '../components/UiModal.vue';
 import { isolateFigures } from '../components/figureText.js';
 import {
@@ -50,6 +51,7 @@ import { useFilterStore, TAX_PRESENTATIONS } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useOpenable } from '../composables/useOpenable.js';
+import { isOfAView, planFrom, planned } from '../lib/reportSchedule.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatFacts } from '../lib/format.js';
 import { LEDGER, RECORDS, STATEMENT, shapeOf } from '../lib/reportShape.js';
@@ -82,12 +84,9 @@ const saveShared = ref(false);
 const saving = ref(false);
 
 const scheduleOpen = ref(false);
-const scheduleName = ref('');
-const scheduleFormat = ref('pdf');
-const scheduleCadence = ref('monthly');
-const scheduleHour = ref(7);
-const scheduleWeekday = ref(0);
-const scheduleDay = ref(1);
+const plan = ref(planFrom());
+/** The page of the connectivity center a delivery is about, or null where it is of a report. */
+const planOfAView = ref(null);
 const schedulingId = ref(null);
 const scheduling = ref(false);
 
@@ -283,34 +282,6 @@ const canSchedule = computed(() => !auth.closedPartOf('reports', 'schedules'));
 /** Some reports are read here and not taken away, and the server says by which permission. */
 const mayTake = computed(() => canSchedule.value && !report.value?.file_needs);
 
-const formatOptions = computed(() =>
-    (meta.value?.formats ?? ['pdf', 'xlsx', 'csv']).map((id) => ({ value: id, label: id.toUpperCase() })),
-);
-
-/* The cadences that name a day of the month: the quarter's first month, and January. */
-const ON_A_DAY_OF_THE_MONTH = ['monthly', 'quarterly', 'annual'];
-
-const cadenceOptions = computed(() =>
-    ['daily', 'weekly', ...ON_A_DAY_OF_THE_MONTH].map((id) => ({ value: id, label: t(`reports.cadence.${id}`) })),
-);
-
-/* Business time, not the reader's own clock: the server delivers on Kuwait hours. */
-const hourOptions = computed(() =>
-    Array.from({ length: 24 }, (_, hour) => ({
-        value: hour,
-        label: `${String(hour).padStart(2, '0')}:00`,
-    })),
-);
-
-const weekdayOptions = computed(() =>
-    [0, 1, 2, 3, 4, 5, 6].map((day) => ({ value: day, label: t(`weekday.${day}`) })),
-);
-
-/* Capped at the 28th, because a schedule set for the 31st would skip February in silence. */
-const dayOptions = computed(() =>
-    Array.from({ length: 28 }, (_, index) => ({ value: index + 1, label: String(index + 1) })),
-);
-
 /** What a schedule says about itself in one line: when it runs, and in what. */
 function cadenceText(row) {
     const at = `${String(row.hour).padStart(2, '0')}:00`;
@@ -327,6 +298,8 @@ function cadenceText(row) {
 
 /** The report a stored definition names, in the reader's language. */
 function reportNameOf(definition) {
+    if (isOfAView(definition)) return inLocale({ title: definition.title?.en, title_ar: definition.title?.ar }, 'title') ?? '';
+
     const entry = everyReport.value.find((candidate) => candidate.id === definition?.report);
 
     return entry ? label(entry) : (definition?.report ?? '');
@@ -500,40 +473,29 @@ async function removeSaved(entry) {
  */
 function openSchedule(row = null) {
     schedulingId.value = row?.id ?? null;
-    scheduleName.value = row?.name ?? (chosen.value ? label(report.value) : '');
-    // PDF unless the report cannot produce one: a delivered file is read rather than
-    // re-opened in a spreadsheet, and only the PDF carries the period, the currency and
-    // the methodology on the page with the figures.
-    const offered = meta.value?.formats ?? ['pdf'];
-    scheduleFormat.value = row?.format ?? (offered.includes('pdf') ? 'pdf' : offered[0]);
-    scheduleCadence.value = row?.cadence ?? 'monthly';
-    scheduleHour.value = row?.hour ?? 7;
-    scheduleWeekday.value = row?.weekday ?? 0;
-    scheduleDay.value = row?.day_of_month ?? 1;
+    // A delivered file is read rather than re-opened in a spreadsheet, and only the PDF carries the period,
+    // the currency and the methodology on the page with the figures.
+    planOfAView.value = isOfAView(row?.definition) ? row.definition : null;
+    plan.value = planFrom(row, { name: chosen.value ? label(report.value) : '', formats: meta.value?.formats });
 
-    if (row) applyDefinition(row.definition ?? {});
+    if (planOfAView.value === null && row) applyDefinition(row.definition ?? {});
 
     scheduleOpen.value = true;
 }
 
 async function saveSchedule() {
-    if (!chosen.value || !scheduleName.value.trim()) return;
+    if ((!chosen.value && planOfAView.value === null) || !plan.value.name.trim()) return;
     scheduling.value = true;
 
     const payload = {
-        ...definitionFor(),
-        name: scheduleName.value.trim(),
-        format: scheduleFormat.value,
-        cadence: scheduleCadence.value,
-        hour: Number(scheduleHour.value),
-        weekday: scheduleCadence.value === 'weekly' ? Number(scheduleWeekday.value) : null,
-        day_of_month: ON_A_DAY_OF_THE_MONTH.includes(scheduleCadence.value) ? Number(scheduleDay.value) : null,
+        ...(planOfAView.value ?? definitionFor()),
+        ...planned(plan.value),
         enabled: true,
     };
 
     // The saved setup it came from, recorded for the list to show. The schedule delivers its
     // own stored definition regardless, so this cannot change what arrives.
-    if (openedSaved.value) payload.saved_report_id = openedSaved.value;
+    if (openedSaved.value && planOfAView.value === null) payload.saved_report_id = openedSaved.value;
 
     try {
         if (schedulingId.value) {
@@ -976,35 +938,15 @@ watch(() => filters.analyticsQuery, () => {
 
         <!-- Asking for it to arrive. -->
         <UiModal :open="scheduleOpen" :title="t('reports.scheduleTitle')" @close="scheduleOpen = false">
-            <p class="t-body-sm dialog-note">{{ t('reports.scheduleNote', { report: label(report) }) }}</p>
-            <UiField :label="t('reports.saveName')">
-                <UiInput v-model="scheduleName" maxlength="120" />
-            </UiField>
-            <div class="dialog-grid dialog-stack__after">
-                <UiField :label="t('reports.format')">
-                    <UiSelect v-model="scheduleFormat" :options="formatOptions" />
-                </UiField>
-                <UiField :label="t('reports.cadenceLabel')">
-                    <UiSelect v-model="scheduleCadence" :options="cadenceOptions" />
-                </UiField>
-                <UiField v-if="scheduleCadence === 'weekly'" :label="t('reports.weekdayLabel')">
-                    <UiSelect v-model="scheduleWeekday" :options="weekdayOptions" />
-                </UiField>
-                <UiField v-if="ON_A_DAY_OF_THE_MONTH.includes(scheduleCadence)" :label="t('reports.dayLabel')">
-                    <UiSelect v-model="scheduleDay" :options="dayOptions" />
-                </UiField>
-                <UiField :label="t('reports.hourLabel')">
-                    <UiSelect v-model="scheduleHour" :options="hourOptions" />
-                </UiField>
-            </div>
-            <p class="t-body-sm dialog-note dialog-note--after">{{ t('reports.scheduleTimezone') }}</p>
+            <p class="t-body-sm dialog-note">{{ t('reports.scheduleNote', { report: planOfAView ? reportNameOf(planOfAView) : label(report) }) }}</p>
+            <ScheduleFields v-model="plan" :formats="meta?.formats ?? ['pdf', 'xlsx', 'csv']" />
 
             <template #footer>
                 <UiButton variant="ghost" @click="scheduleOpen = false">{{ t('app.cancel') }}</UiButton>
                 <UiButton
                     variant="primary"
                     :loading="scheduling"
-                    :disabled="!scheduleName.trim() || !chosen"
+                    :disabled="!plan.name.trim() || (!chosen && planOfAView === null)"
                     @click="saveSchedule"
                 >
                     {{ t('app.save') }}
@@ -1174,17 +1116,7 @@ watch(() => filters.analyticsQuery, () => {
 .delivery__do { display: flex; flex-wrap: wrap; gap: 2px; }
 
 .dialog-note { color: var(--text-muted); margin: 0 0 14px; }
-.dialog-note--after { margin: 14px 0 0; }
 .dialog-stack { display: grid; gap: 14px; }
-.dialog-stack__after { margin-top: 14px; }
-.dialog-grid {
-    display: grid;
-    gap: 14px;
-    grid-template-columns: 1fr;
-}
-@media (min-width: 560px) {
-    .dialog-grid { grid-template-columns: 1fr 1fr; }
-}
 
 /* Sharing is a sentence, not a toggle with a label: what it shares, and what it does not. */
 .share {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Intelligence\Insights\Insight;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -502,6 +503,8 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.governance.grants.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.emergency.place' => ['201' => 'Envelope'],
         'api.v1.workforce.center.emergency.place' => ['201' => 'Envelope'],
+        'api.v1.enterprise.views.ground.show' => ['200' => 'EnterpriseView'],
+        'api.v1.enterprise.views.ground.file' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.departments.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.employees.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.studio.templates.store' => ['201' => 'Envelope'],
@@ -1442,6 +1445,30 @@ final class GenerateOpenApi extends Command
                     ],
                     'required' => ['amount', 'currency'],
                 ],
+                'EnterpriseView' => [
+                    'type' => 'object',
+                    'description' => 'One page of the connectivity center: the answer with the question it belongs to. A client draws the '
+                        .'blocks by `kind` in their order and tells one it does not know by its title. Whatever is said comes as '
+                        .'`{ key, text, text_ar }`; money and quantities are decimal strings, and what is not known is null with its reason.',
+                    'properties' => [
+                        'data' => ['type' => 'object', 'properties' => [
+                            'view' => ['type' => 'object', 'description' => '`key`, `area`, `title`, `about`, its `filters` and `sorts`, and whether it is `is_of_days`, `takes_several` and `is_exported`.'],
+                            'asked' => ['type' => 'object', 'description' => 'The question as it was read: `companies`, `left_out` with the reason of each, `days`, `against`, `currency`, `tax_basis`, `only`, `page`, `size`, `sort`.'],
+                            'choices' => ['type' => 'object', 'description' => 'What each filter of the page can be for these companies: `{ value, title }`.'],
+                            'state' => ['type' => 'string', 'enum' => ['ready', 'partial', 'stale', 'empty', 'unavailable']],
+                            'blocks' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                                'kind' => ['type' => 'string', 'enum' => Block::KINDS],
+                                'key' => ['type' => 'string'], 'title' => ['type' => 'object'], 'says' => ['type' => ['object', 'null']],
+                            ], 'required' => ['kind', 'key', 'title']]],
+                            'coverage' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'How complete and how old each source of the answer is, per company.'],
+                            'gaps' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'What is missing, each a sentence.'],
+                            'withheld' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'What was left out because the reader may not see it.'],
+                            'as_of' => ['type' => ['string', 'null'], 'format' => 'date-time'],
+                            'method' => ['type' => ['object', 'null'], 'description' => 'How it was worked out, in one paragraph.'],
+                        ]],
+                    ],
+                    'required' => ['data'],
+                ],
                 'Metric' => [
                     'type' => 'object',
                     'description' => 'One figure. `state` is ok, estimated, range or unavailable. An '
@@ -1601,6 +1628,9 @@ final class GenerateOpenApi extends Command
      * Hand-written prose, keyed by route name. The only part of this document a person writes.
      */
     private const DESCRIPTIONS = [
+        'api.v1.enterprise.views.ground.index' => 'The pages of the connectivity center this reader can open for the companies named in `companies`, of one `area` where it is given, those that fit the kind of business first. `left_out` names the companies that were asked for and are closed, and why.',
+        'api.v1.enterprise.views.ground.show' => 'One page of the connectivity center, worked out for the companies in `companies`: `range` or `start` and `end`, `against` (none, previous, last_year), `currency`, `tax_basis`, the filters the page itself names, `page`, `size` and `sort` (a leading `-` turns the usual order round). A filter that names another company\'s record and a page nobody has are not found alike. Several companies need the right to see them together.',
+        'api.v1.enterprise.views.ground.file' => 'A file of the answer to the same question, as `format` pdf, xlsx or csv, with every row of its tables up to 5,000. It stands among the exports of whoever made it, and is judged again when it is taken away: a right or a company lost since then closes it.',
         'api.v1.auth.login' => 'Sign in. Returns a token, or a two-factor challenge when one is enrolled.',
         'api.v1.auth.login.two-factor' => 'Complete a two-factor challenge with a TOTP code or a single-use recovery code.',
         'api.v1.auth.login.federated' => 'Sign in with a Google or Apple ID token. The token is verified against the provider\'s published keys and must have been issued for this installation. It signs in only an account that is already linked: no account is ever created, and an account holding a second factor still receives a challenge.',

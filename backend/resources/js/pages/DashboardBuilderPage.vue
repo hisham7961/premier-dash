@@ -20,7 +20,7 @@
  *   and inventing one — even from the tile beside it — is exactly the class of thing this
  *   product must never do.
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -45,6 +45,9 @@ import { metricLabel } from '../lib/analysis.js';
 import { formatFacts } from '../lib/format.js';
 import { spanOf } from '../lib/widgets.js';
 import { useI18n } from '../i18n/index.js';
+
+/* Fetched by whoever chooses a part of a page of the connectivity center. */
+const WhichPart = defineAsyncComponent(() => import('../components/enterprise/dashboard/WhichPart.vue'));
 
 const { t, tn, locale } = useI18n();
 const filters = useFilterStore();
@@ -794,6 +797,8 @@ async function destroy() {
                         />
                     </UiField>
                 </div>
+
+                <WhichPart v-if="configured.kind === 'enterprise_view'" :view="configured.view ?? null" :block="configured.block ?? null" @choose="patch($event)" />
 
                 <template v-if="configuredSpec?.shape === 'query'">
                     <section class="config__group">
