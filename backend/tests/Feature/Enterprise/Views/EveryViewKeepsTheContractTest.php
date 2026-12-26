@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Center\Areas;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Asked\Question;
+use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\Views;
@@ -23,7 +24,6 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
-use Tests\Support\InventedBlocks;
 use Tests\TestCase;
 
 /**
@@ -237,7 +237,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
 
         foreach ($told['blocks'] as $block) {
             $at = "{$key}, {$block['key']}";
-            $this->assertArrayHasKey($block['kind'], InventedBlocks::all(), $at);
+            $this->assertContains($block['kind'], Block::KINDS, $at);
 
             if ($block['kind'] === 'table') {
                 foreach ($block['rows'] as $row) {
