@@ -31,7 +31,7 @@ const isLast = computed(() => everything.value.length === 0 && !list.isNarrowed.
 const open = (id) => router.push(`/workforce/approvals/${id}`);
 const choices = (keys, name) => [{ value: '', label: word(`${name}.all`) }, ...keys.map((key) => ({ value: key, label: name === 'status' ? t(`workforce.parts.states.approval.${key}`) : word(`${name}.${key}`) }))];
 const states = computed(() => choices(['pending', 'approved', 'rejected', 'withdrawn', 'superseded'], 'status'));
-const centers = computed(() => choices(['workforce', 'law', 'strategy'], 'of'));
+const centers = computed(() => choices(['workforce', 'law', 'strategy', 'business'], 'of'));
 </script>
 
 <template>
