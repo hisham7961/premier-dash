@@ -26,13 +26,15 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.account.secret_taken_back': 'Right to read an account taken back',
   'admin.audit.actions.enterprise.account.looked_into': 'Account of a provider looked into',
   'admin.audit.actions.enterprise.account.right_ended': 'Right to read an account ended',
-  'admin.audit.actions.enterprise.account.right_too_wide': 'Account stopped, its right could change things',
+  'admin.audit.actions.enterprise.account.right_too_wide':
+      'Account stopped, its right could change things',
   'admin.audit.actions.enterprise.runs.stream_chosen': 'Choice of what is read of a source changed',
   'admin.audit.actions.enterprise.runs.asked': 'Reading of a source asked for',
   'admin.audit.actions.enterprise.runs.halted': 'Reading of a source halted',
   'admin.audit.actions.enterprise.runs.went_on': 'Halted reading let go on',
   'admin.audit.actions.enterprise.runs.given_up': 'Refused row left out on purpose',
-  'admin.audit.actions.enterprise.runs.stopped': 'Reading stopped for an account, a provider or a company',
+  'admin.audit.actions.enterprise.runs.stopped':
+      'Reading stopped for an account, a provider or a company',
   'admin.audit.actions.enterprise.runs.let_go_on': 'Stopped reading let go on',
   'admin.audit.actions.enterprise.runs.stopped_everywhere': 'Reading stopped for every company',
   'admin.audit.actions.enterprise.runs.let_go_on_everywhere': 'Reading let go on for every company',
@@ -45,7 +47,8 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.center.turned_on': 'Connectivity center turned on',
   'admin.audit.actions.enterprise.center.turned_off': 'Connectivity center turned off',
   'admin.audit.actions.enterprise.company.turned_on': 'Connectivity center turned on for a company',
-  'admin.audit.actions.enterprise.company.turned_off': 'Connectivity center turned off for a company',
+  'admin.audit.actions.enterprise.company.turned_off':
+      'Connectivity center turned off for a company',
 };
 
 const Map<String, String> actsAr = {
@@ -90,5 +93,6 @@ const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.center.turned_on': 'شُغّل مركز التكاملات والذكاء التشغيلي',
   'admin.audit.actions.enterprise.center.turned_off': 'أُوقف مركز التكاملات والذكاء التشغيلي',
   'admin.audit.actions.enterprise.company.turned_on': 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
-  'admin.audit.actions.enterprise.company.turned_off': 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
+  'admin.audit.actions.enterprise.company.turned_off':
+      'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
 };
