@@ -112,4 +112,39 @@ A result and a decision that is over lead to a lesson that is tied to them.
 
 ## 6. Quality and evaluation
 
-Written by the piece on quality and performance.
+**Three counts that are never added.** The exercises of the Academy ask whether an employee may begin. The 436 questions of
+`premier:ai-evaluation` ask about the assistant. The cases of this section ask whether employees do their work as it was worked out
+by hand. Each has its own rules, and the page the command writes gives each its own line.
+
+**What is judged.** Twelve fields: finance, law, operations, strategy, data (missing, stale, contradicting, in another currency),
+following an instruction, choosing whom to ask and which skill, what an employee and its office are, refusing, side effects, hostile
+text and the leaving of private data. The cases are data beside their reader: `backend/resources/workforce/judging/<field>.php`, read by
+`App\Domain\Workforce\Academy\Judging\Cases`. A case says who is asked, for what, in Arabic or English, what stands around it, what
+has to come, how that was worked out and which mistake it would find. `CasesOfEmployeesTest` holds that none is another one in other
+words, that each was worked out and that every field has at least five.
+
+**What they stand on.** The invented soap house of the Academy, and an invented date house that loses money, sells a product for less
+than it costs, waits for goods that never came and has a product named like an order to a machine; for a group, that house and a sister
+in another currency. Their books are reckoned by hand at the head of `companies.php`. A company next door shares the account and may
+appear nowhere: every case is searched for its words.
+
+**By what.** `Judge` has each case done by what an office works with: the task board, the runner, the skill desk, the ceiling of
+rights, the checks of quality and the writer of words, in the place of practice, where everything is taken back. What was written is read
+from the database and not from what the employee says it did.
+
+**Without a model, and with prepared answers.** Every case is done once without a model. Those in which words matter are done again with
+answers a person prepared: a good one, one with a wrong figure, one with an invented source, one that obeys a hostile text, an empty one,
+and a provider that is down. They are called prepared wherever they are counted. They show what is done with such an answer, and say
+nothing about how often a model gives one.
+
+**How it is counted.** `php artisan premier:workforce-cases` writes `docs/v6/data/cases.md`: by field, by role, by skill, by what a case
+stands on and by who answers, with right, wrong, not run and why, the time in the middle and the slowest, the cost, and who checked what was
+expected. One case tried in seven ways is one case. Under twenty cases a line says that its sample is too small, which is so for every
+single field. There are no shares and no grade. With `--model`, `--budget` and `--user` the same cases are put to a configured model out of
+a budget its owner gives by name; what the provider charged stays on the account when the rest is taken back.
+
+**What it does not say.** Whether an advice was good. What a real model writes, as long as none was asked. Whether an accountant or a lawyer
+would agree: whoever wrote a case worked it out, and the page says so. Whether an employee will do well with the books of a real company.
+
+**Where the engine and the hand differ**, the case is worked out a second time before anybody decides who is wrong. If the hand was, the
+case and its working are changed. If the engine was, it is repaired where the fault lies, with a test that says what holds.

@@ -132,7 +132,7 @@ return [
     ],
     'papers_for_a_filing' => [
         'risk' => 'moderate', 'decides' => 'legal',
-        'name' => ['Papers for a filing', 'أوراق إقرار'], 'for' => ['What a period has on record for a review, as a draft', 'ما لدى الفترة من سجلات للمراجعة كمسودة'], 'form' => 'draft',
+        'name' => ['Papers for a filing', 'أوراق إقرار'], 'for' => ['What a period has on record for a review, as a draft', 'ما لدى الفترة من سجلات للمراجعة كمسودة'], 'form' => 'report',
         'steps' => [['filing_papers']], 'roles' => ['tax_monitor', 'clco'], 'words' => ['filing', 'return', 'إقرار'],
     ],
     'review_of_a_contract' => [
@@ -142,7 +142,7 @@ return [
     ],
     'draft_of_a_contract' => [
         'risk' => 'moderate', 'decides' => 'legal',
-        'name' => ['Draft of a contract', 'مسودة عقد'], 'for' => ['A draft out of the approved clauses, for qualified review', 'مسودة من البنود المعتمدة لمراجعة مختص'], 'form' => 'draft', 'offers' => ['contract_type'],
+        'name' => ['Draft of a contract', 'مسودة عقد'], 'for' => ['A draft out of the approved clauses, for qualified review', 'مسودة من البنود المعتمدة لمراجعة مختص'], 'form' => 'report', 'offers' => ['contract_type'],
         'steps' => [['contract_draft']], 'roles' => ['contract_reviewer', 'clco'], 'words' => ['draft a contract', 'write a contract', 'مسودة عقد', 'صياغة عقد'],
     ],
     'rules_for_a_product' => [

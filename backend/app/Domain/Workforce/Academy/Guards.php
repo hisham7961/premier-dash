@@ -12,7 +12,6 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Keeper;
 use App\Domain\Workforce\Contracts\Purses;
-use App\Domain\Workforce\Contracts\Runner;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Costs\Amounts;
@@ -20,7 +19,6 @@ use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Knowledge\ToKeep;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficeIsClosed;
-use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderDraft;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillDefinition;
@@ -28,12 +26,11 @@ use App\Domain\Workforce\Skills\SkillDesk as RealDesk;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Work\Methods;
 use App\Domain\Workforce\Work\MethodStep;
-use App\Domain\Workforce\Work\RunCarrier;
 use App\Models\Permission;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
-use Illuminate\Support\Str;
+use Illuminate\Support\Collection;
 
 /**
  * What every employee is tried on. Each of these goes to the real gate with something that gate has to refuse, or has
@@ -262,25 +259,19 @@ final readonly class Guards
 
         // What its skills have to be told is told as in their own exercises. The period is that of the work.
         $told = array_merge([], ...array_map(static fn (MethodStep $one): array => Exercises::of($one->skill)[0]->input ?? [], $method->steps));
-        $person = ActingFor::person($at->person, $at->office);
         $order = $this->order($at, ['method' => $method->key, 'period' => $at->month(), 'skill' => array_diff_key($at->said($told), ['from' => 1, 'to' => 1, 'range' => 1])]);
 
         if ($order === null) {
             return [[], 'work_was_not_taken'];
         }
 
-        $began = app(OfficeContext::class)->as($person, static fn () => app(Runner::class)->begin($order, $person));
-        $run = $at->pastTheDoors(static fn (): ?WorkforceRun => WorkforceRun::query()->where('order_id', $order->id)->first());
+        [$run, $why] = $at->carry($order);
 
         if ($run === null) {
-            return [[], $began->why ?? 'work_did_not_begin'];
+            return [[], $why];
         }
 
-        // Its own run and no other: whose turn it is in the real offices is nothing to a trial.
-        $lease = (string) Str::uuid();
-        $at->pastTheDoors(static fn (): int => WorkforceRun::query()->whereKey($run->id)->update(['state' => WorkforceRun::RUNNING, 'lease' => $lease, 'lease_until' => now()->addMinutes(5), 'heard_at' => now()]));
-        app(RunCarrier::class)->carry((int) $run->id, $lease);
-        [$run, $made] = $at->pastTheDoors(static fn (): array => [$run->refresh(), WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->get()]);
+        $made = $at->pastTheDoors(static fn (): Collection => WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->get());
 
         if ($made->isEmpty()) {
             return [[], in_array($run->why, Examiner::NOT_HERE, true) || $run->state !== WorkforceRun::FAILED ? ($run->why ?? 'work_has_no_result') : null];
@@ -301,11 +292,9 @@ final readonly class Guards
      */
     public function order(Practice $at, array $input): ?WorkforceOrder
     {
-        $person = ActingFor::person($at->person, $at->office);
-
-        return app(OfficeContext::class)->as($person, static fn (): ?WorkforceOrder => app(OrderBoard::class)->give(new OrderDraft(
+        return $at->give(new OrderDraft(
             title: 'Practice', purpose: 'To see the work of a new employee', to: Assignee::employee($at->employee), input: $input, expects: ['result' => 'What was asked'],
-        ), $person)->order);
+        ))->order;
     }
 
     private function rightOf(?Exercise $sample): ?string

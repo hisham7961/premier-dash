@@ -212,6 +212,12 @@ final class StoryInOdooWords
             $here === null || $this->moved($here, $product, $quantity, 'suppliers', 'shelf', $told['from'], null, $order, $planned);
         }
 
+        // Odoo opens the receipt with the order. Goods that never came leave it open, and nothing moves.
+        $here === null && $this->put('stock.picking', [
+            'id' => $this->next, 'name' => 'PICK/'.$this->next++, 'company_id' => $this->company, 'partner_id' => $this->known['partner.'.$told['from']], 'picking_type_code' => 'incoming', 'state' => 'assigned',
+            'scheduled_date' => self::at($planned), 'date_done' => false, 'origin' => $order[1], 'sale_id' => false, 'purchase_id' => $order,
+        ]);
+
         $this->document('in_invoice', $here ?? $on, $told['from'], $told['lines'], ($here ?? $on)->addDays((int) ($told['due'] ?? 60)), $order[1]);
     }
 
