@@ -118,3 +118,11 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A figure of your own beside the registry: implement `Enterprise\Metrics\TellsItsFigures`, tag it `TellsItsFigures::TAG`. Two figures with one name fail at once.
 - Engines (`Intelligence\Economics`) take figures and give figures. Do not work a contribution, a share or a difference out anywhere else.
 - Tests: `Tests\Support\AsksForFigures` (`told`, `said`, `everythingIsReadSince`). Without the last, figures of the first told day are estimated.
+
+## Payment providers and banks (`pay`)
+- Built: `stripe`, `paypal`, `myfatoorah`, `tabby`, `tamara` (claims only), `wise`, `mercury`. Blocked with whom to ask: `relay`, `payoneer`, `mashreq`, `wio`, `local_banks`. Rules and gaps: `docs/v7/data/pay.md`.
+- A payout names its payments in `payout_items` (`for_kind` `charge`, `for_key`, same source). `charges.payout_key` is mostly empty: never take it alone for "settled".
+- From a settlement file `for_kind` is `order` and `for_key` the number of the order, in a source of its own.
+- For a new payment provider: `Connect\Adapters\Shapes\Amounts` (smallest unit, sums that refuse a missing part), `PayoutSums`, `Holdings` (kinds of balance side by side), bound in `PayProvider`.
+- A provider with a whole name in each region: host `{region}` and a setting with `one_of` of the names. `{currency}` in a question is that of the source. A question under `then` may have `pages`.
+- A key that could also write needs `wide` in both languages; the owner reads it before giving it.
