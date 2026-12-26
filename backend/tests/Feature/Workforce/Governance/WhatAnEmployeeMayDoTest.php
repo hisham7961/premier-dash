@@ -8,9 +8,13 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Grants;
+use App\Domain\Workforce\Contracts\Keeper;
+use App\Domain\Workforce\Contracts\Skill;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\Verdict;
+use App\Domain\Workforce\Knowledge\ToKeep;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Models\Permission;
 use App\Models\User;
@@ -173,6 +177,33 @@ final class WhatAnEmployeeMayDoTest extends TestCase
 
         self::assertTrue($this->ask($employee, $order, 'read_figures', $skill)->allowed);
         self::assertSame('person_has_lost_the_office', $this->ask($this->employ($this->theirsOffice), null, 'read_records', office: $this->oursOffice, own: true)->why);
+    }
+
+    #[Test]
+    public function what_an_employee_hands_over_or_keeps_is_judged_by_what_was_read_for_its_work_and_strictly_where_nothing_shows_it(): void
+    {
+        [$employee, $order] = $this->atWork(['level' => 4, 'skills' => []]);
+        [$public, $figures] = [$this->aSkillOf('public'), $this->aSkillOf('confidential')];
+        $this->policy(['data' => 'confidential', 'rule' => 'forbid']);
+        $sends = fn (string $act = 'send_message'): ?string => $this->ask($employee, $order, $act)->why;
+        $keeps = fn (): array => $this->pastTheDoors(fn (): array => app(Keeper::class)->propose(ActingFor::employee($employee, $this->insider, $this->oursOffice, [], $order), new ToKeep(kind: 'observation', about: 'The boxes', text: 'They are counted on Monday.')))[1];
+        $read = fn (string $skill, WorkforceOrder $for): bool => $this->pastTheDoors(fn (): bool => DB::table('workforce_skill_uses')->insert(['office_id' => $for->office_id, 'skill_key' => $skill, 'version' => 1, 'on_behalf_of' => $this->insider->id, 'deployment_id' => $employee->id, 'order_id' => $for->id, 'state' => 'done', 'took_ms' => 1, 'used_at' => now()]));
+
+        self::assertSame(['policy_forbids', ['policy_forbids']], [$sends(), $keeps()], 'Nothing was read by which anybody could say.');
+
+        $read($public, $order);
+        self::assertSame([null, null, null, []], [$sends(), $sends('notify'), $sends('hand_over'), $keeps()]);
+        self::assertSame('policy_forbids', $this->ask($employee, $order, 'read_records')->why, 'What an act without a skill reads is still not known.');
+
+        // A part of it read figures, and what came of the part is in its hands.
+        $part = $this->order($this->oursOffice, $employee, ['parent_id' => $order->id, 'depth' => 1]);
+        $read($figures, $part);
+        self::assertSame(['policy_forbids', 'policy_forbids', ['policy_forbids']], [$sends(), $sends('open_task'), $keeps()]);
+    }
+
+    private function aSkillOf(string $class): string
+    {
+        return array_find_key(app(SkillCatalogue::class)->all(), static fn (Skill $one): bool => $one->definition()->data === $class);
     }
 
     private function takeAway(User $from, string $permission): void

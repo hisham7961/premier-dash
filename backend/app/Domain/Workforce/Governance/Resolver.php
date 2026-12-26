@@ -41,6 +41,7 @@ final readonly class Resolver implements Capabilities
         private WorkApprovals $approved,
         private WorkforceSwitch $switch,
         private ResearchPauses $research,
+        private WhatItCarries $carried,
     ) {}
 
     public function of(ActingFor $acting, string $act, ?SkillDefinition $skill = null): Verdict
@@ -112,7 +113,7 @@ final readonly class Resolver implements Capabilities
             return Verdict::refused($no);
         }
 
-        $policy = $this->policies->over($office, $employee, $act, $skill?->data, $acting->order);
+        $policy = $this->policies->over($office, $employee, $act, $skill === null && in_array($act, WhatItCarries::ACTS, true) ? $this->carried->of($acting) : $skill?->data, $acting->order);
 
         return match (true) {
             $policy === null => Verdict::allowed(),

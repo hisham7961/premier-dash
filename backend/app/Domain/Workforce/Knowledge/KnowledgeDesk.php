@@ -8,10 +8,13 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\Quoted;
+use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Support\Redactor;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Holds;
 use App\Domain\Workforce\Contracts\Keeper;
+use App\Domain\Workforce\Governance\Policies;
+use App\Domain\Workforce\Governance\WhatItCarries;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficeIsClosed;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -25,6 +28,7 @@ use App\Models\WorkforceKnowledge;
 use App\Models\WorkforceKnowledgeTerm;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforcePolicy;
 use App\Models\WorkforcePreference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -66,6 +70,8 @@ final readonly class KnowledgeDesk implements Keeper
         private OfficeDay $day,
         private Preferences $preferences,
         private AuditLogger $audit,
+        private Policies $policies,
+        private WhatItCarries $carried,
     ) {}
 
     public function propose(ActingFor $by, ToKeep $what): array
@@ -279,6 +285,17 @@ final readonly class KnowledgeDesk implements Keeper
                     if ($by === null || $this->holds->on($by) !== null) {
                         return [null, ['held_up']];
                     }
+
+                    // To keep is no act of its own, so the rules that are about every act count for it.
+                    $carries = $this->carried->of($by);
+                    $rule = $this->policies->over($office, $deployment, 'keep', $carries === null || $what->restsOn === [] ? $carries : Classification::highest([$carries, Classification::CONFIDENTIAL]), $order)?->rule;
+
+                    if ($rule === WorkforcePolicy::FORBID) {
+                        return [null, ['policy_forbids']];
+                    }
+
+                    // Where a yes is wanted it waits for a person, as a proposal does.
+                    $atOnce = $atOnce && $rule === null;
                 }
 
                 $today = $this->day->of($office);
