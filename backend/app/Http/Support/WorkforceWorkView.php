@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Who;
+use App\Domain\Workforce\Work\MadeRecords;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
@@ -78,7 +79,7 @@ final class WorkforceWorkView
             'parts' => array_map(static fn (array $one): array => [...$one, 'why' => $one['why'] === null ? null : WorkforceOrderView::why((string) $one['why'])], $result->parts),
             'figures' => array_map(static fn (array $one): array => ['part' => $one['part'], 'said' => $one['figure']->unknown === null ? null : WorkforceOrderView::why($one['figure']->unknown)] + $one['figure']->toArray(), $result->figures),
             'tables' => array_map(static fn (array $one): array => [...$one, 'id' => $one['part'].'.'.$one['key']], $result->tables), 'findings' => $result->findings, 'sources' => $result->sources, 'coverage' => $result->coverage,
-            'unknown' => array_map(static fn (array $one): array => [...$one, 'why' => WorkforceOrderView::why($one['key'])], $result->unknown), 'assumptions' => $result->assumptions, 'advice' => $result->advice, 'made' => $result->made, 'words' => $result->words,
+            'unknown' => array_map(static fn (array $one): array => [...$one, 'why' => WorkforceOrderView::why($one['key'])], $result->unknown), 'assumptions' => $result->assumptions, 'advice' => $result->advice, 'made' => $result->made, 'opened' => MadeRecords::of($result->made, $reader), 'words' => $result->words,
             'may' => OfficesInReach::holdsFor($reader, Permissions::REPORTS_EXPORT, WorkforceOffice::query()->findOrFail($made->office_id)) ? ['file'] : [], 'formats' => ReportDefinition::TABLE_FORMATS,
         ];
     }

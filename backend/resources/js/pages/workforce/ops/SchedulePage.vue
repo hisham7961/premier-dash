@@ -34,9 +34,9 @@ const stands = computed(() => standsAs(one.value));
 const when = (at) => formatDateTime(at, locale.value, one.value.zone);
 const facts = computed(() => [
     ['kind', saidIn(one.value.method?.names, locale.value)], ['question', one.value.question], ['purpose', one.value.purpose],
-    ['priority', one.value.does === 'work' ? t(`workforce.work.priority.${one.value.priority}`) : null], ['from', one.value.from_on ? formatDate(one.value.from_on, locale.value) : null],
+    ['priority', one.value.does !== 'day_end' ? t(`workforce.work.priority.${one.value.priority}`) : null], ['from', one.value.from_on ? formatDate(one.value.from_on, locale.value) : null],
 ].filter(([, said]) => said));
-const columns = computed(() => [{ key: 'slot', label: word('when'), nowrap: true }, { key: 'came_to', label: word('came'), prose: true }, { key: 'order', label: word('work'), nothing: (row) => row.order === null }]);
+const columns = computed(() => [{ key: 'slot', label: word('when'), nowrap: true }, { key: 'came_to', label: word('came'), prose: true }, { key: 'order', label: word('work'), nothing: (row) => !row.order && !row.project }]);
 const times = computed(() => one.value.before.map((turn) => ({ ...turn, last: { came_to: turn.came_to, why: turn.why, order: null } })));
 </script>
 
@@ -71,7 +71,7 @@ const times = computed(() => one.value.before.map((turn) => ({ ...turn, last: { 
           <DataTable :columns="columns" :rows="times" row-key="slot" :most="10">
             <template #cell-slot="{ row }">{{ isolateFigures(formatDate(row.slot, locale)) }}</template>
             <template #cell-came_to="{ row }"><LastTime :last="row.last" /></template>
-            <template #cell-order="{ row }"><OpenableLink v-if="row.order" :to="`/workforce/work/${row.order}`">{{ t('workforce.ops.schedules.openWork') }}</OpenableLink></template>
+            <template #cell-order="{ row }"><OpenableLink v-if="row.order" :to="`/workforce/work/${row.order}`">{{ t('workforce.ops.schedules.openWork') }}</OpenableLink><OpenableLink v-else-if="row.project" :to="`/workforce/projects/${row.project}`">{{ t('workforce.ops.schedules.openProject') }}</OpenableLink></template>
           </DataTable>
         </WorkforceRegion>
       </div>

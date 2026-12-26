@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Governance;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation as O;
 use App\Models\Approval;
+use App\Models\Scopes\ConsolidationScope;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,6 +34,9 @@ final readonly class ApprovalCenter
     public function of(WorkforceOffice $office, User $reader): Builder
     {
         $companies = $office->companyIds();
+        // Some requests are about the books of a company, and some about a group whose companies are all of this office.
+        $books = array_values(array_unique(array_merge([], ...array_map(CompanyAuthority::companiesBehind(...), $companies))));
+        $ofItsGroups = $books !== [] && $office->isOfAGroup() && $reader->hasPermission(P::FINANCE_VIEW_CONSOLIDATION);
         [$holds, $theirs] = [[], []];
 
         foreach (O::keys() as $operation) {
@@ -47,6 +52,8 @@ final readonly class ApprovalCenter
             ->where(static fn (Builder $either): Builder => $either->whereIn('operation', $theirs)->orWhere('requested_by', $reader->id))
             ->where(static fn (Builder $either): Builder => $either
                 ->where('workforce_office_id', $office->id)
+                ->orWhereIn('company_id', $books)
+                ->when($ofItsGroups, static fn (Builder $also): Builder => $also->orWhereIn('consolidation_group_id', ConsolidationScope::whole('consolidation_group_companies', 'consolidation_group_id', $books)))
                 ->orWhere(static fn (Builder $of): Builder => $of->whereNull('workforce_office_id')->whereIn('legal_entity_id', $companies)
                     // What an office of one company asks is not told in the office of a group.
                     ->when($office->isOfAGroup(), static fn (Builder $others): Builder => $others->whereNotIn('operation', O::OF_THE_WORKFORCE))));

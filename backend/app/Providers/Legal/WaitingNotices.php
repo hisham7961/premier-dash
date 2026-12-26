@@ -280,9 +280,10 @@ final class WaitingNotices
         ])), [Permissions::FINANCE_VIEW_TAX]));
     }
 
-    private static function opensItsPage(User $person, Approval $request): bool
+    /** Whether it is decided on a page of the business, and this person opens that one. */
+    public static function opensItsPage(User $person, Approval $request): bool
     {
-        return collect(self::ON_ITS_PAGE[(string) $request->operation])->every(static fn (string $one): bool => $request->company_id === null
+        return isset(self::ON_ITS_PAGE[(string) $request->operation]) && collect(self::ON_ITS_PAGE[(string) $request->operation])->every(static fn (string $one): bool => $request->company_id === null
             ? $person->hasPermission($one)
             : CompanyAuthority::holds($person, $one, (int) $request->company_id));
     }

@@ -21,6 +21,9 @@ class WorkforceSchedule extends Model
     /** Given to an employee. */
     public const WORK = 'work';
 
+    /** A request to the Chief of Staff: at each of its times it becomes a project with a plan. */
+    public const PROJECT = 'project';
+
     /** The look back of the office at the end of its day, made of its records and of nobody's words. */
     public const DAY_END = 'day_end';
 
@@ -44,7 +47,7 @@ class WorkforceSchedule extends Model
     protected function casts(): array
     {
         return [
-            'office_id' => 'integer', 'deployment_id' => 'integer', 'version_id' => 'integer', 'on_behalf_of' => 'integer', 'last_order_id' => 'integer', 'proposed_by' => 'integer', 'created_by' => 'integer',
+            'office_id' => 'integer', 'deployment_id' => 'integer', 'version_id' => 'integer', 'on_behalf_of' => 'integer', 'last_order_id' => 'integer', 'last_project_id' => 'integer', 'proposed_by' => 'integer', 'created_by' => 'integer',
             'on_day' => 'integer', 'missed_in_a_row' => 'integer', 'lock_version' => 'integer', 'said' => 'array', 'names' => 'array', 'input' => 'array',
             'from_on' => 'immutable_date', 'state_at' => 'immutable_datetime', 'next_at' => 'immutable_datetime', 'last_at' => 'immutable_datetime',
         ];
@@ -72,6 +75,12 @@ class WorkforceSchedule extends Model
     public function lastOrder(): BelongsTo
     {
         return $this->belongsTo(WorkforceOrder::class, 'last_order_id');
+    }
+
+    /** @return BelongsTo<WorkforceProject, $this> */
+    public function lastProject(): BelongsTo
+    {
+        return $this->belongsTo(WorkforceProject::class, 'last_project_id');
     }
 
     /**

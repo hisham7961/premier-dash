@@ -6,8 +6,10 @@ namespace App\Domain\Workforce\Office;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Governance\HoldDesk;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
+use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Staff\Looks;
 use App\Domain\Workforce\Talk\MeetingRights;
 use App\Domain\Workforce\Who;
@@ -28,7 +30,7 @@ use DateTimeInterface;
  */
 final readonly class Picture
 {
-    public function __construct(private StateMapping $states, private HoldDesk $holds, private WorkforceSwitch $switch) {}
+    public function __construct(private StateMapping $states, private HoldDesk $holds, private WorkforceSwitch $switch, private OfficeClock $clock) {}
 
     /**
      * @param  array{layout: array<string, mixed>, seats: list<array<string, mixed>>}|null  $house  as `Seats::of` gives it
@@ -41,6 +43,7 @@ final readonly class Picture
         $held = OfficesInReach::heldAt($reader, $office);
         $rights = $this->rightsOf($reader, $office, $held);
         [$figures, $sit, $moves] = [[], [], false];
+        $zone = $this->clock->zone($office);
 
         // People before employees, and whoever joined first at the head: the table is filled in this order.
         $all = [...$records->people->where('office_id', $office->id)->all(), ...$records->employees->where('office_id', $office->id)->all()];
@@ -70,7 +73,7 @@ final readonly class Picture
                 'room' => $isDrawn ? ($at['room'] ?? $desk['room']) : null, 'seat' => $isDrawn ? ($at['seat'] ?? $desk['seat']) : null,
                 'desk' => $desk === null ? null : array_diff_key($desk, ['by_hand' => 0]),
                 'is_at_work' => $seen->isAtWork(), 'said' => PictureWords::say('states.'.$seen->state()), 'why' => PictureWords::why($stands->isWithheld ? 'withheld' : $stands->why),
-                'since' => self::moment($stands->since), 'last_heard' => self::moment($stands->lastHeard), 'is_withheld' => $stands->isWithheld,
+                ...self::moment('since', $stands->since, $zone), ...self::moment('last_heard', $stands->lastHeard, $zone), 'is_withheld' => $stands->isWithheld,
                 'doing' => $this->doing($stands, $records, $office), 'meeting' => $meeting['meeting'] ?? null, 'waiting' => $trays[$key] ?? 0,
                 'elsewhere' => ! $isPerson && $records->worksElsewhere($one) ? PictureWords::say('why.elsewhere') : null,
                 'may' => $this->may($one, $reader, $rights),
@@ -145,10 +148,12 @@ final readonly class Picture
         $now = array_values(array_filter($records->meetings[(int) $office->id] ?? [], static fn (array $one): bool => isset($sit[$one['meeting']])));
         $open = $now === [] ? [] : MeetingRights::openTo($reader)->where('office_id', $office->id)->where('state', WorkforceMeeting::OPEN)->pluck('subject', 'id');
 
+        $zone = $this->clock->zone($office);
+
         return array_map(static fn (array $one): array => [
             'id' => 'm'.$one['meeting'], 'meeting' => $one['meeting'], 'room' => $one['room'], 'figures' => $sit[$one['meeting']],
             // Nobody records who speaks, so nobody is drawn speaking.
-            'speaking' => null, 'since' => $one['since'], 'subject' => $open[$one['meeting']] ?? null, 'to' => isset($open[$one['meeting']]) ? '/workforce/meetings/'.$one['meeting'].'?office='.$office->id : null,
+            'speaking' => null, ...self::moment('since', CarbonImmutable::parse($one['since']), $zone), 'subject' => $open[$one['meeting']] ?? null, 'to' => isset($open[$one['meeting']]) ? '/workforce/meetings/'.$one['meeting'].'?office='.$office->id : null,
         ], $now);
     }
 
@@ -218,8 +223,9 @@ final readonly class Picture
         return $one === null ? null : ['id' => (int) $one->id, 'key' => $one->key, 'name' => (string) $one->name_en, 'name_ar' => (string) $one->name_ar];
     }
 
-    private static function moment(?DateTimeInterface $at): ?string
+    /** @return array<string, string|null> a moment by its name, and beside it `…_there`, as the clock of the office shows it */
+    public static function moment(string $name, ?DateTimeInterface $at, string $zone): array
     {
-        return $at === null ? null : CarbonImmutable::instance($at)->utc()->toIso8601ZuluString();
+        return [$name => $at === null ? null : CarbonImmutable::instance($at)->utc()->toIso8601ZuluString(), $name.'_there' => $at === null ? null : OfficeHours::there($at, $zone)];
     }
 }

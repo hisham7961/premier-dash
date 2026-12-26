@@ -64,7 +64,7 @@ final readonly class HoldsInForce implements Holds
     {
         $chain = WorkChain::of($order);
         $orders = array_map(static fn (WorkforceOrder $one): int => (int) $one->id, $chain);
-        $schedules = array_values(array_filter(array_map(static fn (WorkforceOrder $one): int => $one->came_from === 'schedule' ? (int) $one->came_from_id : 0, $chain)));
+        $schedules = WorkChain::schedules($chain);
         $at = $deployment === null ? null : WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $office)->whereKey($deployment)->value('department_id');
         $departments = WorkChain::departments($at === null ? null : (int) $at, $office);
 

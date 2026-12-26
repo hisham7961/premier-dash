@@ -89,7 +89,7 @@ class StaffRepository {
       _desk.post('deployments/$id/promotion', {...to, 'lock_version': seen, 'reason': reason});
 
   /// Gives on what an employee or, with [isPerson], a colleague has in hand, answers for and was to review.
-  /// [to] and [reviews] are `d13` or `u7`. What stayed comes back as `{order, why}`.
+  /// [to] and [reviews] are `d13` or `u7`, and [orders] names the only pieces that go. What stayed comes back as `{order, why}`.
   Future<List<Map<String, dynamic>>> handOver(
     int id, {
     bool isPerson = false,
@@ -98,6 +98,7 @@ class StaffRepository {
     int? answers,
     required String done,
     String? open,
+    List<int>? orders,
   }) async => [
     for (final one in listOf(
       (await _data(
@@ -107,6 +108,7 @@ class StaffRepository {
           'answers': ?answers,
           'done': done,
           'open': ?open,
+          'orders': ?orders,
         }),
       ))['left'],
     ))

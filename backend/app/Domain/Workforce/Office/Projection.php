@@ -10,6 +10,7 @@ use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Offices\OfficeClock;
+use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Models\Scopes\OfficeNeedsScope;
 use App\Models\User;
 use App\Models\WorkforceEvent;
@@ -87,9 +88,11 @@ final readonly class Projection implements Contract
         $open = OfficeRecords::openAmong(array_values(array_unique(array_filter(array_map(static fn (WorkforceEvent $one): ?int => $one->order_id === null ? null : (int) $one->order_id, $events)))), $reader);
         $events = array_values(array_filter($events, static fn (WorkforceEvent $one): bool => in_array($one->type, self::TOLD, true) && ($one->order_id === null ? ! in_array($one->type, self::OF_WORK, true) && $one->run_id === null : isset($open[(int) $one->order_id]))));
 
+        $zone = $this->clock->zone($office);
+
         return [
             array_map(static fn (WorkforceEvent $one): array => [
-                'seq' => $one->seq, 'type' => $one->type->value, 'at' => $one->at->utc()->toIso8601ZuluString(), 'by' => self::by($one), 'figure' => $one->deployment_id === null ? null : 'd'.$one->deployment_id,
+                'seq' => $one->seq, 'type' => $one->type->value, 'at' => $one->at->utc()->toIso8601ZuluString(), 'there' => OfficeHours::there($one->at, $zone), 'by' => self::by($one), 'figure' => $one->deployment_id === null ? null : 'd'.$one->deployment_id,
                 'order' => $one->order_id === null ? null : (int) $one->order_id, 'title' => $one->order_id === null ? null : (string) $open[(int) $one->order_id]->title, 'meeting' => $one->meeting_id === null ? null : (int) $one->meeting_id, 'said' => PictureWords::event($one),
             ], $events),
             $figures === [] ? [] : $this->errands($events, $office, $reader, $open, $figures),
@@ -139,7 +142,7 @@ final readonly class Projection implements Contract
     /** @return array<string, mixed> */
     private function head(WorkforceOffice $office, int $seq, bool $moves): array
     {
-        return ['seq' => $seq, 'office_id' => (int) $office->id, 'as_of' => now()->utc()->toIso8601ZuluString(), 'poll_after' => (int) ($moves ? config('premier.workforce.picture.poll_busy') : config('premier.workforce.picture.poll_quiet'))];
+        return ['seq' => $seq, 'office_id' => (int) $office->id, ...Picture::moment('as_of', now(), $this->clock->zone($office)), 'poll_after' => (int) ($moves ? config('premier.workforce.picture.poll_busy') : config('premier.workforce.picture.poll_quiet'))];
     }
 
     /**

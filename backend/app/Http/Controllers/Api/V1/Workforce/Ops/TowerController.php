@@ -112,11 +112,12 @@ final class TowerController extends Controller
 
     public function heard(ListOpsRequest $request, WorkforceOffice $office): JsonResponse
     {
+        $zone = $this->hours->of($office)['zone'];
         $page = WorkforceHeard::query()->where('office_id', $office->id)->when($request->validated('state'), static fn ($some, string $state) => $some->where('state', $state))->orderByDesc('heard_at')->orderByDesc('id')->paginate((int) ($request->validated('per_page') ?? 25));
 
         return response()->json([
-            'data' => $this->answer->heard($page->items(), $request->user()),
-            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'triggers' => array_map(static fn (string $key): array => ['key' => $key, 'names' => TriggerCatalogue::names($key)], TriggerCatalogue::all())],
+            'data' => $this->answer->heard($page->items(), $request->user(), $zone),
+            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'zone' => $zone, 'triggers' => array_map(static fn (string $key): array => ['key' => $key, 'names' => TriggerCatalogue::names($key)], TriggerCatalogue::all())],
         ]);
     }
 

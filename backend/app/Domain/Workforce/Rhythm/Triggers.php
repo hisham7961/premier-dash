@@ -8,6 +8,7 @@ use App\Domain\Workforce\Contracts\Triggers as Contract;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Plans\Team;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Work\Methods;
 use App\Models\WorkforceDeployment;
@@ -25,7 +26,9 @@ use Illuminate\Support\Facades\DB;
  * joins it; once it has begun, what is new waits for its end and is looked at after it.
  *
  * What is critical waits for nothing but the rights of whoever acts: work that has not begun becomes urgent with it, and
- * beside work that has begun it is a piece of work of its own. What waited until it was old is no reason for any.
+ * beside work that has begun it is a piece of work of its own. The Chief of Staff makes a plan of it, for
+ * several to do. While the plan cannot be made it is waited for, also where somebody else has begun with a single piece
+ * of work. What waited until it was old is no reason for any. Where nothing comes of what is critical, a person is told.
  */
 final readonly class Triggers implements Contract
 {
@@ -38,7 +41,7 @@ final readonly class Triggers implements Contract
 
     private const NOT_BEGUN = [Stage::Requested, Stage::Draft, Stage::Planned, Stage::Queued, Stage::Waiting, Stage::RetryScheduled];
 
-    public function __construct(private OfficeContext $offices, private WorkforceSwitch $switch, private OfficeHours $hours, private Waking $waking) {}
+    public function __construct(private OfficeContext $offices, private WorkforceSwitch $switch, private OfficeHours $hours, private Waking $waking, private BeginsAProject $projects, private RhythmNotices $notices) {}
 
     public function heard(Heard $change): int
     {
@@ -50,7 +53,7 @@ final readonly class Triggers implements Contract
         }
 
         return $this->offices->upkeep(function () use ($change, $office): int {
-            if ($this->listening($office, $change->trigger)->isEmpty()) {
+            if ($this->listening($office, $change->trigger, ($change->facts['critical'] ?? false) === true)->isEmpty()) {
                 return 0;
             }
 
@@ -72,7 +75,7 @@ final readonly class Triggers implements Contract
         }
 
         $given = 0;
-        $waits = $this->offices->upkeep(static fn (): array => WorkforceHeard::query()->where('state', WorkforceHeard::WAITING)->groupBy('office_id', 'trigger')->orderByRaw('min(heard_at)')->get(['office_id', 'trigger'])->all());
+        $waits = $this->offices->upkeep(static fn (): array => WorkforceHeard::query()->where(static fn (Builder $some): Builder => $some->where('state', WorkforceHeard::WAITING)->orWhere(self::waitForAPlan(...)))->groupBy('office_id', 'trigger')->orderByRaw('min(heard_at)')->get(['office_id', 'trigger'])->all());
 
         foreach ($waits as $one) {
             try {
@@ -89,14 +92,21 @@ final readonly class Triggers implements Contract
     /** Whether anybody at work in this office is set to hear of it. */
     public function isHeardIn(WorkforceOffice $office, string $trigger): bool
     {
-        return $this->listening($office, $trigger)->isNotEmpty();
+        return $this->listening($office, $trigger, true)->isNotEmpty();
     }
 
-    /** @return Collection<int, WorkforceDeployment> those at work whose terms name it, by number */
-    private function listening(WorkforceOffice $office, string $trigger): Collection
+    /**
+     * Those at work whose terms name it. A Chief of Staff who rests hears of what is critical all the same: its plan is
+     * waited for, and that is told.
+     *
+     * @return Collection<int, WorkforceDeployment> by number
+     */
+    private function listening(WorkforceOffice $office, string $trigger, bool $isCritical): Collection
     {
-        return WorkforceDeployment::query()->where('office_id', $office->id)->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->where('level', '>=', 2)
-            ->whereHas('version', static fn (Builder $version): Builder => $version->withoutGlobalScopes()->whereJsonContains('terms->triggers', $trigger))->with(['version', 'responsible'])->orderBy('id')->get()->keyBy('id');
+        return WorkforceDeployment::query()->where('office_id', $office->id)->where('level', '>=', 2)
+            ->where(static fn (Builder $some): Builder => $some->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->when($isCritical && TriggerCatalogue::isPlannedFor($trigger), static fn (Builder $all): Builder => $all
+                ->orWhere(static fn (Builder $rests): Builder => $rests->where('state', WorkforceDeployment::SUSPENDED)->whereHas('employee', static fn (Builder $who): Builder => $who->where('template_key', Team::CHIEF)))))
+            ->whereHas('version', static fn (Builder $version): Builder => $version->withoutGlobalScopes()->whereJsonContains('terms->triggers', $trigger))->with(['version', 'responsible', 'employee'])->orderBy('id')->get()->keyBy('id');
     }
 
     private function settle(WorkforceOffice $office, string $trigger): int
@@ -104,17 +114,62 @@ final readonly class Triggers implements Contract
         return DB::transaction(function () use ($office, $trigger): int {
             // One at a time in an office: of two looks at once the second finds nothing left.
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['workforce.heard.'.$office->id]);
-            $all = WorkforceHeard::query()->where(['office_id' => $office->id, 'trigger' => $trigger, 'state' => WorkforceHeard::WAITING])->orderBy('id')->lockForUpdate()->get();
-            [$old, $news] = $all->partition(static fn (WorkforceHeard $one): bool => $one->heard_at->lessThan(now()->subDays((int) config('premier.workforce.heard.old_after_days'))));
+            $given = $this->planFor($office, $trigger);
+            [$old, $news] = self::byAge(WorkforceHeard::query()->where(['office_id' => $office->id, 'trigger' => $trigger, 'state' => WorkforceHeard::WAITING])->orderBy('id')->lockForUpdate()->get());
             $isCritical = $news->contains('is_critical', true);
             $hasSettled = $isCritical || $news->contains(static fn (WorkforceHeard $one): bool => $one->heard_at->lessThanOrEqualTo(now()->subMinutes((int) config('premier.workforce.heard.settle_minutes'))));
 
             if (($old->isEmpty() && ! $hasSettled) || ! $this->switch->worksFor($office) || (! $isCritical && $this->hours->isQuietNow($office))) {
-                return 0;
+                return $given;
             }
 
-            return $this->giveFor($office, $trigger, $old, $hasSettled ? $news : new Collection, $isCritical);
+            return $given + $this->giveFor($office, $trigger, $old, $hasSettled ? $news : new Collection, $isCritical);
         });
+    }
+
+    /** Single work came of these at once, and the plan they are a reason for as well could not be made at that moment. */
+    private static function waitForAPlan(Builder $some): Builder
+    {
+        return $some->whereIn('state', [WorkforceHeard::GIVEN, WorkforceHeard::JOINED])->where('is_critical', true)->whereIn('why', Waking::whatWasHeardWaitsFor());
+    }
+
+    /** @param  Collection<int, WorkforceHeard>  $all  @return array{0: Collection<int, WorkforceHeard>, 1: Collection<int, WorkforceHeard>} what is no news any more, and what is */
+    private static function byAge(Collection $all): array
+    {
+        return $all->partition(static fn (WorkforceHeard $one): bool => $one->heard_at->lessThan(now()->subDays((int) config('premier.workforce.heard.old_after_days'))))->all();
+    }
+
+    /** The plan that could not be made when the single work was given. */
+    private function planFor(WorkforceOffice $office, string $trigger): int
+    {
+        [$old, $news] = self::byAge(self::waitForAPlan(WorkforceHeard::query()->where(['office_id' => $office->id, 'trigger' => $trigger]))->orderBy('id')->lockForUpdate()->get());
+
+        if (($old->isEmpty() && $news->isEmpty()) || ! $this->switch->worksFor($office)) {
+            return 0;
+        }
+
+        $listening = $this->listening($office, $trigger, true);
+        $this->hasNoPlan($office, $listening, $old, self::OLD);
+
+        if ($news->isEmpty()) {
+            return 0;
+        }
+
+        $answer = self::NOBODY;
+
+        foreach ($listening->filter(Team::isChief(...)) as $who) {
+            if (is_array($answer = $this->projectFor($office, $who, $trigger, (int) $news->first()->id, $news))) {
+                foreach ($news as $one) {
+                    $one->fill(['why' => null, 'projects' => [$answer[0]], 'serves' => array_values(array_unique([...$one->serves, $answer[2]]))])->save();
+                }
+
+                return (int) $answer[1];
+            }
+        }
+
+        $this->hasNoPlan($office, $listening, $news, $answer);
+
+        return 0;
     }
 
     /**
@@ -124,40 +179,66 @@ final readonly class Triggers implements Contract
     private function giveFor(WorkforceOffice $office, string $trigger, Collection $old, Collection $all, bool $isCritical): int
     {
         $first = (int) ($all->first() ?? $old->first())->id;
-        $listening = $this->listening($office, $trigger);
+        $listening = $this->listening($office, $trigger, $isCritical);
         /** @var array<string, list<WorkforceDeployment>> $by who could do each kind of work */
         $by = [];
-        $whyNot = $listening->isEmpty() ? self::NOBODY : 'has_no_way_to_do_it';
+        $reasons = [$listening->isEmpty() ? self::NOBODY : 'has_no_way_to_do_it'];
+        $project = $noPlan = null;
 
         foreach ($listening as $who) {
+            if ($isCritical && TriggerCatalogue::isPlannedFor($trigger) && Team::isChief($who)) {
+                // More than one kind of work belongs to it, so it is planned. A second Chief of Staff plans no second time.
+                $answer = $project ?? $this->projectFor($office, $who, $trigger, $first, $all);
+                is_string($answer) ? $reasons[] = $noPlan = $answer : $project = $answer;
+
+                continue;
+            }
+
             $work = TriggerCatalogue::workFor($trigger, array_keys(Terms::read($who->version->terms)->skills));
             $why = $work === null ? 'has_no_way_to_do_it' : $this->waking->whyNot($office, $who, $who->responsible_user_id, Waking::HEARD, $first, null, $work->key);
 
             if ($why === null) {
                 $by[$work->key][] = $who;
             } else {
-                $whyNot = $why;
+                $reasons[] = $why;
             }
+        }
+
+        // One of them only has to be waited for: what the others say settles nothing.
+        $whyNot = array_find($reasons, static fn (string $why): bool => in_array($why, Waking::whatWasHeardWaitsFor(), true)) ?? last($reasons);
+
+        if ($by === [] && $project !== null) {
+            $this->nothing($office, $listening, $old, self::OLD);
+
+            return $this->put($all, $project[1] ? WorkforceHeard::GIVEN : WorkforceHeard::JOINED, null, [], [$project[2]], [$project[0]]) + (int) $project[1];
         }
 
         if ($by === []) {
             // What passes is waited for, as long as it is still news.
-            return $this->put(Waking::passes($whyNot) ? $old : $old->concat($all), WorkforceHeard::NOTHING, $whyNot, [], []);
+            if (! in_array($whyNot, Waking::whatWasHeardWaitsFor(), true)) {
+                return $this->nothing($office, $listening, $old->concat($all), $whyNot);
+            }
+
+            $this->nothing($office, $listening, $old, $whyNot);
+            $this->hasNoPlan($office, $listening, $all, $whyNot);
+
+            return 0;
         }
 
-        $this->put($old, WorkforceHeard::NOTHING, self::OLD, [], []);
+        $this->nothing($office, $listening, $old, self::OLD);
 
         if ($all->isEmpty()) {
             return 0;
         }
 
         if (! $isCritical && $this->givenToday($office, $trigger) >= (int) config('premier.workforce.heard.a_day')) {
-            return $this->put($all, WorkforceHeard::NOTHING, self::ENOUGH, [], []);
+            return $this->nothing($office, $listening, $all, self::ENOUGH);
         }
 
-        $orders = $serves = [];
-        $given = 0;
-        $isJoined = true;
+        $orders = [];
+        $serves = $project === null ? [] : [$project[2]];
+        $given = (int) ($project[1] ?? false);
+        $isJoined = $given === 0;
 
         foreach ($by as $key => $some) {
             $who = $this->leastBusy($some);
@@ -189,9 +270,44 @@ final readonly class Triggers implements Contract
             $isJoined = $isJoined && ! $isNew;
         }
 
-        $this->put($all, $orders === [] ? WorkforceHeard::NOTHING : ($isJoined ? WorkforceHeard::JOINED : WorkforceHeard::GIVEN), $orders === [] ? $whyNot : null, $orders, array_values(array_unique($serves)));
+        if ($orders === [] && $project === null) {
+            // The plan may still come where only that is waited for.
+            $noPlan !== null && in_array($noPlan, Waking::whatWasHeardWaitsFor(), true) ? $this->hasNoPlan($office, $listening, $all, $noPlan) : $this->nothing($office, $listening, $all, $whyNot);
+
+            return 0;
+        }
+
+        $this->put($all, $isJoined ? WorkforceHeard::JOINED : WorkforceHeard::GIVEN, $project === null ? $noPlan : null, $orders, array_values(array_unique($serves)), $project === null ? [] : [$project[0]]);
+        $project === null && $noPlan !== null && $this->hasNoPlan($office, $listening, $all, $noPlan);
 
         return $given;
+    }
+
+    /**
+     * The words say that something was raised and not what: whoever may read that finds it behind the way back.
+     *
+     * @param  Collection<int, WorkforceHeard>  $all
+     * @return array{0: int, 1: bool, 2: int}|string the project, whether it is a new one and who plans it, or why there is none
+     */
+    private function projectFor(WorkforceOffice $office, WorkforceDeployment $who, string $trigger, int $first, Collection $all): array|string
+    {
+        if (($why = $this->waking->whyNot($office, $who, $who->responsible_user_id, Waking::HEARD, $first, null)) !== null) {
+            return $why;
+        }
+
+        if (($open = $this->projects->notBegun($office)) !== null) {
+            $this->projects->takesIn($open, $office, $first);
+
+            return [(int) $open->id, false, (int) $who->id];
+        }
+
+        $id = (int) ($all->firstWhere('is_critical', true) ?? $all->first())->id;
+        $in = Terms::read($who->version->terms)->language === 'en' ? 'en' : 'ar';
+        [$project, $problems, $isNew] = $this->projects->ask($office, $who, (int) $who->responsible_user_id, (string) __('workforce_ops.plans.'.$trigger.'.request', [], $in), Waking::HEARD, $id, 'heard:'.$id, [
+            'title' => (string) __('workforce_ops.plans.'.$trigger.'.title', [], $in), 'priority' => 'urgent', 'beside' => true,
+        ]);
+
+        return $project === null ? ($problems[0] ?? 'it_could_not_be_given') : [(int) $project->id, $isNew, (int) $who->id];
     }
 
     /**
@@ -234,13 +350,39 @@ final readonly class Triggers implements Contract
     }
 
     /**
+     * @param  Collection<int, WorkforceDeployment>  $listening
+     * @param  Collection<int, WorkforceHeard>  $all
+     */
+    private function nothing(WorkforceOffice $office, Collection $listening, Collection $all, string $why): int
+    {
+        $this->put($all, WorkforceHeard::NOTHING, $why, [], []);
+        $this->notices->nothingCame($office, $listening, $all, $why);
+
+        return 0;
+    }
+
+    /**
+     * Why there is no plan, or none yet, whatever else came of it. A person is told once for each reason.
+     *
+     * @param  Collection<int, WorkforceDeployment>  $listening
+     * @param  Collection<int, WorkforceHeard>  $all
+     */
+    private function hasNoPlan(WorkforceOffice $office, Collection $listening, Collection $all, string $why): void
+    {
+        $said = $all->filter(static fn (WorkforceHeard $one): bool => $one->why !== $why);
+        $said->isEmpty() || WorkforceHeard::query()->whereKey($said->pluck('id')->all())->update(['why' => $why, 'updated_at' => now()]);
+        $this->notices->nothingCame($office, $listening, $said, $why, in_array($why, Waking::whatWasHeardWaitsFor(), true));
+    }
+
+    /**
      * @param  Collection<int, WorkforceHeard>  $all
      * @param  list<int>  $orders
      * @param  list<int>  $serves
+     * @param  list<int>  $projects
      */
-    private function put(Collection $all, string $state, ?string $why, array $orders, array $serves): int
+    private function put(Collection $all, string $state, ?string $why, array $orders, array $serves, array $projects = []): int
     {
-        WorkforceHeard::query()->whereKey($all->pluck('id')->all())->update(['state' => $state, 'why' => $why, 'settled_at' => now(), 'orders' => json_encode($orders), 'serves' => json_encode($serves), 'updated_at' => now()]);
+        WorkforceHeard::query()->whereKey($all->pluck('id')->all())->update(['state' => $state, 'why' => $why, 'settled_at' => now(), 'orders' => json_encode($orders), 'serves' => json_encode($serves), 'projects' => json_encode($projects), 'updated_at' => now()]);
 
         return 0;
     }

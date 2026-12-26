@@ -4,14 +4,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { strategyCompanies } from '../../../testing/strategy.mjs';
+import { inbox, roundList, work } from '../../../testing/legalWork.mjs';
+import { legalEntities } from '../../../testing/legal.mjs';
 import { employee } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { methods, whom } from '../../../testing/workforceWork.mjs';
+import { adviceForm, adviceKey } from '../../../testing/workforceQuality.mjs';
 import { PEOPLE_PAGES, oneColleague, organisation, peopleAnswers, whole } from '../../../testing/workforcePeople.mjs';
 
 const O = '/workforce/offices/21';
 const open = (path, answers = {}, { locale = 'en', pages = [], permissions } = {}) => openPage(path, {
     locale,
+    // Until the list of the server is written again and names them.
+    invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
     answers: { [`${O}/academy/employees/13`]: employee(), '/auth/me': holderOf([...PEOPLE_PAGES, ...pages], { locale, permissions }), '/workforce/center/offices': { data: workforceOffices() }, ...peopleAnswers(), ...answers },
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path, body]);
@@ -71,6 +76,40 @@ test('a move says what it changes before it is done, and is sent with the reason
     assert.equal(page.asked.filter(({ path }) => path.endsWith('/moves')).at(-1).query.get('level'), '3');
     await page.fire(page.all('button').findLast((piece) => clean(piece.text()) === 'Promote'), 'click');
     assert.deepEqual(sent(page), [['POST', `${O}/deployments/13/promotion`, { lock_version: 5, reason: 'Its work was right for a quarter', level: 3 }]]);
+    page.close();
+});
+
+test('an advice opens the act it means with its reason beside it, and what was done leads back to it', async () => {
+    const because = ['3 pieces of work with a critical finding in 90 days'];
+    const page = await open(`/workforce/employees/13?act=suspended&advice=${adviceKey('hold')}`, {
+        [`${O}/quality/advice/${adviceKey('hold')}`]: adviceForm('hold', {}, because), [`POST ${O}/deployments/13/moves`]: whole(), [`POST ${O}/quality/advice/carried-out`]: { data: { id: 5 } },
+    });
+    assert.match(clean(page.text()), /What speaks for it[\s\S]*3 pieces of work with a critical finding/);
+    assert.deepEqual(sent(page), [], 'Opening changes nothing');
+    assert.equal('advice' in page.where().query, false, 'Read again, the page opens nothing');
+    await page.fire(page.all('button').findLast((piece) => clean(piece.text()) === 'Pause'), 'click');
+    assert.deepEqual(sent(page), [['POST', `${O}/deployments/13/moves`, { to: 'suspended', lock_version: 5, reason: because[0] }], ['POST', `${O}/quality/advice/carried-out`, { note: 'sealed-note' }]]);
+    page.close();
+});
+
+test('an advice to move work ticks the pieces it means, and another choice is the reader\'s', async () => {
+    const orders = [[44, 'Prices of the rivals', true], [43, null, false], [42, 'Review of the month', true]].map(([id, title, ticked]) => ({ id, title, title_ar: title, ticked }));
+    const page = await open(`/workforce/employees/13?act=hand_over&advice=${adviceKey('move_work')}`, {
+        [`${O}/quality/advice/${adviceKey('move_work')}`]: adviceForm('move_work', { to: 'd12', orders }, ['14 open pieces of work here', '1 open there']),
+        [`POST ${O}/deployments/13/hand-over`]: { data: { handed: 2, left: [] } }, [`POST ${O}/quality/advice/carried-out`]: { data: { id: 6 } },
+    }, { permissions: ['workforce.view', 'workforce.assign'] });
+    assert.match(clean(page.text()), /14 open pieces of work here[\s\S]*Which work[\s\S]*Prices of the rivals[\s\S]*Work that is closed to you/);
+    await page.fire(page.all('button').findLast((piece) => /^Hand/.test(clean(piece.text()))), 'click');
+    const [handed, back] = sent(page);
+    assert.deepEqual([handed[1], handed[2].to, handed[2].orders], [`${O}/deployments/13/hand-over`, 'd12', [44, 42]]);
+    assert.deepEqual(back[2], { note: 'sealed-note' });
+    page.close();
+});
+
+test('an advice that no longer stands opens nothing', async () => {
+    const page = await open(`/workforce/employees/13?act=retired&advice=${adviceKey('hold')}`, { [`${O}/quality/advice/${adviceKey('hold')}`]: refusal(404) });
+    assert.equal(/What speaks for it|Retire Farid/.test(clean(page.text())), false);
+    assert.deepEqual(sent(page), []);
     page.close();
 });
 
@@ -223,6 +262,23 @@ test('the page of a decision leads to the employee behind it, in its own office,
     page.close();
     const closed = await decision([]);
     assert.ok(!closed.asked.some(({ path }) => path.startsWith('/workforce/mine')));
+    closed.close();
+});
+
+test('a task of the law leads to the employee that has it, to the work and to its result, and asks nothing where the workforce is closed', async () => {
+    const waits = inbox([work({ key: 'task:1', id: 1 }), work({ key: 'task:4', id: 4, title: { en: 'Send the papers', ar: 'إرسال الأوراق' } })]);
+    const behind = { data: [{ task: 4, who: { ...organisation().data.nodes[3] }, office_id: 22, work: { id: 44, title: null, title_ar: null, stage: 'completed', to: '/workforce/work/44', result: '/workforce/results/9' } }] };
+    const legal = (pages, locale = 'en') => openPage('/legal/inbox', { locale, invented: /work-behind$/, answers: {
+        '/auth/me': holderOf(['legal.inbox', ...pages], { locale, permissions: ['legal.view'] }), '/legal/inbox': waits, '/legal/entities': legalEntities, '/legal/standing-tasks': roundList(), '/workforce/mine/work-behind': behind,
+    } });
+    const page = await legal(['workforce.employee', 'workforce.work.item', 'workforce.results.item']);
+    assert.match(page.text(), /In the hands of the AI workforce[\s\S]*Layla[\s\S]*Send the papers[\s\S]*Open the result/);
+    assert.deepEqual(page.asked.find(({ path }) => path.endsWith('work-behind')).query.getAll('tasks[]'), ['1', '4']);
+    const ways = page.all('a').map((one) => String(one.props.href));
+    assert.ok(ways.includes('/workforce/work/44?office=22') && ways.includes('/workforce/results/9?office=22'), String(ways));
+    page.close();
+    const closed = await legal([]);
+    assert.ok(!closed.asked.some(({ path }) => path.startsWith('/workforce/')) && !/AI workforce/.test(closed.text()));
     closed.close();
 });
 

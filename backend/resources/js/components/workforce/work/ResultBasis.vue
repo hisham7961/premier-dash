@@ -2,8 +2,10 @@
 /* What a result rests on: how much of it was read, what stayed unknown, what was taken for given, and the sources with their day. */
 import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
+import OpenableName from '../../OpenableName.vue';
 import SaidLines from '../../strategy/SaidLines.vue';
 import { isolateFigures } from '../../figureText.js';
+import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -20,6 +22,10 @@ const assumptions = computed(() => props.result.assumptions.map(({ words }) => (
 
 <template>
   <div class="basis">
+    <section v-if="result.opened?.length > 0">
+      <h3>{{ word('opened') }}</h3>
+      <ul><li v-for="(one, at) in result.opened" :key="at"><OpenableName :to="one.to"><bdi>{{ inLocale(one, 'title', locale) ?? within('sourceKind', one.kind) }}</bdi></OpenableName><p class="basis__of"><span v-if="one.title">{{ within('sourceKind', one.kind) }}</span><span v-if="!one.to">{{ word('openedClosed') }}</span></p></li></ul>
+    </section>
     <section v-if="coverage.length > 0"><h3>{{ word('coverage') }}</h3><p v-for="line in [...new Set(coverage)]" :key="line">{{ isolateFigures(line) }}</p></section>
     <SaidLines :said="unknown" :title="word('unknown')" />
     <SaidLines :said="assumptions" :title="word('assumptions')" />

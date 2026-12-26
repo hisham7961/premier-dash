@@ -18,6 +18,7 @@ export '../../strategy/parts/asked_acts.dart'
     show
         PutAway,
         askAct,
+        askedIn,
         askedOver,
         doneOrReadAgain,
         keepTyped,

@@ -10,6 +10,7 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\EmployeeHistory;
 use App\Domain\Workforce\Staff\Organisation;
 use App\Domain\Workforce\Who;
+use App\Http\Support\WorkforceReviewView;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
@@ -68,6 +69,7 @@ final class PeopleAnswer
             'who' => $row['by'] instanceof WorkforceDeployment ? Who::employee($row['by']) : Who::person($row['by']),
             // As whoever did it wrote it, or null where nobody was asked why.
             'said' => $row['said'], 'level' => $row['level'],
+            'advice' => $row['advice'] === null ? null : ['kind' => WorkforceReviewView::word('advice', $row['advice']->kind), 'to' => "/workforce/performance/advice?done={$row['advice']->id}"],
             'department' => StaffAnswer::named($row['department']), 'department_from' => StaffAnswer::named($row['department_from']),
         ];
     }

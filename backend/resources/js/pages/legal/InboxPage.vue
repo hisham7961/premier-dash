@@ -7,6 +7,7 @@
  * its own; only a piece of work is started, stopped and finished from here. What they were told
  * about the center and have not read stands beneath it.
  */
+import WorkBehind from '../../components/workforce/shared/WorkBehind.vue';
 import FirstFew from '../../components/FirstFew.vue';
 import { computed, ref, watch } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
@@ -27,7 +28,7 @@ import WorkRow from '../../components/legal/work/WorkRow.vue';
 import WorkTabs from '../../components/legal/work/WorkTabs.vue';
 import { legalWork as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { asWritten } from '../../lib/bilingual.js';
+import { asWritten, saidIn } from '../../lib/bilingual.js';
 import { formatNumber } from '../../lib/format.js';
 import { counted, said } from '../../lib/legalDuty.js';
 import { byDue, DUE_STATES, STEP_STATES } from '../../lib/legalWork.js';
@@ -181,6 +182,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
             </FirstFew>
           </section>
         </div>
+        <WorkBehind :tasks="items.filter((item) => String(item.key).startsWith('task:')).map(({ id, title }) => ({ id, title: saidIn(title, locale) }))" />
         <ListNotes :notes="cut" />
       </div>
     </ResourceState>

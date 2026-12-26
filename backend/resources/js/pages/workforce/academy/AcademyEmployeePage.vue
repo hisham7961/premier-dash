@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AddedByOffice from '../../../components/workforce/academy/AddedByOffice.vue';
+import AdviceReasons from '../../../components/workforce/quality/AdviceReasons.vue';
 import ExerciseRows from '../../../components/workforce/academy/ExerciseRows.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
@@ -19,6 +20,7 @@ import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { inLocale } from '../../../lib/bilingual.js';
+import { useAdvice } from '../../../composables/useAdvice.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
@@ -35,9 +37,14 @@ const one = computed(() => read.data.value?.data ?? null);
 const { busy, refusals, run } = useAct();
 useWhileUnderWay(() => Boolean(one.value?.under_way), () => read.again(), 3000);
 
+/** Where an advice led here, what speaks for it stands over the exercises. The test is begun by a person. */
+const advised = useAdvice();
+advised.begin(() => {});
+
 const isDraft = computed(() => one.value?.version.state === 'draft');
 const test = () => run(async () => {
     const { data } = await office.post(`/academy/employees/${id}/trials`, { version_id: one.value.version.id });
+    await advised.done();
     router.push(`/workforce/academy/trials/${data.id}`);
 });
 const missing = computed(() => {
@@ -74,6 +81,7 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
       <div v-if="one" class="learns">
         <div class="learns__main">
           <RefusalNote :reasons="refusals" />
+          <AdviceReasons v-if="advised.advice.value" :reasons="advised.reasons()" />
           <p v-if="one.under_way" class="learns__now" role="status">{{ word('running') }} <OpenableLink :to="`/workforce/academy/trials/${one.under_way.id}`">{{ t('workforce.academy.pages.trial') }}</OpenableLink></p>
           <WorkforceRegion :title="word('holds')">
             <HoldsNow :may="one.holds.covers" :not="missing" :verdict="one.trial?.verdict ?? null" :says="says" />

@@ -18,6 +18,7 @@ import '../../../state/app_state.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../workforce/parts/behind_it.dart' show BehindIt;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'compliance_pieces.dart' show StateChip;
@@ -67,7 +68,14 @@ class OfficerScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 14,
               children: [
-                _Leave(desk: desk, api: api, leave: leave, standing: standing, meta: meta),
+                BehindIt.of(
+                  'officer',
+                  'legal',
+                  company: idOf(subject.entity['id']),
+                  auth: auth,
+                  filters: filters,
+                  child: _Leave(desk: desk, api: api, leave: leave, standing: standing, meta: meta),
+                ),
                 if (leave != null) _Suggestions(desk: desk, api: api, followed: suggestion),
                 if (standing['last_run'] != null) _Runs(desk: desk, api: api),
                 _MayDo(

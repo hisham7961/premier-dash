@@ -74,6 +74,7 @@ export default {
     limit: { of: 'of', none: 'No limit set', unknown: 'Not known', estimated: 'Estimated', over: 'Used up' },
     approval: { behalf: 'For {name}', asked: 'Asked {when}', until: 'Can be decided until {when}', decide: 'Decide', read: 'Read', ownPage: 'Open its page' },
     events: {
+        advised: 'From an advice: {advice}',
         none: 'Nothing has happened here yet.', other: 'Something was recorded', step: 'step {n} of {of}',
         order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'Work began', run_step: 'A step was done', run_ended: 'Work ended',
         deliverable_made: 'A result was made', check_failed: 'A check was not passed', review_asked: 'A review was asked for', review_given: 'A review was given',
@@ -88,7 +89,7 @@ export default {
         project_stage: 'The project moved on', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
         schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
     },
-    worksOn: { title: 'AI employees on this' },
+    worksOn: { title: 'AI employees on this', inHand: 'In the hands of the AI workforce', openWork: 'Open the work', openResult: 'Open the result' },
     move: {
         title: {
             place: 'Another place for {name}', promotion: 'Promote {name}', transfer: 'Send {name} to another company', suspended: 'Pause {name}', retired: 'Retire {name}',
