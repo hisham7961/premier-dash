@@ -24,7 +24,7 @@ final readonly class ReadAsFarAsItTells implements SaysHowFarItIsRead
             $table = 'fabric_'.$dataset;
 
             return DB::table('connect_sources as s')
-                ->crossJoinLateral(DB::table($table.' as t')->selectRaw('min(t.on_day) as first_day, max(t.on_day) as last_day')->whereColumn('t.connect_source_id', 's.id'), 'days')
+                ->joinLateral(DB::table($table.' as t')->selectRaw('min(t.on_day) as first_day, max(t.on_day) as last_day')->whereColumn('t.connect_source_id', 's.id'), 'days')
                 // The last to come in is among the last there are: asking all of them would read the whole table.
                 ->leftJoinLateral(DB::query()->selectRaw('max(l.taken_at) as taken_at')->fromSub(
                     DB::table($table.' as n')->select('n.taken_at')->whereColumn('n.connect_source_id', 's.id')->orderByDesc('n.on_day')->limit(50), 'l',

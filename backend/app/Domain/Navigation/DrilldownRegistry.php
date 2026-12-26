@@ -327,6 +327,19 @@ final class DrilldownRegistry
                 permission: Permissions::LEGAL_VIEW,
                 ranged: false,
             ),
+            /*
+             * The facts of the connected sources behind a figure of the center, found by the figure's own rule. One address
+             * serves all of them, and is told by `figure` which one is opened.
+             */
+            new DrilldownTarget(
+                id: 'told_facts',
+                label: 'What the sources told',
+                labelAr: 'ما ذكرته المصادر',
+                route: 'api.v1.enterprise.views.metrics.facts',
+                detailRoute: null,
+                permission: Permissions::ENTERPRISE_VIEW,
+                filters: ['business' => 'companies', 'source' => 'source'],
+            ),
         ];
 
         $keyed = [];

@@ -10,6 +10,8 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Support\ReadOnce;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Whom a figure over told facts is asked of: the sources that speak, those that tell the same and are not counted, the
@@ -33,15 +35,30 @@ final readonly class Telling
             return new self($told, [], [], []);
         }
 
-        return ReadOnce::of("who tells {$told->fact} of {$told->dataset} for ".implode(',', $companies), static fn (): self => new self(
-            $told, $companies, app(SaysWhoSpeaks::class)->of($companies, $told->fact, $told->dataset), app(SaysHowFarItIsRead::class)->of($companies, $told->dataset),
-        ))->for($told);
+        return ReadOnce::of("who tells {$told->id} for ".implode(',', $companies), static fn (): self => new self(
+            $told, $companies, ...self::whoTellTheParts($told, app(SaysWhoSpeaks::class)->of($companies, $told->fact, $told->dataset), app(SaysHowFarItIsRead::class)->of($companies, $told->dataset)),
+        ));
     }
 
-    /** The same answer for another set of the same facts. */
-    private function for(ToldSource $source): self
+    /**
+     * Those that tell of the parts as well. A store that never told a line of an order did not sell nothing, and a platform
+     * that claims nothing at all was not asked for its claims.
+     *
+     * @param  list<Voice>  $voices
+     * @param  list<Reach>  $reaches
+     * @return array{0: list<Voice>, 1: list<Reach>}
+     */
+    private static function whoTellTheParts(ToldSource $told, array $voices, array $reaches): array
     {
-        return $source === $this->source ? $this : new self($source, $this->companies, $this->voices, $this->reaches);
+        if ($told->part === null || $reaches === []) {
+            return [$voices, $reaches];
+        }
+
+        $sources = array_map(static fn (Reach $one): int => $one->source, $reaches);
+        $tell = DB::table('connect_sources as s')->whereIn('s.id', $sources)->whereExists(static fn (Builder $any): Builder => $any->from($told->part.' as p')->whereColumn('p.connect_source_id', 's.id'))->pluck('s.id')->all();
+        $doIt = static fn (Voice|Reach $one): bool => in_array($one->source, $tell, true);
+
+        return [array_values(array_filter($voices, $doIt)), array_values(array_filter($reaches, $doIt))];
     }
 
     /** The same for one company alone. */

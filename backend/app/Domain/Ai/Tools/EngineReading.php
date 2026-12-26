@@ -207,6 +207,9 @@ final class EngineReading
             'salesperson', 'sales_team' => 'person',
             'company' => 'company',
             'customer', 'customer_group', 'counterparty' => 'customer',
+            'business' => 'legal_entity',
+            // What a connected source calls its own things. They have no page a link could lead to.
+            'advertisement', 'campaign', 'creative', 'listing', 'plan', 'project', 'service', 'source', 'stock_place' => 'named',
             default => 'record',
         };
     }

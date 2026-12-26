@@ -16793,6 +16793,8 @@ export default {
         dateBasis: {
             accounting_date: 'the accounting date on the journal entry',
             as_of_last_sync: 'the position as at the last synchronisation',
+            as_of_last_told: 'the position when the source was last read',
+            day_told: 'the day the source gives',
             invoice_date: 'the invoice date',
             movement_date: 'the date the stock moved',
             order_date: 'the order date',

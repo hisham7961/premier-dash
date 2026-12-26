@@ -144,6 +144,8 @@ final class ToldSources
                 'What advertising platforms claim to have brought. Two platforms may claim the same order, so this is a signal and no sale.',
                 'ما تنسبه منصات الإعلان إلى نفسها. وقد تنسب منصتان الطلب نفسه إلى نفسيهما، فهو مؤشر وليس مبيعات.',
                 day: 'h.on_day', currency: 'coalesce(f.currency, h.currency)', part: 'fabric_ad_claims',
+                // A platform tells the same purchases once for each window it knows. The first it names is read, and the others are the same again.
+                where: ["(coalesce(f.\"window\", ''), coalesce(f.model, '')) = (select coalesce(first.\"window\", ''), coalesce(first.model, '') from fabric_ad_claims as first where first.parent_id = f.parent_id and first.action = f.action order by first.id limit 1)"],
             ),
             new ToldSource(
                 self::COST_LINES, 'cost_lines', 'service_cost',
@@ -166,13 +168,13 @@ final class ToldSources
                 self::SUBSCRIPTIONS, 'subscriptions', 'subscription_state',
                 'Subscriptions as the connected billing services tell them now. The days asked about do not narrow it: this is how they stand.',
                 'الاشتراكات كما تذكرها خدمات الفوترة المتصلة الآن. لا تضيّقها الأيام المطلوبة، فهي الوضع القائم.',
-                day: BusinessTime::todaySql(), isStanding: true, dateBasis: 'as_of_last_sync',
+                day: BusinessTime::todaySql(), isStanding: true, dateBasis: 'as_of_last_told',
             ),
             new ToldSource(
                 self::STOCK, 'stock', 'stock',
                 'Stock on the last day each connected warehouse, carrier or marketplace told of. The days asked about do not narrow it.',
                 'المخزون في آخر يوم ذكره كل مستودع أو شركة توصيل أو سوق متصل. لا تضيّقه الأيام المطلوبة.',
-                where: ['f.on_day = (select max(last.on_day) from fabric_stock as last where last.connect_source_id = f.connect_source_id)'], isStanding: true, dateBasis: 'as_of_last_sync',
+                where: ['f.on_day = (select max(last.on_day) from fabric_stock as last where last.connect_source_id = f.connect_source_id)'], isStanding: true, dateBasis: 'as_of_last_told',
             ),
         ];
 

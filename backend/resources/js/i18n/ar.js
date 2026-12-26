@@ -17521,6 +17521,8 @@ export default {
         dateBasis: {
             accounting_date: 'التاريخ المحاسبي للقيد',
             as_of_last_sync: 'الوضع كما في آخر مزامنة',
+            as_of_last_told: 'الوضع عند آخر قراءة للمصدر',
+            day_told: 'اليوم الذي يذكره المصدر',
             invoice_date: 'تاريخ الفاتورة',
             movement_date: 'تاريخ حركة المخزون',
             order_date: 'تاريخ الطلب',

@@ -21,5 +21,54 @@ return [
         'line' => ':n of :of lines do not say what they come to.',
         'cost' => ':n of :of lines carry no cost of the goods.',
         'amount' => ':n of :of do not say an amount.',
+        'fee' => ':n of :of payments do not say their fee.',
+        'claim' => ':n of :of claims do not say what the purchase came to.',
+        'price' => ':n of :of do not say their price.',
+        'free' => ':n of :of do not say what is free to sell.',
+        'value' => ':n of :of do not say what a piece is worth.',
+        'estimate' => ':n of :of lines are called estimates by the service itself.',
+    ],
+
+    'as_told' => ':words',
+    'no_such_figure' => 'There is no such figure for you.',
+    'of_its_parts' => 'As of the figures it is worked out of.',
+
+    // The date a figure counts by, and the side of tax it is on.
+    'date' => [
+        'order_date' => 'By the day of the order.', 'payment_date' => 'By the day of the payment.', 'invoice_date' => 'By the date of the invoice.', 'accounting_date' => 'By the accounting date.',
+        'movement_date' => 'By the day the goods moved.', 'scheduled_date' => 'By the day it was promised for.', 'as_of_last_sync' => 'How it stood when Odoo was last read.',
+        'day_told' => 'By the day the source gives it.', 'as_of_last_told' => 'How it stood when the source was last read.',
+    ],
+    'tax' => ['none' => 'Tax has no part in it.', 'net' => 'Without tax.', 'gross' => 'With tax.', 'tax' => 'The tax alone.'],
+
+    'formula' => [
+        'read' => 'Added up out of: :set',
+        'over' => ':one, divided by :other',
+        'of_a_hundred' => ':one, divided by :other, out of a hundred',
+        'of_a_thousand' => ':one, divided by :other, for each thousand',
+        'over_the_days' => ':one, divided by :other, times the days asked about',
+        'less' => ':one, less :other',
+    ],
+
+    'groups' => [
+        'sales' => 'Sales', 'finance' => 'Finance', 'profit' => 'Profit', 'inventory' => 'Stock', 'tax' => 'Tax', 'subscriptions' => 'Subscriptions in Odoo', 'stores' => 'Stores', 'gateways' => 'Payments taken',
+        'bank' => 'Payouts and bank', 'advertising' => 'Advertising', 'parcels' => 'Parcels and stock elsewhere', 'services' => 'Services and their cost', 'subscribers' => 'Subscribers', 'worked_out' => 'Worked out of several',
+    ],
+
+    'page' => [
+        'title' => 'What the figures mean', 'about' => 'Every figure of the center: what it is called, how it is worked out and what it rests on.',
+        'name' => 'Figure', 'what' => 'What it is, and is not', 'formula' => 'How it is worked out', 'basis' => 'Counted by', 'group' => 'Of', 'version' => 'Version of the rule',
+        'method' => 'Read out of the rules the figures are worked out by. A version changes when a rule does.',
+    ],
+
+    'engines' => [
+        'contribution' => ['name' => 'Left after its own costs', 'about' => 'What a sale leaves once the goods, fees, delivery and advertising of it are paid. It is no accounting profit: what the company spends anyway is not in it.', 'formula' => 'Net sale, less goods, fees, delivery, returns and its share of advertising'],
+        'contribution_share' => ['name' => 'Left out of a hundred', 'about' => 'What stays of every hundred of a sale after its own costs.', 'formula' => 'Left after its own costs, divided by the net sale, out of a hundred'],
+        'break_even_return' => ['name' => 'Return at which advertising pays for itself', 'about' => 'Below it an advertised sale costs more than it leaves.', 'formula' => 'One, divided by the share left before advertising'],
+        'claims_overlap' => ['name' => 'Claimed more than once', 'about' => 'Sales that more than one platform claims. Where the platforms do not name the orders it is a range.', 'formula' => 'All claims together, less what the claimed orders really came to'],
+        'expected_payout' => ['name' => 'To be expected of a payout', 'about' => 'What should come for what was taken. That it came is known from the bank alone.', 'formula' => 'Taken from customers, less refunds, fees and what is held back'],
+        'payout_difference' => ['name' => 'Difference at the bank', 'about' => 'What came less what was to be expected. There is none before a movement at the bank is tied to the payout.', 'formula' => 'Received for a payout, less what was to be expected of it'],
+        'landed_cost' => ['name' => 'Cost once it stands here', 'about' => 'What goods cost with their share of freight, duty and the rest. A cost without an approved way to divide it stays outside and is named.', 'formula' => 'Paid for the goods, and their share of each cost of the way'],
+        'shared_cost' => ['name' => 'Share of a common cost', 'about' => 'The part of a cost that several projects bear together. Without an approved driver nobody bears it.', 'formula' => 'The whole cost, divided by the approved driver, to the last digit'],
     ],
 ];
