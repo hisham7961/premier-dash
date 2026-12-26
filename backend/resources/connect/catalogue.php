@@ -18,7 +18,6 @@ return [
         'ar' => 'قارئه لم يُبنَ بعد. لا تعرض تيك توك توثيق إجاباتها إلا داخل بوابة المطورين، ولا نبني على التخمين. استورد تقرير مدير الإعلانات ملفًا حتى ذلك الحين.',
     ], 'by_file' => ['ad_days', 'campaigns']],
     'microsoft_ads' => ['names' => ['en' => 'Microsoft Advertising', 'ar' => 'إعلانات مايكروسوفت'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'apple_ads' => ['names' => ['en' => 'Apple Ads', 'ar' => 'إعلانات أبل'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'amazon_ads' => ['names' => ['en' => 'Amazon Ads', 'ar' => 'إعلانات أمازون'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
 
     'relay' => ['names' => ['en' => 'Relay', 'ar' => 'ريلاي'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
