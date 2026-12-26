@@ -92,7 +92,7 @@ final class TowerController extends Controller
                 Tower::WORK => $this->work($office, $rows, $reader),
                 Tower::EMPLOYEES => (new Rows($rows->all()))->loadMissing(StaffAnswer::ROW)->toBase()->map(static fn (WorkforceDeployment $who): array => $staff->row($who, $office, $reader))->all(),
                 Tower::SCHEDULES => $this->answer->schedules($rows, $office, $reader),
-                Tower::APPROVALS => $rows->map(static fn ($asked): array => $gov->request($asked, $office, $reader))->all(),
+                Tower::APPROVALS => $gov->requests($rows, $office, $reader),
                 default => $one['by']?->lines($rows, $reader) ?? [],
             },
             'meta' => ['count' => $count, 'kind' => $one['group'], 'total' => $total, 'page' => $page, 'pages' => max(1, (int) ceil($total / $size)), 'as_of' => now()->toIso8601String()],
@@ -112,11 +112,12 @@ final class TowerController extends Controller
 
     public function heard(ListOpsRequest $request, WorkforceOffice $office): JsonResponse
     {
+        $zone = $this->hours->of($office)['zone'];
         $page = WorkforceHeard::query()->where('office_id', $office->id)->when($request->validated('state'), static fn ($some, string $state) => $some->where('state', $state))->orderByDesc('heard_at')->orderByDesc('id')->paginate((int) ($request->validated('per_page') ?? 25));
 
         return response()->json([
-            'data' => $this->answer->heard($page->items(), $request->user()),
-            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'triggers' => array_map(static fn (string $key): array => ['key' => $key, 'names' => TriggerCatalogue::names($key)], TriggerCatalogue::all())],
+            'data' => $this->answer->heard($page->items(), $request->user(), $zone),
+            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'zone' => $zone, 'triggers' => array_map(static fn (string $key): array => ['key' => $key, 'names' => TriggerCatalogue::names($key)], TriggerCatalogue::all())],
         ]);
     }
 

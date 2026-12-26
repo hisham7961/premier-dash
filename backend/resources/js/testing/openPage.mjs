@@ -475,6 +475,8 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
 
         close() {
             app.unmount();
+            // A word said in passing is still on the clock, and taking it away would make these stores the current ones in the middle of the next page.
+            useUiStore(pinia).dismissToast = () => {};
             assert.deepEqual([...new Set(strangers)], [], 'the page asked for something the server does not have');
             assert.deepEqual([...new Set(unanswered)], [], 'the page asked for something the test does not answer');
         },

@@ -27,6 +27,10 @@ return [
         'approval_given' => 'An approval was given',
         'day_due' => 'A due day is near',
     ],
+    // What the Chief of Staff is asked for where something critical was heard. It names nothing of what that was.
+    'plans' => [
+        'alert_raised' => ['title' => 'What lies behind an alert', 'request' => 'An alert was raised. How do sales, cash and operations stand in the last 30 days, and what has to be looked at first?'],
+    ],
     'fits' => [
         'data_first' => 'Whether the figures are complete',
         'money' => 'Money',
@@ -75,6 +79,8 @@ return [
         'missed' => 'Work did not begin at its time',
         'refused' => 'Work of a schedule is not permitted',
         'stopped' => 'A schedule stopped',
+        'heard_waits' => 'What was heard waits for a plan',
+        'heard_nothing' => 'No plan came of what was heard',
         'day_end' => 'What :day came to',
         'late' => 'Work is more than a day late',
         'waits_long' => 'Work has waited more than a day for other work',
@@ -132,6 +138,8 @@ return [
         ],
     ],
     'why' => [
+        'only_the_chief_of_staff' => 'This employee is not the Chief of Staff any more, and nobody else makes a plan of a request.',
+        'too_many_open_projects' => 'Too many projects are open in this office.',
         'nobody_looked_at_that_time' => 'Nobody looked at that time. The server or its clock was not running.',
         'the_employee_has_left' => 'The AI employee has left the office.',
         'research_is_paused' => 'Research is paused.',
@@ -140,6 +148,7 @@ return [
         'skills_are_not_there' => 'A skill it needs is not ready.',
         'not_yours_to_give' => 'The person it is done for may no longer give work here.',
         'level_too_low' => 'The level of the employee does not permit it.',
+        'only_when_asked' => 'An employee does this when a person asks for it, and at no level by itself.',
         'not_among_its_skills' => 'The employee does not have the skill for it.',
         'does_not_begin_this_itself' => 'The terms of the employee do not permit it to begin this itself.',
         'beyond_its_terms' => 'It goes beyond the terms of the employee.',
@@ -159,6 +168,12 @@ return [
         'nobody_here_can_do_it' => 'Nobody at work here has the skills for it.',
     ],
     'problems' => [
+        'only_the_chief_of_staff' => 'Only the Chief of Staff makes a project of a request.',
+        'say_what_to_plan' => 'Say what is to be planned each time.',
+        'a_project_is_asked_for_in_words' => 'A project is asked for in words, and not by a kind of work.',
+        'say_all_it_needs' => 'Say all it needs: what it is about, for which country and for which time. The same question would come back each time.',
+        'only_outside_the_house' => 'Everything asked for happens outside the company, and nobody here does that. Ask for a draft or a review instead.',
+        'names_a_company_of_another_office' => 'This names a company that has its own office. Set it there.',
         'not_permitted' => 'You may not do this in this office.',
         'changed_meanwhile' => 'Somebody changed it meanwhile. Look at it again.',
         'too_many_schedules' => 'This office has as many schedules as it may have. End one first.',

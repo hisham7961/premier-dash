@@ -16,6 +16,7 @@ use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Work\RunCarrier;
 use App\Domain\Workforce\Work\RunTurns;
 use App\Models\WorkforceOrder;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InventedSkills;
@@ -49,11 +50,22 @@ final class WorkersAtOnceTest extends TestCase
     /** @return array{run: int, did: int} */
     public static function work(string ...$with): array
     {
-        config(['queue.default' => 'null']);
-        $skills = new InventedSkills(['sales' => []], ['sales' => static function (): SkillResult {
-            usleep(200_000);
+        return self::does((int) $with[0], static fn (): SkillResult => self::found(), 200_000);
+    }
 
-            return self::found();
+    /**
+     * What one worker does in a process of its own: it begins the work, and carries for so long whichever run is given it.
+     *
+     * @param  Closure(ActingFor): SkillResult  $came  what comes of the skill, for whom it is used
+     * @return array{run: int, did: int}
+     */
+    public static function does(int $order, Closure $came, int $takes): array
+    {
+        config(['queue.default' => 'null']);
+        $skills = new InventedSkills(['sales' => []], ['sales' => static function (ActingFor $acting) use ($came, $takes): SkillResult {
+            usleep($takes);
+
+            return $came($acting);
         }]);
         app()->instance(SkillCatalogue::class, $skills);
         app()->instance(SkillDesk::class, $skills);
@@ -69,8 +81,8 @@ final class WorkersAtOnceTest extends TestCase
                 return new Checked(true, [], 'none');
             }
         });
-        $run = app(OfficeContext::class)->upkeep(static function () use ($with): ?int {
-            $order = WorkforceOrder::query()->with(['deployment.version', 'behalf', 'office'])->findOrFail((int) $with[0]);
+        $run = app(OfficeContext::class)->upkeep(static function () use ($order): ?int {
+            $order = WorkforceOrder::query()->with(['deployment.version', 'behalf', 'office'])->findOrFail($order);
 
             return app(Runner::class)->begin($order, ActingFor::employee($order->deployment, $order->behalf, $order->office, [], $order))->run;
         });

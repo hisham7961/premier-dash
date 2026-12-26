@@ -28,6 +28,7 @@ import '../parts/score.dart';
 import '../parts/standing_of.dart';
 import '../parts/statement.dart' show EvidenceList, evidenceChoice;
 import '../strategy_page.dart';
+import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'chance_desk.dart';
 
 class OpportunityScreen extends StatefulWidget {
@@ -123,7 +124,13 @@ class _Chance extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        _standing(context),
+        BehindIt.of(
+          'opportunity',
+          idOf(one['id']),
+          auth: desk.auth,
+          filters: desk.filters,
+          child: _standing(context),
+        ),
         if (mapOrNull(one['waits_for']) case final asked?) _waits(context, asked),
         if (one['withheld'] == true) const RegionNotes(isWithheld: true),
         CenterTabs(

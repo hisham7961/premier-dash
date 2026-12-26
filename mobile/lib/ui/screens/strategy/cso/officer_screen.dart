@@ -19,6 +19,7 @@ import '../parts/told.dart';
 import '../parts/words.dart' show PartsBelow;
 import '../strategy_modules.dart' show numberIn;
 import '../strategy_page.dart';
+import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'officer_day.dart';
 import 'officer_mandate.dart';
 import 'officer_words.dart';
@@ -78,7 +79,14 @@ class _OfficerScreenState extends State<OfficerScreen> {
     final duties = rowsOf(mapOf(officer['choices'])['duties']);
 
     return PartsBelow([
-      _Stands(officer, desk: desk),
+      BehindIt.of(
+        'officer',
+        'strategy',
+        company: idOf(desk.subject.company['id']),
+        auth: widget.auth,
+        filters: widget.filters,
+        child: _Stands(officer, desk: desk),
+      ),
       if (proposed != null) MandateWaiting(proposed, desk: desk),
       if (today == null)
         SectionCard(

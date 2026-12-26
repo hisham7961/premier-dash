@@ -5,6 +5,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../people/employee_screen.dart' show LinkOrWords;
+import '../quality/quality_words.dart' show saidIn;
 import '../../../../data/workforce/chief_repository.dart';
 import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
@@ -305,6 +307,15 @@ class _ProjectScreenState extends State<ProjectScreen> {
             (t('at'), project['at'] == null ? null : momentOf(context, project['at'])),
           ])
             if (value != null && value.isNotEmpty) FactRow(label, value: value),
+          // The hour or the event it began by, and the way there.
+          if (mapOrNull(project['came_from']) case final from?)
+            FactRow(
+              t('from'),
+              child: LinkOrWords(
+                saidIn(strings, from['names']) ?? t('fromHeard'),
+                onTap: _tap(context, from['to'] as String?),
+              ),
+            ),
         ],
       ),
     );

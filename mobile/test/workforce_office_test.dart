@@ -19,6 +19,7 @@ import 'package:premier_dashboard/ui/screens/workforce/office/office_plan.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/office_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/rooms_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/versions_screen.dart';
+import 'package:premier_dashboard/ui/widgets/states.dart';
 
 import 'legal_screen.dart';
 import 'office_people.dart';
@@ -139,6 +140,12 @@ Future<void> _untilDrawn(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
     await tester.pump(const Duration(milliseconds: 50));
   }
+}
+
+Future<void> _full(WidgetTester tester, LegalScreen screen) async {
+  await tester.ensureVisible(find.byTooltip('Full screen'));
+  await tester.tap(find.byTooltip('Full screen'));
+  await screen.settle();
 }
 
 /// Presses somebody in the list, whose name stands with what they are.
@@ -425,6 +432,230 @@ void main() {
         expect(stage.isNear, isFalse);
       },
     );
+
+    /// The next answer after [now], a few seconds later.
+    Map<String, Object> then(
+      Json now, {
+      String known = 'k1',
+      List<Json> figures = const [],
+      List<Json> errands = const [],
+    }) => {
+      'data': {
+        for (final key in const ['office_id', 'as_of', 'seq', 'gatherings', 'counts'])
+          key: now[key],
+        'known': known, 'resync': false, 'gone': <Object>[], 'events': <Object>[], //
+        'errands': errands, 'figures': figures, 'poll_after': 5,
+      },
+    };
+    Json told([Json over = const {}]) => {
+      ...mapOf(mapOf(_answers()['$office/now'])['data']),
+      'poll_after': 5,
+      ...over,
+    };
+
+    testWidgets(
+      'an answer that says who stands how leaves the house, the walks and the nearness as they are',
+      (tester) async {
+        final house = HousePlan(mapOf(_law['layout']), _furniture);
+        final desks = [
+          for (final seat in house.seats.values)
+            if (seat.kind == 'work' && seat.floor == house.floors.first.id) seat,
+        ];
+        final now = told({
+          'figures': [for (var n = 0; n < 3; n++) figureAt(n, desks[n])],
+          'gatherings': <Object>[],
+        });
+        Object answer = then(now);
+        Object whole = {'data': now};
+        final screen = await _open(
+          tester,
+          _office,
+          answers: _answers(
+            more: {
+              '$office/now': (Asked _) async => whole,
+              '$office/events': (Asked _) async => answer,
+            },
+          ),
+        );
+        await _untilDrawn(tester);
+        OfficeStage stage() => tester.widget<OfficeStage>(find.byType(OfficeStage));
+        final its = tester.state<OfficeStageState>(find.byType(OfficeStage))..nearer(2);
+        await screen.settle();
+        final (drawn, life) = (stage().house, stage().life);
+        expect(its.isNear, isTrue);
+
+        Future<void> next(Object told) async {
+          answer = told;
+          await tester.pump(const Duration(seconds: 6));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+
+        await next(
+          then(
+            now,
+            known: 'k2',
+            figures: [figureAt(1, desks[1], as: states[2])],
+          ),
+        );
+        expect(identical(stage().house, drawn) && identical(stage().life, life), isTrue);
+        expect(life.isAnybodyWalking, isFalse);
+
+        await next(then(now, known: 'k3', figures: [figureAt(0, desks.last)]));
+        expect(stage().life.isAnybodyWalking, isTrue, reason: 'another place is walked to');
+        await tester.pump(const Duration(seconds: 17));
+
+        await next(
+          then(
+            now,
+            known: 'k4',
+            errands: [
+              {'id': 'e9', 'from': 'd1', 'to': 'd2', 'thing': 'folder'},
+            ],
+          ),
+        );
+        expect(life.isAnybodyWalking, isTrue);
+        await next(
+          then(
+            now,
+            known: 'k5',
+            figures: [figureAt(2, desks[2], as: states[4])],
+          ),
+        );
+        expect((identical(stage().life, life), life.isAnybodyWalking), (true, true));
+        expect(its.isNear, isTrue);
+
+        // Everything asked for anew, and the house is the same.
+        whole = {
+          'data': jsonDecode(jsonEncode({...now, 'known': 'k6'})),
+        };
+        await next({
+          'data': {...mapOf(then(now)['data']), 'resync': true},
+        });
+        expect((identical(stage().house, drawn), its.isNear), (true, true));
+      },
+    );
+
+    testWidgets(
+      'the full screen goes with the right to the office, and what is said can be pressed',
+      (tester) async {
+        final now = told();
+        Object answer = then(now);
+        Object whole = {'data': now};
+        final screen = await _open(
+          tester,
+          _office,
+          answers: _answers(
+            more: {
+              '$office/now': (Asked _) async => whole,
+              '$office/events': (Asked _) async => answer,
+            },
+          ),
+        );
+        await _untilDrawn(tester);
+        await _full(tester, screen);
+        expect(find.byTooltip('Leave full screen'), findsWidgets);
+        answer = whole = 403;
+        await tester.pump(const Duration(seconds: 6));
+        await screen.settle();
+        expect(screen.says('Not permitted'), isTrue);
+        expect(tester.state<NavigatorState>(find.byType(Navigator).last).canPop(), isFalse);
+        expect(find.byType(IconButton).hitTestable(), findsWidgets);
+
+        answer = then(now);
+        whole = {'data': now};
+        SectionedPage.refresh(
+          tester.element(find.byWidgetPredicate((one) => one is AsyncSection).last),
+        ).ignore();
+        await screen.settle();
+        await _untilDrawn(tester);
+        expect(find.byTooltip('Full screen').hitTestable(), findsOneWidget);
+      },
+    );
+
+    testWidgets('the full screen goes with the page beneath it', (tester) async {
+      late FiltersController its;
+      final screen = await _open(tester, (auth, filters) {
+        its = filters;
+        return _office(auth, filters);
+      }, answers: _answers(more: {'/workforce/offices/22/now': 404}));
+      await _untilDrawn(tester);
+      await _full(tester, screen);
+      expect(find.byTooltip('Leave full screen'), findsWidgets);
+      its.workforce.choose('22');
+      await screen.settle();
+      expect(find.byTooltip('Leave full screen'), findsNothing);
+      expect(tester.state<NavigatorState>(find.byType(Navigator).last).canPop(), isFalse);
+    });
+
+    testWidgets('a meeting says how many sit in it', (tester) async {
+      final screen = await _open(tester, _office);
+      await _untilDrawn(tester);
+      expect(screen.says('2 take part'), isTrue);
+    });
+
+    testWidgets('whoever is open is asked about again at the first change, and at each after it', (
+      tester,
+    ) async {
+      final now = told();
+      final one = mapOf(listOf(now['figures']).firstWhere((one) => mapOf(one)['id'] == 'd1'));
+      Object answer = then(now);
+      final screen = await _open(
+        tester,
+        _office,
+        answers: _answers(
+          more: {
+            '$office/now': {'data': now},
+            '$office/events': (Asked _) async => answer,
+          },
+        ),
+      );
+      await _untilDrawn(tester);
+      int asked() => screen.asked.where((one) => one.path == '$office/figures/d1').length;
+      tester.widget<OfficeStage>(find.byType(OfficeStage)).onChoose('d1');
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(asked(), 1);
+      for (final (n, since) in ['2026-12-25T10:00:00Z', '2026-12-25T10:05:00Z'].indexed) {
+        answer = then(
+          now,
+          known: 'k${n + 2}',
+          figures: [
+            {...one, 'since': since},
+          ],
+        );
+        await tester.pump(const Duration(seconds: 6));
+        await screen.settle();
+        expect(asked(), n + 2);
+      }
+    });
+
+    testWidgets('its hours are those of its own clock', (tester) async {
+      final now = told();
+      final screen = await _open(
+        tester,
+        _office,
+        answers: _answers(
+          now: {
+            'figures': [
+              for (final one in listOf(now['figures']))
+                {
+                  ...mapOf(one),
+                  // Half past midnight in Kuwait, an hour later in Dubai.
+                  'since': '2026-12-25T21:30:00Z', 'since_there': '2026-12-26T01:30',
+                  'last_heard': '2026-12-25T20:10:00Z', 'last_heard_there': '2026-12-26T00:10',
+                },
+            ],
+          },
+        ),
+      );
+      await _untilDrawn(tester);
+      tester.widget<OfficeStage>(find.byType(OfficeStage)).onChoose('d1');
+      await screen.settle();
+      expect(screen.says('26 Dec 2026, 01:30'), isTrue);
+      expect(screen.says('26 Dec 2026, 00:10'), isTrue);
+      expect(screen.says('00:30'), isFalse);
+      expect(screen.says('25 Dec 2026, 12:01'), isTrue, reason: 'what happened, too');
+    });
 
     testWidgets('sixty people on one floor stand there, each in one place', (tester) async {
       final now = mapOf(

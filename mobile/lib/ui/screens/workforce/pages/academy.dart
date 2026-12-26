@@ -87,8 +87,12 @@ typedef _At = Map<String, String>;
 Widget _academy(AuthController auth, FiltersController filters, _At _) =>
     AcademyScreen(auth: auth, filters: filters);
 
-Widget _learner(AuthController auth, FiltersController filters, _At at) =>
-    LearnerScreen(numberIn(at, 'deployment') ?? 0, auth: auth, filters: filters);
+Widget _learner(AuthController auth, FiltersController filters, _At at) => LearnerScreen(
+  numberIn(at, 'deployment') ?? 0,
+  auth: auth,
+  filters: filters,
+  advice: at['advice'],
+);
 
 Widget _trial(AuthController auth, FiltersController filters, _At at) =>
     TrialScreen(numberIn(at, 'trial') ?? 0, auth: auth, filters: filters);

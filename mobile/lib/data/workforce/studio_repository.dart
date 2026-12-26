@@ -37,6 +37,9 @@ class StudioRepository {
 
   final WorkforceDesk _desk;
 
+  /// The office it speaks for, for what stands beside the studio.
+  WorkforceDesk get desk => _desk;
+
   static Future<Json> _data(Future<Json> answer) async => mapOf((await answer)['data']);
 
   /// `{stages, held, templates, proposals, may}`.
@@ -119,11 +122,11 @@ class StudioRepository {
   }
 
   /// A later version of somebody at work, which goes on as it is until the new one is approved.
-  Future<int> newVersion(int deployment, int seen) async => idOf(
+  Future<int> newVersion(int deployment, int seen, {Json? terms}) async => idOf(
     (await _data(
       _desk.post('deployments/$deployment/versions', {
         'lock_version': seen,
-        'terms': const <String, Object?>{},
+        'terms': terms ?? const <String, Object?>{},
       }),
     ))['id'],
   );

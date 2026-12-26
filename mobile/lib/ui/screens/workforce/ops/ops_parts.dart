@@ -226,7 +226,7 @@ Json rhythmOfSchedule(Json one) => {
 class CameTo extends StatelessWidget {
   const CameTo(this.time, {super.key, required this.tap});
 
-  /// `{came_to, why, order}`. The order is told whole, or by its number alone.
+  /// `{came_to, why, order, project}`. An order and a project are told whole, or by their number alone.
   final Json time;
   final Tap tap;
 
@@ -252,6 +252,16 @@ class CameTo extends StatelessWidget {
             child: StateMark(StateOf.order, order['stage']),
           ),
         ],
+        if (mapOrNull(time['project']) case final project?) ...[
+          LinkText(isolated('${project['title']}'), onTap: tap(project['to'] as String?)),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StateMark(StateOf.project, project['state']),
+          ),
+        ],
+        if (time['project'] case final int id)
+          if (tap('/workforce/projects/$id') case final open?)
+            LinkText(opsSay(strings, 'schedules.openProject'), onTap: open),
         if (time['order'] case final int id)
           if (tap('/workforce/work/$id') case final open?)
             LinkText(opsSay(strings, 'schedules.openWork'), onTap: open),

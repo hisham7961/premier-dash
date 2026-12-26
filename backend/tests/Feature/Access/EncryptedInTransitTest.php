@@ -44,6 +44,9 @@ final class EncryptedInTransitTest extends TestCase
         'Domain/Research/Search/SearchService.php' => 'two addresses written in the class',
         'Domain/Research/Way/BrowserService.php' => 'the browser beside the platform, inside alone: RenderedPageTest::the_browser_is_asked_inside_and_never_where_an_account_was_let_in',
         'Domain/Research/Way/Door.php' => 'an address of research begins with https or is none: ReadingAPageTest::an_address_that_is_not_a_public_page_is_refused_before_anything_is_asked',
+        'Domain/Workforce/Academy/Judging/AskedForReal.php' => 'opens none: it gives AiChat its own client back while a case is judged, and AiGateway is asked before every call',
+        'Domain/Workforce/Academy/Judging/Doing.php' => 'opens none: it reads what a client was asked',
+        'Domain/Workforce/Academy/Judging/PreparedModel.php' => 'opens none: it answers with prepared words, and refuses every other address',
         'Domain/Workforce/Academy/Place/TakenBack.php' => 'opens none: while a trial lasts it puts one in the place of the client that refuses every address',
     ];
 

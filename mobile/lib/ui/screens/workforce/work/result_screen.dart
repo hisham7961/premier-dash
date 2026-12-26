@@ -24,6 +24,7 @@ import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
+import '../people/employee_screen.dart' show LinkOrWords;
 import '../quality/quality_words.dart' show saidIn;
 import '../quality/result_whole.dart';
 import '../workforce_page.dart';
@@ -108,6 +109,25 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       ),
       SectionCard(child: ResultInWhole(result, tap: tap)),
+      if (rowsOf(result['opened']) case final opened when opened.isNotEmpty)
+        SectionCard(
+          title: t('opened'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final one in opened)
+                FactRow(
+                  t('sourceKind.${one['kind']}'),
+                  child: LinkOrWords(
+                    inLanguage(strings, one['title'], one['title_ar']) ??
+                        t(one['to'] == null ? 'openedClosed' : 'open'),
+                    onTap: tap(one['to'] as String?),
+                    isQuiet: one['to'] == null,
+                  ),
+                ),
+            ],
+          ),
+        ),
       GiveRemark(academy, order: idOf(result['order_id']), result: widget.result),
       WorkQuality(
         work,

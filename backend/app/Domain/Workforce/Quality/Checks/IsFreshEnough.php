@@ -26,10 +26,10 @@ final readonly class IsFreshEnough implements Check
     {
         $days = [];
 
-        // A figure that is given for one month after the other is as recent as the last of them.
+        // A figure that is given for one month after the other, or beside the days before, is as recent as the last of them.
         foreach ($result->pieces as $at => $piece) {
             foreach ($piece->isOfPublicPages() ? [] : $piece->known() as $one) {
-                $key = $at.' '.$one->key;
+                $key = $at.' '.preg_replace('/\.before$/', '', $one->key);
                 $one->asOf === null || $days[$key] = max($days[$key] ?? '', CarbonImmutable::parse($one->asOf)->toDateString());
             }
         }

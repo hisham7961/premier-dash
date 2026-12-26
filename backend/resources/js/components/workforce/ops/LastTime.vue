@@ -8,12 +8,12 @@ import { saidIn } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ came_to, why: { en, ar }, order: { title, stage, to } }` */
+    /** `{ came_to, why: { en, ar }, order: { title, stage, to }, project: { title, state, to } }` */
     last: { type: Object, required: true },
 });
 
 const { t, locale } = useI18n();
-const isClosed = computed(() => props.last.order !== null && props.last.order.title === null);
+const isClosed = computed(() => props.last.order != null && props.last.order.title === null);
 </script>
 
 <template>
@@ -22,6 +22,7 @@ const isClosed = computed(() => props.last.order !== null && props.last.order.ti
     <OpenableName v-if="last.order && !isClosed" :to="hereOf(last.order.to)"><bdi>{{ last.order.title }}</bdi></OpenableName>
     <span v-else-if="isClosed" class="last__closed">{{ t('workforce.ops.list.closed') }}</span>
     <StateMark v-if="last.order && !isClosed" of="order" :state="last.order.stage" />
+    <template v-if="last.project"><OpenableName :to="hereOf(last.project.to)"><bdi>{{ last.project.title }}</bdi></OpenableName> <StateMark of="project" :state="last.project.state" /></template>
   </span>
 </template>
 

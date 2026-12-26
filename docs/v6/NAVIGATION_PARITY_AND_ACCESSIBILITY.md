@@ -67,6 +67,12 @@ A page is drawn in the menu once it is built and its reader may open it (`PageRe
 | Messages | boxes, one message with its thread, writing in a form | the same; what a message is about stands above it and opens with one step |
 | Meetings | the list, calling one, its minutes | the same; one is called in two steps, and the minutes come before who takes part |
 | Talking with an employee | on its page, beside its work | a part of its page; the talk opens in the one conversation of the app, with dictation and reading aloud where the phone has them |
+| Quality, reviews, rules | their pages | the same pages; a review is read whole before a verdict is given |
+| Performance, models | their pages | the same, with the sample beside every share |
+| Advice on the staff | the form it means opens filled in, and what was carried out stands beneath | the same |
+| Budgets and costs, approvals, governance, stopping, the trail | their pages | the same pages |
+| Older centers and the workforce | who works on it stands on a decision, plan, opportunity, study and officer; a list of tasks says which an employee has, with the work and its result; a result names what it opened there | the same |
+| What a project came from | the hour or the event, with its way | the same |
 | My assistant | the talk, what waits, the ticks | the same; what a tick changes is saved at the foot of the page |
 | Academy, one employee in it, one test | their pages | the same: who may use what because they passed, what waits, each exercise with its reckoning; a test is told to run and may be left |
 | Papers | the list, one paper beside its words | the same; a paper is added as a file, a photograph or its words, in three steps, and read, approved and ended on its page |
@@ -77,7 +83,8 @@ A page is drawn in the menu once it is built and its reader may open it (`PageRe
 
 Nothing of the office, who sits where, the appearance, the frame, the settings, the organisation, the employees, the
 colleagues, the Studio, the skills, the memory, the work, the results, the projects, the messages, the meetings, the
-assistant, the tower, the day, the schedules, the health, the academy and the lessons stays on the web alone.
+assistant, the reviews, the performance, the advice, the costs, the tower, the day, the schedules, the health, the
+academy and the lessons stays on the web alone.
 Only two things may, each with its reason in `workforceWebOnly` (`mobile/lib/ui/screens/workforce/workforce_modules.dart`):
 arranging rooms and furniture, which needs a wide surface and a pointer, and long
 forms of administration. Furniture is placed to a hand's breadth between walls, ways and doors that all have to be in

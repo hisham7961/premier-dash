@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import ChanceBasis from '../../../components/strategy/chances/ChanceBasis.vue';
 import ChanceHistory from '../../../components/strategy/chances/ChanceHistory.vue';
 import ChancePapers from '../../../components/strategy/chances/ChancePapers.vue';
@@ -52,6 +53,7 @@ const about = computed(() => formatFacts([...new Set([labelOf(one.value.type, lo
 <template>
   <RecordState page :resource="chance" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="inLocale(one, 'title', locale)" :subtitle="about">
+      <WhoWorksOn kind="opportunity" :which="one.id" />
       <ChanceStanding :one="written" :choices="choices" @ask="ask" @done="again" />
       <ChanceWaits v-if="one.waits_for" :one="one" @done="again" />
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('view')" @update:model-value="$router.replace(at($event))" /></div>

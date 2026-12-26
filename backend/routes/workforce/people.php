@@ -42,5 +42,6 @@ return [
     },
     'mine' => static function (): void {
         Route::get('who-works-on', WhoWorksOnController::class)->middleware('permission:'.Permissions::WORKFORCE_VIEW)->name('who_works_on');
+        Route::get('work-behind', [WhoWorksOnController::class, 'behind'])->middleware('permission:'.Permissions::WORKFORCE_VIEW)->name('work_behind');
     },
 ];

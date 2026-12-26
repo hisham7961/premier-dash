@@ -159,7 +159,8 @@ final readonly class Resolver implements Capabilities
         $least = $least !== null && $kind === 'self_initiated' ? max(Terms::BEGINS_FROM, $least) : $least;
 
         return match (true) {
-            $least === null, $level < $least => 'level_too_low',
+            $least === null => 'only_when_asked',
+            $level < $least => 'level_too_low',
             // From the third level on it begins what its terms name, and nothing else.
             $alone && $least >= Terms::BEGINS_FROM && in_array($act, Terms::MAY_BEGIN, true) && ! in_array($act, $terms->mayBegin, true) => 'does_not_begin_this_itself',
             default => null,

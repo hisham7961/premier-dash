@@ -4,6 +4,7 @@
  * fields that weigh most. A name here is no employee at work: tests and an approval stand between.
  */
 import { computed, ref } from 'vue';
+import { useAdvice } from '../../../composables/useAdvice.js';
 import { useRoute, useRouter } from 'vue-router';
 import ApproversPart from '../../../components/workforce/studio/ApproversPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -38,21 +39,25 @@ const tabs = computed(() => (now.value?.stages ?? []).map(({ key, count }) => ({
 const held = computed(() => (now.value?.held ?? []).filter(({ count }) => count > 0));
 
 /** What somebody at work does is changed by a new version, which is tested and approved like the first. */
-const dialog = useDialog((answer) => router.push(`/workforce/studio/versions/${answer.data.id}`));
-const change = (who = null) => dialog.ask(async () => {
+const advised = useAdvice();
+const dialog = useDialog(async (answer) => { await advised.done(); router.push(`/workforce/studio/versions/${answer.data.id}`); });
+const change = (who = null, terms = {}) => dialog.ask(async () => {
     const { data } = await office.get('/employees', { per_page: 100 });
     const here = data.filter(hasTerms);
 
     return {
-        title: word('change.title'), body: word('change.body'), action: word('change.act'),
+        title: word('change.title'), body: [...advised.reasons(), word('change.body')].join(' '), action: word('change.act'),
         fields: [{ key: 'who', type: 'choice', label: word('change.who'), options: here.map((one) => ({ value: String(one.id), label: `${inLocale(one, 'name', locale.value)}, ${inLocale(one, 'title', locale.value) ?? ''}` })), required: true, wide: true }],
         held: { who },
-        send: ({ who: id }) => office.post(`/deployments/${id}/versions`, { lock_version: here.find((one) => String(one.id) === id).lock_version, terms: {} }),
+        send: ({ who: id }) => office.post(`/deployments/${id}/versions`, { lock_version: here.find((one) => String(one.id) === id).lock_version, terms }),
     };
 }, 'change');
 
 // Another page leads here with the employee whose version is to be written.
-if (/^\d+$/.test(String(route.query.change ?? ''))) change(String(route.query.change));
+if (/^\d+$/.test(String(route.query.change ?? ''))) {
+    if (advised.key === null) change(String(route.query.change));
+    else advised.begin(({ filled }) => change(String(route.query.change), filled.terms ?? {}));
+}
 </script>
 
 <template>

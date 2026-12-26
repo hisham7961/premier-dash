@@ -6,8 +6,10 @@ namespace Tests\Feature\Workforce\Office;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Talk\MeetingDesk;
 use App\Models\AiSpend;
+use App\Models\Jurisdiction;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -17,6 +19,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
 use App\Models\WorkforceRun;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -308,6 +311,34 @@ final class WhatIsToldOfAnOfficeTest extends TestCase
 
         $this->assertStands('cancelled', $order);
         self::assertSame([null, 'available'], [$this->ask($address, $this->insider)->json('data.work'), $this->ask($address, $this->insider)->json('data.figure.state')]);
+    }
+
+    #[Test]
+    public function every_moment_is_told_as_the_clock_of_the_office_shows_it_beside_the_moment_itself(): void
+    {
+        $this->pastTheDoors(function (): void {
+            $place = Jurisdiction::query()->create(['code' => 'ZY', 'country_code' => 'ZY', 'level' => 'country', 'name' => 'Zy', 'name_ar' => 'زي', 'timezone' => 'Asia/Dubai']);
+            $this->ours->forceFill(['jurisdiction_id' => $place->id])->save();
+        });
+        $meeting = $this->meet(['people' => [(int) $this->colleague()->id]]);
+        // Half past one on the next day in Dubai, half past midnight in Kuwait.
+        $this->travelTo(CarbonImmutable::parse('2027-07-14 21:30', 'UTC'));
+        $this->pastTheDoors(fn () => WorkforcePerson::query()->create(['office_id' => $this->oursOffice->id, 'user_id' => $this->insider->id, 'part' => 'member', 'standing' => 'available', 'standing_at' => now()]));
+        $this->furnish();
+        $first = $this->look();
+        $this->inOffice($this->oursOffice, $this->insider, fn (WorkforceOffice $office, User $by): array => app(MeetingDesk::class)->join($meeting, $by, false));
+        $this->given($this->layla);
+
+        $told = $this->look();
+        $layla = self::among($told, $this->layla);
+        self::assertSame(['2027-07-14T21:30:00Z', '2027-07-15T01:30'], [$told['as_of'], $told['as_of_there']]);
+        self::assertSame(['2027-07-14T21:30:00Z', '2027-07-15T01:30'], [$layla['since'], $layla['since_there']]);
+        self::assertSame([null, null], [$layla['last_heard'], $layla['last_heard_there']]);
+        self::assertSame(OfficeHours::there(CarbonImmutable::parse($told['gatherings'][0]['since']), 'Asia/Dubai'), $told['gatherings'][0]['since_there']);
+
+        $since = $this->since($first);
+        self::assertSame(['2027-07-15T01:30', ['2027-07-15T01:30']], [$since['as_of_there'], array_values(array_unique(array_column($since['events'], 'there')))]);
+        self::assertSame('2027-07-15T01:30', $this->ask('figures/d'.$this->layla->id, $this->insider)->assertOk()->json('data.timeline.0.there'));
     }
 
     #[Test]

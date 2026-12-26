@@ -53,7 +53,9 @@ class FigureCard extends StatefulWidget {
 class _FigureCardState extends State<FigureCard> {
   final _asked = GlobalKey<AsyncSectionState<Json>>();
   Json? _told;
-  late String _stood = _standing;
+
+  /// How they stood when they were asked about last.
+  late String _stood;
 
   Figure get _figure => widget.session.figure!;
   int? get _deployment =>
@@ -61,6 +63,12 @@ class _FigureCardState extends State<FigureCard> {
   String get _standing => jsonEncode([
     for (final key in ['state', 'since', 'doing', 'waiting']) _figure[key],
   ]);
+
+  @override
+  void initState() {
+    super.initState();
+    _stood = _standing;
+  }
 
   @override
   void didUpdateWidget(FigureCard old) {
@@ -140,7 +148,9 @@ class _FigureCardState extends State<FigureCard> {
         if (figure['since'] != null || figure['last_heard'] != null)
           SinceWhen(
             since: figure['since'],
+            sinceThere: figure['since_there'],
             heard: figure['last_heard'],
+            heardThere: figure['last_heard_there'],
             isStale: widget.session.watch.isOld,
           ),
         if (saidIn(strings, figure['elsewhere']) case final elsewhere?) QuietWords(elsewhere),
@@ -371,7 +381,7 @@ class _FigureCardState extends State<FigureCard> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         ProseText(saidIn(strings, one['said']) ?? '', style: theme.bodyMedium),
-                        QuietWords(momentOf(context, one['at'])),
+                        QuietWords(momentOf(context, one['at'], one['there'])),
                       ],
                     ),
                   ...more,
