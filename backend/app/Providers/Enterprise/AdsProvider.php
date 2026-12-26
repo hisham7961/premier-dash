@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers\Enterprise;
+
+use App\Domain\Connect\Adapters\Known;
+use App\Domain\Connect\Adapters\Shapes;
+use Illuminate\Support\ServiceProvider;
+
+/** What no manifest of an advertising platform can say as data. */
+final class AdsProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(Known::SHAPE.'meta_creative', Shapes\MetaCreative::class);
+    }
+}

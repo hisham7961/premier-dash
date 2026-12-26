@@ -211,7 +211,7 @@ final class Words
     {
         $amount = $this->number($given, 'not_an_amount');
         $behind = match ($told->param) {
-            'minor' => SmallestUnit::places($currency ?? throw new Unread('currency_unknown')),
+            'minor' => $told->places[$currency] ?? SmallestUnit::places($currency ?? throw new Unread('currency_unknown')),
             '100' => 2,
             'micro' => 6,
             default => 0,
