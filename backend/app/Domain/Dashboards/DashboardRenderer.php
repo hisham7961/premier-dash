@@ -138,6 +138,8 @@ final class DashboardRenderer
                 // companies, which its own endpoint holds against the reader again.
                 'companies' => $scope,
                 'range' => $this->rangeName($widget, $pageRange),
+                // Which part of which page, for the one panel that is told it.
+                ...array_intersect_key($widget, ['view' => true, 'block' => true]),
             ];
         }
 

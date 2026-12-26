@@ -63,6 +63,6 @@ test('a page is planned as it was asked, and shown among the planned files under
     assert.equal(sent.body.report, 'enterprise_view');
     assert.equal(sent.body.view, 'commerce.orders');
     assert.equal(sent.body.name, 'Page of orders');
-    assert.deepEqual(sent.body.question, { range: 'last_7_days', brand: 'brand:4' });
+    assert.deepEqual(sent.body.question, { range: 'last_7_days', tax_basis: 'excluding_tax', brand: 'brand:4' });
     assert.equal(sent.body.cadence, 'monthly');
 });
