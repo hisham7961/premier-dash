@@ -15,8 +15,8 @@ use App\Models\WorkforceDepartment;
 use App\Models\WorkforceMeeting as M;
 use App\Models\WorkforceMeetingPerson;
 use App\Models\WorkforceOffice;
-use App\Models\WorkforceProject;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceProject;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as Query;
 

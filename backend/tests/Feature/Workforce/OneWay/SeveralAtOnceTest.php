@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\OneWay;
 
-use App\Models\User;
 use App\Models\WorkforceDeployment;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
