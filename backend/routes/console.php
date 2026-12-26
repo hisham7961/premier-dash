@@ -652,7 +652,8 @@ Schedule::command('premier:workforce-skills')
     ->onOneServer()
     ->description('Hold every skill to its contract, and forget old uses');
 
-// How long a company keeps what its sources told is its own choice. Where nobody chose, this takes nothing away.
+// How long a company keeps what its sources told is its own choice. Where nobody chose, or while the center is
+// off for it, this takes nothing away.
 Schedule::command('premier:fabric-clear')
     ->dailyAt('03:40')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

@@ -29,6 +29,7 @@ class ClosedCenter extends StatelessWidget {
     required AuthController this.auth,
     required FiltersController this.filters,
     this.words = const ClosedWords(),
+    this.turns = true,
   }) : _why = _Why.off,
        company = null;
 
@@ -38,10 +39,12 @@ class ClosedCenter extends StatelessWidget {
     required AuthController this.auth,
     required FiltersController this.filters,
     this.words = const ClosedWords(),
+    this.turns = true,
   }) : _why = _Why.offFor;
 
   const ClosedCenter.part(Map<String, dynamic> this.company, {super.key})
     : _why = _Why.part,
+      turns = false,
       words = const ClosedWords(),
       auth = null,
       filters = null;
@@ -52,11 +55,13 @@ class ClosedCenter extends StatelessWidget {
     super.key,
     required this.words,
   }) : _why = _Why.notPermitted,
+       turns = false,
        auth = null,
        filters = null;
 
   const ClosedCenter.none({super.key})
     : _why = _Why.none,
+      turns = false,
       words = const ClosedWords(),
       company = null,
       auth = null,
@@ -65,6 +70,7 @@ class ClosedCenter extends StatelessWidget {
   /// The company a link named is not open to this reader, or never was.
   const ClosedCenter.refused({super.key})
     : _why = _Why.refused,
+      turns = false,
       words = const ClosedWords(),
       company = null,
       auth = null,
@@ -75,11 +81,15 @@ class ClosedCenter extends StatelessWidget {
     required AuthController this.auth,
     required FiltersController this.filters,
   }) : _why = _Why.choose,
+       turns = false,
        words = const ClosedWords(),
        company = null;
 
   final _Why _why;
   final ClosedWords words;
+
+  /// Whether this reader may turn it, where the center says so. Otherwise whoever can open the settings may.
+  final bool turns;
   final Map<String, dynamic>? company;
   final AuthController? auth;
   final FiltersController? filters;
@@ -94,7 +104,7 @@ class ClosedCenter extends StatelessWidget {
       null => null,
     };
     final toSettings = switch ((auth, filters)) {
-      (final auth?, final filters?) when _why == _Why.off || _why == _Why.offFor => legalLink(
+      (final auth?, final filters?) when turns => legalLink(
         context,
         words.settings,
         auth: auth,

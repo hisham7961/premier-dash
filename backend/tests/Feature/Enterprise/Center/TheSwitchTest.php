@@ -82,6 +82,34 @@ final class TheSwitchTest extends TestCase
     }
 
     #[Test]
+    public function a_company_that_was_never_turned_is_off_already_and_turning_it_off_leaves_nothing_behind(): void
+    {
+        $address = "/api/v1/enterprise/companies/{$this->twoBooks->id}/switch";
+        $told = $this->callAs($this->insider, 'PUT', $address, ['on' => false, 'reason' => 'To be sure'])->assertOk()->json('data.companies');
+        $its = array_column($told, null, 'id')[$this->twoBooks->id];
+
+        self::assertSame([false, null, null, null], [$its['on'], $its['since'], $its['by'], $its['reason']]);
+        self::assertFalse(EnterpriseSwitchRow::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->twoBooks->id)->exists());
+        self::assertFalse(AuditLog::query()->where('action', 'enterprise.company.turned_off')->exists());
+    }
+
+    #[Test]
+    public function while_it_is_off_the_page_of_the_switch_is_open_and_says_who_may_not_turn_it(): void
+    {
+        $this->turnTheEnterprise(false);
+        $pages = $this->actingAs($this->owner)->getJson('/api/v1/auth/me')->json('user.pages');
+        self::assertSame(['off', 'open'], [$pages['enterprise']['state'], $pages['enterprise.settings']['state']]);
+
+        $reads = $this->userWith([P::ENTERPRISE_VIEW], [$this->books['ours']->id]);
+        foreach (['open' => true, 'off' => false] as $state => $on) {
+            $this->turnTheEnterprise($on);
+            $pages = $this->actingAs($reads)->getJson('/api/v1/auth/me')->json('user.pages');
+            self::assertSame([$state, 'partial'], [$pages['enterprise']['state'], $pages['enterprise.settings']['state']]);
+            self::assertSame([['turn', []]], array_map(static fn (array $part): array => [$part['part'], $part['companies']], $pages['enterprise.settings']['parts']));
+        }
+    }
+
+    #[Test]
     public function a_company_nobody_has_turned_yet_is_told_as_off_and_without_a_day(): void
     {
         EnterpriseSwitchRow::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->ours->id)

@@ -21,12 +21,19 @@ const columns = computed(() => [
     // What is closed to this reader says nothing of its systems, which is not the same as none.
     { key: 'systems', label: t('enterprise.base.pages.integrations'), nothing: (row) => row.systems === null },
 ]);
+/** What was given to a company, and how much of it stands behind an active account: only that can be read. */
+const systemsOf = ({ sources, sources_active: active }) => {
+    if (sources === null) return null;
+    if (sources === 0) return t('enterprise.base.tower.noSource');
+
+    return tn('enterprise.base.tower.sources', sources, { active: active > 0 ? tn('enterprise.base.tower.active', active) : t('enterprise.base.tower.noneActive') });
+};
 const rows = computed(() => props.companies.map((one) => {
     const [tone, word] = STATES[one.state] ?? ['neutral', 'locked'];
 
     return {
         id: one.id, tone, company: asWritten(inLocale(one, 'name', locale.value)), state: t(`enterprise.base.tower.${word}`),
-        systems: one.sources === null ? null : one.sources === 0 ? t('enterprise.base.tower.noSource') : tn('enterprise.base.tower.sources', one.sources),
+        systems: systemsOf(one),
     };
 }));
 </script>

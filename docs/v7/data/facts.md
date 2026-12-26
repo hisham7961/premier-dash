@@ -36,7 +36,7 @@ A person is a letter and 64 signs: `e` an e-mail address, `t` a telephone number
 
 ## Keeping and forgetting
 
-Nothing goes before a person with `enterprise.administer` chose for how long. The longest rule holds (`Fabric\Contracts\SaysHowLongToKeep`), and what something rests on stays (`Fabric\Contracts\HoldsFacts`; a closed and approved period answers already). `premier:fabric-clear` runs each night, takes a dated fact away with all its states, a standing one only once it is gone, and writes on the trail what went, by whose rule and what was held. What is older than a company keeps is not taken in again.
+Nothing goes before a person with `enterprise.administer` chose for how long. The longest rule holds (`Fabric\Contracts\SaysHowLongToKeep`), and what something rests on stays (`Fabric\Contracts\HoldsFacts`; a closed and approved period answers already). `premier:fabric-clear` runs each night, takes a dated fact away with all its states, a standing one only once it is gone, and writes on the trail what went, by whose rule and what was held. While the center is off for a company, or for all, nothing of it goes: its rule waits, and holds again from the first night after the center was turned on. What is older than a company keeps is not taken in again.
 `Fabric\Keep\Forget` puts one digest made of nothing in place of a person in every fact and state of a company; the trail holds how many rows and not who.
 
 ## What holds it
