@@ -46,15 +46,15 @@ final readonly class ThingsOfTheBooks implements JoinsToThings
             'joins' => [
                 ['alias' => $tie, 'sql' => $sql],
                 // Two articles of the books can be one thing. Each row is counted at one of them, always the same.
-                ['alias' => $book, 'sql' => <<<SQL
+                ['alias' => $book, 'sql' => str_replace('the_tie', $tie, <<<SQL
                     left join lateral (
                         select {$key} as key, {$name} as name from fabric_entity_links as of_books
                         join {$rows} as b on of_books.origin = 'odoo:' || b.odoo_connection_id and of_books.key = b.odoo_id::text and b.removed_at is null
-                        where of_books.fabric_entity_id = {$tie}.fabric_entity_id and of_books.legal_entity_id = {$tie}.legal_entity_id and of_books.connect_source_id is null
+                        where of_books.fabric_entity_id = the_tie.fabric_entity_id and of_books.legal_entity_id = the_tie.legal_entity_id and of_books.connect_source_id is null
                             and of_books.state = 'linked' and of_books.valid_to is null
                         order by b.id limit 1
                     ) as {$book} on true
-                SQL],
+                SQL)],
             ],
         ];
     }
