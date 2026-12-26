@@ -2246,10 +2246,14 @@
   "remaining": ""
  },
  "S21.1": {
-  "state": "implemented",
-  "evidence": "backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/light.js backend/resources/js/office/stage/dress.js tools/office/space/interior.py backend/resources/office/NOTICES.md",
-  "tests": [],
-  "remaining": "Laid beside the approved pictures once more, by day and in the evening, from the street, over a floor and from near; the owner's own word on it is still to come."
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/light.js backend/resources/js/office/stage/surfaces.js backend/resources/js/office/stage/tower/look.js backend/resources/js/office/stage/tower/table.js backend/resources/js/office/stage/stage.test.mjs backend/resources/js/office/stage/tower/tower.test.mjs docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md",
+  "tests": [
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns",
+   "every kind of furniture has its shape, near and far, as large as the plan takes it for",
+   "a building keeps its face: said, or from its name, and offices differ",
+   "every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to"
+  ]
  },
  "S21.2": {
   "state": "tested",
@@ -2638,6 +2642,18 @@
   ],
   "remaining": ""
  },
+ "S23E.15": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/motion/crowd.js backend/resources/js/office/stage/camera.js backend/resources/js/office/stage/index.js backend/resources/js/office/README.md tools/office/look.mjs tools/office/holds.js",
+  "tests": [
+   "with real bodies: from the desk to the table and back again, one foot always stands still on the floor",
+   "going over from anything into anything, even interrupted, no hand and no head leaps",
+   "to another floor by the lift: in through its door, out on the other floor, never seen on two",
+   "the way in is one move: no jump, the same back, never under the ground, and what is above is gone before the eye comes",
+   "whoever is chosen or followed is never behind the wall of a room: one looks over it, and as before once he has come out",
+   "where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used"
+  ]
+ },
  "S24.1": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart mobile/test/workforce_work_test.dart backend/tests/Feature/Workforce/Work/ResultFilesTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/app/Domain/Reporting/Definition/RecordSource.php",
@@ -2962,6 +2978,103 @@
    "every_skill_answers_in_every_office_and_none_of_them_acts_outside_or_tells_of_a_stranger"
   ],
   "remaining": ""
+ },
+ "T11": {
+  "state": "tested",
+  "evidence": "tools/v6/clusters/11.json backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php backend/resources/js/pages/workforce/office/officePage.test.mjs backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php backend/resources/js/office/lives.test.mjs backend/resources/js/office/stage/stage.test.mjs backend/resources/js/office/stage/tower/tower.test.mjs backend/resources/js/lib/workforce/office.test.mjs backend/resources/js/office/motion/motion.test.mjs backend/tests/Feature/Workforce/Office/OfficeHouseTest.php backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php",
+  "tests": [
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+   "every_row_is_written_down_and_drawn_by_what_the_engine_knows",
+   "a_stage_of_the_board_is_seen_by_its_own_state",
+   "what_a_hold_stopped_comes_to_rest_and_is_at_rest",
+   "nobody_is_drawn_at_work_without_a_run_that_is_heard_of",
+   "whoever_is_paused_leaves_an_empty_chair_and_comes_back_to_it",
+   "one_who_does_not_work_today_is_not_in_the_office_and_one_being_prepared_is_not_in_the_picture",
+   "an answer about another office is not drawn, and a lost connection is said with the hour of what still stands",
+   "steps nobody knows the number of are never a share",
+   "who_sits_in_a_meeting_is_drawn_at_its_table_and_who_was_only_asked_is_not",
+   "an_employee_sits_at_the_table_only_while_its_part_is_worked_on",
+   "of_several_pieces_of_work_what_runs_is_seen_and_the_rest_lies_on_the_desk",
+   "work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told",
+   "a_stranger_half_an_owner_and_an_adviser_are_told_nothing",
+   "whoever_does_not_reach_the_office_any_more_is_not_in_it",
+   "two hundred lives of an office: after every step everybody who has a desk is drawn at it, alone, and comes there on foot",
+   "somebody who is pressed is told beside the plan: what they do, the steps, what waits for a decision and what comes next",
+   "a room tells who sits there and which meeting is held in it",
+   "the_panel_tells_who_answers_for_it_its_steps_and_what_the_reader_may_do",
+   "what_cannot_be_followed_is_asked_for_anew",
+   "a_right_that_was_taken_away_or_another_house_begins_it_anew",
+   "what lies under the pointer stays there while one goes nearer",
+   "to the right is to the right as it is seen, from every side",
+   "whoever is chosen or followed is never behind the wall of a room: one looks over it, and as before once he has come out",
+   "the way in is one move: no jump, the same back, never under the ground, and what is above is gone before the eye comes",
+   "a count opens the list of who it is, and the floors lead through the house",
+   "the signs have the colours the model gives them, and the words of the page are read on every ground of it",
+   "the name on the wall is whole and within it, in Arabic and in English, however long",
+   "still: at once and without a step; calm: he walks, and nothing is drawn when all are at rest",
+   "where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used",
+   "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing",
+   "whatever state somebody is in: the model, the plan, the list and the management view have the same words and the same sign for it",
+   "the_lists_and_the_picture_are_told_by_the_same_table",
+   "whoever_begins_gets_a_desk_in_their_department_and_the_event_says_why",
+   "a_pause_keeps_the_desk_and_whoever_comes_back_finds_the_one_they_had",
+   "after_every_step_everybody_has_one_place_that_can_be_reached_and_what_was_put_by_hand_stands",
+   "the_house_of_a_group_and_those_of_its_companies_live_beside_each_other"
+  ]
+ },
+ "T14": {
+  "state": "tested",
+  "evidence": "tools/v6/clusters/14.json tools/office/holds.js backend/resources/js/office/notices.test.mjs backend/resources/js/office/stage/tower/tower.test.mjs backend/resources/js/office/cast/cast.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/lives.test.mjs backend/resources/js/office/plan.test.mjs backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php backend/resources/js/office/stage/stage.test.mjs backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php backend/tests/Feature/Workforce/Office/OfficeHouseTest.php backend/resources/js/pages/workforce/office/officePage.test.mjs",
+  "tests": [
+   "every reference of the specification was examined at an exact revision, with its licence and what became of it",
+   "every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
+   "each source is named with its exact revision and its licence, whose whole text is there",
+   "the build writes the notices of the office beside the licences of the code, on one page that goes with every copy",
+   "a building keeps its face: said, or from its name, and offices differ",
+   "the name on the wall is whole and within it, in Arabic and in English, however long",
+   "going over from anything into anything, even interrupted, no hand and no head leaps",
+   "every action has its movement for women and for men, and what lasts comes round without a jump",
+   "with real bodies: from the desk to the table and back again, one foot always stands still on the floor",
+   "a foot that stands does not slide when one goes as fast as the steps say",
+   "seated at any desk the hands lie on it and never in it, and the feet stay on the floor",
+   "head and eyes go to a point as far as a neck goes, and not to what is behind",
+   "lips follow the sound, close without it, and the eyes blink now and then",
+   "whoever listens at a table changes his posture within half a minute, softly, and his hands stay on the table or go to his chin",
+   "every way keeps its distance from walls and furniture at each point, and is not much longer than it must be",
+   "in offices nobody has seen before, everybody who changes his place arrives, on foot",
+   "twenty-four lives walked through: into no wall, into nobody, and whoever was let go is gone",
+   "a way goes through the middle of a door",
+   "from the desk to a meeting: up, the chair back, out, over there, down, and only then he listens",
+   "two who go to the same meeting at the same time go beside each other where there is room, and through the door one after the other",
+   "a table is filled from its head, then on both sides in turn: never six on one side and nobody opposite",
+   "who_sits_in_a_meeting_is_drawn_at_its_table_and_who_was_only_asked_is_not",
+   "nobody loses the building, whatever is pressed",
+   "what lies under the pointer stays there while one goes nearer",
+   "the camera comes to rest, and is there at once when nothing may move",
+   "a room is changed by its fields without the picture, and the draft keeps itself",
+   "an employee is dressed with the state it was read in, and a person dresses themselves for every office",
+   "after_every_step_everybody_has_one_place_that_can_be_reached_and_what_was_put_by_hand_stands",
+   "to another floor by the lift: in through its door, out on the other floor, never seen on two",
+   "houses of one to twelve floors stand as high as their floors, whole in the picture on a wide screen, and near on a phone",
+   "nobody_is_drawn_at_work_without_a_run_that_is_heard_of",
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+   "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing",
+   "a voice goes to the mouth it belongs to, also when the figure comes later",
+   "an_event_of_closed_work_is_not_told_either",
+   "a_right_that_was_taken_away_or_another_house_begins_it_anew",
+   "a_shared_employee_has_a_desk_in_each_office_and_neither_tells_of_the_other",
+   "all files of the office stay within 12 MB, and what is asked for before the first picture within 5",
+   "a house of any height stays within its measure of triangles, and every number in it is one",
+   "sixty people of whom twenty walk cost less than two thousandths of a second a picture",
+   "the picture gets plainer when most pictures come late, and not for one that does",
+   "where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used",
+   "a picture that has to be asked for whole and does not come is old, and is taken away where it is refused",
+   "a page nobody looks at asks nothing, and asks at once when somebody looks again",
+   "where a file is missing a plain figure stands in, with every door of a real one, and it is said once",
+   "the engine is loaded by the model and by the table alone, and never by the page",
+   "what happens in the office arrives by itself, and changes only whom it is about",
+   "the engine stands by itself: it takes in three.js and its own files, and nothing of the product"
+  ]
  },
  "T15": {
   "state": "tested",
@@ -3372,6 +3485,11 @@
    "a_look_at_closed_work_is_shown_as_work_and_not_as_a_look"
   ]
  },
+ "L10": {
+  "state": "implemented",
+  "evidence": "docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md docs/v6/OFFICE_VISUAL_DIRECTION.md tools/office/look.mjs backend/resources/js/office/stage/light.js backend/resources/js/office/stage/surfaces.js",
+  "tests": []
+ },
  "S23D.1": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Office/Settlement.php backend/app/Domain/Workforce/Office/Seats.php backend/database/migrations/2027_07_15_090000_everybody_in_an_office_has_a_desk_in_a_house_of_its_own.php backend/tests/Feature/Workforce/Office/OfficeHouseTest.php backend/tests/Feature/Workforce/Office/ManyBeginAtOnceTest.php",
@@ -3499,5 +3617,15 @@
    "a_desk_is_given_by_hand_two_are_exchanged_and_no_work_changes"
   ],
   "remaining": ""
+ },
+ "S23D.11": {
+  "state": "tested",
+  "evidence": "backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php backend/resources/js/office/lives.test.mjs backend/app/Domain/Workforce/Office/LayoutPlanner.php backend/resources/js/office/motion/crowd.js",
+  "tests": [
+   "after_every_step_everybody_has_one_place_that_can_be_reached_and_what_was_put_by_hand_stands",
+   "the_house_of_a_group_and_those_of_its_companies_live_beside_each_other",
+   "two hundred lives of an office: after every step everybody who has a desk is drawn at it, alone, and comes there on foot",
+   "twenty-four lives walked through: into no wall, into nobody, and whoever was let go is gone"
+  ]
  }
 }

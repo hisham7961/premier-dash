@@ -238,7 +238,31 @@ Not written down yet.
 
 ## 11. Virtual office truthfulness
 
-Not written down yet.
+| What is asked | Held by | What this does not show |
+|---|---|---|
+| authoritative status transition | `a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it` (8)<br>`every_row_is_written_down_and_drawn_by_what_the_engine_knows` (8) |  |
+| completion/failure/paused/stale/offline | `a_stage_of_the_board_is_seen_by_its_own_state` (8)<br>`what_a_hold_stopped_comes_to_rest_and_is_at_rest` (8)<br>`nobody_is_drawn_at_work_without_a_run_that_is_heard_of` (8)<br>`whoever_is_paused_leaves_an_empty_chair_and_comes_back_to_it` (8)<br>`one_who_does_not_work_today_is_not_in_the_office_and_one_being_prepared_is_not_in_the_picture` (8)<br>`an answer about another office is not drawn, and a lost connection is said with the hour of what still stands` (6) |  |
+| no fake progress | `steps nobody knows the number of are never a share` (6)<br>`nobody_is_drawn_at_work_without_a_run_that_is_heard_of` (8) |  |
+| actual meeting/queue state | `who_sits_in_a_meeting_is_drawn_at_its_table_and_who_was_only_asked_is_not` (10)<br>`an_employee_sits_at_the_table_only_while_its_part_is_worked_on` (10)<br>`of_several_pieces_of_work_what_runs_is_seen_and_the_rest_lies_on_the_desk` (8) |  |
+| no fabricated outputs/avatars for inaccessible employees | `work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told` (10)<br>`a_stranger_half_an_owner_and_an_adviser_are_told_nothing` (10)<br>`whoever_does_not_reach_the_office_any_more_is_not_in_it` (8)<br>`two hundred lives of an office: after every step everybody who has a desk is drawn at it, alone, and comes there on foot` (2) |  |
+| employee/department click/keyboard opens canonical detail | `somebody who is pressed is told beside the plan: what they do, the steps, what waits for a decision and what comes next` (6)<br>`a room tells who sits there and which meeting is held in it` (6)<br>`the_panel_tells_who_answers_for_it_its_steps_and_what_the_reader_may_do` (10) | The plan, the lists and the counts are buttons and links; that Enter presses one is the doing of the browser and is not tried by these tests. |
+| active scope resync | `what_cannot_be_followed_is_asked_for_anew` (10)<br>`a_right_that_was_taken_away_or_another_house_begins_it_anew` (10)<br>`an answer about another office is not drawn, and a lost connection is said with the hour of what still stands` (6) |  |
+| real zoom/pan/floor/selection | `what lies under the pointer stays there while one goes nearer` (4)<br>`to the right is to the right as it is seen, from every side` (4)<br>`whoever is chosen or followed is never behind the wall of a room: one looks over it, and as before once he has come out` (4)<br>`the way in is one move: no jump, the same back, never under the ground, and what is above is gone before the eye comes` (5)<br>`a count opens the list of who it is, and the floors lead through the house` (6) |  |
+| follow existing approved branding | `the signs have the colours the model gives them, and the words of the page are read on every ground of it` (1)<br>`the name on the wall is whole and within it, in Arabic and in English, however long` (5) | That it is beautiful is no matter of a test: the answers to the ten questions of the direction stand in docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md, section 7. |
+| approved animation and reduced motion no paid calls | `still: at once and without a step; calm: he walks, and nothing is drawn when all are at rest` (3)<br>`where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used` (6)<br>`sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing` (10) |  |
+| management/office mode same state | `whatever state somebody is in: the model, the plan, the list and the management view have the same words and the same sign for it` (6)<br>`the_lists_and_the_picture_are_told_by_the_same_table` (8) |  |
+| create/remove/archive employee updates room/desk based on real deployment | `whoever_begins_gets_a_desk_in_their_department_and_the_event_says_why` (9)<br>`a_pause_keeps_the_desk_and_whoever_comes_back_finds_the_one_they_had` (9)<br>`after_every_step_everybody_has_one_place_that_can_be_reached_and_what_was_put_by_hand_stands` (7)<br>`the_house_of_a_group_and_those_of_its_companies_live_beside_each_other` (7) |  |
+
+1. `backend/resources/js/lib/workforce/office.test.mjs`
+2. `backend/resources/js/office/lives.test.mjs`
+3. `backend/resources/js/office/motion/motion.test.mjs`
+4. `backend/resources/js/office/stage/stage.test.mjs`
+5. `backend/resources/js/office/stage/tower/tower.test.mjs`
+6. `backend/resources/js/pages/workforce/office/officePage.test.mjs`
+7. `backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php`
+8. `backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php`
+9. `backend/tests/Feature/Workforce/Office/OfficeHouseTest.php`
+10. `backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php`
 
 ## 12. UX/platform parity
 
@@ -250,4 +274,40 @@ Not written down yet.
 
 ## 14. Premier Virtual Office Engine (hybrid development)
 
-Not written down yet.
+| What is asked | Held by | What this does not show |
+|---|---|---|
+| verify the ten-reference evaluation | `every reference of the specification was examined at an exact revision, with its licence and what became of it` (5) |  |
+| compatible licenses and individual asset provenance | `every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to` (5)<br>`each source is named with its exact revision and its licence, whose whole text is there` (5)<br>`the build writes the notices of the office beside the licences of the code, on one page that goes with every copy` (5) |  |
+| original corporate visual identity | `a building keeps its face: said, or from its name, and offices differ` (8)<br>`the name on the wall is whole and within it, in Arabic and in English, however long` (8) | That it is beautiful is no matter of a test: the answers to the ten questions of the direction stand in docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md, section 7. |
+| natural skeletal animation transitions | `going over from anything into anything, even interrupted, no hand and no head leaps` (1)<br>`every action has its movement for women and for men, and what lasts comes round without a jump` (1) | Whether it looks natural was judged by films taken with tools/office/look.mjs, not by a test. |
+| walking/turning/sitting/typing | `with real bodies: from the desk to the table and back again, one foot always stands still on the floor` (3)<br>`a foot that stands does not slide when one goes as fast as the steps say` (1)<br>`seated at any desk the hands lie on it and never in it, and the feet stay on the floor` (1) |  |
+| head/hand/facial movement | `head and eyes go to a point as far as a neck goes, and not to what is behind` (1)<br>`lips follow the sound, close without it, and the eyes blink now and then` (1)<br>`whoever listens at a table changes his posture within half a minute, softly, and his hands stay on the table or go to his chin` (1) |  |
+| collision and obstacle avoidance | `every way keeps its distance from walls and furniture at each point, and is not much longer than it must be` (4)<br>`in offices nobody has seen before, everybody who changes his place arrives, on foot` (4)<br>`twenty-four lives walked through: into no wall, into nobody, and whoever was let go is gone` (2) |  |
+| furniture/door interaction | `a way goes through the middle of a door` (4)<br>`from the desk to a meeting: up, the chair back, out, over there, down, and only then he listens` (4)<br>`two who go to the same meeting at the same time go beside each other where there is room, and through the door one after the other` (3) |  |
+| meeting placement | `a table is filled from its head, then on both sides in turn: never six on one side and nobody opposite` (6)<br>`who_sits_in_a_meeting_is_drawn_at_its_table_and_who_was_only_asked_is_not` (14) |  |
+| camera controls | `nobody loses the building, whatever is pressed` (7)<br>`what lies under the pointer stays there while one goes nearer` (7)<br>`the camera comes to rest, and is there at once when nothing may move` (7) |  |
+| customization | `a room is changed by its fields without the picture, and the draft keeps itself` (9)<br>`an employee is dressed with the state it was read in, and a person dresses themselves for every office` (9)<br>`after_every_step_everybody_has_one_place_that_can_be_reached_and_what_was_put_by_hand_stands` (11) |  |
+| multiple floors | `to another floor by the lift: in through its door, out on the other floor, never seen on two` (4)<br>`houses of one to twelve floors stand as high as their floors, whole in the picture on a wide screen, and near on a phone` (8) |  |
+| Confirm actual task-backed state | `nobody_is_drawn_at_work_without_a_run_that_is_heard_of` (12)<br>`a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it` (12) |  |
+| no extra paid model calls | `sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing` (14) |  |
+| validated optional voice/lip-sync or clear unsupported fallback | `a voice goes to the mouth it belongs to, also when the figure comes later` (4)<br>`lips follow the sound, close without it, and the eyes blink now and then` (1) | No page gives a figure a voice: the engine moves the lips to a sound that a page plays, and none plays one. Nobody records who speaks in a meeting, so nobody is drawn speaking. |
+| event isolation | `an_event_of_closed_work_is_not_told_either` (14)<br>`a_right_that_was_taken_away_or_another_house_begins_it_anew` (14)<br>`a_shared_employee_has_a_desk_in_each_office_and_neither_tells_of_the_other` (13) |  |
+| render performance budgets | `all files of the office stay within 12 MB, and what is asked for before the first picture within 5` (7)<br>`a house of any height stays within its measure of triangles, and every number in it is one` (8)<br>`sixty people of whom twenty walk cost less than two thousandths of a second a picture` (4) | Drawn here by the processor. How it feels on a real phone, and how many pictures a second a real graphics card gives, only a real device can say. |
+| low-device fallback | `the picture gets plainer when most pictures come late, and not for one that does` (7)<br>`where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used` (10) | Drawn here by the processor. How it feels on a real phone, and how many pictures a second a real graphics card gives, only a real device can say. |
+| graceful recovery | `a picture that has to be asked for whole and does not come is old, and is taken away where it is refused` (10)<br>`a page nobody looks at asks nothing, and asks at once when somebody looks again` (10)<br>`where a file is missing a plain figure stands in, with every door of a real one, and it is said once` (1) | A graphics card that is lost and comes back, a hidden page that draws nothing and twenty openings one after the other are tried in a browser by tools/office/holds.js, by hand and not in the pipeline. |
+| A borrowed standalone demo or static image is not acceptance | `the engine is loaded by the model and by the table alone, and never by the page` (10)<br>`what happens in the office arrives by itself, and changes only whom it is about` (10)<br>`the engine stands by itself: it takes in three.js and its own files, and nothing of the product` (7) |  |
+
+1. `backend/resources/js/office/cast/cast.test.mjs`
+2. `backend/resources/js/office/lives.test.mjs`
+3. `backend/resources/js/office/motion/bearing.test.mjs`
+4. `backend/resources/js/office/motion/motion.test.mjs`
+5. `backend/resources/js/office/notices.test.mjs`
+6. `backend/resources/js/office/plan.test.mjs`
+7. `backend/resources/js/office/stage/stage.test.mjs`
+8. `backend/resources/js/office/stage/tower/tower.test.mjs`
+9. `backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs`
+10. `backend/resources/js/pages/workforce/office/officePage.test.mjs`
+11. `backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php`
+12. `backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php`
+13. `backend/tests/Feature/Workforce/Office/OfficeHouseTest.php`
+14. `backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php`
