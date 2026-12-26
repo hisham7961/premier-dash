@@ -41,6 +41,8 @@ trait PlaysAProvider
     /** @var array<string, int> */
     private array $played = [];
 
+    private ?string $reading = null;
+
     /** @param  list<string>  $folders  of manifests beside those of the platform */
     private function openTheWire(array $folders = []): void
     {
@@ -148,7 +150,10 @@ trait PlaysAProvider
         return Http::response((string) file_get_contents($file), 200, ['Content-Type' => $kind, ...(is_file($head) ? (array) json_decode((string) file_get_contents($head), true) : [])]);
     }
 
-    /** Which question of the manifest a request is: the first whose method, path and body fit. */
+    /**
+     * Which question of the manifest a request is: the first whose method, path and body fit. Two datasets can stand at
+     * one path, and then it is the one that is being read.
+     */
     private function questionOf(Manifest $manifest, Request $request): string
     {
         $path = (string) parse_url($request->url(), PHP_URL_PATH);
@@ -159,7 +164,8 @@ trait PlaysAProvider
             }
         }
 
-        foreach ($manifest->asks as $of => $asked) {
+        // The balance can also be what an account is tried with.
+        foreach (array_filter($manifest->asks, fn (string $of): bool => explode('.', $of)[0] === $this->reading, ARRAY_FILTER_USE_KEY) + $manifest->asks as $of => $asked) {
             $body = $request->method() === 'POST' ? (array) json_decode($request->body(), true) : [];
 
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
@@ -179,6 +185,7 @@ trait PlaysAProvider
     private function readOut(ConnectSource $source, string $dataset, ?Wanted $wanted = null): array
     {
         $pages = [];
+        $this->reading = $dataset;
 
         try {
             foreach (app(ReadsASource::class)->pages($source, $dataset, $wanted ?? new Wanted('incremental', since: now()->subDay()->toImmutable())) as $page) {

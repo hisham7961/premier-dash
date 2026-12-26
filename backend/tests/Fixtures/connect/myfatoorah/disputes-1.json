@@ -1,0 +1,1 @@
+{"IsSuccess":true,"Message":"Retrieved successfully","ValidationErrors":null,"Data":{"Items":[{"Entry":{"Id":"E5","Type":"DEBIT","For":"CHARGEBACK","Date":"2026-12-25T13:00:00.0000000Z","Reference":"C2026001"},"Amount":{"BaseCurrency":"KWD","Value":"20.000","Balance":"337.471"}}],"Pagination":{"PageNumber":1,"PageSize":500,"PagesCount":1,"ItemsCount":1}}}

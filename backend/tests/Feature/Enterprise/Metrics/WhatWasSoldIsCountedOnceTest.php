@@ -53,6 +53,19 @@ final class WhatWasSoldIsCountedOnceTest extends TestCase
         ], array_map(self::inShort(...), array_intersect_key($told, array_flip($names))));
     }
 
+    #[Test]
+    public function a_payment_is_settled_too_where_only_the_payout_names_it(): void
+    {
+        $at = $this->sources($this->ours);
+        $charge = static fn (string $key): array => ['key' => $key, 'state' => 'captured', 'amount' => '100', 'captured' => '100', 'fee' => '3', 'net' => '97', 'currency' => 'KWD', 'made_at' => '2026-05-10T10:01:00Z'];
+        $payout = static fn (string $key, string $state, string $of): array => ['key' => $key, 'state' => $state, 'made_on' => '2026-05-14', 'amount' => '97', 'currency' => 'KWD', 'children' => ['payout_items' => [['key' => 'i', 'kind' => 'charge', 'for_kind' => 'charge', 'for_key' => $of, 'amount' => '100', 'currency' => 'KWD']]]];
+        $this->takeIn($at['gateway'], 'charges', [$charge('in-one'), $charge('in-one-that-failed'), $charge('in-none')]);
+        $this->takeIn($at['gateway'], 'payouts', [$payout('po-1', 'paid', 'in-one'), $payout('po-2', 'failed', 'in-one-that-failed')]);
+        $this->everythingIsReadSince('2026-01-01');
+
+        $this->assertSame('194.000', $this->said('payments_not_settled', $this->ours));
+    }
+
     /** @param  array<string, ConnectSource>  $at */
     private function oneSale(array $at): void
     {
