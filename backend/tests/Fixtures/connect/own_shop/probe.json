@@ -1,0 +1,9 @@
+{
+ "shop": {
+  "id": "main",
+  "name": "Invented shop",
+  "currency": "KWD",
+  "zone": "Asia/Kuwait",
+  "is_tax_inside": false
+ }
+}

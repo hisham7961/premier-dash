@@ -100,7 +100,7 @@ final readonly class Door
             // Sealed with a key this installation no longer has, a secret proves nothing.
             [$hook->sealed, $hook->sealed_before];
 
-            return Messages::of($this->manifests->of($account));
+            return Messages::of($this->manifests->of($account), (array) $account->settings);
         } catch (Refused|DecryptException) {
             return null;
         }
@@ -135,7 +135,7 @@ final readonly class Door
         $key = $means === null ? null : Intake::keyOf($said->word($means['key']) ?? '');
         $whyNot = match (true) {
             $means === null => 'kind_not_read',
-            $told->source !== null && $said->word($told->source) !== ConnectSource::query()->whereKey($hook->connect_source_id)->value('key') => 'of_another_source',
+            $told->source !== null && $said->word($told->source) !== ($told->host ?? ConnectSource::query()->whereKey($hook->connect_source_id)->value('key')) => 'of_another_source',
             $key === null => 'key_missing',
             default => null,
         };

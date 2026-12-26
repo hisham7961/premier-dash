@@ -1,0 +1,7 @@
+{"movements":[{"key":"t1","seen_at":null,"values":{"state":"booked","booked_on":"2026-12-24","currency":"USD","amount":"500","kind":"transfer","reference":"TRACE-1","about":"PAYOUT 7788","other_side":"@person"},"children":[]},
+{"key":"t2","seen_at":null,"values":{"state":"booked","booked_on":"2026-12-25","currency":"USD","amount":"-12.34","kind":"card","reference":null,"about":"CLOUD","other_side":"@person","original_amount":"-11.00","original_currency":"EUR"},"children":[]},
+{"key":"t3","seen_at":null,"values":{"state":"pending","booked_on":"2026-12-25","currency":"USD","amount":"-75.1","kind":"transfer","reference":null,"about":"Send Money","other_side":"@person"},"children":[]},
+{"key":"t4","seen_at":null,"values":{"state":"booked","booked_on":"2026-12-25","currency":"USD","amount":"-5","kind":"fee","reference":null,"about":"Fee","other_side":"@person"},"children":[]},
+{"key":"t5","seen_at":null,"values":{},"children":[]},
+{"key":"t6","seen_at":null,"values":{"state":"reversed","booked_on":"2026-12-25","currency":"USD","amount":"-3","kind":"unknown","reference":null,"about":null,"other_side":null},"children":[]}],"balances":[{"key":"available|2026-12-26","seen_at":null,"values":{"at":"2026-12-26T09:00:00Z","kind":"available","currency":"USD","amount":"1200.5"},"children":[]},
+{"key":"booked|2026-12-26","seen_at":null,"values":{"at":"2026-12-26T09:00:00Z","kind":"booked","currency":"USD","amount":"1300.75"},"children":[]}],"@now":"2026-12-26T09:00:00Z","@settings":{},"@key":"acc-1","@currency":"USD"}

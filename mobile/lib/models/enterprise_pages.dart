@@ -21,5 +21,8 @@ const enterpriseAddresses = <String, String>{
   'enterprise.matches': '/enterprise/matches',
   'enterprise.match': '/enterprise/matches/:match',
   'enterprise.thing': '/enterprise/things/:thing',
+  'enterprise.questions': '/enterprise/questions',
+  'enterprise.conflict': '/enterprise/questions/conflicts/:conflict',
+  'enterprise.authority': '/enterprise/authority',
   'enterprise.settings': '/enterprise/settings',
 };

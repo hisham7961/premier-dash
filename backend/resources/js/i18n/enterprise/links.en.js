@@ -1,6 +1,6 @@
 /* Which things are one: the questions that wait for a person, and what a thing is made of. What the server says of rules and evidence comes with its answers. */
 export default {
-    pages: { matches: 'Is it the same?', match: 'Is it the same?', thing: 'What it is made of' },
+    pages: { matches: 'Matching review', match: 'Is it the same?', thing: 'What it is made of' },
     subtitle: 'Records of different systems that may be one product, customer, order or supplier. A figure over all channels is only as good as the answers here.',
     look: 'Look again now', looking: 'The rules are looking. What they find appears here in a few minutes.', lookFailed: 'The rules could not be started. Try again in a minute.',
     kind: 'What', everyKind: 'Everything', sure: 'How sure', anySureness: 'Any', currency: 'Currency', anyCurrency: 'Any',

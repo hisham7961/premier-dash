@@ -27,6 +27,7 @@ final readonly class Messages
      * @param  string  $of  which kind of message it is
      * @param  array<string, array{dataset: string, key: string, row: string}>  $means  by the word of the provider
      * @param  ?string  $source  where the number of the store or account it is about stands
+     * @param  ?string  $host  what stands there instead where the provider names it by its address: that of this account
      * @param  bool  $takes  whether the message is the whole row; otherwise the row is read again at the source
      * @param  string  $secret  `ours` is made here and entered at the provider, `theirs` is shown there and entered here
      * @param  array{en: string, ar: string}  $how
@@ -44,12 +45,14 @@ final readonly class Messages
         public string $of,
         public array $means,
         public ?string $source,
+        public ?string $host,
         public bool $takes,
         public string $secret,
         public array $how,
     ) {}
 
-    public static function of(Manifest $manifest): ?self
+    /** @param  array<string, string>  $settings  of the account whose messages they are */
+    public static function of(Manifest $manifest, array $settings = []): ?self
     {
         $told = $manifest->told['messages'] ?? null;
 
@@ -63,7 +66,7 @@ final readonly class Messages
             $signed['kind'], $signed['header'], $signed['before'] ?? '', isset($signed['parts']) ? ['moment' => $signed['parts']['moment'] ?? null, 'mark' => $signed['parts']['mark']] : null,
             ($signed['over'] ?? 'body') === 't.body', $signed['as'] ?? 'hex', $signed['moment'] ?? null, (int) ($signed['within_minutes'] ?? 5) * 60,
             $told['once'], $told['kind'], array_map(static fn (array $one): array => ['dataset' => $one[0], 'key' => $one[1], 'row' => $one[2] ?? ''], $told['means'] ?? []),
-            $told['source'] ?? null, (bool) ($told['takes'] ?? false), $told['secrets'] ?? self::OURS, $told['how'],
+            ((array) ($told['source'] ?? null))[0] ?? null, is_array($told['source'] ?? null) && $settings !== [] ? Blanks::host($told['source'][1], $settings) : null, (bool) ($told['takes'] ?? false), $told['secrets'] ?? self::OURS, $told['how'],
         );
     }
 

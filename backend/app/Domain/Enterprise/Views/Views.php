@@ -18,6 +18,7 @@ use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Kept\AsKept;
 use App\Domain\Enterprise\Views\Kept\Harmed;
 use App\Domain\Enterprise\Views\Kept\WhatItRestsOn;
+use App\Domain\Intelligence\Told\Overheard;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\KeptAnswer;
 use App\Models\LegalEntity;
@@ -131,6 +132,11 @@ final class Views
         return $this->over($ask->reader, $ask->companies, function () use ($view, $ask): Answer {
             $is = $view->definition();
             $this->judge($is, $ask->reader, $ask->companies);
+
+            // What a file is made of is worked out while it is made, so that each of its figures can be named later.
+            if (Overheard::isListening()) {
+                return $this->workOut($view, $ask);
+            }
 
             try {
                 [$kept] = KeptAnswer::of('enterprise-view', $this->rests->of($is, $ask), function () use ($view, $ask): string {

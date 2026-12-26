@@ -42,6 +42,19 @@ test('an address opens its page, two companies are asked together, and one page 
     assert.doesNotMatch(text, /Page of sales\s*Page of|Pages of this area/);
 });
 
+test('a page of its own stands beside the views of its area, also where there is none yet, and only for whoever may open it', async () => {
+    const beside = async (permissions) => {
+        const page = await open('/enterprise/integrations?entity=7', { views: [], permissions });
+        const links = page.links().map((one) => [plain(one.text()), one.getAttribute('href')]);
+        page.close();
+
+        return links;
+    };
+
+    assert.deepEqual(await beside(['enterprise.view', 'enterprise.connect']), [['Statements and tables', '/enterprise/integrations/files']]);
+    assert.deepEqual(await beside(['enterprise.view']), []);
+});
+
 test('what a page was narrowed to is not taken to another page, and the days are', async () => {
     const page = await open('/enterprise/commerce?entity=7&brand=brand:4&range=last_7_days');
     const [, orders] = page.links();

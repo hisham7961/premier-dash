@@ -55,7 +55,7 @@ return [
     'expires_on' => ['expiry', 'expiry date', 'expiration date', 'best before', 'تاريخ الانتهاء', 'انتهاء الصلاحية'],
     'on_day' => ['date', 'day', 'usage date', 'as of', 'التاريخ', 'اليوم'],
     'to_day' => ['end date', 'usage end date', 'to'],
-    'made_on' => ['payment date', 'payout date', 'settlement date', 'paid on', 'تاريخ التسوية', 'تاريخ الدفع', 'تاريخ التحويل'],
+    'made_on' => ['payment date', 'payout date', 'transfer date', 'settlement date', 'paid on', 'تاريخ التسوية', 'تاريخ الدفع', 'تاريخ التحويل'],
     'payout' => ['payout id', 'settlement id', 'statement number', 'statement no', 'payment reference', 'transfer number', 'رقم الكشف', 'رقم التسوية', 'رقم التحويل'],
     'for_key' => ['order number', 'order id', 'order no', 'awb', 'tracking number', 'tracking no', 'waybill', 'shipment number', 'رقم الطلب', 'رقم الشحنة', 'رقم البوليصة'],
     'spend' => ['spend', 'cost', 'amount spent', 'التكلفة', 'الإنفاق'],

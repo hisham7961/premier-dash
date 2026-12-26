@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality;
 
+use App\Domain\Quality\Checks\CasesWithoutEvidence;
+use App\Domain\Quality\Checks\ConnectedSources;
 use App\Domain\Quality\Checks\DownPaymentInvoiceLines;
 use App\Domain\Quality\Checks\DownPaymentOrderLines;
 use App\Domain\Quality\Checks\DuplicateSourceIdentities;
 use App\Domain\Quality\Checks\ExpensesOfUnknownKind;
+use App\Domain\Quality\Checks\FactsWithoutAnApprovedSource;
+use App\Domain\Quality\Checks\HolesInReadings;
 use App\Domain\Quality\Checks\IncompleteInvoiceLines;
 use App\Domain\Quality\Checks\IncompleteOrderLines;
 use App\Domain\Quality\Checks\InvalidCurrencyMappings;
@@ -27,8 +31,13 @@ use App\Domain\Quality\Checks\MissingWarehouseMappings;
 use App\Domain\Quality\Checks\NonCommercialInvoiceLines;
 use App\Domain\Quality\Checks\OdooReconciliationDiscrepancies;
 use App\Domain\Quality\Checks\OwnBooksCompleteness;
+use App\Domain\Quality\Checks\ReadingsThatStand;
+use App\Domain\Quality\Checks\RecordsThatContradict;
+use App\Domain\Quality\Checks\RowsNotUsed;
 use App\Domain\Quality\Checks\SkippedSyncRecords;
 use App\Domain\Quality\Checks\SourceSchemaChanges;
+use App\Domain\Quality\Checks\SourcesThatChanged;
+use App\Domain\Quality\Checks\SourcesWithoutACompany;
 use App\Domain\Quality\Checks\StaleRecords;
 use App\Domain\Quality\Checks\SyncCompleteness;
 use App\Domain\Quality\Checks\TaxInAgreement;
@@ -122,6 +131,16 @@ final class QualityRegistry
 
             // Expenses the source does not classify, asked for by the owner.
             'expenses of a kind not known' => ExpensesOfUnknownKind::class,
+
+            // What connected sources tell, asked for with the connectivity center.
+            'sources without a company' => SourcesWithoutACompany::class,
+            'sources that are no longer read' => ReadingsThatStand::class,
+            'days missing between readings' => HolesInReadings::class,
+            'rows that could not be used' => RowsNotUsed::class,
+            'contradictory records' => RecordsThatContradict::class,
+            'facts without an approved source' => FactsWithoutAnApprovedSource::class,
+            'sources that changed their data' => SourcesThatChanged::class,
+            'matching cases without evidence' => CasesWithoutEvidence::class,
         ];
     }
 
@@ -156,7 +175,7 @@ final class QualityRegistry
     {
         return array_values(array_map(
             static fn (QualityCheck $check): string => $check->key(),
-            array_filter(self::checks(), static fn (QualityCheck $check): bool => ! in_array($check->dataset(), [LegalRecords::DATASET, TaxInAgreement::DATASET], true)),
+            array_filter(self::checks(), static fn (QualityCheck $check): bool => ! in_array($check->dataset(), [LegalRecords::DATASET, TaxInAgreement::DATASET, ConnectedSources::DATASET], true)),
         ));
     }
 

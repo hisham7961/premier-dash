@@ -60,6 +60,7 @@ const NO_MORE_THAN_ITSELF = {
     'components/workforce/ops/CountLinks.vue': ['workforce.tower', ['workforce.tower.count']],
     'pages/workforce/academy/MaterialsPage.vue': ['workforce.materials', ['workforce.material']],
     'pages/enterprise/files/FilesPage.vue': ['enterprise.files', ['enterprise.file']],
+    'pages/enterprise/hub/EventsPage.vue': ['enterprise.events', ['enterprise.event', 'enterprise.follows']],
 };
 
 /** What is drawn or followed only after somebody was asked. */
@@ -75,7 +76,7 @@ const ASKED_ANOTHER_WAY = {
     'components/SearchBox.vue': 'the server leaves out what the reader may not open',
     'components/center/CenterNav.vue': 'given the pages of its centre, about which its caller has asked',
     'components/center/CenterNavSheet.vue': 'the same pages again',
-    'components/enterprise/ViewContents.vue': 'the server lists only the pages of the area its reader may open',
+    'components/enterprise/ViewContents.vue': 'the server lists only the views its reader may open, and the area asks before it hands over a page of its own',
     'components/AnswerOffer.vue': 'to what the reader has just made',
     'components/AskPanel.vue': 'the panel is opened by whoever may ask',
     'components/notices/NoticeRow.vue': 'given by the page that lists the notices, which asks',

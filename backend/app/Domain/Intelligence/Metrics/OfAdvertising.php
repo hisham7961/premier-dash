@@ -32,13 +32,13 @@ final class OfAdvertising implements MetricsOfAnArea
             self::read('ad_spend', ['en' => 'Spent on advertising', 'ar' => 'الإنفاق على الإعلانات'], [
                 'en' => 'What the platforms say was spent. What they bill is told by their bills, and tax on it is not in it unless the platform puts it there.',
                 'ar' => 'ما تذكر المنصات أنه أُنفق. أما ما تفوتره فتذكره فواتيرها، ولا تدخل الضريبة عليه إلا إذا أدخلتها المنصة.',
-            ], $days, ValueType::MONEY, 'sum(f.spend)', $worse),
+            ], $days, ValueType::MONEY, 'sum(f.spend)', self::unlessUntold('spend', 'count(*) filter (where f.spend is null)', 'count(*)') + $worse),
             self::read('ad_impressions', ['en' => 'Times shown', 'ar' => 'مرات الظهور'], [
                 'en' => 'How often advertisements were shown.', 'ar' => 'عدد مرات ظهور الإعلانات.',
-            ], $days, ValueType::COUNT, 'sum(f.shown)'),
+            ], $days, ValueType::COUNT, 'sum(f.shown)', self::unlessUntold('shown', 'count(*) filter (where f.shown is null)', 'count(*)')),
             self::read('ad_clicks', ['en' => 'Clicks on advertisements', 'ar' => 'نقرات الإعلانات'], [
                 'en' => 'Every click a platform counts, those on the picture or the profile among them.', 'ar' => 'كل نقرة تعدّها المنصة، بما فيها النقر على الصورة أو الحساب.',
-            ], $days, ValueType::COUNT, 'sum(f.clicks)'),
+            ], $days, ValueType::COUNT, 'sum(f.clicks)', self::unlessUntold('clicks', 'count(*) filter (where f.clicks is null)', 'count(*)')),
             self::ratio('ad_click_rate', ['en' => 'Clicks per hundred times shown', 'ar' => 'معدل النقر'], [
                 'en' => 'Out of every hundred times shown, how often it was clicked.', 'ar' => 'كم نقرة من كل مئة ظهور.',
             ], $days, ValueType::PERCENT, ['ad_clicks', 'ad_impressions']),
@@ -55,7 +55,7 @@ final class OfAdvertising implements MetricsOfAnArea
             self::read('attributed_orders', ['en' => 'Orders the platforms claim', 'ar' => 'طلبات تنسبها المنصات إلى نفسها'], [
                 'en' => 'How many purchases the platforms say their advertisements brought. Some divide one purchase between advertisements, so it need not be a whole number.',
                 'ar' => 'عدد عمليات الشراء التي تذكر المنصات أن إعلاناتها جلبتها. وبعضها يقسم العملية الواحدة بين إعلانات، فقد لا يكون عدداً صحيحاً.',
-            ], $claims, ValueType::DECIMAL, "coalesce(sum(f.number) filter (where f.action = 'purchase'), 0)"),
+            ], $claims, ValueType::DECIMAL, "coalesce(sum(f.number) filter (where f.action = 'purchase'), 0)", self::unlessUntold('number', "count(*) filter (where f.action = 'purchase' and f.number is null)", "count(*) filter (where f.action = 'purchase')")),
             self::ratio('platform_roas', ['en' => 'Return the platforms claim', 'ar' => 'العائد الذي تذكره المنصات'], [
                 'en' => 'What the platforms claim to have sold for each unit of money spent with them. It says nothing of what was left of it.',
                 'ar' => 'ما تذكر المنصات أنها باعته مقابل كل وحدة نقد أُنفقت لديها. ولا يذكر شيئاً عما بقي منه.',

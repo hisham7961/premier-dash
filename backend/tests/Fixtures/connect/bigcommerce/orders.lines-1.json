@@ -1,0 +1,1 @@
+[{"id": 25, "order_id": 1, "product_id": 20, "variant_id": 70, "name": "Invented ABC", "sku": "ABC", "upc": "", "quantity": 2, "quantity_refunded": 0, "price_ex_tax": "100.0000", "total_ex_tax": "200.0000", "total_tax": "9.2500", "applied_discounts": [{"id": "coupon", "amount": "5.0000", "code": "WINTER"}, {"id": "manual-discount", "amount": "10.0000"}]}]

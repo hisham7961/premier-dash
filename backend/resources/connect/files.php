@@ -12,7 +12,8 @@ declare(strict_types=1);
 |   asks        what a person says where no column does
 |   fixed       what is the same for every line
 |   columns     field => example, in the order of the template. A list of fields first in `needs` has to be there
-|   children    one or more rows each line brings: dataset, `fixed`, and `columns` as field => [names in both languages, example]
+|   children    one or more rows each line brings: dataset, `fixed`, and `columns` as field => [names in both languages, example, more]
+|               where `more` holds `words` (theirs => ours) and `or` (columns that say it on a line that leaves the first empty)
 |   sums        an amount of the whole that is what a field of its lines comes to, where no column says it
 |
 | The names of the columns of a child stand here, because `amount` alone does not say whether it is a fee or freight.
@@ -51,6 +52,24 @@ return [
             ['dataset' => 'payout_items', 'fixed' => ['kind' => 'cod', 'for_kind' => 'parcel'], 'columns' => [
                 'for_key' => [['awb', 'tracking number', 'tracking no', 'waybill', 'shipment number', 'parcel', 'رقم الشحنة', 'رقم البوليصة'], 'AWB-5001'], 'amount' => [['cod', 'cod amount', 'collected amount', 'cash collected', 'amount', 'مبلغ التحصيل', 'المبلغ المحصل', 'المبلغ'], '18.50'],
                 'fee' => [['delivery fee', 'fee', 'fees', 'charges', 'رسوم التوصيل', 'أجرة التوصيل', 'الرسوم'], '1.25'], 'net' => [['net', 'net amount', 'net payable', 'الصافي', 'صافي المبلغ'], '17.25'], 'on_day' => [['delivery date', 'delivered on', 'collection date', 'تاريخ التسليم', 'تاريخ التحصيل'], '2027-01-28'],
+            ]],
+        ],
+    ],
+    'gateway_settlement' => [
+        'dataset' => 'payouts', 'source' => 'payment_account', 'key' => 'payout', 'asks' => ['key', 'made_on'], 'fixed' => ['state' => 'paid'],
+        'columns' => ['made_on' => '2027-01-31', 'currency' => 'SAR'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net'],
+        'children' => [
+            ['dataset' => 'payout_items', 'fixed' => ['for_kind' => 'order'], 'columns' => [
+                // Below the payments stand the lines of the whole payout. They name themselves in the column of the product or of the store.
+                'kind' => [['type', 'transaction type', 'operation', 'نوع العملية', 'النوع'], 'sale', ['or' => ['product type', 'store', 'merchant name'], 'words' => [
+                    'sale' => 'charge', 'sales' => 'charge', 'payment' => 'charge', 'capture' => 'charge', 'بيع' => 'charge', 'دفعة' => 'charge', 'refund' => 'refund', 'partial refund' => 'refund', 'استرداد' => 'refund', 'chargeback' => 'dispute', 'chargeback reversed' => 'dispute',
+                    'correction' => 'adjustment', 'payout fee' => 'fee', 'released reserved amount' => 'release', 'direct transfer' => 'other', 'capital principle' => 'other', 'capital fee' => 'other', 'capital advance' => 'other', 'other charges' => 'other',
+                ]]],
+                'for_key' => [['order number', 'order id', 'order no', 'order reference', 'merchant reference', 'reference id', 'رقم الطلب'], '1001'],
+                'amount' => [['order amount', 'transaction amount', 'gross amount', 'gross', 'amount', 'قيمة العملية', 'المبلغ'], '200.00', ['or' => ['transferred amount', 'net amount', 'net', 'net payable', 'الصافي', 'صافي المبلغ']]],
+                'fee' => [['total deduction', 'total fees', 'total fee', 'fees', 'fee', 'commission', 'الرسوم', 'إجمالي الرسوم'], '7.35'],
+                'net' => [['transferred amount', 'net amount', 'net', 'net payable', 'الصافي', 'صافي المبلغ'], '192.65'],
+                'currency' => [['currency', 'العملة'], 'SAR'], 'on_day' => [['sale/refund date', 'transaction date', 'payment date', 'date', 'تاريخ العملية'], '2027-01-29'],
             ]],
         ],
     ],

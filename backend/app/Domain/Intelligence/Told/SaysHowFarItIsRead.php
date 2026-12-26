@@ -9,7 +9,7 @@ interface SaysHowFarItIsRead
 {
     /**
      * @param  non-empty-list<int>  $companies
-     * @return list<Reach> one for each source that ever told anything of this dataset, and none for the others
+     * @return list<Reach> one for each source that ever told anything of this dataset, {@see Reach::nothingYet()} for one that is read and never was to its end, and none for the others
      */
     public function of(array $companies, string $dataset): array;
 }
