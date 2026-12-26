@@ -192,7 +192,7 @@ trait OfOneThing
     /** @return Leads the review, for whoever may decide */
     private static function ways(Ask $ask, FabricEntity $thing): Leads
     {
-        $open = DB::table('fabric_entity_links')->where('fabric_entity_id', $thing->id)->where('state', 'proposed')->whereNull('valid_to')->count();
+        $open = DB::table('fabric_entity_links')->where('legal_entity_id', $thing->legal_entity_id)->where('fabric_entity_id', $thing->id)->where('state', 'proposed')->whereNull('valid_to')->count();
 
         return new Leads('ways', self::say('blocks.ways'), $ask->has(P::ENTERPRISE_MATCH) ? [[
             'key' => 'thing', 'title' => self::say('ways.thing'), 'says' => $open === 0 ? null : self::say('ways.open', ['count' => $open]), 'link' => "/enterprise/things/{$thing->id}?entity={$thing->legal_entity_id}",
