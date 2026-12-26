@@ -165,7 +165,14 @@ trait PlaysAProvider
             }
         }
 
-        parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+        // Read name by name: PHP itself would make lists of `criteria[size]` and change a dot.
+        $query = [];
+
+        foreach (array_filter(explode('&', (string) parse_url($request->url(), PHP_URL_QUERY))) as $one) {
+            [$name, $value] = explode('=', $one, 2) + [1 => ''];
+            $query[urldecode($name)] = urldecode($value);
+        }
+
         [$found, $most] = [null, PHP_INT_MIN];
 
         foreach ($manifest->asks as $of => $asked) {
@@ -175,10 +182,10 @@ trait PlaysAProvider
                 && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value])) {
                 $names = array_keys($asked->query);
                 $isFixed = static fn (string $name): bool => is_scalar($asked->query[$name]) && ! str_contains((string) $asked->query[$name], '{');
-                $asks = array_intersect_key($query, array_flip(array_map(static fn (string $name): string => strtr($name, '. ', '__'), $names)));
+                $asks = array_intersect_key($query, array_flip($names));
                 // Fixed words count most, for it and against it, then the names that stand in both; a name this question does not know speaks against it.
-                $fixed = array_filter($names, static fn (string $name): bool => $isFixed($name) && isset($query[strtr($name, '. ', '__')]));
-                $same = array_filter($fixed, static fn (string $name): bool => $query[strtr($name, '. ', '__')] === (string) $asked->query[$name]);
+                $fixed = array_filter($names, static fn (string $name): bool => $isFixed($name) && isset($query[$name]));
+                $same = array_filter($fixed, static fn (string $name): bool => $query[$name] === (string) $asked->query[$name]);
                 $shares = 300 * count($same) - 200 * count($fixed) + 2 * count($asks) - count($query);
                 [$found, $most] = $shares > $most ? [$of, $shares] : [$found, $most];
             }

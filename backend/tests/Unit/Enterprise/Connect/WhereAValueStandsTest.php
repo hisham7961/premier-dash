@@ -69,6 +69,7 @@ final class WhereAValueStandsTest extends TestCase
         $charges = Datasets::get('orders')->fields['other_charges'];
         self::assertNull(FieldTold::whyNot($charges, ['sum_of' => ['fees[*].total'], 'money']));
         self::assertSame('not_a_place', FieldTold::whyNot($charges, ['sum_of' => ['fee'], 'money']));
+        self::assertNull(FieldTold::whyNot($charges, ['sum_of' => ['-fee'], 'money']), 'told as less than nothing, wanted as what it is');
         self::assertSame('not_a_place', FieldTold::whyNot($charges, ['first_of' => ['fees[*].total', 'fee'], 'money']));
         // What is taken off is looked for where it stands, not under a name with a dash.
         $less = ['sum_of' => ['row', '-parts[*].off'], 'money'];

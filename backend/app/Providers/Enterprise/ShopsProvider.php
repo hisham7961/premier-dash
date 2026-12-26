@@ -6,6 +6,7 @@ namespace App\Providers\Enterprise;
 
 use App\Domain\Connect\Adapters\AmazonSeller;
 use App\Domain\Connect\Adapters\Known;
+use App\Domain\Connect\Adapters\MagentoOrder;
 use App\Domain\Connect\Adapters\NoonOrder;
 use App\Domain\Connect\Adapters\OneOfEach;
 use App\Domain\Connect\Adapters\TrendyolSeller;
@@ -22,6 +23,7 @@ final class ShopsProvider extends ServiceProvider
         $this->app->bind(Known::SHAPE.'woocommerce_order', WooCommerceOrder::class);
         $this->app->bind(Known::SHAPE.'amazon_seller', AmazonSeller::class);
         $this->app->bind(Known::SHAPE.'noon_order', NoonOrder::class);
+        $this->app->bind(Known::SHAPE.'magento_order', MagentoOrder::class);
         $this->app->bind(Known::SHAPE.'trendyol_seller', TrendyolSeller::class);
     }
 }

@@ -110,7 +110,10 @@ final readonly class FieldTold
                 return 'not_a_place';
             }
         } elseif (in_array($from[0], ['first_of', 'sum_of', 'join'], true)) {
+            $isTurned = false;
+
             if ($from[0] === 'sum_of' && is_array($named['sum_of'])) {
+                $isTurned = array_map(self::unsigned(...), $named['sum_of']) !== $named['sum_of'];
                 $named['sum_of'] = array_map(self::unsigned(...), $named['sum_of']);
             }
 
@@ -120,8 +123,8 @@ final readonly class FieldTold
 
             $several = array_filter($named[$from[0]], static fn (string $one): bool => Place::read($one)->findsSeveral());
 
-            // Only a sum may be made of all things of a list, and one place alone needs no word for many.
-            if ($several === [] ? count($named[$from[0]]) < 2 : $from[0] !== 'sum_of') {
+            // Only a sum may be made of all things of a list, and one place alone needs no word for many, unless its amount is turned round.
+            if ($several === [] ? count($named[$from[0]]) < 2 && ! $isTurned : $from[0] !== 'sum_of') {
                 return 'not_a_place';
             }
         } elseif ($from[0] === 'list_of' ? ! Place::isOne($named['list_of']) : ! (Place::isOne($named['map_of']) || (is_array($named['map_of']) && count($named['map_of']) === 3 && array_all($named['map_of'], Place::isOne(...))))) {
