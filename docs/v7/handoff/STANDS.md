@@ -26,6 +26,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Everything a source tells has a thing once `Matcher::propose(company, kind)` ran (each night, new orders and customers each hour). An article that stands in the mirror only has none.
 - Two orders of two stores with one number are two things and are never even asked about.
 - `IdentityChanged` (`identity.changed`) is told after every change. Whoever keeps something by thing answers `RestsOnAThing` (tag `RestsOnAThing::TAG`), and is told of before a decision is confirmed.
+- Views `commerce.product_360`, `commerce.customer_360`, `commerce.order_360` (filter: the number of the thing) and `treasury.payment_360` (filter: the id of the `FabricCharge`). `/enterprise/things/:thing` and `/enterprise/matches?kind=order` can be led to on web and phone. A filter whose choices are too many to list implements `FindsAChoice`.
 - In a test: `Tests\Support\ThingsOfTheWorld` over `EnterpriseWorld` (`offers`, `sells`, `look`, `thingOf`, `questions`).
 
 ## The center, its doors and the invented world (`base`)

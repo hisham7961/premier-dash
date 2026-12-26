@@ -42,3 +42,23 @@ A refusal holds as long as both sides say of themselves what they said then (`ma
 | Equal in two companies or in two stores links nothing; what a rule links and what it asks | `WhichThingsAreOneTest` |
 | Yes, no, another, split, join, back again; a refused one stays out of a chain; forgetting; the tables go and come back | `WhatPeopleDecideTest` |
 | Two people at once | `TwoAtOnceAnswerOneQuestionTest` |
+| Each side says its own beside the others; a customer has no name; a number two stores have is shown with neither | `OneThingFromAllSidesTest` |
+| The questions through the interface: both sides, several at once, a side that is not shown, another company | `TheReviewIsAskedTest` |
+| A page of the queue with a million links and 200,000 questions behind it answers within 700 ms | `AMillionLinksTest` |
+| The pages of the review | `links.test.mjs`, `enterprise_links_test.dart` |
+
+## One thing as every side says it
+
+`commerce.product_360`, `commerce.customer_360`, `commerce.order_360` and `treasury.payment_360` are views like any other (`Things\Views`). Each names its thing in a filter (`product`, `customer`, `order`, `payment`), found by number, SKU or bar code. What two sides say of one thing stands in two rows and is never added up or evened out. An order shows a payment or a parcel only where the number it names belongs to one order of the company.
+
+## The review
+
+| Address (`permission:enterprise.match`) | What |
+|---|---|
+| `GET matches` | open questions, most money first; `kind`, `sureness`, `currency` |
+| `GET matches/{id}` | both sides, for and against, and what a yes would move |
+| `POST matches/{id}/confirm`, `/reject`, `/another`; `POST matches/several` | the answer, with a reason and the state that was read |
+| `POST matches/look` | let the rules look now |
+| `GET things`, `GET things/{id}`; `POST things/{id}/split`, `/join`; `POST things/changes/{id}/undo` | what a thing is made of, and changing it |
+
+Several are answered at once only where one rule asks for the same reasons and nothing speaks against any of them. Who may not read a side sees that there is one, not what it says, and cannot decide (`side_not_shown`). Money is a rank within its own currency: nothing is converted, and the page says so. Nothing here changes a record at a source or in Odoo.

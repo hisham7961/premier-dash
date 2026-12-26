@@ -226,8 +226,12 @@ void main() {
         },
       },
     );
-    for (final words in ['السجلات التي تنتمي إليه', 'ع Certain', 'القرارات', 'تراجع']) {
+    for (final words in ['السجلات التي تنتمي إليه', 'ع Certain', 'القرارات']) {
       expect(screen.says(words), isTrue, reason: words);
     }
+    // What may be done about a decision stands behind the mark at the end of its row.
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await screen.settle();
+    expect(screen.says('تراجع'), isTrue);
   });
 }
