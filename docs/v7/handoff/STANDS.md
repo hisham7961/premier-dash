@@ -10,6 +10,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Facts, records and children point at the pair (`connect_source_id`, `legal_entity_id`) with one foreign key over both.
 - The words of their states are in `lang/{en,ar}/enterprise_connect.php`.
 
+## Facts (`../data/facts.md`)
+- In: `app(TakesFactsIn::class)->take($source->asScope($provider), 'orders', $rows, new Taking(...))`, inside your transaction or none; 500 rows are one transaction. `whole` in it means these rows are everything of the span. Whoever brings pages one by one collects the keys and calls `Fabric\Intake\Intake::missing()` once, at the true end.
+- Out: `Fabric\Datasets\Read::of('orders', $companies, $days)`; gone and test ones only when asked. The words of a bank: `Read::wordsOfTheBank()` with its right. Models are named after the dataset (`FabricOrder`, `->lines`), read only.
+- What a field was: `Fabric\History\Changes::of(Reference::toSource($source, 'campaigns', $key), 'budget_day', $days)`; `atStart` null is not known.
+- A person: `Fabric\Intake\Persons::digest($company, 'customer', $value)` finds out by itself what it was given. The first letter of a digest says how much it proves: only `e`, `t` and `a` join two sources.
+- `TellsWhatHappened` hears each change once in its transaction, `NotesAConflict` two states of one moment: bind yours, `NobodyHears` gives way. `$change->mode` tells news from history that was brought in.
+- Rests something of yours on facts: a class with the tag `fabric.holds`. Holds a table of yours a digest of a person: one with `fabric.forgets`. Another rule for keeping: `fabric.keeps`.
+- For how long is chosen by `Fabric\Keep\Retention::choose()`, shown by `limits()`; `Fabric\Keep\Forget::person()`. Neither has a page yet.
+- In a test: `Tests\Support\FabricWorld` (`takeIn`, `order`, `gone`, `fact`, `states`). Surprise: facts cannot be made with a factory or saved, on purpose.
+
 ## The center, its doors and the invented world (`base`)
 - `Enterprise\Center\EnterpriseSwitch`: `isOnFor` (may be opened), `worksFor` and `whyNot(company)`: `off|stopped|null` (may work; bound as `SaysWhetherToRead`). `OpenCompanies::whyNot(User, company, permission)` and `::of(User, permission)` are what a job, a file, a kept answer and a tool ask again before they hand anything over.
 - Doors: a file `routes/enterprise/<piece>.php` with `company` (`EnterpriseScope::company()`), `views` (`?companies=3,5|all`; `EnterpriseScope::$companies`, `ids()`, `told()` names who was left out) and `center`. The answer behind `views` carries `told()`. `Isolation\TheDoorOfEveryCompanyTest` knocks on every address by itself.
