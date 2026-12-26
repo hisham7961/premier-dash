@@ -22,7 +22,7 @@ const actionOf = (key) => t(`admin.audit.actions.${key}`, {}, word('another'));
 
 const actions = computed(() => [{ value: '', label: word('allActions') }, ...(list.meta.value?.actions ?? []).map((key) => ({ value: key, label: actionOf(key) })).sort((one, other) => one.label.localeCompare(other.label, locale.value))]);
 const people = computed(() => [{ value: '', label: word('allPeople') }, ...(list.meta.value?.people ?? []).map((one) => ({ value: String(one.id), label: one.name }))]);
-const columns = computed(() => ['at', 'action', 'by', 'about', 'said'].map((key) => ({ key, label: word(`columns.${key}`), ...(key === 'at' ? { nowrap: true, width: '180px' } : { nowrap: ['by', 'about'].includes(key) }) })));
+const columns = computed(() => ['at', 'action', 'by', 'about', 'said'].map((key) => ({ key, label: word(`columns.${key}`), ...(key === 'at' ? { nowrap: true, width: '180px' } : { nowrap: ['by', 'about'].includes(key), nothing: (row) => key === 'said' && row.said.length === 0 }) })));
 
 const aboutOf = (about) => (about ? word('about', { kind: word(`kinds.${about.kind}`, {}, word('record')), n: String(about.id) }) : null);
 function sayOf(one) {

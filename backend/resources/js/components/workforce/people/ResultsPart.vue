@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import OpenableName from '../../OpenableName.vue';
+import StateMark from '../shared/StateMark.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -26,7 +27,7 @@ const total = computed(() => read.data.value?.meta?.total ?? 0);
       <li v-for="made in rows" :key="made.id">
         <p class="results__name"><OpenableName :to="made.is_closed_to_you ? null : made.to"><bdi>{{ made.is_closed_to_you ? word('closedWork') : made.title }}</bdi></OpenableName></p>
         <p v-if="inLocale(made.first_line, 'text', locale)" class="results__says"><bdi>{{ inLocale(made.first_line, 'text', locale) }}</bdi></p>
-        <p class="results__about"><span>{{ inLocale(made.state_text, 'text', locale) }}</span> <time :datetime="made.at">{{ formatDateTime(made.at, locale) }}</time></p>
+        <p class="results__about"><StateMark of="result" :state="made.state" /> <time :datetime="made.at">{{ formatDateTime(made.at, locale) }}</time></p>
       </li>
     </ul>
     <OpenableLink class="way" :to="{ path: '/workforce/results', query: { who } }">{{ word('resultsAll') }}<template v-if="total > rows.length"> ({{ formatNumber(total) }})</template></OpenableLink>

@@ -95,7 +95,7 @@ export default {
         done: { approve: 'The budget is in force.', refuse: 'The budget was turned down.', withdraw: 'The request was withdrawn.', end: 'The budget was ended.' },
         note: 'Note', moved: 'If a budget was changed since you read it, nothing is approved and the page shows what it says now.',
     },
-    units: { tokens: 'Words of models (tokens)', calls: 'Calls', pages: 'Pages read', seconds: 'Time', at_once: 'At work at the same time' },
+    units: { tokens: 'Tokens', calls: 'Calls', pages: 'Pages read', seconds: 'Time', at_once: 'At work at the same time' },
     whenNear: { go_on: 'Work goes on until the budget is used up.', urgent_only: 'The last fifth is kept for urgent work.' },
     ask: {
         scope: 'For', scopes: { office: 'The whole office', department: 'A department', role: 'A kind of work', deployment: 'An AI employee', project: 'A project' }, target: 'Which one',

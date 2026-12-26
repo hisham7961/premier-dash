@@ -25,7 +25,7 @@ const act = (what) => t(`workforce.work.yours.act.${what}`);
     <section v-for="group in waiting" :key="group.what" class="yours__group">
       <h3>{{ inLocale(group, 'label', locale) }} <span class="num yours__many">{{ group.total }}</span></h3>
       <ul>
-        <WorkRow v-for="row in group.rows" :key="row.id" v-slot="{ order }" :row="row">
+        <WorkRow v-for="row in group.rows" :key="row.id" v-slot="{ order }" :row="row" :own="group.what === 'yours'">
           <OpenableLink v-if="order.to && ['asks_you', 'to_approve', 'to_review'].includes(group.what)" class="yours__act" :to="order.to" :aria-label="`${act(group.what)}: ${order.title}`">{{ act(group.what) }}</OpenableLink>
         </WorkRow>
       </ul>

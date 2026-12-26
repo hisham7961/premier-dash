@@ -85,6 +85,10 @@ const noTomorrow = computed(() => day.value.tomorrow === null || day.value.tomor
 .parts, .tomorrow { display: grid; gap: 26px; }
 .parts > *, .tomorrow > * { min-width: 0; }
 .which { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+@media (max-width: 520px) {
+    .which { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .which > :nth-child(2) { grid-column: 1 / -1; order: -1; }
+}
 .lead h2, .lead p { margin: 0; }
 .lead h2 { font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--text); }
 .lead small { font-weight: 400; font-size: 13.5px; color: var(--text-muted); }
