@@ -98,14 +98,15 @@ final readonly class Dataset
     /**
      * @param  array<string, Field>  $fields
      * @param  array<string, Dataset>  $children  rows that go in, change and leave with it
+     * @param  ?GoesOn  $goesOn  null for what happened on a day and was over then
      */
-    private function __construct(public string $key, public string $permission, public string $moment, public array $fields, public array $children) {}
+    private function __construct(public string $key, public string $permission, public string $moment, public array $fields, public array $children, public ?GoesOn $goesOn = null) {}
 
     /**
      * @param  array<string, string>  $fields  as `Field::read` takes them
      * @param  array<string, array<string, string>>  $children
      */
-    public static function of(string $key, string $permission, string $moment, array $fields, array $children = []): self
+    public static function of(string $key, string $permission, string $moment, array $fields, array $children = [], ?GoesOn $goesOn = null): self
     {
         $read = static fn (array $told): array => array_combine(array_keys($told), array_map(Field::read(...), array_keys($told), array_values($told)));
         $below = [];
@@ -114,7 +115,7 @@ final readonly class Dataset
             $below[$name] = new self($name, $permission, $moment, $read($theirs), []);
         }
 
-        return new self($key, $permission, $moment, $read($fields), $below);
+        return new self($key, $permission, $moment, $read($fields), $below, $goesOn);
     }
 
     public function table(): string

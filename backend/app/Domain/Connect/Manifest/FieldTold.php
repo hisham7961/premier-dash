@@ -48,6 +48,16 @@ final readonly class FieldTold
         return $this->from === self::PLACE ? $this->what : null;
     }
 
+    /** @return list<string> every place its value is made of */
+    public function places(): array
+    {
+        return match ($this->from) {
+            self::PLACE, 'list_of', 'map_of' => [is_array($this->what) ? $this->what[0] : $this->what],
+            'first_of', 'sum_of', 'join' => array_values($this->what),
+            default => [],
+        };
+    }
+
     public static function whyNot(Field $field, mixed $told): ?string
     {
         if (is_string($told)) {

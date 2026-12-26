@@ -74,15 +74,14 @@ final readonly class Gone
         $there = ConnectRunKeys::query()->where('connect_run_id', $run->id)->orderBy('id')->pluck('keys')->flatten()->map(strval(...))->all();
         $days = self::days($run, $reads, $source);
         $began = $run->began_at ?? CarbonImmutable::now();
-        // What came in beside this reading was not there to be named, and what changed before the span need not be in it.
-        $open = Read::of($reads->dataset, [(int) $source->legal_entity_id], withTests: true)->where('connect_source_id', $source->id)
-            ->where(static fn (Builder $either): Builder => $either->where('taken_at', '>=', $began)
-                ->when(($reads->by['kind'] ?? null) === 'changed', static fn (Builder $its): Builder => $its->orWhereColumn('seen_at', 'taken_at')->orWhere('seen_at', '<', $days->from->utc())));
+        // What changed before the span need not be in it.
+        $open = ($reads->by['kind'] ?? null) !== 'changed' ? [] : Read::of($reads->dataset, [(int) $source->legal_entity_id], withTests: true)->where('connect_source_id', $source->id)
+            ->where(static fn (Builder $either): Builder => $either->whereColumn('seen_at', 'taken_at')->orWhere('seen_at', '<', $days->from->utc()))->pluck('key')->all();
 
         try {
-            return [DB::transaction(function () use ($run, $source, $account, $reads, $there, $open, $days): Taken {
+            return [DB::transaction(function () use ($run, $source, $account, $reads, $there, $open, $days, $began): Taken {
                 $span = ($reads->by['kind'] ?? null) === 'day' ? $days : self::ever();
-                $gone = $this->intake->missing($source->asScope($account->provider), $reads->dataset, $span, [...$there, ...$open->pluck('key')->all()], new Taking($run->mode, $account->provider, (int) $run->manifest_version, (int) $run->id));
+                $gone = $this->intake->missing($source->asScope($account->provider), $reads->dataset, $span, [...$there, ...$open], new Taking($run->mode, $account->provider, (int) $run->manifest_version, (int) $run->id), $began);
 
                 if (! $run->is_believed && $gone->gone > 0 && ($run->rows_seen === 0 || ($gone->gone > self::FEW && $gone->gone * self::OF > $run->rows_seen))) {
                     throw new RunRefused(self::NOT_BELIEVED);

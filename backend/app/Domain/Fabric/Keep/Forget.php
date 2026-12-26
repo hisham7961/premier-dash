@@ -17,6 +17,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
  * Somebody asks a company to be forgotten. Whatever stands for them, in facts and in every state that was told, becomes
@@ -44,7 +45,8 @@ final readonly class Forget
 
         return $this->entities->runOnly($id, fn (): int => DB::transaction(function () use ($company, $id, $kind, $value, $by): int {
             $sources = ConnectSource::query()->orderBy('id')->pluck('id')->map(intval(...))->all();
-            $digest = $this->persons->digest($id, $kind, $value);
+            // A dash or a nought is nobody, and must not be taken for everybody of whom nothing else is known.
+            $digest = $this->persons->digest($id, $kind, $value) ?? throw new InvalidArgumentException('Nobody is told by this.');
             // A number of a shop is somebody else in every shop, and any of them may be meant.
             $digests = $digest[0] === 'n' ? array_map(fn (int $source): string => $this->persons->ofSource($id, $source, $digest), $sources) : [$digest];
             $instead = 'x'.bin2hex(random_bytes(32));

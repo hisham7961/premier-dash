@@ -65,7 +65,7 @@ final readonly class Again
                 try {
                     [$values, $parts] = $reader->of($record->body);
                     // One the source gave no moment for has only ours, and that is not told as if it were the source's.
-                    $rows[] = new Row($record->key, $record->seen_at->equalTo($record->taken_at) ? null : $record->seen_at, $values + ($sealed[$after] ?? []), $parts);
+                    $rows[] = new Row($record->key, $record->is_ours ? null : $record->seen_at, $values + ($sealed[$after] ?? []), $parts);
                 } catch (Unread $unread) {
                     $refused[] = ['key' => $record->key, 'why' => $unread->why, 'field' => $unread->field, 'given' => null];
                 }

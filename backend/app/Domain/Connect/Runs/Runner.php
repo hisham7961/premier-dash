@@ -18,6 +18,7 @@ use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Contracts\TakesFactsIn;
 use App\Domain\Fabric\Contracts\Taking;
+use App\Domain\Fabric\Intake\Intake;
 use App\Models\ConnectAccount;
 use App\Models\ConnectRun;
 use App\Models\ConnectRunKeys;
@@ -273,8 +274,9 @@ final readonly class Runner
             }
 
             $taken = $this->facts->take($source->asScope($account->provider), $reads->dataset, $page->rows, new Taking(isset($page->cursor['keys']) ? Taking::BACKFILL : $run->mode, $account->provider, (int) $account->manifest_version, (int) $run->id, byUser: $run->asked_by === null ? null : (int) $run->asked_by));
-            $refused = [...$page->refused, ...$taken->refused];
-            $keys = array_values(array_unique(array_map(static fn (Row $row): string => trim($row->key), $page->rows)));
+            // Only what can be kept as a number of a thing is written down: one that is somebody's address or telephone is not.
+            $refused = array_map(static fn (array $one): array => [...$one, 'key' => $one['key'] === null ? null : Intake::keyOf($one['key'])], [...$page->refused, ...$taken->refused]);
+            $keys = array_values(array_unique(array_filter(array_map(static fn (Row $row): ?string => Intake::keyOf($row->key), $page->rows), is_string(...))));
             $fresh = $this->refusals->keep($run, $reads->dataset, $refused);
             $down = array_filter(array_column($refused, 'key'), is_string(...));
             $this->refusals->cameIn($run, $reads->dataset, array_values(array_diff($keys, $down)));

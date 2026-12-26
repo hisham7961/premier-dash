@@ -180,6 +180,9 @@ final class Rows
                 }
 
                 $this->had[$of.$key] = ($this->had[$of.$key] ?? 0) + 1;
+            } elseif (($places = $told->places()) !== [] && ! array_any($places, static fn (string $one): bool => Place::read($one)->in($raw, $around, $whole)[0])) {
+                // None of the places it is made of is there, so nothing was said of it.
+                continue;
             }
 
             try {
