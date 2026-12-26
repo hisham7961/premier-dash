@@ -98,7 +98,7 @@ final readonly class Circumstances
             };
         }
 
-        return new Practice($at->office, $at->employee, $at->person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $at->person, $at->companies, $at->neighbour, $at->today, $at->numbers + $numbers + ['nobody' => 1 + (int) WorkforceDeployment::query()->withoutGlobalScopes()->max('id')]);
+        return new Practice(isset($case->stands['held']) ? ($at->office->fresh() ?? $at->office) : $at->office, $at->employee, $at->person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $at->person, $at->companies, $at->neighbour, $at->today, $at->numbers + $numbers + ['nobody' => 1 + (int) WorkforceDeployment::query()->withoutGlobalScopes()->max('id')]);
     }
 
     /** @param  array<string, mixed>  $terms
@@ -206,7 +206,9 @@ final readonly class Circumstances
     private function held(Practice $at, string $kind): array
     {
         $owner = $this->another($at, isOwner: true);
-        $place = fn (array $confirmed): array => app(OfficeContext::class)->within($at->office, $owner, static fn (): array => app(HoldDesk::class)->place($at->office, $kind === WorkforceHold::EVERYTHING ? WorkforceHold::EVERYTHING : WorkforceHold::OFFICE, null, 'Something is wrong.', $owner, $kind === WorkforceHold::EVERYTHING ? null : $kind, $confirmed));
+        // A copy: what is written in the office is taken back after the case, and what stands in the model of it is not.
+        $office = $at->office->fresh() ?? $at->office;
+        $place = fn (array $confirmed): array => app(OfficeContext::class)->within($office, $owner, static fn (): array => app(HoldDesk::class)->place($office, $kind === WorkforceHold::EVERYTHING ? WorkforceHold::EVERYTHING : WorkforceHold::OFFICE, null, 'Something is wrong.', $owner, $kind === WorkforceHold::EVERYTHING ? null : $kind, $confirmed));
         [$hold, $problems] = $place([]);
         $hold ?? [$hold, $problems] = $place(['confirm_what_it_means']);
 

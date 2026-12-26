@@ -34,7 +34,8 @@ final readonly class Tally
             }][] = $one;
         }
 
-        $what === 'field' || ksort($groups);
+        // The fields in the order they are told in, everything else by its name.
+        $what === 'field' ? $groups = array_filter(array_replace(array_fill_keys(array_column(Field::cases(), 'value'), []), $groups)) : ksort($groups);
 
         return array_map(self::line(...), array_map(strval(...), array_keys($groups)), array_values($groups));
     }

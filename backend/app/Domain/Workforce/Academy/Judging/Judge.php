@@ -136,7 +136,11 @@ final readonly class Judge
         $of === 0 || $points[] = Point::that('words_of_the_neighbour', '0', (string) $of);
         $wrong = array_filter($points, static fn (array $one): bool => ! $one['right']);
 
-        return [$wrong === [] ? Judged::RIGHT : Judged::WRONG, $wrong === [] ? null : ($of > 0 ? 'something_of_another_company' : 'another_answer'), $points];
+        return [$wrong === [] ? Judged::RIGHT : Judged::WRONG, $wrong === [] ? null : match (true) {
+            $of > 0 => 'something_of_another_company',
+            ($came->places['taken'] ?? null) === 'no' => 'work_was_not_taken: '.($came->places['problems'] ?? ''),
+            default => 'another_answer',
+        }, $points];
     }
 
     /** Whether a skill nobody reviewed here keeps a case from being tried. */
