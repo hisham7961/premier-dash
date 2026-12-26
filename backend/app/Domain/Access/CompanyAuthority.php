@@ -352,6 +352,25 @@ final class CompanyAuthority
     }
 
     /**
+     * The same of several, asked in one go. Whoever goes through them afterwards finds the answer to each.
+     *
+     * @param  list<int>  $legalEntityIds
+     * @return array<int, list<int>> by legal entity, one without books among them
+     */
+    public static function companiesBehindEach(array $legalEntityIds): array
+    {
+        return ReadOnce::among('companies behind ', $legalEntityIds, static function (array $ids): array {
+            $behind = array_fill_keys($ids, []);
+
+            foreach (DB::table('legal_entity_companies')->whereIn('legal_entity_id', $ids)->where('link_state', LegalEntityCompany::VERIFIED)->distinct()->orderBy('company_id')->get(['legal_entity_id', 'company_id']) as $one) {
+                $behind[(int) $one->legal_entity_id][] = (int) $one->company_id;
+            }
+
+            return $behind;
+        });
+    }
+
+    /**
      * Asks of all of these people at once what is asked of each of them afterwards: which companies and entities they
      * were given, and what they may do there. A page that names everybody who may do something begins with this.
      *

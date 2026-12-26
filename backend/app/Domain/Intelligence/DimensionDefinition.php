@@ -50,6 +50,12 @@ final class DimensionDefinition implements JsonSerializable
         return new self($this->id, $this->label, $this->labelAr, $this->group, $this->expressions + $more, $this->multiSelect, $this->unavailable, $this->valueLabels);
     }
 
+    /** Whether nothing in the books can be divided by it: one the books cannot support yet is none of these. */
+    public function isOnlyTold(): bool
+    {
+        return $this->expressions !== [] && array_all(array_keys($this->expressions), FactSource::isTold(...));
+    }
+
     public function supports(string $source): bool
     {
         return $this->unavailable === null && isset($this->expressions[$source]);

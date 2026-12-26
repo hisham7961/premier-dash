@@ -56,7 +56,7 @@ final class PaperController extends Controller
     /** The measures and the figures a paper may name. */
     public function choices(Request $request, LegalEntity $entity, CompanyFigures $figures, ChanceScore $score): JsonResponse
     {
-        $may = array_values(array_filter(CompanyFigures::ids(), static fn (string $id): bool => $score->mayRead($request->user(), (int) $entity->id, $figures->needs($entity, [$id]))));
+        $may = array_values(array_filter($figures->offered($entity), static fn (string $id): bool => $score->mayRead($request->user(), (int) $entity->id, $figures->needs($entity, [$id]))));
 
         return response()->json(['data' => [
             'criteria' => Words::list('measures', WhatAPaperShows::CRITERIA), 'metrics' => $may, 'metric_names' => array_map(static fn (string $id): array => ['value' => $id, ...self::nameOf($id)], $may),

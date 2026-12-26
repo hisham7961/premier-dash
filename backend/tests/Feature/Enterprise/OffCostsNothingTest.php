@@ -6,6 +6,9 @@ namespace Tests\Feature\Enterprise;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Dashboards\WidgetKind;
+use App\Domain\Intelligence\FactSource;
+use App\Domain\Intelligence\MetricDefinition;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Models\EnterpriseSwitchRow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -63,12 +66,34 @@ final class OffCostsNothingTest extends TestCase
         }
     }
 
+    /** Nobody is offered a figure, or a way to divide one, that only a connected source could answer. */
+    #[Test]
+    public function turned_off_the_figures_to_choose_from_are_those_of_the_books(): void
+    {
+        $offered = fn (): array => [
+            'figures' => array_filter(array_column($this->callAs($this->owner, 'GET', '/api/v1/analytics/metrics')->assertOk()->json('data'), 'source', 'id'), FactSource::isTold(...)),
+            'ways' => array_values(array_intersect(array_column($this->callAs($this->owner, 'GET', '/api/v1/analytics/dimensions')->assertOk()->json('data'), 'id'), ['campaign', 'store_channel', 'carrier'])),
+            'of a budget' => array_values(array_intersect(array_column($this->callAs($this->owner, 'GET', '/api/v1/budgets/measures')->assertOk()->json('data.measures'), 'measure'), ['ad_spend'])),
+            'of a paper' => array_values(array_intersect($this->callAs($this->owner, 'GET', "/api/v1/strategy/companies/{$this->ours->id}/opportunities/papers/choices")->assertOk()->json('data.metrics'), ['ad_spend'])),
+            'of a widget' => array_values(array_intersect(array_column($this->callAs($this->owner, 'GET', '/api/v1/dashboards/catalogue')->assertOk()->json('data.dimensions'), 'id'), ['campaign', 'store_channel', 'carrier'])),
+        ];
+        $on = $offered();
+        self::assertArrayHasKey('subscribers', $on['figures']);
+        self::assertEqualsCanonicalizing(['campaign', 'store_channel', 'carrier'], $on['ways']);
+        self::assertSame($on['ways'], $on['of a widget']);
+        self::assertSame([['ad_spend'], ['ad_spend']], [$on['of a budget'], $on['of a paper']]);
+
+        $this->turnTheEnterprise(false);
+        self::assertSame(['figures' => [], 'ways' => [], 'of a budget' => [], 'of a paper' => [], 'of a widget' => []], $offered());
+        self::assertSame(count(array_filter(MetricRegistry::all(), static fn (MetricDefinition $one): bool => ! FactSource::isTold($one->source))), $this->callAs($this->owner, 'GET', '/api/v1/analytics/metrics')->json('meta.of'));
+    }
+
     #[Test]
     public function on_a_page_that_is_not_of_it_asks_one_thing_however_many_companies_there_are(): void
     {
         $each = fn (): array => array_map(fn (string $address): int => count($this->statements($address)), self::ASKED);
         $few = $each();
-        self::assertSame([], $this->ofTheCenter('/api/v1/dashboard', ...self::TABLES));
+        self::assertSame(['enterprise_switches'], $this->ofTheCenter('/api/v1/dashboard', ...self::TABLES), 'its figures may be about a company with no books, so it asks once which those are');
 
         foreach ([$this->twoBooks, $this->planned] as $company) {
             $this->turnTheEnterprise(true, $company);

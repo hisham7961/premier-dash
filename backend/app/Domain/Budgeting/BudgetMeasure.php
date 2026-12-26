@@ -158,7 +158,7 @@ final class BudgetMeasure
     }
 
     /**
-     * The catalogue a budget form is built from, filtered to what this reader may see.
+     * The catalogue a budget form is built from, filtered to what this reader may see and somebody can answer here.
      *
      * @return list<array<string, mixed>>
      */
@@ -178,7 +178,7 @@ final class BudgetMeasure
                     'scopes' => self::scopesFor($id),
                 ];
             },
-            self::readableBy($user),
+            array_intersect(self::readableBy($user), array_keys(MetricRegistry::offered())),
         ));
     }
 }

@@ -17,6 +17,7 @@ use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\TaxPresentation;
+use App\Domain\Intelligence\Told\ToldSources;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
 use App\Models\Product;
@@ -292,10 +293,15 @@ final class ExpiryWindowQueryTest extends TestCase
     #[Test]
     public function the_expiry_bands_are_offered_on_the_stock_snapshot_and_nowhere_else(): void
     {
-        self::assertContains('expiry_window', DimensionRegistry::forSource(FactSource::INVENTORY));
+        // The other one is the stock that connected stores and warehouses tell of: goods in hand as well, with a day they expire on.
+        $stock = [FactSource::INVENTORY, ToldSources::STOCK];
+
+        foreach ($stock as $source) {
+            self::assertContains('expiry_window', DimensionRegistry::forSource($source));
+        }
 
         foreach (FactSource::all() as $source) {
-            if ($source === FactSource::INVENTORY) {
+            if (in_array($source, $stock, true)) {
                 continue;
             }
 
