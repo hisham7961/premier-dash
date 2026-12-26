@@ -51,10 +51,10 @@ calls no skill: a skill is called by the runtime of the workforce and by nothing
 |---|---|
 | Written | The definition is code, with version 1. `ContractCheck` holds it to the rules above and `resources/workforce/skills.json` keeps its mark |
 | On by itself | Only where it reads the books of the company, costs nothing, leaves nothing behind and needs no qualified review |
-| Reviewed | Everything else waits. Whoever holds `workforce.govern` reads it, says what was considered and puts it on, with a password |
+| Reviewed | Everything else waits. Whoever holds `workforce.govern` in every office there is, or administers the center as well, reads it, says what was considered and puts it on, with a password |
 | Changed | Another version. The mark no longer fits the old number, a test says so, and it waits for its review again |
 | Checked | `premier:workforce-skills` holds each to its contract once a day. One that fails goes off, and that is on the audit trail |
-| Turned off | By a person, with a reason, for every office at once. A new version does not turn it on again. A review does |
+| Turned off | By the same people, with a reason, for every office at once. A new version does not turn it on again. A review does |
 
 ### Where it is seen
 
@@ -72,7 +72,7 @@ Terms that were approved are not rewritten, only followed by the next number, an
 |---|---|
 | `draft`, `testing`, `in_review`, `approved` | No work of the office |
 | `active`, `limited` | The skills of its terms. A limited one is asked about more often |
-| `suspended`, `retired` | Nothing. What it did stays readable |
+| `suspended`, `retired` | Nothing. What it did stays readable. With a retired one ends what was lent to it, and what waited for a yes |
 
 Which skill an employee has is what it may ask for, not what it may see: that is asked again at every use, for the
 person it works for. Nobody gives an employee more than they hold themselves.

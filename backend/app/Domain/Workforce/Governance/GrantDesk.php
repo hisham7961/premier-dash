@@ -112,6 +112,23 @@ final readonly class GrantDesk
         return $grant->state !== WorkforceGrant::ASKED ? ['not_pending'] : $this->approvals->withdraw((int) $grant->approval_id, $by)[1];
     }
 
+    /**
+     * With somebody who leaves goes what was lent to them, and what was asked for and waits: who comes back later has the
+     * terms that are approved then, and nothing beside them. Called where the employee is retired, in the same transaction.
+     */
+    public function leaves(WorkforceOffice $office, WorkforceDeployment $employee, User $by, string $why): void
+    {
+        $theirs = WorkforceGrant::query()->where('office_id', $office->id)->where('deployment_id', $employee->id)
+            ->whereIn('state', [WorkforceGrant::ASKED, WorkforceGrant::IN_FORCE])->orderBy('id')->lockForUpdate()->get();
+
+        foreach ($theirs as $one) {
+            $wasLent = $one->state === WorkforceGrant::IN_FORCE;
+            $this->end($one, $wasLent ? WorkforceGrant::TAKEN_BACK : WorkforceGrant::WITHDRAWN, $by, $why);
+            $wasLent ? $this->trail->write('workforce.grant.taken_back', $office, $one, $by, ['permissions' => $one->permissions])
+                : $this->gate->drop(ApprovalOperation::WORKFORCE_GRANT_GIVE, $one, $by);
+        }
+    }
+
     public function end(WorkforceGrant $row, string $state, ?User $by, ?string $why): void
     {
         $row->fill(['state' => $state, 'ended_by' => $by?->id, 'ended_at' => now(), 'ended_because' => $why, 'lock_version' => $row->lock_version + 1])->save();
