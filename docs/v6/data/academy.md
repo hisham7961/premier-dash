@@ -26,5 +26,6 @@ after.
 | Only who teaches in the office has somebody tried | `AnEmployeeIsTriedTest::only_who_teaches_in_the_office_has_somebody_tried_and_a_second_wish_finds_the_first` |
 | A paper binds from its day, after a person read it, and is told to whom it is for | `TaughtAndToldTest::a_paper_is_read_by_a_person_holds_from_its_day_and_is_found_by_whom_it_is_for` |
 | A paper of one office is not in another, and a file goes through the reading every file goes through | `TaughtAndToldTest::a_file_goes_through_the_reading_every_file_goes_through_and_a_paper_of_one_office_is_not_in_another` |
+| Papers of a curriculum that are closed to its reader are counted (`papers_closed_to_you`) and stay in it whatever that reader writes | `WhatWasLearnedTest::a_paper_closed_to_whoever_writes_a_curriculum_is_counted_and_stays_in_it` |
 | What somebody says of a result changes nothing by itself | `TaughtAndToldTest::what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it` |
 | Whoever wrote a lesson does not agree to it, and it stays in its office | `TaughtAndToldTest::a_lesson_is_what_a_second_person_agreed_to_and_it_stays_in_its_office` |

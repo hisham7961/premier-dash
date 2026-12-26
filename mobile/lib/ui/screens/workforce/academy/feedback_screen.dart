@@ -57,10 +57,11 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       final academy = AcademyRepository(office.desk);
       final strings = Strings.of(context);
       String word(String key) => academySay(strings, 'remarks.$key');
+      final about = office.stillFor(_about);
 
       return [
         QuietLine(word('subtitle')),
-        if (_about.isNotEmpty)
+        if (about.isNotEmpty)
           LinkLine(
             strings('workforce.phone.academy.all'),
             () => setState(() => _about = const {}),
@@ -71,7 +72,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           rows: 6,
           panel: true,
           builder: (context, choices) => CenterList(
-            key: ValueKey(_about.length),
+            key: ValueKey(about.length),
             title: academySay(strings, 'pages.feedback'),
             start: {'state': ?widget.start['state']},
             filters: [
@@ -81,11 +82,11 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 choicesOf(strings, choices['feedback_states']),
               ),
             ],
-            isNarrowed: office.isNarrowed || _about.isNotEmpty,
+            isNarrowed: office.isNarrowed || about.isNotEmpty,
             notes: (answer) => [
               if (mapOf(mapOf(answer['meta'])['may'])['teach'] == false) word('mine'),
             ],
-            ask: (narrowed, page) => academy.remarks({..._about, ...narrowed}, page),
+            ask: (narrowed, page) => academy.remarks({...about, ...narrowed}, page),
             none: (_, {required isNarrowed}) =>
                 isNarrowed ? academySay(strings, 'nothingFits') : word('none'),
             row: (row) => _RemarkRow(

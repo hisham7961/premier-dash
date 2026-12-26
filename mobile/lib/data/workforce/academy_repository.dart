@@ -5,6 +5,7 @@
 /// answer. A test is asked for here and carried out by the server, so it goes on when nobody looks.
 library;
 
+import '../../core/api_client.dart';
 import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../file_source.dart' show ChosenFile;
@@ -70,6 +71,8 @@ class AcademyRepository {
 
   Future<Json> exercises(int page) => _desk.read('academy/exercises', {'page': page});
   Future<Json> curricula(int page) => _desk.read('academy/curricula', {'page': page});
+  Future<Json> exercise(int id) => _data(_desk.read('academy/exercises/$id'));
+  Future<Json> curriculum(int id) => _data(_desk.read('academy/curricula/$id'));
 
   /// The skills an exercise can be set for, with the books its answer is worked out from.
   Future<List<Json>> skills() async => rowsOf((await _desk.read('skills'))['data']);
@@ -88,15 +91,17 @@ class AcademyRepository {
   );
 
   /// What a form offers besides [choices]: whom something can be for, by name. Whoever may not read the
-  /// departments is offered none, and the others stay.
+  /// departments is offered none, and the others stay. Where they could not be read just now, nothing is offered.
   Future<({List<Json> departments, List<Json> employees})> whom() async {
     final (staff, departments) = await (
       overview(),
       _desk
           .read('departments')
-          .then(
-            (answer) => rowsOf(mapOf(answer['data'])['departments']),
-            onError: (_) => const <Json>[],
+          .then((answer) => rowsOf(mapOf(answer['data'])['departments']))
+          .catchError(
+            (Object _) => const <Json>[],
+            test: (Object cause) =>
+                cause is ApiException && const {403, 404}.contains(cause.status),
           ),
     ).wait;
 

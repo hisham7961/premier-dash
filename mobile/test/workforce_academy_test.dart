@@ -487,8 +487,9 @@ void main() {
         tester,
         (auth, filters) => ExerciseForm('commerce', auth: auth, filters: filters, change: row),
         answers: {
-          '$office/academy/exercises': (Asked _) =>
-              _firstOf('academy/exercises', {'lock_version': seen, 'reckoning': 'Theirs'}),
+          '$office/academy/exercises/${row['id']}': (Asked _) => {
+            'data': {...row, 'lock_version': seen, 'reckoning': 'Theirs'},
+          },
           'PUT $office/academy/exercises/${row['id']}': (Asked _) {
             if (seen > first) return _done;
             seen++;

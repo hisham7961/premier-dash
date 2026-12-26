@@ -214,6 +214,8 @@ class _CurriculumRow extends StatelessWidget {
         for (final point in rowsOf(one['knows'])) '• ${isolated(wordOf(strings, point) ?? '')}',
         those('itsExercises', 'exercises'),
         those('first', 'comes_first'),
+        if (one['papers_closed_to_you'] case final num closed when closed > 0)
+          academyMany(strings, 'exercises.papersClosed', closed),
         if (one['holds_days'] case final num days) academyMany(strings, 'exercises.holds', days),
         if (mapOf(one['state'])['key'] == 'draft') word('draftWaits'),
       ],

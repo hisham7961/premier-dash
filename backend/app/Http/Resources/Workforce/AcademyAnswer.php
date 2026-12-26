@@ -11,6 +11,7 @@ use App\Domain\Workforce\Academy\Exercises;
 use App\Domain\Workforce\Academy\FeedbackDesk;
 use App\Domain\Workforce\Academy\LessonDesk;
 use App\Domain\Workforce\Academy\Materials;
+use App\Domain\Workforce\Academy\OwnCurricula;
 use App\Domain\Workforce\Academy\Shelf;
 use App\Domain\Workforce\Academy\Trial;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
@@ -214,6 +215,8 @@ final readonly class AcademyAnswer
             'title' => ['en' => $one->title_en ?? $one->title_ar, 'ar' => $one->title_ar ?? $one->title_en], 'knows' => $one->knows, 'holds_days' => $one->holds_days,
             'exercises' => WorkforceExercise::query()->whereKey($one->exercises)->orderBy('id')->get()->map(static fn (WorkforceExercise $its): array => ['id' => (int) $its->id, 'title' => $its->title, 'state' => self::say('state', $its->state)])->all(),
             'materials' => WorkforceMaterial::query()->whereKey($one->materials)->orderBy('id')->get()->map(static fn (WorkforceMaterial $its): array => ['id' => (int) $its->id, 'title' => $its->title, 'state' => self::say('state', $its->state)])->all(),
+            // Papers that take a right this reader has not: that they are there, and nothing of them.
+            'papers_closed_to_you' => count(OwnCurricula::closedPapers($one)),
             'comes_first' => WorkforceCurriculum::query()->whereKey($one->comes_first)->orderBy('id')->get()->map(static fn (WorkforceCurriculum $its): array => ['id' => (int) $its->id, 'title' => ['en' => $its->title_en ?? $its->title_ar, 'ar' => $its->title_ar ?? $its->title_en]])->all(),
         ];
     }
