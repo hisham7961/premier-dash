@@ -24,6 +24,7 @@ use App\Jobs\Workforce\CarryARun;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
 use App\Models\AiSpend;
+use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePaidAnswer;
 use App\Models\WorkforceRun;
@@ -92,6 +93,34 @@ final class WordsOfAModelTest extends TestCase
         foreach ([$one, $two, 'Invented Customer'] as $name) {
             self::assertStringNotContainsString($name, $sent);
         }
+    }
+
+    /** One employee, one question and one model in two offices: neither the provider nor a kept answer joins them. */
+    #[Test]
+    public function a_shared_employee_goes_on_with_no_thread_and_no_answer_of_another_office(): void
+    {
+        $shared = null;
+
+        foreach ([[$this->oursOffice, '77.125'], [$this->groupOffice, '10.000']] as [$office, $amount]) {
+            $this->budget($office, '100.00', ['paid_sources' => ['scripted']]);
+            $this->skillsDo(['sales' => new SkillResult(SkillResult::DONE, figures: [self::sales('Any', $amount)])]);
+            $for[$office->id] ??= $this->employ($office, ['model' => ['policy' => 'balanced', 'allowed' => []], 'skills' => [['key' => 'sales', 'version' => 1]], 'permissions' => []],
+                $shared === null ? ['kind' => WorkforceEmployee::SHARED] : [], $shared);
+            $shared ??= $this->pastTheDoors(static fn (): WorkforceEmployee => $for[$office->id]->employee()->firstOrFail());
+            $order = $this->queued($office, order: ['expects' => ['result' => 'What was earned', 'words' => true, 'language' => 'en']], for: $for[$office->id]);
+            $this->artisan('premier:workforce-turns');
+            $this->aWorkerComes();
+            self::assertSame('done', $this->lastRun($order)->steps->firstWhere('kind', 'words')->state);
+        }
+
+        [$first, $second] = $sent = $this->sentToTheModel();
+        // In the other office it was asked anew.
+        self::assertCount(2, $sent);
+        self::assertSame([], array_diff(array_keys($first + $second), ['model', 'messages', 'max_tokens', 'temperature', 'stream', 'response_format', 'reasoning_effort']));
+        self::assertStringNotContainsString('77.125', (string) json_encode($second));
+        self::assertStringNotContainsString('Both stand well.', (string) json_encode($second));
+        self::assertNotContains('assistant', array_column($second['messages'], 'role'));
+        self::assertSame([], array_filter(array_keys($this->gateway->recorded()->last()[0]->headers()), static fn (string $one): bool => preg_match('/session|thread|conversation|user|office|company/i', $one) === 1 && strcasecmp($one, 'User-Agent') !== 0));
     }
 
     #[Test]

@@ -20,13 +20,16 @@ use App\Models\WorkforceRun;
 use App\Models\WorkforceTrial;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\FillsEveryOffice;
 use Tests\TestCase;
+use Throwable;
 
 /**
  * What the queue and the clock carry on by themselves, long after somebody asked for it: every job and every round of
@@ -130,6 +133,10 @@ final class WhatWaitsInTheQueueOfAnOfficeTest extends TestCase
         $rounds = array_values(array_filter(array_keys(Artisan::all()), static fn (string $one): bool => str_starts_with($one, 'premier:workforce-')));
         $this->assertGreaterThan(8, count($rounds));
         $made = [];
+        $logged = [];
+        Event::listen(MessageLogged::class, static function (MessageLogged $one) use (&$logged): void {
+            $logged[] = $one->message.' '.json_encode(array_map(static fn (mixed $what): mixed => $what instanceof Throwable ? $what->getMessage() : $what, $one->context), JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+        });
 
         foreach ([
             'nothing' => static fn (): null => null,
@@ -157,6 +164,8 @@ final class WhatWaitsInTheQueueOfAnOfficeTest extends TestCase
             $this->asked->refresh();
         }
 
+        // What is written down for whoever keeps the machines says numbers and reasons, and no word of an office.
+        $this->assertSame([], array_values(array_filter($logged, static fn (string $one): bool => preg_match('/Invented|Layla|Omar|Sara|Harbour/u', $one) === 1)));
         $this->assertNotSame([[], 0], $made['nothing'], 'With every right there is work to be done.');
         unset($made['nothing']);
         $this->assertSame(array_fill_keys(array_keys($made), [[], 0]), $made);
