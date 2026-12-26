@@ -33,6 +33,9 @@ final readonly class OrderStanding
 
     public const NOBODY_HAS_IT = 'nobody_has_it';
 
+    /** What puts work down for as long as it holds: once somebody is there again, it goes on. */
+    public const ENDS_WITH_WHO_IS_THERE = [self::PERSON_IS_GONE, self::NOT_AT_WORK, self::HOLDER_IS_GONE];
+
     public function __construct(private WorkforceSwitch $switch, private HoldsInForce $holds) {}
 
     /** Why it may not be worked on now, or null. */

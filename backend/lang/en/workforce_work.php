@@ -44,6 +44,7 @@ return [
         'refused_by_a_review' => 'A review refused the result.',
         'a_result_is_kept_from_you' => 'It rests on a result that the person it is done for may not open.',
         'came_too_late' => 'It was finished after the work had been stopped or changed. It is kept, and it does not count.',
+        'the_work_ended_without_it' => 'The work ended without this result. It is kept, and it does not count.',
         'by_a_review' => 'A person reviewed it.',
         'memory_did_not_answer' => 'What is remembered could not be read.',
         'not_permitted' => 'A permission for it is missing.',

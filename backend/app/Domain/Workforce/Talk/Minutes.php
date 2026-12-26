@@ -6,11 +6,13 @@ namespace App\Domain\Workforce\Talk;
 
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Orders\WhyItStands;
+use App\Domain\Workforce\Staff\StillHere;
 use App\Domain\Workforce\Who;
 use App\Models\User;
 use App\Models\WorkforceMeeting as M;
 use App\Models\WorkforceMeetingItem as Item;
 use App\Models\WorkforceMeetingPerson as Part;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -146,8 +148,15 @@ final readonly class Minutes
             'decide' => $isOpen && $one->kind === 'decision' && $one->belongs_to === 'here' && in_array('decide', $may, true) && self::mayJudge($one, $reader),
             'give' => $isOpen && $one->kind === 'action' && in_array('give', $may, true),
             'answer' => $one->kind === 'question' && $one->state === 'open' && in_array('write', $may, true),
-            'take_back' => $one->by_user_id === (int) $reader->id && in_array($one->state, ['noted', 'open', 'proposed'], true) && in_array('write', $may, true),
+            'take_back' => $one->by_user_id === (int) $reader->id ? in_array($one->state, ['noted', 'open', 'proposed'], true) && in_array('take_back', $may, true)
+                : in_array($one->state, ['open', 'proposed'], true) && in_array('take_back_for_another', $may, true) && self::isLeftBehind($one),
         ]));
+    }
+
+    /** Whether nobody is there who could take a point back as their own. */
+    public static function isLeftBehind(Item $one): bool
+    {
+        return app(StillHere::class)->named($one->by_user_id, WorkforceOffice::query()->whateverTheOffice()->findOrFail($one->office_id)) === null;
     }
 
     /** Where a decision that is not of the office is decided. */

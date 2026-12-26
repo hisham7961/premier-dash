@@ -16,6 +16,7 @@ use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\ConsolidationGroup;
 use App\Models\Jurisdiction;
+use App\Models\Scopes\ApprovalScope;
 use App\Models\Scopes\ConsolidationScope;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -310,13 +311,14 @@ final class ApprovalGate
      * replacement is the caller's next call to {@see request()}; keeping the two separate means the
      * old row's reason is recorded even if the replacement is never raised.
      *
-     * `$by` is nobody where what it was about ended by itself, when its time ran out.
+     * `$by` is nobody where what it was about ended by itself, when its time ran out. Then nobody's companies open
+     * the request either, and whoever found it by what it is about hands over the request instead of its number.
      *
      * @return array{0: Approval|null, 1: list<string>}
      */
-    public function supersede(int $id, ?User $by, ?string $note = null): array
+    public function supersede(int|Approval $id, ?User $by, ?string $note = null): array
     {
-        $row = $this->reachable($id);
+        $row = $id instanceof Approval ? $id : $this->reachable($id);
 
         if ($row === null) {
             return [null, ['unknown:approval']];
@@ -857,7 +859,7 @@ final class ApprovalGate
             $rule = $this->rules->for($row->operation);
             $this->holdTheRecord($rule, $row);
 
-            if (Approval::query()->whereKey($row->id)->lockForUpdate()->value('status') !== Approval::PENDING) {
+            if (Approval::query()->withoutGlobalScope(ApprovalScope::class)->whereKey($row->id)->lockForUpdate()->value('status') !== Approval::PENDING) {
                 return [null, ['not_pending']];
             }
 

@@ -37,9 +37,12 @@ final readonly class Results implements Deliverables
 {
     public const NOTHING_CAME_OUT = 'nothing_came_out';
 
-    public const LOOKED_AT = 'somebody_looks_at_it';
+    public const LOOKED_AT = OrderBoard::LOOKED_AT;
 
     public const TOO_LATE = 'came_too_late';
+
+    /** The work ended with another result, or without one: this one waits for nobody's word any more. */
+    public const ENDED_WITHOUT_IT = 'the_work_ended_without_it';
 
     public function __construct(private Gates $gates, private ReviewDesk $reviews, private OfficeEvents $events, private OfficeContext $offices) {}
 
@@ -188,7 +191,11 @@ final readonly class Results implements Deliverables
     /** What its run made is settled with the run. This is for what waits for somebody's look, or was made by hand. */
     public function calledOff(WorkforceOrder $order): void
     {
-        self::keepBack('order_id', (int) $order->id, [WorkforceDeliverable::MADE, WorkforceDeliverable::IN_REVIEW], $order->stage === Stage::Cancelled ? self::TOO_LATE : 'the_aim_is_another_by_now');
+        self::keepBack('order_id', (int) $order->id, [WorkforceDeliverable::MADE, WorkforceDeliverable::IN_REVIEW], match ($order->stage) {
+            Stage::Cancelled => self::TOO_LATE,
+            Stage::Completed, Stage::Closed => self::ENDED_WITHOUT_IT,
+            default => 'the_aim_is_another_by_now',
+        });
     }
 
     /**

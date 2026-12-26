@@ -28,6 +28,7 @@ use App\Jobs\Workforce\FollowAProject;
 use App\Models\Approval;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEvent;
 use App\Models\WorkforceOffice;
@@ -35,6 +36,7 @@ use App\Models\WorkforceOrder;
 use App\Models\WorkforceOrderAim;
 use App\Models\WorkforceOrderNeed;
 use App\Models\WorkforceOrderNote;
+use App\Models\WorkforceRun;
 use Carbon\CarbonImmutable;
 use Closure;
 use DateTimeInterface;
@@ -74,6 +76,9 @@ final readonly class OrderBoard
 
     /** Somebody finished it with their own hands, and its reviewer looks at it. */
     public const REVIEWED = 'its_reviewer_looks_at_it';
+
+    /** Its result is made, and somebody looks at it before it counts. */
+    public const LOOKED_AT = 'somebody_looks_at_it';
 
     /** The result came while everything or its office was stopped, or was begun before that. */
     public const AFTER_A_STOP = 'it_came_after_a_stop';
@@ -345,7 +350,7 @@ final readonly class OrderBoard
             $need->newQuery()->whereKey($need->getKey())->update(['kind' => WorkforceOrderNeed::WITHOUT]);
             $this->onTheTrail('workforce.order.goes_without', $order, $office, $by instanceof ActingFor ? $by->actor() : $by, ['needs' => ['before' => (int) $other->id, 'after' => null]]);
 
-            if ($this->holdsNoMore($order)) {
+            if ($this->holdsNoMore($order, $office)) {
                 $this->release($order, $office);
             }
 
@@ -489,6 +494,13 @@ final readonly class OrderBoard
 
             $order->fill(['deployment_id' => $to->employee?->id, 'version_id' => $to->employee?->version_id, 'limits' => $limits, 'department_id' => $to->employee?->department_id ?? $order->department_id,
                 'reviewer_user_id' => $reviewer?->person?->id, 'reviewer_deployment_id' => $reviewer?->employee?->id, 'approved_as' => $verdict->needsAnApproval() ? self::APPROVED_NOTHING : $order->approved_as]);
+
+            // Whoever it was done for is gone: from here on it is done in the name of the person who hands it on.
+            if (! $by->isAnEmployee() && OrderStanding::person($order->on_behalf_of, $office) === null) {
+                $order->responsible_user_id = $order->responsible_user_id === $order->on_behalf_of ? (int) $by->user->id : $order->responsible_user_id;
+                $order->on_behalf_of = (int) $by->user->id;
+            }
+
             $order->lock_version++;
             $order->save();
             $order->unsetRelation('deployment')->unsetRelation('version');
@@ -697,7 +709,33 @@ final readonly class OrderBoard
             )));
             $this->notices->answersNow($order, $this->taskOf($order), $office, $to, $by->user);
 
-            return $isBehind && $order->stage === Stage::Running && $order->deployment_id !== null ? $this->halt($order, $office, $by, 'to_hand_on') : [];
+            if ($isBehind && $order->stage === Stage::Running && $order->deployment_id !== null) {
+                return $this->halt($order, $office, $by, 'to_hand_on');
+            }
+
+            // It stood still for whoever went, and goes on with whoever is there now.
+            return $this->holdsNoMore($order, $office) ? array_values(array_diff($this->release($order, $office, by: $by), ['nothing_to_do'])) : [];
+        });
+    }
+
+    /**
+     * The word on work that was laid by while it waited for one. A yes is kept with it, and it goes on once whoever
+     * laid it by lets it; after a no it stands still for that, as it would have.
+     */
+    public function answeredWhileItRests(WorkforceOrder $order, User $by, bool $yes, string $why, ?string $note): array
+    {
+        return $this->act($order, null, function (WorkforceOffice $office) use ($order, $by, $yes, $why, $note): array {
+            if ($order->awaits !== OrderMoves::APPROVAL || $order->stage->isSettled()) {
+                return ['this_cannot_happen_now'];
+            }
+
+            if (! $yes) {
+                return $this->put($order, $office, Stage::Blocked, Actor::platform(), $why, ['note' => $note], $by);
+            }
+
+            $order->fill(['awaits' => null, 'approved_as' => self::asItStands($order), 'lock_version' => $order->lock_version + 1])->save();
+
+            return [];
         });
     }
 
@@ -780,7 +818,7 @@ final readonly class OrderBoard
 
         foreach ($live([Stage::Waiting->value, Stage::Blocked->value]) as $one) {
             $order = $this->offices->upkeep(static fn (): WorkforceOrder => self::alone($one), $office);
-            $this->act($order, null, fn (WorkforceOffice $held): array => $this->holdsNoMore($order) ? $this->release($order, $held) : ['nothing_to_do']) === [] && $changed++;
+            $this->act($order, null, fn (WorkforceOffice $held): array => $this->holdsNoMore($order, $held) ? $this->release($order, $held) : ['nothing_to_do']) === [] && $changed++;
         }
 
         // Changed while something that knows no orders wrote on the board, as an older release does.
@@ -1239,7 +1277,8 @@ final readonly class OrderBoard
             $this->beginAfterwards($order);
         }
 
-        $to === Stage::Cancelled && app(Deliverables::class)->calledOff($order);
+        // With the work ends the wait for every result of it that did not count.
+        $to->isSettled() && app(Deliverables::class)->calledOff($order);
         $this->whatFollows($order, $office);
 
         // The plan it is a step of is carried on once this stands in the database.
@@ -1257,7 +1296,7 @@ final readonly class OrderBoard
             $waiting = WorkforceOrder::query()->whereIn('id', WorkforceOrderNeed::query()->where('needs_order_id', $order->id)->select('order_id'))->whereIn('stage', [Stage::Waiting->value, Stage::Blocked->value])->orderBy('id')->get();
 
             foreach ($waiting as $one) {
-                $this->holdsNoMore($one) && $this->release(self::alone($one), $office);
+                $this->holdsNoMore($one, $office) && $this->release(self::alone($one), $office);
             }
         }
 
@@ -1267,9 +1306,13 @@ final readonly class OrderBoard
         }
     }
 
-    /** Whether it stands only because of what it needs, or for its turn. */
-    private function holdsNoMore(WorkforceOrder $order): bool
+    /** Whether it stands only because of what it needs, for its turn, or for somebody who was gone and is there now. */
+    private function holdsNoMore(WorkforceOrder $order, WorkforceOffice $office): bool
     {
+        if ($order->stage === Stage::Blocked && in_array($order->stage_reason, OrderStanding::ENDS_WITH_WHO_IS_THERE, true)) {
+            return $this->standing->whyNot($order, $office) === null;
+        }
+
         return $order->awaits === null && ($order->stage === Stage::Waiting ? in_array($order->stage_reason, [self::AFTER_ANOTHER, self::ITS_TURN, OrderStanding::OFFICE_RESTS, OrderStanding::HELD], true)
             : $order->stage === Stage::Blocked && in_array($order->stage_reason, self::ENDS_WITH_WHAT_IT_NEEDS, true));
     }
@@ -1283,6 +1326,7 @@ final readonly class OrderBoard
     {
         [$to, $why] = $order->awaits !== null && ! isset($facts[$order->awaits])
             ? [$order->awaits === OrderMoves::ANSWER ? Stage::NeedsAnswer : Stage::NeedsApproval, 'still_open'] : $this->whereTo($order, $office);
+        [$to, $why, $facts] = $to === Stage::Queued && ($made = $this->madeBefore($order)) !== null ? [$made[0], $made[1], $facts + $made[2]] : [$to, $why, $facts];
 
         if (! $evenRunning && $order->stage === $to && $order->stage_reason === $why) {
             return ['nothing_to_do'];
@@ -1310,6 +1354,33 @@ final readonly class OrderBoard
         };
     }
 
+    /**
+     * Work that was laid by with its result made is not done a second time: it goes back to whoever looks at the
+     * result, and where they said yes to it meanwhile, it is finished.
+     *
+     * @return array{0: Stage, 1: string|null, 2: array<string, int>}|null
+     */
+    private function madeBefore(WorkforceOrder $order): ?array
+    {
+        if (! in_array($order->stage, [Stage::Paused, Stage::Blocked], true) || $order->deployment_id === null) {
+            return null;
+        }
+
+        $made = WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->orderByDesc('number')->first();
+
+        // Of somebody else, of another aim, or before a run that came after it, it is not what this work waits for.
+        if ($made === null || $made->deployment_id !== $order->deployment_id || $made->plan_version !== $order->plan_version || WorkforceRun::query()->where('order_id', $order->id)->where('id', '>', $made->run_id)->exists()) {
+            return null;
+        }
+
+        return match (true) {
+            $made->state === WorkforceDeliverable::IN_REVIEW => [Stage::InReview, $this->standing->wasStoppedSince($order, $made->created_at) ? self::AFTER_A_STOP : self::LOOKED_AT, []],
+            // What counted before somebody opened the work again finishes nothing.
+            $made->state === WorkforceDeliverable::PASSED && $made->settled_at >= $order->stage_at => [Stage::Completed, null, [OrderMoves::DELIVERABLE => (int) $made->id]],
+            default => null,
+        };
+    }
+
     /** What keeps it from the queue although nothing it needs is open: its office rests, or the other parts of its whole go first. */
     private function holdsBack(WorkforceOrder $order, WorkforceOffice $office): ?string
     {
@@ -1333,6 +1404,14 @@ final readonly class OrderBoard
                 ? [$order->awaits === OrderMoves::ANSWER ? 'it_waits_for_an_answer' : 'it_waits_for_an_approval']
                 : $this->put($order, $office, $asks, $by->actor(), 'still_open', [], $by->user);
         }
+
+        $made = $to === Stage::Queued ? $this->madeBefore($order) : null;
+
+        if ($made !== null && ($standing = $this->standing->whyNot($order, $office)) !== null) {
+            return [$standing];
+        }
+
+        [$to, $why, $facts] = $made === null ? [$to, $why, $facts] : [$made[0], $made[1], $facts + $made[2]];
 
         if (! OrderMoves::may($order->stage, $to, $by->actor()) && ! ($order->stage === Stage::Running && $to === Stage::Queued)) {
             return ['this_cannot_happen_now'];

@@ -287,15 +287,16 @@ trait TheOneWay
      * What the picture, the tower and the day of this company say is what its records say, each reckoned here from the
      * tables alone; asked for it, each number of the tower is held against the list behind it. Whoever followed the picture by its events since the last time has the same picture.
      */
-    private function theyAgree(string $when, bool $everyList = false): void
+    private function theyAgree(string $when, bool $everyList = false, string|User $reader = 'gives'): void
     {
         $office = (int) $this->here()->id;
+        $whose = is_string($reader) ? '' : $reader->id;
         $orders = DB::table('workforce_orders')->where('office_id', $office)->pluck('stage', 'id')->all();
         $staff = DB::table('workforce_deployments')->where('office_id', $office)->pluck('state', 'id')->all();
         $settled = ['completed', 'closed', 'cancelled'];
         $of = static fn (array $in): int => count(array_filter($orders, static fn (string $one): bool => in_array($one, $in, true)));
 
-        $now = $this->does('gives', 'GET', 'now');
+        $now = $this->does($reader, 'GET', 'now');
         $figures = array_column($now['figures'], null, 'id');
         $atWork = array_keys(array_filter($staff, static fn (string $one): bool => in_array($one, ['active', 'limited'], true)));
         self::assertSame((int) DB::table('workforce_offices')->where('id', $office)->value('last_seq'), $now['seq'], $when);
@@ -307,17 +308,17 @@ trait TheOneWay
         $alive = DB::table('workforce_runs')->where('office_id', $office)->where('state', 'running')->pluck('deployment_id')->all();
         self::assertEqualsCanonicalizing(array_map(static fn ($id): string => 'd'.$id, $alive), array_values(array_column(array_filter($now['figures'], static fn (array $one): bool => $one['being'] === 'ai' && $one['state'] === 'working'), 'id')), $when);
 
-        if (isset($this->followed[$this->at])) {
-            $before = $this->followed[$this->at];
-            $came = $this->does('gives', 'GET', "events?after={$before['seq']}&known={$before['known']}");
+        if (isset($this->followed[$this->at.$whose])) {
+            $before = $this->followed[$this->at.$whose];
+            $came = $this->does($reader, 'GET', "events?after={$before['seq']}&known={$before['known']}");
             $seen = $came['resync'] ? $figures : array_diff_key(array_replace(array_column($before['figures'], null, 'id'), array_column($came['figures'], null, 'id')), array_flip($came['gone']));
             ksort($seen);
             ksort($figures);
             self::assertEquals(self::withoutMoments($figures), self::withoutMoments($seen), $when.': the picture that was followed');
         }
 
-        $this->followed[$this->at] = $now;
-        $counts = $this->does('gives', 'GET', 'tower')['counts'];
+        $this->followed[$this->at.$whose] = $now;
+        $counts = $this->does($reader, 'GET', 'tower')['counts'];
         self::assertSame([
             'at_work' => count($atWork), 'open' => count($orders) - $of($settled), 'running' => $of(['running', 'stopping']), 'queued' => $of(['queued', 'retry_scheduled']), 'needs_answer' => $of(['needs_answer']),
             'needs_approval' => $of(['needs_approval']), 'in_review' => $of(['in_review']),
@@ -325,12 +326,12 @@ trait TheOneWay
 
         foreach ($everyList ? $counts : [] as $group => $some) {
             foreach ($some as $key => $count) {
-                $list = $this->asks('gives', 'GET', "tower/{$group}.{$key}?per_page=100")->assertOk();
+                $list = $this->asks($reader, 'GET', "tower/{$group}.{$key}?per_page=100")->assertOk();
                 self::assertSame([$count, $count], [$list->json('meta.total'), count($list->json('data'))], "{$when}: {$group}.{$key}");
             }
         }
 
-        $day = $this->does('gives', 'GET', 'day');
+        $day = $this->does($reader, 'GET', 'day');
         self::assertSame([$counts['work']['open'], $counts['work']['late'], $counts['work']['done_today'], $counts['work']['failed_today']], [$day['counts']['open'], $day['counts']['late'], $day['counts']['finished'], $day['counts']['failed']], $when.': the day');
         self::assertEqualsCanonicalizing(array_keys(array_diff($orders, $settled)), array_column($day['open'], 'order'), $when);
     }

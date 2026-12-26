@@ -129,6 +129,25 @@ final readonly class GrantDesk
         }
     }
 
+    /**
+     * A right is asked for until a day. Once that is over nobody can say yes to it, so nobody is asked for it any more.
+     *
+     * @return int how many
+     */
+    public function tidy(WorkforceOffice $office): int
+    {
+        return DB::transaction(function () use ($office): int {
+            $over = WorkforceGrant::query()->where('office_id', $office->id)->where('state', WorkforceGrant::ASKED)->where('ends_at', '<', now())->orderBy('id')->lockForUpdate()->get();
+
+            foreach ($over as $one) {
+                $this->end($one, WorkforceGrant::WITHDRAWN, null, 'grant_ran_out');
+                $this->gate->drop(ApprovalOperation::WORKFORCE_GRANT_GIVE, $one, null);
+            }
+
+            return $over->count();
+        });
+    }
+
     public function end(WorkforceGrant $row, string $state, ?User $by, ?string $why): void
     {
         $row->fill(['state' => $state, 'ended_by' => $by?->id, 'ended_at' => now(), 'ended_because' => $why, 'lock_version' => $row->lock_version + 1])->save();

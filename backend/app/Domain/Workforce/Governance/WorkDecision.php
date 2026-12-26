@@ -12,6 +12,7 @@ use App\Domain\Approvals\ToldOnlyToSome;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Orders\OrderBoard;
+use App\Domain\Workforce\Orders\OrderMoves;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\Approval;
 use App\Models\User;
@@ -82,8 +83,9 @@ final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, Looks
         $this->inside->do($decided, $by, function (WorkforceOffice $office) use ($decided, $by): void {
             $order = WorkforceOrder::query()->findOrFail($decided->subject_id);
             $yes = $decided->status === Approval::APPROVED;
-            $problems = $yes ? $this->board->move($order, Stage::Queued, Actor::person($by), facts: ['approval' => (int) $decided->id])
-                : $this->board->move($order, Stage::Blocked, Actor::platform(), self::REFUSED, ['note' => $decided->decision_note]);
+            $problems = $order->stage !== Stage::NeedsApproval ? $this->board->answeredWhileItRests($order, $by, $yes, self::REFUSED, $decided->decision_note)
+                : ($yes ? $this->board->move($order, Stage::Queued, Actor::person($by), facts: ['approval' => (int) $decided->id])
+                : $this->board->move($order, Stage::Blocked, Actor::platform(), self::REFUSED, ['note' => $decided->decision_note]));
 
             // Kept: it was agreed to, and stands still for a reason that is on it.
             if ($problems !== [] && ! isset($problems['kept'])) {
@@ -97,7 +99,8 @@ final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, Looks
 
     private function isTheSame(WorkforceOrder $order, Approval $request): bool
     {
-        return $order->stage === Stage::NeedsApproval && (string) $order->plan_version === (string) $request->subject_version && ($request->payload['deployment'] ?? null) === $order->deployment_id
+        // Laid by, it waits for the same yes as before.
+        return ($order->stage === Stage::NeedsApproval || ($order->awaits === OrderMoves::APPROVAL && ! $order->stage->isSettled())) && (string) $order->plan_version === (string) $request->subject_version && ($request->payload['deployment'] ?? null) === $order->deployment_id
             && hash_equals((string) ($request->payload['aim'] ?? ''), trim((string) $order->input_digest));
     }
 

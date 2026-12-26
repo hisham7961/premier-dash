@@ -10,6 +10,7 @@ use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
 use App\Models\Approval;
+use App\Models\Scopes\ApprovalScope;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Database\Eloquent\Model;
@@ -39,7 +40,7 @@ final readonly class AtTheGate
                 return [$before, []];
             }
 
-            $this->gate->supersede((int) $before->id, $by);
+            $this->gate->supersede($before, $by);
         }
 
         [$asked, $problems] = $this->gate->request($operation, $by, $payload,
@@ -64,14 +65,14 @@ final readonly class AtTheGate
     public function drop(string $operation, Model $subject, ?User $by, ?int $but = null): void
     {
         foreach ($this->waiting($operation, $subject) as $one) {
-            (int) $one->id === $but || $this->gate->supersede((int) $one->id, $by);
+            (int) $one->id === $but || $this->gate->supersede($one, $by);
         }
     }
 
-    /** @return iterable<Approval> */
+    /** What waits about something, whoever has it settled: also the clock, with nobody before it whose companies would open it. @return iterable<Approval> */
     public function waiting(string $operation, Model $subject): iterable
     {
-        return Approval::query()->pending()->forOperation($operation)->forSubject($subject->getMorphClass(), (int) $subject->getKey())->orderBy('id')->get();
+        return Approval::query()->withoutGlobalScope(ApprovalScope::class)->pending()->forOperation($operation)->forSubject($subject->getMorphClass(), (int) $subject->getKey())->orderBy('id')->get();
     }
 
     /** Whether a request is of this office. Another's is not there. */
