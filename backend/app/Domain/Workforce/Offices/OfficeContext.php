@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Offices;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -150,13 +151,14 @@ final class OfficeContext
     private function opened(WorkforceOffice|int $office, User $reader, bool $evenWhileOff): WorkforceOffice
     {
         $id = (int) ($office instanceof WorkforceOffice ? $office->id : $office);
-        $why = OfficesInReach::whyNot($reader, $id);
+        // The office that is entered is the one that was found open, and it is read once for both.
+        [$why, $row] = ReadOnce::during(static fn (): array => [OfficesInReach::whyNot($reader, $id), $office instanceof WorkforceOffice ? $office : WorkforceOffice::asItIs($id)]);
 
         if ($why !== null && ! ($evenWhileOff && $why === OfficesInReach::OFF)) {
             throw new OfficeIsClosed($why);
         }
 
-        return $office instanceof WorkforceOffice ? $office : WorkforceOffice::query()->whateverTheOffice()->findOrFail($id);
+        return $row ?? throw new OfficeIsClosed(OfficesInReach::NOT_THERE);
     }
 
     /**

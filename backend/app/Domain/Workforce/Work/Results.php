@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Work;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Deliverables;
@@ -23,6 +24,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
 use Closure;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -294,10 +296,30 @@ final readonly class Results implements Deliverables
     public function passed(WorkforceOrder $order): ?int
     {
         return $this->offices->upkeep(static function () use ($order): ?int {
-            $last = WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)->orderByDesc('number')->first();
+            $last = self::last([(int) $order->id])[(int) $order->id];
 
             return $last?->state === WorkforceDeliverable::PASSED && $last->plan_version === $order->plan_version ? (int) $last->id : null;
-        }, WorkforceOffice::query()->whateverTheOffice()->findOrFail($order->office_id));
+        }, WorkforceOffice::asItIs((int) $order->office_id) ?? throw (new ModelNotFoundException)->setModel(WorkforceOffice::class, [$order->office_id]));
+    }
+
+    /**
+     * Asks of all of this work at once what {@see passed()} asks of each piece afterwards.
+     *
+     * @param  iterable<WorkforceOrder>  $orders
+     */
+    public function ahead(iterable $orders, WorkforceOffice $office): void
+    {
+        ReadOnce::isGoingOn() && $this->offices->upkeep(static fn (): array => self::last(array_map(static fn (WorkforceOrder $one): int => (int) $one->id, array_values([...$orders]))), $office);
+    }
+
+    /**
+     * @param  list<int>  $orders
+     * @return array<int, WorkforceDeliverable|null> the last result of each, those that were kept back aside
+     */
+    private static function last(array $orders): array
+    {
+        return ReadOnce::among('last result of ', $orders, static fn (array $of): array => WorkforceDeliverable::query()->whateverItNeeds()->whereIn('order_id', $of)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)
+            ->selectRaw('distinct on (order_id) *')->orderBy('order_id')->orderByDesc('number')->get()->keyBy('order_id')->all());
     }
 
     /** @return array<string, mixed> the head of a result: what was asked for, as it stood when it was begun */

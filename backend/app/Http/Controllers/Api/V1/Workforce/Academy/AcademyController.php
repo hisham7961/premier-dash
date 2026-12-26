@@ -14,6 +14,7 @@ use App\Domain\Workforce\Academy\OwnExercises;
 use App\Domain\Workforce\Academy\Place\PracticeBooks;
 use App\Domain\Workforce\Academy\Point;
 use App\Domain\Workforce\Academy\Trial;
+use App\Domain\Workforce\Academy\TrialDesk;
 use App\Domain\Workforce\Academy\WorkBehind;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -58,10 +59,14 @@ final class AcademyController extends Controller
         // Nothing can hold where nothing was ever tried to its end.
         $tried = WorkforceTrial::query()->where('is_whole', true)->where('state', WorkforceTrial::ENDED)->whereIn('deployment_id', $staff->modelKeys())->distinct()->pluck('deployment_id')->all();
         $soon = CarbonImmutable::parse($this->answer->today($office))->addDays(self::DUE_DAYS)->toDateString();
-        $rows = $staff->map(function (WorkforceDeployment $one) use ($newest, $trials, $soon, $tried): array {
+        // What counts for each is asked of all of them at once, first the tests themselves and then what is told of them.
+        TrialDesk::ahead($staff->whereIn('id', $tried)->flatMap(static fn (WorkforceDeployment $one): array => [$newest->get($one->id), $one->version])->filter()->unique('id'));
+        $held = $staff->mapWithKeys(fn (WorkforceDeployment $one): array => [(int) $one->id => $this->holds($one, $newest->get($one->id), in_array($one->id, $tried, true))]);
+        AcademyAnswer::trials($held->pluck('id')->filter()->values()->all());
+        $rows = $staff->map(function (WorkforceDeployment $one) use ($newest, $trials, $soon, $held): array {
             $asked = $newest->get($one->id);
             $trial = $trials->get($asked?->id) ?? $trials->get($one->version_id);
-            $holds = $this->holds($one, $asked, in_array($one->id, $tried, true));
+            $holds = $this->answer->holds($held[(int) $one->id]);
 
             return [
                 'employee' => StaffAnswer::employee($one), 'state' => $one->state, 'department' => StaffAnswer::named($one->department), 'version' => $asked === null ? null : ['id' => (int) $asked->id, 'number' => $asked->number, 'state' => $asked->state],
@@ -92,15 +97,13 @@ final class AcademyController extends Controller
     /**
      * What counts for the version somebody has to do something about. As long as nothing does, whoever works goes on
      * with what the version in force passed, and that is told with its number.
-     *
-     * @return array<string, mixed>
      */
-    private function holds(WorkforceDeployment $one, ?WorkforceDeploymentVersion $asked, bool $wasTried): array
+    private function holds(WorkforceDeployment $one, ?WorkforceDeploymentVersion $asked, bool $wasTried): Trial
     {
         $holds = $asked === null || ! $wasTried ? Trial::never('never_tried') : $this->staff->trial($asked);
         $force = $holds->passed === null && $wasTried && $one->version !== null && $one->version_id !== $asked?->id ? $this->staff->trial($one->version) : null;
 
-        return $this->answer->holds($force?->passed === null ? $holds : $force);
+        return $force?->passed === null ? $holds : $force;
     }
 
     /** What the lists of a form are filled from. */

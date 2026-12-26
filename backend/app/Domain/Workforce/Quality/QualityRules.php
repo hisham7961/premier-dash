@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Quality;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
@@ -44,7 +45,8 @@ final readonly class QualityRules
 
     public function for(WorkforceOffice $office, string $kind = KindOfWork::OTHER, ?string $department = null): Rule
     {
-        [$number, $body] = $this->held($office);
+        // Asked for one employee after the other: within one answer it is one rule.
+        [$number, $body] = ReadOnce::of('quality rule of the office '.$office->id, fn (): array => $this->held($office));
         $look = $body['look'];
         $sample = $body['sample'];
 

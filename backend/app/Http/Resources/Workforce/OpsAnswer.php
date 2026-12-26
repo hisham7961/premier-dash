@@ -42,7 +42,7 @@ final readonly class OpsAnswer
     {
         $all = (new Rows($some instanceof Collection ? $some->all() : [...$some]))->loadMissing(['deployment.employee', 'deployment.department', 'behalf:id,name', 'lastOrder.task' => self::anyTask(...), 'lastProject']);
         $holds = WorkforceHold::query()->where('office_id', $office->id)->where('scope', WorkforceHold::SCHEDULE)->whereNull('lifted_at')->whereIn('schedule_id', $all->modelKeys())->get()->keyBy('schedule_id');
-        $about = WorkIsAbout::to($reader);
+        $about = WorkIsAbout::to($reader)->ahead($all->pluck('lastOrder.task'));
 
         return $all->map(fn (WorkforceSchedule $one): array => $this->line($one, $office, $reader, $one->state === WorkforceSchedule::ON ? $holds->get($one->id) : null, $about))->values()->all();
     }
@@ -83,6 +83,7 @@ final readonly class OpsAnswer
         $about = WorkIsAbout::to($reader);
         $numbers = array_values(array_unique(array_merge(...[[], ...array_map(static fn (WorkforceHeard $one): array => $one->orders ?? [], $some)])));
         $orders = $numbers === [] ? new Rows : WorkforceOrder::query()->whereKey($numbers)->with(['task' => self::anyTask(...)])->get();
+        $about->ahead($orders->pluck('task'));
 
         $numbers = array_values(array_unique(array_merge(...[[], ...array_map(static fn (WorkforceHeard $one): array => $one->projects ?? [], $some)])));
         $projects = $numbers === [] ? new Rows : WorkforceProject::query()->whereKey($numbers)->get();

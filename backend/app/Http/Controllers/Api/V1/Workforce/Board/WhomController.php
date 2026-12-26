@@ -31,6 +31,7 @@ final class WhomController extends Controller
     {
         $employees = WorkforceDeployment::query()->with(['employee', 'department', 'version', 'responsible.role', 'responsible.permissionOverrides'])->seenBy($request->user())->where('office_id', $office->id)
             ->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED, WorkforceDeployment::SUSPENDED])->orderBy('id')->get()
+            ->tap(WorksToday::ahead(...))
             ->map(static fn (WorkforceDeployment $one): array => [
                 ...(array) Who::employee($one), 'held' => $one->isSetToWork() && $works->whyNot($one, $office) === [] ? null : WorkforceOrderView::why(OrderStanding::NOT_AT_WORK), 'may_review' => false,
                 // Takes a request that several work on, and makes a plan of it.
@@ -39,6 +40,7 @@ final class WhomController extends Controller
         $today = $clock->today($office)->toDateString();
         $here = WorkforcePerson::query()->with('department')->where('office_id', $office->id)->get()->filter(static fn (WorkforcePerson $one): bool => $one->isHereOn($today))->keyBy('user_id');
         $people = User::query()->with(['role', 'permissionOverrides'])->where('is_active', true)->orderBy('name')->get()
+            ->tap(OfficesInReach::ahead(...))
             ->filter(static fn (User $one): bool => OfficesInReach::whyNot($one, (int) $office->id) === null)
             ->map(static fn (User $one): array => [
                 ...(array) Who::person($one), 'title' => $here->get($one->id)?->title_en, 'title_ar' => $here->get($one->id)?->title_ar,

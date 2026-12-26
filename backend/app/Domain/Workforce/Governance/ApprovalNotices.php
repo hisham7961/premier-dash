@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Governance;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\TwoPeople;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
@@ -18,6 +20,7 @@ use App\Models\Scopes\ApprovalScope;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOfficeMember;
+use Illuminate\Support\Collection;
 
 /** Tells whoever can decide what an office asks that it waits, once, and nobody else. What it is about is read on its page. */
 final readonly class ApprovalNotices
@@ -36,19 +39,29 @@ final readonly class ApprovalNotices
 
         $asked = Approval::query()->withoutGlobalScope(ApprovalScope::class)->pending()->whereIn('operation', ApprovalOperation::OF_THE_WORKFORCE)
             ->where('requested_at', '>=', now()->subMinutes(self::MINUTES))->orderBy('id')->get();
-        $people = $asked->isEmpty() ? collect() : User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides', 'companyAccess'])->get();
+        $people = $asked->isEmpty() ? collect() : User::query()->where('is_active', true)->with(OfficesInReach::BY_PERSON)->get();
 
         foreach ($asked as $one) {
             $office = $this->officeOf($one);
 
-            foreach ($office === null ? [] : $people as $person) {
-                if (OfficesInReach::whyNot($person, (int) $office->id) === null && $this->center->mayAnswer($person, $one)) {
-                    $this->tellOne($one, $office, $person);
-                }
+            foreach ($office === null ? [] : $this->whoAnswers($one, $office, $people) as $person) {
+                $this->tellOne($one, $office, $person);
             }
         }
 
         return $asked->count();
+    }
+
+    /**
+     * Who can answer one request is one question, and what it takes is read once for all of the people.
+     *
+     * @param  Collection<int, User>  $people
+     * @return list<User>
+     */
+    private function whoAnswers(Approval $one, WorkforceOffice $office, Collection $people): array
+    {
+        return ReadOnce::during(fn (): array => $people->tap(OfficesInReach::ahead(...))->tap(TwoPeople::ahead(...))
+            ->filter(fn (User $person): bool => OfficesInReach::whyNot($person, (int) $office->id) === null && $this->center->mayAnswer($person, $one))->values()->all());
     }
 
     private function officeOf(Approval $one): ?WorkforceOffice

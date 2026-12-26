@@ -40,6 +40,7 @@ final class ApproversController extends Controller
     public function candidates(WorkforceOffice $office): JsonResponse
     {
         return response()->json(['data' => User::query()->with(['role', 'permissionOverrides'])->where('is_active', true)->orderBy('name')->get()
+            ->tap(OfficesInReach::ahead(...))
             ->filter(static fn (User $one): bool => OfficesInReach::reaches($one, $office) && OfficesInReach::holdsFor($one, Permissions::WORKFORCE_APPOINT, $office))
             ->map(StaffAnswer::person(...))->values()->all()]);
     }

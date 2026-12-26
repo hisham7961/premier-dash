@@ -285,7 +285,7 @@ $methods = ['sales_review', 'receivables_check', 'stock_plan', 'margin_review', 
 $skills = ['commerce', 'financial_reports', 'profitability', 'receivables_review', 'product_analysis', 'find_evidence', 'cash_forecast', 'data_quality'];
 $hash = "s.id || ':' || j";
 DB::statement("create temp table bench_work as with w as (
-    select s.id as d, s.office as o, s.department as dep, s.role, s.manager, s.reviewer, j, now() - (j - {$thrown("'at' || " . $hash, 900)} / 1000.0) * interval '330 days' / a.per as at, {$thrown($hash, 1000)} as h, s.state as standing
+    select s.id as d, s.office as o, s.department as dep, s.role, s.manager, s.reviewer, j, now() - (j - {$thrown("'at' || ".$hash, 900)} / 1000.0) * interval '330 days' / a.per as at, {$thrown($hash, 1000)} as h, s.state as standing
     from bench_who s cross join lateral (select greatest({$each} * (60 + {$thrown("'per' || s.id", 81)}) / 100, 4) as per) a cross join lateral generate_series(case when s.state = 'retired' then a.per / 3 + 1 else 1 end, a.per) j where s.state not in ('draft', 'in_review')
 ), staged as (
     select w.*, case when standing = 'retired' then 'completed'
@@ -387,14 +387,14 @@ $put('workforce_deliverables', [
 ], 'bench_work w join bench_shapes x on x.v = w.h % 8 where w.made order by w.n');
 DB::statement("update workforce_projects p set state = case when b.over and b.result is not null then 'completed' else 'running' end, whole_id = b.whole, result_id = case when b.over then b.result end, state_at = b.at + interval '3 days',
     verdict = case when b.over and b.result is not null then 'accepted' end, decided_by = case when b.over then b.manager end, decided_at = case when b.over then b.at + interval '3 days' end from bench_projects b where b.id = p.id");
-$steps = "(select jsonb_agg(jsonb_build_object('key', 'step' || s.part, 'risk', 'routine', 'role', s.role, 'after', '[]'::jsonb, 'input', '{}'::jsonb, 'title', jsonb_build_object('en', 'Part ' || s.part, 'ar', 'الجزء ' || s.part), 'method', 'sales_review', 'instead', '[]'::jsonb, 'deployment', s.d, 'mayBeMissing', false) order by s.part) from bench_work s where s.o = p.o and s.project = p.project and s.part between 1 and 4)";
+$steps = "(select jsonb_agg(jsonb_build_object('key', 'step' || s.part, 'risk', 'routine', 'role', s.role, 'after', '[]'::jsonb, 'input', '{}'::jsonb, 'title', jsonb_build_object('en', 'Part ' || s.part, 'ar', 'الجزء ' || s.part), 'skill', null, 'method', 'sales_review', 'instead', '[]'::jsonb, 'deployment', s.d, 'mayBeMissing', false) order by s.part) from bench_work s where s.o = p.o and s.project = p.project and s.part between 1 and 4)";
 $put('workforce_plans', [
     'id' => 'p.id', 'office_id' => 'p.o', 'project_id' => 'p.id', 'number' => '1', 'state' => "'accepted'", 'made_by' => "'playbook'", 'content' => "jsonb_build_object('cost', jsonb_build_object('state', 'nothing'), 'chief', p.chief, 'steps', {$steps})", 'digest' => "encode(sha256(('plan' || p.id)::bytea), 'hex')", 'accepted_as' => "'person'",
     'accepted_by' => 'p.manager', 'accepted_at' => 'p.at',
 ], 'bench_projects p');
 DB::statement('update workforce_projects set plan_id = id');
 $put('workforce_plan_steps', ['office_id' => 'p.o', 'project_id' => 'p.id', 'plan_id' => 'p.id', 'key' => "'step' || w.part", 'digest' => "encode(sha256(('step' || w.n)::bytea), 'hex')", 'order_id' => 'w.n', 'created_at' => 'p.at', 'updated_at' => 'p.at'], 'bench_projects p join bench_work w on w.o = p.o and w.project = p.project and w.part between 1 and 4');
-$put('workforce_order_needs', ['office_id' => 'w.o', 'order_id' => 'w.n', 'needs_order_id' => 'b.n', 'kind' => "'finished'", 'created_at' => 'w.at', 'updated_at' => 'w.at'], "bench_work w join bench_projects p on p.o = w.o and p.project = w.project join bench_work b on b.o = w.o and b.project = w.project and b.part = w.part - 1 where w.part between 2 and 4");
+$put('workforce_order_needs', ['office_id' => 'w.o', 'order_id' => 'w.n', 'needs_order_id' => 'b.n', 'kind' => "'finished'", 'created_at' => 'w.at', 'updated_at' => 'w.at'], 'bench_work w join bench_projects p on p.o = w.o and p.project = w.project join bench_work b on b.o = w.o and b.project = w.project and b.part = w.part - 1 where w.part between 2 and 4');
 
 // ── Whether it was good enough, and what it took ─────────────────────────────────────────────
 
@@ -475,7 +475,7 @@ $table('bench_words', ['v' => 'int', 'about' => 'text', 'text' => 'text', 'langu
 $layer = "case when k % 10 < 2 then 'company' when k % 10 < 4 then 'work' else 'employee' end";
 $state = "case when k % 13 = 5 then 'proposed' when k % 13 = 6 then 'expired' else 'approved' end";
 $put('workforce_knowledge', [
-    'office_id' => 's.office', 'layer' => $layer, 'visibility' => "'office'", 'department_id' => "case when k % 10 between 2 and 3 then s.department end", 'deployment_id' => 'case when k % 10 >= 4 then s.id end', 'kind' => $oneOf('k', ['instruction', 'observation', 'correction']), 'about' => 'x.about', 'text' => 'x.text', 'language' => 'x.language', 'known_as' => "'[]'",
+    'office_id' => 's.office', 'layer' => $layer, 'visibility' => "'office'", 'department_id' => 'case when k % 10 between 2 and 3 then s.department end', 'deployment_id' => 'case when k % 10 >= 4 then s.id end', 'kind' => $oneOf('k', ['instruction', 'observation', 'correction']), 'about' => 'x.about', 'text' => 'x.text', 'language' => 'x.language', 'known_as' => "'[]'",
     'source_kind' => "'person'", 'source_id' => 's.manager', 'authority' => "'person'", 'observed_on' => 'a.at::date', 'valid_until' => "case when k % 13 = 6 then (now() - interval '9 days')::date end", 'state' => $state, 'needs' => "'[]'", 'flags' => "'[]'", 'said_by_user_id' => 's.manager', 'decided_by' => "case when k % 13 <> 5 then {$owner->id} end", 'decided_by_rule' => 'false', 'decided_at' => 'case when k % 13 <> 5 then a.at end',
     'folded' => 'x.folded', 'digest' => "encode(sha256((s.id || ':' || k)::bytea), 'hex')",
 ], "bench_who s cross join generate_series(1, 40) k cross join lateral (select now() - k * interval '8 days' as at) a join bench_words x on x.v = (s.id * 7 + k) % ".count($words));
@@ -584,7 +584,7 @@ $tells = [
 ];
 $told('the events');
 $columns = 'office, at, type, actor_kind, actor_id, deployment, orders, run, department, facts';
-DB::statement("create temp table bench_told ({$columns}) as ".implode(' union all ', array_map(static fn (array $one): string => "select w.o, {$one[1]}, {$one[0]}, '{$one[2]}', ".($one[2] === 'person' ? 'w.manager' : 'w.d').", w.d, w.n, ".($one[5] ? 'w.n' : 'null::bigint').", null::bigint, {$one[3]} from bench_work w where {$one[4]}", $tells)));
+DB::statement("create temp table bench_told ({$columns}) as ".implode(' union all ', array_map(static fn (array $one): string => "select w.o, {$one[1]}, {$one[0]}, '{$one[2]}', ".($one[2] === 'person' ? 'w.manager' : 'w.d').', w.d, w.n, '.($one[5] ? 'w.n' : 'null::bigint').", null::bigint, {$one[3]} from bench_work w where {$one[4]}", $tells)));
 DB::statement("insert into bench_told select s.office, s.since + g.at, g.type, 'person', s.manager, s.id, null, null, s.department, g.facts from bench_who s cross join lateral (values
     ('version.stage', jsonb_build_object('from', 'draft', 'to', 'testing', 'number', 3), interval '-2 hours'), ('version.stage', jsonb_build_object('from', 'testing', 'to', 'approved', 'number', 3), interval '-1 hour'),
     ('deployment.stage', jsonb_build_object('from', 'approved', 'to', 'active', 'version', 3), interval '0'), ('deployment.placed', jsonb_build_object('leads', false, 'days_changed', false, 'manager_changed', true), interval '90 days')) g(type, facts, at) where s.state <> 'draft'");

@@ -14,6 +14,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Access\Roles;
 use App\Domain\Access\StandingGrant;
 use App\Domain\Access\TwoFactor;
+use App\Domain\Support\ReadOnce;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -171,7 +172,7 @@ class User extends Authenticatable
             }
 
             $fromRole = $this->role
-                ? $this->role->permissions()->pluck('key')->all()
+                ? ReadOnce::of('what the role opens '.$this->role->id, fn (): array => $this->role->permissions()->pluck('key')->all())
                 : [];
 
             $keys = array_flip($fromRole);

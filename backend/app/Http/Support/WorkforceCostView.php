@@ -205,7 +205,12 @@ final readonly class WorkforceCostView
     /** @return array<string, mixed> what a budget can be set for, and what it can pay */
     public function choices(WorkforceOffice $office): array
     {
-        $listed = fn (string $what, array $keys): array => array_map(fn (int|string $key): array => ['id' => $key, 'name' => ($its = $this->named->all($what, [$key])[$key] ?? null)['en'] ?? null, 'name_ar' => $its['ar'] ?? null], $keys);
+        $listed = function (string $what, array $keys): array {
+            // All of them are looked up in one go.
+            $names = $this->named->all($what, $keys);
+
+            return array_map(static fn (int|string $key): array => ['id' => $key, 'name' => $names[$key]['en'] ?? null, 'name_ar' => $names[$key]['ar'] ?? null], $keys);
+        };
         $priced = AiModel::query()->where('is_enabled', true)->get()->filter(static fn (AiModel $one): bool => $one->costKnown())->pluck('ai_provider_id')->unique();
         $providers = AiProvider::query()->where('kind', '<>', AiProvider::KIND_MOCK)->orderBy('id')->get()->map(static fn (AiProvider $one): array => [
             'key' => $one->key, 'name' => $one->name, 'name_ar' => $one->name_ar, 'is_on' => (bool) $one->is_enabled && $one->approved_at !== null, 'has_a_price' => $priced->contains($one->id)])->all();

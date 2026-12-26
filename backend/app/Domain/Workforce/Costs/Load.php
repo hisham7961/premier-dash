@@ -62,7 +62,7 @@ final readonly class Load
     private function employees(WorkforceOffice $office): array
     {
         $at = WorkforceDeployment::query()->where('office_id', $office->id)->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->orderBy('id')->get();
-        $counts = WorkforceOrder::query()->where('office_id', $office->id)->whereIn('deployment_id', $at->modelKeys())->toBase()
+        $counts = WorkforceOrder::query()->where('office_id', $office->id)->whereIn('deployment_id', $at->modelKeys())->whereIn('stage', ['running', 'stopping', 'queued', 'waiting', 'retry_scheduled'])->toBase()
             ->selectRaw("deployment_id, count(*) filter (where stage in ('running', 'stopping')) as running, count(*) filter (where stage in ('queued', 'waiting', 'retry_scheduled')) as waiting")->groupBy('deployment_id')->get()->keyBy('deployment_id');
         $skills = WorkforceDeploymentVersion::query()->where('office_id', $office->id)->whereKey($at->pluck('version_id')->filter()->all())->get()
             ->mapWithKeys(static fn (WorkforceDeploymentVersion $one): array => [(int) $one->deployment_id => array_values(array_filter(array_column($one->terms['skills'] ?? [], 'key'), is_string(...)))]);

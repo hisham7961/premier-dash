@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Governance;
 
+use App\Domain\Support\ReadOnce;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceProject;
@@ -41,7 +42,7 @@ final class WorkChain
     /** @return list<int> a department and those it belongs to */
     public static function departments(?int $department, int $office): array
     {
-        $above = $department === null ? [] : WorkforceDepartment::query()->whateverTheOffice()->where('office_id', $office)->pluck('parent_id', 'id')->all();
+        $above = $department === null ? [] : ReadOnce::of('departments over the departments of the office '.$office, static fn (): array => WorkforceDepartment::query()->whateverTheOffice()->where('office_id', $office)->pluck('parent_id', 'id')->all());
         $over = [];
 
         while ($department !== null && ! in_array($department, $over, true)) {

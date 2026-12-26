@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Governance;
 
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HoldsItsRecord;
+use App\Domain\Approvals\LooksAhead;
 use App\Domain\Approvals\NamesWhoPrepared;
 use App\Domain\Approvals\ToldOnlyToSome;
 use App\Domain\Workforce\Actor;
@@ -19,11 +20,16 @@ use App\Models\WorkforceOrder;
 use RuntimeException;
 
 /** A yes lets exactly this work go on, with this aim and in these hands. A no leaves it standing, with the reason. */
-final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, NamesWhoPrepared, ToldOnlyToSome
+final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, LooksAhead, NamesWhoPrepared, ToldOnlyToSome
 {
     public const REFUSED = 'its_approval_was_refused';
 
     public function __construct(private OrderBoard $board, private AtTheGate $gate, private InItsOffice $inside, private OfficeTrail $trail) {}
+
+    public function lookAhead(iterable $requests): void
+    {
+        WhatIsAsked::ahead($requests);
+    }
 
     public function entrusts(Approval $request, User $by): bool
     {
@@ -98,6 +104,8 @@ final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, Names
     /** Found whatever its reader holds: whether it is open to whoever answers is asked of that person. */
     private function order(Approval $request): ?WorkforceOrder
     {
-        return WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->where('office_id', $request->payload['office'] ?? 0)->find($request->subject_id);
+        $order = WhatIsAsked::order((int) $request->subject_id);
+
+        return $order !== null && (int) $order->office_id === (int) ($request->payload['office'] ?? 0) ? $order : null;
     }
 }

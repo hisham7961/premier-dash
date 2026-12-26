@@ -49,6 +49,8 @@ final class Organisation
         $people = WorkforcePerson::query()->with(['department', ...self::whoIs('user'), ...self::whoIs('manager')])->orderBy('id')->get()->filter(static fn (WorkforcePerson $one): bool => ! $one->hasLeftBy($day));
         $employees = WorkforceDeployment::query()->with(['employee', 'department', ...self::whoIs('managerPerson'), ...self::whoIs('reviewerPerson'), ...self::whoIs('responsible')])->where('state', '<>', WorkforceDeployment::RETIRED)->orderBy('id')->get();
 
+        OfficesInReach::ahead([...$people->pluck('user'), ...$employees->pluck('managerPerson'), ...$employees->pluck('reviewerPerson'), ...$employees->pluck('responsible')]);
+
         foreach ($people as $one) {
             $tree->person($one->user, $one);
         }

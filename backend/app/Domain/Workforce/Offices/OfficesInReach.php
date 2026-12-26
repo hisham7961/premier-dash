@@ -13,6 +13,7 @@ use App\Models\Scopes\NeedsScope;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as Rows;
 
 /**
  * Which offices are open to somebody: those of whose companies they hold every book, with the permission to view
@@ -34,14 +35,16 @@ final readonly class OfficesInReach
     public const OFF = WorkforceSwitch::OFF;
 
     /** What says of a person whether they reach an office: a list of people brings it along in one go. @var list<string> */
-    public const BY_PERSON = ['role.permissions', 'permissionOverrides', 'companyAccess'];
+    public const BY_PERSON = ['role', 'permissionOverrides'];
 
     /** Why it is closed to them, or null where it is open. Read anew at each asking. */
     public static function whyNot(User $reader, int $officeId): ?string
     {
-        $office = self::rows()->find($officeId);
+        return ReadOnce::during(static function () use ($reader, $officeId): ?string {
+            $office = WorkforceOffice::asItIs($officeId);
 
-        return $office === null ? self::NOT_THERE : self::whyNotThis($reader, $office);
+            return $office === null ? self::NOT_THERE : self::whyNotThis($reader, $office);
+        });
     }
 
     /** @return list<int> the offices that are open to them now */
@@ -80,7 +83,7 @@ final readonly class OfficesInReach
             return [];
         }
 
-        $offices = self::rows()->orderBy('id')->get();
+        $offices = ReadOnce::of('every office there is', static fn (): Rows => self::rows()->orderBy('id')->get());
         // One question for all of them: this is asked with every list of tasks, however many offices there are.
         $whole = CompanyAuthority::withAllTheirBooks($reader, $offices->flatMap(static fn (WorkforceOffice $office): array => $office->companyIds())->unique()->values()->all());
 
@@ -121,7 +124,7 @@ final readonly class OfficesInReach
     /** @return list<string> the permissions somebody holds for every company of an office, given as it is at hand or by its number */
     public static function heldAt(User $reader, int|WorkforceOffice $of): array
     {
-        $office = $of instanceof WorkforceOffice ? $of : self::rows()->find($of);
+        $office = $of instanceof WorkforceOffice ? $of : WorkforceOffice::asItIs($of);
         $held = array_map(static fn (int $company): array => NeedsScope::heldAt($reader, $company), $office?->companyIds() ?? []);
 
         return $held === [] ? [] : array_values(array_intersect(...$held));
@@ -130,12 +133,48 @@ final readonly class OfficesInReach
     /** Who was named by a number to do something in an office. One who does not reach it is as nobody. */
     public static function person(mixed $number, int $officeId): ?User
     {
-        $person = $number === null ? null : User::query()->where('is_active', true)->find($number);
+        return $number === null ? null : ReadOnce::of('person '.$number.' of the office '.$officeId, static function () use ($number, $officeId): ?User {
+            $person = self::accounts([(int) $number])[(int) $number];
 
-        return $person === null || ! in_array(self::whyNot($person, $officeId), [null, self::OFF], true) ? null : $person;
+            return $person === null || ! in_array(self::whyNot($person, $officeId), [null, self::OFF], true) ? null : $person;
+        });
+    }
+
+    /**
+     * Looks up for all of these people at once what is asked of each of them afterwards, here and at the rights they hold.
+     *
+     * @param  iterable<User|null>  $people
+     */
+    public static function ahead(iterable $people): void
+    {
+        $all = array_values(array_filter([...$people]));
+
+        if ($all !== [] && ReadOnce::isGoingOn()) {
+            (new Rows($all))->loadMissing(self::BY_PERSON);
+            CompanyAuthority::ahead($all);
+        }
     }
 
     /** The same for somebody and an office that are at hand. Whether the office is on today is another question. */
+    /**
+     * The same for people who are known by their number alone, before {@see person()} is asked for each of them.
+     *
+     * @param  iterable<int|string|null>  $numbers
+     */
+    public static function named(iterable $numbers): void
+    {
+        ReadOnce::isGoingOn() && self::ahead(self::accounts(array_values(array_map(intval(...), array_filter([...$numbers])))));
+    }
+
+    /**
+     * @param  list<int>  $numbers
+     * @return array<int, User|null> those whose account is in use
+     */
+    private static function accounts(array $numbers): array
+    {
+        return ReadOnce::among('account in use ', $numbers, static fn (array $of): array => User::query()->where('is_active', true)->whereKey($of)->get()->keyBy('id')->all());
+    }
+
     public static function reaches(?User $person, WorkforceOffice $office): bool
     {
         return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person->loadMissing(self::BY_PERSON), $office), [null, self::OFF], true));

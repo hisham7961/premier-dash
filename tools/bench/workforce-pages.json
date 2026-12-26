@@ -1,0 +1,887 @@
+{
+ "workforce.studio.preview": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/versions/{version}/preview?companies[]=1"
+ ],
+ "workforce.studio.compare": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/deployments/{deployment}/history?companies[]=1",
+  "/api/v1/workforce/offices/{office}/deployments/{deployment}/versions?companies[]=1",
+  "/api/v1/workforce/offices/{office}/versions/{version}/compare?companies[]=1"
+ ],
+ "workforce.studio.template": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/employees?per_page=100&companies[]=1",
+  "/api/v1/workforce/offices/{office}/people/candidates?companies[]=1",
+  "/api/v1/workforce/offices/{office}/skills?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/templates/{template}?companies[]=1"
+ ],
+ "workforce.studio.version": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/versions/{version}/builder?companies[]=1",
+  "/api/v1/workforce/offices/{office}/versions/{version}/preview?companies[]=1"
+ ],
+ "workforce.academyEmployee": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/employees/{deployment}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/trials?deployment_id=3&per_page=10&page=1&companies[]=1"
+ ],
+ "workforce.trial": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/trials/{trial}?companies[]=1"
+ ],
+ "workforce.material": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/materials/{material}?companies[]=1"
+ ],
+ "workforce.quality.item": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/reviews/{review}?companies[]=1"
+ ],
+ "workforce.studio.new": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/roles?companies[]=1"
+ ],
+ "workforce.studio.templates": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/templates?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio?companies[]=1"
+ ],
+ "workforce.skillReviews": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/center/skills/reviews?companies[]=1"
+ ],
+ "workforce.materials": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/materials?companies[]=1"
+ ],
+ "workforce.exercises": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/curricula?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/exercises?companies[]=1"
+ ],
+ "workforce.feedback": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/feedback?companies[]=1"
+ ],
+ "workforce.rooms.arrange": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/departments?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout/draft?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout?companies[]=1",
+  "/api/v1/workforce/offices/{office}/room-sets?companies[]=1"
+ ],
+ "workforce.rooms.versions": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout/versions?companies[]=1"
+ ],
+ "workforce.costs.budgets": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/budgets?companies[]=1"
+ ],
+ "workforce.costs.lines": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/entries?companies[]=1"
+ ],
+ "workforce.costs.load": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/load?companies[]=1"
+ ],
+ "workforce.quality.reviews": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/reviews?companies[]=1"
+ ],
+ "workforce.quality.rules": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/rules?companies[]=1"
+ ],
+ "workforce.performance.advice": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/advice/sharing?companies[]=1",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/advice/carried-out?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/advice?companies[]=1"
+ ],
+ "workforce.employee.look": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/deployments/{deployment}?companies[]=1"
+ ],
+ "workforce.employee": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/deployments/{deployment}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders?who=d3&stage=open&per_page=6&companies[]=1",
+  "/api/v1/workforce/offices/{office}/results?who=d3&per_page=5&companies[]=1"
+ ],
+ "workforce.person": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/colleagues/{user}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders?who=u1&stage=open&per_page=6&companies[]=1"
+ ],
+ "workforce.skill": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/center/skills/{skill}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/skills/{skill}?companies[]=1"
+ ],
+ "workforce.work.item": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/of/{what}/{number}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/messages?box=all&order=7&per_page=5&companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders/{order}/quality?companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders/{order}/runs/{run}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders/{order}/runs?companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders/{order}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/results?order=7&per_page=50&companies[]=1"
+ ],
+ "workforce.results.item": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/feedback?order=6&per_page=50&companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders/{order}/quality?companies[]=1",
+  "/api/v1/workforce/offices/{office}/results/{result}?companies[]=1"
+ ],
+ "workforce.tower.count": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/tower/{count}?companies[]=1"
+ ],
+ "workforce.schedules.item": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/schedules/{schedule}?companies[]=1"
+ ],
+ "workforce.meetings.one": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/meetings/{meeting}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/messages?box=all&meeting=1&per_page=5&companies[]=1"
+ ],
+ "workforce.messages.one": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/messages/{message}?companies[]=1"
+ ],
+ "workforce.lesson": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/lessons/{lesson}?companies[]=1"
+ ],
+ "workforce.memoryItem": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/knowledge/{knowledge}?companies[]=1"
+ ],
+ "workforce.projects.item": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/of/{what}/{number}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/messages?box=all&project=1&per_page=5&companies[]=1",
+  "/api/v1/workforce/offices/{office}/projects/{project}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/results/{result}?companies[]=1"
+ ],
+ "workforce.approvals.one": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/approvals/{approval}?companies[]=1"
+ ],
+ "workforce.performance.item": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/performance/{deployment}?companies[]=1"
+ ],
+ "workforce.settings": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.office": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.organisation": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.employees": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/employees?companies[]=1"
+ ],
+ "workforce.people": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/people?companies[]=1"
+ ],
+ "workforce.mine": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/mine/orders?most=20&companies[]=1"
+ ],
+ "workforce.studio": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/approvers?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/proposals?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio?companies[]=1"
+ ],
+ "workforce.skills": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/skills?companies[]=1"
+ ],
+ "workforce.work": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/tasks/board?companies[]=1"
+ ],
+ "workforce.results": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/results?companies[]=1"
+ ],
+ "workforce.tower": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/tower?companies[]=1"
+ ],
+ "workforce.day": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/day?companies[]=1"
+ ],
+ "workforce.schedules": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/schedules/fits?companies[]=1",
+  "/api/v1/workforce/offices/{office}/schedules?companies[]=1"
+ ],
+ "workforce.health": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/health?companies[]=1"
+ ],
+ "workforce.meetings": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/meetings/now?companies[]=1",
+  "/api/v1/workforce/offices/{office}/meetings?state=coming&companies[]=1"
+ ],
+ "workforce.assistant": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/assistant?companies[]=1"
+ ],
+ "workforce.messages": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/messages?box=inbox&companies[]=1"
+ ],
+ "workforce.academy": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy?companies[]=1"
+ ],
+ "workforce.lessons": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/lessons?companies[]=1"
+ ],
+ "workforce.memory": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/knowledge?companies[]=1"
+ ],
+ "workforce.preferences": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/mine/preferences?companies[]=1"
+ ],
+ "workforce.publicKnowledge": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/center/public-knowledge?companies[]=1"
+ ],
+ "workforce.ask": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/playbooks?companies[]=1"
+ ],
+ "workforce.projects": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/projects?state=open&companies[]=1"
+ ],
+ "workforce.rooms": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout?companies[]=1",
+  "/api/v1/workforce/offices/{office}/room-sets?companies[]=1"
+ ],
+ "workforce.look": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/mine/look?companies[]=1"
+ ],
+ "workforce.costs": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/by/{what}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs?companies[]=1"
+ ],
+ "workforce.approvals": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/approvals?companies[]=1",
+  "/api/v1/workforce/offices/{office}/approvals?for=me&per_page=100&companies[]=1"
+ ],
+ "workforce.governance": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/governance?companies[]=1"
+ ],
+ "workforce.emergency": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/emergency?companies[]=1",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/emergency/targets?companies[]=1",
+  "/api/v1/workforce/offices/{office}/emergency?companies[]=1"
+ ],
+ "workforce.trail": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/trail?companies[]=1"
+ ],
+ "workforce.quality": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality?companies[]=1"
+ ],
+ "workforce.performance": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/performance?companies[]=1"
+ ],
+ "workforce.models": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/models?companies[]=1"
+ ],
+ "workforce": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/events?after=1242&known=927d0a016ecb91de1a37bef057d085e9&companies[]=1",
+  "/api/v1/workforce/offices/{office}/now?companies[]=1"
+ ],
+ "workforce.studio.preview (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/versions/{version}/preview?companies[]=1"
+ ],
+ "workforce.studio.compare (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/deployments/{deployment}/history?companies[]=1",
+  "/api/v1/workforce/offices/{office}/deployments/{deployment}/versions?companies[]=1",
+  "/api/v1/workforce/offices/{office}/versions/{version}/compare?companies[]=1"
+ ],
+ "workforce.studio.template (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.studio.version (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/versions/{version}/builder?companies[]=1",
+  "/api/v1/workforce/offices/{office}/versions/{version}/preview?companies[]=1"
+ ],
+ "workforce.academyEmployee (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/employees/{deployment}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/trials?deployment_id=28&per_page=10&page=1&companies[]=1"
+ ],
+ "workforce.trial (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.material (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.quality.item (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/reviews/{review}?companies[]=1"
+ ],
+ "workforce.studio.new (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/roles?companies[]=1"
+ ],
+ "workforce.studio.templates (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio/templates?companies[]=1",
+  "/api/v1/workforce/offices/{office}/studio?companies[]=1"
+ ],
+ "workforce.skillReviews (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/center/skills/reviews?companies[]=1"
+ ],
+ "workforce.materials (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/materials?companies[]=1"
+ ],
+ "workforce.exercises (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/curricula?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/exercises?companies[]=1"
+ ],
+ "workforce.feedback (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/feedback?companies[]=1"
+ ],
+ "workforce.rooms.arrange (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/departments?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout?companies[]=1",
+  "/api/v1/workforce/offices/{office}/room-sets?companies[]=1"
+ ],
+ "workforce.rooms.versions (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout/versions?companies[]=1"
+ ],
+ "workforce.costs.budgets (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/budgets?companies[]=1"
+ ],
+ "workforce.costs.lines (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/entries?companies[]=1"
+ ],
+ "workforce.costs.load (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/load?companies[]=1"
+ ],
+ "workforce.quality.reviews (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/reviews?companies[]=1"
+ ],
+ "workforce.quality.rules (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/rules?companies[]=1"
+ ],
+ "workforce.performance.advice (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/advice/sharing?companies[]=1",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/advice/carried-out?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/advice?companies[]=1"
+ ],
+ "workforce.employee.look (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/deployments/{deployment}?companies[]=1"
+ ],
+ "workforce.employee (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/deployments/{deployment}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders?who=d28&stage=open&per_page=6&companies[]=1",
+  "/api/v1/workforce/offices/{office}/results?who=d28&per_page=5&companies[]=1"
+ ],
+ "workforce.person (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/colleagues/{user}?companies[]=1"
+ ],
+ "workforce.skill (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/center/skills/{skill}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/skills/{skill}?companies[]=1"
+ ],
+ "workforce.work.item (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.results.item (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/feedback?order=43&per_page=50&companies[]=1",
+  "/api/v1/workforce/offices/{office}/orders/{order}/quality?companies[]=1",
+  "/api/v1/workforce/offices/{office}/results/{result}?companies[]=1"
+ ],
+ "workforce.tower.count (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/tower/{count}?companies[]=1"
+ ],
+ "workforce.schedules.item (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/schedules/{schedule}?companies[]=1"
+ ],
+ "workforce.meetings.one (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.messages.one (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.lesson (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.memoryItem (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.projects.item (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.approvals.one (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/approvals/{approval}?companies[]=1"
+ ],
+ "workforce.performance.item (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/performance/{deployment}?companies[]=1"
+ ],
+ "workforce.settings (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1"
+ ],
+ "workforce.office (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/now?companies[]=1"
+ ],
+ "workforce.organisation (group)": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.employees (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/employees?companies[]=1"
+ ],
+ "workforce.people (group)": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.mine (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.studio (group)": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.skills (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/skills?companies[]=1"
+ ],
+ "workforce.work (group)": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.results (group)": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.tower (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me"
+ ],
+ "workforce.day (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/day?companies[]=1"
+ ],
+ "workforce.schedules (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/schedules/fits?companies[]=1",
+  "/api/v1/workforce/offices/{office}/schedules?companies[]=1"
+ ],
+ "workforce.health (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/health?companies[]=1"
+ ],
+ "workforce.meetings (group)": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.assistant (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/assistant?companies[]=1"
+ ],
+ "workforce.messages (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/messages?box=inbox&companies[]=1"
+ ],
+ "workforce.academy (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy?companies[]=1"
+ ],
+ "workforce.lessons (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/choices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/academy/lessons?companies[]=1"
+ ],
+ "workforce.memory (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/knowledge?companies[]=1"
+ ],
+ "workforce.preferences (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/mine/preferences?companies[]=1"
+ ],
+ "workforce.publicKnowledge (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/center/public-knowledge?companies[]=1"
+ ],
+ "workforce.ask (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/playbooks?companies[]=1"
+ ],
+ "workforce.projects (group)": [
+  "/api/v1/auth/me"
+ ],
+ "workforce.rooms (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/layout?companies[]=1",
+  "/api/v1/workforce/offices/{office}/room-sets?companies[]=1"
+ ],
+ "workforce.look (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/mine/look?companies[]=1"
+ ],
+ "workforce.costs (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs/by/{what}?companies[]=1",
+  "/api/v1/workforce/offices/{office}/costs?companies[]=1"
+ ],
+ "workforce.approvals (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/approvals?companies[]=1",
+  "/api/v1/workforce/offices/{office}/approvals?for=me&per_page=100&companies[]=1"
+ ],
+ "workforce.governance (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/governance?companies[]=1"
+ ],
+ "workforce.emergency (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/emergency?companies[]=1",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/emergency/targets?companies[]=1",
+  "/api/v1/workforce/offices/{office}/emergency?companies[]=1"
+ ],
+ "workforce.trail (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/trail?companies[]=1"
+ ],
+ "workforce.quality (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality?companies[]=1"
+ ],
+ "workforce.performance (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/performance?companies[]=1"
+ ],
+ "workforce.models (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/quality/models?companies[]=1"
+ ],
+ "workforce (group)": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/workforce/center/offices?companies[]=1",
+  "/api/v1/workforce/offices/{office}/now?companies[]=1"
+ ]
+}

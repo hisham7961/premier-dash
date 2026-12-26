@@ -64,6 +64,7 @@ final readonly class ApprovalCenter
     {
         return $this->of($office, $reader)->pending()->when($ofTheWorkforceAlone, static fn (Builder $all): Builder => $all->whereIn('operation', O::OF_THE_WORKFORCE))
             ->with(['requester', 'decider'])->orderBy('requested_at')->orderBy('id')->limit(self::LOOKED_AT)->get()
+            ->tap(WhatIsAsked::ahead(...))
             ->filter(fn (Approval $one): bool => $this->mayAnswer($reader, $one))->values()->all();
     }
 

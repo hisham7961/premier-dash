@@ -8,6 +8,7 @@ use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\Scopes\LegalEntityScope;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -226,8 +227,17 @@ final class LegalEntityContext
             return $this->grantedIds = [];
         }
 
-        if ($this->user->is_owner) {
-            return $this->grantedIds = LegalEntity::query()
+        $user = $this->user;
+
+        // Whoever was asked for by name and whoever this context stands for are given the same, by the same question.
+        return $this->grantedIds = ReadOnce::of('entities given to '.$user->id, fn (): array => $this->givenTo($user));
+    }
+
+    /** @return list<int> */
+    private function givenTo(User $user): array
+    {
+        if ($user->is_owner) {
+            return LegalEntity::query()
                 ->withoutLegalEntityScope()
                 ->orderBy('id')
                 ->pluck('id')
@@ -236,25 +246,20 @@ final class LegalEntityContext
         }
 
         // Somebody from outside is let in by an engagement and by nothing else.
-        if ($this->user->isFromOutside()) {
-            return $this->grantedIds = $this->letIntoByName($this->user);
+        if ($user->isFromOutside()) {
+            return $this->letIntoByName($user);
         }
 
-        $throughCompanies = DB::table('legal_entity_companies as l')
-            ->join('user_company_access as a', 'a.company_id', '=', 'l.company_id')
-            ->where('a.user_id', $this->user->id)
-            ->where('l.link_state', 'verified')
-            ->distinct()
-            ->pluck('l.legal_entity_id');
+        $throughCompanies = self::throughCompanies([(int) $user->id])[(int) $user->id] ?? [];
 
-        $ids = $throughCompanies->concat($this->letIntoByName($this->user))
+        $ids = collect($throughCompanies)->concat($this->letIntoByName($user))
             ->map(intval(...))
             ->unique()
             ->sort()
             ->values()
             ->all();
 
-        return $this->grantedIds = $ids;
+        return $ids;
     }
 
     public function isGranted(int $entityId): bool
@@ -306,13 +311,48 @@ final class LegalEntityContext
             return app(EngagementInForce::class)->entityIds($user);
         }
 
-        return StandingGrant::only(DB::table(StandingGrant::TABLE))
-            ->where('user_id', $user->id)
+        return self::byName([(int) $user->id])[(int) $user->id] ?? [];
+    }
+
+    /**
+     * Asks of all of these people at once which entities each of them was given. {@see CompanyAuthority::ahead()}
+     *
+     * @param  list<int>  $people  nobody from outside, and no owner
+     */
+    public static function ahead(array $people): void
+    {
+        if (ReadOnce::isGoingOn()) {
+            self::throughCompanies($people);
+            self::byName($people);
+        }
+    }
+
+    /**
+     * @param  list<int>  $people
+     * @return array<int, list<int>|null>
+     */
+    private static function throughCompanies(array $people): array
+    {
+        return ReadOnce::among('entities through the companies of ', $people, static fn (array $of): array => DB::table('legal_entity_companies as l')
+            ->join('user_company_access as a', 'a.company_id', '=', 'l.company_id')
+            ->whereIn('a.user_id', $of)
+            ->where('l.link_state', 'verified')
             ->distinct()
-            ->pluck('legal_entity_id')
-            ->map(intval(...))
-            ->values()
-            ->all();
+            ->get(['a.user_id', 'l.legal_entity_id'])
+            ->groupBy('user_id')->map(static fn (Collection $its): array => $its->pluck('legal_entity_id')->map(intval(...))->all())->all());
+    }
+
+    /**
+     * @param  list<int>  $people
+     * @return array<int, list<int>|null>
+     */
+    private static function byName(array $people): array
+    {
+        return ReadOnce::among('entities given by name to ', $people, static fn (array $of): array => StandingGrant::only(DB::table(StandingGrant::TABLE))
+            ->whereIn('user_id', $of)
+            ->distinct()
+            ->get(['user_id', 'legal_entity_id'])
+            ->groupBy('user_id')->map(static fn (Collection $its): array => $its->pluck('legal_entity_id')->map(intval(...))->values()->all())->all());
     }
 
     /**
@@ -327,12 +367,10 @@ final class LegalEntityContext
     public static function grantedTo(User $user): array
     {
         // A page that names everybody who may do something asks this of each of them again and again.
-        return ReadOnce::of('entities given to '.$user->id, static function () use ($user): array {
-            $context = new self(new CompanyContext);
-            $context->user = $user;
+        $context = new self(new CompanyContext);
+        $context->user = $user;
 
-            return $context->grantedIds();
-        });
+        return $context->grantedIds();
     }
 
     /**
