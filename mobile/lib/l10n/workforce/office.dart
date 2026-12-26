@@ -16,7 +16,7 @@ const Map<String, String> officeEn = {
       'The house of this office is being built. It stands here within a few minutes.',
   'workforce.office.nobodyYet':
       'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.',
-  'workforce.office.toStudio': 'Create an AI employee',
+  'workforce.office.toStudio': 'Take in an AI employee',
   'workforce.office.may.arrange': 'Arrange the rooms',
   'workforce.office.may.meet': 'Meetings',
   'workforce.office.standings.working': 'Working',
@@ -161,7 +161,7 @@ const Map<String, String> officeAr = {
   'workforce.office.beingBuilt': 'يجري بناء مقر هذا المكتب، وسيظهر هنا خلال دقائق.',
   'workforce.office.nobodyYet':
       'لا أحد يعمل في هذا المكتب بعد. أول موظف ذكاء اصطناعي يحصل على مكتبه، ومعه يُبنى المقر.',
-  'workforce.office.toStudio': 'إنشاء موظف ذكاء اصطناعي',
+  'workforce.office.toStudio': 'تعيين موظف ذكاء اصطناعي',
   'workforce.office.may.arrange': 'ترتيب الغرف',
   'workforce.office.may.meet': 'الاجتماعات',
   'workforce.office.standings.working': 'يعملون',

@@ -2,6 +2,8 @@
 /// something took. Nothing is added up here, and what has no amount is said to be not known.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money.dart';
@@ -55,6 +57,14 @@ int digitsFor(Iterable<Object?> amounts) {
       : least >= 0.0001
       ? 4
       : 6;
+}
+
+/// The same beside a limit, which is told as it was set: 0.055 is no 0.06.
+int digitsOfLimit(Object? limit, Iterable<Object?> others) {
+  final set = '${limit ?? ''}'.split('.');
+  final its = set.length < 2 ? 0 : set[1].replaceFirst(RegExp(r'0+$'), '').length;
+
+  return math.min(6, math.max(digitsFor([limit, ...others]), its));
 }
 
 /// An amount as it was given, with its currency, for the middle of a sentence.

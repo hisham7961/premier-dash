@@ -1,6 +1,6 @@
 <script setup>
 /* A card of the page of the office: what it is about, the way back from it, and its content. Escape leads back as well. */
-import { nextTick, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import UiIcon from '../../UiIcon.vue';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -12,12 +12,21 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 const { t } = useI18n();
 const heading = ref(null);
+const card = ref(null);
+/** Where whoever opened it was: they are given back to it, and not to the beginning of the page. */
+const cameFrom = props.closes ? document.activeElement : null;
 
 onMounted(() => { if (props.closes) nextTick(() => heading.value?.focus?.({ preventScroll: true })); });
+onBeforeUnmount(() => {
+    if (!card.value?.contains?.(document.activeElement)) return;
+    const { parentElement: side } = card.value;
+    // Where the list one came from stood in this very place, it is there again with other rows: its heading is as near as one gets.
+    nextTick(() => (cameFrom?.isConnected ? cameFrom : [...side?.querySelectorAll?.('h2') ?? []].at(-1))?.focus?.({ preventScroll: true }));
+});
 </script>
 
 <template>
-  <section class="card" :class="{ 'card--closes': closes }" :aria-label="title" @keydown.esc="(event) => { if (closes) { event.stopPropagation(); emit('close'); } }">
+  <section ref="card" class="card" :class="{ 'card--closes': closes }" :aria-label="title" @keydown.esc="(event) => { if (closes) { event.stopPropagation(); emit('close'); } }">
     <header class="card__head">
       <h2 ref="heading" tabindex="-1"><bdi>{{ title }}</bdi></h2>
       <slot name="beside" />

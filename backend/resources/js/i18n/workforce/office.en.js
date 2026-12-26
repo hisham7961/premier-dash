@@ -54,6 +54,7 @@ export default {
         cost: 'Cost of this month', spent: { actual: 'spent', estimated: 'estimated', none: 'Nothing was spent this month.', unknown: { one: 'The cost of {n} call is not known.', other: 'The cost of {n} calls is not known.' }, notAll: 'Part of the cost is not known.' },
     },
     list: {
+        name: 'Everybody in this office',
         who: 'Who', state: 'State', doing: 'Works on', place: 'Where', since: 'Since', search: 'Find by name, work or room', notFound: 'Nobody here fits what you searched for.', nobody: 'Nobody stands like this now.',
         nothing: 'Nothing in hand', closed: 'Not open to you', noPlace: 'Not in the house', notKnown: 'Not known',
     },

@@ -134,6 +134,39 @@ test('nothing yet, a house that is being built, a refusal and a failure are each
     }
 });
 
+test('in the management view the keyboard goes into what is opened, and back to the row it came from', async () => {
+    const page = await open('/workforce/office?office=21&view=management');
+    assert.equal(page.all('table')[0].props['aria-label'], 'Everybody in this office');
+    const row = page.all('button').find((piece) => /^Layla/.test(nameOf(piece)));
+    row.focus();
+    await page.fire(row, 'click');
+    const card = page.all('section').find((piece) => piece.contains(document.activeElement));
+    assert.match(clean(card?.text() ?? ''), /Now: ?Read the books/);
+    await page.fire(card.all('button').find((piece) => nameOf(piece) === 'Close'), 'click');
+    assert.match(nameOf(document.activeElement), /^Layla/);
+    page.close();
+});
+
+test('where a device cannot draw the model, or its files do not come, the plan stands there with everybody and says why', async () => {
+    const plain = await open();
+    assert.match(clean(plain.text()), /cannot draw the model, so here is the plan/);
+    assert.ok(buttons(plain).some((name) => /Layla/.test(name)));
+    plain.close();
+
+    // A device that says it can, and whose engine then does not come.
+    globalThis.WebGL2RenderingContext = class {};
+    try {
+        const page = await open(undefined, {}, { drawing: 'model' });
+        await press(page, /^Model$/);
+        await page.until(() => /so here is the plan/.test(clean(page.text())));
+        assert.match(clean(page.text()), /so here is the plan/);
+        assert.ok(buttons(page).some((name) => /Layla/.test(name)));
+        page.close();
+    } finally {
+        delete globalThis.WebGL2RenderingContext;
+    }
+});
+
 test('the houses of all offices are drawn without a model too, and are asked for once somebody looks at them', async () => {
     const page = await open();
     assert.equal(askedFor(page, '/workforce/mine/houses'), 0);
@@ -187,6 +220,29 @@ test('what happens in the office arrives by itself, and changes only whom it is 
     assert.ok(buttons(page).some((one) => one.startsWith('Omar, Working')) && buttons(page).some((one) => one.startsWith('Layla, Working')));
     assert.equal(askedFor(page, `${O}/now`), 1);
     page.close();
+});
+
+test('while the page is hidden nothing is asked about the office, and once it is seen again at once', async () => {
+    const heard = new Set();
+    const { addEventListener: adds, removeEventListener: takes } = document;
+    document.addEventListener = (name, act) => name === 'visibilitychange' && heard.add(act);
+    document.removeEventListener = (name, act) => heard.delete(act);
+    const page = await open(undefined, { [`${O}/now`]: soon() });
+    try {
+        document.visibilityState = 'hidden';
+        const before = askedFor(page, `${O}/events`);
+        await nextAnswer();
+        await nextAnswer();
+        assert.equal(askedFor(page, `${O}/events`), before);
+        document.visibilityState = 'visible';
+        for (const seen of heard) seen();
+        await page.settle();
+        assert.equal(askedFor(page, `${O}/events`), before + 1);
+    } finally {
+        delete document.visibilityState;
+        page.close();
+        Object.assign(document, { addEventListener: adds, removeEventListener: takes });
+    }
 });
 
 test('an answer about another office is not drawn, and a lost connection is said with the hour of what still stands', async () => {

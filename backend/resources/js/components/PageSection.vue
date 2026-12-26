@@ -5,7 +5,7 @@
  * `framed` draws the border a table needs on a wide screen. On a phone a table is a list of cards
  * with borders of their own, so the frame goes.
  */
-import { useId } from 'vue';
+import { provide, useId } from 'vue';
 
 defineProps({
     title: { type: String, required: true },
@@ -16,6 +16,7 @@ defineProps({
 });
 
 const heading = useId();
+provide('table.named', { 'aria-labelledby': heading });
 </script>
 
 <template>

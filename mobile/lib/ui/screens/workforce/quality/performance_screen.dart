@@ -123,6 +123,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
       children: [
         QuietLine(
           '${daysSaid(context, now['from'], now['until'])}. ${t('how')}'
+          '${fewerSaid(strings, [for (final one in staff) ...rowsOf(one['measures'])])}'
           '${leftOutSaid(strings, staff.fold<int>(0, (all, one) => all + (one['left_out'] as int? ?? 0)), 'measures.leftOut')}',
         ),
         for (final group in departments)
@@ -204,7 +205,7 @@ class _Staff extends StatelessWidget {
                     SaidMark(t('short'), Signal.warning, Icons.priority_high_rounded),
                   QuietLine(
                     together(strings, [
-                      measure['share'] == null ? t('tooFew') : countsSaid(context, measure),
+                      if (measure['share'] != null) countsSaid(context, measure),
                       if (measure['target'] case final target?)
                         t(measure['more_is_better'] == true ? 'goalUp' : 'goalDown', {
                           'goal': goalSaid(context, target),

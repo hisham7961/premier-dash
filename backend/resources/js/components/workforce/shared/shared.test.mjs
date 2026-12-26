@@ -90,6 +90,14 @@ test('work in a line says who has it, where it stands and that it is late', asyn
     for (const words of [/Cash plan for March/, /Needs an answer/, /Urgent/, /Overdue since Dec 20, 2026/, /Nura Salem/, /1 of 4 steps/]) assert.match(text, words);
 });
 
+test('a table is called by the heading it stands under', async () => {
+    const [region, table] = [(await import('../WorkforceRegion.vue')).default, (await import('../../DataTable.vue')).default];
+    const page = await shown(() => h(region, { title: 'Who waits' }, () => h(table, { columns: [{ key: 'name', label: 'Name' }], rows: [{ id: 1, name: 'Nura' }] })));
+    const by = page.all('table')[0].props['aria-labelledby'];
+    assert.equal(page.all('h2').find((one) => one.props.id === by)?.text().trim(), 'Who waits');
+    page.close();
+});
+
 test('the steps of work that has not begun and was not counted are not told', async () => {
     const order = { id: 4, title: 'Cash plan', who: nura, stage: 'in_review', steps_done: null, steps_known: null };
     assert.doesNotMatch(await told('OrderRow', { order }), /[Ss]teps/);

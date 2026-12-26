@@ -80,7 +80,8 @@ class OrderRow extends StatelessWidget {
       ],
       lines: [?sentenceOf(strings, order['why']), if (!isOwn) nameOrNobody(strings, order['who'])],
       children: [
-        if (!isOver && order['no_steps'] != true)
+        if (order['steps_known'] != null ||
+            (order['no_steps'] != true && const {'running', 'stopping'}.contains(order['stage'])))
           StepsDone(done: order['steps_done'] as int?, known: order['steps_known'] as int?),
         ...children,
       ],
