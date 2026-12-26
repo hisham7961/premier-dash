@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Academy;
 
 use App\Domain\Workforce\Skills\Figure;
+use App\Domain\Workforce\Skills\Reading;
 use App\Domain\Workforce\Skills\SkillResult;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -89,8 +90,9 @@ final readonly class Point
         $words = substr($at, strlen($table) + 1, -strlen($column) - 1);
         $rows = array_find($result->tables, static fn (array $one): bool => $one['key'] === $table)['rows'] ?? [];
         $row = ctype_digit($words) ? ($rows[(int) $words - 1] ?? null)
-            : array_find($rows, static fn (array $one): bool => array_any($one, static fn (mixed $cell): bool => is_string($cell) && str_contains($cell, $words)));
+            : array_find($rows, static fn (array $one): bool => array_any($one, static fn (mixed $cell): bool => array_any(is_array($cell) && Reading::isSaid($cell) ? $cell : [$cell], static fn (mixed $one): bool => is_string($one) && str_contains($one, $words))));
         $cell = $row[$column] ?? null;
+        $cell = is_array($cell) && Reading::isSaid($cell) ? $cell[app()->getLocale()] ?? $cell['en'] : $cell;
 
         return is_array($cell) ? (isset($cell['value']) ? (string) $cell['value'] : null) : ($cell === null ? null : (string) $cell);
     }

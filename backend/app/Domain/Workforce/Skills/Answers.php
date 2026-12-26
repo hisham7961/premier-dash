@@ -91,8 +91,22 @@ final class Answers
             $columns[$column['key']] = $column;
         }
 
-        foreach ($this->data['rows'] ?? [] as $row) {
-            $cells = array_map(static fn (mixed $text): ?string => $text === null ? null : (string) $text, $row['group'] ?? []);
+        foreach ($this->inTheOther['columns'] ?? [] as $column) {
+            // What a tool calls it in one language only, it was asked for in both.
+            if (isset($columns[$column['key']]['label'], $column['label']) && ! isset($columns[$column['key']]['label_ar'])) {
+                $both = $this->both((string) $columns[$column['key']]['label'], (string) $column['label']);
+                $columns[$column['key']] = ['label' => $both['en'], 'label_ar' => $both['ar']] + $columns[$column['key']];
+            }
+        }
+
+        foreach ($this->data['rows'] ?? [] as $at => $row) {
+            $other = $this->sameRow($row, $this->inTheOther['rows'][$at] ?? null);
+            $cells = [];
+
+            foreach ($row['group'] ?? [] as $key => $text) {
+                $again = $text === null ? null : (string) ($other[$key] ?? $text);
+                $cells[$key] = $text === null ? null : Reading::said(...$this->both((string) $text, $again));
+            }
 
             if (isset($row['period']) && ! isset($cells['period'])) {
                 $cells = ['period' => substr((string) $row['period'], 0, 10), ...$cells];
@@ -118,6 +132,28 @@ final class Answers
         if (($this->data['total_groups'] ?? 0) > count($rows)) {
             $this->reading->unknown('more_than_shown');
         }
+    }
+
+    /**
+     * The words of the same row in the other language. Two rows are the same where everything counted in them is, for a
+     * tool may order what it names by its name.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array<string, mixed>|null  $other
+     * @return array<string, mixed>
+     */
+    private function sameRow(array $row, ?array $other): array
+    {
+        $counted = static fn (array $one): array => array_map(static fn (mixed $shown): mixed => is_array($shown) ? [$shown['value'] ?? null, $shown['current']['value'] ?? null] : $shown, $one['metrics'] ?? []);
+
+        return $other === null || $counted($row) !== $counted($other) || ($row['period'] ?? null) !== ($other['period'] ?? null)
+            || array_keys($row['group'] ?? []) !== array_keys($other['group'] ?? []) || ($row['group']['path'] ?? null) !== ($other['group']['path'] ?? null) ? [] : $other['group'] ?? [];
+    }
+
+    /** @return array{en: string, ar: string} */
+    private function both(string $mine, string $other): array
+    {
+        return $this->reading->language === 'ar' ? ['en' => $other, 'ar' => $mine] : ['en' => $mine, 'ar' => $other];
     }
 
     /**
@@ -277,7 +313,7 @@ final class Answers
         }
 
         $this->list('classes', array_map(fn (array $one): array => [
-            'name' => (string) (array_values($one['labels'])[0] ?? ''), 'class' => $this->reading->language === 'ar' ? $one['class_label_ar'] : $one['class_label'],
+            'name' => (string) (array_values($one['labels'])[0] ?? ''), 'class' => Reading::said($one['class_label'], $one['class_label_ar']),
             'contribution' => Reading::cell($one['contribution']), 'share' => Reading::cell($one['share'], 'percent'), 'cumulative_share' => Reading::cell($one['cumulative_share'], 'percent'),
         ], $ranking['entries']));
         $this->figure('net_total', $ranking['net_total']);
@@ -393,9 +429,9 @@ final class Answers
         }
 
         foreach ($this->data['findings'] ?? [] as $one) {
-            $named = $this->reading->language === 'ar' ? $one['name_ar'] : $one['name'];
+            $named = Reading::said($one['name'], $one['name_ar']);
             $this->list('rules_of_'.strtolower((string) $one['place']), array_map(fn (array $rule): array => [
-                'place' => $named, 'about' => $this->inLanguage($rule, 'about'), 'rule' => $this->inLanguage($rule, 'title'), 'in_force_from' => $rule['effective_from'], 'version' => $rule['rule_version_label'],
+                'place' => $named, 'about' => Reading::said($rule['about'], $rule['about_ar'] ?? null), 'rule' => Reading::said($rule['title'], $rule['title_ar'] ?? null), 'in_force_from' => $rule['effective_from'], 'version' => $rule['rule_version_label'],
                 'rate' => Reading::cell($rule['rate'] ?? null, $rule['unit'] ?? null),
             ], $one['rules'] ?? []), 'rules_of_a_place');
 
@@ -451,7 +487,7 @@ final class Answers
     private function offers(array $offers): void
     {
         $this->list('offers', array_map(fn (array $one): array => [
-            'offer' => is_array($one['label'] ?? null) ? $one['label'][$this->reading->language] : (string) ($one['label'] ?? $one['key'] ?? ''), 'path' => isset($one['path']) ? (string) $one['path'] : null,
+            'offer' => is_array($one['label'] ?? null) ? Reading::said($one['label']['en'], $one['label']['ar']) : (string) ($one['label'] ?? $one['key'] ?? ''), 'path' => isset($one['path']) ? (string) $one['path'] : null,
         ], array_values(array_filter($offers, static fn (array $one): bool => isset($one['path']) || isset($one['key'])))));
     }
 
@@ -476,7 +512,7 @@ final class Answers
     {
         foreach ($rows as $at => $row) {
             foreach ($names as $column) {
-                $rows[$at][$column] = Words::called((string) $row[$column])[$this->reading->language];
+                $rows[$at][$column] = Reading::said(...Words::called((string) $row[$column]));
             }
         }
 
@@ -495,7 +531,7 @@ final class Answers
         foreach ($rows as $row) {
             foreach ($row as $key => $cell) {
                 $kinds[$key] = match (true) {
-                    is_array($cell) => 'figure',
+                    is_array($cell) && ! Reading::isSaid($cell) => 'figure',
                     ($kinds[$key] ?? 'text') !== 'text' => $kinds[$key],
                     $key === 'path' => 'link',
                     is_string($cell) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $cell) === 1 => 'day',
@@ -576,25 +612,19 @@ final class Answers
         $mine = $said($this->data);
         $other = $said($this->inTheOther) ?: $mine;
 
-        return $this->reading->language === 'ar' ? ['en' => $other, 'ar' => $mine] : ['en' => $mine, 'ar' => $other];
+        return $this->both($mine, $other);
     }
 
     /**
      * @param  array<string, mixed>  $row
-     * @return array<string, string|null>
+     * @return array<string, string|array{en: string, ar: string}|null>
      */
     private function cellsOf(array $row): array
     {
-        return array_map(fn (mixed $value): ?string => match (true) {
-            is_bool($value) => Words::called($value ? 'yes' : 'no')[$this->reading->language],
+        return array_map(static fn (mixed $value): string|array|null => match (true) {
+            is_bool($value) => Reading::said(...Words::called($value ? 'yes' : 'no')),
             is_scalar($value) => (string) $value,
             default => null,
         }, $row);
-    }
-
-    /** @param  array<string, mixed>  $row */
-    private function inLanguage(array $row, string $key): string
-    {
-        return (string) ($this->reading->language === 'ar' ? ($row[$key.'_ar'] ?? $row[$key]) : $row[$key]);
     }
 }

@@ -47,8 +47,24 @@ final class Reading
     /** @var list<array{0: string, 1: string}> why a reading of a part gave nothing */
     private array $refused = [];
 
-    /** @param  string  $language  the one the sentences of a table are in */
+    /** @param  string  $language  the one the work was asked in, and names are written in */
     public function __construct(public readonly string $language) {}
+
+    /**
+     * Words in a cell, in both languages where they differ: a table is read in the language of whoever opens it.
+     *
+     * @return string|array{en: string, ar: string}
+     */
+    public static function said(string $en, ?string $ar): string|array
+    {
+        return $ar === null || $ar === '' || $ar === $en ? $en : ['en' => $en, 'ar' => $ar];
+    }
+
+    /** @param  array<string, mixed>  $cell */
+    public static function isSaid(array $cell): bool
+    {
+        return array_keys($cell) === ['en', 'ar'];
+    }
 
     public function figure(Figure $figure): void
     {
