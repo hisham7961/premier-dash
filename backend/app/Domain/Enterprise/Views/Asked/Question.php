@@ -211,7 +211,7 @@ final readonly class Question
             } elseif ($filter === Filter::SEARCH) {
                 $value = trim((string) preg_replace('/\s+/u', ' ', (string) $value));
                 mb_strlen($value) <= self::LONGEST_SEARCH ? ($value === '' ?: $only[$filter] = $value) : $wrong[$filter] = self::says('too_much_to_search', ['most' => self::LONGEST_SEARCH]);
-            } elseif (($held = array_find($this->choices->of($view, $filter, $reader, $companies), static fn (array $one): bool => (string) $one['value'] === (string) $value)) !== null) {
+            } elseif (($held = $this->choices->find($view, $filter, $reader, $companies, (string) $value)) !== null) {
                 $only[$filter] = $held['value'];
             } elseif ($this->choices->isOfRecords($view, $filter, $reader, $companies)) {
                 throw new NoSuchChoice;

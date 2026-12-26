@@ -44,7 +44,8 @@ final class Camt implements ReadsAFile
 
         try {
             // `LIBXML_NONET` fetches nothing, and without the two flags for it no replacement is made and no definition loaded.
-            if (! $reader->open($plain, 'UTF-8', LIBXML_NONET | LIBXML_COMPACT)) {
+            // Read out of what is held already: a second file of it would lie open beside the first.
+            if (! $reader->XML($plain, 'UTF-8', LIBXML_NONET | LIBXML_COMPACT)) {
                 throw new FileRefused(FileRefused::BROKEN);
             }
 
@@ -57,7 +58,6 @@ final class Camt implements ReadsAFile
             $reader->close();
             libxml_clear_errors();
             libxml_use_internal_errors($before);
-            @unlink($plain);
         }
     }
 
@@ -156,10 +156,7 @@ final class Camt implements ReadsAFile
             throw new FileRefused(FileRefused::ENTITIES);
         }
 
-        $plain = tempnam(dirname($path), 'camt');
-        file_put_contents($plain, preg_replace('/^\s*<\?xml[^>]*\?>/', '', CharacterSet::decode($text, CharacterSet::UTF_8), 1));
-
-        return $plain;
+        return (string) preg_replace('/^\s*<\?xml[^>]*\?>/', '', CharacterSet::decode($text, CharacterSet::UTF_8), 1);
     }
 
     /** @return array<string, mixed> */

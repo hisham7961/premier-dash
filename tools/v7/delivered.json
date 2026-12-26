@@ -115,6 +115,34 @@
   ],
   "commit": "54402757"
  },
+ "S3.3.1": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Views/Fit.php backend/app/Domain/Enterprise/Views/Views.php backend/resources/js/components/enterprise/ViewContents.vue",
+  "tests": [
+   "the_kind_of_business_decides_what_is_offered_and_never_what_may_be_seen",
+   "the first page opens, the others stand beside it, and one unusual for the business stands last"
+  ],
+  "remaining": "One view stands (sources_today, for any business). Each area's piece names the kinds of business its views fit.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
+ },
+ "S3.3.3": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Views/Asked/Question.php backend/app/Domain/Enterprise/Views/Asked/FilterChoices.php backend/resources/js/components/enterprise/ViewFilters.vue backend/resources/js/composables/useViewQuestion.js",
+  "tests": [
+   "a_brand_a_source_and_a_project_of_another_company_are_not_there",
+   "two_companies_need_the_right_to_see_them_together_and_a_view_that_takes_several",
+   "what_a_view_does_not_know_is_refused_and_named",
+   "two_companies_and_every_day_that_can_be_asked_for"
+  ],
+  "remaining": "On the phone by the piece phone.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
+ },
  "S3.4.1": {
   "state": "TESTED",
   "flags": [
@@ -399,5 +427,50 @@
   ],
   "remaining": "Keeping and removing by company and dataset, with a right and a trace, stands. No page asks for it yet; disconnecting is for life, holding an open case for ties, an improvement for assure.",
   "commit": "54402757"
+ },
+ "S15.4.2": {
+  "state": "PARTIAL",
+  "evidence": "backend/app/Domain/Enterprise/Views/Building.php backend/resources/js/components/enterprise/ViewPage.vue backend/resources/js/components/enterprise/ViewBlock.vue backend/resources/js/pages/enterprise/AreaPage.vue",
+  "tests": [
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
+   "each_choice_it_offers_and_each_order_of_its_rows_can_be_asked_for",
+   "every kind of block and every state has its answer, and each is drawn in both languages"
+  ],
+  "remaining": "The sixteen blocks, filters, evidence and contents stand and are drawn on the web; the views of the areas come with their pieces, scenarios with whatif, the lists of the phone with phone.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
+ },
+ "S15.4.3": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Views/Standing.php backend/app/Domain/Enterprise/Views/Answer.php backend/resources/js/components/enterprise/ViewPage.vue backend/resources/js/components/enterprise/CoverageLine.vue",
+  "tests": [
+   "with_one_source_or_none_it_says_what_is_missing_and_throws_nothing",
+   "while_the_center_is_off_and_without_the_right_nobody_gets_one",
+   "a_block_that_throws_harms_itself_and_a_view_that_throws_harms_its_page",
+   "what_a_reader_may_not_see_is_named_and_not_worked_out"
+  ],
+  "remaining": "Demo data is marked by the bar of the application as everywhere; the phone draws the states with phone.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
+ },
+ "S15.4.4": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Views/Files/ViewFile.php backend/app/Domain/Enterprise/Views/Files/ViewTables.php backend/app/Domain/Enterprise/Views/Files/PlannedView.php backend/resources/js/components/enterprise/PlanAView.vue backend/app/Console/Commands/DeliverScheduledReports.php",
+  "tests": [
+   "a_file_says_what_the_page_says_and_what_is_missing",
+   "the_right_to_a_file_is_asked_when_it_is_made_and_when_it_is_taken",
+   "a_view_is_planned_and_judged_again_each_time",
+   "every_block_and_state_goes_into_a_file_in_both_languages",
+   "a page is planned as it was asked, and shown among the planned files under its own name"
+  ],
+  "remaining": "A file is made within the request, up to 5,000 rows; larger ones are not queued.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
  }
 }

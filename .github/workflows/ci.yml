@@ -270,6 +270,18 @@ jobs:
           [ ! -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ] \
             || sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
+      # One test takes away every table of the three centers and brings them back, within the one transaction every
+      # test is given. An installation does that a migration at a time and needs no more room than it is asked for.
+      - name: Give the database room to hold every table at once
+        working-directory: .
+        env:
+          DATABASE: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$DATABASE" psql -q -U premier -d premier_dashboard_test -c 'alter system set max_locks_per_transaction = 1024'
+          docker restart "$DATABASE"
+          for i in $(seq 1 30); do docker exec "$DATABASE" pg_isready -q -U premier -d premier_dashboard_test && break; sleep 1; done
+          test "$(docker exec "$DATABASE" psql -qAt -U premier -d premier_dashboard_test -c 'show max_locks_per_transaction')" = 1024
+
       - name: Run this part of the suite
         env:
           DB_HOST: 127.0.0.1

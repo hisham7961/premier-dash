@@ -72,6 +72,8 @@ final class WordsOfThisRelease
             'notification_deliveries' => "notification_id in (select id from notifications where {$notice})",
             'notification_rules' => "type {$code}",
             'report_exports' => "report_key {$code}",
+            // One that is planned names what it makes inside its question.
+            'report_schedules' => "(definition ->> 'report' {$code})",
             'ai_conversations' => $talk,
             'ai_attachments' => $talks,
             'ai_messages' => "({$talks} or {$said})",
@@ -96,7 +98,7 @@ final class WordsOfThisRelease
             'user_company_permissions' => 'given to a person for one company', 'user_entity_permissions' => 'given to a person for one set of books',
             'tasks' => 'pieces of work', 'approvals' => 'requests for approval', 'approval_events' => 'what happened to them',
             'legal_guardrail_decisions' => 'guardrail decisions about them', 'legal_guardrail_releases' => 'releases of those',
-            'notifications' => 'notices', 'notification_deliveries' => 'ways they were sent', 'notification_rules' => 'rules for them', 'report_exports' => 'files that were made of them',
+            'notifications' => 'notices', 'notification_deliveries' => 'ways they were sent', 'notification_rules' => 'rules for them', 'report_exports' => 'files that were made of them', 'report_schedules' => 'files that are planned of them',
             'ai_conversations' => 'talks about them', 'ai_attachments' => 'files in them', 'ai_messages' => 'messages', 'ai_message_sources' => 'what those rest on',
             'ai_message_attachments' => 'files on a message',
         ];

@@ -82,6 +82,16 @@ final class TheSwitchTest extends TestCase
     }
 
     #[Test]
+    public function a_company_nobody_has_turned_yet_is_told_as_off_and_without_a_day(): void
+    {
+        EnterpriseSwitchRow::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->ours->id)
+            ->update(['is_on' => false, 'turned_at' => null, 'turned_by' => null, 'turned_because' => null]);
+
+        $told = collect($this->actingAs($this->insider)->getJson('/api/v1/enterprise/center')->assertOk()->json('data.companies'))->firstWhere('id', $this->ours->id);
+        self::assertSame([false, null, null, null], [$told['on'], $told['since'], $told['by'], $told['reason']]);
+    }
+
+    #[Test]
     public function who_turned_it_and_why_is_told_to_whoever_may_turn_it_and_to_nobody_else(): void
     {
         $this->turnTheEnterprise(false);

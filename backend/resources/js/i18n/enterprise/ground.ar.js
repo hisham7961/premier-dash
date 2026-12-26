@@ -68,7 +68,7 @@ export default {
     filter: {
         days: 'الفترة', from: 'من', to: 'إلى', daysTurned: 'اليوم الأول بعد اليوم الأخير.', against: 'المقارنة', currency: 'العملة', tax_basis: 'الضريبة', ownCurrency: 'العملة الأصلية', any: 'الكل',
         search: 'بحث', source: 'المصدر', provider: 'المزوّد', brand: 'العلامة', project: 'المشروع', channel: 'القناة', country: 'الدولة', product: 'المنتج', campaign: 'الحملة',
-        carrier: 'الناقل', place: 'المكان', supplier: 'المورّد', process: 'العملية', state: 'الحالة',
+        carrier: 'الناقل', place: 'المكان', supplier: 'المورّد', process: 'العملية', customer: 'العميل', order: 'الطلب', payment: 'الدفعة', state: 'الحالة',
     },
     widen: 'إلغاء التصفية',
     nothingFits: 'لا شيء يطابق ما اخترته',

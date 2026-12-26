@@ -62,7 +62,7 @@ export default {
     filter: {
         days: 'Days', from: 'From', to: 'To', daysTurned: 'The first day is after the last one.', against: 'Compare', currency: 'Currency', tax_basis: 'Tax', ownCurrency: 'Its own', any: 'All',
         search: 'Search', source: 'Source', provider: 'Provider', brand: 'Brand', project: 'Project', channel: 'Channel', country: 'Country', product: 'Product', campaign: 'Campaign',
-        carrier: 'Carrier', place: 'Place', supplier: 'Supplier', process: 'Process', state: 'State',
+        carrier: 'Carrier', place: 'Place', supplier: 'Supplier', process: 'Process', customer: 'Customer', order: 'Order', payment: 'Payment', state: 'State',
     },
     widen: 'Clear what is chosen',
     nothingFits: 'Nothing fits what is chosen',
