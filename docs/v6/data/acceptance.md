@@ -49,7 +49,7 @@ No model of a provider was connected: a stand-in answered, so nothing here says 
 | 39 | A2.8 | A personal assistant for a person | Asked for an assistant of my own | Made as a draft, approved by who manages employees, sees nothing until chosen | there |
 | 40 | A2.8 | Handing work between a person and an employee, both ways | Answered a question of an employee and handed work on | Both ways, as in A2.3 above | there |
 | 41 | A2.8 | No payroll and no watching of people | Looked for pay, hours or watching | None; the pages say so | there |
-| 42 | A2.9 | The studio: name, character, job, manager, companies, aims, instructions, skills, tools, budget, model, schedule, rights | Went through each question of the studio | All fields of the order are there, in seven steps, saved as one goes | there |
+| 42 | A2.9 | The studio: name, character, job, manager, companies, aims, instructions, skills, tools, budget, model, schedule, rights | Went through each question of the studio | All fields of the order are there, in the ten steps of a draft, saved as one goes | there |
 | 43 | A2.9 | Templates and skills to choose from | Chose from templates and skills | By word and by field; closed ones say why | there |
 | 44 | A2.9 | Tried before it begins | Tried an employee before it began | A trial with results to read; it cannot be left out | there |
 | 45 | A2.9 | Changes read by a second person; the writer does not approve | Tried to approve what I wrote | Refused; the second approver was shown exactly what is approved | there |

@@ -202,10 +202,14 @@ test('one that is ready is handed in, and one in review is approved by what was 
 test('one that was never tested leads to its tests, and one that was refused is written anew', async () => {
     const reviewed = studioRecord('reviewed');
     const at = `${HERE}/versions/${BILAL}/builder`;
-    const waits = await open(`/workforce/studio/versions/${BILAL}`, { [at]: { data: { ...reviewed, next: { ...reviewed.next, in_the_way: [{ code: 'not_tested', en: 'It was not tested yet.', ar: 'لم يُختبر بعد.' }] } } } });
+    const untested = { [at]: { data: { ...reviewed, next: { ...reviewed.next, in_the_way: [{ code: 'not_tested', en: 'It was not tested yet.', ar: 'لم يُختبر بعد.' }] } } } };
+    const waits = await open(`/workforce/studio/versions/${BILAL}`, untested, { pages: [...STUDIO_PAGES, 'workforce.academyEmployee'] });
     assert.equal(waits.all('a').find((one) => String(one.props.href).includes('/academy/'))?.props.href, `/workforce/academy/employees/${reviewed.employee.id}`);
     says(waits.text(), /Open its tests/);
     waits.close();
+    const closed = await open(`/workforce/studio/versions/${BILAL}`, untested);
+    assert.doesNotMatch(closed.text(), /Open its tests/, 'nobody is led to a page they cannot open');
+    closed.close();
 
     const refused = { ...reviewed, next: null, version: { ...reviewed.version, state: 'refused', may: ['next_version'] } };
     const page = await open(`/workforce/studio/versions/${BILAL}`, { [at]: { data: refused }, [`POST ${HERE}/deployments/${reviewed.employee.id}/versions`]: { data: { id: 77 } }, [`${HERE}/versions/77/builder`]: { data: reviewed }, [`${HERE}/versions/77/preview`]: { data: studioRecord('preview') } });
