@@ -244,7 +244,8 @@ foreach (array_intersect($parts, array_keys($asks)) as $what) {
 
         foreach (array_intersect_key($before['told'], $beside['told'], $after['told']) as $name => $one) {
             $times = [$one['time'], $after['told'][$name]['time']];
-            $rows[$name] = ['budget' => $one['budget'], 'asked' => $one['asked'], 'alone' => min($times), 'and' => max($times), 'beside' => $beside['told'][$name]['time']];
+            $rows[$name] = ['budget' => $one['budget'], 'asked' => $one['asked'], 'alone' => min($times), 'and' => max($times), 'beside' => $beside['told'][$name]['time'],
+                'more' => max(0, $beside['told'][$name]['asked'] - max($one['asked'], $after['told'][$name]['asked']))];
         }
 
         file_put_contents($file, json_encode([
@@ -264,8 +265,11 @@ foreach (array_intersect($parts, array_keys($asks)) as $what) {
     $broken += $told['failed'];
     $idle = $idle || $did_['done'] === 0;
     uasort($rows, static fn (array $a, array $b): int => $b['beside'] / $b['budget'] <=> $a['beside'] / $a['budget']);
-    $text[$what] = sprintf('%d asked, %d requests each. Over the budget alone: %d. Over it only beside the employees: %d%s. Beside them the middle one takes %s times as long. %d workers finished %s pieces of work in %s seconds. Load before, beside, after: %s.',
-        count($rows), $told['runs'], count($over), count($only), $only === [] ? '' : ' ('.implode(', ', array_keys($only)).')', number_format($ratios[intdiv(count($ratios), 2)] ?? 0, 2), $told['workers'], number_format($did_['done']), number_format($did_['seconds']), implode(', ', $told['load']))
+    $text[$what] = sprintf('%d asked, %d requests each. Over the budget alone: %d. Over it only beside the employees: %d%s. Beside them the middle one takes %s times as long. %d workers finished %s pieces of work in %s seconds. %s Load before, beside, after: %s.',
+        count($rows), $told['runs'], count($over), count($only), $only === [] ? '' : ' ('.implode(', ', array_keys($only)).')', number_format($ratios[intdiv(count($ratios), 2)] ?? 0, 2), $told['workers'], number_format($did_['done']), number_format($did_['seconds']),
+        // More than chance: an answer that is kept was let go because somebody works, or a page asks once for each piece of work.
+        ($more = array_filter($rows, static fn (array $row): bool => ($row['more'] ?? 0) > 3)) === [] ? 'No question asks the database more beside them.' : 'More is asked of the database beside them: '.implode(', ', array_map(static fn (string $name, array $row): string => "{$name} ({$row['more']})", array_map(strval(...), array_keys($more)), $more)).'.',
+        implode(', ', $told['load']))
         ."\n\n| ".(in_array($what, ['center', 'workforce'], true) ? 'Page' : 'Case')." | Budget, ms | Release before | Alone, twice | Beside the employees | Questions |\n|---|---:|---:|---:|---:|---:|\n"
         .implode("\n", array_map(static fn (string $name, array $row): string => sprintf('| %s | %s | %s | %s and %s | %s | %d |', preg_replace('/^(strategy|workforce)\./', '', $name), $in($row['budget']), $in($was[$name] ?? null), $in($row['alone']), $in($row['and']), $in($row['beside']), $row['asked']), array_map(strval(...), array_keys($rows)), $rows));
     printf("%s: %d asked, over the budget alone %d, only beside the employees %d; %d pieces of work done beside them.\n", $what, count($rows), count($over), count($only), $did_['done']);
@@ -325,7 +329,9 @@ if (in_array('queue', $parts, true)) {
             $keep('looks', (array) json_decode((string) @file_get_contents($own.'/look.json'), true));
         }
 
-        $keep($name, ['workers' => $many, 'pause' => $words * $options['pause']] + $did($from, $to));
+        $keep($name, ['workers' => $many, 'pause' => $words * $options['pause'], 'worded' => (int) DB::selectOne(
+            "select count(*) as n from workforce_run_steps where key = 'words' and state = 'done' and ended_at between ? and ?", [$from, $to],
+        )->n] + $did($from, $to));
 
         if ($many > 1) {
             $keep('stop'.($words === 1 ? ', prepared' : ''), json_decode($said($start($lane('stop'))), true));
@@ -364,10 +370,13 @@ if (in_array('queue', $parts, true)) {
     $lines[] = $row("An office with 3 pieces beside one with {$told['three beside many']['many']}", $told['three beside many']['three'], false);
     $lines[] = $row("The office with {$told['three beside many']['many']}, those that were begun", $told['three beside many']['of_many']);
     $looks = $told['looks'];
-    $text['queue'] = implode("\n", $lines)."\n\n"
-        .sprintf("- An event is with somebody who looks %s ms after it happened (middle; slowest twentieth %s ms, of %d events). The page asks again %s seconds after each answer, and an answer takes %s ms.\n", $in($middle($looks['after'], 0.5)), $in($middle($looks['after'], 0.95)), count($looks['after']), $looks['every'], $in($middle($looks['asked'], 0.5)))
+    $text['queue'] = implode("\n", $lines)."\n\n".(($looks['after'] ?? []) === [] ? "- Nobody who looked was told of an event in this time: it was too short.\n"
+        : sprintf("- An event is with somebody who looks %s ms after it happened (middle; slowest twentieth %s ms, of %d events). The page asks again %s seconds after each answer, and an answer takes %s ms.\n", $in($middle($looks['after'], 0.5)), $in($middle($looks['after'], 0.95)), count($looks['after']), $looks['every'], $in($middle($looks['asked'], 0.5))))
         .implode("\n", array_map(static fn (string $of, string $as): string => sprintf('- A stop of everything %s: said in %s ms, and %s ms after it was pressed nothing works any more (%d were at work).', $as, $in($told[$of]['said_ms']), $in($told[$of]['rests_ms']), $told[$of]['working']), ['stop', 'stop, prepared'], ['while employees read the books', 'while they wait for a prepared answer']))
+        .sprintf("\n- A prepared answer put the result of %d pieces into words with one worker and of %d with all of them.", $told['prepared, one worker']['worded'], $told['prepared, all workers']['worded'])
         ."\n- Load at the end of each: ".implode(', ', array_map(static fn (string $name): string => $name.' '.$told[$name]['load'], ['one worker', 'all workers', 'prepared, all workers'])).'.';
+    // Without them the two rows with prepared answers would say what they do not hold.
+    $broken += $told['prepared, one worker']['worded'] + $told['prepared, all workers']['worded'] === 0 ? 1 : 0;
     $broken += count($told['stop']['problems']) + count($told['stop, prepared']['problems']);
     $idle = $idle || $told['all workers']['done'] === 0;
     printf("queue: %d pieces in %d seconds with all, %d with one.\n", $told['all workers']['done'], $told['all workers']['seconds'], $told['one worker']['done']);

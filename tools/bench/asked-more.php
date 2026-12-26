@@ -7,20 +7,25 @@ declare(strict_types=1);
  * Whether a release asks the database more often than the one before, question by question.
  *
  *   php tools/bench/asked-more.php FOLDER
- *   php tools/bench/asked-more.php FOLDER --more=6
+ *   php tools/bench/asked-more.php FOLDER --more=15
  *
- * The folder holds `before-`, `off-` and `on-` for `business`, `legal` and `center`, each what `api.php` or `strategy-pages.php`
- * wrote with `--json`: the release before, this one with the workforce center off, and this one with it on and nobody at work.
+ * The folder holds `before-`, `off-`, `rest-` and `on-` for `business`, `legal` and `center`, each what `api.php` or
+ * `strategy-pages.php` wrote with `--json`: the release before and this one with a workforce center nobody ever turned on, over
+ * the same records; then this one with the center turned off and with it on and nobody at work, over records with a workforce
+ * in them. Offices bring people, and a list of people asks more where there are more, so the second pair is compared in itself.
  * A number of statements does not depend on how busy the machine is, so one request of each is enough.
  *
  * The table is left as `asked.md` in the folder.
  *
- * It ends with 1 where a question asks more with the center off than before, or more than `--more` (6) with it on, or
- * is answered by one of them alone. Each is named. What is compared is the next reader; the first one after everything
- * kept was let go may ask one thing more: whether the center is on, which is kept for ten minutes.
+ * It ends with 1 where a question asks more with the center off than before, or more than `--more` (15) with it on, or
+ * is answered by one of them alone. Each is named. One statement either way is chance and is let pass for each question: the
+ * time a sign-in was last used is written once a second, so of two quick answers only one writes it. The first reader may ask one
+ * thing more: whether the center is on, which is kept for ten minutes, and every question of `api.php` is a first reader's of
+ * something. Chance goes both ways, so the sums of the table say whether it was chance. What may not be asked at all is held
+ * by `OffCostsNothingTest`, exactly.
  */
 $folder = $argv[1] ?? '';
-$more = 6;
+$more = 15;
 
 foreach (array_slice($argv, 2) as $argument) {
     match (true) {
@@ -38,38 +43,54 @@ $read = static function (string $file): array {
         : array_map(static fn (array $one): array => [(int) ($one['least'] ?? $one['queries']), (int) ($one['least'] ?? $one['queries'])], $said['results']);
 };
 
-$lines = ['| Questions | Asked | Statements, release before | Center off | Center on, nobody at work | More when off | More when on |', '|---|---:|---:|---:|---:|---:|---:|'];
+$lines = ['| Questions | Asked | Statements, release before | Center never turned on | More | With a workforce: center turned off | Center on, nobody at work | More |', '|---|---:|---:|---:|---:|---:|---:|---:|'];
 $wrong = $named = [];
 
 foreach (['business' => 'Business', 'legal' => 'Legal', 'center' => 'Strategic center, by address'] as $what => $name) {
-    if (! is_file("{$folder}/before-{$what}.json") || ! is_file("{$folder}/off-{$what}.json")) {
-        continue;
+    $cells = [];
+
+    foreach ([['before', 'off', 'with the center off', 1, 2], ['rest', 'on', 'with the center on', $more, $more + 1]] as [$one, $other, $said, $may, $mayFirst]) {
+        if (! is_file("{$folder}/{$one}-{$what}.json") || ! is_file("{$folder}/{$other}-{$what}.json")) {
+            $wrong[] = "{$name}: not asked {$said} and without it";
+            $cells = [...$cells, '–', '–', '–'];
+
+            continue;
+        }
+
+        [$before, $after] = [$read("{$folder}/{$one}-{$what}.json"), $read("{$folder}/{$other}-{$what}.json")];
+        $both = array_intersect_key($before, $after);
+        $asked ??= count($both);
+
+        foreach (array_diff_key($before, $both) + array_diff_key($after, $both) as $question => $of) {
+            $wrong[] = "{$question}: answered by one of them only";
+        }
+
+        foreach ($both as $question => [$was, $wasFirst]) {
+            [$now, $nowFirst] = $after[$question];
+            // One is chance, and the first reader asks one setting more: see above.
+            match (true) {
+                $now - $was > $may => $wrong[] = "{$question}: {$was} statements, {$now} {$said}",
+                $nowFirst - $wasFirst > $mayFirst => $wrong[] = "{$question}: {$wasFirst} statements for the first reader, {$nowFirst} {$said}",
+                default => null,
+            };
+
+            if ($other === 'on' && $now - $was > 1) {
+                $named[$now - $was][] = $question;
+            }
+        }
+
+        $sums = array_map(static fn (array $of): int => (int) array_sum(array_column(array_intersect_key($of, $both), 0)), [$before, $after]);
+
+        // Chance goes both ways; what is only ever more is not chance. One in twenty may have met the setting.
+        if ($other === 'off' && $sums[1] > $sums[0] + max(3, count($both) / 20)) {
+            $wrong[] = "{$name}: {$sums[0]} statements before, {$sums[1]} {$said}";
+        }
+
+        $cells = [...$cells, number_format($sums[0]), number_format($sums[1]), sprintf('%+d', $sums[1] - $sums[0])];
     }
 
-    [$before, $off] = [$read("{$folder}/before-{$what}.json"), $read("{$folder}/off-{$what}.json")];
-    $on = is_file("{$folder}/on-{$what}.json") ? $read("{$folder}/on-{$what}.json") : null;
-    $both = array_intersect_key($before, $off, $on ?? $off);
-
-    foreach (array_diff_key($before, $both) + array_diff_key($off, $both) as $question => $one) {
-        $wrong[] = "{$question}: answered by one of them only";
-    }
-
-    $sum = static fn (?array $of): string => $of === null ? '–' : number_format(array_sum(array_column(array_intersect_key($of, $both), 0)));
-    $counted = [0, 0];
-
-    foreach ($both as $question => [$was]) {
-        [$isOff, $isOn] = [$off[$question][0] - $was, $on === null ? 0 : $on[$question][0] - $was];
-        $counted[0] += $isOff > 0 ? 1 : 0;
-        $counted[1] += $isOn > 0 ? 1 : 0;
-        // Whether the center is on is a setting, and a setting is kept for ten minutes: the first reader asks for it.
-        $first = $off[$question][1] - $before[$question][1];
-        $isOff <= 0 && $first > 1 && $wrong[] = "{$question}: {$first} more for the first reader with the center off";
-        $isOff > 0 && $wrong[] = "{$question}: {$was} before, {$off[$question][0]} with the center off";
-        $isOn > $more && $wrong[] = "{$question}: {$was} before, {$on[$question][0]} with the center on";
-        $isOn > 0 && $named[$isOn][] = $question;
-    }
-
-    $lines[] = sprintf('| %s | %d | %s | %s | %s | %d | %s |', $name, count($both), $sum($before), $sum($off), $sum($on), $counted[0], $on === null ? '–' : $counted[1]);
+    $lines[] = sprintf('| %s | %d | %s |', $name, $asked ?? 0, implode(' | ', $cells));
+    unset($asked);
 }
 
 krsort($named);
@@ -86,4 +107,4 @@ foreach ($wrong as $one) {
     fwrite(STDERR, "MORE  {$one}\n");
 }
 
-exit(count($lines) < 3 || $wrong !== [] ? 1 : 0);
+exit($wrong === [] ? 0 : 1);

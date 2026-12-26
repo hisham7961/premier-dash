@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Tower\RestsOn;
+use App\Models\Approval;
 use App\Models\AppSetting;
+use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\Task;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +90,39 @@ final class OffCostsNothingTest extends TestCase
         self::assertSame($two, $asked());
         $names = array_column(array_column($this->actingAs($this->owner)->getJson('/api/v1/legal/tasks?state=done')->assertOk()->json('data'), 'who_finished_it'), 'name');
         self::assertSame(array_fill(0, 8, $this->insider->name), $names);
+    }
+
+    #[Test]
+    public function what_is_kept_about_the_books_is_not_worked_out_again_because_an_employee_works(): void
+    {
+        $rests = function (): string {
+            $this->app->forgetScopedInstances();
+            $reader = $this->owner->fresh();
+            app(CompanyContext::class)->resolve($reader, $reader->companies->map(static fn (Company $one): int => (int) $one->id)->all());
+            app(LegalEntityContext::class)->resolveAll($reader);
+
+            return app(RestsOn::class)->behind(EntityBooks::verifiedCompanies($this->ours), $reader, entityIds: [(int) $this->ours->id]);
+        };
+        $task = $this->boardTask();
+        $order = $this->order($this->oursOffice, $this->employ($this->oursOffice), ['stage' => 'queued']);
+        $was = $rests();
+
+        DB::table('workforce_orders')->where('id', $order->id)->update(['stage' => 'running']);
+        DB::table('tasks')->where('id', $order->task_id)->update(['state' => Task::IN_PROGRESS, 'updated_at' => now()]);
+        $this->order($this->oursOffice, $this->employ($this->oursOffice, as: ['name_en' => 'Nora']), ['stage' => 'queued']);
+        $asked = DB::table('approvals')->insertGetId([
+            'operation' => 'workforce.result.release', 'status' => 'pending', 'payload' => '{}', 'payload_digest' => str_repeat('0', 64), 'scope_kind' => Approval::SCOPE_LEGAL_ENTITY, 'legal_entity_id' => $this->ours->id,
+        ]);
+        DB::table('approval_events')->insert(['approval_id' => $asked, 'action' => 'requested']);
+        self::assertSame($was, $rests());
+
+        DB::table('tasks')->where('id', $task->id)->update(['title' => 'Another']);
+        self::assertNotSame($was, $rests(), 'work of a person still counts');
+    }
+
+    private function boardTask(): Task
+    {
+        return Task::query()->create(['kind' => Task::GENERAL, 'title' => 'Invented', 'state' => Task::OPEN, 'origin' => Task::BY_A_PERSON, 'created_by' => $this->owner->id, 'scope_kind' => Task::SCOPE_LEGAL_ENTITY, 'legal_entity_id' => $this->ours->id]);
     }
 
     private function finished(LegalEntity $company, int $many): void

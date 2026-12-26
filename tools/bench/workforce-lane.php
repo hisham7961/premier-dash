@@ -1,4 +1,3 @@
-#!/usr/bin/env php
 <?php
 
 declare(strict_types=1);
@@ -23,12 +22,14 @@ declare(strict_types=1);
  * Every record is invented. It writes only into a database whose name says `bench`.
  */
 
+use App\Domain\Access\Reauthentication;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Ai\Gateway\AiSettings;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Workforce\Governance\HoldDesk;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficeDesk;
+use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Models\AiModel;
@@ -105,14 +106,15 @@ $offices = array_map(intval(...), array_filter(explode(',', $options['offices'])
 
 /** What an employee of each role is asked for: a kind of work whose skills read the books and ask no model. */
 const WORK = [
-    'financial_analyst' => 'finance_picture', 'expense_controller' => 'expense_review', 'sales_analyst' => 'sales_review', 'profitability_analyst' => 'what_earns',
-    'reporting_accountant' => 'financial_statement', 'receivables_analyst' => 'receivables_check', 'customer_analyst' => 'customer_review', 'cash_flow_analyst' => 'cash_outlook',
+    'financial_analyst' => 'finance_picture', 'expense_controller' => 'expense_review', 'sales_analyst' => 'sales_review', 'profitability_analyst' => 'what_earns', 'receivables_analyst' => 'receivables_check', 'customer_analyst' => 'customer_review', 'cash_flow_analyst' => 'cash_outlook',
 ];
 
 $token = null;
 $ask = static function (string $how, string $where, array $with = []) use ($app, $owner, &$token): array {
     if ($token === null) {
         $token = $owner->createToken('benchmark-'.bin2hex(random_bytes(4)));
+        // Whoever reads the skills has just said their password again.
+        Reauthentication::stamp($token->accessToken);
         register_shutdown_function(static fn () => $token->accessToken->delete());
     }
 
@@ -143,7 +145,7 @@ $give = static function (int $from, int $count) use ($ask, $offices, $options): 
         $until = $last->copy()->subDays(($round * 3) % 1400);
         $ask('POST', "offices/{$office}/orders", [
             'title' => "Invented work {$n}", 'purpose' => "To know how it stood, for piece {$n}", 'to' => 'd'.$to->id, 'begins' => true, 'expects' => ['result' => 'What the books say', 'language' => 'en', 'words' => $options['words'] === 1],
-            'input' => ['method' => WORK[$to->template_key], 'period' => ['from' => $until->copy()->subDays(30 + 15 * ($round % 4))->toDateString(), 'to' => $until->toDateString()]] + ($to->template_key === 'reporting_accountant' ? ['report' => 'trial_balance'] : []),
+            'input' => ['method' => WORK[$to->template_key], 'period' => ['from' => $until->copy()->subDays(30 + 15 * ($round % 4))->toDateString(), 'to' => $until->toDateString()]],
         ]);
     }
 };
@@ -163,7 +165,7 @@ if ($options['do'] === 'staff') {
 
     // Laid by, not ended: these records are only for the pages.
     DB::update("update workforce_runs set state = 'queued', lease = null, lease_until = null, not_before = now() + interval '30 days' where state <> 'ended'");
-    DB::update('update workforce_orders set stage = ? where stage in (?, ?, ?, ?)', [Stage::Paused->value, ...array_map(static fn (Stage $one): string => $one->value, [Stage::Queued, Stage::Running, Stage::Stopping, Stage::RetryScheduled])]);
+    DB::update('update workforce_orders set stage = ?, stage_reason = \'paused\' where stage in (?, ?, ?, ?)', [Stage::Paused->value, ...array_map(static fn (Stage $one): string => $one->value, [Stage::Queued, Stage::Running, Stage::Stopping, Stage::RetryScheduled])]);
     AppSetting::set('workforce.center', ['on' => true, 'since' => now()->toIso8601String(), 'by' => (int) $owner->id, 'reason' => null], 'workforce');
     $companies = array_column(DB::select('select l.legal_entity_id as id from legal_entity_companies l group by 1 order by (select count(*) from invoices i where i.company_id = min(l.company_id)) desc, 1 limit 4'), 'id');
     $made = [];
@@ -184,12 +186,13 @@ if ($options['do'] === 'staff') {
                 }
 
                 $template = TemplateCatalogue::get($role);
-                $terms = $template->terms();
+                // The role leaves the model to whoever employs it; here a prepared answer may put a result into words.
+                $terms = ['model' => ['policy' => 'balanced', 'allowed' => []]] + $template->terms();
                 $employee = WorkforceEmployee::query()->create([
                     'kind' => WorkforceEmployee::DEDICATED, 'home_office_id' => $office->id, 'name_en' => 'Bench '.($n + 1), 'name_ar' => 'قياس '.($n + 1), 'title_en' => $template->names['en'] ?? $role, 'title_ar' => $template->names['ar'] ?? $role,
                     'template_key' => $role, 'template_version' => $template->version, 'look' => ['cast' => 'w01', 'cloth' => 'navy', 'accent' => 'teal'], 'created_by' => $owner->id,
                 ]);
-                $one = WorkforceDeployment::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'responsible_user_id' => $owner->id, 'reviewer_user_id' => $owner->id, 'manager_user_id' => $owner->id]);
+                $one = WorkforceDeployment::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'responsible_user_id' => $owner->id, 'reviewer_user_id' => $owner->id]);
                 $version = WorkforceDeploymentVersion::query()->create([
                     'office_id' => $office->id, 'deployment_id' => $one->id, 'number' => 1, 'state' => WorkforceDeploymentVersion::APPROVED, 'terms' => $terms, 'digest' => hash('sha256', (string) json_encode($terms)),
                     'made_by' => $owner->id, 'approved_by' => $owner->id, 'approved_at' => now(), 'effective_at' => now(),
@@ -216,6 +219,11 @@ if ($options['do'] === 'staff') {
     $profile = AiRoutingProfile::query()->firstOrCreate(['key' => 'chat'], ['name' => 'Chat', 'name_ar' => 'محادثة', 'purpose' => 'chat', 'max_classification' => Classification::CONFIDENTIAL, 'is_enabled' => true]);
     AiRoutingStep::query()->create(['ai_routing_profile_id' => $profile->id, 'ai_model_id' => $model->id, 'position' => 1]);
     echo implode(',', $made), "\n";
+}
+
+if ($options['do'] === 'turn') {
+    $was = app(WorkforceSwitch::class)->center();
+    AppSetting::set('workforce.center', ['on' => $options['count'] === 1] + $was, 'workforce');
 }
 
 if ($options['do'] === 'give') {
@@ -246,7 +254,7 @@ if ($options['do'] === 'clock') {
 
 if ($options['do'] === 'look') {
     $at = $ask('GET', "offices/{$offices[0]}/now")['data'];
-    [$seq, $wait, $after, $asked] = [$at['seq'], $at['poll_after'], [], []];
+    [$seq, $known, $wait, $after, $asked] = [$at['seq'], $at['known'], $at['poll_after'], [], []];
 
     for ($next = microtime(true) + $wait; ! $ends; usleep(50_000)) {
         if (microtime(true) < $next) {
@@ -254,7 +262,7 @@ if ($options['do'] === 'look') {
         }
 
         $began = microtime(true);
-        $said = $ask('GET', "offices/{$offices[0]}/events?after={$seq}")['data'];
+        $said = $ask('GET', "offices/{$offices[0]}/events?after={$seq}&known={$known}")['data'];
         $there = microtime(true);
         $asked[] = round(($there - $began) * 1000, 1);
 
@@ -262,7 +270,7 @@ if ($options['do'] === 'look') {
             $after[] = round(max(0, $there - (float) Carbon::parse($event->at)->format('U.u')) * 1000);
         }
 
-        [$seq, $wait] = [$said['seq'], $said['poll_after']];
+        [$seq, $known, $wait] = [$said['seq'], $said['known'], $said['poll_after']];
         $next = $there + $wait;
         file_put_contents($options['told'], json_encode(['after' => $after, 'asked' => $asked, 'every' => $wait]));
     }
