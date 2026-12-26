@@ -44,6 +44,40 @@ Future<List<Choice>> whomChoices(
     if (one['held'] == null && (among?.call(one) ?? true)) one,
 ]);
 
+/// What handing work on asks: whoever takes it, what was done and what is open, and who looks at it then. The server
+/// wants a person for that where the work is sensitive, or where a person takes on what an AI employee looked at.
+List<FormAsk> Function(Map<String, Object?>) handsOnAsks(
+  Strings strings,
+  List<Json> rows,
+  Json order,
+) {
+  String t(String key) => workSay(strings, 'acts.$key');
+  final has = (order['who'] as Map?)?['id'];
+  List<Choice> named(bool Function(Json one) some) => whoChoices(strings, [
+    for (final one in rows)
+      if (one['held'] == null && some(one)) one,
+  ]);
+
+  return (_) => [
+    pickAsk('to', t('to'), choices: named((one) => one['id'] != has), required: true),
+    noteAsk('done', t('done')),
+    noteAsk('open', t('openStill'), required: false),
+    pickAsk(
+      'reviewer',
+      t('looksAt'),
+      choices: named((one) => one['may_review'] == true),
+      hint: t('looksAtHint'),
+    ),
+  ];
+}
+
+/// What was answered to [handsOnAsks], as the server takes it.
+Map<String, Object?> handedOn(Map<String, Object?> answers) => {
+  ...answers,
+  for (final one in ['to', 'reviewer'])
+    if (answers[one] is Choice) one: (answers[one]! as Choice).$1,
+};
+
 /// The acts of one piece of work, the one it waits for first. [addPart] opens giving a part of it. Each goes with
 /// what was read of it when the act was opened. Words that hold however it stands by now, such as why it is
 /// halted, go with what [seen] says was seen of it last.
@@ -128,17 +162,8 @@ List<(String, PageAct)> orderActs(
       t(which),
       title: t('reassignTitle'),
       body: t('reassignBody'),
-      asks: () async {
-        final has = (order['who'] as Map?)?['id'];
-        final people = await whomChoices(strings, work, among: (one) => one['id'] != has);
-
-        return (_) => [
-          pickAsk('to', t('to'), choices: people, required: true),
-          noteAsk('done', t('done')),
-          noteAsk('open', t('openStill'), required: false),
-        ];
-      },
-      send: (answers) => send('reassign', {...answers, 'to': (answers['to'] as Choice).$1}),
+      asks: () async => handsOnAsks(strings, await work.whom(), order),
+      send: (answers) => send('reassign', handedOn(answers)),
       done: t('reassigned'),
     ),
     'needs' => askAct(

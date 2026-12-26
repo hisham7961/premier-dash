@@ -18,7 +18,7 @@ export default {
             open: 'مفتوح', running: 'قيد التنفيذ', queued: 'في الانتظار', waiting: 'ينتظر عملاً آخر', needs_answer: 'أسئلة تنتظر جواباً', needs_approval: 'أعمال تحتاج اعتماداً', in_review: 'قيد المراجعة', stuck: 'متعثر', late: 'متأخر', at_risk: 'يستحق خلال يوم ولم يبدأ',
             critical: 'عاجل', high: 'ذو أولوية عالية', done_today: 'أُنجز اليوم', done_with_a_result: 'أُنجز بنتيجة مفحوصة', failed_today: 'فشل اليوم',
         },
-        projects: { open: 'مفتوح', stuck: 'مشاريع متعثرة', to_decide: 'مشاريع تنتظر قراراً', late: 'مشاريع متأخرة', finished_today: 'أُنجز اليوم' },
+        projects: { open: 'مفتوح', stuck: 'مشاريع متعثرة', to_decide: 'مشاريع تنتظر قراراً', late: 'مشاريع متأخرة', finished_today: 'مشاريع أُنجزت اليوم' },
         schedules: { today: 'باقٍ لليوم', missed: 'مواعيد دورية فاتت', due_and_waiting: 'مواعيد دورية حلّت ولم تبدأ', paused: 'موقوف مؤقتاً', proposed: 'مواعيد دورية مقترحة', stopped: 'مواعيد دورية توقفت' },
         quality: { waiting: 'ينتظر المراجعة', for_you: 'نتائج تنتظر مراجعتك', waiting_long: 'مراجعات تنتظر منذ أكثر من يوم', given_today: 'رُوجع اليوم', sent_back_today: 'أُعيد اليوم' },
         approvals: { for_you: 'طلبات تنتظر قرارك' },

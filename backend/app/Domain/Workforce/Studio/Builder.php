@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Studio;
 
 use App\Domain\Support\CanonicalJson;
+use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Rhythm\TriggerCatalogue;
+use App\Domain\Workforce\Skills\SkillDesk;
 use App\Domain\Workforce\Staff\EmployeeDraft;
 use App\Domain\Workforce\Staff\OnlyForeseen;
 use App\Domain\Workforce\Staff\StaffDesk;
@@ -132,8 +134,9 @@ final readonly class Builder
      */
     private function thoughts(V $version, D $row, array $terms, array $here): array
     {
-        $is = array_filter(array_map(fn (array $one) => $this->skills->get($one['key'])?->definition(), $terms['skills']));
-        $asked = array_values(array_unique(array_merge(...[[], ...array_map(static fn ($one): array => $one->permissions, array_values($is))])));
+        $skills = array_filter(array_map(fn (array $one) => $this->skills->get($one['key']), $terms['skills']));
+        $is = array_map(static fn (Skill $one) => $one->definition(), $skills);
+        $asked = array_values(array_unique(array_merge(...[[], ...array_map(SkillDesk::takes(...), array_values($skills))])));
         $isPaid = array_any($is, static fn ($one): bool => $one->cost !== 'none');
         $hasMoney = array_filter([$terms['budget']['run'], $terms['budget']['day'], $terms['budget']['month']], static fn (?string $one): bool => $one !== null) !== [];
 

@@ -47,7 +47,8 @@ final class PutsTogether
             $all['sources'][] = ['part' => 'recall', 'kind' => $one->source['kind'], 'id' => $one->source['id'], 'title' => $one->source['title']] + $inArabic + ['as_of' => $one->asOf];
             $all['rests_on'] = [...$all['rests_on'], ...$one->restsOn];
             // A record says it, or somebody does. What somebody says is taken for given here, and is told as that.
-            $one->standing === 'verified_internal' || $assumptions[] = ['words' => ['en' => $one->text, 'ar' => $one->textAr ?? $one->text], 'from' => ['kind' => $one->source['kind'], 'id' => $one->id ?? $one->source['id']]];
+            // How its person likes work to be done is no statement about the matter.
+            $one->kind === 'preference' || $one->standing === 'verified_internal' || $assumptions[] = ['words' => ['en' => $one->text, 'ar' => $one->textAr ?? $one->text], 'from' => ['kind' => $one->source['kind'], 'id' => $one->id ?? $one->source['id']]];
         }
 
         foreach ($others as $one) {
@@ -166,9 +167,17 @@ final class PutsTogether
         // What stood before and the ends of a range are read beside a figure and not in its place.
         $figures = array_filter($all['figures'], static fn (array $one): bool => $one['figure']->value !== null && preg_match('/\.(before|low|high)(@|$)/', $one['figure']->key) !== 1);
 
-        foreach (array_slice($figures, 0, self::MOST_FIGURES) as ['figure' => $one]) {
+        $stood = [];
+
+        foreach ($all['figures'] as $one) {
+            $one['figure']->value === null || $stood[$one['part'].' '.$one['figure']->key] = $one['figure'];
+        }
+
+        foreach (array_slice($figures, 0, self::MOST_FIGURES) as ['figure' => $one, 'part' => $part]) {
+            $before = $stood[$part.' '.preg_replace('/(@|$)/', '.before$1', $one->key, 1)] ?? null;
             $lines[] = $say($one->estimated ? 'about' : 'figure', static fn (string $in): array => [
-                'what' => $one->label[$in], 'amount' => self::amount($one), 'day' => $one->asOf === null ? '' : (string) __('workforce_work.answer.as_of', ['day' => CarbonImmutable::parse(substr($one->asOf, 0, 10))->locale($in)->isoFormat('D MMMM YYYY')], $in),
+                'what' => $one->label[$in], 'amount' => self::amount($one), 'day' => ($one->asOf === null ? '' : (string) __('workforce_work.answer.as_of', ['day' => CarbonImmutable::parse(substr($one->asOf, 0, 10))->locale($in)->isoFormat('D MMMM YYYY')], $in))
+                    .($before === null ? '' : __('workforce_work.answer.stood_before', ['amount' => self::amount($before)], $in)),
             ]);
         }
 

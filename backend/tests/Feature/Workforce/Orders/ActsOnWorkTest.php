@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Orders;
 
 use App\Domain\Legal\Work\Assignee;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
+use App\Http\Support\Refusal;
 use App\Models\Task;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
@@ -161,6 +163,16 @@ final class ActsOnWorkTest extends TestCase
 
         $this->complete($this->take($order));
         $this->assertSame(['this_work_is_finished'], $this->board()->redirect($order, $by, ['purpose' => 'Else'], 'Why'));
+    }
+
+    #[Test]
+    public function whoever_may_not_see_what_work_is_about_is_refused_with_a_sentence(): void
+    {
+        foreach ([WorkIsAbout::NOT_THIS_AREA, WorkIsAbout::NOT_THIS_FINDING, 'this_stays_with_the_adviser'] as $why) {
+            $said = Refusal::sentences([$why], 'workforce_board');
+            $this->assertSame([$why], array_column($said, 'code'));
+            $this->assertNotSame($said[0]['en'], $said[0]['ar']);
+        }
     }
 
     #[Test]

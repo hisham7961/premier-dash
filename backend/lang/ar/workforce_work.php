@@ -130,6 +130,7 @@ return [
         'figure' => ':what: :amount:day.',
         'about' => ':what: نحو :amount:day. هذا تقدير.',
         'as_of' => '، حتى :day',
+        'stood_before' => '، وكان :amount في الفترة السابقة',
         'table' => ':what: عدد السطور :rows.',
         'made' => 'سُجّل لك: :count. لم يخرج شيء من الشركة.',
         'nothing_found' => 'بُحث عنه ولم يوجد: :parts.',

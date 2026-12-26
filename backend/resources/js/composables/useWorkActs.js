@@ -6,6 +6,7 @@
 import { addressIn } from '../api/workforce.js';
 import { api } from '../api/client.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
+import { handsOn } from '../lib/workforce/work.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
@@ -58,15 +59,11 @@ export function useWorkActs(after) {
         }),
         close: (order) => ({ title: word('closeTitle', titled(order)), action: word('close'), said: word('closed'), fields: [], send: sends(order, '/close') }),
         reassign: (order) => async () => {
-            const { data } = await api.get(officeOf(order, '/organisation'));
-            const mine = order.who?.id;
+            const { data } = await api.get(officeOf(order, '/whom'));
 
             return {
                 title: word('reassignTitle', titled(order)), action: word('reassign'), said: word('reassigned'),
-                fields: [
-                    { key: 'to', type: 'choice', label: word('to'), wide: true, required: true, options: data.nodes.filter((one) => one.id !== mine && one.reaches_the_office).map((one) => ({ value: one.id, label: inLocale(one, 'name', locale.value) })) },
-                    { key: 'done', type: 'long', label: word('done'), required: true },
-                ],
+                fields: handsOn(data, order, { t, locale: locale.value }),
                 send: sends(order, '/reassign'),
             };
         },

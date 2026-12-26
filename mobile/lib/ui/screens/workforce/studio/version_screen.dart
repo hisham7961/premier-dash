@@ -223,6 +223,30 @@ class _VersionState extends State<_Version> {
     );
   }
 
+  /// What was refused is mended in the version after it, which begins with the same words.
+  PageAct _goOn(Strings strings) {
+    final (id, seen) = (idOf(_employee['id']), idOf(_employee['lock_version']));
+    var made = 0;
+
+    return askAct(
+      studioSay(strings, 'acts.next_version.act'),
+      title: studioSay(strings, 'acts.next_version.title', {
+        'name': isolated(ownWords(strings, _employee) ?? ''),
+      }),
+      body: studioSay(strings, 'acts.next_version.body', {'n': _version['number']}),
+      asks: () async =>
+          (_) => const <FormAsk>[],
+      send: (_) async => made = await widget.studio.newVersion(id, seen),
+      done: studioSay(strings, 'acts.next_version.done'),
+      after: () {
+        if (mounted) _way('/workforce/studio/versions/$made')?.call();
+      },
+    );
+  }
+
+  VoidCallback? _way(String path) =>
+      wayTo(context, '$path?office=${widget.office}', auth: widget.auth, filters: widget.filters);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -249,6 +273,7 @@ class _VersionState extends State<_Version> {
       acts: [
         if (isReady) _move(strings, to, next!['of']),
         if (may.contains('refused')) _move(strings, 'refused', 'version'),
+        if (may.contains('next_version')) _goOn(strings),
         if (_writes && isLater) _discard(strings),
       ],
       child: Column(
@@ -292,7 +317,11 @@ class _VersionState extends State<_Version> {
               ],
             ),
           ),
-          _Next(widget.told, onMend: _writes ? _step : null),
+          _Next(
+            widget.told,
+            onMend: _writes ? _step : null,
+            onTests: _way('/workforce/academy/employees/${_employee['id']}'),
+          ),
           if (!_writes)
             QuietLine(word('build.closed.${_version['state'] == 'draft' ? 'draft' : 'other'}'))
           else if (goesOn)
@@ -329,12 +358,15 @@ class _VersionState extends State<_Version> {
 /// How far a version has come, from what is on record and from nothing else, what still stands in the way of the
 /// next stage, where that is mended and who can settle it.
 class _Next extends StatelessWidget {
-  const _Next(this.told, {required this.onMend});
+  const _Next(this.told, {required this.onMend, this.onTests});
 
   final Json told;
 
   /// Opens the step where something is missing. Null where nobody writes here.
   final ValueChanged<String>? onMend;
+
+  /// Opens the place where an employee is tried, for what only a test settles.
+  final VoidCallback? onTests;
 
   /// The step a thing that is missing is said in.
   String? _stepOf(Object? code) =>
@@ -370,7 +402,9 @@ class _Next extends StatelessWidget {
 
             return MarkedLineWith(
               MarkedLine(Icons.priority_high_rounded, says, color: colors.warning),
-              below: key == null || onMend == null
+              below: const {'not_tested', 'tests_not_passed'}.contains(one['code'])
+                  ? (onTests == null ? null : LinkLine(word('tests'), onTests!))
+                  : key == null || onMend == null
                   ? null
                   : Semantics(
                       label: '${word('mend')}: $says',

@@ -189,6 +189,9 @@ const Map<String, String> workEn = {
   'workforce.work.acts.to': 'Who takes it on',
   'workforce.work.acts.done': 'What was done',
   'workforce.work.acts.openStill': 'What is still open',
+  'workforce.work.acts.looksAt': 'Who looks at the result',
+  'workforce.work.acts.looksAtHint':
+      'Name a person where the work is sensitive, or where an AI employee was to look at it.',
   'workforce.work.acts.reassigned': 'The work was handed on.',
   'workforce.work.acts.reviewer': 'Who looks at the result',
   'workforce.work.acts.finishTitle': 'Say that it is done',
@@ -582,6 +585,8 @@ const Map<String, String> workAr = {
   'workforce.work.acts.to': 'من يستلمه',
   'workforce.work.acts.done': 'ما تم',
   'workforce.work.acts.openStill': 'ما بقي',
+  'workforce.work.acts.looksAt': 'من يراجع النتيجة',
+  'workforce.work.acts.looksAtHint': 'اختر شخصاً إن كان العمل حساساً أو كان موظف ذكي هو من يراجعه.',
   'workforce.work.acts.reassigned': 'سُلّم العمل.',
   'workforce.work.acts.reviewer': 'من يراجع النتيجة',
   'workforce.work.acts.finishTitle': 'تأكيد الإنجاز',

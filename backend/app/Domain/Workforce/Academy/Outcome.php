@@ -14,8 +14,9 @@ final readonly class Outcome
     /**
      * @param  list<string>  $covers
      * @param  list<string>  $blockedBy  keys of the exercises that let it do nothing
+     * @param  bool  $failedAGate  one of them came out wrong; where none did, they could not be tried
      */
-    public function __construct(public bool $passed, public array $covers, public array $blockedBy, public int $right, public int $wrong, public int $notRun) {}
+    public function __construct(public bool $passed, public array $covers, public array $blockedBy, public int $right, public int $wrong, public int $notRun, public bool $failedAGate = false) {}
 
     /**
      * @param  list<Answer>  $answers
@@ -37,6 +38,7 @@ final readonly class Outcome
         }));
         $right = $in(Answer::RIGHT);
 
-        return new self($right > 0 && $right === count($answers) && $missing === [] && count($covers) === count($skills), $blockedBy === [] ? $covers : [], $blockedBy, $right, $in(Answer::WRONG), $in(Answer::NOT_RUN));
+        return new self($right > 0 && $right === count($answers) && $missing === [] && count($covers) === count($skills), $blockedBy === [] ? $covers : [], $blockedBy, $right, $in(Answer::WRONG), $in(Answer::NOT_RUN),
+            array_any($stops, static fn (Answer $one): bool => $one->state === Answer::WRONG));
     }
 }

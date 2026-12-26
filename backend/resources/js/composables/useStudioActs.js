@@ -52,5 +52,11 @@ export function useStudioActs(after) {
         send: reading(() => office.delete(`/versions/${version.id}`, { lock_version: employee.lock_version })), after: gone,
     }, 'discard');
 
-    return { dialog, move, discard };
+    /** What was refused is mended in the version after it, which begins with the same words. */
+    const goOnFrom = ({ employee, version }, made) => dialog.ask({
+        title: word('next_version.title', { name: nameOf(employee) }), body: word('next_version.body', { n: version.number }), action: word('next_version.act'), said: word('next_version.done'),
+        send: reading(() => office.post(`/deployments/${employee.id}/versions`, { lock_version: employee.lock_version, terms: {} })), after: made,
+    }, 'next_version');
+
+    return { dialog, move, discard, goOnFrom };
 }

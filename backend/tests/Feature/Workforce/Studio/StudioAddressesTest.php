@@ -18,6 +18,7 @@ use App\Domain\Workforce\Studio\Steps;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDeployment as D;
+use App\Models\WorkforceEmployee;
 use App\Models\WorkforceStaffingProposal;
 use App\Models\WorkforceTemplate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -177,6 +178,11 @@ final class StudioAddressesTest extends TestCase
         $copy = $this->asks($this->writes, 'GET', "studio/beginning?copy_of_deployment_id={$one->id}")->assertOk()->json('data');
         $this->assertSame([null, null, 'Dana'], [$copy['steps'][0]['words']['name_en'], $copy['steps'][0]['words']['name_ar'], $copy['begun_from']['of']['name']]);
         $this->assertSame(1, $this->pastTheDoors(static fn (): int => D::query()->count()));
+
+        // Somebody who works for several offices, and an assistant for one person: both are named by their number in an address.
+        $shared = $this->pastTheDoors(fn (): WorkforceEmployee => WorkforceEmployee::query()->create(['kind' => WorkforceEmployee::SHARED, 'name_en' => 'Wafa', 'name_ar' => 'وفاء', 'title_en' => 'Cost monitor', 'title_ar' => 'مراقبة تكاليف', 'look' => ['cast' => 'w01'], 'created_by' => $this->writes->id]));
+        $this->assertSame('Wafa', $this->asks($this->writes, 'GET', "studio/beginning?shared_employee_id={$shared->id}")->assertOk()->json('data.steps.0.words.name_en'));
+        $this->asks($this->writes, 'GET', 'studio/beginning?role=personal_assistant&for_user_id='.$this->writes->id)->assertOk();
 
         $blank = $this->asks($this->writes, 'GET', 'studio/beginning')->assertOk()->json('data.steps');
         $this->assertSame([null, 'missing'], [$blank[0]['words']['title_en'], array_column($blank, 'state', 'key')['skills']]);

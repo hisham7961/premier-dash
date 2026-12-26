@@ -2,7 +2,7 @@
  * What the pages of work make of the answers of the server: one row for every piece of work, whichever center
  * it stands in, the fields a kind of work asks for, and what is sent back.
  */
-import { saidIn } from './../bilingual.js';
+import { asWritten, inLocale, saidIn } from './../bilingual.js';
 
 /** The parts of the board, in the order they are read in. */
 export const PARTS = ['now', 'held_up', 'next', 'done'];
@@ -110,4 +110,23 @@ export function askedIn(question, locale) {
     const [ar, en, ...more] = (question ?? '').split('\n');
 
     return en && more.length === 0 ? (locale === 'ar' ? ar : en) : question ?? null;
+}
+
+/**
+ * What handing a piece of work on asks: whoever takes it, what was done and what is open, and who looks at it then. The
+ * server wants a person for that where the work is sensitive, or where a person takes on what an AI employee looked at.
+ *
+ * @param {Array<object>} rows whom work can be given to there
+ * @param {{who?: {id: string}|null}} order
+ */
+export function handsOn(rows, order, { t, locale }) {
+    const act = (key) => t(`workforce.work.acts.${key}`);
+    const named = (some) => rows.filter((one) => !one.held && some(one))
+        .map((one) => ({ value: one.id, label: [asWritten(inLocale(one, 'name', locale)), inLocale(one, 'title', locale) ?? t(`workforce.parts.being.${one.being}`)].join(locale === 'ar' ? '، ' : ', ') }));
+
+    return [
+        { key: 'to', type: 'choice', label: act('to'), required: true, wide: true, options: named(({ id }) => id !== order.who?.id) },
+        { key: 'done', type: 'long', label: act('done'), required: true }, { key: 'open', type: 'long', label: act('openStill') },
+        { key: 'reviewer', type: 'choice', label: act('looksAt'), hint: act('looksAtHint'), wide: true, options: named((one) => one.may_review) },
+    ];
 }

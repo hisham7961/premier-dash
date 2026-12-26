@@ -108,6 +108,7 @@ return [
             'could_not' => 'تعذّر الطلب منه',
             'gave_nothing' => 'انتهى عمله دون نتيجة',
             'works_on_it' => 'يعمل على ما طُلب منه',
+            'waits_for_somebody' => 'توقف عمله وينتظر أحداً',
         ],
         'item' => [
             'said' => 'قيل',

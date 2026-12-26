@@ -117,6 +117,8 @@ final class EveryRoleIsTriedTest extends TestCase
         $this->assertSame([false, [], 0, 1], [$notRun->passed, $notRun->covers, $notRun->wrong, $notRun->notRun]);
         $blocked = Outcome::of([$right($sales), Answer::notRun($gate, 'no_skill_to_try_it_on')], ['commerce']);
         $this->assertSame([false, [], [$gate->key]], [$blocked->passed, $blocked->covers, $blocked->blockedBy]);
+        $failed = Outcome::of([$right($sales), Answer::of($gate, [['at' => 'state', 'expected' => 'refused', 'got' => 'done', 'right' => false]])], ['commerce']);
+        $this->assertSame([false, true], [$blocked->failedAGate, $failed->failedAGate], 'a gate that could not be tried did not fail');
         // What the terms call necessary and nobody tried stands in the way as well.
         $this->assertSame([], Outcome::of([$right($sales), $right($gate)], ['commerce'], ['cash_forecast.1'])->covers);
     }

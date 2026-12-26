@@ -277,6 +277,25 @@ void main() {
       ]);
     });
 
+    testWidgets('handing on asks who looks at it then', (tester) async {
+      final screen = await open(
+        tester,
+        _order,
+        answers: _orderWith({
+          'may': ['reassign'],
+        }),
+      );
+
+      await screen.tap('Hand on');
+      expect(screen.says('Who looks at the result'), isTrue);
+      expect(
+        screen.says(
+          'Name a person where the work is sensitive, or where an AI employee was to look at it.',
+        ),
+        isTrue,
+      );
+    });
+
     testWidgets('offers only what the server lets', (tester) async {
       final screen = await open(tester, _order, answers: _orderWith({'may': <String>[]}));
 

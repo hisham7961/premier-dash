@@ -199,6 +199,22 @@ test('one that is ready is handed in, and one in review is approved by what was 
     review.close();
 });
 
+test('one that was never tested leads to its tests, and one that was refused is written anew', async () => {
+    const reviewed = studioRecord('reviewed');
+    const at = `${HERE}/versions/${BILAL}/builder`;
+    const waits = await open(`/workforce/studio/versions/${BILAL}`, { [at]: { data: { ...reviewed, next: { ...reviewed.next, in_the_way: [{ code: 'not_tested', en: 'It was not tested yet.', ar: 'لم يُختبر بعد.' }] } } } });
+    assert.equal(waits.all('a').find((one) => String(one.props.href).includes('/academy/'))?.props.href, `/workforce/academy/employees/${reviewed.employee.id}`);
+    says(waits.text(), /Open its tests/);
+    waits.close();
+
+    const refused = { ...reviewed, next: null, version: { ...reviewed.version, state: 'refused', may: ['next_version'] } };
+    const page = await open(`/workforce/studio/versions/${BILAL}`, { [at]: { data: refused }, [`POST ${HERE}/deployments/${reviewed.employee.id}/versions`]: { data: { id: 77 } }, [`${HERE}/versions/77/builder`]: { data: reviewed }, [`${HERE}/versions/77/preview`]: { data: studioRecord('preview') } });
+    await page.click('Write a new version');
+    await press(page, 'Write a new version');
+    assert.deepEqual(sent(page).map(([method, path]) => [method, path]), [['POST', `/deployments/${reviewed.employee.id}/versions`]]);
+    page.close();
+});
+
 test('whoever may not approve is told who may', async () => {
     const reviewed = studioRecord('reviewed');
     const page = await open(`/workforce/studio/versions/${BILAL}`, { [`${HERE}/versions/${BILAL}/builder`]: { data: { ...reviewed, next: { ...reviewed.next, you_may: false }, version: { ...reviewed.version, may: [] } } } });

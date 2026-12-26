@@ -96,7 +96,7 @@ export const STATES = {
     /** What somebody did in a meeting. Being invited is no attendance. */
     attendance: {
         invited: [quiet, 'free'], joined: [good, 'check'], left: [quiet, 'check'],
-        gave: [good, 'check'], works_on_it: [busy, 'running'], gave_nothing: [waits, 'alert'], could_not: [bad, 'blocked'], not_asked_yet: [quiet, 'pending'], unknown: [quiet, 'unknown'],
+        gave: [good, 'check'], works_on_it: [busy, 'running'], waits_for_somebody: [waits, 'alert'], gave_nothing: [waits, 'alert'], could_not: [bad, 'blocked'], not_asked_yet: [quiet, 'pending'], unknown: [quiet, 'unknown'],
     },
     /** What a review said. */
     verdict: { passed: [good, 'check'], changes: [waits, 'alert'], rejected: [bad, 'close'], escalated: [waits, 'decisions'], none: [quiet, 'unknown'], unknown: [quiet, 'unknown'] },

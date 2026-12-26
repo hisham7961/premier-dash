@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Talk;
 
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Orders\WhyItStands;
 use App\Domain\Workforce\Who;
 use App\Models\User;
 use App\Models\WorkforceMeeting as M;
@@ -31,6 +32,8 @@ final readonly class Minutes
         $came = WhatCameOut::of([...$parts->pluck('order_id')->filter()->map(intval(...))->all(), ...$items->pluck('order_id')->filter()->map(intval(...))->all()], $reader);
         // How it stands is told of a part whose work asks for more than its reader holds. What it is, and the way to it, are not.
         $over = WorkforceOrder::query()->whateverItNeeds()->whereKey($parts->pluck('order_id')->filter())->whereIn('stage', Stage::settled())->pluck('id')->flip();
+        $held = WorkforceOrder::query()->whateverItNeeds()->whereKey($parts->pluck('order_id')->filter())
+            ->whereIn('stage', [Stage::NeedsAnswer->value, Stage::NeedsApproval->value, Stage::InReview->value, Stage::Blocked->value])->pluck('stage_reason', 'id');
         $references = app(WhatItPointsTo::class);
         $of = static fn (string $kind): array => array_values(array_map(static fn (Item $one): array => self::item($one, $reader, $references, $may), $items->where('kind', $kind)->all()));
 
@@ -39,7 +42,8 @@ final readonly class Minutes
                 'who' => Who::person($one->user), 'did' => $one->did(), 'joined_at' => $one->joined_at?->toIso8601ZuluString(), 'left_at' => $one->left_at?->toIso8601ZuluString(), 'stays' => $one->stays, 'keeps_words' => $meeting->keeps_words && $one->joined_at !== null ? $one->agrees_to_keep : null,
             ])->values()->all(),
             'employees' => $parts->whereNotNull('deployment_id')->map(static fn (Part $one): array => [
-                'who' => Who::employee($one->deployment), 'asked_for' => $one->asked_for ?? $meeting->aim, 'did' => self::ofAnEmployee($one, $came, $over->has($one->order_id)), 'why_not' => $one->why_not === null ? null : TalkWords::both($one->why_not),
+                'who' => Who::employee($one->deployment), 'asked_for' => $one->asked_for ?? $meeting->aim, 'did' => self::ofAnEmployee($one, $came, $over->has($one->order_id), $held->has($one->order_id)),
+                'why_not' => $one->why_not === null ? self::whyItWaits(isset($came[(int) $one->order_id]) ? null : $held->get($one->order_id)) : TalkWords::both($one->why_not),
                 'order' => self::order($one->order), 'gave' => $came[(int) $one->order_id] ?? null,
             ])->values()->all(),
             'evidence' => [...$references->shown($meeting->evidence, $reader), ...$of('evidence')],
@@ -156,13 +160,22 @@ final readonly class Minutes
     }
 
     /** @param  array<int, array<string, mixed>>  $came */
-    private static function ofAnEmployee(Part $one, array $came, bool $isOver): string
+    private static function ofAnEmployee(Part $one, array $came, bool $isOver, bool $isHeld): string
     {
         return match (true) {
             isset($came[(int) $one->order_id]) => 'gave',
             $one->order_id === null => $one->why_not === null ? 'not_asked_yet' : 'could_not',
             $isOver => 'gave_nothing',
+            $isHeld => 'waits_for_somebody',
             default => 'works_on_it',
         };
+    }
+
+    /** @return array{en: string, ar: string}|null */
+    private static function whyItWaits(?string $reason): ?array
+    {
+        $said = $reason === null ? null : WhyItStands::said($reason, 'en');
+
+        return $said === null ? null : ['en' => $said, 'ar' => (string) WhyItStands::said($reason, 'ar')];
     }
 }

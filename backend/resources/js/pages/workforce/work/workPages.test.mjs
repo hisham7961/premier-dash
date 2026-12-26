@@ -154,6 +154,21 @@ test('whoever looks at a result sends it back to be worked on again, and the but
     page.close();
 });
 
+test('handing work on asks who looks at it then, because sensitive work is not handed on without a person for it', async () => {
+    const colleagues = whom().data;
+    const taker = colleagues.find((who) => !who.held && !who.may_review);
+    const looks = colleagues.find((who) => who.may_review);
+    const page = await open('/workforce/work/4', { ...one(orderIn('in_review', { may: ['reassign'], who: null })), [`GET ${HERE}/whom`]: whom(), [`POST ${HERE}/orders/4/reassign`]: orderIn('planned') });
+    await page.click('Hand on');
+    assert.match(read(page), /Who looks at the result.*Name a person where the work is sensitive/);
+    await page.fill('Who takes it on', taker.id);
+    await page.fill('What was done', 'The figures are together');
+    await page.fill('Who looks at the result', looks.id);
+    await page.click('Hand on');
+    assert.deepEqual(sent(page), [['POST', '/orders/4/reassign', { to: taker.id, done: 'The figures are together', reviewer: looks.id, seen: 3 }]]);
+    page.close();
+});
+
 test('work that was held up goes on by one press, and closing says first what follows', async () => {
     const held = await open('/workforce/work/4', { ...one(orderIn('paused', { may: ['go_on'] })), [`POST ${HERE}/orders/4/go-on`]: orderIn('queued') });
     await held.click('Go on');

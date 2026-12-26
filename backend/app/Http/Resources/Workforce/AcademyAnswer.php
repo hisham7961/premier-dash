@@ -56,7 +56,7 @@ final readonly class AcademyAnswer
             return null;
         }
 
-        foreach (['workforce_academy.words.why.', 'workforce_academy.problems.', 'workforce_skills.why.', 'workforce_gov.why.', 'workforce_work.why.', 'workforce_board.why.', 'workforce_base.problems.'] as $in) {
+        foreach (['workforce_academy.words.why.', 'workforce_academy.problems.', 'workforce_skills.why.', 'workforce_gov.why.', 'workforce_work.why.', 'workforce_board.why.', 'workforce_base.problems.', 'workforce_board.problems.'] as $in) {
             if (is_string($en = __($in.$key, [], 'en')) && $en !== $in.$key) {
                 return ['key' => $key, 'en' => $en, 'ar' => (string) __($in.$key, [], 'ar')];
             }

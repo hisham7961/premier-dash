@@ -10,6 +10,7 @@ import StateMark from './StateMark.vue';
 import WhoLine from './WhoLine.vue';
 import { saidIn } from '../../../lib/bilingual.js';
 import { foundBy } from '../../../lib/workforce/people.js';
+import { STATES } from '../../../lib/workforce/states.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -54,7 +55,7 @@ const found = computed(() => {
         <input :type="several ? 'checkbox' : 'radio'" :name="id" :value="who.id" :checked="isChosen(who)" :disabled="Boolean(who.held)" @change="choose(who, $event.target.checked)" />
         <WhoLine :who="who" :size="32" plain />
         <span v-if="who.held" class="choose__why">{{ saidIn({ en: who.held.text, ar: who.held.text_ar }, locale) }}</span>
-        <StateMark v-else-if="who.state" :state="who.state" />
+        <StateMark v-else-if="who.state" :state="who.state" :of="Object.hasOwn(STATES.figure, who.state) ? 'figure' : 'deployment'" />
       </label>
     </div>
   </fieldset>

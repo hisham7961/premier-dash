@@ -37,7 +37,9 @@ const left = computed(() => props.library.filter(({ key, isGone }) => !isGone &&
 const rights = computed(() => props.choices.permissions.map((one) => ({ value: one.key, label: nameOf(one) })));
 /** What its skills read and its ceiling does not hold. */
 const beyond = computed(() => [...new Set(skills.value.flatMap((key) => props.choices.asks[key] ?? []))].filter((key) => !permissions.value.includes(key)));
-const beyondInWords = computed(() => formatList(beyond.value.map((key) => rights.value.find(({ value }) => value === key)?.label ?? key), locale.value));
+/** What its skills would say more with, and little or nothing without. */
+const more = computed(() => [...new Set(skills.value.flatMap((key) => props.choices.more_with?.[key] ?? []))].filter((key) => !permissions.value.includes(key) && !beyond.value.includes(key)));
+const inWords = (keys) => formatList(keys.map((key) => rights.value.find(({ value }) => value === key)?.label ?? key), locale.value);
 
 const take = (key) => { if (key) skills.value = [...skills.value, key]; };
 const drop = (key) => { skills.value = skills.value.filter((one) => one !== key); };
@@ -53,8 +55,12 @@ const drop = (key) => { skills.value = skills.value.filter((one) => one !== key)
     </ul>
     <UiField :label="word('add')" :for-id="`${id}-add`"><UiSelect :id="`${id}-add`" model-value="" :options="left" :placeholder="word('choose')" @update:model-value="take" /></UiField>
     <div v-if="beyond.length > 0" class="skills__beyond" role="status">
-      <p>{{ word('beyond', { rights: beyondInWords }) }}</p>
+      <p>{{ word('beyond', { rights: inWords(beyond) }) }}</p>
       <UiButton size="sm" @click="permissions = [...permissions, ...beyond]">{{ word('allow') }}</UiButton>
+    </div>
+    <div v-if="more.length > 0" class="skills__beyond skills__more" role="status">
+      <p>{{ word('more', { rights: inWords(more) }) }}</p>
+      <UiButton size="sm" @click="permissions = [...permissions, ...more]">{{ word('allowMore') }}</UiButton>
     </div>
     <FoldedPart :label="word('ceiling')" :says="tn('workforce.studio.skills.rights', permissions.length)">
       <p class="skills__note">{{ word('ceilingNote') }}</p>
@@ -73,6 +79,7 @@ const drop = (key) => { skills.value = skills.value.filter((one) => one !== key)
 .skills__drop { width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .skills__drop:hover { background: var(--surface-sunken); color: var(--text); }
 .skills__beyond { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--warning-tint); color: var(--warning-text); }
+.skills__more { background: var(--surface-sunken); color: var(--text); }
 .skills__beyond p { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; }
 .skills__note { margin: 0 0 10px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>
