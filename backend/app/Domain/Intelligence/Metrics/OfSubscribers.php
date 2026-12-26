@@ -52,7 +52,7 @@ final class OfSubscribers implements MetricsOfAnArea
             self::ratio('average_subscriber_revenue', ['en' => 'Month of a subscriber', 'ar' => 'قيمة شهر المشترك'], [
                 'en' => 'What one running subscription is priced at by the month.', 'ar' => 'ما يبلغه الاشتراك الجاري الواحد في الشهر.',
             ], $source, ValueType::MONEY, ['subscriber_revenue_monthly', 'subscribers']),
-            self::read('subscriber_months', ['en' => 'Months subscribers have stayed', 'ar' => 'مجموع أشهر المشتركين'], [
+            self::read('subscriber_months', ['en' => 'Months since they subscribed, added up', 'ar' => 'مجموع أشهر المشتركين'], [
                 'en' => 'The months since each running subscription began, taken together.', 'ar' => 'الأشهر منذ بدء كل اشتراك جارٍ، مجموعة.',
             ], $source, ValueType::DECIMAL, "coalesce(round((sum({$age}) filter (where {$paying} and f.started_at is not null)) * 12.0 / 365, 4), 0)", $standing),
             self::ratio('average_subscriber_months', ['en' => 'Months a subscriber has stayed', 'ar' => 'متوسط أشهر بقاء المشترك'], [

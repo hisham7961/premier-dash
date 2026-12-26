@@ -6877,7 +6877,7 @@
         },
         {
             "id": "subscriber_months",
-            "label": "Months subscribers have stayed",
+            "label": "Months since they subscribed, added up",
             "label_ar": "مجموع أشهر المشتركين",
             "description": "The months since each running subscription began, taken together.",
             "description_ar": "الأشهر منذ بدء كل اشتراك جارٍ، مجموعة.",
@@ -6941,7 +6941,7 @@
             "sortable": true,
             "higher_is_better": true,
             "drilldown": "told_facts",
-            "derivation": "Months subscribers have stayed divided by Subscribers.",
+            "derivation": "Months since they subscribed, added up divided by Subscribers.",
             "derivation_ar": "مجموع أشهر المشتركين مقسوماً على المشتركون.",
             "totals_by_sum": false
         }

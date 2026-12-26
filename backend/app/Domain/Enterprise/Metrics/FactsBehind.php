@@ -31,7 +31,7 @@ final class FactsBehind
         $rows = $this->rows($figure, $context, $sources);
         $all = DB::query()->fromSub($rows, 'counted')->count();
         $found = (clone $rows)->orderByDesc('day')->orderByDesc('id')->forPage($page, $size)->get();
-        $names = DB::table('connect_sources')->whereIn('id', $found->pluck('source')->unique())->pluck('name', 'id');
+        $names = DB::table('connect_sources')->whereIn('legal_entity_id', $context->entityIds)->whereIn('id', $found->pluck('source')->unique())->pluck('name', 'id');
 
         return [
             'figure' => $figure->id,
