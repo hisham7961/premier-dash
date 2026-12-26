@@ -7,10 +7,13 @@ namespace App\Domain\Workforce\Quality;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Holds;
+use App\Domain\Workforce\Contracts\PurseOfARun;
 use App\Domain\Workforce\Contracts\Purses;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Costs\InDollars;
+use App\Domain\Workforce\Costs\WhyNot;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -243,12 +246,17 @@ final readonly class Inspection
         ];
     }
 
+    /**
+     * Whether any budget pays for it at all. A budget that is used up for now is another matter: the run waits for it by
+     * itself and says so. What it asks for has an amount, since a cost that is not known is never allowed.
+     */
     private function isPaidFor(ActingFor $acting): bool
     {
-        $purse = $this->purses->open($acting, new Amounts(calls: 1));
+        $least = new Amounts(money: '0.000001', currency: InDollars::CURRENCY, tokens: 0, pages: 0, calls: 1, seconds: 0);
+        $purse = $this->purses->open($acting, $least);
 
         try {
-            return $purse->allows(new Amounts(calls: 1));
+            return $purse->allows($least) || ($purse instanceof PurseOfARun && $purse->why() !== WhyNot::NO_BUDGET);
         } finally {
             $purse->close();
         }

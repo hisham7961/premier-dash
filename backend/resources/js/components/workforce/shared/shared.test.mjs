@@ -136,10 +136,12 @@ test('another place is told by what of it changed, and by nothing that stayed', 
 test('whoever cannot be chosen stays in the list with the reason', async () => {
     let chosen = null;
     const ChooseWho = await part('ChooseWho');
-    const people = [nura, { ...sami, held: { text: 'He asked for this work himself.', text_ar: 'طلب هذا العمل بنفسه.' } }];
+    const people = [nura, { ...nura, id: 'd13', name: 'Omar Said', state: 'active' }, { ...sami, held: { text: 'He asked for this work himself.', text_ar: 'طلب هذا العمل بنفسه.' } }];
     const page = await shown(() => h(ChooseWho, { legend: 'Who does it', people, modelValue: null, 'onUpdate:modelValue': (id) => { chosen = id; } }));
     const boxes = page.all('input').filter((piece) => piece.props.type === 'radio');
-    assert.deepEqual(boxes.map((box) => Boolean(box.props.disabled)), [false, true]);
+    assert.deepEqual(boxes.map((box) => Boolean(box.props.disabled)), [false, false, true]);
+    assert.match(page.text(), /Omar Said.*Active/s);
+    assert.doesNotMatch(page.text(), /Not known/);
     assert.match(page.text(), /He asked for this work himself/);
     await page.fire(boxes[0], 'change');
     assert.equal(chosen, 'd12');

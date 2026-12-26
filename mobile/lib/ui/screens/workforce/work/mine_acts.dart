@@ -14,7 +14,7 @@ import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../legal/form_asks.dart' show Choice;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
-import 'order_acts.dart' show whomChoices;
+import 'order_acts.dart' show handedOn, handsOnAsks;
 import 'work_words.dart';
 
 /// In the order somebody most often wants them. The rest is done on the page of the work.
@@ -139,20 +139,8 @@ List<PageAct> mineActs(Strings strings, MyWorkRepository work, AuthController au
       t(which),
       title: t('reassignTitle', title),
       body: workSay(strings, 'acts.reassignBody'),
-      asks: () async {
-        final has = mapOf(order['who'])['id'];
-        final people = await whomChoices(
-          strings,
-          work.of(office),
-          among: (one) => one['id'] != has,
-        );
-
-        return (_) => [
-          pickAsk('to', t('to'), choices: people, required: true),
-          noteAsk('done', t('done')),
-        ];
-      },
-      send: (answers) => send(which, {...answers, 'to': (answers['to'] as Choice).$1}),
+      asks: () async => handsOnAsks(strings, await work.of(office).whom(), order),
+      send: (answers) => send(which, handedOn(answers)),
       done: t('reassigned'),
     ),
   };

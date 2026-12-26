@@ -10,9 +10,11 @@ use App\Domain\Workforce\Who;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceReview;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /** The orders of an office, narrowed and put in an order; and what waits for one person over all of theirs. */
 final readonly class OrderList
@@ -100,11 +102,16 @@ final readonly class OrderList
         $answers = static fn (Builder $any): Builder => $any->where('responsible_user_id', $person->id)->orWhere(static fn (Builder $or): Builder => $or->whereNull('responsible_user_id')->where('on_behalf_of', $person->id));
         // What stands still and is with a person is that person's own, and they are told of it once.
         $isWithNobodyElse = static fn (Builder $one): Builder => $one->whereHas('task', static fn (Builder $task): Builder => $task->withoutGlobalScopes()->where(static fn (Builder $any): Builder => $any->whereNull('assigned_to')->orWhere('assigned_to', '!=', $person->id)));
+        // Whoever was asked for the look has it. Who the order names is asked by nobody where that is who asked for the work.
+        $looks = static fn (): QueryBuilder => WorkforceReview::query()->whateverItNeeds()->toBase()->selectRaw('1')
+            ->whereColumn('workforce_reviews.order_id', 'workforce_orders.id')->where('workforce_reviews.kind', WorkforceReview::DUE)->where('workforce_reviews.state', WorkforceReview::WAITING);
 
         return [
             'asks_you' => $open()->where('stage', Stage::NeedsAnswer->value)->where(static fn (Builder $any): Builder => $answers($any)->orWhere('asked_by_user_id', $person->id)),
-            'to_review' => $open()->where('stage', Stage::InReview->value)->where(static fn (Builder $any): Builder => $any->where('reviewer_user_id', $person->id)
-                ->orWhere(static fn (Builder $outside): Builder => $answers($outside->where('stage_reason', OrderBoard::CONFIRMED_OUTSIDE)))),
+            'to_review' => $open()->where('stage', Stage::InReview->value)->where(static fn (Builder $any): Builder => $any
+                ->whereExists($looks()->where('workforce_reviews.reviewer_user_id', $person->id))
+                ->orWhere(static fn (Builder $named): Builder => $named->where('reviewer_user_id', $person->id)->whereNotExists($looks()))
+                ->orWhere(static fn (Builder $outside): Builder => $outside->where('stage_reason', OrderBoard::CONFIRMED_OUTSIDE)->where($answers))),
             'yours' => $open()->whereNotIn('stage', [Stage::NeedsAnswer->value])->where(static fn (Builder $any): Builder => $any->whereNull('stage_reason')->orWhere('stage_reason', '<>', OrderBoard::DECLINED))->whereHas('task', static fn (Builder $task): Builder => $task->withoutGlobalScopes()->where('assigned_to', $person->id)),
             // Whoever answers for it gives it to another.
             'declined' => $open()->where('stage_reason', OrderBoard::DECLINED)->where($answers),

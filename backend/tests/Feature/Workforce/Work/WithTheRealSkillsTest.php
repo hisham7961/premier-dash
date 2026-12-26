@@ -41,7 +41,7 @@ final class WithTheRealSkillsTest extends TestCase
     #[Test]
     public function an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings(): void
     {
-        $offices = [[$this->oursOffice, 'Net invoiced sales: 1,000.50 KWD, as of 31 May 2026.'], [$this->twoBooksOffice, 'Net invoiced sales, Second Company: 100 AED, as of 31 May 2026.']];
+        $offices = [[$this->oursOffice, 'Net invoiced sales: 1,000.50 KWD, as of 31 May 2026, and 0 KWD the period before.'], [$this->twoBooksOffice, 'Net invoiced sales, Second Company: 100 AED, as of 31 May 2026, and 0 AED the period before.']];
 
         foreach ($offices as [$office, $first]) {
             $order = $this->given($office, 'finance_picture');
@@ -122,10 +122,26 @@ final class WithTheRealSkillsTest extends TestCase
         $this->work();
         $history = new Known('company', 'It was allowed', ['kind' => 'history', 'id' => '1:a', 'title' => 'A decision'], 'owner_stated', about: 'A decision', aboutAr: 'قرار', textAr: 'سُمح به');
         $kept = new Known('company', 'Said once', ['kind' => 'plan', 'id' => 4, 'title' => 'Growth plan'], 'owner_stated', about: 'Growth', aboutAr: 'النمو');
-        $result = PutsTogether::of($this->results($order)->sole()->result()->asked, [], [$history, $kept]);
+        $wish = new Known('person', 'Every morning before nine', ['kind' => 'person', 'id' => 1, 'title' => null], 'owner_stated', kind: 'preference');
+        $result = PutsTogether::of($this->results($order)->sole()->result()->asked, [], [$history, $kept, $wish]);
 
-        self::assertSame([['A decision', 'قرار'], ['Growth plan', null]], array_map(static fn (array $one): array => [$one['title'], $one['title_ar'] ?? null], $result->sources));
+        self::assertSame([['A decision', 'قرار'], ['Growth plan', null], [null, null]], array_map(static fn (array $one): array => [$one['title'], $one['title_ar'] ?? null], $result->sources));
+        // How its person likes work to be done is nothing the result rests on.
         self::assertSame([['en' => 'It was allowed', 'ar' => 'سُمح به'], ['en' => 'Said once', 'ar' => 'Said once']], array_column($result->assumptions, 'words'));
+    }
+
+    #[Test]
+    public function a_figure_read_with_the_days_before_says_at_once_what_it_was_then(): void
+    {
+        $this->actingAs($this->insider, 'sanctum')->postJson('/api/v1/workforce/mine/preferences', ['kind' => 'working_rule', 'text' => 'Every morning before nine', 'office_id' => null])->assertCreated();
+        $order = $this->given($this->oursOffice, 'sales_review');
+        $this->work();
+        $made = $this->results($order)->sole()->result();
+        self::assertNotNull(array_find($made->figures, static fn (array $one): bool => $one['figure']->key === 'revenue.before' && $one['figure']->value !== null));
+        self::assertMatchesRegularExpression('/^Revenue \\(orders\\): [\\d,.]+ KWD, as of [^,]+, and [\\d,.]+ KWD the period before\\.$/', $made->answer[0]['en']);
+        self::assertStringContainsString('في الفترة السابقة', $made->answer[0]['ar']);
+        self::assertContains('Every morning before nine', array_column($this->lastRun($order)->steps->firstWhere('kind', 'recall')->result['known'], 'text'));
+        self::assertNotContains('Every morning before nine', array_column(array_column($made->assumptions, 'words'), 'en'));
     }
 
     private function assertBeginsWithAFigure(WorkforceOrder $order): void

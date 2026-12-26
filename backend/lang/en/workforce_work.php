@@ -130,6 +130,7 @@ return [
         'figure' => ':what: :amount:day.',
         'about' => ':what: about :amount:day. This is an estimate.',
         'as_of' => ', as of :day',
+        'stood_before' => ', and :amount the period before',
         'table' => ':what: :rows lines.',
         'made' => 'Written down for you: :count. Nothing left the company.',
         'nothing_found' => 'Looked for and not found: :parts.',

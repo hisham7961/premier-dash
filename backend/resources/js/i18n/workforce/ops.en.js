@@ -18,7 +18,7 @@ export default {
             open: 'open', running: 'under way', queued: 'queued', waiting: 'waiting for other work', needs_answer: 'questions to answer', needs_approval: 'needing an approval', in_review: 'in review', stuck: 'stuck', late: 'late', at_risk: 'due within a day and not begun',
             critical: 'urgent', high: 'high priority', done_today: 'finished today', done_with_a_result: 'finished with a checked result', failed_today: 'failed today',
         },
-        projects: { open: 'open', stuck: 'projects held up', to_decide: 'projects waiting for a decision', late: 'projects late', finished_today: 'finished today' },
+        projects: { open: 'open', stuck: 'projects held up', to_decide: 'projects waiting for a decision', late: 'projects late', finished_today: 'projects finished today' },
         schedules: { today: 'still to come today', missed: 'schedules that missed their time', due_and_waiting: 'schedules due and not begun', paused: 'paused', proposed: 'proposed schedules', stopped: 'schedules stopped' },
         quality: { waiting: 'waiting for a look', for_you: 'results for you to review', waiting_long: 'reviews waiting for more than a day', given_today: 'reviewed today', sent_back_today: 'sent back today' },
         approvals: { for_you: 'requests for you to decide' },

@@ -42,6 +42,20 @@ final class ReviewsTest extends TestCase
     }
 
     #[Test]
+    public function whoever_was_asked_for_the_look_finds_it_in_their_work_and_the_order_names_them(): void
+    {
+        // The owner asked, and is named in the order too: somebody else looks at it.
+        $order = $this->done(self::found(), ['risk' => 'sensitive', 'reviewer_user_id' => (int) $this->owner->id, 'on_behalf_of' => (int) $this->owner->id, 'asked_by_user_id' => (int) $this->owner->id]);
+        $review = $this->reviewsOf($order)->sole();
+        $looks = $this->reviewerOf($review);
+        self::assertNotSame((int) $this->owner->id, (int) $looks->id);
+
+        $theirs = fn (User $of): array => array_column(collect($this->callAs($of, 'GET', '/api/v1/workforce/mine/orders')->assertOk()->json('data.groups'))->firstWhere('what', 'to_review')['orders'], 'id');
+        self::assertSame([[(int) $order->id], []], [$theirs($looks), $theirs($this->owner)]);
+        self::assertSame($looks->name, $this->callAs($this->owner, 'GET', $this->at('orders/'.$order->id))->assertOk()->json('data.reviewer.name'));
+    }
+
+    #[Test]
     public function a_wrong_figure_goes_back_once_and_then_to_a_person_who_cannot_accept_it(): void
     {
         $asked = 0;

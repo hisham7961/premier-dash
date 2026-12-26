@@ -7,6 +7,8 @@ namespace Tests\Feature\Workforce\Talk;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Legal\Work\Assignee;
+use App\Domain\Workforce\Actor;
+use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Talk\GoingOn;
 use App\Domain\Workforce\Talk\MeetingDesk;
 use App\Domain\Workforce\Talk\MeetingDraft;
@@ -75,6 +77,19 @@ final class MeetingsTest extends TestCase
         self::assertSame('works_on_it', $minutes['employees'][0]['did']);
         self::assertNull($minutes['employees'][0]['gave']);
         self::assertSame(['meeting.opened', 'meeting.joined', 'meeting.joined', 'meeting.ended'], $this->pastTheDoors(static fn (): array => WorkforceEvent::query()->where('meeting_id', $meeting->id)->where('type', 'like', 'meeting.%')->orderBy('seq')->get()->map(static fn ($one): string => $one->type->value)->all()));
+    }
+
+    #[Test]
+    public function work_that_waits_for_somebody_is_not_said_to_be_going_on(): void
+    {
+        $meeting = $this->meet(['employees' => [(int) $this->layla->id => 'Which products?']]);
+        $part = $this->take($this->partOf($meeting));
+        self::assertSame('works_on_it', $this->minutes($meeting, $this->insider)['employees'][0]['did']);
+
+        self::assertSame([], $this->board()->move($part->refresh(), Stage::NeedsAnswer, Actor::platform(), 'say_which_work'));
+        $told = $this->minutes($meeting, $this->insider)['employees'][0];
+        self::assertSame('waits_for_somebody', $told['did']);
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', $told['why_not']['ar']);
     }
 
     #[Test]

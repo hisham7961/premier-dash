@@ -6,8 +6,10 @@ namespace Tests\Feature\Workforce\Studio;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Studio\Builder;
 use App\Http\Resources\Workforce\AcademyAnswer;
+use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -56,16 +58,37 @@ final class WhatASkillTakesTest extends TestCase
         self::assertNotSame(AcademyAnswer::why('not_said')['en'], AcademyAnswer::why('say_what_is_to_be_done')['en']);
     }
 
-    /** @param  list<string>  $rights */
-    private function own(string $name, array $rights): int
+    #[Test]
+    public function what_a_skill_says_more_with_is_offered_beside_what_it_takes(): void
     {
-        return (int) $this->made(['name_ar' => $name, 'title_ar' => 'متابعة الفروع', 'terms' => ['skills' => ['open_task'], 'permissions' => $rights, 'level' => 3]])->id;
+        $told = $this->asks($this->writes, 'GET', 'studio/choices')->assertOk()->json('data');
+
+        self::assertContains(P::FINANCE_VIEW_EXPENSES, $told['more_with']['financial_analysis']);
+        self::assertSame([], array_intersect($told['more_with']['financial_analysis'], $told['asks']['financial_analysis']));
+    }
+
+    #[Test]
+    public function what_was_refused_may_be_written_anew_and_only_that(): void
+    {
+        $one = $this->toReview($this->made(['role' => 'financial_analyst', 'name_en' => 'Dana']));
+        $may = fn (): array => $this->asks($this->writes, 'GET', 'employees/'.$one->id.'/versions/'.$this->last($one)->id)->assertOk()->json('data.may');
+        self::assertNotContains('next_version', $may());
+
+        $version = $this->last($one);
+        self::assertSame([], $this->inOffice($this->oursOffice, $this->owner, static fn (): array => app(StaffDesk::class)->moveVersion($version, WorkforceDeploymentVersion::REFUSED, $this->owner, $one->refresh(), 'It says too little')));
+        self::assertContains('next_version', $may());
+    }
+
+    /** @param  list<string>  $rights */
+    private function own(string $name, array $rights): WorkforceDeployment
+    {
+        return $this->made(['name_ar' => $name, 'title_ar' => 'متابعة الفروع', 'terms' => ['skills' => ['open_task'], 'permissions' => $rights, 'level' => 3]]);
     }
 
     /** @return list<string> */
-    private function thoughtsOf(int $employee): array
+    private function thoughtsOf(WorkforceDeployment $employee): array
     {
-        $version = $this->pastTheDoors(fn () => WorkforceDeploymentVersion::query()->where('deployment_id', $employee)->latest('id')->firstOrFail());
+        $version = $this->pastTheDoors(fn () => WorkforceDeploymentVersion::query()->where('deployment_id', $employee->id)->latest('id')->firstOrFail());
         $told = $this->inOffice($this->oursOffice, $this->writes, fn (): array => app(Builder::class)->of($version, $this->oursOffice, $this->writes));
 
         return array_values(array_merge(...array_map(static fn (array $step): array => array_column($step['thoughts'] ?? [], 'code') ?: array_column($step['thoughts'] ?? [], 'key'), $told['steps'])));

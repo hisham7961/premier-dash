@@ -26,6 +26,7 @@ use App\Models\WorkforceOrder;
 use App\Models\WorkforceOrderAim;
 use App\Models\WorkforceOrderNeed;
 use App\Models\WorkforceOrderNote;
+use App\Models\WorkforceReview;
 use Illuminate\Database\Eloquent\Collection;
 
 /** A piece of work as its reader is told of it: as a line of a list, and as the one page about it. */
@@ -49,6 +50,15 @@ final class WorkforceOrderView
         return $orders->map(static fn (WorkforceOrder $order): array => self::line($order, isset($closed[(int) $order->task_id]), $parts->get($order->id)))->values()->all();
     }
 
+    /** Whoever was asked for the look that is waited for, and until then who the order names. @return array<string, mixed>|null */
+    private static function looksAt(WorkforceOrder $order): ?array
+    {
+        $asked = $order->stage !== Stage::InReview ? null : WorkforceReview::query()->whateverItNeeds()->where('order_id', $order->id)
+            ->where('kind', WorkforceReview::DUE)->where('state', WorkforceReview::WAITING)->with(['reviewer:id,name', 'reviewingEmployee.employee'])->latest('id')->first();
+
+        return Who::person($asked?->reviewer) ?? Who::employee($asked?->reviewingEmployee) ?? Who::person($order->reviewerPerson) ?? Who::employee($order->reviewerEmployee);
+    }
+
     /** @return array<string, mixed> everything of one, with what its reader may do with it */
     public static function whole(WorkforceOrder $order, WorkforceOffice $office, User $reader): array
     {
@@ -68,7 +78,7 @@ final class WorkforceOrderView
             'expected_outcome' => $isClosed ? null : $order->expected_outcome, 'look_on' => $order->look_on?->toDateString(),
             'skill' => $order->skill_key, 'playbook' => $order->playbook_key, 'limits' => (object) $order->limits, 'attempts' => $order->attempts, 'version' => $order->version?->number,
             'asked_by' => Who::person($order->asker) ?? Who::employee($order->askingEmployee), 'on_behalf_of' => Who::person($order->behalf), 'responsible' => Who::person($order->responsible),
-            'reviewer' => Who::person($order->reviewerPerson) ?? Who::employee($order->reviewerEmployee),
+            'reviewer' => self::looksAt($order),
             'came_from' => $order->came_from, 'about' => $isClosed ? null : $order->about, 'needs_permissions' => $order->needs,
             'parent' => $order->parent_id === null ? null : ($related(WorkforceOrder::query()->whereKey($order->parent_id))[0] ?? null),
             'children' => $related($order->children()->orderBy('id')),

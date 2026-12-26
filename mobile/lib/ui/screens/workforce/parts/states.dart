@@ -253,6 +253,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'left': (Signal.none, _check),
     'gave': (Signal.positive, _check),
     'works_on_it': (Signal.info, _running),
+    'waits_for_somebody': (Signal.warning, _alert),
     'gave_nothing': (Signal.warning, _alert),
     'could_not': (Signal.danger, _blocked),
     'not_asked_yet': (Signal.none, _pending),
