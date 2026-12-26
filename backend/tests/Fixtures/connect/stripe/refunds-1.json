@@ -1,0 +1,2 @@
+{"object":"list","data":[{"id":"re_1","object":"refund","amount":3000,"charge":{"id":"ch_Kwd1","captured":true,"livemode":true},"created":1798164000,"currency":"kwd","reason":"requested_by_customer","status":"succeeded"},
+{"id":"re_2","object":"refund","amount":900,"charge":{"id":"ch_Freed7","captured":false,"livemode":true},"created":1798163800,"currency":"eur","reason":null,"status":"succeeded"}],"has_more":true,"url":"/v1/x"}

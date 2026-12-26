@@ -99,7 +99,7 @@ final class Camt implements ReadsAFile
             $isInside = count($at) === 4 && $at[1] === $names[0] && $at[2] === $names[1];
 
             if (count($at) === 3 && $at[1] === $names[0] && $at[2] === $names[1]) {
-                $account = ['what' => Said::ACCOUNT, 'number' => null, 'is_card' => false, 'currency' => null, 'statement' => null, 'from' => null, 'to' => null, 'made_at' => null, 'is_whole' => true];
+                $account = ['what' => Said::ACCOUNT, 'number' => null, 'is_card' => false, 'currency' => null, 'statement' => null, 'from' => null, 'to' => null, 'made_at' => null, 'is_whole' => true, 'is_notice' => $names === self::MESSAGES['054']];
             } elseif ($isInside) {
                 $one = @$reader->expand();
 

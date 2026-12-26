@@ -15421,6 +15421,16 @@ export default {
                         join: 'Two records made one by hand',
                         undo: 'Decision about records taken back',
                     },
+                    hub: {
+                        door_made: 'Address for messages of a provider made',
+                        door_secret_changed: 'Secret of an address for messages changed',
+                        door_paused: 'Address for messages paused',
+                        door_opened: 'Address for messages opened again',
+                        door_closed: 'Address for messages closed for good',
+                        follows_chosen: 'What follows of an event chosen',
+                        played_again: 'Events played again',
+                        message_again: 'Message of a provider worked off once more',
+                    },
                     account: {
                         drafted: 'Account of a provider described',
                         changed: 'Account of a provider changed',

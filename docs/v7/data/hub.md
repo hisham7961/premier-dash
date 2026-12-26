@@ -1,0 +1,38 @@
+# What happened, and who hears of it
+
+A change at a source is one fact and at most one event, by whichever way it was learned: a message of the provider, a reading, or a file. The event is written in the transaction that writes the fact, with a key of its own, so that it stands exactly when the fact does and exactly once. Whoever has something to do hears of it in turns of their own.
+
+| What | Tables |
+|---|---|
+| The address at which the provider of one source leaves its messages: the digest of the address, the sealed secret and the one before it, how it stands, who made it. One source has one | `connect_hooks` |
+| The messages: their own number at the provider, kind, dataset and key, when they were said and came, how often, how the work on them stands, why it did not go on. The words of a message only while they are needed, sealed | `connect_deliveries` |
+| What was turned away at an address, a number a day for each reason and no word of it | `connect_hook_refusals` |
+| What happened: type with version, severity, moment there and here, source, fact, the thread it belongs to, numbers and codes. Never changed, and taken away only when the company no longer keeps what it is about | `fabric_events` |
+| Who hears of each, a row each: how it stands, how often it failed, why, what came of it, when it is tried again | `fabric_event_turns` |
+| What follows of a type in a company, where it chose otherwise than is usual | `fabric_event_follows` |
+| Who played events again, when and why, and with each event and hearer what had come of it before and came of it then | `fabric_event_replays`, `fabric_event_replayed` |
+
+## The door
+
+`POST /api/v1/hooks/{door}` needs no session, and is the one such address that brings something in. Size and kind are looked at first, then the address by its digest, then the secret over the bytes as they came, then the moment, then the store the message names. Whatever is wrong is answered like an address that does not exist. What is let in is put away once by its own number and answered; the work is done in the line `hub`. Nothing in a message chooses what is done: its kind is looked up in the manifest, its key is only used to ask the source again.
+
+The secret before stays good for two days beside a new one, unless somebody else may know it. No subscription is made at a provider from here: address and secret are shown once, and a person enters them.
+
+## Types and what follows
+
+`Fabric\Events\EventType` names every type with its version, usual severity, how long after it happened it is still worth telling, and the facts it carries: numbers, amounts, codes, days and moments, never a text from outside. `NEEDS` says who may read what it says.
+
+`WhatFollows` says by type which kinds of hearers it sets off and from which severity on, and a company may choose otherwise. A hearer implements `Hears` (`key`, `kinds`, `hear`) and is tagged; two are bound in `Providers/Enterprise/Hub`: the guardians of the strategic center and the employees that wait for `source_told`. Work is worth nothing twice: a turn that is done is not repeated by playing again, one that found nothing to do may be.
+
+A hearer that fails is tried seven times at growing distances and then set aside for a person. Nobody else waits for it, and nothing it wrote stays. A source that was taken back, an account that was disconnected or a center that is off reads and wakes nothing.
+
+## What holds it
+
+| What is held | Test |
+|---|---|
+| The door as somebody tries it who does not belong there: no signature, a wrong, old, doubled or foreign one, too large, another kind, a clock that is wrong by an hour, a flood | `TheDoorForMessagesTest` |
+| Message, reading and replay in every order are one fact and one event; a text in a message orders nothing; a source taken away on the way is not read | `OneChangeIsOneEventTest` |
+| Once and never changed; one that always fails holds up nobody; a thousand of one company beside one of another; what follows is the company's choice | `WhoHearsTest` |
+| Workers at the same moment, outside of a transaction | `TwoWorkersTest` |
+| The addresses, by right and by company, and what they say in both languages | `HubAddressesTest` |
+| The guardians, the employees and the brief of the executive office | `WhatAnEventSetsOffTest` |

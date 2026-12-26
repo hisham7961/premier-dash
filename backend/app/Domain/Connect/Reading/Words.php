@@ -54,7 +54,7 @@ final class Words
             'text', 'code' => $this->text($given),
             'flag' => $this->flag($told, $given),
             'integer' => $this->integer($given),
-            'decimal' => (string) $this->number($given),
+            'decimal' => (string) ($told->param === 'share' ? $this->number($given)->multipliedBy(100)->strippedOfTrailingZeros() : $this->number($given)),
             'money' => $this->money($told, $given, $currency),
             'country' => preg_match('/^[a-z]{2}$/iD', $code = (string) $this->text($given)) === 1 ? strtoupper($code) : throw new Unread('not_a_country'),
             'currency' => self::currency($given),
@@ -236,8 +236,9 @@ final class Words
     {
         try {
             $at = match (true) {
-                in_array($how, ['unix', 'ms'], true) && (is_int($given) || is_string($given)) && preg_match('/^\d{9,14}(?:\.\d{1,9})?$/D', (string) $given) === 1 => $this->counted((string) $given, $how),
-                in_array($how, ['unix', 'ms'], true) => null,
+                $how === 'zoned' => $this->zoned($given),
+                in_array($how, ['unix', 'ms', 'ms_of_clock'], true) && (is_int($given) || is_string($given)) && preg_match('/^\d{9,14}(?:\.\d{1,9})?$/D', (string) $given) === 1 => $this->counted((string) $given, $how),
+                in_array($how, ['unix', 'ms', 'ms_of_clock'], true) => null,
                 $how !== null => is_scalar($given) ? CarbonImmutable::createFromFormat('!'.$how, trim((string) $given), $this->zone) : null,
                 // Without a zone it is told by the clock of the source. A bare day is not a moment.
                 is_string($given) && preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?\s?(?:Z|UTC|[+-]\d{2}:?\d{2})?$/D', trim($given)) === 1 => CarbonImmutable::parse(trim($given), $this->zone),
@@ -247,15 +248,28 @@ final class Words
             $at = null;
         }
 
-        if (! $at instanceof CarbonImmutable || ($how === null && ! Reads::isADay($given)) || $at->year < 1990 || $at->year > 2200 || ($how !== null && ! in_array($how, ['unix', 'ms'], true) && (CarbonImmutable::getLastErrors()['warning_count'] ?? 0) > 0)) {
+        if (! $at instanceof CarbonImmutable || ($how === null && ! Reads::isADay($given)) || $at->year < 1990 || $at->year > 2200 || ($how !== null && ! in_array($how, ['unix', 'ms', 'ms_of_clock', 'zoned'], true) && (CarbonImmutable::getLastErrors()['warning_count'] ?? 0) > 0)) {
             throw new Unread('not_a_moment');
         }
 
         return $at->utc();
     }
 
+    /** A thing that tells its clock beside it: `{"date": "2026-12-22 18:05:00.000000", "timezone": "Asia/Riyadh"}`. */
+    private function zoned(mixed $given): ?CarbonImmutable
+    {
+        [$date, $zone] = is_array($given) ? [$given['date'] ?? null, $given['timezone'] ?? null] : [null, null];
+
+        return is_string($date) && is_string($zone) && preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,6})?$/D', $date) === 1 ? CarbonImmutable::parse($date, $zone) : null;
+    }
+
     private function counted(string $given, string $how): CarbonImmutable
     {
+        // Counted from what the clock of the provider showed as if that had been UTC.
+        if ($how === 'ms_of_clock') {
+            return CarbonImmutable::parse($this->counted($given, 'ms')->format('Y-m-d H:i:s.u'), $this->zone);
+        }
+
         return CarbonImmutable::createFromFormat('U.u', $how === 'ms'
             ? (string) BigDecimal::of($given)->withPointMovedLeft(3)->toScale(6, RoundingMode::Down)
             : (string) BigDecimal::of($given)->toScale(6, RoundingMode::Down));

@@ -16,7 +16,6 @@ use App\Models\ConnectImport;
 use App\Models\ConnectImportRow;
 use App\Models\ConnectSource;
 use App\Models\User;
-use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -91,7 +90,7 @@ final readonly class Takes
         $why = [];
 
         foreach ($this->datasetsOf($import) as $dataset) {
-            foreach ($this->stands->broughtBy($import->connectSource, $import, $dataset) as $page) {
+            foreach ($this->stands->without($import->connectSource, $import, $dataset) as $page) {
                 foreach ($this->holders as $holder) {
                     $holder->among((int) $import->legal_entity_id, $dataset, $page) === [] || $why[] = $holder->why();
                 }
@@ -110,6 +109,11 @@ final readonly class Takes
     {
         $this->during($import, function () use ($import): void {
             $source = $import->connectSource;
+
+            if ($this->isAnotherSince($import, $source)) {
+                return;
+            }
+
             $shape = $import->connect_mapping_id === null ? null : Shape::of($import->connectMapping->body);
             // It may have come so far before: what was turned down is told anew, and what came in is met again as the same.
             ConnectImportRow::query()->where('connect_import_id', $import->id)->where('was', ConnectImportRow::REFUSED)->delete();
@@ -158,7 +162,6 @@ final readonly class Takes
             $refused = [];
             $rows = [];
             $lines = [];
-            $keys = [];
 
             foreach ($page as $found) {
                 if ($found->row === null) {
@@ -167,33 +170,22 @@ final readonly class Takes
                     continue;
                 }
 
-                $keys[] = $found->row->key;
-                $found->otherwise === null || $keys[] = $found->otherwise;
+                $lines[$found->row->key] = $found->line;
             }
 
-            $stands = $this->stands->among($source, $dataset, array_values(array_unique($keys)));
-            $undone = $this->stands->undone($source, $dataset, array_map(strval(...), array_keys(array_filter($stands, static fn (array $one): bool => $one['gone']))));
-            $instead = [];
+            $keys = array_map(strval(...), array_keys($lines));
+            $stands = $this->stands->among($source, $dataset, $keys);
+            $takenBack = $this->stands->takenBack($source, $dataset, $keys);
+            $isATable = ! Format::isAStatement($import->format);
+            $said = [];
 
             foreach ($page as $found) {
-                if ($found->row === null) {
-                    continue;
+                if ($found->row !== null) {
+                    $key = $found->row->key;
+                    [$rows[], $said[$key]] = $this->toldFor($found->row, $dataset, $stands[$key] ?? null, array_key_exists($key, $takenBack), $takenBack[$key] ?? null, $isATable);
                 }
-
-                $key = $found->row->key;
-
-                // One file gave the number of the bank once and another gave it twice. It is still the same movement.
-                if ($found->otherwise !== null && ($stands[$key]['gone'] ?? true) && ($stands[$found->otherwise]['gone'] ?? true) === false && ! isset($lines[$found->otherwise])
-                    && BigDecimal::of((string) $stands[$found->otherwise]['amount'])->isEqualTo((string) ($found->row->values['amount'] ?? '0'))) {
-                    $key = $instead[$key] = $found->otherwise;
-                }
-
-                $lines[$key] = $found->line;
-                // What was undone and is brought again is told now, whatever day the statement was made.
-                $rows[] = new Row($key, isset($undone[$key]) ? null : $found->row->seenAt, $found->row->values, $found->row->children, $found->row->isGone);
             }
 
-            $rows = array_map(static fn (Row $row): Row => isset($instead[$row->values['reverses_key'] ?? '']) ? new Row($row->key, $row->seenAt, [...$row->values, 'reverses_key' => $instead[$row->values['reverses_key']]], $row->children, $row->isGone) : $row, $rows);
             $taken = $rows === [] ? null : $this->facts->take($source->asScope(FileSources::PROVIDER), $dataset, $rows, new Taking(Taking::FILE, FileSources::PROVIDER, Format::VERSION, byUser: (int) $import->taken_by));
             $down = [];
 
@@ -206,9 +198,11 @@ final readonly class Takes
             $kept = [];
 
             foreach ($rows as $row) {
-                if (! isset($down[$row->key]) && ! $row->isGone) {
-                    $isFresh = ! isset($stands[$row->key]) || isset($undone[$row->key]);
-                    $kept[] = ['key' => $row->key, 'line' => $lines[$row->key], 'was' => $isFresh ? ConnectImportRow::FRESH : ConnectImportRow::KNOWN, 'why' => null, 'field' => null];
+                if (! isset($down[$row->key])) {
+                    $kept[$row->key] = [
+                        'key' => $row->key, 'line' => $lines[$row->key], 'was' => ! $row->isGone && ($stands[$row->key]['gone'] ?? true) ? ConnectImportRow::FRESH : ConnectImportRow::KNOWN, 'why' => null, 'field' => null,
+                        'revision' => $taken->states[$row->key] ?? null, 'said_at' => $said[$row->key]->format('Y-m-d\TH:i:s.u\Z'),
+                    ];
                 }
             }
 
@@ -217,7 +211,7 @@ final readonly class Takes
             }
 
             // One that was written before this broke off keeps what it was then.
-            $kept === [] || self::keep($kept, $its);
+            $kept === [] || self::keep(array_values($kept), $its);
             $import->update([
                 'rows_read' => $import->rows_read + count($page), 'rows_refused' => $import->rows_refused + count($refused), 'rows_changed' => $import->rows_changed + ($taken->changed ?? 0),
                 'rows_older' => $import->rows_older + ($taken->older ?? 0), 'rows_gone' => $import->rows_gone + ($taken->gone ?? 0),
@@ -225,17 +219,83 @@ final readonly class Takes
         });
     }
 
+    /**
+     * A row as it goes in, and the moment it is told for.
+     *
+     * What is booked does not become expected again, and what was expected is booked by whatever says so. A table that
+     * says something else for the day another one ended with was brought later, and is newer. What was taken back since
+     * holds again when it is brought again.
+     *
+     * @param  ?array{gone: bool, revision: int, seen: string, state: ?string, day: ?string, amount: ?string, currency: ?string}  $stands
+     * @param  ?CarbonImmutable  $left  the last moment that a file told of it which is left
+     * @return array{Row, CarbonImmutable}
+     */
+    private function toldFor(Row $row, string $dataset, ?array $stands, bool $wasTakenBack, ?CarbonImmutable $left, bool $isATable): array
+    {
+        $now = CarbonImmutable::now('UTC');
+        $at = $row->seenAt;
+
+        if ($stands !== null && ! $stands['gone'] && ! $row->isGone) {
+            $seen = CarbonImmutable::parse($stands['seen'])->utc();
+            [$was, $is] = $dataset === 'movements' ? [$stands['state'], $row->values['state'] ?? null] : [null, null];
+            $holds = $wasTakenBack && $left !== null ? $left : $seen;
+
+            $at = match (true) {
+                $was === 'booked' && $is === 'pending' => $holds->subSecond()->min($at ?? $now),
+                $at !== null && $was === 'pending' && $is === 'booked' => $holds->addMicrosecond()->max($at),
+                $isATable && $at !== null && $at->equalTo($holds) => $at->addMicrosecond(),
+                default => $at,
+            };
+        }
+
+        $isNewest = $wasTakenBack && ($left === null || ($at ?? $now)->greaterThanOrEqualTo($left));
+
+        return [new Row($row->key, $isNewest ? null : $at, $row->values, $row->children, $row->isGone), $at ?? $now];
+    }
+
+    /**
+     * Another file of the source came in or was taken back since this one was looked at. What was found is asked anew,
+     * and where it stops the file or asks something nobody confirmed, the file waits for a person again.
+     */
+    private function isAnotherSince(ConnectImport $import, ConnectSource $source): bool
+    {
+        if (($import->found['since'] ?? null) === $this->stands->markOf($source, $import)) {
+            return false;
+        }
+
+        $looked = $this->files->open($import, fn (string $path): array => $this->looks->at($import, $source, $path));
+        $findings = $looked['found']['findings'];
+        $isSettled = $looked['looked_digest'] !== null && array_diff(Looks::asked($findings), $import->told['acknowledged'] ?? []) === [];
+
+        if ($isSettled) {
+            $import->update(['found' => $looked['found']]);
+
+            return false;
+        }
+
+        $by = User::query()->withTrashed()->find($import->taken_by);
+        $hasBegun = ConnectImportRow::query()->where('connect_import_id', $import->id)->where('was', '<>', ConnectImportRow::REFUSED)->exists();
+        $import->update([
+            ...$looked, 'told' => array_diff_key($import->told, ['acknowledged' => true, 'because' => true]), 'state' => $hasBegun ? ConnectImport::STOPPED : ConnectImport::LOOKED, 'state_why' => 'looked_anew',
+            ...($hasBegun ? [] : ['taken_by' => null, 'taken_at' => null, 'kept_until' => now()->addMinutes(ForAWhile::MINUTES)]),
+        ]);
+        $this->audit->log('enterprise.files.read_anew', $import, context: ['legal_entity_id' => (int) $import->legal_entity_id, 'told' => []], actor: $by);
+
+        return true;
+    }
+
     /** A statement that covers a day says what is still to come on it. What an earlier one expected and this one does not name will not come. */
     private function noLongerToCome(ConnectImport $import, ConnectSource $source, Reading $reading): void
     {
-        foreach ($reading->sections() as $section) {
+        foreach ($reading->chosen() as $section) {
             $madeAt = $section->madeAt === null ? null : CarbonImmutable::parse($section->madeAt, $source->zone)->utc();
+            $days = $section->saysAllOf();
 
-            if (! $section->isWhole || $madeAt === null || $section->from === null || $section->to === null) {
+            if ($madeAt === null || $days === null) {
                 continue;
             }
 
-            foreach (array_chunk($this->stands->pendingWithout($source, $import, $section->from, $section->to, $madeAt), self::PAGE) as $keys) {
+            foreach (array_chunk($this->stands->pendingWithout($source, $import, $days[0], $days[1], $madeAt), self::PAGE) as $keys) {
                 $this->page($import, $source, 'movements', array_map(static fn (string $key): Found => Found::row('movements', 0, new Row($key, $madeAt, [], isGone: true)), $keys));
                 $import->update(['rows_read' => $import->rows_read - count($keys)]);
             }
@@ -248,18 +308,9 @@ final readonly class Takes
             $source = $import->connectSource;
 
             foreach ($this->datasetsOf($import) as $dataset) {
-                foreach ($this->stands->broughtBy($source, $import, $dataset) as $page) {
+                foreach ($this->stands->without($source, $import, $dataset) as $page) {
                     $this->mayGoOn($source);
-                    DB::transaction(function () use ($import, $source, $dataset, $page): void {
-                        $keys = array_column($page, 'key');
-                        // Another file says the same. From now on that one is why it stands.
-                        $others = ConnectImportRow::query()->where(['connect_source_id' => $source->id, 'dataset' => $dataset, 'was' => ConnectImportRow::KNOWN])->whereIn('key', $keys)->where('connect_import_id', '<>', $import->id)
-                            ->whereHas('import', static fn ($other) => $other->whereIn('state', [ConnectImport::TAKEN, ConnectImport::STOPPED, ConnectImport::TAKING]))->orderBy('id')->get(['id', 'key'])->unique('key');
-                        ConnectImportRow::query()->whereIn('id', $others->pluck('id'))->update(['was' => ConnectImportRow::FRESH]);
-                        ConnectImportRow::query()->where(['connect_import_id' => $import->id, 'dataset' => $dataset])->whereIn('key', $others->pluck('key'))->update(['was' => ConnectImportRow::KNOWN]);
-                        $rows = array_map(static fn (string $key): Row => new Row($key, null, [], isGone: true), array_values(array_diff($keys, $others->pluck('key')->all())));
-                        $rows === [] || $import->increment('rows_gone', $this->facts->take($source->asScope(FileSources::PROVIDER), $dataset, $rows, new Taking(Taking::FILE, FileSources::PROVIDER, Format::VERSION, byUser: (int) $import->undone_by))->gone);
-                    });
+                    $import->increment('rows_gone', $this->facts->bringBack($source->asScope(FileSources::PROVIDER), $dataset, array_column($page, 'state', 'key'), new Taking(Taking::FILE, FileSources::PROVIDER, Format::VERSION, byUser: (int) $import->undone_by))->gone);
                 }
             }
 
@@ -303,7 +354,7 @@ final readonly class Takes
     /** @return list<string> */
     private function datasetsOf(ConnectImport $import): array
     {
-        return ConnectImportRow::query()->where('connect_import_id', $import->id)->where('was', ConnectImportRow::FRESH)->distinct()->orderBy('dataset')->pluck('dataset')->all();
+        return ConnectImportRow::query()->where('connect_import_id', $import->id)->where('was', '<>', ConnectImportRow::REFUSED)->distinct()->orderBy('dataset')->pluck('dataset')->all();
     }
 
     /**
@@ -314,8 +365,9 @@ final readonly class Takes
      */
     private static function keep(array $rows, array $its): void
     {
-        DB::insert('insert into connect_import_rows (legal_entity_id, connect_import_id, connect_source_id, dataset, key, line, was, why, field)
-            select ?, ?, ?, ?, n.key, n.line, n.was, n.why, n.field from jsonb_to_recordset(?::jsonb) as n(key text, line int, was text, why text, field text) on conflict do nothing', [
+        DB::insert('insert into connect_import_rows (legal_entity_id, connect_import_id, connect_source_id, dataset, key, line, was, why, field, revision, said_at)
+            select ?, ?, ?, ?, n.key, n.line, n.was, n.why, n.field, n.revision, n.said_at from jsonb_to_recordset(?::jsonb) as n(key text, line int, was text, why text, field text, revision int, said_at timestamptz)
+            on conflict (connect_import_id, dataset, key) where was <> \'refused\' do update set revision = excluded.revision, said_at = excluded.said_at where connect_import_rows.said_at <= excluded.said_at', [
             $its['legal_entity_id'], $its['connect_import_id'], $its['connect_source_id'], $its['dataset'], json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
         ]);
     }

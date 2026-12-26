@@ -140,6 +140,7 @@ lost and not skipped, and no other lane waits for it. The numbers are those of `
 | `strategy` | Guardians, briefs and scores of the strategic center, and what follows from a change | 2 | 960 seconds | 512 MB | 900 seconds |
 | `workforce` | The work of AI employees, one run at a time for each process | 3 | 960 seconds | 512 MB | 900 seconds |
 | `connect` | Reading the sources of the connectivity center, one slice at a time | 3 | 360 seconds | 512 MB | 900 seconds |
+| `hub` | Messages of providers, and those who hear of what happened. The same workers as `connect`, asked after it | 3 | 360 seconds | 512 MB | 120 seconds |
 | `research` | Public pages | 2 | 960 seconds | 512 MB | 900 seconds |
 | `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
 
@@ -559,7 +560,30 @@ One account is asked by one reading at a time, and what is new goes before what 
 | Refused rows kept of one page | 200 | `Refusals::OF_A_PAGE` | The others are counted and not kept one by one |
 | Refused rows asked for again at once | 100 | `PlayRefusedRequest::MOST_ROWS` | Refused with 422 |
 
-## 15. What has no ceiling
+## 15. Messages of providers, and what happened
+
+A message is at most a reason to look at the source. Who sends too many is asked to come back, and no reading is lost by it.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| One message | 1 MB | `premier.hub.most_bytes` | Turned away with 413 before it is read |
+| Messages at one address in a minute | 3,000 | `premier.hub.of_a_door`, `HUB_MESSAGES_A_MINUTE` | Told to come back with 429 |
+| Messages from one place on the internet in a minute, at all addresses | 12,000 | `premier.hub.of_an_address`, `HUB_MESSAGES_A_MINUTE_FROM_ONE_ADDRESS` | Told to come back with 429 |
+| The same words under another number | 300 seconds | `premier.hub.same_words_seconds` | Looked at once in that time |
+| The secret before, beside a new one | 48 hours | `premier.hub.secret_overlap_hours` | It ends. It ends at once where somebody else may know it |
+| Messages or events one worker takes of a company at once | 50 | `premier.hub.slice` | Another company has its turn |
+| Seconds of such a turn | 20 seconds | `premier.hub.slice_seconds` | The same |
+| Workers on one company at once | 2 | `premier.hub.at_once_for_a_company` | Another company goes first |
+| Work nobody hears of | 180 seconds | `premier.hub.lease_seconds` | Another worker takes it up, and the one before writes nothing more |
+| Tries at one message, or at one who hears | 7 | `premier.hub.tries` | It is set aside and waits for a person. Nobody else waits for it |
+| First wait before the next try | 20 seconds | `premier.hub.pause_seconds` | Each wait is longer than the one before |
+| Longest wait between two tries | 10,800 seconds | `premier.hub.longest_pause_seconds` | The wait grows no more |
+| The words of a message that was set aside | 14 days | `premier.hub.keep_words_days` | Taken away. That it came and why it failed stays |
+| That a message came | 120 days | `premier.hub.keep_messages_days` | Taken away, but for the newest of each address |
+| No message while readings find what one should have told | 6 hours | `premier.hub.quiet_hours` | Somebody hears of it |
+| Events played again at once | 500 | `premier.hub.again_at_once` | Refused with 422 |
+
+## 16. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

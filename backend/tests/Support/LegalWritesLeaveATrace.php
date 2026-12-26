@@ -47,6 +47,7 @@ trait LegalWritesLeaveATrace
         'ai_message_sources' => 'what an answer cited, kept with the question of whoever asked it; it changes no record',
         'strategy_brief_marks' => 'that somebody opened a brief, kept with the brief and shown there; taking it on leaves an entry of its own',
         'legal_monitoring_runs' => 'one pass over a legal entity, with what set it off, who asked and what it moved, which is a record of its own',
+        'connect_deliveries' => 'what a provider told us by itself, when and at which door, which is a record of its own; what a person does about one leaves its entry',
     ];
 
     /**

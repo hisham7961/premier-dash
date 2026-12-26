@@ -13,6 +13,7 @@ Open, none of them stops the work:
 | 5 | Who beside the owner holds permissions of the center, above all who connects accounts, who approves a connector and who says which source is believed | Nobody |
 | 6 | A budget, where a provider or a model costs something for each question | None is set, and nothing that costs is asked |
 | 7 | Protecting `main` on GitHub, so that nobody can rewrite or delete it by mistake (Settings, Branches) | It is not protected there. The rules here forbid it |
+| 8 | Whether a provider that gives no key for reading alone may be connected at all. Tabby, Tamara and Wise give one key that could do more | The page says so before the key is typed. Whatever the key could do, the platform has no way to ask for anything but reading: only the readings a connector names leave it |
 
 Settled by us within what is approved, and open to a word of the owner at any time:
 

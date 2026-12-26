@@ -1661,6 +1661,7 @@ final class GenerateOpenApi extends Command
      * Hand-written prose, keyed by route name. The only part of this document a person writes.
      */
     private const DESCRIPTIONS = [
+        'api.v1.hooks.knock' => 'Where a provider leaves a message, signed with the secret of that address. Nobody signs in here: whatever is wrong is answered with 404 and nothing else, like an address that does not exist. Taken in, the answer is an empty 200, and the work is done later.',
         'api.v1.auth.login' => 'Sign in. Returns a token, or a two-factor challenge when one is enrolled.',
         'api.v1.auth.login.two-factor' => 'Complete a two-factor challenge with a TOTP code or a single-use recovery code.',
         'api.v1.auth.login.federated' => 'Sign in with a Google or Apple ID token. The token is verified against the provider\'s published keys and must have been issued for this installation. It signs in only an account that is already linked: no account is ever created, and an account holding a second factor still receives a challenge.',

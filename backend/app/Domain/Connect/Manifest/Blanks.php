@@ -15,7 +15,7 @@ final class Blanks
     private const BLANK = '/\{((?:secret:|own:)?[a-z][a-z0-9_]{0,39})\}/';
 
     /** What the reader puts in by itself. Everything else is a setting of the account. */
-    public const WORDS = ['since', 'until', 'day', 'source', 'size', 'page', 'offset', 'cursor', 'key'];
+    public const WORDS = ['since', 'until', 'day', 'source', 'currency', 'size', 'page', 'offset', 'cursor', 'key'];
 
     /** What may stand in the middle of a text that is itself a question: nothing that could end it. */
     private const HARMLESS = '/^[\p{L}\p{N}_.:+-]{1,200}$/uD';

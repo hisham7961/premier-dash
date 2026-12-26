@@ -30,10 +30,13 @@ final readonly class Change
     /** Two parties of the book are one. `recordId` is the one that goes, and `about` names the one that stays as `party:<number>`. */
     public const PARTY = 'party';
 
+    /** A connected source told something. `recordId` is the event, and `about` its type. */
+    public const SOURCE = 'source';
+
     /** Before the code of a country in `about`. None at all says that nobody knows which. */
     public const IN_COUNTRY = 'country:';
 
-    public const KINDS = [self::PROFILE, self::SYNC, self::PUBLIC, self::LAW, self::PLAN, self::BUDGET, self::EVIDENCE, self::PARTY];
+    public const KINDS = [self::PROFILE, self::SYNC, self::PUBLIC, self::LAW, self::PLAN, self::BUDGET, self::EVIDENCE, self::PARTY, self::SOURCE];
 
     /**
      * @param  string|null  $recordType  the table of what changed, and `recordId` the row. A job may keep both

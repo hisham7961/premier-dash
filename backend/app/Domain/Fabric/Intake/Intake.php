@@ -116,6 +116,33 @@ final readonly class Intake implements TakesFactsIn
         }, 3));
     }
 
+    public function bringBack(SourceScope $source, string $dataset, array $states, Taking $how): Taken
+    {
+        $set = Datasets::get($dataset);
+
+        return $this->entities->runOnly($source->company, fn (): Taken => DB::transaction(function () use ($source, $set, $states, $how): Taken {
+            $this->tables->takeTurns($source->source, $set->key);
+
+            if ($states === [] || ! $this->tables->isGiven($source)) {
+                return new Taken(0);
+            }
+
+            $before = $this->tables->before($set, $source, array_filter($states, static fn (?int $one): bool => $one !== null));
+            $rows = [];
+
+            foreach ($states as $key => $revision) {
+                $was = $before[$key] ?? null;
+
+                // A state that is not kept any more cannot hold again, and what holds now is not taken away for it.
+                if ($revision === null || $was !== null) {
+                    $rows[] = $was === null || $was['is_gone'] ? new Told((string) $key, null, [], isGone: true) : $this->reads->again($set, $source, (string) $key, $was['body'], $was['words']);
+                }
+            }
+
+            return $this->told($source, $set, $rows, $how, $this->zone($source->company), count($states), []);
+        }, 3));
+    }
+
     /** @param  list<Row>  $rows */
     private function page(SourceScope $source, Dataset $set, array $rows, Taking $how, string $zone): Taken
     {
@@ -168,7 +195,7 @@ final readonly class Intake implements TakesFactsIn
         /** @var array<array-key, Standing> $standing */
         $standing = $rows === [] ? [] : $this->tables->standing($set, $source, array_values(array_unique(array_map(static fn (Told $row): string => $row->key, $rows))));
         $count = ['fresh' => 0, 'changed' => 0, 'same' => 0, 'older' => 0, 'gone' => 0];
-        [$records, $over, $changes, $clashes] = [[], [], [], []];
+        [$records, $over, $changes, $clashes, $states] = [[], [], [], [], []];
 
         // A state is noted for the end of the page, where all of them are written at once.
         $record = function (Told $row, string $digest, string $at, int $revision, bool $isLast, ?string $person, bool $isOurs) use (&$records, $source, $set, $how, $now): void {
@@ -181,6 +208,7 @@ final readonly class Intake implements TakesFactsIn
 
         foreach ($rows as $row) {
             $stands = $standing[$row->key] ?? null;
+            $states[$row->key] = 1;
 
             if ($row->workedOutFrom !== null) {
                 // Something else was told of it since, and that was not read again here.
@@ -221,6 +249,7 @@ final readonly class Intake implements TakesFactsIn
             }
 
             $digest = self::digest($row);
+            $states[$row->key] = $stands->revision;
 
             if ($digest === $stands->digest && $row->isGone === $stands->isGone) {
                 $count['same']++;
@@ -249,7 +278,8 @@ final readonly class Intake implements TakesFactsIn
             $isOld = ! $isBack && $row->at !== null && $row->at < $stands->confirmedAt;
             $isClash = ! $isBack && $row->at === $stands->confirmedAt;
 
-            if (($isOld || ($isClash && $how->mode !== Taking::RECONCILE) || ($row->at === null && $how->mode === Taking::REPLAY)) && $this->isKnown($source, $set, $said, $records, $how)) {
+            if (($isOld || ($isClash && $how->mode !== Taking::RECONCILE) || ($row->at === null && $how->mode === Taking::REPLAY)) && ($known = $this->known($source, $set, $said, $records, $how)) !== null) {
+                $states[$row->key] = $known;
                 $count['same']++;
 
                 continue;
@@ -266,7 +296,7 @@ final readonly class Intake implements TakesFactsIn
                 }
 
                 $count['older']++;
-                $record($row, self::digest($row), $said->at, ++$stands->top, false, $row->body[$set->person() ?? ''] ?? null, false);
+                $record($row, self::digest($row), $said->at, $states[$row->key] = ++$stands->top, false, $row->body[$set->person() ?? ''] ?? null, false);
 
                 // It was gone before it was ever seen. Now it is known what it was.
                 if ($stands->isGone && $stands->fact === null && $stands->values === null && ! $row->isGone) {
@@ -289,7 +319,7 @@ final readonly class Intake implements TakesFactsIn
             $before = $stands->revision;
             self::unset($stands, $row->key, $records, $over);
             $isOurs = $isBack || $row->at === null;
-            $record($row, $digest, $at, ++$stands->top, true, $person, $isOurs);
+            $record($row, $digest, $at, $states[$row->key] = ++$stands->top, true, $person, $isOurs);
 
             // Read again by a corrected reader it is told differently, and the source did not contradict itself.
             if ($isClash && $how->mode !== Taking::REPLAY && ! $row->isGone && ! $stands->isGone) {
@@ -312,7 +342,7 @@ final readonly class Intake implements TakesFactsIn
         $this->write($source, $set, $standing, $ids, $now, $zone);
         $this->say($source, $set, $how, $standing, $ids, $changes, $clashes);
 
-        return new Taken($seen, $count['fresh'], $count['changed'], $count['same'], $count['older'], $count['gone'], $refused);
+        return new Taken($seen, $count['fresh'], $count['changed'], $count['same'], $count['older'], $count['gone'], $refused, $how->mode === Taking::FILE ? $states : []);
     }
 
     /**
@@ -481,25 +511,29 @@ final readonly class Intake implements TakesFactsIn
         return self::asItStands($set, $row, $last, $forgotten ?? $last[$set->person() ?? ''] ?? null, $how);
     }
 
-    /** @param  array<string, array<string, mixed>>  $records  those of this page that are not written yet */
-    private function isKnown(SourceScope $source, Dataset $set, Told $row, array $records, Taking $how): bool
+    /**
+     * The number of a state that says the same of the row and was told before, null where there is none.
+     *
+     * @param  array<string, array<string, mixed>>  $records  those of this page that are not written yet
+     */
+    private function known(SourceScope $source, Dataset $set, Told $row, array $records, Taking $how): ?int
     {
         // Read beside each of them, because what the row does not speak of was told by that one.
-        return array_any($this->states($source, $set, $row->key, $row->at, $records), static function (array $state) use ($set, $row, $how): bool {
+        return array_find($this->states($source, $set, $row->key, $row->at, $records), static function (array $state) use ($set, $row, $how): bool {
             try {
                 return $state['is_gone'] === $row->isGone
                     && ($state['digest'] === self::digest($row) || $state['digest'] === self::digest(self::asItStands($set, $row, $state['body'], $state['body'][$set->person() ?? ''] ?? null, $how)));
             } catch (Broken) {
                 return false;
             }
-        });
+        })['revision'] ?? null;
     }
 
     /**
      * Every state of a thing, or those of a moment, with what this page has not written yet.
      *
      * @param  array<string, array<string, mixed>>  $records
-     * @return list<array{digest: string, body: array<string, mixed>, is_gone: bool, person: ?string, seen_at: string}>
+     * @return list<array{digest: string, body: array<string, mixed>, is_gone: bool, person: ?string, seen_at: string, revision: int}>
      */
     private function states(SourceScope $source, Dataset $set, string $key, ?string $at, array $records): array
     {
@@ -507,7 +541,7 @@ final readonly class Intake implements TakesFactsIn
 
         foreach ($records as $one) {
             if ($one['key'] === $key && ($at === null || $one['seen_at'] === $at)) {
-                $states[] = ['digest' => $one['digest'], 'body' => (array) $one['body'], 'is_gone' => $one['is_gone'], 'person' => $one['person'], 'seen_at' => $one['seen_at']];
+                $states[] = ['digest' => $one['digest'], 'body' => (array) $one['body'], 'is_gone' => $one['is_gone'], 'person' => $one['person'], 'seen_at' => $one['seen_at'], 'revision' => $one['revision']];
             }
         }
 
