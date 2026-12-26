@@ -11,6 +11,9 @@ use App\Models\User;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceSchedule;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -49,9 +52,9 @@ final readonly class OfficeHours
     }
 
     /** A moment as the clock of the place shows it, `2027-07-18T09:00`: a client that knows no zones reads it as it stands. */
-    public static function there(\DateTimeInterface $at, string $zone): string
+    public static function there(DateTimeInterface $at, string $zone): string
     {
-        return CarbonImmutable::instance($at)->setTimezone($zone)->format('Y-m-d\TH:i');
+        return DateTimeImmutable::createFromInterface($at)->setTimezone(new DateTimeZone($zone))->format('Y-m-d\TH:i');
     }
 
     public function isQuietNow(WorkforceOffice $office): bool

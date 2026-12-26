@@ -22,6 +22,7 @@ use App\Models\WorkforceMeeting;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePerson;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use DateTimeInterface;
 
 /**
@@ -226,6 +227,8 @@ final readonly class Picture
     /** @return array<string, string|null> a moment by its name, and beside it `…_there`, as the clock of the office shows it */
     public static function moment(string $name, ?DateTimeInterface $at, string $zone): array
     {
-        return [$name => $at === null ? null : CarbonImmutable::instance($at)->utc()->toIso8601ZuluString(), $name.'_there' => $at === null ? null : OfficeHours::there($at, $zone)];
+        $is = $at === null ? null : new DateTimeImmutable('@'.$at->getTimestamp());
+
+        return [$name => $is?->format('Y-m-d\TH:i:s\Z'), $name.'_there' => $is === null ? null : OfficeHours::there($is, $zone)];
     }
 }

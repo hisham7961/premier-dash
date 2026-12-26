@@ -191,6 +191,17 @@ final class HowSomebodyStandsTest extends TestCase
         self::assertSame('off', $this->of($draft)->state);
     }
 
+    #[Test]
+    public function that_one_is_paused_says_nothing_of_another_with_the_same_days(): void
+    {
+        $paused = $this->employ($this->oursOffice, state: WorkforceDeployment::SUSPENDED);
+        $later = $this->employ($this->oursOffice, as: ['name_en' => 'Sami']);
+        $this->pastTheDoors(static fn () => collect([$paused, $later])->each->update(['from_on' => now()->addDays(9)->toDateString()]));
+
+        self::assertSame(['off', 'employee_suspended'], [$this->figure($paused)['state'], $this->figure($paused)['why']['key']]);
+        self::assertSame(['off', 'begins_later'], [$this->figure($later)['state'], $this->figure($later)['why']['key']]);
+    }
+
     /** @return iterable<string, array{0: string, 1: string, 2: string, 3: string}> */
     public static function stages(): iterable
     {

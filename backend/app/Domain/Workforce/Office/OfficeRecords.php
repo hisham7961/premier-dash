@@ -344,12 +344,19 @@ final class OfficeRecords
     private static function whoRestsToday(Collection $employees, Collection $offices): array
     {
         [$rests, $known] = [[], []];
+        $today = $offices->map(static fn (WorkforceOffice $one): string => app(OfficeClock::class)->today($one)->toDateString());
         WorksToday::ahead($employees);
 
         foreach ($employees as $one) {
-            // Asked once for all who are answered for by the same person, work for the same one and have the same days.
-            $alike = implode('|', [$one->office_id, $one->responsible_user_id, $one->employee?->for_user_id, $one->from_on?->toDateString(), $one->until_on?->toDateString()]);
-            $known[$alike] ??= $one->isSetToWork() ? app(WorksToday::class)->whyNot($one, $offices[$one->office_id]) : [];
+            // That one of them is paused says nothing of the others.
+            if (! $one->isSetToWork()) {
+                continue;
+            }
+
+            // Asked once for all who are answered for by the same person, work for the same one and are within their days or outside of them alike.
+            [$is, $now] = [$one->getAttributes(), $today[$one->office_id]];
+            $alike = implode('|', [$is['office_id'], $is['responsible_user_id'], $one->employee?->for_user_id, (int) (substr((string) $is['from_on'], 0, 10) > $now), (int) ($is['until_on'] !== null && substr((string) $is['until_on'], 0, 10) < $now)]);
+            $known[$alike] ??= app(WorksToday::class)->whyNot($one, $offices[$one->office_id]);
             $known[$alike] !== [] && $rests[(int) $one->id] = $known[$alike][0];
         }
 
