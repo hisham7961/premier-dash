@@ -14,6 +14,7 @@ use App\Domain\Enterprise\Metrics\MetricResult;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Http\Controllers\Controller;
+use App\Models\Currency;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,7 +64,7 @@ final class FigureController extends Controller
     {
         $given = $request->validate([
             'range' => ['sometimes', 'string', Rule::in(DateRange::presets())], 'start' => ['required_with:end', 'date_format:Y-m-d'], 'end' => ['required_with:start', 'date_format:Y-m-d', 'after_or_equal:start'],
-            'currency' => ['sometimes', 'string', 'regex:/^[A-Z]{3}$/'],
+            'currency' => ['sometimes', ...Currency::codeRules()],
         ]);
 
         return MetricContext::from(

@@ -193,6 +193,8 @@ const DYNAMIC_ONLY = {
     'strategy.guard.names.customer': ['pages/strategy/guard/IncidentsPage.vue'],
     // What a view of the connectivity center is narrowed by. It has companies of its own in view, and the words of a
     // business follow the switcher of the application: they could be those of another one.
+    'enterprise.ground.filter.customer': ['components/enterprise/ViewFilters.vue'],
+    'enterprise.ground.filter.order': ['components/enterprise/ViewFilters.vue'],
     'enterprise.ground.filter.product': ['components/enterprise/ViewFilters.vue'],
 };
 

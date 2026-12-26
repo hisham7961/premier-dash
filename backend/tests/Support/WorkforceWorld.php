@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Workforce\Academy\Trial;
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
@@ -88,6 +89,15 @@ trait WorkforceWorld
         [$group, $problems] = $desk->forGroup([$this->ours, $this->twoBooks], ['en' => 'Harbour Group', 'ar' => 'مجموعة الميناء'], $this->owner);
         self::assertSame([], $problems);
         $this->groupOffice = $this->putOffice($group, WorkforceOffice::ON);
+    }
+
+    /**
+     * What was made yesterday is made anew, so a test that lets some minutes pass between two steps of a work would tell of
+     * that instead, whenever it is run a little before the day of the office ends. It is noon here, whatever the hour is.
+     */
+    private function itIsNoonInTheOffices(): void
+    {
+        $this->travelTo(BusinessTime::dayStart(BusinessTime::today())->addHours(12));
     }
 
     private function turnTheWorkforce(bool $on): void
