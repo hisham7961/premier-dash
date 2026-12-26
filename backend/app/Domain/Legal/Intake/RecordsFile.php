@@ -8,6 +8,8 @@ use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\Statement;
 use App\Domain\Legal\Rules\RuleCitation;
+use App\Domain\Support\Tables\NotATable;
+use App\Domain\Support\Tables\TableFile;
 use App\Models\CountryPack;
 use App\Models\LegalObligationEvidence;
 use Brick\Math\BigDecimal;
