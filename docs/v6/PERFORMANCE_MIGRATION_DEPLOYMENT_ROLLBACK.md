@@ -15,7 +15,74 @@ Every command for Docker and for a host stands in [../UPGRADE.md](../UPGRADE.md)
 
 ## 1. Speed
 
-This part is measured by itself on one machine and written here once that is done; until then it says nothing.
+How it was taken is in [`tools/bench/README.md`](../../tools/bench/README.md), and one command takes all of it again:
+`tools/bench/workforce.sh premier_bench_all pd_world_v6`. **A table that is empty here has not been measured yet**, and nothing on this page guesses what it will say.
+
+| | |
+|---|---|
+| Measured on | Not yet. When it is, the day and the commit stand here |
+| The machine | One of 4 processors and 16 GB, PostgreSQL 16, PHP 8.3, with nothing else to do: its load stands above each table |
+| The business and the law | Six years of trading: 300,000 invoices of two accounts in Odoo, 32 companies, 2,400 duties, and a year of the strategic center in eight of the companies |
+| The workforce | What `workforce-records.php` lays down: offices with 10, 30, 60 and 300 employees and one of a group, with the work, the events, the checks, the memory and the costs of a year |
+| Beside it | The lane `workforce` as production gives it: three processes, 512 MB each, at a low priority |
+
+**With the center off nothing asks for it.** A question about the business, the law or the strategic center asks the database what the release before (`d52fdb57`) asked, and nothing of the center. The one thing more
+is whether the center is on: one setting, read by the first request in ten minutes and kept for the others. This is counted and not timed, so it does not depend on the machine, and
+`OffCostsNothingTest` holds it. With the center on and nobody at work an answer that shows tasks, requests or notices asks a few things more, and the same few for one office and for five.
+
+<!-- measured: asked -->
+<!-- end -->
+
+**The business beside employees at work.** Each question is asked three times over: with the lane at rest, with it at full, and at rest again. What takes longer only in the middle is what the work costs; what takes
+longer both times is the question's own.
+
+<!-- measured: business -->
+<!-- end -->
+
+**The strategic center and the pages of the workforce center, the same way**
+
+<!-- measured: center -->
+<!-- end -->
+
+<!-- measured: workforce -->
+<!-- end -->
+
+**How the lane gets on.** Work is given and carried out by the code of production, with skills that ask no model, and apart from that with *prepared answers*: a server on the same machine
+that answers after some seconds, as a model does. No provider was asked, so it says how long the platform takes and never how long a model does.
+
+<!-- measured: queue -->
+<!-- end -->
+
+**The office in a browser**, by how many work in it. The browser of this machine has no graphics card and paints with the processor, so its pictures a second are the least any device does and say nothing about a real one.
+What does not depend on the card is what is loaded, what is drawn and how much of it, and that nothing is drawn while nobody looks.
+
+<!-- measured: picture -->
+<!-- end -->
+
+**What keeps an answer right that is told a second time**
+
+| Kept | Goes with | Held by |
+|---|---|---|
+| Whether the center is on, and since when | The moment somebody turns it on or off; ten minutes at the most | `OffAndOnAgainTest::turned_off_with_work_in_it_nothing_moves_and_on_again_everything_goes_on`, `OffCostsNothingTest` |
+| Which offices are open to the reader, and what the employees in them are called | The request. Nothing of it is kept for the next one, so a right taken away counts at once | `OffCostsNothingTest::with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are` |
+
+**Over their budget, each by name.** Written here with the measurement. A list has 700 ms, one record 1,000, what asks every register at once 2,000, the office as it opens 1,000, what changed in it 150.
+
+**What was not measured here, and why**
+
+- **A real phone, a real graphics card, a real screen.** There is none here. The weight, the triangles and the draws are the engine's own; the pictures a second on a device are for whoever holds one:
+  the page chooses a lower quality by itself where they are too few.
+- **A real model.** No provider was asked. What an answer of one takes and costs is in the ledger of an installation, by model and by day.
+- **A network.** The browser, the workers and the database are on one machine. What a line adds to what is loaded was not simulated.
+- **A larger machine.** The lane was not measured with more than its three processes. How to give it more is in [OPERATORS_GUIDE.md](OPERATORS_GUIDE.md).
+
+<details>
+<summary>Every page of the workforce center</summary>
+
+<!-- measured: pages -->
+<!-- end -->
+
+</details>
 
 ## 2. From the release before to this one
 

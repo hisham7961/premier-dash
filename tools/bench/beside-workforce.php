@@ -21,8 +21,7 @@ declare(strict_types=1);
  * event reaches somebody who looks; how long a stop takes. Each lasts `--seconds`.
  *
  * What it met stands in the folder, a file for each part. A part whose file is there is not measured again; without
- * asking anything the tables are written anew from the files. `--into=DOCUMENT` puts each table between
- * `<!-- measured: business -->` and `<!-- end -->` of that document.
+ * asking anything the table, `<part>.md`, is written anew from it. `workforce-tables.py` puts the tables into a document.
  *
  * It ends with 2 where the lane finished nothing while the pages were asked, and with 1 where something did not answer.
  * A page over its budget is told by name and changes nothing about that.
@@ -40,7 +39,7 @@ $app = require $backend.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 restore_exception_handler();
 
-$options = ['database' => '', 'folder' => '', 'what' => 'business,legal,center,workforce,queue', 'runs' => 3, 'seconds' => 120, 'pause' => 4, 'filter' => '', 'page' => '', 'into' => ''];
+$options = ['database' => '', 'folder' => '', 'what' => 'business,legal,center,workforce,queue', 'runs' => 3, 'seconds' => 120, 'pause' => 4, 'filter' => '', 'page' => ''];
 
 foreach (array_slice($argv, 1) as $argument) {
     if (! preg_match('/^--([a-z]+)=(.+)$/', $argument, $matches) || ! array_key_exists($matches[1], $options)) {
@@ -181,7 +180,7 @@ $asks = [
     'business' => [__DIR__.'/api.php', '--part=business', '--later', ...($options['filter'] === '' ? [] : ['--filter='.$options['filter']])],
     'legal' => [__DIR__.'/api.php', '--part=legal', '--later', ...($options['filter'] === '' ? [] : ['--filter='.$options['filter']])],
     'center' => [__DIR__.'/strategy-pages.php', ...($options['page'] === '' ? [] : ['--page='.$options['page']])],
-    'workforce' => [__DIR__.'/workforce-pages.php'],
+    'workforce' => [__DIR__.'/workforce-pages.php', ...($options['page'] === '' ? [] : ['--page='.$options['page']])],
 ];
 
 $pass = static function (string $what, string $as) use ($asks, $options, $folder, $start, &$started): array {
@@ -189,7 +188,7 @@ $pass = static function (string $what, string $as) use ($asks, $options, $folder
 
     if (! is_file($file)) {
         // A cache of its own: it is emptied between two questions.
-        $asked = $start([PHP_BINARY, ...$asks[$what], '--database='.$options['database'], '--json='.$file, ...($what === 'workforce' ? [] : ['--runs='.$options['runs']])], ['CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync', 'NO_PROXY' => '', 'no_proxy' => '']);
+        $asked = $start([PHP_BINARY, ...$asks[$what], '--database='.$options['database'], '--json='.$file, '--runs='.$options['runs']], ['CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync', 'NO_PROXY' => '', 'no_proxy' => '']);
         $asked->wait();
         $started = array_values(array_filter($started, static fn (Process $one): bool => $one !== $asked));
         file_put_contents("{$folder}/{$what}-{$as}.txt", $asked->getOutput().$asked->getErrorOutput());
@@ -218,12 +217,6 @@ $text = [];
 $in = static fn (?float $of, string $unit = ''): string => $of === null ? '–' : number_format($of, $of < 10 ? 1 : 0).$unit;
 
 foreach (array_intersect($parts, array_keys($asks)) as $what) {
-    if ($what === 'workforce' && ! is_file(__DIR__.'/workforce-pages.php')) {
-        fwrite(STDERR, "workforce: left out, tools/bench/workforce-pages.php is not there.\n");
-
-        continue;
-    }
-
     $file = "{$folder}/{$what}.json";
 
     if (! is_file($file)) {
@@ -382,16 +375,6 @@ if (in_array('queue', $parts, true)) {
 
 foreach ($text as $what => $table) {
     file_put_contents("{$folder}/{$what}.md", $table."\n");
-}
-
-if ($options['into'] !== '') {
-    $document = (string) file_get_contents($options['into']);
-
-    foreach ($text as $what => $table) {
-        $document = (string) preg_replace_callback('/(<!-- measured: '.preg_quote($what, '/').' -->\n).*?(<!-- end -->)/s', static fn (array $m): string => $m[1].$table."\n".$m[2], $document);
-    }
-
-    file_put_contents($options['into'], $document);
 }
 
 exit($broken > 0 ? 1 : ($idle ? 2 : 0));

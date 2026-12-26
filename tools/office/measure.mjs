@@ -82,6 +82,7 @@ window.office.setGatherings([]);
 `;
 const PAGE = `${LOOKS}
 import { createApp, h, nextTick, shallowRef } from 'vue';
+import { createPinia } from 'pinia';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import '../css/app.css';
 import FlatPlan from './components/workforce/office/FlatPlan.vue';
@@ -103,6 +104,7 @@ window.lay = async (which) => {
     const app = createApp({ render: () => (which === 'list'
         ? h(ManagementList, { figures: picture.value.figures, layout, zone: 'Asia/Kuwait' })
         : h(FlatPlan, { picture: picture.value, place: which === 'house' ? { building: true, floor: layout.floors[0].id } : { building: false, floor: layout.floors[0].id } })) });
+    app.use(createPinia());
     app.use(i18nPlugin);
     app.use(createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: { render: () => null } }] }));
     app.config.errorHandler = (e) => { throw e; };
@@ -160,6 +162,7 @@ try {
     const opened = async (where, many, quality = 'middle') => {
         const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
         page.setDefaultTimeout(180_000);
+        page.on('console', (m) => { if (m.type() === 'error') console.error(m.text().slice(0, 300)); });
         page.on('pageerror', (e) => { wrong.push(e.message.slice(0, 200)); });
         page.on('response', (r) => { if (r.status() >= 400) wrong.push(`${r.status()} ${new URL(r.url()).pathname}`); });
         await page.addInitScript(({ house }) => { performance.setResourceTimingBufferSize(5000); window.house = house; }, { house: houses[many] });

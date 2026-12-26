@@ -7,11 +7,13 @@ declare(strict_types=1);
  * Whether a release asks the database more often than the one before, question by question.
  *
  *   php tools/bench/asked-more.php FOLDER
- *   php tools/bench/asked-more.php FOLDER --more=6 --into=docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md
+ *   php tools/bench/asked-more.php FOLDER --more=6
  *
  * The folder holds `before-`, `off-` and `on-` for `business`, `legal` and `center`, each what `api.php` or `strategy-pages.php`
  * wrote with `--json`: the release before, this one with the workforce center off, and this one with it on and nobody at work.
  * A number of statements does not depend on how busy the machine is, so one request of each is enough.
+ *
+ * The table is left as `asked.md` in the folder.
  *
  * It ends with 1 where a question asks more with the center off than before, or more than `--more` (6) with it on, or
  * is answered by one of them alone. Each is named. What is compared is the next reader; the first one after everything
@@ -19,12 +21,10 @@ declare(strict_types=1);
  */
 $folder = $argv[1] ?? '';
 $more = 6;
-$into = null;
 
 foreach (array_slice($argv, 2) as $argument) {
     match (true) {
         str_starts_with($argument, '--more=') => $more = (int) substr($argument, 7),
-        str_starts_with($argument, '--into=') => $into = substr($argument, 7),
         default => exit("Unrecognised argument: {$argument}\n"),
     };
 }
@@ -81,10 +81,6 @@ foreach ($named as $by => $questions) {
 
 file_put_contents($folder.'/asked.md', $text."\n");
 echo $text, "\n";
-
-if ($into !== null) {
-    file_put_contents($into, (string) preg_replace_callback('/(<!-- measured: asked -->\n).*?(<!-- end -->)/s', static fn (array $m): string => $m[1].$text."\n".$m[2], (string) file_get_contents($into)));
-}
 
 foreach ($wrong as $one) {
     fwrite(STDERR, "MORE  {$one}\n");

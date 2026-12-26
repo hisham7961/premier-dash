@@ -317,6 +317,35 @@ a page that keeps its time beside this keeps it beside the real one.
 
 ---
 
+## The workforce center
+
+One command takes every figure of part 1 of [`docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`](../../docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) again. It makes a
+copy of the database and of the world, brings both to this release, fills the first, asks, and drops both:
+
+```bash
+tools/bench/workforce.sh premier_bench_all pd_world_v6 storage/bench/workforce       # with nothing else on the machine
+WHAT=queue tools/bench/workforce.sh premier_bench_all pd_world_v6 /tmp/workforce     # one part by itself
+INTO=docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md tools/bench/workforce.sh premier_bench_all pd_world_v6 storage/bench/workforce
+```
+
+`premier_bench_all` is the same as above and `pd_world_v6` a world with both centers in it. What stands in the folder is not done again, so after a cut the same command
+goes on with the part it was in. The top of the script names every part and every switch.
+
+| Script | What it does |
+|---|---|
+| `workforce-records.php` | Lays down a grown workforce: offices of several sizes and a year of their work |
+| `workforce-pages.php` | Asks what each page of the center asks, with its time and its statements, or with `--grows=yes` whether an address asks more in a larger office |
+| `asked-more.php` | Lays three countings side by side, question by question: the release before, this one with the center off, this one with it on and nobody at work. A count does not depend on the machine |
+| `beside-workforce.php` | Asks the business, the law and both centers alone, beside the lane at full, and alone again. `--what=queue` measures the lane: pieces a minute, how long work waits and takes, by one worker and by all; an office with three orders beside one with 300; how long until an event reaches somebody who looks; how long until nothing works after a stop |
+| `workforce-lane.php` | What the one above needs of the platform: it employs, gives work, keeps the lane fed and reads the clock of the database. As a server it gives the prepared answers |
+| `workforce-tables.py` | The tables of a folder, and their place in the document |
+| [`../office/measure.mjs`](../office/measure.mjs) | The office in a browser with 10 to 300 employees: what is loaded, when the first picture stands, what is drawn; nothing while hidden or at rest; a lost graphics card; the light plan and the list |
+
+The lane works out of a Redis of its own on another port, which is ended with it, and only in a database whose name says `bench`. **No model is asked.** The skills of the first half ask none; for the second a server on
+this machine answers after some seconds with what was prepared, and the table says so.
+
+---
+
 ## The other scripts here
 
 `api.php` answers "how long does this request take". These answer the questions that follow.
