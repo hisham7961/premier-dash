@@ -17,7 +17,6 @@ use App\Models\ConnectSource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 /**
  * What is gone at the source: it stood here, the source was asked for everything of these days, came to the end, and did
@@ -86,13 +85,14 @@ final readonly class Gone
                 $gone = $this->intake->missing($source->asScope($account->provider), $reads->dataset, $span, [...$there, ...$open->pluck('key')->all()], new Taking($run->mode, $account->provider, (int) $run->manifest_version, (int) $run->id));
 
                 if (! $run->is_believed && $gone->gone > 0 && ($run->rows_seen === 0 || ($gone->gone > self::FEW && $gone->gone * self::OF > $run->rows_seen))) {
-                    throw new RuntimeException(self::NOT_BELIEVED);
+                    throw new RunRefused(self::NOT_BELIEVED);
                 }
 
                 return $gone;
             }), null];
-        } catch (RuntimeException $much) {
-            return $much->getMessage() === self::NOT_BELIEVED ? [$none, self::NOT_BELIEVED] : throw $much;
+        } catch (RunRefused) {
+            // What was marked in there is taken back with it.
+            return [$none, self::NOT_BELIEVED];
         }
     }
 

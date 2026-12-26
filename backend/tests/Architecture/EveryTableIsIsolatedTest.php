@@ -415,6 +415,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::legal_guardrail_decisions' => 'The same conditions, for the guardrail decisions about those requests. Only how many come out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::tasks' => 'A command run on the server, putting away the work of every company that an older release cannot open, and back again whole. Only how many come out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::user_legal_entity_access' => 'The same command on the way forward, asking whether the person a right was given to is still let into its books. Nothing comes out but the right.',
+        'app/Domain/Connect/Runs/Refusals.php::connect_refused' => 'Rows of one page that could not be taken in, each written with the company of the reading, which was itself found within its scope.',
         'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
 

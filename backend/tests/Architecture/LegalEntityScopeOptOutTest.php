@@ -239,6 +239,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The clock looks over every company for what is due, two hundred at a time, and takes of each row whose it '
                 .'is. Whatever is then done with one is done in its company alone, and nothing of it is answered to anybody.',
         ],
+        'Domain/Connect/Runs/Stops.php::among' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The center asks which of the companies somebody was already found to see have their reading stopped. It is '
+                .'given the ids, answers with those of them, and says nothing else.',
+        ],
         'Domain/Connect/Runs/InLine.php::waits' => [
             'kinds' => ['enumerates'],
             'why' => 'Whose turn it is to ask a provider depends on how many readings run in all companies, and on whether the '

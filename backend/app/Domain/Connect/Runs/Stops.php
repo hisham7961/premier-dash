@@ -58,7 +58,10 @@ final readonly class Stops
             return $companies;
         }
 
-        return array_values(array_filter($companies, fn (int $one): bool => $this->entities->runOnly($one, static fn (): bool => ConnectStop::query()->standing()->where('scope', ConnectStop::COMPANY)->exists())));
+        $stopped = $companies === [] ? [] : $this->entities->runUnscoped(static fn (): array => ConnectStop::query()->standing()->where('scope', ConnectStop::COMPANY)
+            ->whereIn('legal_entity_id', $companies)->distinct()->pluck('legal_entity_id')->map(intval(...))->all());
+
+        return array_values(array_intersect($companies, $stopped));
     }
 
     /** @return array<string, array{why: string, since: string, until: ?string, by: int}> what is stopped for the whole installation, by provider or under `*` */
