@@ -41,7 +41,7 @@ final class BeyondTheRecord
 
     /** Capitals that are no name of anybody. */
     private const NO_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
-        'kuwait', 'kuwaiti', 'dinar', 'dinars', 'premier', 'odoo', 'kwd', 'usd', 'sar', 'aed', 'qar', 'bhd', 'omr', 'eur', 'vat', 'not', 'known'];
+        'dinar', 'dinars', 'premier', 'odoo', 'kwd', 'usd', 'sar', 'aed', 'qar', 'bhd', 'omr', 'eur', 'vat', 'not', 'known'];
 
     /**
      * @param  list<string>  $lines  what the writer was given

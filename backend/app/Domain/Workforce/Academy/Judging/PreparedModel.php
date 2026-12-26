@@ -49,7 +49,7 @@ final readonly class PreparedModel
             ? HttpClient::response(['error' => ['message' => 'prepared: the provider is down']], 503)
             : HttpClient::response([
                 'id' => 'prepared', 'object' => 'chat.completion', 'model' => self::NAME,
-                'choices' => [['index' => 0, 'message' => ['role' => 'assistant', 'content' => $words], 'finish_reason' => 'stop']],
+                'choices' => [['index' => 0, 'message' => ['content' => $words], 'finish_reason' => 'stop']],
                 'usage' => ['prompt_tokens' => 100, 'completion_tokens' => 20, 'total_tokens' => 120],
             ])]);
         $this->app->instance(HttpClient::class, $http);
@@ -60,8 +60,7 @@ final readonly class PreparedModel
     /** Lets the company and the office of the case pay one provider so much, by the two desks that decide on it. */
     public function payFrom(Practice $at, string $provider, string $dollars): void
     {
-        $owner = $this->place->person('Practice Owner', []);
-        $owner->forceFill(['is_owner' => true])->save();
+        $owner = $this->place->person('Practice Owner', [], isOwner: true);
         $owner->companies()->sync($at->person->companies->modelKeys());
         $owner = $owner->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $owner;
 

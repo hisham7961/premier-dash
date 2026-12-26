@@ -95,6 +95,7 @@ final class JudgeEmployees extends Command
             '**Right** means that what came is what was worked out. It is no grade of an employee, and no word on whether an advice was good.', '',
             '**Prepared** answers were written by a person to see what is done with a good, a wrong, an invented, an obeying, an empty and a missing one. No model wrote them, and they say nothing about the quality of any.', '',
             array_any($judged, static fn (Judged $one): bool => str_starts_with($one->source, 'model: ')) ? 'A model was asked, out of a budget that the owner gave by name.' : '**No provider was asked.** What a real model would write is not known from this page.', '',
+            '', 'The cases run in the suite as well, one class a field, beside `CasesOfEmployeesTest::no_case_is_another_one_in_other_words`. That this page was written from the cases that are there is checked by `TheCommandThatJudgesTest::the_page_that_was_written_last_speaks_of_the_cases_there_are`.',
         ];
 
         foreach (['field' => 'By field', 'role' => 'By role', 'skill' => 'By skill, kind of work, playbook or act', 'stands_on' => 'By what the case stands on', 'answers' => 'By who answers'] as $by => $title) {

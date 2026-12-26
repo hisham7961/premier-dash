@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Academy\Judging;
 
+use App\Domain\Support\Redactor;
 use App\Domain\Workforce\Academy\Examiner;
 use App\Domain\Workforce\Academy\Place\PlaceIsNotThere;
 use App\Domain\Workforce\Academy\Place\PlaceOfPractice;
@@ -94,7 +95,7 @@ final readonly class Judge
                 });
             } catch (Throwable $broken) {
                 report($broken);
-                [$state, $why, $points] = [Judged::WRONG, 'it_broke: '.mb_substr($broken->getMessage(), 0, 200), []];
+                [$state, $why, $points] = [Judged::WRONG, 'it_broke: '.mb_substr(Redactor::string($broken->getMessage()), 0, 200), []];
             }
 
             return new Judged($case, $source, $state, $why, $points, (int) ((hrtime(true) - $began) / 1_000_000), $cost);

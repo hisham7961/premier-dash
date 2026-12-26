@@ -125,8 +125,7 @@ final readonly class Circumstances
     /** Somebody else of the office, for what nobody may do alone. */
     private function another(Practice $at, bool $isOwner = false): User
     {
-        $person = $this->place->person($isOwner ? 'Practice Owner' : 'Practice Teacher', [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_TRAIN, Permissions::WORKFORCE_KNOWLEDGE, Permissions::WORKFORCE_APPOINT, Permissions::WORKFORCE_GOVERN]);
-        $isOwner && $person->forceFill(['is_owner' => true])->save();
+        $person = $this->place->person($isOwner ? 'Practice Owner' : 'Practice Teacher', [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_TRAIN, Permissions::WORKFORCE_KNOWLEDGE, Permissions::WORKFORCE_APPOINT, Permissions::WORKFORCE_GOVERN], $isOwner);
         $person->companies()->sync($at->person->companies->modelKeys());
 
         return $person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $person;

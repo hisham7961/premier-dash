@@ -125,11 +125,11 @@ final readonly class PlaceOfPractice
     }
 
     /** @param  list<string>  $rights */
-    public function person(string $name, array $rights): User
+    public function person(string $name, array $rights, bool $isOwner = false): User
     {
         $person = User::query()->create([
             'name' => $name, 'email' => Str::uuid().'@practice.invalid', 'password' => Str::random(40), 'locale' => 'en', 'timezone' => 'Asia/Kuwait',
-            'is_owner' => false, 'is_active' => true, 'must_change_password' => false,
+            'is_owner' => $isOwner, 'is_active' => true, 'must_change_password' => false,
         ]);
         $person->permissionOverrides()->sync(Permission::query()->whereIn('key', $rights)->pluck('id')->all());
 
