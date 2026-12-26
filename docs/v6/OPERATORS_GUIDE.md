@@ -150,7 +150,8 @@ The switches on pages, and how they stand as delivered:
 
 ## 9. When something stands still
 
-Look in this order. The first that is not as it should be is the reason.
+Look in this order. The first that is not as it should be is the reason. Where there are several offices, `/workforce/tower?view=all` shows them
+beside each other and says which of them has something wrong, is off or rests; it holds the offices of whoever looks and no others.
 
 | Look at | What it says | What to do |
 |---|---|---|

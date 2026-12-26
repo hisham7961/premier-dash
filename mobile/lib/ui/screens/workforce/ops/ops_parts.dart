@@ -93,6 +93,21 @@ class OldNote extends StatelessWidget {
   }
 }
 
+/// How bad a number is that is not nought. Null where it says that something waits and not that anything is wrong.
+Signal? toneOfCount(String key) => switch (key) {
+  'work.stuck' ||
+  'work.late' ||
+  'work.failed_today' ||
+  'projects.stuck' ||
+  'projects.late' ||
+  'schedules.stopped' => Signal.danger,
+  'schedules.missed' ||
+  'schedules.due_and_waiting' ||
+  'work.at_risk' ||
+  'quality.waiting_long' => Signal.warning,
+  _ => null,
+};
+
 /// A number, what it counts, how it is worked out, and the way to the list it was counted from.
 class CountLine extends StatelessWidget {
   const CountLine(

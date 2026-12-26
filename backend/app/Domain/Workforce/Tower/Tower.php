@@ -23,6 +23,7 @@ use App\Models\WorkforceSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * What is counted of an office at this moment. Every count is the number of the rows of one query, and the list
@@ -48,10 +49,12 @@ final readonly class Tower
     public function __construct(private OfficeHours $hours, private ApprovalCenter $approvals, private OfficeLedger $ledger, private iterable $others) {}
 
     /**
+     * @param  list<string>|null  $only  the keys that are asked for: nothing is asked of the others
      * @return array<string, array{group: string, query: Builder|null, list: Collection|null, by: TellsTheTower|null}> each count by its key
      */
-    public function counts(WorkforceOffice $office, User $reader): array
+    public function counts(WorkforceOffice $office, User $reader, ?array $only = null): array
     {
+        $isAsked = static fn (string $key): bool => $only === null || in_array($key, $only, true);
         $orders = static fn (): Builder => WorkforceOrder::query()->where('workforce_orders.office_id', $office->id);
         $open = static fn (): Builder => $orders()->whereNotIn('stage', Stage::settled());
         $in = static fn (Stage ...$some): Builder => $orders()->whereIn('stage', array_column($some, 'value'));
@@ -86,20 +89,51 @@ final readonly class Tower
 
         foreach ($counts as $group => $some) {
             foreach ($some as $key => $query) {
-                $all[$group.'.'.$key] = ['group' => $group, 'query' => $query, 'list' => null, 'by' => null];
+                $isAsked($group.'.'.$key) && $all[$group.'.'.$key] = ['group' => $group, 'query' => $query, 'list' => null, 'by' => null];
             }
         }
 
         // Who may answer which is not a matter of one query: the list is made, and the number is its length.
-        $all[self::APPROVALS.'.for_you'] = ['group' => self::APPROVALS, 'query' => null, 'list' => new Collection($this->approvals->waitingFor($reader, $office, true)), 'by' => null];
+        $isAsked(self::APPROVALS.'.for_you') && $all[self::APPROVALS.'.for_you'] = ['group' => self::APPROVALS, 'query' => null, 'list' => new Collection($this->approvals->waitingFor($reader, $office, true)), 'by' => null];
 
         foreach ($this->others as $one) {
+            if ($only !== null && ! array_any($only, static fn (string $key): bool => str_starts_with($key, $one->group().'.'))) {
+                continue;
+            }
+
             foreach ($one->counts($office, $reader) as $key => $query) {
-                $all[$one->group().'.'.$key] = ['group' => $one->group(), 'query' => $query, 'list' => null, 'by' => $one];
+                $isAsked($one->group().'.'.$key) && $all[$one->group().'.'.$key] = ['group' => $one->group(), 'query' => $query, 'list' => null, 'by' => $one];
             }
         }
 
         return $all;
+    }
+
+    /**
+     * How many each is, by group and key. They are asked in one question, and each part of it is the query of the list
+     * behind that number. Called where {@see counts()} was.
+     *
+     * @param  array<string, array{group: string, query: Builder|null, list: Collection|null, by: TellsTheTower|null}>  $counts
+     * @return array<string, array<string, int>>
+     */
+    public static function numbers(array $counts): array
+    {
+        $queries = array_filter(array_map(static fn (array $one): ?Builder => $one['query'], $counts));
+        $ask = DB::query();
+
+        foreach (array_keys($queries) as $n => $key) {
+            $ask->selectSub(DB::query()->fromSub($queries[$key]->toBase(), 'counted')->selectRaw('count(*)'), 'n'.$n);
+        }
+
+        $found = $queries === [] ? [] : array_combine(array_keys($queries), array_values((array) $ask->first()));
+        $numbers = [];
+
+        foreach ($counts as $key => $one) {
+            [$group, $name] = explode('.', $key, 2);
+            $numbers[$group][$name] = (int) ($found[$key] ?? $one['list']->count());
+        }
+
+        return $numbers;
     }
 
     /** A schedule whose time was before this has not begun at its time. */

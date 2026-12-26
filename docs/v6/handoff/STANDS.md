@@ -93,6 +93,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Something happened that an employee may begin at: `Contracts\Triggers::heard(new Heard(...))`. What there is to hear of stands in `Rhythm\TriggerCatalogue`: a new event gets its line there, with both names and what it is about. The same change told a hundred times is one piece of work.
 - Neither an hour nor an event gives a right: work begins with the rights of whoever turned it on, asked for again when it is due.
 - What is done after a failure is one table, `Recovery\WhatIsDone::TABLE`, each line with its test and its words. Whose turn it is when much waits: `Work\RunTurns::claim()`.
+- The towers of all offices of a reader beside each other: `Tower\OfficesBesideEachOther`, `GET mine/tower`, `TowersBeside.vue`. `Tower::counts($office, $reader, $only)` takes the keys that are wanted, and `Tower::numbers()` asks how many each is in one question. `listOf(count, office)` leads to a list in another office.
 - A piece that has something for the control tower tags a class with `Tower\TellsTheTower` (`group, counts, lines`); each number leads to the list behind it.
 - On a page: `lib/workforce/ops.js` (`rhythmOf`, `clockOf`), `useScheduleActs`, `ScheduleRow`, `StateMark` of `schedule`, `turn`, `heard`, `look`.
 - An hour or an event may begin a project (`does: project`, only where the Chief of Staff is asked): `ProjectDesk` makes one for the same hour or alert, and `came_from` leads back. What a critical alert waits for is asked of `Waking::whatWasHeardWaitsFor()`.

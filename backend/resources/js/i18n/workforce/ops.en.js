@@ -11,6 +11,15 @@ export default {
         model: { closed: 'They answer.', failing: { one: 'The last call failed. They are still asked.', other: 'The last {n} calls failed. They are still asked.' }, open: 'They do not answer and are left in peace for a while. Results are worked out from records.', off: 'None is connected. Results are worked out from records.', unknown: 'Not known' },
         researchOn: 'On', researchOff: 'Paused: {names}', group: { projects: 'Projects', quality: 'Quality' },
     },
+    /* The towers of all offices of a reader beside each other. */
+    beside: {
+        which: 'Which offices', one: 'This office', all: 'All my offices',
+        subtitle: 'The towers of your offices beside each other, each as it stands at this moment.',
+        counted: 'Counted {when}. Each number opens its own list in its own office. A day begins and ends by the clock of its office, so nothing is added up over two of them.',
+        office: 'Office', wrong: 'Is anything wrong?', yours: 'Waits', now: 'Now and today', cost: 'Cost today', group: 'Office of a group',
+        nothingWrong: 'Nothing wrong', nothingYours: 'Nothing', notKnown: 'Not known', none: 'No office is open to you now.',
+        held: { office: { pause: 'Paused', stop: 'Stopped' }, everything: { pause: 'All offices are paused', stop: 'All offices are stopped' } },
+    },
     counts: {
         groups: { employees: 'AI employees', work: 'Work', projects: 'Projects', schedules: 'Schedules', quality: 'Reviews', approvals: 'Approvals' },
         employees: { at_work: 'at work', busy: 'busy', free: 'free', suspended: 'paused', being_prepared: 'being prepared' },
