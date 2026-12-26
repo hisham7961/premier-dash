@@ -19,6 +19,12 @@
         ],
         "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
           "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+        ],
+        "backend/tests/Feature/Workforce/WhatTheCenterAsksOfTheDatabaseTest.php": [
+          "a_page_asks_no_more_in_an_office_of_many"
+        ],
+        "backend/tests/Feature/Workforce/Academy/WhatATrialAsksOfTheDatabaseTest.php": [
+          "a_trial_asks_as_often_in_an_office_of_many_and_reads_a_right_once_in_one_step"
         ]
       },
       "not_shown": "The year of work in offices of 10 to 300 is laid down for measuring and is not part of these tests."
@@ -31,6 +37,10 @@
         ],
         "backend/tests/Feature/Workforce/Work/WorkersAtOnceTest.php": [
           "one_of_them_does_it_and_it_is_done_once"
+        ],
+        "backend/tests/Feature/Workforce/WhatTheCenterAsksOfTheDatabaseTest.php": [
+          "who_can_answer_a_request_is_found_among_many_with_as_many_questions_as_among_few",
+          "the_people_told_of_a_request_are_looked_up_together"
         ]
       },
       "not_shown": "How many pieces a minute and how long each waits is measured by `tools/bench/beside-workforce.php --what=queue`, not held by a test."
@@ -41,6 +51,9 @@
         "backend/tests/Feature/Workforce/OffCostsNothingTest.php": [
           "with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are",
           "a_list_of_finished_tasks_names_whoever_finished_them_with_one_question_for_all"
+        ],
+        "backend/tests/Feature/Workforce/WhatTheCenterAsksOfTheDatabaseTest.php": [
+          "the_measures_of_a_month_are_counted_with_one_reading_of_its_work"
         ]
       }
     },
@@ -108,6 +121,11 @@
         ],
         "backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php": [
           "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for"
+        ],
+        "backend/tests/Feature/Platform/ReadOnceTest.php": [
+          "a_request_that_changes_something_asks_every_time",
+          "what_was_read_for_one_view_is_never_told_in_another",
+          "nothing_is_kept_where_nobody_began_or_where_the_work_broke_off"
         ]
       }
     },

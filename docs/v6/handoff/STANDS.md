@@ -69,6 +69,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 ## Whether it is good enough (`Quality`)
 - `Contracts\Gates` runs before a result counts; `ReviewDesk` asks for a look and takes a verdict. Never judge a result anywhere else: lead to its review.
 - Who may look: `WhoMayReview::keepsFrom(review, person, …)` and `keepsEmployee`, asked wherever a review is given, shown or handed over. Nobody looks at what they made, asked for or lead, unless there is nobody else, and then the review says so.
+- An engine is asked again in the name of the same people; where whoever did the work left since, or is held after it was finished, for the person alone it was done for. To be refused is no answer: `the_engine_was_not_asked_again`, which an employee that looks leaves to a person. Stopped in the middle of the checks, `HeldMeanwhile` comes out of `Gates::look`, nothing is said about the result and it is looked at another time.
 - Which kind of work: `KindOfWork::of(skill definitions, department key)`: law, finance, research, data, other. Which model is good enough for it: `ModelFit::table($office)`; another than the first of a profile: `ModelFit::choose(kind, profile, classification, allowed)`, null leaves it to the profile. The words of a result are asked that way.
 - On a page: `<WorkQuality :order :result />` in `components/workforce/shared/`; checks and one review as `CheckRows` and `ReviewSaid`.
 - Measures come from `MeasureCatalogue` with their sample. What cannot be measured is `unavailable` and never nought; nothing is sorted or ranked by a measure.
@@ -171,6 +172,13 @@ The frame, the shared parts and how a page is added: `README.md` there. A page o
 Parts that others may use: `giveWork(page, …)`, `WorkOfSomebody`, `ResultsOfSomebody`, `CostOf`, `ReviewRow`, `CheckRows`, `TalkWith(employee, …)`, `MessagesAbout(about, …)`, `writeMessage(page, talk, …)`, `callMeeting(page, …)`, `calledWho(strings, who)`, `GiveRemark(academy, order:, result:)`, `QuestionsScreen` with `askInSteps` for a long form. Answers of the real shape for its tests: `node tools/v6/phone_answers.mjs <piece>`.
 `LastAnswers` keeps the last answer of a page and says how old it is (`OldNote`), and no act is offered on it. The office is painted there from small pictures of our own engine: whoever changes furniture, people or light of the web runs `node tools/office/phone.mjs` again.
 Hours of an office are written with `OfficeTime` and `PlaceClock`, never with the clock of the phone.
+
+## How often the database is asked
+- `Support\ReadOnce` keeps what was read for one step that only reads (a GET, one gate, one source of a recall, one figure) and never longer. `of(question, read)` for one, `among(question, ids, read)` for many in one go; between two steps everything is read again, so a right that was taken counts at once.
+- Before a list tells its lines it says whom and what it will ask about: `ahead(people)` on `CompanyAuthority`, `LegalEntityContext`, `TwoPeople` and `OfficesInReach`, `Approvals\LooksAhead::lookAhead(requests)`, `WorkIsAbout::ahead`, `WorksToday::ahead`, `Results::ahead`. Each line then asks as before and finds its answer. An office that is read many times in one step: `WorkforceOffice::asItIs(id)`.
+- `WhatTheCenterAsksOfTheDatabaseTest` counts every page over a few and over many records, `OffCostsNothingTest` what the older pages ask while the center is off or at rest: a new address goes into the first by itself.
+- `tasks`, `approvals` and their events of the kind `workforce.` move nothing that is kept about the books (`Legal\Tower\RestsOn`): work of an employee throws no cash flow away.
+- All of it is measured by one command: `tools/bench/workforce.sh` (`tools/bench/README.md`).
 
 ## Tests
 The one way of the brief, with everything bound as in production and only the model prepared: `tests/Feature/Workforce/OneWay` (the whole way, what begins work, what is taken away in the middle, two at once) on `Tests\Support\TheOneWay`: `does(who, how, where, with)`, `in('theirs', …)`, `theClockComesBy()`, `betweenTwoSteps(…)`; `SeveralAtOnceTest::together` for requests, workers and clocks that are processes of their own.

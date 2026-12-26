@@ -76,7 +76,11 @@ final readonly class Inspection
         );
     }
 
-    /** @param  bool  $askAgain  whether the engines behind it are asked anew */
+    /**
+     * @param  bool  $askAgain  whether the engines behind it are asked anew
+     *
+     * @throws HeldMeanwhile where they are, and somebody stopped the work in between
+     */
     public function ofResult(WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, bool $askAgain = true): Inspected
     {
         $result = $made->result();
@@ -154,7 +158,13 @@ final readonly class Inspection
         return $pieces;
     }
 
-    /** What the engine says to the same question now, asked in the name of the same people as the first time. */
+    /**
+     * What the engine says to the same question now, asked in the name of the same people as the first time. Whoever
+     * did the work may have left since, or be held after it was finished: then it is asked for the person alone it was
+     * done for. To be refused is no answer of an engine, and is never read as one: null.
+     *
+     * @throws HeldMeanwhile
+     */
     private function askAgain(WorkforceOrder $order, WorkforceOffice $office, string $skill, array $input): ?SkillResult
     {
         $person = $order->behalf;
@@ -163,9 +173,34 @@ final readonly class Inspection
             return null;
         }
 
-        $acting = $order->deployment === null ? ActingFor::person($person, $office, $order)
-            : ActingFor::employee($order->deployment, $person, $office, $order->version->terms['permissions'] ?? $order->deployment->version->terms['permissions'] ?? [], $order);
+        $why = null;
 
+        if ($order->deployment !== null) {
+            $said = $this->saidTo(ActingFor::employee($order->deployment, $person, $office, $order->version->terms['permissions'] ?? $order->deployment->version->terms['permissions'] ?? [], $order), $skill, $input);
+
+            if ($said === null || self::isAnAnswer($said)) {
+                return $said;
+            }
+
+            $why = $said->why;
+        }
+
+        // Open work goes no further while whoever does it is held.
+        if ($why === 'held' && ! $order->stage->isSettled()) {
+            throw new HeldMeanwhile;
+        }
+
+        $said = $this->saidTo(ActingFor::person($person, $office, $order), $skill, $input);
+
+        if ($said !== null && in_array($said->why, ['held', 'stopped', 'office_does_not_work'], true)) {
+            throw new HeldMeanwhile;
+        }
+
+        return $said !== null && self::isAnAnswer($said) ? $said : null;
+    }
+
+    private function saidTo(ActingFor $acting, string $skill, array $input): ?SkillResult
+    {
         try {
             return $this->offices->as($acting, fn (): SkillResult => $this->desk->use($acting, $skill, $input));
         } catch (Throwable $broken) {
@@ -173,6 +208,11 @@ final readonly class Inspection
 
             return null;
         }
+    }
+
+    private static function isAnAnswer(SkillResult $said): bool
+    {
+        return in_array($said->state, [SkillResult::DONE, SkillResult::NOTHING_FOUND], true);
     }
 
     /** A part that is the result of other work is held to that result, as it counts. */

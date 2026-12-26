@@ -45,6 +45,8 @@ final class WhatTheCenterAsksOfTheDatabaseTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // What the platform keeps for some seconds (its languages, its services) must not run out between two countings.
+        $this->freezeTime();
         $this->openTheOffices([P::WORKFORCE_STAFF, P::WORKFORCE_ASSIGN]);
     }
 

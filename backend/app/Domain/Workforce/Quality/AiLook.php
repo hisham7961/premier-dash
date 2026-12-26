@@ -19,9 +19,16 @@ final readonly class AiLook
     /** Remarks a check cannot settle: whether the parts answer the question, and which of two results is right. */
     private const FOR_A_READER = ['parts_are_for_a_reader', 'contradicts_another_result', 'the_books_are_old', 'every_page_is_old', Gates::IN_WORDS];
 
+    /** What it could not make sure of is no fault it found. */
+    private const COULD_NOT_TELL = 'the_engine_was_not_asked_again';
+
     public function __construct(private Gates $gates, private ReviewDesk $desk) {}
 
-    /** @return list<string> what stood in the way */
+    /**
+     * @return list<string> what stood in the way
+     *
+     * @throws HeldMeanwhile
+     */
     public function over(WorkforceReview $review, ActingFor $as): array
     {
         $made = WorkforceDeliverable::query()->findOrFail($review->deliverable_id);
@@ -31,7 +38,9 @@ final readonly class AiLook
         $leaves = $result->worded() !== '';
 
         foreach ($found as [$key, $severity, $one]) {
-            if ($one->state === Found::FAILED) {
+            if ($one->why === self::COULD_NOT_TELL) {
+                $leaves = true;
+            } elseif ($one->state === Found::FAILED) {
                 $findings[] = ['issue' => Issues::ofCheck($key, $one->why), 'severity' => $severity->value, 'evidence' => [['kind' => 'check', 'id' => $key.':'.$one->why]]];
             }
 

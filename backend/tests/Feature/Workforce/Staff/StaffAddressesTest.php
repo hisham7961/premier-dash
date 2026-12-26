@@ -94,6 +94,8 @@ final class StaffAddressesTest extends TestCase
         $this->asks($this->insider, 'GET', 'employees?per_page=1&page=2')->assertJsonPath('meta', ['total' => 2, 'current_page' => 2, 'per_page' => 1, 'last_page' => 2])->assertJsonCount(1, 'data');
         $this->asks($this->insider, 'GET', 'employees?sort=salary')->assertUnprocessable();
 
+        // What the platform keeps for some seconds must not run out between the two countings.
+        $this->freezeTime();
         $asked = function (): int {
             DB::flushQueryLog();
             DB::enableQueryLog();

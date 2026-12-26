@@ -33,6 +33,8 @@ final class OffCostsNothingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // What the platform keeps for some seconds (its languages, its services) must not run out between two countings.
+        $this->freezeTime();
         $this->openTheOffices([P::DASHBOARD_VIEW, P::FINANCE_VIEW, P::LEGAL_VIEW, P::WORKFORCE_ASSIGN, P::WORKFORCE_GOVERN, P::WORKFORCE_VIEW_AUDIT]);
     }
 

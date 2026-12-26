@@ -46,13 +46,6 @@ final class ReadOnce
     }
 
     /**
-     * @template T
-     *
-     * @param  string  $what  the question, with everything the answer depends on
-     * @param  Closure(): T  $read
-     * @return T
-     */
-    /**
      * Read anew what the work asks for, and forget it afterwards: it is told under other terms than what
      * was read around it. {@see KeptAnswer} keeps it apart by the same mark.
      *
@@ -79,6 +72,13 @@ final class ReadOnce
         return self::$apart;
     }
 
+    /**
+     * @template T
+     *
+     * @param  string  $what  the question, with everything the answer depends on
+     * @param  Closure(): T  $read
+     * @return T
+     */
     public static function of(string $what, Closure $read): mixed
     {
         if (self::$read === null) {
@@ -101,18 +101,16 @@ final class ReadOnce
      */
     public static function among(string $what, iterable $ids, Closure $read): array
     {
+        $known = self::$read ?? [];
         $ids = array_values(array_unique([...$ids]));
-        $known = array_filter($ids, static fn (int $id): bool => array_key_exists($what.$id, self::$read ?? []));
-        $new = array_values(array_diff($ids, $known));
+        $new = array_values(array_filter($ids, static fn (int $id): bool => ! array_key_exists($what.$id, $known)));
         $found = $new === [] ? [] : $read($new);
         $told = [];
 
         foreach ($ids as $id) {
-            $told[$id] = in_array($id, $new, true) ? $found[$id] ?? null : self::$read[$what.$id];
-        }
+            $told[$id] = array_key_exists($what.$id, $known) ? $known[$what.$id] : $found[$id] ?? null;
 
-        if (self::$read !== null) {
-            foreach ($new as $id) {
+            if (self::$read !== null) {
                 self::$read[$what.$id] = $told[$id];
             }
         }

@@ -2485,6 +2485,14 @@
   ],
   "remaining": "Rooms and furniture. Levels of detail of people belong to cast. Frame times on real devices are not measured: this container has no graphics card."
  },
+ "S23.5": {
+  "state": "partial",
+  "evidence": "tools/office/measure.mjs tools/office/houses.php tools/bench/workforce.sh docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
+  "tests": [
+   "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+  ],
+  "remaining": "The script measures 10, 30, 60, 150 and 300 employees and that a lost graphics card comes back; it ran here on a busy machine only. The figures of a quiet machine are still to come. No real phone and no graphics card can be measured here."
+ },
  "S23.6": {
   "state": "tested",
   "evidence": "mobile/lib/ui/screens/workforce/office/office_screen.dart mobile/lib/ui/office/office_stage.dart mobile/lib/ui/screens/workforce/office/office_pieces.dart mobile/lib/ui/screens/workforce/office/figure_card.dart mobile/lib/ui/screens/workforce/office/office_list.dart mobile/test/workforce_office_test.dart",
@@ -3205,6 +3213,16 @@
    "nothing yet, a house that is being built, a refusal and a failure are each said as they are"
   ],
   "remaining": "A screen reader and a physical iOS or Android device were not here: names and focus were read from a real browser, and the app was run without a device."
+ },
+ "T13": {
+  "state": "partial",
+  "evidence": "tools/bench/workforce.sh tools/bench/beside-workforce.php tools/bench/asked-more.php tools/v6/clusters/13.json docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
+  "tests": [
+   "where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it",
+   "with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are",
+   "a_list_of_finished_tasks_names_whoever_finished_them_with_one_question_for_all"
+  ],
+  "remaining": "What a question asks of the database is counted beside the release before and held by a test. The times, and what employees at work cost the business, are still to come from a quiet machine."
  },
  "T14": {
   "state": "tested",

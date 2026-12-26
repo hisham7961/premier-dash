@@ -30,6 +30,7 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderStanding;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Quality\HeldMeanwhile;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\SkillDesk as Skills;
 use App\Domain\Workforce\Skills\SkillResult;
@@ -257,7 +258,7 @@ final readonly class RunCarrier
                     // As the employee whose work it is, so that the model is paid from what they, their department and this work may spend.
                     'words' => $this->offices->as($acting, fn (): ?RunEnd => $this->putIntoWords($run, $step, $order, $method, $acting, $purse, $pulse)),
                     'result' => $this->putTogether($run, $step, $order, $method),
-                    'check' => $this->check($run, $step, $order, $acting),
+                    'check' => $this->check($run, $step, $order, $acting, $purse, $pulse),
                 });
 
                 if ($end !== null) {
@@ -515,10 +516,17 @@ final readonly class RunCarrier
         return null;
     }
 
-    private function check(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, ActingFor $acting): RunEnd
+    private function check(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, ActingFor $acting, PurseOfARun $purse, RunPulse $pulse): RunEnd
     {
         $this->book->begins($run, $step);
-        $end = $this->results->check($run->deliverable()->withoutGlobalScopes()->firstOrFail(), $acting, fn (Closure $do): RunEnd => $this->book->write($run, static fn (): RunEnd => $do()));
+
+        try {
+            $end = $this->results->check($run->deliverable()->withoutGlobalScopes()->firstOrFail(), $acting, fn (Closure $do): RunEnd => $this->book->write($run, static fn (): RunEnd => $do()));
+        } catch (HeldMeanwhile) {
+            // As with a skill: that is for the next checkpoint, and what was made is checked another time.
+            return $this->checkpoint($run, $order, $acting, $purse, $pulse) ?? $this->rests('held');
+        }
+
         $this->book->ends($run, $step, WorkforceRunStep::DONE, null, ['result' => ['outcome' => $end->outcome]]);
 
         return $end;

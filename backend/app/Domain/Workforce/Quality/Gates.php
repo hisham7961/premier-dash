@@ -67,6 +67,8 @@ final readonly class Gates implements Contract
      * Every check over a result, kept with what it saw.
      *
      * @return array{0: list<array{0: string, 1: Severity, 2: Found}>, 1: Inspected}
+     *
+     * @throws HeldMeanwhile
      */
     public function look(WorkforceDeliverable $made, WorkforceOrder $order, string $moment): array
     {
