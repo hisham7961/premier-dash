@@ -2,6 +2,9 @@
 /// page of it stands there.
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/state/app_state.dart';
@@ -9,6 +12,14 @@ import 'package:premier_dashboard/ui/screens/enterprise/enterprise_modules.dart'
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'legal_screen.dart';
+
+/// What the nine areas are called, as the server sends it: `TheCenterAnswersTest` keeps the file.
+final areasAsSent = [
+  for (final one in jsonDecode(
+    File('../backend/tests/Fixtures/enterprise/areas.json').readAsStringSync(),
+  ) as List)
+    one as Map<String, dynamic>,
+];
 
 /// `GET /enterprise/center`: two companies and nine areas in which nothing is yet, unless a test says otherwise.
 Map<String, dynamic> enterpriseCenterAnswer({
@@ -42,16 +53,8 @@ Map<String, dynamic> enterpriseCenterAnswer({
         },
     ],
     'areas': [
-      for (final (index, key) in enterpriseAreas.indexed)
-        {
-          'key': key,
-          'title': {'en': 'Area $key', 'ar': 'مجال ${index + 1}'},
-          'about': {'en': 'About $key', 'ar': 'عن المجال ${index + 1}'},
-          'state': 'empty',
-          'needs': null,
-          'views': <Object>[],
-          ...?areas[key],
-        },
+      for (final one in areasAsSent)
+        {...one, 'state': 'empty', 'needs': null, 'views': <Object>[], ...?areas[one['key']]},
     ],
     'leads_to': <String>[],
   },
