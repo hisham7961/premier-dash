@@ -7,6 +7,7 @@ namespace App\Models\Scopes;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -84,11 +85,16 @@ final class TaskScope implements Scope
         $theirs = OfficesInReach::whereWorkIsRead($companies->user());
         $offices = $asksOfLetters && $theirs !== null ? $theirs : app(OfficeContext::class)->ids();
 
-        // Work of the strategy center is about a company as one, and is there for whoever its pages are open to.
-        if (($open = CompanyAuthority::whereStrategyIsRead($companies->user())) !== null && ($ofTheWhole = app(TaskSubjects::class)->aboutTheWhole()) !== []) {
-            $builder->where(static fn (Builder $either): Builder => $either
-                ->whereNotIn($table.'.kind', $ofTheWhole)
-                ->orWhereIn($table.'.legal_entity_id', $open));
+        // Work of the strategy center is about a company as one, and is there for whoever its pages are open to. The same
+        // of what the connectivity center asks for, and nobody has it while that is off.
+        foreach (['strategy' => CompanyAuthority::whereStrategyIsRead(...), 'enterprise' => OpenCompanies::whereItIsRead(...)] as $center => $whereItIsRead) {
+            $itsKinds = app(TaskSubjects::class)->aboutTheWhole($center);
+
+            if ($itsKinds !== [] && ($open = $whereItIsRead($companies->user())) !== null) {
+                $builder->where(static fn (Builder $either): Builder => $either
+                    ->whereNotIn($table.'.kind', $itsKinds)
+                    ->orWhereIn($table.'.legal_entity_id', $open));
+            }
         }
 
         // Work of an office is there for whoever that office is open to, whichever company it is filed under.

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Access\Permissions;
+use App\Http\Support\AddressesOfPieces;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,21 +22,11 @@ use Illuminate\Support\Facades\Route;
 | reader. Behind the second there is none, so no record of any office is there. Every address still names its own
 | permission, and its name begins with the name of its piece.
 */
-$doors = [
+AddressesOfPieces::behind(__DIR__.'/workforce', [
     'office' => Route::prefix('workforce/offices/{office}')->name('workforce.offices.')->whereNumber('office')
         ->middleware(['workforce.office', 'permission:'.Permissions::WORKFORCE_VIEW]),
     'center' => Route::prefix('workforce/center')->name('workforce.center.')
         ->middleware('permission:'.Permissions::WORKFORCE_VIEW),
     'mine' => Route::prefix('workforce/mine')->name('workforce.mine.')
         ->middleware(['workforce.mine', 'permission:'.Permissions::WORKFORCE_VIEW]),
-];
-
-$pieces = array_map(static fn (string $file): array => require $file, glob(__DIR__.'/workforce/*.php') ?: []);
-
-foreach ($doors as $door => $group) {
-    $group->group(static function () use ($pieces, $door): void {
-        foreach (array_column($pieces, $door) as $addresses) {
-            $addresses();
-        }
-    });
-}
+]);

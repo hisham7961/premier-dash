@@ -260,11 +260,12 @@ final class CompanyAuthority
     /**
      * Whether what this right opens is about a company as one, whatever number of books it keeps.
      *
-     * What the strategy center concludes is drawn from all of them, so it is open to nobody who holds a part.
+     * What the strategy center and the connectivity center conclude is drawn from all of them, so it is open to nobody
+     * who holds a part.
      */
     public static function isAboutTheWhole(?string $permission): bool
     {
-        return $permission !== null && str_starts_with($permission, 'strategy.');
+        return $permission !== null && (str_starts_with($permission, 'strategy.') || str_starts_with($permission, 'enterprise.'));
     }
 
     /** Whether they were given this legal entity and every set of books of it. Nobody from outside was. */
