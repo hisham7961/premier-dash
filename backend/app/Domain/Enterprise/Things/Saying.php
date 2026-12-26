@@ -59,7 +59,7 @@ final class Saying
             return Said::of('enterprise_links.calls.person_'.(in_array($link->key[0], ['e', 't', 'a', 'x'], true) ? $link->key[0] : 's'));
         }
 
-        return preg_match('/^([vpsbcukn]):(.*)$/su', $link->key, $is) === 1 && in_array($kind, ['product', 'campaign', 'project', 'supplier'], true)
+        return preg_match('/^([vpwsbcukn]):(.*)$/su', $link->key, $is) === 1 && in_array($kind, ['product', 'campaign', 'project', 'supplier'], true)
             ? Said::of('enterprise_links.calls.'.$is[1], ['key' => $is[2]])
             : ($link->key === Keys::ITSELF && $kind === 'project' ? Said::of('enterprise_links.calls.self') : Said::of('enterprise_links.calls.key', ['key' => $link->key]));
     }

@@ -4,40 +4,41 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Told;
 
-use Illuminate\Database\Query\Builder;
-
 /**
  * The plain answer until orders are tied to one another: an order is the same sale as another only where that other one
  * names it as its number at a marketplace, and only where one order alone carries this number in the company. An equal
  * number by itself says nothing: two stores both have an order 1001.
+ *
+ * The one that names stays. Where both name each other it is that of the source that was there first, and where one of
+ * them was cancelled or failed it is the other.
  */
 final readonly class OnlyWhatOneSideNames implements CountsASaleOnce
 {
-    public function leaveOutTheSame(Builder $query, string $order, array $sources): void
+    public function before(string $order, string $twin, Heard $heard): array
     {
-        if (count($sources) < 2) {
-            return;
-        }
+        $elsewhere = "from fabric_orders as {$twin} where {$twin}.legal_entity_id = {$order}.legal_entity_id and {$twin}.connect_source_id <> {$order}.connect_source_id and ".$heard->isAnOrder($twin);
+        [$its, $theirs] = [self::unsold($order), self::unsold($twin)];
 
-        $counted = implode(',', array_map(intval(...), $sources));
+        return [
+            "{$elsewhere} and ".self::names($twin, $order)." and {$theirs} <= {$its}
+                and not coalesce(".self::names($order, $twin)." and ({$theirs}, {$twin}.connect_source_id) > ({$its}, {$order}.connect_source_id), false)",
+            "{$elsewhere} and ".self::names($order, $twin)." and {$theirs} < {$its}",
+        ];
+    }
 
-        $query->whereRaw(<<<SQL
-            not exists (
-                select 1 from fabric_orders as named_by
-                where named_by.legal_entity_id = {$order}.legal_entity_id
-                    and named_by.connect_source_id <> {$order}.connect_source_id
-                    and named_by.connect_source_id in ({$counted})
-                    and named_by.refs ->> 'marketplace' = {$order}.key
-                    and named_by.gone_at is null
-                    and named_by.is_test is not true
-                    and (
-                        select count(*) from fabric_orders as twin
-                        where twin.legal_entity_id = {$order}.legal_entity_id
-                            and twin.connect_source_id <> named_by.connect_source_id
-                            and twin.key = {$order}.key
-                            and twin.gone_at is null
-                    ) = 1
-            )
-        SQL);
+    /** SQL: nought for an order that was sold, and more the less there is of it. */
+    public static function unsold(string $order): string
+    {
+        return "(case {$order}.state when 'failed' then 2 when 'cancelled' then 1 else 0 end)";
+    }
+
+    /** One source with this number is one, also where it was given back and is there again. */
+    private static function names(string $one, string $other): string
+    {
+        return "({$one}.refs ->> 'marketplace' = {$other}.key and (
+            select count(distinct (its.connect_account_id, its.key)) from connect_sources as its
+            inner join fabric_orders as same_number on same_number.connect_source_id = its.id and same_number.key = {$other}.key and same_number.gone_at is null
+            where its.legal_entity_id = {$other}.legal_entity_id and its.id <> {$one}.connect_source_id
+        ) = 1)";
     }
 }

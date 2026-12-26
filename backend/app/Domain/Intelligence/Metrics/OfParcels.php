@@ -88,16 +88,16 @@ final class OfParcels implements MetricsOfAnArea
             self::read('stock_with_others', ['en' => 'Pieces with others', 'ar' => 'قطع لدى الغير'], [
                 'en' => 'Pieces on hand on the last day each connected warehouse, carrier, marketplace or store told of. It is their count and may be the same goods the books hold too.',
                 'ar' => 'القطع الموجودة في آخر يوم ذكره كل مستودع أو شركة توصيل أو سوق أو متجر متصل. وهو عدّهم، وقد تكون البضاعة نفسها مسجلة في الدفاتر أيضاً.',
-            ], ToldSources::STOCK, ValueType::QUANTITY, 'sum(f.on_hand)', $standing),
+            ], ToldSources::STOCK, ValueType::QUANTITY, 'sum(f.on_hand)', self::unlessUntold('on_hand', 'count(*) filter (where f.on_hand is null)', 'count(*)') + $standing),
             self::read('stock_with_others_free', ['en' => 'Pieces with others, free to sell', 'ar' => 'قطع متاحة للبيع لدى الغير'], [
                 'en' => 'Of these, the pieces nobody has reserved.', 'ar' => 'ما لم يُحجز منها.',
             ], ToldSources::STOCK, ValueType::QUANTITY, 'sum(f.free)', self::unlessUntold('free', 'count(*) filter (where f.free is null)', 'count(*)') + $standing),
             self::read('stock_with_others_damaged', ['en' => 'Damaged pieces with others', 'ar' => 'قطع تالفة لدى الغير'], [
                 'en' => 'Pieces they call damaged.', 'ar' => 'القطع التي يصفونها بالتالفة.',
-            ], ToldSources::STOCK, ValueType::QUANTITY, 'coalesce(sum(f.damaged), 0)', $standing + $worse),
+            ], ToldSources::STOCK, ValueType::QUANTITY, 'coalesce(sum(f.damaged), 0)', self::unlessUntold('damaged', 'count(*) filter (where f.damaged is null)', 'count(*)') + $standing + $worse),
             self::read('stock_with_others_value', ['en' => 'Value of stock with others', 'ar' => 'قيمة المخزون لدى الغير'], [
                 'en' => 'Pieces on hand at the value of a piece they were told. It is no valuation out of the books.', 'ar' => 'القطع الموجودة بقيمة القطعة التي ذُكرت لهم. وليس تقييماً من الدفاتر.',
-            ], ToldSources::STOCK, ValueType::MONEY, 'sum(f.on_hand * f.unit_value)', self::unlessUntold('value', 'count(*) filter (where f.unit_value is null and f.on_hand <> 0)', 'count(*)') + $standing + ['alsoNeeds' => [Permissions::INVENTORY_VIEW_VALUATION]]),
+            ], ToldSources::STOCK, ValueType::MONEY, 'sum(f.on_hand * f.unit_value)', self::unlessUntold('value', 'count(*) filter (where f.on_hand is null or (f.unit_value is null and f.on_hand <> 0))', 'count(*)') + $standing + ['alsoNeeds' => [Permissions::INVENTORY_VIEW_VALUATION]]),
         ];
     }
 }
