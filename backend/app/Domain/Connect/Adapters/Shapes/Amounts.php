@@ -23,6 +23,11 @@ final class Amounts
             return null;
         }
 
+        // There is nothing smaller than the smallest unit: whoever tells it means another one.
+        if ($amount->stripTrailingZeros()->getScale() > 0) {
+            return null;
+        }
+
         return self::plain($amount->withPointMovedLeft($places ?? SmallestUnit::places(strtoupper($currency))));
     }
 
