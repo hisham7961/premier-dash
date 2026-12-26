@@ -24,6 +24,15 @@ const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' 
 const submit = (page) => page.fire(page.all('form').at(-1), 'submit');
 const all = (page, ...said) => said.forEach((one) => assert.match(read(page), one));
 
+test('the pages under the title of the academy have no way back to that same title, and a record of one has', async () => {
+    const list = await open('/workforce/academy/exercises', { [`${HERE}/academy/exercises`]: its.exercises(), [`${HERE}/academy/curricula`]: its.curricula() });
+    assert.equal(list.all('nav').some((one) => one.props.class === 'trail'), false);
+    list.close();
+    const one = await open('/workforce/academy/employees/12', { [`${HERE}/academy/employees/12`]: its.employee(), [`${HERE}/academy/trials`]: its.trials() });
+    assert.equal(one.all('nav').some((nav) => nav.props.class === 'trail'), true);
+    one.close();
+});
+
 test('the academy says of each employee what it may do because it passed, what not yet, and who was never tested', async () => {
     const page = await open('/workforce/academy');
     all(page, /Nour.*Passed in part/, /Financial analysis/, /Hessa.*Never tested/, /Jan 8, 2027/, /Salem/);
@@ -218,4 +227,52 @@ test('where the center is off or the reader may not, the academy says so and ask
     const none = await openPage('/workforce/academy', { answers: { '/auth/me': holderOf(['workforce.staff']), '/workforce/center/offices': workforceOffices() } });
     assert.equal(none.asked.some(({ path }) => path === `${HERE}/academy`), false);
     none.close();
+});
+
+test('what has to be known names a paper that has ended, and says that others are closed to the reader', async () => {
+    const [one] = its.curricula().data;
+    const rows = its.curricula([{ ...one, materials: [{ id: 77, title: 'Counting by hand', state: { key: 'ended', en: 'Ended', ar: 'انتهى' } }], papers_closed_to_you: 2 }]);
+    const page = await open('/workforce/academy/exercises', {
+        [`${HERE}/academy/exercises`]: its.exercises([]), [`${HERE}/academy/curricula`]: rows, [`${HERE}/academy/materials`]: its.materials(), [`${HERE}/academy/practice`]: its.practice(), [`PUT ${HERE}/academy/curricula/2`]: { data: one },
+    });
+    all(page, /2 more papers that are closed to you belong to it/);
+    await page.click('Change');
+    assert.match(page.text(), /Counting by hand, Ended/);
+    assert.match(page.text(), /What is closed to you stays in it when you save/);
+    await page.click('Save');
+    assert.deepEqual(sent(page)[0][2].materials, [77]);
+    page.close();
+});
+
+test('for whom something is stays with it where the departments are closed, and no form opens where they could not be read', async () => {
+    const far = { id: 9, name: 'Far away', name_ar: 'بعيد' };
+    const [one] = its.curricula().data;
+    const answers = {
+        [`${HERE}/academy/exercises`]: its.exercises([]), [`${HERE}/academy/curricula`]: its.curricula([{ ...one, for: { department: far, role: null, employee: null } }]), [`${HERE}/academy/materials`]: its.materials(), [`${HERE}/academy/practice`]: its.practice(),
+        [`PUT ${HERE}/academy/curricula/2`]: { data: one },
+    };
+    const refusedWith = (status) => () => new Response(JSON.stringify({ message: 'x' }), { status });
+    const closed = await open('/workforce/academy/exercises', { ...answers, [`${HERE}/departments`]: refusedWith(403) });
+    await closed.click('Change');
+    assert.match(closed.text(), /Far away/);
+    await closed.click('Save');
+    assert.equal(Number(sent(closed)[0][2].department_id), 9);
+    closed.close();
+    const failed = await open('/workforce/academy/exercises', { ...answers, [`${HERE}/departments`]: refusedWith(500) });
+    await failed.click('Change');
+    assert.equal(failed.all('form').length, 0);
+    failed.close();
+});
+
+test('another office is asked for its own remarks, and not for those of an employee of the one that was left', async () => {
+    const THERE = '/workforce/offices/22';
+    const page = await open('/workforce/academy/feedback?office=21&deployment_id=12&order=4&state=open', {
+        [`${HERE}/academy/feedback`]: its.feedback(), [`${THERE}/academy/feedback`]: its.feedback([]), [`${THERE}/academy/choices`]: its.choices(),
+    });
+    await page.fill('Office', '22');
+    const { query } = page.where();
+    assert.deepEqual([query.deployment_id, query.order, query.state], [undefined, undefined, 'open']);
+    const there = page.asked.filter(({ path }) => path === `${THERE}/academy/feedback`);
+    assert.ok(there.length > 0 && there.every((one) => one.query.get('deployment_id') === null && one.query.get('order') === null));
+    page.close();
 });

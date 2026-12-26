@@ -66,7 +66,7 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
       askAdvice(context, office.desk, widget.advice);
 
       return [
-        if (advice case final told?) told.reasons(Strings.of(context)),
+        if (adviceIn(office.desk) case final told?) told.reasons(Strings.of(context)),
         RecordSection(
           missing: academySay(Strings.of(context), 'employee.gone'),
           load: () async {
@@ -77,13 +77,13 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
 
             return one;
           },
-          builder: (context, one) => _parts(context, academy, one),
+          builder: (context, one) => _parts(context, academy, one, adviceIn(office.desk)),
         ),
       ];
     },
   );
 
-  Widget _parts(BuildContext context, AcademyRepository academy, Json one) {
+  Widget _parts(BuildContext context, AcademyRepository academy, Json one, Advised? advice) {
     final strings = Strings.of(context);
     String word(String key, [Map<String, Object?>? args]) =>
         academySay(strings, 'employee.$key', args);

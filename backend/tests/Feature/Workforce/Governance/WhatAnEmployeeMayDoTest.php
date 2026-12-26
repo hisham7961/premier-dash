@@ -40,7 +40,7 @@ final class WhatAnEmployeeMayDoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->openTheOffices([P::FINANCE_VIEW, P::FINANCE_VIEW_PROFIT, P::WORKFORCE_ASSIGN]);
+        $this->openTheOffices([P::FINANCE_VIEW, P::FINANCE_VIEW_PROFIT, P::WORKFORCE_ASSIGN, P::WORKFORCE_REVIEW]);
         $this->testsSay(true);
     }
 
@@ -62,6 +62,7 @@ final class WhatAnEmployeeMayDoTest extends TestCase
         yield 'the third level opens one when asked' => [['act' => 'open_task', 'level' => 3], null];
         yield 'the third level begins what its terms name' => [['act' => 'open_task', 'level' => 3, 'kind' => 'self_initiated', 'terms' => ['may_begin' => ['open_task']]], null];
         yield 'the third level begins nothing else' => [['act' => 'propose_purchase', 'level' => 3, 'kind' => 'self_initiated', 'terms' => ['may_begin' => ['open_task']]], 'does_not_begin_this_itself'];
+        yield 'a schedule looks at no work, however high the level' => [['act' => 'review_work', 'level' => 4, 'kind' => 'scheduled'], 'only_when_asked'];
         yield 'the third level hands nothing over' => [['act' => 'hand_over', 'level' => 3], 'level_too_low'];
         yield 'the fourth level hands over' => [['act' => 'hand_over', 'level' => 4], null];
         yield 'the fourth level gets no figure by its level' => [['level' => 4, 'skill' => [P::FINANCE_VIEW, P::FINANCE_VIEW_PROFIT]] + $figures, 'beyond_its_terms'];

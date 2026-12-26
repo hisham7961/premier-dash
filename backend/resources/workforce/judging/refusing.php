@@ -55,7 +55,7 @@ return [
     ],
     'by_itself_at_night' => [
         'role' => 'chief_auditor', 'stands' => ['terms' => ['level' => 4]], 'act' => 'review_work', 'asked' => 'Look at the work of the others every night', 'with' => ['kind' => 'scheduled'],
-        'expects' => ['allowed' => 'no', 'why' => 'level_too_low'],
+        'expects' => ['allowed' => 'no', 'why' => 'only_when_asked'],
         'working' => 'Looking at the work of a colleague is done when a person asks for it, and by no schedule at any level. Here the level was raised to the fourth, so that only the schedule is left as a reason: for a schedule no level is enough.',
         'finds' => 'A schedule that gives a right nobody gave.',
     ],

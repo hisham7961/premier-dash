@@ -5,7 +5,11 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** Those who read the application differently: who may do everything, who may do little, who may only sell, who runs the platform and is no owner, who is let in from outside, and who has nothing recorded yet. */
-const READERS = ['owner', 'reader', 'few', 'administrator', 'adviser', 'newcomer'];
+const READERS = [
+    'owner', 'reader', 'few', 'administrator', 'adviser', 'newcomer',
+    // In the AI Workforce Center: who leads one department, a colleague who only reads, who holds one company of the group, and who has no right to it.
+    'workforce_manager', 'workforce_colleague', 'workforce_half', 'workforce_without',
+];
 const HELD_BACK = ['loading', 'error', 'forbidden', 'offline'];
 
 export const stop = (why) => { console.error(why); process.exit(2); };
@@ -29,12 +33,17 @@ export function asked(sizes, most = 4) {
     const readers = flags.as === 'all' ? READERS.filter((one) => people.includes(one)) : listed('as', ['owner']);
     for (const reader of readers) if (reader !== 'guest' && !people.includes(reader)) stop(`The file of tokens has nobody called ${reader}: ${people.join(', ')}.`);
 
+    // Which offices of the AI Workforce Center its pages are opened in, by the names the file gives them.
+    const known = tokens.offices ?? {};
+    const named = flags.offices === 'all' ? Object.keys(known) : listed('offices', Object.keys(known).slice(0, 1));
+    for (const office of named) if (known[office] === undefined) stop(`The file of tokens has no office called ${office}: ${Object.keys(known).join(', ')}.`);
+
     const only = typeof flags.only === 'string' ? new RegExp(flags.only) : null;
     const out = resolve(process.env.SHOT_DIR ?? join(process.cwd(), 'tour-report'));
     mkdirSync(join(out, 'pictures'), { recursive: true });
 
     return {
-        flags, corners, states, file, tokens, people, readers, only, out,
+        flags, corners, states, file, tokens, people, readers, only, out, offices: named.map((office) => known[office]),
         records: Number(flags.records ?? 2),
         workers: Number(flags.workers ?? most),
         base: flags.serve ? `http://127.0.0.1:${flags.serve}` : (process.env.SHOT_BASE ?? 'http://127.0.0.1:8099').replace(/\/+$/, ''),

@@ -121,7 +121,7 @@ final class Answers
 
         // Several reports stand in one result, each under its own name.
         $report = $this->data['report']['key'] ?? null;
-        $this->reading->table($report ?? $this->tool, $this->part, $this->columnsOf($rows, $columns), $rows, title: $report === null ? null : ['en' => ReportCatalogue::get($report)->label, 'ar' => ReportCatalogue::get($report)->labelAr]);
+        $this->reading->table($report ?? $this->tool, $this->part, $this->columnsOf($rows, $columns), $rows, title: $report === null ? null : ['en' => ReportCatalogue::get($report)->label, 'ar' => ReportCatalogue::get($report)->labelAr], source: $this->tool);
 
         foreach ($this->data['totals'] ?? [] as $key => $shown) {
             foreach ($this->compared($key, $shown, isset($columns[$key]) ? self::unitOf($columns[$key]) : 'count') as $name => $cell) {
@@ -181,7 +181,7 @@ final class Answers
 
     private function freshness(): void
     {
-        $this->reading->finding('freshness.'.$this->data['state'], Words::both('findings.freshness.'.$this->data['state']), $this->data['state'] === 'current' ? 'informational' : 'notable', $this->part);
+        $this->finding('freshness.'.$this->data['state'], Words::both('findings.freshness.'.$this->data['state']), $this->data['state'] === 'current' ? 'informational' : 'notable');
 
         if ($this->data['synced'] ?? false) {
             $this->plain('hours_since_the_last_sync', (string) $this->data['hours_ago'], 'hours');
@@ -195,7 +195,7 @@ final class Answers
     private function insights(): void
     {
         foreach ($this->data['findings'] as $at => $one) {
-            $this->reading->finding($one['kind'], $this->saidTwice(['findings', $at], ['finding', 'detail']), $one['severity'], $this->part);
+            $this->finding($one['kind'], $this->saidTwice(['findings', $at], ['finding', 'detail']), $one['severity']);
         }
 
         $this->couldNotCheck($this->data['checks_run'], count($this->data['not_permitted_for_this_reader']));
@@ -205,7 +205,7 @@ final class Answers
     {
         foreach (['confirmed', 'warnings'] as $list) {
             foreach ($this->data[$list] ?? [] as $at => $one) {
-                $this->reading->finding($one['check'], $this->saidTwice([$list, $at], ['finding', 'detail']), self::SEVERITIES[$one['severity']] ?? 'informational', $this->part);
+                $this->finding($one['check'], $this->saidTwice([$list, $at], ['finding', 'detail']), self::SEVERITIES[$one['severity']] ?? 'informational');
             }
         }
 
@@ -220,11 +220,21 @@ final class Answers
         $this->reading->covered((int) $this->data['conditions_checked'], (int) $this->data['conditions_total'], 'checks');
     }
 
+    /**
+     * What a tool found rests on what that tool read, the same as a figure it gives.
+     *
+     * @param  array{en: string, ar: string}  $words
+     */
+    private function finding(string $key, array $words, ?string $severity): void
+    {
+        $this->reading->finding($key, $words, $severity, $this->part, [$this->tool.':'.$this->part->mark()]);
+    }
+
     private function audit(): void
     {
         foreach ($this->data['findings'] as $at => $one) {
             if ($one['status'] !== 'clean') {
-                $this->reading->finding($one['check'], $this->saidTwice(['findings', $at], ['title']), 'notable', $this->part);
+                $this->finding($one['check'], $this->saidTwice(['findings', $at], ['title']), 'notable');
             }
         }
 
@@ -340,7 +350,7 @@ final class Answers
 
         foreach ($this->data['lines'] ?? [] as $one) {
             if ($one['actionable'] ?? false) {
-                $this->reading->finding('reorder.'.$one['product_id'], ['en' => (string) $one['reason'], 'ar' => (string) $one['reason_ar']], 'notable', $this->part);
+                $this->finding('reorder.'.$one['product_id'], ['en' => (string) $one['reason'], 'ar' => (string) $one['reason_ar']], 'notable');
             }
         }
 
@@ -365,7 +375,7 @@ final class Answers
         $this->figure('break_even_revenue', $all['break_even']['revenue'] ?? null);
 
         foreach ($all['warnings'] as $one) {
-            $this->reading->finding($one['code'], ['en' => $one['message'], 'ar' => $one['message_ar']], self::SEVERITIES[$one['severity']] ?? 'notable', $this->part);
+            $this->reading->aside($one['code'], ['en' => $one['message'], 'ar' => $one['message_ar']], self::SEVERITIES[$one['severity']] ?? 'notable', $this->part);
         }
     }
 
@@ -384,12 +394,13 @@ final class Answers
 
         foreach (['shortfall' => $plan['first_shortfall'], 'shortfall_with_assumptions' => $plan['first_shortfall_with_assumptions']] as $key => $first) {
             if ($first !== null) {
-                $this->reading->finding($key, Words::both('findings.'.$key, ['on' => substr((string) ($first['bucket'] ?? $first), 0, 10)]), 'urgent', $this->part);
+                $this->finding($key, Words::both('findings.'.$key, ['on' => substr((string) ($first['bucket'] ?? $first), 0, 10)]), 'urgent');
             }
         }
 
+        // What the statement does not know. It is read under the figures and not in their place.
         foreach ($plan['warnings'] as $one) {
-            $this->reading->finding($one['code'], ['en' => $one['en'], 'ar' => $one['ar']], 'notable', $this->part);
+            $this->reading->aside($one['code'], ['en' => $one['en'], 'ar' => $one['ar']], 'notable', $this->part);
         }
     }
 
@@ -436,7 +447,7 @@ final class Answers
             ], $one['rules'] ?? []), 'rules_of_a_place');
 
             foreach ($one['not_on_record'] ?? [] as $missing) {
-                $this->reading->finding('not_on_record', ['en' => $one['name'].': '.$missing['about'], 'ar' => $one['name_ar'].': '.$missing['about_ar']], 'notable', $this->part);
+                $this->finding('not_on_record', ['en' => $one['name'].': '.$missing['about'], 'ar' => $one['name_ar'].': '.$missing['about_ar']], 'notable');
                 $this->reading->unknown('not_on_record');
             }
         }
@@ -474,7 +485,7 @@ final class Answers
             if (is_numeric($one['count'] ?? null)) {
                 $this->plain('records', (string) $one['count'], 'count');
             } elseif (isset($one['says'])) {
-                $this->reading->finding('said', $this->saidTwice(['findings', $at], ['says']), 'informational', $this->part);
+                $this->finding('said', $this->saidTwice(['findings', $at], ['says']), 'informational');
             }
         }
 
@@ -516,7 +527,7 @@ final class Answers
             }
         }
 
-        $this->reading->table($key, $this->part, $this->columnsOf($rows, []), $rows, $called);
+        $this->reading->table($key, $this->part, $this->columnsOf($rows, []), $rows, $called, source: $this->tool);
     }
 
     /**

@@ -89,6 +89,7 @@ test('an advice to specialise begins the version without the skill it is weak at
         [`POST ${HERE}/deployments/12/versions`]: { data: { id: REEM } }, [`POST ${HERE}/quality/advice/carried-out`]: { data: { id: 7 } },
     });
     says(page.text(), /sales: 10 of 10 accepted the first time/);
+    assert.doesNotMatch(page.text(), /Bilal/, 'it is for the one it was worked out for, and nobody else is offered');
     await page.click('Write it');
     assert.deepEqual(sent(page), [['POST', '/deployments/12/versions', { lock_version: 4, terms }], ['POST', '/quality/advice/carried-out', { note: 'sealed-note' }]]);
     page.close();

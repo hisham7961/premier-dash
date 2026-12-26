@@ -18,6 +18,7 @@ const Map<String, String> academyPhoneEn = {
   'workforce.phone.academy.step.about': 'What it is about',
   'workforce.phone.academy.expects': 'Work it out by hand from the books below.',
   'workforce.phone.academy.onlySome': 'Only a part of what was said is shown.',
+  'workforce.phone.academy.onlyOne': 'Only the lessons of one employee are shown.',
   'workforce.phone.academy.all': 'Show everything',
 };
 
@@ -36,5 +37,6 @@ const Map<String, String> academyPhoneAr = {
   'workforce.phone.academy.step.about': 'عمّ يتحدث',
   'workforce.phone.academy.expects': 'احسبه يدويا من الدفاتر أدناه.',
   'workforce.phone.academy.onlySome': 'يُعرض جزء مما قيل فقط.',
+  'workforce.phone.academy.onlyOne': 'تُعرض دروس موظف واحد فقط.',
   'workforce.phone.academy.all': 'عرض الكل',
 };

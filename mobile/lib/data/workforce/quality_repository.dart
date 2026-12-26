@@ -12,6 +12,8 @@ class QualityRepository {
 
   final WorkforceDesk _desk;
 
+  int? get office => _desk.office;
+
   static Future<Map<String, dynamic>> _data(Future<Map<String, dynamic>> answer) async =>
       mapOf((await answer)['data']);
 

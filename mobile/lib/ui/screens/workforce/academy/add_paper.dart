@@ -57,11 +57,7 @@ class AddPaperScreen extends StatelessWidget {
       load: (context, office) async {
         final academy = AcademyRepository(office.desk);
         final (choices, whom) = await (academy.choices(), academy.whom()).wait;
-        final offered = (
-          choices: choices,
-          departments: whom.departments,
-          employees: whom.employees,
-        );
+        final offered = offeredFor(choices, whom, before);
 
         return (
           held: {
@@ -75,7 +71,7 @@ class AddPaperScreen extends StatelessWidget {
             },
             ...whoseOf(before),
           },
-          boxes: const {
+          boxes: (_) => const {
             ...whoseBoxes,
             'a_paper_or_its_words': 'how',
             'give_it_a_name': 'title',

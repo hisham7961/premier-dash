@@ -16,6 +16,7 @@ use App\Models\WorkforceMeeting as M;
 use App\Models\WorkforceMeetingPerson;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceProject;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -192,8 +193,10 @@ final readonly class MeetingRights
 
         $order = $kind === 'order' ? app(WhatItPointsTo::class)->shown([['kind' => 'order', 'id' => (int) $id]], $reader)[0] : null;
         $department = $kind === 'department' ? WorkforceDepartment::query()->find($id) : null;
+        // Whoever may look into the office may open its projects, and is here by that right already.
+        $project = $kind === 'project' ? WorkforceProject::query()->where('office_id', $meeting->office_id)->find($id, ['id', 'title', 'office_id']) : null;
 
-        return ['kind' => $kind, 'id' => (int) $id, 'title' => $order['title'] ?? $department?->name_en, 'title_ar' => $department?->name_ar, 'to' => $order['to'] ?? null];
+        return ['kind' => $kind, 'id' => (int) $id, 'title' => $order['title'] ?? $department->name_en ?? $project?->title, 'title_ar' => $department?->name_ar, 'to' => $order['to'] ?? ($project === null ? null : '/workforce/projects/'.$project->id.'?office='.$meeting->office_id)];
     }
 
     public static function page(M $meeting): string

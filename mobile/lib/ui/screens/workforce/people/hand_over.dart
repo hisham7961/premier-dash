@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart' show SectionedPage;
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show PageAct, settledOn;
 import '../../legal/form_asks.dart' show Choice;
@@ -60,6 +61,27 @@ List<String> whatStayed(Strings strings, List<Json> left) => [
     }}: ${[for (final why in rowsOf(one['why'])) ?inLanguage(strings, why['en'], why['ar'])].join(' ')}',
 ];
 
+/// Reads the [page] again and says that it was handed over, or what stayed. Nothing is passed over in silence.
+Future<void> _handedOver(BuildContext page, Strings strings, List<Json> left) async {
+  String t(String key) => peopleSay(strings, 'person.$key');
+  if (left.isEmpty) return settledOn(page, t('handed'));
+  await SectionedPage.refresh(page);
+  if (!page.mounted) return;
+  await showSheet<void>(
+    page,
+    Builder(
+      builder: (sheet) => ActSheet(
+        title: t('leftOver'),
+        action: strings('app.close'),
+        onDone: () => Navigator.of(sheet).pop(),
+        busy: false,
+        refusals: const [],
+        children: [for (final line in whatStayed(strings, left)) ProseText(line)],
+      ),
+    ),
+  );
+}
+
 /// [all] is one person as `colleagues/{user}` tells of them, and [id] their part in the office. What there is
 /// none of is not asked about.
 PageAct handOverAct(Strings strings, StaffRepository staff, Json all, {required int id}) {
@@ -96,23 +118,7 @@ PageAct handOverAct(Strings strings, StaffRepository staff, Json all, {required 
         ),
       ),
     );
-    if (left == null || !page.mounted) return;
-    // Nothing is passed over in silence.
-    await settledOn(page, left.isEmpty ? t('handed') : null);
-    if (left.isEmpty || !page.mounted) return;
-    await showSheet<void>(
-      page,
-      Builder(
-        builder: (sheet) => ActSheet(
-          title: t('leftOver'),
-          action: strings('app.close'),
-          onDone: () => Navigator.of(sheet).pop(),
-          busy: false,
-          refusals: const [],
-          children: [for (final line in whatStayed(strings, left)) ProseText(line)],
-        ),
-      ),
-    );
+    if (left != null && page.mounted) await _handedOver(page, strings, left);
   });
 }
 
@@ -160,6 +166,6 @@ PageAct adviceHandOver(Strings strings, StaffRepository staff, Json one, Advised
     );
     if (left == null) return;
     await advice.done();
-    if (page.mounted) await settledOn(page, t('handDone'));
+    if (page.mounted) await _handedOver(page, strings, left);
   });
 }

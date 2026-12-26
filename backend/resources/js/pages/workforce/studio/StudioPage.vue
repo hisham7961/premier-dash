@@ -41,22 +41,35 @@ const held = computed(() => (now.value?.held ?? []).filter(({ count }) => count 
 /** What somebody at work does is changed by a new version, which is tested and approved like the first. */
 const advised = useAdvice();
 const dialog = useDialog(async (answer) => { await advised.done(); router.push(`/workforce/studio/versions/${answer.data.id}`); });
-const change = (who = null, terms = {}) => dialog.ask(async () => {
+const nameOf = (one) => `${inLocale(one, 'name', locale.value)}, ${inLocale(one, 'title', locale.value) ?? ''}`;
+const change = (who = null) => dialog.ask(async () => {
     const { data } = await office.get('/employees', { per_page: 100 });
     const here = data.filter(hasTerms);
+    // An advice was put away with its form: a version begun by hand after it is nobody's advice.
+    advised.advice.value = null;
 
     return {
-        title: word('change.title'), body: [...advised.reasons(), word('change.body')].join(' '), action: word('change.act'),
-        fields: [{ key: 'who', type: 'choice', label: word('change.who'), options: here.map((one) => ({ value: String(one.id), label: `${inLocale(one, 'name', locale.value)}, ${inLocale(one, 'title', locale.value) ?? ''}` })), required: true, wide: true }],
+        title: word('change.title'), body: word('change.body'), action: word('change.act'),
+        fields: [{ key: 'who', type: 'choice', label: word('change.who'), options: here.map((one) => ({ value: String(one.id), label: nameOf(one) })), required: true, wide: true }],
         held: { who },
-        send: ({ who: id }) => office.post(`/deployments/${id}/versions`, { lock_version: here.find((one) => String(one.id) === id).lock_version, terms }),
+        send: ({ who: id }) => office.post(`/deployments/${id}/versions`, { lock_version: here.find((one) => String(one.id) === id).lock_version, terms: {} }),
+    };
+}, 'change');
+/** What an advice says goes into a new version of whoever it was worked out for, and of nobody else. */
+const changeAsAdvised = (id, terms) => dialog.ask(async () => {
+    const { data } = await office.get('/employees', { per_page: 100 });
+    const one = data.find((its) => its.id === id) ?? (await office.get(`/deployments/${id}`)).data;
+
+    return {
+        title: word('change.title'), body: [`${nameOf(one)}.`, ...advised.reasons(), word('change.body')].join(' '), action: word('change.act'), fields: [],
+        send: () => office.post(`/deployments/${id}/versions`, { lock_version: one.lock_version, terms }),
     };
 }, 'change');
 
 // Another page leads here with the employee whose version is to be written.
 if (/^\d+$/.test(String(route.query.change ?? ''))) {
     if (advised.key === null) change(String(route.query.change));
-    else advised.begin(({ filled }) => change(String(route.query.change), filled.terms ?? {}));
+    else advised.begin(({ filled }) => changeAsAdvised(Number(route.query.change), filled.terms ?? {}));
 }
 </script>
 

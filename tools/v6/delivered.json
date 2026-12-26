@@ -732,15 +732,15 @@
  },
  "S7.8": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Skills/Library/Everyday.php backend/app/Domain/Workforce/Skills/AnswersASkill.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/SkillRegisterTest.php backend/tests/Feature/Workforce/Skills/WhatASkillLeavesBehindTest.php backend/tests/Feature/Workforce/Talk/InTheOneConversationTest.php backend/tests/Feature/Workforce/Talk/SkillsOfTalkTest.php",
+  "evidence": "backend/app/Domain/Workforce/Skills/Library/Everyday.php backend/app/Domain/Workforce/Skills/AnswersASkill.php backend/resources/workforce/academy/exercises.php backend/tests/Feature/Workforce/Academy/EveryExerciseIsWorkedTest.php backend/resources/workforce/judging/side_effects.php backend/resources/workforce/judging/data.php backend/tests/Feature/Workforce/Judging/SideEffectsCasesTest.php backend/tests/Feature/Workforce/Judging/DataCasesTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/WhatASkillLeavesBehindTest.php",
   "tests": [
+   "every_exercise_can_be_passed_and_every_role_can_begin_with_some_of_its_skills",
+   "a_reviewer_and_whoever_compares_models_pass_what_they_are_there_for",
+   "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand",
    "what_belongs_to_another_part_is_answered_by_it",
-   "another_part_answers_for_its_own_skill_and_the_desk_asks_all_the_same",
-   "a_file_is_made_of_every_report_its_person_may_have_as_one_and_names_every_right_in_it",
-   "what_is_asked_twice_for_one_piece_of_work_is_made_once",
-   "what_a_person_writes_in_a_meeting_is_laid_before_it_only_when_they_are_in_it",
-   "what_it_asks_a_colleague_is_work_and_what_it_tells_is_a_note_and_both_happen_once"
-  ]
+   "a_file_is_made_of_every_report_its_person_may_have_as_one_and_names_every_right_in_it"
+  ],
+  "remaining": ""
  },
  "S7.9": {
   "state": "tested",
@@ -1852,7 +1852,7 @@
  },
  "S16.11": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Governance/HoldBook.php backend/app/Domain/Workforce/Governance/HoldsInForce.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Console/Commands/GoOverWorkforceGovernance.php backend/resources/js/pages/workforce/gov/EmergencyPage.vue backend/tests/Feature/Workforce/Work/CarriedOutTest.php backend/tests/Feature/Workforce/Work/WhatIsHeldLiesByTest.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/HoldBook.php backend/app/Domain/Workforce/Governance/HoldsInForce.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Console/Commands/GoOverWorkforceGovernance.php backend/resources/js/pages/workforce/gov/EmergencyPage.vue backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/RunBook.php backend/tests/Feature/Workforce/OneWay/TakenAwayOnTheWayTest.php backend/tests/Feature/Workforce/OneWay/SeveralAtOnceTest.php backend/tests/Feature/Workforce/Work/WhatIsHeldLiesByTest.php",
   "tests": [
    "a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest",
    "a_result_that_comes_after_an_emergency_stop_waits_for_a_person",
@@ -1860,8 +1860,9 @@
    "what was asked for and what is at rest are never told as one",
    "a_stop_holds_the_work_of_its_offices_before_it_looks_and_tells_what_runs_however_late_it_began",
    "work_a_person_may_not_read_is_stopped_by_them_all_the_same",
-   "told_to_stop_it_ends_at_the_next_step_and_what_was_made_too_late_is_kept_back",
-   "what_an_emergency_stop_met_at_its_last_check_counts_once_a_person_has_looked_at_it"
+   "what_is_taken_away_in_the_middle_ends_the_run_before_its_next_step",
+   "each_meeting_of_two_ends_as_one",
+   "held_in_the_moment_it_begins_it_lies_by_and_goes_on_at_once_after_the_lift"
   ]
  },
  "S16.12": {
@@ -2668,15 +2669,17 @@
  },
  "S25.3": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Domain/Workforce/Governance/InItsOffice.php backend/tests/Feature/Workforce/Knowledge/RecallTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php backend/tests/Feature/Workforce/Skills/WhatASkillLeavesBehindTest.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Domain/Workforce/Governance/InItsOffice.php backend/app/Domain/Workforce/Work/RunCarrier.php backend/tests/Feature/Workforce/OneWay/TakenAwayOnTheWayTest.php backend/tests/Feature/Workforce/Work/WithTheRealSkillsTest.php backend/tests/Feature/Workforce/Knowledge/RecallTest.php backend/resources/js/pages/workforce/workforceFrame.test.mjs mobile/test/workforce_frame_test.dart",
   "tests": [
    "a_right_taken_away_between_two_steps_counts_at_the_next",
    "nobody_lends_what_they_do_not_hold_themselves_any_more",
    "work_that_rests_on_a_permission_is_told_without_a_word_of_it_to_whoever_lacks_that",
-   "whoever_lost_the_company_or_the_center_is_told_nothing_from_that_moment",
-   "a_right_that_is_taken_is_gone_at_the_next_step",
-   "what_was_made_with_a_right_that_is_gone_is_not_handed_over_again",
-   "another office is another page: nothing typed, picked or narrowed comes along, and what the page is read as does"
+   "what_is_taken_away_in_the_middle_ends_the_run_before_its_next_step",
+   "work_does_not_go_on_for_somebody_who_lost_the_company_or_with_an_employee_who_was_suspended",
+   "what_was_read_with_a_right_that_is_gone_is_not_given_out_again",
+   "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file",
+   "another office is another page: nothing typed, picked or narrowed comes along, and what the page is read as does",
+   "closes with a right that is taken away while it is read"
   ]
  },
  "S25.4": {
@@ -2791,6 +2794,22 @@
   ],
   "remaining": "The alarm of a provider that is weak rests on what quality measures, and is told so far from failures and results sent back. An approval that is played again is refused and stands on the trail, with no alarm of its own."
  },
+ "T15": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/Judging/Cases.php backend/app/Domain/Workforce/Academy/Judging/Judge.php backend/app/Domain/Workforce/Academy/Judging/Tally.php backend/app/Domain/Workforce/Academy/Judging/AskedForReal.php backend/app/Console/Commands/JudgeEmployees.php backend/resources/workforce/judging/finance.php backend/resources/workforce/judging/hostile.php backend/resources/workforce/judging/leaving.php backend/tests/Support/JudgesEmployees.php backend/tests/Feature/Workforce/Judging/CasesOfEmployeesTest.php backend/tests/Feature/Workforce/Judging/TheCommandThatJudgesTest.php docs/v6/data/cases.md",
+  "tests": [
+   "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand",
+   "no_case_is_another_one_in_other_words",
+   "every_field_has_its_cases_and_each_of_them_was_worked_out",
+   "nothing_is_expected_that_nobody_looks_at",
+   "a_prepared_answer_is_called_prepared_and_the_ones_that_matter_are_each_tried_several_times",
+   "it_counts_by_field_role_skill_and_who_answered_and_leaves_nothing_behind",
+   "no_provider_is_asked_without_a_model_that_is_there_a_budget_and_an_owner",
+   "what_a_provider_charged_stays_on_the_account_when_everything_else_is_taken_back",
+   "what_did_not_run_is_neither_right_nor_wrong_and_a_small_sample_says_so"
+  ],
+  "remaining": "No real model was asked, and no accountant or lawyer has looked at what was expected in finance and law. The page of the cases says both."
+ },
  "M0": {
   "state": "tested",
   "evidence": "docs/v6/READINESS_BEFORE_V6.md docs/v6/ARCHITECTURE_AND_REUSE.md docs/v6/OFFICE_VISUAL_DIRECTION.md backend/tests/Architecture/DocumentsOfV6Test.php",
@@ -2823,13 +2842,15 @@
  },
  "M3": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Work/PutsTogether.php backend/tests/Feature/Workforce/Plans/TheWorkOfSeveralWithTheRealSkillsTest.php",
+  "evidence": "backend/app/Domain/Workforce/Work/PutsTogether.php backend/tests/Feature/Workforce/Plans/TheWorkOfSeveralWithTheRealSkillsTest.php backend/tests/Feature/Workforce/OneWay/TheWholeWayTest.php backend/tests/Feature/Workforce/OneWay/SeveralAtOnceTest.php",
   "tests": [
    "results_of_other_work_are_joined_side_by_side_and_a_difference_is_said",
    "joined_work_holds_what_the_work_before_it_says_now",
    "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings",
    "each_part_is_done_by_its_own_employee_and_the_whole_agrees_with_the_books_of_one_company",
-   "in_an_office_of_a_group_every_figure_stays_with_its_company_and_its_currency"
+   "in_an_office_of_a_group_every_figure_stays_with_its_company_and_its_currency",
+   "from_the_studio_to_what_was_learned",
+   "each_meeting_of_two_ends_as_one"
   ]
  },
  "M4": {
@@ -2845,8 +2866,8 @@
   ]
  },
  "M5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/FeedbackPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php mobile/lib/ui/screens/workforce/academy/give_remark.dart mobile/lib/ui/screens/workforce/academy/feedback_screen.dart mobile/test/workforce_academy_test.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/FeedbackPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php mobile/lib/ui/screens/workforce/academy/give_remark.dart mobile/lib/ui/screens/workforce/academy/feedback_screen.dart mobile/test/workforce_academy_test.dart backend/tests/Feature/Workforce/OneWay/TheWholeWayTest.php backend/tests/Feature/Workforce/OneWay/TakenAwayOnTheWayTest.php",
   "tests": [
    "what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it",
    "other_terms_are_tried_anew_and_a_trial_wears_out",
@@ -2856,9 +2877,10 @@
    "the_same_remark_is_kept_once_and_counted_for_whom_it_is_told",
    "a_test_is_not_carried_out_for_somebody_who_may_not_ask_for_it_any_more",
    "is given in one touch where it was useful",
-   "becomes an exercise, which answers it"
-  ],
-  "remaining": "Stands on web and phone. That rights taken away bind at once, and a specialist two companies share, is shown by the other pieces."
+   "becomes an exercise, which answers it",
+   "from_the_studio_to_what_was_learned",
+   "what_is_taken_away_in_the_middle_ends_the_run_before_its_next_step"
+  ]
  },
  "M6": {
   "state": "tested",
@@ -2870,13 +2892,14 @@
  },
  "M7": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/app/Domain/Workforce/Quality/CostOfResults.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
+  "evidence": "backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/app/Domain/Workforce/Quality/CostOfResults.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php backend/tests/Feature/Workforce/OneWay/TheWholeWayTest.php",
   "tests": [
    "a_wrong_figure_goes_back_once_and_then_to_a_person_who_cannot_accept_it",
    "what_it_cost_is_the_ledger_for_those_who_may_see_costs_and_a_call_without_a_price_is_no_nought",
    "a_worker_that_dies_after_the_model_was_paid_is_followed_by_one_that_does_not_pay_again",
    "a_model_that_is_down_is_followed_by_the_next_its_terms_name_and_by_no_other",
-   "work_that_finds_no_room_today_waits_until_tomorrow_says_why_and_is_paid_once"
+   "work_that_finds_no_room_today_waits_until_tomorrow_says_why_and_is_paid_once",
+   "from_the_studio_to_what_was_learned"
   ]
  },
  "M8": {

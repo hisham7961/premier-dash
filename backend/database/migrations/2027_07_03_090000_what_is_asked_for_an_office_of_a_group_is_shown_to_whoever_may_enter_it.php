@@ -24,10 +24,10 @@ return new class extends Migration
 
     public function down(): void
     {
-        // The release before cannot show them, and shown without their office they would be everybody's.
-        DB::statement("delete from approval_events where approval_id in (select id from approvals where scope_kind = 'office')");
-        DB::statement("delete from approvals where scope_kind = 'office'");
         DB::statement('alter table approvals drop constraint if exists approvals_office_scope_agrees');
+        // Tables that stand until a later step hold their numbers. The way back of the first migration takes them away with
+        // every other request of the center, since the release before cannot show them.
+        DB::statement("update approvals set scope_kind = 'global', workforce_office_id = null where scope_kind = 'office'");
         $this->kinds(self::KINDS);
         Schema::table('approvals', static function (Blueprint $table): void {
             $table->dropConstrainedForeignId('workforce_office_id');

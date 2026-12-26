@@ -6,6 +6,7 @@ namespace Tests\Feature\Workforce\Work;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Gates;
 use App\Domain\Workforce\Governance\HoldDesk;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Orders\OrderBoard;
@@ -95,6 +96,41 @@ final class WhatIsHeldLiesByTest extends TestCase
         $this->lift($hold);
         $this->round();
         self::assertSame([Stage::Completed, 1], [$this->stageOf($order), $order->attempts], (string) $order->stage_reason);
+    }
+
+    #[Test]
+    public function held_in_the_moment_it_begins_it_lies_by_and_goes_on_at_once_after_the_lift(): void
+    {
+        $this->skillsDo(['sales' => self::found()]);
+        $order = $this->queued($this->oursOffice);
+        $hold = null;
+        $this->app->instance(Gates::class, new class(function () use (&$hold, $order): bool {
+            $wasFree = $hold === null;
+            $hold ??= $this->hold(WorkforceHold::RUN, (int) $order->id);
+
+            return $wasFree;
+        }) implements Gates
+        {
+
+            public function __construct(private readonly Closure $press) {}
+
+            public function before(ActingFor $acting, WorkforceOrder $order): Checked
+            {
+                return ($this->press)() ? new Checked(false, [['key' => 'may_be_worked_on', 'passed' => false, 'why' => 'held']], 'none') : new Checked(true, [], 'none');
+            }
+
+            public function after(int $deliverable): Checked
+            {
+                return new Checked(true, [], 'none');
+            }
+        });
+        $this->work();
+        self::assertSame([Stage::Waiting, WorkforceRun::QUEUED], [$this->stageOf($order), $this->lastRun($order)->state], (string) $order->stage_reason);
+
+        // Not after the minutes it was sent to rest for: whoever lifts it sees it go on.
+        $this->lift($hold);
+        $this->round();
+        self::assertSame([Stage::Completed, 1, 1], [$this->stageOf($order), $order->attempts, $this->lastRun($order)->number], (string) $order->stage_reason);
     }
 
     #[Test]

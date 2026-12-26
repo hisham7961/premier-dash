@@ -14,6 +14,7 @@ import UiButton from '../../UiButton.vue';
 import WhoLine from '../shared/WhoLine.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDateTime } from '../../../lib/format.js';
+import { noteOf } from '../../../lib/workforce/work.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -70,15 +71,15 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
     <StepsDone v-if="isCounted" :done="steps.done" :known="steps.known" />
     <p v-if="waits" class="now__waits">{{ isolateFigures(waits) }}<template v-if="order.waits_for.what === 'answer' && !mayAnswer">. {{ word('waits.another') }}</template></p>
     <p v-if="live" class="now__waits">{{ isolateFigures(live) }}</p>
-    <p v-if="order.note" class="now__note" dir="auto">{{ order.note }}</p>
+    <p v-if="order.note && order.note !== order.waits_for?.asked" class="now__note" dir="auto">{{ noteOf(order, locale) }}</p>
     <OpenableLink v-if="order.decided_at" class="now__link" :to="order.decided_at.to">{{ word(`waits.open.${order.decided_at.what}`) }}</OpenableLink>
-    <AnswerForm v-if="order.waits_for?.what === 'answer'" :question="order.waits_for.asked" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
+    <AnswerForm v-if="order.waits_for?.what === 'answer'" :question="noteOf({ ...order, note: order.waits_for.asked }, locale)" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
     <RefusalNote :reasons="acts.refusals.value" />
     <div v-if="offered.length > 0" class="now__acts" role="group" :aria-label="word('acts.label')">
       <UiButton
-        v-for="act in offered" :key="act" :variant="FORWARD.includes(act) ? 'primary' : act === 'cancel' ? 'danger-quiet' : 'secondary'"
+        v-for="act in offered" :key="act" :variant="FORWARD.includes(acts.called(act)) ? 'primary' : act === 'cancel' ? 'danger-quiet' : 'secondary'"
         :loading="acts.dialog.opening.value === act" :disabled="acts.busy.value" @click="act === 'add_part' ? $emit('part') : acts.act(act)"
-      >{{ word(`acts.${act}`) }}</UiButton>
+      >{{ word(`acts.${acts.called(act)}`) }}</UiButton>
     </div>
   </div>
 </template>

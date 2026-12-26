@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Work;
 
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Skills\Ways\MakesAFile;
 use App\Models\LegalEntity;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -15,6 +16,15 @@ use App\Models\WorkforceOrder;
  */
 final readonly class Fields
 {
+    /** Between a field and one of its parts. A dot would be read as a way into the answers. */
+    private const PART = '__';
+
+    /** Where what can be chosen has its name already. The others have theirs with the words of this part. */
+    private const CALLED_IN = [
+        'about' => ['legal_rules.kind'], 'contract_type' => ['legal_contracts.types'], 'type' => ['strategy_chances.types'],
+        'kind' => ['strategy_board.kinds', 'strategy_look.kinds'],
+    ];
+
     /** What an order says in general and a skill asks for by its own name. */
     private const SAID_AS = ['words' => 'question', 'question' => 'question'];
 
@@ -33,13 +43,31 @@ final readonly class Fields
             foreach ($schema['properties'] ?? [] as $name => $is) {
                 $isNeeded = in_array($name, $schema['required'] ?? [], true) && ! $step->mayBeMissing;
 
-                if (! isset($step->with[$name]) && ($isNeeded || in_array($name, $method->offers, true))) {
-                    $fields[$name] = ['is_needed' => $isNeeded || ($fields[$name]['is_needed'] ?? false)] + $this->field((string) $name, $is, $office);
+                if (isset($step->with[$name]) || (! $isNeeded && ! in_array($name, $method->offers, true))) {
+                    continue;
+                }
+
+                foreach (self::partsOf((string) $name, $is) as $field => $one) {
+                    $fields[$field] = ['is_needed' => $isNeeded || ($fields[$field]['is_needed'] ?? false)] + $this->field($field, $one, $office);
                 }
             }
         }
 
         return array_values($fields);
+    }
+
+    /**
+     * A field by its name, or each part of one that takes a list of things with parts: a person says one of them,
+     * part by part, and {@see input()} puts them together.
+     *
+     * @param  array<string, mixed>  $is  JSON schema
+     * @return array<string, array<string, mixed>>
+     */
+    private static function partsOf(string $name, array $is): array
+    {
+        $parts = $is['items']['properties'] ?? [];
+
+        return $parts === [] ? [$name => $is] : array_combine(array_map(static fn (string $part): string => $name.self::PART.$part, array_keys($parts)), $parts);
     }
 
     /**
@@ -53,15 +81,20 @@ final readonly class Fields
         $types = (array) ($is['type'] ?? 'string');
         $choices = match (true) {
             $name === 'company' => array_map(static fn (LegalEntity $one): array => ['value' => (int) $one->id, 'label' => self::nameOf($one)], LegalEntity::query()->whereKey($office->companyIds())->orderBy('id')->get()->all()),
-            isset($is['enum']) => array_map(static fn (int|string $one): array => ['value' => $one, 'label' => self::words('choices.'.$name.'.'.$one, (string) $one)], array_values(array_filter($is['enum'], static fn (mixed $one): bool => $one !== null))),
+            // Which reports there are is known, and nobody writes the key of one by heart.
+            $name === 'report' && ! isset($is['enum']) => array_map(static fn (string $one): array => ['value' => $one, 'label' => self::called('report', $one)], MakesAFile::reports()),
+            isset($is['enum']) => array_map(static fn (int|string $one): array => ['value' => $one, 'label' => self::called(self::lastOf($name), (string) $one)], array_values(array_filter($is['enum'], static fn (mixed $one): bool => $one !== null))),
             default => null,
         };
 
+        $isADay = ($is['format'] ?? null) === 'date';
+
         return [
-            'name' => $name, 'label' => self::words('fields.'.$name, $name),
+            // A message goes to somebody and a report to a day, and both are called `to`.
+            'name' => $name, 'label' => self::words('fields.'.$name.($isADay && in_array($name, ['from', 'to'], true) ? '_day' : ''), $name),
             'type' => match (true) {
                 $choices !== null => 'choice',
-                ($is['format'] ?? null) === 'date' => 'day',
+                $isADay => 'day',
                 in_array('integer', $types, true) => 'number',
                 in_array('boolean', $types, true) => 'yes_or_no',
                 in_array('array', $types, true) => 'list',
@@ -88,7 +121,15 @@ final readonly class Fields
             isset($order->input[$from]) && in_array('string', (array) ($known[$field]['type'] ?? []), true) && $general[$field] = $order->input[$from];
         }
 
-        return array_intersect_key($step->with + $said + (array) ($order->input['skill'] ?? []) + $general, $known);
+        $given = $step->with + $said + (array) ($order->input['skill'] ?? []) + $general;
+
+        foreach ($known as $name => $is) {
+            $parts = array_keys($is['items']['properties'] ?? []);
+            $said = array_map(static fn (string $part): mixed => $given[$name.self::PART.$part] ?? null, array_combine($parts, $parts));
+            $parts !== [] && ! isset($given[$name]) && ! in_array(null, $said, true) && $given[$name] = [$said];
+        }
+
+        return array_intersect_key($given, $known);
     }
 
     /**
@@ -101,7 +142,28 @@ final readonly class Fields
     {
         $given = array_merge([], ...array_map(fn (MethodStep $one): array => $this->input($one, $order, $said), $method->steps));
 
-        return array_values(array_filter($this->of($method, $office), static fn (array $one): bool => $one['is_needed'] && ! isset($given[$one['name']])));
+        return array_values(array_filter($this->of($method, $office), static fn (array $one): bool => $one['is_needed'] && ! isset($given[explode(self::PART, $one['name'])[0]])));
+    }
+
+    /** @return array{en: string, ar: string} what one of the things to choose from is called, where it is at home */
+    private static function called(string $field, string $value): array
+    {
+        if ($field === 'report' && ($name = MakesAFile::nameOf($value)) !== null) {
+            return $name;
+        }
+
+        foreach (self::CALLED_IN[$field] ?? [] as $group) {
+            if (trans()->has("{$group}.{$value}", 'ar', false)) {
+                return ['en' => (string) trans()->get("{$group}.{$value}", [], 'en', false), 'ar' => (string) trans()->get("{$group}.{$value}", [], 'ar', false)];
+            }
+        }
+
+        return self::words("choices.{$field}.{$value}", $value);
+    }
+
+    private static function lastOf(string $name): string
+    {
+        return array_last(explode(self::PART, $name));
     }
 
     /** @return array{en: string, ar: string} */

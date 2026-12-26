@@ -11,9 +11,11 @@ use App\Models\StrategyDecisionVersion;
 use App\Models\StrategyOutcome;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\WorkforceCurriculum;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceKnowledge;
+use App\Models\WorkforceMaterial;
 use App\Models\WorkforceOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -233,6 +235,31 @@ final class WhatWasLearnedTest extends TestCase
             $approve($next)->assertOk();
             $approve($other)->assertUnprocessable()->assertJsonPath('problems', ['nothing_to_replace']);
         }
+    }
+
+    #[Test]
+    public function a_paper_closed_to_whoever_writes_a_curriculum_is_counted_and_stays_in_it(): void
+    {
+        $paper = fn (string $title): int => (int) $this->asks($this->insider, 'POST', 'academy/materials', ['kind' => 'standard', 'title' => $title, 'language' => 'en', 'text' => 'Count twice.'])->assertCreated()->json('data.id');
+        [$open, $kept] = [$paper('Counting'), $paper('What is owed')];
+        $says = fn (array $papers, array $more = []): array => ['title_en' => 'Season', 'title_ar' => null, 'knows' => [], 'materials' => $papers, 'exercises' => [], 'comes_first' => [], ...$more];
+        $one = $this->asks($this->owner, 'POST', 'academy/curricula', $says([$open, $kept]))->assertCreated()->assertJsonPath('data.papers_closed_to_you', 0)->json('data.id');
+        $this->pastTheDoors(static fn (): int => WorkforceMaterial::query()->whateverItNeeds()->whereKey($kept)->update(['needs' => json_encode([P::WORKFORCE_ADMINISTER])]));
+        $ids = fn (User $who, int $of): array => array_column($this->asks($who, 'GET', "academy/curricula/{$of}")->assertOk()->json('data.materials'), 'id');
+
+        $seen = $this->asks($this->insider, 'GET', "academy/curricula/{$one}")->assertOk()->assertJsonPath('data.papers_closed_to_you', 1)->assertJsonMissing(['title' => 'What is owed'])->json('data');
+        $this->assertSame([$open], array_column($seen['materials'], 'id'));
+
+        // Whoever may not open it takes out what they see, and leaves the other where it is.
+        $this->asks($this->insider, 'PUT', "academy/curricula/{$one}", $says([], ['title_en' => 'Season 2', 'lock_version' => $seen['lock_version']]))->assertOk();
+        $this->assertSame([$kept], $ids($this->owner, $one));
+
+        // So does a newer version of one in use. Whoever may open it takes it out.
+        $this->pastTheDoors(static fn (): int => WorkforceCurriculum::query()->whereKey($one)->update(['state' => WorkforceCurriculum::APPROVED]));
+        $newer = $this->asks($this->insider, 'POST', 'academy/curricula', $says([$open], ['replaces' => $one]))->assertCreated()->assertJsonPath('data.papers_closed_to_you', 1)->json('data');
+        $this->assertSame([$open, $kept], $ids($this->owner, $newer['id']));
+        $this->asks($this->owner, 'PUT', "academy/curricula/{$newer['id']}", $says([$open], ['lock_version' => $newer['lock_version']]))->assertOk();
+        $this->assertSame([$open], $ids($this->owner, $newer['id']));
     }
 
     /** @param  list<string>  $more */

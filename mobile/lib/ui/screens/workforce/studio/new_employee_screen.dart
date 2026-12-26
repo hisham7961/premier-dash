@@ -35,6 +35,9 @@ const _sentAs = {
   'shared': 'shared_employee_id',
 };
 
+/// Of these, what is the same in every office.
+const _ofEveryOffice = {'role', 'shared_employee_id', 'kind'};
+
 /// Whom an address begins with, or null where it names nobody. `own` begins from nothing.
 Json? beginsWith(String? from, {int? whose, String? kind}) {
   final [what, ...which] = (from ?? '').split(':');
@@ -90,14 +93,18 @@ class _NewEmployeeScreenState extends State<NewEmployeeScreen> with TakesAdvice 
     foot: FootBar(_foot),
     regions: (context, subject) {
       askAdvice(context, subject.desk, widget.advice);
+      final advice = adviceIn(subject.desk);
+      // Whom another page led here with is of the office that was left, unless every office knows them.
+      final isStill =
+          !subject.isAnother || (widget.from?.keys.every(_ofEveryOffice.contains) ?? true);
 
       return [
-        if (advice case final told?) told.reasons(Strings.of(context)),
+        if (advice != null) advice.reasons(Strings.of(context)),
         _Questions(
           StudioRepository(subject.desk),
           foot: _foot,
-          from: widget.from,
-          proposal: widget.proposal,
+          from: isStill ? widget.from : null,
+          proposal: subject.isAnother ? null : widget.proposal,
           onMade: (version) async {
             await advice?.done();
             if (!context.mounted) return;

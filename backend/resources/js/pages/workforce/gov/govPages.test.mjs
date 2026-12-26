@@ -3,11 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { byLevel, whyNotOf } from '../../../lib/workforce/gov.js';
 import { openPage } from '../../../testing/openPage.mjs';
+import { lesson } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, policyOf, holdOf, planRequest, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
 
 const open = (path, over = {}, { locale = 'en', ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf([...GOV_PAGES, 'workforce.work.item', 'legal.approvals'], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...govAnswers(over) },
+    locale, answers: { '/auth/me': holderOf([...GOV_PAGES, 'workforce.work.item', 'workforce.lesson', 'legal.approvals'], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...govAnswers(over) },
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path.replace('/workforce/', ''), body]);
 const told = (page) => page.all('button').map((piece) => piece.text());
@@ -277,4 +278,15 @@ test('why a reader may not is what the server said, or the permission it takes',
     const t = (key, values) => `${key}:${values?.permission ?? ''}`;
     assert.equal(whyNotOf({ status: 'pending', why_not_yours: { en: 'Because.', ar: 'لأن.' }, takes: null }, t, 'en'), 'Because.');
     assert.match(whyNotOf({ status: 'pending', why_not_yours: null, waits_for_you: false, takes: { name: 'Govern', name_ar: 'حوكمة' } }, t, 'en'), /Govern/);
+});
+
+test('a request to adopt a lesson brings the whole lesson, whether it changed since, and the way to it', async () => {
+    const asked = (same) => workRequest({ operation: { key: 'workforce.lesson.adopt', name: 'Adopt a lesson', name_ar: 'اعتماد درس' } }, { kind: 'lesson', ...lesson('proposed', { title: 'Before the season' }).data, is_the_same: same });
+    const page = await open('/workforce/approvals/8', { '/approvals/8': asked(true) });
+    says(page, /طلب ضعف كمية الصابون/, /1,?200/, /950\.5/, /Did the advice cause it\?/, /Open the lesson/);
+    saysNot(page, /has changed since/);
+    page.close();
+    const moved = await open('/workforce/approvals/8', { '/approvals/8': asked(false) });
+    says(moved, /The lesson has changed since this was asked/);
+    moved.close();
 });

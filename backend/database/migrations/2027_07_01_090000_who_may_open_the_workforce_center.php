@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Access\Permissions;
+use App\Domain\Platform\Upgrade\WorkSetAside;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,9 @@ use Illuminate\Support\Facades\DB;
  * once a migration inserts it. The keys are attached to no role, here or in the seeder: until the
  * owner grants them to a person, nobody else opens the center.
  *
- * Rolling back removes nothing, because deleting a permission would revoke grants people were given.
+ * Rolling back is the last step of leaving the center, whose tables are gone by then. What is left of it in the tables of
+ * the release before goes with it: that release would show it by its bare name, and it saves nobody who holds a
+ * permission it does not know.
  */
 return new class extends Migration
 {
@@ -48,6 +51,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Nothing, for the reason above.
+        WorkSetAside::letGo();
     }
 };

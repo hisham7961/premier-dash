@@ -74,8 +74,9 @@ while the assets lived in a volume.
 ```bash
 cd /var/www/premier
 
-# 0. Only from a release with the strategic center to one without it, and still with the newer code: stop what
-#    writes, and set aside the pieces of work the older one cannot open. premier:upgrade brings them back.
+# 0. Still with the newer code: stop what writes, and set aside what the older one has no word for.
+#    premier:upgrade brings it back when this release returns. As written it is for the release before this one;
+#    for one without the strategic center put --to=v4 behind it.
 docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod stop nginx worker scheduler
 docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod run --rm --no-deps php \
   php artisan premier:before-older-release --write
@@ -235,10 +236,11 @@ What a restore leaves behind, and what `premier:after-restore --write` does with
 
 | What | Why it cannot stay | What is done |
 |---|---|---|
-| Jobs waiting in the lanes `sync`, `sync-2`, `sync-3`, `sync-4`, `notifications`, `exports`, `legal`, `reading` and `default` | They name records by numbers of the old database. On the sync lanes `tries: 1` means they fail instead of being retried; elsewhere the number may now be another record | Every lane is emptied, with what was put off and what was in a worker's hands |
+| Jobs waiting in the lanes `sync`, `sync-2`, `sync-3`, `sync-4`, `notifications`, `exports`, `legal`, `reading`, `strategy`, `research`, `workforce` and `default` | They name records by numbers of the old database. On the sync lanes `tries: 1` means they fail instead of being retried; elsewhere the number may now be another record | Every lane is emptied, with what was put off and what was in a worker's hands |
 | Held places: the slots of an Odoo account (up to 30 minutes), jobs that are queued once at a time, scheduled work that runs one at a time | A job that is gone goes on keeping its place, and until it lapses the next one is dropped without a word | They are let go, by name |
 | Sessions, telephones' sign-ins and their registration for notices | Somebody signed out after the backup was taken would be signed in again, and a new account may be given the number of one that is gone | All are ended |
 | Readings of Odoo, comparisons, reports, files being read, turns of the legal officer and reviews by the executives that were under way when the backup was taken | The database says that they are running, and nothing runs them | They are closed as stopped or failed, and can be asked for again. `premier:read-scans` asks for all the files at once |
+| Runs and tests of AI employees that were under way, and permissions lent to one for a time | Nobody is at the first, and whether the second was taken back since is not in the backup | The next worker goes on with the run behind its last finished step. The test ends as not run, the loan ends |
 | Every cached answer | It was worked out from the other database | Forgotten |
 | Stored files the database names and the disk does not have | — | Counted and never named: `scripts/restore.sh` brings them back from a backup that has them |
 
@@ -246,7 +248,8 @@ What it leaves alone: failed jobs from before the backup are kept and counted; a
 that did not finish is taken up again by itself after half an hour, and one over its books the next
 morning; a scheduled report whose day has passed is made and sent once more. What people decided
 after the backup was taken, approvals among it, is not in the database any more and has to be
-decided again.
+decided again. So is a stop: where the workforce center is on, look at `/workforce/emergency` before the workers
+start, and stop again what was stopped, paused or let go since.
 
 **A release from before this command** has two of its own that do part of it, `cache:clear` and one
 `queue:clear` for each lane it has. On its own `queue:clear` empties `default` and nothing else:

@@ -84,7 +84,7 @@ final readonly class Alarm
             $add(self::COST, $times->toScale(0, RoundingMode::Down)->toInt());
         }
 
-        $refused = DB::table('workforce_skill_uses')->where('office_id', $office->id)->where('state', 'refused')->where('used_at', '>=', $since)->whereNotNull('deployment_id')->whereIn('why', ['not_among_its_skills', 'level_too_low', 'beyond_its_terms', 'does_not_begin_this_itself', 'never_done_here', 'not_permitted'])->count();
+        $refused = DB::table('workforce_skill_uses')->where('office_id', $office->id)->where('state', 'refused')->where('used_at', '>=', $since)->whereNotNull('deployment_id')->whereIn('why', ['not_among_its_skills', 'level_too_low', 'only_when_asked', 'beyond_its_terms', 'does_not_begin_this_itself', 'never_done_here', 'not_permitted'])->count();
 
         if ($refused >= self::said('refusals')) {
             $add(self::REFUSED, $refused);

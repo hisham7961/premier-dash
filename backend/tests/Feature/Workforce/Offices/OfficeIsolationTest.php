@@ -203,6 +203,21 @@ final class OfficeIsolationTest extends TestCase
     }
 
     #[Test]
+    public function an_employee_acts_in_the_office_of_its_group_as_the_person_behind_it_stands_and_sees_no_group_from_another_office(): void
+    {
+        // Its terms name what it does. That its office is of a group is said nowhere in them.
+        $under = static fn (array $ceiling, Closure $work): Closure => static fn (): mixed => app(AuthorityCeiling::class)->within($ceiling, $work);
+        $why = fn (): ?string => OfficesInReach::whyNot($this->owner, (int) $this->groupOffice->id);
+
+        $this->assertNull($this->inOffice($this->groupOffice, $this->owner, $under([P::WORKFORCE_VIEW], $why)));
+        $this->assertSame(OfficesInReach::NOT_PERMITTED, $this->inOffice($this->groupOffice, $this->owner, $under([P::FINANCE_VIEW], $why)));
+        $this->assertSame(OfficesInReach::NOT_PERMITTED, $this->inOffice($this->oursOffice, $this->owner, $under([P::WORKFORCE_VIEW], $why)));
+
+        // Somebody else is asked of their own rights: whoever holds one company alone is nobody there.
+        $this->assertNotNull($this->inOffice($this->groupOffice, $this->owner, $under([P::WORKFORCE_VIEW], fn (): ?string => OfficesInReach::whyNot($this->stranger, (int) $this->groupOffice->id))));
+    }
+
+    #[Test]
     public function work_of_a_group_is_on_the_board_for_whoever_its_office_is_open_to(): void
     {
         $task = (int) $this->order($this->groupOffice)->task_id;

@@ -46,6 +46,7 @@ class OfficeBar extends StatefulWidget {
     required this.auth,
     required this.filters,
     required this.office,
+    this.isFixed = false,
   });
 
   final WorkforceModule module;
@@ -54,6 +55,9 @@ class OfficeBar extends StatefulWidget {
 
   /// The office in view, whether it is open or not. Null on a page that is about none.
   final Map<String, dynamic>? office;
+
+  /// It only says which office is written for.
+  final bool isFixed;
 
   @override
   State<OfficeBar> createState() => _OfficeBarState();
@@ -75,7 +79,8 @@ class _OfficeBarState extends State<OfficeBar> with Acts {
   /// A company is chosen among those of a group. The office of a single one has none to choose.
   Set<WorkforceFilter> get _takes => {
     for (final filter in WorkforceFilter.values)
-      if (widget.module.takes.contains(filter) &&
+      if (!widget.isFixed &&
+          widget.module.takes.contains(filter) &&
           (filter == WorkforceFilter.days || widget.office != null) &&
           (filter != WorkforceFilter.entity || WorkforceView.isGroup(widget.office)))
         filter,
@@ -146,7 +151,8 @@ class _OfficeBarState extends State<OfficeBar> with Acts {
     _ => null,
   };
 
-  bool get _mayChoose => _view.offices.length > 1 && (!widget.module.isRecord || _list != null);
+  bool get _mayChoose =>
+      !widget.isFixed && _view.offices.length > 1 && (!widget.module.isRecord || _list != null);
 
   Future<void> _chooseOffice() async {
     final strings = Strings.of(context);
@@ -269,7 +275,7 @@ class _OfficeBarState extends State<OfficeBar> with Acts {
           for (final (index, cell) in cells.indexed) ...[
             if (index > 0) const Divider(),
             // The kept views stand at the end of the line that names the office, and the page begins sooner.
-            if (index == 0 && _open != null)
+            if (index == 0 && _open != null && !widget.isFixed)
               Row(
                 children: [
                   Expanded(child: cell),

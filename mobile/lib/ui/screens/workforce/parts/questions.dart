@@ -4,11 +4,11 @@
 /// ```dart
 /// await askInSteps<int>(page, QuestionsScreen(
 ///   page: 'workforce.material', title: …, auth: auth, filters: filters,
-///   load: (context, office) async => (held: …, steps: …, boxes: const {…}, action: …, send: …),
+///   load: (context, office) async => (held: …, steps: …, boxes: (_) => const {…}, action: …, send: …),
 ///   onDone: (context, answer) => …,
 /// ));
 /// ```
-/// The page it is given is that of a record, so that it stays with the office it was begun in.
+/// It stays with the office it was begun in, whichever page it is given.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +50,7 @@ typedef Questions = ({
   List<QuestionStep> Function(BuildContext context, Json answers) steps,
 
   /// Which box each problem of the server is about, and its name for a box that has another here.
-  Map<String, String> boxes,
+  Map<String, String> Function(Json answers) boxes,
 
   /// The words of the last button.
   String action,
@@ -107,6 +107,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
+    isAForm: true,
     regions: (context, office) => [
       if (widget.note case final words?) QuietLine(words),
       AsyncSection<Questions>(
@@ -197,7 +198,7 @@ class _InStepsState extends State<_InSteps> {
   /// Each reason at its box, with the first step that has one opened. Where somebody else wrote meanwhile the
   /// record is read again and what was typed stays over it.
   Future<void> _refused(List<QuestionStep> steps, ApiException cause) async {
-    final refused = refusedAt(Strings.of(context), cause, widget.questions.boxes);
+    final refused = refusedAt(Strings.of(context), cause, widget.questions.boxes(_answers));
     final step = steps.indexWhere((one) => one.asks.any((ask) => refused.containsKey(ask.name)));
     setState(() {
       _errors = refused;

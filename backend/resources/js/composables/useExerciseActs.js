@@ -15,7 +15,7 @@ const BESIDE = ['state', 'figures', 'says', 'says_not'];
 
 /** @param {(answer: object) => unknown} after */
 export function useExerciseActs(after) {
-    const { t, locale } = useI18n();
+    const { t, tn, locale } = useI18n();
     const office = useWorkforceApi();
     const whose = useWhose();
     const dialog = useDialog(after);
@@ -25,7 +25,7 @@ export function useExerciseActs(after) {
 
     /** Everything the form of an exercise needs, once its skill is known. `held` is one that is there already. */
     async function describe(skill, held, { title, body, action, said, send, forWhom = true }) {
-        const [{ data: practice }, { choices, fields }] = await Promise.all([office.get('/academy/practice', { skill }), whose.load()]);
+        const [{ data: practice }, { choices, fields }] = await Promise.all([office.get('/academy/practice', { skill }), whose.load(held?.for)]);
         const { asks, places } = practice.skill;
         const known = places.filter(({ at }) => /^(figure|row)\./.test(at));
         // One that is looked at already and that the list does not hold stays what it is.
@@ -107,11 +107,15 @@ export function useExerciseActs(after) {
 
     /** What has to be known: new, changed while it is a draft, or a newer version of what is in use. */
     const curriculum = (one = null, isNewer = false) => dialog.ask(async () => {
-        const [{ fields }, papers, exercises, others] = await Promise.all([
-            whose.load(), office.get('/academy/materials', { per_page: 100 }), office.get('/academy/exercises', { per_page: 100 }), office.get('/academy/curricula', { per_page: 100 }),
+        const [{ fields }, papers, exercises, curricula] = await Promise.all([
+            whose.load(one?.for), office.get('/academy/materials', { per_page: 100 }), office.get('/academy/exercises', { per_page: 100 }), office.get('/academy/curricula', { per_page: 100 }),
         ]);
+        // What is there already is offered with how it stands, though it has ended: so it is told by its name and can be taken out.
         const open = (rows) => rows.filter(({ state }) => state.key !== 'ended');
-        const picks = (rows, name = (its) => its.title) => open(rows).map((its) => ({ value: its.id, label: name(its) }));
+        const others = (rows, there) => (there ?? []).filter(({ id }) => !open(rows).some((its) => its.id === id));
+        const called = (its, name) => (its.state?.key === 'ended' ? [name, its.state[locale.value]].join(t('workforce.academy.list.sep')) : name);
+        const picks = (rows, there, name = (its) => its.title) => [...open(rows), ...others(rows, there)].map((its) => ({ value: its.id, label: called(its, name(its)) }));
+        const closed = one?.papers_closed_to_you ?? 0;
         const ids = (rows) => (rows ?? []).map(({ id }) => id);
 
         return {
@@ -120,9 +124,9 @@ export function useExerciseActs(after) {
             fields: [
                 { key: 'title_en', type: 'both', label: word('name'), required: 'either' },
                 { key: 'knows', type: 'rows', label: t('workforce.academy.exercises.knows'), add: word('knowsAdd'), startsEmpty: true, of: [{ key: 'en', type: 'both', label: word('knowsOne'), required: 'either' }] },
-                { key: 'materials', type: 'several', label: word('papers'), options: picks(papers.data) },
-                { key: 'exercises', type: 'several', label: word('exercises'), options: picks(exercises.data) },
-                { key: 'comes_first', type: 'several', label: word('first'), options: picks(others.data.filter(({ id }) => id !== one?.id), (its) => its.title[locale.value]) },
+                { key: 'materials', type: 'several', label: word('papers'), options: picks(papers.data, one?.materials), hint: closed > 0 ? `${tn('workforce.academy.exercises.papersClosed', closed)}. ${word('closedStay')}` : undefined },
+                { key: 'exercises', type: 'several', label: word('exercises'), options: picks(exercises.data, one?.exercises) },
+                { key: 'comes_first', type: 'several', label: word('first'), options: picks(curricula.data.filter(({ id }) => id !== one?.id), one?.comes_first, (its) => its.title[locale.value]) },
                 { key: 'holds_days', type: 'number', label: word('holds'), hint: word('holdsHint') },
                 ...fields,
             ],

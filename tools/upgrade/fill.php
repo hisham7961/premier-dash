@@ -6,13 +6,16 @@ declare(strict_types=1);
  * Put invented records into every table that has none, so that a migration meets some.
  *
  *   php tools/upgrade/fill.php DATABASE [SEED]      another number fills it with other records
+ *   COLUMNS=tasks.origin,… php tools/upgrade/fill.php DATABASE      and a record in which each of these columns says something
  *
  * A migration that runs over empty tables has shown little: what stops one is a record. These obey the
  * database and nothing else. Its types, keys and checks are read from it, a record is tried, and where the
  * database refuses it, what the refusal is about is changed and the rest stays. So they mean nothing, and
  * nobody is meant to look at them. The same database and the same number give the same records.
  *
- * It ends by naming the tables no record was found for, because those the rehearsal says nothing about.
+ * A column a release adds to a table that was there is filled in no record of before. COLUMNS names those.
+ *
+ * It ends by naming the tables and the columns no record was found for, because those the rehearsal says nothing about.
  */
 use App\Domain\Platform\EncryptedAtRest;
 use Illuminate\Encryption\Encrypter;
@@ -44,9 +47,9 @@ const TIED_TO = [
 /**
  * What nobody can invent. A seal says under the key of the server which entries the audit trail holds, so one
  * that is made up reads as a trail that somebody has touched. And what waits for an older release to be gone is
- * a piece of work as it stood, which `premier:before-older-release` puts there.
+ * a record as it stood, which `premier:before-older-release` puts there.
  */
-const NOT_INVENTED = ['audit_seals', 'tasks_set_aside'];
+const NOT_INVENTED = ['audit_seals', 'tasks_set_aside', 'set_aside_for_an_older_release'];
 
 mt_srand((int) ($argv[2] ?? 20261223));
 
@@ -118,6 +121,8 @@ $plain = static function (string $table, string $name, array $c) use (&$number, 
         in_array($name, ['country_code', 'jurisdiction_code', 'jurisdiction'], true) => 'KW',
         preg_match('/hash|sha256|digest|fingerprint/', $name) === 1 => hash('sha256', (string) $number),
         str_contains($name, 'email') => "invented{$number}@example.test",
+        // An hour of the wall.
+        $name === 'at' => '09:00',
         $name === 'address' => "https://example.test/{$number}",
         $name === 'host' => "invented{$number}.example.test",
         // Words that stand in every text this invents.
@@ -217,7 +222,8 @@ $one = static function (string $table, array $of) use ($all): ?array {
 
 $refusals = [];
 
-$make = static function (string $table, int $deep = 0) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $insert, $one, $count): bool {
+/** @param list<string> $also columns that have to say something, beside those the database asks for */
+$make = static function (string $table, int $deep = 0, array $also = []) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $insert, $one, $count): bool {
     if ($deep > 6) {
         return false;
     }
@@ -225,7 +231,7 @@ $make = static function (string $table, int $deep = 0) use (&$make, &$refusals, 
     $free = array_filter($columns[$table], static fn (array $c, string $name): bool => $c['is_identity'] !== 'YES' && $c['is_generated'] !== 'ALWAYS'
         && ! ($name === 'id' && $c['column_default'] !== null), ARRAY_FILTER_USE_BOTH);
     // What is kept sealed is filled as well, or a new key would have nothing to be tried on.
-    $must = array_filter($free, static fn (array $c, string $name): bool => in_array($name, ['created_at', 'updated_at', ...(EncryptedAtRest::COLUMNS[$table] ?? [])], true) || ($c['is_nullable'] === 'NO' && $c['column_default'] === null), ARRAY_FILTER_USE_BOTH);
+    $must = array_filter($free, static fn (array $c, string $name): bool => in_array($name, ['created_at', 'updated_at', ...(EncryptedAtRest::COLUMNS[$table] ?? []), ...$also], true) || ($c['is_nullable'] === 'NO' && $c['column_default'] === null), ARRAY_FILTER_USE_BOTH);
     $tied = [];
 
     foreach ($keys[$table] ?? [] as $key) {
@@ -237,7 +243,7 @@ $make = static function (string $table, int $deep = 0) use (&$make, &$refusals, 
         }
     }
 
-    $start = static function () use ($table, $must, $keys, $plain, $one): ?array {
+    $start = static function () use ($table, $must, $keys, $plain, $one, $also): ?array {
         $record = [];
 
         foreach ($must as $name => $c) {
@@ -256,7 +262,8 @@ $make = static function (string $table, int $deep = 0) use (&$make, &$refusals, 
             $record = array_combine($key['cols'], array_values($found)) + $record;
         }
 
-        return $record;
+        // Whatever names a part of an office is a limit of the workforce center, and of nothing else.
+        return in_array('workforce_office_id', $also, true) && isset($record['scope']) ? ['scope' => 'workforce'] + $record : $record;
     };
 
     $record = [];
@@ -322,10 +329,38 @@ for ($round = 0; $round < 3; $round++) {
     }
 }
 
+$unsaid = [];
+
+foreach (array_filter(explode(',', (string) getenv('COLUMNS'))) as $place) {
+    [$table, $column] = explode('.', $place);
+    $says = static fn (): bool => (bool) $pdo->query("select exists (select 1 from \"{$table}\" where \"{$column}\" is not null)")->fetchColumn();
+
+    if ($says()) {
+        continue;
+    }
+
+    // A key of two columns says something only with both.
+    $with = $table === 'ai_budgets' ? ['workforce_office_id', 'workforce_budget_id', $column] : [$column];
+
+    foreach ($keys[$table] ?? [] as $key) {
+        in_array($column, $key['cols'], true) && array_push($with, ...$key['cols']);
+    }
+
+    $pdo->beginTransaction();
+    $pdo->exec('set constraints all deferred');
+    $make($table, 0, array_values(array_unique($with)));
+    $pdo->commit();
+    $says() || $unsaid[] = $place.': '.($refusals[$table] ?? 'the record left it out');
+}
+
 $empty = array_values(array_filter($tables, static fn (string $table): bool => $count($table) === 0));
 
 printf("   %d of %d tables hold records\n", count($tables) - count($empty), count($tables));
 
 foreach ($empty as $table) {
     printf("   none in %s: %s\n", $table, $refusals[$table] ?? 'not tried');
+}
+
+foreach ($unsaid as $place) {
+    printf("   nothing in %s\n", $place);
 }

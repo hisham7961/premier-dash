@@ -10,7 +10,26 @@ import '../../legal/form_asks.dart' show Choice;
 import 'academy_words.dart';
 
 /// What the forms offer: the words of every choice, and whom something can be for.
-typedef Offered = ({Json choices, List<Json> departments, List<Json> employees});
+typedef Offered = ({List<Json> roles, List<Json> departments, List<Json> employees});
+
+/// What there is to choose from now, and whom the record [one] is for already, whether or not they are among it.
+Offered offeredFor(
+  Json choices,
+  ({List<Json> departments, List<Json> employees}) whom, [
+  Json? one,
+]) {
+  List<Json> joined(List<Json> all, String of, String key) =>
+      switch (mapOrNull(mapOf(one?['for'])[of])) {
+        final its? when !all.any((other) => '${other[key]}' == '${its[key]}') => [...all, its],
+        _ => all,
+      };
+
+  return (
+    roles: joined(rowsOf(choices['roles']), 'role', 'key'),
+    departments: joined(whom.departments, 'department', 'id'),
+    employees: joined(whom.employees, 'employee', 'id'),
+  );
+}
 
 const _boxes = {'department': 'department_id', 'role': 'role', 'employee': 'deployment_id'};
 
@@ -20,10 +39,7 @@ List<FormAsk> whoseAsks(Strings strings, Offered offered, Json answers) {
     'department': [
       for (final one in offered.departments) ('${one['id']}', ownWords(strings, one) ?? '', null),
     ],
-    'role': [
-      for (final one in rowsOf(offered.choices['roles']))
-        ('${one['key']}', namedWord(strings, one), null),
-    ],
+    'role': [for (final one in offered.roles) ('${one['key']}', namedWord(strings, one), null)],
     'employee': [
       for (final one in offered.employees)
         ('${one['id']}', ownWords(strings, one) ?? '', ownWords(strings, one, 'title')),
