@@ -24,7 +24,7 @@ const light = asked.get('light') ?? 'light';
 document.body.classList.toggle('dark', light === 'dark');
 if (asked.has('table')) { // table=5: the houses of so many offices
     const [{ openTable }, { trialOffices }] = await Promise.all([import('../table.js'), import('../stage/tower/trial.js')]);
-    window.office = openTable(document.getElementById('office'), { offices: trialOffices(Number(asked.get('table'))), light, quality: asked.get('quality') ?? 'auto', motion: asked.get('motion') ?? 'full', onSpots(spots) { window.spots = spots; }, onReady() { window.isReady = true; }, onTrouble(what) { window.trouble = what; }, onPick(pick) { window.picked = pick; } });
+    window.office = openTable(document.getElementById('office'), { offices: trialOffices(Number(asked.get('table'))), light, quality: asked.get('quality') ?? 'middle', motion: asked.get('motion') ?? 'full', onSpots(spots) { window.spots = spots; }, onReady() { window.isReady = true; }, onTrouble(what) { window.trouble = what; }, onPick(pick) { window.picked = pick; } });
     await new Promise(() => {});
 }
 // house=5: a trial house of so many floors, seen from outside (`stage/tower/trial.js`)
@@ -37,7 +37,7 @@ const tag = (key, text, kind) => {
 };
 const names = new Map(layout.floors.flatMap((f) => f.rooms.map((r) => [r.id, r.label])));
 const office = openOffice(document.getElementById('office'), {
-    light, motion: asked.get('motion') ?? 'full', sign: { name: asked.get('sign') ?? 'Premier', font: asked.get('font') ?? undefined }, start: asked.has('house') || asked.has('outside') ? { building: true } : undefined, quality: asked.get('quality') ?? 'auto',
+    checks: true, light, motion: asked.get('motion') ?? 'full', sign: { name: asked.get('sign') ?? 'Premier', font: asked.get('font') ?? undefined }, start: asked.has('house') || asked.has('outside') ? { building: true } : undefined, quality: asked.get('quality') ?? 'middle',
     marks: { busy: '#0f8a7e', waits: '#c98a1b', review: '#4a6fd0', stopped: '#8b93a1', failed: '#c2413a', done: '#3d8b4f', old: '#a79f92', off: '#a0a6b0' },
     onSpots({ figures, rooms, floors }) {
         window.floors = floors;

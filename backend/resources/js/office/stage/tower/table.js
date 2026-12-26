@@ -5,7 +5,7 @@
  */
 import { DataTexture, NearestFilter, PerspectiveCamera, RedFormat, Raycaster, Scene, UnsignedByteType, Vector2, WebGLRenderer } from 'three';
 import { seedOf } from '../dress.js';
-import { createWatch, firstStep } from '../quality.js';
+import { createWatch, drawsByItself, firstStep } from '../quality.js';
 import { dice, gardenOf } from './garden.js';
 import { GROUND, houseOf, MOST, OUT } from './house.js';
 import { createLook } from './look.js';
@@ -41,12 +41,19 @@ export function settle(count, aspect, tops = []) {
     const [w, d] = [BOARD.x2 - BOARD.x1 + BETWEEN, BOARD.z2 - BOARD.z1 + BETWEEN + far];
     let best = null;
     for (let columns = 1; columns <= count; columns++) {
-        const rows = Math.ceil(count / columns);
-        const [wide, deep] = [columns * w, rows * d + 16]; // a second row stands behind the first and is half hidden by it: it counts in full
-        const size = Math.min(aspect / wide, 1 / deep);
-        if (!best || size > best.size * 0.9) best = { columns, rows, size };
+        const places = laid(count, columns, w, d, tops);
+        const shifted = places.map((p, n) => ({ x: p.x - (BOARD.x1 + BOARD.x2) / 2, z: p.z - (BOARD.z1 + BOARD.z2) / 2, top: tops[n] ?? 12 }));
+        // how far one has to stand back for all of them; and rather three and two than four and one
+        const far = firstLook(shifted, aspect).far * (1 + 0.04 * (columns * Math.ceil(count / columns) - count)) * (1 + 0.08 * Math.max(0, Math.ceil(count / columns) - 2));
+        if (!best || far < best.far * 0.98) best = { places, far };
     }
-    const { columns, rows } = best;
+    return best.places;
+}
+
+/** So many in rows of `columns`, each on `w` by `d` metres. */
+function laid(count, columns, w, d, tops) {
+    const rows = Math.ceil(count / columns);
+    if (rows > 2) d += 4; // the more rows, the lower one looks over the first of them
     const inRow = Array.from({ length: rows }, (_, r) => (r === rows - 1 ? count - columns * (rows - 1) : columns));
     const alike = (r) => r > 0 && inRow[r] % 2 === inRow[r - 1] % 2; // both even or both odd: in the middle of the table they would stand exactly behind one another
     const order = Array.from({ length: count }, (_, n) => n).sort((a, b) => (tops[b] ?? 0) - (tops[a] ?? 0) || a - b);
@@ -92,7 +99,7 @@ export function openTable(canvas, options = {}) {
     let light = options.light ?? 'light';
     let still = options.motion === 'still';
     let asked = options.quality ?? 'auto';
-    let step = asked === 'auto' ? firstStep({ small: Math.min(screen.width, screen.height) < 600, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory }) : asked;
+    let step = asked === 'auto' ? firstStep({ small: Math.min(screen.width, screen.height) < 600, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, processor: drawsByItself(renderer.getContext()) }) : asked;
     let [frame, last, closed, asleep, lost, ready, chosen, hovered] = [0, 0, false, false, false, false, null, null];
     let aspect = 1.6;
     const home = { x: 0, y: 4, z: 0, far: 200, turn: 18, tilt: 20, lens: LENS };

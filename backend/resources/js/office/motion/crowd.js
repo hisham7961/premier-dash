@@ -181,6 +181,9 @@ export class Crowd {
         this.#place(p);
     }
 
+    /** Those who are put elsewhere at once get up together: else one whose new chair is still taken would wait beside it, and walk. */
+    vacate(list) { for (const p of list) this.#forgetAll(p); }
+
     /** A new place, reached from where he is. Somebody who was not here comes in by the entrance or the lift. */
     send(p, figure) {
         if (p.errand && (figure.posture === 'away' || figure.seat !== p.figure.seat || figure.room !== p.figure.room || (figure.posture in SITTING) !== (p.figure.posture in SITTING))) p.errand = null;

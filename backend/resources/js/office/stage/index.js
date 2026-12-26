@@ -7,14 +7,17 @@ import { listen } from './gestures.js';
 import { createLight } from './light.js';
 import { COLOURS, createMarks } from './marks.js';
 import { createMirror } from './mirror.js';
-import { createRig, LENS, ROOM, towards } from './camera.js';
-import { createWatch, firstStep, lastWish, STEPS } from './quality.js';
+import { createRig, LENS, overWalls, ROOM, towards } from './camera.js';
+import { createWatch, drawsByItself, firstStep, lastWish, STEPS } from './quality.js';
 import { createGround, createRooms } from './rooms.js';
 import { createSurfaces } from './surfaces.js';
+import { SHELF } from './walls.js';
 import { stacked } from './tower/stack.js';
 
 const ARRANGING = { turn: 0, tilt: 58 }; // from where one sees behind every low wall, and along the lines of the floor
 const VEIL = 0.2; // seconds the picture takes to go, and again to come, between two floors
+const PATIENT = 15_000; // milliseconds the graphics have for their programs before the first picture is drawn all the same
+const LATE = 4000; // so long the rooms wait for the people of the first picture
 const TALL = 1.55; // of whoever is looked for under a pointer
 
 export function createStage(canvas, options = {}) {
@@ -29,6 +32,7 @@ export function createStage(canvas, options = {}) {
     renderer.shadowMap.type = PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     renderer.info.autoReset = false;
+    renderer.debug.checkShaderErrors = Boolean(options.checks); // asking for errors waits for each program; the look tool does
 
     const scene = new Scene();
     const camera = new PerspectiveCamera(LENS, 1, 1, 400);
@@ -66,12 +70,13 @@ export function createStage(canvas, options = {}) {
     let chosen = null;
     let followed = null;
     let asked = options.quality ?? 'auto';
-    let step = asked === 'auto' ? firstStep({ small: Math.min(screen.width, screen.height) < 600, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory }) : asked;
+    let step = asked === 'auto' ? firstStep({ small: Math.min(screen.width, screen.height) < 600, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, processor: drawsByItself(renderer.getContext()) }) : asked;
     let [asleep, lost, closed, wanted, stale] = [false, false, false, true, true];
     let [frame, last, took, drawn, since] = [0, 0, 0, 0, 0];
     let ringsStale = true;
     let pictured = !options.first;
     options.first?.then(() => { pictured = true; if (!closed) nearer(); });
+    let whole = false; // nothing is drawn before everything of the first picture is there: half a picture costs its programs twice
     let looked = { far: 0, x: 0, z: 0 };
     let hand = null; // arrange: whoever takes the taps while somebody arranges the floor
     let low = 0; // how far the walls are down for it, and how far they have to go
@@ -102,6 +107,8 @@ export function createStage(canvas, options = {}) {
         place = now;
         options.onPlace?.({ building: now === 'building', floor: now === 'building' ? null : now });
     };
+    /** One looks over the wall that would stand before whoever is followed or chosen. */
+    const seeOver = (place) => { const floor = world?.floors.find((f) => f.id === place.floor); rig.over_(floor && !outside() ? overWalls(floor, place, rig.want.turn, SHELF) : 0); };
     let starting = null; // the house is the first thing seen
     const wish = lastWish(); // where somebody asked to go: a way out that waited for its files is only gone if nothing else was asked for meanwhile
     async function goOutside(atOnce = still) {
@@ -203,7 +210,7 @@ export function createStage(canvas, options = {}) {
         for (const fn of before) fn(dt);
         if (followed) {
             const place = followed();
-            if (place) { if (place.floor && place.floor !== (next ?? current)?.id) { show(place.floor); tellPlace(); } rig.near(place); }
+            if (place) { if (place.floor && place.floor !== (next ?? current)?.id) { show(place.floor); tellPlace(); } seeOver(place); rig.near(place); }
         }
         const passing = tower?.step(dt); // tower
         if (passing?.done) { looked.far = 0; under(); stale = true; ringsStale = true; }
@@ -219,12 +226,12 @@ export function createStage(canvas, options = {}) {
         if (opening) stale = true;
         look();
         if (relit) { relit = false; light_(); }
-        if (world && canvas.clientWidth) {
+        if (whole && world && canvas.clientWidth) {
             marks.people(here);
             if (ringsStale || chosen) { marks.rings(tower?.on() ? null : current.id, chosen, tower?.on() ? null : here.find((p) => p.id === chosen)); ringsStale = false; }
             const care = STEPS[step];
             const all = outside() && tower.part() === 0; // tower: the lamps of every floor have their halo while the house stands whole
-            if (all !== haloed) { haloed = all; halos(); }
+            if (all !== haloed) { haloed = all; halos(); glow.strength(light.mood().halo * (all ? 0.45 : 1)); } // from the street a lamp is a point, not a disc
             if (tower?.on()) { stale = false; mirror.off(); } // tower: under a roof nothing throws the sun's shadow; it is reckoned
             if (care.shadow && !tower?.on() && (stale || (busy.size && (since += 1) >= care.rest))) { renderer.shadowMap.needsUpdate = true; stale = false; since = 0; }
             renderer.info.reset();
@@ -321,7 +328,7 @@ export function createStage(canvas, options = {}) {
         const { ground: tone, under: strong, wall, pane, halo, spill } = light.mood();
         renderer.setClearColor(tone, 1);
         ground.tone(tone, strong, spill);
-        glow.strength(halo);
+        glow.strength(halo * (haloed ? 0.45 : 1));
         veil.material.uniforms.tone.value.set(tone);
         surfaces.materials.wall.color.set(wall);
         surfaces.materials.pane.emissive.set(pane);
@@ -398,7 +405,7 @@ export function createStage(canvas, options = {}) {
             if (entered) { rig.over(entered); rig.home(); }
             const changed = entered ? true : id ? show(id) : false;
             if (r) rig.goTo(boxOf(r), Math.min(rig.want.tilt, ROOM));
-            else if (point) rig.near(point, 11);
+            else if (point) { rig.near(point, 11); seeOver(point); }
             else if (changed || floor) rig.home();
             if (entered) goInside(entered); else if (id) tellPlace();
         }),
@@ -438,9 +445,29 @@ export function createStage(canvas, options = {}) {
     paint();
     fitQuality();
 
+    /**
+     * What the graphics need to know of every material, asked for at once and worked out beside the page, which stays
+     * answerable meanwhile. Only then is the first picture drawn. Whoever comes late, because the line is slow, comes into
+     * rooms that stand already.
+     */
+    const programs = () => (renderer.extensions.has('KHR_parallel_shader_compile') ? renderer.compileAsync(scene, camera).catch(() => {}) : renderer.compile(scene, camera));
+    let warming = null;
+    function warm() {
+        return (warming ??= (async () => {
+            if (closed || !world) return;
+            look();
+            marks.people(people());
+            await Promise.race([programs(), new Promise((done) => { setTimeout(done, PATIENT); })]);
+            if (closed) return;
+            whole = true;
+            recast();
+        })());
+    }
+    loaded.then(() => setTimeout(() => { if (!closed && world) warm(); }, LATE));
+
     return {
         /** Resolves when everything stands that the first picture needs. */
-        ready: () => loaded.then(() => starting),
+        ready: () => loaded.then(() => starting).then(warm),
         setWorld(nextWorld) {
             const [was, first] = [current?.id, !world];
             world = nextWorld;
