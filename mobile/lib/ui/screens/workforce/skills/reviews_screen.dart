@@ -16,6 +16,7 @@ import '../parts/asking.dart' show QuietLine;
 import '../parts/foot.dart';
 import '../parts/states.dart';
 import '../studio/step_asks.dart' show ownWords, saysOf;
+import '../closed_office.dart' show listOfActs;
 import '../workforce_page.dart';
 import 'skill_acts.dart';
 import 'skill_parts.dart';
@@ -184,7 +185,9 @@ class _ToReviewState extends State<_ToReview> {
                   SkillTerms(known),
                   SkillVersions(known),
                   // What was read is what is ticked. Another version that came meanwhile is told by the list.
-                  if (known['version'] == skill['version'] &&
+                  if (known['version'] == skill['version'] && !listOfActs(known).contains('review'))
+                    QuietLine(word('notYours'))
+                  else if (known['version'] == skill['version'] &&
                       mapOf(known['check'])['passed'] == true)
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,

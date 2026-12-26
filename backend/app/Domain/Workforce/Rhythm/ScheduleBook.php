@@ -65,6 +65,12 @@ final readonly class ScheduleBook implements Schedules
         }
     }
 
+    public function leaves(WorkforceDeployment $deployment): void
+    {
+        // The clock looks at them the next minute instead of at their hour, ends them and tells whoever set them.
+        WorkforceSchedule::query()->whateverTheOffice()->inForce()->where('deployment_id', $deployment->id)->where('next_at', '>', now()->utc())->update(['next_at' => now()->utc()]);
+    }
+
     public function next(WorkforceDeployment $deployment): ?DateTimeImmutable
     {
         return WorkforceSchedule::query()->where('deployment_id', $deployment->id)->inForce()->orderBy('next_at')->first()?->next_at?->toDateTimeImmutable();
