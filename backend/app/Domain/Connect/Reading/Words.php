@@ -235,6 +235,7 @@ final class Words
     {
         try {
             $at = match (true) {
+                $how === 'zoned' => $this->zoned($given),
                 in_array($how, ['unix', 'ms'], true) && (is_int($given) || is_string($given)) && preg_match('/^\d{9,14}(?:\.\d{1,9})?$/D', (string) $given) === 1 => $this->counted((string) $given, $how),
                 in_array($how, ['unix', 'ms'], true) => null,
                 $how !== null => is_scalar($given) ? CarbonImmutable::createFromFormat('!'.$how, trim((string) $given), $this->zone) : null,
@@ -246,11 +247,19 @@ final class Words
             $at = null;
         }
 
-        if (! $at instanceof CarbonImmutable || $at->year < 1990 || $at->year > 2200 || ($how !== null && ! in_array($how, ['unix', 'ms'], true) && (CarbonImmutable::getLastErrors()['warning_count'] ?? 0) > 0)) {
+        if (! $at instanceof CarbonImmutable || $at->year < 1990 || $at->year > 2200 || ($how !== null && ! in_array($how, ['unix', 'ms', 'zoned'], true) && (CarbonImmutable::getLastErrors()['warning_count'] ?? 0) > 0)) {
             throw new Unread('not_a_moment');
         }
 
         return $at->utc();
+    }
+
+    /** A thing that tells its clock beside it: `{"date": "2026-12-22 18:05:00.000000", "timezone": "Asia/Riyadh"}`. */
+    private function zoned(mixed $given): ?CarbonImmutable
+    {
+        [$date, $zone] = is_array($given) ? [$given['date'] ?? null, $given['timezone'] ?? null] : [null, null];
+
+        return is_string($date) && is_string($zone) && preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,6})?$/D', $date) === 1 ? CarbonImmutable::parse($date, $zone) : null;
     }
 
     private function counted(string $given, string $how): CarbonImmutable

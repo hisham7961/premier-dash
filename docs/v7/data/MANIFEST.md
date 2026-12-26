@@ -106,7 +106,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 |---|---|
 | `text`, `code`, `flag`, `integer`, `decimal` | reads it strictly; what is not that is refused and not turned into a nought |
 | `money` · `money:minor` · `money:micro` · `money:100` | an amount as it stands · in the smallest unit of its currency · in millionths · in hundredths whatever the currency |
-| `moment` · `moment:unix` · `moment:ms` · `moment:Y-m-d H:i:s` | a point in time; without a zone it is in the `zone` of the dataset |
+| `moment` · `moment:unix` · `moment:ms` · `moment:Y-m-d H:i:s` | a point in time; without a zone it is in the `zone` of the dataset. `moment:zoned` reads a thing that holds `date` and `timezone` |
 | `day` · `day:d/m/Y` | a day as told |
 | `currency` | ISO 4217, upper case |
 | `person:customer` | a digest for this company; what went in is forgotten |

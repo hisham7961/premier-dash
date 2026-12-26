@@ -161,14 +161,18 @@ trait PlaysAProvider
         }
 
         parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
-        [$found, $most] = [null, -1];
+        [$found, $most] = [null, PHP_INT_MIN];
 
         foreach ($manifest->asks as $of => $asked) {
             $body = $request->method() === 'POST' ? (array) json_decode($request->body(), true) : [];
 
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
                 && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value])) {
-                $shares = count(array_filter($asked->query, static fn (mixed $value, string $name): bool => is_scalar($value) && ! str_contains((string) $value, '{') && ($query[strtr($name, '. ', '__')] ?? null) === (string) $value, ARRAY_FILTER_USE_BOTH));
+                $names = array_keys($asked->query);
+                $isFixed = static fn (string $name): bool => is_scalar($asked->query[$name]) && ! str_contains((string) $asked->query[$name], '{');
+                $asks = array_intersect_key($query, array_flip(array_map(static fn (string $name): string => strtr($name, '. ', '__'), $names)));
+                // Fixed words count most, then the names that stand in both; a name this question does not know speaks against it.
+                $shares = 100 * count(array_filter($names, static fn (string $name): bool => $isFixed($name) && ($query[strtr($name, '. ', '__')] ?? null) === (string) $asked->query[$name])) + 2 * count($asks) - count($query);
                 [$found, $most] = $shares > $most ? [$of, $shares] : [$found, $most];
             }
         }
