@@ -82,7 +82,7 @@ export function gathered(faults) {
 }
 
 /** Writes the two files, and hands back what is a fault: each once, with every place it was `found` at. */
-export function write(folder, { faults: found, views, pageless = [], corners, minutes, command, cut = false }) {
+export function write(folder, { faults: found, views, pageless = [], awaited = [], corners, minutes, command, cut = false }) {
     const faults = found.filter((fault) => whyRight(fault) === null);
     const right = Map.groupBy(found.filter((fault) => !faults.includes(fault)), (fault) => `${whyRight(fault)}\n${fault.file}`);
     const groups = gathered(faults);
@@ -136,10 +136,11 @@ export function write(folder, { faults: found, views, pageless = [], corners, mi
         for (const [key, mine] of right) lines.push(`- ${key.split('\n')[0]} \`${key.split('\n')[1]}\`, ${mine.length === 1 ? 'once' : `${mine.length} times`}.`);
         lines.push('');
     }
+    if (awaited.length > 0) lines.push('## Pages of the workforce center the app is still to be given', '', ...awaited.map(([page, addresses]) => `- \`${page}\`, ${addresses.length === 1 ? 'one address' : `${addresses.length} addresses`} of the web: \`${addresses[0]}\``), '');
     if (pageless.length > 0) lines.push('## Addresses the app has no page for', '', pageless.map((address) => `\`${address}\``).join(', '), '');
 
     writeFileSync(join(folder, 'faults.md'), lines.join('\n'));
-    writeFileSync(join(folder, 'faults.json'), `${JSON.stringify({ command, corners: called, minutes, whole: !cut, pageless, views, faults, right: [...right.values()].flat() }, null, 1)}\n`);
+    writeFileSync(join(folder, 'faults.json'), `${JSON.stringify({ command, corners: called, minutes, whole: !cut, pageless, awaited, views, faults, right: [...right.values()].flat() }, null, 1)}\n`);
 
     return groups;
 }

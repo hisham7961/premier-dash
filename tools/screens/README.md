@@ -76,7 +76,9 @@ The other companies have none, so what the center says to them is seen as well.
   commands of the scheduler and the worker of the queue. No state is written into a table. One act that is refused stops the world.
 - **The model is invented too.** What it says to a prompt stands in the sections, with what it costs. One call has no price, so the
   page has to say that it cannot name one, and nothing is ever sent anywhere.
-- **`Trials`** stands in for the Academy until that is joined: for this script only, it says that an employee was tried and is fit.
+- **Who was tried.** The Academy tries an employee on real work in an office made up for it, which takes five seconds of the
+  processor. So the five named in `WorkforceCenter::TRIED` are tried, and one of them passes in part and works for what it passed.
+  The others are let through by this script alone, and every page of the Academy says of them that they were never tried.
 - **A part alone.** The workforce over a world that stands takes minutes instead of all of them:
   `DEMO_PART=w_ DEMO_TOKENS=/somewhere/tokens.json php ../tools/screens/demo/legal.php`. `DEMO_PART` is the beginning of the names of
   sections, `DEMO_TOKENS` the file that world came with, and `DEMO_TIMES=1` says of every act that took a second how long it took.

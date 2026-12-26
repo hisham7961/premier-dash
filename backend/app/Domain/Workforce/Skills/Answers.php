@@ -107,7 +107,7 @@ final class Answers
 
         // Several reports stand in one result, each under its own name.
         $report = $this->data['report']['key'] ?? null;
-        $this->reading->table($report ?? $this->tool, $this->part, $this->columnsOf($rows, $columns), $rows, title: $report === null ? null : ['en' => ReportCatalogue::get($report)->label, 'ar' => ReportCatalogue::get($report)->labelAr]);
+        $this->reading->table($report ?? $this->tool, $this->part, $this->columnsOf($rows, $columns), $rows, title: $report === null ? null : ['en' => ReportCatalogue::get($report)->label, 'ar' => ReportCatalogue::get($report)->labelAr], source: $this->tool);
 
         foreach ($this->data['totals'] ?? [] as $key => $shown) {
             foreach ($this->compared($key, $shown, isset($columns[$key]) ? self::unitOf($columns[$key]) : 'count') as $name => $cell) {
@@ -481,7 +481,7 @@ final class Answers
             }
         }
 
-        $this->reading->table($key, $this->part, $this->columnsOf($rows, []), $rows, $called);
+        $this->reading->table($key, $this->part, $this->columnsOf($rows, []), $rows, $called, source: $this->tool);
     }
 
     /**

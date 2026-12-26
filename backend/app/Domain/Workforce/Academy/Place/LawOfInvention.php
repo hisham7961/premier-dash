@@ -33,11 +33,19 @@ final readonly class LawOfInvention
     /** The two letters the standards leave to whoever needs a country that is none. */
     public const PLACE = 'ZZ';
 
+    /** And another of theirs, for which nobody approves anything. What the owner approves for a real country changes no exercise. */
+    public const WITHOUT_LAW = 'XZ';
+
     public const BEFORE = '5';
 
     public const SINCE = '7';
 
     public function __construct(private PlaceOfPractice $people, private CountryPackRegistry $packs, private LegalRuleRegistry $rules, private PackDryRuns $dry, private ApprovalGate $gate, private LegalEntityContext $entities) {}
+
+    public function aPlaceWithoutLaw(): void
+    {
+        Jurisdiction::query()->create(['code' => self::WITHOUT_LAW, 'country_code' => self::WITHOUT_LAW, 'level' => 'country', 'name' => 'Utopia', 'name_ar' => 'يوتوبيا']);
+    }
 
     /** @param  string  $change  the first day of the newer rate */
     public function enact(string $change): void

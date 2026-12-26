@@ -33,6 +33,9 @@ final readonly class OfficesInReach
 
     public const OFF = WorkforceSwitch::OFF;
 
+    /** What the office of a group asks for besides, of each of its companies. */
+    private const OF_A_GROUP = [Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED];
+
     /** What says of a person whether they reach an office: a list of people brings it along in one go. @var list<string> */
     public const BY_PERSON = ['role.permissions', 'permissionOverrides', 'companyAccess'];
 
@@ -88,13 +91,19 @@ final readonly class OfficesInReach
     /** Which permission of the door they lack for it, or null where they hold them all. */
     public static function lacks(User $reader, WorkforceOffice $office): ?string
     {
-        foreach ($office->isOfAGroup() ? [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED] : [Permissions::WORKFORCE_VIEW] as $permission) {
-            if (! self::holdsFor($reader, $permission, $office)) {
-                return $permission;
-            }
+        if (! self::holdsFor($reader, Permissions::WORKFORCE_VIEW, $office)) {
+            return Permissions::WORKFORCE_VIEW;
         }
 
-        return null;
+        $lacks = static fn (): ?string => array_find(self::OF_A_GROUP, static fn (string $one): bool => ! self::holdsFor($reader, $one, $office));
+
+        // The two doors of a group are asked of people. The terms of an employee hold what it does and not where its place
+        // is, so in its own office a person stands as they stand, and in any other they are asked under its ceiling.
+        return match (true) {
+            ! $office->isOfAGroup() => null,
+            app(OfficeContext::class)->office()?->is($office) === true => app(AuthorityCeiling::class)->ofTheirOwn(static fn (): bool => $lacks() === null) ? null : Permissions::WORKFORCE_VIEW_GROUP,
+            default => $lacks(),
+        };
     }
 
     /** Whether somebody holds a permission for every company of an office. */

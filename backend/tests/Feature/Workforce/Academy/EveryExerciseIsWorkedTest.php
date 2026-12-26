@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Academy;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Workforce\Academy\Answer;
 use App\Domain\Workforce\Academy\Examiner;
 use App\Domain\Workforce\Academy\Exercise;
@@ -18,10 +19,12 @@ use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
+use App\Models\Jurisdiction;
 use App\Models\WorkforceDeploymentVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\WorkforceWorld;
 use Tests\TestCase;
 
@@ -31,6 +34,7 @@ use Tests\TestCase;
  */
 final class EveryExerciseIsWorkedTest extends TestCase
 {
+    use BuildsAnApprovedRule;
     use RefreshDatabase;
     use WorkforceWorld;
 
@@ -95,6 +99,19 @@ final class EveryExerciseIsWorkedTest extends TestCase
             $this->assertContains($skill, $came->covers, $role);
             $this->assertSame([], array_diff(array_intersect(['review_work', 'model_benchmark'], array_column($version->terms['skills'], 'key')), $came->covers), $role);
         }
+    }
+
+    #[Test]
+    public function what_the_owner_approves_for_a_real_country_makes_no_answer_wrong(): void
+    {
+        $kuwait = Jurisdiction::query()->firstOrCreate(['code' => 'KW'], ['country_code' => 'KW', 'level' => 'country', 'name' => 'Kuwait', 'name_ar' => 'الكويت']);
+        $this->approvedRule($kuwait, RuleOutcome::RATE, ['rate' => '0', 'unit' => 'percent', 'tax' => 'vat']);
+        $law = array_values(array_filter(array_merge(...array_values(Exercises::bySkill())), static fn (Exercise $one): bool => $one->kind === ExerciseKind::Law));
+        $this->assertGreaterThan(5, count($law));
+
+        $came = $this->worked($law, array_unique(array_map(static fn (Exercise $one): string => (string) $one->skill, $law)));
+        $this->assertSame('right', $came['new_country_rules.1']);
+        $this->assertSame([], array_filter($came, static fn (string $said): bool => $said !== 'right' && ! str_starts_with($said, 'not_run')));
     }
 
     /**

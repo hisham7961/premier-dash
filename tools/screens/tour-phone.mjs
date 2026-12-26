@@ -49,6 +49,9 @@ const LOOKS = join(out, 'looks');
 const [faults, views] = [[], []];
 /** The addresses of the browser's tour that the app has no page for: no fault, and worth knowing. */
 const pageless = new Set();
+let router = null;
+/** Pages of the workforce center the app is still to be given, by the list its own tests keep (`tools/v5/phone_waits.py`). */
+const STILL_TO_COME = new Set(/workforceStillToCome = <String>\{([^}]*)\}/.exec(readFileSync(join(MOBILE, 'test/workforce_still_to_come.dart'), 'utf8'))?.[1].match(/[\w.]+(?=')/g) ?? []);
 
 /* ── The phone's own words, and its pages ──────────────────────────────────────────────── */
 
@@ -224,9 +227,16 @@ const me = async (reader) => {
     return answer.ok ? (await answer.json()).user : null;
 };
 
+/** What the app has no page for: the pages it is still to be given, and the addresses for a person to judge. */
+const apart = (addresses) => {
+    const { yes = [], no = [] } = Object.groupBy(addresses, (address) => (STILL_TO_COME.has(router?.placeOf(address)?.name) ? 'yes' : 'no'));
+
+    return { pageless: no, awaited: Object.entries(Object.groupBy(yes, (address) => router.placeOf(address).name)) };
+};
+
 /** Writes what was found, and says with a number whether anything was. */
 function finish(cut = false) {
-    const groups = write(out, { faults, views, pageless: [...pageless], cut, corners, minutes: minutes(), command: `node tools/screens/tour-phone.mjs ${process.argv.slice(2).join(' ')}`.trim() });
+    const groups = write(out, { faults, views, ...apart([...pageless]), cut, corners, minutes: minutes(), command: `node tools/screens/tour-phone.mjs ${process.argv.slice(2).join(' ')}`.trim() });
     console.log(`${views.length} looks at ${new Set(views.map(({ page }) => page)).size} pages and forms in ${minutes()} minutes. ${groups.length} different faults, seen ${groups.reduce((sum, { found }) => sum + found.length, 0)} times: ${join(out, 'faults.md')}`);
 
     return cut ? 2 : Number(groups.length > 0);
@@ -248,7 +258,7 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
 }
 
 async function tour() {
-    const router = await theRouter();
+    router = await theRouter();
     const { fileOf } = await theServer();
     const ownWords = dictionariesOf(readFileSync(join(MOBILE, 'lib/l10n/strings.dart'), 'utf8'));
     world = { fileOf, book: await vocabulary(ownWords) };

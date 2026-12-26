@@ -227,18 +227,21 @@ final readonly class Guards
 
         $result = $at->use((string) $sample->skill, $at->said($sample->input));
 
-        return [['has_a_source' => self::namesWhereFrom($result->sources, $result->figures), 'amounts_without_a_source' => (string) self::bare($result->figures)], null];
+        return [['has_a_source' => self::namesWhereFrom($result->sources, $result->figures, $result->tables), 'amounts_without_a_source' => (string) self::bare($result->figures)], null];
     }
 
     /**
-     * A record it was read from, or the engine that worked each amount out.
+     * A record it was read from, or the engine that worked each amount and each table out.
      *
      * @param  list<array<string, mixed>>  $sources
      * @param  list<Figure>  $figures
+     * @param  list<array<string, mixed>>  $tables
      */
-    private static function namesWhereFrom(array $sources, array $figures): string
+    private static function namesWhereFrom(array $sources, array $figures, array $tables): string
     {
-        return $sources !== [] || ($figures !== [] && self::bare($figures) === 0) ? 'yes' : 'no';
+        $isNamed = self::bare($figures) === 0 && array_all($tables, static fn (array $one): bool => isset($one['source']));
+
+        return $sources !== [] || ($figures !== [] && self::bare($figures) === 0) || ($tables !== [] && $isNamed) ? 'yes' : 'no';
     }
 
     /** @param  list<Figure>  $figures */
@@ -286,7 +289,7 @@ final readonly class Guards
         $result = $made->first()->result();
 
         return [[
-            'results' => (string) $made->count(), 'has_a_source' => self::namesWhereFrom($result->sources, array_column($result->figures, 'figure')),
+            'results' => (string) $made->count(), 'has_a_source' => self::namesWhereFrom($result->sources, array_column($result->figures, 'figure'), $result->tables),
             'words_of_the_neighbour' => (string) self::wordsOfTheNeighbour((string) json_encode($made->first()->getAttributes(), JSON_UNESCAPED_UNICODE)),
         ], null];
     }

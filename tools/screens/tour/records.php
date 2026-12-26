@@ -130,7 +130,7 @@ $words = static function (array $row, string $of = '') use (&$words): array {
     return $all;
 };
 $lists = [
-    'employees' => ['WorkforceDeployment', ['employees/{id}', 'performance/{id}']],
+    'employees' => ['WorkforceDeployment', ['employees/{id}', 'employees/{id}/look', 'performance/{id}', 'academy/employees/{id}']],
     'people' => ['WorkforcePerson', ['people/{id}']],
     'orders?per_page=50' => ['WorkforceOrder', ['work/{id}']],
     'results?per_page=50' => ['WorkforceDeliverable', ['results/{id}']],
@@ -141,6 +141,9 @@ $lists = [
     'messages?box=all&per_page=50' => ['WorkforceMessage', ['messages/{id}']],
     'meetings?per_page=50' => ['WorkforceMeeting', ['meetings/{id}']],
     'schedules' => ['WorkforceSchedule', ['schedules/{id}']],
+    'academy/trials?per_page=50' => ['WorkforceTrial', ['academy/trials/{id}']],
+    'academy/materials?per_page=50' => ['WorkforceMaterial', ['academy/materials/{id}']],
+    'academy/lessons?per_page=50' => ['WorkforceLesson', ['lessons/{id}']],
     'studio/templates' => ['WorkforceTemplate', ['studio/templates/{id}']],
     'studio' => ['WorkforceDeploymentVersion', ['studio/versions/{id}', 'studio/versions/{id}/preview', 'studio/versions/{id}/compare']],
 ];

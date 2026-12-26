@@ -107,10 +107,11 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
             'Domain/Access/CompanyAuthority.php' => [2, self::THE_GATE],
         ],
         'ofTheirOwn' => [
+            'Domain/Workforce/Offices/OfficesInReach.php' => [1, 'whether a person stands in the office of a group where the employee has its place'],
             'Domain/Workforce/Governance/GrantsInForce.php' => [1, self::THEIR_WORD],
             'Domain/Access/WhoPays.php' => [1, self::THEIR_WORD],
             'Domain/Access/AuthorityCeiling.php' => [1, 'where it is worked out'],
-            'Domain/Approvals/ApprovalGate.php' => [1, self::THEIR_WORD],
+            'Domain/Approvals/ApprovalGate.php' => [2, self::THEIR_WORD],
             'Domain/Strategy/Board/Holder.php' => [1, self::THEIR_WORD],
             'Domain/Strategy/Center/WhoAsked.php' => [1, self::THEIR_WORD],
             'Domain/Strategy/Officer/MandateDesk.php' => [1, self::THEIR_WORD],

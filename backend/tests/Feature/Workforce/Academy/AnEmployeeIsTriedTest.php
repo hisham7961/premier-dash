@@ -200,6 +200,14 @@ final class AnEmployeeIsTriedTest extends TestCase
     }
 
     #[Test]
+    public function a_result_that_is_a_table_alone_says_which_engine_worked_it_out(): void
+    {
+        $trial = $this->tried($this->draft('demand_analyst'));
+        $this->assertSame([], $this->pastTheDoors(static fn (): array => $trial->answers()->where('state', WorkforceTrialAnswer::WRONG)->pluck('why', 'exercise')->all()));
+        $this->assertTrue($trial->passed);
+    }
+
+    #[Test]
     public function an_employee_of_a_group_is_tried_in_the_office_of_a_group(): void
     {
         $deployment = $this->employ($this->groupOffice, $this->termsOf('cfo'), state: WorkforceDeployment::TESTING);
@@ -213,6 +221,10 @@ final class AnEmployeeIsTriedTest extends TestCase
         $this->assertSame(WorkforceTrial::ENDED, $trial->state, (string) $trial->why);
         $this->assertContains('group_portfolio', $trial->covers, json_encode($this->pastTheDoors(static fn () => $trial->answers()->where('state', '!=', 'right')->get(['exercise', 'why'])->map(static fn ($one) => $one->exercise.' '.$one->why)->all())) ?: '');
         $this->assertContains('financial_reports', $trial->covers);
+
+        // What it does and not only what it reads: the office of a group is as open to its own employee as any other.
+        $this->assertSame([], $this->pastTheDoors(static fn (): array => $trial->answers()->where('state', WorkforceTrialAnswer::WRONG)->pluck('why', 'exercise')->all()));
+        $this->assertSame([], array_diff(['open_task', 'ask_approval'], $trial->covers));
     }
 
     #[Test]

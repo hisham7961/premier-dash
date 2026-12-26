@@ -10,8 +10,8 @@ declare(strict_types=1);
  * commands of the clock run as they would, and work that was given is done by the real runner over the books of
  * the invented mirror. Whatever a model would say was written down here before, and no provider is asked.
  *
- * WHO IS NOT TESTED. The Academy tests an employee on real work, which takes some seconds of each. So everybody is
- * tested but the many of the office of the group: they are let through, and the pages say that nobody tested them.
+ * WHO IS TRIED. The Academy tries an employee on real work, which takes five seconds of the processor for each. So
+ * those named in `TRIED` are tried by it. The others are let through, and the pages say that they were never tried.
  */
 
 use App\Domain\Workforce\Academy\Trial;
@@ -43,8 +43,8 @@ final class WorkforceCenter
         'premier:workforce-quality', 'premier:workforce-projects', 'premier:workforce-knowledge', 'premier:workforce-talk', 'premier:workforce-desks',
     ];
 
-    /** The office whose employees begin untested. */
-    private const LET_THROUGH = 'group';
+    /** Who is tried by the Academy before they begin, as `kept` names them: some of each kind of work. */
+    private const TRIED = ['trading.cfo', 'trading.sales_analyst', 'trading.legal_analyst', 'trading.demand_analyst', 'small.financial_analyst'];
 
     private static ?self $one = null;
 
@@ -174,7 +174,7 @@ final class WorkforceCenter
                 ? $this->say($by, 'POST', $office, "versions/{$now['id']}/approve", $body + ['digest' => $now['digest']])
                 : $this->say('chief', 'POST', $office, "versions/{$now['id']}/moves", $body + ['to' => $stage]);
 
-            if ($stage === 'testing' && $office !== self::LET_THROUGH) {
+            if ($stage === 'testing' && in_array($employee, array_map(fn (string $one): int => $this->kept[$one] ?? 0, self::TRIED), true)) {
                 $this->tried[$employee] = $this->say('owner', 'POST', $office, "academy/employees/{$employee}/trials", ['version_id' => $now['id']])['id'];
             }
 
@@ -272,7 +272,8 @@ final class WorkforceCenter
         $orders[(int) $project['order_id']] = ['key' => 'whole'];
 
         foreach ($orders as $order => $of) {
-            $isWaiting = $order > 0 && $this->say('owner', 'GET', $office, 'quality/reviews?state=waiting&order='.$order) !== [];
+            // One look can end the whole, and then the clock takes back what was asked of the others.
+            $isWaiting = $order > 0 && $this->say('owner', 'GET', $office, 'orders/'.$order)['stage'] !== 'cancelled' && $this->say('owner', 'GET', $office, 'quality/reviews?state=waiting&order='.$order) !== [];
             $this->kept['order.step'] = $order;
             $isWaiting && $this->look($office, 'step', ...($but[$of['key']] ?? ['accepted']));
         }
@@ -327,12 +328,12 @@ final class WorkforceCenter
     }
 
     /**
-     * A test takes some seconds of real work, so the many of one office are let through: there the Academy says of each
-     * that it was never tried. Everybody else is tried by the Academy itself.
+     * Whoever was tried has the answer of the Academy itself. Of the others it says on every page that they were never
+     * tried, and this script alone lets them begin.
      */
     private function testsAreAnswered(): void
     {
-        app()->instance(Trials::class, new readonly class(app(TrialDesk::class), fn (int $office): bool => $office === ($this->offices[self::LET_THROUGH] ?? null)) implements Trials
+        app()->instance(Trials::class, new readonly class(app(TrialDesk::class), fn (int $employee): bool => ! array_key_exists($employee, $this->tried)) implements Trials
         {
             public function __construct(private Trials $academy, private Closure $isLetThrough) {}
 
@@ -343,7 +344,7 @@ final class WorkforceCenter
 
             public function last(WorkforceDeploymentVersion $version): Trial
             {
-                return ($this->isLetThrough)((int) $version->office_id) ? new Trial(null, true, [], [], CarbonImmutable::now()) : $this->academy->last($version);
+                return ($this->isLetThrough)((int) $version->deployment_id) ? new Trial(null, true, [], [], CarbonImmutable::now()) : $this->academy->last($version);
             }
         });
     }

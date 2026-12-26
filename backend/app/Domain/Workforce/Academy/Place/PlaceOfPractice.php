@@ -94,6 +94,7 @@ final readonly class PlaceOfPractice
         }
 
         $has = static fn (string $skill): bool => in_array($skill, array_column((array) ($terms['skills'] ?? []), 'key'), true);
+        $has('new_country_rules') && app(LawOfInvention::class)->aPlaceWithoutLaw();
         $has('model_benchmark') && app(WorkOfInvention::class)->aModelNobodyAsked();
         $person = $person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $person;
         $colleague = $has('review_work') || $has('message_a_colleague') ? $this->employee($office, $person, $terms) : null;
