@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route as Router;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
+use ReflectionNamedType;
 use Tests\TestCase;
 
 /**
@@ -420,6 +421,17 @@ final class OpenApiResponseContractTest extends TestCase
         foreach ($follow ? array_unique($called[1]) : [] as $name) {
             if (! in_array($name, $read, true) && method_exists($class, $name) && str_starts_with((string) (new ReflectionMethod($class, $name))->getFileName(), app_path())) {
                 $source .= self::sourceOf($class, $name, $read);
+            }
+        }
+
+        // What puts an answer together for several controllers is handed to the method, and speaks for it.
+        foreach ($follow ? $reflection->getParameters() : [] as $given) {
+            $helper = $given->getType() instanceof ReflectionNamedType ? $given->getType()->getName() : '';
+
+            if (str_starts_with($helper, 'App\\Http\\Support\\') && preg_match_all('/\$'.$given->getName().'->(\w+)\(/', $source, $asked) > 0) {
+                foreach (array_unique($asked[1]) as $name) {
+                    $source .= method_exists($helper, $name) ? self::sourceOf($helper, $name, follow: false) : '';
+                }
             }
         }
 

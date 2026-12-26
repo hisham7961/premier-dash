@@ -13,7 +13,8 @@ const Map<String, String> qualityEn = {
   'workforce.quality.tabs.overview': 'Overview',
   'workforce.quality.tabs.staff': 'AI employees',
   'workforce.quality.of': '{n} of {all}',
-  'workforce.quality.overview.subtitle': 'What waits for a review, how results were judged and which checks fail.',
+  'workforce.quality.overview.subtitle':
+      'What waits for a review, how results were judged and which checks fail.',
   'workforce.quality.overview.waiting': 'Results that wait for a review',
   'workforce.quality.overview.nothingWaits': 'Nothing waits',
   'workforce.quality.overview.oldest': 'The oldest since {when}.',
@@ -45,7 +46,8 @@ const Map<String, String> qualityEn = {
   'workforce.quality.overview.noIssues': 'No review found a fault in these days.',
   'workforce.quality.overview.issue': 'Fault',
   'workforce.quality.overview.times': 'Times',
-  'workforce.quality.overview.noPromise': 'The checks and reviews find faults. They do not promise that every result is right.',
+  'workforce.quality.overview.noPromise':
+      'The checks and reviews find faults. They do not promise that every result is right.',
   'workforce.quality.list.subtitle': 'Every review of this office, those that wait first.',
   'workforce.quality.list.by.state': 'State',
   'workforce.quality.list.by.kind': 'Kind',
@@ -95,7 +97,8 @@ const Map<String, String> qualityEn = {
   'workforce.quality.review.beforeOne': '{n} other review of the same work',
   'workforce.quality.review.before': '{n} other reviews of the same work',
   'workforce.quality.review.notThere': 'There is no such review',
-  'workforce.quality.review.notThereBody': 'It may belong to another office, or rest on something you may not see.',
+  'workforce.quality.review.notThereBody':
+      'It may belong to another office, or rest on something you may not see.',
   'workforce.quality.review.asideAct': 'Set checks aside',
   'workforce.quality.review.asideTitle': 'Set checks aside',
   'workforce.quality.review.asideBody': 'The result can then be accepted although these checks do not hold. This is recorded under your name. It opens nothing else: nothing is sent, paid or changed outside.',
@@ -104,12 +107,14 @@ const Map<String, String> qualityEn = {
   'workforce.quality.review.asideHint': 'It stays beside the result for whoever reads it later.',
   'workforce.quality.review.asideDone': 'The checks are set aside.',
   'workforce.quality.give.title': 'Your verdict',
-  'workforce.quality.give.how': 'Read the result and its checks first. Only a result that is accepted counts.',
+  'workforce.quality.give.how':
+      'Read the result and its checks first. Only a result that is accepted counts.',
   'workforce.quality.give.verdict': 'Verdict',
   'workforce.quality.give.qualification': 'Your qualification',
   'workforce.quality.give.qualificationHint': 'As you would sign it. It is shown as you state it.',
   'workforce.quality.give.findings': 'What is wrong',
-  'workforce.quality.give.findingsHint': 'A result that goes back needs one of these or a note, so that it can be mended.',
+  'workforce.quality.give.findingsHint':
+      'A result that goes back needs one of these or a note, so that it can be mended.',
   'workforce.quality.give.addFinding': 'Add a finding',
   'workforce.quality.give.issue': 'Fault',
   'workforce.quality.give.severity': 'Weight',
@@ -123,7 +128,8 @@ const Map<String, String> qualityEn = {
   'workforce.quality.two.figure': 'Figure',
   'workforce.quality.two.day': 'As of',
   'workforce.quality.two.title': 'Where they differ',
-  'workforce.quality.two.how': 'Two accepted results give the same figure otherwise. Both stay until somebody has looked.',
+  'workforce.quality.two.how':
+      'Two accepted results give the same figure otherwise. Both stay until somebody has looked.',
   'workforce.quality.two.this': 'This result',
   'workforce.quality.two.other': 'The other result',
   'workforce.quality.two.whole': 'The other result in whole',
@@ -151,11 +157,13 @@ const Map<String, String> qualityEn = {
   'workforce.quality.way.lookOn': 'What came of it is to be looked at on {day}.',
   'workforce.quality.way.look': 'Ask for a second look',
   'workforce.quality.way.lookTitle': 'Ask for a second look?',
-  'workforce.quality.way.lookBody': 'Somebody who neither did the work nor asked for it reviews it. The result counts meanwhile.',
+  'workforce.quality.way.lookBody':
+      'Somebody who neither did the work nor asked for it reviews it. The result counts meanwhile.',
   'workforce.quality.way.lookAsked': 'Somebody was asked to look at it.',
   'workforce.quality.way.outcome': 'Say what came of it',
   'workforce.quality.way.outcomeTitle': 'What came of it?',
-  'workforce.quality.way.outcomeBody': 'It is kept with the work. It does not prove that the work was the reason.',
+  'workforce.quality.way.outcomeBody':
+      'It is kept with the work. It does not prove that the work was the reason.',
   'workforce.quality.way.outcomeWhich': 'What was expected',
   'workforce.quality.way.outcomeNote': 'What happened',
   'workforce.quality.way.outcomeHint': 'With the day and where it can be seen.',
@@ -181,11 +189,13 @@ const Map<String, String> qualityEn = {
   'workforce.quality.rules.maySetAside': 'By a person, with a reason',
   'workforce.quality.rules.neverSetAside': 'Never',
   'workforce.quality.rules.versions': 'Changes',
-  'workforce.quality.rules.noVersions': 'The rules of the platform hold. Nobody has changed them here.',
+  'workforce.quality.rules.noVersions':
+      'The rules of the platform hold. Nobody has changed them here.',
   'workforce.quality.rules.version': 'Version {n}',
   'workforce.quality.rules.change': 'Change the rules',
   'workforce.quality.rules.changeTitle': 'Change the rules for quality',
-  'workforce.quality.rules.changeBody': 'They hold for work from now on. What was reviewed stays as it is.',
+  'workforce.quality.rules.changeBody':
+      'They hold for work from now on. What was reviewed stays as it is.',
   'workforce.quality.rules.changeAct': 'Change the rules',
   'workforce.quality.rules.changed': 'The rules are changed.',
   'workforce.quality.rules.lookAt': '{risk}: who looks',
@@ -193,7 +203,8 @@ const Map<String, String> qualityEn = {
   'workforce.quality.rules.atLeast': 'At least {n}',
   'workforce.quality.rules.between': 'From {from} to {to}',
   'workforce.quality.rules.exceptions': 'Stricter for some work',
-  'workforce.quality.rules.exceptionsHint': 'For one kind of work or one department. It may ask for more, and not for less.',
+  'workforce.quality.rules.exceptionsHint':
+      'For one kind of work or one department. It may ask for more, and not for less.',
   'workforce.quality.rules.addException': 'Add a line',
   'workforce.quality.rules.exceptionFor': 'For',
   'workforce.quality.rules.department': 'Department: {name}',
@@ -210,8 +221,10 @@ const Map<String, String> qualityEn = {
   'workforce.quality.measures.inReview': '{n} in review',
   'workforce.quality.measures.stuckOne': '{n} stuck',
   'workforce.quality.measures.stuck': '{n} stuck',
-  'workforce.quality.measures.leftOutOne': '{n} piece of work is left out, because you may not open it.',
-  'workforce.quality.measures.leftOut': '{n} pieces of work are left out, because you may not open them.',
+  'workforce.quality.measures.leftOutOne':
+      '{n} piece of work is left out, because you may not open it.',
+  'workforce.quality.measures.leftOut':
+      '{n} pieces of work are left out, because you may not open them.',
   'workforce.quality.measures.tooFew': 'Too few for a share',
   'workforce.quality.measures.goalUp': 'goal {goal} or more',
   'workforce.quality.measures.goalDown': 'goal {goal} or less',
@@ -232,7 +245,8 @@ const Map<String, String> qualityEn = {
   'workforce.quality.measures.byWhom': 'By people: {people}, by AI: {ai}',
   'workforce.quality.measures.toNoughtOne': '{n} was estimated and came to nothing',
   'workforce.quality.measures.toNought': '{n} were estimated and came to nothing',
-  'workforce.quality.performance.subtitle': 'How the work of the AI employees turns out, by the measures of each role.',
+  'workforce.quality.performance.subtitle':
+      'How the work of the AI employees turns out, by the measures of each role.',
   'workforce.quality.performance.days': 'Days',
   'workforce.quality.performance.lastOne': 'The last {n} day',
   'workforce.quality.performance.last': 'The last {n} days',
@@ -248,8 +262,10 @@ const Map<String, String> qualityEn = {
   'workforce.quality.employee.besideTitle': 'Side by side',
   'workforce.quality.employee.besideHow': 'Only over the kinds of work both did.',
   'workforce.quality.employee.measures': 'Measures',
-  'workforce.quality.employee.monthsLeftOutOne': '{n} month is not shown, because it counts work you may not open.',
-  'workforce.quality.employee.monthsLeftOut': '{n} months are not shown, because they count work you may not open.',
+  'workforce.quality.employee.monthsLeftOutOne':
+      '{n} month is not shown, because it counts work you may not open.',
+  'workforce.quality.employee.monthsLeftOut':
+      '{n} months are not shown, because they count work you may not open.',
   'workforce.quality.employee.months': 'Month by month',
   'workforce.quality.employee.monthsHow': 'Months that are over, as they were counted then.',
   'workforce.quality.employee.noMonths': 'No month has been counted yet.',
@@ -285,9 +301,11 @@ const Map<String, String> qualityEn = {
   'workforce.quality.months.month': 'Month',
   'workforce.quality.months.version': 'Version',
   'workforce.quality.months.share': 'Share',
-  'workforce.quality.months.noLine': 'A line needs two months with a share. The counts stand below.',
+  'workforce.quality.months.noLine':
+      'A line needs two months with a share. The counts stand below.',
   'workforce.quality.months.versionFrom': 'Version {n} from {month}.',
-  'workforce.quality.months.otherMethod': 'Earlier months were counted in another way and stand in the table alone.',
+  'workforce.quality.months.otherMethod':
+      'Earlier months were counted in another way and stand in the table alone.',
   'workforce.quality.beside.not': 'They cannot be compared',
   'workforce.quality.beside.worksOne': 'Over {n} kind of work both did.',
   'workforce.quality.beside.works': 'Over {n} kinds of work both did.',
@@ -303,10 +321,12 @@ const Map<String, String> qualityEn = {
   'workforce.quality.advice.ways.orders': 'Open the work',
   'workforce.quality.advice.ways.employee': 'Open the employee',
   'workforce.quality.advice.between': 'Between your offices',
-  'workforce.quality.advice.betweenHow': 'Roles that several offices have for themselves and use little.',
+  'workforce.quality.advice.betweenHow':
+      'Roles that several offices have for themselves and use little.',
   'workforce.quality.advice.noneBetween': 'No role is held twice with little work.',
   'workforce.quality.advice.anOffice': 'An office',
-  'workforce.quality.models.subtitle': 'Which approved model is good enough for which work. Work goes to one of them alone.',
+  'workforce.quality.models.subtitle':
+      'Which approved model is good enough for which work. Work goes to one of them alone.',
   'workforce.quality.models.overview': 'What fits',
   'workforce.quality.models.none': 'No model is approved yet. The work that needs none goes on.',
   'workforce.quality.models.kind': 'Kind of work',
@@ -314,7 +334,8 @@ const Map<String, String> qualityEn = {
   'workforce.quality.models.noneFits': 'None yet',
   'workforce.quality.models.floor': 'Has to answer right',
   'workforce.quality.models.neverCheaper': 'Never handed to a cheaper model to save money',
-  'workforce.quality.models.agreeing': 'That two models give the same answer proves nothing. Only cases with a known answer count.',
+  'workforce.quality.models.agreeing':
+      'That two models give the same answer proves nothing. Only cases with a known answer count.',
   'workforce.quality.models.rests': 'What it rests on',
   'workforce.quality.models.least': 'At least {n} cases of a kind, and not older than {days} days.',
   'workforce.quality.models.model': 'Model',
@@ -347,7 +368,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.tabs.overview': 'نظرة عامة',
   'workforce.quality.tabs.staff': 'موظفو الذكاء الاصطناعي',
   'workforce.quality.of': '{n} من {all}',
-  'workforce.quality.overview.subtitle': 'ما ينتظر المراجعة، وكيف حُكم على النتائج، وأي الفحوص لا تُجتاز.',
+  'workforce.quality.overview.subtitle':
+      'ما ينتظر المراجعة، وكيف حُكم على النتائج، وأي الفحوص لا تُجتاز.',
   'workforce.quality.overview.waiting': 'نتائج تنتظر المراجعة',
   'workforce.quality.overview.nothingWaits': 'لا شيء ينتظر',
   'workforce.quality.overview.oldest': 'أقدمها منذ {when}.',
@@ -385,7 +407,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.overview.noIssues': 'لم تجد أي مراجعة خللاً في هذه الأيام.',
   'workforce.quality.overview.issue': 'الخلل',
   'workforce.quality.overview.times': 'المرات',
-  'workforce.quality.overview.noPromise': 'تكشف الفحوص والمراجعات الأخطاء، ولا تَعِد بأن كل نتيجة صحيحة.',
+  'workforce.quality.overview.noPromise':
+      'تكشف الفحوص والمراجعات الأخطاء، ولا تَعِد بأن كل نتيجة صحيحة.',
   'workforce.quality.list.subtitle': 'كل مراجعات هذا المكتب، وما ينتظر منها أولاً.',
   'workforce.quality.list.by.state': 'الحالة',
   'workforce.quality.list.by.kind': 'النوع',
@@ -438,7 +461,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.review.beforeMany': '{n} مراجعة أخرى للعمل نفسه',
   'workforce.quality.review.before': '{n} مراجعة أخرى للعمل نفسه',
   'workforce.quality.review.notThere': 'لا توجد مراجعة كهذه',
-  'workforce.quality.review.notThereBody': 'قد تخص مكتباً آخر، أو تقوم على ما ليس لك حق الاطلاع عليه.',
+  'workforce.quality.review.notThereBody':
+      'قد تخص مكتباً آخر، أو تقوم على ما ليس لك حق الاطلاع عليه.',
   'workforce.quality.review.asideAct': 'تجاوز فحوص',
   'workforce.quality.review.asideTitle': 'تجاوز فحوص',
   'workforce.quality.review.asideBody': 'يمكن عندها قبول النتيجة رغم أن هذه الفحوص لم تُجتز. يُسجَّل ذلك باسمك. ولا يفتح شيئاً آخر: لا يُرسل شيء ولا يُدفع ولا يتغير خارج المنصة.',
@@ -452,7 +476,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.give.qualification': 'مؤهلك',
   'workforce.quality.give.qualificationHint': 'كما توقّع به. ويُعرض كما تذكره أنت.',
   'workforce.quality.give.findings': 'ما الخطأ',
-  'workforce.quality.give.findingsHint': 'النتيجة التي تُعاد تحتاج واحداً من هذه أو ملاحظة، حتى يمكن تصحيحها.',
+  'workforce.quality.give.findingsHint':
+      'النتيجة التي تُعاد تحتاج واحداً من هذه أو ملاحظة، حتى يمكن تصحيحها.',
   'workforce.quality.give.addFinding': 'إضافة ملاحظة على خلل',
   'workforce.quality.give.issue': 'الخلل',
   'workforce.quality.give.severity': 'وزنه',
@@ -466,7 +491,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.two.figure': 'الرقم',
   'workforce.quality.two.day': 'كما في',
   'workforce.quality.two.title': 'أين تختلفان',
-  'workforce.quality.two.how': 'نتيجتان مقبولتان تعطيان الرقم نفسه بقيمتين. تبقيان كلتاهما حتى ينظر فيهما أحد.',
+  'workforce.quality.two.how':
+      'نتيجتان مقبولتان تعطيان الرقم نفسه بقيمتين. تبقيان كلتاهما حتى ينظر فيهما أحد.',
   'workforce.quality.two.this': 'هذه النتيجة',
   'workforce.quality.two.other': 'النتيجة الأخرى',
   'workforce.quality.two.whole': 'النتيجة الأخرى كاملة',
@@ -503,7 +529,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.way.lookOn': 'يُنظر فيما نتج عنه يوم {day}.',
   'workforce.quality.way.look': 'طلب نظرة ثانية',
   'workforce.quality.way.lookTitle': 'هل تريد طلب نظرة ثانية؟',
-  'workforce.quality.way.lookBody': 'يراجعها من لم ينجز العمل ولم يطلبه. وتبقى النتيجة معتمدة في هذه الأثناء.',
+  'workforce.quality.way.lookBody':
+      'يراجعها من لم ينجز العمل ولم يطلبه. وتبقى النتيجة معتمدة في هذه الأثناء.',
   'workforce.quality.way.lookAsked': 'طُلب من أحدهم أن ينظر فيها.',
   'workforce.quality.way.outcome': 'تسجيل ما نتج عنه',
   'workforce.quality.way.outcomeTitle': 'ماذا نتج عنه؟',
@@ -533,7 +560,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.rules.daysFew': '{n} أيام',
   'workforce.quality.rules.daysMany': '{n} يوماً',
   'workforce.quality.rules.days': '{n} يوم',
-  'workforce.quality.rules.checksHow': 'تمر بها كل نتيجة. وما يحمي شركة أو صلاحية أو قانوناً أو رقماً لا يتجاوزه أحد.',
+  'workforce.quality.rules.checksHow':
+      'تمر بها كل نتيجة. وما يحمي شركة أو صلاحية أو قانوناً أو رقماً لا يتجاوزه أحد.',
   'workforce.quality.rules.ifNot': 'إن لم يُجتز',
   'workforce.quality.rules.aside': 'التجاوز',
   'workforce.quality.rules.maySetAside': 'لشخص، مع ذكر السبب',
@@ -608,14 +636,16 @@ const Map<String, String> qualityAr = {
   'workforce.quality.measures.toNoughtFew': '{n} تقديرات جاءت صفراً',
   'workforce.quality.measures.toNoughtMany': '{n} تقديراً جاء صفراً',
   'workforce.quality.measures.toNought': '{n} تقدير جاء صفراً',
-  'workforce.quality.performance.subtitle': 'كيف تأتي نتائج عمل موظفي الذكاء الاصطناعي، بمقاييس كل دور.',
+  'workforce.quality.performance.subtitle':
+      'كيف تأتي نتائج عمل موظفي الذكاء الاصطناعي، بمقاييس كل دور.',
   'workforce.quality.performance.days': 'الأيام',
   'workforce.quality.performance.lastOne': 'آخر يوم',
   'workforce.quality.performance.lastTwo': 'آخر يومين',
   'workforce.quality.performance.lastFew': 'آخر {n} أيام',
   'workforce.quality.performance.lastMany': 'آخر {n} يوماً',
   'workforce.quality.performance.last': 'آخر {n} يوم',
-  'workforce.quality.performance.how': 'لا تُقاس إلا نتائج العمل. أما عدد المهام أو مدة انشغال الآلة فليسا مقياساً.',
+  'workforce.quality.performance.how':
+      'لا تُقاس إلا نتائج العمل. أما عدد المهام أو مدة انشغال الآلة فليسا مقياساً.',
   'workforce.quality.performance.none': 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
   'workforce.quality.performance.noDepartment': 'بلا قسم',
   'workforce.quality.employee.version': 'الإصدار {n}',
@@ -627,11 +657,16 @@ const Map<String, String> qualityAr = {
   'workforce.quality.employee.besideTitle': 'جنباً إلى جنب',
   'workforce.quality.employee.besideHow': 'على أنواع العمل التي أنجزها الاثنان فقط.',
   'workforce.quality.employee.measures': 'المقاييس',
-  'workforce.quality.employee.monthsLeftOutOne': 'لا يظهر شهر واحد لأنه يحسب عملاً لا تملك صلاحية فتحه.',
-  'workforce.quality.employee.monthsLeftOutTwo': 'لا يظهر شهران لأنهما يحسبان عملاً لا تملك صلاحية فتحه.',
-  'workforce.quality.employee.monthsLeftOutFew': 'لا تظهر {n} أشهر لأنها تحسب عملاً لا تملك صلاحية فتحه.',
-  'workforce.quality.employee.monthsLeftOutMany': 'لا يظهر {n} شهراً لأنها تحسب عملاً لا تملك صلاحية فتحه.',
-  'workforce.quality.employee.monthsLeftOut': 'لا يظهر {n} شهر لأنها تحسب عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOutOne':
+      'لا يظهر شهر واحد لأنه يحسب عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOutTwo':
+      'لا يظهر شهران لأنهما يحسبان عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOutFew':
+      'لا تظهر {n} أشهر لأنها تحسب عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOutMany':
+      'لا يظهر {n} شهراً لأنها تحسب عملاً لا تملك صلاحية فتحه.',
+  'workforce.quality.employee.monthsLeftOut':
+      'لا يظهر {n} شهر لأنها تحسب عملاً لا تملك صلاحية فتحه.',
   'workforce.quality.employee.months': 'شهراً بشهر',
   'workforce.quality.employee.monthsHow': 'الأشهر المنتهية، كما حُسبت وقتها.',
   'workforce.quality.employee.noMonths': 'لم يُحسب أي شهر بعد.',
@@ -680,7 +715,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.beside.worksMany': 'على {n} نوعاً من العمل أنجزها الاثنان.',
   'workforce.quality.beside.works': 'على {n} نوع من العمل أنجزها الاثنان.',
   'workforce.quality.beside.nothing': 'لا مقياس لديهما للمقارنة بعد.',
-  'workforce.quality.advice.subtitle': 'ما يمكن تغييره في موظفي الذكاء الاصطناعي وما يدعو إليه. لا يتغير شيء من تلقاء نفسه.',
+  'workforce.quality.advice.subtitle':
+      'ما يمكن تغييره في موظفي الذكاء الاصطناعي وما يدعو إليه. لا يتغير شيء من تلقاء نفسه.',
   'workforce.quality.advice.here': 'في هذا المكتب',
   'workforce.quality.advice.howOne': 'محسوبة على آخر يوم.',
   'workforce.quality.advice.howTwo': 'محسوبة على آخر يومين.',
@@ -697,7 +733,8 @@ const Map<String, String> qualityAr = {
   'workforce.quality.advice.betweenHow': 'أدوار تحتفظ بها عدة مكاتب كل على حدة وتستخدمها قليلاً.',
   'workforce.quality.advice.noneBetween': 'لا يوجد دور مكرر قليل العمل.',
   'workforce.quality.advice.anOffice': 'مكتب',
-  'workforce.quality.models.subtitle': 'أي نموذج معتمد يكفي لأي عمل. ولا يُسند العمل إلا إلى أحدها.',
+  'workforce.quality.models.subtitle':
+      'أي نموذج معتمد يكفي لأي عمل. ولا يُسند العمل إلا إلى أحدها.',
   'workforce.quality.models.overview': 'ما يناسب',
   'workforce.quality.models.none': 'لم يُعتمد أي نموذج بعد. والعمل الذي لا يحتاج إلى نموذج مستمر.',
   'workforce.quality.models.kind': 'نوع العمل',
@@ -705,9 +742,11 @@ const Map<String, String> qualityAr = {
   'workforce.quality.models.noneFits': 'لا شيء بعد',
   'workforce.quality.models.floor': 'الحد الأدنى للأجوبة الصحيحة',
   'workforce.quality.models.neverCheaper': 'لا يُحوَّل أبداً إلى نموذج أرخص للتوفير',
-  'workforce.quality.models.agreeing': 'اتفاق نموذجين على جواب واحد لا يثبت شيئاً. ولا تُحسب إلا الحالات المعروف جوابها.',
+  'workforce.quality.models.agreeing':
+      'اتفاق نموذجين على جواب واحد لا يثبت شيئاً. ولا تُحسب إلا الحالات المعروف جوابها.',
   'workforce.quality.models.rests': 'ما يقوم عليه ذلك',
-  'workforce.quality.models.least': '{n} حالة على الأقل من كل نوع، ولا يزيد عمرها على {days} يوماً.',
+  'workforce.quality.models.least':
+      '{n} حالة على الأقل من كل نوع، ولا يزيد عمرها على {days} يوماً.',
   'workforce.quality.models.model': 'النموذج',
   'workforce.quality.models.fit': 'الملاءمة',
   'workforce.quality.models.right': 'الأجوبة الصحيحة',
