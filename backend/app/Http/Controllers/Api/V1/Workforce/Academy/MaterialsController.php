@@ -37,7 +37,7 @@ final class MaterialsController extends Controller
 
     public function show(Request $request, WorkforceOffice $office, WorkforceMaterial $material): JsonResponse
     {
-        return self::told([], $this->whole($request, $office, $material));
+        return self::one($this->whole($request, $office, $material)());
     }
 
     public function store(AddMaterialRequest $request, WorkforceOffice $office): JsonResponse

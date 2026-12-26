@@ -34,7 +34,7 @@ final class CurriculaController extends Controller
 
     public function show(Request $request, WorkforceOffice $office, WorkforceCurriculum $curriculum): JsonResponse
     {
-        return self::told([], fn (): array => $this->answer->ownCurriculum($curriculum->load(self::WITH), $office, $request->user()));
+        return self::one($this->answer->ownCurriculum($curriculum->load(self::WITH), $office, $request->user()));
     }
 
     public function store(WriteCurriculumRequest $request, WorkforceOffice $office): JsonResponse

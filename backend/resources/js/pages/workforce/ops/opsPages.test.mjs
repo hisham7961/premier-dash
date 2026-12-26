@@ -246,6 +246,24 @@ test('an answer that did not come is no quiet office', async () => {
     assert.deepEqual(wrongIn({ work: {} }), []);
 });
 
+test('a tower whose server cannot be reached any more keeps its last numbers, and says that they are old', async (test) => {
+    test.mock.timers.enable({ apis: ['setInterval'] });
+    let isThere = true;
+    const page = await open('/workforce/tower?office=21', { '/tower': () => { if (!isThere) throw new TypeError('gone'); return tower(); } });
+    const before = page.text();
+    saysNot(page, /last that was known/);
+    isThere = false;
+    test.mock.timers.tick(60000);
+    await page.settle();
+    says(page, /The server cannot be reached just now\. This is the last that was known\./);
+    assert.ok(page.text().includes(before.slice(before.indexOf('Is anything wrong'), before.indexOf('Is anything wrong') + 200)), 'the numbers went');
+    isThere = true;
+    test.mock.timers.tick(60000);
+    await page.settle();
+    saysNot(page, /last that was known/);
+    page.close();
+});
+
 test('in Arabic the pages hold no English word of their own', async () => {
     for (const path of ['/workforce/tower', '/workforce/schedules', '/workforce/schedules/4', '/workforce/day', '/workforce/health']) {
         const page = await open(`${path}?office=21`, {}, { locale: 'ar' });

@@ -31,7 +31,7 @@ const id = Number(useRoute().params.material);
 const read = useWorkforceResource((ask) => ask(`/academy/materials/${id}`));
 const paper = computed(() => read.data.value?.data ?? null);
 const { dialog, add, act, forWhom } = usePaperActs(({ data }) => (data.id === id ? read.load() : router.push(`/workforce/academy/materials/${data.id}`)));
-useWhileUnderWay(() => ['being_read', 'awaits_a_scan'].includes(paper.value?.proposed?.state.key), () => read.load());
+useWhileUnderWay(() => ['being_read', 'awaits_a_scan'].includes(paper.value?.proposed?.state.key), () => read.again());
 
 /** What moves it on stands first and alone in colour, what ends it last. */
 const acts = computed(() => ['read', 'approve', 'end'].filter((one) => paper.value.may[one] && !(one === 'read' && paper.value.may.approve)));

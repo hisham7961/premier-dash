@@ -186,15 +186,20 @@
   ]
  },
  "D07": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Office/PictureController.php backend/app/Domain/Workforce/Office/Houses.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/workforce/office/OfficeStage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Office/PictureController.php backend/app/Domain/Workforce/Office/Houses.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/workforce/office/OfficeStage.vue mobile/lib/ui/screens/workforce/office/office_screen.dart mobile/lib/ui/office/office_stage.dart mobile/lib/ui/office/floor_drawing.dart mobile/lib/ui/office/house_drawing.dart mobile/lib/ui/screens/workforce/office/office_plan.dart mobile/lib/ui/screens/workforce/office/office_list.dart mobile/lib/state/office_watch.dart tools/office/phone.mjs mobile/assets/office/NOTICES.md mobile/test/workforce_office_test.dart mobile/test/office_state_test.dart mobile/test/office_plan_test.dart",
   "tests": [
    "the_houses_of_a_reader_stand_side_by_side_and_the_others_are_not_mentioned",
    "the plan holds the rooms with their counts, everybody who is there, and how all of them stand",
    "the management view tells the same people with the same words and opens the same panel",
-   "the houses of all offices are drawn without a model too, and are asked for once somebody looks at them"
-  ],
-  "remaining": "The web is whole. The office on the phone (Flutter) is not there yet."
+   "the houses of all offices are drawn without a model too, and are asked for once somebody looks at them",
+   "draws the floor with everybody in it, and whoever is chosen says what they do",
+   "a house of several floors stands as its front, and a floor is chosen by name",
+   "the plan is read out by its rooms and people, and gives every act of the picture",
+   "says of nobody that nothing is in hand but of an employee who is free",
+   "whoever the projection gives another place, and until they are there",
+   "weigh less than four megabytes, each named with its source and licence"
+  ]
  },
  "D08": {
   "state": "tested",
@@ -223,8 +228,8 @@
   "remaining": ""
  },
  "D10": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Rhythm/ScheduleTurns.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/app/Domain/Workforce/Recovery/WhatIsDone.php backend/app/Domain/Workforce/Work/RunTurns.php backend/app/Domain/Workforce/Tower/Tower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/ScheduleTurns.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/app/Domain/Workforce/Recovery/WhatIsDone.php backend/app/Domain/Workforce/Work/RunTurns.php backend/app/Domain/Workforce/Tower/Tower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/lib/ui/screens/workforce/ops/schedules_screen.dart mobile/lib/ui/screens/workforce/ops/health_screen.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "SchedulesTest::a_time_that_is_due_becomes_work_once_and_is_carried_out",
    "TriggersTest::the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work",
@@ -232,17 +237,22 @@
    "TowerTest::every_number_is_the_length_of_its_list_for_every_reader",
    "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
    "opsPages.test.mjs::each schedule shows its next time and what came of the last, and a time that was missed says why",
-   "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most"
+   "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most",
+   "begins with what needs somebody, each with its reason, its age and one act",
+   "are read as sentences, with the days on which nothing comes",
+   "says what stands and since when, what rests until when, and what to do"
   ],
-  "remaining": "The pages of oversight on the phone. The independent checks by risk are kept by the piece of quality."
+  "remaining": ""
  },
  "D11": {
-  "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/office_bar.dart",
+  "state": "tested",
+  "evidence": "mobile/lib/ui/screens/workforce/office_bar.dart backend/resources/js/pages/workforce/office/OfficePage.vue mobile/lib/ui/screens/workforce/office/office_screen.dart mobile/lib/ui/office/office_stage.dart mobile/lib/ui/screens/workforce/office/office_plan.dart mobile/lib/ui/screens/workforce/office/office_list.dart mobile/lib/ui/screens/workforce/office/figure_card.dart mobile/lib/state/office_watch.dart mobile/test/workforce_office_test.dart",
   "tests": [
-   "stands in both languages, light and dark, narrow and in large text"
-  ],
-  "remaining": "Entry, choice of company and group, themes and languages stand on web and phone; the drawn office and the click on an employee are the pieces of the office."
+   "stands in both languages, light and dark, narrow and in large text",
+   "it is Arabic from the plate to the panel",
+   "draws the floor with everybody in it, and whoever is chosen says what they do",
+   "a house of several floors stands as its front, and a floor is chosen by name"
+  ]
  },
  "S3.1": {
   "state": "implemented",
@@ -776,12 +786,16 @@
  },
  "S8.4": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Models/WorkforceRun.php backend/app/Models/WorkforceRunStep.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/RunsBefore.vue mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/test/workforce_work_test.dart",
+  "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Models/WorkforceRun.php backend/app/Models/WorkforceRunStep.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/RunsBefore.vue mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/test/workforce_work_test.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart backend/app/Domain/Workforce/Work/Questions.php",
   "tests": [
    "one_of_them_does_it_and_it_is_done_once",
    "what_goes_wrong_is_tried_again_after_a_growing_pause_and_then_it_failed",
    "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why",
-   "is read as what, who, how it stands, what came out and what happened"
+   "is read as what, who, how it stands, what came out and what happened",
+   "a number is taken in the digits it is typed in",
+   "a_number_is_read_in_the_digits_it_was_written_in",
+   "a cell of a table says that it is estimated or not known, and no figure is rounded",
+   "work that goes on is asked for while somebody looks, and not while the app is away"
   ],
   "remaining": ""
  },
@@ -1672,7 +1686,7 @@
  },
  "S16.5": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/GrantDesk.php backend/app/Domain/Workforce/Governance/GrantDecision.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Models/WorkforceGrant.php backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/resources/js/composables/useGovernanceActs.js",
+  "evidence": "backend/app/Domain/Workforce/Governance/GrantDesk.php backend/app/Domain/Workforce/Governance/GrantDecision.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Models/WorkforceGrant.php backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/resources/js/composables/useGovernanceActs.js mobile/lib/ui/screens/workforce/gov/governance_screen.dart mobile/lib/ui/screens/legal/act_sheet.dart",
   "tests": [
    "permissions_are_lent_by_somebody_else_who_holds_them_until_a_day_and_taken_back_at_once",
    "nobody_lends_what_they_do_not_hold_themselves_any_more",
@@ -1680,7 +1694,8 @@
    "lent permissions say what for, until when and by whom, and are taken back with a reason",
    "what_a_rule_and_a_request_can_name_is_told_in_words",
    "what_is_lent_now_is_told_however_much_was_asked_for_since",
-   "what_was_lent_for_one_act_is_read_by_no_skill_that_does_another"
+   "what_was_lent_for_one_act_is_read_by_no_skill_that_does_another",
+   "a permission is asked for with the work of the employee it is for"
   ],
   "remaining": "It names permissions and acts, and no single fields of a record."
  },
@@ -1775,8 +1790,8 @@
   ]
  },
  "S17.1": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Rhythm/Cadence.php backend/app/Domain/Workforce/Rhythm/ScheduleBook.php backend/app/Domain/Workforce/Rhythm/DayThatFits.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/components/workforce/ops/FitsPart.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/Cadence.php backend/app/Domain/Workforce/Rhythm/ScheduleBook.php backend/app/Domain/Workforce/Rhythm/DayThatFits.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/components/workforce/ops/FitsPart.vue mobile/lib/ui/screens/workforce/ops/schedules_screen.dart mobile/lib/ui/screens/workforce/ops/set_schedule.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "SchedulesTest::each_office_has_its_own_clock_and_a_group_that_of_its_first_company",
    "CadenceTest::the_hour_of_the_wall_stays_when_the_clocks_change",
@@ -1784,9 +1799,13 @@
    "opsPages.test.mjs::a schedule reads as a sentence, in both languages",
    "opsPages.test.mjs::a part of the rhythm that fits is taken with its own words and hour",
    "HoursOfThePlaceTest::every_page_answers_wherever_the_company_is_and_its_weekend_is_the_one_that_was_recorded",
-   "HoursOfThePlaceTest::the_next_time_follows_the_clock_and_the_weekend_of_the_place"
+   "HoursOfThePlaceTest::the_next_time_follows_the_clock_and_the_weekend_of_the_place",
+   "are read as sentences, with the days on which nothing comes",
+   "are set a question at a time, the next times shown before one is kept",
+   "offer what would fit, and say at once what stands there",
+   "the_next_times_are_shown_by_the_clock_of_the_place_before_anything_is_kept"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S17.2": {
   "state": "tested",
@@ -1797,21 +1816,24 @@
   ]
  },
  "S17.3": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Ops/SchedulesController.php backend/app/Http/Resources/Workforce/OpsAnswer.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/pages/workforce/ops/SchedulePage.vue backend/resources/js/components/workforce/ops/ScheduleRow.vue backend/resources/js/components/workforce/ops/LastTime.vue",
+  "state": "tested",
+  "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Ops/SchedulesController.php backend/app/Http/Resources/Workforce/OpsAnswer.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/pages/workforce/ops/SchedulePage.vue backend/resources/js/components/workforce/ops/ScheduleRow.vue backend/resources/js/components/workforce/ops/LastTime.vue mobile/lib/ui/screens/workforce/ops/schedule_screen.dart mobile/lib/ui/screens/workforce/ops/ops_parts.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "TowerTest::a_schedule_is_set_changed_paused_and_ended_over_the_wire",
    "TowerTest::what_was_done_with_a_schedule_and_a_title_that_is_closed_to_the_reader",
    "opsPages.test.mjs::each schedule shows its next time and what came of the last, and a time that was missed says why",
    "opsPages.test.mjs::the page of a schedule tells each of its times, one that was missed apart from one that was refused",
    "HoursOfThePlaceTest::an_hour_that_is_moved_on_a_day_that_was_done_promises_the_day_after",
-   "TowerTest::a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader"
+   "TowerTest::a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader",
+   "are read as sentences, with the days on which nothing comes",
+   "say what was missed, and whether it was made up",
+   "the_next_times_are_shown_by_the_clock_of_the_place_before_anything_is_kept"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S17.4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Rhythm/OfficeHours.php backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/composables/useScheduleActs.js",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/OfficeHours.php backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/composables/useScheduleActs.js mobile/lib/ui/screens/workforce/ops/schedule_acts.dart mobile/lib/ui/screens/workforce/ops/schedules_screen.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "CadenceTest::what_falls_into_the_quiet_hours_comes_when_they_are_over",
    "TriggersTest::what_is_critical_waits_for_neither_the_others_nor_the_morning",
@@ -1819,9 +1841,11 @@
    "opsPages.test.mjs::it is turned on, paused with a reason and resumed by the number that was seen",
    "opsPages.test.mjs::each schedule shows its next time and what came of the last, and a time that was missed says why",
    "HoursOfThePlaceTest::an_end_of_the_day_that_is_paused_tells_nothing_until_it_goes_on",
-   "TriggersTest::what_is_critical_makes_work_that_has_not_begun_urgent_and_stands_beside_what_has"
+   "TriggersTest::what_is_critical_makes_work_that_has_not_begun_urgent_and_stands_beside_what_has",
+   "are paused with a reason",
+   "proposed by an employee, begin once a person turns them on"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S17.5": {
   "state": "tested",
@@ -1845,15 +1869,17 @@
   ]
  },
  "S17.7": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Rhythm/ScheduleTurns.php backend/app/Domain/Workforce/Rhythm/RhythmNotices.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/resources/js/components/workforce/ops/LastTime.vue backend/resources/js/components/workforce/ops/HeardPart.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/ScheduleTurns.php backend/app/Domain/Workforce/Rhythm/RhythmNotices.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/resources/js/components/workforce/ops/LastTime.vue backend/resources/js/components/workforce/ops/HeardPart.vue mobile/lib/ui/screens/workforce/ops/schedule_screen.dart mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "TriggersTest::what_is_critical_waits_for_neither_the_others_nor_the_morning",
    "SchedulesTest::what_was_missed_while_the_server_was_down_is_made_up_once_and_only_while_it_makes_sense",
    "opsPages.test.mjs::each schedule shows its next time and what came of the last, and a time that was missed says why",
-   "opsPages.test.mjs::what was heard of says what came of it, and no fact of it is printed raw"
+   "opsPages.test.mjs::what was heard of says what came of it, and no fact of it is printed raw",
+   "say what was missed, and whether it was made up",
+   "begins with what needs somebody, each with its reason, its age and one act"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S18.1": {
   "state": "tested",
@@ -1871,15 +1897,16 @@
   ]
  },
  "S18.2": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Recovery/Breakers.php backend/app/Domain/Workforce/Recovery/StuckWork.php backend/app/Domain/Workforce/Recovery/Alarm.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Recovery/Breakers.php backend/app/Domain/Workforce/Recovery/StuckWork.php backend/app/Domain/Workforce/Recovery/Alarm.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue mobile/lib/ui/screens/workforce/ops/health_screen.dart mobile/lib/ui/screens/workforce/ops/health_words.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "WhatIsDoneTest::what_did_not_answer_five_times_is_left_in_peace_by_every_office",
    "WhatIsDoneTest::what_fails_is_tried_so_often_and_then_a_person_decides",
    "opsPages.test.mjs::the list behind a number is asked for by its own name, says how it is counted and as of when, and keeps closed work closed",
-   "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most"
+   "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most",
+   "says what stands and since when, what rests until when, and what to do"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S18.3": {
   "state": "partial",
@@ -1934,16 +1961,19 @@
   ]
  },
  "S18.9": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Tower/HealthOfRunning.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/HealthPage.vue backend/resources/js/components/workforce/ops/HealthOf.vue backend/resources/js/lib/workforce/health.js",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Tower/HealthOfRunning.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/HealthPage.vue backend/resources/js/components/workforce/ops/HealthOf.vue backend/resources/js/lib/workforce/health.js mobile/lib/ui/screens/workforce/ops/health_screen.dart mobile/lib/ui/screens/workforce/ops/health_words.dart mobile/lib/data/workforce/last_answers.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "TowerTest::each_address_asks_for_its_right_and_another_office_is_not_there",
    "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most",
    "opsPages.test.mjs::the whole installation is for whoever administers it, and names no company",
    "opsPages.test.mjs::an answer that did not come is no quiet office",
-   "AlarmOfCostTest::how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs"
+   "AlarmOfCostTest::how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs",
+   "says what stands and since when, what rests until when, and what to do",
+   "the last answer says how old it is, and nothing is done by it",
+   "an answer that was refused since is not shown again"
   ],
-  "remaining": "The page on the phone, with the age of the last answer while it is offline. The web shows no stored answer."
+  "remaining": ""
  },
  "S19.1": {
   "state": "tested",
@@ -2029,13 +2059,15 @@
  },
  "S20.2": {
   "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/office_bar.dart, mobile/lib/state/workforce_view.dart",
+  "evidence": "The phone: mobile/lib/ui/screens/workforce/office_bar.dart, mobile/lib/state/workforce_view.dart mobile/lib/ui/screens/workforce/workforce_page.dart",
   "tests": [
    "is called one, with its companies, and narrowed to one of them",
    "takes what the page is narrowed to and how it is read",
    "is kept under a name and opened again",
    "the search looks in the office in view and opens what is there",
-   "is narrowed on one sheet and asked for once"
+   "is narrowed on one sheet and asked for once",
+   "another office takes the month along and no department of the one that was left",
+   "another office is asked for its own results, and for none of the work that was left"
   ],
   "remaining": "The phone half of filters, group, search, saved views and links stands. Reports, notices and talk carry the scope with their own pages."
  },
@@ -2051,7 +2083,7 @@
  },
  "S20.4": {
   "state": "tested",
-  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js The phone: mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/lib/ui/screens/workforce/people/employee_parts.dart mobile/lib/ui/screens/workforce/people/history_part.dart mobile/lib/ui/screens/workforce/people/hand_over.dart mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/test/workforce_work_test.dart",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js The phone: mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/lib/ui/screens/workforce/people/employee_parts.dart mobile/lib/ui/screens/workforce/people/history_part.dart mobile/lib/ui/screens/workforce/people/hand_over.dart mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/test/workforce_work_test.dart mobile/lib/ui/screens/strategy/parts/asked_acts.dart mobile/test/workforce_what_was_read_test.dart backend/resources/js/composables/useDialog.js",
   "tests": [
    "a_shared_employee_is_told_in_each_office_by_what_it_is_there",
    "an employee is told with its lines, its work and its results, and only the acts the server offers",
@@ -2061,34 +2093,45 @@
    "that is an officer tells what its own center says",
    "has its performance told only to whoever may read it",
    "is read as what, who, how it stands, what came out and what happened",
-   "an employee shows what it has in hand and lately made, with giving work first"
+   "an employee shows what it has in hand and lately made, with giving work first",
+   "a version is approved as it was read, and another one is read first",
+   "a result is accepted as it was read, and the note stays for the next one",
+   "a reviewer finds right what they read, and not what was handed in since",
+   "is renamed over what the other one wrote, and only where it was typed",
+   "a yes counts for the result and the plan that were read: over another one it is asked again, with what was written",
+   "a request of the office of a group is opened in that office"
   ],
   "remaining": ""
  },
  "S20.5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Domain/Workforce/Tower/QualityInTheTower.php backend/app/Domain/Workforce/Tower/ProjectsInTheTower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/components/workforce/ops/CountLinks.vue backend/resources/js/components/workforce/ops/RestsOn.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Domain/Workforce/Tower/QualityInTheTower.php backend/app/Domain/Workforce/Tower/ProjectsInTheTower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/components/workforce/ops/CountLinks.vue backend/resources/js/components/workforce/ops/RestsOn.vue mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/lib/ui/screens/workforce/ops/ops_words.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "ProjectsInTheTowerTest::projects_are_counted_with_the_list_behind_each_number_and_by_the_day_of_the_company",
    "QualityInTheTowerTest::what_waits_for_a_look_is_counted_for_whoever_may_read_it",
    "TowerTest::every_number_is_the_length_of_its_list_for_every_reader",
    "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
-   "opsPages.test.mjs::a quiet office says so in words and shows no row of noughts"
+   "opsPages.test.mjs::a quiet office says so in words and shows no row of noughts",
+   "begins with what needs somebody, each with its reason, its age and one act",
+   "says first that the clock of the server stands"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S20.6": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/TowerPage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/TowerPage.vue mobile/lib/ui/screens/workforce/ops/count_screen.dart mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "TowerTest::every_number_is_the_length_of_its_list_for_every_reader",
    "TowerTest::what_is_not_known_is_said_and_never_told_as_nought",
    "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
    "opsPages.test.mjs::the list behind a number is asked for by its own name, says how it is counted and as of when, and keeps closed work closed",
    "opsPages.test.mjs::a quiet office says so in words and shows no row of noughts",
-   "TowerTest::a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader"
+   "TowerTest::a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader",
+   "leads each number to the list it counts, asked for by the same query",
+   "says what nobody counted, and never as nought",
+   "reads on through a long list until all of it is here"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S21.1": {
   "state": "implemented",
@@ -2261,12 +2304,14 @@
   ]
  },
  "S23.1": {
-  "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/workforce_page.dart",
+  "state": "tested",
+  "evidence": "mobile/lib/ui/screens/workforce/workforce_page.dart backend/resources/js/pages/workforce/office/OfficePage.vue mobile/lib/ui/screens/workforce/office/office_screen.dart mobile/lib/ui/office/office_stage.dart mobile/lib/ui/screens/workforce/office/office_plan.dart mobile/lib/ui/screens/workforce/office/office_list.dart mobile/lib/ui/screens/workforce/office/figure_card.dart mobile/lib/state/office_watch.dart mobile/test/workforce_office_test.dart",
   "tests": [
-   "is read as an office or as lists, at one address and on one choice"
-  ],
-  "remaining": "The phone keeps view, choice, scope and filters at one address; the two views themselves are drawn by the pieces of the office."
+   "is read as an office or as lists, at one address and on one choice",
+   "the management view tells the same people with the same words and opens the same panel",
+   "says of nobody that nothing is in hand but of an employee who is free",
+   "keeps what is not the reader’s closed, and says so"
+  ]
  },
  "S23.2": {
   "state": "tested",
@@ -2278,6 +2323,22 @@
    "the houses of all offices are drawn without a model too, and are asked for once somebody looks at them"
   ]
  },
+ "S23.3": {
+  "state": "tested",
+  "evidence": "mobile/lib/ui/screens/workforce/office/office_screen.dart mobile/lib/ui/office/office_stage.dart mobile/lib/ui/screens/workforce/office/office_plan.dart mobile/lib/ui/screens/workforce/office/office_list.dart mobile/lib/ui/screens/workforce/office/figure_card.dart mobile/lib/state/office_watch.dart mobile/test/workforce_office_test.dart mobile/lib/ui/office/floor_drawing.dart mobile/lib/ui/office/house_drawing.dart mobile/lib/ui/office/office_life.dart mobile/lib/models/office/plan.dart mobile/lib/ui/screens/workforce/office/rooms_screen.dart mobile/lib/ui/screens/workforce/office/versions_screen.dart mobile/lib/ui/screens/workforce/office/look_screens.dart docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md mobile/test/office_plan_test.dart mobile/test/office_state_test.dart mobile/test/office_frames_test.dart",
+  "tests": [
+   "the page of $name stands in both languages, light and dark, narrow and large",
+   "draws the floor with everybody in it, and whoever is chosen says what they do",
+   "offers to stop a piece of work only where the server allows it",
+   "asks and draws nothing while the app is away, and looks at once when it is back",
+   "a floor with sixty people is drawn within a part of a frame, and rests when nobody walks",
+   "asks nothing while nobody looks, and at once when somebody comes back",
+   "takes the picture away with the right to it",
+   "gives another desk, a free one or that of somebody else",
+   "the furniture of the phone is that of the server and the web",
+   "weigh less than four megabytes, each named with its source and licence"
+  ]
+ },
  "S23.4": {
   "state": "tested",
   "evidence": "backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/index.js backend/resources/js/office/files.js",
@@ -2287,6 +2348,16 @@
    "the walls of a floor are joined into few shapes, and none of their faces is lost"
   ],
   "remaining": "Rooms and furniture. Levels of detail of people belong to cast. Frame times on real devices are not measured: this container has no graphics card."
+ },
+ "S23.6": {
+  "state": "tested",
+  "evidence": "mobile/lib/ui/screens/workforce/office/office_screen.dart mobile/lib/ui/office/office_stage.dart mobile/lib/ui/screens/workforce/office/office_pieces.dart mobile/lib/ui/screens/workforce/office/figure_card.dart mobile/lib/ui/screens/workforce/office/office_list.dart mobile/test/workforce_office_test.dart",
+  "tests": [
+   "a press on somebody goes to their floor and to them, and buttons go nearer and back",
+   "the plan is read out by its rooms and people, and gives every act of the picture",
+   "draws the floor with everybody in it, and whoever is chosen says what they do",
+   "the page of $name stands in both languages, light and dark, narrow and large"
+  ]
  },
  "S23.7": {
   "state": "partial",
@@ -2446,6 +2517,18 @@
   ],
   "remaining": "All files 11.9 MB; before the first picture at most 5 MB, whoever is in it. Shapes are quantised only. Time on a real line and a real screen is not measured: the graphics here are worked out by the processor."
  },
+ "S23E.14": {
+  "state": "tested",
+  "evidence": "backend/resources/office/NOTICES.md backend/resources/office/licences/microsoft-rocketbox.txt backend/resources/office/licences/cc0-1.0.txt backend/resources/office/licences/three.txt backend/resources/office/licences/yuka.txt mobile/assets/office/NOTICES.md docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md backend/vite.config.js backend/resources/js/pages/SettingsPage.vue mobile/lib/core/notices.dart",
+  "tests": [
+   "notices.test.mjs::every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
+   "notices.test.mjs::each source is named with its exact revision and its licence, whose whole text is there",
+   "notices.test.mjs::the build writes the notices of the office beside the licences of the code, on one page that goes with every copy",
+   "weigh less than four megabytes, each named with its source and licence",
+   "the licences of the app name where the pictures of the office come from"
+  ],
+  "remaining": ""
+ },
  "S24.1": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart mobile/test/workforce_work_test.dart",
@@ -2471,16 +2554,17 @@
   "remaining": "Progress, obstacles, decisions, cost and what is next are there, and the brief of the strategic center shows them. Risks and chances come with the piece chief."
  },
  "S24.3": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Tower/EndOfDay.php backend/app/Domain/Workforce/Rhythm/RhythmNotices.php backend/resources/js/pages/workforce/ops/DayPage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Tower/EndOfDay.php backend/app/Domain/Workforce/Rhythm/RhythmNotices.php backend/resources/js/pages/workforce/ops/DayPage.vue mobile/lib/ui/screens/workforce/ops/day_screen.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "SchedulesTest::the_end_of_a_day_is_told_from_the_records_to_whoever_asked",
    "TowerTest::what_is_not_known_is_said_and_never_told_as_nought",
    "opsPages.test.mjs::a day says its sentence first, what a person closed without a result, and how many more there are",
    "HoursOfThePlaceTest::an_end_of_the_day_within_the_quiet_hours_tells_that_day_when_they_are_over",
-   "TowerTest::of_a_day_that_is_over_nothing_is_said_of_what_was_set_for_the_next"
+   "TowerTest::of_a_day_that_is_over_nothing_is_said_of_what_was_set_for_the_next",
+   "is told by the clock of the office, with the day before and after"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S24.4": {
   "state": "partial",
@@ -2599,15 +2683,17 @@
   "remaining": ""
  },
  "S27.2": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Tower/HealthOfRunning.php backend/app/Domain/Workforce/Tower/Tower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Tower/HealthOfRunning.php backend/app/Domain/Workforce/Tower/Tower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/lib/ui/screens/workforce/ops/health_screen.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "TowerTest::each_address_asks_for_its_right_and_another_office_is_not_there",
    "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
    "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most",
-   "opsPages.test.mjs::the whole installation is for whoever administers it, and names no company"
+   "opsPages.test.mjs::the whole installation is for whoever administers it, and names no company",
+   "begins with what needs somebody, each with its reason, its age and one act",
+   "says what stands and since when, what rests until when, and what to do"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "S27.3": {
   "state": "partial",
@@ -2831,13 +2917,15 @@
   ]
  },
  "A3.3": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Rhythm/DayThatFits.php backend/app/Domain/Workforce/Rhythm/OfficeHours.php backend/resources/js/components/workforce/ops/FitsPart.vue backend/resources/js/pages/workforce/ops/SchedulesPage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/DayThatFits.php backend/app/Domain/Workforce/Rhythm/OfficeHours.php backend/resources/js/components/workforce/ops/FitsPart.vue backend/resources/js/pages/workforce/ops/SchedulesPage.vue mobile/lib/ui/screens/workforce/ops/schedules_screen.dart mobile/lib/ui/screens/workforce/ops/set_schedule.dart mobile/test/workforce_ops_test.dart",
   "tests": [
    "TowerTest::a_day_that_fits_is_proposed_and_nothing_of_it_stands",
-   "opsPages.test.mjs::a part of the rhythm that fits is taken with its own words and hour"
+   "opsPages.test.mjs::a part of the rhythm that fits is taken with its own words and hour",
+   "offer what would fit, and say at once what stands there",
+   "are read as sentences, with the days on which nothing comes"
   ],
-  "remaining": "The pages on the phone."
+  "remaining": ""
  },
  "A4.1": {
   "state": "tested",

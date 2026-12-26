@@ -29,6 +29,16 @@ trait Told
     }
 
     /**
+     * Reading hands in nothing that somebody could have changed since: it has no refusal of this kind to give.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private static function one(array $row): JsonResponse
+    {
+        return response()->json(['data' => $row]);
+    }
+
+    /**
      * @param  list<string>  $problems
      * @param  Closure(): array<string, mixed>  $row
      */

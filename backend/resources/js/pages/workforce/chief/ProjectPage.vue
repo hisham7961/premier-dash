@@ -47,7 +47,7 @@ const record = useWorkforceResource(async (ask) => {
 const project = computed(() => record.data.value?.project ?? null);
 const result = computed(() => record.data.value?.result ?? null);
 const acts = useProjectActs(project, () => record.load());
-useWhileUnderWay(() => isUnderWay(project.value), () => record.load(), 10000);
+useWhileUnderWay(() => isUnderWay(project.value), () => record.again(), 10000);
 
 const mayChange = computed(() => project.value.may.includes('change'));
 /** A version that waits for a word and has something to read; one that still asks shows its question alone. */

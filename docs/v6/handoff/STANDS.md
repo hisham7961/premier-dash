@@ -144,10 +144,12 @@ The engine knows neither the server nor Vue: `openOffice(canvas, …)`, `openTab
 
 ## Pages
 Shared parts, the frame and how a page is listed: `resources/js/components/workforce/README.md`. A page has its row in `Domain/Navigation/Pages/WorkforcePages.php` and none before it stands. Words in `resources/js/i18n/workforce/<piece>.{en,ar}.js`. The answer says in `may` what the reader may do: a button is shown by that alone.
+A page that renews itself asks with `again()` of its resource and not with `load()`: where the server cannot be reached, the last that was known stays and is said to be old.
 
 ## The phone (`mobile/lib/ui/screens/workforce`)
 The frame, the shared parts and how a page is added: `README.md` there. A page of the server that the phone does not draw yet stands in `mobile/test/workforce_still_to_come.dart`, written by `python3 tools/v5/phone_waits.py`; words come over from the web with `node tools/v6/phone_words.mjs`.
 Parts that others may use: `giveWork(page, …)`, `WorkOfSomebody`, `ResultsOfSomebody`, `CostOf`, `ReviewRow`, `CheckRows`, `TalkWith(employee, …)`, `MessagesAbout(about, …)`, `writeMessage(page, talk, …)`, `callMeeting(page, …)`, `calledWho(strings, who)`. Answers of the real shape for its tests: `node tools/v6/phone_answers.mjs <piece>`.
+`LastAnswers` keeps the last answer of a page and says how old it is (`OldNote`), and no act is offered on it. The office is painted there from small pictures of our own engine: whoever changes furniture, people or light of the web runs `node tools/office/phone.mjs` again.
 
 ## Tests
 `Tests\Support\WorkforceWorld`: offices `$oursOffice, $twoBooksOffice, $ownBooksOffice, $plannedOffice, $theirsOffice, $groupOffice`, people `$owner, $insider, $stranger, $half, $adviser`; `employ`, `order`, `inOffice`, `pastTheDoors`, `putOffice`, `callAs`, `skillsAreThere`, `testsSay`. Beside it `WorkInAnOffice`, `SkillWorld`, `PaysForTheWorkforce`, `RemembersInAnOffice`.

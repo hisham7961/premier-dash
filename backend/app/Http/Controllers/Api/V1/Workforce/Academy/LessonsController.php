@@ -39,7 +39,7 @@ final class LessonsController extends Controller
 
     public function show(Request $request, WorkforceOffice $office, WorkforceLesson $lesson): JsonResponse
     {
-        return self::isClosed($request, $lesson) ? Refusal::notFound(self::WORDS) : self::told([], $this->whole($request, $office, $lesson));
+        return self::isClosed($request, $lesson) ? Refusal::notFound(self::WORDS) : self::one($this->whole($request, $office, $lesson)());
     }
 
     public function store(WriteLessonRequest $request, WorkforceOffice $office): JsonResponse

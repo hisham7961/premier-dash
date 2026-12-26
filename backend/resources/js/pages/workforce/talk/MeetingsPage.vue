@@ -36,7 +36,7 @@ const mayCall = computed(() => meta.value?.may?.includes('call') === true);
 /** Which run in this moment, those that are not the reader's with no more than that they run. */
 const now = useWorkforceResource((ask) => ask('/meetings/now'));
 const closed = computed(() => (now.data.value?.data ?? []).filter((one) => !one.is_yours_to_open).length);
-useWhileUnderWay(() => (now.data.value?.data.length ?? 0) > 0, () => { now.load(); list.resource.load(); }, 20000);
+useWhileUnderWay(() => (now.data.value?.data.length ?? 0) > 0, () => { now.again(); list.resource.again(); }, 20000);
 
 const isCalling = ref(false);
 const called = (meeting) => { if (opens(meeting.to)) router.push(meeting.to); else list.resource.load(); };

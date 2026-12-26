@@ -35,7 +35,7 @@ const office = useWorkforceApi();
 const read = useWorkforceResource((ask) => ask(`/academy/employees/${id}`));
 const one = computed(() => read.data.value?.data ?? null);
 const { busy, refusals, run } = useAct();
-useWhileUnderWay(() => Boolean(one.value?.under_way), () => read.load(), 3000);
+useWhileUnderWay(() => Boolean(one.value?.under_way), () => read.again(), 3000);
 
 /** Where an advice led here, what speaks for it stands over the exercises. The test is begun by a person. */
 const advised = useAdvice();

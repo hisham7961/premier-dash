@@ -29,7 +29,7 @@ const id = Number(useRoute().params.trial);
 const read = useWorkforceResource((ask) => ask(`/academy/trials/${id}`));
 const trial = computed(() => read.data.value?.data ?? null);
 const runs = computed(() => Boolean(trial.value) && isUnderWay(trial.value));
-useWhileUnderWay(() => runs.value, () => read.load(), 2000);
+useWhileUnderWay(() => runs.value, () => read.again(), 2000);
 
 const title = computed(() => (trial.value ? `${t('workforce.academy.pages.trial')}: ${asWritten(inLocale(trial.value.employee, 'name', locale.value))}` : t('workforce.academy.pages.trial')));
 const subtitle = computed(() => (trial.value ? isolateFigures(word('subtitle', {
