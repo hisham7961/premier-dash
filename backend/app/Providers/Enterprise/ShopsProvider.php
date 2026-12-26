@@ -6,6 +6,7 @@ namespace App\Providers\Enterprise;
 
 use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Adapters\OneOfEach;
+use App\Domain\Connect\Adapters\WooCommerceOrder;
 use Illuminate\Support\ServiceProvider;
 
 /** What no manifest of a store or a marketplace can say as data. */
@@ -15,5 +16,6 @@ final class ShopsProvider extends ServiceProvider
     {
         $this->app->bind(Known::SHAPE.'zid_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
         $this->app->bind(Known::SHAPE.'shopify_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
+        $this->app->bind(Known::SHAPE.'woocommerce_order', WooCommerceOrder::class);
     }
 }

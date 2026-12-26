@@ -12,7 +12,6 @@ declare(strict_types=1);
 $notBuilt = ['en' => 'Its reader is not built yet.', 'ar' => 'قارئه لم يُبنَ بعد.'];
 
 return [
-    'woocommerce' => ['names' => ['en' => 'WooCommerce', 'ar' => 'ووكومرس'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
     'magento' => ['names' => ['en' => 'Magento / Adobe Commerce', 'ar' => 'ماجنتو / أدوبي كومرس'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
     'bigcommerce' => ['names' => ['en' => 'BigCommerce', 'ar' => 'بيغ كومرس'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
     'amazon_seller' => ['names' => ['en' => 'Amazon (sellers)', 'ar' => 'أمازون (البائعون)'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
