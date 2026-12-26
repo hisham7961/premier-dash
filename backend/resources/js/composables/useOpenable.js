@@ -6,7 +6,7 @@
  */
 import { useRouter } from 'vue-router';
 import { engagementFor, entityNamed, mayFollow } from '../lib/outsider.js';
-import { IN_NO_TABLE, isOffered } from '../lib/pages.js';
+import { IN_NO_TABLE, isOffered, opensPart } from '../lib/pages.js';
 import { useAuthStore } from '../stores/auth.js';
 import { canFollow } from '../stores/filters.js';
 
@@ -21,8 +21,12 @@ export function useOpenable() {
         return named === null ? auth.engagement : engagementFor(auth.user?.engagements ?? [], named);
     };
 
-    /** @returns the address, a path or a named page as it was given, or null */
-    return (address) => {
+    /**
+     * @param address a path or a named page
+     * @param {?string} part a section of it that is what somebody goes there for: closed to them, the address is no way
+     * @returns the address as it was given, or null
+     */
+    return (address, part = null) => {
         if (typeof address === 'string' ? !/^\/(?!\/)/.test(address) : !address) return null;
         const found = router.resolve(address);
         // An address that was moved is as open as the page it leads to.
@@ -33,6 +37,6 @@ export function useOpenable() {
         if (page.name === 'finance' && !canFollow(page.query.companies, auth.companies, auth.mayCombine)) return null;
         if (auth.isFromOutside) return mayFollow(under(page), page) ? address : null;
 
-        return IN_NO_TABLE.includes(page.name) || isOffered(auth.pageOf(page.name)) ? address : null;
+        return IN_NO_TABLE.includes(page.name) || (isOffered(auth.pageOf(page.name)) && (part === null || opensPart(auth.pageOf(page.name), part))) ? address : null;
     };
 }

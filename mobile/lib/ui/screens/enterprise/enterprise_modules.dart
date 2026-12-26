@@ -116,6 +116,15 @@ PagesCenter<EnterpriseGroup, EnterpriseModule> get enterpriseCenter => PagesCent
 ({EnterpriseModule module, Map<String, String> at})? enterprisePageAt(String path) =>
     pageByAddress(enterprisePages, path);
 
-/// The page the one entry of the menu leads to: the control tower, or null for whoever may not view the
-/// center.
-EnterpriseModule? wayIntoEnterprise(SessionUser? reader) => enterpriseCenter.wayIn(reader);
+/// The page the one entry of the menu leads to: the control tower, and while the center is off the place it
+/// is turned on, for whoever may turn it for any company. Null for everybody else.
+EnterpriseModule? wayIntoEnterprise(SessionUser? reader) {
+  final way = enterpriseCenter.wayIn(reader);
+  if (way == null || way.group == EnterpriseGroup.areas) return way;
+
+  const settings = 'enterprise.settings';
+  final turn = reader!.pageOf(settings)?.parts.where((one) => one.part == 'turn').firstOrNull;
+  final mayTurn = turn == null || (turn.openFor?.isNotEmpty ?? false);
+
+  return mayTurn && reader.opens(settings) ? enterpriseModule(settings) : null;
+}

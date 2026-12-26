@@ -85,8 +85,15 @@ class AreaScreen extends StatelessWidget {
       );
     }
 
-    final hasSource = subject.companies.any((row) => countOf(row['sources']) > 0);
-    final toIntegrations = hasSource || area == 'integrations'
+    // Each thing it waits for is said of the companies it is true of, and of no other.
+    final waits = {
+      for (final why in const ['noSource', 'notActive', 'noView'])
+        why: [
+          for (final row in subject.companies)
+            if (_waitsFor(row) == why) isolated(legalEntityName(strings, row)),
+        ],
+    }..removeWhere((_, names) => names.isEmpty);
+    final toIntegrations = area == 'integrations' || waits.keys.every((why) => why == 'noView')
         ? null
         : enterpriseLink(context, '/enterprise/integrations', auth: auth, filters: filters);
 
@@ -96,16 +103,34 @@ class AreaScreen extends StatelessWidget {
         StateBlock(
           state: LoadState.empty,
           title: t('emptyTitle'),
-          body: t(hasSource ? 'noView' : 'noSource', {
-            'companies': together(strings, [
-              for (final row in subject.companies) isolated(legalEntityName(strings, row)),
-            ]),
-          }),
+          body: [
+            for (final MapEntry(key: why, value: names) in waits.entries)
+              t(why, {'companies': together(strings, names)}),
+          ].join(' '),
         ),
         if (toIntegrations != null)
           OutlinedButton(onPressed: toIntegrations, child: Text(t('toIntegrations'))),
       ],
     );
+  }
+
+  /// The first thing that is missing before something of this company can stand here.
+  static String _waitsFor(Map<String, dynamic> row) => switch (row) {
+    _ when countOf(row['sources']) == 0 => 'noSource',
+    _ when countOf(row['sources_active']) == 0 => 'notActive',
+    _ => 'noView',
+  };
+
+  /// What was given to a company, and how much of it stands behind an active account: only that can be read.
+  static String _systems(Strings strings, Map<String, dynamic> row) {
+    final (given, active) = (countOf(row['sources']), countOf(row['sources_active']));
+    if (given == 0) return strings('enterprise.base.tower.noSource');
+
+    return strings.plural('enterprise.base.tower.sources', given, {
+      'active': active == 0
+          ? strings('enterprise.base.tower.noneActive')
+          : strings.plural('enterprise.base.tower.active', active),
+    });
   }
 
   Widget _areas(BuildContext context, Strings strings, List<Map<String, dynamic>> areas) {
@@ -150,10 +175,7 @@ class AreaScreen extends StatelessWidget {
             chips: [chip(row['state'])],
             lines: [
               // What is closed to this reader says nothing of its systems, which is not the same as none.
-              if (row['sources'] != null)
-                countOf(row['sources']) == 0
-                    ? strings('enterprise.base.tower.noSource')
-                    : strings.plural('enterprise.base.tower.sources', countOf(row['sources'])),
+              if (row['sources'] != null) _systems(strings, row),
             ],
           ),
       ],

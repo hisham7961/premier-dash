@@ -17,6 +17,7 @@ use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\TurnEnterpriseRequest;
 use App\Http\Support\Refusal;
+use App\Models\ConnectAccount;
 use App\Models\ConnectSource;
 use App\Models\EnterpriseSwitchRow;
 use App\Models\LegalEntity;
@@ -92,8 +93,10 @@ final class CenterController extends Controller
         [$named, $books, $sources, $turned] = $this->entities->runOverGranted($reader, static fn (): array => [
             LegalEntity::query()->orderBy('id')->get(),
             LegalEntityCompany::query()->where('link_state', LegalEntityCompany::VERIFIED)->orderBy('company_id')->get(['legal_entity_id', 'company_id'])->groupBy('legal_entity_id'),
-            $open === [] ? [] : ConnectSource::query()->whereIn('legal_entity_id', $open)->where('state', ConnectSource::GIVEN)
-                ->groupBy('legal_entity_id')->selectRaw('legal_entity_id, count(*) as many')->pluck('many', 'legal_entity_id')->all(),
+            // The account can be held by another company than the one its source was given to: only how many is read of it.
+            $open === [] ? collect() : ConnectSource::query()->whereIn('legal_entity_id', $open)->where('state', ConnectSource::GIVEN)->groupBy('legal_entity_id')
+                ->selectRaw('legal_entity_id, count(*) as many, count(*) filter (where connect_account_id in (select id from connect_accounts where state = ?)) as active', [ConnectAccount::ACTIVE])
+                ->toBase()->get()->keyBy('legal_entity_id'),
             // Who turned it and why is for whoever may turn it.
             $turns === [] ? collect() : EnterpriseSwitchRow::query()->with('turnedBy:id,name')->whereIn('legal_entity_id', $turns)->get()->keyBy('legal_entity_id'),
         ]);
@@ -117,9 +120,11 @@ final class CenterController extends Controller
                 'on' => $isOpen ? true : ($state === EnterpriseSwitch::OFF ? false : null),
                 'state' => $state,
                 // How many sources somebody gave to it. Not asked where it is closed, which is not none.
-                'sources' => $isOpen ? (int) ($sources[$id] ?? 0) : null,
+                'sources' => $isOpen ? (int) ($sources->get($id)->many ?? 0) : null,
+                // Those of them whose account is active. Nothing is read through any other, however many were given.
+                'sources_active' => $isOpen ? (int) ($sources->get($id)->active ?? 0) : null,
                 'may' => in_array($id, $turns, true) ? ['turn'] : [],
-                'since' => $turned->get($id)?->turned_at->toIso8601String(),
+                'since' => $turned->get($id)?->turned_at?->toIso8601String(),
                 'by' => $turned->get($id)?->turnedBy?->name,
                 'reason' => $turned->get($id)?->turned_because,
             ];

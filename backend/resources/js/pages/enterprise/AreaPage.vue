@@ -34,8 +34,14 @@ const { scope } = useEnterpriseView();
 const area = computed(() => store.told?.data?.areas.find((one) => one.key === key) ?? null);
 const isReady = computed(() => area.value?.state === 'ready');
 const isTower = key === 'tower';
-const companies = computed(() => formatList(inView.value.map((one) => asWritten(inLocale(one, 'name', locale.value))), locale.value));
-const hasSource = computed(() => inView.value.some(({ sources }) => sources > 0));
+/** What an area with nothing in it waits for, each said of the companies it is true of and of no other. */
+const waits = computed(() => {
+    const of = { noSource: [], notActive: [], noView: [] };
+    inView.value.forEach((one) => of[one.sources === 0 ? 'noSource' : one.sources_active === 0 ? 'notActive' : 'noView'].push(asWritten(inLocale(one, 'name', locale.value))));
+
+    return Object.entries(of).filter(([, names]) => names.length > 0).map(([why, names]) => ({ why, said: t(`enterprise.base.area.${why}`, { companies: formatList(names, locale.value) }) }));
+});
+const hasFirstStep = computed(() => key !== 'integrations' && waits.value.some(({ why }) => why !== 'noView'));
 const said = (words) => words?.[locale.value] ?? words?.en ?? null;
 
 const offered = useEnterpriseResource((ask) => ask('/views', { area: key }), { ready: () => isReady.value });
@@ -58,9 +64,9 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
     <StateBlock v-else-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
     <StateBlock
       v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')"
-      :body="t(hasSource ? 'enterprise.base.area.noView' : 'enterprise.base.area.noSource', { companies })"
+      :body="waits.map(({ said: sentence }) => sentence).join(' ')"
     >
-      <OpenableLink v-if="!hasSource && key !== 'integrations'" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
+      <OpenableLink v-if="hasFirstStep" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
     </StateBlock>
     <ResourceState v-else :resource="offered" :rows="6">
       <div v-if="open !== null && whose !== null" class="area" :class="{ 'area--listed': views.length > 1 }">

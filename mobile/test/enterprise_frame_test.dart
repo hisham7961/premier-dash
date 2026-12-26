@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/api_client.dart';
 import 'package:premier_dashboard/data/enterprise/enterprise_desk.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/records.dart' show SessionUser;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/state/strategy_view.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/enterprise_links.dart';
@@ -207,6 +208,66 @@ void main() {
     expect(closed.says('You need to view the treasury.'), isTrue);
   });
 
+  testWidgets('each company in view is told of its own first step, and the way to it is there', (
+    tester,
+  ) async {
+    final center = enterpriseCenterAnswer(
+      companies: const [
+        {'sources': 5, 'sources_active': 1},
+        {'name': 'Second Retail', 'sources': 0},
+        {'name': 'Third Works', 'sources': 2, 'sources_active': 0},
+      ],
+    );
+    final tower = await openEnterprise(
+      tester,
+      page: (auth, filters) => enterpriseModule('enterprise')!.screen(auth, filters),
+      center: center,
+    );
+    expect(tower.says('5 sources given to it, 1 with an active account'), isTrue);
+    expect(tower.says('2 sources given to it, none with an active account'), isTrue);
+
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => enterpriseModule('enterprise.marketing')!.screen(auth, filters),
+      center: center,
+    );
+    await screen.tap('First Trading');
+    await screen.tap('Several companies side by side…');
+    for (final name in const ['First Trading', 'Second Retail', 'Third Works', 'Show them']) {
+      await screen.tap(name);
+    }
+
+    final said = screen.lines.singleWhere((line) => line.contains('No system has been connected'));
+    expect(said, contains('No system has been connected for Second Retail.'));
+    expect(
+      said,
+      contains('Sources were given to Third Works, and no account behind them is active.'),
+    );
+    expect(said, contains('Sources were given to First Trading, and nothing in this area'));
+    expect(screen.says('Open the integrations'), isTrue);
+  });
+
+  testWidgets('the way to the switch is offered to whoever may turn it, and to nobody else', (
+    tester,
+  ) async {
+    for (final (may, on) in const [(true, false), (false, false), (true, true), (false, true)]) {
+      final screen = await openEnterprise(
+        tester,
+        page: _Seen.new,
+        center: enterpriseCenterAnswer(
+          on: on,
+          may: may ? const ['turn'] : const [],
+          companies: const [
+            {'state': 'off', 'on': false, 'sources': null},
+          ],
+        ),
+      );
+
+      expect(screen.says('Open the settings'), may);
+      if (on) expect(screen.says('Somebody who administers the center can turn it on'), !may);
+    }
+  });
+
   testWidgets('is one entry of the app that opens on the tower, and none while it is off', (
     tester,
   ) async {
@@ -227,6 +288,33 @@ void main() {
     await off.tap('More');
     expect(off.says('Enterprise Connectivity & Operational Intelligence'), isFalse);
   });
+
+  test(
+    'while it is off the entry leads whoever may turn it to its switch, and a mere reader nowhere',
+    () {
+      String? way({required String tower, List<int>? turnsFor}) => wayIntoEnterprise(
+        SessionUser.from({
+          ...signedIn()['data'] as Map<String, dynamic>,
+          'pages': {
+            'enterprise': {'state': tower},
+            'enterprise.settings': turnsFor == null
+                ? {'state': 'open'}
+                : {
+                    'state': 'partial',
+                    'parts': [
+                      {'part': 'turn', 'companies': turnsFor},
+                    ],
+                  },
+          },
+        }),
+      )?.page;
+
+      expect(way(tower: 'off'), 'enterprise.settings');
+      expect(way(tower: 'off', turnsFor: const [3]), 'enterprise.settings');
+      expect(way(tower: 'off', turnsFor: const []), isNull);
+      expect(way(tower: 'open', turnsFor: const []), 'enterprise');
+    },
+  );
 
   testWidgets('its pages are found by name from everywhere in the app', (tester) async {
     final screen = await openEnterprise(
@@ -259,7 +347,8 @@ void main() {
 
     expect(Directionality.of(tester.element(find.byType(EnterprisePage))), TextDirection.rtl);
     expect(screen.says('ما يغطيه المركز'), isTrue);
-    expect(screen.says('أنظمة مربوطة'), isTrue);
+    expect(screen.says('مصادر مُسندة إليها'), isTrue);
+    expect(screen.says('بحساب فعّال'), isTrue);
     expect(screen.lines.where((line) => RegExp('[A-Za-z]').hasMatch(line)), isEmpty);
     expect(screen.driftingFigures(), isEmpty);
     expect(tester.takeException(), isNull);

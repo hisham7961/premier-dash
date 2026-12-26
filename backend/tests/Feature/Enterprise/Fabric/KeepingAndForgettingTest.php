@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Fabric;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Fabric\Contracts\HoldsFacts;
 use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Contracts\SaysHowLongToKeep;
@@ -14,9 +15,11 @@ use App\Domain\Fabric\Keep\Retention;
 use App\Models\AuditLog;
 use App\Models\ClosingPeriod;
 use App\Models\ConnectSource;
+use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -36,11 +39,19 @@ final class KeepingAndForgettingTest extends TestCase
         // The fourth of July: a hundred days before it is the twenty-sixth of March.
         $this->travelTo('2026-07-04 09:00:00');
         $this->openTheFabric([P::ENTERPRISE_VIEW, P::ENTERPRISE_ADMINISTER]);
+        $this->turn(true, null, $this->ours, $this->ownBooks, $this->theirs);
 
         foreach ([$this->shop, $this->strange] as $source) {
             $this->takeIn($source, 'orders', [
                 $this->orderOf('old', '2026-03-25'), $this->orderOf('old', '2026-03-25', 'shipped'), $this->orderOf('last', '2026-03-26'), $this->orderOf('new', '2026-07-01'),
             ], Taking::FULL);
+        }
+    }
+
+    private function turn(bool $on, ?LegalEntity ...$companies): void
+    {
+        foreach ($companies as $company) {
+            self::assertSame([], app(EnterpriseSwitch::class)->turn($company, $on, $this->owner, 'Invented'));
         }
     }
 
@@ -78,6 +89,32 @@ final class KeepingAndForgettingTest extends TestCase
 
         // Read again at the source, it does not come back for a night.
         self::assertSame(['past_keeping'], array_column($this->takeIn($this->shop, 'orders', $this->orderOf('old', '2026-03-25'))->refused, 'why'));
+    }
+
+    #[Test]
+    public function while_the_center_is_off_for_a_company_or_for_all_every_record_waits_and_nothing_is_asked(): void
+    {
+        $this->choose('orders', 100);
+
+        $this->turn(false, $this->ours);
+        $this->artisan('premier:fabric-clear')->assertSuccessful();
+        $this->artisan('premier:fabric-clear', ['--company' => $this->ours->id])->assertSuccessful();
+        self::assertSame(['old', 'last', 'new'], $this->kept($this->shop));
+
+        $this->turn(true, $this->ours);
+        $this->turn(false, null);
+        $asked = [];
+        DB::listen(static function (QueryExecuted $one) use (&$asked): void {
+            $asked[] = $one->sql;
+        });
+        $this->artisan('premier:fabric-clear')->assertSuccessful();
+        self::assertSame([], array_values(array_filter($asked, static fn (string $sql): bool => str_contains($sql, 'fabric_') || str_contains($sql, 'enterprise_'))));
+        self::assertSame(['old', 'last', 'new'], $this->kept($this->shop));
+
+        // On again, the rule that was chosen holds from the next night on.
+        $this->turn(true, null);
+        $this->artisan('premier:fabric-clear')->assertSuccessful();
+        self::assertSame(['last', 'new'], $this->kept($this->shop));
     }
 
     #[Test]
