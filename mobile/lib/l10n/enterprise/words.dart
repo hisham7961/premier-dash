@@ -10,6 +10,7 @@ import 'base.dart';
 import 'files.dart';
 import 'files_phone.dart';
 import 'links.dart';
+import 'ties.dart';
 
 const Map<String, String> enterpriseEn = {
   ...actsEn,
@@ -17,6 +18,7 @@ const Map<String, String> enterpriseEn = {
   ...filesEn,
   ...filesPhoneEn,
   ...linksEn,
+  ...tiesEn,
 };
 
 const Map<String, String> enterpriseAr = {
@@ -25,4 +27,5 @@ const Map<String, String> enterpriseAr = {
   ...filesAr,
   ...filesPhoneAr,
   ...linksAr,
+  ...tiesAr,
 };

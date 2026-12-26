@@ -2,6 +2,10 @@
 library;
 
 const Map<String, String> actsEn = {
+  'admin.audit.actions.enterprise.case.accepted': 'Difference between two sides accepted',
+  'admin.audit.actions.enterprise.tie.tied': 'Two records of money tied',
+  'admin.audit.actions.enterprise.tie.untied': 'Two records of money taken apart',
+  'admin.audit.actions.enterprise.tolerance.changed': 'Difference that may pass changed',
   'admin.audit.actions.enterprise.files.brought': 'A file was brought',
   'admin.audit.actions.enterprise.files.read_anew': 'A file was read another way',
   'admin.audit.actions.enterprise.files.source_opened': 'A source for files was opened',
@@ -52,6 +56,10 @@ const Map<String, String> actsEn = {
 };
 
 const Map<String, String> actsAr = {
+  'admin.audit.actions.enterprise.case.accepted': 'قُبل فرق بين طرفين',
+  'admin.audit.actions.enterprise.tie.tied': 'رُبط سجلان ماليان',
+  'admin.audit.actions.enterprise.tie.untied': 'فُصل بين سجلين ماليين',
+  'admin.audit.actions.enterprise.tolerance.changed': 'تغيّر الفرق المسموح به',
   'admin.audit.actions.enterprise.files.brought': 'إحضار ملف',
   'admin.audit.actions.enterprise.files.read_anew': 'قراءة ملف بطريقة أخرى',
   'admin.audit.actions.enterprise.files.source_opened': 'فتح مصدر للملفات',
