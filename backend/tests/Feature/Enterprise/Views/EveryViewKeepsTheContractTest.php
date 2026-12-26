@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\InventedBlocks;
 use Tests\TestCase;
 
 /**
@@ -231,6 +232,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
     {
         $this->assertSame(['view', 'asked', 'choices', 'state', 'blocks', 'coverage', 'gaps', 'withheld', 'as_of', 'method'], array_keys($told), $key);
         $this->assertEqualsCanonicalizing($companies, array_column($told['asked']['companies'], 'id'), $key);
+        $this->assertSame(array_keys(json_decode((string) json_encode(InventedBlocks::all()['figures']), true)['asked']), array_keys($told['asked']), 'The web and the phone are drawn from an invented answer of this shape.');
         $keys = array_column($told['blocks'], 'key');
         $this->assertSame($keys, array_unique($keys), "{$key}: two blocks of one name.");
         $this->assertLessThanOrEqual(12, count($keys), "{$key} is a page and not a report: more than twelve blocks are two views.");

@@ -92,6 +92,7 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
             'Domain/Access/CompanyAuthority.php' => [1, 'where it is worked out'],
             'Models/User.php' => [1, self::THE_GATE],
             'Domain/Strategy/Office/Tower.php' => [1, 'part of a key that names the ceiling besides'],
+            'Domain/Enterprise/Views/Kept/WhatItRestsOn.php' => [1, 'the same'],
         ],
         'everythingOf' => [
             'Domain/Access/WrittenAuthority.php' => [1, self::ON_RECORD],
