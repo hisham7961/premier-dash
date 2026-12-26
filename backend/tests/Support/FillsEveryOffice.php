@@ -143,7 +143,7 @@ trait FillsEveryOffice
     {
         $given = [];
 
-        foreach (self::columnsOf($table) as $name => [$type, $isNeeded, $leadsTo]) {
+        foreach (self::columnsOf($table) as $name => [$type, $isNeeded, $leadsTo, $long]) {
             if (array_key_exists($name, $row)) {
                 $value = $row[$name];
                 $given[$name] = is_array($value) || (is_string($value) && in_array($type, ['json', 'jsonb'], true)) ? json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : $value;
@@ -165,6 +165,8 @@ trait FillsEveryOffice
             } elseif (in_array($name, ['created_at', 'updated_at'], true)) {
                 $given[$name] = now();
             }
+
+            $long !== null && is_string($given[$name] ?? null) && $given[$name] = mb_substr($given[$name], 0, $long);
         }
 
         try {
@@ -282,7 +284,7 @@ trait FillsEveryOffice
 
             foreach (Schema::getColumns($table) as $column) {
                 if (! $column['auto_increment']) {
-                    $known[$table][$column['name']] = [$column['type_name'], ! $column['nullable'] && $column['default'] === null, $leads[$column['name']] ?? null];
+                    $known[$table][$column['name']] = [$column['type_name'], ! $column['nullable'] && $column['default'] === null, $leads[$column['name']] ?? null, preg_match('/varying\((\d+)\)/', $column['type'], $of) === 1 ? (int) $of[1] : null];
                 }
             }
         }
