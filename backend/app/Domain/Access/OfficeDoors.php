@@ -14,4 +14,7 @@ interface OfficeDoors
 {
     /** @return list<int> also those that rest at the moment */
     public function openTo(User $reader): array;
+
+    /** Whether the center was ever turned on. Before that nobody works in an office, and none can have told anybody of work. */
+    public function wereEverOpen(): bool;
 }

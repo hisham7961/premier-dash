@@ -74,9 +74,9 @@ final class NoticeAccess
 
         // What names an office of the workforce is for whoever that office is open to now, by the rule of its trail.
         if (self::isFor($user, ['permission' => Permissions::WORKFORCE_VIEW])) {
-            $readable->where(static fn (Builder $one): Builder => $one
-                ->whereNotIn('type', NotificationTypes::ofOffices())
-                ->orWhereIn('data->office_id', array_map(strval(...), app(OfficeDoors::class)->openTo($user))));
+            $doors = app(OfficeDoors::class);
+            $open = $doors->wereEverOpen() ? array_map(strval(...), $doors->openTo($user)) : [];
+            $readable->where(static fn (Builder $one): Builder => $one->whereNotIn('type', NotificationTypes::ofOffices())->orWhereIn('data->office_id', $open));
         }
 
         // The alert that names an Odoo account is for whoever may know of that account now.

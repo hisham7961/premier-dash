@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
+use Illuminate\Support\Facades\DB;
 
 /** What the board of tasks asks about the employees it gives work to, and what it tells of their work. */
 final readonly class BoardOfEmployees implements EmployeesOnTheBoard
@@ -34,12 +35,10 @@ final readonly class BoardOfEmployees implements EmployeesOnTheBoard
 
     public function called(int $deployment, int $office, ?User $reader): ?array
     {
-        if ($reader === null || ! in_array($office, OfficesInReach::of($reader), true)) {
-            return null;
-        }
+        $open = $reader === null ? [] : OfficesInReach::of($reader);
 
-        // A list names a few of the same office again and again, so the office is read once.
-        return $this->namesIn($office)[$deployment] ?? null;
+        // A list names a few of several offices again and again, so all that are open are read once and with one question.
+        return in_array($office, $open, true) ? self::namesIn($open)[$office][$deployment] ?? null : null;
     }
 
     public function aboutToChange(Task $task): void
@@ -52,16 +51,22 @@ final readonly class BoardOfEmployees implements EmployeesOnTheBoard
         return app(OrderBoard::class)->follow($task, $by);
     }
 
-    /** @return array<int, array{name: string, name_ar: string, title: string, title_ar: string}> */
-    private function namesIn(int $office): array
+    /**
+     * @param  list<int>  $offices  each of them open to the reader
+     * @return array<int, array<int, array{name: string, name_ar: string, title: string, title_ar: string}>> by office and deployment
+     */
+    private static function namesIn(array $offices): array
     {
-        return ReadOnce::of('employees of office '.$office, fn (): array => $this->offices->upkeep(static fn (): array => WorkforceDeployment::query()->where('office_id', $office)
-            ->with(['employee' => static fn ($employee) => $employee->withoutGlobalScopes()])->get()
-            ->mapWithKeys(static fn (WorkforceDeployment $one): array => [(int) $one->id => self::name($one->employee)])->all()));
+        return ReadOnce::of('employees of offices '.implode(',', $offices), static fn (): array => DB::table('workforce_deployments as d')->join('workforce_employees as e', 'e.id', '=', 'd.employee_id')
+            ->whereIn('d.office_id', $offices)->get(['d.id', 'd.office_id', 'e.name_en', 'e.name_ar', 'e.title_en', 'e.title_ar'])
+            ->groupBy('office_id')->map(static fn ($of): array => $of->mapWithKeys(static fn (object $one): array => [(int) $one->id => self::name($one)])->all())->all());
     }
 
-    /** @return array{name: string, name_ar: string, title: string, title_ar: string} */
-    public static function name(WorkforceEmployee $employee): array
+    /**
+     * @param  WorkforceEmployee|object{name_en: string, name_ar: string, title_en: string, title_ar: string}  $employee
+     * @return array{name: string, name_ar: string, title: string, title_ar: string}
+     */
+    public static function name(object $employee): array
     {
         return ['name' => (string) $employee->name_en, 'name_ar' => (string) $employee->name_ar, 'title' => (string) $employee->title_en, 'title_ar' => (string) $employee->title_ar];
     }

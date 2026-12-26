@@ -921,6 +921,8 @@ foreach ($cases as $label => $case) {
         'work' => $least,
         'target' => $target,
         'queries' => (int) round(array_sum($queries) / count($queries)),
+        // What a request asks that met no answer kept for some minutes just running out.
+        'least' => min($queries),
         'rows' => $rows,
         'figures' => $figures,
         'met' => $p95 <= $target,
