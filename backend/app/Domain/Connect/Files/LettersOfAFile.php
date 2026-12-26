@@ -7,7 +7,7 @@ namespace App\Domain\Connect\Files;
 use App\Domain\Support\CharacterSet;
 
 /** A text as somebody saved it, written over into the letters every reader here knows. */
-final class Letters
+final class LettersOfAFile
 {
     /** What an XML file says it is written in, as far as such files are read. */
     private const DECLARED = [

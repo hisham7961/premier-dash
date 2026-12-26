@@ -36,6 +36,7 @@ Map<String, dynamic> enterpriseCenterAnswer({
           'on': on,
           'state': on ? 'on' : 'off',
           'sources': on ? 0 : null,
+          'sources_active': on ? company['sources'] ?? 0 : null,
           'may': may,
           ...company,
         },

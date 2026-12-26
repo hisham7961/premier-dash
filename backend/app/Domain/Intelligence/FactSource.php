@@ -11,6 +11,12 @@ use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\ExpenseClassification;
 use App\Domain\Business\RevenueCategory;
 use App\Domain\Business\RevenueClassification;
+use App\Domain\Intelligence\Told\CountsASaleOnce;
+use App\Domain\Intelligence\Told\Telling;
+use App\Domain\Intelligence\Told\ToldSource;
+use App\Domain\Intelligence\Told\ToldSources;
+use App\Domain\Intelligence\Told\Voice;
+use App\Domain\Money\CurrencyConverter;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -222,8 +228,25 @@ final class FactSource
      */
     public const RESULT_LINES = 'result_lines';
 
-    /** @return list<string> */
+    /**
+     * Everything a figure is counted over: the records of the mirror, and what the sources of a company tell
+     * ({@see ToldSources}), which is kept apart from them by being asked for by company and not by book.
+     *
+     * @return list<string>
+     */
     public static function all(): array
+    {
+        return [...self::ofTheMirror(), ...array_keys(ToldSources::all())];
+    }
+
+    /** Whether it is told by the sources of a company, and not read out of Odoo. */
+    public static function isTold(string $source): bool
+    {
+        return ToldSources::find($source) !== null;
+    }
+
+    /** @return list<string> */
+    public static function ofTheMirror(): array
     {
         return [
             self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::INVOICES,
@@ -251,6 +274,10 @@ final class FactSource
     /** The column carrying each row's own ISO currency code, or null for countable-only sources. */
     public static function currencyColumn(string $source): string
     {
+        if (($told = ToldSources::find($source)) !== null) {
+            return $told->currency ?? throw new \InvalidArgumentException("Fact source '{$source}' records no amounts, so it has no currency column.");
+        }
+
         return match ($source) {
             self::SALES_LINES, self::SALES_ORDERS, self::INVOICE_LINES, self::PAYMENTS, self::INVENTORY,
             self::PURCHASE_LINES, self::PURCHASE_ORDERS, self::SUBSCRIPTIONS => 'f.currency_code',
@@ -304,6 +331,21 @@ final class FactSource
     }
 
     /**
+     * SQL: the book whose rates an amount is turned over at. What a source tells belongs to a company and not to a book,
+     * so it takes the rates of the first of its books, and none of its own where it has none.
+     */
+    public static function companyColumn(string $source): string
+    {
+        return self::isTold($source) ? 'book.company_id' : 'f.company_id';
+    }
+
+    /** SQL: the Odoo account whose rates those are. Without a book it is the only one there is, or none. */
+    public static function connectionColumn(string $source): string
+    {
+        return self::isTold($source) ? 'coalesce(book.connection_id, '.(CurrencyConverter::make()->soleAccount() ?? 'null::bigint').')' : 'f.odoo_connection_id';
+    }
+
+    /**
      * SQL producing the business-local calendar date each row belongs to.
      *
      * Timestamp columns are read through the business timezone; date columns carry no time and
@@ -312,6 +354,10 @@ final class FactSource
      */
     public static function dateExpression(string $source): string
     {
+        if (($told = ToldSources::find($source)) !== null) {
+            return $told->day;
+        }
+
         return match ($source) {
             self::SALES_LINES => BusinessTime::localDate('f.order_date'),
             self::SALES_ORDERS => BusinessTime::localDate('f.date_order'),
@@ -372,7 +418,7 @@ final class FactSource
      */
     public static function isSnapshot(string $source): bool
     {
-        return in_array($source, [self::INVENTORY, self::SUBSCRIPTIONS], true);
+        return in_array($source, [self::INVENTORY, self::SUBSCRIPTIONS], true) || ToldSources::find($source)?->isStanding === true;
     }
 
     public static function supportsHour(string $source): bool
@@ -383,6 +429,10 @@ final class FactSource
     /** Which date each source's figures are measured on, for display beside the figures. */
     public static function dateBasis(string $source): string
     {
+        if (($told = ToldSources::find($source)) !== null) {
+            return $told->dateBasis;
+        }
+
         return match ($source) {
             self::SALES_LINES, self::SALES_ORDERS => 'order_date',
             self::INVOICE_LINES, self::INVOICES, self::TAX_LINES => 'invoice_date',
@@ -437,6 +487,10 @@ final class FactSource
      */
     public static function query(string $source, MetricContext $context, array $joins = []): Builder
     {
+        if (($told = ToldSources::find($source)) !== null) {
+            return self::told($told, $context, $joins);
+        }
+
         $from = self::fromExpression($source);
 
         foreach ($joins as $join) {
@@ -683,6 +737,74 @@ final class FactSource
     }
 
     /**
+     * What the sources of the companies in the question tell, and only those that are believed for it.
+     *
+     * @param  list<array{alias: string, sql: string}>  $joins
+     */
+    private static function told(ToldSource $told, MetricContext $context, array $joins): Builder
+    {
+        $telling = Telling::of($told->id, $context);
+        $whole = $told->whole();
+        $companies = implode(',', array_map(intval(...), $telling->companies)) ?: '0';
+        // The book an amount is turned over at, one for each company, so that no fact is met twice.
+        $from = $told->from()." left join (select distinct on (link.legal_entity_id) link.legal_entity_id, link.company_id, its.odoo_connection_id as connection_id
+            from legal_entity_companies as link inner join companies as its on its.id = link.company_id
+            where link.legal_entity_id in ({$companies}) and link.link_state = 'verified' order by link.legal_entity_id, link.company_id) as book on book.legal_entity_id = f.legal_entity_id";
+
+        foreach ($joins as $join) {
+            $from .= ' '.$join['sql'];
+        }
+
+        $query = DB::query()->fromRaw($from)
+            ->whereIn('f.legal_entity_id', $telling->companies)
+            ->whereNull($whole.'.gone_at')
+            ->where(static function (Builder $anyOf) use ($telling, $told): void {
+                $anyOf->whereRaw('false');
+
+                foreach (self::byDays($telling->voices) as [$from, $to, $sources]) {
+                    $anyOf->orWhere(static fn (Builder $one): Builder => $one->whereIn('f.connect_source_id', $sources)
+                        ->when($from !== null, static fn (Builder $since): Builder => $since->whereRaw("{$told->day} >= ?", [$from]))
+                        ->when($to !== null, static fn (Builder $until): Builder => $until->whereRaw("{$told->day} <= ?", [$to])));
+                }
+            });
+
+        if (in_array($told->dataset, ['orders', 'charges'], true)) {
+            // Not told whether it was a test is not a test.
+            $query->whereRaw("({$whole}.is_test is not true)");
+        }
+
+        foreach ($told->where as $condition) {
+            $query->whereRaw("({$condition})");
+        }
+
+        if ($told->dataset === 'orders' && $telling->voices !== []) {
+            app(CountsASaleOnce::class)->leaveOutTheSame($query, $whole, $telling->heard());
+        }
+
+        return $told->isStanding ? $query : $query
+            ->whereRaw("{$told->day} >= ?", [$context->range->startDate()])
+            ->whereRaw("{$told->day} <= ?", [$context->range->endDate()]);
+    }
+
+    /**
+     * Sources that are believed over the same days, together.
+     *
+     * @param  list<Voice>  $voices
+     * @return list<array{0: ?string, 1: ?string, 2: list<int>}>
+     */
+    private static function byDays(array $voices): array
+    {
+        $together = [];
+
+        foreach ($voices as $one) {
+            $together[$one->from.'|'.$one->to] ??= [$one->from, $one->to, []];
+            $together[$one->from.'|'.$one->to][2][] = $one->source;
+        }
+
+        return array_values($together);
+    }
+
+    /**
      * Remove the expense categories this reader is not permitted to see.
      *
      * The expense source feeds grouped reports, and the rows a group is built from are the
@@ -762,6 +884,11 @@ final class FactSource
      */
     public static function syncSteps(string $source): array
     {
+        // Nothing of it comes out of Odoo, so no step of a synchronisation says how far it goes: {@see Telling} does.
+        if (self::isTold($source)) {
+            return [];
+        }
+
         return match ($source) {
             self::SALES_LINES => ['sales_orders', 'sales_order_lines'],
             self::SALES_ORDERS => ['sales_orders'],
@@ -791,6 +918,10 @@ final class FactSource
      */
     public static function describe(string $source): array
     {
+        if (($told = ToldSources::find($source)) !== null) {
+            return ['en' => $told->en, 'ar' => $told->ar];
+        }
+
         return match ($source) {
             self::SALES_LINES => [
                 'en' => 'Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.',

@@ -42,6 +42,9 @@ const closed = computed(() => {
 
     return store.company.is_on ? null : 'offForOne';
 });
+
+/** The server says who may turn all of it, and who a company. */
+const mayTurn = computed(() => (closed.value === 'off' ? store.told?.data : store.company)?.may?.includes('turn') ?? false);
 </script>
 
 <template>
@@ -55,7 +58,7 @@ const closed = computed(() => {
           :state="closed" :rows="6" :page="closed !== 'loading'" :body="closed === 'forbidden' ? whyClosed(store.error, locale) : null"
           @retry="store.reload()"
         />
-        <ClosedCenter v-else :why="closed" :store="store" settings="/enterprise/settings" :own="OWN" />
+        <ClosedCenter v-else :why="closed" :store="store" settings="/enterprise/settings" :turns="mayTurn" :own="OWN" />
       </PageBody>
     </template>
   </CenterFrame>

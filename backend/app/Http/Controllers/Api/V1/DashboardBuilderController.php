@@ -16,6 +16,7 @@ use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
+use App\Http\Support\WordsOfTheCenters;
 use App\Models\Company;
 use App\Models\Dashboard;
 use App\Models\User;
@@ -99,14 +100,18 @@ class DashboardBuilderController extends Controller
      * renderer will refuse or a grouping the engine does not know. Metrics are NOT listed here:
      * `/analytics/metrics` already answers that, filtered to what this reader may see, and a
      * second list would be a second place for it to fall out of step.
+     *
+     * A part of a page of a center that is off is not offered. A dashboard that has one keeps it, and it
+     * says there why it is empty.
      */
-    public function catalogue(Request $request): JsonResponse
+    public function catalogue(Request $request, WordsOfTheCenters $centers): JsonResponse
     {
         $user = $request->user();
+        $offered = $centers->in(WidgetKind::all(), $user);
 
         $kinds = [];
 
-        foreach (WidgetKind::catalogue() as $key => $spec) {
+        foreach (array_intersect_key(WidgetKind::catalogue(), array_flip($offered)) as $key => $spec) {
             $permission = $spec['permission'] ?? null;
 
             $kinds[] = [

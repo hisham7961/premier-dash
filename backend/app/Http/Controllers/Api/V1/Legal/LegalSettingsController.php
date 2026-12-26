@@ -8,7 +8,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\LegalSettings;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
-use App\Http\Support\WordsOfTheWorkforce;
+use App\Http\Support\WordsOfTheCenters;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +18,7 @@ final class LegalSettingsController extends Controller
 {
     use SaysWhyRefused;
 
-    public function __construct(private readonly LegalSettings $settings, private readonly WordsOfTheWorkforce $workforce) {}
+    public function __construct(private readonly LegalSettings $settings, private readonly WordsOfTheCenters $centers) {}
 
     public function show(Request $request): JsonResponse
     {
@@ -39,7 +39,7 @@ final class LegalSettingsController extends Controller
             $wanted['paid_research'] = $request->boolean('paid_research');
         }
 
-        $unnamed = array_diff(ApprovalOperation::keys(), $this->workforce->in(ApprovalOperation::keys(), $request->user()));
+        $unnamed = array_diff(ApprovalOperation::keys(), $this->centers->in(ApprovalOperation::keys(), $request->user()));
         $problems = $this->settings->change($request->user(), $wanted, array_values($unnamed));
 
         return $problems === []
@@ -51,7 +51,7 @@ final class LegalSettingsController extends Controller
     private function shownTo(User $reader): array
     {
         $shown = $this->settings->shownTo($reader);
-        $named = $this->workforce->in(array_column($shown['decisions'], 'code'), $reader);
+        $named = $this->centers->in(array_column($shown['decisions'], 'code'), $reader);
 
         return ['decisions' => array_values(array_filter($shown['decisions'], static fn (array $one): bool => in_array($one['code'], $named, true)))] + $shown;
     }

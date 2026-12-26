@@ -40,6 +40,16 @@ final class DimensionDefinition implements JsonSerializable
         public readonly array $valueLabels = [],
     ) {}
 
+    /**
+     * The same division over more sources.
+     *
+     * @param  array<string, array<string, mixed>>  $more  source => how it is read there
+     */
+    public function with(array $more): self
+    {
+        return new self($this->id, $this->label, $this->labelAr, $this->group, $this->expressions + $more, $this->multiSelect, $this->unavailable, $this->valueLabels);
+    }
+
     public function supports(string $source): bool
     {
         return $this->unavailable === null && isset($this->expressions[$source]);

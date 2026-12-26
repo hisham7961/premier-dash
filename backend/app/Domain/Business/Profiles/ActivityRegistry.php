@@ -21,6 +21,12 @@ namespace App\Domain\Business\Profiles;
  */
 final class ActivityRegistry
 {
+    /**
+     * Figures over what a company connected. They are of use to whoever has such a source, whatever the business is, and
+     * nobody sees them who has none.
+     */
+    private const array OF_CONNECTED_SOURCES = ['stores', 'gateways', 'bank', 'advertising', 'parcels', 'services', 'subscribers'];
+
     /** @var array<string, BusinessActivity>|null */
     private static ?array $cache = null;
 
@@ -142,7 +148,7 @@ final class ActivityRegistry
                 descriptionAr: 'شراء وبيع سلع مادية تُحفظ في المخزون وتُسلَّم.',
                 // Everything: this is the business Premier was built for, and the activity whose
                 // relevance filter removes nothing is the honest default.
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics', 'subscriptions'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics', 'subscriptions', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -165,7 +171,7 @@ final class ActivityRegistry
                 labelAr: 'البيع بالتجزئة',
                 description: 'Selling to end customers, where the basket and the branch matter more than the account.',
                 descriptionAr: 'البيع للمستهلك النهائي، حيث تهم السلة والفرع أكثر من الحساب.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'finance', 'tax', 'purchasing', 'logistics'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'finance', 'tax', 'purchasing', 'logistics', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'invoices', 'payments',
@@ -188,7 +194,7 @@ final class ActivityRegistry
                 labelAr: 'البيع بالجملة',
                 description: 'Selling in bulk to trade customers on account, where terms and collection matter.',
                 descriptionAr: 'البيع بالجملة لعملاء تجاريين بالحساب، حيث تهم الشروط والتحصيل.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'customers', 'finance', 'tax', 'purchasing', 'logistics', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -207,7 +213,7 @@ final class ActivityRegistry
                 labelAr: 'التجارة الإلكترونية',
                 description: 'Selling online, where the channel and the delivery are part of the sale.',
                 descriptionAr: 'البيع عبر الإنترنت، حيث تُعد القناة والتسليم جزءاً من البيع.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -231,7 +237,7 @@ final class ActivityRegistry
                 // No inventory, no products, no quantity: a services company has no stock to
                 // value and no units to deliver, and showing it an inventory page that reads zero
                 // is worse than not showing it one. The figures still exist and still answer.
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'invoices', 'payments', 'reports', 'targets',
@@ -250,7 +256,7 @@ final class ActivityRegistry
                 labelAr: 'البرمجيات كخدمة والاشتراكات',
                 description: 'Recurring revenue, where what matters is renewal and retention rather than a delivered quantity.',
                 descriptionAr: 'إيراد متكرر، حيث يهم التجديد والاحتفاظ لا الكمية المسلَّمة.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'invoices', 'payments', 'reports', 'targets',
@@ -271,7 +277,7 @@ final class ActivityRegistry
                 labelAr: 'البرمجيات والتطبيقات',
                 description: 'Selling licences and bespoke development, invoiced against milestones rather than shipped.',
                 descriptionAr: 'بيع التراخيص والتطوير المخصص، يُفوتر وفق مراحل لا يُشحن.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'invoices', 'payments', 'reports', 'targets',
@@ -290,7 +296,7 @@ final class ActivityRegistry
                 labelAr: 'المشاريع والعقود',
                 description: 'Delivering against contracts, where the figure that matters is invoiced against committed.',
                 descriptionAr: 'التنفيذ وفق عقود، حيث الرقم المهم هو المفوتر مقابل الملتزم به.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'quantity', 'purchasing', 'logistics'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'quantity', 'purchasing', 'logistics', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'purchase-orders', 'suppliers',
@@ -317,7 +323,7 @@ final class ActivityRegistry
                 labelAr: 'مستحضرات التجميل والعناية الشخصية',
                 description: 'Products a regulator registers by name before they may be sold, with batches and shelf lives.',
                 descriptionAr: 'منتجات تُسجّلها الجهة بالاسم قبل بيعها، بدفعات وصلاحيات.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -340,7 +346,7 @@ final class ActivityRegistry
                 labelAr: 'المكمّلات الغذائية',
                 description: 'Products a health authority registers and whose claims it polices, with batches and expiry dates.',
                 descriptionAr: 'منتجات تُسجّلها جهة صحية وتراقب ادعاءاتها، بدفعات وتواريخ انتهاء.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -359,7 +365,7 @@ final class ActivityRegistry
                 labelAr: 'الاستيراد والتصدير',
                 description: 'Moving goods across borders, where the declaration and the tariff matter as much as the sale.',
                 descriptionAr: 'نقل البضائع عبر الحدود، حيث يهم البيان الجمركي والتعرفة بقدر البيع.',
-                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
+                metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'inventory', 'orders', 'customers',
@@ -378,7 +384,7 @@ final class ActivityRegistry
                 labelAr: 'الاستضافة ومراكز البيانات',
                 description: 'Selling capacity and uptime, where what is held is somebody else\'s data.',
                 descriptionAr: 'بيع السعة والجاهزية، وما يُحفظ هو بيانات غيرك.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'invoices', 'payments', 'reports', 'targets',
@@ -400,7 +406,7 @@ final class ActivityRegistry
                 labelAr: 'تطبيقات الهاتف',
                 description: 'Publishing through a store, where the store is between the business and its customer.',
                 descriptionAr: 'النشر عبر متجر، والمتجر يقف بين العمل وعميله.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'invoices', 'payments', 'reports', 'targets',
@@ -417,7 +423,7 @@ final class ActivityRegistry
                 labelAr: 'الخدمات اللوجستية والتوصيل',
                 description: 'Moving and holding other people\'s goods, where the licence is to carry rather than to sell.',
                 descriptionAr: 'نقل بضائع الآخرين وحفظها، والترخيص للنقل لا للبيع.',
-                metricGroups: ['sales', 'quantity', 'customers', 'finance', 'tax', 'profit', 'logistics', 'purchasing'],
+                metricGroups: ['sales', 'quantity', 'customers', 'finance', 'tax', 'profit', 'logistics', 'purchasing', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'deliveries',
@@ -437,7 +443,7 @@ final class ActivityRegistry
                 labelAr: 'الخدمات الرقمية',
                 description: 'Services delivered electronically across borders, where the customer\'s country decides the tax.',
                 descriptionAr: 'خدمات تُقدَّم إلكترونياً عبر الحدود، وبلد العميل هو ما يحدّد الضريبة.',
-                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions'],
+                metricGroups: ['sales', 'customers', 'finance', 'tax', 'profit', 'subscriptions', ...self::OF_CONNECTED_SOURCES],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',
                     'sales', 'finance', 'orders', 'customers', 'invoices', 'payments', 'reports', 'targets',

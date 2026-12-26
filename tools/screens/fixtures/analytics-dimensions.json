@@ -187,7 +187,14 @@
                 "sales_orders",
                 "subscriptions",
                 "invoices",
-                "invoice_lines"
+                "invoice_lines",
+                "store_orders",
+                "store_lines",
+                "parcels",
+                "parcel_cash",
+                "ad_days",
+                "ad_claims",
+                "usage_days"
             ],
             "available": true
         },
@@ -213,7 +220,11 @@
             "sources": [
                 "sales_lines",
                 "sales_orders",
-                "subscriptions"
+                "subscriptions",
+                "store_orders",
+                "store_lines",
+                "parcels",
+                "parcel_cash"
             ],
             "available": true
         },
@@ -273,7 +284,23 @@
                 "invoices",
                 "payments",
                 "purchase_lines",
-                "purchase_orders"
+                "purchase_orders",
+                "store_orders",
+                "store_lines",
+                "store_returns",
+                "charges",
+                "charge_refunds",
+                "disputes",
+                "payouts",
+                "payout_items",
+                "movements",
+                "parcels",
+                "parcel_cash",
+                "ad_days",
+                "ad_claims",
+                "cost_lines",
+                "subscriptions_elsewhere",
+                "stock_elsewhere"
             ],
             "available": true
         },
@@ -697,7 +724,8 @@
             "group": "operations",
             "multi_select": true,
             "sources": [
-                "inventory"
+                "inventory",
+                "stock_elsewhere"
             ],
             "available": true,
             "value_labels": {
@@ -933,6 +961,684 @@
             "available": false,
             "unavailable_reason": "No sales channel field is imported from Odoo. Sales team is the closest dimension this mirror supports.",
             "unavailable_reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u062d\u0642\u0644 \u0644\u0642\u0646\u0627\u0629 \u0627\u0644\u0628\u064a\u0639 \u0645\u0633\u062a\u0648\u0631\u062f \u0645\u0646 \u0623\u0648\u062f\u0648. \u0648\u0623\u0642\u0631\u0628 \u0628\u064f\u0639\u062f \u062a\u062f\u0639\u0645\u0647 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0645\u062d\u0644\u064a\u0629 \u0647\u0648 \u0641\u0631\u064a\u0642 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a."
+        },
+        {
+            "id": "business",
+            "label": "Company of the group",
+            "label_ar": "\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "store_orders",
+                "store_lines",
+                "store_returns",
+                "charges",
+                "charge_refunds",
+                "disputes",
+                "payouts",
+                "payout_items",
+                "movements",
+                "parcels",
+                "parcel_cash",
+                "ad_days",
+                "ad_claims",
+                "cost_lines",
+                "usage_days",
+                "service_checks",
+                "subscriptions_elsewhere",
+                "stock_elsewhere"
+            ],
+            "available": true
+        },
+        {
+            "id": "source",
+            "label": "Told by",
+            "label_ar": "\u0627\u0644\u0645\u0635\u062f\u0631",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "store_orders",
+                "store_lines",
+                "store_returns",
+                "charges",
+                "charge_refunds",
+                "disputes",
+                "payouts",
+                "payout_items",
+                "movements",
+                "parcels",
+                "parcel_cash",
+                "ad_days",
+                "ad_claims",
+                "cost_lines",
+                "usage_days",
+                "service_checks",
+                "subscriptions_elsewhere",
+                "stock_elsewhere"
+            ],
+            "available": true
+        },
+        {
+            "id": "store_channel",
+            "label": "Where it was ordered",
+            "label_ar": "\u0642\u0646\u0627\u0629 \u0627\u0644\u0637\u0644\u0628",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "store_orders",
+                "store_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "listing",
+            "label": "Article in the store",
+            "label_ar": "\u0627\u0644\u0635\u0646\u0641 \u0641\u064a \u0627\u0644\u0645\u062a\u062c\u0631",
+            "group": "catalogue",
+            "multi_select": true,
+            "sources": [
+                "store_lines",
+                "stock_elsewhere"
+            ],
+            "available": true
+        },
+        {
+            "id": "store_category",
+            "label": "Category in the store",
+            "label_ar": "\u0627\u0644\u0641\u0626\u0629 \u0641\u064a \u0627\u0644\u0645\u062a\u062c\u0631",
+            "group": "catalogue",
+            "multi_select": true,
+            "sources": [
+                "store_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "payment_method",
+            "label": "Way of paying",
+            "label_ar": "\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062f\u0641\u0639",
+            "group": "finance",
+            "multi_select": true,
+            "sources": [
+                "store_orders",
+                "store_lines",
+                "charges"
+            ],
+            "available": true,
+            "value_labels": {
+                "card": {
+                    "en": "Card",
+                    "ar": "\u0628\u0637\u0627\u0642\u0629"
+                },
+                "cod": {
+                    "en": "Cash at the door",
+                    "ar": "\u0646\u0642\u062f\u0627\u064b \u0639\u0646\u062f \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
+                },
+                "bank": {
+                    "en": "Bank transfer",
+                    "ar": "\u062a\u062d\u0648\u064a\u0644 \u0628\u0646\u0643\u064a"
+                },
+                "wallet": {
+                    "en": "Wallet",
+                    "ar": "\u0645\u062d\u0641\u0638\u0629 \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0629"
+                },
+                "later": {
+                    "en": "Pay later",
+                    "ar": "\u0627\u0644\u062f\u0641\u0639 \u0644\u0627\u062d\u0642\u0627\u064b"
+                },
+                "other": {
+                    "en": "Another way",
+                    "ar": "\u0637\u0631\u064a\u0642\u0629 \u0623\u062e\u0631\u0649"
+                },
+                "unknown": {
+                    "en": "Not told",
+                    "ar": "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631\u0629"
+                }
+            }
+        },
+        {
+            "id": "told_payment",
+            "label": "Payment, as the store says",
+            "label_ar": "\u0627\u0644\u0633\u062f\u0627\u062f \u0643\u0645\u0627 \u064a\u0630\u0643\u0631\u0647 \u0627\u0644\u0645\u062a\u062c\u0631",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "store_orders"
+            ],
+            "available": true,
+            "value_labels": {
+                "unpaid": {
+                    "en": "Not paid",
+                    "ar": "\u063a\u064a\u0631 \u0645\u062f\u0641\u0648\u0639"
+                },
+                "authorised": {
+                    "en": "Held and not taken",
+                    "ar": "\u0645\u062d\u062c\u0648\u0632 \u0648\u0644\u0645 \u064a\u064f\u0633\u062d\u0628"
+                },
+                "paid": {
+                    "en": "Paid",
+                    "ar": "\u0645\u062f\u0641\u0648\u0639"
+                },
+                "partly_paid": {
+                    "en": "Paid in part",
+                    "ar": "\u0645\u062f\u0641\u0648\u0639 \u062c\u0632\u0626\u064a\u0627\u064b"
+                },
+                "refunded": {
+                    "en": "Given back",
+                    "ar": "\u0623\u064f\u0639\u064a\u062f"
+                },
+                "partly_refunded": {
+                    "en": "Given back in part",
+                    "ar": "\u0623\u064f\u0639\u064a\u062f \u062c\u0632\u0626\u064a\u0627\u064b"
+                },
+                "failed": {
+                    "en": "Failed",
+                    "ar": "\u0641\u0634\u0644"
+                },
+                "unknown": {
+                    "en": "Not told",
+                    "ar": "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631"
+                }
+            }
+        },
+        {
+            "id": "told_state",
+            "label": "State, as the source says",
+            "label_ar": "\u0627\u0644\u062d\u0627\u0644\u0629 \u0643\u0645\u0627 \u064a\u0630\u0643\u0631\u0647\u0627 \u0627\u0644\u0645\u0635\u062f\u0631",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "store_orders",
+                "store_lines",
+                "store_returns",
+                "charges",
+                "charge_refunds",
+                "disputes",
+                "payouts",
+                "parcels",
+                "parcel_cash",
+                "subscriptions_elsewhere"
+            ],
+            "available": true,
+            "value_labels": {
+                "placed": {
+                    "en": "Placed",
+                    "ar": "\u0645\u064f\u0642\u062f\u064e\u0651\u0645"
+                },
+                "confirmed": {
+                    "en": "Confirmed",
+                    "ar": "\u0645\u0624\u0643\u062f"
+                },
+                "processing": {
+                    "en": "Being prepared",
+                    "ar": "\u0642\u064a\u062f \u0627\u0644\u062a\u062c\u0647\u064a\u0632"
+                },
+                "shipped": {
+                    "en": "Shipped",
+                    "ar": "\u0634\u064f\u062d\u0646"
+                },
+                "delivered": {
+                    "en": "Delivered",
+                    "ar": "\u0633\u064f\u0644\u0651\u0645"
+                },
+                "completed": {
+                    "en": "Completed",
+                    "ar": "\u0645\u0643\u062a\u0645\u0644"
+                },
+                "cancelled": {
+                    "en": "Cancelled",
+                    "ar": "\u0645\u0644\u063a\u0649"
+                },
+                "returned": {
+                    "en": "Returned",
+                    "ar": "\u0645\u0631\u062a\u062c\u0639"
+                },
+                "failed": {
+                    "en": "Failed",
+                    "ar": "\u0641\u0634\u0644"
+                },
+                "asked": {
+                    "en": "Asked for",
+                    "ar": "\u0645\u0637\u0644\u0648\u0628"
+                },
+                "approved": {
+                    "en": "Approved",
+                    "ar": "\u0645\u0639\u062a\u0645\u062f"
+                },
+                "received": {
+                    "en": "Received",
+                    "ar": "\u0645\u0633\u062a\u0644\u0645"
+                },
+                "refunded": {
+                    "en": "Given back",
+                    "ar": "\u0623\u064f\u0639\u064a\u062f"
+                },
+                "refused": {
+                    "en": "Refused",
+                    "ar": "\u0645\u0631\u0641\u0648\u0636"
+                },
+                "authorised": {
+                    "en": "Held and not taken",
+                    "ar": "\u0645\u062d\u062c\u0648\u0632 \u0648\u0644\u0645 \u064a\u064f\u0633\u062d\u0628"
+                },
+                "captured": {
+                    "en": "Taken",
+                    "ar": "\u0645\u0633\u062d\u0648\u0628"
+                },
+                "partly_captured": {
+                    "en": "Taken in part",
+                    "ar": "\u0645\u0633\u062d\u0648\u0628 \u062c\u0632\u0626\u064a\u0627\u064b"
+                },
+                "voided": {
+                    "en": "Released",
+                    "ar": "\u0623\u064f\u0644\u063a\u064a \u062d\u062c\u0632\u0647"
+                },
+                "expired": {
+                    "en": "Expired",
+                    "ar": "\u0645\u0646\u062a\u0647\u064d"
+                },
+                "done": {
+                    "en": "Done",
+                    "ar": "\u062a\u0645"
+                },
+                "open": {
+                    "en": "Open",
+                    "ar": "\u0645\u0641\u062a\u0648\u062d"
+                },
+                "in_review": {
+                    "en": "Being looked at",
+                    "ar": "\u0642\u064a\u062f \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629"
+                },
+                "won": {
+                    "en": "Won",
+                    "ar": "\u0643\u064f\u0633\u0628"
+                },
+                "lost": {
+                    "en": "Lost",
+                    "ar": "\u0645\u0641\u0642\u0648\u062f \u0623\u0648 \u0645\u062e\u0633\u0648\u0631"
+                },
+                "closed": {
+                    "en": "Closed",
+                    "ar": "\u0645\u063a\u0644\u0642"
+                },
+                "planned": {
+                    "en": "Planned",
+                    "ar": "\u0645\u062e\u0637\u0637"
+                },
+                "on_the_way": {
+                    "en": "On its way",
+                    "ar": "\u0641\u064a \u0627\u0644\u0637\u0631\u064a\u0642"
+                },
+                "paid": {
+                    "en": "Paid out, as the payer says",
+                    "ar": "\u062d\u064f\u0648\u0651\u0644 \u0643\u0645\u0627 \u064a\u0630\u0643\u0631 \u0627\u0644\u062f\u0627\u0641\u0639"
+                },
+                "held": {
+                    "en": "Held back",
+                    "ar": "\u0645\u062d\u062c\u0648\u0632"
+                },
+                "made": {
+                    "en": "Made",
+                    "ar": "\u0623\u064f\u0646\u0634\u0626"
+                },
+                "picked_up": {
+                    "en": "Picked up",
+                    "ar": "\u0627\u0633\u062a\u0644\u0645\u062a\u0647 \u0634\u0631\u0643\u0629 \u0627\u0644\u062a\u0648\u0635\u064a\u0644"
+                },
+                "in_transit": {
+                    "en": "On the way",
+                    "ar": "\u0641\u064a \u0627\u0644\u0637\u0631\u064a\u0642"
+                },
+                "out_for_delivery": {
+                    "en": "Out for delivery",
+                    "ar": "\u062e\u0631\u062c \u0644\u0644\u062a\u0633\u0644\u064a\u0645"
+                },
+                "returning": {
+                    "en": "Coming back",
+                    "ar": "\u0641\u064a \u0637\u0631\u064a\u0642 \u0627\u0644\u0639\u0648\u062f\u0629"
+                },
+                "trial": {
+                    "en": "Trial",
+                    "ar": "\u062a\u062c\u0631\u064a\u0628\u064a"
+                },
+                "active": {
+                    "en": "Active",
+                    "ar": "\u0646\u0634\u0637"
+                },
+                "overdue": {
+                    "en": "Overdue",
+                    "ar": "\u0645\u062a\u0623\u062e\u0631 \u0627\u0644\u0633\u062f\u0627\u062f"
+                },
+                "paused": {
+                    "en": "Paused",
+                    "ar": "\u0645\u0648\u0642\u0648\u0641"
+                },
+                "ending": {
+                    "en": "Ending",
+                    "ar": "\u064a\u0646\u062a\u0647\u064a \u0642\u0631\u064a\u0628\u0627\u064b"
+                },
+                "ended": {
+                    "en": "Ended",
+                    "ar": "\u0645\u0646\u062a\u0647\u064d"
+                },
+                "unknown": {
+                    "en": "Not told",
+                    "ar": "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631\u0629"
+                }
+            }
+        },
+        {
+            "id": "told_kind",
+            "label": "Kind, as the source says",
+            "label_ar": "\u0627\u0644\u0646\u0648\u0639 \u0643\u0645\u0627 \u064a\u0630\u0643\u0631\u0647 \u0627\u0644\u0645\u0635\u062f\u0631",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "store_returns",
+                "payout_items",
+                "movements",
+                "cost_lines",
+                "stock_elsewhere"
+            ],
+            "available": true,
+            "value_labels": {
+                "return": {
+                    "en": "Return",
+                    "ar": "\u0625\u0631\u062c\u0627\u0639"
+                },
+                "refund": {
+                    "en": "Refund",
+                    "ar": "\u0645\u0628\u0644\u063a \u0645\u0639\u0627\u062f"
+                },
+                "cancellation": {
+                    "en": "Cancellation",
+                    "ar": "\u0625\u0644\u063a\u0627\u0621"
+                },
+                "exchange": {
+                    "en": "Exchange",
+                    "ar": "\u0627\u0633\u062a\u0628\u062f\u0627\u0644 \u0623\u0648 \u0635\u0631\u0641 \u0639\u0645\u0644\u0629"
+                },
+                "charge": {
+                    "en": "Payment",
+                    "ar": "\u062f\u0641\u0639\u0629"
+                },
+                "dispute": {
+                    "en": "Dispute",
+                    "ar": "\u0627\u0639\u062a\u0631\u0627\u0636"
+                },
+                "fee": {
+                    "en": "Fee",
+                    "ar": "\u0631\u0633\u0648\u0645"
+                },
+                "commission": {
+                    "en": "Commission",
+                    "ar": "\u0639\u0645\u0648\u0644\u0629"
+                },
+                "fulfilment": {
+                    "en": "Fulfilment",
+                    "ar": "\u062a\u062c\u0647\u064a\u0632 \u0648\u062a\u0646\u0641\u064a\u0630"
+                },
+                "storage": {
+                    "en": "Storage",
+                    "ar": "\u062a\u062e\u0632\u064a\u0646"
+                },
+                "shipping": {
+                    "en": "Shipping",
+                    "ar": "\u062a\u0648\u0635\u064a\u0644"
+                },
+                "advertising": {
+                    "en": "Advertising",
+                    "ar": "\u0625\u0639\u0644\u0627\u0646"
+                },
+                "reserve": {
+                    "en": "Held back",
+                    "ar": "\u0645\u0628\u0644\u063a \u0645\u062d\u062c\u0648\u0632"
+                },
+                "release": {
+                    "en": "Released",
+                    "ar": "\u0645\u0628\u0644\u063a \u0645\u064f\u0641\u0631\u062c \u0639\u0646\u0647"
+                },
+                "cod": {
+                    "en": "Cash at the door",
+                    "ar": "\u0646\u0642\u062f \u0639\u0646\u062f \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
+                },
+                "tax": {
+                    "en": "Tax",
+                    "ar": "\u0636\u0631\u064a\u0628\u0629"
+                },
+                "adjustment": {
+                    "en": "Adjustment",
+                    "ar": "\u062a\u0633\u0648\u064a\u0629"
+                },
+                "transfer": {
+                    "en": "Transfer",
+                    "ar": "\u062a\u062d\u0648\u064a\u0644"
+                },
+                "payout": {
+                    "en": "Payout",
+                    "ar": "\u062a\u062d\u0648\u064a\u0644 \u0645\u0646 \u0645\u0632\u0648\u0651\u062f"
+                },
+                "card": {
+                    "en": "Card",
+                    "ar": "\u0628\u0637\u0627\u0642\u0629"
+                },
+                "interest": {
+                    "en": "Interest",
+                    "ar": "\u0641\u0627\u0626\u062f\u0629"
+                },
+                "cash": {
+                    "en": "Cash",
+                    "ar": "\u0646\u0642\u062f"
+                },
+                "usage": {
+                    "en": "By use",
+                    "ar": "\u062d\u0633\u0628 \u0627\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645"
+                },
+                "fixed": {
+                    "en": "Fixed",
+                    "ar": "\u062b\u0627\u0628\u062a"
+                },
+                "credit": {
+                    "en": "Credit",
+                    "ar": "\u0631\u0635\u064a\u062f \u062f\u0627\u0626\u0646"
+                },
+                "own": {
+                    "en": "Own place",
+                    "ar": "\u0645\u0643\u0627\u0646 \u0627\u0644\u0634\u0631\u0643\u0629"
+                },
+                "carrier": {
+                    "en": "With a carrier",
+                    "ar": "\u0644\u062f\u0649 \u0634\u0631\u0643\u0629 \u062a\u0648\u0635\u064a\u0644"
+                },
+                "marketplace": {
+                    "en": "With a marketplace",
+                    "ar": "\u0644\u062f\u0649 \u0633\u0648\u0642 \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a"
+                },
+                "shop": {
+                    "en": "In a shop",
+                    "ar": "\u0641\u064a \u0645\u062a\u062c\u0631"
+                },
+                "on_the_way": {
+                    "en": "On its way",
+                    "ar": "\u0641\u064a \u0627\u0644\u0637\u0631\u064a\u0642"
+                },
+                "other": {
+                    "en": "Another kind",
+                    "ar": "\u0646\u0648\u0639 \u0622\u062e\u0631"
+                },
+                "unknown": {
+                    "en": "Not told",
+                    "ar": "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631"
+                }
+            }
+        },
+        {
+            "id": "campaign",
+            "label": "Campaign",
+            "label_ar": "\u0627\u0644\u062d\u0645\u0644\u0629",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "ad_days",
+                "ad_claims"
+            ],
+            "available": true
+        },
+        {
+            "id": "advertisement",
+            "label": "Advertisement",
+            "label_ar": "\u0627\u0644\u0625\u0639\u0644\u0627\u0646",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "ad_days",
+                "ad_claims"
+            ],
+            "available": true
+        },
+        {
+            "id": "creative",
+            "label": "Creative",
+            "label_ar": "\u0627\u0644\u0645\u0627\u062f\u0629 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u064a\u0629",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "ad_days",
+                "ad_claims"
+            ],
+            "available": true
+        },
+        {
+            "id": "carrier",
+            "label": "Carrier",
+            "label_ar": "\u0634\u0631\u0643\u0629 \u0627\u0644\u062a\u0648\u0635\u064a\u0644",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "parcels",
+                "parcel_cash"
+            ],
+            "available": true
+        },
+        {
+            "id": "stock_place",
+            "label": "Place of the stock",
+            "label_ar": "\u0645\u0643\u0627\u0646 \u0627\u0644\u0645\u062e\u0632\u0648\u0646",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "stock_elsewhere"
+            ],
+            "available": true
+        },
+        {
+            "id": "service",
+            "label": "Service",
+            "label_ar": "\u0627\u0644\u062e\u062f\u0645\u0629",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "cost_lines",
+                "service_checks"
+            ],
+            "available": true
+        },
+        {
+            "id": "project",
+            "label": "Project at the source",
+            "label_ar": "\u0627\u0644\u0645\u0634\u0631\u0648\u0639 \u0644\u062f\u0649 \u0627\u0644\u0645\u0635\u062f\u0631",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "cost_lines",
+                "usage_days",
+                "service_checks",
+                "subscriptions_elsewhere"
+            ],
+            "available": true
+        },
+        {
+            "id": "cost_category",
+            "label": "What the cost is for",
+            "label_ar": "\u0628\u0646\u062f \u0627\u0644\u062a\u0643\u0644\u0641\u0629",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "cost_lines"
+            ],
+            "available": true,
+            "value_labels": {
+                "compute": {
+                    "en": "Computing",
+                    "ar": "\u062d\u0648\u0633\u0628\u0629"
+                },
+                "storage": {
+                    "en": "Storage",
+                    "ar": "\u062a\u062e\u0632\u064a\u0646"
+                },
+                "network": {
+                    "en": "Network",
+                    "ar": "\u0634\u0628\u0643\u0629"
+                },
+                "database": {
+                    "en": "Databases",
+                    "ar": "\u0642\u0648\u0627\u0639\u062f \u0628\u064a\u0627\u0646\u0627\u062a"
+                },
+                "ai": {
+                    "en": "AI",
+                    "ar": "\u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064a"
+                },
+                "tool": {
+                    "en": "Tools",
+                    "ar": "\u0623\u062f\u0648\u0627\u062a"
+                },
+                "support": {
+                    "en": "Support",
+                    "ar": "\u062f\u0639\u0645"
+                },
+                "platform": {
+                    "en": "Platform",
+                    "ar": "\u0645\u0646\u0635\u0629"
+                },
+                "fulfilment": {
+                    "en": "Fulfilment",
+                    "ar": "\u062a\u062c\u0647\u064a\u0632 \u0648\u062a\u0646\u0641\u064a\u0630"
+                },
+                "tax": {
+                    "en": "Tax",
+                    "ar": "\u0636\u0631\u064a\u0628\u0629"
+                },
+                "credit": {
+                    "en": "Credit",
+                    "ar": "\u0631\u0635\u064a\u062f \u062f\u0627\u0626\u0646"
+                },
+                "other": {
+                    "en": "Something else",
+                    "ar": "\u0628\u0646\u062f \u0622\u062e\u0631"
+                }
+            }
+        },
+        {
+            "id": "usage_measure",
+            "label": "What was used",
+            "label_ar": "\u0645\u0627 \u0627\u0633\u062a\u064f\u062e\u062f\u0645",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "usage_days"
+            ],
+            "available": true
+        },
+        {
+            "id": "plan",
+            "label": "Plan at the source",
+            "label_ar": "\u0627\u0644\u0628\u0627\u0642\u0629 \u0644\u062f\u0649 \u0627\u0644\u0645\u0635\u062f\u0631",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "subscriptions_elsewhere"
+            ],
+            "available": true
         }
     ],
     "meta": {
@@ -1093,6 +1799,148 @@
             "result_lines": [
                 "company",
                 "connection"
+            ],
+            "store_orders": [
+                "country",
+                "city",
+                "currency",
+                "business",
+                "source",
+                "store_channel",
+                "payment_method",
+                "told_payment",
+                "told_state"
+            ],
+            "store_lines": [
+                "country",
+                "city",
+                "currency",
+                "business",
+                "source",
+                "store_channel",
+                "listing",
+                "store_category",
+                "payment_method",
+                "told_state"
+            ],
+            "store_returns": [
+                "currency",
+                "business",
+                "source",
+                "told_state",
+                "told_kind"
+            ],
+            "charges": [
+                "currency",
+                "business",
+                "source",
+                "payment_method",
+                "told_state"
+            ],
+            "charge_refunds": [
+                "currency",
+                "business",
+                "source",
+                "told_state"
+            ],
+            "disputes": [
+                "currency",
+                "business",
+                "source",
+                "told_state"
+            ],
+            "payouts": [
+                "currency",
+                "business",
+                "source",
+                "told_state"
+            ],
+            "payout_items": [
+                "currency",
+                "business",
+                "source",
+                "told_kind"
+            ],
+            "movements": [
+                "currency",
+                "business",
+                "source",
+                "told_kind"
+            ],
+            "parcels": [
+                "country",
+                "city",
+                "currency",
+                "business",
+                "source",
+                "told_state",
+                "carrier"
+            ],
+            "parcel_cash": [
+                "country",
+                "city",
+                "currency",
+                "business",
+                "source",
+                "told_state",
+                "carrier"
+            ],
+            "ad_days": [
+                "country",
+                "currency",
+                "business",
+                "source",
+                "campaign",
+                "advertisement",
+                "creative"
+            ],
+            "ad_claims": [
+                "country",
+                "currency",
+                "business",
+                "source",
+                "campaign",
+                "advertisement",
+                "creative"
+            ],
+            "cost_lines": [
+                "currency",
+                "business",
+                "source",
+                "told_kind",
+                "service",
+                "project",
+                "cost_category"
+            ],
+            "usage_days": [
+                "country",
+                "business",
+                "source",
+                "project",
+                "usage_measure"
+            ],
+            "service_checks": [
+                "business",
+                "source",
+                "service",
+                "project"
+            ],
+            "subscriptions_elsewhere": [
+                "currency",
+                "business",
+                "source",
+                "told_state",
+                "project",
+                "plan"
+            ],
+            "stock_elsewhere": [
+                "currency",
+                "expiry_window",
+                "business",
+                "source",
+                "listing",
+                "told_kind",
+                "stock_place"
             ]
         },
         "grains": [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Dashboards\WidgetKind;
 use App\Models\EnterpriseSwitchRow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -39,6 +40,26 @@ final class OffCostsNothingTest extends TestCase
 
         foreach (self::ASKED as $address) {
             self::assertSame([], $this->ofTheCenter($address, ...self::TABLES), $address);
+        }
+    }
+
+    /** Every list an older page offers something out of, for somebody who holds what each asks for. */
+    #[Test]
+    public function turned_off_for_all_or_for_every_company_of_the_reader_no_older_page_has_a_word_of_it(): void
+    {
+        $reader = $this->userWith([P::ENTERPRISE_VIEW, P::DASHBOARD_VIEW, P::LEGAL_VIEW, P::REPORTS_VIEW, P::REPORTS_EXPORT, P::LEGAL_MANAGE_SETTINGS], [$this->books['ours']->id]);
+        $kinds = fn (): array => array_column($this->callAs($reader, 'GET', '/api/v1/dashboards/catalogue')->assertOk()->json('data.widgets'), 'key');
+        self::assertContains(WidgetKind::ENTERPRISE_VIEW, $kinds());
+
+        foreach ([$this->ours, null] as $off) {
+            $this->turnTheEnterprise(false, $off);
+
+            foreach (['/api/v1/dashboards/catalogue', '/api/v1/dashboards', '/api/v1/legal/approvals', '/api/v1/legal/settings', '/api/v1/legal/inbox', '/api/v1/reports', '/api/v1/analytics/metrics', '/api/v1/notifications'] as $address) {
+                $said = json_encode($this->callAs($reader, 'GET', $address)->assertOk()->json(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+                self::assertDoesNotMatchRegularExpression('/enterprise[._]|connectivity|مركز التكاملات/iu', $said, $address);
+            }
+
+            self::assertSame(array_values(array_diff(WidgetKind::all(), [WidgetKind::ENTERPRISE_VIEW])), $kinds());
         }
     }
 
