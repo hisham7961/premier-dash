@@ -1,0 +1,124 @@
+{
+  "cluster": 9,
+  "held": [
+    {
+      "says": "existing human account reuses grants",
+      "tests": {
+        "backend/tests/Feature/Workforce/Talk/PersonalAssistantTest.php": [
+          "nothing_is_allowed_until_the_person_allows_it_and_no_more_than_they_hold"
+        ],
+        "backend/tests/Feature/Workforce/People/PageOfAnEmployeeTest.php": [
+          "a_colleague_is_found_by_the_number_of_their_account_and_what_they_may_approve_says_why_not",
+          "a_colleague_who_lost_the_company_is_told_so_and_their_work_goes_to_another"
+        ]
+      }
+    },
+    {
+      "says": "permitted assignee",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/GivingWorkTest.php": [
+          "nobody_gives_work_to_somebody_who_is_not_at_work_here",
+          "a_person_is_told_of_work_somebody_else_gave_them_and_of_nothing_they_may_not_open"
+        ]
+      }
+    },
+    {
+      "says": "shared artifacts/reviewer handoff",
+      "tests": {
+        "backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php": [
+          "evidence_is_put_beside_the_work_and_moves_nothing",
+          "a_question_goes_back_to_whoever_gave_the_work_and_the_answer_brings_it_back"
+        ],
+        "backend/tests/Feature/Workforce/People/LeavingAnOfficeTest.php": [
+          "work_that_waits_for_the_review_of_a_colleague_goes_to_another_reviewer_before_they_leave"
+        ]
+      }
+    },
+    {
+      "says": "personal assistant narrowed context",
+      "tests": {
+        "backend/tests/Feature/Workforce/Talk/PersonalAssistantTest.php": [
+          "nothing_is_allowed_until_the_person_allows_it_and_no_more_than_they_hold",
+          "it_counts_all_there_is_and_says_where_something_is_not_open_to_it",
+          "nobody_but_its_person_learns_of_its_work_at_any_door",
+          "work_that_stands_on_what_was_taken_back_is_cancelled"
+        ]
+      }
+    },
+    {
+      "says": "real responsibility",
+      "tests": {
+        "backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php": [
+          "whoever_was_given_work_says_that_they_do_it_and_only_once"
+        ],
+        "backend/tests/Feature/Workforce/People/LeavingAnOfficeTest.php": [
+          "whoever_is_past_their_last_day_manages_and_answers_no_longer_and_hands_it_over_in_one_act",
+          "an_assistant_works_for_its_person_alone_and_ends_with_them"
+        ]
+      }
+    },
+    {
+      "says": "approval pending and external action evidence",
+      "tests": {
+        "backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php": [
+          "what_an_employee_asks_a_person_to_agree_to_waits_with_its_words_and_is_told_to_it_when_it_goes_on",
+          "a_yes_to_a_question_is_no_yes_to_an_act_the_office_wants_a_yes_for"
+        ],
+        "backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php": [
+          "what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it",
+          "an_employee_never_says_that_something_was_done_outside_and_its_result_waits_for_a_person_who_shows_it"
+        ],
+        "backend/tests/Feature/Workforce/Orders/EveryWayInTest.php": [
+          "a_result_is_kept_as_a_result_and_a_person_says_what_happened_outside"
+        ]
+      },
+      "not_shown": "That a paper laid beside such an act is genuine is judged by the person who reads it."
+    },
+    {
+      "says": "meeting room actual linked task/contribution",
+      "tests": {
+        "backend/tests/Feature/Workforce/Talk/MeetingsTest.php": [
+          "an_action_becomes_one_piece_of_work_however_often_it_is_pressed",
+          "several_employees_each_get_their_part_when_one_is_called",
+          "a_decision_counts_when_somebody_who_may_review_said_so_and_those_of_other_centers_are_decided_there"
+        ]
+      }
+    },
+    {
+      "says": "human attendance unknown if not verified",
+      "tests": {
+        "backend/tests/Feature/Workforce/Talk/MeetingsTest.php": [
+          "attendance_is_what_somebody_did_and_never_who_was_invited"
+        ]
+      }
+    },
+    {
+      "says": "authorized voice/text behavior and transcript privacy",
+      "tests": {
+        "backend/tests/Feature/Ai/VoiceTest.php": [
+          "the_audio_is_never_written_anywhere_and_the_only_trace_is_a_budget_row",
+          "the_endpoint_returns_words_and_creates_no_conversation",
+          "a_reader_without_ai_use_cannot_transcribe"
+        ],
+        "backend/tests/Feature/Workforce/Talk/SkillsOfTalkTest.php": [
+          "where_there_is_no_voice_the_office_says_so_in_words"
+        ],
+        "backend/tests/Feature/Workforce/Talk/MeetingsTest.php": [
+          "what_was_said_is_kept_of_those_who_agreed_and_of_nobody_else"
+        ]
+      },
+      "not_shown": "No voice was recorded and no real recogniser heard one."
+    },
+    {
+      "says": "existing supervisor scope",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/WorkOverTheWireTest.php": [
+          "to_lead_an_employee_and_answer_for_it_opens_nothing_the_account_of_that_person_does_not"
+        ],
+        "backend/tests/Feature/Workforce/People/OrganisationOfAnOfficeTest.php": [
+          "the_line_to_a_manager_and_to_a_reviewer_are_two_and_whoever_has_no_manager_follows_the_department"
+        ]
+      }
+    }
+  ]
+}

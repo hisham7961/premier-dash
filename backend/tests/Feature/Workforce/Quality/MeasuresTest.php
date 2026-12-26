@@ -98,6 +98,20 @@ final class MeasuresTest extends TestCase
     }
 
     #[Test]
+    public function what_a_model_says_of_its_own_accuracy_counts_for_nothing(): void
+    {
+        $counted = fn (): array => [($one = $this->counted('accuracy', '08'))->state, $one->numerator, $one->denominator];
+        $work = $this->made($this->analyst, 'sure of itself', '2027-08-02');
+        $this->deliverable($work, '2027-08-02', content: json_encode(['asked' => [], 'answer' => [['en' => 'I am 99% accurate.', 'ar' => 'دقتي 99%.']], 'confidence' => 0.99, 'accuracy' => '0.99', 'figures' => []], JSON_THROW_ON_ERROR));
+        $this->checked($work, 'has_its_sources', 'passed', [], '2027-08-02');
+        self::assertSame(['unavailable', null, null], $counted());
+
+        // The books are asked, and only one figure of its four is the one they hold.
+        $this->checked($work, 'agrees_with_the_engine', 'failed', ['compared' => 4, 'agreed' => 1, 'moved_on' => 0, 'not_asked' => 0], '2027-08-02');
+        self::assertSame([1, 4], array_slice($counted(), 1));
+    }
+
+    #[Test]
     public function a_month_that_is_over_is_kept_once_and_stays_what_it_was(): void
     {
         $this->artisan('premier:workforce-quality')->assertSuccessful();
