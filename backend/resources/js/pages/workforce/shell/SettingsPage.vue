@@ -73,7 +73,7 @@ const openGroup = () => dialog.ask({
     send: ({ name, name_ar: nameAr, companies: chosen }) => workforce.openOffice({ name_en: name, name_ar: nameAr, legal_entities: chosen }),
 });
 
-const columns = computed(() => [...['office', 'kind', 'companies', 'state'].map((key) => ({ key, label: word(key), nothing: (row) => key === 'companies' && row.kind !== 'group' })), ...(rows.value.some(({ may }) => may.some((act) => act !== 'enter')) ? [{ key: 'act', label: word('act') }] : [])]);
+const columns = computed(() => [...['office', 'kind', 'companies', 'state'].map((key) => ({ key, label: word(key), nowrap: ['kind', 'state'].includes(key), nothing: (row) => key === 'companies' && row.kind !== 'group' })), ...(rows.value.some(({ may }) => may.some((act) => act !== 'enter')) ? [{ key: 'act', label: word('act'), nowrap: true }] : [])]);
 const rows = computed(() => (answer.value?.offices ?? []).map((one) => ({ ...one, key: keyOf(one), called: nameOf(one), may: one.may ?? [] })));
 
 const LINKS = { users: '/admin/users', companies: '/admin/companies', ai: '/admin/ai' };

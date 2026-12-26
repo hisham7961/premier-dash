@@ -76,7 +76,7 @@ export default {
     events: {
         advised: 'From an advice: {advice}',
         none: 'Nothing has happened here yet.', other: 'Something was recorded', step: 'step {n} of {of}',
-        order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'Work began', run_step: 'A step was done', run_ended: 'Work ended',
+        order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'A run began', run_step: 'A step was done', run_ended: 'The run ended',
         deliverable_made: 'A result was made', check_failed: 'A check was not passed', review_asked: 'A review was asked for', review_given: 'A review was given',
         approval_asked: 'An approval was asked for', approval_given: 'An approval was given', meeting_opened: 'A meeting began', meeting_joined: 'Somebody joined the meeting', meeting_ended: 'The meeting ended',
         message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', deployment_placed: 'The place of the employee changed', deployment_renamed: 'The name or title of the employee changed',

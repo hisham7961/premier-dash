@@ -293,6 +293,15 @@ final class StudioAddressesTest extends TestCase
     }
 
     #[Test]
+    public function what_is_taught_is_called_by_the_role_it_is_taught_for(): void
+    {
+        $of = static fn (?string $role): array => Terms::whole(['training' => ['curriculum' => $role, 'required' => []]]);
+        $change = app(Comparison::class)->of($of(null), $of('brand_analyst'), $this->oursOffice, $this->owner)['changes'][0];
+
+        $this->assertSame([null, 'Brand Analyst', 'محلل العلامة'], [$change['parts'][0]['from'], $change['parts'][0]['to']['name'], $change['parts'][0]['to']['name_ar']]);
+    }
+
+    #[Test]
     public function instructions_are_read_by_who_writes_or_decides_and_two_writers_do_not_overwrite_each_other(): void
     {
         $one = $this->made(['role' => 'financial_analyst', 'name_en' => 'Dana', 'terms' => ['instructions' => 'Begin with the largest movement.']]);

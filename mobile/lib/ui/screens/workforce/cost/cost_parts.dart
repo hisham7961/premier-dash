@@ -176,7 +176,7 @@ class LimitLines extends StatelessWidget {
   final bool isNamed;
 
   static bool _isMoney(Json one) => (one['unit'] ?? 'money') == 'money';
-  static int _digits(Json one) => digitsFor([one['limit'], one['taken'], one['left']]);
+  static int _digits(Json one) => digitsOfLimit(one['limit'], [one['taken'], one['left']]);
 
   String _label(Strings strings, Json one) => together(strings, [
     if (!isNamed) isolated(inLanguage(strings, one['name'], one['name_ar']) ?? ''),
@@ -259,7 +259,8 @@ class LimitLines extends StatelessWidget {
 class WaitingOrder extends StatelessWidget {
   const WaitingOrder(this.order, {super.key, required this.tap, this.isStaged = false});
 
-  /// `{order, title, employee, employee_ar, stage, said, priority, since, due_at}`.
+  /// `{order, title, employee, employee_ar, person, stage, said, priority, since, due_on, is_overdue}`. One that no
+  /// AI employee has is in the hands of a `person`, or of nobody.
   final Json order;
   final VoidCallback? Function(String link) tap;
 
@@ -270,7 +271,12 @@ class WaitingOrder extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key) => costSay(strings, 'waits.$key');
-    final who = inLanguage(strings, order['employee'], order['employee_ar']);
+    final who = inLanguage(strings, order['employee'], order['employee_ar']) ?? order['person'];
+    final due = order['due_on'] == null
+        ? '${t('due')}: ${t('noDue')}'
+        : strings('workforce.parts.order.${order['is_overdue'] == true ? 'late' : 'due'}', {
+            'day': dayOf(context, order['due_on']),
+          });
     final said = inLanguage(
       strings,
       mapText(order['said'], 'text'),
@@ -291,12 +297,12 @@ class WaitingOrder extends StatelessWidget {
           ),
       ],
       lines: [
-        who == null ? t('nobody') : isolated(who),
+        who == null ? t('nobody') : isolated('$who'),
         said,
         together(strings, [
           if (!isStaged)
             '${t('since')}: ${order['since'] == null ? t('noTime') : momentOf(context, order['since'])}',
-          '${t('due')}: ${order['due_at'] == null ? t('noDue') : dayOf(context, order['due_at'])}',
+          due,
         ]),
       ],
     );

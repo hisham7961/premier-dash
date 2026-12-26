@@ -72,7 +72,7 @@ final class FigureStates
 
         $notes = array_filter($notes);
 
-        return new self($told, array_values($notes), array_keys($notes), $arabic);
+        return new self($told, self::eachReasonOnce(array_values($notes), $arabic), array_keys($notes), $arabic);
     }
 
     /**
@@ -101,12 +101,14 @@ final class FigureStates
                 self::note($id, $total?->current, $sides['current'], $arabic, 'for this period', 'عن هذه الفترة'),
                 self::note($id, $total?->comparison, $sides['comparison'], $arabic, 'for the period it is compared with', 'عن فترة المقارنة'),
             ]);
-            $notes = [...$notes, ...$said];
+            $notes = [...$notes, ...array_values($said)];
 
             if ($said !== []) {
                 $doubted[] = $id;
             }
         }
+
+        $notes = self::eachReasonOnce($notes, $arabic);
 
         if (in_array(true, $told, true)) {
             $notes[] = $arabic
@@ -114,7 +116,7 @@ final class FigureStates
                 : 'A change worked out from an estimate is an estimate too.';
         }
 
-        return new self($told, array_values($notes), $doubted, $arabic);
+        return new self($told, $notes, $doubted, $arabic);
     }
 
     /**
@@ -223,23 +225,45 @@ final class FigureStates
     }
 
     /**
-     * What is said above the rows about one figure, or nothing where all of it was measured.
+     * A reason that several figures share is told in full with the first of them. A reader who meets the same
+     * three sentences under every figure stops reading at the second.
+     *
+     * @param  list<array{0: string, 1: string}>  $notes
+     * @return list<string>
      */
-    private static function note(string $id, ?Metric $total, ?Metric $marked, bool $arabic, string $when, string $whenAr): ?string
+    private static function eachReasonOnce(array $notes, bool $arabic): array
+    {
+        $told = [];
+
+        return array_map(static function (array $note) use (&$told, $arabic): string {
+            [$says, $why] = $note;
+            $isTold = $why !== '' && in_array($why, $told, true);
+            $told[] = $why;
+
+            return trim($says.' '.($isTold ? ($arabic ? 'والسبب هو نفسه.' : 'The reason is the same.') : $why));
+        }, $notes);
+    }
+
+    /**
+     * What is said above the rows about one figure and why, or nothing where all of it was measured.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    private static function note(string $id, ?Metric $total, ?Metric $marked, bool $arabic, string $when, string $whenAr): ?array
     {
         $definition = MetricRegistry::get($id);
         $name = $arabic ? $definition->labelAr : $definition->label;
         $locale = $arabic ? 'ar' : 'en';
 
         if ($total?->isEstimated() === true) {
-            return trim(($arabic ? "{$name}: تقدير {$whenAr}، لا رقم مقاس." : "{$name} is an estimate {$when} and not a measured figure.").' '.$total->basisIn($locale));
+            return [$arabic ? "{$name}: تقدير {$whenAr}، لا رقم مقاس." : "{$name} is an estimate {$when} and not a measured figure.", (string) $total->basisIn($locale)];
         }
 
         $withheld = $total !== null && ! $total->isAvailable() && ($marked !== null || CommercialBasis::countedBehind($total) !== []);
 
         return match (true) {
-            $withheld => trim(($arabic ? "{$name}: لا رقم للمجموع {$whenAr}." : "{$name} has no total {$when}.").' '.$total->explained()[$locale]),
-            $marked !== null => trim(($arabic ? "{$name}: في الصفوف تقديرات {$whenAr}." : "{$name} holds estimates {$when}.").' '.$marked->basisIn($locale)),
+            $withheld => [$arabic ? "{$name}: لا رقم للمجموع {$whenAr}." : "{$name} has no total {$when}.", (string) $total->explained()[$locale]],
+            $marked !== null => [$arabic ? "{$name}: في الصفوف تقديرات {$whenAr}." : "{$name} holds estimates {$when}.", (string) $marked->basisIn($locale)],
             default => null,
         };
     }

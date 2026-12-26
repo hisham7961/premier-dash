@@ -65,7 +65,7 @@ const ways = computed(() => [['memory', paper.value.knowledge_id, '/workforce/me
       <UiButton v-for="one in acts" :key="one" :variant="one === 'end' ? 'danger-quiet' : 'primary'" @click="act(one, paper, { today: paper.today })">{{ word(`act.${one}`) }}</UiButton>
       <UiButton v-if="paper.may.replace" :loading="dialog.opening.value === 'add'" @click="add(paper)">{{ word('act.replace') }}</UiButton>
     </template>
-    <RecordState page :resource="read" :title="word('gone')" :body="word('goneBody')">
+    <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="paper" class="one">
         <div class="one__main">
           <div class="one__state"><StateMark :told="markOf('state', paper.standing)" /><p v-if="['draft', 'read'].includes(paper.state.key)">{{ word(`way.${paper.state.key}`) }}<template v-if="paper.waits_for_another"> {{ t('workforce.academy.anotherApproves') }}</template></p></div>

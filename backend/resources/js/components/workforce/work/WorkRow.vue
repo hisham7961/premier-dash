@@ -9,6 +9,8 @@ const props = defineProps({
     /** A row of `GET tasks` or of its board. */
     row: { type: Object, required: true },
     compact: { type: Boolean, default: false },
+    /** Without who has it, where that is said above. */
+    own: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -16,5 +18,5 @@ const order = computed(() => rowOf(props.row, (key) => t(`workforce.work.${key}`
 </script>
 
 <template>
-  <OrderRow :order="order" :compact="compact"><slot :order="order" /></OrderRow>
+  <OrderRow :order="order" :compact="compact" :own="own"><slot :order="order" /></OrderRow>
 </template>

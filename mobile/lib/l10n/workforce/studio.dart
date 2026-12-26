@@ -895,7 +895,7 @@ const Map<String, String> studioAr = {
   'workforce.studio.preview.limits.attempts': 'المحاولات',
   'workforce.studio.preview.limits.seconds': 'ثواني المحاولة',
   'workforce.studio.preview.limits.pages': 'صفحات عامة للعمل الواحد',
-  'workforce.studio.preview.limits.tokens': 'رموز النموذج للعمل الواحد',
+  'workforce.studio.preview.limits.tokens': 'وحدات النماذج للعمل الواحد',
   'workforce.studio.compare.of': 'ما الذي يتغير لدى {name}',
   'workforce.studio.compare.back': 'العودة إلى خطواته',
   'workforce.studio.compare.sides': 'الإصدارات',

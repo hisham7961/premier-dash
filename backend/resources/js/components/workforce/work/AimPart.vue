@@ -3,7 +3,8 @@
 import { computed } from 'vue';
 import FactList from '../../legal/FactList.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { clockOf } from '../../../lib/workforce/ops.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -31,7 +32,7 @@ const facts = computed(() => {
     return [
         { key: 'purpose', label: word('purpose'), value: it.purpose }, { key: 'question', label: word('question'), value: it.input?.question }, { key: 'instructions', label: word('instructions'), value: it.input?.instructions },
         { key: 'detail', label: word('detail'), value: it.detail }, { key: 'result', label: word('result'), value: it.expects?.result }, { key: 'period', label: word('period'), value: spanOf(it.input?.period), sentence: true },
-        { key: 'due', label: word('due'), value: it.due ? word('dueZone', { day: day(it.due), zone: asWritten(it.due_zone) }) : null, sentence: true },
+        { key: 'due', label: word('due'), value: it.due ? word('dueZone', { day: day(it.due), clock: clockOf(it.due_zone, locale.value) }) : null, sentence: true },
         person('asked_by'), ...(it.on_behalf_of?.id !== it.asked_by?.id ? [person('on_behalf_of')] : []), person('responsible'), person('reviewer'),
         { key: 'department', label: word('department'), value: inLocale(it.department, 'name', locale.value) },
         { key: 'kind', label: word('kind'), value: t(`workforce.work.kind.${it.kind}`, {}, '') || null, sentence: true },

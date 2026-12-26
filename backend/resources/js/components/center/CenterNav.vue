@@ -193,6 +193,11 @@ watch([siblings, () => route.path], ([bar]) => {
     font-weight: 600;
 }
 
+/* On a phone what is left of the line holds half a name, and the button beside it lists every page. */
+@media (max-width: 639px) {
+    .cnav__siblings { display: none; }
+}
+
 @media (min-width: 900px) {
     .cnav__bar { padding: 20px 32px 0; }
 }

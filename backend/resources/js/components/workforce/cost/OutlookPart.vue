@@ -12,23 +12,25 @@ import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ outlook: { type: Object, required: true } });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const say = (key, words) => t(`workforce.cost.outlook.${key}`, words);
 const count = (value) => formatNumber(value, { locale: locale.value });
 const digits = computed(() => digitsFor(props.outlook.amount, props.outlook.low, props.outlook.high));
 const money = (amount) => written(amount, 'USD', locale.value, digits.value);
 const isKnown = computed(() => props.outlook.state === 'estimated');
 
+const over = ({ days, calls }) => ({ days: tn('workforce.cost.outlook.nDays', days), calls: tn('workforce.cost.outlook.nCalls', calls) });
+
 const lines = computed(() => {
     const { basis, low, high, assumes = [], needs } = props.outlook;
 
     return (isKnown.value ? [
         low !== null && high !== null ? say('range', { low: money(low), high: money(high) }) : null,
-        say('basis', { calls: count(basis.calls), days: count(basis.days), from: formatDate(basis.from, locale.value), to: formatDate(basis.to, locale.value) }),
+        say('basis', { ...over(basis), from: formatDate(basis.from, locale.value), to: formatDate(basis.to, locale.value) }),
         ...assumes.map((key) => say(`assumes.${key}`)),
     ] : [
-        needs && say('needs', { days: count(needs.days), calls: count(needs.calls) }),
-        basis && say('had', { days: count(basis.days), calls: count(basis.calls) }),
+        needs && say('needs', over(needs)),
+        basis && say('had', over(basis)),
     ]).filter(Boolean);
 });
 const facts = computed(() => (isKnown.value ? [

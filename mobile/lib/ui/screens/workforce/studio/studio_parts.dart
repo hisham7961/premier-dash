@@ -329,9 +329,11 @@ class WhoRow extends StatelessWidget {
 
     return onTap == null
         ? line
-        : Semantics(
-            button: true,
-            child: InkWell(onTap: onTap, child: line),
+        : MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(onTap: onTap, child: line),
+            ),
           );
   }
 }

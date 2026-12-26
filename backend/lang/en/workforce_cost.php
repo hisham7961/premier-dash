@@ -43,7 +43,7 @@ return [
     'one_source' => ':work, only :source',
 
     'units' => [
-        'tokens' => 'Words of models (tokens)',
+        'tokens' => 'Tokens',
         'calls' => 'Calls to models and paid sources',
         'pages' => 'Pages read outside',
         'seconds' => 'Seconds',

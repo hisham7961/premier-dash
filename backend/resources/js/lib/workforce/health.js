@@ -29,7 +29,7 @@ export function troubleIn(now, { t, tn }, locale) {
 }
 
 /** So long, in the words of a person: seconds up to two minutes, minutes after that. */
-export const soLong = (seconds, tn) => (seconds < 120 ? tn('workforce.ops.health.seconds', seconds) : tn('workforce.ops.health.minutes', Math.round(seconds / 60)));
+export const soLong = (seconds, tn) => (seconds === 0 ? tn('workforce.ops.health.underASecond', 0) : seconds < 120 ? tn('workforce.ops.health.seconds', seconds) : tn('workforce.ops.health.minutes', Math.round(seconds / 60)));
 
 /** What a use of a skill takes. */
 export const tookSo = (ms, t, tn, locale) => (ms === null ? null : ms < 1000 ? t('workforce.ops.health.ms', { n: formatNumber(ms, { locale }) }) : soLong(Math.round(ms / 1000), tn));

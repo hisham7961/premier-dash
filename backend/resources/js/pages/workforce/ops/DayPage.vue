@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DayPart from '../../../components/workforce/ops/DayPart.vue';
+import DueDay from '../../../components/workforce/shared/DueDay.vue';
 import NextTimes from '../../../components/workforce/ops/NextTimes.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -14,7 +15,7 @@ import UiInput from '../../../components/UiInput.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { dayFrom, listOf, todayIn } from '../../../lib/workforce/ops.js';
-import { formatBucket, formatDate } from '../../../lib/format.js';
+import { formatBucket } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { saidIn } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -67,7 +68,7 @@ const noTomorrow = computed(() => day.value.tomorrow === null || day.value.tomor
           <template #default="{ row }"><StateMark of="order" state="failed" :why="saidIn(row.why, locale)" /><span v-if="row.since" class="note"><bdi>{{ saidIn(row.since, locale) }}</bdi> <StateMark of="order" :state="row.since.stage" /></span></template>
         </DayPart>
         <DayPart :title="word('open')" :subtitle="day.is_over ? word('openNote') : null" :rows="day.open" :count="day.counts.open" :empty="word('noOpen')" :all="listOf('work.open')">
-          <template #default="{ row }"><span v-if="row.due_on" class="note">{{ isolateFigures(t('workforce.parts.order.due', { day: formatDate(row.due_on, locale) })) }}</span> <StateMark of="order" :state="row.stage" /></template>
+          <template #default="{ row }"><span class="note"><DueDay :on="row.due_on" :late="row.is_overdue" /></span> <StateMark of="order" :state="row.stage" /></template>
         </DayPart>
         <WorkforceRegion :title="word(isToday ? 'tomorrow' : 'next')" :is-empty="() => noTomorrow" :empty="saidIn(day.why_no_tomorrow, locale) ?? word('noTomorrow')">
           <div class="tomorrow">
@@ -84,6 +85,10 @@ const noTomorrow = computed(() => day.value.tomorrow === null || day.value.tomor
 .parts, .tomorrow { display: grid; gap: 26px; }
 .parts > *, .tomorrow > * { min-width: 0; }
 .which { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+@media (max-width: 520px) {
+    .which { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .which > :nth-child(2) { grid-column: 1 / -1; order: -1; }
+}
 .lead h2, .lead p { margin: 0; }
 .lead h2 { font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--text); }
 .lead small { font-weight: 400; font-size: 13.5px; color: var(--text-muted); }

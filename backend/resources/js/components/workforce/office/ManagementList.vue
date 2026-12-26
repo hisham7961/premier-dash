@@ -3,7 +3,7 @@
  * The management view: whoever is in the picture as a list that can be searched, sorted by what presses most,
  * and read without the picture. It holds the same figures, sentences and counts, and opens the same panel.
  */
-import { computed, ref } from 'vue';
+import { computed, provide, ref } from 'vue';
 import DataTable from '../../DataTable.vue';
 import MarkSign from '../../office/MarkSign.vue';
 import OpenableName from '../../OpenableName.vue';
@@ -27,6 +27,7 @@ defineEmits(['pick']);
 const { t, tn, locale } = useI18n();
 const word = (key) => t(`workforce.office.list.${key}`);
 const term = ref('');
+provide('table.named', computed(() => ({ 'aria-label': t('workforce.office.list.name') })));
 const FIRST = ['failed', 'waiting', 'still', 'unknown', 'reviewing', 'meeting', 'working', 'queued', 'done', 'available', 'away'];
 const urgency = ({ state }) => FIRST.indexOf(STANDINGS.find(({ states }) => states.includes(state))?.key);
 const plain = (text) => String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u0652]/g, '').replace(/[أإآ]/g, 'ا').toLowerCase();

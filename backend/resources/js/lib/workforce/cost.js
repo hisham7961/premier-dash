@@ -23,6 +23,9 @@ export function digitsFor(...amounts) {
     return least >= 0.01 ? 2 : least >= 0.0001 ? 4 : 6;
 }
 
+/** The same beside a limit, which is told as it was set: 0.055 is no 0.06. */
+export const digitsOfLimit = (limit, ...others) => Math.min(6, Math.max(digitsFor(limit, ...others), limit === null ? 0 : decimalsOf(withoutNoughts(limit))));
+
 /** An amount as `FigureValue` takes it. */
 export const inDollars = (value, decimals) => ({ state: 'ok', value, currency: 'USD', decimals });
 
