@@ -13,6 +13,7 @@ use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Support\HeldRow;
 use App\Domain\Support\Reading\Folded;
+use App\Domain\Support\Redactor;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Deliverables;
@@ -115,6 +116,7 @@ final readonly class OrderBoard
     public function give(OrderDraft $draft, ActingFor $by): Given
     {
         // Asked in the name and the scope of whoever gives, before anything is held.
+        $draft = $draft->withoutSecrets();
         $verdict = $this->rules->mayGive($draft, $by);
 
         if (! $verdict->allowed && ! $verdict->needsAnApproval()) {
@@ -387,6 +389,8 @@ final readonly class OrderBoard
      */
     public function redirect(WorkforceOrder $order, ActingFor $by, array $changes, string $why, ?int $seen = null, bool $evenTheSame = false): array
     {
+        $changes = Redactor::array(array_intersect_key($changes, array_flip(['purpose', 'input', 'expects', 'title']))) + $changes;
+
         return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by, $changes, $why, $evenTheSame): array {
             $aim = array_intersect_key($changes, array_flip(['purpose', 'input', 'expects', 'sources'])) + $order->only(['purpose', 'input', 'expects', 'sources']);
             [$days, $wrongDays] = array_key_exists('due_on', $changes) ? $this->rules->days($changes['due_on'], null, $office) : [[], []];
@@ -1171,7 +1175,7 @@ final readonly class OrderBoard
     private function put(WorkforceOrder $order, WorkforceOffice $office, Stage $to, Actor $actor, ?string $reason = null, array $facts = [], ?User $person = null, ?Task $task = null): array
     {
         $from = $order->stage;
-        $note = trim((string) ($facts['note'] ?? ''));
+        $note = Redactor::string(trim((string) ($facts['note'] ?? '')));
         $said = $order->stage_note;
         $task ??= $this->taskOf($order);
         $brought = isset($facts[(string) $order->awaits]);
@@ -1427,7 +1431,7 @@ final readonly class OrderBoard
     private function keepAim(WorkforceOrder $order, Actor $actor, ?string $why): void
     {
         WorkforceOrderAim::query()->create([
-            'office_id' => $order->office_id, 'order_id' => $order->id, 'number' => $order->plan_version, 'due_on' => $order->due_on, 'why' => $why, ...self::by($actor),
+            'office_id' => $order->office_id, 'order_id' => $order->id, 'number' => $order->plan_version, 'due_on' => $order->due_on, 'why' => $why === null ? null : Redactor::string($why), ...self::by($actor),
             ...$order->only(['purpose', 'input', 'expects', 'sources', 'limits', 'input_digest']),
         ]);
     }
@@ -1436,7 +1440,7 @@ final readonly class OrderBoard
     private function keepNote(WorkforceOrder $order, string $kind, string $said, Actor $actor, ?string $open = null, array $shown = []): WorkforceOrderNote
     {
         return WorkforceOrderNote::query()->create([
-            'office_id' => $order->office_id, 'order_id' => $order->id, 'kind' => $kind, 'said' => mb_substr(trim($said), 0, 4000), 'open' => trim((string) $open) === '' ? null : mb_substr(trim((string) $open), 0, 4000), ...self::by($actor), ...$shown,
+            'office_id' => $order->office_id, 'order_id' => $order->id, 'kind' => $kind, 'said' => mb_substr(Redactor::string(trim($said)), 0, 4000), 'open' => trim((string) $open) === '' ? null : mb_substr(Redactor::string(trim((string) $open)), 0, 4000), ...self::by($actor), ...$shown,
         ]);
     }
 
