@@ -53,6 +53,14 @@ final class NoHardcodedCountryRuleTest extends TestCase
      * @var array<string, array{0: list<string>, 1: string}>
      */
     private const NAMES_A_PLACE = [
+        'app/Domain/Connect/Files/Kinds/Kinds.php' => [
+            [self::NAMED],
+            'The example in the column for a country, in the table somebody fills in. Nothing asks for it.',
+        ],
+        'app/Domain/Connect/Files/Shapes/KnownCodes.php' => [
+            [self::NAMED],
+            'Leaves out what the list of the language data holds beside countries, the Union among them, so that a file is asked what it means.',
+        ],
         'app/Domain/Research/Search/KnownLists.php' => [
             [self::NAMED],
             'Whose public search it is. It is offered on a page and is on for nobody until somebody adds it.',
@@ -134,6 +142,7 @@ final class NoHardcodedCountryRuleTest extends TestCase
         'app/Console/Commands/OdooTestConnection.php' => ['NO', 'the word no'],
         'app/Domain/Ai/Attachments/Readers/PdfReader.php' => ['BT', 'what opens a piece of text inside a PDF'],
         'app/Domain/Support/Pdf/StampedPdf.php' => ['AF', 'the entry of a PDF for the files that go with it'],
+        'app/Domain/Intelligence/Told/ToldDimensions.php' => ['AI', 'artificial intelligence, as a kind of cost'],
         'app/Domain/Legal/Products/ProductSafety.php' => ['AE', 'the first letters of the number of an adverse event'],
         'app/Domain/Sync/Mappers/SalesOrderMapper.php' => ['SO-', 'the first letters of the number of a sales order'],
     ];
