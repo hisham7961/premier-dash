@@ -8,6 +8,7 @@ import { computed, watch } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
+import UiButton from '../../UiButton.vue';
 import ViewBlock from '../ViewBlock.vue';
 import { addressOfView } from '../../../lib/enterprise/filters.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -40,6 +41,10 @@ watch(() => JSON.stringify([props.widget.view, props.widget.companies, props.wid
 const answer = computed(() => read.data.value);
 const told = computed(() => answer.value?.told ?? null);
 const block = computed(() => told.value?.blocks.find(({ key }) => key === props.widget.block) ?? null);
+/** A part that is closed or failed is still a part of the page. It is only gone where neither says its name. */
+const isAmong = (sentences) => sentences.some((one) => one.block === props.widget.block);
+const isClosed = computed(() => isAmong(told.value.withheld));
+const hasFailed = computed(() => isAmong(told.value.gaps));
 const names = (some) => formatList(some.map((one) => asWritten(inLocale(one, 'name', locale.value))), locale.value);
 </script>
 
@@ -51,9 +56,11 @@ const names = (some) => formatList(some.map((one) => asWritten(inLocale(one, 'na
       <template v-else>
         <p class="part__of">
           <OpenableLink :to="addressOfView(told.view, answer.shown.map(({ id }) => id))">{{ sentenceOf(told.view.title, locale) }}</OpenableLink>
-          <StatusChip v-if="told.state !== 'ready'" :tone="told.state === 'empty' ? 'neutral' : 'warning'" :label="t(`enterprise.ground.state.${told.state}`)" />
+          <StatusChip v-if="told.state !== 'ready'" :tone="['empty', 'withheld'].includes(told.state) ? 'neutral' : 'warning'" :label="t(`enterprise.ground.state.${told.state}`)" />
         </p>
         <ViewBlock v-if="block" :block="block" :companies="told.asked.companies" quiet />
+        <p v-else-if="isClosed" class="part__quiet">{{ word('closed') }}</p>
+        <p v-else-if="hasFailed" class="part__quiet">{{ word('failed') }} <UiButton size="sm" variant="secondary" @click="read.load()">{{ t('app.retry') }}</UiButton></p>
         <p v-else class="part__quiet">{{ word(told.blocks.length === 0 ? 'nothing' : 'gone') }}</p>
       </template>
       <p v-if="answer.half.length > 0" class="part__quiet">{{ word('half', { companies: names(answer.half) }) }}</p>

@@ -27,10 +27,10 @@ final class Building
     /** @var list<Block> */
     private array $blocks = [];
 
-    /** @var list<Said> */
+    /** @var array<string, Said> by the key of the block */
     private array $withheld = [];
 
-    /** @var list<Said> */
+    /** @var array<string, Said> by the key of the block */
     private array $failed = [];
 
     /** @var list<string> */
@@ -44,13 +44,25 @@ final class Building
     }
 
     /**
+     * A block that has the key its title ends with: `enterprise_x.profit` is the title of the block `profit`.
+     *
      * @param  Said  $title  as it is named where it cannot be shown
      * @param  Closure(): (Block|list<Block>|null)  $make  null where there is nothing to show
      */
     public function add(Said $title, Closure $make, string ...$needs): self
     {
+        return $this->block(substr((string) strrchr($title->key, '.'), 1), $title, $make, ...$needs);
+    }
+
+    /**
+     * The same for a block whose title ends otherwise. Its key is what a dashboard knows it by, also where it is closed or failed.
+     *
+     * @param  Closure(): (Block|list<Block>|null)  $make
+     */
+    public function block(string $key, Said $title, Closure $make, string ...$needs): self
+    {
         if (! array_all($needs, $this->ask->has(...))) {
-            $this->withheld[] = $title;
+            $this->withheld[$key] = $title;
 
             return $this;
         }
@@ -64,7 +76,7 @@ final class Building
         } catch (Throwable $failed) {
             // The kind of failure and where, and no more: what it says may hold a figure of the company.
             Log::error('A block of a view failed.', ['block' => $title->key, 'failure' => $failed::class, 'at' => basename($failed->getFile()).':'.$failed->getLine()]);
-            $this->failed[] = Said::of('enterprise_ground.block_failed', ['block' => $title]);
+            $this->failed[$key] = Said::of('enterprise_ground.block_failed', ['block' => $title]);
 
             return $this;
         }
@@ -80,7 +92,7 @@ final class Building
 
     /**
      * @param  list<Covered>  $coverage
-     * @param  list<Said>  $gaps
+     * @param  array<int|string, Said>  $gaps
      */
     public function answer(array $coverage = [], array $gaps = [], ?Said $method = null, ?CarbonImmutable $asOf = null, ?string $state = null): Answer
     {

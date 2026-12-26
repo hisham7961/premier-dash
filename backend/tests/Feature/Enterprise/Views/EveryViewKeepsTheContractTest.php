@@ -97,6 +97,29 @@ final class EveryViewKeepsTheContractTest extends TestCase
     }
 
     #[Test]
+    public function a_part_that_is_closed_is_named_by_the_key_it_has_where_it_is_open(): void
+    {
+        $this->everything($this->ours);
+        $views = app(Views::class);
+
+        foreach ($views->all() as $key => $view) {
+            $open = $views->of($views->ask($key, $this->everybody, [$this->ours->id], []), $key);
+
+            foreach (array_diff($open->opened, Views::permissionsOf($view->definition())) as $right) {
+                $person = $this->everybody->fresh(['companies', 'permissionOverrides']);
+                $person->permissionOverrides()->syncWithoutDetaching([Permission::query()->where('key', $right)->value('id') => ['granted' => false]]);
+                $closed = array_column($this->ask($key, ['companies' => $this->ours->id], $person->fresh(['companies', 'permissionOverrides']))->assertOk()->json('data.withheld'), 'block');
+                $person->permissionOverrides()->updateExistingPivot(Permission::query()->where('key', $right)->value('id'), ['granted' => true]);
+
+                $this->assertNotSame([], $closed, "{$key} without {$right}");
+                $this->assertSame([], array_diff($closed, array_map(static fn (Block $one): string => $one->key, $open->blocks)), "{$key}: a closed part is known by another key than the open one.");
+            }
+        }
+
+        $this->addToAssertionCount(1);
+    }
+
+    #[Test]
     public function with_one_source_or_none_it_says_what_is_missing_and_throws_nothing(): void
     {
         $this->giveSource($this->accountOf($this->ours), $this->ours);

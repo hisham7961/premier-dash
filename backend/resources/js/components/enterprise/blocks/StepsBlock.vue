@@ -1,6 +1,7 @@
 <script setup>
 /* From one amount to another, each step with its sign. Where one is not known the picture has a gap and the end is told as not known. */
 import { computed } from 'vue';
+import AxisUnit from '../AxisUnit.vue';
 import OpenableName from '../../OpenableName.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WaterfallChart from '../../WaterfallChart.vue';
@@ -28,6 +29,7 @@ const drawn = computed(() => lines.value.map(({ key, name, value, isTotal }) => 
 
 <template>
   <div class="bridge">
+    <AxisUnit v-if="isDrawn" :of="block.from.value" />
     <WaterfallChart v-if="isDrawn" :steps="drawn" :currency="block.from.value.currency ?? null" :decimals="placesOf(block.from.value)" :label="t('enterprise.ground.pictureOf', { title: sentenceOf(block.title, locale) })" />
     <ol class="bridge__all">
       <li v-for="line in lines" :key="line.key" class="line" :class="{ 'line--total': line.isTotal }">
@@ -41,7 +43,7 @@ const drawn = computed(() => lines.value.map(({ key, name, value, isTotal }) => 
 </template>
 
 <style scoped>
-.bridge { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.bridge { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .bridge__all { margin: 0; padding: 0; list-style: none; }
 .line { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(3.75rem, auto); align-items: baseline; gap: 2px 14px; padding-block: 7px; font-size: 0.875rem; line-height: 1.5; border-block-end: 1px solid var(--border); }
 .line:last-child { border: 0; }
@@ -49,4 +51,10 @@ const drawn = computed(() => lines.value.map(({ key, name, value, isTotal }) => 
 .line__value { color: var(--text); text-align: end; }
 .line__share { color: var(--text-muted); text-align: end; }
 .line--total { font-weight: 650; }
+/* A name has the width before its amount does: the two stand one below the other where the letters leave no room for both. */
+@container (max-width: 26rem) {
+    .line { grid-template-columns: minmax(0, 1fr) auto; }
+    .line__name { grid-column: 1 / -1; }
+    .line__value { text-align: start; }
+}
 </style>

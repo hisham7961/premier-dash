@@ -38,7 +38,7 @@ final class FiguresPage implements View
             usort($found, static fn (Figure $one, Figure $other): int => (str_starts_with((string) $ask->sort, '-') ? -1 : 1) * strnatcasecmp($by === 'group' ? $one->group.$one->en : self::name($one), $by === 'group' ? $other->group.$other->en : self::name($other)));
         }
 
-        return Building::for($ask)->add(self::say('title'), fn (): Table => $this->table($found, $ask))->answer([], method: self::say('method'));
+        return Building::for($ask)->block('figures', self::say('title'), fn (): Table => $this->table($found, $ask))->answer([], method: self::say('method'));
     }
 
     /** @param  list<Figure>  $found */

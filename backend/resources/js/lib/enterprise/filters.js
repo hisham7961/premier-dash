@@ -15,6 +15,8 @@ export const NARROWING = FILTERS;
 export const TAKEN_ALONG = ['companies', 'range', 'start', 'end', 'against', 'currency', 'tax_basis'];
 
 export const COMPARISONS = ['none', 'previous', 'last_year'];
+/** In an address, that every amount is in its own currency: an address that says nothing of it leaves it to its reader. */
+export const OWN_CURRENCY = 'own';
 export const TAX = ['excluding_tax', 'including_tax'];
 
 /** Where a page of the center stands for these companies: behind its area, of which the tower is the center itself. */

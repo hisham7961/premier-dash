@@ -45,7 +45,7 @@ final readonly class ViewTables
             $block instanceof Blocks\Funnel => $this->measured($block, $block->stages, ['value' => null, 'of_before' => $this->in->say('of_before')]),
             $block instanceof Blocks\Points => $this->measured($block, $block->points, ['across' => $block->across, 'up' => $block->up, ...($block->size === null ? [] : ['size' => $block->size])]),
             $block instanceof Blocks\Cohorts => $this->made($block, ['began' => [$this->in->say('began'), 'date'], 'number' => [$this->in->say('number'), 'number'], ...array_combine(
-                array_map(static fn (int $nth): string => 'after_'.$nth, array_keys($block->after)), array_map(static fn (string $after): array => [$after, 'number'], $block->after),
+                array_map(static fn (int $nth): string => 'after_'.$nth, array_keys($block->after)), array_map(fn (string $after): array => [$this->in->say('after.'.$block->every, ['n' => $after]), 'number'], $block->after),
             )], array_map(fn (array $row): array => [
                 'began' => $row['began'], 'number' => (string) $row['number'],
                 ...array_combine(array_map(static fn (int $nth): string => 'after_'.$nth, array_keys($row['values'])), array_map($this->in->figure(...), $row['values'])),
@@ -132,7 +132,7 @@ final readonly class ViewTables
         }
 
         if ($block->band !== null) {
-            $heads += ['low' => [$this->in->say('expected_low'), 'number'], 'high' => [$this->in->say('expected_high'), 'number']];
+            $heads += ['low' => [InWords::headed($this->in->say('expected_low'), $said), 'number'], 'high' => [InWords::headed($this->in->say('expected_high'), $said), 'number']];
         }
 
         return $this->made($block, $heads, array_map(fn (int $nth, string $step): array => [
@@ -145,8 +145,13 @@ final readonly class ViewTables
     {
         $names = array_column($block->activities, 'title', 'key');
 
-        return $this->made($block, $this->heads(['from_step', 'to_step', 'number', 'waits'], ['number' => 'number']), array_map(fn (array $way): array => [
+        return $this->made($block, $this->heads(['from_step', 'to_step', 'number', 'waits', 'is_planned'], ['number' => 'number']), array_map(fn (array $way): array => [
             'from_step' => $this->in->words($names[$way['from']] ?? $way['from']), 'to_step' => $this->in->words($names[$way['to']] ?? $way['to']), 'number' => (string) $way['number'], 'waits' => $this->in->figure($way['waits'] ?? null),
+            'is_planned' => $this->in->say(match ($way['is_planned'] ?? null) {
+                true => 'as_planned',
+                false => 'not_planned',
+                null => 'nobody_said',
+            }),
         ], $block->ways), [], array_map(fn (array $one): string => $this->in->words($one['title']).': '.$one['number'].(($one['takes'] ?? null) instanceof Metric ? ', '.$this->in->figure($one['takes']) : ''), $block->activities));
     }
 

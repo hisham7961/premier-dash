@@ -36,7 +36,7 @@ const lines = computed(() => props.sources.map((one, at) => ({
 <template>
   <ul class="sources">
     <li v-for="one in lines" :key="one.id" class="source">
-      <p class="source__name"><bdi>{{ one.title }}</bdi><span v-if="one.whose" class="source__whose"><bdi>{{ (locale === 'ar' && one.whose.name_ar) || one.whose.name }}</bdi></span></p>
+      <p class="source__name"><span>{{ isolateFigures(one.title) }}</span><span v-if="one.whose" class="source__whose"><bdi>{{ (locale === 'ar' && one.whose.name_ar) || one.whose.name }}</bdi></span></p>
       <StatusChip :tone="chipOf(CARRIES[one.state])" :label="t(`enterprise.ground.covered.${one.state}`)" />
       <p v-if="one.says.length > 0" class="source__says"><span v-for="line in one.says" :key="line" class="figures">{{ isolateFigures(line) }}</span></p>
       <p v-if="one.why" class="source__why">{{ isolateFigures(one.why) }}</p>
