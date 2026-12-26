@@ -118,8 +118,10 @@ return new class extends Migration
     public function down(): void
     {
         // The release before asks for a person. That is whoever answers for what the employee does.
-        DB::statement("UPDATE tasks SET assigned_to = coalesce(o.responsible_user_id, o.on_behalf_of), assigned_by = coalesce(tasks.assigned_by, o.on_behalf_of), assigned_at = coalesce(tasks.assigned_at, now()), assigned_deployment_id = NULL
-            FROM workforce_orders o WHERE o.task_id = tasks.id AND tasks.assigned_to IS NULL AND {$this->theirKinds()}");
+        DB::statement("UPDATE tasks SET assigned_to = its.person, assigned_by = coalesce(tasks.assigned_by, its.person), assigned_at = coalesce(tasks.assigned_at, now()), assigned_deployment_id = NULL
+            FROM (SELECT t.id, coalesce((SELECT coalesce(o.responsible_user_id, o.on_behalf_of) FROM workforce_orders o WHERE o.task_id = t.id LIMIT 1), t.assigned_by, d.responsible_user_id, t.created_by) AS person
+                FROM tasks t JOIN workforce_deployments d ON d.id = t.assigned_deployment_id) its
+            WHERE its.id = tasks.id AND its.person IS NOT NULL AND tasks.kind NOT LIKE 'workforce.%' AND tasks.scope_kind <> 'office'");
         $this->someoneHasIt('assigned_to IS NOT NULL');
 
         foreach (['workforce_saved_views', 'workforce_order_notes', 'workforce_order_aims'] as $table) {

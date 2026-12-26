@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # The way from the release before to this one in containers, and each way back: what sections 1, 2, 4
-# and 7 of docs/v4/DEPLOYMENT_AND_ROLLBACK.md say for Docker, the same commands in the same order.
+# and 7 of docs/v4/DEPLOYMENT_AND_ROLLBACK.md say for Docker, the same commands in the same order, and part 3 of
+# docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md.
 #
 #   bash tools/upgrade/containers.sh             from main before this release, d52fdb57 (V5)
 #   bash tools/upgrade/containers.sh COMMIT      from another one, such as fb44e9e6, the release before that
@@ -212,12 +213,16 @@ says lanes 'legal.*running'
 says lanes 'reading.*running'
 says lanes 'strategy.*running'
 says lanes 'research.*running'
+says lanes 'workforce.*running'
 must clock compose exec -T scheduler php artisan premier:heartbeat --check
 must audit compose exec -T php php artisan premier:check-audit-trail
 says audit 'Nothing in the audit log was changed or removed'
 must scans compose exec -T php php artisan premier:read-scans --check
 [ "$(outside -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/legal/entities")" = 200 ] \
     || { echo '   the legal centre does not answer'; exit 1; }
+[ "$(outside -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/workforce/center/offices" | jq -c '.data.on')" = false ] \
+    || { echo '   the workforce center does not say that it is off'; exit 1; }
+[ "$(ask 'select count(*) from workforce_offices')$(ask 'select count(*) from workforce_runs')" = 00 ] || { echo '   it began something by itself'; exit 1; }
 # Named and not refused: its workers read invented records, which no installation holds.
 echo "   errors it wrote down since it started: $(ask "select count(*) from platform_error_events where id > $MET")"
 ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform_error_events e
@@ -232,11 +237,14 @@ must aside compose run --rm -T --no-deps php php artisan premier:before-older-re
 code "$OLD" "$WAS"
 must old-on-new compose up -d --no-build
 well
+[ "$(ask "select count(*) from permissions where key like 'workforce.%'")" = 0 ] || { echo '   the older release was left words it does not know'; exit 1; }
 
 step 'And this release again, which finds nothing to do'
 must stop-old compose stop nginx worker scheduler
 code "$NEW" "$IS"
 must nothing-to-do compose run --rm -T --no-deps migrate php artisan premier:upgrade
+[ "$(ask "select count(*) from permissions where key like 'workforce.%'")" != 0 ] && [ "$(ask 'select count(*) from set_aside_for_an_older_release')" = 0 ] \
+    || { echo '   not everything that was set aside is back'; exit 1; }
 [ "$(ask 'select max(batch) from migrations')" -gt "$BATCH" ] && { echo '   it ran migrations a second time'; exit 1; }
 must up-again compose up -d --no-build
 well

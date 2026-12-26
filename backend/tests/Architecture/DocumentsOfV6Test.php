@@ -40,6 +40,10 @@ final class DocumentsOfV6Test extends TestCase
             'reuse' => ['handoff/reuse/README', ['`Domain/Approvals/{ApprovalGate,DecisionRules}`', '`Domain/Support/WorkTurns`']],
             ...array_map(static fn (string $sheet): array => ["../v5/handoff/reuse/{$sheet}", []], ['ai' => 'ai', 'arch' => 'arch', 'fin' => 'fin', 'odoo' => 'odoo', 'perf' => 'perf', 'sec' => 'sec', 'tax' => 'tax', 'ux' => 'ux']),
             'stands' => ['handoff/STANDS', ['`GovAnswer::requests`', '`TakesAdvice`']],
+            'way' => ['PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK', ['`premier:before-older-release --write`', '`set_aside_for_an_older_release`', '`OffAndOnAgainTest`']],
+            'upgrade' => ['UPGRADE', ['`premier:upgrade --dry-run`', '`supervisor-workforce`']],
+            'operating' => ['OPERATORS_GUIDE', ['`/workforce/settings`', '`/workforce/emergency`', '`WORKFORCE_RUNS_AT_ONCE`', '`premier:workforce-turns`']],
+            'decisions' => ['OWNER_DECISIONS', ['`/workforce/costs/budgets`', '`/admin/ai`']],
             'shell' => ['NAVIGATION_PARITY_AND_ACCESSIBILITY', ['`PageRegistry`', '`workforceWebOnly`', '`lib/workforce/sitemap.js`']],
         ];
     }
