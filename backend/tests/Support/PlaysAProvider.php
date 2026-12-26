@@ -184,8 +184,8 @@ trait PlaysAProvider
                 $isFixed = static fn (string $name): bool => is_scalar($asked->query[$name]) && ! str_contains((string) $asked->query[$name], '{');
                 $asks = array_intersect_key($query, array_flip($names));
                 // Fixed words count most, for it and against it, then the names that stand in both; a name this question does not know speaks against it.
-                $fixed = array_filter($names, static fn (string $name): bool => $isFixed($name) && isset($query[$name]));
-                $same = array_filter($fixed, static fn (string $name): bool => $query[$name] === (string) $asked->query[$name]);
+                $fixed = array_filter($names, static fn (string $name): bool => $isFixed($name));
+                $same = array_filter($fixed, static fn (string $name): bool => ($query[$name] ?? null) === (string) $asked->query[$name]);
                 $shares = 300 * count($same) - 200 * count($fixed) + 2 * count($asks) - count($query);
                 [$found, $most] = $shares > $most ? [$of, $shares] : [$found, $most];
             }

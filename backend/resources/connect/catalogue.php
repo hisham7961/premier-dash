@@ -12,7 +12,6 @@ declare(strict_types=1);
 $notBuilt = ['en' => 'Its reader is not built yet.', 'ar' => 'قارئه لم يُبنَ بعد.'];
 
 return [
-    'bigcommerce' => ['names' => ['en' => 'BigCommerce', 'ar' => 'بيغ كومرس'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
 
     'meta_ads' => ['names' => ['en' => 'Meta Ads', 'ar' => 'إعلانات ميتا'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'google_ads' => ['names' => ['en' => 'Google Ads', 'ar' => 'إعلانات جوجل'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],

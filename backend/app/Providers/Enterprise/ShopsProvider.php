@@ -20,6 +20,8 @@ final class ShopsProvider extends ServiceProvider
     {
         $this->app->bind(Known::SHAPE.'zid_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
         $this->app->bind(Known::SHAPE.'shopify_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
+        $this->app->bind(Known::SHAPE.'bigcommerce_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
+        $this->app->bind(Known::SHAPE.'bigcommerce_variants', static fn (): OneOfEach => new OneOfEach('variants'));
         $this->app->bind(Known::SHAPE.'woocommerce_order', WooCommerceOrder::class);
         $this->app->bind(Known::SHAPE.'amazon_seller', AmazonSeller::class);
         $this->app->bind(Known::SHAPE.'noon_order', NoonOrder::class);
