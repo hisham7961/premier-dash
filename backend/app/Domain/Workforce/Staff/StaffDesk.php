@@ -14,6 +14,7 @@ use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
+use App\Domain\Workforce\Governance\GrantDesk;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Offices\OfficeContext;
@@ -68,6 +69,7 @@ final readonly class StaffDesk
         private HoldBook $holds,
         private VersionRequests $requests,
         private Approvers $approvers,
+        private GrantDesk $grants,
     ) {}
 
     /**
@@ -753,6 +755,7 @@ final readonly class StaffDesk
             $one->fill(['state' => V::REFUSED])->save();
             $this->requests->follow($office, $row, $one, $by);
         });
+        $this->grants->leaves($office, $row, $by, $reason);
 
         if (! D::query()->withoutGlobalScopes()->where('employee_id', $row->employee_id)->where('state', '<>', D::RETIRED)->exists()) {
             $employee->forceFill(['retired_at' => now()])->save();

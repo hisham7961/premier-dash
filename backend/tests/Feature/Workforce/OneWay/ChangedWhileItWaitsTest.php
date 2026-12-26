@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\OneWay;
 
 use App\Domain\Access\Permissions as P;
+use App\Models\LegalDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -118,6 +119,57 @@ final class ChangedWhileItWaitsTest extends TestCase
     }
 
     #[Test]
+    public function what_was_lent_to_somebody_does_not_come_back_with_them(): void
+    {
+        $at = 'deployments/'.$this->analyst['id'];
+        $lends = fn (string $right): int => $this->does('governs', 'POST', 'governance/employees/'.$this->analyst['id'].'/grants', ['permissions' => [$right], 'purpose' => 'The month', 'because' => 'Once', 'days' => 20])['id'];
+        $lends(P::SALES_VIEW_ORDER_DETAIL);
+        $asked = DB::table('approvals')->where('status', 'pending')->sole();
+        $this->does($this->owner, 'POST', "approvals/{$asked->id}/approve", ['digest' => $asked->payload_digest]);
+        $lends(P::SALES_VIEW_CUSTOMERS);
+        $states = static fn (): array => [DB::table('workforce_grants')->orderBy('id')->pluck('state')->all(), DB::table('approvals')->orderBy('id')->pluck('status')->all()];
+        self::assertSame([['in_force', 'asked'], ['approved', 'pending']], $states());
+
+        foreach (['retired', 'draft'] as $to) {
+            $this->does('governs', 'POST', $at.'/moves', ['to' => $to, 'reason' => 'Not now', 'lock_version' => $this->does('governs', 'GET', $at)['lock_version']]);
+            self::assertSame([['taken_back', 'withdrawn'], ['approved', 'superseded']], $states(), $to);
+        }
+
+        self::assertSame(1, DB::table('audit_logs')->where('action', 'workforce.grant.taken_back')->count());
+    }
+
+    #[Test]
+    public function money_whose_yes_ends_between_two_steps_is_not_spent_at_the_next(): void
+    {
+        $this->aModelSays(['Sales of the month stand at what the books say.']);
+        $budget = $this->does('pays', 'POST', 'costs/budgets', ['scope' => 'office', 'currency' => 'USD', 'month_money' => '100.00', 'paid_sources' => ['scripted'], 'limits' => (object) [], 'when_near' => 'go_on', 'because' => 'Needed']);
+        $this->does($this->owner, 'POST', "costs/budgets/{$budget['id']}/approve", ['digest' => $budget['approval']['digest']]);
+        $this->analyst = $this->isAtWorkAlready('financial_analyst', ['model' => ['policy' => 'balanced', 'allowed' => []]]);
+        $words = static fn (int $order): array => [DB::table('ai_spend')->where('workforce_order_id', $order)->count(), DB::table('workforce_run_steps')->where('key', 'words')->orderByDesc('id')->value('state')];
+
+        $before = $this->given('The month', ['words' => true]);
+        $this->theClockComesBy();
+        self::assertSame([1, 'done'], $words($before));
+
+        $order = $this->given('The month again', ['words' => true]);
+        $this->betweenTwoSteps(fn () => $this->does('pays', 'POST', "costs/budgets/{$budget['id']}/end", ['why' => 'No more']), $order);
+        $this->theClockComesBy();
+        self::assertSame([0, 'skipped'], $words($order));
+        self::assertSame('in_review', $this->stands($order), 'what is free is there all the same');
+    }
+
+    #[Test]
+    public function a_plan_about_a_paper_says_the_same_of_one_that_is_closed_and_of_none(): void
+    {
+        $closed = LegalDocument::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $this->books['theirs']->id, 'classification' => 'contract', 'title' => 'Zebra', 'title_ar' => 'Zebra']);
+        DB::table('legal_documents')->where('id', $closed->id)->update(['id' => 888888]);
+        $told = fn (int $id): string => str_replace((string) $id, 'N', (string) json_encode($this->does('gives', 'POST', 'ask', ['request' => 'Review contract '.$id, 'document' => $id])));
+
+        self::assertStringNotContainsString('Zebra', $told(888888));
+        self::assertSame($told(999999), $told(888888));
+    }
+
+    #[Test]
     public function whoever_governs_one_company_decides_about_no_skill_of_all_of_them(): void
     {
         $skills = '/api/v1/workforce/center/skills';
@@ -146,9 +198,10 @@ final class ChangedWhileItWaitsTest extends TestCase
         }
     }
 
-    private function given(string $title): int
+    /** @param  array<string, mixed>  $expects */
+    private function given(string $title, array $expects = []): int
     {
-        return $this->does('gives', 'POST', 'orders', ['title' => $title, 'purpose' => 'To know what is earned', 'to' => 'd'.$this->analyst['id'], 'expects' => ['result' => 'The month'], 'input' => ['method' => 'finance_picture', 'period' => ['from' => '2026-05-01', 'to' => '2026-05-31']], 'begins' => true])['id'];
+        return $this->does('gives', 'POST', 'orders', ['title' => $title, 'purpose' => 'To know what is earned', 'to' => 'd'.$this->analyst['id'], 'expects' => ['result' => 'The month'] + $expects, 'input' => ['method' => 'finance_picture', 'period' => ['from' => '2026-05-01', 'to' => '2026-05-31']], 'begins' => true])['id'];
     }
 
     /** @param  array<string, mixed>  $with */
