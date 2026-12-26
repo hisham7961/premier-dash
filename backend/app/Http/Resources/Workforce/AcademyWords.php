@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Workforce;
 
+use App\Domain\Workforce\Skills\SkillStandings;
 use App\Domain\Workforce\Skills\Words;
 
 /**
@@ -39,9 +40,18 @@ final class AcademyWords
             'figure' => str_starts_with($is, '?') ? self::notKnown(substr($is, 1)) : null,
             'source' => self::of('source.'.$is),
             'unknown' => self::of('unknown.'.str_replace(':', '_', $is)),
+            'rights' => self::rights($is),
             'finding' => self::of('finding.'.str_replace('.', '_', $is)),
             default => self::of('plain.'.$is),
         };
+    }
+
+    /** @return array{en: string, ar: string} rights as whoever writes the terms finds them on the page where they are given */
+    private static function rights(string $keys): array
+    {
+        $named = array_map(SkillStandings::right(...), explode(', ', $keys));
+
+        return ['en' => implode(', ', array_column($named, 'name')), 'ar' => implode('، ', array_column($named, 'name_ar'))];
     }
 
     /** @return array{en: string, ar: string}|null the month of the calendar a day of an exercise begins, `@last.from` */

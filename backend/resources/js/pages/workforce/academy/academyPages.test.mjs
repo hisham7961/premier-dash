@@ -22,6 +22,15 @@ const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' 
 const submit = (page) => page.fire(page.all('form').at(-1), 'submit');
 const all = (page, ...said) => said.forEach((one) => assert.match(read(page), one));
 
+test('the pages under the title of the academy have no way back to that same title, and a record of one has', async () => {
+    const list = await open('/workforce/academy/exercises', { [`${HERE}/academy/exercises`]: its.exercises(), [`${HERE}/academy/curricula`]: its.curricula() });
+    assert.equal(list.all('nav').some((one) => one.props.class === 'trail'), false);
+    list.close();
+    const one = await open('/workforce/academy/employees/12', { [`${HERE}/academy/employees/12`]: its.employee(), [`${HERE}/academy/trials`]: its.trials() });
+    assert.equal(one.all('nav').some((nav) => nav.props.class === 'trail'), true);
+    one.close();
+});
+
 test('the academy says of each employee what it may do because it passed, what not yet, and who was never tested', async () => {
     const page = await open('/workforce/academy');
     all(page, /Nour.*Passed in part/, /Financial analysis/, /Hessa.*Never tested/, /Jan 8, 2027/, /Salem/);

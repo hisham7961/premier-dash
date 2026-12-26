@@ -226,5 +226,11 @@
         "kinds": ["hand"],
         "what": "^\\d+ by \\d+ pixels, and too near to",
         "why": "The whole building on one sheet of a phone. A press on a floor or on more brings them apart, and the list beneath has everybody at full size."
+    },
+    {
+        "file": "components/workforce/arrange/IconAct.vue",
+        "kinds": ["language"],
+        "what": "\"Ctrl( Shift)? [A-Z]\"",
+        "why": "The keys that do the same, as they are written on the keyboard, behind the words of the button."
     }
 ]

@@ -76,6 +76,10 @@ final class AnEmployeeIsTriedTest extends TestCase
         $this->assertSame(['profitability'], array_column($told['skills_not_covered'], 'key'));
         $profit = array_find($told['answers'], static fn (array $its): bool => $its['exercise'] === 'profitability.1');
         $this->assertSame(['wrong', 'a_right_is_missing'], [$profit['state']['key'], $profit['why']['key']]);
+        // Which right is told as the page of rights calls it, and not by the key it has in the program.
+        $lacking = array_find($profit['points'], static fn (array $its): bool => $its['at'] === 'rights');
+        $this->assertMatchesRegularExpression('/^\p{Arabic}[^._]*$/u', $lacking['expected_said']['ar']);
+        $this->assertStringNotContainsString('sales.view', $lacking['expected_said']['en']);
 
         foreach ($told['answers'] as $its) {
             $this->assertNotSame('', $its['reckoning']['en'], $its['exercise']);

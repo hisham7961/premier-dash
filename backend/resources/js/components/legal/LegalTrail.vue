@@ -14,6 +14,8 @@ const props = defineProps({
     whose: { type: String, default: null },
     /** What the list is called and what narrows it, where only the record can say: `{ label, query }`. */
     within: { type: Object, default: null },
+    /** What this page is called. Under the same name as its list, the page is no way back to it. */
+    title: { type: String, default: null },
 });
 
 const { t } = useI18n();
@@ -30,11 +32,12 @@ const steps = computed((drawn) => (route.path !== here && drawn
 /** A link of its own begins as a line does. Inside "Back to …" the same words keep their small letter. */
 const alone = (words) => words.charAt(0).toUpperCase() + words.slice(1);
 const says = ({ name, isBefore }) => (isBefore ? t('legal.trail.backTo', { place: t(name) }) : props.within?.label ?? alone(t(name)));
+const shown = computed(() => steps.value.filter((step) => step.isBefore || says(step) !== props.title));
 </script>
 
 <template>
-  <nav v-if="steps.length > 0" class="trail" :aria-label="t('legal.trail.label')">
-    <router-link v-for="step in steps" :key="step.to" :to="step.to" class="trail__step">
+  <nav v-if="shown.length > 0" class="trail" :aria-label="t('legal.trail.label')">
+    <router-link v-for="step in shown" :key="step.to" :to="step.to" class="trail__step">
       <UiIcon v-if="!step.isBefore" name="chevron" :size="14" class="trail__mark" /><bdi>{{ says(step) }}</bdi>
     </router-link>
     <p v-if="whose" class="trail__whose"><bdi>{{ whose }}</bdi></p>

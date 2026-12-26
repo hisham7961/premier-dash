@@ -47,6 +47,6 @@ const acts = computed(() => [
 .tools__one:hover { background: var(--hq-tint); }
 .tools__one--on, .tools__one--on:hover { color: var(--hq-on-teal); background: var(--hq-teal); }
 .tools__one:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
-.tools__draw { margin-inline-start: 6px; }
+.tools__draw { flex: none; margin-inline-start: 6px; }
 @media (max-width: 480px) { .tools { max-width: calc(100% - 12px); } .tools__one { flex: 0 1 36px; min-width: 28px; } .tools__draw { margin-inline-start: 2px; } }
 </style>

@@ -19,7 +19,7 @@ defineProps({
 
 <template>
   <PageBody>
-    <LegalTrail :whose="whose" :within="within" />
+    <LegalTrail :whose="whose" :within="within" :title="title" />
     <PageHeader :title="title" :subtitle="subtitle">
       <template #actions><slot name="actions" /></template>
     </PageHeader>

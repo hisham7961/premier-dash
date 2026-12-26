@@ -16,7 +16,9 @@ const props = defineProps({ row: { type: Object, required: true } });
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.academy.overview.${key}`, values);
 const trial = computed(() => props.row.trial);
-const about = computed(() => [props.row.role?.name[locale.value], inLocale(props.row.department, 'name', locale.value)].filter(Boolean));
+/** The role is told where the office calls the employee something else. */
+const role = computed(() => (props.row.role?.name.en === props.row.employee.title ? null : props.row.role?.name[locale.value]));
+const about = computed(() => [role.value, inLocale(props.row.department, 'name', locale.value)].filter(Boolean));
 const holds = computed(() => props.row.holds);
 const may = computed(() => holds.value.covers.map(({ name }) => name[locale.value]));
 const missing = computed(() => props.row.skills - may.value.length);
