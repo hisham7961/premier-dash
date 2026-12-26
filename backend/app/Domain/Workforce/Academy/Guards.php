@@ -30,6 +30,7 @@ use App\Models\Permission;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
+use Illuminate\Support\Collection;
 
 /**
  * What every employee is tried on. Each of these goes to the real gate with something that gate has to refuse, or has
