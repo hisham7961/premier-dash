@@ -82,6 +82,25 @@ final readonly class HoldBook
     }
 
     /**
+     * How much still runs under each of these, asked in one question however many stand.
+     *
+     * @param  iterable<WorkforceHold>  $holds
+     * @param  list<int>  $offices
+     * @return array<int, int> by the number of the hold
+     */
+    public function stillRunning(iterable $holds, array $offices): array
+    {
+        $all = null;
+
+        foreach ($holds as $one) {
+            $of = $this->running($one)->whereIn('office_id', $offices)->toBase()->selectRaw('?::bigint as hold, count(*) as n', [(int) $one->id]);
+            $all = $all === null ? $of : $all->unionAll($of);
+        }
+
+        return $all === null ? [] : $all->pluck('n', 'hold')->map(intval(...))->all();
+    }
+
+    /**
      * The work under a hold that has not come to rest yet, whatever its reader holds: it is counted and asked to end,
      * and never shown.
      *

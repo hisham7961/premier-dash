@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Knowledge;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\WorkforceOffice;
 
@@ -16,8 +17,8 @@ final readonly class OfficeDay
 
     public function of(WorkforceOffice $office): string
     {
-        return max(array_map(
+        return ReadOnce::of('latest day of the office '.$office->id, fn (): string => max(array_map(
             fn (int $id): string => $this->entities->runOnly($id, fn (): string => $this->clock->today(LegalEntity::query()->findOrFail($id))->toDateString()), $office->companyIds(),
-        ));
+        )));
     }
 }

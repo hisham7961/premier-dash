@@ -136,7 +136,7 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'offered all they were let into. Each one is asked of `isGranted()` before it is '
                 .'named, and the report itself is read back under the scope of those it names.',
         ],
-        'Domain/Access/LegalEntityContext.php::grantedIds' => [
+        'Domain/Access/LegalEntityContext.php::givenTo' => [
             'kinds' => ['derives'],
             'why' => 'It reads `user_legal_entity_access` to compute the scope. Applying the scope '
                 .'here would make the scope depend on itself.',

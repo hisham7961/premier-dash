@@ -44,13 +44,16 @@ final readonly class Advice
             return [];
         }
 
-        $all = $this->measures->records($office, $staff->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $today->subDays(self::DAYS)->toDateString(), $today->toDateString())->openToTheReader();
+        $all = $this->measures->records($office, $staff->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $today->subDays(self::DAYS)->toDateString(), $today->toDateString(), eachCheck: false)->openToTheReader();
         $open = WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)->whereNotIn('stage', [Stage::Completed, Stage::Closed, Stage::Cancelled])->toBase()->selectRaw('deployment_id, count(*) as n')->groupBy('deployment_id')->pluck('n', 'deployment_id');
+        $heavy = WorkforceReview::query()->whateverItNeeds()->whereIn('worker_id', $staff->modelKeys())->where('state', WorkforceReview::GIVEN)->where('severity', Severity::Critical->value)->where('given_at', '>=', now()->subDays(self::DAYS))
+            ->toBase()->selectRaw('worker_id, count(distinct order_id) as n')->groupBy('worker_id')->pluck('n', 'worker_id');
+        $given = $all->orders->filter(static fn (object $order): bool => (bool) $order->given_now)->countBy(static fn (object $order): int => (int) $order->deployment_id);
+        $twins = $staff->groupBy(static fn (WorkforceDeployment $one): string => $one->employee?->template_key.' '.$one->department_id);
         $found = [];
 
         foreach ($staff as $one) {
-            $its = $all->only((int) $one->id);
-            $found = [...$found, ...$this->aboutQuality($one, $its), ...$this->aboutWork($one, $its, $staff, $all, $open)];
+            array_push($found, ...$this->aboutQuality($one, $all->only((int) $one->id), (int) ($heavy[$one->id] ?? 0)), ...$this->aboutWork($one, $given, $one->employee?->template_key === null ? collect() : $twins[$one->employee->template_key.' '.$one->department_id], $open));
         }
 
         return $found;
@@ -76,11 +79,10 @@ final readonly class Advice
     }
 
     /** @return list<array<string, mixed>> */
-    private function aboutQuality(WorkforceDeployment $one, MeasureRecords $its): array
+    private function aboutQuality(WorkforceDeployment $one, MeasureRecords $its, int $heavy): array
     {
         $out = [];
         $faults = $its->reviews->unique('order_id')->flatMap(static fn (object $review): array => array_unique($review->issues))->countBy()->sortDesc();
-        $heavy = WorkforceReview::query()->whateverItNeeds()->where('worker_id', $one->id)->where('state', WorkforceReview::GIVEN)->where('severity', Severity::Critical->value)->where('given_at', '>=', now()->subDays(self::DAYS))->distinct()->count('order_id');
 
         // Again and again the same heavy fault: nothing about the checks is loosened, the employee rests.
         if ($heavy >= self::REPEATED) {
@@ -111,24 +113,28 @@ final readonly class Advice
         return $out;
     }
 
-    /** @return list<array<string, mixed>> */
-    private function aboutWork(WorkforceDeployment $one, MeasureRecords $its, Collection $staff, MeasureRecords $all, Collection $open): array
+    /**
+     * @param  Collection<int, int>  $given  pieces of work given in these days, by employee
+     * @param  Collection<int, WorkforceDeployment>  $same  those of its role in its department, itself among them
+     * @param  Collection<int, int>  $open
+     * @return list<array<string, mixed>>
+     */
+    private function aboutWork(WorkforceDeployment $one, Collection $given, Collection $same, Collection $open): array
     {
-        $given = static fn (MeasureRecords $of): int => $of->orders->filter(static fn (object $order): bool => (bool) $order->given_now)->count();
+        $had = (int) ($given[$one->id] ?? 0);
         $isOld = $one->created_at !== null && $one->created_at->lt(now()->subDays(self::DAYS));
-        $twins = $one->employee?->template_key === null ? collect() : $staff->filter(static fn (WorkforceDeployment $other): bool => $other->id > $one->id && $other->employee?->template_key === $one->employee->template_key && $other->department_id === $one->department_id);
         $out = [];
 
-        if ($isOld && $given($its) === 0 && (int) ($open[$one->id] ?? 0) === 0) {
+        if ($isOld && $had === 0 && (int) ($open[$one->id] ?? 0) === 0) {
             return [self::said('retire', $one, [self::because('no_work_in_days', self::DAYS, null)], 'retire')];
         }
 
-        foreach ($twins as $other) {
-            $theirs = $all->only((int) $other->id);
+        foreach ($same->filter(static fn (WorkforceDeployment $other): bool => $other->id > $one->id) as $other) {
+            $theirs = (int) ($given[$other->id] ?? 0);
             [$mine, $its2] = [(int) ($open[$one->id] ?? 0), (int) ($open[$other->id] ?? 0)];
 
-            if ($isOld && $given($its) < self::LITTLE && $given($theirs) < self::LITTLE && $mine + $its2 < self::LITTLE) {
-                $out[] = self::said('join', $one, [self::because('same_role_little_work', $given($its) + $given($theirs), null)], 'version', $other);
+            if ($isOld && $had < self::LITTLE && $theirs < self::LITTLE && $mine + $its2 < self::LITTLE) {
+                $out[] = self::said('join', $one, [self::because('same_role_little_work', $had + $theirs, null)], 'version', $other);
             } elseif (abs($mine - $its2) >= 2 * self::LITTLE && min($mine, $its2) < self::LITTLE) {
                 [$busy, $free] = $mine > $its2 ? [$one, $other] : [$other, $one];
                 $out[] = self::said('move_work', $busy, [self::because('open_work', max($mine, $its2), null), self::because('open_work_there', min($mine, $its2), null)], 'orders', $free);

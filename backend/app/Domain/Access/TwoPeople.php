@@ -6,7 +6,6 @@ namespace App\Domain\Access;
 
 use App\Domain\Support\ReadOnce;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Whether two accounts are two people, where one of them asks and the other has to agree.
@@ -55,13 +54,32 @@ final class TwoPeople
 
         // Read here, because whoever is asked about may be a list's or an hour's old copy.
         $asked = [...$others, (int) $answers->id];
-        $people = ReadOnce::of('whose accounts these are: '.implode(',', $asked), static fn (): Collection => User::query()->withTrashed()
-            ->with('role:id,key')->whereKey($asked)
-            ->get(['id', 'is_owner', 'role_id', 'created_by', 'password_set_by'])->keyBy('id'));
+        $people = collect(self::accounts($asked))->filter();
         $answers = $people->get((int) $answers->id);
-        $found = $people->except((int) $answers->id)->flatMap(static fn (User $other): array => self::between($answers, $other))->all();
+        $found = $people->except([(int) $answers->id])->flatMap(static fn (User $other): array => self::between($answers, $other))->all();
 
         return array_values(array_intersect(self::REASONS, $found))[0] ?? null;
+    }
+
+    /**
+     * Asks of all of these people at once, before {@see whyNot()} is asked of each.
+     *
+     * @param  iterable<User|int|null>  $people
+     */
+    public static function ahead(iterable $people): void
+    {
+        ReadOnce::isGoingOn() && self::accounts(array_values(array_filter(array_map(static fn (User|int|null $one): int => (int) ($one instanceof User ? $one->id : $one), array_values([...$people])))));
+    }
+
+    /**
+     * @param  list<int>  $of
+     * @return array<int, User|null>
+     */
+    private static function accounts(array $of): array
+    {
+        return ReadOnce::among('whose account this is ', $of, static fn (array $some): array => User::query()->withTrashed()
+            ->with('role:id,key')->whereKey($some)
+            ->get(['id', 'is_owner', 'role_id', 'created_by', 'password_set_by'])->keyBy('id')->all());
     }
 
     /** @return list<string> */

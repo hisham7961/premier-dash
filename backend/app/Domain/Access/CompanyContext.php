@@ -9,6 +9,7 @@ use App\Models\Company;
 use App\Models\OdooConnection;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The resolved business scope for the current request or job.
@@ -227,9 +228,21 @@ final class CompanyContext
      */
     public static function givenTo(User $user): array
     {
-        return $user->isFromOutside()
+        return ReadOnce::of('companies given to '.$user->id, static fn (): array => $user->isFromOutside()
             ? app(EngagementInForce::class)->companyIds($user)
-            : $user->companyAccess()->pluck('company_id')->map(intval(...))->values()->all();
+            : self::namedFor([(int) $user->id])[(int) $user->id] ?? []);
+    }
+
+    /**
+     * The companies people were given by name, asked of all of them at once. {@see CompanyAuthority::ahead()}
+     *
+     * @param  list<int>  $people
+     * @return array<int, list<int>|null>
+     */
+    public static function namedFor(array $people): array
+    {
+        return ReadOnce::among('companies named for ', $people, static fn (array $of): array => DB::table('user_company_access')->whereIn('user_id', $of)->get(['user_id', 'company_id'])
+            ->groupBy('user_id')->map(static fn (Collection $its): array => $its->pluck('company_id')->map(intval(...))->all())->all());
     }
 
     /**
@@ -374,14 +387,15 @@ final class CompanyContext
             return [];
         }
 
-        return Company::query()
+        // Many people were given the same companies, and a page that names all of them asks this of each.
+        return ReadOnce::of('of these companies the ones in view '.implode(',', $granted), static fn (): array => Company::query()
             ->whereIn('id', $granted)
             ->where('is_selected', true)
             ->orderBy('sequence')
             ->pluck('id')
             ->map(intval(...))
             ->values()
-            ->all();
+            ->all());
     }
 
     /**

@@ -87,4 +87,42 @@ final class ReadOnce
 
         return array_key_exists($what, self::$read) ? self::$read[$what] : self::$read[$what] = $read();
     }
+
+    /**
+     * The same question about many records, asked in one go of those it was not asked about yet. A list asks it of all
+     * its lines before it tells the first; each line then finds its answer under the same words.
+     *
+     * @template T
+     *
+     * @param  string  $what  the question; the number of each record is put behind it
+     * @param  iterable<int>  $ids
+     * @param  Closure(list<int>): array<int, T>  $read  by number; a record nothing was found of is remembered as null
+     * @return array<int, T|null>
+     */
+    public static function among(string $what, iterable $ids, Closure $read): array
+    {
+        $ids = array_values(array_unique([...$ids]));
+        $known = array_filter($ids, static fn (int $id): bool => array_key_exists($what.$id, self::$read ?? []));
+        $new = array_values(array_diff($ids, $known));
+        $found = $new === [] ? [] : $read($new);
+        $told = [];
+
+        foreach ($ids as $id) {
+            $told[$id] = in_array($id, $new, true) ? $found[$id] ?? null : self::$read[$what.$id];
+        }
+
+        if (self::$read !== null) {
+            foreach ($new as $id) {
+                self::$read[$what.$id] = $told[$id];
+            }
+        }
+
+        return $told;
+    }
+
+    /** Whether anybody reads once at this moment. Where nobody does, there is no use in asking ahead. */
+    public static function isGoingOn(): bool
+    {
+        return self::$read !== null;
+    }
 }

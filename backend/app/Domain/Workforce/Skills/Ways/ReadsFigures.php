@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Skills\HowFarRead;
 use App\Domain\Workforce\Skills\Part;
 use App\Domain\Workforce\Skills\Parts;
@@ -70,12 +71,13 @@ final readonly class ReadsFigures implements Way
                     return;
                 }
 
-                if (! $this->tell($reading, $reach, $part, $id, $days, '')) {
+                // One figure is one step: its rights and its books are read once for it, and anew for the next one.
+                if (! ReadOnce::during(fn (): bool => $this->tell($reading, $reach, $part, $id, $days, ''))) {
                     continue;
                 }
 
                 $told++;
-                $this->withTheDaysBefore && $this->tell($reading, $reach, $part, $id, $days->previous(), '.before');
+                $this->withTheDaysBefore && ReadOnce::during(fn (): bool => $this->tell($reading, $reach, $part, $id, $days->previous(), '.before'));
             }
 
             match ($told) {

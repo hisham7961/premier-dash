@@ -341,3 +341,30 @@ python3 tools/bench/before-after-table.py storage/bench
 Forcing the PHP fold means deleting the rate calendar's state row, which is what
 `RateCalendar::isFresh()` reads. That is not a contrivance for the benchmark: it is the state of a
 database that has been migrated and has not yet synced.
+
+---
+
+## A grown workforce, and what its pages ask
+
+`workforce-records.php` lays five offices into a copy of the database, with 10, 30, 60 and 300 employees in the companies and 40 in the
+office of the group, and a year of their work. Every row goes in the way the platform keeps it; a table of the center that stays empty is named with the reason. Only a database whose name says `bench` is written into.
+
+| Scale | What it comes to | Takes |
+|---|---|---|
+| `--scale=full` | 440 employees, 53,470 pieces of work, 1,088,857 checks, 628,461 events, 266,135 steps of runs, 51,087 results, 17,600 papers of knowledge: 2.59 million records, 1.6 GB | 4 minutes |
+| `--scale=small` | 52 employees in the same five offices, 72,389 records | 11 seconds |
+
+`workforce-pages.json` names what each page asks for when it opens; `CENTER=workforce asked-by-pages.mjs` writes it. `workforce-pages.php` asks
+it, with the switches and in the table of `strategy-pages.php` (both stand on `pages-asked.php`), and beside the pages the office as it opens, what changed since a number, the general search, the recall
+of an employee with its rights, the files, the costs and the queue. `rows` is what the database read for it, `KB` the size of the answer.
+
+```bash
+php tools/bench/workforce-pages.php --database=premier_bench_v6                    # the largest office, as the owner
+php tools/bench/workforce-pages.php --database=premier_bench_v6 --reader=one       # as somebody who holds one company
+php tools/bench/workforce-pages.php --database=premier_bench_v6 --grows=2,1        # how often each address asks in an office of 60 and in one of 300
+php tools/bench/workforce-pages.php --database=premier_bench_v6 --show=/tower      # what is asked again there, and what takes long
+```
+
+How often an address asks does not depend on the machine: `--grows` ends with 1 where one asks more often in the largest office than in the one before it. Below
+some thirty employees an office has nothing yet of some kind of record, and an address asks less for that reason alone. The tests
+`WhatTheCenterAsksOfTheDatabaseTest` and `WhatATrialAsksOfTheDatabaseTest` hold the same over invented records.

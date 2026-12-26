@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Costs;
 
 use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\PurseOfARun;
 use App\Models\AiBudget;
@@ -36,7 +37,8 @@ final class RunPurse implements PurseOfARun
     public function allows(Amounts $next): bool
     {
         $this->again = null;
-        $why = $this->whatForbids($next);
+        // One question: whose work this is and which budgets stand over it is read once for all of its parts. What was spent is counted each time.
+        $why = ReadOnce::during(fn (): ?string => $this->whatForbids($next));
         $this->accounts->answered($this->purse, $why, $this->again);
         WorkforcePurse::query()->whateverTheOffice()->whereKey($this->purse->id)->update(['heard_at' => now()]);
 

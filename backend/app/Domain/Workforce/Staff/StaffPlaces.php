@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Staff;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
@@ -130,7 +131,7 @@ final readonly class StaffPlaces
     /** @return Collection<int, WorkforceDeployment> everybody who has not retired, by number */
     private function others(WorkforceOffice $office): Collection
     {
-        return WorkforceDeployment::query()->where('office_id', $office->id)->where('state', '<>', WorkforceDeployment::RETIRED)
-            ->get(['id', 'office_id', 'manager_deployment_id', 'reviewer_deployment_id'])->keyBy('id');
+        return ReadOnce::of('who stands over whom in the office '.$office->id, static fn (): Collection => WorkforceDeployment::query()->where('office_id', $office->id)->where('state', '<>', WorkforceDeployment::RETIRED)
+            ->get(['id', 'office_id', 'manager_deployment_id', 'reviewer_deployment_id'])->keyBy('id'));
     }
 }

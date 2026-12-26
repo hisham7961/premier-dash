@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Costs;
 use App\Domain\Ai\Budget\Bound;
 use App\Domain\Ai\Budget\ChargedTo;
 use App\Domain\Ai\Budget\NamesTheAccount;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
@@ -70,7 +71,9 @@ final class AccountInView implements NamesTheAccount
     /** The account of a piece of work before it is begun, or while it is looked at. */
     public function ofWork(ActingFor $acting): ChargedTo
     {
-        return $this->of($acting->office, $acting->deployment, $acting->order, $this->purseOf($acting->office), $acting->order?->skill_key);
+        $purse = $this->purseOf($acting->office);
+
+        return ReadOnce::of('account of '.implode('.', [$acting->office->id, $acting->deployment?->id, $acting->order?->id, $purse?->id]), fn (): ChargedTo => $this->of($acting->office, $acting->deployment, $acting->order, $purse, $acting->order?->skill_key));
     }
 
     /** The purse that is open for this very work, so that one opened inside another is the same. */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Academy;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Academy\Place\PlaceIsNotThere;
 use App\Domain\Workforce\Academy\Place\PlaceOfPractice;
 use App\Domain\Workforce\Academy\Place\Practice;
@@ -20,6 +21,8 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceTrial;
 use App\Models\WorkforceTrialAnswer;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -64,7 +67,7 @@ final readonly class TrialDesk implements Trials
     public function last(WorkforceDeploymentVersion $version): Trial
     {
         return $this->offices->upkeep(function () use ($version): Trial {
-            $row = WorkforceTrial::query()->with('answers')->where(['version_id' => $version->id, 'digest' => $version->digest, 'state' => WorkforceTrial::ENDED, 'is_whole' => true])->orderByDesc('id')->first();
+            $row = self::whole([(int) $version->id])[(int) $version->id][$version->digest] ?? null;
 
             if ($row === null) {
                 return Trial::never('never_tried');
@@ -224,6 +227,31 @@ final readonly class TrialDesk implements Trials
                 'state' => WorkforceTrial::ENDED, 'passed' => $came->passed && $still->is_whole, 'covers' => $still->is_whole ? $came->covers : [], 'right_count' => $came->right, 'wrong_count' => $came->wrong, 'not_run_count' => $came->notRun,
                 'why' => $came->blockedBy === [] ? null : 'a_gate_did_not_hold', 'curriculum_version' => $curriculum->version(), 'ended_at' => now(), 'holds_until' => now()->addDays($curriculum->holdsDays)->toDateString(),
             ])->save();
+        });
+    }
+
+    /**
+     * Asks of all of these versions at once what {@see last()} asks of each of them afterwards.
+     *
+     * @param  iterable<WorkforceDeploymentVersion>  $versions
+     */
+    public static function ahead(iterable $versions): void
+    {
+        ReadOnce::isGoingOn() && app(OfficeContext::class)->upkeep(static fn (): array => self::whole(array_map(static fn (WorkforceDeploymentVersion $one): int => (int) $one->id, [...$versions])));
+    }
+
+    /**
+     * @param  list<int>  $versions
+     * @return array<int, array<string, WorkforceTrial>|null> of each version the last trial of the whole curriculum, by the digest of the terms that were tried
+     */
+    private static function whole(array $versions): array
+    {
+        return ReadOnce::among('last whole trial of version ', $versions, static function (array $of): array {
+            $all = static fn (): Builder => WorkforceTrial::query()->whereIn('version_id', $of)->where(['state' => WorkforceTrial::ENDED, 'is_whole' => true]);
+
+            // Of an answer it is told whether it was right and why not, and not every figure of it.
+            return $all()->with(['answers' => static fn ($its) => $its->select(['id', 'trial_id', 'position', 'exercise', 'state', 'why'])])->whereIn('id', $all()->groupBy('version_id', 'digest')->selectRaw('max(id)'))->get()
+                ->groupBy('version_id')->map(static fn (Collection $its): array => $its->keyBy('digest')->all())->all();
         });
     }
 

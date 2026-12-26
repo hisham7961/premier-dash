@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Workforce;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Skills\SkillStandings;
@@ -27,6 +28,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceStaffingProposal;
 use App\Models\WorkforceTemplate;
 use App\Models\WorkforceTemplateVersion;
+use Illuminate\Support\Collection;
 
 /** How the studio is told: every key with its words in both languages. */
 final readonly class StudioAnswer
@@ -146,6 +148,17 @@ final readonly class StudioAnswer
     }
 
     /**
+     * The employees some proposals name, looked up together before each of them is told.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, WorkforceDeployment> in their order
+     */
+    public static function staff(array $ids): Collection
+    {
+        return collect(ReadOnce::among('employee of a proposal ', array_map(intval(...), $ids), static fn (array $of): array => WorkforceDeployment::query()->whereKey($of)->with('employee')->get()->keyBy('id')->all()))->filter()->sortKeys();
+    }
+
+    /**
      * @param  array<string, mixed>  $one
      * @return array<string, mixed>
      */
@@ -153,7 +166,7 @@ final readonly class StudioAnswer
     {
         $role = TemplateCatalogue::get($one['role']);
         $skill = fn (string $key): array => ($names = $this->skills->get($key)?->definition()->names) === null ? ['key' => $key, 'name' => null, 'name_ar' => null] : ['key' => $key, 'name' => $names['en'], 'name_ar' => $names['ar']];
-        $employees = static fn (array $these): array => WorkforceDeployment::query()->whereKey($these)->with('employee')->orderBy('id')->get()->map(StaffAnswer::employee(...))->all();
+        $employees = static fn (array $these): array => self::staff($these)->map(StaffAnswer::employee(...))->values()->all();
 
         return [
             'key' => $one['key'], 'kind' => self::said('kinds', $one['kind']),
@@ -163,7 +176,7 @@ final readonly class StudioAnswer
             'skills' => array_map($skill, $one['skills']), 'lacks' => $one['lacks'],
             'level' => $one['level'], 'risk' => $one['risk'] === null ? null : self::said('risks', $one['risk']),
             'cost' => $one['cost'] + ['said' => __(self::WORDS.'.cost.'.$one['cost']['state'], [], 'en'), 'said_ar' => __(self::WORDS.'.cost.'.$one['cost']['state'], [], 'ar')],
-            'instead' => ['here' => $employees($one['instead']['here']), 'shared' => WorkforceEmployee::query()->whateverTheOffice()->whereKey($one['instead']['shared'])->orderBy('id')->get()->map(StaffAnswer::shared(...))->all()],
+            'instead' => ['here' => $employees($one['instead']['here']), 'shared' => $one['instead']['shared'] === [] ? [] : WorkforceEmployee::query()->whateverTheOffice()->whereKey($one['instead']['shared'])->orderBy('id')->get()->map(StaffAnswer::shared(...))->all()],
         ];
     }
 
