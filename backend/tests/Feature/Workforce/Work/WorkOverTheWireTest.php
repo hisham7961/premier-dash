@@ -106,6 +106,30 @@ final class WorkOverTheWireTest extends TestCase
     }
 
     #[Test]
+    public function to_lead_an_employee_and_answer_for_it_opens_nothing_the_account_of_that_person_does_not(): void
+    {
+        $this->skillsDo(['sales' => self::found(restsOn: [P::FINANCE_VIEW])]);
+        $who = $this->employ($this->oursOffice);
+        $leads = $this->userWith([P::WORKFORCE_VIEW, P::STRATEGY_VIEW], [$this->books['ours']->id]);
+        $this->pastTheDoors(static fn () => $who->forceFill(['manager_user_id' => $leads->id, 'responsible_user_id' => $leads->id])->save());
+        $order = $this->queued($this->oursOffice, for: $who);
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        $made = $this->results($order)->sole();
+
+        // No figure without the right to it, no work given without that right, and nothing of an office next door.
+        $this->as($leads)->getJson($this->at('results'))->assertOk()->assertJsonPath('meta.total', 0)->assertJsonPath('meta.withheld', 1);
+        $this->getJson($this->at('results/'.$made->id))->assertNotFound();
+        $this->postJson($this->at('orders'), ['to' => 'employee:'.$who->id, 'title' => 'One more', 'result' => 'A figure'])->assertForbidden();
+        $this->getJson("/api/v1/workforce/offices/{$this->twoBooksOffice->id}/results")->assertNotFound();
+
+        // The right alone changes the first of them, with nobody touching who leads whom.
+        $leads->permissionOverrides()->syncWithoutDetaching([DB::table('permissions')->where('key', P::FINANCE_VIEW)->value('id') => ['granted' => true]]);
+        $this->app->forgetScopedInstances();
+        $this->as(User::query()->findOrFail($leads->id))->getJson($this->at('results/'.$made->id))->assertOk();
+    }
+
+    #[Test]
     public function a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file(): void
     {
         $this->skillsDo(['sales' => self::found(restsOn: [P::FINANCE_VIEW])]);

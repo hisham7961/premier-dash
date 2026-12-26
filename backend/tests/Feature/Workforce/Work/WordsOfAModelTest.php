@@ -22,6 +22,7 @@ use App\Domain\Workforce\Work\RunEnd;
 use App\Domain\Workforce\Work\RunTurns;
 use App\Jobs\Workforce\CarryARun;
 use App\Models\AiModel;
+use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
 use App\Models\AiSpend;
 use App\Models\WorkforceDeployment;
@@ -267,6 +268,22 @@ final class WordsOfAModelTest extends TestCase
         $step = $this->words($sales, ['test-model']);
         self::assertSame(['skipped', ['test-model']], [$step->state, array_values(array_unique(array_column($this->sentToTheModel(), 'model')))], 'The one its terms do not name is not asked instead.');
         self::assertSame('completed', $this->pastTheDoors(static fn (): ?string => $step->run()->withoutGlobalScopes()->value('outcome')), 'The figures stand without the words.');
+    }
+
+    #[Test]
+    public function a_provider_somebody_paused_is_asked_nothing_and_charged_nothing_while_the_figures_go_on(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted']]);
+        $sales = new SkillResult(SkillResult::DONE, figures: [self::sales('Any', '10.000')]);
+        $turn = fn (bool $on) => $this->callAs($this->owner, 'PUT', "/api/v1/workforce/offices/{$this->groupOffice->id}/emergency/switches", ['what' => 'provider', 'id' => AiProvider::query()->where('key', 'scripted')->value('id'), 'on' => $on, 'why' => 'Bill in doubt'])->assertOk();
+
+        $turn(false);
+        $step = $this->words($sales);
+        self::assertSame(['skipped', [], 0], [$step->state, $this->sentToTheModel(), AiSpend::query()->count()], (string) $step->why);
+        self::assertSame('completed', $this->pastTheDoors(static fn (): ?string => $step->run()->withoutGlobalScopes()->value('outcome')));
+
+        $turn(true);
+        self::assertSame(['done', 1, 1], [$this->words($sales)->state, count($this->sentToTheModel()), AiSpend::query()->count()]);
     }
 
     #[Test]
