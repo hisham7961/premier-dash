@@ -13,6 +13,7 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 | Rules for whoever builds, what stands and how it is called, one brief a piece, what V1 to V5 have already | `docs/v6/handoff/RULES.md`, `docs/v6/handoff/STANDS.md`, `docs/v6/handoff/briefs/`, `docs/v6/handoff/reuse/README.md`, `docs/v5/handoff/reuse/` |
 | How several engineers are led side by side | `tools/v6/lead/` (scripts of the lead), `tools/v4/lead/` (work trees, taking in, checks, sending) |
 | The office engine | `docs/v6/OFFICE_VISUAL_DIRECTION.md` (the approved look), `backend/resources/js/office/README.md`, `node tools/office/look.mjs` |
+| V5's own answers beside those of V6, off and on, word for word | `tools/release/ask.php`, `tools/release/compare.py`, with the reasons in `tools/release/workforce_off.json` and `workforce_on.json` |
 | Which test answers for which words of the clusters of section 28 | `tools/v6/clusters/*.json`, `python3 tools/v6/clusters.py --check`, from them `docs/v6/TEST_CLUSTERS.md` |
 | Going up from V5 or V4 and back, and running it | `docs/v6/UPGRADE.md`, `docs/v6/OPERATORS_GUIDE.md`, `docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`, `tools/upgrade/rehearse.sh` |
 | Invented offices to look at pages with | `tools/screens/README.md` |

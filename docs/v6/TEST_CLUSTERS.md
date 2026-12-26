@@ -6,19 +6,120 @@ Paragraph 28 of `docs/specifications/MASTER_V6.md`, in its own words, with the t
 
 ## 1. Integration/reuse
 
-Not written down yet.
+| What is asked | Held by | What this does not show |
+|---|---|---|
+| canonical CSO/CLCO/CFO identity appears in original center and V6 | `the_officer_is_told_as_its_own_center_tells_it_and_only_to_whoever_may_open_that_center` (8)<br>`the_officer_of_the_law_shows_the_runs_of_its_own_page` (8)<br>`an_office_that_opens_has_a_place_for_each_officer_and_one_that_was_retired_stays_so` (8)<br>`the_financial_officer_of_an_office_is_the_specialist_of_the_assistant_and_has_the_figure_of_the_older_page` (10) |  |
+| without separate private memories | `the_lessons_and_decisions_of_the_company_are_read_where_they_live` (3)<br>`what_a_record_says_is_read_there_and_is_not_kept_a_second_time` (2) |  |
+| duplicate computation | `the_financial_officer_of_an_office_is_the_specialist_of_the_assistant_and_has_the_figure_of_the_older_page` (10)<br>`an_employee_uses_a_skill_of_its_terms_and_the_figure_is_the_one_of_the_books` (10) |  |
+| An existing V4 obligation and V5 decision/guardian task link actual IDs/status/outputs when shown in workforce | `the_work_of_a_duty_a_decision_and_a_guardian_is_shown_under_its_own_number_with_its_state_and_its_result` (7)<br>`a_task_and_a_record_of_an_older_center_lead_to_the_work_and_its_result_and_the_result_leads_back` (8)<br>`what_is_done_to_it_on_its_own_page_reaches_the_order` (6) |  |
+| Disable V6/office and verify prior features remain available | `beside_the_center_an_older_page_answers_as_ever_and_has_no_word_of_it_while_it_is_off` (5)<br>`a_decision_the_settings_do_not_show_stays_as_it_was` (5)<br>`off_the_center_has_no_page_but_its_settings_and_every_other_page_stays` (4)<br>`it_goes_on_in_the_law_while_the_center_is_off` (6)<br>`while_the_center_or_the_office_is_off_the_brief_is_word_for_word_what_it_was` (11)<br>`where the center is off or closed to its reader an older page asks it for nothing and has no word of it` (1)<br>`where it is open an older page names who works on it, and stands whole while that is not known` (1)<br>`a page of another center stands whole while the workforce does not answer` (14) | That the code of the release before answers the same on the same records is no test of the suite: it takes that release beside this one. It is asked with tools/release/ask.php --as and compare.py --exact, and what differs stands with its reason in tools/release/workforce_off.json and workforce_on.json. |
+| Real report artifacts and links work | `a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file` (13)<br>`for_reading_it_is_a_document_that_says_what_it_is_about_who_made_it_and_what_is_not_known` (12)<br>`a_file_is_made_for_the_person_and_holds_what_they_may_see` (9)<br>`the_work_of_a_duty_a_decision_and_a_guardian_is_shown_under_its_own_number_with_its_state_and_its_result` (7) |  |
+
+1. `backend/resources/js/components/workforce/shared/olderPages.test.mjs`
+2. `backend/tests/Feature/Workforce/Knowledge/KeeperTest.php`
+3. `backend/tests/Feature/Workforce/Knowledge/RecallTest.php`
+4. `backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php`
+5. `backend/tests/Feature/Workforce/OlderPagesTest.php`
+6. `backend/tests/Feature/Workforce/Orders/OlderWorkTest.php`
+7. `backend/tests/Feature/Workforce/Orders/WorkOfTheOlderCentersTest.php`
+8. `backend/tests/Feature/Workforce/People/PageOfAnEmployeeTest.php`
+9. `backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php`
+10. `backend/tests/Feature/Workforce/Skills/SkillDeskTest.php`
+11. `backend/tests/Feature/Workforce/Talk/WorkforceInABriefTest.php`
+12. `backend/tests/Feature/Workforce/Work/ResultFilesTest.php`
+13. `backend/tests/Feature/Workforce/Work/WorkOverTheWireTest.php`
+14. `mobile/test/workforce_behind_test.dart`
 
 ## 2. Organization/deployments
 
-Not written down yet.
+| What is asked | Held by | What this does not show |
+|---|---|---|
+| dedicated/shared/group roles | `a_shared_employee_shows_in_one_office_nothing_of_another` (3)<br>`an_employee_of_one_office_is_not_deployed_in_another_and_a_deployment_does_not_move` (3)<br>`every_role_can_be_drafted_in_every_kind_of_company_and_none_of_them_is_at_work_by_that` (8) |  |
+| activity-based staffing suggestion | `a_role_for_one_trade_is_proposed_only_where_the_company_is_of_that_trade` (10)<br>`work_that_waits_while_somebody_has_time_asks_for_nobody` (10)<br>`a_proposal_says_why_with_its_count_and_day_and_makes_nobody` (11) |  |
+| human manager | `the_line_to_a_manager_and_to_a_reviewer_are_two_and_whoever_has_no_manager_follows_the_department` (5) |  |
+| planned/non-Odoo company | `every_role_can_be_begun_in_every_kind_of_company_and_says_what_it_lacks` (9)<br>`a_company_without_books_is_told_what_is_missing_and_never_a_nought` (6) |  |
+| template mapping | `every_role_can_be_drafted_in_every_kind_of_company_and_none_of_them_is_at_work_by_that` (8)<br>`a_template_keeps_terms_and_no_person_and_each_of_its_versions` (11) |  |
+| manager authority | `to_stand_over_somebody_gives_a_person_no_right` (7)<br>`nobody_from_outside_the_office_is_named_whether_a_person_or_an_employee` (7) |  |
+| cycle rejection | `nobody_ends_up_over_themselves_and_nobody_reviews_their_own_work` (7)<br>`a_line_that_nobody_drew_never_goes_round_in_a_circle` (5) |  |
+| correct assignment/visibility and company switch | `nobody_gives_work_to_somebody_who_is_not_at_work_here` (4)<br>`behind_the_door_one_office_and_its_companies_are_in_scope_whatever_was_chosen_elsewhere` (2)<br>`a_record_of_another_office_is_not_there_whether_it_is_a_strangers_a_sisters_or_the_groups` (2)<br>`the_office_of_a_group_needs_every_company_of_it_and_both_permissions` (2)<br>`another office is another page: nothing typed, picked or narrowed comes along, and what the page is read as does` (1)<br>`an answer about the office that was left is dropped when it comes late` (1) |  |
+| controlled offering of subscription/ecommerce/registration-specific roles | `a_role_for_one_trade_is_proposed_only_where_the_company_is_of_that_trade` (10)<br>`a_role_that_is_for_a_trade_does_not_fit_a_company_of_services_and_nothing_is_guessed` (8) |  |
+
+1. `backend/resources/js/pages/workforce/workforceFrame.test.mjs`
+2. `backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php`
+3. `backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php`
+4. `backend/tests/Feature/Workforce/Orders/GivingWorkTest.php`
+5. `backend/tests/Feature/Workforce/People/OrganisationOfAnOfficeTest.php`
+6. `backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php`
+7. `backend/tests/Feature/Workforce/Staff/PlacesTest.php`
+8. `backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php`
+9. `backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php`
+10. `backend/tests/Feature/Workforce/Studio/ProposalsOfStaffTest.php`
+11. `backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php`
 
 ## 3. Skill Studio
 
-Not written down yet.
+| What is asked | Held by | What this does not show |
+|---|---|---|
+| create/draft/test/review/approve/activate/suspend/retire employee | `from_a_role_of_the_catalogue_to_an_employee_at_work_over_the_addresses_alone` (7)<br>`an_employee_begins_only_after_tests_and_an_approval_by_somebody_who_did_not_write_it` (8)<br>`every_pair_of_states_that_is_not_in_the_closed_list_is_refused_for_everybody` (8)<br>`whoever_goes_leaves_no_open_work_and_nobody_without_a_reviewer` (8)<br>`a_paused_employee_is_the_suspended_one_of_the_registry_and_comes_back_as_it_was` (1)<br>`an_employee_who_was_suspended_does_nothing_more` (12) |  |
+| version changes | `a_new_version_leaves_the_one_in_force_at_work_until_it_is_approved` (8)<br>`only_what_widens_an_employee_needs_its_tests_anew` (9) |  |
+| required model/capability availability | `where_its_terms_name_no_model_the_work_stands_with_that_reason_and_is_not_tried_in_vain` (11)<br>`an_office_tells_what_can_be_used_there_who_holds_it_and_what_does_part_of_it_instead` (5) |  |
+| missing provider/fact | `a_skill_that_has_to_be_paid_for_is_ready_only_where_the_desk_would_begin_it` (5)<br>`a_company_without_books_is_told_what_is_missing_and_never_a_nought` (4)<br>`every_role_can_be_begun_in_every_kind_of_company_and_says_what_it_lacks` (10) |  |
+| template cloning with no private memory/grant | `a_copy_takes_terms_along_and_nothing_else` (10)<br>`one_persona_in_two_offices_is_told_in_each_only_what_that_office_keeps` (3) |  |
+| skill does not grant access | `the_rights_of_the_terms_are_the_ceiling_and_the_rights_of_the_skill_are_below_it` (6)<br>`a_skill_that_is_not_among_its_terms_an_older_one_and_an_employee_not_at_work_are_refused` (6) |  |
+| test failure blocks activation | `nobody_works_because_they_have_a_name` (10) |  |
+| role instructions cannot enable external action or higher privileges | `words_that_read_like_a_permission_are_not_kept` (10)<br>`words_that_got_through_still_open_nothing` (10)<br>`what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved` (2)<br>`what_an_employee_may_never_be_given_is_refused_by_name` (9) |  |
+
+1. `backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php`
+2. `backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php`
+3. `backend/tests/Feature/Workforce/Knowledge/RecallTest.php`
+4. `backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php`
+5. `backend/tests/Feature/Workforce/Skills/SkillAddressesTest.php`
+6. `backend/tests/Feature/Workforce/Skills/SkillDeskTest.php`
+7. `backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php`
+8. `backend/tests/Feature/Workforce/Staff/StaffMovesTest.php`
+9. `backend/tests/Feature/Workforce/Staff/TermsTest.php`
+10. `backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php`
+11. `backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php`
+12. `backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php`
 
 ## 4. Orchestration
 
-Not written down yet.
+| What is asked | Held by | What this does not show |
+|---|---|---|
+| direct | `it_is_done_step_by_step_and_completed_by_a_result_that_passed` (11) |  |
+| delegate | `an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may` (3) |  |
+| cooperative | `test_a_plan_somebody_said_yes_to_is_carried_out_and_joined` (7) |  |
+| scheduled | `a_time_that_is_due_becomes_work_once_and_is_carried_out` (8) |  |
+| self-initiated | `test_an_employee_opens_one_piece_of_work_for_itself_which_a_person_lets_begin` (6)<br>`test_it_opens_nothing_where_its_level_or_the_person_behind_it_does_not_let_it` (6) |  |
+| event | `the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work` (9) |  |
+| project/approval | `test_a_plan_somebody_said_yes_to_is_carried_out_and_joined` (7)<br>`an_approval_holds_for_the_aim_and_the_employee_it_was_given_for` (2) |  |
+| human task examples | `what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it` (5)<br>`a_question_goes_back_to_whoever_gave_the_work_and_the_answer_brings_it_back` (5) |  |
+| DAG dependency and join | `what_waited_goes_on_when_what_it_needs_is_finished` (1)<br>`results_of_other_work_are_joined_side_by_side_and_a_difference_is_said` (13)<br>`test_a_step_nobody_has_is_named_as_missing_in_the_joined_result` (7)<br>`test_a_step_it_needs_that_fails_holds_the_project_up_and_says_why` (7) |  |
+| cycle | `nothing_waits_in_a_circle_over_three_or_over_its_parts` (1) |  |
+| idempotency | `the_same_given_twice_is_one_piece_of_work_and_says_so` (3)<br>`test_the_same_request_twice_is_one_project_until_it_is_over` (7) |  |
+| max delegation depth/concurrency | `depth_parts_and_open_work_have_a_ceiling` (3)<br>`no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may` (13) |  |
+| same event replay | `the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work` (9) |  |
+| stale input/approval | `what_changed_in_what_it_was_asked_with_is_worked_out_again_and_nothing_else` (13)<br>`joined_work_holds_what_the_work_before_it_says_now` (14)<br>`an_approval_holds_for_the_aim_and_the_employee_it_was_given_for` (2)<br>`a_result_of_a_former_aim_counts_for_nothing` (12) |  |
+| cancellation | `calling_off_the_whole_stops_what_runs_under_it_and_ends_the_rest` (1)<br>`what_passed_before_its_worker_was_lost_is_kept_back_when_the_work_is_called_off` (14)<br>`test_calling_it_off_ends_all_its_work` (7) |  |
+| no uncontrolled subagents | `an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may` (3)<br>`depth_parts_and_open_work_have_a_ceiling` (3)<br>`test_it_opens_nothing_where_its_level_or_the_person_behind_it_does_not_let_it` (6) |  |
+| refusal to invent task success | `nothing_is_completed_without_the_result_that_passed` (4)<br>`every_move_happens_whole_or_not_at_all_for_every_kind_of_actor` (4)<br>`a_state_set_on_an_older_page_stops_what_runs_and_claims_nothing_that_did_not_happen` (2) |  |
+| real artifact and output validation | `it_holds_exactly_what_the_engine_gave_and_is_never_rewritten` (12)<br>`a_result_that_does_not_pass_is_worked_over_once_and_then_somebody_looks` (11)<br>`a_file_is_made_for_the_person_and_holds_what_they_may_see` (10) |  |
+| waiting status correct | `it_waits_for_an_approval_an_answer_or_a_review_and_never_counts_as_done_before` (11) |  |
+
+1. `backend/tests/Feature/Workforce/Orders/ActsOnWorkTest.php`
+2. `backend/tests/Feature/Workforce/Orders/EveryWayInTest.php`
+3. `backend/tests/Feature/Workforce/Orders/GivingWorkTest.php`
+4. `backend/tests/Feature/Workforce/Orders/MovesOfAnOrderTest.php`
+5. `backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php`
+6. `backend/tests/Feature/Workforce/Plans/OpensATaskTest.php`
+7. `backend/tests/Feature/Workforce/Plans/ProjectsTest.php`
+8. `backend/tests/Feature/Workforce/Rhythm/SchedulesTest.php`
+9. `backend/tests/Feature/Workforce/Rhythm/TriggersTest.php`
+10. `backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php`
+11. `backend/tests/Feature/Workforce/Work/CarriedOutTest.php`
+12. `backend/tests/Feature/Workforce/Work/ResultsCountTest.php`
+13. `backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php`
+14. `backend/tests/Feature/Workforce/Work/WhatIsCalledOffOrReplacedTest.php`
 
 ## 5. Control and policy
 
