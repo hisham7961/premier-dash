@@ -62,7 +62,7 @@ final readonly class Things
                 throw new DecisionRefused('is_the_same');
             }
 
-            $this->refuse($row, $thing, $decision);
+            $this->refuse($row, $thing, $other, $decision);
 
             return $this->putTogether($chosen, $other, $row, FabricEntityChange::LINK, $decision, []);
         });
@@ -72,9 +72,9 @@ final readonly class Things
     public function reject(FabricEntityLink $question, Decision $decision): FabricEntityChange
     {
         return $this->decide($question->legal_entity_id, $question->kind, function () use ($question, $decision): FabricEntityChange {
-            [$row, $thing] = $this->asked($question, $decision);
+            [$row, $thing, $other] = $this->asked($question, $decision);
 
-            return $this->refuse($row, $thing, $decision);
+            return $this->refuse($row, $thing, $other, $decision);
         });
     }
 
@@ -162,7 +162,8 @@ final readonly class Things
 
     /**
      * Takes a decision back: the links it ended hold again, those it began do not. Where something was decided on top of
-     * it, that goes first. What a rule did is taken back as "they are not one", or the rule would do it again.
+     * it, that goes first. Where no question between the two is open again, it is taken back as "they are not one", or a
+     * rule would do it. What a rule hung on the thing since, because of what leaves it, leaves with it.
      */
     public function undo(FabricEntityChange $change, Decision $decision): FabricEntityChange
     {
@@ -188,6 +189,7 @@ final readonly class Things
             }
 
             $was = self::byNumber($change->ended);
+            $since = $change->act === FabricEntityChange::SPLIT || $change->other_entity_id === null ? [] : self::hungSince($change, $was);
             Hands::end(array_map(static fn (object $row): int => (int) $row->id, array_filter($began, static fn (object $row): bool => $row->valid_to === null)), FabricEntityLink::UNDONE);
 
             if ($change->act === FabricEntityChange::SPLIT) {
@@ -199,11 +201,14 @@ final readonly class Things
 
             $isFirm = static fn (object $row): bool => $row->state !== FabricEntityLink::PROPOSED;
             $plain = static fn (object $row): array => (array) $row;
-            $begun = Hands::begin(array_map($plain, array_values(array_filter($was, $isFirm))), null, null);
+            Hands::end(Hands::ids($since));
+            $begun = Hands::begin([...array_map($plain, array_values(array_filter($was, $isFirm))), ...array_map(static fn (object $row): array => ['fabric_entity_id' => $change->other_entity_id] + (array) $row, $since)], null, null);
 
-            if ($change->made_by === null) {
-                $begun = [...$begun, ...$this->keepApart(array_values(array_filter($was, $isFirm)), Hands::rows("fabric_entity_id = ? and state = 'linked'", [$change->fabric_entity_id]), $change->fabric_entity_id, $decision)];
-            } else {
+            if ($change->made_by === null || ($change->act === FabricEntityChange::JOIN && ! self::isAskedAgain($change, $was))) {
+                $begun = [...$begun, ...$this->keepApart([...array_values(array_filter($was, $isFirm)), ...$since], Hands::rows("fabric_entity_id = ? and state = 'linked'", [$change->fabric_entity_id]), $change->fabric_entity_id, $decision)];
+            }
+
+            if ($change->made_by !== null) {
                 $begun = [...$begun, ...Hands::askAgain(array_map($plain, array_values(array_filter($was, static fn (object $row): bool => ! $isFirm($row)))))];
             }
 
@@ -211,7 +216,7 @@ final readonly class Things
                 Hands::moved((int) $thing->id);
             }
 
-            $undone = Hands::remember((int) $change->legal_entity_id, $change->kind, $change->fabric_entity_id, $change->other_entity_id, FabricEntityChange::UNDO, $change->begun, $begun, $decision->why, $decision->by);
+            $undone = Hands::remember((int) $change->legal_entity_id, $change->kind, $change->fabric_entity_id, $change->other_entity_id, FabricEntityChange::UNDO, [...$change->begun, ...Hands::ids($since)], $begun, $decision->why, $decision->by);
             $change->forceFill(['undone_by_id' => $undone->id])->save();
 
             return $undone;
@@ -240,12 +245,15 @@ final readonly class Things
         return Hands::remember($company, $kind, (int) $stays->id, null, $act, $ended, $begun, $decision->why, $decision->by);
     }
 
-    private function refuse(object $row, FabricEntity $thing, Decision $decision): FabricEntityChange
+    /** They are two, by whichever key of the other it is asked. */
+    private function refuse(object $row, FabricEntity $thing, ?FabricEntity $other, Decision $decision): FabricEntityChange
     {
-        $before = self::refusalsOf((int) $thing->id, [$row]);
+        $beside = $other === null ? [] : array_values(array_filter(Hands::rows("fabric_entity_id = ? and state = 'linked'", [$other->id]), static fn (object $one): bool => $one->origin !== $row->origin || $one->key !== $row->key));
+        $before = self::refusalsOf((int) $thing->id, [$row, ...$beside]);
         Hands::end([(int) $row->id, ...$before]);
         $told = Hands::toldBy(Hands::rows("fabric_entity_id = ? and state = 'linked'", [$thing->id]));
-        $begun = Hands::begin([['state' => FabricEntityLink::REJECTED, 'told' => $told] + (array) $row], $decision->by, $decision->why);
+        $as = ['fabric_entity_id' => $thing->id, 'state' => FabricEntityLink::REJECTED, 'told' => $told] + array_intersect_key((array) $row, array_flip(['way', 'rule', 'rule_version', 'sureness', 'evidence', 'against']));
+        $begun = Hands::begin([$as + (array) $row, ...array_map(static fn (object $one): array => $as + (array) $one, $beside)], $decision->by, $decision->why);
         Hands::moved((int) $thing->id);
 
         return Hands::remember((int) $thing->legal_entity_id, $thing->kind, (int) $thing->id, null, FabricEntityChange::REJECT, [(int) $row->id, ...$before], $begun, $decision->why, $decision->by);
@@ -335,6 +343,68 @@ final readonly class Things
 
             return $change;
         }));
+    }
+
+    /**
+     * What a rule hung on a thing after another one had gone into it, by what that one had brought along and by nothing
+     * else. The things that came that way go with it.
+     *
+     * @param  list<object>  $was  the links the change ended
+     * @return list<object>
+     */
+    private static function hungSince(FabricEntityChange $change, array $was): array
+    {
+        $ref = static fn (object $row): string => $row->origin.'|'.$row->key;
+        $leaves = array_fill_keys(array_map($ref, array_filter($was, static fn (object $row): bool => $row->state === FabricEntityLink::LINKED && (int) $row->fabric_entity_id === $change->other_entity_id)), true);
+        $new = array_filter(Hands::rows("fabric_entity_id = ? and state = 'linked'", [$change->fabric_entity_id]), static fn (object $row): bool => ! in_array((int) $row->id, $change->begun, true));
+        [$late, $old] = [array_filter($new, static fn (object $row): bool => $row->decided_by === null && (int) $row->id > max([0, ...$change->begun])), []];
+
+        foreach ($new as $at => $row) {
+            isset($late[$at]) || $old[$ref($row)] = true;
+        }
+
+        $by = [];
+
+        // What one was found by is written with either of the two.
+        foreach ($late as $row) {
+            foreach (array_keys((array) json_decode($row->told, true)) as $other) {
+                $by[$ref($row)][$other] = $by[$other][$ref($row)] = true;
+            }
+        }
+
+        $reach = static function (array $from) use ($by): array {
+            for ($next = $from; $next !== [];) {
+                $next = array_diff_key(array_replace([], ...array_values(array_intersect_key($by, $next))), $from);
+                $from += $next;
+            }
+
+            return $from;
+        };
+        $stays = $reach($old);
+        $goes = array_diff_key($reach($leaves), $stays);
+        $since = array_values(array_filter($late, static fn (object $row): bool => isset($goes[$ref($row)])));
+        $ids = '{'.implode(',', Hands::ids($since)).'}';
+        DB::update(<<<'SQL'
+            update fabric_entities e set joined_into_id = ? from fabric_entity_changes c
+            where c.legal_entity_id = ? and c.fabric_entity_id = ? and c.id > ? and c.act = 'join' and c.made_by is null and c.undone_by_id is null and e.id = c.other_entity_id and e.legal_entity_id = c.legal_entity_id and e.state = 'joined'
+                and exists (select 1 from jsonb_array_elements_text(c.begun) b where b::bigint = any(?::bigint[]))
+            SQL, [$change->other_entity_id, $change->legal_entity_id, $change->fabric_entity_id, $change->id, $ids]);
+
+        return $since;
+    }
+
+    /**
+     * Whether taking it back opens a question between the two again.
+     *
+     * @param  list<object>  $was
+     */
+    private static function isAskedAgain(FabricEntityChange $change, array $was): bool
+    {
+        $theirs = array_map(static fn (object $row): string => $row->origin.'|'.$row->key, array_filter($was, static fn (object $row): bool => $row->state === FabricEntityLink::LINKED));
+
+        return array_any($was, static fn (object $row): bool => $row->state === FabricEntityLink::PROPOSED && ((int) $row->fabric_entity_id === $change->fabric_entity_id
+            ? in_array($row->origin.'|'.$row->key, $theirs, true)
+            : Hands::rows("fabric_entity_id = ? and origin = ? and key = ? and state = 'linked'", [$change->fabric_entity_id, $row->origin, $row->key]) !== []));
     }
 
     /** What had become part of a thing before it went into another one is part of it again. */
