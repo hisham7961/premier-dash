@@ -62,7 +62,8 @@ final readonly class ByHand
 
             // What was said before, that they are not one, stays readable as the decision it was.
             $stands === null || self::end($stands, $stands->state);
-            $share = $from->kind === 'order' || $from->kind === 'invoice' ? ($other->amount ?? $one->amount) : $one->amount;
+            // Over what came, and not over what should have come: the difference is what the case is about.
+            $share = in_array($to->kind, ['charge', 'invoice', 'refund', 'movement'], true) && $one->currency === $other->currency ? ($other->amount ?? $one->amount) : $one->amount;
             $tie = FabricTie::query()->create([
                 'legal_entity_id' => $company, 'from_kind' => $from->kind, 'from_origin' => $from->origin, 'from_source_id' => $from->source(), 'from_key' => $from->key, 'from_day' => $one->day,
                 'to_kind' => $to->kind, 'to_origin' => $to->origin, 'to_source_id' => $to->source(), 'to_key' => $to->key, 'to_day' => $other->day,

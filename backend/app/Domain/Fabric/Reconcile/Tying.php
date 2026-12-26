@@ -27,6 +27,8 @@ final readonly class Tying
 
     private const SAID = 'how, rule, amount, currency, to_amount, to_currency, rate, rate_on, state, from_day, to_day, evidence, against';
 
+    private const MANY = 20_000;
+
     public function __construct(private WhatFollows $what) {}
 
     /** Inside the company, as every work of nobody is. */
@@ -66,6 +68,11 @@ final readonly class Tying
             where t.legal_entity_id = ? and t.valid_to is null and t.decided_by is null and {$pair} and (t.".str_replace(', ', ', t.', self::SAID).') is distinct from (f.'.str_replace(', ', ', f.', self::SAID).')', [$company]);
         $made = DB::affectingStatement('insert into fabric_ties (legal_entity_id, from_kind, from_source_id, from_origin, from_key, to_kind, to_source_id, to_origin, to_key, '.self::SAID.')
             select ?, from_kind, from_source_id, from_origin, from_key, to_kind, to_source_id, to_origin, to_key, '.self::SAID.' from ties_found on conflict do nothing', [$company]);
+
+        // So many at once are not known to the planner yet, and what asks about them next would go through them one by one.
+        if ($made > self::MANY) {
+            DB::statement('analyze fabric_ties');
+        }
 
         return new Tied($made, $changed, $ended, (int) DB::scalar("select count(*) from ties_found where state = 'proposed'"));
     }

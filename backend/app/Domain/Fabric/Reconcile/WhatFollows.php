@@ -175,30 +175,39 @@ final class WhatFollows
         $currency = $kind === 'parcel' ? 'n.cod_currency' : 'n.currency';
         $named = in_array($kind, ['charge', 'parcel'], true) ? 'coalesce(n.order_number, n.order_key)' : 'n.order_key';
         $noTest = $kind === 'charge' ? 'and n.is_test is not true' : '';
-        $byRef = $ref === null ? '' : "union all select n.id, o.id, 2, 'named_by_it' from n join fabric_orders o on o.legal_entity_id = {c} and o.refs ->> '{$ref}' = n.key and o.on_day between {a} - {around} and {b} + {around} where o.gone_at is null and o.is_test is not true";
+        $byRef = $ref === null ? '' : "union all select n.id, o.id, 2, 'named_by_it' from ties_named n join fabric_orders o on o.legal_entity_id = {c} and o.refs ->> '{$ref}' = n.key and o.on_day between {a} - {around} and {b} + {around} where o.gone_at is null and o.is_test is not true";
         $number = self::plain('o.number');
 
+        // Kept beside one another as tables that are counted: of a hundred thousand the planner would otherwise think one.
+        DB::statement('drop table if exists pg_temp.ties_named, pg_temp.ties_could');
         $this->put(<<<SQL
-            with n as materialized (
+            create temporary table ties_named on commit drop as
                 select n.id, n.connect_source_id, n.key, n.{$day} as day, {$amount} as amount, {$currency} as currency, n.order_key, {$named} as said, lower(btrim({$named}, ' #')) as number
                 from ties_units u join fabric_{$dataset} n on n.id = u.id where u.unit = '{$kind}' and n.gone_at is null {$noTest} {$unless}
-            ), could (n_id, o_id, tier, rule) as (
-                select n.id, o.id, 1, 'names_it' from n join fabric_orders o on o.connect_source_id = n.connect_source_id and o.key = n.order_key where o.legal_entity_id = {c} and o.gone_at is null and o.is_test is not true
+            SQL);
+        DB::statement('analyze ties_named');
+        $this->put(<<<SQL
+            create temporary table ties_could on commit drop as
+            with could (n_id, o_id, tier, rule) as (
+                select n.id, o.id, 1, 'names_it' from ties_named n join fabric_orders o on o.connect_source_id = n.connect_source_id and o.key = n.order_key where o.legal_entity_id = {c} and o.gone_at is null and o.is_test is not true
                 {$byRef}
-                union all select n.id, o.id, 3, 'carries_its_number' from n join fabric_orders o on o.legal_entity_id = {c} and {$number} = n.number where o.connect_source_id = n.connect_source_id and o.gone_at is null and o.is_test is not true and o.number is not null
-                union all select n.id, o.id, 4, 'carries_its_number' from n join fabric_orders o on o.legal_entity_id = {c} and {$number} = n.number where o.connect_source_id <> n.connect_source_id and o.gone_at is null and o.is_test is not true and o.number is not null
-                union all select n.id, o.id, 4, 'names_it' from n join fabric_orders o on o.connect_source_id = any({sources}) and o.key = n.order_key where o.legal_entity_id = {c} and o.connect_source_id <> n.connect_source_id and o.gone_at is null and o.is_test is not true
-            ), best as (
-                select distinct on (n_id, o_id) n_id, o_id, rule from (select could.*, min(tier) over (partition by n_id) as first from could) c where tier = first order by n_id, o_id, rule desc
-            ), sales as (
+                union all select n.id, o.id, 3, 'carries_its_number' from ties_named n join fabric_orders o on o.legal_entity_id = {c} and {$number} = n.number where o.connect_source_id = n.connect_source_id and o.gone_at is null and o.is_test is not true and o.number is not null
+                union all select n.id, o.id, 4, 'carries_its_number' from ties_named n join fabric_orders o on o.legal_entity_id = {c} and {$number} = n.number where o.connect_source_id <> n.connect_source_id and o.gone_at is null and o.is_test is not true and o.number is not null
+                union all select n.id, o.id, 4, 'names_it' from ties_named n join fabric_orders o on o.connect_source_id = any({sources}) and o.key = n.order_key where o.legal_entity_id = {c} and o.connect_source_id <> n.connect_source_id and o.gone_at is null and o.is_test is not true
+            )
+            select distinct on (n_id, o_id) n_id, o_id, rule from (select could.*, min(tier) over (partition by n_id) as first from could) c where tier = first order by n_id, o_id, rule desc
+            SQL);
+        DB::statement('analyze ties_could');
+        $this->put(<<<SQL
+            with sales as (
                 select b.n_id, b.o_id, b.rule, coalesce(l.fabric_entity_id, -o.id) as sale, o.connect_source_id, o.key, o.on_day, o.total, o.currency, count(*) over (partition by b.n_id) as several
-                from best b join fabric_orders o on o.id = b.o_id
+                from ties_could b join fabric_orders o on o.id = b.o_id
                 left join fabric_entity_links l on l.legal_entity_id = {c} and l.kind = 'order' and l.origin = 'source:' || o.connect_source_id and l.key = o.key and l.state = 'linked' and l.valid_to is null
             ), whole as (select n_id, count(distinct sale) as sales from sales group by n_id),
             chosen as (
                 select distinct on (s.n_id) s.*, w.sales, count(*) filter (where s.total = n.amount and s.currency = n.currency and abs(s.on_day - n.day) <= 3) over (partition by s.n_id) as fitting,
                     (s.total = n.amount and s.currency = n.currency and abs(s.on_day - n.day) <= 3) is true as fits
-                from sales s join whole w using (n_id) join n on n.id = s.n_id
+                from sales s join whole w using (n_id) join ties_named n on n.id = s.n_id
                 order by s.n_id, (s.total = n.amount and s.currency = n.currency and abs(s.on_day - n.day) <= 3) is true desc, s.connect_source_id, s.o_id
             )
             insert into ties_found (unit, from_kind, from_source_id, from_origin, from_key, from_day, to_kind, to_source_id, to_origin, to_key, to_day, how, rule, amount, currency, to_amount, to_currency, state, evidence, against)
@@ -208,7 +217,7 @@ final class WhatFollows
                 jsonb_build_array(jsonb_build_object('code', c.rule, 'said', n.said)) || case when c.fits then '[{"code": "same_amount"}, {"code": "same_days"}]'::jsonb else '[]' end,
                 (case when c.sales > 1 then jsonb_build_array(jsonb_build_object('code', 'stands_more_than_once', 'number', c.several)) else '[]' end)
                     || (case when n.currency <> c.currency then '[{"code": "currency_differs"}]'::jsonb else '[]' end)
-            from chosen c join n on n.id = c.n_id where c.sales = 1 or (c.fits and c.fitting = 1)
+            from chosen c join ties_named n on n.id = c.n_id where c.sales = 1 or (c.fits and c.fitting = 1)
             on conflict do nothing
             SQL);
     }

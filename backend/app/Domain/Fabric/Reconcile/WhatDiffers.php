@@ -56,7 +56,7 @@ final class WhatDiffers
 
     private function tables(): void
     {
-        DB::statement('drop table if exists pg_temp.cases_found, pg_temp.cases_about, pg_temp.cases_days, pg_temp.cases_usual');
+        DB::statement('drop table if exists pg_temp.cases_of, pg_temp.cases_found, pg_temp.cases_about, pg_temp.cases_days, pg_temp.cases_usual');
         DB::statement(<<<'SQL'
             create temporary table cases_found (
                 id bigserial not null unique, kind varchar(16) not null, about_kind varchar(10) not null, source_id bigint, origin varchar(28) not null, about_key varchar(200) not null, currency char(3) not null,
@@ -85,6 +85,7 @@ final class WhatDiffers
         // One about an invoice of the books goes by the orders it was raised for.
         $this->put("insert into cases_about select distinct 'order', t.from_source_id, t.from_key from fabric_cases x join fabric_ties t on t.legal_entity_id = {c} and t.to_kind = 'invoice' and t.to_origin = x.about_origin and t.to_key = x.about_key and t.from_kind = 'order' and t.from_source_id is not null
             where x.legal_entity_id = {c} and x.about_kind = 'invoice' and x.connect_source_id is null and x.closed_at is null on conflict do nothing");
+        DB::statement('analyze cases_about');
         $this->put(<<<'SQL'
             insert into cases_days select distinct about, source_id, day from (
                 select a.about, a.source_id, f.on_day as day from cases_about a join fabric_charges f on f.connect_source_id = a.source_id and f.key = a.key where a.about = 'charge'
@@ -93,7 +94,6 @@ final class WhatDiffers
                 union all select about_kind, connect_source_id, substr(about_key, 5)::date from fabric_cases where legal_entity_id = {c} and state in ('open', 'reopened', 'explained') and about_key like 'day:%' and connect_source_id is not null
             ) one
             SQL);
-        DB::statement('analyze cases_about');
         DB::statement('analyze cases_days');
     }
 
@@ -148,8 +148,7 @@ final class WhatDiffers
     private function paymentsInAPayout(): void
     {
         $this->put(<<<'SQL'
-            with p as materialized (select p.* from cases_about a join fabric_payouts p on p.connect_source_id = a.source_id and p.key = a.key where a.about = 'payout' and p.legal_entity_id = {c} and p.gone_at is null and p.state not in ('failed', 'cancelled', 'planned')),
-            of as materialized (
+            create temporary table cases_of on commit drop as with p as materialized (select p.* from cases_about a join fabric_payouts p on p.connect_source_id = a.source_id and p.key = a.key where a.about = 'payout' and p.legal_entity_id = {c} and p.gone_at is null and p.state not in ('failed', 'cancelled', 'planned'))
                 select p.id as p_id, t.from_kind, t.from_key, t.rule, t.amount as listed, t.to_amount, t.to_currency,
                     case when t.from_kind = 'charge' and t.currency <> p.currency and c.rate > 0 and c.paid_currency = p.currency then round(coalesce(nullif(c.captured, 0), c.amount) * c.rate, 6)
                         when t.currency <> p.currency then t.amount * t.rate when t.from_kind = 'charge' then coalesce(nullif(c.captured, 0), c.amount) when t.from_kind = 'refund' then -r.amount when t.from_kind = 'dispute' then -d.amount when t.from_kind = 'parcel' then b.cod_amount when t.from_kind = 'order' then o.total end as gross,
@@ -158,11 +157,16 @@ final class WhatDiffers
                 left join fabric_charges c on t.from_kind = 'charge' and c.connect_source_id = t.from_source_id and c.key = t.from_key left join fabric_refunds r on t.from_kind = 'refund' and r.connect_source_id = t.from_source_id and r.key = t.from_key
                 left join fabric_disputes d on t.from_kind = 'dispute' and d.connect_source_id = t.from_source_id and d.key = t.from_key left join fabric_parcels b on t.from_kind = 'parcel' and b.connect_source_id = t.from_source_id and b.key = t.from_key
                 left join fabric_orders o on t.from_kind = 'order' and o.connect_source_id = t.from_source_id and o.key = t.from_key
-            ), told as (
-                select p_id, count(*) as facts, sum(gross) as gross, bool_or(gross is null) as is_blind, bool_or(rule = 'payout_lists_it') as is_listed, sum(fee) as fee, bool_or(fee_unknown) as fee_unknown, bool_or(is_other) as is_other, sum(gross - at_rate) filter (where is_other) as fx from of group by p_id
+            SQL);
+        DB::statement('analyze cases_of');
+        $this->put(<<<'SQL'
+            with p as materialized (select p.* from cases_about a join fabric_payouts p on p.connect_source_id = a.source_id and p.key = a.key where a.about = 'payout' and p.legal_entity_id = {c} and p.gone_at is null and p.state not in ('failed', 'cancelled', 'planned')),
+            told as (
+                select p_id, count(*) as facts, sum(gross) as gross, bool_or(gross is null) as is_blind, bool_or(rule = 'payout_lists_it') as is_listed, sum(fee) as fee, bool_or(fee_unknown) as fee_unknown, bool_or(is_other) as is_other, sum(gross - at_rate) filter (where is_other) as fx from cases_of group by p_id
             ), line as (
-                select p.id as p_id, i.kind, i.amount, coalesce(i.fee, 0) as fee, i.for_key, exists (select 1 from of where of.p_id = p.id and (of.from_key = i.for_key or of.from_kind = 'order')) as is_here, exists (select 1 from of where of.p_id = p.id and of.from_key = i.for_key and of.from_kind = i.kind) as is_itself
-                from p join fabric_payout_items i on i.parent_id = p.id where coalesce(i.currency, p.currency) = p.currency
+                select p.id as p_id, i.kind, i.amount, coalesce(i.fee, 0) as fee, i.for_key, k.p_id is not null or w.p_id is not null as is_here, i.kind = any(k.kinds) is true as is_itself
+                from p join fabric_payout_items i on i.parent_id = p.id left join (select p_id, from_key, array_agg(from_kind) as kinds from cases_of group by p_id, from_key) k on k.p_id = p.id and k.from_key = i.for_key
+                left join (select distinct p_id from cases_of where from_kind = 'order') w on w.p_id = p.id where coalesce(i.currency, p.currency) = p.currency
             ), lines as (
                 select p_id, count(*) as lines, sum(fee) - coalesce(sum(amount) filter (where kind in ('fee', 'commission')), 0) as fee, -coalesce(sum(amount) filter (where kind in ('refund', 'dispute') and not is_itself), 0) as back,
                     -coalesce(sum(amount) filter (where kind in ('reserve', 'release')), 0) as held, -coalesce(sum(amount) filter (where kind in ('fulfilment', 'storage', 'shipping', 'advertising', 'tax', 'adjustment', 'other')), 0) as other,
@@ -202,11 +206,12 @@ final class WhatDiffers
     {
         $this->put(<<<'SQL'
             with one as (
-                select p.id, p.connect_source_id, p.key, p.currency, p.on_day, c.fee + coalesce(c.fee_tax, 0) as told,
-                    (select sum(coalesce(i.fee, 0) - case when i.kind in ('fee', 'commission') then i.amount else 0 end) from fabric_payout_items i where i.parent_id = p.id and i.for_key = c.key) as kept
+                select p.id, p.connect_source_id, p.key, p.currency, p.on_day, c.fee + coalesce(c.fee_tax, 0) as told, l.kept
                 from cases_about a join fabric_payouts p on p.connect_source_id = a.source_id and p.key = a.key and p.legal_entity_id = {c}
                 join fabric_ties t on t.legal_entity_id = {c} and t.to_kind = 'payout' and t.to_origin = 'source:' || p.connect_source_id and t.to_key = p.key and t.from_kind = 'charge' and t.rule = 'payout_lists_it' and t.state = 'tied' and t.valid_to is null and t.currency = p.currency
-                join fabric_charges c on c.connect_source_id = t.from_source_id and c.key = t.from_key where a.about = 'payout' and p.gone_at is null
+                join fabric_charges c on c.connect_source_id = t.from_source_id and c.key = t.from_key
+                left join (select i.parent_id, i.for_key, sum(coalesce(i.fee, 0) - case when i.kind in ('fee', 'commission') then i.amount else 0 end) as kept from fabric_payout_items i join fabric_payouts of_them on of_them.id = i.parent_id join cases_about about on about.about = 'payout' and about.source_id = of_them.connect_source_id and about.key = of_them.key where i.legal_entity_id = {c} group by i.parent_id, i.for_key) l on l.parent_id = p.id and l.for_key = c.key
+                where a.about = 'payout' and p.gone_at is null
             )
             insert into cases_found (kind, about_kind, source_id, origin, about_key, currency, expected, observed, evidence, counted, on_day, hint)
             select 'fee', 'payout', connect_source_id, 'source:' || connect_source_id, key, currency, sum(told), sum(kept), jsonb_build_object('differ', count(*) filter (where told <> kept)), count(*), on_day, 'compared'
@@ -250,10 +255,12 @@ final class WhatDiffers
                 select o.id, count(*) as payments, sum(coalesce(c.captured, 0)) filter (where c.state in ('captured', 'partly_captured')) as amount, sum(coalesce(c.refunded, 0)) as refunded, count(*) filter (where c.state = 'authorised') as authorised, bool_or(t.amount is null) as is_blind
                 from o join fabric_ties t on t.legal_entity_id = {c} and t.from_kind = 'order' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and t.to_kind = 'charge' and t.state = 'tied' and t.valid_to is null
                 join fabric_charges c on c.connect_source_id = t.to_source_id and c.key = t.to_key where c.gone_at is null group by o.id
+            ), back as (
+                select o.id, sum(r.amount) as amount from o join fabric_ties t on t.legal_entity_id = {c} and t.from_kind = 'order' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and t.to_kind = 'charge' and t.state = 'tied' and t.valid_to is null
+                join fabric_ties back on back.legal_entity_id = {c} and back.from_kind = 'charge' and back.from_origin = t.to_origin and back.from_key = t.to_key and back.to_kind = 'refund' and back.state = 'tied' and back.valid_to is null
+                join fabric_refunds r on r.connect_source_id = back.to_source_id and r.key = back.to_key and r.state = 'done' group by o.id
             ), given as (
-                select p.id, greatest(p.refunded, coalesce((select sum(r.amount) from fabric_ties t join fabric_ties back on back.legal_entity_id = {c} and back.from_kind = 'charge' and back.from_origin = t.to_origin and back.from_key = t.to_key and back.to_kind = 'refund' and back.state = 'tied' and back.valid_to is null
-                    join fabric_refunds r on r.connect_source_id = back.to_source_id and r.key = back.to_key and r.state = 'done' join o on o.id = p.id
-                    where t.legal_entity_id = {c} and t.from_kind = 'order' and t.from_origin = 'source:' || o.connect_source_id and t.from_key = o.key and t.to_kind = 'charge' and t.state = 'tied' and t.valid_to is null), 0)) as amount from paid p
+                select p.id, greatest(p.refunded, coalesce(b.amount, 0)) as amount from paid p left join back b on b.id = p.id
             )
             insert into cases_found (kind, about_kind, source_id, origin, about_key, currency, expected, observed, parts, evidence, on_day, due_on, hint, waits_for)
             select 'invoice_payment', 'order', o.connect_source_id, 'source:' || o.connect_source_id, o.key, o.currency, e.expected, e.observed, '[]',

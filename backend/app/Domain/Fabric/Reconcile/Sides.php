@@ -20,7 +20,7 @@ final class Sides
         'payout' => ['fabric_payouts', 'amount', 'amount', 'currency', 'state', 'key'],
         'movement' => ['fabric_movements', 'amount', 'amount', 'currency', 'state', 'key'],
         'invoice' => ['fabric_bills', 'total', null, 'currency', 'state', 'coalesce(number, key)'],
-        'parcel' => ['fabric_parcels', 'cod_amount', null, 'cod_currency', 'state', 'coalesce(tracking_number, key)'],
+        'parcel' => ['fabric_parcels', 'cod_amount', null, 'cod_currency', 'state', 'key'],
         'return' => ['fabric_returns', 'amount', null, 'currency', 'stage', 'key'],
         'supply' => ['fabric_supplies', 'total', null, 'currency', 'state', 'coalesce(number, key)'],
         'freight' => ['fabric_freights', 'null::numeric', null, 'null::text', 'state', 'key'],
