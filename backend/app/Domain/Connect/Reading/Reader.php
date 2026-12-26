@@ -18,6 +18,7 @@ use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Place;
 use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Fabric\Intake\Persons;
+use App\Domain\Support\TemporaryFolder;
 use App\Models\ConnectAccount;
 use App\Models\ConnectSource;
 use Carbon\CarbonImmutable;
@@ -277,20 +278,12 @@ final class Reader implements ReadsASource
     /** @return list<array<string, mixed>> */
     private static function ofAFormat(Asked $asked, string $text): array
     {
-        $path = (string) tempnam(sys_get_temp_dir(), 'connect');
+        // A statement lies unsealed only where a killed process leaves nothing for long.
+        return TemporaryFolder::during(static function (string $folder) use ($asked, $text): array {
+            file_put_contents("{$folder}/answer", $text);
 
-        try {
-            file_put_contents($path, $text);
-            $rows = [];
-
-            foreach (Known::format((string) $asked->format)->rows($path) as $row) {
-                $rows[] = $row;
-            }
-
-            return $rows;
-        } finally {
-            @unlink($path);
-        }
+            return iterator_to_array(Known::format((string) $asked->format)->rows("{$folder}/answer"), false);
+        });
     }
 
     public static function moment(CarbonImmutable $at, string $as, string $zone): string|int

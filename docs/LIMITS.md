@@ -517,15 +517,27 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Findings in one review | 20 | `GiveReviewRequest::MOST_FINDINGS` | Refused with 422 |
 | Days one page of performance reads | 731 | `PerformanceRequest::MOST_DAYS` | Refused with 422 |
 
-## 13. Reading the sources of the connectivity center
+## 13. Statements and tables brought by hand
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Size of a file | 12 MB | `Files\Ceiling::LARGEST_BYTES` | Refused with 422 before it is read |
+| Rows in a file | 250,000 | `Ceiling::MOST_ROWS` | The file is refused as a whole, never cut |
+| Columns, characters in a cell, depth of JSON or XML | 200, 32,767 and 24 | `Ceiling` | The same |
+| How long one reading of it takes | 240 s | `Ceiling::MOST_SECONDS` | It stops with its reason and can be gone on with |
+| Files of a company that wait for a decision | 20 | `Imports::MOST_WAITING` | Refused with 422 until one is taken in or let go |
+| How long a file is kept that nobody took in | an hour, a day while it is being taken in | `ForAWhile::MINUTES`, `Imports::HOURS_WHILE_TAKING` | It is deleted. What was found in it stays in the history |
+| Lines left out that are kept with their reason | 5,000 | `Takes::REFUSED_KEPT` | They are counted and no longer listed |
+
+## 14. Reading the sources of the connectivity center
 
 What a provider allows in a second and in a day stands with its connector, and is kept to as well.
+One account is asked by one reading at a time, and what is new goes before what is past.
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
 | Readings under way at once | 3 | `horizon.defaults.supervisor-connect.maxProcesses`, `CONNECT_READINGS_AT_ONCE` | The next waits |
 | Readings of one company at once while others wait | 2 | `premier.connect.of_a_company`, `CONNECT_READINGS_OF_A_COMPANY` | The other company goes first |
-| Readings that ask one account at once | 1 | `InLine::waits` | The next waits, and what is new goes before what is past |
 | Seconds a reading keeps its turn | 45 seconds | `premier.connect.slice_seconds` | It goes back to the end of the line and on from its last page |
 | Pages a reading takes in one turn | 40 | `premier.connect.slice_pages` | The same |
 | A reading nobody hears of | 240 seconds | `premier.connect.lease_seconds` | Another worker takes it up where it was, and the one before writes nothing more |
@@ -538,9 +550,9 @@ What a provider allows in a second and in a day stands with its connector, and i
 | Between two such comparisons | 7 days | `premier.connect.compare_every_days` | The next one is due |
 | Readings put into the line in one minute | 200 | `Due::AT_ONCE` | The rest is put there in the next, the longest waiting first |
 | Refused rows kept of one page | 200 | `Refusals::OF_A_PAGE` | The others are counted and not kept one by one |
-| Refused rows asked for again at once | 100 | `PlayRefusedRequest` | Refused with 422 |
+| Refused rows asked for again at once | 100 | `PlayRefusedRequest::MOST_ROWS` | Refused with 422 |
 
-## 14. What has no ceiling
+## 15. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

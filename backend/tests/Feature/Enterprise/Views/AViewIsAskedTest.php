@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Support\AWrittenView;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\InventedBlocks;
 use Tests\TestCase;
 
 /** One way to a view: who may ask it, for whom, with which words, and how long its answer stands. */
@@ -103,7 +104,8 @@ final class AViewIsAskedTest extends TestCase
         $this->look('tower.of_one', $both)->assertStatus(422)->assertJsonValidationErrorFor('companies');
 
         $this->turnTheEnterprise(false, $this->ownBooks);
-        $this->look('integrations.sources_today', $both)->assertOk()->assertJsonPath('data.asked.left_out.0.id', $this->ownBooks->id)->assertJsonPath('data.asked.left_out.0.why', 'off');
+        $this->look('integrations.sources_today', $both)->assertOk()->assertJsonPath('data.asked.left_out.0.id', $this->ownBooks->id)->assertJsonPath('data.asked.left_out.0.why', 'off')
+            ->assertJsonStructure(['data' => ['asked' => ['left_out' => [array_keys(InventedBlocks::all()['said']->asked['left_out'][0])]]]]);
 
         $this->turnTheEnterprise(true, $this->ownBooks);
         $this->insider = $this->takeAway($this->insider, P::REPORTS_VIEW_COMBINED);

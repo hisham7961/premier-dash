@@ -23,12 +23,12 @@ final class FactsMoved implements SaysWhatMoved
         }
 
         return (string) DB::scalar(<<<'SQL'
-            select string_agg(concat(c.id, ' ', d.dataset, ' ', l.at, ' ', (
-                select count(*) from fabric_records r where r.legal_entity_id = c.id and r.dataset = d.dataset and r.taken_at >= l.at - interval '1 hour'
-            )), ';' order by c.id, d.dataset)
-            from unnest(?::bigint[]) c (id)
+            select string_agg(concat(c.legal_entity_id, ' ', d.dataset, ' ', l.at, ' ', (
+                select count(*) from fabric_records r where r.legal_entity_id = c.legal_entity_id and r.dataset = d.dataset and r.taken_at >= l.at - interval '1 hour'
+            )), ';' order by c.legal_entity_id, d.dataset)
+            from unnest(?::bigint[]) c (legal_entity_id)
             cross join unnest(?::text[]) d (dataset)
-            cross join lateral (select max(r.taken_at) as at from fabric_records r where r.legal_entity_id = c.id and r.dataset = d.dataset) l
+            cross join lateral (select max(r.taken_at) as at from fabric_records r where r.legal_entity_id = c.legal_entity_id and r.dataset = d.dataset) l
             SQL, ['{'.implode(',', $companies).'}', '{'.implode(',', $these).'}']);
     }
 }

@@ -22,8 +22,10 @@ final class TheTablesGoAndComeBackTest extends TestCase
     {
         $this->openTheFabric();
         $this->takeIn($this->shop, 'orders', $this->order());
-        $steps = array_map(static fn (string $file): object => require $file, glob(database_path('migrations/2027_08_02_*.php')) ?: []);
-        self::assertCount(7, $steps);
+        // Every step of this release that has to do with one, of whichever piece: a later one adds datasets, links or an index.
+        $files = array_filter(glob(database_path('migrations/2027_*.php')) ?: [], static fn (string $file): bool => str_contains((string) file_get_contents($file), 'fabric_'));
+        $steps = array_map(static fn (string $file): object => require $file, array_values($files));
+        self::assertCount(7, array_filter($files, static fn (string $file): bool => str_contains($file, '/2027_08_02_')));
         $before = $this->shape();
         self::assertGreaterThan(400, count($before));
 

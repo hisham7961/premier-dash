@@ -6,6 +6,8 @@ namespace Tests\Feature\Odoo;
 
 use App\Domain\Access\FederatedToken;
 use App\Domain\Ai\Gateway\AiGateway;
+use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Way\Line;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Notifications\Push\GoogleServiceAccount;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
@@ -87,6 +89,25 @@ final class OnlyOdooReachesInsideTest extends TestCase
 
         foreach (['https://'.self::INSIDE.'/', 'https://'.self::AT.'/', 'https://also-the-odoo.example.test/'] as $address) {
             self::assertSame(PageRead::REFUSED, $reader->read(new PageRequest($address, 'comparison', 0), BoundedAllowance::forPages(5))->state, $address);
+        }
+
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function the_way_to_the_connected_sources_does_not(): void
+    {
+        $this->names['also-the-odoo.example.test'] = [self::AT];
+
+        foreach (['https://'.self::INSIDE.'/', 'https://'.self::AT.'/', 'https://also-the-odoo.example.test/'] as $address) {
+            foreach (['GET', 'POST'] as $method) {
+                try {
+                    app(Line::class)->ask($method, $address, [], null, 1_000);
+                    self::fail("{$address} was let through");
+                } catch (Refused $e) {
+                    self::assertSame([Refused::NOT_ASKED, AddressRefused::NOT_PUBLIC], [$e->why, $e->detail], $address);
+                }
+            }
         }
 
         Http::assertNothingSent();
@@ -196,7 +217,7 @@ final class OnlyOdooReachesInsideTest extends TestCase
             $code = implode('', array_map(static fn (array|string $token): string => is_string($token) ? $token : (in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) ? '' : $token[1]), token_get_all($file->getContents())));
 
             if (preg_match('/\bHttp::(?!fake)|HttpFactory|new Client\(|curl_init|fsockopen|stream_socket_client/', $code) === 1) {
-                $open[$file->getRelativePathname()] = preg_match('/PublicRequest::class|PublicAddress::pinnedTo|HostGuard|AiGateway|PrivateHost|WayForResearch::to\(/', $code) === 1;
+                $open[$file->getRelativePathname()] = preg_match('/PublicRequest::class|PublicRequest \$(\w+)\).*\$this->\1->optionsFor\(|PublicAddress::pinnedTo|HostGuard|AiGateway|PrivateHost|WayForResearch::to\(/s', $code) === 1;
             }
         }
 

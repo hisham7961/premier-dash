@@ -21,7 +21,7 @@ declare(strict_types=1);
 return [
     'bank' => [
         'dataset' => 'movements', 'source' => 'bank_account', 'key' => 'line', 'fixed' => ['state' => 'booked', 'kind' => 'unknown'],
-        'columns' => ['booked_on' => '2027-01-31', 'value_on' => '2027-01-31', 'about' => 'Transfer from an invented shop', 'reference' => 'INV-1001', 'amount' => '125.500', 'currency' => 'KWD', 'balance_after' => '1125.500'],
+        'columns' => ['booked_on' => '2027-01-31', 'value_on' => '2027-01-31', 'about' => 'Transfer from an invented shop', 'reference' => 'INV-1001', 'amount' => '125.50', 'currency' => 'KWD', 'balance_after' => '1125.50'],
         'needs' => ['booked_on', 'amount'],
     ],
     'supplier_prices' => [
@@ -49,8 +49,8 @@ return [
         'columns' => ['made_on' => '2027-01-31', 'currency' => 'KWD'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net'],
         'children' => [
             ['dataset' => 'payout_items', 'fixed' => ['kind' => 'cod', 'for_kind' => 'parcel'], 'columns' => [
-                'for_key' => [['awb', 'tracking number', 'tracking no', 'waybill', 'shipment number', 'parcel', 'رقم الشحنة', 'رقم البوليصة'], 'AWB-5001'], 'amount' => [['cod', 'cod amount', 'collected amount', 'cash collected', 'amount', 'مبلغ التحصيل', 'المبلغ المحصل', 'المبلغ'], '18.500'],
-                'fee' => [['delivery fee', 'fee', 'fees', 'charges', 'رسوم التوصيل', 'أجرة التوصيل', 'الرسوم'], '1.250'], 'net' => [['net', 'net amount', 'net payable', 'الصافي', 'صافي المبلغ'], '17.250'], 'on_day' => [['delivery date', 'delivered on', 'collection date', 'تاريخ التسليم', 'تاريخ التحصيل'], '2027-01-28'],
+                'for_key' => [['awb', 'tracking number', 'tracking no', 'waybill', 'shipment number', 'parcel', 'رقم الشحنة', 'رقم البوليصة'], 'AWB-5001'], 'amount' => [['cod', 'cod amount', 'collected amount', 'cash collected', 'amount', 'مبلغ التحصيل', 'المبلغ المحصل', 'المبلغ'], '18.50'],
+                'fee' => [['delivery fee', 'fee', 'fees', 'charges', 'رسوم التوصيل', 'أجرة التوصيل', 'الرسوم'], '1.25'], 'net' => [['net', 'net amount', 'net payable', 'الصافي', 'صافي المبلغ'], '17.25'], 'on_day' => [['delivery date', 'delivered on', 'collection date', 'تاريخ التسليم', 'تاريخ التحصيل'], '2027-01-28'],
             ]],
         ],
     ],
@@ -81,7 +81,7 @@ return [
     ],
     'trial_balance' => [
         'dataset' => 'ledger_balances', 'source' => 'system', 'asks' => ['on_day'], 'fixed' => [],
-        'columns' => ['on_day' => '2027-01-31', 'account_code' => '4000', 'account_name' => 'Sales', 'account_kind' => 'income', 'debit' => '0', 'credit' => '12500.000', 'currency' => 'KWD'],
+        'columns' => ['on_day' => '2027-01-31', 'account_code' => '4000', 'account_name' => 'Sales', 'account_kind' => 'income', 'debit' => '0', 'credit' => '12500.00', 'currency' => 'KWD'],
         'needs' => ['account_code', 'debit', 'credit'],
     ],
     'postings' => [
@@ -90,7 +90,7 @@ return [
         'children' => [
             ['dataset' => 'ledger_lines', 'fixed' => [], 'columns' => [
                 'account_code' => [['account code', 'account', 'code', 'gl code', 'رمز الحساب', 'رقم الحساب', 'الحساب'], '4000'], 'account_name' => [['account name', 'اسم الحساب'], 'Sales'], 'account_kind' => [['account type', 'نوع الحساب'], 'income'],
-                'debit' => [['debit', 'debit amount', 'مدين'], '0'], 'credit' => [['credit', 'credit amount', 'دائن'], '420.000'],
+                'debit' => [['debit', 'debit amount', 'مدين'], '0'], 'credit' => [['credit', 'credit amount', 'دائن'], '420.00'],
             ]],
         ],
     ],

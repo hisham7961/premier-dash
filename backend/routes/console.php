@@ -676,3 +676,19 @@ Schedule::command('premier:connect-due')
     ->withoutOverlapping(5)
     ->onOneServer()
     ->description('Put the readings of sources that are due into the line');
+
+// Which things of several sources are one: everything each night, what came in lately through the day.
+Schedule::command('premier:things-match')
+    ->dailyAt('04:20')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('things-match')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Find which things of the sources are one inside each company');
+
+Schedule::command('premier:things-match --new')
+    ->hourlyAt(25)
+    ->name('things-match-new')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Give new orders and customers of the sources their place');

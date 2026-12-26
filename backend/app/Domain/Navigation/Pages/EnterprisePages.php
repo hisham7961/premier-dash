@@ -24,6 +24,9 @@ final class EnterprisePages
         return [
             new Page('enterprise', '/enterprise', [P::ENTERPRISE_VIEW], ['enterprise.center.show']),
             $area('integrations'),
+            // Statements and tables brought by hand, and one of them.
+            new Page('enterprise.files', '/enterprise/integrations/files', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.files.index']),
+            new Page('enterprise.file', '/enterprise/integrations/files/:id', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.files.show']),
             $area('data'),
             $area('marketing'),
             $area('commerce'),
@@ -31,6 +34,10 @@ final class EnterprisePages
             $area('supply'),
             $area('technology'),
             $area('excellence'),
+            // Whether two records are one, and what one is made of.
+            new Page('enterprise.matches', '/enterprise/matches', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.matches.index']),
+            new Page('enterprise.match', '/enterprise/matches/:match', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.matches.show']),
+            new Page('enterprise.thing', '/enterprise/things/:thing', [P::ENTERPRISE_VIEW, P::ENTERPRISE_MATCH], ['enterprise.companies.things.show']),
             // Where it is turned on, which is asked while it is off.
             new Page('enterprise.settings', '/enterprise/settings', [P::ENTERPRISE_VIEW], ['enterprise.center.show'], parts: ['turn' => [P::ENTERPRISE_ADMINISTER]]),
         ];

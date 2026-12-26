@@ -21,6 +21,8 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # The tests take every table of the centers away and bring them back within one transaction.
+    command: ['postgres', '-c', 'max_locks_per_transaction=1024']
     environment:
       POSTGRES_DB: premier_dashboard
       POSTGRES_USER: premier

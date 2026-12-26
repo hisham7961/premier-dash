@@ -139,6 +139,7 @@ final class GuardrailBoundaryTest extends TestCase
         'app/Providers/Legal/ComplianceReportFiles.php' => 'Writes for the guarded route, or for the job that carries out what that route let through and queued.',
         'app/Providers/Legal/EvidencePackages.php' => 'The same.',
         'app/Jobs/RunReportExport.php' => 'Carries out one export the guarded route let through and queued. Asking again would hold a file somebody has already released.',
+        'app/Domain/Enterprise/Views/Files/ViewFile.php' => 'Writes for the guarded route, or for a planned delivery, which asks the guardrails itself before it has one made.',
     ];
 
     #[Test]

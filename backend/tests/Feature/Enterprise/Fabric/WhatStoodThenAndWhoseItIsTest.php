@@ -117,7 +117,7 @@ final class WhatStoodThenAndWhoseItIsTest extends TestCase
             self::assertSame(['12.500000', 1], [$order->total, $order->revision]);
             self::assertSame(['ABC'], $order->lines->pluck('sku')->all());
             self::assertSame('invented', $order->record->read_by);
-            self::assertInstanceOf(ConnectSource::class, $order->source);
+            self::assertInstanceOf(ConnectSource::class, $order->connectSource);
         });
     }
 

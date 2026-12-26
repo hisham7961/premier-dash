@@ -195,6 +195,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
             'approvals' => ['operation', array_diff(ApprovalOperation::keys(), $before['approvals'])],
             'notifications' => ['type', array_diff(NotificationTypes::keys(), $before['notices'])],
             'report_exports' => ['report_key', [...array_diff(ReportCatalogue::ids(), $before['reports']), 'enterprise_view', ...($to === WorkSetAside::TO_V6 ? [] : ['workforce_result', 'workforce_costs'])]],
+            'report_schedules' => ['definition', ['{"report": "enterprise_view"}']],
             'tasks' => ['kind', array_filter($kinds, static fn (string $kind): bool => str_contains($kind, '.') && ! Str::startsWith($kind, $older))],
         ];
 
@@ -205,7 +206,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
 
             foreach ($words as $word) {
                 $row = [$column => $word] + $names;
-                $found = DB::selectOne("select ({$rules[$table]}) as yes from (select ".implode(', ', array_map(static fn (string $name): string => "?::text as \"{$name}\"", array_keys($row))).') one', array_values($row));
+                $found = DB::selectOne("select ({$rules[$table]}) as yes from (select ".implode(', ', array_map(static fn (string $name): string => '?::'.($name === 'definition' ? 'jsonb' : 'text')." as \"{$name}\"", array_keys($row))).') one', array_values($row));
                 $this->assertTrue($found->yes, "{$table}: {$word}");
             }
         }
@@ -250,7 +251,13 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
         }
 
         DB::table('notification_rules')->insert(['user_id' => $this->insider->id, 'type' => NotificationTypes::WORKFORCE_DAY] + $times);
+        $file = DB::table('report_exports')->insertGetId(['user_id' => $this->insider->id, 'report_key' => 'enterprise_view', 'format' => 'pdf', 'filters' => '{}', 'download_token' => Str::random(40)] + $times);
         DB::table('report_exports')->insert(['user_id' => $this->insider->id, 'report_key' => 'workforce_result', 'format' => 'pdf', 'filters' => '{}', 'download_token' => Str::random(40)] + $times);
+
+        foreach (['enterprise_view', 'executive'] as $report) {
+            DB::table('report_schedules')->insert(['user_id' => $this->insider->id, 'name' => $report, 'definition' => json_encode(['report' => $report]), 'definition_version' => 1, 'format' => 'pdf', 'cadence' => 'daily', 'hour' => 7,
+                'last_export_id' => $report === 'enterprise_view' ? $file : null] + $times);
+        }
 
         $talk = $this->talk('With Layla', ['workforce_employee' => ['How is the count?', 'It is done.']]);
         $this->talk('Both', ['workforce_employee' => ['Layla, is it done?', 'Yes.'], 'analytics.view' => ['And our sales?', 'They rose.']]);
@@ -294,8 +301,8 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
         $said = [];
 
         foreach ($records as $table => $rows) {
-            if (! str_starts_with($table, 'workforce_') && ! in_array($table, self::STAYS, true)
-                && array_any($rows, static fn (string $row): bool => preg_match('/workforce/i', (string) preg_replace('/"workforce_\w+": (null|\d+)/', '', $row)) === 1)) {
+            if (preg_match('/^(workforce|enterprise|connect|fabric)_/', $table) !== 1 && ! in_array($table, self::STAYS, true)
+                && array_any($rows, static fn (string $row): bool => preg_match('/workforce|enterprise[._]/i', (string) preg_replace('/"workforce_\w+": (null|\d+)/', '', $row)) === 1)) {
                 $said[] = $table;
             }
         }

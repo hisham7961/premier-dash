@@ -10,7 +10,7 @@
    "each_fault_is_told_at_its_place",
    "what_changes_something_is_nowhere_in_the_words_of_the_connectors"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S2.2.1": {
   "state": "TESTED",
@@ -23,7 +23,7 @@
    "each_fault_is_told_at_its_place",
    "a_question_to_a_graph_that_reads_may_name_a_field_like_an_act"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S2.2.3": {
   "state": "TESTED",
@@ -36,7 +36,7 @@
    "nobody_at_an_address_a_tool_or_a_skill_holds_the_gate",
    "a_question_the_manifest_does_not_name_never_leaves"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S2.2.5": {
   "state": "TESTED",
@@ -64,7 +64,7 @@
    "what_is_no_answer_is_never_data",
    "the_catalogue_names_what_is_not_built_and_why"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S2.2.9": {
   "state": "TESTED",
@@ -90,7 +90,7 @@
    "the_state_follows_the_evidence_and_begins_anew_with_another_manifest",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S3.1.1": {
   "state": "TESTED",
@@ -115,6 +115,34 @@
   ],
   "commit": "54402757"
  },
+ "S3.3.1": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Views/Fit.php backend/app/Domain/Enterprise/Views/Views.php backend/resources/js/components/enterprise/ViewContents.vue",
+  "tests": [
+   "the_kind_of_business_decides_what_is_offered_and_never_what_may_be_seen",
+   "the first page opens, the others stand beside it, and one unusual for the business stands last"
+  ],
+  "remaining": "One view stands (sources_today, for any business). Each area's piece names the kinds of business its views fit.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
+ },
+ "S3.3.3": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Views/Asked/Question.php backend/app/Domain/Enterprise/Views/Asked/FilterChoices.php backend/resources/js/components/enterprise/ViewFilters.vue backend/resources/js/composables/useViewQuestion.js",
+  "tests": [
+   "a_brand_a_source_and_a_project_of_another_company_are_not_there",
+   "two_companies_need_the_right_to_see_them_together_and_a_view_that_takes_several",
+   "what_a_view_does_not_know_is_refused_and_named",
+   "two_companies_and_every_day_that_can_be_asked_for"
+  ],
+  "remaining": "On the phone by the piece phone.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
+ },
  "S3.4.1": {
   "state": "TESTED",
   "flags": [
@@ -125,7 +153,7 @@
    "what_stands_in_the_account_is_found_and_a_person_says_whose_it_is",
    "nobody_gives_a_source_to_a_company_they_may_not_give_one_to"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S3.4.2": {
   "state": "TESTED",
@@ -140,6 +168,21 @@
   ],
   "commit": "54402757"
  },
+ "S3.4.3": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Identity/Keys.php backend/app/Domain/Fabric/Identity/Things.php backend/app/Domain/Fabric/Identity/Rules.php backend/app/Models/FabricEntity.php backend/app/Models/FabricEntityLink.php backend/app/Models/FabricEntityChange.php docs/v7/data/links.md",
+  "tests": [
+   "with_rows_in_them_the_tables_go_and_come_back",
+   "every_row_finds_its_thing_and_what_names_none_is_told_as_such",
+   "campaigns_projects_places_and_suppliers_have_their_things_too",
+   "a_person_who_is_forgotten_is_found_by_no_link_and_not_in_odoo_either"
+  ],
+  "remaining": "Payments and parcels have no thing of their own: they are read beside the order they name; how money follows an order to the bank is of ties.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "ca0e5f3a"
+ },
  "D01.01": {
   "state": "TESTED",
   "flags": [
@@ -150,7 +193,7 @@
    "the_catalogue_names_what_is_not_built_and_why",
    "the_state_follows_the_evidence_and_begins_anew_with_another_manifest"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "D01.02": {
   "state": "PARTIAL",
@@ -163,7 +206,7 @@
    "a_report_is_ordered_once_and_taken_when_it_is_ready"
   ],
   "remaining": "The common contracts and the reader stand and are tried on four invented providers; the connectors of real providers are the pieces shops, ads, pay, ship, tech.",
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "D01.03": {
   "state": "TESTED",
@@ -175,7 +218,23 @@
    "an_account_is_described_and_held_against_what_its_connector_asks",
    "what_stands_in_the_account_is_found_and_a_person_says_whose_it_is"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
+ },
+ "D01.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Files/Imports.php backend/app/Domain/Connect/Files/Looks.php backend/app/Domain/Connect/Files/Takes.php backend/app/Domain/Connect/Files/Shapes/Proposal.php backend/resources/js/pages/enterprise/files/FilePage.vue mobile/lib/ui/screens/enterprise/files/file_screen.dart",
+  "tests": [
+   "a_table_is_brought_explained_taken_in_and_taken_back",
+   "a_formula_is_never_worked_out_and_one_without_a_result_is_empty",
+   "the_same_file_is_not_taken_twice_unless_it_was_taken_back",
+   "what_is_not_what_it_should_be_is_turned_down_whole",
+   "two_hundred_thousand_lines_come_in_within_a_minute_and_little_memory",
+   "a_file_belongs_to_its_company_and_what_it_holds_to_those_who_may_see_it"
+  ],
+  "commit": "ca0e5f3a"
  },
  "D01.08": {
   "state": "TESTED",
@@ -189,7 +248,7 @@
    "a_secret_goes_in_and_never_comes_out",
    "a_right_that_ended_waits_for_a_person"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S4.2.1": {
   "state": "TESTED",
@@ -201,7 +260,7 @@
    "each_fault_is_told_at_its_place",
    "it_is_a_manifest_and_what_must_come_out_comes_out"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S4.2.2": {
   "state": "TESTED",
@@ -212,7 +271,7 @@
   "tests": [
    "the_state_follows_the_evidence_and_begins_anew_with_another_manifest"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S4.2.3": {
   "state": "TESTED",
@@ -225,7 +284,7 @@
    "the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect",
    "a_server_of_ones_own_is_asked_for_by_one_and_let_through_by_another"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S4.2.4": {
   "state": "TESTED",
@@ -238,7 +297,7 @@
    "an_error_inside_a_success_is_an_error",
    "a_page_in_place_of_an_answer_leads_to_a_rest_too"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S4.2.5": {
   "state": "TESTED",
@@ -250,7 +309,80 @@
    "a_right_that_reaches_too_far_stops_the_account",
    "what_a_right_reaches_is_held_against_what_was_asked_for"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
+ },
+ "K.accounts-feed": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/database/migrations/2027_08_10_091000_what_the_books_of_another_program_say.php backend/resources/connect/files.php backend/app/Models/FabricLedgerEntry.php",
+  "tests": [
+   "the_books_of_another_program_come_in_as_balances_and_entries",
+   "every_template_is_understood_in_both_languages"
+  ],
+  "commit": "ca0e5f3a"
+ },
+ "F.csv": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Files/Csv.php backend/app/Domain/Connect/Files/Letters.php backend/app/Domain/Connect/Files/Shapes/Shaper.php",
+  "tests": [
+   "a_table_is_found_under_what_stands_above_it_in_the_letters_of_the_region",
+   "days_that_can_be_read_two_ways_are_asked_and_never_guessed",
+   "a_table_whose_columns_changed_is_not_read_by_the_old_shape"
+  ],
+  "commit": "ca0e5f3a"
+ },
+ "F.xlsx": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Files/Xlsx.php backend/app/Domain/Support/Tables/TableFile.php",
+  "tests": [
+   "a_formula_is_never_worked_out_and_one_without_a_result_is_empty",
+   "what_is_not_what_it_should_be_is_turned_down_whole"
+  ],
+  "commit": "ca0e5f3a"
+ },
+ "F.ofx": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Files/Ofx.php",
+  "tests": [
+   "ofx_is_read_in_both_of_its_spellings_and_says_what_replaces_what"
+  ],
+  "commit": "ca0e5f3a"
+ },
+ "F.mt940": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Files/Mt940.php backend/app/Domain/Connect/Files/Bank/Statements.php",
+  "tests": [
+   "a_statement_of_swift_is_read_with_and_without_a_day_of_booking_and_with_what_is_taken_back",
+   "numbered_parts_of_a_german_statement_are_put_together",
+   "a_statement_is_looked_at_first_and_then_its_movements_and_its_balance_stand"
+  ],
+  "commit": "ca0e5f3a"
+ },
+ "F.camt": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Files/Camt.php",
+  "tests": [
+   "a_statement_of_iso_20022_is_read_with_its_batch_its_other_currency_and_what_is_pending",
+   "the_older_versions_the_report_of_a_day_and_the_notice_are_read_too"
+  ],
+  "commit": "ca0e5f3a"
  },
  "D02.01": {
   "state": "TESTED",
@@ -264,6 +396,22 @@
    "every_dataset_field_word_and_reason_is_said_in_both_languages"
   ],
   "commit": "54402757"
+ },
+ "D02.02": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php backend/app/Domain/Fabric/Identity/Hands.php backend/app/Domain/Fabric/Identity/Decision.php backend/app/Jobs/Enterprise/LookForWhatIsOne.php",
+  "tests": [
+   "a_bar_code_joins_only_where_its_check_digit_is_right_and_nothing_speaks_against_it",
+   "a_sku_that_stands_twice_on_one_side_is_only_asked_about",
+   "a_name_is_a_question_and_says_what_speaks_against_it",
+   "an_order_the_mirror_names_is_one_with_it_unless_two_stores_have_the_number_or_the_amounts_differ",
+   "in_a_chain_the_one_that_was_refused_stays_out_whatever_comes_later"
+  ],
+  "remaining": "Rules are held against invented data only; how many of their questions are answered yes on live catalogues is not measured.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "ca0e5f3a"
  },
  "D02.03": {
   "state": "PARTIAL",
@@ -292,6 +440,21 @@
   "remaining": "Every state, its reader and version, and what a field was on a day stand. Versions of a mapping and a replay through them are for runs, figures told as restated for metrics and trust.",
   "commit": "54402757"
  },
+ "D02.11": {
+  "state": "PARTIAL",
+  "evidence": "backend/app/Domain/Enterprise/Things/Views/Product360.php backend/app/Domain/Enterprise/Things/Views/Customer360.php backend/app/Domain/Enterprise/Things/Views/Order360.php backend/app/Domain/Enterprise/Things/Views/Payment360.php backend/app/Domain/Enterprise/Things/Sides.php",
+  "tests": [
+   "a_product_is_said_by_each_channel_and_by_odoo_beside_each_other_and_the_page_there_is_led_to",
+   "a_customer_is_a_number_and_what_they_bought_and_never_a_name",
+   "a_payment_that_names_a_number_two_stores_have_is_shown_with_neither",
+   "what_is_of_another_company_is_not_there_and_one_that_went_into_another_opens_that_one"
+  ],
+  "remaining": "The financial and marketing intelligence of the row comes with metrics, treasury and marketing. The four views open on the web; on the phone they are drawn once the piece phone draws views.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "ca0e5f3a"
+ },
  "D02.12": {
   "state": "PARTIAL",
   "flags": [
@@ -306,6 +469,52 @@
   ],
   "remaining": "No page asks the addresses for keeping and forgetting yet. Files that leave are for ground, taking a right back at a source for life.",
   "commit": "54402757"
+ },
+ "D02.14": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Things/ReviewDesk.php backend/app/Http/Controllers/Api/V1/Enterprise/Links/MatchesController.php backend/app/Http/Controllers/Api/V1/Enterprise/Links/ThingsController.php backend/resources/js/pages/enterprise/links/MatchesPage.vue backend/resources/js/pages/enterprise/links/MatchPage.vue backend/resources/js/pages/enterprise/links/ThingPage.vue mobile/lib/ui/screens/enterprise/links/matches_screen.dart mobile/lib/ui/screens/enterprise/links/match_screen.dart mobile/lib/ui/screens/enterprise/links/thing_screen.dart",
+  "tests": [
+   "a_question_shows_both_sides_and_what_speaks_for_it_and_a_yes_ends_it",
+   "who_may_not_see_a_side_sees_that_there_is_one_and_decides_nothing",
+   "several_are_answered_at_once_only_where_they_are_of_one_kind_and_nothing_speaks_against_them",
+   "yes_brings_everything_of_the_other_along_and_taking_it_back_brings_back_what_was",
+   "of_two_people_with_opposite_answers_one_is_heard_and_the_other_told",
+   "a_page_of_the_queue_does_not_wait_for_a_million_links",
+   "the queue names both sides and why, and sends one answer for all that were ticked",
+   "the queue answers in one go what goes together, and leaves out what something speaks against"
+  ],
+  "remaining": "Figures that rest on a thing are asked again through RestsOnAThing and identity.changed; the kept figures of metrics answer it once that piece is joined.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "ca0e5f3a"
+ },
+ "X5.4": {
+  "state": "PARTIAL",
+  "evidence": "backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php backend/app/Domain/Fabric/Identity/Keys.php",
+  "tests": [
+   "an_order_an_article_and_a_customer_that_are_equal_in_two_companies_are_two_of_each",
+   "one_order_number_in_two_stores_of_a_company_is_two_orders_while_an_article_and_a_customer_are_one"
+  ],
+  "remaining": "Held for two companies, and for order numbers in two stores. Not held as written for two stores of ONE company: a SKU or bar code that stands once on each side, and the same person, are linked there, as D02.02 and C7 ask. Whoever reads the row decides which of the two is meant.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "ca0e5f3a"
+ },
+ "S8.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Files/Bank/Statements.php backend/app/Domain/Connect/Files/Takes.php backend/app/Domain/Connect/Files/Unwelcome.php",
+  "tests": [
+   "two_statements_that_share_a_week_bring_each_movement_once_whichever_comes_first",
+   "what_was_still_to_come_and_never_came_goes_with_the_next_statement",
+   "a_statement_of_swift_is_read_with_and_without_a_day_of_booking_and_with_what_is_taken_back",
+   "taking_a_statement_back_leaves_what_another_one_says_too"
+  ],
+  "commit": "ca0e5f3a"
  },
  "S15.1.1": {
   "state": "TESTED",
@@ -343,7 +552,7 @@
    "a_right_is_in_no_error_no_log_and_no_record",
    "a_secret_goes_in_and_never_comes_out"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S15.1.5": {
   "state": "TESTED",
@@ -356,7 +565,7 @@
    "an_answer_over_its_ceiling_is_no_answer",
    "the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect"
   ],
-  "commit": "b393c609"
+  "commit": "ca0e5f3a"
  },
  "S15.1.7": {
   "state": "PARTIAL",
@@ -399,5 +608,50 @@
   ],
   "remaining": "Keeping and removing by company and dataset, with a right and a trace, stands. No page asks for it yet; disconnecting is for life, holding an open case for ties, an improvement for assure.",
   "commit": "54402757"
+ },
+ "S15.4.2": {
+  "state": "PARTIAL",
+  "evidence": "backend/app/Domain/Enterprise/Views/Building.php backend/resources/js/components/enterprise/ViewPage.vue backend/resources/js/components/enterprise/ViewBlock.vue backend/resources/js/pages/enterprise/AreaPage.vue",
+  "tests": [
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
+   "each_choice_it_offers_and_each_order_of_its_rows_can_be_asked_for",
+   "every kind of block and every state has its answer, and each is drawn in both languages"
+  ],
+  "remaining": "The sixteen blocks, filters, evidence and contents stand and are drawn on the web; the views of the areas come with their pieces, scenarios with whatif, the lists of the phone with phone.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
+ },
+ "S15.4.3": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Views/Standing.php backend/app/Domain/Enterprise/Views/Answer.php backend/resources/js/components/enterprise/ViewPage.vue backend/resources/js/components/enterprise/CoverageLine.vue",
+  "tests": [
+   "with_one_source_or_none_it_says_what_is_missing_and_throws_nothing",
+   "while_the_center_is_off_and_without_the_right_nobody_gets_one",
+   "a_block_that_throws_harms_itself_and_a_view_that_throws_harms_its_page",
+   "what_a_reader_may_not_see_is_named_and_not_worked_out"
+  ],
+  "remaining": "Demo data is marked by the bar of the application as everywhere; the phone draws the states with phone.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
+ },
+ "S15.4.4": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Enterprise/Views/Files/ViewFile.php backend/app/Domain/Enterprise/Views/Files/ViewTables.php backend/app/Domain/Enterprise/Views/Files/PlannedView.php backend/resources/js/components/enterprise/PlanAView.vue backend/app/Console/Commands/DeliverScheduledReports.php",
+  "tests": [
+   "a_file_says_what_the_page_says_and_what_is_missing",
+   "the_right_to_a_file_is_asked_when_it_is_made_and_when_it_is_taken",
+   "a_view_is_planned_and_judged_again_each_time",
+   "every_block_and_state_goes_into_a_file_in_both_languages",
+   "a page is planned as it was asked, and shown among the planned files under its own name"
+  ],
+  "remaining": "A file is made within the request, up to 5,000 rows; larger ones are not queued.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "76db9be6"
  }
 }

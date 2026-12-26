@@ -10,7 +10,7 @@ use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Center\Areas;
 use App\Domain\Enterprise\Center\OpenCompanies;
-use App\Domain\Enterprise\Views\Asked\Choices;
+use App\Domain\Enterprise\Views\Asked\FilterChoices;
 use App\Domain\Enterprise\Views\Asked\NoSuchChoice;
 use App\Domain\Enterprise\Views\Asked\Question;
 use App\Domain\Enterprise\Views\Kept\AsKept;
@@ -41,7 +41,7 @@ final class Views
         private readonly Container $container,
         private readonly LegalEntityContext $entities,
         private readonly Question $question,
-        private readonly Choices $choices,
+        private readonly FilterChoices $choices,
         private readonly WhatItRestsOn $rests,
         private readonly Fit $fit,
     ) {}
@@ -119,7 +119,7 @@ final class Views
     /** @return array<string, list<array{value: int|string, title: Said|string}>> what it can be narrowed by, for whom it is asked */
     public function choices(Ask $ask, string $key): array
     {
-        return $this->over($ask->reader, $ask->companies, fn (): array => $this->choices->all($this->get($key), $ask->reader, $ask->companies));
+        return $this->over($ask->reader, $ask->companies, fn (): array => $this->choices->all($this->get($key), $ask->reader, $ask->companies, $ask->only));
     }
 
     public function of(Ask $ask, string $key): Answer
@@ -165,7 +165,7 @@ final class Views
             'currency' => $ask->currency,
             'tax_basis' => $ask->withTax ? Question::GROSS : Question::NET,
             'only' => $ask->only, 'page' => $ask->page, 'size' => $ask->size, 'sort' => $ask->sort,
-        ], $this->choices->all($view, $ask->reader, $ask->companies), $answer));
+        ], $this->choices->all($view, $ask->reader, $ask->companies, $ask->only), $answer));
     }
 
     private function workOut(View $view, Ask $ask): Answer
