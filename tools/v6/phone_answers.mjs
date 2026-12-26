@@ -4,15 +4,24 @@
  * `tools/screens/fixtures/workforce-<piece>.json`, an answer for each address of the office 21.
  *
  *     node tools/v6/phone_answers.mjs cost quality gov
+ *
+ * `houses` are the invented houses the engine of the web is looked at with, for the pictures and the measures of the phone.
  */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** What the web reads from its page while it starts. */
+globalThis.window ??= {};
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const office = '/workforce/offices/21';
 /** Where the tests of the web name each answer beside its page, the addresses stand here. */
 const ADDRESSES = {
+    office: (its) => ({
+        [`${office}/now`]: its.now(), [`${office}/events`]: its.after(), '/workforce/mine/houses': its.houses(),
+        ...Object.fromEntries(['d1', 'd2', 'd3', 'd4', 'u7'].map((id) => [`${office}/figures/${id}`, its.panel(id)])),
+    }),
     work: (its) => ({
         [`${office}/tasks/board`]: its.board(), [`${office}/tasks`]: its.tasks(), [`${office}/orders`]: { data: [its.lineOf(5, 'تكلفة التوصيل', { steps_done: 2, steps_known: 6 })], meta: { total: 1, page: 1, pages: 1 } },
         [`${office}/orders/4`]: its.orderIn('running', { run: { id: 31, state: 'running', steps_done: 1, steps_known: 3, heard_at: '2026-12-22T08:59:00Z' } }), [`${office}/orders/4/runs`]: its.runs(), [`${office}/orders/4/runs/31`]: { data: its.run() },
@@ -35,6 +44,11 @@ const ADDRESSES = {
 const said = (answer, path) => (typeof answer === 'function' ? answer({ path, query: new URLSearchParams() }) : answer);
 
 for (const piece of process.argv.slice(2)) {
+    if (piece === 'houses') {
+        const { LAYOUTS } = await import(join(root, 'backend/resources/js/office/samples.js'));
+        writeFileSync(join(root, 'tools/screens/fixtures/workforce-houses.json'), `${JSON.stringify({ company: LAYOUTS.company(), group: LAYOUTS.group() })}\n`);
+        continue;
+    }
     const name = piece[0].toUpperCase() + piece.slice(1);
     const from = await import(join(root, 'backend/resources/js/testing', `workforce${name}.mjs`));
     const answers = Object.entries((from[`${piece}Answers`] ?? (() => ADDRESSES[piece](from)))()).filter(([path, answer]) => answer !== undefined && path !== '/workforce/center/offices').map(([path, answer]) => [path, said(answer, path)]);

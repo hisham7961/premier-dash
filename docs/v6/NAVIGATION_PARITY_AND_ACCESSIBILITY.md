@@ -47,6 +47,9 @@ A page is drawn in the menu once it is built and its reader may open it (`PageRe
 | Saved views, search | beside the office | the same views, kept by the server; the search of the center and the search of the app both lead into it |
 | Why a page stays closed | one sentence for each state | the same sentence for the same state |
 | Organisation, employees, colleagues | their pages | the same pages; the tree is an indented list, a move shows first what it would change |
+| Virtual Headquarters | the house in three dimensions, moved with the pointer | the same house from the same angle, drawn out of pictures the engine of the web took: the house as its front with its floors to choose, a floor at a time, nearer and further, full screen, day and evening, the round, all houses. People walk where the server says that they moved |
+| Beside the picture | the plan and the list, with every act of the picture | the same two; whoever is chosen, their work and its acts stand beneath the picture |
+| Who sits where, versions, appearance | on the plan of the floor, their pages | another desk or an exchange out of a list of the free and the taken ones; the versions are read and compared; the appearance is chosen on the same figures and colours |
 | Studio, templates | their pages | the same pages; a new employee is three questions, one at a time, and the ten steps of a version are a list, each opened and saved by itself |
 | Somebody else wrote meanwhile | what they wrote beside what was typed | the same: what they wrote is shown and what was typed is kept |
 | Skills, memory, preferences, common knowledge | their pages | the same pages; the parts of the memory are chosen above the list |
@@ -67,12 +70,15 @@ A page is drawn in the menu once it is built and its reader may open it (`PageRe
 | My assistant | the talk, what waits, the ticks | the same; what a tick changes is saved at the foot of the page |
 | What may be done about a record | on the page | at the foot of the page, in reach of the thumb |
 
-Nothing of the frame, the settings, the organisation, the employees, the colleagues, the Studio, the skills, the
-memory, the work, the results, the projects, the messages, the meetings, the assistant, the tower, the day, the
-schedules and the health stays on the web alone.
+Nothing of the office, who sits where, the appearance, the frame, the settings, the organisation, the employees, the
+colleagues, the Studio, the skills, the memory, the work, the results, the projects, the messages, the meetings, the
+assistant, the tower, the day, the schedules and the health stays on the web alone.
 Only two things may, each with its reason in `workforceWebOnly` (`mobile/lib/ui/screens/workforce/workforce_modules.dart`):
 arranging rooms and furniture, which needs a wide surface and a pointer, and long
-forms of administration. The pages that are not on the phone yet are listed in `mobile/test/workforce_still_to_come.dart`;
+forms of administration. Furniture is placed to a hand's breadth between walls, ways and doors that all have to be in
+sight at once: a floor of twenty metres leaves a metre less than twenty points on a phone, so that a desk is some
+fifteen points deep where a finger needs 44, and from nearer nobody sees what they push against. Going back to an earlier version is a step of arranging and stands there
+with it; the phone names the page of the web where one looks for it. The pages that are not on the phone yet are listed in `mobile/test/workforce_still_to_come.dart`;
 the test of the pages fails when one is missing without being named there, or is named there and stands.
 
 On the phone every state has a shape and a word, targets are at least 44 points high, and the pages were drawn in
