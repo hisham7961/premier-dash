@@ -85,7 +85,7 @@ final class ManifestCheck
     /** What says where a value comes from, in place of one place. */
     public const FROM = ['first_of', 'sum_of', 'join', 'is', 'list_of', 'map_of'];
 
-    public const SHAPES = '/^(?:text|code|flag|integer|decimal|country|currency|minus|money(?::(?:minor|micro|100))?|moment(?::[^{}]{1,40})?|day(?::[^{}]{1,40})?|person:[a-z]{2,20}|last:[1-9])$/D';
+    public const SHAPES = '/^(?:text|code|flag|integer|decimal(?::share)?|country|currency|minus|money(?::(?:minor|micro|100))?|moment(?::[^{}]{1,40})?|day(?::[^{}]{1,40})?|person:[a-z]{2,20}|last:[1-9])$/D';
 
     /** Beside the fields of a dataset: its own number, the moment it gives for this state, and whether it is gone. */
     public const OF_EVERY_ROW = ['key', 'seen_at', 'is_gone'];

@@ -53,7 +53,7 @@ final class Words
             'text', 'code' => $this->text($given),
             'flag' => $this->flag($told, $given),
             'integer' => $this->integer($given),
-            'decimal' => (string) $this->number($given),
+            'decimal' => (string) ($told->param === 'share' ? $this->number($given)->multipliedBy(100)->strippedOfTrailingZeros() : $this->number($given)),
             'money' => $this->money($told, $given, $currency),
             'country' => preg_match('/^[a-z]{2}$/iD', $code = (string) $this->text($given)) === 1 ? strtoupper($code) : throw new Unread('not_a_country'),
             'currency' => self::currency($given),

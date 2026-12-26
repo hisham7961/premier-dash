@@ -55,9 +55,16 @@ final readonly class FieldTold
             self::PLACE, 'list_of' => [$this->what],
             // What stands behind the first is looked for in each of the things found there.
             'map_of' => [is_array($this->what) ? $this->what[0] : $this->what],
-            'sum_of', 'first_of', 'join' => array_values($this->what),
+            'sum_of' => array_map(self::unsigned(...), array_values($this->what)),
+            'first_of', 'join' => array_values($this->what),
             default => [],
         };
+    }
+
+    /** A place of a sum may be written with a `-` before it: its amount is taken off. */
+    public static function unsigned(mixed $place): mixed
+    {
+        return is_string($place) && str_starts_with($place, '-') ? substr($place, 1) : $place;
     }
 
     /** Whether it can only be made of all its places together. */
@@ -103,6 +110,10 @@ final readonly class FieldTold
                 return 'not_a_place';
             }
         } elseif (in_array($from[0], ['first_of', 'sum_of', 'join'], true)) {
+            if ($from[0] === 'sum_of' && is_array($named['sum_of'])) {
+                $named['sum_of'] = array_map(self::unsigned(...), $named['sum_of']);
+            }
+
             if (! is_array($named[$from[0]]) || count($named[$from[0]]) < 1 || ! array_is_list($named[$from[0]]) || array_any($named[$from[0]], static fn (mixed $one): bool => ! Place::isOne($one))) {
                 return 'not_a_place';
             }

@@ -245,11 +245,21 @@ final class Rows
         $parts = [];
 
         foreach ($places as $written) {
-            $place = Place::read($written);
-            $parts = [...$parts, ...($place->findsSeveral() ? $place->inEach($raw, $around, $whole) ?? [null] : [$place->in($raw, $around, $whole)[1]])];
+            $place = Place::read(FieldTold::unsigned($written));
+            $found = $place->findsSeveral() ? $place->inEach($raw, $around, $whole) ?? [null] : [$place->in($raw, $around, $whole)[1]];
+            $parts = [...$parts, ...($written[0] === '-' ? array_map(self::turned(...), $found) : $found)];
         }
 
         return $parts;
+    }
+
+    private static function turned(mixed $amount): mixed
+    {
+        return match (true) {
+            is_int($amount), is_float($amount) => -$amount,
+            is_string($amount) && $amount !== '' => str_starts_with($amount, '-') ? substr($amount, 1) : '-'.$amount,
+            default => $amount,
+        };
     }
 
     /**

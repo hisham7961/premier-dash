@@ -14,5 +14,6 @@ final class ShopsProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Known::SHAPE.'zid_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
+        $this->app->bind(Known::SHAPE.'shopify_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
     }
 }

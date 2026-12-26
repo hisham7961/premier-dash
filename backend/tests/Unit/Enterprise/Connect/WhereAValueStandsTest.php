@@ -70,6 +70,10 @@ final class WhereAValueStandsTest extends TestCase
         self::assertNull(FieldTold::whyNot($charges, ['sum_of' => ['fees[*].total'], 'money']));
         self::assertSame('not_a_place', FieldTold::whyNot($charges, ['sum_of' => ['fee'], 'money']));
         self::assertSame('not_a_place', FieldTold::whyNot($charges, ['first_of' => ['fees[*].total', 'fee'], 'money']));
+        // What is taken off is looked for where it stands, not under a name with a dash.
+        $less = ['sum_of' => ['row', '-parts[*].off'], 'money'];
+        self::assertNull(FieldTold::whyNot($charges, $less));
+        self::assertSame(['row', 'parts[*].off'], FieldTold::read($charges, $less)->places());
     }
 
     #[Test]
