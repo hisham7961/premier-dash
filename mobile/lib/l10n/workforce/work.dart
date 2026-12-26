@@ -168,6 +168,14 @@ const Map<String, String> workEn = {
   'workforce.work.acts.began': 'You have begun.',
   'workforce.work.acts.closed': 'It is closed.',
   'workforce.work.acts.sentBack': 'It was sent back.',
+  'workforce.work.acts.send_back': 'Send it back',
+  'workforce.work.acts.sendBackTitle': 'Send this work back?',
+  'workforce.work.acts.sendBackBody':
+      'It goes back to whoever has it and is open again. It is not finished.',
+  'workforce.work.acts.closeTitle': 'Close this work?',
+  'workforce.work.acts.closeIt': 'Close the work',
+  'workforce.work.acts.closeBody':
+      'Nothing more is expected of it. What was done and its results stay.',
   'workforce.work.acts.redirectTitle': 'Redirect this work',
   'workforce.work.acts.redirectBody':
       'What was found so far and still fits is kept. The rest is worked out again.',
@@ -556,6 +564,12 @@ const Map<String, String> workAr = {
   'workforce.work.acts.began': 'بدأت العمل.',
   'workforce.work.acts.closed': 'أُغلق العمل.',
   'workforce.work.acts.sentBack': 'أُعيد العمل.',
+  'workforce.work.acts.send_back': 'إعادته',
+  'workforce.work.acts.sendBackTitle': 'هل تريد إعادة هذا العمل؟',
+  'workforce.work.acts.sendBackBody': 'يعود إلى من يتولاه ويبقى مفتوحاً، ولا يُعدّ منتهياً.',
+  'workforce.work.acts.closeTitle': 'هل تريد إغلاق هذا العمل؟',
+  'workforce.work.acts.closeIt': 'إغلاق العمل',
+  'workforce.work.acts.closeBody': 'لا يُنتظر منه شيء بعد ذلك. ويبقى ما تم فيه وتبقى نتائجه.',
   'workforce.work.acts.redirectTitle': 'تغيير المطلوب من هذا العمل',
   'workforce.work.acts.redirectBody': 'يُحفظ ما تم وما زال مناسباً، ويُعاد حساب الباقي.',
   'workforce.work.acts.redirectPurpose': 'المطلوب الآن',
