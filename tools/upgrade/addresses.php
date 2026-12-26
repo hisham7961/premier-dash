@@ -10,7 +10,8 @@ declare(strict_types=1);
  *
  * BACKEND is the folder of the older release: its code is asked, not that of this checkout. Every address
  * that reads and names no record is asked as the owner, and what each answered is taken back again. It ends
- * with 1 where one answers with another status than before.
+ * with 1 where one answers with another status than before, or, from the second time on, where one says a word of the
+ * workforce center, which no older release has.
  */
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel as Console;
@@ -20,6 +21,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/** The trail and the errors of the platform keep what was done and what broke, whichever release it was. */
+const KEEPS_WHAT_WAS = ['api/v1/admin/audit-log', 'api/v1/admin/errors'];
+
+/** A name an older release has itself: a record of the law on working hours, and what somebody is called. */
+const ITS_OWN = '/workforce_document|[\w.+-]*workforce[\w.+-]*@[\w.-]+/i';
 
 [, $backend, $database, $file] = $argv + [1 => '', 2 => '', 3 => ''];
 
@@ -43,7 +50,7 @@ $owner->forceFill(['must_change_password' => false, 'is_owner' => true, 'is_acti
 $token = $owner->createToken('rehearsal')->plainTextToken;
 $company = DB::table('companies')->min('id');
 $kernel = $app->make(Kernel::class);
-$answers = [];
+$answers = $says = [];
 
 foreach (Route::getRoutes()->getRoutes() as $route) {
     if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1') || str_contains($route->uri(), '{')) {
@@ -60,6 +67,11 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
     try {
         $answer = $kernel->handle($request);
         $status = $answer->getStatusCode();
+        $said = (string) preg_replace(ITS_OWN, '', (string) $answer->getContent());
+
+        if (! in_array($route->uri(), KEEPS_WHAT_WAS, true) && preg_match('/.{0,50}workforce.{0,50}/i', $said, $found) === 1) {
+            $says[$route->uri()] = $found[0];
+        }
 
         if ($answer instanceof StreamedResponse) {
             ob_start();
@@ -96,4 +108,8 @@ foreach ($other as $uri => $status) {
     printf("   %s: %s before, %s now\n", $uri, $before[$uri] ?? 'nothing', $status);
 }
 
-exit($other === [] ? 0 : 1);
+foreach ($says as $uri => $words) {
+    printf("   %s says what this release has no word for: %s\n", $uri, $words);
+}
+
+exit($other === [] && $says === [] ? 0 : 1);

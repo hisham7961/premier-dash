@@ -41,6 +41,8 @@ const ON_PURPOSE = [
     'inventory_movements' => [['quantity'], 'whose quantity this Odoo does not say'],
     'purchase_order_items' => [['discount'], 'whose discount this Odoo does not say'],
     'payments' => [['state'], 'called off, in the one word for it'],
+    // Not the upgrade either: the way back to a release that knows no AI employee.
+    'tasks' => [['assigned_to', 'assigned_by', 'assigned_at', 'assigned_deployment_id', 'updated_at'], 'which an AI employee had, and the person who answers for it has since an older release ran'],
 ];
 
 [, $database, $file] = $argv + [1 => '', 2 => ''];
@@ -48,6 +50,8 @@ $pdo = rehearsal($database);
 $pdo->exec("set timezone to 'UTC'");
 $before = is_file($file) ? json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR) : null;
 $columns = $before['columns'] ?? [];
+// Two files are two moments, and each has its own.
+$kept = 'as_it_was_'.preg_replace('/\W+/', '_', basename($file, '.json'));
 
 if ($before === null) {
     foreach ($pdo->query("select table_name, column_name from information_schema.columns where table_schema = 'public' order by 1, ordinal_position") as $c) {
@@ -74,14 +78,14 @@ $said = static fn (string $table, array $of): string => sprintf(
 if ($before === null) {
     $last = $each = [];
     $held = 0;
-    $pdo->exec('set client_min_messages to warning; drop schema if exists as_it_was cascade; create schema as_it_was');
+    $pdo->exec("set client_min_messages to warning; drop schema if exists {$kept} cascade; create schema {$kept}");
 
     foreach ($columns as $table => $of) {
         $numbered = in_array('id', $of, true) && is_int($pdo->query("select max(id) as id from \"{$table}\"")->fetch()['id']);
         $last[$table] = $numbered ? $pdo->query("select max(id) as id from \"{$table}\"")->fetch()['id'] : null;
         $each[$table] = $sums($table, $of, $last[$table]);
-        $pdo->exec("create table as_it_was.\"{$table}\" as {$said($table, $of)}");
-        $held += (int) $pdo->query("select coalesce(sum(times), 0) as held from as_it_was.\"{$table}\"")->fetch()['held'];
+        $pdo->exec("create table {$kept}.\"{$table}\" as {$said($table, $of)}");
+        $held += (int) $pdo->query("select coalesce(sum(times), 0) as held from {$kept}.\"{$table}\"")->fetch()['held'];
     }
 
     file_put_contents($file, json_encode(['columns' => $columns, 'last' => $last, 'sums' => $each], JSON_THROW_ON_ERROR));
@@ -95,12 +99,12 @@ foreach ($columns as $table => $of) {
     try {
         $apart = $pdo->query("select coalesce(sum(greatest(coalesce(was.times, 0) - coalesce(now.times, 0), 0)), 0)::bigint as lost,
                 coalesce(sum(greatest(coalesce(now.times, 0) - coalesce(was.times, 0), 0)), 0)::bigint as added
-            from as_it_was.\"{$table}\" was full join ({$said($table, $of)}) now using (said)")->fetch();
+            from {$kept}.\"{$table}\" was full join ({$said($table, $of)}) now using (said)")->fetch();
         [$lost[$table], $new[$table]] = [(int) $apart['lost'], (int) $apart['added']];
     } catch (PDOException) {
         // The table or one of its columns is gone, and with it whatever stood there.
         $away[$table] = true;
-        [$lost[$table], $new[$table]] = [(int) $pdo->query("select coalesce(sum(times), 0) as held from as_it_was.\"{$table}\"")->fetch()['held'], 0];
+        [$lost[$table], $new[$table]] = [(int) $pdo->query("select coalesce(sum(times), 0) as held from {$kept}.\"{$table}\"")->fetch()['held'], 0];
     }
 }
 

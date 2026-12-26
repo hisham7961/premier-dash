@@ -10,7 +10,10 @@ use App\Domain\Platform\Restore\KeptInRedis;
 use App\Domain\Platform\Restore\NamedFiles;
 use App\Domain\Platform\Restore\WaitingWork;
 use App\Domain\Platform\Upgrade\ReleaseMigrations;
+use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Models\DeviceToken;
+use App\Models\WorkforceHold;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -29,14 +32,14 @@ final class SettleAfterRestore extends Command
 
     protected $description = 'Put away queued work, held places and sign-ins that belong to the database a restore replaced';
 
-    public function handle(WaitingWork $waiting, KeptInRedis $kept, CutOffWork $cutOff, NamedFiles $files, AuditLogger $audit, ReleaseMigrations $migrations): int
+    public function handle(WaitingWork $waiting, KeptInRedis $kept, CutOffWork $cutOff, NamedFiles $files, AuditLogger $audit, ReleaseMigrations $migrations, WorkforceSwitch $workforce, OfficeContext $offices): int
     {
         $write = $this->option('write') === true;
 
         // A backup from before an upgrade brings its own schema, and this reads tables it does not have.
         if (($missing = count($migrations->pending())) > 0) {
             $this->error("This database is of an earlier release: {$missing} migrations of this one have not run on it. Nothing was changed.");
-            $this->line('To stay on this release, run premier:upgrade first and then this again. To go back to the earlier release, docs/v4/DEPLOYMENT_AND_ROLLBACK.md has the order.');
+            $this->line('To stay on this release, run premier:upgrade first and then this again. To go back to the earlier release, docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md has the order.');
 
             return self::FAILURE;
         }
@@ -71,6 +74,11 @@ final class SettleAfterRestore extends Command
 
         if (($failed = DB::table('failed_jobs')->count()) > 0) {
             $this->line("Failed work kept from before the backup: {$failed}. It is not run again unless somebody asks for it; php artisan queue:flush forgets it.");
+        }
+
+        if ($workforce->isOn()) {
+            $stops = $offices->upkeep(static fn (): int => WorkforceHold::query()->standing()->count());
+            $this->warn("The AI workforce center is on, with {$stops} stops in force. Whatever was stopped, paused, retired or turned off after the backup was taken works again: look at its emergency page before the workers start.");
         }
 
         $this->newLine();

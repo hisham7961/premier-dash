@@ -170,11 +170,14 @@ final class WorkSetAside
      */
     private function saysItInOlderWords(string $gone): void
     {
-        $person = 'coalesce('.self::ITS_PERSON.', tasks.assigned_by)';
+        // An order says whose rights those are. Without one it is whoever answers for the employee, or gave the work.
+        $person = 'coalesce('.self::ITS_PERSON.', tasks.assigned_by, (select d.responsible_user_id from workforce_deployments d where d.id = tasks.assigned_deployment_id),
+            tasks.created_by, (select u.id from users u order by u.is_owner desc, u.id limit 1))';
         DB::statement("update tasks set assigned_to = {$person}, assigned_by = coalesce(assigned_by, {$person}), assigned_at = coalesce(assigned_at, now()),
             assigned_deployment_id = null, updated_at = now() where ".sprintf(self::WITH_AN_EMPLOYEE, $gone));
 
-        $closed = 'coalesce(tasks.completed_by, '.self::ITS_PERSON.', tasks.assigned_by, tasks.created_by)';
+        $closed = 'coalesce(tasks.completed_by, '.self::ITS_PERSON.', tasks.assigned_by, (select d.responsible_user_id from workforce_deployments d where d.id = tasks.completed_by_deployment_id),
+            tasks.created_by, (select u.id from users u order by u.is_owner desc, u.id limit 1))';
         DB::statement('insert into '.self::TABLE." (what, kept_in, record_id, record, set_aside_at) select 'words', 'tasks', id, jsonb_build_object(
             'was', jsonb_build_object('origin', origin, 'completed_by', completed_by, 'completed_by_deployment_id', completed_by_deployment_id),
             'became', jsonb_build_object('origin', case origin when 'workforce' then 'schedule' else origin end, 'completed_by', case when completed_by_deployment_id is null then completed_by else {$closed} end, 'state', state)), now()

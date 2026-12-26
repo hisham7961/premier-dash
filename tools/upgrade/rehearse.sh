@@ -78,7 +78,8 @@ must() {
 
 old() { (cd "$WAS" && php artisan "$@"); }
 new() { (cd "$ROOT/backend" && php artisan "$@"); }
-rows() { php "$ROOT/tools/upgrade/rows.php" "$DB" "$WORK/rows.json"; }
+columns() { ask "select table_name || '.' || column_name from information_schema.columns join pg_tables on tablename = table_name and schemaname = table_schema where table_schema = 'public' order by 1"; }
+rows() { php "$ROOT/tools/upgrade/rows.php" "$DB" "$WORK/${1:-rows}.json"; }
 schema() { php "$ROOT/tools/upgrade/schema.php" "$DB" "$WORK/schema.json"; }
 
 step "The release at $OLD, set up and filled"
@@ -106,6 +107,7 @@ php "$ROOT/tools/upgrade/fill.php" "$DB"
 rows
 php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
 schema
+columns >"$WORK/columns.before"
 
 step 'premier:upgrade --dry-run, which may change nothing'
 must dry new premier:upgrade --dry-run
@@ -121,21 +123,30 @@ step 'premier:upgrade again, which finds nothing to do'
 must again new premier:upgrade
 [ "$(ask 'select max(batch) from migrations')" = "$BATCH" ] || { echo '   it ran migrations a second time'; exit 1; }
 
-step 'Records in the tables that are new'
+step 'Records in the tables that are new, and in the new columns of the others'
+cut -d. -f1 "$WORK/columns.before" | sort -u >"$WORK/tables.before"
+COLUMNS="$(columns | comm -13 <(sort "$WORK/columns.before") <(sort) | awk -F. 'NR == FNR { was[$1]; next } $1 in was' "$WORK/tables.before" - | paste -sd,)"
 php "$ROOT/tools/upgrade/fill.php" "$DB"
+echo "   $(tr ',' '\n' <<<"$COLUMNS" | grep -c .) new columns in tables that were there"
+export COLUMNS
+php "$ROOT/tools/upgrade/fill.php" "$DB" 7 | sed 1d
+unset COLUMNS
 php "$ROOT/tools/upgrade/words.php" "$DB"
 TASKS="$(ask 'select count(*) from tasks')"
+rows filled
 
 step "The release at $OLD on the new schema, once the work it cannot open is set aside"
 # Only the release with the strategy opens the work of the strategy.
 must aside new premier:before-older-release --write --to="$(git -C "$ROOT" cat-file -e "$OLD:backend/app/Domain/Strategy" 2>/dev/null && echo v5 || echo v4)"
-echo "   $(ask 'select count(*) from tasks_set_aside') pieces of work"
+grep -E '^Set aside|^  ' "$WORK/aside.log"
+# With containers the older release brings itself up before it starts, and that may bring nothing of this back.
+must its-own-upgrade old premier:upgrade
 php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
 
 step 'premier:upgrade once more, which brings that work back'
 must returned new premier:upgrade
 [ "$(ask 'select count(*) from tasks')" -ge "$TASKS" ] || { echo '   some of it is missing'; exit 1; }
-rows
+rows filled
 
 step 'Back'
 must back new migrate:rollback --batch="$BATCH" --force
