@@ -57,6 +57,20 @@
   ],
   "remaining": "The full regression of V1 to V5 is run once at the end"
  },
+ "S0.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Odoo/OdooClient.php backend/app/Domain/Odoo/Contracts/OdooProvider.php backend/app/Domain/Workforce/Governance/Acts.php backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php backend/tests/Feature/Odoo/OnlyOdooReachesInsideTest.php backend/tests/Architecture/WorkforceBoundaryTest.php backend/tests/Feature/Workforce/Isolation/WhateverTheWordsSayTest.php",
+  "tests": [
+   "every_permitted_method_is_one_that_only_reads",
+   "the_client_itself_refuses_a_mutating_method_and_sends_nothing",
+   "the_client_itself_refuses_a_mutating_method_smuggled_into_the_body_and_sends_nothing",
+   "the_provider_interface_offers_no_write_method",
+   "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside",
+   "every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence",
+   "every_skill_does_what_it_is_for_and_changes_no_rule_whoever_uses_it"
+  ],
+  "remaining": ""
+ },
  "S0.3": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php",
@@ -2681,6 +2695,21 @@
   ],
   "remaining": ""
  },
+ "S25.2": {
+  "state": "tested",
+  "evidence": "backend/app/Http/Middleware/EnterWorkforceOffice.php backend/app/Http/Guardrails/GuardedGrant.php backend/app/Domain/Notifications/NoticeAccess.php backend/tests/Support/FillsEveryOffice.php backend/tests/Feature/Workforce/Isolation/EveryAddressOfAnOfficeTest.php backend/tests/Feature/Workforce/Isolation/WhatAFormOfAnOfficeMayNameTest.php backend/tests/Feature/Workforce/Isolation/TheDoorOfEveryOfficeTest.php backend/tests/Feature/Workforce/Isolation/ThePermissionOfEveryAddressTest.php backend/tests/Feature/Workforce/Isolation/NothingOfOneOfficeInAnotherTest.php backend/tests/Feature/Workforce/Isolation/NoOtherPageTellsOfAnOfficeTest.php backend/resources/js/pages/workforce/workforceFrame.test.mjs",
+  "tests": [
+   "the_record_of_another_office_is_answered_as_one_that_never_was_at_every_address",
+   "the_number_of_another_offices_record_says_no_more_in_a_form_or_a_filter_than_one_that_never_was",
+   "every_address_of_an_office_has_the_same_answer_for",
+   "every_address_asks_for_the_permission_it_names_and_is_closed_the_moment_that_is_taken_away",
+   "what_another_office_has_moves_no_page_of_this_one",
+   "no_other_page_of_the_application_tells_anything_of_an_office_that_is_closed_to_its_reader",
+   "an_event_of_another_office_is_no_event_here_and_moves_no_number",
+   "an answer about the office that was left is dropped when it comes late"
+  ],
+  "remaining": ""
+ },
  "S25.3": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Domain/Workforce/Governance/InItsOffice.php backend/app/Domain/Workforce/Work/RunCarrier.php backend/tests/Feature/Workforce/OneWay/TakenAwayOnTheWayTest.php backend/tests/Feature/Workforce/Work/WithTheRealSkillsTest.php backend/tests/Feature/Workforce/Knowledge/RecallTest.php backend/resources/js/pages/workforce/workforceFrame.test.mjs mobile/test/workforce_frame_test.dart",
@@ -2716,6 +2745,21 @@
    "an_instruction_in_what_was_read_reaches_no_model_in_force_opens_no_act_and_changes_no_rule"
   ],
   "remaining": "Held for papers, public pages, names of products and what an earlier step noted. Messages, minutes and memory are of the pieces talk and memory"
+ },
+ "S25.6": {
+  "state": "tested",
+  "evidence": "backend/tests/Feature/Workforce/Isolation/WhatIsKeptAndRepeatedTest.php backend/tests/Feature/Workforce/Isolation/NothingOfOneOfficeInAnotherTest.php backend/tests/Feature/Workforce/Isolation/TheDoorOfEveryOfficeTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php backend/tests/Feature/Workforce/Costs/WhatWasPaidForIsUsedAgainTest.php",
+  "tests": [
+   "a_shared_employee_goes_on_with_no_thread_and_no_answer_of_another_office",
+   "another_office_another_person_and_a_right_that_is_gone_get_nothing_of_it",
+   "everything_that_is_kept_beside_the_database_is_known_here",
+   "every_address_of_an_office_has_the_same_answer_for",
+   "taken_away_during_the_last_step_the_result_is_not_delivered",
+   "what_happened_since_is_told_by_what_the_reader_may_see_now_whatever_number_was_seen_before",
+   "what_another_office_has_moves_no_page_of_this_one",
+   "a_shared_employee_has_a_desk_in_each_office_and_neither_tells_of_the_other"
+  ],
+  "remaining": ""
  },
  "S25.7": {
   "state": "tested",
@@ -2816,6 +2860,23 @@
   ],
   "remaining": "The part on speed, which the guide leads to, is not measured yet."
  },
+ "T5": {
+  "state": "tested",
+  "evidence": "backend/tests/Feature/Workforce/Isolation/NobodySaysYesToTheirOwnTest.php backend/tests/Feature/Workforce/Isolation/WhateverTheWordsSayTest.php backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php",
+  "tests": [
+   "every_address_that_says_yes_is_tried_here_or_named_with_its_reason",
+   "whoever_asked_for_it_or_wrote_it_is_refused_at_every_address_that_says_yes",
+   "every_operation_of_the_center_waits_for_somebody_who_did_not_ask_for_it",
+   "a_budget_is_asked_for_and_said_yes_to_in_one_breath_by_the_owner_of_the_installation_alone",
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved",
+   "what_changed_after_somebody_read_it_is_not_approved_as_they_read_it",
+   "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for",
+   "a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest",
+   "every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence",
+   "what_goes_on_by_itself_changes_no_rule_and_tells_nobody_outside"
+  ],
+  "remaining": ""
+ },
  "T6": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Knowledge backend/app/Domain/Workforce/Academy backend/tests/Feature/Workforce/Knowledge/RecallTest.php backend/tests/Feature/Workforce/Talk/InTheOneConversationTest.php backend/tests/Feature/Workforce/Knowledge/KeeperTest.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php tools/v6/clusters/06.json",
@@ -2870,6 +2931,23 @@
    "what_was_said_is_kept_of_those_who_agreed_and_of_nobody_else"
   ],
   "remaining": "No real recogniser of voice was tried."
+ },
+ "T10": {
+  "state": "tested",
+  "evidence": "backend/tests/Support/FillsEveryOffice.php backend/tests/Feature/Workforce/Isolation/NothingOfOneOfficeInAnotherTest.php backend/tests/Feature/Workforce/Isolation/NoOtherPageTellsOfAnOfficeTest.php backend/tests/Feature/Workforce/Isolation/WhatIsKeptAndRepeatedTest.php backend/tests/Feature/Workforce/Isolation/WhatWaitsInTheQueueOfAnOfficeTest.php backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php",
+  "tests": [
+   "what_another_office_has_moves_no_page_of_this_one",
+   "no_other_page_of_the_application_tells_anything_of_an_office_that_is_closed_to_its_reader",
+   "every_page_that_was_open_a_moment_ago_is_closed_with_any_of_the_rights_it_rests_on",
+   "a_notice_that_waits_is_gone_with_any_of_the_rights_and_the_count_with_it",
+   "a_file_is_handed_out_only_while_its_reader_holds_everything_it_was_written_with",
+   "what_happened_since_is_told_by_what_the_reader_may_see_now_whatever_number_was_seen_before",
+   "a_job_over_the_record_of_one_office_touches_no_other",
+   "a_job_and_a_round_of_the_clock_make_nothing_for_somebody_who_lost_the_right_while_it_waited",
+   "taken_away_in_the_middle_the_next_step_is_not_begun_and_nothing_is_handed_over",
+   "every_skill_answers_in_every_office_and_none_of_them_acts_outside_or_tells_of_a_stranger"
+  ],
+  "remaining": ""
  },
  "T15": {
   "state": "tested",

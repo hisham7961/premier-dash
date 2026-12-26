@@ -1,0 +1,125 @@
+{
+ "cluster": 10,
+ "held": [
+  {
+   "says": "two connections with same Odoo IDs",
+   "tests": {
+    "backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php": [
+     "every_skill_answers_in_every_office_and_none_of_them_acts_outside_or_tells_of_a_stranger",
+     "two_accounts_stand_side_by_side_with_the_figure_of_the_engine_and_are_never_added"
+    ],
+    "backend/tests/Feature/Access/CrossConnectionLinkTest.php": [
+     "a_transfer_does_not_name_the_other_accounts_order_with_the_same_id",
+     "a_payment_does_not_report_the_other_accounts_invoice_as_settled"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/NothingOfOneOfficeInAnotherTest.php": [
+     "what_another_office_has_moves_no_page_of_this_one"
+    ]
+   }
+  },
+  {
+   "says": "companies sharing avatar/name/role/brand/public URL/skill and provider",
+   "tests": {
+    "backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php": [
+     "an_employee_of_the_same_name_and_look_is_somebody_else_in_the_office_of_another_owner",
+     "a_shared_employee_shows_in_one_office_nothing_of_another"
+    ],
+    "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+     "one_persona_in_two_offices_is_told_in_each_only_what_that_office_keeps"
+    ],
+    "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+     "a_shared_employee_goes_on_with_no_thread_and_no_answer_of_another_office",
+     "no_company_of_the_office_and_nobody_a_finding_names_leaves_in_clear"
+    ],
+    "backend/tests/Feature/Workforce/Costs/WhatWasPaidForIsUsedAgainTest.php": [
+     "another_office_another_person_and_a_right_that_is_gone_get_nothing_of_it"
+    ]
+   }
+  },
+  {
+   "says": "cannot see any private profile, task, memory, artifact, budget, message, meeting, count/status/label or derived metric via search, direct URLs, group aggregate, cache, vectors, exports, logs, real-time stream, avatar selection, delayed/replayed events or stale responses.",
+   "tests": {
+    "backend/tests/Feature/Workforce/Isolation/EveryAddressOfAnOfficeTest.php": [
+     "the_record_of_another_office_is_answered_as_one_that_never_was_at_every_address"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/NoOtherPageTellsOfAnOfficeTest.php": [
+     "no_other_page_of_the_application_tells_anything_of_an_office_that_is_closed_to_its_reader"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/NothingOfOneOfficeInAnotherTest.php": [
+     "what_another_office_has_moves_no_page_of_this_one"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/WhatIsKeptAndRepeatedTest.php": [
+     "a_file_is_handed_out_only_while_its_reader_holds_everything_it_was_written_with",
+     "what_happened_since_is_told_by_what_the_reader_may_see_now_whatever_number_was_seen_before",
+     "an_event_of_another_office_is_no_event_here_and_moves_no_number",
+     "everything_that_is_kept_beside_the_database_is_known_here"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/WhatWaitsInTheQueueOfAnOfficeTest.php": [
+     "a_job_over_the_record_of_one_office_touches_no_other"
+    ],
+    "backend/tests/Architecture/WorkforceBoundaryTest.php": [
+     "every_private_row_names_its_office_and_is_found_only_there"
+    ]
+   },
+   "not_shown": "The platform keeps no vectors of its own: what an employee recalls is found by words in the database, under the same scope."
+  },
+  {
+   "says": "Verify unauthorized users and advisors, field restrictions",
+   "tests": {
+    "backend/tests/Feature/Workforce/Isolation/TheDoorOfEveryOfficeTest.php": [
+     "every_address_of_an_office_has_the_same_answer_for",
+     "whoever_may_only_look_at_an_office_changes_nothing_of_it_at_any_address"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/ThePermissionOfEveryAddressTest.php": [
+     "every_address_asks_for_the_permission_it_names_and_is_closed_the_moment_that_is_taken_away"
+    ],
+    "backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php": [
+     "an_adviser_from_outside_reaches_no_office_also_that_of_the_company_they_are_engaged_for",
+     "half_of_a_company_opens_nothing_also_not_the_group_it_is_in_and_is_told_why"
+    ],
+    "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+     "work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told"
+    ],
+    "backend/tests/Feature/Workforce/Governance/PoliciesAndGrantsTest.php": [
+     "a_loan_names_the_kinds_of_data_it_opens_and_a_yes_is_given_to_exactly_those"
+    ]
+   }
+  },
+  {
+   "says": "grants revoked during running job, reauthorization on result delivery and backup/restore.",
+   "tests": {
+    "backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php": [
+     "taken_away_in_the_middle_the_next_step_is_not_begun_and_nothing_is_handed_over",
+     "taken_away_during_the_last_step_the_result_is_not_delivered"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/WhatWaitsInTheQueueOfAnOfficeTest.php": [
+     "a_job_and_a_round_of_the_clock_make_nothing_for_somebody_who_lost_the_right_while_it_waited"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/WhatIsKeptAndRepeatedTest.php": [
+     "a_notice_that_waits_is_gone_with_any_of_the_rights_and_the_count_with_it",
+     "a_file_is_handed_out_only_while_its_reader_holds_everything_it_was_written_with"
+    ],
+    "backend/tests/Feature/Workforce/OffAndOnAgainTest.php": [
+     "what_was_under_way_when_the_backup_was_taken_goes_on_and_what_was_lent_is_lent_no_longer"
+    ]
+   },
+   "not_shown": "What was stopped after the backup was taken is not in it. The command after a restore says so, and a person stops it again."
+  },
+  {
+   "says": "Verify public knowledge truly public and private search intent not shared.",
+   "tests": {
+    "backend/tests/Feature/Workforce/Knowledge/KnowledgeAddressesTest.php": [
+     "common_knowledge_names_nobody_is_read_by_a_person_first_and_tells_nobody_who_looked_for_it"
+    ],
+    "backend/tests/Feature/Strategy/Look/WordsThatLeaveTest.php": [
+     "a_search_is_made_of_public_words_a_common_word_and_a_place_and_says_where_each_is_from",
+     "what_is_not_public_stops_the_question_and_says_why"
+    ],
+    "backend/tests/Feature/Research/SearchingTheWebTest.php": [
+     "the_words_of_a_search_are_kept_nowhere",
+     "what_another_company_reads_is_no_place_to_search"
+    ]
+   }
+  }
+ ]
+}
