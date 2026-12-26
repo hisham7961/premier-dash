@@ -10,7 +10,7 @@ use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Center\Areas;
 use App\Domain\Enterprise\Center\OpenCompanies;
-use App\Domain\Enterprise\Views\Asked\Choices;
+use App\Domain\Enterprise\Views\Asked\FilterChoices;
 use App\Domain\Enterprise\Views\Asked\NoSuchChoice;
 use App\Domain\Enterprise\Views\Asked\Question;
 use App\Domain\Enterprise\Views\Kept\AsKept;
@@ -41,7 +41,7 @@ final class Views
         private readonly Container $container,
         private readonly LegalEntityContext $entities,
         private readonly Question $question,
-        private readonly Choices $choices,
+        private readonly FilterChoices $choices,
         private readonly WhatItRestsOn $rests,
         private readonly Fit $fit,
     ) {}

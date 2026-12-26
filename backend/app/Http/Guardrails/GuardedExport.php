@@ -9,6 +9,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Enterprise\Center\EnterpriseScope;
+use App\Domain\Enterprise\Views\Asked\Question;
 use App\Domain\Enterprise\Views\Files\ViewFile;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
@@ -154,9 +155,11 @@ final class GuardedExport
     {
         $format = (string) $request->string('format');
         $companies = app(EnterpriseScope::class)->ids();
+        // A page calls its days `start` and `end`, and has usual ones where nobody chose any.
+        $asked = new Request(array_filter(['range' => $request->input('range') ?? ($request->hasAny(['start', 'end']) ? null : Question::USUAL_RANGE), 'from' => $request->input('start'), 'to' => $request->input('end')]));
 
         return $companies === [] || ! in_array($format, ViewFile::FORMATS, true) ? null : self::file(
-            $user, self::ENTERPRISE_VIEW, $format, self::days($request), array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $companies)))), $companies,
+            $user, self::ENTERPRISE_VIEW, $format, self::days($asked), array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $companies)))), $companies,
             [...self::asked($request), 'view' => (string) $request->route('view')],
         );
     }

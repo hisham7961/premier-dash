@@ -39,7 +39,7 @@ final readonly class Question
 
     public const LONGEST_SEARCH = 100;
 
-    private const USUAL_RANGE = 'last_30_days';
+    public const USUAL_RANGE = 'last_30_days';
 
     private const LONGEST_DAYS = 1830;
 
@@ -47,7 +47,7 @@ final readonly class Question
 
     private const LAST_PAGE = 100000;
 
-    public function __construct(private Choices $choices) {}
+    public function __construct(private FilterChoices $choices) {}
 
     /**
      * Asked inside the scope of the companies, which have been judged before.

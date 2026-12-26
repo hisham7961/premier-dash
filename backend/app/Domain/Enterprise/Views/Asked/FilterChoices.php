@@ -16,7 +16,7 @@ use Illuminate\Contracts\Container\Container;
 use LogicException;
 
 /** What a view can be narrowed by, for these companies and this reader. */
-final readonly class Choices
+final readonly class FilterChoices
 {
     public function __construct(private Container $container) {}
 
@@ -44,7 +44,7 @@ final readonly class Choices
     public function of(View $view, string $filter, User $reader, array $companies): array
     {
         return self::own($view, $reader, $companies)[$filter] ?? $this->ofEvery($filter)?->choices($reader, $companies)
-            ?? throw new LogicException("Nobody says what '{$filter}' of '{$view->definition()->key}' can be: carry the tag `".OffersAChoice::TAG.'`, or let the view be an `OffersItsOwn`.');
+            ?? throw new LogicException("Nobody says what '{$filter}' of '{$view->definition()->key}' can be: carry the tag ".OffersAChoice::TAG.', or let the view offer its own.');
     }
 
     /**

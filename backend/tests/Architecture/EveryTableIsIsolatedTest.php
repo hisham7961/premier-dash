@@ -386,6 +386,7 @@ final class EveryTableIsIsolatedTest extends TestCase
      */
     private const READ_AROUND_THE_SCOPE = [
         'app/Domain/Access/LegalEntityContext.php::legal_entity_companies' => 'Works out the scope, from the companies this one person was granted.',
+        'app/Domain/Enterprise/Views/Kept/FactsMoved.php::fabric_records' => 'Joins the companies the question was judged for, one by one, so that each is one look into the index. A moment and a number come out, and go into the key of a kept answer.',
         'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entities' => 'Asks whether one person holds the whole group, which only a look at the whole group can answer. A yes or a no comes out.',
         'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entity_companies' => 'The same question, about a legal person that no company was matched to. A yes or a no comes out.',
         'app/Domain/Legal/Capabilities/CapabilityStates.php::legal_entity_module_switches' => 'Every decision about which parts of the centre are on, kept together because each request asks. It is only ever asked about a legal person the caller already holds, and only a yes or a no comes out.',

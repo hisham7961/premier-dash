@@ -57,7 +57,7 @@ const line = computed(() => [
       </template>
       <template v-if="told.asked.left_out.length > 0">
         <h3>{{ t('enterprise.ground.leftOut') }}</h3>
-        <ul><li v-for="one in told.asked.left_out" :key="one.id"><bdi>{{ inLocale(one, 'name', locale) }}</bdi>: {{ isolateFigures(sentenceOf(one.why, locale)) }}</li></ul>
+        <ul><li v-for="one in told.asked.left_out" :key="one.id"><bdi>{{ inLocale(one, 'name', locale) }}</bdi>: {{ isolateFigures(one.says?.[locale] ?? one.says?.en) }}</li></ul>
       </template>
       <template v-if="told.method">
         <h3>{{ t('enterprise.ground.method') }}</h3>

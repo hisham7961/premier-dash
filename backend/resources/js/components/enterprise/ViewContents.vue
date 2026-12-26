@@ -52,9 +52,15 @@ watch(() => props.open, async () => {
 .contents a[aria-current] { color: var(--brand-ink); background: var(--surface-sunken); font-weight: 600; }
 .contents__apart { flex: none; margin: 0; padding-inline: 8px; font-size: 12.5px; color: var(--text-muted); }
 
-@media (min-width: 1200px) {
+@media (min-width: 768px) {
+  .contents, .contents ul { flex-wrap: wrap; }
+  .contents { overflow: visible; }
+}
+
+/* Beside the page only where the menu, the areas and the page still have their room. */
+@media (min-width: 1680px) {
   .contents { display: block; position: sticky; inset-block-start: 16px; overflow: visible; }
-  .contents ul { flex-direction: column; gap: 2px; }
+  .contents ul { flex-flow: column nowrap; gap: 2px; }
   .contents a { width: 100%; padding-block: 8px; white-space: normal; line-height: 1.4; }
   .contents__apart { padding: 14px 12px 4px; }
 }
