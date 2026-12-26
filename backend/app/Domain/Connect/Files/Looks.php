@@ -212,11 +212,11 @@ final readonly class Looks
         $isLikeIt = $before !== [] && $its->hint !== null && ConnectImport::query()->where('connect_source_id', $source->id)->where('state', ConnectImport::TAKEN)->where('account_hint', $its->hint)->exists();
 
         // What is known of the same account elsewhere is known in this company alone.
-        $other = ConnectImport::query()->where('legal_entity_id', $source->legal_entity_id)->where('connect_source_id', '<>', $source->id)->where('state', ConnectImport::TAKEN)->where('account_digest', $its->digest)->with('source')->first();
+        $other = ConnectImport::query()->where('legal_entity_id', $source->legal_entity_id)->where('connect_source_id', '<>', $source->id)->where('state', ConnectImport::TAKEN)->where('account_digest', $its->digest)->with('connectSource')->first();
 
         return match (true) {
             $before !== [] && ! in_array($its->digest, $before, true) => [self::finding($isLikeIt ? 'account_written_otherwise' : 'another_account', ['hint' => $its->hint])],
-            $before === [] && $other !== null => [self::finding('account_of_another_source', ['name' => $other->source?->name])],
+            $before === [] && $other !== null => [self::finding('account_of_another_source', ['name' => $other->connectSource?->name])],
             default => [],
         };
     }

@@ -156,14 +156,14 @@ final class OlderPagesTest extends TestCase
         self::assertEqualsCanonicalizing([$its, $own], AppSetting::get(ApprovalOperation::SECOND_PERSON_SETTING));
     }
 
-    /** Every address that reads and that the release before had. @return array<string, Way> */
+    /** Every address that reads and that the release before had, but those of the center itself, which came with a release of its own. @return array<string, Way> */
     private function olderAddresses(): array
     {
         $before = json_decode((string) file_get_contents(base_path('tests/Fixtures/release_before.json')), true, flags: JSON_THROW_ON_ERROR)['server']['addresses'];
         $ways = [];
 
         foreach (Route::getRoutes()->getRoutes() as $way) {
-            if (str_starts_with($way->uri(), 'api/v1/') && isset($before['GET '.substr($way->uri(), 4)])) {
+            if (str_starts_with($way->uri(), 'api/v1/') && ! str_starts_with($way->uri(), 'api/v1/workforce') && isset($before['GET '.substr($way->uri(), 4)])) {
                 $ways[substr($way->uri(), 4)] = $way;
             }
         }

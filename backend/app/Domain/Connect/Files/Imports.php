@@ -158,7 +158,7 @@ final readonly class Imports
 
         $path = $import->file_path;
         $import = $this->changing($import, [ConnectImport::TAKEN, ConnectImport::STOPPED], function (ConnectImport $import) use ($by, $because): void {
-            if ($this->takes->restsOn($import->load('source')) !== []) {
+            if ($this->takes->restsOn($import->load('connectSource')) !== []) {
                 throw new ImportRefused('something_rests_on_it');
             }
 
