@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+| The kinds of table that come with the platform, for what many bring by hand. Each is a shape that is only waiting for
+| the names of the columns:
+|
+|   dataset     what its lines are
+|   source      the kind of source it is brought to
+|   key         the field of `headings.php` whose names number the whole of it, `line` where each line has its own number
+|   asks        what a person says where no column does
+|   fixed       what is the same for every line
+|   columns     field => example, in the order of the template. A list of fields first in `needs` has to be there
+|   children    one or more rows each line brings: dataset, `fixed`, and `columns` as field => [names in both languages, example]
+|   sums        an amount of the whole that is what a field of its lines comes to, where no column says it
+|
+| The names of the columns of a child stand here, because `amount` alone does not say whether it is a fee or freight.
+| Everything in the examples is invented.
+*/
+return [
+    'bank' => [
+        'dataset' => 'movements', 'source' => 'bank_account', 'key' => 'line', 'fixed' => ['state' => 'booked', 'kind' => 'unknown'],
+        'columns' => ['booked_on' => '2027-01-31', 'value_on' => '2027-01-31', 'about' => 'Transfer from an invented shop', 'reference' => 'INV-1001', 'amount' => '125.500', 'currency' => 'KWD', 'balance_after' => '1125.500'],
+        'needs' => ['booked_on', 'amount'],
+    ],
+    'supplier_prices' => [
+        'dataset' => 'listings', 'source' => 'table', 'fixed' => ['state' => 'live'],
+        'columns' => ['product_key' => 'ABC-1', 'sku' => 'ABC-1', 'barcode' => '6290000000017', 'name' => 'Invented lamp', 'brand' => 'Invented', 'category' => 'Lamps', 'price' => '12.40', 'currency' => 'USD', 'stock' => '300'],
+        'needs' => ['product_key', 'price'],
+    ],
+    'landed_costs' => [
+        'dataset' => 'freights', 'source' => 'table', 'key' => 'shipment', 'asks' => ['key', 'booked_on'], 'fixed' => ['mode' => 'unknown', 'state' => 'unknown'],
+        'columns' => ['booked_on' => '2027-01-10', 'mode' => 'sea', 'carrier' => 'Invented Lines', 'origin' => 'Shenzhen', 'destination' => 'Shuwaikh', 'incoterm' => 'FOB', 'arrived_on' => '2027-02-18', 'weight_kg' => '820', 'volume_m3' => '4.2'],
+        'needs' => [],
+        'children' => [
+            ['dataset' => 'freight_lines', 'columns' => ['sku' => [['sku', 'item code', 'رمز المنتج', 'كود الصنف'], 'ABC-1'], 'quantity' => [['quantity', 'qty', 'الكمية'], '300'], 'unit_price' => [['unit price', 'fob price', 'price', 'سعر الوحدة'], '12.40'], 'purchase_number' => [['po number', 'purchase order', 'رقم أمر الشراء'], 'PO-77']]],
+            ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'freight', 'by' => 'weight'], 'columns' => ['amount' => [['freight', 'freight cost', 'shipping cost', 'أجرة النقل', 'الشحن'], '640']]],
+            ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'insurance', 'by' => 'value'], 'columns' => ['amount' => [['insurance', 'التأمين'], '45']]],
+            ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'duty', 'by' => 'value'], 'columns' => ['amount' => [['duty', 'customs duty', 'customs', 'الرسوم الجمركية', 'الجمارك'], '186']]],
+            ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'clearance'], 'columns' => ['amount' => [['clearance', 'customs clearance', 'التخليص', 'التخليص الجمركي'], '90']]],
+            ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'inland'], 'columns' => ['amount' => [['inland', 'local transport', 'trucking', 'النقل الداخلي'], '60']]],
+            ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'tax'], 'columns' => ['amount' => [['vat', 'import vat', 'ضريبة الاستيراد', 'ضريبة القيمة المضافة'], '195']]],
+            ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'other'], 'columns' => ['amount' => [['other costs', 'other', 'تكاليف أخرى'], '15']]],
+        ],
+    ],
+    'cod_statement' => [
+        'dataset' => 'payouts', 'source' => 'carrier', 'key' => 'payout', 'asks' => ['key', 'made_on'], 'fixed' => ['state' => 'paid'],
+        'columns' => ['made_on' => '2027-01-31', 'currency' => 'KWD'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net'],
+        'children' => [
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'cod', 'for_kind' => 'parcel'], 'columns' => [
+                'for_key' => [['awb', 'tracking number', 'tracking no', 'waybill', 'shipment number', 'parcel', 'رقم الشحنة', 'رقم البوليصة'], 'AWB-5001'], 'amount' => [['cod', 'cod amount', 'collected amount', 'cash collected', 'amount', 'مبلغ التحصيل', 'المبلغ المحصل', 'المبلغ'], '18.500'],
+                'fee' => [['delivery fee', 'fee', 'fees', 'charges', 'رسوم التوصيل', 'أجرة التوصيل', 'الرسوم'], '1.250'], 'net' => [['net', 'net amount', 'net payable', 'الصافي', 'صافي المبلغ'], '17.250'], 'on_day' => [['delivery date', 'delivered on', 'collection date', 'تاريخ التسليم', 'تاريخ التحصيل'], '2027-01-28'],
+            ]],
+        ],
+    ],
+    'marketplace_settlement' => [
+        'dataset' => 'payouts', 'source' => 'marketplace', 'key' => 'payout', 'asks' => ['key', 'made_on'], 'fixed' => ['state' => 'paid'],
+        'columns' => ['made_on' => '2027-01-31', 'covers_from' => '2027-01-01', 'covers_to' => '2027-01-31', 'currency' => 'AED'], 'needs' => [], 'sums' => ['amount' => 'payout_items.amount'],
+        'children' => [
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'charge', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['sales', 'item price', 'gross sales', 'product sales', 'المبيعات', 'قيمة المبيعات'], '200.00']]],
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'refund', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['refunds', 'refund', 'المبالغ المردودة', 'المرتجعات'], '0']]],
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'commission', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['commission', 'referral fee', 'selling fee', 'العمولة'], '-30.00']]],
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'fulfilment', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['fulfilment fee', 'fulfillment fee', 'رسوم التجهيز'], '-12.00']]],
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'shipping', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['shipping', 'shipping fee', 'رسوم الشحن'], '-8.00']]],
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'advertising'], 'columns' => ['amount' => [['advertising', 'ads', 'sponsored', 'الإعلانات'], '0']]],
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'storage'], 'columns' => ['amount' => [['storage', 'storage fee', 'رسوم التخزين'], '0']]],
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'tax', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['tax', 'vat', 'vat on fees', 'الضريبة'], '-2.50']]],
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'other'], 'columns' => ['amount' => [['other', 'adjustment', 'adjustments', 'أخرى', 'تعديلات'], '0']]],
+        ],
+    ],
+    'cloud_invoice' => [
+        'dataset' => 'cost_lines', 'source' => 'system', 'fixed' => ['category' => 'other', 'kind' => 'usage', 'is_estimate' => false],
+        'columns' => ['on_day' => '2027-01-01', 'to_day' => '2027-01-31', 'service' => 'Invented servers', 'project_key' => 'shop', 'resource_key' => 'srv-1', 'region' => 'eu-1', 'category' => 'compute', 'used' => '744', 'unit' => 'hours', 'amount' => '58.20', 'currency' => 'EUR', 'bill' => 'R-2027-01'],
+        'needs' => ['on_day', 'service', 'amount'],
+    ],
+    'subscribers' => [
+        'dataset' => 'subscriptions', 'source' => 'system', 'key' => 'line', 'fixed' => ['state' => 'unknown'],
+        'columns' => ['customer' => 'customer-77', 'plan_key' => 'pro', 'state' => 'active', 'started_at' => '2026-11-01', 'ends_at' => '2027-11-01', 'ended_at' => '', 'seats' => '5', 'price' => '49.00', 'currency' => 'USD', 'every' => 'month', 'project_key' => 'invented-app'],
+        'needs' => ['started_at'],
+    ],
+    'trial_balance' => [
+        'dataset' => 'ledger_balances', 'source' => 'system', 'asks' => ['on_day'], 'fixed' => [],
+        'columns' => ['on_day' => '2027-01-31', 'account_code' => '4000', 'account_name' => 'Sales', 'account_kind' => 'income', 'debit' => '0', 'credit' => '12500.000', 'currency' => 'KWD'],
+        'needs' => ['account_code', 'debit', 'credit'],
+    ],
+    'postings' => [
+        'dataset' => 'ledger_entries', 'source' => 'system', 'key' => 'entry', 'fixed' => ['state' => 'posted'],
+        'columns' => ['on_day' => '2027-01-31', 'number' => 'JV-14', 'about' => 'Sales of the day'], 'needs' => ['on_day'],
+        'children' => [
+            ['dataset' => 'ledger_lines', 'fixed' => [], 'columns' => [
+                'account_code' => [['account code', 'account', 'code', 'gl code', 'رمز الحساب', 'رقم الحساب', 'الحساب'], '4000'], 'account_name' => [['account name', 'اسم الحساب'], 'Sales'], 'account_kind' => [['account type', 'نوع الحساب'], 'income'],
+                'debit' => [['debit', 'debit amount', 'مدين'], '0'], 'credit' => [['credit', 'credit amount', 'دائن'], '420.000'],
+            ]],
+        ],
+    ],
+];
