@@ -63,7 +63,8 @@ final class Reading
     /** @param  array<string, mixed>  $cell */
     public static function isSaid(array $cell): bool
     {
-        return array_keys($cell) === ['en', 'ar'];
+        // The database keeps the two in an order of its own.
+        return count($cell) === 2 && isset($cell['en'], $cell['ar']);
     }
 
     public function figure(Figure $figure): void
