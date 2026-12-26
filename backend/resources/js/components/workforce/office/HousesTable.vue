@@ -68,7 +68,7 @@ watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
 </script>
 
 <template>
-  <div v-if="model" ref="root" class="houses" :aria-busy="!isReady">
+  <div v-if="model" ref="root" class="houses">
     <canvas ref="canvas" class="houses__canvas" tabindex="0" role="img" :aria-label="t('workforce.office.houses.label')" />
     <div class="houses__plates">
       <RoomPlate v-for="house in drawn" :key="house.id" :ref="keep(house.id)" class="houses__plate" :name="inLocale(house, 'name', locale)" :count="told(house)" @click="emit('open', house)" />

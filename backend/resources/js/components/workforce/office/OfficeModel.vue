@@ -162,7 +162,7 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="root" class="model" :class="{ 'model--ready': isReady }" :aria-busy="!isReady" @pointerdown.capture="emit('touched')" @wheel.passive="emit('touched')" @keydown="emit('touched')">
+  <div ref="root" class="model" :class="{ 'model--ready': isReady }" @pointerdown.capture="emit('touched')" @wheel.passive="emit('touched')" @keydown="emit('touched')">
     <canvas ref="canvas" class="model__canvas" tabindex="0" role="img" :aria-label="t('workforce.office.model.label')" aria-describedby="office-model-keys" />
     <p id="office-model-keys" class="sr-only">{{ t('workforce.office.model.keys') }}</p>
     <LeadLines v-if="place.building && isReady" :lines="lines" />

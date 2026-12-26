@@ -152,3 +152,18 @@ What holds for all three:
 - Random numbers come from a seed of the id, so that an office looks the same tomorrow.
 - The phone draws the same office out of pictures taken here: `node tools/office/phone.mjs` opens `look/phone.html`, takes every kind of furniture and everybody of the cast in each posture and direction, and packs them into `mobile/assets/office/`. Two runs give the same bytes. Run it again after a change of furniture, people or light.
 - What can be tested without graphics is tested with `node --test`; `node tools/office/look.mjs` opens the engine with the invented offices of `samples.js` and takes pictures of it; with `steady=1` a film goes at its own pace on a machine of any speed, with `spread=1` people are on all floors, those at the front first. With `steady` and `bare` the picture is taken from the canvas in the moment it is drawn.
+
+## What holds it up, and what was measured
+
+Measured on 26 December 2026 in a browser of the container, 1600 by 900, middle quality, where the processor paints and other work ran beside it. Draws, triangles and weight are the same on every device; the time of a picture is not.
+
+| People, and what is seen | Draws | Triangles | Before the first picture | Memory of the page | A picture here |
+|---|---|---|---|---|---|
+| 30, a floor | 59 | 174,000 | 7.4 MB unpacked, below 5 MB on the way | 42 MB | about 0.1 s |
+| 60, a floor of the group | 114 | 401,000 | the same | 47 MB | about 0.1 s |
+| 300 on 11 floors, a floor | 119 | 402,000 | the same | 63 MB | 0.2 to 0.4 s |
+| 300 on 11 floors, the whole house from the street | 453 | 1,047,000 | the same | 97 MB | 0.3 to 0.4 s |
+
+`node tools/office/look.mjs --shot OUT.png --size 640x400 office=company people=30 bare=1 --do tools/office/holds.js` tries in a browser what no test without graphics can: a page that is hidden draws no picture and asks for no file; a graphics card that is lost stops the picture, and the same picture stands again when it is back (0.1 of 255 apart); twenty openings one after the other leave the memory of the page where it was after the second, but for 2.3 MB. The page itself goes over to the light plan when the card is lost, is missing, or less motion is wished for (`officePage.test.mjs`), and asks nothing while it is hidden.
+
+**Only a real device can say**: how many pictures a second a real graphics card gives, how warm a phone becomes and what it costs the battery, whether a small phone has the memory for the whole house of 300, how the fingers feel, and what the system of a phone does to a page that lay in the background for long.

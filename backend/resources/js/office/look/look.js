@@ -1,6 +1,6 @@
 /** The engine by itself with the invented offices: `node tools/office/look.mjs`. Never part of the product. */
 import { openOffice } from '../engine.js';
-import { LAYOUTS, sampleFigures } from '../samples.js';
+import { LAYOUTS, houseFor, sampleFigures } from '../samples.js';
 
 const asked = new URLSearchParams(location.search);
 if (asked.has('steady')) { // time goes on only by tick(ms): a film shows every movement at its own pace, however slowly this machine draws
@@ -27,8 +27,10 @@ if (asked.has('table')) { // table=5: the houses of so many offices
     window.office = openTable(document.getElementById('office'), { offices: trialOffices(Number(asked.get('table'))), light, quality: asked.get('quality') ?? 'middle', motion: asked.get('motion') ?? 'full', onSpots(spots) { window.spots = spots; }, onReady() { window.isReady = true; }, onTrouble(what) { window.trouble = what; }, onPick(pick) { window.picked = pick; } });
     await new Promise(() => {});
 }
+// crowd=300: a house with a desk for each of so many, two rooms of eight and four of four on a floor
+const crowd = (many) => Array.from({ length: Math.ceil(many / 32) * 6 }, (_, n) => ({ id: `t${n}`, trade: ['finance', 'law', 'strategy', 'commerce', 'marketing', 'operations', 'products', 'data', 'audit', 'people'][n % 10], many: n % 6 < 2 ? 8 : 4 }));
 // house=5: a trial house of so many floors, seen from outside (`stage/tower/trial.js`)
-const layout = asked.has('house') ? (await import('../stage/tower/trial.js')).trialLayout(Number(asked.get('house')), asked.get('id') ?? undefined, asked.has('stone') ? { stone: asked.get('stone'), wood: asked.get('wood'), accent: asked.get('accent') } : undefined) : LAYOUTS[asked.get('office') ?? 'small']();
+const layout = asked.has('crowd') ? houseFor(crowd(Number(asked.get('crowd')))) : asked.has('house') ? (await import('../stage/tower/trial.js')).trialLayout(Number(asked.get('house')), asked.get('id') ?? undefined, asked.has('stone') ? { stone: asked.get('stone'), wood: asked.get('wood'), accent: asked.get('accent') } : undefined) : LAYOUTS[asked.get('office') ?? 'small']();
 const people = sampleFigures(layout, Number(asked.get('people') ?? 8), { spread: asked.has('spread') });
 const tags = new Map();
 const tag = (key, text, kind) => {

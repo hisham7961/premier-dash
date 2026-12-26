@@ -155,7 +155,7 @@ const rooms = computed(() => (drawn.value && isPlan.value ? drawn.value.floor.ro
 </script>
 
 <template>
-  <div ref="root" class="stage" :class="{ 'stage--plan': isPlan }" dir="ltr" :aria-busy="!isReady">
+  <div ref="root" class="stage" :class="{ 'stage--plan': isPlan }" dir="ltr">
     <div ref="box" class="stage__box" :style="isPlan && drawn ? { '--wide': (drawn.floor.width + 1.4) / (drawn.floor.depth + 1.4) } : null">
       <template v-if="isPlan && drawn"><PlanDrawing :floor="drawn.floor" :seats="drawn.seats" /><PlanMarks :floor="drawn.floor" :sheets="drawn.sheets" :wrong="drawn.wrong" :grid="look === 'arrange'" /></template>
       <div v-if="isPlan" ref="over" class="stage__hand" tabindex="0" role="application" :aria-label="word('plan')" aria-describedby="arrange-keys" />

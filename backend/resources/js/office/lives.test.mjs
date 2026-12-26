@@ -13,28 +13,9 @@ import { seeded } from './motion/random.js';
 import { clear, openMotion, settle, watch } from './motion/stand-in.mjs';
 import { Ways } from './motion/ways.js';
 import { BODY, problemsOfLayout, readPlan } from './plan.js';
-import { layHouse } from './samples.js';
+import { houseFor } from './samples.js';
 
 const TRADES = ['finance', 'law', 'strategy', 'commerce', 'marketing', 'operations', 'products', 'data', 'audit', 'people', 'direction'];
-const setFor = (n) => `dept_${[1, 2, 3, 4, 6, 8].find((size) => size >= n)}`;
-
-/** A house for these departments (`[{id, trade, many}]`): rooms of eight at most, the large ones at the back, and as many floors as it takes. */
-function houseFor(departments) {
-    const rooms = departments.flatMap(({ id, trade, many }) => Array.from({ length: Math.ceil(many / 8) }, (_, n) => ({ id: `${id}.${n}`, label: id, trade, set: setFor(Math.min(8, many - n * 8)) })));
-    const [large, small] = [rooms.filter((r) => /[68]$/.test(r.set)), rooms.filter((r) => !/[68]$/.test(r.set))];
-    const floors = [];
-    do {
-        const id = `f${floors.length + 1}`;
-        const floor = { id, label: id, back: [large.shift() ?? small.shift() ?? { id: `${id}.quiet`, label: 'Quiet', set: 'executive_small', trade: 'direction' }] };
-        const second = large.shift() ?? small.shift();
-        floor.back.push(second ?? { id: `${id}.lead`, label: 'Lead', set: 'executive_small', trade: 'direction' });
-        for (const slot of ['west', 'east', ...(floors.length ? ['left', 'right'] : ['left'])]) { const r = small.shift(); if (r) floor[slot] = r; }
-        if (!floors.length) floor.right = { id: `${id}.r`, label: 'Reception', set: 'reception' };
-        floors.push(floor);
-    } while (large.length || small.length);
-    return layHouse({ id: 'life', lantern: 'lantern_10', floors });
-}
-
 /** One office from its number: `step()` gives the next house and its people, and what was done. */
 function lifeOf(seed, most) {
     const random = seeded(`life ${seed}`);

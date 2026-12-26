@@ -193,6 +193,12 @@ final class AnyOfficeInAnyOrderTest extends TestCase
             }
         }
 
+        // Asked twice for the same, it says the same: from the same house before, and from the one that came of it.
+        foreach ([$before, $stands] as $from) {
+            $again = LayoutPlanner::plan($needs, $from);
+            $this->assertEquals([$stands['layout'], $stands['seats']], [$again['layout'], $again['seats']], "Life {$life}: not the same answer twice.");
+        }
+
         return $stands['layout'];
     }
 
