@@ -18,4 +18,11 @@ interface ReviewDesk
      * @return array{0: int|null, 1: list<string>} the number of the review, or what stood in the way
      */
     public function ask(int $deliverable, ActingFor $by, string $kind = 'person'): array;
+
+    /**
+     * Results that count for nothing any more: nobody is asked to look at them, from that moment on.
+     *
+     * @param  list<int>  $deliverables
+     */
+    public function withdraw(array $deliverables): int;
 }

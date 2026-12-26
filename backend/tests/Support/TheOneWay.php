@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Throwable;
 
 /**
  * One way through everything, as the pages go it: only by addresses, with everything bound as it is in production.
@@ -66,6 +67,8 @@ trait TheOneWay
 
     /** @var array<string, array<string, mixed>> the picture as it was last read, by company */
     private array $followed = [];
+
+    private ?Throwable $wentWrongElsewhere = null;
 
     private function openTheWay(): void
     {
@@ -162,12 +165,12 @@ trait TheOneWay
      * Once the next step of a run is behind it, and before the one after, this happens somewhere else in the house.
      * Whoever carries the run knows nothing of it: what is in scope for them is put away and laid back untouched.
      */
-    private function betweenTwoSteps(Closure $do): void
+    private function betweenTwoSteps(Closure $do, ?int $of = null): void
     {
         $waits = true;
 
-        WorkforceRunStep::updated(function (WorkforceRunStep $step) use ($do, &$waits): void {
-            if (! $waits || $step->state !== WorkforceRunStep::DONE) {
+        WorkforceRunStep::updated(function (WorkforceRunStep $step) use ($do, $of, &$waits): void {
+            if (! $waits || $step->state !== WorkforceRunStep::DONE || ($of !== null && (int) DB::table('workforce_runs')->where('id', $step->run_id)->value('order_id') !== $of)) {
                 return;
             }
 
@@ -178,6 +181,9 @@ trait TheOneWay
 
                 try {
                     $do();
+                } catch (Throwable $wrong) {
+                    // The run would take it for a fault of its own.
+                    $this->wentWrongElsewhere = $wrong;
                 } finally {
                     $all->call($this->app, $before);
                     $this->app['auth']->forgetGuards();
@@ -193,6 +199,10 @@ trait TheOneWay
             $this->nothingIsRemembered();
             $this->app->instance('request', Request::create('/'));
             $this->artisan('queue:work database --once --queue='.$queue);
+        }
+
+        if ($this->wentWrongElsewhere !== null) {
+            throw $this->wentWrongElsewhere;
         }
 
         self::assertSame([], DB::table('failed_jobs')->pluck('exception')->map(static fn (string $one): string => mb_substr($one, 0, 600))->all());
@@ -216,9 +226,9 @@ trait TheOneWay
      *
      * @return array<string, mixed> the employee as the page of its shows it
      */
-    private function comesToWork(string $role, string $by = 'appoints', string $state = 'active', array $terms = []): array
+    private function comesToWork(string $role, string $by = 'appoints', string $state = 'active', array $terms = [], array $as = []): array
     {
-        $one = $this->does('writes', 'POST', 'employees', ['role' => $role, 'place' => ['responsible_user_id' => $this->who('gives')->id, 'reviewer_user_id' => $this->who('looks')->id, 'manager_user_id' => $this->who('decides')->id]] + ($terms === [] ? [] : ['terms' => $terms]));
+        $one = $this->does('writes', 'POST', 'employees', $as + ['role' => $role, 'place' => ['responsible_user_id' => $this->who('gives')->id, 'reviewer_user_id' => $this->who('looks')->id, 'manager_user_id' => $this->who('decides')->id]] + ($terms === [] ? [] : ['terms' => $terms]));
         [$at, $version] = ['deployments/'.$one['id'], 'versions/'.$one['open_version']['id']];
         $this->does('writes', 'POST', $at.'/moves', ['to' => 'testing', 'lock_version' => $one['lock_version']]);
         $this->isTried($one['id'], $one['open_version']['id']);
