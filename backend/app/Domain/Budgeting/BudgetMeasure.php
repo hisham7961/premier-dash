@@ -112,7 +112,7 @@ final class BudgetMeasure
     {
         return array_values(array_filter(
             self::all(),
-            static fn (string $id): bool => app(AuthorityCeiling::class)->missingForFigures($user, MetricRegistry::get($id)->permission) === null,
+            static fn (string $id): bool => array_all(MetricRegistry::get($id)->needs(), static fn (string $one): bool => app(AuthorityCeiling::class)->missingForFigures($user, $one) === null),
         ));
     }
 

@@ -53,7 +53,8 @@ final class EngineReading
      * that registering one is a registration and not also a privacy decision.
      */
     public const NAMED_RECORDS = [
-        'brand', 'company', 'customer_group', 'product', 'sales_team', 'salesperson', 'variant',
+        'advertisement', 'brand', 'business', 'campaign', 'company', 'creative', 'customer_group', 'listing', 'plan', 'product', 'project',
+        'sales_team', 'salesperson', 'service', 'source', 'stock_place', 'variant',
     ];
 
     /**
@@ -68,12 +69,12 @@ final class EngineReading
      * swept in by the join they travel on.
      */
     public const NOT_AN_IDENTITY = [
-        'account', 'billing_cycle', 'category', 'city', 'connection', 'country', 'currency',
+        'account', 'billing_cycle', 'carrier', 'category', 'city', 'connection', 'cost_category', 'country', 'currency',
         'customer_kind', 'customer_state', 'delivery_status', 'document_type', 'expense_category', 'expiry_window',
         'fiscal_position', 'invoice_status', 'order_status', 'payment_journal',
-        'payment_status', 'product_type', 'revenue_category', 'sales_channel', 'stock_location',
+        'payment_method', 'payment_status', 'product_type', 'revenue_category', 'sales_channel', 'stock_location', 'store_category', 'store_channel',
         'subscription_plan', 'subscription_state', 'supplier_country', 'tax', 'tax_category', 'tax_classification',
-        'tax_direction', 'tax_group', 'transfer_status', 'warehouse',
+        'tax_direction', 'tax_group', 'told_kind', 'told_payment', 'told_state', 'transfer_status', 'usage_measure', 'warehouse',
     ];
 
     /**
