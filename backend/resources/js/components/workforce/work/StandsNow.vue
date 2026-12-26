@@ -72,7 +72,7 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
     <p v-if="live" class="now__waits">{{ isolateFigures(live) }}</p>
     <p v-if="order.note" class="now__note" dir="auto">{{ order.note }}</p>
     <OpenableLink v-if="order.decided_at" class="now__link" :to="order.decided_at.to">{{ word(`waits.open.${order.decided_at.what}`) }}</OpenableLink>
-    <AnswerForm v-if="order.waits_for?.what === 'answer'" :key="order.seen" :question="order.waits_for.asked" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
+    <AnswerForm v-if="order.waits_for?.what === 'answer'" :question="order.waits_for.asked" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
     <RefusalNote :reasons="acts.refusals.value" />
     <div v-if="offered.length > 0" class="now__acts" role="group" :aria-label="word('acts.label')">
       <UiButton

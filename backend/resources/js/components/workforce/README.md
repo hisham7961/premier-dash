@@ -56,6 +56,7 @@ Waiting, empty, nothing for this choice, failed, offline, refused, off and an ol
 | A list | `useWorkforceList((ask, params) => ask('/orders', params), ['state', 'q'], { also, under, of, opens })`: `rows, meta, filters, isNarrowed, set, clear`, kept in the address |
 | Whether to offer an act | The server's `may` on a record names the acts its reader has. A button is drawn for those alone |
 | An act | `useWorkforceApi().post('/orders', body)` and `put, patch, delete, raw, get` |
+| A question about a record that renews itself | `useWhatWasRead(() => record.value?.seen, again)`: `dialog.ask(read.asked({ … }))` and `read.send((seen) => office.post(…, { seen }))`. It goes out with the number that stood when it was asked; where that moved, the record is read again and what was typed stays |
 | What is in view | `useWorkforceView()`: `office, asked, isNarrowed, valueOf, narrow`, and on a `drawn` page `view` (`office` or `management`), `setView, picked, pick(id)` |
 | Again while something runs | `useWhileUnderWay(isUnderWay, again)` |
 
@@ -75,7 +76,7 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `WhoFace` | `who, size` | The face alone, only where the name stands beside it. Pictures: `resources/office/faces/<cast>.webp`, initials until then |
 | `StateMark` | `state, of, why` or `told` | Any state. `of`: `figure` (default), `order`, `project`, `plan`, `part`, `deployment`, `office`, `approval`, `hold`, `grant`, `knowledge`, `verdict`, `task` (work of another center), `result`, `run`, `step`, `skill` (by `standingOf` of `lib/workforce/skills.js`), `use`, `schedule`, `turn` (what came of one time of a schedule), `heard`, `look` (a review that waits), `meeting`, `point` (of its minutes), `attendance` (what somebody did there); the lists are in `lib/workforce/states.js`. `told` is a state whose word came with the answer: `{ tone, icon, en, ar }` |
 | `StepsDone` | `done, known` | Progress. Never a percentage of one's own |
-| `SinceWhen` | `on, since, heard, as-of, zone, stale` | Moments, by the clock of an office where `zone` is given, and whether they are too old |
+| `SinceWhen` | `on, since, heard, as-of, zone, stale` | Moments, and whether they are too old. Every moment in the center is told by the clock of the office in view: its frame says so to `lib/format.js`. `zone` is for one of another place |
 | `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own, compact`, slot | A task in a `ul`. `own` leaves out who has it, `compact` stays in one column, the slot stands under it. For a row of `GET tasks`, which holds work of every center, use `work/WorkRow` |
 | `ResultCard` | `result` `{ title, title_ar, summary, summary_ar, by, made_at, version, coverage, unknown, review, evidence, to }`; slot `acts` | A result with what it rests on and what stayed unknown |
 | `ReviewNote` | `review` `{ verdict, by, kind, at, said }` or null | `verdict`: `passed, changes, rejected, escalated`; `kind`: `checks, person, qualified` |

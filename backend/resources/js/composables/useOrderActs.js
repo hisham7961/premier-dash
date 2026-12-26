@@ -10,6 +10,7 @@ import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
 import { useWorkforceApi } from './useWorkforceView.js';
+import { useWhatWasRead } from './useWhatWasRead.js';
 
 /**
  * @param {import('vue').Ref<object|null>} order the whole order in view
@@ -24,14 +25,12 @@ export function useOrderActs(order, after) {
     const halting = ref(null);
     const word = (key) => t(`workforce.work.acts.${key}`);
 
-    async function send(act, body = {}) {
-        try {
-            return await office.post(`/orders/${order.value.id}/${act}`, { seen: order.value.seen, ...body });
-        } catch (error) {
-            if (error.status === 409) after();
-            throw error;
-        }
-    }
+    const number = () => order.value?.seen;
+    const read = useWhatWasRead(number, after);
+    /** The question the work itself waits with stands open for as long as it does, whatever else is asked meanwhile. */
+    const its = useWhatWasRead(number, after);
+
+    const send = (act, body = {}, from = read) => from.send((seen) => office.post(`/orders/${order.value.id}/${act}`, { seen, ...body }));
 
     /** Why a word was not taken stands with the acts: the form it was said in is put away. */
     const changed = (error) => run(() => Promise.reject(error));
@@ -89,6 +88,7 @@ export function useOrderActs(order, after) {
     /** Do one of them: asked once more, told something first, or done by the press. */
     function act(name) {
         forget();
+        read.asked();
         if (['pause', 'cancel'].includes(name)) halting.value = name;
         else if (forms[name]) dialog.ask(forms[name], name);
         else if (pressed[name]) press(name, ...pressed[name]);
@@ -102,8 +102,9 @@ export function useOrderActs(order, after) {
             halting.value = null;
             after();
         },
-        /** The answer to its question: in words, or field by field. */
-        answer: (words) => send('answer', { answer: words }),
-        details: (answers) => send('details', { answers }),
+        /** The answer to its question, in words or field by field, and before it the moment somebody begins with it. */
+        reads: its.asked,
+        answer: (words) => send('answer', { answer: words }, its),
+        details: (answers) => send('details', { answers }, its),
     };
 }

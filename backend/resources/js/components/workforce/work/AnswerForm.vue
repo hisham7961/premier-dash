@@ -26,9 +26,20 @@ const id = useId();
 const words = ref('');
 const missing = ref(null);
 const { busy, refusals, run } = useAct();
+/** Counts the answers that were taken, so that the next question begins with empty boxes. */
+const turn = ref(0);
+/** The answer is to the question as it stood when somebody began with it, and stays in its box where that changed. */
+let hasBegun = false;
+function begin() {
+    if (!hasBegun) props.acts.reads();
+    hasBegun = true;
+}
 const fields = computed(() => boxesOf(props.asks?.fields, locale.value));
 
 function told() {
+    hasBegun = false;
+    words.value = '';
+    turn.value += 1;
     useUiStore().toast(word('sent'), 'success');
     emit('answered');
 }
@@ -41,10 +52,10 @@ async function send() {
 </script>
 
 <template>
-  <div class="answer">
+  <div class="answer" @focusin="begin" @input="begin">
     <blockquote v-if="question" class="answer__question" dir="auto" :aria-label="word('theQuestion')">{{ question }}</blockquote>
     <template v-if="may">
-      <PlainForm v-if="fields.length > 0" :action="word('send')" :fields="fields" :send="(body) => acts.details(answersIn(asks.fields, body))" @done="told" />
+      <PlainForm v-if="fields.length > 0" :key="turn" :action="word('send')" :fields="fields" :send="(body) => acts.details(answersIn(asks.fields, body))" @done="told" />
       <form v-else class="answer__words" @submit.prevent="send">
         <UiField required :label="word('words')" :error="missing" :for-id="id"><UiTextArea :id="id" v-model="words" :rows="3" @input="missing = null" /></UiField>
         <RefusalNote :reasons="refusals" />

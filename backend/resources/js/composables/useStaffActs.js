@@ -7,6 +7,7 @@ import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
 import { useWorkforceApi } from './useWorkforceView.js';
 import { useWorkforceStore } from '../stores/workforce.js';
+import { useWhatWasRead } from './useWhatWasRead.js';
 
 /** What is met most first. An approval and the tests of a version are on the page of its terms. */
 const MOVES = ['promotion', 'place', 'active', 'limited', 'draft', 'suspended', 'transfer', 'rename', 'retired'];
@@ -33,17 +34,18 @@ export function useStaffActs(one, after) {
         return MOVES.filter((act) => own[act] ?? may.includes(act));
     });
 
-    const rename = () => dialog.ask({
+    const read = useWhatWasRead(() => one.value?.lock_version, after);
+    const rename = () => dialog.ask(read.asked({
         title: word('renameTitle'), body: word('renameBody'), action: word('save'), said: word('saved'),
         held: { name: one.value.name, name_ar: one.value.name_ar, title: one.value.title, title_ar: one.value.title_ar, about: one.value.about, about_ar: one.value.about_ar },
         fields: [
             { key: 'name', type: 'both', label: word('nameField'), required: true }, { key: 'title', type: 'both', label: word('title'), required: true },
             { key: 'about', type: 'bothLong', label: word('about') }, { key: 'reason', type: 'long', label: word('reason') },
         ],
-        send: ({ name, title, about, ...body }) => office.put(`/deployments/${one.value.id}`, {
-            name_en: name, name_ar: body.name_ar, title_en: title, title_ar: body.title_ar, about_en: about, about_ar: body.about_ar, reason: body.reason, lock_version: one.value.lock_version,
-        }),
-    });
+        send: ({ name, title, about, ...body }) => read.send((seen) => office.put(`/deployments/${one.value.id}`, {
+            name_en: name, name_ar: body.name_ar, title_en: title, title_ar: body.title_ar, about_en: about, about_ar: body.about_ar, reason: body.reason, lock_version: seen,
+        })),
+    }));
 
     return {
         acts, dialog, moving,

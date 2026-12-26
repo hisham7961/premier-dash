@@ -25,7 +25,7 @@ export function pointed(value) {
 /** The rows of a form in which records are pointed to, each once. */
 export const refsOf = (rows) => [...new Set((rows ?? []).map(({ ref }) => ref).filter(Boolean))].map(pointed).filter(Boolean);
 
-const everyPoint = (minutes) => ['said', 'evidence', 'questions', 'options', 'disagreements', 'decisions', 'actions'].flatMap((name) => minutes[name].filter(({ id, by }) => id !== null && by !== undefined));
+export const everyPoint = (minutes) => ['said', 'evidence', 'questions', 'options', 'disagreements', 'decisions', 'actions'].flatMap((name) => minutes[name].filter(({ id, by }) => id !== null && by !== undefined));
 /** What was said in answer to one point, in the order it came. */
 export const answersTo = (minutes, id) => everyPoint(minutes).filter(({ answers }) => answers === id).sort((one, other) => one.id - other.id);
 

@@ -83,7 +83,11 @@ async function send(body) {
         if (left.value.length > 0) return null;
     }
     const [method, path, act] = requestOf(props.deployment, props.to, asked, one.value.lock_version);
-    const answer = await office[method](path, act);
+    const answer = await office[method](path, act).catch(async (error) => {
+        // What stands now is read behind what was typed, and the next press is about that.
+        if (error.status === 409) await read.load();
+        throw error;
+    });
     emit('done', answer);
 
     return answer;

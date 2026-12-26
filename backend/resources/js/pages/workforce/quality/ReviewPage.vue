@@ -27,6 +27,7 @@ import { isolateFigures } from '../../../components/figureText.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
+import { useWhatWasRead } from '../../../composables/useWhatWasRead.js';
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.quality.review.${key}`, values);
@@ -40,15 +41,16 @@ const whyNot = computed(() => review.value.why_not.map((one) => ({ text: one.en,
 const aside = computed(() => review.value.set_aside?.checks.map(({ key }) => key) ?? []);
 
 const dialog = useDialog(() => asked.load());
-const setAside = () => dialog.ask({
+const read = useWhatWasRead(() => review.value?.lock_version, () => asked.load());
+const setAside = () => dialog.ask(read.asked({
     title: word('asideTitle'), body: word('asideBody'), action: word('asideAct'), said: word('asideDone'),
     fields: [
         { key: 'checks', type: 'several', label: word('asideWhich'), options: review.value.checks.filter(({ key }) => review.value.may_be_set_aside.includes(key)).map((one) => ({ value: one.key, label: inLocale(one, 'name', locale.value) })), required: true },
         { key: 'why', type: 'long', label: word('asideWhy'), hint: word('asideHint'), required: true },
     ],
     held: { checks: review.value.may_be_set_aside },
-    send: (body) => api.post(`/quality/reviews/${id}/set-aside`, { ...body, seen: review.value.lock_version }),
-});
+    send: (body) => read.send((seen) => api.post(`/quality/reviews/${id}/set-aside`, { ...body, seen })),
+}));
 </script>
 
 <template>
