@@ -15,6 +15,8 @@ use App\Models\WorkforceGrant;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceRun;
 use App\Models\WorkforceTrial;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as Way;
 use Illuminate\Support\Facades\Artisan;
@@ -114,7 +116,7 @@ final class OffAndOnAgainTest extends TestCase
     /** Whatever the center does by itself: its commands by the clock, and each kind of its jobs. */
     private function everybodyComes(): void
     {
-        $names = array_filter(array_keys(Artisan::all()), static fn (string $name): bool => str_starts_with($name, 'premier:workforce-'));
+        $names = array_filter(array_map(static fn (Event $one): string => (string) preg_replace('/^.*\bartisan\W+/', '', (string) $one->command), app(Schedule::class)->events()), static fn (string $name): bool => str_starts_with($name, 'premier:workforce-'));
         self::assertGreaterThan(8, count($names));
 
         foreach ($names as $name) {

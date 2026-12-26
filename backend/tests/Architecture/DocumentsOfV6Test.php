@@ -151,7 +151,7 @@ final class DocumentsOfV6Test extends TestCase
         $shape = static fn (string $of): string => (string) preg_replace('#\{[^/]+\}|:\w+(?:\([^/]*\))?#', '*', trim($of, '/'));
         static $all = null;
         if ($all === null) {
-            preg_match_all("#\bto: '(/[^']*)'#", implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), glob(resource_path('js/lib/workforce/pages/*.js')) ?: [])), $pages);
+            preg_match_all("#\bto: '(/[^']*)'#", implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), glob(resource_path('js/lib/{workforce,strategy}/pages/*.js'), GLOB_BRACE) ?: [])), $pages);
             preg_match_all("#\bpath: '(/[^']*)'#", (string) file_get_contents(resource_path('js/router.js')), $older);
             $all = array_map($shape, ['/workforce', ...$pages[1], ...$older[1], ...array_map(static fn ($route): string => (string) preg_replace('#^api/v1/#', '', $route->uri()), app('router')->getRoutes()->getRoutes())]);
         }
