@@ -42,7 +42,6 @@ return [
     'myfatoorah' => ['names' => ['en' => 'MyFatoorah', 'ar' => 'ماي فاتورة'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
     'tabby' => ['names' => ['en' => 'Tabby', 'ar' => 'تابي'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
     'tamara' => ['names' => ['en' => 'Tamara', 'ar' => 'تمارا'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
-    'stripe' => ['names' => ['en' => 'Stripe', 'ar' => 'سترايب'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
     'paypal' => ['names' => ['en' => 'PayPal', 'ar' => 'باي بال'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
 
     'm5azn' => ['names' => ['en' => 'M5AZN', 'ar' => 'مخازن'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],

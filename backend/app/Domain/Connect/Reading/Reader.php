@@ -237,6 +237,7 @@ final class Reader implements ReadsASource
 
         foreach ($slices as $nth => $slice) {
             $rows = new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone);
+            $slice = self::withTheMoment($slice, $source->zone);
             $slice = array_values(array_filter($slice, static fn (array $raw): bool => $rows->isWanted($raw[0], $raw[1], $whole)));
             $slice = $reads->then === [] ? $slice : $one->further($rows, $slice, $whole);
             $slice = $reads->shape === null ? $slice : self::shaped($reads, $slice);
@@ -245,6 +246,21 @@ final class Reader implements ReadsASource
 
             yield new Page($read['rows'], $read['refused'], $isEnd && $isLast ? null : ($isEnd ? $cursor : null), $isEnd && $isLast, $told, $rows->unknownWords(), $rows->missing());
         }
+    }
+
+    /**
+     * Some tell what stands now and not when that is: a balance, a stock. For these the moment it was read stands in
+     * the row, `@read_at` and `@read_on`, the day of the source.
+     *
+     * @param  list<array{0: mixed, 1: list<mixed>}>  $slice
+     * @return list<array{0: mixed, 1: list<mixed>}>
+     */
+    private static function withTheMoment(array $slice, string $zone): array
+    {
+        $now = CarbonImmutable::now();
+        $read = ['@read_at' => self::moment($now, 'iso', $zone), '@read_on' => self::moment($now, 'day', $zone)];
+
+        return array_map(static fn (array $raw): array => [is_array($raw[0]) && ! array_is_list($raw[0]) ? $raw[0] + $read : $raw[0], $raw[1]], $slice);
     }
 
     /**

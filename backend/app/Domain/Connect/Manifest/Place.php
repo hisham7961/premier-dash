@@ -7,13 +7,14 @@ namespace App\Domain\Connect\Manifest;
 use InvalidArgumentException;
 
 /**
- * Where a value stands in what a provider told: `customer.email`, `items[0].sku`, `items[*].sku`, `"Net, KWD"` for a
+ * Where a value stands in what a provider told: `customer.email`, `items[0].sku`, `items[*].sku`, `items[-1].id` for the last,
+ * `"Net, KWD"` for a
  * name with a sign in it, `^.id` for what the row stands in, `$.currency` for the answer as a whole. It is a way to
  * walk and nothing else: no condition, no function, nothing that is worked out.
  */
 final readonly class Place
 {
-    private const STEP = '/\G(?:"((?:[^"\\\\]|\\\\.)+)"|([^.\[\]"{}]+)|\[(\d{1,4}|\*)\])(?:\.(?=.)|(?=\[)|$)/u';
+    private const STEP = '/\G(?:"((?:[^"\\\\]|\\\\.)+)"|([^.\[\]"{}]+)|\[(\d{1,4}|\*|-1)\])(?:\.(?=.)|(?=\[)|$)/u';
 
     public const MOST_STEPS = 12;
 
@@ -101,11 +102,14 @@ final readonly class Place
                 return [$found !== [] || $in === [], array_values(array_column($found, 1))];
             }
 
-            if (! is_array($in) || ! array_key_exists($this->steps[$nth], $in)) {
+            // The last one of a list, however many there are.
+            $step = $this->steps[$nth] === -1 && is_array($in) && array_is_list($in) ? array_key_last($in) : $this->steps[$nth];
+
+            if (! is_array($in) || $step === null || ! array_key_exists($step, $in)) {
                 return [false, null];
             }
 
-            $in = $in[$this->steps[$nth]];
+            $in = $in[$step];
         }
 
         return [true, $in];
