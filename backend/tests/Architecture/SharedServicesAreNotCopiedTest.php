@@ -52,6 +52,7 @@ final class SharedServicesAreNotCopiedTest extends TestCase
         'LeadTime' => 'how long before a day somebody is told of it; the other is how long a supplier takes',
         'LegalEvidenceCoverage' => 'duties nothing on file shows to be met; the other is posted documents without a paper',
         'LegalReadiness' => 'what the quality page asks of the legal registers; the other is whether a profile says enough for a purpose',
+        'LegalReference' => 'one thing the compliance center holds, with its title and address; the other names one thing at a source by its key',
         'LegalScenarioDefinition' => 'the legal half of a scenario, in the one table both halves are kept in',
         'LegalScenarioLibrary' => 'the only writer of that half',
         'LegalStanding' => 'the answer of the law to a question of strategy, through its port; the other is what a statement rests on',
