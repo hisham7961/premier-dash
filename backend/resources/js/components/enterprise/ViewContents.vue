@@ -12,8 +12,10 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     /** As the server offers them. */
     views: { type: Array, required: true },
-    /** The key of the one that is open. */
-    open: { type: String, required: true },
+    /** The pages of their own that belong to the area as well: `{to, name}`. */
+    besides: { type: Array, default: () => [] },
+    /** The key of the one that is open, null where there is none. */
+    open: { type: String, default: null },
 });
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -35,10 +37,11 @@ watch(() => props.open, async () => {
   <nav ref="list" class="contents" :aria-label="t('enterprise.ground.contents.label')">
     <template v-for="(some, nth) in [usual, unusual]" :key="nth">
       <p v-if="nth === 1 && some.length > 0" class="contents__apart">{{ t('enterprise.ground.contents.unusual') }}</p>
-      <ul v-if="some.length > 0">
+      <ul v-if="some.length > 0 || (nth === 0 && besides.length > 0)">
         <li v-for="view in some" :key="view.key">
           <RouterLink :to="to(view)" :aria-current="view.key === open ? 'page' : undefined">{{ sentenceOf(view.title, locale) }}</RouterLink>
         </li>
+        <template v-if="nth === 0"><li v-for="page in besides" :key="page.to"><RouterLink :to="page.to">{{ page.name }}</RouterLink></li></template>
       </ul>
     </template>
   </nav>

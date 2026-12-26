@@ -68,7 +68,7 @@ return [
         ],
     ],
     'messages' => [
-        'signed' => ['kind' => 'hmac_sha256', 'header' => 'X-Shop-Signature', 'over' => 't.body', 'as' => 'hex', 'moment' => 'X-Shop-Moment', 'within_minutes' => 5], 'once' => 'X-Shop-Message', 'kind' => 'X-Shop-Topic', 'means' => ['order.changed' => ['orders', 'id'], 'return.changed' => ['returns', 'id']], 'takes' => false,
+        'signed' => ['kind' => 'hmac_sha256', 'header' => 'X-Shop-Signature', 'over' => 't.body', 'as' => 'hex', 'moment' => 'X-Shop-Moment', 'within_minutes' => 5], 'once' => 'X-Shop-Message', 'kind' => 'X-Shop-Topic', 'means' => ['order.changed' => ['orders', 'id']], 'takes' => false,
         'how' => ['en' => 'Where the shop can send one, it posts a short message to the address shown here when an order changes, signed with the secret shown here.', 'ar' => 'إن كان المتجر قادرًا على ذلك، يرسل رسالة قصيرة إلى العنوان الظاهر هنا عند تغيّر أي طلب، موقّعة بالسر الظاهر هنا.'],
     ],
     'gaps' => ['en' => ['What the shop does not answer: a place left out is shown as not told'], 'ar' => ['ما لا يجيب عنه المتجر: يظهر الحقل المتروك على أنه غير مذكور']],

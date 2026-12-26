@@ -12,10 +12,10 @@ use App\Domain\Business\ExpenseClassification;
 use App\Domain\Business\RevenueCategory;
 use App\Domain\Business\RevenueClassification;
 use App\Domain\Intelligence\Told\CountsASaleOnce;
+use App\Domain\Intelligence\Told\Heard;
 use App\Domain\Intelligence\Told\Telling;
 use App\Domain\Intelligence\Told\ToldSource;
 use App\Domain\Intelligence\Told\ToldSources;
-use App\Domain\Intelligence\Told\Voice;
 use App\Domain\Money\CurrencyConverter;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
@@ -227,6 +227,9 @@ final class FactSource
      * nothing that would take one expense apart from another.
      */
     public const RESULT_LINES = 'result_lines';
+
+    /** What the sources tell of an order, each by the key of its own order. */
+    private const array OF_AN_ORDER = ['returns', 'charges', 'refunds', 'disputes', 'parcels'];
 
     /**
      * Everything a figure is counted over: the records of the mirror, and what the sources of a company tell
@@ -758,15 +761,7 @@ final class FactSource
         $query = DB::query()->fromRaw($from)
             ->whereIn('f.legal_entity_id', $telling->companies)
             ->whereNull($whole.'.gone_at')
-            ->where(static function (Builder $anyOf) use ($telling, $told): void {
-                $anyOf->whereRaw('false');
-
-                foreach (self::byDays($telling->voices) as [$from, $to, $sources]) {
-                    $anyOf->orWhere(static fn (Builder $one): Builder => $one->whereIn('f.connect_source_id', $sources)
-                        ->when($from !== null, static fn (Builder $since): Builder => $since->whereRaw("{$told->day} >= ?", [$from]))
-                        ->when($to !== null, static fn (Builder $until): Builder => $until->whereRaw("{$told->day} <= ?", [$to])));
-                }
-            });
+            ->whereRaw($telling->believes($told->day));
 
         if (in_array($told->dataset, ['orders', 'charges'], true)) {
             // Not told whether it was a test is not a test.
@@ -774,11 +769,11 @@ final class FactSource
         }
 
         foreach ($told->where as $condition) {
-            $query->whereRaw("({$condition})");
+            $query->whereRaw('('.str_replace(ToldSource::READ_ON, $telling->readOn(), $condition).')');
         }
 
-        if ($told->dataset === 'orders' && $telling->voices !== []) {
-            app(CountsASaleOnce::class)->leaveOutTheSame($query, $whole, $telling->heard());
+        if ($telling->voices !== []) {
+            self::once($query, $told, $telling->counts());
         }
 
         return $told->isStanding ? $query : $query
@@ -787,21 +782,30 @@ final class FactSource
     }
 
     /**
-     * Sources that are believed over the same days, together.
-     *
-     * @param  list<Voice>  $voices
-     * @return list<array{0: ?string, 1: ?string, 2: list<int>}>
+     * Leaves out what is told a second time: a fact of a source that was given on and is told by the row that counts, an
+     * order that is the same sale as another, and what belongs to such an order where the other one tells its own.
      */
-    private static function byDays(array $voices): array
+    private static function once(Builder $query, ToldSource $told, Heard $heard): void
     {
-        $together = [];
+        $whole = $told->whole();
+        $table = 'fabric_'.$told->dataset;
 
-        foreach ($voices as $one) {
-            $together[$one->from.'|'.$one->to] ??= [$one->from, $one->to, []];
-            $together[$one->from.'|'.$one->to][2][] = $one->source;
+        // Only one row of a source is still there, and how things stand is told by that one.
+        if (! $told->isStanding && ($again = $heard->isToldAgain($table, $whole)) !== null) {
+            $query->whereRaw('not '.$again);
         }
 
-        return array_values($together);
+        if ($told->dataset === 'orders') {
+            foreach (app(CountsASaleOnce::class)->before($whole, 'twin', $heard) as $way) {
+                $query->whereRaw("not exists (select 1 {$way})");
+            }
+        } elseif (in_array($told->dataset, self::OF_AN_ORDER, true)) {
+            $its = "from {$table} as its where its.connect_source_id = twin.connect_source_id and its.legal_entity_id = twin.legal_entity_id and its.order_key = twin.key and its.gone_at is null and ".$heard->isBelieved('its', 'its.on_day');
+
+            foreach (app(CountsASaleOnce::class)->before('ordered', 'twin', $heard) as $way) {
+                $query->whereRaw("not exists (select 1 from fabric_orders as ordered where ordered.legal_entity_id = {$whole}.legal_entity_id and ordered.connect_source_id = {$whole}.connect_source_id and ordered.key = {$whole}.order_key and exists (select 1 {$way} and exists (select 1 {$its})))");
+            }
+        }
     }
 
     /**

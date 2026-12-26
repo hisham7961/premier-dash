@@ -53,7 +53,10 @@ trait OfOneThing
         return DB::select(<<<'SQL'
             select l.*, s.name as source_name, s.kind as source_kind, a.answered_at, a.state as account_state, a.failing_since, u.name as decided_name
             from fabric_entity_links l left join connect_sources s on s.id = l.connect_source_id left join connect_accounts a on a.id = s.connect_account_id left join users u on u.id = l.decided_by
-            where l.fabric_entity_id = ? and l.legal_entity_id = ? and l.state = 'linked' and l.valid_to is null order by l.connect_source_id is null, l.id
+            where l.fabric_entity_id = ? and l.legal_entity_id = ? and l.state = 'linked' and l.valid_to is null
+                -- Lines that name an article by its number and a code say nothing of it beside the offer they mean.
+                and not (l.kind = 'product' and l.key like 'w:%' and exists (select 1 from fabric_entity_links o where o.fabric_entity_id = l.fabric_entity_id and o.origin = l.origin and o.state = 'linked' and o.valid_to is null and o.key ~ '^[pv]:'))
+            order by l.connect_source_id is null, l.id
             SQL, [$thing->id, $thing->legal_entity_id]);
     }
 

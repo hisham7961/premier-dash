@@ -26,9 +26,9 @@ return [
 ];
 ```
 
-`{setting}` and the words `{since} {until} {day} {source} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key. A place whose word is not known leaves its line of the query or body out.
+`{setting}` and the words `{since} {until} {day} {source} {currency} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key and `{currency}` its currency. A place whose word is not known leaves its line of the query or body out.
 
-**Hosts.** An exact name of the internet, or one label of it from a setting that lets no dot through, with two fixed labels to its right. A name inside a network, a number and a port are refused, and so is a name that leads to a private address at the moment of asking, without any exception. A shop or a system on the owner's own server is written `{own:setting}` with a setting of `'is' => 'host'`: that name is asked only once a second person approved it (`connect_hosts`). Every host of a manifest that did not come with the platform waits for the same approval.
+**Hosts.** An exact name of the internet, or one label of it from a setting that lets no dot through, with two fixed labels to its right, or, for a provider with a whole name of its own in each region, `{region}` alone, where that setting is a `one_of` of those whole names. A name inside a network, a number and a port are refused, and so is a name that leads to a private address at the moment of asking, without any exception. A shop or a system on the owner's own server is written `{own:setting}` with a setting of `'is' => 'host'`: that name is asked only once a second person approved it (`connect_hosts`). Every host of a manifest that did not come with the platform waits for the same approval.
 
 **Settings.** Each says in exactly one way what may be typed: `pattern` (from `/^` to `$/`), `one_of`, or `is` (`host`, `zone`, `currency`).
 
@@ -73,7 +73,7 @@ Further words of a dataset:
 | `rows_may_miss` | the place of the rows is left out when there are none; only with `must`, or another answer would read as "nothing" |
 | `one_row` | the answer, or what stands at `rows`, is the one row |
 | `one` | a question for one row by `{key}`: used for messages and when somebody looks at one record |
-| `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); at most `Reader::MOST_THEN` for each slice of rows. With `pages` (`number`, `offset` or `cursor`, and a `size` of its own) it is asked to its end, and the pages stand there as one list |
+| `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); at most `Reader::MOST_THEN` for each slice of rows. Where the answer has pages, `pages` (§3; `number`, `offset` or `cursor`) and a `size` of its own stand in it, and it is asked to its end: the pages stand there as one list, and a part is never told as all |
 | `report` | `['kind' => key of §7, 'asks' => ['order' => …, 'look' => …, 'address' => …, 'take' => …]]` in place of `ask` and `pages`; `look` and `address` only where the provider has them. Ordered once: where it stands is kept with the run |
 | `shape` | a class of §7 that makes rows out of a row |
 
@@ -98,7 +98,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 
 ## 4. A field
 
-**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer; `sums[code=vat].value` for the one of a list that bears a word (none is not told, two are not known). `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays, also inside a child row, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
+**Places.** `a.b`, `a[0].b`, `a[*].b`, `a[-1].b` for the last of a list; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer; `sums[code=vat].value` for the one of a list that bears a word (none is not told, two are not known). `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. `@read_at` and `@read_on` are the moment and the day (of the source) it was read, for what tells how it stands and not when that is: a balance has one of them in its key, or yesterday's would be written over. A place the answer does not have leaves the field out, so what was known stays, also inside a child row, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
 
 `'placed_at' => 'created_at'` takes a value where it stands. Otherwise a list, the first the place, the rest what is done to it, in this order: `['total_price', 'money']`, `['customer.email', 'person:customer']`, `['financial_status', 'one_of' => ['paid' => 'paid', 'pending' => 'unpaid'], 'else' => 'unknown']`.
 
@@ -145,8 +145,22 @@ A right is given by a person who pastes what the provider's own page shows, or b
 
 ## 6. Messages the provider sends
 
-`['signed' => ['kind' => 'hmac_sha256', 'header' => '…', 'over' => 'body' | 't.body', 'as' => 'hex' | 'base64', 'moment' => 'header or null', 'within_minutes' => 5], 'once' => 'where its own number stands', 'kind' => 'header or place of the event', 'means' => ['orders/updated' => ['orders', 'id']], 'takes' => false]`.
-`means` says which dataset is asked again and for which key. `takes` is true only where the message is the whole row in the shape of the dataset. How the message is switched on at the provider is told to the person in words: nothing is registered from here.
+`messages` in the manifest. `ManifestCheck` refuses every word it does not know.
+
+| Word | What it says |
+|---|---|
+| `signed.kind` | `hmac_sha256`, `hmac_sha512`, `hmac_sha1`, or `token`: the secret itself stands in the header |
+| `signed.header`, `before`, `as` | where the signature stands, what stands before it there (`sha256=`), and `hex` or `base64` |
+| `signed.over` | `body`, or `t.body`: the moment of sending is signed with it |
+| `signed.moment` or `signed.parts` | the header with the moment, or the names in one header that is a list (`['moment' => 't', 'mark' => 'v1']`). Needed for `t.body` |
+| `signed.within_minutes` | how old it may be, 5 where nothing is said |
+| `once`, `kind`, `source` | where its own number, the kind of event and the number of the store stand: the name of a header (one with a stroke in it, `X-Shop-Topic`) or a place in the body. `source` is compared with the source the address belongs to: with its number, or, as `['X-…-Domain', '{shop}.example.com']`, with the one of `hosts` it is read at |
+| `means` | by the provider's word: `['orders/updated' => ['orders', 'id']]`, the dataset that is asked again and the place of the key. A third place names the row in the body where the message brings it |
+| `takes` | true only where the message is the whole row in the shape of the dataset, signed with its moment. Without it the row is read again at the source, which is always the safer way |
+| `secrets` | `ours`: made here and entered at the provider. `theirs`: shown there and entered here, and the address waits until it is |
+| `how` | in both languages, where a person enters the address. Nothing is ever registered from here |
+
+A provider whose first message is a question to be answered (a challenge), or that signs a list of fields instead of the body, is not covered: its sources are read by rhythm.
 
 ## 7. The four contracts for what data cannot say
 

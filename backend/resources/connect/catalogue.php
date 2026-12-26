@@ -23,18 +23,26 @@ return [
     'apple_ads' => ['names' => ['en' => 'Apple Ads', 'ar' => 'إعلانات أبل'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'amazon_ads' => ['names' => ['en' => 'Amazon Ads', 'ar' => 'إعلانات أمازون'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
 
-    'mercury' => ['names' => ['en' => 'Mercury', 'ar' => 'ميركوري'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
-    'relay' => ['names' => ['en' => 'Relay', 'ar' => 'ريلاي'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
-    'payoneer' => ['names' => ['en' => 'Payoneer', 'ar' => 'بايونير'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
-    'wise' => ['names' => ['en' => 'Wise', 'ar' => 'وايز'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
-    'mashreq' => ['names' => ['en' => 'Mashreq', 'ar' => 'بنك المشرق'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
-    'wio' => ['names' => ['en' => 'Wio Bank', 'ar' => 'بنك ويو'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
-
-    'myfatoorah' => ['names' => ['en' => 'MyFatoorah', 'ar' => 'ماي فاتورة'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
-    'tabby' => ['names' => ['en' => 'Tabby', 'ar' => 'تابي'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
-    'tamara' => ['names' => ['en' => 'Tamara', 'ar' => 'تمارا'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
-    'stripe' => ['names' => ['en' => 'Stripe', 'ar' => 'سترايب'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
-    'paypal' => ['names' => ['en' => 'PayPal', 'ar' => 'باي بال'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
+    'relay' => ['names' => ['en' => 'Relay', 'ar' => 'ريلاي'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
+        'en' => 'Relay offers no public interface. Its help page of 11 August 2026 says so and asks businesses that need one to tell its Customer Experience team. Until then export the transactions in Relay and bring them in as a file.',
+        'ar' => 'لا توفّر ريلاي واجهة عامة. تذكر صفحة المساعدة لديها بتاريخ 11 أغسطس 2026 ذلك وتطلب ممن يحتاجها مراسلة فريق خدمة العملاء. حتى ذلك الحين صدّر الحركات من ريلاي وأدخلها كملف.',
+    ]],
+    'payoneer' => ['names' => ['en' => 'Payoneer', 'ar' => 'بايونير'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
+        'en' => 'Payoneer gives the number and secret of an application only to those it accepts, and its documentation cannot be read without its site letting one in. Ask your account manager at Payoneer for an application with the right to read alone, for balances and transactions of your own account. Until then download the transactions report and bring it in as a file.',
+        'ar' => 'لا تمنح بايونير رقم التطبيق وسرّه إلا لمن تقبله، ولا يمكن قراءة وثائقها دون إذن موقعها. اطلب من مدير حسابك في بايونير تطبيقًا بصلاحية القراءة فقط لأرصدة حسابك وحركاته. حتى ذلك الحين نزّل تقرير الحركات وأدخله كملف.',
+    ]],
+    'mashreq' => ['names' => ['en' => 'Mashreq', 'ar' => 'بنك المشرق'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
+        'en' => 'Mashreq gives its interface for statements and balances to corporate customers it has taken on for it: the client ID, the secret and the address come from the bank. Ask your relationship manager for Account Statement and Account Balance, for reading only and without Payment Initiation. Until then bring in the statement as a file, best as MT940.',
+        'ar' => 'يتيح بنك المشرق واجهة الكشوف والأرصدة للشركات التي سجّلها لهذه الخدمة: معرّف العميل والسر والعنوان تأتي من البنك. اطلب من مدير علاقتك خدمتي Account Statement وAccount Balance للقراءة فقط ودون Payment Initiation. حتى ذلك الحين أدخل كشف الحساب كملف، والأفضل بصيغة MT940.',
+    ]],
+    'wio' => ['names' => ['en' => 'Wio Bank', 'ar' => 'بنك ويو'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
+        'en' => 'Wio publishes no documentation of an interface for its business customers. Ask the support in the Wio Business app whether one that only reads can be had for your company. Until then download the statement for a period in the app and bring it in as a file.',
+        'ar' => 'لا ينشر بنك ويو وثائق لواجهة تخص عملاءه من الشركات. اسأل الدعم في تطبيق Wio Business إن كان يمكن إتاحة واجهة للقراءة فقط لشركتك. حتى ذلك الحين نزّل كشف الفترة من التطبيق وأدخله كملف.',
+    ]],
+    'local_banks' => ['names' => ['en' => 'Another bank', 'ar' => 'بنك آخر'], 'area' => 'banking', 'by_file' => ['movements', 'balances'], 'blocked' => [
+        'en' => 'Banks give an interface to a company by a contract of their own, each in its own way. Ask your bank for a statement as a file each day or each month: MT940, CAMT.053, OFX, Excel or CSV can be brought in. If it offers an interface that only reads, send its documents to the administrator, who can describe it here.',
+        'ar' => 'تمنح البنوك الواجهة للشركة بعقد خاص، ولكل بنك طريقته. اطلب من بنكك كشف الحساب كملف يوميًا أو شهريًا: يمكن إدخال MT940 وCAMT.053 وOFX وExcel وCSV. إن أتاح واجهة للقراءة فقط، فأرسل وثائقها إلى مدير النظام ليصفها هنا.',
+    ]],
 
     'm5azn' => ['names' => ['en' => 'M5AZN', 'ar' => 'مخازن'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
     'logestechs' => ['names' => ['en' => 'LogesTechs', 'ar' => 'لوجستكس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],

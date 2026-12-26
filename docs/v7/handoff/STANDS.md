@@ -114,10 +114,18 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 ## Figures (metrics)
 - A figure over connected sources is one line in `Intelligence\Metrics\Of<Area>` (found by its name) over a source of `Told\ToldSources`. Then every older door has it. Words in `lang/{en,ar}/enterprise_metrics.php`; afterwards `premier:metrics-doc`, `premier:metrics-fixture` (also `--dimensions`) and the word of a new dimension or group in web and phone.
 - Ask through `QueryEngine` with a `MetricContext` that has `entityIds`; in a job over one company `CompanyFigures::metric($company, $id, $days)`. Never a sum of your own over `fabric_*` where a figure has that name.
-- How far a figure is known comes from the readings, one sale once and `product`/`customer` from the ties: all three are bound in `MetricsProvider`. `trust` binds `Told\SaysWhoSpeaks`; until then the usual ones speak.
+- How far a figure is known comes from the readings, one sale once and `product`/`customer` from the ties: all three are bound in `MetricsProvider`.
 - A figure of your own beside the registry: implement `Enterprise\Metrics\TellsItsFigures`, tag it `TellsItsFigures::TAG`. Two figures with one name fail at once.
 - Engines (`Intelligence\Economics`) take figures and give figures. Do not work a contribution, a share or a difference out anywhere else.
 - Tests: `Tests\Support\AsksForFigures` (`told`, `said`, `everythingIsReadSince`). Without the last, figures of the first told day are estimated.
+
+## Payment providers and banks (`pay`)
+- Built: `stripe`, `paypal`, `myfatoorah`, `tabby`, `tamara` (claims only), `wise`, `mercury`. Blocked with whom to ask: `relay`, `payoneer`, `mashreq`, `wio`, `local_banks`. Rules and gaps: `docs/v7/data/pay.md`.
+- A payout names its payments in `payout_items` (`for_kind` `charge`, `for_key`, same source). `charges.payout_key` is mostly empty: never take it alone for "settled".
+- From a settlement file `for_kind` is `order` and `for_key` the number of the order, in a source of its own.
+- For a new payment provider: `Connect\Adapters\Shapes\Amounts` (smallest unit, sums that refuse a missing part), `PayoutSums`, `Holdings` (kinds of balance side by side), bound in `PayProvider`.
+- A provider with a whole name in each region: host `{region}` and a setting with `one_of` of the names. `{currency}` in a question is that of the source. A question under `then` may have `pages`.
+- A key that could also write needs `wide` in both languages; the owner reads it before giving it.
 
 ## Shops and marketplaces (shops)
 - Read today, by fixture: Zid, Salla, Shopify, WooCommerce, Magento, BigCommerce, Amazon (seller), noon (own store only), Trendyol, and `own_shop` for a shop that has none (`docs/v7/data/OWN_SHOP.md`). What each gives and leaves out: `docs/v7/data/shops.md`.
@@ -125,3 +133,23 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `Adapters\OneOfEach('@refunds')` makes a row of each thing a further question brought; the thing it came with stands under `of`.
 - A key of Trendyol is a package and not an order; `number` is the order. A return names the package.
 - The fixture player tells questions on one path apart by the fixed words of their query: give two questions one word that differs.
+
+## What happened (`hub`)
+- Tell of something with `Fabric\Events\Hub::tell(new EventDraft(…))` inside the transaction that writes it. The key is what makes it one: the same key from anywhere is the same event. Types stand in `EventType`; a new one needs its words in `lang/{en,ar}/enterprise_hub.php`.
+- What a dataset tells by itself is a line in `Fabric\Events\FromFacts`: it is called for every row that is new or changed, whichever way it came.
+- To act on an event implement `Fabric\Events\Hears` and tag it as in `Providers/Enterprise/HubProvider`. Everything you write goes with your turn, so throw where it did not work. Answer `Heard::nothing()` where there was nothing to do.
+- An event holds numbers, codes and days. A name or a text from outside is refused by `EventDraft`; keep the number of the record and read it where you need it.
+- A connector whose provider signs messages gets a `messages` block (`docs/v7/data/MANIFEST.md`, 6) and tests with `Tests\Support\KnocksWithMessages`. It never registers itself at the provider.
+- A message that is not the whole row needs `one` in its dataset, the question for one row by its key. `ManifestCheck` refuses `means` without it.
+- New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.
+
+## How far the data can be trusted (trust)
+- Who is believed: `Fabric\Authority\Authorities::for($company, $fact, $day)`; figures get it through `SaysWhoSpeaks` (`ApprovedVoices`) by themselves. A new fact is one line in `Authority\Facts` with its dataset and its usual kinds, and a word under `enterprise_trust.facts`.
+- A dataset of yours can be measured at once: `Trust::of($company, 'orders')` or `Trust::over($companies)`. No share without a whole: ask `->percent()`, which is null then, and show what `->of` says.
+- Found two that contradict? `NotesAConflict::note(new Contradiction(...))`. It is never settled by overwriting. Whether a figure is lowered follows from the field it uses.
+- `ties`: implement `Fabric\Contracts\SaysWhatAgrees` (`of`, `withoutEvidence`) and bind it; until then consistency and "cases without evidence" are told as not known.
+- A figure lowered or unavailable says why itself (`Told\SaysWhatIsDoubted`), in every door. Do not ask `fabric_drifts` or `fabric_conflicts` for that.
+- Where a figure comes from: link to `/enterprise/data?view=data.figure_origin&figure=…&start=…&end=…&entity=…`; as data `GET enterprise/views/figures/{figure}/trace`.
+- A report that names figures keeps them by itself (`Told\Overheard` around `ReportRunner`); a view told into a file is worked out anew for that.
+- Company settings that change figures go through `enterprise.authority.approve` and `Fabric\Contracts\AsksForApproval`; `Fabric` itself knows no approval.
+- Tests: `Tests\Support\TrustWorld` (`openTheTrust`, `sold`, `readings`, `lookAround`).

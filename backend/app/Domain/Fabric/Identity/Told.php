@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Nothing here outlives the transaction. `code` and `other_code` are what a rule may compare: a SKU and a bar code, an
  * address and a telephone number as digests, the number of an order and the one it names elsewhere. A `loose` key is one
- * another row of the same source may stand for, as the SKU on a line for the article on offer.
+ * another row of the same source may stand for, as the SKU on a line for the article on offer. One that `waits` says
+ * something else of itself than when it was linked, and only a look at everything knows what that means.
  */
 final readonly class Told
 {
@@ -35,9 +36,9 @@ final readonly class Told
         DB::statement(<<<'SQL'
             create temporary table things_told (
                 id bigserial primary key, origin varchar(28) not null, source_id bigint, key varchar(200) not null, is_loose boolean not null default false,
-                name varchar(500), plain text, code text, other_code text, price numeric(20, 6), amount numeric(20, 6), currency char(3), day date, is_new boolean not null default true,
+                name varchar(500), plain text, code text, other_code text, article text, is_listed boolean not null default false, waits boolean not null default false, price numeric(20, 6), amount numeric(20, 6), currency char(3), day date, is_new boolean not null default true,
                 code_once boolean, other_once boolean, mark char(32), entity_id bigint, link_id bigint, is_made boolean not null default false,
-                way varchar(8), rule varchar(40), version smallint, sureness varchar(8), evidence jsonb, against jsonb
+                way varchar(8), rule varchar(40), version smallint, sureness varchar(8), evidence jsonb, against jsonb, told jsonb not null default '{}'
             ) on commit drop
             SQL);
 
@@ -57,6 +58,7 @@ final readonly class Told
 
         DB::statement('create index on things_told (code)');
         DB::statement('create index on things_told (other_code)');
+        DB::statement('create index on things_told (article)');
         DB::statement('create unique index on things_told (origin, key)');
         // What a key says of itself. A decision about it holds until this is another one.
         DB::statement(<<<'SQL'
@@ -72,6 +74,11 @@ final readonly class Told
             update things_told t set entity_id = l.fabric_entity_id, link_id = l.id from fabric_entity_links l
             where l.legal_entity_id = ? and l.kind = ? and l.origin = t.origin and l.key = t.key and l.state = 'linked' and l.valid_to is null
             SQL, [$company, $kind]);
+
+        if ($since !== null) {
+            DB::update('update things_told t set waits = true from fabric_entity_links l where l.legal_entity_id = ? and l.id = t.link_id and l.mark <> t.mark', [$company]);
+        }
+
         DB::statement('create index on things_told (entity_id)');
         DB::statement('analyze things_told');
     }
@@ -84,25 +91,30 @@ final readonly class Told
         $line = Keys::sql('product', 'order_lines', 'f');
         $stock = Keys::sql('product', 'stock', 'f');
         $plain = sprintf(self::PLAIN, 'd.name');
-        $bySku = implode(' union all ', array_map(static fn (string $dataset): string => 'select f.connect_source_id, '.Keys::sql('product', $dataset, 'f').", f.sku, null, null, null, null, 4, f.id from fabric_{$dataset} f where f.legal_entity_id = :company", ['return_lines', 'supply_lines', 'freight_lines', 'defects']));
+        $bySku = implode(' union all ', array_map(static fn (string $dataset): string => 'select f.connect_source_id, '.Keys::sql('product', $dataset, 'f').", null, f.sku, null, null, null, null, 4, f.id from fabric_{$dataset} f where f.legal_entity_id = :company", ['return_lines', 'supply_lines', 'freight_lines', 'defects']));
 
         self::put(<<<SQL
-            with said (source, key, sku, barcode, name, price, currency, turn, id) as (
-                select f.connect_source_id, {$listing}, f.sku, f.barcode, f.name, f.price, f.currency, 1, f.id from fabric_listings f where f.legal_entity_id = :company and f.gone_at is null
-                union all select f.connect_source_id, {$line}, f.sku, f.barcode, f.name, f.unit_price, null, 2, f.id from fabric_order_lines f where f.legal_entity_id = :company
-                union all select f.connect_source_id, {$stock}, f.sku, f.barcode, null, null, null, 3, f.id from fabric_stock f where f.legal_entity_id = :company
+            with said (source, key, article, sku, barcode, name, price, currency, turn, id) as (
+                select f.connect_source_id, {$listing}, f.product_key, f.sku, f.barcode, f.name, f.price, f.currency, 1, f.id from fabric_listings f where f.legal_entity_id = :company and f.gone_at is null
+                union all select f.connect_source_id, {$line}, f.product_key, f.sku, f.barcode, f.name, f.unit_price, null, 2, f.id from fabric_order_lines f where f.legal_entity_id = :company
+                union all select f.connect_source_id, {$stock}, f.product_key, f.sku, f.barcode, null, null, null, 3, f.id from fabric_stock f where f.legal_entity_id = :company
                 union all {$bySku}
             ), d as (
                 -- What is on offer knows its article best, and the last that was said of it holds.
-                select distinct on (source, key) source, key,
+                select distinct on (source, key) source, key, first_value(nullif(btrim(article), '')) over articles as article, bool_or(turn = 1) over (partition by source, key) as is_listed,
                     first_value(sku) over whole as sku, first_value(barcode) over codes as barcode, first_value(name) over names as name, price, currency
                 from said where key is not null
-                window whole as (partition by source, key order by sku is null, turn, id desc), codes as (partition by source, key order by barcode is null, turn, id desc), names as (partition by source, key order by name is null, turn, id desc)
+                window whole as (partition by source, key order by sku is null, turn, id desc), codes as (partition by source, key order by barcode is null, turn, id desc), names as (partition by source, key order by name is null, turn, id desc),
+                    articles as (partition by source, key order by article is null, turn, id desc)
                 order by source, key, turn, id desc
             )
-            insert into things_told (origin, source_id, key, is_loose, name, plain, code, other_code, price, currency)
-            select 'source:' || d.source, d.source, d.key, d.key ~ '^[sb]:', d.name, {$plain}, nullif(lower(btrim(d.sku)), ''), {$gtin}, d.price, d.currency from d
+            insert into things_told (origin, source_id, key, article, is_listed, is_loose, name, plain, code, other_code, price, currency)
+            select 'source:' || d.source, d.source, d.key, d.article, d.is_listed, d.key ~ '^[sb]:', d.name, {$plain}, nullif(lower(btrim(d.sku)), ''), {$gtin}, d.price, d.currency from d
             SQL, $these);
+        // Where the article is on offer, a line or a count that only says its number and a code stands for one of its offers.
+        DB::statement(<<<'SQL'
+            update things_told t set is_loose = true where t.key ~ '^[pw]:' and not t.is_listed and exists (select 1 from things_told a where a.origin = t.origin and a.article = t.article and a.is_listed)
+            SQL);
         self::put(<<<SQL
             insert into things_told (origin, key, name, plain, code, other_code, price, currency)
             select 'odoo:' || d.odoo_connection_id, d.odoo_id::text, d.name, {$plain}, nullif(lower(btrim(d.default_code)), ''), {$gtin}, d.list_price, d.currency_code
@@ -174,12 +186,14 @@ final readonly class Told
         $named = "nullif(lower(btrim(o.refs->>'marketplace', ' #')), '')";
         self::put(<<<SQL
             with came as (
-                select o.id, {$number} as number, {$named} as named, o.key from fabric_orders o where o.legal_entity_id = :company and :since::timestamptz is not null and o.taken_at >= :since::timestamptz
-            )
+                select o.id, {$number} as number, {$named} as named, lower(o.key) as key from fabric_orders o where o.legal_entity_id = :company and :since::timestamptz is not null and o.taken_at >= :since::timestamptz
+            ), of_them (said) as (select number from came union select named from came union select key from came)
             insert into things_told (origin, source_id, key, name, code, other_code, amount, currency, day, is_new)
             select 'source:' || o.connect_source_id, o.connect_source_id, o.key, coalesce(o.number, o.key), {$number}, {$named}, o.total, o.currency, o.on_day, :since::timestamptz is null or o.taken_at >= :since::timestamptz
             from fabric_orders o where o.legal_entity_id = :company and o.is_test is not true
-                and (:since::timestamptz is null or o.id in (select id from came) or o.number in (select number from came) or o.number in (select '#' || number from came) or o.key in (select named from came))
+                -- Whoever says the same is looked at as well, or a number that stands twice would seem to stand once.
+                and (:since::timestamptz is null or o.id in (select id from came) or {$number} in (select said from of_them where said is not null)
+                    or {$named} in (select said from of_them where said is not null) or lower(o.key) in (select said from of_them where said is not null))
             SQL, $these);
         self::put(<<<'SQL'
             insert into things_told (origin, key, name, code, amount, currency, day)

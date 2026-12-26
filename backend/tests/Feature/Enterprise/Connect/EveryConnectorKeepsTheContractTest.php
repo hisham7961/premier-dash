@@ -283,7 +283,8 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         $taken = $this->takeIn($source, $dataset, $rows);
         self::assertSame([], $taken->refused, $dataset);
         $table = Datasets::get($dataset)->table();
-        self::assertSame(count($rows), \DB::table($table)->where('legal_entity_id', $this->ownBooks->id)->where('connect_source_id', $source->id)->count(), $dataset);
+        // What the source says is gone, and was never here, is not kept.
+        self::assertSame(count(array_filter($rows, static fn (Row $row): bool => ! $row->isGone)), \DB::table($table)->where('legal_entity_id', $this->ownBooks->id)->where('connect_source_id', $source->id)->count(), $dataset);
         self::assertSame(0, \DB::table($table)->where('legal_entity_id', $this->ours->id)->count(), $dataset);
     }
 

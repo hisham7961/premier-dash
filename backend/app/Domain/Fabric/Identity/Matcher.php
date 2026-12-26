@@ -10,6 +10,7 @@ use App\Models\FabricEntityLink;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use stdClass;
 
 /**
  * Finds what is one inside one company: gives every key a source tells a thing to hang on, links what a rule is certain
@@ -22,7 +23,7 @@ final readonly class Matcher
 {
     private const AT_ONCE = 1000;
 
-    public function __construct(private Told $told, private Rules $rules, private Worth $worth) {}
+    public function __construct(private Told $told, private Lapsed $lapsed, private Rules $rules, private Worth $worth) {}
 
     /**
      * @param  string  $kind  of `FabricEntity::KINDS`
@@ -36,19 +37,20 @@ final readonly class Matcher
 
         $since = in_array($kind, ['order', 'customer'], true) ? $since : null;
 
-        [$done, $moved] = DB::transaction(function () use ($company, $kind, $since): array {
+        [$done, $moved, $left] = DB::transaction(function () use ($company, $kind, $since): array {
             Turn::forTheRules($company, $kind);
             $this->told->gather($company, $kind, $since);
+            $left = $since === null ? $this->lapsed->letGo($company, $kind, self::now()) : [];
             $this->rules->compare($company, $kind);
             $moved = $this->link($company, $kind);
             $linked = $this->hang($company, $kind);
             $withdrawn = $since === null ? $this->withdraw($company, $kind) : 0;
 
-            return [new Proposed((int) DB::scalar('select count(*) from things_told'), $linked, count($moved), $this->ask($company, $kind), $withdrawn), $moved];
+            return [new Proposed((int) DB::scalar('select count(*) from things_told'), $linked, count($moved), $this->ask($company, $kind), $withdrawn), $moved, $left];
         });
 
-        if ($moved !== [] || $done->linked > 0) {
-            IdentityChanged::dispatch($company, $kind, $moved);
+        if ($moved !== [] || $left !== [] || $done->linked > 0) {
+            IdentityChanged::dispatch($company, $kind, array_values(array_unique([...$moved, ...$left])));
         }
 
         return $done;
@@ -70,13 +72,14 @@ final readonly class Matcher
 
         $sets = new Sets;
         $this->fill($sets, $company, $kind, $pairs);
-        $doubted = $into = [];
+        $doubted = $into = $throughOne = [];
 
         foreach ($pairs as $pair) {
             match ($sets->join((int) $pair->a_id, (int) $pair->b_id)) {
                 Sets::JOINED => $into[] = (int) $pair->id,
                 Sets::TWO_OF_ONE => $doubted['two_in_one_origin'][] = (int) $pair->id,
                 Sets::KEPT_APART => $doubted['refused_before'][] = (int) $pair->id,
+                Sets::TWO_PERSONS => $throughOne[] = (int) $pair->id,
                 default => null,
             };
         }
@@ -84,6 +87,9 @@ final readonly class Matcher
         foreach ($doubted as $why => $some) {
             DB::update('update things_alike set sureness = \'likely\', against = against || ?::jsonb where id = any(?::bigint[])', [json_encode([['code' => $why]]), self::list($some)]);
         }
+
+        // One record of the mirror carries what two customers are known by, whichever of them came first.
+        DB::update('update things_alike set sureness = \'likely\', rule = \'same_record\', evidence = evidence || \'[{"code": "same_record"}]\' where id = any(?::bigint[])', [self::list($throughOne)]);
 
         return $this->carryOut($company, $kind, $sets, $into);
     }
@@ -100,13 +106,13 @@ final readonly class Matcher
 
         foreach (array_chunk($ids, self::AT_ONCE * 10) as $some) {
             foreach (DB::select('select id, origin, key, is_loose, entity_id from things_told where id = any(?::bigint[])', [self::list($some)]) as $one) {
-                $sets->key((int) $one->id, $one->origin.'|'.$one->key, $one->is_loose ? null : $one->origin, $one->entity_id === null ? null : (int) $one->entity_id);
+                $sets->key((int) $one->id, $one->origin.'|'.$one->key, $one->is_loose ? null : $one->origin, $one->entity_id === null ? null : (int) $one->entity_id, self::person($kind, $one));
             }
         }
 
         foreach (array_chunk($entities, self::AT_ONCE * 10) as $some) {
-            foreach (DB::select("select fabric_entity_id, origin, key, key ~ '^[sb]:' and kind = 'product' as is_loose from fabric_entity_links where fabric_entity_id = any(?::bigint[]) and state = 'linked' and valid_to is null", [self::list($some)]) as $one) {
-                $sets->standing((int) $one->fabric_entity_id, $one->origin.'|'.$one->key, $one->is_loose ? null : $one->origin);
+            foreach (DB::select("select l.fabric_entity_id, l.origin, l.key, coalesce(t.is_loose, l.key ~ '^[sb]:' and l.kind = 'product') as is_loose from fabric_entity_links l left join things_told t on t.link_id = l.id where l.fabric_entity_id = any(?::bigint[]) and l.state = 'linked' and l.valid_to is null", [self::list($some)]) as $one) {
+                $sets->standing((int) $one->fabric_entity_id, $one->origin.'|'.$one->key, $one->is_loose ? null : $one->origin, self::person($kind, $one));
             }
         }
 
@@ -156,6 +162,16 @@ final readonly class Matcher
                 SQL, [self::list($some)]);
         }
 
+        // And everything it was found by, with what that said of itself: the link holds as long as these do.
+        foreach (array_chunk($into, self::AT_ONCE * 10) as $some) {
+            DB::update(<<<'SQL'
+                update things_told t set told = p.told from (
+                    select k.id, jsonb_object_agg(o.origin || '|' || o.key, o.mark) as told from things_alike s cross join lateral (values (s.a_id, s.b_id), (s.b_id, s.a_id)) turn (one, other)
+                    join things_told k on k.id = turn.one join things_told o on o.id = turn.other where s.id = any(?::bigint[]) and k.link_id is null group by k.id
+                ) p where p.id = t.id
+                SQL, [self::list($some)]);
+        }
+
         foreach ($moved as $goes => $stays) {
             $this->joinByRule($company, $kind, $goes, $stays, $sets);
         }
@@ -166,13 +182,23 @@ final readonly class Matcher
     private function joinByRule(int $company, string $kind, int $goes, int $stays, Sets $sets): void
     {
         $why = DB::selectOne(<<<'SQL'
-            select s.way, s.rule, s.sureness, s.evidence, s.against from things_alike s join things_told a on a.id = s.a_id join things_told b on b.id = s.b_id
+            select s.way, s.rule, s.sureness, s.evidence, s.against, a.link_id as a_link, b.link_id as b_link, a.entity_id as a_thing, a.origin || '|' || a.key as a_ref, b.origin || '|' || b.key as b_ref, a.mark as a_mark, b.mark as b_mark
+            from things_alike s join things_told a on a.id = s.a_id join things_told b on b.id = s.b_id
             where s.sureness = 'certain' and (a.entity_id = ? or b.entity_id = ?) and a.entity_id is distinct from b.entity_id order by s.id limit 1
             SQL, [$goes, $goes]);
-        Hands::join($company, $kind, $goes, $stays, [
+        $change = Hands::join($company, $kind, $goes, $stays, [
             'way' => $why->way ?? 'rule', 'rule' => $why->rule ?? 'first_told', 'rule_version' => Rules::VERSIONS[$why->rule ?? 'first_told'], 'sureness' => $why->sureness ?? FabricEntityLink::CERTAIN,
             'evidence' => $why->evidence ?? '[]', 'against' => $why->against ?? '[]',
         ], FabricEntityChange::JOIN, 'rule:'.($why->rule ?? 'first_told'), null);
+
+        if ($why !== null) {
+            [$link, $ref, $mark] = (int) $why->a_thing === $goes ? [$why->a_link, $why->b_ref, $why->b_mark] : [$why->b_link, $why->a_ref, $why->a_mark];
+            DB::update('update fabric_entity_links n set told = n.told || jsonb_build_object(?::text, ?::text) from fabric_entity_links w where w.id = ? and n.id = any(?::bigint[]) and n.origin = w.origin and n.key = w.key and n.state = \'linked\'',
+                [$ref, $mark, $link, self::list($change->begun)]);
+        }
+
+        // Its keys have other links from here on.
+        DB::update("update things_told t set entity_id = ?, link_id = l.id from fabric_entity_links l where t.entity_id = ? and l.id = any(?::bigint[]) and l.state = 'linked' and l.origin = t.origin and l.key = t.key and t.link_id is not null", [$stays, $goes, self::list($change->begun)]);
         DB::update('update things_told set entity_id = ? where entity_id = ?', [$stays, $goes]);
     }
 
@@ -183,22 +209,22 @@ final readonly class Matcher
         DB::statement("update things_told set entity_id = nextval('fabric_entities_id_seq'), is_made = true, way = 'number', rule = 'first_told', sureness = 'certain', evidence = '[]', against = '[]' where entity_id is null and source_id is not null");
         DB::insert(<<<'SQL'
             insert into fabric_entities (id, legal_entity_id, kind, name, state, lock_version, created_at, updated_at)
-            select distinct on (entity_id) entity_id, ?::bigint, ?::varchar, case when ?::varchar = 'customer' then null else name end, 'stands', 1, ?::timestamptz, ?::timestamptz from things_told
-            where is_made order by entity_id, name is null, source_id is null, id
+            select distinct on (entity_id) entity_id, ?::bigint, ?::varchar, case when ?::varchar = 'customer' or source_id is null then null else name end, 'stands', 1, ?::timestamptz, ?::timestamptz from things_told
+            where is_made order by entity_id, source_id is null, name is null, is_loose, id
             SQL, [$company, $kind, $kind, self::now(), self::now()]);
         DB::update(<<<'SQL'
             update fabric_entities e set lock_version = lock_version + 1, updated_at = ? where e.id in (select entity_id from things_told where link_id is null and entity_id is not null and not is_made)
             SQL, [self::now()]);
         $hung = DB::affectingStatement(<<<'SQL'
-            insert into fabric_entity_links (legal_entity_id, kind, fabric_entity_id, origin, connect_source_id, key, state, way, rule, rule_version, sureness, evidence, against, mark, valid_from)
-            select ?::bigint, ?::varchar, t.entity_id, t.origin, t.source_id, t.key, 'linked', coalesce(t.way, 'number'), coalesce(t.rule, 'first_told'), coalesce((?::jsonb->>coalesce(t.rule, 'first_told'))::smallint, 1), coalesce(t.sureness, 'certain'), coalesce(t.evidence, '[]'), coalesce(t.against, '[]'), t.mark, ?::timestamptz
+            insert into fabric_entity_links (legal_entity_id, kind, fabric_entity_id, origin, connect_source_id, key, state, way, rule, rule_version, sureness, evidence, against, mark, told, valid_from)
+            select ?::bigint, ?::varchar, t.entity_id, t.origin, t.source_id, t.key, 'linked', coalesce(t.way, 'number'), coalesce(t.rule, 'first_told'), coalesce((?::jsonb->>coalesce(t.rule, 'first_told'))::smallint, 1), coalesce(t.sureness, 'certain'), coalesce(t.evidence, '[]'), coalesce(t.against, '[]'), t.mark, t.told, ?::timestamptz
             from things_told t where t.link_id is null and t.entity_id is not null order by t.id
             SQL, [$company, $kind, json_encode(Rules::VERSIONS), self::now()]);
-        DB::update('update fabric_entity_links l set mark = t.mark from things_told t where l.id = t.link_id and l.mark <> t.mark');
+        DB::update('update fabric_entity_links l set mark = t.mark from things_told t where l.id = t.link_id and l.mark <> t.mark and not t.waits');
         // A thing goes by what its source calls it now. What Odoo calls it is read there, by whoever may.
         DB::update(<<<'SQL'
             update fabric_entities e set name = t.name, updated_at = ? from (
-                select distinct on (l.fabric_entity_id) l.fabric_entity_id as id, t.name from fabric_entity_links l join things_told t on t.link_id = l.id where t.name is not null order by l.fabric_entity_id, t.source_id is null, t.is_loose, t.id
+                select distinct on (t.entity_id) t.entity_id as id, t.name from things_told t where t.entity_id is not null and t.name is not null and t.source_id is not null order by t.entity_id, t.is_loose, t.id
             ) t where e.id = t.id and e.kind <> 'customer' and e.name is distinct from t.name
             SQL, [self::now()]);
 
@@ -265,6 +291,12 @@ final readonly class Matcher
         $this->worth->again($company, $kind);
 
         return $asked;
+    }
+
+    /** What a customer of a source is known by is its key. */
+    private static function person(string $kind, stdClass $key): ?string
+    {
+        return $kind === 'customer' && str_starts_with($key->origin, 'source:') ? $key->key : null;
     }
 
     /** The moment of the application and never that of the database, so that both sides of a span are told by one clock. */

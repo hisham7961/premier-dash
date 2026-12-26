@@ -1,4 +1,4 @@
-{"@settings":{"store":"100200","currency":"SAR"},"@currency":"SAR","@zone":"Asia/Riyadh","@since":{"orders":"2026-12-22T00:00:00Z","returns":"2026-12-22T00:00:00Z"},
+{"@settings":{"store":"100200","store_currency":"SAR"},"@currency":"SAR","@zone":"Asia/Riyadh","@since":{"orders":"2026-12-22T00:00:00Z","returns":"2026-12-22T00:00:00Z"},
 "orders":[
 {"key":"7001","seen_at":"2026-12-22T18:05:00Z","values":{"number":"DK7001","placed_at":"2026-12-21T21:30:00Z","state":"delivered","said_state":"delivered","payment_state":"paid","pay_way":"card","currency":"SAR","total":"230.00000000000000","tax":"30.00000000000000","shipping":"20.00000000000000","is_tax_inside":true,"coupon":"Winter10","channel":"catalog","city":"Riyadh","customer":"@person","came_source":"snapchat","came_medium":"cpc","came_campaign":"Winter","delivered_at":"2026-12-22T18:05:00Z"},
  "children":{"order_lines":[{"key":"81001","product_key":"a0","variant_key":"a1","sku":"ABC","barcode":"6280000000017","name":"Tea, large","quantity":"2","unit_price":"115.00","tax":"27.0","total":"207.0"}]}},

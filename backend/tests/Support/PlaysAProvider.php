@@ -42,6 +42,8 @@ trait PlaysAProvider
     /** @var array<string, int> */
     private array $played = [];
 
+    private ?string $reading = null;
+
     /** @param  list<string>  $folders  of manifests beside those of the platform */
     private function openTheWire(array $folders = [], bool $clockGoesOn = false): void
     {
@@ -154,7 +156,10 @@ trait PlaysAProvider
         return Http::response((string) file_get_contents($file), 200, ['Content-Type' => $kind, ...(is_file($head) ? (array) json_decode((string) file_get_contents($head), true) : [])]);
     }
 
-    /** Which question of the manifest a request is: of those whose method, path and body fit the one that shares most fixed words of its query, and the first among equals. */
+    /**
+     * Which question of the manifest a request is: of those whose method, path and body fit the one that shares most
+     * fixed words of its query. Among equals it is the one that is being read, and then the first.
+     */
     private function questionOf(Manifest $manifest, Request $request): string
     {
         $path = (string) parse_url($request->url(), PHP_URL_PATH);
@@ -175,7 +180,8 @@ trait PlaysAProvider
 
         [$found, $most] = [null, PHP_INT_MIN];
 
-        foreach ($manifest->asks as $of => $asked) {
+        // The balance can also be what an account is tried with.
+        foreach (array_filter($manifest->asks, fn (string $of): bool => explode('.', $of)[0] === $this->reading, ARRAY_FILTER_USE_KEY) + $manifest->asks as $of => $asked) {
             $body = $request->method() === 'POST' ? (array) json_decode($request->body(), true) : [];
 
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
@@ -202,6 +208,7 @@ trait PlaysAProvider
     private function readOut(ConnectSource $source, string $dataset, ?Wanted $wanted = null): array
     {
         $pages = [];
+        $this->reading = $dataset;
 
         try {
             foreach (app(ReadsASource::class)->pages($source, $dataset, $wanted ?? new Wanted('incremental', since: now()->subDay()->toImmutable())) as $page) {

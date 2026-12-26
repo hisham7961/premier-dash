@@ -163,6 +163,19 @@ final class WhatIsLeftOfASaleTest extends TestCase
         $this->assertSame(['room'], array_map(static fn (array $one): string => $one['cost']->key, $some['unallocated']));
     }
 
+    /** 300 taken, and nobody told the fee. The bank is held against the 294 the payer says it paid, and without them against nothing. */
+    #[Test]
+    public function what_reached_the_bank_is_neither_short_nor_right_while_a_fee_is_not_known(): void
+    {
+        $of = static fn (string $came, ?string $told): Settled => Settlement::of(Metric::ok(self::kwd('300')), [Part::missing('fee', 'Fee', 'رسوم')], $told === null ? null : self::kwd($told), [new BankRecord(self::kwd($came), '2026-05-14', 'reference po-1')]);
+        $said = static fn (Settled $one): array => [$one->state, $one->against, $one->difference->money()?->toResponseString(), $one->difference->isEstimated()];
+
+        $this->assertSame([Settled::VERIFIED, 'told', '0.000', false], $said($of('294', '294')));
+        $this->assertSame([Settled::OVER, 'told', '6.000', false], $said($of('300', '294')));
+        $this->assertSame([Settled::NOT_ENOUGH_TOLD, null, '-6.000', true], $said($of('294', null)));
+        $this->assertSame([Settled::NOT_ENOUGH_TOLD, null, '0.000', true], $said($of('300', null)));
+    }
+
     private static function kwd(string $amount): Money
     {
         return Money::of($amount, 'KWD');

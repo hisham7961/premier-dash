@@ -16,7 +16,7 @@ use App\Models\ConnectAccount;
 /** One reading of one dataset of one source: what is the same for all its questions. */
 final class ReadingOfOne
 {
-    public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source) {}
+    public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source, private readonly ?string $currency = null) {}
 
     /**
      * @param  array<string, scalar|null>  $words
@@ -26,7 +26,7 @@ final class ReadingOfOne
      */
     public function ask(Asked $asked, array $words, ?array $turned = null, array $more = []): array
     {
-        $call = $this->asking->call($asked, ['source' => $this->source, ...$words], $turned, $more);
+        $call = $this->asking->call($asked, ['source' => $this->source, 'currency' => $this->currency, ...$words], $turned, $more);
 
         return [$call, $this->gate->ask($this->account, $call)];
     }
@@ -74,40 +74,37 @@ final class ReadingOfOne
                     continue;
                 }
 
-                $slice[$nth][0]['@'.$name] = $then['pages'] === null
-                    ? self::found($then['ask'], $this->ask($then['ask'], ['key' => $key, 'size' => $then['size'] ?? $this->reads->size])[1])
-                    : $this->toTheEnd($then['ask'], $then['pages'], $key, $then['size'] ?? $this->reads->size);
+                $slice[$nth][0]['@'.$name] = $this->toTheEnd($then, $key);
             }
         }
 
         return $slice;
     }
 
-    private static function found(Asked $asked, Reply $reply): mixed
-    {
-        return is_array($reply->body) && $reply->body !== [] ? Place::read((string) $asked->rows)->in($reply->body)[1] : [];
-    }
-
     /**
-     * All pages of a further question together: a part of a list never stands there as if it were the whole.
+     * What a further question brings, with all its pages where the manifest says that it has some. A part of them would
+     * pass for all: the items of a payout that has more than one page do not come to its amount.
      *
-     * @param  array<string, mixed>  $told
-     * @return list<mixed>
+     * @param  array{ask: Asked, only_if: ?string, pages: ?array<string, mixed>, size: ?int}  $then
      */
-    private function toTheEnd(Asked $asked, array $told, string $key, int $size): array
+    private function toTheEnd(array $then, string $key): mixed
     {
-        $pages = new Pages($told, $size);
-        $at = $pages->first();
-        $all = $before = [];
+        $size = $then['size'] ?? $this->reads->size;
+        $place = Place::read((string) $then['ask']->rows);
 
-        for ($number = 1; ; $number++) {
-            if ($number > Reader::MOST_THEN_PAGES) {
-                throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_questions');
-            }
+        if ($then['pages'] === null) {
+            [, $reply] = $this->ask($then['ask'], ['key' => $key, 'size' => $size]);
 
+            return is_array($reply->body) && $reply->body !== [] ? $place->in($reply->body)[1] : [];
+        }
+
+        $pages = new Pages($then['pages'], $size);
+        [$at, $all, $before] = [$pages->first(), [], []];
+
+        for ($number = 1; $number <= Reader::MOST_THEN_PAGES; $number++) {
             $put = $pages->put($at);
-            [$call, $reply] = $this->ask($asked, ['key' => $key, 'size' => $size, ...$put['words']], $put['turned'], $put['more']);
-            $rows = array_values((array) self::found($asked, $reply));
+            [$call, $reply] = $this->ask($then['ask'], [...$put['words'], 'key' => $key, 'size' => $size], $put['turned'], $put['more']);
+            $rows = is_array($reply->body) && $reply->body !== [] ? array_column($place->rowsIn($reply->body) ?? throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape'), 0) : [];
 
             if ($rows !== [] && $rows === $before) {
                 throw new Refused(Refused::NOT_AN_ANSWER, 'page_repeats');
@@ -118,14 +115,12 @@ final class ReadingOfOne
 
             if ($at === null) {
                 // Fewer than were told: half of the parts would look like a smaller fee.
-                if (count($all) < ($pages->toldRows($reply) ?? 0)) {
-                    throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit');
-                }
-
-                return $all;
+                return count($all) < ($pages->toldRows($reply) ?? 0) ? throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit') : $all;
             }
 
             $before = $rows;
         }
+
+        throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_questions');
     }
 }
