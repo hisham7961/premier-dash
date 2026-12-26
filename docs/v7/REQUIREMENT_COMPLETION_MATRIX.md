@@ -6,17 +6,17 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 423 |
-| PARTIAL | 8 |
+| NOT_STARTED | 418 |
+| PARTIAL | 9 |
 | IMPLEMENTED | 0 |
-| TESTED | 23 |
+| TESTED | 27 |
 | VERIFIED | 0 |
 | EXTERNAL_BLOCKED | 0 |
 | **all** | **454** |
 
 | Tried on | Rows |
 |---|---:|
-| invented records (`fixture`) | 31 |
+| invented records (`fixture`) | 36 |
 | a trial system of a provider (`sandbox`) | 0 |
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
@@ -66,9 +66,9 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | S3.1.1 | One entry of the main menu, "Enterprise Connectivity & Operational Intelligence", «التكاملات والذكاء التشغيلي المؤسسي», with nine areas inside | TESTED | fixture | backend/app/Domain/Navigation/Pages/EnterprisePages.php backend/resources/js/components/SideNav.vue backend/resources/js/lib/enterprise/pages/base.js mobile/lib/ui/screens/enterprise/enterprise_modules.dart<br>Tests: `the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first` |  | `54402757` |
 | S3.1.2 | The tower opens first; the workforce center is linked and not copied; settings, health, rights, quality, reports and decisions are found from inside | TESTED | fixture | backend/app/Domain/Enterprise/Center/Areas.php backend/resources/js/pages/enterprise/AreaPage.vue backend/resources/js/pages/enterprise/SettingsPage.vue backend/resources/js/lib/enterprise/sitemap.js mobile/lib/ui/screens/enterprise/settings_screen.dart<br>Tests: `the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first`, `each_company_says_whether_it_is_open_why_not_and_how_many_sources_it_was_given` |  | `54402757` |
 | S3.2 | Facts flow from source to fabric to figures to employees and tower and back as outcomes; no way from a tool of an employee to a change outside | NOT_STARTED |  |  |  |  |
-| S3.3.1 | Trade, marketplaces, distribution, subscriptions, technology, logistics, services and mixed companies: the kind of business decides which figures and pages fit and never who may see them | NOT_STARTED |  |  |  |  |
+| S3.3.1 | Trade, marketplaces, distribution, subscriptions, technology, logistics, services and mixed companies: the kind of business decides which figures and pages fit and never who may see them | TESTED | fixture | backend/app/Domain/Enterprise/Views/Fit.php backend/app/Domain/Enterprise/Views/Views.php backend/resources/js/components/enterprise/ViewContents.vue<br>Tests: `the_kind_of_business_decides_what_is_offered_and_never_what_may_be_seen`, `the first page opens, the others stand beside it, and one unusual for the business stands last` | One view stands (sources_today, for any business). Each area's piece names the kinds of business its views fit. | `76db9be6` |
 | S3.3.2 | A company without Odoo has the figures its other sources carry; accounting, tax and compliance are told as unavailable and no statement is inferred | NOT_STARTED |  |  |  |  |
-| S3.3.3 | Choice of company, connection, all authorised companies, brand, project and channel; days and comparison; currency and tax basis shown | NOT_STARTED |  |  |  |  |
+| S3.3.3 | Choice of company, connection, all authorised companies, brand, project and channel; days and comparison; currency and tax basis shown | TESTED | fixture | backend/app/Domain/Enterprise/Views/Asked/Question.php backend/app/Domain/Enterprise/Views/Asked/FilterChoices.php backend/resources/js/components/enterprise/ViewFilters.vue backend/resources/js/composables/useViewQuestion.js<br>Tests: `a_brand_a_source_and_a_project_of_another_company_are_not_there`, `two_companies_need_the_right_to_see_them_together_and_a_view_that_takes_several`, `what_a_view_does_not_know_is_refused_and_named`, `two_companies_and_every_day_that_can_be_asked_for` | On the phone by the piece phone. | `76db9be6` |
 | S3.3.4 | Management figures of a group and formal consolidation stay apart; cash of the group is not told as free to move | NOT_STARTED |  |  |  |  |
 | S3.4.1 | Scope of a source: group, company, brand, project, account, store, connection, dataset | TESTED | fixture | backend/app/Domain/Connect/Life/SourceDesk.php backend/app/Models/ConnectSource.php backend/routes/enterprise/wire.php<br>Tests: `what_stands_in_the_account_is_found_and_a_person_says_whose_it_is`, `nobody_gives_a_source_to_a_company_they_may_not_give_one_to` |  | `b393c609` |
 | S3.4.2 | Record of a source: own key, its time, our time, revision, digest, scope, version of the reader, evidence | TESTED | fixture | backend/database/migrations/2027_08_02_090000_what_a_source_said_is_kept_with_every_state_it_had.php backend/app/Models/FabricRecord.php backend/app/Domain/Fabric/Intake/Intake.php<br>Tests: `the_same_page_twice_is_one_fact_one_state_and_one_event`, `in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once`, `the_database_takes_no_fact_and_no_part_of_another_company` |  | `54402757` |
@@ -562,9 +562,9 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
 | S15.4.1 | Web, Android and iOS with the same scope and meaning, both languages and directions, contrast, keyboard, screen reader, no colour alone | NOT_STARTED |  |  |  |  |
-| S15.4.2 | Filters, figures, trends, evidence, findings, scenarios and drill-down on every area; not one giant page; the phone reads lists and not squeezed tables | NOT_STARTED |  |  |  |  |
-| S15.4.3 | Loading, empty, no right, unavailable, partial, stale, error and ready; no record, no right and no data are three things; examples are marked and apart | NOT_STARTED |  |  |  |  |
-| S15.4.4 | Files and planned reports with the same definitions, checked when made and when taken; companies and missing sources named; no public link | NOT_STARTED |  |  |  |  |
+| S15.4.2 | Filters, figures, trends, evidence, findings, scenarios and drill-down on every area; not one giant page; the phone reads lists and not squeezed tables | PARTIAL | fixture | backend/app/Domain/Enterprise/Views/Building.php backend/resources/js/components/enterprise/ViewPage.vue backend/resources/js/components/enterprise/ViewBlock.vue backend/resources/js/pages/enterprise/AreaPage.vue<br>Tests: `each_answers_a_company_with_everything_and_keeps_to_its_blocks`, `each_choice_it_offers_and_each_order_of_its_rows_can_be_asked_for`, `every kind of block and every state has its answer, and each is drawn in both languages` | The sixteen blocks, filters, evidence and contents stand and are drawn on the web; the views of the areas come with their pieces, scenarios with whatif, the lists of the phone with phone. | `76db9be6` |
+| S15.4.3 | Loading, empty, no right, unavailable, partial, stale, error and ready; no record, no right and no data are three things; examples are marked and apart | TESTED | fixture | backend/app/Domain/Enterprise/Views/Standing.php backend/app/Domain/Enterprise/Views/Answer.php backend/resources/js/components/enterprise/ViewPage.vue backend/resources/js/components/enterprise/CoverageLine.vue<br>Tests: `with_one_source_or_none_it_says_what_is_missing_and_throws_nothing`, `while_the_center_is_off_and_without_the_right_nobody_gets_one`, `a_block_that_throws_harms_itself_and_a_view_that_throws_harms_its_page`, `what_a_reader_may_not_see_is_named_and_not_worked_out` | Demo data is marked by the bar of the application as everywhere; the phone draws the states with phone. | `76db9be6` |
+| S15.4.4 | Files and planned reports with the same definitions, checked when made and when taken; companies and missing sources named; no public link | TESTED | fixture | backend/app/Domain/Enterprise/Views/Files/ViewFile.php backend/app/Domain/Enterprise/Views/Files/ViewTables.php backend/app/Domain/Enterprise/Views/Files/PlannedView.php backend/resources/js/components/enterprise/PlanAView.vue backend/app/Console/Commands/DeliverScheduledReports.php<br>Tests: `a_file_says_what_the_page_says_and_what_is_missing`, `the_right_to_a_file_is_asked_when_it_is_made_and_when_it_is_taken`, `a_view_is_planned_and_judged_again_each_time`, `every_block_and_state_goes_into_a_file_in_both_languages`, `a page is planned as it was asked, and shown among the planned files under its own name` | A file is made within the request, up to 5,000 rows; larger ones are not queued. | `76db9be6` |
 | S15.4.5 | Notices, search, approvals and briefs carry what V7 finds, once; links and refusals tried; why something is shown, from what and how old | NOT_STARTED |  |  |  |  |
 
 ## Speed and cost (section 15.5)
