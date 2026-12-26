@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Intelligence\Insights\Insight;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -27,9 +28,20 @@ final class GenerateOpenApi extends Command
 
     protected $description = 'Generate the OpenAPI document from the live route table';
 
+    /**
+     * What each piece of the connectivity center says of its own addresses, in a file of its own:
+     * `resources/openapi/<piece>.php`, by the name of the address behind `api.v1.enterprise.`. It is a sentence,
+     * or `says` with it, `answers` (code => kind) where that is not 200 with an envelope, and `refuses` with the
+     * codes a refusal of the record itself has besides the usual ones.
+     *
+     * @var array<string, array{says: string, answers?: array<int, string>, refuses?: list<int>}>
+     */
+    private array $ofPieces = [];
+
     public function handle(): int
     {
         $paths = [];
+        $this->ofPieces = self::ofPieces();
         $undocumented = [];
 
         foreach ($this->apiRoutes() as $route) {
@@ -37,7 +49,7 @@ final class GenerateOpenApi extends Command
             $uri = '/'.ltrim($route->uri(), '/');
             $openApiPath = preg_replace('/\{(\w+)\??\}/', '{$1}', $uri) ?? $uri;
 
-            $description = self::DESCRIPTIONS[$name] ?? null;
+            $description = self::DESCRIPTIONS[$name] ?? $this->ofPieces[$name]['says'] ?? null;
 
             if ($description === null) {
                 $undocumented[] = $name;
@@ -50,6 +62,14 @@ final class GenerateOpenApi extends Command
 
                 $paths[$openApiPath][mb_strtolower($method)] = $this->operation($route, $name, $description);
             }
+        }
+
+        $gone = array_diff(array_keys($this->ofPieces), array_map(static fn (RoutingRoute $route): string => (string) $route->getName(), $this->apiRoutes()));
+
+        if ($gone !== []) {
+            $this->error('A file of resources/openapi speaks of an address that is not there: '.implode(', ', $gone));
+
+            return self::FAILURE;
         }
 
         ksort($paths);
@@ -1184,6 +1204,20 @@ final class GenerateOpenApi extends Command
         };
     }
 
+    /** @return array<string, array{says: string, answers?: array<int, string>, refuses?: list<int>}> */
+    private static function ofPieces(): array
+    {
+        $all = [];
+
+        foreach (glob(resource_path('openapi/*.php')) ?: [] as $file) {
+            foreach (require $file as $name => $said) {
+                $all['api.v1.enterprise.'.$name] = is_string($said) ? ['says' => $said] : $said;
+            }
+        }
+
+        return $all;
+    }
+
     /**
      * @param  list<string>  $permissions
      * @return array<string, mixed>
@@ -1195,7 +1229,7 @@ final class GenerateOpenApi extends Command
 
         $responses = [];
 
-        foreach (self::SUCCESS_RESPONSES[$name] ?? ['200' => 'Envelope'] as $code => $kind) {
+        foreach (self::SUCCESS_RESPONSES[$name] ?? $this->ofPieces[$name]['answers'] ?? ['200' => 'Envelope'] as $code => $kind) {
             $responses[(string) $code] = [
                 'description' => self::SUCCESS_DESCRIPTIONS[(string) $code] ?? 'Success',
             ] + $this->successContent($kind);
@@ -1213,12 +1247,14 @@ final class GenerateOpenApi extends Command
             $responses['404'] = ['$ref' => '#/components/responses/NotFound'];
         }
 
-        if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
+        $refuses = $this->ofPieces[$name]['refuses'] ?? [];
+
+        if (in_array($method, ['POST', 'PUT', 'PATCH'], true) || in_array(422, $refuses, true)) {
             $responses['422'] = ['$ref' => '#/components/responses/ValidationFailed'];
         }
 
         // Whoever writes in an office of the workforce says what they read, and is told when somebody was quicker.
-        if (in_array($name, self::CONFLICTS, true) || ($method !== 'GET' && str_starts_with($name, 'api.v1.workforce.offices.'))) {
+        if (in_array($name, self::CONFLICTS, true) || in_array(409, $refuses, true) || ($method !== 'GET' && str_starts_with($name, 'api.v1.workforce.offices.'))) {
             $responses['409'] = ['$ref' => '#/components/responses/Conflict'];
         }
 
@@ -1441,6 +1477,30 @@ final class GenerateOpenApi extends Command
                         'decimals' => ['type' => 'integer', 'description' => 'KWD, BHD and OMR are 3; JPY is 0; most are 2.'],
                     ],
                     'required' => ['amount', 'currency'],
+                ],
+                'EnterpriseView' => [
+                    'type' => 'object',
+                    'description' => 'One page of the connectivity center: the answer with the question it belongs to. A client draws the '
+                        .'blocks by `kind` in their order and tells one it does not know by its title. Whatever is said comes as '
+                        .'`{ key, text, text_ar }`; money and quantities are decimal strings, and what is not known is null with its reason.',
+                    'properties' => [
+                        'data' => ['type' => 'object', 'properties' => [
+                            'view' => ['type' => 'object', 'description' => '`key`, `area`, `title`, `about`, its `filters` and `sorts`, and whether it is `is_of_days`, `takes_several` and `is_exported`.'],
+                            'asked' => ['type' => 'object', 'description' => 'The question as it was read: `companies`, `left_out` with the reason of each, `days`, `against`, `currency`, `tax_basis`, `only`, `page`, `size`, `sort`.'],
+                            'choices' => ['type' => 'object', 'description' => 'What each filter of the page can be for these companies: `{ value, title }`.'],
+                            'state' => ['type' => 'string', 'enum' => ['ready', 'partial', 'stale', 'empty', 'unavailable']],
+                            'blocks' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                                'kind' => ['type' => 'string', 'enum' => Block::KINDS],
+                                'key' => ['type' => 'string'], 'title' => ['type' => 'object'], 'says' => ['type' => ['object', 'null']],
+                            ], 'required' => ['kind', 'key', 'title']]],
+                            'coverage' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'How complete and how old each source of the answer is, per company.'],
+                            'gaps' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'What is missing, each a sentence.'],
+                            'withheld' => ['type' => 'array', 'items' => ['type' => 'object'], 'description' => 'What was left out because the reader may not see it.'],
+                            'as_of' => ['type' => ['string', 'null'], 'format' => 'date-time'],
+                            'method' => ['type' => ['object', 'null'], 'description' => 'How it was worked out, in one paragraph.'],
+                        ]],
+                    ],
+                    'required' => ['data'],
                 ],
                 'Metric' => [
                     'type' => 'object',
@@ -2137,9 +2197,6 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.people.look' => 'Choose how you are drawn in this office. Only the colleague themselves does.',
         'api.v1.workforce.offices.people.stand' => 'Say how you stand: available, busy, away or not working, and until when. Only the colleague themselves does.',
         'api.v1.workforce.offices.people.leave' => 'Somebody leaves the office. Open work on their name stands in the way, and `successor_user_id` takes over everything else they answered for. Their record stays. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.',
-        'api.v1.enterprise.companies.keeping.index' => 'For how long a company keeps what its sources told, by dataset: `days` with whose rule that is (`company`, or the code of a longer one), what the company chose, by whom and when. Without `days` it stays without an end.',
-        'api.v1.enterprise.companies.keeping.choose' => 'Choose for how many days a dataset of a company stays, from thirty on, or null for without an end, with a reason and a password. A longer rule of the law holds instead, and what an open case, an improvement or a closed period rests on stays.',
-        'api.v1.enterprise.companies.forget' => 'Forget somebody who asked for it, by an e-mail address, a telephone number, a bank account or their number at a shop. They become nobody in every fact and record of this company. What was typed is used once, kept nowhere and not in the answer, which says how many rows it met.',
         'api.v1.strategy.center.companies.switch.update' => 'Turn the strategic center on or off for one company, with a password. A company this reader does not hold is not found, and one they hold in part is refused with the reason. It is turned on only once the center is on for the installation.',
         'api.v1.strategy.companies.know.profile.show' => 'Who the company is: the newest version of its profile by section, each statement with its standing, evidence, day, market and language, the sections left out for this reader, how complete and how old it is, what waits, offers that share a number, and how much was confirmed since.',
         'api.v1.strategy.companies.know.profile.evidence' => 'What one statement of the profile rests on, named by its `section`, its `key` and, where it is said of one, its `market`. `version` asks for it as that version was made. A statement this reader may not see answers 404.',

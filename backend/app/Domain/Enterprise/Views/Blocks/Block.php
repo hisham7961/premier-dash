@@ -23,6 +23,9 @@ abstract readonly class Block implements JsonSerializable
     public const UNKNOWN = 'unknown';
 
     /** @param  ?Said  $says  how it is read, or what stands out */
+    /** Every kind there is. Both clients draw exactly these, and tell one they do not know by its title. */
+    public const array KINDS = ['figures', 'course', 'bars', 'shares', 'steps', 'funnel', 'table', 'cohorts', 'points', 'paths', 'beside', 'timeline', 'found', 'said', 'trust', 'leads'];
+
     public function __construct(public string $key, public Said $title, public ?Said $says = null) {}
 
     abstract public function kind(): string;
