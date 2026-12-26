@@ -678,6 +678,30 @@ Schedule::command('premier:connect-due')
     ->onOneServer()
     ->description('Put the readings of sources that are due into the line');
 
+// Messages of providers and those who hear of what happened. Whatever came in is sent for at once; this is for what
+// waits to be tried again, and for a job that was lost.
+Schedule::command('premier:hub-due')
+    ->everyMinute()
+    ->name('hub-due')
+    ->withoutOverlapping(5)
+    ->onOneServer()
+    ->description('Send for the messages and events that are due');
+
+Schedule::command('premier:hub-due --listen')
+    ->hourlyAt(25)
+    ->name('hub-listen')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Find sources whose messages stopped while readings find news');
+
+Schedule::command('premier:hub-clear')
+    ->dailyAt('03:55')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('hub-clear')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Let go of messages and events that are past what is kept');
+
 // Which things of several sources are one: everything each night, what came in lately through the day.
 Schedule::command('premier:things-match')
     ->dailyAt('04:20')

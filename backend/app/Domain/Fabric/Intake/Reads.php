@@ -98,6 +98,36 @@ final readonly class Reads
         return new Told($key, $at, $body, $sealed, emptied: $emptied, assumed: $assumed, workedOutFrom: $row->workedOutFrom);
     }
 
+    /**
+     * A state that was read before. Words stay where they are the ones the state had. Where they are others the state is
+     * without them, so that whoever tells them again brings them back.
+     *
+     * @param  array<string, mixed>  $body
+     * @param  array<string, ?string>  $words  closed, as they stand beside the fact now
+     */
+    public function again(Dataset $set, SourceScope $source, string $key, array $body, array $words): Told
+    {
+        $sealed = [];
+
+        foreach ($words as $field => $closed) {
+            if ($closed !== null && isset($body[$field]) && $this->persons->ofText($source->company, Crypt::decryptString($closed)) === $body[$field]) {
+                $sealed[$field] = $closed;
+            } else {
+                unset($body[$field]);
+            }
+        }
+
+        // What the state did not have is told as empty, for a row that is silent of a field leaves it as it is.
+        $without = static fn (Dataset $one, array $its): array => array_fill_keys(array_keys(array_diff_key($one->fields, $its)), true);
+        $emptied = $without($set, $body);
+
+        foreach ($set->children as $name => $part) {
+            $emptied[$name] = array_map(static fn (array $one): array => $without($part, $one), array_column($body[$name] ?? [], null, 'key'));
+        }
+
+        return new Told($key, null, $body, $sealed, emptied: $emptied);
+    }
+
     /** A key as text, with whatever space or unseen sign stands in it as one plain space or none. One somebody is reached by is none. */
     public static function key(mixed $told): string
     {

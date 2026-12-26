@@ -14,4 +14,11 @@ interface TakesFactsIn
 {
     /** @param  iterable<Row>  $rows */
     public function take(SourceScope $source, string $dataset, iterable $rows, Taking $how): Taken;
+
+    /**
+     * Lets an earlier state of these things hold again, told now, because what came after it was taken back.
+     *
+     * @param  array<array-key, ?int>  $states  key => the number of the state, null where nothing holds any more
+     */
+    public function bringBack(SourceScope $source, string $dataset, array $states, Taking $how): Taken;
 }

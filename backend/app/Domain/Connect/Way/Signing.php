@@ -17,6 +17,7 @@ use App\Models\ConnectSecret;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use JsonException;
 use LogicException;
 
@@ -34,6 +35,9 @@ final class Signing
 
     /** How long a short right is taken to last where the provider does not say. */
     private const LASTS = 3_000;
+
+    /** Written for `gives.token` where the right does not stand in the answer: what the answer sets goes back as it came. */
+    public const COOKIES = 'cookies';
 
     private const CEILING = 262_144;
 
@@ -139,6 +143,11 @@ final class Signing
         }
 
         $given = array_map(static fn (string $place): mixed => is_array($told) ? Place::read($place)->in($told)[1] : null, $gives);
+
+        if (($gives['token'] ?? null) === self::COOKIES) {
+            $given['token'] = self::cookies((string) ($raw->headers['set-cookie'] ?? ''));
+        }
+
         $error = is_array($told) && is_string($told['error'] ?? null) ? $told['error'] : null;
 
         if ($raw->status < 200 || $raw->status >= 300 || $error !== null || ! array_all(array_diff_key($given, array_flip(['lasts', 'scopes', 'lasting'])), static fn (mixed $one): bool => is_string($one) && $one !== '')) {
@@ -163,6 +172,22 @@ final class Signing
             'scopes' => $scopes,
             'lasts' => is_numeric($given['lasts'] ?? null) ? max(0, (int) $given['lasts']) : null,
         ];
+    }
+
+    /** The names and values of what an answer sets, without how long and for which path; the line puts several into one text. */
+    private static function cookies(string $set): string
+    {
+        $kept = [];
+
+        foreach (preg_split('/,\s*(?=[^=;,\s]+=)/', $set) ?: [] as $one) {
+            [$name, $value] = explode('=', trim(explode(';', $one)[0]), 2) + [1 => ''];
+
+            if (preg_match('/^[!#$%&\'*+.^_`|~0-9A-Za-z-]+$/D', $name) === 1 && preg_match('/^[\x21-\x7e]+$/D', $value) === 1) {
+                $kept[$name] = "{$name}={$value}";
+            }
+        }
+
+        return implode('; ', $kept);
     }
 
     /**
@@ -197,6 +222,8 @@ final class Signing
 
             if (isset($auth['assertion'])) {
                 $made = $auth['assertion'];
+                // A number for this one claim, where the provider takes none twice.
+                $words['once'] = (string) Str::uuid();
                 $claims = array_map(static fn (mixed $one): mixed => is_string($one) ? self::filled($one, $words) : $one, (array) ($made['claims'] ?? []));
                 $head = array_map(static fn (string $one): mixed => self::filled($one, $words), (array) ($made['head'] ?? []));
                 $words['assertion'] = Signers\Jwt::make($made['kind'] === 'jwt_es256' ? 'ES256' : 'RS256', $claims, (string) ($words['secret:'.($made['key'] ?? 'private_key')] ?? ''), $head);

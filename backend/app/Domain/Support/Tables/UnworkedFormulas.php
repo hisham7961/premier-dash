@@ -20,7 +20,7 @@ final class UnworkedFormulas
     /** A cell longer than this is none, and what stands before it is let go. */
     private const LONGEST_CELL = 256 * 1024;
 
-    /** @return array<int, array<int, true>> by line, then by column counted from nought */
+    /** @return array<int, array<int, array<int, true>>> by sheet in the order of the workbook, counted from one, then by line, then by column counted from nought */
     public static function in(string $path): array
     {
         $zip = new ZipArchive;
@@ -32,12 +32,12 @@ final class UnworkedFormulas
         $found = [];
 
         try {
-            for ($at = 0; $at < $zip->numFiles; $at++) {
-                $name = (string) $zip->getNameIndex($at);
-                $part = str_starts_with($name, 'xl/worksheets/') && str_ends_with($name, '.xml') ? $zip->getStreamIndex($at) : false;
+            foreach (self::sheets($zip) as $at => $name) {
+                $part = $zip->getStream($name);
 
                 if ($part !== false) {
-                    self::look($part, $found);
+                    $found[$at] = [];
+                    self::look($part, $found[$at]);
                 }
             }
         } finally {
@@ -45,6 +45,42 @@ final class UnworkedFormulas
         }
 
         return $found;
+    }
+
+    /**
+     * The parts that hold the sheets, in the order a person sees them. What a sheet is called says nothing of its place.
+     *
+     * @return array<int, string> from one on
+     */
+    private static function sheets(ZipArchive $zip): array
+    {
+        $parts = [];
+
+        foreach (self::elements((string) $zip->getFromName('xl/_rels/workbook.xml.rels'), 'Relationship') as $one) {
+            $target = $one['Target'] ?? '';
+            $parts[$one['Id'] ?? ''] = str_starts_with($target, '/') ? substr($target, 1) : 'xl/'.$target;
+        }
+
+        $sheets = [];
+
+        foreach (self::elements((string) $zip->getFromName('xl/workbook.xml'), 'sheet') as $at => $one) {
+            $id = array_find($one, static fn (string $value, string $name): bool => str_ends_with($name, ':id'));
+            $sheets[$at + 1] = $parts[$id ?? ''] ?? '';
+        }
+
+        return array_filter($sheets, static fn (string $name): bool => $name !== '');
+    }
+
+    /** @return list<array<string, string>> the attributes of each element of one name */
+    private static function elements(string $xml, string $name): array
+    {
+        preg_match_all('/<(?:\w+:)?'.$name.'\b([^>]*)>/', $xml, $found);
+
+        return array_map(static function (string $its): array {
+            preg_match_all('/([\w:]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/', $its, $pairs, PREG_SET_ORDER);
+
+            return array_combine(array_column($pairs, 1), array_map(static fn (array $pair): string => html_entity_decode($pair[3] ?? $pair[2], ENT_QUOTES | ENT_XML1), $pairs));
+        }, $found[1]);
     }
 
     /**

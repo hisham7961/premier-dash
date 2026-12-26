@@ -1,0 +1,1 @@
+{"data": {"orders": {"pageInfo": {"hasNextPage": false, "endCursor": "r1"}, "nodes": [{"id": "gid://shopify/Order/9001", "currencyCode": "AED"}]}}, "extensions": {"cost": {"requestedQueryCost": 40, "actualQueryCost": 12, "throttleStatus": {"maximumAvailable": 2000, "currentlyAvailable": 1960, "restoreRate": 100}}}}

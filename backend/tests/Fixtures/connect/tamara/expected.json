@@ -1,0 +1,5 @@
+{"disputes":[{"key":"501","seen_at":null,"values":{"charge_key":"ord-1","currency":"AED","amount":"250.5","reason":"Product not received","state":"open","opened_at":"2026-12-25T10:15:30Z"},"children":[]},
+{"key":"502","seen_at":null,"values":{"charge_key":"ord-2","currency":"SAR","amount":"100","reason":"Product not received","state":"in_review","opened_at":"2026-12-20T10:15:30Z"},"children":[]},
+{"key":"503","seen_at":null,"values":{"charge_key":"ord-3","currency":"SAR","amount":"75.25","reason":"Product not received","state":"lost","opened_at":"2026-12-10T10:15:30Z"},"children":[]},
+{"key":"504","seen_at":null,"values":{"charge_key":"ord-4","currency":"SAR","amount":"30","reason":"Product not received","state":"closed","opened_at":"2026-12-09T10:15:30Z"},"children":[]},
+{"key":"505","seen_at":null,"values":{"charge_key":"ord-5","currency":"SAR","amount":"30","reason":"Product not received","state":"unknown","opened_at":"2026-12-09T10:15:30Z"},"children":[]}],"@now":"2026-12-26T09:00:00Z","@settings":{"name":"invented-store-ae"}}

@@ -66,6 +66,17 @@ final class Format
             : (new Table($format, isset($told['headings_at']) ? (int) $told['headings_at'] : null, isset($told['sheet']) ? (int) $told['sheet'] : null))->headings($path);
     }
 
+    /**
+     * The other sheets of a workbook that hold a table, counted from one. None where somebody said which one it is.
+     *
+     * @param  array<string, mixed>  $told
+     * @return list<int>
+     */
+    public static function otherSheets(string $format, string $path, array $told, ?int $chosen): array
+    {
+        return $format !== self::XLSX || $chosen === null ? [] : (new Table($format, null, isset($told['sheet']) ? (int) $told['sheet'] : null))->otherSheets($path, $chosen);
+    }
+
     /** @param  array<string, mixed>  $told  what a person said of a table: `headings_at`, `sheet` */
     public static function reader(string $format, array $told = []): ReadsAFile
     {

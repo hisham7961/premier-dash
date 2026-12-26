@@ -1,0 +1,1 @@
+{"totalElements": 1, "totalPages": 1, "page": 0, "size": 1000, "content": [{"id": "3", "transactionDate": 1797328800000, "barcode": null, "transactionType": "İade", "receiptId": 1, "debt": 100.0, "credit": 0.0, "commissionRate": null, "commissionAmount": 13.0, "sellerRevenue": 87.0, "orderNumber": "10654009", "paymentOrderId": 112360, "country": "Türkiye"}]}

@@ -213,7 +213,7 @@ class _FilesState extends State<_Files> with Acts {
                         final String day => _t('source.covered', {
                           'day': isolated(formatsOf(context).date(day)),
                         }),
-                        _ => _t('source.none'),
+                        _ => one['has_files'] == true ? null : _t('source.none'),
                       },
                     ],
                   ),

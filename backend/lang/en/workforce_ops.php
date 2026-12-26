@@ -26,6 +26,7 @@ return [
         'milestone_due' => 'A milestone is near',
         'approval_given' => 'An approval was given',
         'day_due' => 'A due day is near',
+        'source_told' => 'A connected source told something',
     ],
     // What the Chief of Staff is asked for where something critical was heard. It names nothing of what that was.
     'plans' => [

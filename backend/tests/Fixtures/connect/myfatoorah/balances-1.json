@@ -1,0 +1,1 @@
+{"IsSuccess":true,"Message":"Retrieved successfully","ValidationErrors":null,"Data":{"Items":[{"Entry":{"Id":"E9","Type":"CREDIT","For":"INVOICEPAID","Date":"2026-12-25T10:01:00.0000000Z","Reference":"20261001"},"Amount":{"BaseCurrency":"KWD","Value":"12.457","Balance":"345.678"}}],"Pagination":{"PageNumber":1,"PageSize":500,"PagesCount":40,"ItemsCount":40}}}

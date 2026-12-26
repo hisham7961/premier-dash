@@ -26,6 +26,7 @@ return [
         'milestone_due' => 'اقترب موعد مرحلة',
         'approval_given' => 'صدر اعتماد',
         'day_due' => 'اقترب يوم استحقاق',
+        'source_told' => 'أبلغ مصدر متصل بشيء',
     ],
     // What the Chief of Staff is asked for where something critical was heard. It names nothing of what that was.
     'plans' => [
