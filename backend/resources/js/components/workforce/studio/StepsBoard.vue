@@ -42,7 +42,7 @@ const step = computed(() => props.steps[at.value] ?? null);
 const terms = computed(() => Object.assign({}, ...props.steps.map((one) => one.terms)));
 const told = (one) => toldIn(one, { word, locale: locale.value, choices: props.choices, names: props.names, office: props.office });
 const options = computed(() => props.steps.map((one, n) => ({ value: one.key, label: `${n + 1}. ${inLocale(one, 'name', locale.value)}` })));
-const stands = (one) => (one.missing?.length > 0 ? tn('workforce.studio.build.missing', one.missing.length) : one.state === 'as_it_began' ? word('build.asItBegan') : null);
+const stands = (one) => (one.missing?.length > 0 ? tn('workforce.studio.build.missing', one.missing.length) : { as_it_began: word('build.asItBegan'), as_usual: word('build.asUsual') }[one.state] ?? null);
 
 const mayLeave = useUnsaved(() => form.value?.isChanged() === true);
 

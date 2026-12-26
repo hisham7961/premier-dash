@@ -20,6 +20,8 @@ import '../skills/skill_words.dart' show standingOf;
 import '../workforce_page.dart';
 import 'step_asks.dart';
 import 'studio_parts.dart';
+import '../parts/ways_out.dart';
+import '../memory/memory_words.dart' show anywhere;
 
 class PreviewScreen extends StatelessWidget {
   const PreviewScreen({
@@ -42,14 +44,19 @@ class PreviewScreen extends StatelessWidget {
       RecordSection(
         load: () => StudioRepository(subject.desk).preview(version),
         missing: studioSay(Strings.of(context), 'build.notThere'),
-        builder: (context, told) => _Preview(told),
+        builder: (context, told) => _Preview(
+          told,
+          tap: (link) => anywhere(context, link, auth: auth, filters: filters),
+        ),
       ),
     ],
   );
 }
 
 class _Preview extends StatelessWidget {
-  const _Preview(this.told);
+  const _Preview(this.told, {required this.tap});
+
+  final VoidCallback? Function(String? link) tap;
 
   final Json told;
 
@@ -114,6 +121,8 @@ class _Preview extends StatelessWidget {
                     standingOf(one),
                     why: {'text': one['said'], 'text_ar': one['said_ar']},
                   ),
+                  if (rowsOf(one['ways']).isNotEmpty)
+                    WaysOut(one['ways'], tap: tap, onlyTheWay: true),
                   if (listOf(one['beyond']).isNotEmpty)
                     ProseText(
                       word('beyond', {'rights': listed(context, one['beyond'])}),

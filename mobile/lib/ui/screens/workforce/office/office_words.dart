@@ -5,6 +5,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, together;
+import '../../../widgets/primitives.dart' show isolated;
 import '../parts/who.dart';
 
 String officeSay(Strings strings, String key, [Map<String, Object?>? args]) =>
@@ -57,3 +58,30 @@ String plainWords(Object? text) => '${text ?? ''}'
     .replaceAll(RegExp('[\u064b-\u0652\u2066-\u2069]'), '')
     .replaceAll(RegExp('[أإآ]'), 'ا')
     .toLowerCase();
+
+/// How many take part in a meeting who have no desk in the house. They are in no picture of it.
+int othersOf(Json gathering) => (mapOrNull(gathering['others'])?['count'] as num?)?.toInt() ?? 0;
+
+/// How many of those who meet in a room now have no desk in the house.
+int othersMeeting(List<Json> gatherings, String room) =>
+    gatherings.where((one) => one['room'] == room).fold(0, (all, one) => all + othersOf(one));
+
+/// How many of those who meet in a room now have no desk in the house, in words, or null where nobody.
+String? othersIn(Strings strings, List<Json> gatherings, String room) {
+  final others = othersMeeting(gatherings, room);
+  return others == 0 ? null : strings.plural('workforce.office.room.others', others, {'n': others});
+}
+
+/// Who they are, with their names where the reader may know them.
+String othersSaid(Strings strings, Json gathering) {
+  final names = listOf(mapOrNull(gathering['others'])?['names']).map((one) => isolated('$one'));
+  final who = strings.plural('workforce.office.room.others', othersOf(gathering), {
+    'n': othersOf(gathering),
+  });
+  return names.isEmpty
+      ? who
+      : officeSay(strings, 'room.names', {
+          'who': who,
+          'names': names.join(strings.isArabic ? '، ' : ', '),
+        });
+}

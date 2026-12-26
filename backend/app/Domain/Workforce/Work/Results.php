@@ -104,8 +104,8 @@ final readonly class Results implements Deliverables
     }
 
     /**
-     * Have it checked, and looked at where that is asked for. What comes back says where the work goes by it; whoever
-     * called moves it there: {@see RunCarrier} its run, and {@see handOver()} for everybody else.
+     * Have it checked, and looked at where that is asked for. What comes back says where the work goes by it, and
+     * {@see RunCarrier} moves it there.
      *
      * @param  (Closure(Closure(): RunEnd): RunEnd)|null  $write  writes only while whoever asks still holds the work: checks may take longer than that
      */
@@ -202,35 +202,6 @@ final readonly class Results implements Deliverables
         WorkforceDeliverable::query()->whateverItNeeds()->whereKey($these)->update(['state' => WorkforceDeliverable::KEPT_BACK, 'why' => $why, 'updated_at' => now()]);
         // Nobody reads it any more to say whether it may count.
         app(ReviewDesk::class)->withdraw($these);
-    }
-
-    /**
-     * Check a result that no run made, and move its work by that.
-     *
-     * @return list<string> what stood in the way of moving it
-     */
-    public function handOver(WorkforceOrder $order, int $deliverable, ActingFor $by): array
-    {
-        $made = WorkforceDeliverable::query()->where('order_id', $order->id)->findOrFail($deliverable);
-        $end = $this->check($made, $by);
-        // The running of the work says it, and not whoever carries it: it follows from the checks by a rule.
-        $actor = in_array($end->to, [Stage::Completed, Stage::InReview, Stage::Blocked], true) ? $by->actor() : Actor::platform();
-
-        if ($end->to === null) {
-            return [];
-        }
-
-        return DB::transaction(function () use ($order, $end, $actor, $made, $by): array {
-            $problems = app(OrderBoard::class)->move($order, $end->to, $actor, $end->why, $end->facts);
-
-            if ($problems === [] && $end->to === Stage::Completed && $order->refresh()->stage === Stage::InReview) {
-                $end = $this->waitsForAPerson($order, (int) $made->id, $by);
-
-                return $end->to === Stage::Blocked ? app(OrderBoard::class)->move($order, Stage::Blocked, $actor, $end->why) : [];
-            }
-
-            return $problems;
-        });
     }
 
     /**

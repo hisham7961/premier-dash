@@ -32,7 +32,7 @@ export default {
     employee: {
         gone: 'This employee is not here', goneBody: 'It does not work in this office, or its number is another one.',
         give: 'Give work', more: 'Other changes', rename: 'Change name or title', look: 'Its look',
-        act: { place: 'Move', promotion: 'Promote', suspended: 'Pause', retired: 'Retire', active: 'Bring back', limited: 'Bring back with limits', draft: 'Bring back as a draft', transfer: 'To another company', testing: 'Hand in for its tests', in_review: 'Hand in for approval' },
+        act: { place: 'Move', promotion: 'Promote', suspended: 'Pause', retired: 'Retire', active: 'Bring back', limited: 'Bring back with limits', draft: 'Bring back as a draft', transfer: 'End its work here and move it to another company', testing: 'Hand in for its tests', in_review: 'Hand in for approval' },
         renameTitle: 'Change the name or title', renameBody: 'It is called so everywhere in this office.', nameField: 'Name', title: 'Title', reason: 'Reason', save: 'Save', saved: 'Saved',
         about: 'About', department: 'Department', manager: 'Manager', reviewer: 'Reviewer', responsible: 'Answers for it', role: 'Role', days: 'Works', from: 'from {day}', until: 'until {day}', nextTurn: 'Works by itself next', leads: 'Leads', manages: 'Manages', reviews: 'Reviews',
         shared: 'Works in several offices. Its place, work and memory are each office’s own.', assistantOf: 'Assistant of', heldBack: 'Not at work today',

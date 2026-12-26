@@ -217,6 +217,22 @@ final class WhatIsToldOfAnOfficeTest extends TestCase
     }
 
     #[Test]
+    public function who_joined_without_a_desk_here_is_counted_and_named_to_whoever_may_open_the_meeting(): void
+    {
+        $this->furnish();
+        $meeting = $this->meet(['people' => [(int) $this->colleague()->id]]);
+        $this->inOffice($this->oursOffice, $this->insider, fn (WorkforceOffice $office, User $by): array => app(MeetingDesk::class)->join($meeting, $by, false));
+
+        $gathering = $this->look()['gatherings'][0];
+        self::assertSame([[], ['count' => 1, 'names' => [$this->insider->name]]], [$gathering['figures'], $gathering['others']]);
+        self::assertNotNull($gathering['room']);
+
+        $reader = $this->colleague();
+        $closed = $this->look($reader)['gatherings'][0];
+        self::assertSame([null, ['count' => 1, 'names' => []]], [$closed['subject'], $closed['others']]);
+    }
+
+    #[Test]
     public function an_employee_sits_at_the_table_only_while_its_part_is_worked_on(): void
     {
         $meeting = $this->meet(['employees' => [(int) $this->layla->id => 'Which products?']]);

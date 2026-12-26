@@ -145,6 +145,9 @@ return [
         'recurring_amount_not_recorded' => 'المبلغ المتكرر غير مسجل.',
     ],
 
+    // With the names of `missing` behind it.
+    'missing_is' => 'ينقص هذه المهارة: :what.',
+
     'missing' => [
         'books' => 'دفاتر الشركة، في أودو أو محفوظة هنا',
         'books_in_odoo' => 'دفاتر في أودو',

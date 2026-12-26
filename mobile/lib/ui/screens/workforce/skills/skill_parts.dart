@@ -15,6 +15,7 @@ import '../parts/states.dart';
 import '../studio/step_asks.dart' show listed, ownWords, saysOf;
 import '../studio/studio_parts.dart' show MarkedLine, factOr;
 import 'skill_words.dart';
+import '../parts/ways_out.dart';
 
 /// A sentence of `workforce.skills`.
 String skillSay(Strings strings, String key, [Map<String, Object?>? args]) =>
@@ -22,12 +23,15 @@ String skillSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 
 /// How a skill stands here for this reader, what is missing, and what does part of it meanwhile.
 class SkillStands extends StatelessWidget {
-  const SkillStands(this.skill, {super.key, required this.tap});
+  const SkillStands(this.skill, {super.key, required this.tap, required this.open});
 
   final Json skill;
 
   /// The way to another skill by its key.
   final VoidCallback? Function(String key) tap;
+
+  /// The way to where something that is missing is given.
+  final VoidCallback? Function(String? link) open;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +50,7 @@ class SkillStands extends StatelessWidget {
         if (state == 'ready')
           ProseText(word('ready'))
         else ...[
-          if (saysOf(strings, skill['said']) case final why?) ProseText(why),
+          if (saysOf(strings, skill['said']) case final why? when missing.isEmpty) ProseText(why),
           if (missing.isNotEmpty) Text(word('missing'), style: heading),
           for (final one in missing)
             MarkedLine(
@@ -54,6 +58,7 @@ class SkillStands extends StatelessWidget {
               saysOf(strings, one['said']) ?? '',
               color: PremierColors.of(context).warning,
             ),
+          if (missing.isNotEmpty) WaysOut(missing, tap: open, onlyTheWay: true),
           if (listOf(skill['lacks']).isNotEmpty)
             ProseText(word('lacks', {'rights': listed(context, skill['lacks'])})),
           Text(word('instead'), style: heading),

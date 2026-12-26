@@ -4,6 +4,7 @@
  * went wrong, why. Each was written down when it happened. Nobody guesses how long one takes.
  */
 import StateMark from '../shared/StateMark.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatList, formatTime } from '../../../lib/format.js';
@@ -34,6 +35,8 @@ const about = (step) => [
     <li v-for="step in steps" :key="step.position" :class="{ 'steps--coming': step.state === 'waiting' }">
       <p class="steps__title">{{ isolateFigures(inLocale(step, 'title', locale) ?? word(`kinds.${step.kind}`)) }}</p>
       <StateMark of="step" :state="step.state" :why="step.why" />
+      <!-- What the work came to a halt at is told above. This one was left out, and the work went on. -->
+      <WaysOut v-if="step.state === 'skipped'" :ways="step.ways" />
       <p v-if="gave(step)" class="steps__about">{{ isolateFigures(gave(step)) }}</p>
       <p v-if="step.is_closed_to_you" class="steps__about">{{ word('closed') }}</p>
       <p v-if="about(step).length > 0" class="steps__about"><span v-for="one in about(step)" :key="one">{{ isolateFigures(one) }}</span></p>

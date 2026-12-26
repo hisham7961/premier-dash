@@ -224,6 +224,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'kept': (Signal.positive, _check),
     'skipped': (Signal.none, _close),
     'asks': (Signal.warning, _ask),
+    'needs_approval': (Signal.warning, _pending),
     'refused': (Signal.warning, _blocked),
     'failed': (Signal.danger, _alert),
     'stopped': (Signal.warning, _pause),

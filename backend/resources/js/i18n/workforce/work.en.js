@@ -40,6 +40,7 @@ export default {
         around: 'Work it belongs with', aim: 'What was asked', said: 'Asked, answered and handed on', trail: 'What happened', before: { one: 'One earlier attempt', other: '{n} earlier attempts' },
         stoodHere: { one: '{n} earlier aim', other: '{n} earlier aims' }, elsewhere: 'Open it in its own center', again: 'Looked again {when}',
     },
+    hold: { by: '{name} stopped it on {when}', since: 'Held since {when}', reaches: 'What is held: {what}', why: 'Why:', there: 'See the hold and lift it' },
     waits: {
         answer: 'It waits for an answer', approval: 'It waits for a yes', review: 'Its result waits for somebody to look at it', decision: 'Somebody has to say how it goes on', work: 'It waits for other work', turn: 'It waits its turn: somebody works on something else first',
         moment: 'It is tried again {when}', hold: 'It is held for now', office: 'The office rests, and it goes on when the office does', open: { approval: 'Open the approval', review: 'Open the review' },

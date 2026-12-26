@@ -13,6 +13,7 @@ import OpenableName from '../../../components/OpenableName.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SaysPart from '../../../components/workforce/studio/SaysPart.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import WaysOut from '../../../components/workforce/shared/WaysOut.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
@@ -72,7 +73,7 @@ const facts = computed(() => {
         <WorkforceRegion :title="word('never')" :subtitle="word('neverNote')"><p class="never">{{ listed(told.never) }}</p></WorkforceRegion>
         <WorkforceRegion :title="word('skills')" :is-empty="() => told.skills.length === 0" :empty="word('noSkills')">
           <ul class="lines">
-            <li v-for="one in told.skills" :key="one.key"><strong><OpenableName :to="`/workforce/skills/${one.key}`">{{ own(one) }}</OpenableName></strong> <span>{{ own(one, 'purpose') }}</span> <StateMark of="skill" :state="standingOf(one)" :why="one.ready ? null : own(one, 'said')" /><span v-if="one.beyond?.length > 0" class="beyond">{{ word('beyond', { rights: listed(one.beyond) }) }}</span></li>
+            <li v-for="one in told.skills" :key="one.key"><strong><OpenableName :to="`/workforce/skills/${one.key}`">{{ own(one) }}</OpenableName></strong> <span>{{ own(one, 'purpose') }}</span> <StateMark of="skill" :state="standingOf(one)" :why="one.ready ? null : own(one, 'said')" /><WaysOut :ways="(one.ways ?? []).map((way) => ({ ...way, text: null, text_ar: null }))" /><span v-if="one.beyond?.length > 0" class="beyond">{{ word('beyond', { rights: listed(one.beyond) }) }}</span></li>
           </ul>
         </WorkforceRegion>
         <WorkforceRegion :title="word('sees')"><FactList :facts="facts" /></WorkforceRegion>

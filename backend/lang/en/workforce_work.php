@@ -66,6 +66,23 @@ return [
         'for_another_reason' => 'For a reason that has no words here.',
         'figures_differ' => 'The figures differ from the engine behind them.',
     ],
+    // What stands in the way by its name, and what the page is called where it is given.
+    'ways' => [
+        'you_lack' => 'You do not hold the permission “:right”.',
+        'person_lacks' => ':who does not hold the permission “:right”.',
+        'terms_lack' => 'The terms of :who do not name the permission “:right”.',
+        'open' => [
+            'there' => 'Open where it is set',
+            'users' => 'Give it on the page of users',
+            'terms' => 'Open the page of the employee',
+            'budgets' => 'Set a budget',
+            'models' => 'Open the AI providers',
+            'strategy' => 'Open the settings of the strategic center',
+            'books' => 'Open the Odoo connections',
+            'sources' => 'Open the sources of the research',
+            'holds' => 'Open pause and stop',
+        ],
+    ],
     'fields' => [
         'method' => 'Kind of work',
         'from_day' => 'From which day',
@@ -170,6 +187,7 @@ return [
         'done' => 'Done',
         'kept' => 'Done before, still right',
         'skipped' => 'Left out',
+        'needs_approval' => 'Waits for an approval',
         'asks' => 'Waits for an answer',
         'refused' => 'Not allowed',
         'failed' => 'Did not succeed',

@@ -56,7 +56,7 @@ let opened = JSON.stringify(begun.values);
 const fields = computed(() => fieldsOf(props.step.key, { word, locale: locale.value, choices: props.choices, office: props.office, held: { ...props.terms, ...props.step.terms } }));
 const measures = computed(() => props.choices.measures.map((one) => ({ value: one.key, label: inLocale(one, 'name', locale.value) })));
 const isChanged = () => JSON.stringify(values.value) !== opened;
-const canReset = computed(() => props.mayReset && Object.keys(props.step.began_with ?? {}).length > 0 && props.step.state !== 'as_it_began');
+const canReset = computed(() => props.mayReset && Object.keys(props.step.began_with ?? {}).length > 0 && !['as_it_began', 'as_usual'].includes(props.step.state));
 
 /** The boxes hold again what the role or the template says today. Nothing is sent until somebody saves. */
 const reset = () => { values.value = boxes({ ...props.step, terms: props.step.began_with }).values; };

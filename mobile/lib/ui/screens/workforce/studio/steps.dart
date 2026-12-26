@@ -58,6 +58,7 @@ class StepsCard extends StatelessWidget {
               title: '${at + 1}. ${ownWords(strings, step) ?? ''}',
               lines: [
                 if (missing.isEmpty && step['state'] == 'as_it_began') word('asItBegan'),
+                if (missing.isEmpty && step['state'] == 'as_usual') word('asUsual'),
                 // What is told in full stands in the step itself. Here it says enough to know it by.
                 ...onOpen == null ? told : told.take(3),
                 if (told.isEmpty && missing.isEmpty) word('nothingSaid'),
@@ -320,7 +321,9 @@ class _StepState extends State<_Step> {
                     errors: _errors,
                     onChanged: _say,
                   ),
-                  if (began.isNotEmpty && (step['state'] != 'as_it_began' || _typed != null))
+                  if (began.isNotEmpty &&
+                      (!const ['as_it_began', 'as_usual'].contains(step['state']) ||
+                          _typed != null))
                     LinkLine(word('reset'), _reset),
                 ],
               ),

@@ -338,6 +338,32 @@ void main() {
       },
     );
 
+    testWidgets('rests once everybody is where they belong, whichever way it is looked at', (
+      tester,
+    ) async {
+      final screen = await _open(tester, _office);
+      await _untilDrawn(tester);
+      Future<int> frames() async {
+        var drawn = 0;
+        for (var n = 0; n < 120; n++) {
+          if (tester.binding.hasScheduledFrame) drawn++;
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        return drawn;
+      }
+
+      await screen.settle();
+      final counts = <int>[await frames()];
+      await tester.tap(find.byTooltip('Plan'));
+      await screen.settle();
+      counts.add(await frames());
+      expect(
+        counts,
+        everyElement(lessThan(8)),
+        reason: 'an answer may be drawn once, and nothing between them',
+      );
+    });
+
     testWidgets('asks and draws nothing while the app is away, and looks at once when it is back', (
       tester,
     ) async {

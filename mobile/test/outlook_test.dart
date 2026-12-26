@@ -95,9 +95,8 @@ Map<String, dynamic> get _tooShort => {
     ],
     'projection': {
       'available': false,
-      'reason': 'Not enough measured history to project. Four whole periods are the minimum; this question has 2.',
-      'reason_ar':
-          'لا يوجد تاريخ مقاس كافٍ للإسقاط. المطلوب 4 فترات كاملة على الأقل، وهذا السؤال لديه 2.',
+      'reason': 'There is not enough recorded history for a forecast yet. It takes at least 4 full months, and 2 months are recorded.',
+      'reason_ar': 'لا يكفي المسجَّل حتى الآن لإعطاء توقّع. يلزم ما لا يقل عن 4 أشهر مكتملة، والمسجَّل شهران.',
       'observations_needed': 4,
       'observations_available': 2,
       'points': <dynamic>[],
@@ -224,7 +223,7 @@ void main() {
       expect(forecast.projection.points, isEmpty);
       expect(forecast.projection.needed, 4);
       expect(forecast.projection.has, 2);
-      expect(forecast.projection.reasonText(true), contains('لا يوجد تاريخ مقاس'));
+      expect(forecast.projection.reasonText(true), contains('لا يكفي المسجَّل'));
     });
   });
 

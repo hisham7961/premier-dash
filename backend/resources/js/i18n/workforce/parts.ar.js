@@ -26,7 +26,7 @@ export default {
             queued: 'ينتظر دوره', running: 'قيد التنفيذ', stopping: 'يتوقف الآن', left: 'انقطع خبره وسيُستأنف', completed: 'انتهى بنتيجة', in_review: 'انتهى ونتيجته بانتظار المراجعة', needs_answer: 'انتهى بسؤال',
             needs_approval: 'انتهى ويحتاج إلى اعتماد', retry: 'ستُعاد المحاولة', blocked: 'متعثر', failed: 'لم ينجح', cancelled: 'أُلغي', stopped: 'أُوقف', unknown: 'غير معروف',
         },
-        step: { waiting: 'لاحقاً', running: 'قيد التنفيذ', done: 'تمت', kept: 'أُنجزت سابقاً وما زالت صحيحة', skipped: 'تُركت', asks: 'تطلب معلومة', refused: 'رُفضت', failed: 'لم تنجح', stopped: 'أُوقفت', unclear: 'تحتاج إلى من يراجعها', unknown: 'غير معروف' },
+        step: { waiting: 'لاحقاً', running: 'قيد التنفيذ', done: 'تمت', kept: 'أُنجزت سابقاً وما زالت صحيحة', skipped: 'تُركت', asks: 'تطلب معلومة', needs_approval: 'تنتظر موافقة', refused: 'رُفضت', failed: 'لم تنجح', stopped: 'أُوقفت', unclear: 'تحتاج إلى من يراجعها', unknown: 'غير معروف' },
         deployment: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', active: 'نشط', limited: 'نشط بحدود', suspended: 'موقوف مؤقتاً', retired: 'متقاعد', unknown: 'غير معروف' },
         version: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', refused: 'مرفوض', replaced: 'حل محله إصدار أحدث', unknown: 'غير معروف' },
         office: { on: 'يعمل', off: 'متوقف', paused: 'موقوف مؤقتاً', stopped: 'أُوقف', none: 'لم يُفتح', unknown: 'غير معروف' },
@@ -95,20 +95,21 @@ export default {
     worksOn: { title: 'موظفو الذكاء الاصطناعي المعنيون', inHand: 'لدى موظفي الذكاء الاصطناعي', openWork: 'فتح العمل', openResult: 'فتح النتيجة' },
     move: {
         title: {
-            place: 'مكان آخر لـ{name}', promotion: 'ترقية {name}', transfer: 'نقل {name} إلى شركة أخرى', suspended: 'إيقاف {name} مؤقتاً', retired: 'إنهاء خدمة {name}',
+            place: 'مكان آخر لـ{name}', promotion: 'ترقية {name}', transfer: 'إنهاء عمل {name} هنا ونقله إلى شركة أخرى', suspended: 'إيقاف {name} مؤقتاً', retired: 'إنهاء خدمة {name}',
             back: 'إعادة {name} إلى العمل', draft: 'إعادة {name} كمسودة', other: 'تغيير وضع {name}',
         },
         body: {
             place: 'القسم والمدير والمراجع والمسؤول عنه. وما لا تغيّره يبقى كما هو.',
             promotion: 'المسمى وقيادة القسم يسريان فوراً. أما المستوى فيُكتب في مسودة شروط جديدة ويسري بعد اختبارها والموافقة عليها.',
-            transfer: 'تنتهي خدمته هنا ويبدأ هناك كمسودة بشروط خاصة به. وما تعلّمه هنا يبقى هنا.',
+            transfer: 'ينتهي عمله في هذا المكتب ويبدأ هناك كمسودة بشروط خاصة به. وما تعلّمه هنا يبقى هنا.',
             suspended: 'لا يستلم عملاً حتى يعيده أحد. ويبقى عمله معه.',
             retired: 'لا يعمل هنا بعد ذلك. ويبقى سجله وعمله ونتائجه.',
             back: 'يتابع بالشروط التي كانت له.',
             draft: 'يُختبر ويُوافق عليه من جديد قبل أن يعمل.',
             other: 'يتغيّر وضعه كما هو مبين أدناه.',
         },
-        act: { place: 'نقل', promotion: 'ترقية', transfer: 'نقل', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', back: 'إعادة', draft: 'إعادة', other: 'تغيير' },
+        or: { transfer: 'إن أردته أن يعمل في الشركتين معاً فلا تنقله: الموظف المشترك يعمل في كلتيهما، وتبقى ذاكرته وصلاحياته في كل منهما على حدة.', transferWay: 'تعيين موظف مشترك مثله' },
+        act: { place: 'نقل', promotion: 'ترقية', transfer: 'إنهاء عمله هنا ونقله', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', back: 'إعادة', draft: 'إعادة', other: 'تغيير' },
         field: {
             department_id: 'القسم', manager: 'المدير', reviewer: 'المراجع', responsible: 'المسؤول عنه', reason: 'السبب', title: 'المسمى', level: 'المستوى',
             leads: 'يقود قسم {name}', office_id: 'الشركة', successor: 'من يستلم عمله', heir: 'من يحل محله', done: 'ما أُنجز حتى الآن',

@@ -10,6 +10,7 @@ import ActDialog from '../../legal/ActDialog.vue';
 import AdviceReasons from '../quality/AdviceReasons.vue';
 import FormFields from '../../legal/FormFields.vue';
 import MoveChanges from './MoveChanges.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import ResourceState from '../../ResourceState.vue';
 import { ENDS, PLACE, PROMOTION, TRANSFER, isAsked, isEmployee, questionOf, requestOf, whoOf } from '../../../lib/workforce/staff.js';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
@@ -128,6 +129,7 @@ const kind = computed(() => back.value ?? (['suspended', 'retired', 'draft', PLA
   >
     <ResourceState :resource="read" :rows="3">
       <div class="moving">
+        <p v-if="to === TRANSFER" class="moving__or">{{ word('or.transfer') }} <OpenableLink v-if="one?.kind === 'dedicated'" :to="`/workforce/studio/new?from=copy:${deployment}&kind=shared`">{{ word('or.transferWay') }}</OpenableLink></p>
         <AdviceReasons v-if="because.length > 0" :reasons="because" />
         <FormFields v-model="values" :fields="fields" :errors="errors" />
         <section v-if="isAsked(to, asked)" class="moving__told" :aria-label="word('changes')" aria-live="polite">
@@ -141,6 +143,8 @@ const kind = computed(() => back.value ?? (['suspended', 'retired', 'draft', PLA
 
 <style scoped>
 .moving { display: grid; gap: 18px; }
+.moving__or { margin: 0; max-width: 70ch; line-height: 1.7; color: var(--text); }
+.moving__or a { color: var(--brand-ink); font-weight: 600; }
 .moving__told { display: grid; gap: 8px; }
 .moving__told h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
 </style>

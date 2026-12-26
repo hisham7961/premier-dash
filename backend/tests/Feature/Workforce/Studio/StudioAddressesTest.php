@@ -153,6 +153,13 @@ final class StudioAddressesTest extends TestCase
         $told = $this->asks($this->writes, 'GET', 'versions/'.$this->last($one)->id.'/builder')->assertOk()->json('data');
         $this->assertSame(['as_it_began', 'Margin analyst', 1], [array_column($told['steps'], 'state', 'key')['level'], $told['begun_from']['of']['name'], $told['begun_from']['of']['version']]);
 
+        // Whoever was written from nothing had no role to begin from, so nothing is said to stand as that had it.
+        $own = $this->asks($this->writes, 'POST', 'employees', ['name_en' => 'Huda', 'title_en' => 'Helper'])->assertCreated()->json('data');
+        $own = $this->pastTheDoors(static fn (): D => D::query()->findOrFail($own['id']));
+        $states = array_column($this->asks($this->writes, 'GET', 'versions/'.$this->last($own)->id.'/builder')->assertOk()->json('data.steps'), 'state');
+        $this->assertContains('as_usual', $states);
+        $this->assertNotContains('as_it_began', $states);
+
         $this->asks($this->writes, 'POST', "studio/templates/{$made['id']}/close", ['lock_version' => $made['lock_version'] + 1])->assertOk()->assertJsonPath('data.may', ['reopen']);
         $this->asks($this->writes, 'POST', 'employees', ['template_id' => $made['id'], 'name_en' => 'Omar'])->assertUnprocessable()->assertJsonPath('problems', ['template_is_closed']);
         $this->assertSame([0, 1], [count($this->asks($this->writes, 'GET', 'studio/templates')->json('data')), count($this->asks($this->writes, 'GET', 'studio/templates?closed=1')->json('data'))]);

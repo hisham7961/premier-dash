@@ -9,7 +9,7 @@ import LeadLines from '../../office/LeadLines.vue';
 import MarkSign from '../../office/MarkSign.vue';
 import ProgressBar from '../../ProgressBar.vue';
 import RoomPlate from './RoomPlate.vue';
-import { asDrawn, floorOf, hourIn, signOf } from '../../../lib/workforce/office.js';
+import { asDrawn, floorOf, hourIn, othersIn, signOf } from '../../../lib/workforce/office.js';
 import { besideTheHouse, signs, withoutCovering } from '../../../lib/workforce/plates.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
@@ -175,7 +175,7 @@ defineExpose({
       </template>
       <template v-else>
         <RoomPlate
-          v-for="room in shownRooms" :key="room.id" :ref="keep(`room:${room.id}`)" class="model__plate" :name="inLocale(room, 'label', locale)" :count="picture.counts.rooms[room.id]" :chosen="picked === room.id"
+          v-for="room in shownRooms" :key="room.id" :ref="keep(`room:${room.id}`)" class="model__plate" :name="inLocale(room, 'label', locale)" :count="picture.counts.rooms[room.id]" :others="othersIn(picture.gatherings, room.id)" :chosen="picked === room.id"
           :quiet="narrowed !== null && !narrowed.includes(room.id)" @click="emit('pick', { kind: 'room', id: room.id })"
         />
         <span v-for="one in named" :key="one.id" :ref="keep(`who:${one.id}`)" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="model__plate who" :class="{ 'who--chosen': one.id === picked }">

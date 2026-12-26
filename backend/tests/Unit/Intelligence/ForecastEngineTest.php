@@ -310,6 +310,22 @@ final class ForecastEngineTest extends TestCase
     // --------------------------------------------------- not enough history
 
     #[Test]
+    public function too_little_history_is_told_in_plain_words_that_count_what_is_there(): void
+    {
+        $said = fn (array $values, string $grain): array => [($none = $this->engine->project($this->monthly($values), $grain, 3))->reason, $none->reasonAr];
+
+        self::assertSame([
+            'There is not enough recorded history for a forecast yet. It takes at least 4 full months, and 2 months are recorded.',
+            'لا يكفي المسجَّل حتى الآن لإعطاء توقّع. يلزم ما لا يقل عن 4 أشهر مكتملة، والمسجَّل شهران.',
+        ], $said([100, 200], Grain::MONTH));
+        self::assertSame([
+            'There is not enough recorded history for a forecast yet. It takes at least 4 full weeks, and 1 week is recorded.',
+            'لا يكفي المسجَّل حتى الآن لإعطاء توقّع. يلزم ما لا يقل عن 4 أسابيع مكتملة، والمسجَّل أسبوع واحد.',
+        ], $said([100], Grain::WEEK));
+        self::assertStringEndsWith('والمسجَّل لا شيء بعد.', $said([], Grain::DAY)[1]);
+    }
+
+    #[Test]
     public function too_little_history_is_a_stated_shortfall_not_a_zero(): void
     {
         $result = $this->engine->project($this->monthly([100, 200, 300]), Grain::MONTH, 3);

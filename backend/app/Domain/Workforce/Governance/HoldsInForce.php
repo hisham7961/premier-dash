@@ -29,7 +29,13 @@ final readonly class HoldsInForce implements Holds
     /** The same of a piece of work of an employee, whoever asks. What somebody does with their own hands is under no hold. */
     public function onTheWork(WorkforceOrder $order): ?Hold
     {
-        return $order->deployment_id === null ? null : $this->nearestToTheWhole(self::above((int) $order->office_id, $order, (int) $order->deployment_id)->standing())?->told();
+        return $this->overTheWork($order)?->told();
+    }
+
+    /** The same as it is kept, for a page that says who asked for it and where it is lifted. */
+    public function overTheWork(WorkforceOrder $order): ?WorkforceHold
+    {
+        return $order->deployment_id === null ? null : $this->nearestToTheWhole(self::above((int) $order->office_id, $order, (int) $order->deployment_id)->standing());
     }
 
     /** The money of the office was stopped: what is free goes on. */

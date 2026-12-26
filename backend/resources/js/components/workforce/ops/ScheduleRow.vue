@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import LastTime from './LastTime.vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import UiButton from '../../UiButton.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
@@ -34,6 +35,7 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
       <p class="schedule__name"><OpenableName :to="`/workforce/schedules/${schedule.id}`"><bdi>{{ saidIn(schedule.names, locale) }}</bdi></OpenableName></p>
       <p class="schedule__says">{{ isolateFigures(rhythmOf(schedule, t, locale)) }}</p>
       <p v-if="stands !== 'on' || schedule.waits" class="schedule__line"><StateMark of="schedule" :state="stands" :why="whyOf(schedule, locale)" /></p>
+      <WaysOut :ways="schedule.ways" />
     </div>
     <dl class="schedule__times">
       <div>
@@ -42,7 +44,7 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
       </div>
       <div>
         <dt>{{ word('last') }}</dt>
-        <dd v-if="schedule.last"><span class="schedule__at">{{ isolateFigures(formatDate(schedule.last.slot, locale)) }}</span> <LastTime :last="schedule.last" /></dd>
+        <dd v-if="schedule.last"><span class="schedule__at">{{ isolateFigures(formatDate(schedule.last.slot, locale)) }}</span> <LastTime :last="schedule.last" /><WaysOut :ways="schedule.last.ways" /></dd>
         <dd v-else>{{ word('never') }}</dd>
         <dd v-if="schedule.missed_in_a_row > 1" class="schedule__missed">{{ isolateFigures(tn('workforce.ops.schedules.missedInARow', schedule.missed_in_a_row)) }}</dd>
       </div>

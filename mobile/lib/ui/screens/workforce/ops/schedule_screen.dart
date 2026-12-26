@@ -28,6 +28,7 @@ import 'ops_parts.dart';
 import 'ops_words.dart';
 import 'schedule_acts.dart';
 import 'set_schedule.dart';
+import '../parts/ways_out.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen(this.id, {super.key, required this.auth, required this.filters});
@@ -219,6 +220,7 @@ class _Schedule extends StatelessWidget {
                   children: [
                     ProseText(dayOf(context, last['slot']), style: theme.titleSmall),
                     CameTo(last, tap: tap),
+                    if (rowsOf(last['ways']).isNotEmpty) WaysOut(last['ways'], tap: tap),
                     if ((one['missed_in_a_row'] as num? ?? 0) > 1)
                       WarnLine(
                         strings.plural(

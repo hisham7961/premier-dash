@@ -40,7 +40,9 @@ final readonly class Builder
     {
         $row = $version->deployment()->with(['employee', 'version', 'department'])->firstOrFail();
         $terms = Terms::whole($version->terms);
-        $began = Terms::whole($this->beganWith($row));
+        $its = $this->beganWith($row);
+        $began = Terms::whole($its);
+        $isFromNothing = $its === [];
         $here = RolesHere::in($office, $reader)->of($row->employee->template_key, array_column($terms['skills'], 'key'));
         $missing = $this->ofEachStep($version->state === V::DRAFT ? $this->desk->missing($version) : []);
         $thoughts = $this->thoughts($version, $row, $terms, $here);
@@ -49,7 +51,7 @@ final readonly class Builder
         $place = array_replace($row->only(StaffPlaces::KEYS), ['from_on' => $row->from_on?->toDateString(), 'until_on' => $row->until_on?->toDateString()]);
 
         return [
-            'steps' => array_map(static function (string $step) use ($row, $terms, $began, $missing, $thoughts, $place, $reads): array {
+            'steps' => array_map(static function (string $step) use ($isFromNothing, $row, $terms, $began, $missing, $thoughts, $place, $reads): array {
                 $said = array_intersect_key($terms, array_flip(Steps::terms($step)));
                 $before = array_intersect_key($began, array_flip(Steps::terms($step)));
 
@@ -63,7 +65,8 @@ final readonly class Builder
                 return [
                     'key' => $step, 'state' => match (true) {
                         $lacks !== [] => 'missing',
-                        $said !== [] && $isOnlyUsual => 'as_it_began',
+                        // One written from nothing began with no role and no other employee: what stands there is what everybody new has.
+                        $said !== [] && $isOnlyUsual => $isFromNothing ? 'as_usual' : 'as_it_began',
                         default => 'said',
                     },
                     'terms' => (object) $said, 'began_with' => (object) $before,

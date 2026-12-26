@@ -8,6 +8,7 @@ import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { hereOf } from '../../../lib/workforce/gov.js';
@@ -36,6 +37,7 @@ const states = computed(() => ['all', 'waiting', 'given', 'joined', 'nothing'].m
         <p class="heard__what">{{ saidIn(one.trigger.names, locale) ?? word('unknown') }} <StatusChip v-if="one.is_critical" tone="danger" :label="word('critical')" /></p>
         <p class="heard__about">{{ isolateFigures(formatDateTime(one.happened_at, locale, meta?.zone)) }}<span v-if="one.of > 0">{{ isolateFigures(tn('workforce.ops.heard.of', one.of)) }}</span></p>
         <StateMark of="heard" :state="one.state" :why="saidIn(one.why, locale)" />
+        <WaysOut :ways="one.ways" />
         <ul v-if="one.projects?.length > 0" class="heard__orders">
           <li v-for="project in one.projects" :key="project.id"><OpenableName :to="hereOf(project.to)"><bdi>{{ project.title }}</bdi></OpenableName> <StateMark of="project" :state="project.state" /></li>
         </ul>

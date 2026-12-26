@@ -34,10 +34,8 @@ const Map<String, String> shellEn = {
   'workforce.shell.bar.filters.days': 'Days',
   'workforce.shell.bar.filters.from': 'First day',
   'workforce.shell.bar.filters.to': 'Last day',
-  'workforce.shell.bar.choicesFailed':
-      'The departments and roles of this office could not be read.',
-  'workforce.shell.bar.daysWrong':
-      'Choose a first and a last day, the first one not after the last.',
+  'workforce.shell.bar.choicesFailed': 'The departments and roles of this office could not be read.',
+  'workforce.shell.bar.daysWrong': 'Choose a first and a last day, the first one not after the last.',
   'workforce.shell.bar.chosen': 'Chosen earlier',
   'workforce.shell.bar.views.label': 'How the page is read',
   'workforce.shell.bar.views.office': 'Office view',
@@ -51,8 +49,7 @@ const Map<String, String> shellEn = {
   'workforce.shell.saved.drop': 'Delete {name}',
   'workforce.shell.saved.dropped': 'The view was deleted.',
   'workforce.shell.saved.kept': 'The view was saved.',
-  'workforce.shell.saved.note':
-      'A view keeps the page, the office and what it is narrowed to. Only you see it.',
+  'workforce.shell.saved.note': 'A view keeps the page, the office and what it is narrowed to. Only you see it.',
   'workforce.shell.saved.gone': 'Its page is not open to you now',
   'workforce.shell.held.paused': 'This office is paused. No work begins until it goes on again, and everything already done can be read.',
   'workforce.shell.held.stopped': 'This office was stopped. Work under way was ended, nothing begins, and everything already done can be read.',
@@ -64,17 +61,14 @@ const Map<String, String> shellEn = {
   'workforce.shell.closed.offHereBody': 'Nobody works in this office until it is turned on. What was recorded before is kept. You can choose another office above.',
   'workforce.shell.closed.offHereAsk': 'Nobody works in this office until somebody who administers the center turns it on. You can choose another office above.',
   'workforce.shell.closed.unopenedTitle': '{office} has no office yet',
-  'workforce.shell.closed.unopenedBody':
-      'Open one in the settings, or choose another office above.',
-  'workforce.shell.closed.unopenedAsk':
-      'Somebody who administers the center can open one. You can choose another office above.',
+  'workforce.shell.closed.unopenedBody': 'Open one in the settings, or choose another office above.',
+  'workforce.shell.closed.unopenedAsk': 'Somebody who administers the center can open one. You can choose another office above.',
   'workforce.shell.closed.partTitle': '{office} is not open to you here',
   'workforce.shell.closed.partBody': 'What an employee concludes rests on all the books of every company of an office, and you hold only some of them. The rest of the application is open to you as before.',
   'workforce.shell.closed.refusedTitle': '{office} is not open to you',
   'workforce.shell.closed.refusedBody': 'An office asks for a permission of its own, and one of a group for two more. Somebody who gives permissions can add them.',
   'workforce.shell.closed.strangerTitle': 'This office is not open to you',
-  'workforce.shell.closed.strangerBody':
-      'The link leads to an office you cannot open. A link never gives access by itself.',
+  'workforce.shell.closed.strangerBody': 'The link leads to an office you cannot open. A link never gives access by itself.',
   'workforce.shell.closed.toOwn': 'Go to your own offices',
   'workforce.shell.closed.noneTitle': 'No office is open to you',
   'workforce.shell.closed.noneBody': 'An office opens to whoever holds all the books of its companies. Somebody who gives permissions can add the companies you miss.',
@@ -82,34 +76,27 @@ const Map<String, String> shellEn = {
   'workforce.shell.closed.firstTitle': 'No page of the center is open to you',
   'workforce.shell.closed.firstBody': 'The pages here ask for their own permissions. Somebody who gives permissions can open them for you.',
   'workforce.shell.settings.title': 'Settings',
-  'workforce.shell.settings.subtitle':
-      'Where the center works. Turning something off deletes nothing.',
+  'workforce.shell.settings.subtitle': 'Where the center works. Turning something off deletes nothing.',
   'workforce.shell.settings.center': 'The whole center',
-  'workforce.shell.settings.centerNote':
-      'While it is off no page of an office opens and no employee works.',
+  'workforce.shell.settings.centerNote': 'While it is off no page of an office opens and no employee works.',
   'workforce.shell.settings.on': 'On',
   'workforce.shell.settings.off': 'Off',
   'workforce.shell.settings.turnOn': 'Turn on',
   'workforce.shell.settings.turnOff': 'Turn off',
   'workforce.shell.settings.turnOnTitle': 'Turn the center on?',
   'workforce.shell.settings.turnOffTitle': 'Turn the center off?',
-  'workforce.shell.settings.turnOnBody':
-      'Its pages open to whoever holds the permissions. Each office is then turned on by itself.',
-  'workforce.shell.settings.turnOffBody':
-      'Its pages close for everybody and the work of every employee stops. Every record is kept.',
+  'workforce.shell.settings.turnOnBody': 'Its pages open to whoever holds the permissions. Each office is then turned on by itself.',
+  'workforce.shell.settings.turnOffBody': 'Its pages close for everybody and the work of every employee stops. Every record is kept.',
   'workforce.shell.settings.turnOnFor': 'Turn on {office}?',
   'workforce.shell.settings.turnOffFor': 'Turn off {office}?',
-  'workforce.shell.settings.turnOnForBody':
-      'Its pages open, and its approved employees may begin the work they are given.',
-  'workforce.shell.settings.turnOffForBody':
-      'Its pages close and the work of its employees stops. Every record is kept.',
+  'workforce.shell.settings.turnOnForBody': 'Its pages open, and its approved employees may begin the work they are given.',
+  'workforce.shell.settings.turnOffForBody': 'Its pages close and the work of its employees stops. Every record is kept.',
   'workforce.shell.settings.reason': 'Reason',
   'workforce.shell.settings.reasonHint': 'Kept with the change, for whoever looks it up later.',
   'workforce.shell.settings.turnedOn': 'Turned on.',
   'workforce.shell.settings.turnedOff': 'Turned off.',
   'workforce.shell.settings.offices': 'Offices',
-  'workforce.shell.settings.officesNote':
-      'You see the companies whose books you hold completely, and the groups made of them.',
+  'workforce.shell.settings.officesNote': 'You see the companies whose books you hold completely, and the groups made of them.',
   'workforce.shell.settings.waits': 'An office can be turned on once the center is.',
   'workforce.shell.settings.office': 'Office',
   'workforce.shell.settings.kind': 'Kind',
@@ -121,8 +108,7 @@ const Map<String, String> shellEn = {
   'workforce.shell.settings.none': 'There is no company whose books you hold completely.',
   'workforce.shell.settings.open': 'Open an office',
   'workforce.shell.settings.openFor': 'Open an office for {company}?',
-  'workforce.shell.settings.openForBody':
-      'It is made turned off. Its records are kept apart from those of every other office.',
+  'workforce.shell.settings.openForBody': 'It is made turned off. Its records are kept apart from those of every other office.',
   'workforce.shell.settings.opened': 'The office was opened. Turn it on when you are ready.',
   'workforce.shell.settings.openGroup': 'Open an office of a group',
   'workforce.shell.settings.openGroupBody': 'A group has an office of its own, with its own employees, work and records. Its companies cannot be changed later.',
@@ -186,33 +172,24 @@ const Map<String, String> shellAr = {
   'workforce.shell.saved.kept': 'حُفظ العرض.',
   'workforce.shell.saved.note': 'يحفظ العرض الصفحة والمكتب وما ضُيّق عليه. ولا يراه غيرك.',
   'workforce.shell.saved.gone': 'صفحته غير مفتوحة لك الآن',
-  'workforce.shell.held.paused':
-      'هذا المكتب موقوف مؤقتاً. لا يبدأ فيه عمل حتى يُستأنف، وكل ما أُنجز متاح للقراءة.',
-  'workforce.shell.held.stopped':
-      'أُوقف هذا المكتب. أُنهي ما كان جارياً من الأعمال ولا يبدأ جديد، وكل ما أُنجز متاح للقراءة.',
+  'workforce.shell.held.paused': 'هذا المكتب موقوف مؤقتاً. لا يبدأ فيه عمل حتى يُستأنف، وكل ما أُنجز متاح للقراءة.',
+  'workforce.shell.held.stopped': 'أُوقف هذا المكتب. أُنهي ما كان جارياً من الأعمال ولا يبدأ جديد، وكل ما أُنجز متاح للقراءة.',
   'workforce.shell.held.way': 'فتح التحكم في الطوارئ',
   'workforce.shell.closed.offTitle': 'المركز متوقف',
-  'workforce.shell.closed.offBody':
-      'لا يعمل موظف ولا تُفتح صفحة حتى يُشغَّل المركز. وبقية التطبيق كما كانت.',
-  'workforce.shell.closed.offAsk':
-      'لا يعمل موظف ولا تُفتح صفحة حتى يشغّله من يدير المركز. وبقية التطبيق كما كانت.',
+  'workforce.shell.closed.offBody': 'لا يعمل موظف ولا تُفتح صفحة حتى يُشغَّل المركز. وبقية التطبيق كما كانت.',
+  'workforce.shell.closed.offAsk': 'لا يعمل موظف ولا تُفتح صفحة حتى يشغّله من يدير المركز. وبقية التطبيق كما كانت.',
   'workforce.shell.closed.offHereTitle': 'المكتب متوقف: {office}',
   'workforce.shell.closed.offHereBody': 'لا يعمل أحد في هذا المكتب حتى يُشغَّل. وما سُجّل من قبل محفوظ. ولك أن تختار مكتباً آخر من الأعلى.',
-  'workforce.shell.closed.offHereAsk':
-      'لا يعمل أحد في هذا المكتب حتى يشغّله من يدير المركز. ولك أن تختار مكتباً آخر من الأعلى.',
-  'workforce.shell.closed.unopenedTitle': 'لا مكتب بعد لشركة {office}',
-  'workforce.shell.closed.unopenedBody':
-      'افتح مكتباً لها من الإعدادات، أو اختر مكتباً آخر من الأعلى.',
-  'workforce.shell.closed.unopenedAsk':
-      'يستطيع من يدير المركز فتح مكتب لها. ولك أن تختار مكتباً آخر من الأعلى.',
+  'workforce.shell.closed.offHereAsk': 'لا يعمل أحد في هذا المكتب حتى يشغّله من يدير المركز. ولك أن تختار مكتباً آخر من الأعلى.',
+  'workforce.shell.closed.unopenedTitle': 'لم يُفتح مكتب {office} بعد',
+  'workforce.shell.closed.unopenedBody': 'افتح مكتباً لها من الإعدادات، أو اختر مكتباً آخر من الأعلى.',
+  'workforce.shell.closed.unopenedAsk': 'يستطيع من يدير المركز فتح مكتب لها. ولك أن تختار مكتباً آخر من الأعلى.',
   'workforce.shell.closed.partTitle': 'غير مفتوح لك هنا: {office}',
   'workforce.shell.closed.partBody': 'ما يستنتجه الموظف يقوم على كل دفاتر شركات المكتب، وبين يديك بعضها فقط. وبقية التطبيق مفتوحة لك كما كانت.',
   'workforce.shell.closed.refusedTitle': 'غير مفتوح لك: {office}',
-  'workforce.shell.closed.refusedBody':
-      'لكل مكتب صلاحيته، ولمكتب المجموعة صلاحيتان أخريان. ويستطيع من يمنح الصلاحيات إضافتها لك.',
+  'workforce.shell.closed.refusedBody': 'لكل مكتب صلاحيته، ولمكتب المجموعة صلاحيتان أخريان. ويستطيع من يمنح الصلاحيات إضافتها لك.',
   'workforce.shell.closed.strangerTitle': 'هذا المكتب غير مفتوح لك',
-  'workforce.shell.closed.strangerBody':
-      'يقود الرابط إلى مكتب لا يمكنك فتحه. والرابط وحده لا يمنح صلاحية.',
+  'workforce.shell.closed.strangerBody': 'يقود الرابط إلى مكتب لا يمكنك فتحه. والرابط وحده لا يمنح صلاحية.',
   'workforce.shell.closed.toOwn': 'الانتقال إلى مكاتبك',
   'workforce.shell.closed.noneTitle': 'لا يوجد مكتب مفتوح لك',
   'workforce.shell.closed.noneBody': 'يُفتح المكتب لمن بين يديه كل دفاتر شركاته. ويستطيع من يمنح الصلاحيات إضافة ما ينقصك من الشركات.',
@@ -229,22 +206,18 @@ const Map<String, String> shellAr = {
   'workforce.shell.settings.turnOff': 'إيقاف',
   'workforce.shell.settings.turnOnTitle': 'هل تريد تشغيل المركز؟',
   'workforce.shell.settings.turnOffTitle': 'هل تريد إيقاف المركز؟',
-  'workforce.shell.settings.turnOnBody':
-      'تُفتح صفحاته لمن لديه الصلاحيات. ثم يُشغَّل كل مكتب وحده.',
-  'workforce.shell.settings.turnOffBody':
-      'تُغلق صفحاته على الجميع ويتوقف عمل كل الموظفين. وتبقى كل السجلات.',
+  'workforce.shell.settings.turnOnBody': 'تُفتح صفحاته لمن لديه الصلاحيات. ثم يُشغَّل كل مكتب وحده.',
+  'workforce.shell.settings.turnOffBody': 'تُغلق صفحاته على الجميع ويتوقف عمل كل الموظفين. وتبقى كل السجلات.',
   'workforce.shell.settings.turnOnFor': 'هل تريد تشغيل مكتب {office}؟',
   'workforce.shell.settings.turnOffFor': 'هل تريد إيقاف مكتب {office}؟',
-  'workforce.shell.settings.turnOnForBody':
-      'تُفتح صفحاته، ويستطيع موظفوه المعتمدون بدء ما يُكلَّفون به.',
+  'workforce.shell.settings.turnOnForBody': 'تُفتح صفحاته، ويستطيع موظفوه المعتمدون بدء ما يُكلَّفون به.',
   'workforce.shell.settings.turnOffForBody': 'تُغلق صفحاته ويتوقف عمل موظفيه. وتبقى كل السجلات.',
   'workforce.shell.settings.reason': 'السبب',
   'workforce.shell.settings.reasonHint': 'يُحفظ مع التغيير لمن يراجعه لاحقاً.',
   'workforce.shell.settings.turnedOn': 'تم التشغيل.',
   'workforce.shell.settings.turnedOff': 'تم الإيقاف.',
   'workforce.shell.settings.offices': 'المكاتب',
-  'workforce.shell.settings.officesNote':
-      'ترى الشركات التي بين يديك كل دفاترها، والمجموعات المكوّنة منها.',
+  'workforce.shell.settings.officesNote': 'ترى الشركات التي بين يديك كل دفاترها، والمجموعات المكوّنة منها.',
   'workforce.shell.settings.waits': 'يمكن تشغيل المكاتب بعد تشغيل المركز.',
   'workforce.shell.settings.office': 'المكتب',
   'workforce.shell.settings.kind': 'النوع',
@@ -255,13 +228,11 @@ const Map<String, String> shellAr = {
   'workforce.shell.settings.act': 'تغيير',
   'workforce.shell.settings.none': 'لا توجد شركة بين يديك كل دفاترها.',
   'workforce.shell.settings.open': 'فتح مكتب',
-  'workforce.shell.settings.openFor': 'هل تريد فتح مكتب لشركة {company}؟',
-  'workforce.shell.settings.openForBody':
-      'يُنشأ متوقفاً. وتبقى سجلاته منفصلة عن سجلات كل مكتب آخر.',
+  'workforce.shell.settings.openFor': 'هل تريد فتح مكتب {company}؟',
+  'workforce.shell.settings.openForBody': 'يُنشأ متوقفاً. وتبقى سجلاته منفصلة عن سجلات كل مكتب آخر.',
   'workforce.shell.settings.opened': 'فُتح المكتب. شغّله متى كنت جاهزاً.',
   'workforce.shell.settings.openGroup': 'فتح مكتب لمجموعة',
-  'workforce.shell.settings.openGroupBody':
-      'للمجموعة مكتب خاص بها، بموظفيه وأعماله وسجلاته. ولا يمكن تغيير شركاتها لاحقاً.',
+  'workforce.shell.settings.openGroupBody': 'للمجموعة مكتب خاص بها، بموظفيه وأعماله وسجلاته. ولا يمكن تغيير شركاتها لاحقاً.',
   'workforce.shell.settings.groupName': 'اسم المجموعة',
   'workforce.shell.settings.groupCompanies': 'شركات المجموعة',
   'workforce.shell.settings.groupHint': 'اختر شركتين أو أكثر، بين يديك كل دفاترها.',

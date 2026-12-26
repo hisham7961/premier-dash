@@ -8,10 +8,13 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\WorkIsAbout;
+use App\Domain\Support\ReadOnce;
+use App\Domain\Workforce\Governance\WaysOut;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\WhyItStands;
 use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\TriggerCatalogue;
+use App\Domain\Workforce\Rhythm\Triggers;
 use App\Domain\Workforce\Who;
 use App\Domain\Workforce\Work\Methods;
 use App\Http\Support\Words;
@@ -31,6 +34,8 @@ use Illuminate\Support\Collection;
 final readonly class OpsAnswer
 {
     public const WORDS = 'workforce_ops';
+
+    public function __construct(private WaysOut $ways, private Triggers $triggers) {}
 
     /**
      * Of one office, each with its employee, its last work and whatever holds it, asked for all at once.
@@ -61,10 +66,10 @@ final readonly class OpsAnswer
             'skill' => $one->skill_key, 'method' => $one->method_key === null ? null : ['key' => $one->method_key, 'names' => Methods::all()[$one->method_key]?->names ?? null], 'question' => $one->input['question'] ?? null, 'priority' => $one->priority,
             // Named by the terms of the employee: its hour may be moved here, what it does is changed with the terms.
             'of_the_terms' => $one->version_id !== null, 'proposed_by_the_employee' => $one->proposed_by !== null,
-            'state' => $one->state, 'state_why' => self::why($one->state_why), 'paused' => $hold === null ? null : ['since' => $hold->created_at?->toIso8601String(), 'there' => $hold->created_at === null ? null : OfficeHours::there($hold->created_at, $one->zone), 'why' => $hold->why],
+            'state' => $one->state, 'state_why' => self::why($one->state_why), 'ways' => $this->waysOf($one, $one->state_why ?? $one->waits_why, $office, $reader), 'paused' => $hold === null ? null : ['since' => $hold->created_at?->toIso8601String(), 'there' => $hold->created_at === null ? null : OfficeHours::there($hold->created_at, $one->zone), 'why' => $hold->why],
             'next_at' => $next?->toIso8601String(), 'next_there' => $next === null ? null : OfficeHours::there($next, $one->zone), 'waits' => self::why($one->waits_why),
             'last' => $one->last_slot === null ? null : [
-                'slot' => $one->last_slot, 'came_to' => $one->last_came_to, 'why' => self::why($one->last_why), 'at' => $one->last_at?->toIso8601String(),
+                'slot' => $one->last_slot, 'came_to' => $one->last_came_to, 'why' => self::why($one->last_why), 'ways' => $this->waysOf($one, $one->last_why, $office, $reader), 'at' => $one->last_at?->toIso8601String(),
                 'order' => $order === null || $one->does === WorkforceSchedule::PROJECT ? null : self::orderOf($order, $about),
                 'project' => $one->lastProject === null || ! $cameToWork ? null : self::projectOf($one->lastProject),
             ],
@@ -80,7 +85,7 @@ final readonly class OpsAnswer
      * @param  string  $zone  the clock of the office, by which it is told
      * @return list<array<string, mixed>>
      */
-    public function heard(array $some, User $reader, string $zone): array
+    public function heard(array $some, WorkforceOffice $office, User $reader, string $zone): array
     {
         $about = WorkIsAbout::to($reader);
         $numbers = array_values(array_unique(array_merge(...[[], ...array_map(static fn (WorkforceHeard $one): array => $one->orders ?? [], $some)])));
@@ -93,12 +98,36 @@ final readonly class OpsAnswer
         $alerts = array_values(array_unique(array_map(static fn (WorkforceHeard $one): int => (int) $one->subject_id, array_filter($some, static fn (WorkforceHeard $one): bool => $one->subject_type === 'strategy_incident'))));
         $open = self::alertsOpenTo($reader, $alerts)->modelKeys();
 
-        return array_map(static fn (WorkforceHeard $one): array => [
+        return array_map(fn (WorkforceHeard $one): array => [
             'id' => (int) $one->id, 'trigger' => ['key' => $one->trigger, 'names' => TriggerCatalogue::isKnown($one->trigger) ? TriggerCatalogue::names($one->trigger) : null], 'is_critical' => $one->trigger !== TriggerCatalogue::ALERT_RAISED || in_array($one->subject_id, $open, true) ? $one->is_critical : null,
-            'happened_at' => $one->happened_at->toIso8601String(), 'happened_there' => OfficeHours::there($one->happened_at, $zone), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'of' => count($one->serves ?? []),
+            'happened_at' => $one->happened_at->toIso8601String(), 'happened_there' => OfficeHours::there($one->happened_at, $zone), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'ways' => $this->waysOfWhatWasHeard($one, $office, $reader), 'of' => count($one->serves ?? []),
             'orders' => $orders->whereIn('id', $one->orders ?? [])->map(static fn (WorkforceOrder $order): array => self::orderOf($order, $about))->values()->all(),
             'projects' => $projects->whereIn('id', $one->projects ?? [])->map(self::projectOf(...))->values()->all(),
         ], $some);
+    }
+
+    /** What is missing by its name and where it is given, for a time that waits, was refused or ended the schedule. @return list<array<string, string|null>> */
+    private function waysOf(WorkforceSchedule $one, ?string $why, WorkforceOffice $office, User $reader): array
+    {
+        $method = $one->method_key === null ? null : (Methods::all()[$one->method_key] ?? null);
+
+        return $why === null ? [] : $this->ways->of($why, $office, $reader, $one->deployment, $one->person(), $method?->needs() ?? array_filter([$one->skill_key]));
+    }
+
+    /** The same of what was heard, over everybody who hears of it here. @return list<array<string, string|null>> */
+    private function waysOfWhatWasHeard(WorkforceHeard $one, WorkforceOffice $office, User $reader): array
+    {
+        if ($one->why === null) {
+            return [];
+        }
+
+        $found = ReadOnce::of('ways out of '.$one->trigger.' '.$one->is_critical.' '.$one->why.' in '.$office->id.' for '.$reader->id, function () use ($one, $office, $reader): array {
+            $all = array_map(fn (array $who): array => $this->ways->of($one->why, $office, $reader, $who[0], $who[0]->responsible_user_id, $who[1]), $this->triggers->whoWouldDoIt($office, $one->trigger, (bool) $one->is_critical));
+
+            return array_merge(...[[], ...$all]);
+        });
+
+        return array_values(array_column($found, null, 'text'));
     }
 
     /**
