@@ -62,9 +62,10 @@ final class Persons
     public static function withoutThem(string $text, bool $isSentence = false): string
     {
         $text = (string) preg_replace('/[^\s@<>"\',;:()\[\]]+@[^\s@<>"\',;:()\[\]]+/u', '[…]', $text);
-        $text = (string) preg_replace('/(?:\+|\b00)[\s().-]*\p{Nd}(?:[\s().-]*\p{Nd}){7,14}/u', '[…]', $text);
+        $text = (string) preg_replace('/\+[\s().-]*\p{Nd}(?:[\s().-]*\p{Nd}){7,14}/u', '[…]', $text);
 
-        return $isSentence ? (string) preg_replace('/(?<![\p{Nd}\p{L}])\p{Nd}(?:[\s().-]*\p{Nd}){6,14}(?![\p{Nd}\p{L}])/u', '[…]', $text) : $text;
+        // The number of an invoice or a bar code can begin with noughts and be as long as a telephone number.
+        return $isSentence ? (string) preg_replace('/(?<![\p{Nd}\p{L}])\p{Nd}(?:[\s().-]*\p{Nd}){6,16}(?![\p{Nd}\p{L}])/u', '[…]', $text) : $text;
     }
 
     /** @return array{0: string, 1: string} */

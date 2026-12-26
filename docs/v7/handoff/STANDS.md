@@ -17,7 +17,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A person: `Fabric\Intake\Persons::digest($company, 'customer', $value)` finds out by itself what it was given. The first letter of a digest says how much it proves: only `e`, `t` and `a` join two sources.
 - `TellsWhatHappened` hears each change once in its transaction, `NotesAConflict` two states of one moment: bind yours, `NobodyHears` gives way. `$change->mode` tells news from history that was brought in.
 - Rests something of yours on facts: a class with the tag `fabric.holds`. Holds a table of yours a digest of a person: one with `fabric.forgets`. Another rule for keeping: `fabric.keeps`.
-- For how long is chosen by `Fabric\Keep\Retention::choose()`, shown by `limits()`; `Fabric\Keep\Forget::person()`. Neither has a page yet.
+- `GET companies/{entity}/keeping`, `PUT …/keeping/{dataset}`, `POST …/forget` with `enterprise.administer` answer for how long is kept and forget a person (`Fabric\Keep\Retention`, `Forget`). No page asks them yet.
 - In a test: `Tests\Support\FabricWorld` (`takeIn`, `order`, `gone`, `fact`, `states`). Surprise: facts cannot be made with a factory or saved, on purpose.
 
 ## The center, its doors and the invented world (`base`)

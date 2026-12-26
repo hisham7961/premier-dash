@@ -84,6 +84,14 @@ final class ARowIsReadStrictlyTest extends TestCase
     }
 
     #[Test]
+    public function a_number_of_the_thing_is_never_taken_for_a_telephone(): void
+    {
+        $this->takeIn($this->shop, 'orders', $this->order(values: ['number' => '0000012345678'], children: ['order_lines' => [['key' => 'a', 'sku' => '009651234567', 'barcode' => '00012345678905', 'quantity' => 1]]]));
+        $line = DB::table('fabric_order_lines')->where('legal_entity_id', $this->ours->id)->sole();
+        self::assertSame(['0000012345678', '009651234567', '00012345678905'], [$this->fact($this->shop, 'orders', '1001')->number, $line->sku, $line->barcode]);
+    }
+
+    #[Test]
     public function an_amount_is_in_the_currency_of_its_row_or_of_its_source_or_it_is_none(): void
     {
         $silent = $this->sourceOf($this->ours, 'silent', ['currency' => null]);
