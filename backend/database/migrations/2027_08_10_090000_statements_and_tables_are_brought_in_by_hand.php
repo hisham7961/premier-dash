@@ -104,7 +104,7 @@ return new class extends Migration
         DB::statement("ALTER TABLE connect_imports
             ADD CONSTRAINT connect_imports_format_known CHECK (format IN ('csv', 'xlsx', 'ofx', 'mt940', 'camt', 'json')),
             ADD CONSTRAINT connect_imports_state_known CHECK (state IN ('looking', 'looked', 'taking', 'taken', 'stopped', 'undoing', 'undone', 'let_go')),
-            ADD CONSTRAINT connect_imports_told_named CHECK (jsonb_typeof(told) = 'object' AND jsonb_typeof(found) = 'object'),
+            ADD CONSTRAINT connect_imports_told_named CHECK ((told = '[]' OR jsonb_typeof(told) = 'object') AND (found = '[]' OR jsonb_typeof(found) = 'object')),
             ADD CONSTRAINT connect_imports_file_until CHECK ((file_path IS NULL) = (kept_until IS NULL)),
             ADD CONSTRAINT connect_imports_no_file_after CHECK (state NOT IN ('taken', 'undoing', 'undone', 'let_go') OR file_path IS NULL),
             ADD CONSTRAINT connect_imports_taken_by_whom CHECK ((taken_at IS NULL) = (taken_by IS NULL)),

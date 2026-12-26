@@ -156,7 +156,7 @@ return [
         'comma' => '1.250,50',
     ],
     'rests' => [
-        'a_period_was_closed' => 'A period was closed over it.',
+        'closed_period' => 'A period was closed over it.',
     ],
     'whole' => [
         'number' => 'Number of the whole',

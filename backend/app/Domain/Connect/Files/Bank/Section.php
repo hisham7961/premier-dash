@@ -63,6 +63,8 @@ final class Section
 
             if ($said['kind'] === 'booked' && $said['when'] !== 'interim') {
                 $said['when'] === 'opening' ? $this->opening ??= $is : $this->closing = $is;
+                // A statement reaches to the day of its closing balance, also where nothing moved on it.
+                $this->to = $said['when'] === 'opening' || ($this->to !== null && $this->to > $is['on']) ? $this->to : $is['on'];
             }
 
             return;
