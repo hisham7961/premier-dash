@@ -1,1 +1,191 @@
-{}
+{
+ "S2.2.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Http/Middleware/EnterEnterpriseScope.php backend/app/Domain/Enterprise/Center/EnterpriseScope.php backend/app/Domain/Enterprise/Center/OpenCompanies.php backend/app/Models/ConnectSource.php",
+  "tests": [
+   "every_address_about_a_company_has_the_same_answer_for",
+   "several_companies_ask_for_the_right_to_see_them_together_and_what_is_closed_is_left_out_by_name",
+   "what_a_reader_chose_elsewhere_does_not_widen_or_narrow_what_an_address_names",
+   "an_account_of_one_company_can_hold_a_source_of_another_and_each_sees_its_own",
+   "the_database_takes_no_source_that_says_something_else_about_whose_it_is"
+  ],
+  "remaining": "One company is never read under another and several only together by name with the right to see them combined; a source is one company's by a person's hand. What is mapped between records (products, orders) comes with the pieces that map.",
+  "commit": "54402757"
+ },
+ "S2.2.9": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Http/Support/EnterpriseDoor.php backend/app/Http/Middleware/EnterEnterpriseCompany.php backend/app/Http/Middleware/EnterEnterpriseScope.php backend/routes/enterprise.php",
+  "tests": [
+   "every_address_about_a_company_has_the_same_answer_for",
+   "nobody_turns_it_without_the_right_without_the_password_or_for_a_company_that_is_not_theirs_whole",
+   "an_area_without_its_right_is_closed_and_says_which_and_one_without_a_view_is_empty",
+   "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
+  ],
+  "commit": "54402757"
+ },
+ "S3.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Navigation/Pages/EnterprisePages.php backend/resources/js/components/SideNav.vue backend/resources/js/lib/enterprise/pages/base.js mobile/lib/ui/screens/enterprise/enterprise_modules.dart",
+  "tests": [
+   "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first"
+  ],
+  "commit": "54402757"
+ },
+ "S3.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Center/Areas.php backend/resources/js/pages/enterprise/AreaPage.vue backend/resources/js/pages/enterprise/SettingsPage.vue backend/resources/js/lib/enterprise/sitemap.js mobile/lib/ui/screens/enterprise/settings_screen.dart",
+  "tests": [
+   "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first",
+   "each_company_says_whether_it_is_open_why_not_and_how_many_sources_it_was_given"
+  ],
+  "commit": "54402757"
+ },
+ "S3.4.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/database/migrations/2027_08_02_090000_what_a_source_said_is_kept_with_every_state_it_had.php backend/app/Models/FabricRecord.php backend/app/Domain/Fabric/Intake/Intake.php",
+  "tests": [
+   "the_same_page_twice_is_one_fact_one_state_and_one_event",
+   "in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once",
+   "the_database_takes_no_fact_and_no_part_of_another_company"
+  ],
+  "commit": "54402757"
+ },
+ "D02.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Datasets/Datasets.php backend/app/Domain/Fabric/Datasets/Dataset.php backend/app/Models/FabricOrder.php docs/v7/data/facts.md",
+  "tests": [
+   "every_field_is_a_column_of_its_kind_and_every_column_a_field",
+   "a_row_with_everything_a_dataset_can_hold_goes_in_and_comes_back",
+   "every_dataset_field_word_and_reason_is_said_in_both_languages"
+  ],
+  "commit": "54402757"
+ },
+ "D02.03": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Intake/Intake.php backend/app/Domain/Fabric/Contracts/FactChange.php",
+  "tests": [
+   "the_same_page_twice_is_one_fact_one_state_and_one_event",
+   "two_workers_with_the_same_orders_and_one_newer_state_leave_one_fact_and_one_state_of_each",
+   "one_number_in_two_shops_and_two_companies_is_three_things"
+  ],
+  "remaining": "One record and one fact are held. One event is told for each change; that it stands once is for hub, that an order of a store and its invoice in Odoo are one sale for links and ties.",
+  "commit": "54402757"
+ },
+ "D02.09": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/History/Changes.php backend/app/Domain/Fabric/Intake/Intake.php",
+  "tests": [
+   "how_a_budget_went_is_told_in_the_order_it_happened_whatever_came_first",
+   "an_older_state_that_comes_late_is_kept_and_changes_nothing_that_stands"
+  ],
+  "remaining": "Every state, its reader and version, and what a field was on a day stand. Versions of a mapping and a replay through them are for runs, figures told as restated for metrics and trust.",
+  "commit": "54402757"
+ },
+ "D02.12": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Keep/Retention.php backend/app/Domain/Fabric/Keep/Forget.php backend/app/Domain/Fabric/Datasets/Read.php backend/routes/enterprise/facts.php",
+  "tests": [
+   "a_hostile_page_leaves_no_trace_of_a_person",
+   "the_longest_rule_holds_and_what_something_rests_on_stays",
+   "somebody_who_asks_to_be_forgotten_is_nobody_everywhere_in_that_company_and_stays_so",
+   "whoever_runs_the_center_of_a_company_chooses_for_it_and_for_no_other"
+  ],
+  "remaining": "No page asks the addresses for keeping and forgetting yet. Files that leave are for ground, taking a right back at a source for life.",
+  "commit": "54402757"
+ },
+ "S15.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Access/Permissions.php backend/app/Domain/Access/CompanyAuthority.php backend/app/Domain/Enterprise/Center/EnterpriseSwitch.php backend/app/Models/Scopes/ApprovalScope.php backend/app/Models/Scopes/TaskScope.php",
+  "tests": [
+   "nobody_turns_it_without_the_right_without_the_password_or_for_a_company_that_is_not_theirs_whole",
+   "what_waits_for_a_yes_is_seen_where_the_center_is_open_and_nowhere_else",
+   "first_the_installation_is_turned_on_and_then_a_company_and_each_leaves_its_line_on_the_trail"
+  ],
+  "commit": "54402757"
+ },
+ "S15.1.3": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Center/OpenCompanies.php backend/app/Domain/Enterprise/Center/EnterpriseScope.php backend/resources/js/composables/centerView.js mobile/lib/ui/screens/enterprise/enterprise_page.dart",
+  "tests": [
+   "every_address_about_a_company_has_the_same_answer_for",
+   "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
+  ],
+  "remaining": "Asked again at every request and after a right was taken away; answers in the clients are named by company and view. The center keeps no answer, queues no work and writes no file or index of its own yet: the pieces that do (ground, wire, facts, files) take the scope and the version into their keys, and each has to show it.",
+  "commit": "54402757"
+ },
+ "S15.1.7": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Intake/Persons.php backend/app/Domain/Fabric/Intake/Reads.php backend/app/Domain/Fabric/Datasets/Dataset.php",
+  "tests": [
+   "a_hostile_page_leaves_no_trace_of_a_person",
+   "the_text_of_a_bank_is_sealed_left_out_and_opened_with_a_right_of_its_own",
+   "no_column_of_the_facts_is_made_for_a_person"
+  ],
+  "remaining": "What is taken in is classed, small and kept by rule. What a model is told of it is for crew. A name inside a sentence of a source cannot be recognised; a manifest has to leave such a field out.",
+  "commit": "54402757"
+ },
+ "S15.2.3": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Intake/Intake.php backend/app/Domain/Fabric/Intake/Tables.php",
+  "tests": [
+   "two_workers_with_the_same_orders_and_one_newer_state_leave_one_fact_and_one_state_of_each",
+   "a_page_goes_in_whole_or_not_at_all",
+   "the_same_page_twice_is_one_fact_one_state_and_one_event"
+  ],
+  "remaining": "Held for records, facts and what is told of a change. Figures, cases, events, recommendations and outcomes belong to metrics, ties, hub, guard and assure.",
+  "commit": "54402757"
+ },
+ "S15.2.6": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Keep/Retention.php backend/app/Console/Commands/ClearFabric.php backend/app/Http/Controllers/Api/V1/Enterprise/Facts/KeepingController.php",
+  "tests": [
+   "without_a_choice_nothing_goes_and_with_one_what_is_past_it_goes_whole_and_is_written_down",
+   "a_period_that_was_closed_keeps_what_was_told_of_its_days",
+   "how_long_is_chosen_with_the_right_for_ones_own_company_and_each_choice_is_kept"
+  ],
+  "remaining": "Keeping and removing by company and dataset, with a right and a trace, stands. No page asks for it yet; disconnecting is for life, holding an open case for ties, an improvement for assure.",
+  "commit": "54402757"
+ }
+}
