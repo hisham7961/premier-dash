@@ -8,6 +8,7 @@ use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Center\OpenCompanies;
+use App\Domain\Enterprise\Views\Files\ViewFile;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Reporting\Definition\ReportCatalogue;
@@ -56,6 +57,8 @@ final class ExportContents
         ResultFile::VIEW => [Permissions::WORKFORCE_VIEW],
         CostFile::VIEW => [Permissions::WORKFORCE_VIEW_COSTS],
         BriefFile::VIEW => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_EXPORT],
+        // What else its view and its parts took is on the row, under `relies_on`.
+        ViewFile::VIEW => [Permissions::ENTERPRISE_VIEW],
         PortfolioFile::VIEW => [Permissions::STRATEGY_VIEW_PORTFOLIO, Permissions::REPORTS_VIEW_COMBINED, Permissions::STRATEGY_VIEW_FINANCE, Permissions::STRATEGY_EXPORT],
     ];
 

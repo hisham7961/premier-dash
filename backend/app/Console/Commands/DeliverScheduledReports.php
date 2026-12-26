@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Enterprise\Views\Files\PlannedView;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Legal\Guardrails\GuardrailGate;
@@ -196,6 +198,10 @@ class DeliverScheduledReports extends Command
             return $this->record($schedule, 'skipped', self::MAY_NOT_EXPORT);
         }
 
+        if (PlannedView::isOne($schedule->definition)) {
+            return $this->deliverAView($schedule, $notices, $day);
+        }
+
         $definition = SavedReport::fromInput(is_array($schedule->definition) ? $schedule->definition : []);
         $report = ReportCatalogue::has($definition->report) ? ReportCatalogue::get($definition->report) : null;
 
@@ -283,6 +289,12 @@ class DeliverScheduledReports extends Command
             return $this->standAside($schedule, $outcome);
         }
 
+        return $this->made($schedule, $export, $notices, $report->label, $report->labelAr);
+    }
+
+    /** There is a file, or there is why there is none. */
+    private function made(ReportSchedule $schedule, ReportExport $export, NotificationDispatcher $notices, string $label, string $labelAr): bool
+    {
         $schedule->forceFill(['last_export_id' => $export->id])->saveQuietly();
 
         // Its owner can stop a file while it is being made, like any other of theirs.
@@ -291,10 +303,38 @@ class DeliverScheduledReports extends Command
         }
 
         $schedule->forceFill(['last_status' => 'delivered', 'last_reason' => null, 'last_reason_ar' => null])->saveQuietly();
-        $this->tell($notices, $schedule, $report->label, $report->labelAr, $export->id);
+        $this->tell($notices, $schedule, $label, $labelAr, $export->id);
         $this->components->info("#{$schedule->id} {$schedule->name}: {$export->status}");
 
         return true;
+    }
+
+    /** A page of the connectivity center: what it is about is named in the plan, and it is judged by the center itself. */
+    private function deliverAView(ReportSchedule $schedule, NotificationDispatcher $notices, CarbonImmutable $day): bool
+    {
+        $planned = app(PlannedView::class);
+        $plan = $schedule->definition;
+
+        if (($why = $planned->whyNot($schedule)) !== null) {
+            return $this->record($schedule, 'skipped', ['en' => $why->in('en'), 'ar' => $why->in('ar')]);
+        }
+
+        if ($schedule->format === 'pdf' && ReportWriter::browser() === null) {
+            return $this->record($schedule, 'skipped', MissingPdfBrowser::said());
+        }
+
+        [$outcome, $export] = app(GuardrailGate::class)->run(new GuardrailAttempt(
+            operation: GuardedOperation::EXPORT,
+            actor: $schedule->user,
+            companyIds: array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $plan['companies'])))),
+            legalEntityIds: $plan['companies'],
+            subjectKey: 'report:'.PlannedView::REPORT,
+            request: ['schedule' => (int) $schedule->id, 'plan' => $plan, 'format' => $schedule->format],
+            summary: ['report' => PlannedView::REPORT, 'view' => $plan['view'], 'format' => $schedule->format],
+            madeBy: GuardrailAttempt::SCHEDULE,
+        ), static fn (): ReportExport => $planned->make($schedule, $day), static fn (ReportExport $made): bool => $made->status !== ReportExport::FAILED);
+
+        return $export === null ? $this->standAside($schedule, $outcome) : $this->made($schedule, $export, $notices, $plan['title']['en'], $plan['title']['ar']);
     }
 
     /**
