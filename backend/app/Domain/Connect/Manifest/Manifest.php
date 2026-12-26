@@ -115,7 +115,13 @@ final readonly class Manifest
 
         foreach ($this->hosts as $written) {
             $own = self::ownHost($written);
-            $hosts[$written] = $own === null ? Blanks::host($written, $settings) : strtolower($settings[$own] ?? '');
+            $region = self::regionOf($written);
+            $hosts[$written] = match (true) {
+                $own !== null => strtolower($settings[$own] ?? ''),
+                // Only a name the manifest itself holds.
+                $region !== null => in_array($settings[$region] ?? null, (array) ($this->settings[$region]['one_of'] ?? []), true) ? $settings[$region] : throw new Refused(Refused::NOT_ASKED, 'setting_unfit'),
+                default => Blanks::host($written, $settings),
+            };
         }
 
         return $hosts;
@@ -125,6 +131,12 @@ final readonly class Manifest
     public static function ownHost(string $written): ?string
     {
         return preg_match('/^\{own:([a-z][a-z0-9_]*)\}$/D', $written, $met) === 1 ? $met[1] : null;
+    }
+
+    /** The setting that chooses one of the whole names the manifest holds, or null. */
+    public static function regionOf(string $written): ?string
+    {
+        return preg_match('/^\{([a-z][a-z0-9_]*)\}$/D', $written, $met) === 1 ? $met[1] : null;
     }
 
     /** @return list<string> the secrets a person gives */

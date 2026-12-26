@@ -23,6 +23,8 @@ final class OfMoneyTaken implements MetricsOfAnArea
     {
         $charges = ToldSources::CHARGES;
         $taken = "f.state in ('captured','partly_captured')";
+        // Most payment companies name the payout on the payment nowhere and list the payments with the payout instead.
+        $isPaidOut = "exists (select 1 from fabric_payout_items i join fabric_payouts p on p.id = i.parent_id where i.legal_entity_id = f.legal_entity_id and i.for_key = f.key and i.connect_source_id = f.connect_source_id and i.for_kind = 'charge' and i.kind = 'charge' and p.state not in ('failed','cancelled'))";
         $count = "count(*) filter (where {$taken})";
         // Taken whole is the whole amount, where only that is told. Taken in part without saying how much is not known.
         $amount = "coalesce(f.captured, case when f.state = 'captured' then f.amount end)";
@@ -61,7 +63,7 @@ final class OfMoneyTaken implements MetricsOfAnArea
             self::read('payments_not_settled', ['en' => 'Taken and in no payout yet', 'ar' => 'محصّل لم يدخل في أي تحويل بعد'], [
                 'en' => 'What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told.',
                 'ar' => 'ما سُحب في هذه الأيام ولم يُذكر في أي تحويل من شركة الدفع، بعد ما أُعيد وبعد الرسوم حيث ذُكرت.',
-            ], $charges, ValueType::MONEY, "sum({$amount} - coalesce(f.refunded, 0) - coalesce(f.fee, 0) - coalesce(f.fee_tax, 0)) filter (where {$taken} and f.payout_key is null)", $noFee + ['higherIsBetter' => false]),
+            ], $charges, ValueType::MONEY, "sum({$amount} - coalesce(f.refunded, 0) - coalesce(f.fee, 0) - coalesce(f.fee_tax, 0)) filter (where {$taken} and f.payout_key is null and not {$isPaidOut})", $noFee + ['higherIsBetter' => false]),
             self::read('payments_refunded', ['en' => 'Given back to customers', 'ar' => 'المعاد إلى العملاء'], [
                 'en' => 'What the payment companies paid back, on the day they did. The payment itself is mostly of an earlier day.',
                 'ar' => 'ما أعادته شركات الدفع إلى العملاء، بيوم الإعادة. أما الدفعة نفسها فغالباً من يوم سابق.',

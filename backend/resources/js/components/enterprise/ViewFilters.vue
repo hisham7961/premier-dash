@@ -81,7 +81,7 @@ const line = computed(() => [
   <UiButton v-if="folded" variant="secondary" class="filters__line" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
     <span class="filters__word">{{ t('enterprise.ground.filters') }}</span><span class="filters__is figures">{{ isolateFigures(line) }}</span>
   </UiButton>
-  <FilterBar v-show="!folded || isOpen" :id="`${id}-all`" :hidden="hidden">
+  <FilterBar v-show="!folded || isOpen" :id="`${id}-all`" class="filters__all" :hidden="hidden">
     <template v-if="view.is_of_days">
       <UiField :label="word('days')" :for-id="`${id}-days`"><UiSelect :id="`${id}-days`" :model-value="isCustom ? 'custom' : asked.range" :options="ranges" @update:model-value="chooseRange" /></UiField>
       <template v-if="isCustom">
@@ -91,7 +91,7 @@ const line = computed(() => [
       <UiField :label="word('against')" :for-id="`${id}-against`"><UiSelect :id="`${id}-against`" :model-value="asked.against ?? 'none'" :options="comparisons" @update:model-value="question.narrow({ against: $event === 'none' ? null : $event })" /></UiField>
     </template>
     <UiField v-for="one in first" :key="one.name" :label="one.label" :for-id="`${id}-${one.name}`"><UiSelect :id="`${id}-${one.name}`" :model-value="asked[one.name] ?? ''" :options="one.options" @update:model-value="question.narrow({ [one.name]: $event || null })" /></UiField>
-    <SearchField v-if="view.filters.includes('search')" :id="`${id}-search`" :label="word('search')" :model-value="asked.search ?? ''" @update:model-value="question.narrow({ search: $event || null })" />
+    <SearchField v-if="view.filters.includes('search')" :id="`${id}-search`" :label="word('search')" :placeholder="word('searchFor')" :model-value="asked.search ?? ''" @update:model-value="question.narrow({ search: $event || null })" />
     <UiButton v-if="question.isNarrowed.value" variant="ghost" class="filters__clear" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
     <template #more>
       <UiField v-for="one in others" :key="one.name" :label="one.label" :for-id="`${id}-${one.name}`"><UiSelect :id="`${id}-${one.name}`" :model-value="asked[one.name] ?? ''" :options="one.options" @update:model-value="question.narrow({ [one.name]: $event || null })" /></UiField>
@@ -102,6 +102,8 @@ const line = computed(() => [
 </template>
 
 <style scoped>
+/* Few choices stand as wide as many: a list of three words is not half a page. */
+@media (min-width: 481px) { .filters__all :deep(.filters__row) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); } }
 .filters__clear { align-self: end; }
 .filters__line { justify-content: space-between; width: 100%; height: auto; min-height: 44px; padding-block: 8px; line-height: 1.5; white-space: normal; text-align: start; }
 .filters__word { color: var(--text-muted); font-weight: 500; }

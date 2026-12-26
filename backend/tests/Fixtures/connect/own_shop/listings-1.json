@@ -1,0 +1,21 @@
+{
+ "listings": [
+  {
+   "id": "77-R",
+   "product": "77",
+   "variant": "77-R",
+   "sku": "ABC-RED",
+   "barcode": null,
+   "name": "Invented ABC",
+   "brand": "Invented",
+   "category": "Cups",
+   "state": "live",
+   "price": "6.250",
+   "was_price": "7.000",
+   "currency": "KWD",
+   "stock": 14
+  }
+ ],
+ "more": false,
+ "next": null
+}

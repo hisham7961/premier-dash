@@ -6,6 +6,7 @@ namespace App\Domain\Connect\Files;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Connect\Files\Shapes\Shape;
+use App\Models\ConnectImport;
 use App\Models\ConnectMapping;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -32,13 +33,27 @@ final readonly class ShapeDesk
     }
 
     /**
-     * The one a table with these columns was read by before.
+     * The one a table with these columns was read by before in this source. Another bank can call its columns the same
+     * and mean another currency, or write its days the other way round.
      *
      * @param  list<string>  $headings
      */
-    public function knownBy(int $company, array $headings, ?string $kind): ?ConnectMapping
+    public function knownBy(ConnectImport $import, array $headings, ?string $kind): ?ConnectMapping
     {
-        return $this->of($company)->where('headings_digest', Shape::digestOf($headings))->when($kind !== null, static fn (Collection $all): Collection => $all->where('kind', $kind))->sortByDesc('confirmed_at')->first();
+        $here = ConnectMapping::query()->whereIn('id', ConnectImport::query()->where('connect_source_id', $import->connect_source_id)->whereKeyNot($import->id)->whereNotNull('connect_mapping_id')->select('connect_mapping_id'))->pluck('shape')->all();
+
+        return $this->like((int) $import->legal_entity_id, $headings, $kind, $here);
+    }
+
+    /**
+     * One that a table with these columns was read by, wherever that was.
+     *
+     * @param  list<string>  $headings
+     * @param  ?list<string>  $among  only these shapes
+     */
+    public function like(int $company, array $headings, ?string $kind, ?array $among = null): ?ConnectMapping
+    {
+        return $this->of($company)->when($among !== null, static fn (Collection $all): Collection => $all->whereIn('shape', $among))->where('headings_digest', Shape::digestOf($headings))->when($kind !== null, static fn (Collection $all): Collection => $all->where('kind', $kind))->sortByDesc('confirmed_at')->first();
     }
 
     /** @throws ImportRefused */

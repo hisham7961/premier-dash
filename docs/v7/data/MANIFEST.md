@@ -26,9 +26,9 @@ return [
 ];
 ```
 
-`{setting}` and the words `{since} {until} {day} {source} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key. A place whose word is not known leaves its line of the query or body out.
+`{setting}` and the words `{since} {until} {day} {source} {currency} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key and `{currency}` its currency. A place whose word is not known leaves its line of the query or body out.
 
-**Hosts.** An exact name of the internet, or one label of it from a setting that lets no dot through, with two fixed labels to its right. A name inside a network, a number and a port are refused, and so is a name that leads to a private address at the moment of asking, without any exception. A shop or a system on the owner's own server is written `{own:setting}` with a setting of `'is' => 'host'`: that name is asked only once a second person approved it (`connect_hosts`). Every host of a manifest that did not come with the platform waits for the same approval.
+**Hosts.** An exact name of the internet, or one label of it from a setting that lets no dot through, with two fixed labels to its right, or, for a provider with a whole name of its own in each region, `{region}` alone, where that setting is a `one_of` of those whole names. A name inside a network, a number and a port are refused, and so is a name that leads to a private address at the moment of asking, without any exception. A shop or a system on the owner's own server is written `{own:setting}` with a setting of `'is' => 'host'`: that name is asked only once a second person approved it (`connect_hosts`). Every host of a manifest that did not come with the platform waits for the same approval.
 
 **Settings.** Each says in exactly one way what may be typed: `pattern` (from `/^` to `$/`), `one_of`, or `is` (`host`, `zone`, `currency`).
 
@@ -53,7 +53,7 @@ return [
     'whole' => false,                                                  // true: the answer is everything there is, so what is missing is gone
     'zone' => 'source',                                                // or a named one: for days and moments without a zone
     'map' => [ … §4 … ],
-    'keep_if' => ['test' => [false]],                                  // rows to take, by the value of a field
+    'keep_if' => ['test' => [false]],                                  // rows to take, by the value of a field; `{currency}` is that of the source
     'with' => ['order_lines' => ['rows' => 'line_items', 'map' => […]]],
     'then' => ['returns' => ['path' => '/orders/{key}/refunds.json', 'only_if' => 'refunds']],  // one further question for a row; bounded
     'gaps' => ['cost' => 'Shopify gives the cost with the product and not with the order.'],
@@ -73,7 +73,7 @@ Further words of a dataset:
 | `rows_may_miss` | the place of the rows is left out when there are none; only with `must`, or another answer would read as "nothing" |
 | `one_row` | the answer, or what stands at `rows`, is the one row |
 | `one` | a question for one row by `{key}`: used for messages and when somebody looks at one record |
-| `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); at most `Reader::MOST_THEN` for each slice of rows |
+| `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); at most `Reader::MOST_THEN` for each slice of rows. Where the answer has pages, `pages` (§3; `number`, `offset` or `cursor`) and a `size` of its own stand in it, and it is asked to its end: the pages stand there as one list, and a part is never told as all |
 | `report` | `['kind' => key of §7, 'asks' => ['order' => …, 'look' => …, 'address' => …, 'take' => …]]` in place of `ask` and `pages`; `look` and `address` only where the provider has them. Ordered once: where it stands is kept with the run |
 | `shape` | a class of §7 that makes rows out of a row |
 
@@ -98,15 +98,16 @@ What a manifest names has to be told: an answer without the number at `of`, with
 
 ## 4. A field
 
-**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer. `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays, also inside a child row, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
+**Places.** `a.b`, `a[0].b`, `a[*].b`, `a[-1].b` for the last of a list; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer; `sums[code=vat].value` for the one of a list that bears a word (none is not told, two are not known). `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. `@read_at` and `@read_on` are the moment and the day (of the source) it was read, for what tells how it stands and not when that is: a balance has one of them in its key, or yesterday's would be written over. A place the answer does not have leaves the field out, so what was known stays, also inside a child row, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
 
 `'placed_at' => 'created_at'` takes a value where it stands. Otherwise a list, the first the place, the rest what is done to it, in this order: `['total_price', 'money']`, `['customer.email', 'person:customer']`, `['financial_status', 'one_of' => ['paid' => 'paid', 'pending' => 'unpaid'], 'else' => 'unknown']`.
 
 | Word | Does |
 |---|---|
 | `text`, `code`, `flag`, `integer`, `decimal` | reads it strictly; what is not that is refused and not turned into a nought |
+| `decimal:share` | a share of one told as a percentage: 0.15 is 15 |
 | `money` · `money:minor` · `money:micro` · `money:100` | an amount as it stands · in the smallest unit of its currency · in millionths · in hundredths whatever the currency |
-| `moment` · `moment:unix` · `moment:ms` · `moment:Y-m-d H:i:s` | a point in time; without a zone it is in the `zone` of the dataset |
+| `moment` · `moment:unix` · `moment:ms` · `moment:Y-m-d H:i:s` | a point in time; without a zone it is in the `zone` of the dataset. `moment:ms_of_clock` is for milliseconds counted from what the clock in that zone shows; `moment:zoned` reads a thing that holds `date` and `timezone` |
 | `day` · `day:d/m/Y` | a day as told |
 | `currency` | ISO 4217, upper case |
 | `person:customer` | a digest for this company; what went in is forgotten |
@@ -114,7 +115,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `minus` | the other sign |
 | `one_of`, `else` | our word for theirs; a word nobody described is `unknown`, and told as a change of the source |
 | `first_of` | the first place that holds something |
-| `sum_of` | adds places of the same row; one that is empty makes the whole unknown |
+| `sum_of` | adds places of the same row; one that is empty makes the whole unknown. `['sum_of' => ['fees[*].total'], 'money']` adds every thing of a list; an empty list is a nought, a thing without its amount leaves it unknown. A place with `-` before it is taken off: `['sum_of' => ['row_total', '-discount'], 'money']` |
 | `is` | a value that is the same for every row, with the reason in `gaps` or `says` |
 | `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
 | `nth` | for a child without a number of its own: `['nth']` |
@@ -137,19 +138,33 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `client` | a number and a secret of an application exchanged the same way, or an `assertion` (`kind` `jwt_es256` or `jwt_rs256`, `claims`, `head`, `key`, `lasts`) that goes into the body as `{assertion}` |
 | `signed` | `by` a class of §7: `sigv4`, `jwt_es256`, `jwt_rs256`, `hmac`, and `with` what it needs; for `hmac`: `over` (a text with `{method} {path} {query} {body} {moment}`), `key`, `as`, `to`, `moment_to` |
 
-`also` puts further headers with `{secret:name}` to any kind. `as` (`name`, `before`) says where the short right goes if not into `Authorization: Bearer`. An exchange (`ask` here and in `consent`) is asked only at a path whose last word is one for a right (`token`, `access_token`, `refresh_token`, `oauth`, or `get`, `create`, `refresh`, `grant`, `exchange`, `bearer` behind one), or that is named with a reason in `ManifestCheck::EXCHANGES`. Its `body` and `query` hold single values under the usual names of such a question and no other (`ManifestCheck::EXCHANGED`), and its headers are held to the same rules as those of every question. A secret may be `optional`. `wide` says in both languages why a right is asked for that could also write; without it `ManifestCheck` refuses such a right.
+`also` puts further headers with `{secret:name}` to any kind. `as` (`name`, `before`) says where the short right goes if not into `Authorization: Bearer`. Where the answer sets the cookies of a session instead of handing out a word, `gives.token` is `cookies` and `as` is `['name' => 'Cookie', 'before' => '']`. A claim may hold `{once}`, a number of its own for each. An exchange (`ask` here and in `consent`) is asked only at a path whose last word is one for a right (`token`, `access_token`, `refresh_token`, `oauth`, or `get`, `create`, `refresh`, `grant`, `exchange`, `bearer` behind one), or that is named with a reason in `ManifestCheck::EXCHANGES`. Its `body` and `query` hold single values under the usual names of such a question and no other (`ManifestCheck::EXCHANGED`), and its headers are held to the same rules as those of every question. A secret may be `optional`. `wide` says in both languages why a right is asked for that could also write; without it `ManifestCheck` refuses such a right.
 Where the right is given on a page of the provider: `consent` with `address`, `client` (which secret is the application's number; `client_as` where its name there is not `client_id`), `words` (what else stands in the address), `between` (`,` where scopes are not parted by a space), `ask` and `gives` as above (`{code}`, `{back}`, `{verifier}`), and `harmless` (scopes that may come beside those of `reads`, such as `openid`).
 
 A right is given by a person who pastes what the provider's own page shows, or by the provider's consent page (`consent`: address, scopes, `state` and PKCE kept here, the way back is one page of the platform). `reads` is all that is asked for. Where `granted` can be asked, a scope of `refuses` stops the account until somebody takes it away at the provider, and so does every other one outside `reads` whose own name says that it could change something, unless the manifest says `wide`. `refuses` is needed wherever `granted` or `gives.scopes` tells how far a right reaches; where it cannot, the account carries "how far this right reaches is not told by the provider".
 
 ## 6. Messages the provider sends
 
-`['signed' => ['kind' => 'hmac_sha256', 'header' => '…', 'over' => 'body' | 't.body', 'as' => 'hex' | 'base64', 'moment' => 'header or null', 'within_minutes' => 5], 'once' => 'where its own number stands', 'kind' => 'header or place of the event', 'means' => ['orders/updated' => ['orders', 'id']], 'takes' => false]`.
-`means` says which dataset is asked again and for which key. `takes` is true only where the message is the whole row in the shape of the dataset. How the message is switched on at the provider is told to the person in words: nothing is registered from here.
+`messages` in the manifest. `ManifestCheck` refuses every word it does not know.
+
+| Word | What it says |
+|---|---|
+| `signed.kind` | `hmac_sha256`, `hmac_sha512`, `hmac_sha1`, or `token`: the secret itself stands in the header |
+| `signed.header`, `before`, `as` | where the signature stands, what stands before it there (`sha256=`), and `hex` or `base64` |
+| `signed.over` | `body`, or `t.body`: the moment of sending is signed with it |
+| `signed.moment` or `signed.parts` | the header with the moment, or the names in one header that is a list (`['moment' => 't', 'mark' => 'v1']`). Needed for `t.body` |
+| `signed.within_minutes` | how old it may be, 5 where nothing is said |
+| `once`, `kind`, `source` | where its own number, the kind of event and the number of the store stand: `header:X-…` or a place in the body. `source` is compared with the source the address belongs to |
+| `means` | by the provider's word: `['orders/updated' => ['orders', 'id']]`, the dataset that is asked again and the place of the key. A third place names the row in the body where the message brings it |
+| `takes` | true only where the message is the whole row in the shape of the dataset, signed with its moment. Without it the row is read again at the source, which is always the safer way |
+| `secrets` | `ours`: made here and entered at the provider. `theirs`: shown there and entered here, and the address waits until it is |
+| `how` | in both languages, where a person enters the address. Nothing is ever registered from here |
+
+A provider whose first message is a question to be answered (a challenge), or that signs a list of fields instead of the body, is not covered: its sources are read by rhythm.
 
 ## 7. The four contracts for what data cannot say
 
-`Connect\Contracts\SignsARequest` (a signature over the request), `Connect\Contracts\MakesAReport` (ask for a report, look whether it is ready, take it), `Connect\Contracts\ReadsAFile` (a format that is no table), `Connect\Contracts\ShapesARow` (one row told in several places that no word of §4 puts together). None of them holds a way out: they hand back a `Call` or rows, and the gate asks. What signs is named in `Connect\Adapters\Known`; the others by the piece that needs them, in its own provider: `$this->app->bind(Known::REPORT.'amazon', AmazonReports::class)` (`Known::FORMAT`, `Known::SHAPE`).
+`Connect\Contracts\SignsARequest` (a signature over the request), `Connect\Contracts\MakesAReport` (ask for a report, look whether it is ready, take it), `Connect\Contracts\ReadsAFile` (a format that is no table), `Connect\Contracts\ShapesARow` (one row told in several places that no word of §4 puts together). `Connect\Adapters\OneOfEach` is ready for one case: each thing of a list that came with a `then` is a row, and finds what it stood in under `of`. None of them holds a way out: they hand back a `Call` or rows, and the gate asks. What signs is named in `Connect\Adapters\Known`; the others by the piece that needs them, in its own provider: `$this->app->bind(Known::REPORT.'amazon', AmazonReports::class)` (`Known::FORMAT`, `Known::SHAPE`).
 
 ## 8. What is proven
 

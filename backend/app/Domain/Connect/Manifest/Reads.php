@@ -18,7 +18,7 @@ final readonly class Reads
      * @param  array<string, mixed>  $map
      * @param  array<string, list<mixed>>  $keepIf
      * @param  array<string, array<string, mixed>>  $with  children, each with `rows`, `map` and its own `keep_if`
-     * @param  array<string, array{ask: Asked, only_if: ?string}>  $then
+     * @param  array<string, array{ask: Asked, only_if: ?string, pages: ?array<string, mixed>, size: ?int}>  $then
      * @param  array<string, string>  $gaps
      */
     private function __construct(
@@ -52,7 +52,7 @@ final readonly class Reads
         $then = [];
 
         foreach ((array) ($told['then'] ?? []) as $name => $one) {
-            $then[$name] = ['ask' => Asked::read("{$dataset}.{$name}", (array) $one, (array) $one + ['rows' => '']), 'only_if' => $one['only_if'] ?? null];
+            $then[$name] = ['ask' => Asked::read("{$dataset}.{$name}", (array) $one, (array) $one + ['rows' => '']), 'only_if' => $one['only_if'] ?? null, 'pages' => isset($one['pages']) ? (array) $one['pages'] : null, 'size' => isset($one['size']) ? (int) $one['size'] : null];
         }
 
         return new self(

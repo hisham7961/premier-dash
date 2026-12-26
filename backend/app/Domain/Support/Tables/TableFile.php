@@ -58,7 +58,7 @@ final class TableFile
 
             foreach ($reader->getSheetIterator() as $at => $sheet) {
                 foreach ($sheet->getRowIterator() as $line => $row) {
-                    $cells = self::cells($row, $withTimes, $format === 'csv' ? null : ($unworked[(int) $line] ?? []));
+                    $cells = self::cells($row, $withTimes, $format === 'csv' ? null : ($unworked[(int) $at][(int) $line] ?? []));
                     $said = implode('', $cells);
 
                     if ($said === '') {
@@ -136,7 +136,7 @@ final class TableFile
     }
 
     /** What separates the columns, by the first line that has one of them, which names them. */
-    private static function separator(string $path): string
+    public static function separator(string $path): string
     {
         $file = @fopen($path, 'rb');
 

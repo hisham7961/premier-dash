@@ -158,8 +158,10 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
             $told = json_decode($body, true);
             $wanted = $this->wanted($manifest, $dataset);
 
-            // One word more than before breaks nothing.
-            $this->provider($manifest, [$dataset => [Http::response(['a_word_nobody_described' => ['x' => 1]] + $told, 200, $head), ...$this->others($manifest, $dataset)]]);
+            // One word more than before breaks nothing. Where the answer is the list itself, it stands in each of its things.
+            $word = ['a_word_nobody_described' => ['x' => 1]];
+            $more = array_is_list($told) ? array_map(static fn (array $one): array => $word + $one, $told) : $word + $told;
+            $this->provider($manifest, [$dataset => [Http::response($more, 200, $head), ...$this->others($manifest, $dataset)]]);
             self::assertNull($this->readOut($source, $dataset, $wanted)['refused'], $dataset);
 
             // The same page for ever is no end and no loop.
@@ -281,7 +283,8 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         $taken = $this->takeIn($source, $dataset, $rows);
         self::assertSame([], $taken->refused, $dataset);
         $table = Datasets::get($dataset)->table();
-        self::assertSame(count($rows), \DB::table($table)->where('legal_entity_id', $this->ownBooks->id)->where('connect_source_id', $source->id)->count(), $dataset);
+        // What the source says is gone, and was never here, is not kept.
+        self::assertSame(count(array_filter($rows, static fn (Row $row): bool => ! $row->isGone)), \DB::table($table)->where('legal_entity_id', $this->ownBooks->id)->where('connect_source_id', $source->id)->count(), $dataset);
         self::assertSame(0, \DB::table($table)->where('legal_entity_id', $this->ours->id)->count(), $dataset);
     }
 

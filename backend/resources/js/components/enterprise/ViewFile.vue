@@ -56,5 +56,5 @@ async function make() {
 <style scoped>
 .file { display: grid; gap: 8px; }
 .file__choice { display: flex; flex-wrap: wrap; gap: 8px; }
-.file__choice > :first-child { flex: 0 1 96px; width: auto; }
+.file__choice > :first-child { flex: none; width: 96px; }
 </style>

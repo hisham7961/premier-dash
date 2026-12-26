@@ -107,6 +107,7 @@ $settings = [
         'redis:legal' => 900,         // the nightly evaluation of every entity stands in one line
         'redis:strategy' => 900,
         'redis:workforce' => 900,
+        'redis:hub' => 120,           // messages of providers, and who hears of what happened
         'redis:connect' => 900,       // a first history goes back to the end of the line after each slice
         'redis:research' => 900,      // sites are read one after the other and with pauses between them
         'redis:reading' => 900,       // a long scan is read for minutes, and one stands behind the other
@@ -369,7 +370,8 @@ $settings = [
          */
         'supervisor-connect' => [
             'connection' => 'redis',
-            'queue' => ['connect'],
+            // What a provider told us by itself, and what is told of it here, is short work and does not wait behind a history.
+            'queue' => ['connect', 'hub'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => (int) env('CONNECT_READINGS_AT_ONCE', 3),

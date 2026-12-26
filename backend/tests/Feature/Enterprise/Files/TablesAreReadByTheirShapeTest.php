@@ -144,6 +144,53 @@ final class TablesAreReadByTheirShapeTest extends TestCase
         self::assertSame(['AWB-1', 'AWB-2'], DB::table('fabric_payout_items')->where('legal_entity_id', $this->ours->id)->where('kind', 'cod')->orderBy('for_key')->pluck('for_key')->all());
     }
 
+    /** The report of Tabby as its documentation shows it, with invented orders. */
+    private const SETTLEMENT = ",,,,\n,Settlement Report,,,\n,Statement #,Invented1,,\n\n,Order Number,Payment ID,Sale/Refund Date,Store,Product Type,Type,Currency,Order Amount,Total Fee,VAT Amount,Total Deduction,Transferred amount,Transfer Date\n"
+        .",PS-1,pay-1,30/01/2026 10:00,Invented store,Installments: 3 Months,sale,SAR,\"1,000.00\",36.00,1.80,37.80,962.20,31/01/2026\n,PS-0,pay-0,29/01/2026 10:00,Invented store,Pay later,partial refund,SAR,-200.00,-5.00,-0.25,-5.25,-194.75,31/01/2026\n"
+        .",,,,,Payout fee,,,,10.00,0.50,,-10.50,\n";
+
+    #[Test]
+    public function what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it(): void
+    {
+        $source = $this->fileSource($this->ours, 'payment_account', 'Invented payments', 'SAR');
+        $import = $this->bring($source, 'report.csv', self::SETTLEMENT.",,,,,,,,800.00,41.00,2.05,32.55,756.95,\n");
+        self::assertSame('gateway_settlement', $import->kind);
+        $asked = $this->readAsProposed($source, $import, ['amounts' => 'point']);
+        $import = $this->carried($source, fn (): ConnectImport => app(Imports::class)->lookAgain($asked, $this->owner, ['given' => ['key' => 'Invented1', 'made_on' => '2026-01-31']]));
+        $this->takeFile($source, $import);
+
+        [$payout] = $this->standing($source, 'payouts');
+        self::assertSame(['Invented1', '756.950000', 'SAR', '2026-01-31'], [$payout->key, $payout->amount, $payout->currency, substr($payout->made_on, 0, 10)]);
+        self::assertEquals([['charge', 'PS-1', '1000.000000', '37.800000', '962.200000'], ['fee', null, '-10.500000', null, '-10.500000'], ['refund', 'PS-0', '-200.000000', '-5.250000', '-194.750000']],
+            DB::table('fabric_payout_items')->where('legal_entity_id', $this->ours->id)->orderBy('kind')->get(['kind', 'for_key', 'amount', 'fee', 'net'])->map(static fn (object $one): array => array_values((array) $one))->all());
+    }
+
+    #[Test]
+    public function a_settlement_whose_total_does_not_fit_its_lines_is_not_taken(): void
+    {
+        $source = $this->fileSource($this->ours, 'payment_account', 'Invented payments', 'SAR');
+        $import = $this->bring($source, 'report.csv', self::SETTLEMENT.",,,,,,,,900.00,41.00,2.05,32.55,856.95,\n");
+        $asked = $this->readAsProposed($source, $import, ['amounts' => 'point'], ['key' => 'Invented1', 'made_on' => '2026-01-31']);
+        $read = $this->carried($source, fn (): ConnectImport => app(Imports::class)->lookAgain($asked, $this->owner, ['given' => ['key' => 'Invented1', 'made_on' => '2026-01-31']]));
+
+        self::assertStringContainsString('total_does_not_fit', (string) json_encode($read->found));
+        self::assertSame([], $this->standing($source, 'payouts'));
+    }
+
+    #[Test]
+    public function the_settlement_of_a_marketplace_is_taken_apart_into_what_each_order_brought_and_cost(): void
+    {
+        $source = $this->fileSource($this->ours, 'marketplace', 'Invented marketplace', 'AED');
+        $import = $this->bring($source, 'settlement.csv', "Settlement ID,Payout Date,Order ID,Sales,Refunds,Commission,Shipping Fee,VAT on Fees,Storage Fee,Currency\n"
+            ."S-9,2026-01-31,M-1,200.00,,-30.00,-8.00,-1.90,,AED\nS-9,2026-01-31,M-2,,-50.00,7.50,,,,AED\nS-9,2026-01-31,,,,,,,-4.25,AED\nS-10,2026-02-07,M-3,10.00,,-1.50,,,,AED\n");
+        self::assertSame('marketplace_settlement', $import->kind);
+        $this->takeFile($source, $this->readAsProposed($source, $import, ['amounts' => 'point']));
+
+        self::assertSame([['S-10', '8.500000', '2026-02-07'], ['S-9', '113.350000', '2026-01-31']], array_map(static fn (object $one): array => [$one->key, $one->amount, substr($one->made_on, 0, 10)], collect($this->standing($source, 'payouts'))->sortBy('key', SORT_STRING)->values()->all()));
+        self::assertEquals(['charge' => ['M-1', 'M-3'], 'commission' => ['M-1', 'M-2', 'M-3'], 'refund' => ['M-2'], 'shipping' => ['M-1'], 'storage' => [null], 'tax' => ['M-1']],
+            DB::table('fabric_payout_items')->where('legal_entity_id', $this->ours->id)->orderBy('kind')->orderBy('for_key')->get(['kind', 'for_key'])->groupBy('kind')->map->pluck('for_key')->toArray());
+    }
+
     #[Test]
     public function the_books_of_another_program_come_in_as_balances_and_entries(): void
     {

@@ -1,0 +1,1 @@
+{"id":"re_1","object":"refund","amount":3000,"charge":{"id":"ch_Kwd1","captured":true,"livemode":true},"created":1798164000,"currency":"kwd","reason":null,"status":"succeeded"}

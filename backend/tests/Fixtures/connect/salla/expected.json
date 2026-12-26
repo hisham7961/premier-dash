@@ -1,0 +1,12 @@
+{"@currency":"SAR","@zone":"Asia/Riyadh",
+"orders":[
+{"key":"9001","seen_at":"2026-12-22T15:05:00Z","values":{"number":"1001","placed_at":"2026-12-19T21:30:00Z","state":"delivered","said_state":"delivered","payment_state":"unknown","pay_way":"card","currency":"SAR","total":"16.39","goods":"15","shipping":"0","other_charges":"0","tax":"2.14","reduction":"0.75","is_tax_inside":false,"coupon":"tea5","channel":"store","country":"SA","customer":"@person","came_source":"tiktok","came_medium":"cpc","came_campaign":"Tea week"},
+ "children":{"order_lines":[{"key":"71","sku":"ABC","name":"شاي","quantity":"2","unit_price":"5","reduction":"0.75","tax":"1.39","total":"9.25"},{"key":"72","sku":"DEF","name":"كوب","quantity":"1","unit_price":"5","reduction":"0","tax":"0.75","total":"5"}]}},
+{"key":"9003","seen_at":"2026-12-22T06:15:00Z","values":{"number":"1003","placed_at":"2026-12-22T06:15:00Z","state":"placed","said_state":"payment_pending","payment_state":"unpaid","pay_way":"later","currency":"KWD","total":"12.345","goods":"10.345","shipping":"2","other_charges":"0","tax":"0","reduction":"0","is_tax_inside":false,"channel":"store","country":"KW","customer":"@person","came_source":"google","came_medium":null,"came_campaign":null},
+ "children":{"order_lines":[{"key":"73","sku":"GHI","name":"تمر","quantity":"1","unit_price":"10.345","reduction":"0","tax":"0","total":"10.345"}]}}],
+"listings":[
+{"key":"61","seen_at":null,"values":{"product_key":"61","sku":"ABC","barcode":"6280000000017","name":"شاي","state":"live","price":"5","was_price":"6.5","currency":"SAR","stock":"14","category":"مشروبات"},"children":[]},
+{"key":"62","seen_at":null,"values":{"product_key":"62","sku":"DEF","barcode":null,"name":"كوب","state":"hidden","price":"5","was_price":"5","currency":"SAR","stock":null},"children":[]}],
+"promotions":[
+{"key":"81","seen_at":"2026-12-02T06:00:00Z","values":{"code":"TEA5","kind":"percent","value":"5","currency":"SAR","starts_at":"2026-12-01T21:00:00Z","ends_at":"2026-12-31T20:59:59Z","least_spend":"50","limit":100,"state":"running"},"children":[]},
+{"key":"82","seen_at":"2026-12-02T06:00:00Z","values":{"code":"OLD","kind":"amount","value":"20","currency":"SAR","starts_at":null,"ends_at":"2026-12-05T20:59:59Z","least_spend":"0","limit":null,"state":"off"},"children":[]}]}

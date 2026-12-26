@@ -240,6 +240,26 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The door of the connectivity center, a job and a kept answer ask for which of the companies that were '
                 .'already found to be somebody\'s it is on. It is given the ids, answers with those of them, and says nothing else.',
         ],
+        'Domain/Connect/Hooks/Door.php::knock' => [
+            'kinds' => ['resolves_id'],
+            'why' => 'A provider knocks with an address and no company. The digest of that address finds the one door it '
+                .'belongs to, and everything after is done in the company of that door.',
+        ],
+        'Domain/Connect/Hooks/HookClock.php::send' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock looks over every company for messages and turns that nobody took up. It reads which companies '
+                .'they are of and hands each one to a job that is held to that company.',
+        ],
+        'Domain/Connect/Hooks/HookClock.php::listen' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock looks over every company for open addresses nobody heard from in a while. Whether one of them went '
+                .'quiet is then asked in its company alone.',
+        ],
+        'Domain/Connect/Hooks/HookClock.php::clear' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Messages whose time is over go for every company alike, by their age and nothing else. Numbers come out. '
+                .'Nothing of them is answered to anybody.',
+        ],
         'Domain/Connect/Runs/Due.php::all' => [
             'kinds' => ['enumerates'],
             'why' => 'The clock looks over every company for what is due, two hundred at a time, and takes of each row whose it '
@@ -295,6 +315,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The schedule has to learn which companies the connectivity center is on for, and has no reader '
                 .'to be scoped by. It reads their ids and puts one job in line for each kind of thing of each, and the '
                 .'job is held to its one company.',
+        ],
+        'Console/Commands/ClearTheHub.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies chose for how long to keep what their sources told. '
+                .'It reads their ids, and what happened is taken away in one of them at a time.',
         ],
         'Console/Commands/ClearFabric.php::handle' => [
             'kinds' => ['enumerates'],

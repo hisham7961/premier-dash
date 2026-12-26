@@ -17,7 +17,7 @@ final readonly class ShippedManifests implements GivesManifests
     public const CATALOGUE = 'catalogue';
 
     /** Files of this folder that are no connector: the catalogue, and what `Connect\Files` knows of files. */
-    public const NO_CONNECTOR = [self::CATALOGUE, 'files', 'headings'];
+    public const NO_CONNECTOR = [self::CATALOGUE, 'files', 'headings', 'words'];
 
     public function __construct(public string $folder) {}
 
@@ -34,7 +34,7 @@ final readonly class ShippedManifests implements GivesManifests
             $name = basename($file, '.php');
 
             if (! in_array($name, self::NO_CONNECTOR, true) && preg_match('/^[a-z][a-z0-9_]+$/D', $name) === 1) {
-                $all[] = require $file;
+                $all[] = self::told($file);
             }
         }
 
@@ -48,7 +48,7 @@ final readonly class ShippedManifests implements GivesManifests
         }
 
         foreach (["{$this->folder}/{$provider}.php", ...($version === null ? [] : ["{$this->folder}/{$provider}.v{$version}.php"])] as $file) {
-            $told = is_file($file) ? require $file : null;
+            $told = is_file($file) ? self::told($file) : null;
 
             if (is_array($told) && ($version === null || ($told['version'] ?? null) === $version)) {
                 return $told;
@@ -56,5 +56,11 @@ final readonly class ShippedManifests implements GivesManifests
         }
 
         return null;
+    }
+
+    /** Read apart, because what a manifest calls its own words would otherwise be written over those of whoever reads it. */
+    private static function told(string $file): mixed
+    {
+        return (static fn (): mixed => require func_get_arg(0))($file);
     }
 }

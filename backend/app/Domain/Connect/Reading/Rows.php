@@ -74,7 +74,10 @@ final class Rows
             $this->had('keep_if.'.$place, Place::read($place)->in($raw, $around, $whole)[0]);
         }
 
-        return self::kept($this->reads->keepIf, $raw, $around, $whole);
+        // `{currency}` is that of the source: what belongs to the whole account and is told in the money of one of its stores.
+        $keep = array_map(fn (array $values): array => array_map(fn (mixed $one): mixed => $one === '{currency}' ? (string) $this->currency : $one, $values), $this->reads->keepIf);
+
+        return self::kept($keep, $raw, $around, $whole);
     }
 
     /**
@@ -227,8 +230,39 @@ final class Rows
             FieldTold::NTH => (string) $nth,
             'is' => $told->what,
             'first_of' => array_find(array_map($at, $told->what), static fn (mixed $one): bool => $one !== null && $one !== ''),
+            'sum_of' => self::parts($told->what, $raw, $around, $whole),
             default => array_map($at, $told->what),
         }, $currency);
+    }
+
+    /**
+     * What a sum is made of: one amount of a place, all of them where it reaches into a list. A list without a thing in
+     * it adds nothing; a thing without its amount leaves the sum unknown.
+     *
+     * @param  list<string>  $places
+     * @param  list<mixed>  $around
+     * @return list<mixed>
+     */
+    private static function parts(array $places, mixed $raw, array $around, mixed $whole): array
+    {
+        $parts = [];
+
+        foreach ($places as $written) {
+            $place = Place::read(FieldTold::unsigned($written));
+            $found = $place->findsSeveral() ? $place->inEach($raw, $around, $whole) ?? [null] : [$place->in($raw, $around, $whole)[1]];
+            $parts = [...$parts, ...($written[0] === '-' ? array_map(self::turned(...), $found) : $found)];
+        }
+
+        return $parts;
+    }
+
+    private static function turned(mixed $amount): mixed
+    {
+        return match (true) {
+            is_int($amount), is_float($amount) => -$amount,
+            is_string($amount) && $amount !== '' => str_starts_with($amount, '-') ? substr($amount, 1) : '-'.$amount,
+            default => $amount,
+        };
     }
 
     /**

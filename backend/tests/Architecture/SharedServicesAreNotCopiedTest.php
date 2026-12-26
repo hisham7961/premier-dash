@@ -56,7 +56,6 @@ final class SharedServicesAreNotCopiedTest extends TestCase
         'LegalReference' => 'one thing the compliance center holds, with its title and address; the other names one thing at a source by its key',
         'LegalScenarioDefinition' => 'the legal half of a scenario, in the one table both halves are kept in',
         'LegalScenarioLibrary' => 'the only writer of that half',
-        'LegalSearch' => 'the records of the centre in the one search box; the other finds a thing of a company by what a source calls it',
         'LegalStanding' => 'the answer of the law to a question of strategy, through its port; the other is what a statement rests on',
         'LegalTextReader' => 'binds the one set of readers for a text an authority published; it reads nothing itself',
         'OwnStatements' => 'the statements of a company that keeps its books without Odoo; the other is what a file of a bank holds',

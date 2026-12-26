@@ -1,0 +1,17 @@
+{"@settings":{"store":"100200","store_currency":"SAR"},"@currency":"SAR","@zone":"Asia/Riyadh","@since":{"orders":"2026-12-22T00:00:00Z","returns":"2026-12-22T00:00:00Z"},
+"orders":[
+{"key":"7001","seen_at":"2026-12-22T18:05:00Z","values":{"number":"DK7001","placed_at":"2026-12-21T21:30:00Z","state":"delivered","said_state":"delivered","payment_state":"paid","pay_way":"card","currency":"SAR","total":"230.00000000000000","tax":"30.00000000000000","shipping":"20.00000000000000","is_tax_inside":true,"coupon":"Winter10","channel":"catalog","city":"Riyadh","customer":"@person","came_source":"snapchat","came_medium":"cpc","came_campaign":"Winter","delivered_at":"2026-12-22T18:05:00Z"},
+ "children":{"order_lines":[{"key":"81001","product_key":"a0","variant_key":"a1","sku":"ABC","barcode":"6280000000017","name":"Tea, large","quantity":"2","unit_price":"115.00","tax":"27.0","total":"207.0"}]}},
+{"key":"7002","seen_at":"2026-12-22T19:00:00Z","values":{"number":"DK7002","placed_at":"2026-12-20T09:00:00Z","state":"delivered","said_state":"partially_reversed","payment_state":"paid","pay_way":"later","currency":"KWD","total":"12.34500000000000","is_tax_inside":true,"channel":"mobile_app","city":null,"customer":"@person","came_source":"google","came_medium":null,"came_campaign":null,"delivered_at":"2026-12-21T10:00:00Z"},
+ "children":{"order_lines":[{"key":"81002","product_key":"b1","variant_key":"b1","sku":null,"barcode":null,"name":"Cup","quantity":"3","unit_price":"4.115","tax":"0","total":"12.345"}]}},
+{"key":"7003","seen_at":"2026-12-22T20:00:00Z","values":{"number":"DK7003","placed_at":"2026-12-22T20:00:00Z","state":"placed","said_state":"new","payment_state":"unpaid","pay_way":"cod","currency":"SAR","total":"67.50000000000000","tax":"8.80434782608696","other_charges":"8.69565217391304","is_tax_inside":true,"channel":"catalog","city":"Jeddah","customer":"@person","came_source":null,"came_medium":null,"came_campaign":null,"delivered_at":null},
+ "children":{"order_lines":[{"key":"81003","product_key":"c1","variant_key":"c1","sku":"GHI","barcode":null,"name":"Dates","quantity":"1","unit_price":"57.50","tax":"7.5","total":"57.5"}]}}],
+"returns":[
+{"key":"7c2d4e6f-0000-4000-8000-000000000004","seen_at":null,"values":{"order_key":"7002","kind":"refund","stage":"refunded","currency":"KWD","amount":"4.115","made_at":"2026-12-22T18:59:00Z"},"children":[]},
+{"key":"7c2d4e6f-0000-4000-8000-000000000005","seen_at":null,"values":{"order_key":"7002","kind":"refund","stage":"refunded","currency":"KWD","amount":"1","made_at":"2026-12-22T19:00:00Z"},"children":[]}],
+"listings":[
+{"key":"a1","seen_at":"2026-12-21T07:00:00Z","values":{"product_key":"a0","variant_key":"a1","sku":"ABC","barcode":"6280000000017","name":"شاي كبير","brand":"Invented Teas","category":"Drinks","state":"live","price":"115.0","currency":"SAR","stock":"14"},"children":[]},
+{"key":"b1","seen_at":"2026-12-20T07:00:00Z","values":{"product_key":"b1","variant_key":"b1","sku":null,"barcode":null,"name":"Cup","state":"hidden","price":"40","currency":"SAR","stock":null},"children":[]}],
+"promotions":[
+{"key":"9","seen_at":null,"values":{"code":"Winter10","name":"Winter","kind":"percent","value":"10","currency":"SAR","starts_at":"2026-11-30T21:00:00Z","least_spend":"100","used":17,"state":"running"},"children":[]},
+{"key":"10","seen_at":null,"values":{"code":"SHIPFREE","name":"Free delivery","kind":"other","value":"0","currency":"SAR","starts_at":"2026-12-31T21:00:00Z","least_spend":"0","used":0,"state":"planned"},"children":[]}]}

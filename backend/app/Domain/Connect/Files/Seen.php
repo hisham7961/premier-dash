@@ -36,7 +36,7 @@ final class Seen
     /** @var list<array{line: int, why: string, field: ?string}> */
     private array $lines = [];
 
-    /** @var array<string, list<string>> */
+    /** @var array<string, array<array-key, array<string, mixed>>> what is said, by number */
     private array $page = [];
 
     private ?string $from = null;
@@ -50,6 +50,12 @@ final class Seen
     private array $breaks = ['down' => 0, 'up' => 0, 'down_at' => null, 'up_at' => null];
 
     private int $read = 0;
+
+    /** @var array<string, array{fresh: int, there: int}> movements by day, amount and currency */
+    private array $alike = [];
+
+    /** Things of which other words stand than the file says. */
+    private int $changes = 0;
 
     public function __construct(private readonly ConnectSource $source, private readonly Stands $stands, private readonly Reads $reads, private readonly CarbonImmutable $now) {}
 
@@ -93,7 +99,7 @@ final class Seen
             $this->goesOn($found->line, $told->body);
         }
 
-        $this->page[$dataset->key][] = $told->key;
+        $this->page[$dataset->key][$told->key] = [...$told->body, ...array_map(static fn (): null => null, array_diff_key($told->emptied, $dataset->children))];
         count($this->page[$dataset->key]) >= self::PAGE && $this->ask($dataset->key);
     }
 
@@ -105,6 +111,25 @@ final class Seen
         arsort($this->reasons);
 
         return ['read' => $this->read, 'datasets' => $this->datasets, 'currencies' => $this->currencies, 'refused' => array_sum($this->reasons), 'reasons' => $this->reasons, 'lines' => $this->lines, 'from' => $this->from, 'to' => $this->to];
+    }
+
+    /** How many things say something else now than the file. For movements what counts is asked elsewhere. */
+    public function changes(): int
+    {
+        return $this->changes;
+    }
+
+    /** How many movements that are new came in before with the same day and amount, under numbers this file does not have. */
+    public function underOtherNumbers(): int
+    {
+        $found = 0;
+
+        foreach ($this->from === null || $this->to === null || array_sum(array_column($this->alike, 'fresh')) === 0 ? [] : $this->stands->movementsByDay($this->source, $this->from, $this->to) as $one) {
+            $its = $this->alike[self::alike($one['day'], $one['amount'], $one['currency'])] ?? null;
+            $its === null || $found += max(0, min($its['fresh'], $one['rows'] - $its['there']));
+        }
+
+        return $found;
     }
 
     /** @return array{lines: int, at: ?int}|null where the balances written in the table do not go with its amounts, whichever way it runs */
@@ -140,9 +165,31 @@ final class Seen
         }
     }
 
+    private static function alike(string $day, string $amount, string $currency): string
+    {
+        return hash('xxh128', $day.'|'.BigDecimal::of($amount)->strippedOfTrailingZeros().'|'.$currency, true);
+    }
+
     private function ask(string $dataset): void
     {
-        $this->datasets[$dataset]['there'] += count(array_filter($this->stands->among($this->source, $dataset, $this->page[$dataset]), static fn (array $one): bool => ! $one['gone']));
+        $page = $this->page[$dataset];
         $this->page[$dataset] = [];
+        $keys = array_map(strval(...), array_keys($page));
+        $there = array_filter($this->stands->among($this->source, $dataset, $keys), static fn (array $one): bool => ! $one['gone']);
+        $this->datasets[$dataset]['there'] += count($there);
+
+        if ($dataset === 'movements') {
+            foreach ($page as $key => $body) {
+                $alike = self::alike(substr((string) ($body['booked_on'] ?? ''), 0, 10), (string) $body['amount'], (string) ($body['currency'] ?? ''));
+                $this->alike[$alike] ??= ['fresh' => 0, 'there' => 0];
+                $this->alike[$alike][isset($there[$key]) ? 'there' : 'fresh']++;
+            }
+
+            return;
+        }
+
+        foreach ($this->stands->said($this->source, $dataset, array_map(strval(...), array_keys($there))) as $key => $was) {
+            array_any($page[$key], static fn (mixed $is, string $field): bool => ($was[$field] ?? null) != $is) && $this->changes++;
+        }
     }
 }

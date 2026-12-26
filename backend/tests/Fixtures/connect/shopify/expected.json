@@ -1,0 +1,328 @@
+{
+ "@currency": "AED",
+ "@zone": "Asia/Dubai",
+ "@settings": {
+  "shop": "invented-store"
+ },
+ "orders": [
+  {
+   "key": "gid://shopify/Order/9001",
+   "seen_at": "2026-12-22T18:05:00Z",
+   "values": {
+    "currency": "AED",
+    "is_tax_inside": true,
+    "number": "#1001",
+    "placed_at": "2026-12-20T21:30:00Z",
+    "state": "shipped",
+    "said_state": "FULFILLED",
+    "payment_state": "partly_refunded",
+    "pay_way": "cod",
+    "total": "118.5",
+    "goods": "100.0",
+    "reduction": "5.0",
+    "shipping": "20.0",
+    "tax": "5.48",
+    "other_charges": "3.5",
+    "coupon": "TEA5",
+    "channel": "web",
+    "country": "AE",
+    "customer": "@person",
+    "came_source": "google",
+    "came_medium": "cpc",
+    "came_campaign": "Tea week",
+    "is_test": false,
+    "shipped_at": "2026-12-21T08:00:00Z",
+    "delivered_at": "2026-12-22T09:00:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+   },
+   "children": {
+    "order_lines": [
+     {
+      "key": "gid://shopify/LineItem/71",
+      "product_key": "gid://shopify/Product/61",
+      "variant_key": "gid://shopify/ProductVariant/611",
+      "sku": "ABC",
+      "name": "Tea - Red",
+      "quantity": "2",
+      "unit_price": "40.0",
+      "reduction": "4.0",
+      "tax": "3.72",
+      "total": "76.0",
+      "is_gift": false
+     },
+     {
+      "key": "gid://shopify/LineItem/72",
+      "sku": "DEF",
+      "name": "Cup",
+      "quantity": "1",
+      "unit_price": "20.0",
+      "reduction": "1.0",
+      "tax": "0.9",
+      "total": "19.0",
+      "is_gift": false
+     }
+    ]
+   }
+  },
+  {
+   "key": "gid://shopify/Order/9002",
+   "seen_at": "2026-12-22T18:06:00Z",
+   "values": {
+    "currency": "AED",
+    "is_tax_inside": true,
+    "number": "#1002",
+    "placed_at": "2026-12-21T10:00:00Z",
+    "state": "cancelled",
+    "said_state": "UNFULFILLED",
+    "payment_state": "failed",
+    "pay_way": "unknown",
+    "total": "30.0",
+    "goods": "30.0",
+    "reduction": "0.0",
+    "shipping": "0.0",
+    "tax": "1.43",
+    "other_charges": "0.0",
+    "channel": "pos",
+    "is_test": false,
+    "cancelled_at": "2026-12-22T18:06:00Z",
+    "cancel_reason": "FRAUD"
+   },
+   "children": {
+    "order_lines": [
+     {
+      "key": "gid://shopify/LineItem/73",
+      "product_key": "gid://shopify/Product/61",
+      "variant_key": "gid://shopify/ProductVariant/611",
+      "sku": "ABC",
+      "name": "Tea - Red",
+      "quantity": "1",
+      "unit_price": "30.0",
+      "reduction": "0",
+      "tax": "1.43",
+      "total": "30.0",
+      "is_gift": false
+     }
+    ]
+   }
+  },
+  {
+   "key": "gid://shopify/Order/9003",
+   "seen_at": "2026-12-22T19:00:00Z",
+   "values": {
+    "currency": "AED",
+    "is_tax_inside": true,
+    "number": "#1003",
+    "placed_at": "2026-12-22T19:00:00Z",
+    "state": "placed",
+    "said_state": "UNFULFILLED",
+    "payment_state": "paid",
+    "pay_way": "unknown",
+    "total": "1.0",
+    "goods": "1.0",
+    "reduction": "0.0",
+    "shipping": "0.0",
+    "tax": "0.05",
+    "other_charges": "0.0",
+    "channel": "web",
+    "country": "AE",
+    "customer": "@person",
+    "is_test": true,
+    "cancelled_at": null,
+    "cancel_reason": null
+   },
+   "children": {
+    "order_lines": [
+     {
+      "key": "gid://shopify/LineItem/74",
+      "product_key": "gid://shopify/Product/61",
+      "variant_key": "gid://shopify/ProductVariant/611",
+      "sku": "ABC",
+      "name": "Tea - Red",
+      "quantity": "1",
+      "unit_price": "1.0",
+      "reduction": "0",
+      "tax": "0",
+      "total": "1.0",
+      "is_gift": false
+     }
+    ]
+   }
+  }
+ ],
+ "returns": [
+  {
+   "key": "gid://shopify/Refund/31",
+   "seen_at": "2026-12-22T12:00:00Z",
+   "values": {
+    "order_key": "gid://shopify/Order/9001",
+    "kind": "refund",
+    "stage": "refunded",
+    "currency": "AED",
+    "amount": "38.0",
+    "made_at": "2026-12-22T12:00:00Z",
+    "is_restocked": true
+   },
+   "children": {
+    "return_lines": [
+     {
+      "key": "gid://shopify/RefundLineItem/311",
+      "line_key": "gid://shopify/LineItem/71",
+      "sku": "ABC",
+      "quantity": "1",
+      "amount": "38.0"
+     }
+    ]
+   }
+  },
+  {
+   "key": "gid://shopify/Refund/32",
+   "seen_at": "2026-12-22T18:05:00Z",
+   "values": {
+    "order_key": "gid://shopify/Order/9001",
+    "kind": "refund",
+    "stage": "refunded",
+    "currency": "AED",
+    "amount": "10.0",
+    "made_at": "2026-12-22T18:05:00Z"
+   },
+   "children": {
+    "return_lines": []
+   }
+  }
+ ],
+ "listings": [
+  {
+   "key": "gid://shopify/ProductVariant/611",
+   "seen_at": null,
+   "values": {
+    "variant_key": "gid://shopify/ProductVariant/611",
+    "product_key": "gid://shopify/Product/61",
+    "sku": "ABC",
+    "barcode": "6290000000011",
+    "name": "Tea - Red",
+    "brand": "Invented Leaves",
+    "category": "Drinks",
+    "state": "live",
+    "price": "40.00",
+    "was_price": "50.00",
+    "currency": "AED",
+    "stock": "14"
+   },
+   "children": []
+  },
+  {
+   "key": "gid://shopify/ProductVariant/612",
+   "seen_at": null,
+   "values": {
+    "variant_key": "gid://shopify/ProductVariant/612",
+    "product_key": "gid://shopify/Product/61",
+    "sku": null,
+    "barcode": null,
+    "name": "Tea - Blue",
+    "brand": "Invented Leaves",
+    "category": "Drinks",
+    "state": "draft",
+    "price": "40.00",
+    "was_price": null,
+    "currency": "AED",
+    "stock": "-2"
+   },
+   "children": []
+  }
+ ],
+ "promotions": [
+  {
+   "key": "gid://shopify/DiscountNode/81",
+   "seen_at": "2026-12-02T06:00:00Z",
+   "values": {
+    "name": "Tea week",
+    "code": "TEA5",
+    "kind": "percent",
+    "value": "5",
+    "currency": "AED",
+    "starts_at": "2026-12-01T20:00:00Z",
+    "ends_at": null,
+    "least_spend": "50.0",
+    "used": 3,
+    "limit": 100,
+    "state": "running"
+   },
+   "children": []
+  },
+  {
+   "key": "gid://shopify/DiscountNode/82",
+   "seen_at": "2026-12-02T06:00:00Z",
+   "values": {
+    "name": "Ten off",
+    "kind": "amount",
+    "currency": "AED",
+    "starts_at": "2026-11-01T20:00:00Z",
+    "ends_at": "2026-11-30T19:59:59Z",
+    "used": 3,
+    "state": "ended"
+   },
+   "children": []
+  },
+  {
+   "key": "gid://shopify/DiscountNode/83",
+   "seen_at": "2026-12-02T06:00:00Z",
+   "values": {
+    "name": "Free parcel",
+    "code": "PARCEL",
+    "kind": "free_shipping",
+    "currency": "AED",
+    "starts_at": "2027-01-01T20:00:00Z",
+    "ends_at": null,
+    "used": 3,
+    "limit": null,
+    "state": "planned"
+   },
+   "children": []
+  }
+ ],
+ "payouts": [
+  {
+   "key": "501",
+   "seen_at": null,
+   "values": {
+    "state": "paid",
+    "said_state": "PAID",
+    "made_on": "2026-12-22",
+    "amount": "76.40",
+    "currency": "AED",
+    "reference": "TRACE-501",
+    "gross": "118.50",
+    "refunds": "-38.00",
+    "held_back": "0.00",
+    "fees": "4.10"
+   },
+   "children": {
+    "payout_items": [
+     {
+      "key": "gid://shopify/ShopifyPaymentsBalanceTransaction/1",
+      "kind": "charge",
+      "for_kind": "order",
+      "for_key": "gid://shopify/Order/9001",
+      "amount": "118.50",
+      "fee": "4.10",
+      "net": "114.40",
+      "currency": "AED",
+      "on_day": "2026-12-21"
+     },
+     {
+      "key": "gid://shopify/ShopifyPaymentsBalanceTransaction/2",
+      "kind": "refund",
+      "for_kind": "order",
+      "for_key": "gid://shopify/Order/9001",
+      "amount": "-38.00",
+      "fee": "0.00",
+      "net": "-38.00",
+      "currency": "AED",
+      "on_day": "2026-12-21"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -8,6 +8,7 @@ use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Reading\Table;
 use App\Domain\Connect\Way\Signers\Hmac;
+use App\Domain\Connect\Way\Signing;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -57,13 +58,15 @@ final class ManifestCheck
      *
      * @var array<string, array<string, string>>
      */
-    public const EXCHANGES = [];
+    public const EXCHANGES = [
+        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/docs/api-reference/authentication/auth-service-api-login'],
+    ];
 
     /** What may stand in an exchange, as letters alone: who asks, with which right, for which. */
     private const EXCHANGED = [
         'granttype', 'responsetype', 'scope', 'scopes', 'resource', 'audience', 'code', 'authcode', 'codeverifier', 'redirecturi', 'assertion', 'clientassertion', 'clientassertiontype',
         'clientid', 'clientsecret', 'clientkey', 'appid', 'appkey', 'appsecret', 'apikey', 'apisecret', 'key', 'secret', 'token', 'accesstoken', 'refreshtoken', 'fbexchangetoken',
-        'username', 'password', 'account', 'accountid', 'merchantid', 'tenant', 'tenantid',
+        'username', 'password', 'account', 'accountid', 'merchantid', 'tenant', 'tenantid', 'defaultprojectcode',
     ];
 
     /** Names under which a question says what is to be done. */
@@ -85,7 +88,7 @@ final class ManifestCheck
     /** What says where a value comes from, in place of one place. */
     public const FROM = ['first_of', 'sum_of', 'join', 'is', 'list_of', 'map_of'];
 
-    public const SHAPES = '/^(?:text|code|flag|integer|decimal|country|currency|minus|money(?::(?:minor|micro|100))?|moment(?::[^{}]{1,40})?|day(?::[^{}]{1,40})?|person:[a-z]{2,20}|last:[1-9])$/D';
+    public const SHAPES = '/^(?:text|code|flag|integer|decimal(?::share)?|country|currency|minus|money(?::(?:minor|micro|100))?|moment(?::[^{}]{1,40})?|day(?::[^{}]{1,40})?|person:[a-z]{2,20}|last:[1-9])$/D';
 
     /** Beside the fields of a dataset: its own number, the moment it gives for this state, and whether it is gone. */
     public const OF_EVERY_ROW = ['key', 'seen_at', 'is_gone'];
@@ -256,6 +259,14 @@ final class ManifestCheck
             return ($settings[$own]['is'] ?? null) === 'host' ? null : 'host_from_setting';
         }
 
+        // A provider with an address of its own in each region: every one of them stands in the manifest and one is chosen.
+        if (($region = Manifest::regionOf($host)) !== null) {
+            $setting = $settings[$region] ?? [];
+            $names = $setting['one_of'] ?? null;
+
+            return is_array($names) && $names !== [] && ! isset($setting['pattern']) && ! isset($setting['is']) && array_all($names, static fn (mixed $one): bool => is_string($one) && self::isAName($one)) ? null : 'host_from_setting';
+        }
+
         $blanks = Blanks::in($host);
 
         if (count($blanks) > 1) {
@@ -335,7 +346,10 @@ final class ManifestCheck
             $this->no('auth.name', 'missing');
         }
 
-        if (isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
+        // Cookies go back as cookies, and nothing else does.
+        $isSession = ($told['gives']['token'] ?? null) === Signing::COOKIES;
+
+        if ($isSession ? ($told['as'] ?? null) !== ['name' => 'Cookie', 'before' => ''] : isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
             $this->no('auth.as.name', 'header_unfit');
         }
 
@@ -672,15 +686,21 @@ final class ManifestCheck
         }
 
         foreach ((array) ($told['then'] ?? []) as $name => $one) {
-            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'size']);
+            $isPaged = is_array($one) && isset($one['pages']);
+            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'currency', 'size', ...($isPaged ? ['page', 'offset', 'cursor'] : [])]);
 
-            if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'address', 'take'], true)) {
+            if ($isPaged) {
+                $this->pages("{$at}.then.{$name}.pages", $one['pages'], $one);
+                $this->among("{$at}.then.{$name}.pages.kind", $one['pages']['kind'] ?? null, ['number', 'offset', 'cursor']);
+            }
+
+            if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'address', 'take', 'read_at', 'read_on'], true)) {
                 $this->no("{$at}.then.{$name}", 'not_a_key');
             }
         }
 
         if (isset($told['one'])) {
-            $this->question("{$at}.one", $told['one'], $settings, $hosts, $key, ['key', 'source']);
+            $this->question("{$at}.one", $told['one'], $settings, $hosts, $key, ['key', 'source', 'currency']);
         }
 
         if (isset($told['shape']) && ! Known::has(Known::SHAPE, $told['shape'])) {
@@ -1014,21 +1034,63 @@ final class ManifestCheck
             return;
         }
 
-        $this->onlyThese('messages', $told, ['signed', 'once', 'kind', 'means', 'takes', 'how', 'secrets']);
-        $this->among('messages.signed.kind', $told['signed']['kind'] ?? null, ['hmac_sha256', 'hmac_sha1', 'hmac_sha512', 'token']);
-        $this->among('messages.signed.over', $told['signed']['over'] ?? 'body', ['body', 't.body']);
-        $this->among('messages.signed.as', $told['signed']['as'] ?? 'hex', ['hex', 'base64']);
+        $this->onlyThese('messages', $told, ['signed', 'once', 'kind', 'means', 'source', 'takes', 'how', 'secrets']);
+        $signed = $told['signed'];
+        $this->onlyThese('messages.signed', $signed, ['kind', 'header', 'before', 'parts', 'over', 'as', 'moment', 'within_minutes']);
+        $this->among('messages.signed.kind', $signed['kind'] ?? null, ['hmac_sha256', 'hmac_sha1', 'hmac_sha512', 'token']);
+        $this->among('messages.signed.over', $signed['over'] ?? 'body', ['body', 't.body']);
+        $this->among('messages.signed.as', $signed['as'] ?? 'hex', ['hex', 'base64']);
+        $this->among('messages.secrets', $told['secrets'] ?? Messages::OURS, [Messages::OURS, Messages::THEIRS]);
+        is_string($signed['header'] ?? null) && preg_match('/^[A-Za-z0-9-]{1,64}$/D', $signed['header']) === 1 || $this->no('messages.signed.header', 'missing');
+        is_string($signed['before'] ?? '') || $this->no('messages.signed.before', 'unknown_word');
+        $parts = $signed['parts'] ?? null;
 
-        foreach (['once', 'kind'] as $must) {
-            is_string($told[$must] ?? null) || $this->no("messages.{$must}", 'missing');
+        if ($parts !== null && (! is_array($parts) || array_any([...$parts, $parts['mark'] ?? null], static fn (mixed $one): bool => ! is_string($one) || preg_match('/^[a-z0-9_]{1,16}$/iD', $one) !== 1))) {
+            $this->no('messages.signed.parts', 'unknown_word');
         }
+
+        if (isset($signed['moment']) && (! is_string($signed['moment']) || preg_match('/^[A-Za-z0-9-]{1,64}$/D', $signed['moment']) !== 1)) {
+            $this->no('messages.signed.moment', 'missing');
+        }
+
+        if (! is_int($signed['within_minutes'] ?? 5) || ($signed['within_minutes'] ?? 5) < 1 || ($signed['within_minutes'] ?? 5) > 60) {
+            $this->no('messages.signed.within_minutes', 'out_of_bounds');
+        }
+
+        if (($signed['over'] ?? 'body') === 't.body' && ! isset($signed['moment']) && ! (is_array($parts) && isset($parts['moment']))) {
+            $this->no('messages.signed.moment', 'missing');
+        }
+
+        foreach (['once', 'kind', 'source'] as $place) {
+            $given = $told[$place] ?? null;
+
+            if (($given !== null || $place !== 'source') && ! (is_string($given) && $given !== '' && (Messages::isAHeader($given) || Place::isOne($given)))) {
+                $this->no("messages.{$place}", 'missing');
+            }
+        }
+
+        $takes = $told['takes'] ?? false;
+        is_bool($takes) || $this->no('messages.takes', 'unknown_word');
+        $meant = [];
 
         foreach ((array) ($told['means'] ?? []) as $kind => $means) {
             $dataset = is_array($means) ? ($means[0] ?? null) : null;
 
-            if (! is_string($dataset) || ! isset($datasets[$dataset]) || ! Place::isOne($means[1] ?? null)) {
+            if (! is_string($dataset) || ! isset($datasets[$dataset]) || ! Place::isOne($means[1] ?? null) || (isset($means[2]) && ! Place::isOne($means[2]))) {
                 $this->no("messages.means.{$kind}", 'unknown_dataset');
+
+                continue;
             }
+
+            $meant[$dataset] = true;
+            $takes === true || isset($datasets[$dataset]['one']) || $this->no("messages.means.{$kind}", 'no_question_for_one');
+            // Two states come in any order, and a row is not whole where a further question belongs to it.
+            $takes !== true || (isset($datasets[$dataset]['map']['seen_at']) && ! isset($datasets[$dataset]['then'])) || $this->no("messages.means.{$kind}", 'not_a_whole_row');
+        }
+
+        // What is taken as it stands has to be signed with everything that says what it is.
+        if ($takes === true && (in_array($signed['kind'] ?? null, ['token', 'hmac_sha1'], true) || (count($meant) > 1 && is_string($told['kind'] ?? null) && Messages::isAHeader($told['kind'])))) {
+            $this->no('messages.takes', 'not_signed_well_enough');
         }
 
         $this->words('messages.how', $told['how'] ?? null);

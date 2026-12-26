@@ -48,13 +48,13 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
 
 <template>
   <div ref="host" class="view">
+    <div v-if="known" class="view__about">
+      <p>{{ said(known.view.about) }}</p>
+      <ViewFile v-if="told && hasFile && !isNarrow" :told="told" :asked="question.asked.value" />
+    </div>
     <ViewFilters v-if="known" :question="question" :view="known.view" :choices="known.choices" :folded="isNarrow" />
     <ResourceState v-if="!isRefused && !isNotHere" :resource="resource" :rows="6">
       <div v-if="told" class="view__answer">
-        <div class="view__about">
-          <p>{{ said(told.view.about) }}</p>
-          <ViewFile v-if="hasFile && !isNarrow" :told="told" :asked="question.asked.value" />
-        </div>
         <CoverageLine :told="told" />
         <StateBlock v-if="told.state === 'empty'" state="empty" :title="t(question.isNarrowed.value ? 'enterprise.ground.nothingFits' : 'enterprise.ground.nothingThere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.nothingFitsBody' : 'enterprise.ground.nothingThereBody')" :retryable="false">
           <UiButton v-if="question.isNarrowed.value" size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
@@ -82,7 +82,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
 <style scoped>
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .view__answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.view__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-block-end: -12px; }
+.view__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .view__about p { flex: 1 1 18rem; max-width: 68ch; margin: 0; font-size: 0.875rem; line-height: 1.7; color: var(--text-muted); }
 .view__withheld { margin: 0; font-size: 0.8125rem; line-height: 1.7; color: var(--text-muted); }
 .view__withheld span + span::before { content: ', '; }
