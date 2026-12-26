@@ -65,7 +65,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         $all = [];
 
         foreach ($files as $file) {
-            if (basename($file, '.php') !== ShippedManifests::CATALOGUE) {
+            if (! in_array(basename($file, '.php'), ShippedManifests::NO_CONNECTOR, true)) {
                 $all[basename($file, '.php')] = [$file];
             }
         }

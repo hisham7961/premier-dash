@@ -55,7 +55,7 @@ final readonly class SourceDesk
                 : tap($now, static fn (ConnectSource $one): bool => $one->update([...$given, 'legal_entity_id' => $to->id]));
 
             $this->written($row, 'source_given', $by, ['source' => $row->id, 'before' => $isGiven ? $now->id : null]);
-            $this->audit->log('enterprise.source.given', $row, context: ['legal_entity_id' => $to->id, 'provider_key' => $row->key], actor: $by);
+            $this->told('enterprise.source.given', $row, [(int) $to->id, (int) $source->legal_entity_id, (int) $now->held_by], $by);
 
             return $row;
         });
@@ -70,7 +70,7 @@ final readonly class SourceDesk
             $this->end($now, 'given_back', $by);
             $this->entities->runOnly((int) $now->held_by, static fn (): ConnectSource => ConnectSource::query()->create([...self::same($now), 'legal_entity_id' => $now->held_by, 'state' => ConnectSource::FOUND]));
             $this->written($now, 'source_given_back', $by, ['source' => $now->id]);
-            $this->audit->log('enterprise.source.given_back', $now, context: ['provider_key' => $now->key], actor: $by);
+            $this->told('enterprise.source.given_back', $now, [(int) $now->legal_entity_id, (int) $now->held_by], $by);
 
             return $now;
         });
@@ -92,6 +92,19 @@ final readonly class SourceDesk
     private static function same(ConnectSource $source): array
     {
         return $source->only(['connect_account_id', 'held_by', 'kind', 'key', 'name', 'currency', 'zone', 'is_tax_inside', 'seen_at']);
+    }
+
+    /**
+     * On the trail of each company it touches: whose it is now, whose it was, and who holds the account. None of the
+     * lines says which the others are.
+     *
+     * @param  list<int>  $companies
+     */
+    private function told(string $what, ConnectSource $source, array $companies, User $by): void
+    {
+        foreach (array_unique($companies) as $company) {
+            $this->audit->log($what, $company === (int) $source->legal_entity_id ? $source : null, context: ['legal_entity_id' => $company, 'provider_key' => $source->key], actor: $by);
+        }
     }
 
     /** @param  array<string, mixed>  $facts */

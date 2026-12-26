@@ -56,7 +56,7 @@ final class SourcesController extends Controller
     {
         OpenCompanies::whyNot($person, $id, Permissions::ENTERPRISE_ASSIGN_SOURCES) === null || throw NotSo::because('company_out_of_reach');
 
-        return $this->entities->runOverGranted($person, static fn (): LegalEntity => LegalEntity::query()->findOrFail($id));
+        return $this->entities->runOnly($id, static fn (): LegalEntity => LegalEntity::query()->findOrFail($id));
     }
 
     private static function told(ConnectSource $source, ?LegalEntity $of = null): JsonResponse

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Enterprise;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Models\ConnectSource;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ final class ConnectSourceResource extends JsonResource
     public function toArray(Request $request): array
     {
         $isGiven = $this->state === ConnectSource::GIVEN;
-        $may = $request->user()?->hasPermission(Permissions::ENTERPRISE_ASSIGN_SOURCES) ?? false;
+        $may = CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_ASSIGN_SOURCES, (int) $this->legal_entity_id);
 
         return [
             'id' => $this->id,

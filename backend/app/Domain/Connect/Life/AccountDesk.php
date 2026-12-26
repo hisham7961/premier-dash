@@ -63,7 +63,7 @@ final readonly class AccountDesk
             ]);
             $this->written($account, 'drafted', null, $by, ['settings' => array_keys($settings)]);
             $this->audit->log('enterprise.account.drafted', $account, context: ['provider' => $manifest->key], actor: $by);
-            $this->hosts->askForThoseOf($account, $manifest, $by);
+            $state === ConnectAccount::DRAFT || $this->hosts->askForThoseOf($account, $manifest, $by);
 
             return $account;
         });
@@ -87,6 +87,8 @@ final readonly class AccountDesk
 
             // The order of keys is no change.
             if ($settings === null || $settings == $was) {
+                $now->isDirty('name') && $this->audit->log('enterprise.account.changed', $now, context: ['what' => 'renamed'], actor: $by);
+
                 return;
             }
 
@@ -98,7 +100,7 @@ final readonly class AccountDesk
             $changed = array_keys(array_filter($settings + $was, static fn (mixed $_, string $key): bool => ($settings[$key] ?? null) !== ($was[$key] ?? null), ARRAY_FILTER_USE_BOTH));
             $this->written($now, 'settings_changed', $before, $by, ['settings' => $changed, 'secrets_ended' => $ended]);
             $this->audit->log('enterprise.account.changed', $now, context: ['settings' => $changed], actor: $by);
-            $this->hosts->askForThoseOf($now, $manifest, $by);
+            $isWhole && $this->hosts->askForThoseOf($now, $manifest, $by);
         });
     }
 
@@ -123,6 +125,12 @@ final readonly class AccountDesk
         $endsAt?->isPast() && throw NotSo::because('ends_in_the_past');
 
         return $this->kept($account, $manifest, $given, null, null, $endsAt, $seen, $by);
+    }
+
+    /** The page every provider's consent page leads back to, as it is typed at the provider. */
+    public static function wayBack(): string
+    {
+        return Consent::wayBack();
     }
 
     /** Where a person goes to give the right on the provider's own page. */
@@ -213,6 +221,7 @@ final readonly class AccountDesk
 
             $elsewhere = $this->seen($now, $sources);
             $this->written($now, 'sources_looked_for', $before, $by, ['found' => count($sources)]);
+            $this->audit->log('enterprise.account.looked_into', $now, context: ['found' => count($sources)], actor: $by);
         });
 
         return ['account' => $now, 'name' => $name, 'reach' => $reach, 'found' => count($sources), 'elsewhere' => $elsewhere];
@@ -251,7 +260,7 @@ final readonly class AccountDesk
             $change($now);
 
             if ($now->isDirty()) {
-                $now->lock_version++;
+                $now->isDirty('lock_version') || $now->lock_version++;
                 $now->save();
             }
 
