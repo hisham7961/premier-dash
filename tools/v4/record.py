@@ -46,14 +46,27 @@ def known_ids():
     return ids
 
 
+class Sources:
+    """The text of every test in the tree, once. A name is looked for among whole words and whole sentences first: nearly
+    every one is there, and only one that is not is looked for letter by letter through all of it."""
+
+    def __init__(self, texts):
+        self.text = '\n'.join(texts)
+        self.whole = set(re.findall(r'\w+', self.text))
+        for quote in ("'", '"', '`'):
+            self.whole.update(re.findall(rf'(?:\btest|\btestWidgets|\bit|\bdescribe)\(\s*{quote}((?:[^{quote}\\\n]|\\.)*){quote}', self.text))
+
+    def __contains__(self, name):
+        return name in self.whole or name in self.text
+
+
 def every_test_source():
-    """The text of every test in the tree, once, so a name is looked for in all of them."""
     out = []
     for base, pattern in (('backend/tests', '*.php'), ('backend/resources/js', '*.test.mjs'),
                           ('mobile/test', '*.dart'), ('tools', '*.mjs')):
         for path in (ROOT / base).rglob(pattern):
             out.append(path.read_text(encoding='utf-8', errors='replace'))
-    return '\n'.join(out)
+    return Sources(out)
 
 
 def problems(rows, ids, tests):
