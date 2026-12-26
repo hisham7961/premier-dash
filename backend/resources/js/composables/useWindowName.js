@@ -8,15 +8,24 @@ import { useI18n } from '../i18n/index.js';
 /** The tab that is open. The pages of one module stand under one title, and the tabs tell them apart. */
 export const tabShown = ref(null);
 
+/** Whoever names the window now. A state on a page stands over its heading and gives the name back when it goes. */
+const naming = [];
+
 /** @param {() => Array<?string>} parts what the page is called, the nearest first */
 export function useWindowName(parts) {
     const { t, locale } = useI18n();
     if (typeof document === 'undefined') return;
 
+    const mine = { said: '' };
+    naming.push(mine);
     watchEffect(() => {
         // Some of them are sentences, and in a row of names their stop stands before the comma.
         const said = new Set([...parts(), t('app.name')].filter(Boolean).map((one) => one.replace(/\.$/, '')));
-        document.title = [...said].join(locale.value === 'ar' ? '، ' : ', ');
+        mine.said = [...said].join(locale.value === 'ar' ? '، ' : ', ');
+        document.title = naming.at(-1).said;
     });
-    onBeforeUnmount(() => { document.title = t('app.name'); });
+    onBeforeUnmount(() => {
+        naming.splice(naming.indexOf(mine), 1);
+        document.title = naming.at(-1)?.said ?? t('app.name');
+    });
 }

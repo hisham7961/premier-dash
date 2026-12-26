@@ -105,7 +105,9 @@ final readonly class Examiner
      */
     private function orForWantOfARight(Answer $answer, Skill $skill, Practice $at): Answer
     {
-        $lacks = array_values(array_diff([Permissions::WORKFORCE_VIEW, ...$skill->definition()->permissions, ...($skill instanceof Ability ? $skill->opens : [])], array_values((array) ($at->terms()['permissions'] ?? []))));
+        $holds = array_values((array) ($at->terms()['permissions'] ?? []));
+        // What it cannot do without is named first. What would only let it say more is named where nothing else is wanting.
+        $lacks = array_values(array_diff([Permissions::WORKFORCE_VIEW, ...$skill->definition()->permissions], $holds)) ?: array_values(array_diff($skill instanceof Ability ? $skill->opens : [], $holds));
 
         // Refused for another reason, it is not for want of a right.
         if ($lacks === [] || ! in_array($answer->why, [null, 'another_answer', 'not_permitted', 'beyond_its_terms'], true)) {

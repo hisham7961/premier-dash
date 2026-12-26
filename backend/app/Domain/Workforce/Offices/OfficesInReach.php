@@ -97,8 +97,14 @@ final readonly class OfficesInReach
     /** Which permission of the door they lack for it, or null where they hold them all. */
     public static function lacks(User $reader, WorkforceOffice $office): ?string
     {
+        // The two doors of a group are asked of people. The terms of an employee hold what it does and not where its place
+        // is, so in its own office a person stands as they stand, and in any other they are asked under its ceiling.
+        $itsOwn = app(OfficeContext::class)->office()?->is($office) === true;
+
         foreach (self::asks($office) as $permission) {
-            if (! self::holdsFor($reader, $permission, $office)) {
+            $holds = static fn (): bool => self::holdsFor($reader, $permission, $office);
+
+            if (! ($itsOwn && $permission !== Permissions::WORKFORCE_VIEW ? app(AuthorityCeiling::class)->ofTheirOwn($holds) : $holds())) {
                 return $permission;
             }
         }
@@ -135,8 +141,18 @@ final readonly class OfficesInReach
         return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person->loadMissing(self::BY_PERSON), $office), [null, self::OFF], true));
     }
 
-    /** @param  list<int>|null  $whole  the companies whose books are open to them in whole, where that was asked for many offices at once */
+    /**
+     * One question has many parts that ask who was given what. It is read once for them all, and anew for the next question.
+     *
+     * @param  list<int>|null  $whole  the companies whose books are open to them in whole, where that was asked for many offices at once
+     */
     private static function whyNotThis(User $reader, WorkforceOffice $office, ?array $whole = null): ?string
+    {
+        return ReadOnce::during(static fn (): ?string => self::partsOfWhyNot($reader, $office, $whole));
+    }
+
+    /** @param  list<int>|null  $whole */
+    private static function partsOfWhyNot(User $reader, WorkforceOffice $office, ?array $whole): ?string
     {
         $companies = $office->companyIds();
 

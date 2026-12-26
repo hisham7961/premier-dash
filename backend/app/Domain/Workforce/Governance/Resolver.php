@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Governance;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Research\Limits\ResearchPauses;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -44,6 +45,12 @@ final readonly class Resolver implements Capabilities
     ) {}
 
     public function of(ActingFor $acting, string $act, ?SkillDefinition $skill = null): Verdict
+    {
+        // One question: who was given what is read once for all of its parts.
+        return ReadOnce::during(fn (): Verdict => $this->settled($acting, $act, $skill));
+    }
+
+    private function settled(ActingFor $acting, string $act, ?SkillDefinition $skill): Verdict
     {
         $office = WorkforceOffice::query()->whateverTheOffice()->with('members')->find($acting->office->id);
         $person = User::query()->find($acting->user->id);

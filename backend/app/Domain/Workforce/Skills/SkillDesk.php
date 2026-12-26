@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Skills;
 use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Gateway\AiGatewayException;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Grants;
@@ -236,11 +237,21 @@ final readonly class SkillDesk implements Contract
     }
 
     /**
-     * Everything that has to be so before anything is read, from the widest to the narrowest.
+     * One look at who they are and what was given to them, for all that is asked of it before a skill begins.
      *
      * @param  array<string, mixed>  $input
      */
     private function refused(ActingFor $acting, WorkforceOffice $office, User $reader, ?WorkforceDeployment $deployment, Skill $skill, array $input): ?SkillResult
+    {
+        return ReadOnce::during(fn (): ?SkillResult => $this->whatStandsAgainst($acting, $office, $reader, $deployment, $skill, $input));
+    }
+
+    /**
+     * Everything that has to be so before anything is read, from the widest to the narrowest.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function whatStandsAgainst(ActingFor $acting, WorkforceOffice $office, User $reader, ?WorkforceDeployment $deployment, Skill $skill, array $input): ?SkillResult
     {
         $is = $skill->definition();
         $no = static fn (string $why, array $what = []): SkillResult => new SkillResult(SkillResult::REFUSED, $why, unknown: array_values($what));

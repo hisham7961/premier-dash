@@ -175,7 +175,7 @@ return [
         'expects' => ['figure.sales_base' => '780.000 KWD', 'figure.tax_estimated' => '?no_rate_rule_in_force', 'unknown' => 'law_not_settled'],
     ]],
     'new_country_rules' => [[
-        'kind' => 'law', 'input' => ['places' => ['KW']], 'title' => ['en' => 'What does a country ask whose law nobody approved here?', 'ar' => 'ماذا يطلب بلد لم يعتمد أحد قانونه هنا؟'], 'reckoning' => [
+        'kind' => 'law', 'input' => ['places' => ['XZ']], 'title' => ['en' => 'What does a country ask whose law nobody approved here?', 'ar' => 'ماذا يطلب بلد لم يعتمد أحد قانونه هنا؟'], 'reckoning' => [
             'en' => 'Nothing is approved for that place in the invented office. That is a gap and no sign that the law asks for nothing.',
             'ar' => 'لم يعتمد شيء لذلك المكان في المكتب المتخيل. هذه فجوة وليست علامة على أن القانون لا يطلب شيئا.',
         ],

@@ -144,7 +144,10 @@ final class ApprovalGate
             $problems[] = 'unknown:consolidation_group';
         }
 
-        if ($workforceOfficeId !== null && ! CompanyAuthority::holdsForAnOffice($by, Permissions::WORKFORCE_VIEW, $workforceOfficeId)) {
+        // Whether whoever asks stands in the office of the group, also where an employee asks for them: its terms name
+        // what it does, and not the doors of the group.
+        if ($workforceOfficeId !== null && ! (app(AuthorityCeiling::class)->allows(Permissions::WORKFORCE_VIEW)
+            && app(AuthorityCeiling::class)->ofTheirOwn(static fn (): bool => CompanyAuthority::holdsForAnOffice($by, Permissions::WORKFORCE_VIEW, $workforceOfficeId)))) {
             $problems[] = 'unknown:office';
         }
 

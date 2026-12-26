@@ -107,7 +107,7 @@ final class Answers
 
         // Several reports stand in one result, each under its own name.
         $report = $this->data['report']['key'] ?? null;
-        $this->reading->table($report ?? $this->tool, $this->part, $this->columnsOf($rows, $columns), $rows, title: $report === null ? null : ['en' => ReportCatalogue::get($report)->label, 'ar' => ReportCatalogue::get($report)->labelAr]);
+        $this->reading->table($report ?? $this->tool, $this->part, $this->columnsOf($rows, $columns), $rows, title: $report === null ? null : ['en' => ReportCatalogue::get($report)->label, 'ar' => ReportCatalogue::get($report)->labelAr], source: $this->tool);
 
         foreach ($this->data['totals'] ?? [] as $key => $shown) {
             foreach ($this->compared($key, $shown, isset($columns[$key]) ? self::unitOf($columns[$key]) : 'count') as $name => $cell) {
@@ -329,7 +329,7 @@ final class Answers
         $this->figure('break_even_revenue', $all['break_even']['revenue'] ?? null);
 
         foreach ($all['warnings'] as $one) {
-            $this->reading->finding($one['code'], ['en' => $one['message'], 'ar' => $one['message_ar']], self::SEVERITIES[$one['severity']] ?? 'notable', $this->part);
+            $this->reading->aside($one['code'], ['en' => $one['message'], 'ar' => $one['message_ar']], self::SEVERITIES[$one['severity']] ?? 'notable', $this->part);
         }
     }
 
@@ -352,8 +352,9 @@ final class Answers
             }
         }
 
+        // What the statement does not know. It is read under the figures and not in their place.
         foreach ($plan['warnings'] as $one) {
-            $this->reading->finding($one['code'], ['en' => $one['en'], 'ar' => $one['ar']], 'notable', $this->part);
+            $this->reading->aside($one['code'], ['en' => $one['en'], 'ar' => $one['ar']], 'notable', $this->part);
         }
     }
 
@@ -480,7 +481,7 @@ final class Answers
             }
         }
 
-        $this->reading->table($key, $this->part, $this->columnsOf($rows, []), $rows, $called);
+        $this->reading->table($key, $this->part, $this->columnsOf($rows, []), $rows, $called, source: $this->tool);
     }
 
     /**
