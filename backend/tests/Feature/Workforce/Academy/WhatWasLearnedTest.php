@@ -225,9 +225,10 @@ final class WhatWasLearnedTest extends TestCase
         $curriculum = ['title_en' => 'Soap', 'knows' => [['en' => 'What soap is']], 'materials' => [], 'exercises' => [], 'comes_first' => []];
 
         foreach (['exercises' => $exercise, 'curricula' => $curriculum] as $where => $says) {
-            $approve = fn (array $one): TestResponse => $this->asks($this->insider, 'POST', "academy/{$where}/{$one['id']}/act", ['act' => 'approve', 'confirm' => true, 'lock_version' => $one['lock_version']]);
+            $approve = fn (array $one, ?User $by = null): TestResponse => $this->asks($by ?? $this->owner, 'POST', "academy/{$where}/{$one['id']}/act", ['act' => 'approve', 'confirm' => true, 'lock_version' => $one['lock_version']]);
             $made = fn (array $more = []): array => $this->asks($this->insider, 'POST', "academy/{$where}", $more + $says)->assertCreated()->json('data');
-            $approve($one = $made())->assertOk();
+            $approve($one = $made(), $this->insider)->assertUnprocessable()->assertJsonPath('problems', ['somebody_else_approves_it']);
+            $approve($one)->assertOk();
             [$next, $other] = [$made(['replaces' => $one['id']]), $made(['replaces' => $one['id']])];
             $approve($next)->assertOk();
             $approve($other)->assertUnprocessable()->assertJsonPath('problems', ['nothing_to_replace']);
@@ -307,7 +308,7 @@ final class WhatWasLearnedTest extends TestCase
     /** @param  array<string, mixed>  $read */
     private function approved(array $read, string $from, ?string $short = null): TestResponse
     {
-        return $this->asks($this->insider, 'POST', "academy/materials/{$read['id']}/act", ['act' => 'approve', 'from' => $from, 'in_short' => $short, 'confirm' => true, 'lock_version' => $read['lock_version']]);
+        return $this->asks($this->owner, 'POST', "academy/materials/{$read['id']}/act", ['act' => 'approve', 'from' => $from, 'in_short' => $short, 'confirm' => true, 'lock_version' => $read['lock_version']]);
     }
 
     /** @param  array<string, mixed>  $with */

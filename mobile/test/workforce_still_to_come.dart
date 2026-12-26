@@ -3,19 +3,15 @@
 library;
 
 const workforceStillToCome = <String>{
-  'workforce',
-  'workforce.office',
-  'workforce.rooms',
-  'workforce.rooms.arrange',
-  'workforce.rooms.versions',
-  'workforce.tower',
-  'workforce.tower.count',
-  'workforce.day',
-  'workforce.schedules',
-  'workforce.schedules.item',
-  'workforce.employee.look',
-  'workforce.look',
-  'workforce.health',
+  'workforce.academy',
+  'workforce.academyEmployee',
+  'workforce.trial',
+  'workforce.materials',
+  'workforce.material',
+  'workforce.exercises',
+  'workforce.feedback',
+  'workforce.lessons',
+  'workforce.lesson',
 };
 
 /// Pages this app has and the table of the server names not yet, while the pieces of the center are joined one

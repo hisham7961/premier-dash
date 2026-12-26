@@ -68,7 +68,7 @@ const ways = computed(() => [['memory', paper.value.knowledge_id, '/workforce/me
     <RecordState page :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="paper" class="one">
         <div class="one__main">
-          <div class="one__state"><StateMark :told="markOf('state', paper.standing)" /><p v-if="['draft', 'read'].includes(paper.state.key)">{{ word(`way.${paper.state.key}`) }}</p></div>
+          <div class="one__state"><StateMark :told="markOf('state', paper.standing)" /><p v-if="['draft', 'read'].includes(paper.state.key)">{{ word(`way.${paper.state.key}`) }}<template v-if="paper.waits_for_another"> {{ t('workforce.academy.anotherApproves') }}</template></p></div>
           <AlertBanner v-if="orders > 0" tone="warning" :body="isolateFigures(tn('workforce.academy.papers.orders', orders))" />
           <WorkforceRegion :title="word('words')" :subtitle="paper.state.key === 'draft' ? word('wordsNote') : word('wordsKept')">
             <template v-if="paper.may.read && paper.may.approve" #actions><UiButton size="sm" @click="act('read', paper)">{{ word('act.read') }}</UiButton></template>

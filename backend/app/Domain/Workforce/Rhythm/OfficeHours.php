@@ -48,6 +48,12 @@ final readonly class OfficeHours
         return $this->cadence($of, $office, $hours)->after(now(), $of->last_slot);
     }
 
+    /** A moment as the clock of the place shows it, `2027-07-18T09:00`: a client that knows no zones reads it as it stands. */
+    public static function there(\DateTimeInterface $at, string $zone): string
+    {
+        return CarbonImmutable::instance($at)->setTimezone($zone)->format('Y-m-d\TH:i');
+    }
+
     public function isQuietNow(WorkforceOffice $office): bool
     {
         $hours = $this->of($office);

@@ -9,9 +9,11 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\WhyItStands;
+use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Domain\Workforce\Who;
 use App\Domain\Workforce\Work\Methods;
+use App\Http\Support\Words;
 use App\Models\StrategyIncident;
 use App\Models\User;
 use App\Models\WorkforceHeard;
@@ -47,15 +49,16 @@ final readonly class OpsAnswer
     private function line(WorkforceSchedule $one, WorkforceOffice $office, User $reader, ?WorkforceHold $hold, WorkIsAbout $about): array
     {
         $order = $one->lastOrder;
+        $next = $hold === null ? $one->next_at : null;
 
         return [
             'id' => (int) $one->id, 'does' => $one->does, 'names' => $one->names, 'purpose' => $one->purpose, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'for' => Who::person($one->behalf),
-            'every' => $one->every, 'at' => $one->at, 'on_day' => $one->on_day, 'from_on' => $one->from_on?->toDateString(), 'zone' => $one->zone,
+            'every' => $one->every, 'at' => $one->at, 'on_day' => $one->on_day, 'from_on' => $one->from_on?->toDateString(), 'zone' => $one->zone, 'clock' => Words::zone($one->zone),
             'skill' => $one->skill_key, 'method' => $one->method_key === null ? null : ['key' => $one->method_key, 'names' => Methods::all()[$one->method_key]?->names ?? null], 'question' => $one->input['question'] ?? null, 'priority' => $one->priority,
             // Named by the terms of the employee: its hour may be moved here, what it does is changed with the terms.
             'of_the_terms' => $one->version_id !== null, 'proposed_by_the_employee' => $one->proposed_by !== null,
-            'state' => $one->state, 'state_why' => self::why($one->state_why), 'paused' => $hold === null ? null : ['since' => $hold->created_at?->toIso8601String(), 'why' => $hold->why],
-            'next_at' => $hold === null ? $one->next_at?->toIso8601String() : null, 'waits' => self::why($one->waits_why),
+            'state' => $one->state, 'state_why' => self::why($one->state_why), 'paused' => $hold === null ? null : ['since' => $hold->created_at?->toIso8601String(), 'there' => $hold->created_at === null ? null : OfficeHours::there($hold->created_at, $one->zone), 'why' => $hold->why],
+            'next_at' => $next?->toIso8601String(), 'next_there' => $next === null ? null : OfficeHours::there($next, $one->zone), 'waits' => self::why($one->waits_why),
             'last' => $one->last_slot === null ? null : [
                 'slot' => $one->last_slot, 'came_to' => $one->last_came_to, 'why' => self::why($one->last_why), 'at' => $one->last_at?->toIso8601String(),
                 'order' => $order === null ? null : self::orderOf($order, $about),

@@ -25,9 +25,9 @@ const may = computed(() => advice.data.value?.meta.may.includes('change_staff') 
 const sharing = useWorkforceResource((ask) => ask('/advice/sharing'), { of: 'center', ready: () => may.value });
 const rows = computed(() => advice.data.value?.data ?? []);
 const reasons = (one) => one.because.map(({ en, ar }) => ({ text: en, text_ar: ar }));
-/** Where it is decided: the Academy or the open work, and for all else the employee's own page. */
-const ways = { academy: '/workforce/academy', orders: '/workforce/work' };
-const wayOf = (one) => (may.value ? [ways[one.leads_to], one.who?.to].find((to) => to && opens(to)) ?? null : null);
+/** Where it is decided: what the employee is tested on and taught, or the open work, and for all else the employee's own page. */
+const ways = { academy: (who) => `/workforce/academy/employees/${who.id.slice(1)}`, orders: () => '/workforce/work' };
+const wayOf = (one) => (may.value ? [one.who && ways[one.leads_to]?.(one.who), one.who?.to].find((to) => to && opens(to)) ?? null : null);
 const officeName = (id) => inLocale(offices.offices?.find((one) => one.id === id), 'name', locale.value);
 </script>
 

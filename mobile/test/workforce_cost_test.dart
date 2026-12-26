@@ -5,6 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/budget_form.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/budgets_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/cost_screen.dart';
@@ -361,5 +362,36 @@ void main() {
     ]);
     // One that a link named is told as well.
     expect(monthsOf({'first': '2027-02', 'now': '2027-02', 'month': '2025-01'}).first, '2025-01');
+  });
+
+  testWidgets('another office takes the month along and no department of the one that was left', (
+    tester,
+  ) async {
+    late FiltersController filters;
+    final screen = await open(
+      tester,
+      'lines',
+      screen: (auth, its) {
+        filters = its;
+
+        return CostLinesScreen(
+          auth: auth,
+          filters: its,
+          start: const {'of_department': '3', 'month': '2026-11'},
+        );
+      },
+      answers: {'/workforce/offices/22/costs/entries': kept('cost')['$office/costs/entries']!},
+    );
+    filters.workforce.choose('22');
+    await screen.settle();
+
+    expect(
+      [
+        for (final one in screen.asked)
+          if (one.path.endsWith('/costs/entries'))
+            (one.path.split('/')[3], {...one.url.queryParameters}..remove('page')),
+      ].map((one) => '$one'),
+      ['(21, {month: 2026-11, department: 3})', '(22, {month: 2026-11})'],
+    );
   });
 }

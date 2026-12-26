@@ -28,7 +28,7 @@ export function useProjectActs(project, after) {
     const { t, locale } = useI18n();
     const office = useWorkforceApi();
     const dialog = useDialog(after);
-    const { busy, refusals, run } = useAct();
+    const { busy, refusals, run, forget } = useAct();
     const word = (key, values) => t(`workforce.chief.acts.${key}`, values);
     const own = (one, key) => inLocale(one, key, locale.value);
 
@@ -47,13 +47,25 @@ export function useProjectActs(project, after) {
         .map((one) => ({ value: one.id, label: [asWritten(own(one, 'name')), own(one, 'title') ?? t(`workforce.parts.being.${one.being}`)].join(locale.value === 'ar' ? '، ' : ', ') }));
     /** Settle something of the plan, over what was settled before. */
     const settles = (more) => send('plans', { known: andKnown(latest().understood.known ?? {}, more) });
+    /** Why a word was not taken stands with the acts: the form it was said in is put away. */
+    const changed = (error) => run(() => Promise.reject(error));
 
     const forms = {
-        accept: () => ({ title: word('acceptTitle', { n: project.value.proposed.number }), body: word(project.value.plan ? 'acceptNewBody' : 'acceptBody'), action: project.value.plan ? word('acceptNew', { n: project.value.proposed.number }) : word('accept'), said: word('accepted'), send: () => send('accept', { number: project.value.proposed.number }) }),
-        ask_for_yes: () => ({
-            title: word('ask_for_yes'), body: word('askBody'), action: word('ask_for_yes'), said: word('asked'),
-            fields: [{ key: 'note', type: 'long', label: word('note') }], send: (body) => send('ask_for_yes', { number: project.value.proposed.number, ...body }),
-        }),
+        accept: () => {
+            const { seen, plan, proposed: { number } } = project.value;
+
+            return dialog.verdict('accept', {
+                title: word('acceptTitle', { n: number }), body: word(plan ? 'acceptNewBody' : 'acceptBody'), action: plan ? word('acceptNew', { n: number }) : word('accept'), said: word('accepted'), send: () => send('accept', { number, seen }),
+            }, changed);
+        },
+        ask_for_yes: () => {
+            const { seen, proposed: { number } } = project.value;
+
+            return dialog.verdict('ask_for_yes', {
+                title: word('ask_for_yes'), body: word('askBody'), action: word('ask_for_yes'), said: word('asked'),
+                fields: [{ key: 'note', type: 'long', label: word('note') }], send: (body) => send('ask_for_yes', { ...body, number, seen }),
+            }, changed);
+        },
         refuse: () => ({
             title: word('refuse'), action: word('refuse'), said: word('refused'), danger: true,
             fields: [{ key: 'why', type: 'long', label: word('why'), required: true }], send: (body) => send('refuse', { number: project.value.proposed.number, ...body }),
@@ -90,9 +102,10 @@ export function useProjectActs(project, after) {
             send: (body) => send('without', body),
         }),
         decide_yes: async () => {
+            const { seen } = project.value;
             const everybody = await people();
 
-            return {
+            return dialog.verdict('decide_yes', {
                 title: word('decide_yes'), body: word('yesBody'), action: word('decide_yes'), said: word('decidedYes'), size: 'lg',
                 fields: [
                     { key: 'note', type: 'long', label: word('note') },
@@ -100,13 +113,17 @@ export function useProjectActs(project, after) {
                         { key: 'title', type: 'text', label: word('nextTitle'), required: true, wide: true }, { key: 'to', type: 'choice', label: word('nextTo'), options: everybody }, { key: 'due_on', type: 'date', label: word('nextDue') },
                     ] },
                 ],
-                send: (body) => send('decide', { yes: true, ...body }),
-            };
+                send: (body) => send('decide', { ...body, yes: true, seen }),
+            }, changed);
         },
-        decide_no: () => ({
-            title: word('decide_no'), action: word('decide_no'), said: word('decidedNo'), danger: true,
-            fields: [{ key: 'note', type: 'long', label: word('noWhy'), required: true }], send: (body) => send('decide', { yes: false, ...body }),
-        }),
+        decide_no: () => {
+            const { seen } = project.value;
+
+            return dialog.verdict('decide_no', {
+                title: word('decide_no'), action: word('decide_no'), said: word('decidedNo'), danger: true,
+                fields: [{ key: 'note', type: 'long', label: word('noWhy'), required: true }], send: (body) => send('decide', { ...body, yes: false, seen }),
+            }, changed);
+        },
         outcome: () => ({
             title: word('outcome'), body: project.value.expected_outcome, action: word('outcome'), said: word('outcomeDone'), held: { outcome: project.value.outcome?.key, note: project.value.outcome?.note },
             fields: [{ key: 'outcome', type: 'choice', label: word('outcomeWhat'), required: true, options: OUTCOMES.map((value) => ({ value, label: word(`outcomes.${value}`) })) }, { key: 'note', type: 'long', label: word('note') }],
@@ -120,7 +137,11 @@ export function useProjectActs(project, after) {
 
     return {
         dialog, busy, refusals,
-        act: (name) => dialog.ask(forms[name], name),
+        act(name) {
+            forget();
+
+            return dialog.ask(forms[name], name);
+        },
         /** The answer to the question of a plan that cannot be made yet. The form it is written in says what is refused. */
         answer: settles,
         /** Something missing is settled by one press. */

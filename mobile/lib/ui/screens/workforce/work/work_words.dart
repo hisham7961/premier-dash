@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
+import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/papers.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart' show wordsAsk, yesNoAsk;
@@ -114,7 +115,7 @@ Json fieldAnswers(List<Json> fields, Json answers) => {
           rowsOf(field['choices'])
               .map((one) => one['value'] as Object?)
               .firstWhere((value) => '$value' == '$said', orElse: () => said),
-        'number' => int.tryParse('$said') ?? said,
+        'number' => int.tryParse(figureTyped(said)) ?? said,
         _ => said,
       },
 };

@@ -8,7 +8,7 @@ import { costOf } from '../../../testing/workforceCost.mjs';
 import { orderIn, resultLine, results, run, runs } from '../../../testing/workforceWork.mjs';
 
 const HERE = '/workforce/offices/21';
-const PAGES = ['quality', 'quality.reviews', 'quality.item', 'quality.rules', 'performance', 'performance.item', 'performance.advice', 'models', 'work', 'work.item', 'results.item', 'staff.item'].map((id) => `workforce.${id}`);
+const PAGES = ['quality', 'quality.reviews', 'quality.item', 'quality.rules', 'performance', 'performance.item', 'performance.advice', 'models', 'work', 'work.item', 'results.item', 'staff.item', 'academyEmployee'].map((id) => `workforce.${id}`);
 const refused = (status, message = 'Not here.') => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }] }), { status });
 const open = (path, answers = {}, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers },
@@ -208,10 +208,12 @@ test('advice says what speaks for it and leads to where it is decided, and only 
     const page = await open('/workforce/performance/advice', answers);
     all(page, /Train.*Nour.*The same finding on 4 of 12 reviewed/, /Move work to another.*Nour.*to.*Salem.*14 open pieces/, /Between your offices.*The same role in 2 offices/);
     assert.equal(leads(page, '/workforce/work'), true);
+    assert.equal(leads(page, '/workforce/academy/employees/12'), true);
     page.close();
 
     const reader = await open('/workforce/performance/advice', { [`${HERE}/quality/advice`]: advice([]) });
     assert.equal(leads(reader, '/workforce/work') && read(reader).includes('Open the work'), false);
+    assert.equal(leads(reader, '/workforce/academy/employees/12'), false);
     assert.equal(reader.asked.some(({ path }) => path.includes('sharing')), false);
     reader.close();
 });

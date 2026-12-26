@@ -15,6 +15,9 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart' show refusalIn;
+import '../../../../l10n/strings.dart';
+import '../../legal/act_sheet.dart' show RefusalNote, refusalsOf;
 import '../../legal/compliance_pieces.dart' show ActBar, PageAct;
 
 class FootActs extends ValueNotifier<List<PageAct>> {
@@ -60,6 +63,22 @@ class SaysItsActs extends StatefulWidget {
 }
 
 class _SaysItsActsState extends State<SaysItsActs> {
+  /// Why the last act was not done. The bar says it, unless the record as it stands now offers no act.
+  List<String> _refused = const [];
+
+  Future<T> _told<T>(Future<T> Function() act) async {
+    if (mounted && _refused.isNotEmpty) setState(() => _refused = const []);
+    try {
+      return await act();
+    } catch (thrown) {
+      final cause = refusalIn(thrown);
+      if (cause != null && mounted) {
+        setState(() => _refused = refusalsOf(Strings.of(context), cause));
+      }
+      rethrow;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -91,14 +110,22 @@ class _SaysItsActsState extends State<SaysItsActs> {
     BuildContext here(BuildContext bar) => mounted ? context : bar;
 
     return switch (act) {
-      PageAct(:final form?) => PageAct.asking(act.label, (bar) => form(here(bar))),
-      PageAct(:final press?, changes: true) => PageAct(act.label, (bar) => press(here(bar))),
-      PageAct(:final press) => PageAct.taking(act.label, (bar) => press!(here(bar))),
+      PageAct(:final form?) => PageAct.asking(act.label, (bar) => _told(() => form(here(bar)))),
+      PageAct(:final press?, changes: true) => PageAct(
+        act.label,
+        (bar) => _told(() => press(here(bar))),
+      ),
+      PageAct(:final press) => PageAct.taking(act.label, (bar) => _told(() => press!(here(bar)))),
     };
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [if (_refused.isNotEmpty && widget.acts.isEmpty) RefusalNote(_refused), widget.child],
+  );
 }
 
 class FootBar extends StatelessWidget {

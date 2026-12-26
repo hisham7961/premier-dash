@@ -16,9 +16,33 @@ import 'office_bar.dart';
 import 'workforce_modules.dart';
 import 'workforce_nav.dart';
 
+/// What a list can be narrowed to that one office has and no other.
+const _ofOneOffice = {
+  'department',
+  'department_id',
+  'deployment',
+  'deployment_id',
+  'employee',
+  'knowledge_id',
+  'made_by',
+  'order',
+  'person',
+  'project',
+  'reviewer',
+  'role',
+  'run',
+  'who',
+};
+
 /// What a page is about: whom it asks from, and which office that is.
 class OfficeSubject {
-  const OfficeSubject._(this.desk, this._office, {required this.isNarrowed, required this.way});
+  const OfficeSubject._(
+    this.desk,
+    this._office, {
+    required this.isNarrowed,
+    required this.way,
+    this.isAnother = false,
+  });
 
   /// Hand it to the repository of the page. It knows whose records are asked for and what the page is
   /// narrowed to.
@@ -36,6 +60,18 @@ class OfficeSubject {
 
   /// Which way a page that can be drawn as an office is read.
   final OfficeWay way;
+
+  /// Another office was chosen since the page was opened.
+  final bool isAnother;
+
+  /// Of what a link or the reader narrowed the page to, what holds for the office in view. Another office takes
+  /// along no department, role, work or chosen person.
+  Map<String, String> stillFor(Map<String, String> narrowed) => !isAnother
+      ? narrowed
+      : {
+          for (final MapEntry(:key, :value) in narrowed.entries)
+            if (!_ofOneOffice.contains(key) || value == 'me' || value == 'nobody') key: value,
+        };
 }
 
 class WorkforcePage extends StatefulWidget {
@@ -75,6 +111,10 @@ class _WorkforcePageState extends State<WorkforcePage> {
 
   /// The office a record belongs to. It stays with it, whatever is chosen on a page over this one.
   String? _own;
+
+  /// The office the page was opened in, and whether another one was chosen since.
+  Object? _opened;
+  bool _isAnother = false;
 
   WorkforceView get _view => widget.filters.workforce;
 
@@ -160,6 +200,9 @@ class _WorkforcePageState extends State<WorkforcePage> {
     final why = whyClosed(_view, office, ofAnOffice: ofAnOffice);
     final isNamed = _view.isOn && office != null && !_view.wasRefused;
     final query = _view.query(_module.takes);
+    if (ofAnOffice && office?['id'] != null) {
+      _isAnother = _isAnother || office!['id'] != (_opened ??= office['id']);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,6 +229,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
               ofAnOffice ? office : null,
               isNarrowed: _module.takes.any((filter) => _view.chosen(filter) != null),
               way: _view.way,
+              isAnother: _isAnother,
             ),
           ),
         ],

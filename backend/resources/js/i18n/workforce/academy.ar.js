@@ -9,7 +9,7 @@ export default {
     version: 'الإصدار {n}',
     state: 'الحالة', kind: 'النوع', anyState: 'أي حالة', anyKind: 'أي نوع', clear: 'إزالة عوامل التصفية', nothingFits: 'لا شيء يطابق ما اختير.',
     replaced: 'حلّ محله إصدار أحدث.',
-    onePerson: 'كتبه ووافق عليه الشخص نفسه.',
+    onePerson: 'كتبه ووافق عليه الشخص نفسه.', anotherApproves: 'أنت من كتبه، فيوافق عليه شخص آخر.',
     overview: {
         subtitle: 'لا يستخدم موظف الذكاء الاصطناعي مهارة هنا إلا بعد أن يجتاز تمارينها.',
         waits: 'ما ينتظر', waitsNone: 'لا شيء ينتظر.',

@@ -156,7 +156,8 @@ final readonly class AsksATool implements Way
             };
         }
 
-        return $this->always + $given;
+        // What it says by itself stands, but where the asker may say it too.
+        return array_intersect_key($given, $this->takes) + $this->always + $given;
     }
 
     /**

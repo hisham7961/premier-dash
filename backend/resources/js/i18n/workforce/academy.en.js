@@ -9,7 +9,7 @@ export default {
     version: 'Version {n}',
     state: 'State', kind: 'Kind', anyState: 'Any state', anyKind: 'Any kind', clear: 'Clear the filters', nothingFits: 'Nothing fits what is chosen.',
     replaced: 'A newer version took its place.',
-    onePerson: 'Written and approved by the same person.',
+    onePerson: 'Written and approved by the same person.', anotherApproves: 'You wrote it, so somebody else approves it.',
     overview: {
         subtitle: 'An AI employee may use a skill here once it passed the exercises for it.',
         waits: 'What waits', waitsNone: 'Nothing waits.',

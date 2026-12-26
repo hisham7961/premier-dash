@@ -248,6 +248,7 @@ return [
         'nothing_to_read' => 'There are no words to keep. Write them yourself.',
         'too_long' => 'The text is too long.',
         'read_it_first' => 'Read it and confirm its words first.',
+        'somebody_else_approves_it' => 'You wrote this. Somebody else who trains employees here, or the owner, approves it.',
         'ends_before_it_begins' => 'The last day is before the first.',
         'retired' => 'This employee is retired.',
         'version_is_over' => 'This version is no longer in use. Test the latest one.',

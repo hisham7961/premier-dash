@@ -50,8 +50,11 @@ final class TaughtAndToldTest extends TestCase
         $this->asks($this->member, 'POST', $at, ['act' => 'read', 'lock_version' => $made['lock_version']])->assertForbidden();
         $read = $this->asks($this->insider, 'POST', $at, ['act' => 'read', 'lock_version' => $made['lock_version']])->assertOk()->assertJsonPath('data.state.key', 'read')->json('data');
         $this->asks($this->insider, 'POST', $at, ['act' => 'read', 'lock_version' => $made['lock_version']])->assertConflict();
-        $approved = $this->asks($this->insider, 'POST', $at, ['act' => 'approve', 'from' => '2026-07-06', 'until' => '2026-12-31', 'in_short' => 'Count shelves from the left.', 'confirm' => true, 'lock_version' => $read['lock_version']])
-            ->assertOk()->assertJsonPath('data.standing.key', 'approved')->assertJsonPath('data.by_one_person', true)->json('data');
+        // Whoever wrote it does not say yes to it, and is told that before they try.
+        $this->assertSame([false, true], [$read['may']['approve'], $read['waits_for_another']]);
+        $yes = ['act' => 'approve', 'from' => '2026-07-06', 'until' => '2026-12-31', 'in_short' => 'Count shelves from the left.', 'confirm' => true, 'lock_version' => $read['lock_version']];
+        $this->asks($this->insider, 'POST', $at, $yes)->assertUnprocessable()->assertJsonPath('problems', ['somebody_else_approves_it']);
+        $approved = $this->asks($this->owner, 'POST', $at, $yes)->assertOk()->assertJsonPath('data.standing.key', 'approved')->assertJsonPath('data.by_one_person', false)->json('data');
 
         $mine = $this->through($layla, $this->insider, ceiling: [P::WORKFORCE_VIEW]);
         $this->assertStringContainsString('from the left', implode(' ', $this->told($mine, 'shelves')));
@@ -62,7 +65,7 @@ final class TaughtAndToldTest extends TestCase
         // The next version takes its place, and the earlier one stays to be read.
         $next = $this->asks($this->insider, 'POST', 'academy/materials', ['kind' => 'procedure', 'title' => 'Counting shelves', 'language' => 'en', 'text' => 'Shelves are counted from the right.', 'deployment_id' => $layla->id, 'replaces' => $made['id']])->assertCreated()->assertJsonPath('data.version', 2)->json('data');
         $next = $this->asks($this->insider, 'POST', "academy/materials/{$next['id']}/act", ['act' => 'read', 'lock_version' => $next['lock_version']])->json('data');
-        $this->asks($this->insider, 'POST', "academy/materials/{$next['id']}/act", ['act' => 'approve', 'from' => '2026-07-06', 'confirm' => true, 'lock_version' => $next['lock_version']])->assertOk();
+        $this->asks($this->owner, 'POST', "academy/materials/{$next['id']}/act", ['act' => 'approve', 'from' => '2026-07-06', 'confirm' => true, 'lock_version' => $next['lock_version']])->assertOk();
         $this->asks($this->insider, 'GET', 'academy/materials/'.$approved['id'])->assertJsonPath('data.state.key', 'ended')->assertJsonPath('data.ended_why', 'replaced');
         $told = implode(' ', $this->told($mine, 'shelves'));
         $this->assertStringContainsString('from the right', $told);

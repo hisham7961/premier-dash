@@ -1,7 +1,7 @@
 {
     "abc_classes": {
-        "version": 1,
-        "digest": "880c9012d1f6b43ea55025abcb556bcc4f672172cf52371b3426154d9655cae9"
+        "version": 2,
+        "digest": "5ad4fe468f922d11ea3cefdae31fbfaf9969651ecb88ac67c7e83cf6e1856244"
     },
     "ask_approval": {
         "version": 1,
@@ -100,8 +100,8 @@
         "digest": "f99537f5dcdd7acad04b3f5ea867936ad43cb3cbe24e93e57698889c4052dd81"
     },
     "message_a_colleague": {
-        "version": 1,
-        "digest": "3c5d0dfa03a5ac6a06428ab4a2b33b5b10fdd46e8d4a3f30caff6de86ce288c5"
+        "version": 2,
+        "digest": "2ba9f01697d076f6c351cb39e5b6133fb3a306f03abe4b4b871de8a675e85ada"
     },
     "model_benchmark": {
         "version": 2,
@@ -196,8 +196,8 @@
         "digest": "4acd338cb12f7e0a9a3f4a94af44859641a316d9c63c847a83e77a2b6c838ba5"
     },
     "schedule_work": {
-        "version": 1,
-        "digest": "67562229207f7d92631fb5e31cd23093e24bccd0a2724ea3643a4722292bc275"
+        "version": 2,
+        "digest": "552e38b4368ff206901fb33d31e657dc882e133be65090bb99f5945f49166a49"
     },
     "social_channels": {
         "version": 1,

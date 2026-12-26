@@ -247,6 +247,7 @@ class BudgetRow extends StatelessWidget {
       return askAct(
         t(what),
         title: t('${what}Title'),
+        about: id,
         body: [t('${what}Body'), if (what == 'approve') t('moved')].join(' '),
         danger: what == 'refuse' || what == 'end',
         head: [BudgetRow(budget)],
