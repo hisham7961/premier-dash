@@ -10,7 +10,6 @@ import { BILAL, DANA, HERE, LATER, REEM, STUDIO_PAGES, TEMPLATE, employed, propo
 const open = (path, more = {}, { pages = [...STUDIO_PAGES, 'workforce.skills', 'workforce.skill'], locale = 'en', ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf(pages, { locale, ...held }), '/workforce/center/offices': workforceOffices(), '/analytics/metrics': { data: [], meta: {} }, ...studioAnswers(), ...more },
     // The list of the server is written once for the whole center, and this goes with it.
-    invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path.replace(HERE, ''), body]);
 const buttons = (page) => page.all('button').map((piece) => piece.text());

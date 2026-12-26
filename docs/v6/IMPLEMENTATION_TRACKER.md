@@ -55,6 +55,9 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 26 Dec 2026 | A page that renews itself keeps the last that was known when the server cannot be reached, and says that it is old | done |
 | 26 Dec 2026 | `seams1`: the costs of a month as a file; rules for a brand or an activity and loans of some kinds of data only; every act on the trail has a name; which models an employee may use; a run goes on after its worker died without paying twice; the work of several with the real skills; amounts in words read in both languages. Read independently (seven findings, six high) | joined, a test each |
 | 26 Dec 2026 | `phone8`: tests, papers, exercises, remarks and lessons of the academy on the phone, nine pages. Every page of the center is on the phone now but arranging rooms, which stays on the web with its reason | joined |
-| | Wave C: `seams3` (being mended), `world`, `seams2`, a second reading of the phone (`phoneread2`, being mended), `seams4` (small things nobody had closed) | at work |
-| | Wave D, begun: `proof3`, cases by which employees are judged | at work |
-| | Wave D, to come: isolation and threats, the clusters of section 28, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |
+| 26 Dec 2026 | `seams3`: a project begun by an hour or an event, an advice on the staff that opens its form filled in and the way back from it, risks and chances in the brief of the center, older centers and the workforce leading into each other, one specialist at work in two offices at once. Read by somebody who did not build it (eleven findings), each mended with a test | joined |
+| 26 Dec 2026 | `phoneread2`: the work, the talks, the office and the running of it on the phone read the same way (nine findings, three high), each mended with a test | joined |
+| 26 Dec 2026 | The one approval center holds what is asked about the books of a company and about a group as well, and leads to the page each is decided on | joined |
+| | Wave C: `world`, `seams2`, `seams4` (small things nobody had closed) | at work |
+| | Wave D, begun: `proof1` (whose it is and who may, tried over every address, table, notice and event), `proof3` (cases by which employees are judged) | at work |
+| | Wave D, to come: the clusters of section 28, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

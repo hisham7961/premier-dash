@@ -13,7 +13,6 @@ const refused = (status, message = 'Not here.') => () => new Response(JSON.strin
 const open = (path, answers = {}, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers },
     // The list of the server is written once for the whole center, and this goes with it.
-    invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
 });
 const read = (page) => page.text().replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
 const told = (page) => page.all('button').map((piece) => piece.text());

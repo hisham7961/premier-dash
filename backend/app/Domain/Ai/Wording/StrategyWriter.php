@@ -222,6 +222,11 @@ final readonly class StrategyWriter
             return null;
         }
 
+        // Before the names come back, and beside the lines that were sent: one that gave orders was not.
+        if (BeyondTheRecord::in($text, array_values(array_filter($lines, static fn (string $one): bool => Quoted::scan($one) === []))) !== []) {
+            return null;
+        }
+
         $text = $minimiser?->restore($text) ?? $text;
         $figures = new FigureCheck;
         $figures->measuredMany($lines);

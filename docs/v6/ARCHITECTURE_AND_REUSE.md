@@ -86,7 +86,7 @@ Types: `order.given, order.stage, run.began, run.step, run.ended, deliverable.ma
 | `Skills\SkillCatalogue::all()`, `get(key)`; `Skill{definition(): SkillDefinition, standing(WorkforceOffice): Standing, run(SkillCall): SkillResult}`; `Skills\SkillDesk::use(ActingFor, string $skill, array $input, ?Pulse): SkillResult` is the only way to a skill; `whyNot(ActingFor, skill, input, restsOn): ?string` whether it would refuse now, asked before an earlier answer is given out again | `skills` | `work`, `academy`, `talk`, `ops` |
 | `Governance\Capabilities::of(ActingFor, string $act): Verdict{allowed, why, needs_approval}`; `Governance\Acts` (closed list with the least level and what is never); `Holds::on(ActingFor): ?WorkforceHold`; `Grants` | `gov` | `skills`, `work`, `talk`, `ops`, `studio` |
 | `Access\AuthorityCeiling::within(list<string> $permissions, Closure)` | `gov` | `skills` (once, in `SkillDesk`) |
-| `Costs\Purse::open(ActingFor, estimate): Purse`, `taken()`, `left()`; `Costs\Ledger::of(order|run|deployment|office…)` | `cost` | `skills`, `work`, `quality` |
+| `Contracts\Purses::open(ActingFor, estimate): Purse`, `taken()`, `left()`; `Costs\Ledger::of(order|run|deployment|office…)` | `cost` | `skills`, `work`, `quality` |
 | `Work\Runner` (a run with its steps, lease, pulse and checkpoints), `Work\Deliverables::make(order, results)`, `calledOff(order)` | `work` | `chief`, `ops`, `talk`, `office` |
 | `Plans\Planner::for(request): PlanDraft`, `Plans\Playbooks`, `Plans\Projects` | `chief` | `talk`, `ops`, `studio` |
 | `Quality\Gates::before(ActingFor, order)`, `after(deliverable): Checked`; `Quality\ReviewDesk::ask(deliverable, by whom)` | `quality` | `work`, `studio` |
@@ -176,7 +176,7 @@ Progress is steps done of steps known, or nothing. People of flesh and blood sho
 | Metrics, forecast, reorder, ABC, cash, what-if, subscriptions, data quality | `Intelligence`, `Analytics`, `Business`, `Quality` | behind skills |
 | Law and tax | `Legal\*` | behind skills; drafts stay drafts, qualified approval stays there |
 | Research, brand, rivals, markets, opportunities, plans, board, briefs | `Strategy\*`, `Research\*` | behind skills; decisions, plans and briefs stay there and are linked |
-| Reports and files | `Reporting\*`, `Exports` | a deliverable becomes a file through them |
+| Reports and files | `Reporting\*`, `Reporting\Files` | a deliverable becomes a file through them |
 | Turns that cannot run twice | `Support\WorkTurns` | schedules |
 | Navigation by right | `Navigation\PageRegistry` | every page is a row; one main entry `workforce` |
 

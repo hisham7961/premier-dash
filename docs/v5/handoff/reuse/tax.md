@@ -13,7 +13,7 @@ L is `backend/app/Domain/Legal`, classes in `App\Domain\Legal\`. Addresses stand
 
 ## 1. Places
 - `Jurisdiction` (level, country_code, parent, currency, timezone) is the one register of countries, zones and regions, shared by all. GET `jurisdictions`. **A second list of countries is refused** (`OneRegisterOfPlacesTest`): a market of V5 keys on `jurisdictions.id`.
-- How far the law of each place is known: `Capabilities\PlaceSupport::ofAll()`, GET `jurisdictions/coverage`: `nothing_held, software_tested, texts_held, rules_approved, certified`, each with what earned it. `NamedPlaces::covered($ids)`: those with a reviewed pack.
+- How far the law of each place is known: `Capabilities\PlaceSupport::ofAll()`, GET `/legal/jurisdictions/coverage`: `nothing_held, software_tested, texts_held, rules_approved, certified`, each with what earned it. `NamedPlaces::covered($ids)`: those with a reviewed pack.
 
 ## 2. Rules in force
 - `Rules\RulesInForce::governingOn($place, $date, $kinds): ['governing' => [[LegalRule, LegalRuleVersion]], 'ambiguous' => …]`. Give it `LawOfAPlace::reaching($placeId)` for a zone, or the country above is not asked. Nothing is picked from `ambiguous`. `covers($placeId, $date)` tells "no approved pack" from "a pack that is silent". Kinds: `RuleOutcome::KINDS`.
