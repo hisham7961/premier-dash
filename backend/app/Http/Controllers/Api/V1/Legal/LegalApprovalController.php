@@ -462,6 +462,8 @@ class LegalApprovalController extends Controller
             'scope_kind' => $row->scope_kind,
             'company_id' => $row->company_id === null ? null : (int) $row->company_id,
             'legal_entity_id' => $row->legal_entity_id === null ? null : (int) $row->legal_entity_id,
+            // The office of a group is of no single company, so its request is found by the office.
+            'workforce_office_id' => $row->workforce_office_id === null ? null : (int) $row->workforce_office_id,
             'consolidation_group_id' => $row->consolidation_group_id === null ? null : (int) $row->consolidation_group_id,
             'status' => $row->status,
             'payload_digest' => $row->payload_digest,

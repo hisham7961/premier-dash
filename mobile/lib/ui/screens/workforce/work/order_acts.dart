@@ -44,8 +44,9 @@ Future<List<Choice>> whomChoices(
     if (one['held'] == null && (among?.call(one) ?? true)) one,
 ]);
 
-/// The acts of one piece of work, the one it waits for first. [addPart] opens giving a part of it. [seen] says what
-/// was seen of it last: after a refusal because it had changed, that is how it stands now.
+/// The acts of one piece of work, the one it waits for first. [addPart] opens giving a part of it. Each goes with
+/// what was read of it when the act was opened. Words that hold however it stands by now, such as why it is
+/// halted, go with what [seen] says was seen of it last.
 List<(String, PageAct)> orderActs(
   Strings strings,
   OrdersRepository work,
@@ -57,7 +58,8 @@ List<(String, PageAct)> orderActs(
   String t(String key) => workSay(strings, 'acts.$key');
   final id = order['id'] as int;
   final name = order['title'] as String? ?? workSay(strings, 'pages.order');
-  Future<void> send(String act, [Json body = const {}]) => work.act(id, act, seen(), body);
+  Future<void> send(String act, [Json body = const {}]) => work.act(id, act, order['seen'], body);
+  Future<void> goOn(String act, Json body) => work.act(id, act, seen(), body);
 
   PageAct words(
     String act, {
@@ -65,13 +67,15 @@ List<(String, PageAct)> orderActs(
     required String body,
     required FormAsk ask,
     required String done,
+    bool goesOn = false,
   }) => askAct(
     t(act),
     title: title,
     body: body,
+    goesOn: goesOn,
     asks: () async =>
         (_) => [ask],
-    send: (answers) => send(act, answers),
+    send: (answers) => goesOn ? goOn(act, answers) : send(act, answers),
     done: done,
   );
 
@@ -141,6 +145,7 @@ List<(String, PageAct)> orderActs(
       t(which),
       title: t('needsTitle'),
       body: t('needsBody'),
+      goesOn: true,
       asks: () async =>
           (_) => [
             pickAsk(
@@ -156,7 +161,7 @@ List<(String, PageAct)> orderActs(
               ],
             ),
           ],
-      send: (answers) => send('needs', {'order': int.parse((answers['order'] as Choice).$1)}),
+      send: (answers) => goOn('needs', {'order': int.parse((answers['order'] as Choice).$1)}),
       done: t('needsDone'),
     ),
     'add_part' => PageAct.asking(t(which), (page) async => addPart(page)),
@@ -165,6 +170,7 @@ List<(String, PageAct)> orderActs(
       title: t('reopenTitle'),
       body: workPhone(strings, 'reopenBody'),
       ask: noteAsk('why', t('reopenWhy')),
+      goesOn: true,
       done: t('reopened'),
     ),
     _ => holdAct(
@@ -172,7 +178,7 @@ List<(String, PageAct)> orderActs(
       HoldOf.work,
       name: name,
       isPause: which == 'pause',
-      send: (why) => send(which, {'why': why}),
+      send: (why) => goOn(which, {'why': why}),
       done: t(which == 'pause' ? 'paused' : 'stopped'),
     ),
   };

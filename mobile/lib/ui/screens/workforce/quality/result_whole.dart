@@ -37,28 +37,26 @@ String resultValue(BuildContext context, Object? value, {String kind = 'figure'}
   final it = value['value'];
   if (it == null || value['unknown'] != null) return _say(strings, 'unknownValue');
   if (value['unit'] == 'money' || value['currency'] != null) {
-    // As many digits as it came with: the currency's own.
-    final point = '$it'.indexOf('.');
-
-    return amountSaid(
-      context,
-      it,
-      value['currency'],
-      digits: point < 0 ? 0 : '$it'.length - point - 1,
-    );
+    return amountSaid(context, it, value['currency'], digits: _digitsOf(it));
   }
   final number = Decimal.tryParse(it);
   if (number == null) return isolated('$it');
   if (value['unit'] == 'percent' || value['unit'] == 'share') {
-    return isolated('${formatsOf(context).decimal(number, places: '$it'.contains('.') ? 1 : 0)}%');
+    return isolated('${formatsOf(context).decimal(number, places: _digitsOf(it))}%');
   }
 
   return isolated(
     '$it'.contains('.')
-        ? formatsOf(context).decimal(number, places: '$it'.length - '$it'.indexOf('.') - 1)
+        ? formatsOf(context).decimal(number, places: _digitsOf(it))
         : countOf(context, num.tryParse('$it')),
   );
 }
+
+/// As many digits behind the point as it came with: an amount has the currency's own, and nothing is rounded.
+int _digitsOf(Object it) => switch ('$it'.indexOf('.')) {
+  -1 => 0,
+  final point => '$it'.length - point - 1,
+};
 
 class ResultInWhole extends StatelessWidget {
   const ResultInWhole(this.result, {super.key, this.tap});
@@ -221,10 +219,14 @@ class _Table extends StatelessWidget {
     final strings = Strings.of(context);
     final columns = rowsOf(table['columns']);
     if (columns.isEmpty) return const SizedBox.shrink();
-    String cell(Json row, Json column) => switch (row[column['key']]) {
-      null => '',
-      final value => resultValue(context, value, kind: '${column['kind']}'),
-    };
+    String cell(Json row, Json column) {
+      final value = row[column['key']];
+
+      return together(strings, [
+        resultValue(context, value, kind: '${column['kind']}'),
+        if (value is Map && value['estimated'] == true) _say(strings, 'estimated'),
+      ]);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,8 +255,8 @@ class _Table extends StatelessWidget {
                     if (column['kind'] == 'link') ...[
                       if (tap?.call(row[column['key']] as String?) case final open?)
                         LinkText(_say(strings, 'open'), onTap: open),
-                    ] else if (cell(row, column) case final said when said.isNotEmpty)
-                      QuietLine('${saidIn(strings, column['label']) ?? ''}: $said'),
+                    ] else
+                      QuietLine('${saidIn(strings, column['label']) ?? ''}: ${cell(row, column)}'),
                 ],
               ),
             ),

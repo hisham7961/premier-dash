@@ -155,6 +155,23 @@ test('work given another aim keeps the one it had, and somebody else meanwhile i
     page.close();
 });
 
+test('whoever reviews finds right what they read: over what was handed in since they are asked again', async () => {
+    let seen = 3;
+    const page = await open('/workforce/work/4', {
+        ...one(null), [`${HERE}/orders/4`]: () => orderIn('in_review', { seen, may: ['finish'] }),
+        [`POST ${HERE}/orders/4/finish`]: ({ body }) => { if (body.seen !== 3) return { data: {} }; seen = 5; return refused(409, 'It changed meanwhile.')(); },
+    });
+    await page.click('It is done');
+    await page.fill('What', 'صحيح');
+    await page.click('It is done');
+    assert.match(read(page), /It changed meanwhile/);
+    await page.click('It is done');
+    assert.equal(sent(page).length, 1, 'the page is read before it is said again');
+    await page.click('It is done');
+    assert.deepEqual(sent(page).map(([, , body]) => body), [{ done: 'صحيح', seen: 3 }, { done: 'صحيح', seen: 5 }]);
+    page.close();
+});
+
 test('work that is not open says how it stands and not what it says; work of another office is not here', async () => {
     const page = await open('/workforce/work/4', one(orderIn('running', { title: null, is_closed_to_you: true, purpose: null, may: [] })));
     assert.match(read(page), /How it stands is shown, and what it says is not/);

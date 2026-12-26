@@ -95,7 +95,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           search: t('find'),
           start: {
             if (states.contains(widget.start['state'])) 'state': widget.start['state']!,
-            for (final name in const ['who', 'q']) name: ?widget.start[name],
+            for (final name in const ['who', 'q']) name: ?office.stillFor(widget.start)[name],
           },
           filters: [
             FormAsk.choice('state', t('state'), [

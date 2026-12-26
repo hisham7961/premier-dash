@@ -64,12 +64,13 @@ class _CostLinesScreenState extends State<CostLinesScreen> {
     filters: widget.filters,
     regions: (context, office) {
       final costs = CostRepository(office.desk);
+      final narrowed = office.stillFor(_narrowed);
 
       return [
         AsyncSection<Json>(
-          key: ValueKey('$_narrowed'),
+          key: ValueKey('$narrowed'),
           rows: 6,
-          load: () => costs.lines(_narrowed, 1),
+          load: () => costs.lines(narrowed, 1),
           builder: (context, answer) => _lines(context, office, costs, answer),
         ),
         FurtherPages(
@@ -129,7 +130,7 @@ class _CostLinesScreenState extends State<CostLinesScreen> {
           clipBehavior: Clip.antiAlias,
           child: PagedRows(
             first: answer,
-            page: (page) => costs.lines(_narrowed, page),
+            page: (page) => costs.lines(office.stillFor(_narrowed), page),
             empty: Padding(padding: const EdgeInsets.all(16), child: ProseText(t('none'))),
             row: (row) => _line(context, office, costs, row, listOfActs(meta)),
           ),
@@ -205,6 +206,7 @@ class _CostLinesScreenState extends State<CostLinesScreen> {
     return askAct(
       t(isMended ? 'mend' : 'bill'),
       title: t('billTitle'),
+      about: row['id'],
       body: [t(isMended ? 'mendBody' : 'billBody'), if (!mayBeLess) t('less')].join(' '),
       action: t('billAct'),
       asks: () async =>

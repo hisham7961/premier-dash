@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/workforce/plan/plan_words.dart' show answerTo;
 import 'package:premier_dashboard/ui/screens/workforce/people/employee_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/person_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/work/give_work.dart';
@@ -436,5 +437,169 @@ void main() {
     expect(titleFrom('Why? Because.'), 'Why');
     expect(titleFrom('${'word ' * 30}end'), endsWith('word…'));
     expect(titleFrom('${'word ' * 30}end').length, lessThanOrEqualTo(81));
+  });
+
+  testWidgets('a number is taken in the digits it is typed in', (tester) async {
+    final screen = await open(
+      tester,
+      _order,
+      answers: {
+        ..._orderWith({
+          'stage': 'needs_answer',
+          'run': null,
+          'waits_for': {'what': 'answer', 'asked': 'How many days?', 'at': null},
+          'may': ['answer'],
+        }),
+        '$_office/orders/4/runs': {
+          'data': <Object>[],
+          'meta': {
+            'asks': {
+              'fields': [
+                {
+                  'name': 'days',
+                  'label': {'en': 'Days', 'ar': 'الأيام'},
+                  'type': 'number',
+                  'is_needed': true,
+                },
+              ],
+            },
+          },
+        },
+      },
+    );
+    await tester.enterText(find.byType(EditableText).first, '٣٠');
+    await screen.tap('Answer');
+    expect(sentTo(screen, 'POST', '$_office/orders/4/details'), [
+      {
+        'answers': {'days': 30},
+        'seen': 3,
+      },
+    ]);
+
+    const asked = {'type': 'number', 'step': 'demand', 'field': 'months'};
+    expect(answerTo(asked, '١٢'), {
+      'fields': {
+        'demand': {'months': 12},
+      },
+    });
+  });
+
+  testWidgets('work that is not of this office says that it is not here', (tester) async {
+    final screen = await open(
+      tester,
+      _order,
+      answers: {'$_office/orders/4': 404, '$_office/orders/4/runs': 404},
+    );
+
+    expect(screen.says('This work is not here'), isTrue);
+    expect(screen.lines, isNot(contains('Try again')));
+  });
+
+  testWidgets(
+    'a cell of a table says that it is estimated or not known, and no figure is rounded',
+    (tester) async {
+      Json column(String key, String label) => {
+        'key': key,
+        'label': {'en': label, 'ar': label},
+        'kind': key == 'name' ? 'text' : 'figure',
+      };
+      final screen = await open(
+        tester,
+        _result,
+        answers: {
+          '$_office/results/9': withData(kept('work')['$_office/results/9'], {
+            'figures': [
+              {
+                'key': 'margin',
+                'label': {'en': 'Margin', 'ar': 'الهامش'},
+                'value': '36.25',
+                'unit': 'percent',
+              },
+            ],
+            'tables': [
+              {
+                'id': 'rivals',
+                'title': {'en': 'Rivals', 'ar': 'المنافسون'},
+                'columns': [
+                  column('name', 'Name'),
+                  column('price', 'Price'),
+                  column('sales', 'Sales'),
+                ],
+                'rows': [
+                  {
+                    'name': 'Rival A',
+                    'price': {
+                      'value': '12.50',
+                      'currency': 'USD',
+                      'unit': 'money',
+                      'estimated': true,
+                    },
+                    'sales': null,
+                  },
+                ],
+              },
+            ],
+          }),
+        },
+      );
+
+      expect(screen.lines, contains('36.25%'));
+      expect(
+        screen.lines.where((line) => line.startsWith('Price: 12.50 USD')).single,
+        endsWith('Estimated'),
+      );
+      expect(screen.lines, contains('Sales: Not known'));
+    },
+  );
+
+  testWidgets(
+    'work that goes on is asked for while somebody looks, and not while the app is away',
+    (tester) async {
+      final screen = await open(tester, _order);
+      void becomes(List<AppLifecycleState> states) =>
+          states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      Future<int> reads() async {
+        screen.asked.clear();
+        for (var i = 0; i < 3; i++) {
+          await tester.pump(const Duration(seconds: 6));
+          await tester.pump();
+        }
+
+        return screen.asked.where((one) => one.path == '$_office/orders/4').length;
+      }
+
+      const away = [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused];
+      becomes(away);
+      expect(await reads(), 0);
+      becomes([...away.reversed.skip(1), AppLifecycleState.resumed]);
+      expect(await reads(), greaterThan(0));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('another office is asked for its own results, and for none of the work that was left', (
+    tester,
+  ) async {
+    late FiltersController filters;
+    final results = kept('work')['$_office/results']!;
+    final screen = await open(tester, (auth, its) {
+      filters = its;
+
+      return ResultsScreen(auth: auth, filters: its, start: const {'order': '4', 'state': 'passed'});
+    }, answers: {'/workforce/offices/22/results': results});
+    filters.workforce.choose('22');
+    await screen.settle();
+    // Back in the first one nothing is narrowed anew that the reader has left.
+    filters.workforce.choose('21');
+    await screen.settle();
+
+    expect(
+      [
+        for (final one in screen.asked)
+          if (one.path.endsWith('/results'))
+            '${one.path.split('/')[3]} ${one.url.queryParameters['order']} ${one.url.queryParameters['state']}',
+      ],
+      ['21 4 passed', '22 null passed', '21 null passed'],
+    );
   });
 }

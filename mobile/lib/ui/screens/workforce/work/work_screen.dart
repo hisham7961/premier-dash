@@ -208,14 +208,15 @@ class _WorkScreenState extends State<WorkScreen> {
   Widget _all(BuildContext context, OfficeSubject office, OrdersRepository work) {
     final strings = Strings.of(context);
     String t(String key) => workSay(strings, key);
-    final who = _opensWith['who'];
+    final opensWith = office.stillFor(_opensWith);
+    final who = opensWith['who'];
     final isOther = whomIn(who) != null;
 
     return CenterList(
-      key: ValueKey('$_opensWith'),
+      key: ValueKey('$opensWith'),
       title: t('list.title'),
       search: t('list.find'),
-      start: _opensWith,
+      start: opensWith,
       isNarrowed: office.isNarrowed,
       filters: [
         FormAsk.choice('part', t('list.part'), [
