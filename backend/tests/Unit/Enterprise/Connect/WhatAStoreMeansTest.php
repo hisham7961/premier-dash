@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Enterprise\Connect;
 
+use App\Domain\Connect\Adapters\AmazonSeller;
 use App\Domain\Connect\Adapters\WooCommerceOrder;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -31,5 +32,31 @@ final class WhatAStoreMeansTest extends TestCase
     {
         self::assertSame([], (new WooCommerceOrder)->shape('orders', ['status' => 'checkout-draft', 'date_paid_gmt' => null]));
         self::assertSame([['status' => 'completed']], (new WooCommerceOrder)->shape('orders', ['status' => 'completed']));
+    }
+
+    #[Test]
+    public function a_movement_at_amazon_is_taken_apart_only_where_its_parts_are_the_whole(): void
+    {
+        $part = static fn (string $type, string $amount, array ...$below): array => ['breakdownType' => $type, 'breakdownAmount' => ['currencyAmount' => $amount], 'breakdowns' => $below];
+        $of = static fn (string $type, string $whole, array ...$parts): array => ['transactionId' => 't', 'transactionType' => $type, 'totalAmount' => ['currencyAmount' => $whole], 'breakdowns' => $parts];
+        $kinds = static fn (array $movement): array => array_map(static fn (array $one): array => [$one['kind'], $one['amount']], (new AmazonSeller)->shape('payouts', ['@movements' => [$movement]])[0]['@items']);
+
+        self::assertSame([['charge', '100'], ['commission', '-15'], ['tax', '-0.75']], $kinds($of('Shipment', '84.25', $part('Sales', '100'), $part('Expenses', '-15.75', $part('Commission', '-15'), $part('CommissionVAT', '-0.75')))));
+        // A part that is missing would make a fee look smaller than it was.
+        self::assertSame([['other', '84']], $kinds($of('Shipment', '84', $part('Sales', '100'))));
+        self::assertSame([['reserve', '-20']], $kinds($of('Shipment', '-20', $part('CurrentReserveAmount', '-20'))));
+
+        $refund = (new AmazonSeller)->shape('returns', $of('Refund', '-36', $part('Sales', '-42', $part('ProductCharges', '-40'), $part('Tax', '-2')), $part('AmazonFees', '6', $part('Commission', '6'))))[0];
+        self::assertSame('42', $refund['@given_back'], 'what the customer got, and not what it cost the seller');
+        self::assertArrayNotHasKey('@given_back', (new AmazonSeller)->shape('returns', $of('Refund', '-36', $part('Sales', '-42')))[0]);
+    }
+
+    #[Test]
+    public function an_order_at_amazon_without_its_payment_waits_and_a_cancelled_one_is_owed_nothing(): void
+    {
+        $order = static fn (string $state): array => ['fulfillment' => ['fulfillmentStatus' => $state], 'orderItems' => [['product' => ['price' => ['unitPrice' => ['amount' => '4', 'currencyCode' => 'SAR']]]]]];
+        self::assertSame([], (new AmazonSeller)->shape('orders', $order('PENDING')));
+        self::assertSame(['amount' => '0', 'currencyCode' => 'SAR'], (new AmazonSeller)->shape('orders', $order('CANCELLED'))[0]['proceeds']['grandTotal']);
+        self::assertArrayNotHasKey('proceeds', (new AmazonSeller)->shape('orders', $order('SHIPPED'))[0], 'it is told as missing and not taken for nothing');
     }
 }

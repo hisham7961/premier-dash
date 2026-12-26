@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Enterprise;
 
+use App\Domain\Connect\Adapters\AmazonSeller;
 use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Adapters\OneOfEach;
 use App\Domain\Connect\Adapters\WooCommerceOrder;
@@ -17,5 +18,6 @@ final class ShopsProvider extends ServiceProvider
         $this->app->bind(Known::SHAPE.'zid_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
         $this->app->bind(Known::SHAPE.'shopify_refunds', static fn (): OneOfEach => new OneOfEach('@refunds'));
         $this->app->bind(Known::SHAPE.'woocommerce_order', WooCommerceOrder::class);
+        $this->app->bind(Known::SHAPE.'amazon_seller', AmazonSeller::class);
     }
 }

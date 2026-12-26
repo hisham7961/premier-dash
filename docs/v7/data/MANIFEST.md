@@ -53,7 +53,7 @@ return [
     'whole' => false,                                                  // true: the answer is everything there is, so what is missing is gone
     'zone' => 'source',                                                // or a named one: for days and moments without a zone
     'map' => [ … §4 … ],
-    'keep_if' => ['test' => [false]],                                  // rows to take, by the value of a field
+    'keep_if' => ['test' => [false]],                                  // rows to take, by the value of a field; `{currency}` is that of the source
     'with' => ['order_lines' => ['rows' => 'line_items', 'map' => […]]],
     'then' => ['returns' => ['path' => '/orders/{key}/refunds.json', 'only_if' => 'refunds']],  // one further question for a row; bounded
     'gaps' => ['cost' => 'Shopify gives the cost with the product and not with the order.'],

@@ -74,7 +74,10 @@ final class Rows
             $this->had('keep_if.'.$place, Place::read($place)->in($raw, $around, $whole)[0]);
         }
 
-        return self::kept($this->reads->keepIf, $raw, $around, $whole);
+        // `{currency}` is that of the source: what belongs to the whole account and is told in the money of one of its stores.
+        $keep = array_map(fn (array $values): array => array_map(fn (mixed $one): mixed => $one === '{currency}' ? (string) $this->currency : $one, $values), $this->reads->keepIf);
+
+        return self::kept($keep, $raw, $around, $whole);
     }
 
     /**
