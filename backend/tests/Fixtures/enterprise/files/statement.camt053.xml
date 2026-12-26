@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>MSG-1</MsgId><CreDtTm>2027-02-01T06:00:00+03:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>STMT-7</Id>
+      <CreDtTm>2027-02-01T06:00:00+03:00</CreDtTm>
+      <FrToDt><FrDtTm>2027-01-25T00:00:00+03:00</FrDtTm><ToDtTm>2027-01-31T23:59:59+03:00</ToDtTm></FrToDt>
+      <Acct><Id><IBAN>KW81CBKU0000000000001234560101</IBAN></Id><Ccy>KWD</Ccy></Acct>
+      <Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy="KWD">1000.000</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2027-01-25</Dt></Dt></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="KWD">1243.750</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2027-01-31</Dt></Dt></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLAV</Cd></CdOrPrtry></Tp><Amt Ccy="KWD">1193.750</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2027-01-31</Dt></Dt></Bal>
+      <Ntry>
+        <Amt Ccy="KWD">300.000</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2027-01-26</Dt></BookgDt><ValDt><Dt>2027-01-27</Dt></ValDt><AcctSvcrRef>B-100</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls>
+          <Btch><MsgId>PAYOUT-55</MsgId><NbOfTxs>2</NbOfTxs></Btch>
+          <TxDtls><Refs><EndToEndId>E-1</EndToEndId></Refs><Amt Ccy="KWD">200.000</Amt><CdtDbtInd>CRDT</CdtDbtInd><RmtInf><Ustrd>First of two</Ustrd></RmtInf></TxDtls>
+          <TxDtls><Refs><EndToEndId>E-2</EndToEndId></Refs><Amt Ccy="KWD">100.000</Amt><CdtDbtInd>CRDT</CdtDbtInd><RmtInf><Ustrd>Second of two</Ustrd></RmtInf></TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="KWD">56.250</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2027-01-28</Dt></BookgDt><AcctSvcrRef>B-101</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>ICDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls><Refs><EndToEndId>INV-9</EndToEndId></Refs>
+          <AmtDtls><InstdAmt><Amt Ccy="USD">183.00</Amt><CcyXchg><SrcCcy>USD</SrcCcy><TrgtCcy>KWD</TrgtCcy><XchgRate>0.30738</XchgRate></CcyXchg></InstdAmt></AmtDtls>
+          <RltdPties><Cdtr><Pty><Nm>Invented Supplies</Nm></Pty></Cdtr><CdtrAcct><Id><IBAN>AE070331234567890123456</IBAN></Id></CdtrAcct></RltdPties>
+          <RmtInf><Ustrd>فاتورة ٩</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="KWD">50.000</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>PDNG</Cd></Sts>
+        <BookgDt><Dt>2027-01-31</Dt></BookgDt><AcctSvcrRef>B-102</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>POSD</SubFmlyCd></Fmly></Domn></BkTxCd>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

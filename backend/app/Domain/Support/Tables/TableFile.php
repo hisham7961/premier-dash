@@ -58,7 +58,7 @@ final class TableFile
 
             foreach ($reader->getSheetIterator() as $at => $sheet) {
                 foreach ($sheet->getRowIterator() as $line => $row) {
-                    $cells = self::cells($row, $withTimes, $unworked === [] ? [] : ($unworked[(int) $line] ?? []));
+                    $cells = self::cells($row, $withTimes, $format === 'csv' ? null : ($unworked[(int) $line] ?? []));
                     $said = implode('', $cells);
 
                     if ($said === '') {
@@ -158,10 +158,10 @@ final class TableFile
     }
 
     /**
-     * @param  array<int, true>  $unworked  the columns whose formula has no result in the file
+     * @param  ?array<int, true>  $unworked  the columns whose formula has no result in the file. Null for a file of plain text, where a formula is what somebody wrote
      * @return list<string>
      */
-    private static function cells(Row $row, bool $withTimes, array $unworked): array
+    private static function cells(Row $row, bool $withTimes, ?array $unworked): array
     {
         $cells = array_values($row->getCells());
 
@@ -172,7 +172,7 @@ final class TableFile
             }
 
             // A formula is never worked out here: what the spreadsheet last wrote beside it is read.
-            $value = $cell instanceof FormulaCell ? $cell->getComputedValue() : $cell->getValue();
+            $value = $cell instanceof FormulaCell && $unworked !== null ? $cell->getComputedValue() : $cell->getValue();
 
             return match (true) {
                 $value === null => '',
