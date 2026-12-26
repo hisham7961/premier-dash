@@ -38,6 +38,14 @@
   ],
   "remaining": ""
  },
+ "O6.1": {
+  "state": "tested",
+  "evidence": "tools/v6/lead/pieces.js docs/v6/handoff/RULES.md docs/v6/handoff/STANDS.md docs/v6/handoff/briefs/README.md docs/v6/IMPLEMENTATION_TRACKER.md backend/tests/Architecture/DocumentsOfV6Test.php",
+  "tests": [
+   "what_a_document_of_the_workforce_names_is_there"
+  ],
+  "remaining": ""
+ },
  "O8.1": {
   "state": "tested",
   "evidence": "backend/app/Models/WorkforceEmployee.php backend/app/Domain/Workforce/Events/EventType.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/tests/Architecture/WorkforceBoundaryTest.php backend/tests/Feature/Workforce/Contracts/UntilAPieceStandsTest.php",
@@ -47,6 +55,24 @@
    "every_contract_has_an_answer_from_the_first_day",
    "it_stands_above_the_other_modules_and_none_of_them_knows_it"
   ]
+ },
+ "O9.1": {
+  "state": "tested",
+  "evidence": "docs/IMPLEMENTATION_TRACKER.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/OWNER_DECISIONS.md docs/v6/RESUME_HERE.md backend/tests/Architecture/DocumentsOfV6Test.php",
+  "tests": [
+   "every_milestone_says_where_it_stands_and_what_proves_it",
+   "what_a_document_of_the_workforce_names_is_there"
+  ],
+  "remaining": ""
+ },
+ "O9.2": {
+  "state": "tested",
+  "evidence": ".github/workflows/ci.yml tools/v4/lead/ship.sh docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/SecurityOfTheCenterTest.php backend/tests/Architecture/NoLiveOdooHostTest.php",
+  "tests": [
+   "the_pipeline_reads_the_packages_of_all_three_and_the_whole_history",
+   "no_file_in_this_repository_names_a_real_odoo_tenant"
+  ],
+  "remaining": ""
  },
  "S0.1": {
   "state": "partial",
@@ -3433,6 +3459,23 @@
   ],
   "remaining": "Part 1, speed, is not measured yet and is another lane's. The containers are run by the pipeline."
  },
+ "S31.1": {
+  "state": "tested",
+  "evidence": "docs/v6/TEST_CLUSTERS.md docs/v6/data/isolation.md mobile/test/workforce_frame_test.dart backend/tests/Feature/Workforce/People/PageOfAnEmployeeTest.php backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php backend/tests/Feature/Workforce/Isolation/EveryAddressOfAnOfficeTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php backend/tests/Architecture/WorkforceBoundaryTest.php backend/tests/Architecture/NothingOfTheCenterLeavesTest.php backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php",
+  "tests": [
+   "is one entry of the app, and where somebody starts who has nothing else",
+   "the_officer_is_told_as_its_own_center_tells_it_and_only_to_whoever_may_open_that_center",
+   "nobody_is_drawn_at_work_without_a_run_that_is_heard_of",
+   "the_record_of_another_office_is_answered_as_one_that_never_was_at_every_address",
+   "the_office_of_a_group_needs_every_company_of_it_and_both_permissions",
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved",
+   "an_employee_says_yes_to_nothing_whoever_it_works_for",
+   "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside",
+   "whatever_the_center_uses_comes_to_no_other_door_than_these",
+   "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for"
+  ],
+  "remaining": ""
+ },
  "A1.1": {
   "state": "tested",
   "evidence": "backend/resources/workforce/roles/strategy.php backend/resources/workforce/roles/law.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php",
@@ -3496,6 +3539,14 @@
   "tests": [
    "every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
    "every reference of the specification was examined at an exact revision, with its licence and what became of it"
+  ],
+  "remaining": ""
+ },
+ "A5.1": {
+  "state": "tested",
+  "evidence": "docs/v6/TEST_CLUSTERS.md docs/LIMITS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/DocumentsOfV6Test.php",
+  "tests": [
+   "every_part_of_the_clusters_names_tests_that_are_there"
   ],
   "remaining": ""
  },
