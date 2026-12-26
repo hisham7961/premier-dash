@@ -117,7 +117,7 @@ final readonly class Due
     private function mend(): int
     {
         $candidates = $this->lookedAt('holes_looked_at', static fn (Builder $its): Builder => $its->where('state', '<>', ConnectStream::STANDS)->whereNotNull('from_day')
-            ->whereRaw("(jsonb_array_length(covers) > 1 or covers = '[]'::jsonb or (covers->0->>0)::timestamptz > least(from_day + interval '9 hours', from_day::timestamp at time zone (select s.zone from connect_sources s where s.id = connect_source_id)))")
+            ->whereRaw("(jsonb_array_length(covers) > 1 or covers = '[]'::jsonb or (covers->0->>0)::timestamptz > least(from_day + interval '9 hours', from_day::timestamp at time zone (select s.zone from connect_sources s where s.id = connect_source_id and s.legal_entity_id = connect_streams.legal_entity_id)))")
             ->whereDoesntHave('runs', static fn (Builder $run): Builder => $run->where('lane', ConnectRun::PAST)
                 ->where(static fn (Builder $either): Builder => $either->whereIn('state', ConnectRun::LIVE)->orWhere('ended_at', '>', now()->subHours(6)))));
 
@@ -210,7 +210,11 @@ final readonly class Due
     private function lookedAt(string $when, \Closure $which): Collection
     {
         $these = $this->streams(static fn (Builder $its): Builder => $which($its)->orderByRaw("{$when} nulls first, id"));
-        $this->entities->runUnscoped(static fn (): int => ConnectStream::query()->whereKey($these->modelKeys())->toBase()->update([$when => now()]));
+
+        // Chosen over all companies, and noted in each one alone.
+        foreach ($these->groupBy('legal_entity_id') as $company => $its) {
+            $this->entities->runOnly((int) $company, static fn (): int => ConnectStream::query()->whereKey($its->modelKeys())->toBase()->update([$when => now()]));
+        }
 
         return $these;
     }

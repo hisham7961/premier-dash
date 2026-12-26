@@ -551,8 +551,9 @@ One account is asked by one reading at a time, and what is new goes before what 
 | Waiting for a provider that says "too fast", or for a report that is not ready | 36 hours | `premier.connect.wait_hours` | The reading ends as it is and says why |
 | What the reading of the past takes of a day's quota | 60 % | `premier.connect.past_of_a_day` | It waits for the next day. What is new goes on |
 | Days that are compared to find what is gone at the source | 35 days | `premier.connect.compare_days` | What is older is compared when somebody asks |
-| Rows that may be missing from a list before it is doubted | 3, or 25 of many | `Gone::VERY_FEW`, `Gone::FEW` | Where they are more than half of what stood here, or more than a fifth of what came, none is marked as gone until somebody confirms it |
-| Everything read again for a new mark | once in 12 hours | `Ending::FRESH_HOURS` | The stream stands until somebody looks |
+| Rows that may be missing from a short list before it is doubted | 3 | `Gone::VERY_FEW` | Where they are more than half of what stood here, none is marked as gone until somebody confirms it |
+| Rows that may be missing from a long list before it is doubted | 25 | `Gone::FEW` | The same, where they are more than a fifth of what came |
+| Between two readings of everything that were made for a new mark | 12 hours | `Ending::FRESH_HOURS` | The stream stands until somebody looks |
 | Between two such comparisons | 7 days | `premier.connect.compare_every_days` | The next one is due |
 | Readings put into the line in one minute | 200 | `Due::AT_ONCE` | The rest is put there in the next, the longest waiting first |
 | Refused rows kept of one page | 200 | `Refusals::OF_A_PAGE` | The others are counted and not kept one by one |

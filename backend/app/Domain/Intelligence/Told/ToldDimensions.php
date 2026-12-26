@@ -90,14 +90,14 @@ final class ToldDimensions
     {
         $every = array_keys(ToldSources::all());
         $entity = [['alias' => 'dim_business', 'sql' => 'left join legal_entities as dim_business on dim_business.id = f.legal_entity_id']];
-        $source = [['alias' => 'dim_source', 'sql' => 'left join connect_sources as dim_source on dim_source.id = f.connect_source_id']];
+        $source = [['alias' => 'dim_source', 'sql' => 'left join connect_sources as dim_source on dim_source.id = f.connect_source_id and dim_source.legal_entity_id = f.legal_entity_id']];
         $campaign = static fn (string $row): array => self::named($row, 'campaign_key', 'fabric_campaigns', 'dim_campaign');
         $ad = static fn (string $row): array => self::named($row, 'ad_key', 'fabric_campaigns', 'dim_ad');
         $creative = static fn (string $row): array => [
             'key' => "case when dim_creative.creative_key is not null then f.connect_source_id || ':' || dim_creative.creative_key end", 'label' => 'coalesce(dim_words.headline, dim_words.theme, dim_creative.creative_key)',
             'joins' => [
                 self::join('fabric_campaigns', 'dim_creative', "{$row}.ad_key"),
-                ['alias' => 'dim_words', 'sql' => 'left join fabric_creatives as dim_words on dim_words.connect_source_id = f.connect_source_id and dim_words.key = dim_creative.creative_key and dim_words.gone_at is null'],
+                ['alias' => 'dim_words', 'sql' => 'left join fabric_creatives as dim_words on dim_words.connect_source_id = f.connect_source_id and dim_words.legal_entity_id = f.legal_entity_id and dim_words.key = dim_creative.creative_key and dim_words.gone_at is null'],
             ],
         ];
         $project = static fn (string $column): array => ['key' => "case when {$column} is not null then f.connect_source_id || ':' || {$column} end", 'label' => $column];

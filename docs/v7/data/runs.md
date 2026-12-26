@@ -42,7 +42,7 @@ How far a source goes is asked of `Fabric\Contracts\TellsHowFarASourceGoes` alon
 
 | What is held | Test |
 |---|---|
-| Several at once, a place kept or given up, a mark that is not known any more, a report that never is ready, a short list of a small shop, one turn for one reading, holes of one company beside those of another | `AReadingKeepsItsPlaceAndItsTurnTest` |
+| Several at once, a place kept or given up, a mark that is not known any more, a report that never is ready, a short list of a small shop, one turn for one reading, holes of one company beside those of another | `AReadingKeepsItsPlaceAndItsTurnTest`, and of the last `AReadingKeepsItsPlaceAndItsTurnTest::holes_and_silence_of_one_company_are_seen_however_many_streams_of_another_stand_still` |
 | Killed between a page and its mark, before the lease ends and after; two workers; told to wait for an hour; cut off; another company beside a long history; a day of 25 hours | `AReadingGoesOnWhereItWasTest` |
 | A stop holds a page that is on its way; off and on again; a right that ends in the middle; what a corrected reader changes comes in once | `ReadingIsHaltedAndGoesOnTest` |
-| Each address asks for its right and its company, and says what the reader may do | `ReadingAtItsAddressesTest` |
+| Each address asks for its right and its company, and says what the reader may do | `ReadingAtItsAddressesTest::a_source_a_reading_and_a_stop_of_another_company_are_not_there`, `ReadingAtItsAddressesTest::reading_is_stopped_for_a_company_by_whoever_connects_and_everywhere_by_whoever_administers` |
