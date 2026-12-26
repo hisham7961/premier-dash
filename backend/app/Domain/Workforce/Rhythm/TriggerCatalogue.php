@@ -57,6 +57,12 @@ final class TriggerCatalogue
         return self::ALL[$trigger]['version'];
     }
 
+    /** Whether the Chief of Staff makes a plan of it where it is critical. Its words stand under `workforce_ops.plans`. */
+    public static function isPlannedFor(string $trigger): bool
+    {
+        return $trigger === self::ALERT_RAISED;
+    }
+
     /** @return array{en: string, ar: string} */
     public static function names(string $trigger): array
     {

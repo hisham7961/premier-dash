@@ -14,7 +14,7 @@ const THEIRS = `${ENTITY}/correspondence/1`;
 const OURS = `${ENTITY}/correspondence/2`;
 
 async function read(path, answers, options = {}, look = () => {}) {
-    const page = await openPage(path, { ...options, answers: { ...aroundLetters, ...answers } });
+    const page = await openPage(path, { invented: /\/workforce\/mine\/work-behind$/, ...options, answers: { ...aroundLetters, '/workforce/mine/work-behind': { data: [] }, ...answers } });
     try {
         await look(page);
 

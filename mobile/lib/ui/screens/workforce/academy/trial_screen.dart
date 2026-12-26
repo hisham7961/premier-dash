@@ -19,6 +19,7 @@ import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
 import '../parts/said_mark.dart' show SaidMark;
 import '../parts/who.dart';
+import '../people/employee_screen.dart' show LinkOrWords;
 import '../workforce_page.dart';
 import 'academy_words.dart';
 
@@ -79,6 +80,14 @@ class TrialScreen extends StatelessWidget {
                   'when': momentOf(context, one['asked_at']),
                 }),
               ),
+              // The advice it was begun by, and the way back to it.
+              if (mapOrNull(one['advice']) case final advice?)
+                LinkOrWords(
+                  strings('workforce.parts.events.advised', {
+                    'advice': wordOf(strings, advice['kind']) ?? '',
+                  }),
+                  onTap: anywhere(context, advice['to'] as String?, auth: auth, filters: filters),
+                ),
               if (isOn || one['is_whole'] != true)
                 Align(
                   alignment: AlignmentDirectional.centerStart,

@@ -116,6 +116,8 @@ return [
         'sensitive' => 'sensitive',
     ],
     'notices' => [
+        'planning' => 'The Chief of Staff has a question before a plan can stand',
+        'proposed' => 'A plan waits for your yes',
         'stuck' => 'A project is held up',
         'to_decide' => 'A project waits for a decision',
         'look' => 'What became of this project?',

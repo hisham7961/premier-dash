@@ -23,12 +23,13 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The part of the Chief of Staff in the brief of a company: what the employees finished in these days, what holds them
- * up, what waits for a person, what was decided, what comes next and what it costs. It counts records and judges
+ * up, what waits for a person, what was decided, what comes next, what it costs, and the risks and chances that stand
+ * in the records (`RisksAndChances`). It counts records and judges
  * nothing. What a personal assistant does for its person is in none of it.
  */
 final readonly class WorkforceInABrief implements AddsToABrief
 {
-    public function __construct(private OfficeContext $offices, private WorkforceSwitch $switch, private Ledger $ledger) {}
+    public function __construct(private OfficeContext $offices, private WorkforceSwitch $switch, private Ledger $ledger, private RisksAndChances $ahead) {}
 
     public function speaksOf(LegalEntity $company): bool
     {
@@ -66,7 +67,8 @@ final readonly class WorkforceInABrief implements AddsToABrief
             $facts[] = new BriefFact(Said::of('strategy_office.workforce.cost', $one), 'low', $ask->days->endDate(), needs: [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_COSTS], link: '/workforce/costs?office='.$office->id, about: 'workforce:cost:'.$one['currency']);
         }
 
-        return $facts === [] ? BriefPart::nothingChanged('workforce', $title) : BriefPart::of('workforce', $title, $facts, true);
+        // What threatens and what opens, out of the records. Where there is none, that is a line too.
+        return BriefPart::of('workforce', $title, [...$facts, ...$this->ahead->of($office, $ask)], true);
     }
 
     private function officeOf(LegalEntity $company): ?WorkforceOffice

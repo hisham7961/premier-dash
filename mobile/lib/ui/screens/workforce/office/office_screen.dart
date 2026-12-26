@@ -114,6 +114,8 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // The full screen is a page of its own over this one, and stands on nothing without it.
+    if (_fullPage != null) WidgetsBinding.instance.addPostFrameCallback((_) => _leaveFull());
     _session
       ..removeListener(_onSession)
       ..gone.removeListener(_onGone)
@@ -127,6 +129,8 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
       if (_session.watch.isClosed && !_wasClosed) _beginning++;
       _wasClosed = _session.watch.isClosed;
     });
+    // What happened to the office, and what can be done, is said on the page beneath.
+    if (_wasClosed) _leaveFull();
   }
 
   bool _wasClosed = false;
@@ -222,7 +226,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
             action: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SinceWhen(asOf: picture.asOf, isStale: true),
+                SinceWhen(asOf: picture.asOf, asOfThere: picture.asOfThere, isStale: true),
                 TextButton(
                   onPressed: _session.watch.again,
                   child: Text(officeSay(strings, 'again')),
@@ -499,11 +503,19 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
     );
   }
 
+  Route<void>? _fullPage;
+
+  void _leaveFull() {
+    final page = _fullPage;
+    _fullPage = null;
+    if (page != null && page.isActive) page.navigator?.removeRoute(page);
+  }
+
   Future<void> _openFull() async {
     _session.change(full: true);
     // The page beneath goes on being followed, so it is not covered in the eyes of the app.
     await Navigator.of(context).push(
-      PageRouteBuilder<void>(
+      _fullPage = PageRouteBuilder<void>(
         opaque: false,
         fullscreenDialog: true,
         pageBuilder: (context, _, _) => ListenableBuilder(
@@ -535,6 +547,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
         ),
       ),
     );
+    _fullPage = null;
     if (mounted) _session.change(full: false);
   }
 

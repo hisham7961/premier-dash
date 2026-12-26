@@ -5,6 +5,8 @@
 /// sentences, steps and reasons it prints are theirs.
 library;
 
+import 'dart:convert';
+
 import '../json.dart';
 import '../papers.dart' show Json, rowsOf;
 
@@ -130,6 +132,9 @@ class OfficePicture {
   String? get known => _row['known'] as String?;
   int? get officeId => _row['office_id'] as int?;
   String? get asOf => _row['as_of'] as String?;
+
+  /// The same as the clock of the office shows it.
+  String? get asOfThere => _row['as_of_there'] as String?;
   int get pollAfter => (_row['poll_after'] as num?)?.toInt() ?? 20;
   Json get office => mapOf(_row['office']);
   String? get zone => office['zone'] as String?;
@@ -137,6 +142,12 @@ class OfficePicture {
   List<Json> get floors => rowsOf(layout?['floors']);
   List<Json> get gatherings => rowsOf(_row['gatherings']);
   Json get counts => mapOf(_row['counts']);
+
+  /// Whether the house is the same to the last chair. It is after every answer that only says how somebody stands,
+  /// and mostly also where everything was asked for anew.
+  bool isOfOneHouseWith(OfficePicture other) =>
+      identical(_row['layout'], other._row['layout']) ||
+      jsonEncode(_row['layout']) == jsonEncode(other._row['layout']);
 
   bool get isEmpty => layout == null || figures.isEmpty;
 
@@ -170,7 +181,15 @@ class OfficePicture {
     ];
     return OfficePicture({
       ..._row,
-      for (final key in const ['seq', 'known', 'as_of', 'poll_after', 'gatherings', 'counts'])
+      for (final key in const [
+        'seq',
+        'known',
+        'as_of',
+        'as_of_there',
+        'poll_after',
+        'gatherings',
+        'counts',
+      ])
         key: change[key] ?? _row[key],
       'office': {...office, ...mapOf(change['office'])},
       'figures': [...kept, ...fresh.values],

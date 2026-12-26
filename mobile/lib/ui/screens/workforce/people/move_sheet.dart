@@ -40,6 +40,8 @@ class MoveSheet extends StatefulWidget {
     this.leaves,
     this.handOver,
     this.needsAReason = false,
+    this.head,
+    this.takesOver,
     this.typed = const {},
   });
 
@@ -69,6 +71,11 @@ class MoveSheet extends StatefulWidget {
   /// A reason is asked for whatever the server says of it.
   final bool needsAReason;
 
+  /// What stands beside the questions where an advice opened them, and whoever it names to take over. Both may be
+  /// chosen otherwise.
+  final Widget? head;
+  final String? takesOver;
+
   /// What was put in before the employee turned out to have changed.
   final Json typed;
 
@@ -80,10 +87,10 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
   late int? _office = widget.typed['office'] as int?;
 
   /// `d13`, whoever leads, manages and reviews in its place.
-  late String? _heir = widget.typed['heir'] as String?;
+  late String? _heir = widget.typed['heir'] as String? ?? widget.takesOver;
 
   /// `d13` or `u7`, whoever has its work from then on.
-  late String? _worker = widget.typed['worker'] as String?;
+  late String? _worker = widget.typed['worker'] as String? ?? widget.takesOver;
   late String _done = widget.typed['done'] as String? ?? '';
   late String _reason = widget.typed['reason'] as String? ?? '';
   Json? _told;
@@ -98,6 +105,17 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
     'done': _done,
     'reason': _reason,
   };
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.takesOver == null || widget.successors == null) return;
+    // Their names, for whoever is filled in already.
+    act(() async {
+      final others = await widget.successors!();
+      if (mounted) setState(() => _others = others);
+    });
+  }
 
   /// The employee named for it, or the one its work goes to.
   int? get _successor => numberIn(_heir ?? _worker, 'd');
@@ -241,6 +259,7 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
       refusals: refusals,
       onDone: told == null || isInTheWay || needs['held'] == false ? null : _send,
       children: [
+        ?widget.head,
         if (widget.offices case final offices?)
           ChooserRow(
             label: t('office'),

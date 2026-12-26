@@ -3,7 +3,7 @@
  * One AI employee in this office: who it is and for whom, what it does now, what it may do, what it learned and how it
  * fared, and everything that was done to it. The acts are those the server offers, and each says first what it changes.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EmployeeHead from '../../../components/workforce/people/EmployeeHead.vue';
 import GiveWork from '../../../components/workforce/work/GiveWork.vue';
@@ -15,9 +15,11 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { EMPLOYEE_PARTS } from '../../../lib/workforce/employeeParts.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { useAdvice } from '../../../composables/useAdvice.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
+import { usePeopleActs } from '../../../composables/usePeopleActs.js';
 import { useStaffActs } from '../../../composables/useStaffActs.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
@@ -43,6 +45,23 @@ const isGiving = ref(false);
 const opens = useOpenable();
 const toLook = computed(() => (one.value ? opens(`/workforce/employees/${one.value.id}/look`) : null));
 const mayGive = computed(() => one.value !== null && one.value.state !== 'retired' && auth.can('workforce.assign'));
+
+/** An advice leads here to the act it means: its form opens with what it says, and the act is the reader's as ever. */
+const advised = useAdvice();
+const carried = async () => { await advised.done(); read.load(); };
+const hands = usePeopleActs(carried);
+const stop = watch(one, async (is) => {
+    if (is === null) return;
+    stop();
+    const asked = route.query.act;
+    if (advised.key === null) return;
+    await advised.begin(({ filled }) => {
+        if (asked === 'hand_over' && mayGive.value) hands.handOver(`/deployments/${id}`, { ...is, id: `d${id}` }, { in_hand: 1, answered_for: 0, to_review: 0 }, { ...filled, because: advised.reasons() });
+        else if (acts.value.includes(asked)) act(asked);
+    });
+    advised.leave();
+}, { flush: 'post' });
+const done = async () => { await advised.done(); moved(); };
 </script>
 
 <template>
@@ -63,8 +82,9 @@ const mayGive = computed(() => one.value !== null && one.value.state !== 'retire
       </div>
     </div>
     <LegalDialog :dialog="dialog" />
+    <LegalDialog :dialog="hands.dialog" />
     <GiveWork v-if="isGiving" :to="`d${id}`" @close="isGiving = false" />
-    <MoveDialog v-if="moving" :deployment="id" :to="moving" @close="moving = null" @done="moved" />
+    <MoveDialog v-if="moving" :deployment="id" :to="moving" :given="advised.advice.value?.filled ?? {}" :because="advised.reasons()" @close="moving = null; advised.advice.value = null" @done="done" />
   </WorkforcePage>
   <WorkforcePage v-else :title="t('workforce.people.pages.employee')"><RecordState :resource="read" :title="word('gone')" :body="word('goneBody')" /></WorkforcePage>
 </template>

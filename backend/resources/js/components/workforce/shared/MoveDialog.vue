@@ -7,6 +7,7 @@
  */
 import { computed, reactive, ref, watch } from 'vue';
 import ActDialog from '../../legal/ActDialog.vue';
+import AdviceReasons from '../quality/AdviceReasons.vue';
 import FormFields from '../../legal/FormFields.vue';
 import MoveChanges from './MoveChanges.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -25,6 +26,8 @@ const props = defineProps({
     to: { type: String, required: true },
     /** What is chosen already, as where somebody was carried on a plan: `{ department_id, manager, reviewer, responsible }`. */
     given: { type: Object, default: () => ({}) },
+    /** What speaks for it, where an advice led here: a sentence each. It stands beside the form and is the first word of its reason. */
+    because: { type: Array, default: () => [] },
 });
 /** `done` once the server has done it, with its answer. */
 const emit = defineEmits(['close', 'done']);
@@ -93,6 +96,7 @@ const { values, errors, busy, refusals, submit } = form;
 watch(one, (is, was) => {
     if (is === null || was !== null) return;
     form.open();
+    if (props.because.length > 0) values.value.reason = props.because.join('\n');
     Object.assign(values.value, Object.fromEntries(Object.entries(props.given).map(([key, value]) => [key, value === null ? '' : String(value)])));
 });
 
@@ -120,6 +124,7 @@ const kind = computed(() => back.value ?? (['suspended', 'retired', 'draft', PLA
   >
     <ResourceState :resource="read" :rows="3">
       <div class="moving">
+        <AdviceReasons v-if="because.length > 0" :reasons="because" />
         <FormFields v-model="values" :fields="fields" :errors="errors" />
         <section v-if="isAsked(to, asked)" class="moving__told" :aria-label="word('changes')" aria-live="polite">
           <h3>{{ word('changes') }}</h3>

@@ -14,6 +14,7 @@ use App\Domain\Workforce\Plans\Priority;
 use App\Domain\Workforce\Plans\ProjectRights;
 use App\Domain\Workforce\Who;
 use App\Domain\Workforce\Work\PlanStep;
+use App\Http\Resources\Workforce\OpsAnswer;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceEvent;
@@ -93,7 +94,7 @@ final class WorkforceProjectView
         $result = $project->result_id === null ? null : WorkforceDeliverable::query()->with(['deployment.employee', 'deployment.department', 'order'])->find($project->result_id);
 
         return self::line($project, Priority::of($project, app(OfficeClock::class)->today($office), self::waiting(collect([$project]))[$project->id] ?? 0), self::progress([$project->plan_id ?? 0])[$project->plan_id] ?? null) + [
-            'request' => $project->request, 'language' => $project->language, 'note' => $project->note, 'expected_outcome' => $project->expected_outcome, 'came_from' => $project->came_from,
+            'request' => $project->request, 'language' => $project->language, 'note' => $project->note, 'expected_outcome' => $project->expected_outcome, 'came_from' => OpsAnswer::originOf($project, $reader),
             // The version it goes by, and the one that waits for a word, where that is another.
             'plan' => $current === null ? null : WorkforcePlanView::version($current, $office), 'proposed' => $last === null || $last->is($current) || ! in_array($last->state, [WorkforcePlan::ASKS, WorkforcePlan::PROPOSED], true) ? null : WorkforcePlanView::version($last, $office),
             'plans' => $plans->map(WorkforcePlanView::head(...))->all(),

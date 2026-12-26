@@ -94,6 +94,27 @@ void main() {
       expect(find.byType(ProjectScreen), findsOneWidget);
     });
 
+    testWidgets('says the hour or the event it began by, as far as that is open', (tester) async {
+      final came = {
+        'kind': 'schedule',
+        'names': {'en': 'Every Sunday at 08:00', 'ar': 'كل أحد الساعة 08:00'},
+        'at': '2026-12-20T05:00:00+00:00',
+        'to': null,
+      };
+      final screen = await open(tester, _project(4), answers: _projectWith({'came_from': came}));
+      expect(screen.says('Came from'), isTrue);
+      expect(screen.says('Every Sunday at 08:00'), isTrue);
+
+      final closed = await open(
+        tester,
+        _project(4),
+        answers: _projectWith({
+          'came_from': {...came, 'kind': 'event', 'names': null},
+        }),
+      );
+      expect(closed.says('Something this office heard of'), isTrue);
+    });
+
     testWidgets('gives a part to somebody else only by a press', (tester) async {
       final screen = await open(tester, _ask);
 

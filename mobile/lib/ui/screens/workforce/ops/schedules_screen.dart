@@ -20,7 +20,6 @@ import '../../strategy/parts/listing.dart' show CenterList, CenterTabs;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/foot.dart';
-import '../parts/moments.dart';
 import '../parts/said_mark.dart';
 import '../parts/states.dart';
 import '../workforce_page.dart';
@@ -341,7 +340,7 @@ class _HeardRow extends StatelessWidget {
       children: [
         QuietLine(
           together(strings, [
-            momentOf(context, one['happened_at']),
+            thereOf(context, one['happened_there'], one['happened_at']),
             if (many > 0) strings.plural('workforce.ops.heard.of', many),
           ]),
         ),
@@ -353,6 +352,10 @@ class _HeardRow extends StatelessWidget {
             LinkText(isolated('${order['title']}'), onTap: tap(order['to'] as String?)),
             atStart(StateMark(StateOf.order, order['stage'])),
           ],
+        for (final project in rowsOf(one['projects'])) ...[
+          LinkText(isolated('${project['title']}'), onTap: tap(project['to'] as String?)),
+          atStart(StateMark(StateOf.project, project['state'])),
+        ],
       ],
     );
   }

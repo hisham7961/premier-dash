@@ -61,7 +61,7 @@ final readonly class Advice
      * and the memory of each office for itself. Asked with every office named open to the reader.
      *
      * @param  list<int>  $offices  those whose staff the reader may change
-     * @return list<array{role: string, orders: int, staff: list<WorkforceDeployment>}>
+     * @return list<array{role: string, orders: int, by_office: array<int, int>, staff: list<WorkforceDeployment>}>
      */
     public function sharing(array $offices): array
     {
@@ -71,7 +71,8 @@ final readonly class Advice
 
         return $staff->filter(static fn (WorkforceDeployment $one): bool => (int) ($given[$one->id] ?? 0) < self::LITTLE)->groupBy(static fn (WorkforceDeployment $one): string => $one->employee->template_key)
             ->filter(static fn (Collection $of): bool => $of->pluck('office_id')->unique()->count() >= 2)
-            ->map(static fn (Collection $of, string $role): array => ['role' => $role, 'orders' => (int) $of->sum(static fn (WorkforceDeployment $one): int => (int) ($given[$one->id] ?? 0)), 'staff' => $of->values()->all()])->values()->all();
+            ->map(static fn (Collection $of, string $role): array => ['role' => $role, 'orders' => (int) $of->sum(static fn (WorkforceDeployment $one): int => (int) ($given[$one->id] ?? 0)),
+                'by_office' => $of->groupBy('office_id')->map(static fn (Collection $its): int => (int) $its->sum(static fn (WorkforceDeployment $one): int => (int) ($given[$one->id] ?? 0)))->all(), 'staff' => $of->values()->all()])->values()->all();
     }
 
     /** @return list<array<string, mixed>> */

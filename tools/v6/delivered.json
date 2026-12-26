@@ -1732,9 +1732,10 @@
   ]
  },
  "S16.7": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/routes/workforce/gov.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue backend/tests/Feature/Workforce/Plans/ProjectsInTheOneApprovalCenterTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/app/Http/Resources/Workforce/GovAnswer.php backend/routes/workforce/gov.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php backend/tests/Feature/Workforce/Plans/ProjectsInTheOneApprovalCenterTest.php backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
   "tests": [
+   "every_kind_of_request_of_a_company_its_books_and_its_group_stands_there_by_its_name",
    "a_version_that_came_to_its_review_waits_for_somebody_who_did_not_write_it",
    "what_the_company_asks_elsewhere_is_told_here_and_answered_there",
    "what_a_group_asks_is_there_for_whoever_reaches_its_office_and_in_no_office_of_a_company",
@@ -1743,7 +1744,7 @@
    "a_plan_waits_there_with_whom_each_part_is_given_to_and_begins_as_it_was_read",
    "a_result_waits_there_with_whom_each_part_came_from_and_only_the_one_that_was_read_is_accepted"
   ],
-  "remaining": "Plans and results of projects stand in it. Lessons come with the piece academy"
+  "remaining": ""
  },
  "S16.8": {
   "state": "tested",

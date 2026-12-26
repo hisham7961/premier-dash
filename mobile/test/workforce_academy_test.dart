@@ -219,6 +219,47 @@ void main() {
       expect(screen.says('You can leave this page.'), isTrue);
     });
 
+    testWidgets('an advice leads to is begun by a person, and leads back to the advice', (
+      tester,
+    ) async {
+      const key = 'aaaaaaaaaaaaaaaaaaaa';
+      final kind = {'code': 'train', 'en': 'Train', 'ar': 'تدريب'};
+      final begun = {
+        ..._record('academy/trials/6'),
+        'advice': {'kind': kind, 'to': '/workforce/performance/advice?done=9'},
+      };
+      final screen = await open(
+        tester,
+        (auth, filters) => LearnerScreen(12, auth: auth, filters: filters, advice: key),
+        answers: {
+          '$office/quality/advice/$key': {
+            'data': {
+              'key': key,
+              'kind': kind,
+              'because': [
+                {'en': 'Five reviews asked for changes.', 'ar': 'خمس مراجعات طلبت تعديلات.'},
+              ],
+              'filled': <String, Object>{},
+              'note': 'sealed',
+            },
+          },
+          'POST $office/academy/employees/12/trials': {'data': begun},
+          'POST $office/quality/advice/carried-out': {'data': <String, Object>{}},
+          '$office/academy/trials/6': {'data': begun},
+        },
+      );
+      await screen.settle();
+      expect(screen.says('Five reviews asked for changes.'), isTrue);
+      expect(sentTo(screen, 'POST', '$office/academy/employees/12/trials'), isEmpty);
+
+      await screen.tap('Test again');
+      await screen.settle();
+      expect(sentTo(screen, 'POST', '$office/quality/advice/carried-out'), [
+        {'note': 'sealed'},
+      ]);
+      expect(screen.says('From an advice: Train'), isTrue);
+    });
+
     testWidgets('is not offered to whoever may not, under another, or of a draft', (tester) async {
       for (final over in <Json>[
         {

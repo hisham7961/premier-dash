@@ -111,6 +111,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `Contracts\Grants::besideTheCeiling($acting, $act)`: what was lent for a time and for this act. Put it beside the ceiling. Without an act only what was lent for any.
 - One gate and one table for approvals (`ApprovalGate`); the approval center of an office (`ApprovalCenter`, `GET approvals`) is a view over it. Whoever asked, prepared it or is worked for never answers. Level 3 and 4 take `workforce.govern` beside `workforce.appoint`.
 - Research, provider and model have one switch each: `SwitchDesk`.
+- The approval center holds every request of the company, of its books and, in the office of a group, of the group; `GovAnswer::requests` tells each with `of` (`workforce`, `law`, `strategy`, `business`) and `to`, the page it is decided on. A new operation is there by itself (`every_kind_of_request_of_a_company_its_books_and_its_group_stands_there_by_its_name`); what a page of the business decides is named in `ApprovalOperation::OF_THE_BUSINESS`.
 - A rule is about one brand or one activity as well (`WhatItIsAbout`); of a plan the approval center shows each part with whom it goes to.
 
 ## Money (`Costs`)

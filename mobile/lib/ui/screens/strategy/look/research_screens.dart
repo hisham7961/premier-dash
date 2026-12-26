@@ -23,6 +23,7 @@ import '../parts/ways.dart';
 import '../board/report_act.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
+import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'look_words.dart';
 
 const _underWay = {'waiting', 'running'};
@@ -478,30 +479,36 @@ class ResearchRunScreen extends StatelessWidget {
     final toFinds = centerTap(context, '/strategy/finds?run_id=$id', auth: auth, filters: filters);
 
     return [
-      SectionCard(
-        title: words('research.one', {
-          'kind': words.said(one['kind']) ?? '',
-          'day': words.day(one['asked_on']),
-        }),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Wrap(children: stateChips(context, 'run', one['state'])),
-            for (final line in [
-              words('run.steps', {
-                'over': words.count(one['steps_over']),
-                'all': words.count(one['steps']),
-              }),
-              reason,
-              if (words.moment(one['again_at']) case final moment?)
-                words('run.againAt', {'when': moment}),
-              if (one['is_exploratory'] == true) words('exploratory'),
-            ])
-              if (line != null) ProseText(line),
-            _acts(words, repository, state),
-            WhileUnderWay(isOn: _underWay.contains(state)),
-          ],
+      BehindIt.of(
+        'study',
+        id,
+        auth: auth,
+        filters: filters,
+        child: SectionCard(
+          title: words('research.one', {
+            'kind': words.said(one['kind']) ?? '',
+            'day': words.day(one['asked_on']),
+          }),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              Wrap(children: stateChips(context, 'run', one['state'])),
+              for (final line in [
+                words('run.steps', {
+                  'over': words.count(one['steps_over']),
+                  'all': words.count(one['steps']),
+                }),
+                reason,
+                if (words.moment(one['again_at']) case final moment?)
+                  words('run.againAt', {'when': moment}),
+                if (one['is_exploratory'] == true) words('exploratory'),
+              ])
+                if (line != null) ProseText(line),
+              _acts(words, repository, state),
+              WhileUnderWay(isOn: _underWay.contains(state)),
+            ],
+          ),
         ),
       ),
       if (one['is_exploratory'] == true) GapsNote(one['gaps']),
