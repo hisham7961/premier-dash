@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Tower;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Governance\ApprovalCenter;
 use App\Domain\Workforce\Rhythm\OfficeHours;
@@ -16,6 +17,7 @@ use App\Models\WorkforceOrder;
 use App\Models\WorkforceSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RhythmOfAnOffice;
@@ -52,6 +54,13 @@ final class TowerTest extends TestCase
         }
         $this->order($this->theirsOffice, null, ['stage' => 'queued'], $this->stranger);
         $this->schedule($this->analyst, ['at' => '15:00']);
+        // Somebody else asks for more money for the office. What is asked about the books of the company is not of this number.
+        foreach ([[ApprovalOperation::WORKFORCE_BUDGET_RAISE, 'legal_entity', 'legal_entity_id', $this->ours->id], [ApprovalOperation::REORDER_APPROVE, 'company', 'company_id', $this->books['ours']->id]] as [$what, $kind, $of, $id]) {
+            DB::table('approvals')->insert([
+                'operation' => $what, 'scope_kind' => $kind, $of => $id, 'payload' => '{"title":"More for July"}', 'payload_digest' => str_repeat('a', 64),
+                'status' => 'pending', 'requested_by' => $this->insider->id, 'requested_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
     }
 
     #[Test]
@@ -76,6 +85,7 @@ final class TowerTest extends TestCase
             array_intersect_key($seen['insider']['work'], array_flip(['running', 'needs_answer', 'stuck', 'late', 'at_risk', 'critical', 'done_today', 'done_with_a_result', 'failed_today'])));
         self::assertSame(['at_work' => 1, 'busy' => 1, 'free' => 0], array_slice($seen['insider']['employees'], 0, 3));
         self::assertSame(1, $seen['insider']['schedules']['today']);
+        self::assertSame([1, 0], [$seen['owner']['approvals']['for_you'], $seen['insider']['approvals']['for_you'] ?? 0]);
     }
 
     #[Test]

@@ -16,7 +16,6 @@ const O = '/workforce/offices/21';
 const open = (path, answers = {}, { locale = 'en', pages = [], permissions } = {}) => openPage(path, {
     locale,
     // Until the list of the server is written again and names them.
-    invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
     answers: { [`${O}/academy/employees/13`]: employee(), '/auth/me': holderOf([...PEOPLE_PAGES, ...pages], { locale, permissions }), '/workforce/center/offices': { data: workforceOffices() }, ...peopleAnswers(), ...answers },
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path, body]);
@@ -268,7 +267,7 @@ test('the page of a decision leads to the employee behind it, in its own office,
 test('a task of the law leads to the employee that has it, to the work and to its result, and asks nothing where the workforce is closed', async () => {
     const waits = inbox([work({ key: 'task:1', id: 1 }), work({ key: 'task:4', id: 4, title: { en: 'Send the papers', ar: 'إرسال الأوراق' } })]);
     const behind = { data: [{ task: 4, who: { ...organisation().data.nodes[3] }, office_id: 22, work: { id: 44, title: null, title_ar: null, stage: 'completed', to: '/workforce/work/44', result: '/workforce/results/9' } }] };
-    const legal = (pages, locale = 'en') => openPage('/legal/inbox', { locale, invented: /work-behind$/, answers: {
+    const legal = (pages, locale = 'en') => openPage('/legal/inbox', { locale, answers: {
         '/auth/me': holderOf(['legal.inbox', ...pages], { locale, permissions: ['legal.view'] }), '/legal/inbox': waits, '/legal/entities': legalEntities, '/legal/standing-tasks': roundList(), '/workforce/mine/work-behind': behind,
     } });
     const page = await legal(['workforce.employee', 'workforce.work.item', 'workforce.results.item']);
