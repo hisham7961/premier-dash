@@ -81,7 +81,7 @@ final class Reader implements ReadsASource
                 $this->standing($source);
                 $isLast = $page->isLast && $isLastSpan;
                 $after = $page->isLast ? ($spans->all()[$nth + 1] ?? null)?->cursor() : $page->cursor;
-                $page = new Page($page->rows, $page->refused, $isLast ? ($mark === null ? null : ['mark' => $mark]) : $after, $isLast, $page->toldTotal, $page->unknownWords, $page->missing);
+                $page = new Page($page->rows, $page->refused, $isLast ? ($mark === null ? null : ['mark' => $mark]) : $after, $isLast, $page->toldTotal, $page->unknownWords, $page->missing, $page->isWaiting);
                 $taken += count($page->rows);
 
                 if ($wanted->mostRows !== null && $taken >= $wanted->mostRows) {
@@ -194,7 +194,7 @@ final class Reader implements ReadsASource
         }
 
         if ($take === null) {
-            yield [new Page([], [], $waits->cursor(), false), null];
+            yield [new Page([], [], $waits->cursor(), false, isWaiting: true), null];
 
             throw new Refused(Refused::TOO_FAST, 'report_not_ready', againAfter: self::REPORT_WAIT);
         }

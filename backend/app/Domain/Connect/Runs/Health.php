@@ -19,7 +19,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * How an account does. That it let somebody in, or answered, is no reason to call it well: only a reading that came to
- * its end is. The states are those an Odoo account has, and beside them that nobody lets it read.
+ * its end is, and one of each that was chosen. The states are those an Odoo account has, and beside them that nobody lets it read.
  *
  * Told of the sources in scope alone. That it holds others, for companies the reader does not see, is not said.
  */
@@ -33,14 +33,18 @@ final readonly class Health
         $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->keys())->where('is_on', true)->get();
         $covered = $streams->map(fn (ConnectStream $stream): Covered => $this->coverage->told($sources[$stream->connect_source_id], $account, $stream->dataset, $stream));
         $count = static fn (string ...$states): int => $covered->filter(static fn (Covered $one): bool => in_array($one->state, $states, true))->count();
+        $broken = $covered->filter(static fn (Covered $one): bool => $one->state === Covered::PARTIAL || ($one->state === Covered::NEVER && $one->why !== null));
+        // One nothing came of yet: on its way, or for so long that it is late.
+        $never = $streams->filter(static fn (ConnectStream $stream, int $nth): bool => $covered[$nth]->state === Covered::NEVER && $covered[$nth]->why === null);
+        $neverAndLate = $never->filter(static fn (ConnectStream $stream): bool => Rhythm::isLate($stream, null))->count();
         $breaker = Gate::breakerOf($account);
         $aDay = $this->aDay($account);
         $evidence = [
             'asked_at' => $account->asked_at, 'answered_at' => $account->answered_at, 'whole_at' => $streams->max('whole_at'), 'failing_since' => $account->failing_since, 'resting_until' => $breaker->retryAt(),
-            'streams' => $streams->count(), 'well' => $count(Covered::WHOLE), 'late' => $count(Covered::LATE), 'broken' => $count(Covered::PARTIAL), 'with_holes' => $count(Covered::HOLES),
+            'streams' => $streams->count(), 'well' => $count(Covered::WHOLE), 'late' => $count(Covered::LATE) + $neverAndLate, 'broken' => $broken->count(), 'never' => $never->count(), 'with_holes' => $count(Covered::HOLES),
             'kept_aside' => (int) $covered->sum('keptAside'), 'asked_today' => $aDay === null ? null : Pace::usedToday((int) $account->id), 'a_day' => $aDay, 'right_ends_at' => $this->rightEndsAt($account),
         ];
-        [$state, $why, $next] = $this->concluded($account, $evidence, $covered->filter(static fn (Covered $one): bool => $one->why !== null)->first()?->why);
+        [$state, $why, $next] = $this->concluded($account, $evidence, $broken->first()?->why);
 
         return new AccountState($state, $why, $next, $evidence);
     }
@@ -71,6 +75,7 @@ final readonly class Health
             $its['whole_at'] === null => [AccountState::UNKNOWN, 'never', 'wait'],
             $its['late'] > 0 => [AccountState::DEGRADED, 'late', 'read_now'],
             $its['with_holes'] > 0 => [AccountState::DEGRADED, 'holes', 'read_the_days'],
+            $its['never'] > 0 => [AccountState::UNKNOWN, 'never', 'wait'],
             $its['kept_aside'] > 0 => [AccountState::DEGRADED, 'kept_aside', 'look_at_what_was_refused'],
             $its['right_ends_at']?->lessThan(now()->addDays(7)) === true => [AccountState::HEALTHY, 'right_ends_soon', 'renew_the_right'],
             default => [AccountState::HEALTHY, null, null],

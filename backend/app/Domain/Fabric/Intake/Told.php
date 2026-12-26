@@ -13,6 +13,10 @@ final readonly class Told
      * @param  array<string, string>  $sealed  texts of a bank, closed
      * @param  array<string, mixed>  $emptied  fields that were told and are empty there, as names; those of a part under its dataset and its key
      * @param  array<string, mixed>  $assumed  fields the row is silent of and the source answers for in general, in the same way
+     * @param  ?int  $workedOutFrom  the record it was read from again
      */
-    public function __construct(public string $key, public ?string $at, public array $body, public array $sealed = [], public bool $isGone = false, public array $emptied = [], public array $assumed = []) {}
+    public function __construct(
+        public string $key, public ?string $at, public array $body, public array $sealed = [], public bool $isGone = false,
+        public array $emptied = [], public array $assumed = [], public ?int $workedOutFrom = null,
+    ) {}
 }

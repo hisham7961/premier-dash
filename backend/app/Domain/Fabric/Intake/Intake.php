@@ -30,7 +30,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Which of two states is newer is said by the moment the source gives. Where it gives none, the one that came later is.
  * Two that are told for one moment contradict each other: the later one stands and the contradiction is written down. An
- * older one that comes late is kept as a record and changes nothing that stands.
+ * older one that comes late is kept as a record and changes nothing that stands. What was worked out from a state that was
+ * told before takes the place of that state and of no other.
  */
 final readonly class Intake implements TakesFactsIn
 {
@@ -180,6 +181,18 @@ final readonly class Intake implements TakesFactsIn
 
         foreach ($rows as $row) {
             $stands = $standing[$row->key] ?? null;
+
+            if ($row->workedOutFrom !== null) {
+                // Something else was told of it since, and that was not read again here.
+                if ($stands?->record !== $row->workedOutFrom) {
+                    $count['older']++;
+
+                    continue;
+                }
+
+                // It is told for as long as the state it was worked out from was.
+                $row = new Told($row->key, $row->at === null ? null : $stands->confirmedAt, $row->body, $row->sealed, emptied: $row->emptied, assumed: $row->assumed, workedOutFrom: $row->workedOutFrom);
+            }
 
             if ($stands === null) {
                 $digest = self::digest($row);
@@ -397,7 +410,7 @@ final readonly class Intake implements TakesFactsIn
             $its[$about] = $person;
         }
 
-        return new Told($row->key, $row->at, $its, $row->sealed + array_intersect_key($sealed, $its));
+        return new Told($row->key, $row->at, $its, $row->sealed + array_intersect_key($sealed, $its), workedOutFrom: $row->workedOutFrom);
     }
 
     /**

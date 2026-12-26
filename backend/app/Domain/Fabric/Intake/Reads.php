@@ -95,7 +95,7 @@ final readonly class Reads
             $body[$name] = array_map(static fn (string|int $its, array $one): array => ['key' => (string) $its] + $one, array_keys($read), $read);
         }
 
-        return new Told($key, $at, $body, $sealed, emptied: $emptied, assumed: $assumed);
+        return new Told($key, $at, $body, $sealed, emptied: $emptied, assumed: $assumed, workedOutFrom: $row->workedOutFrom);
     }
 
     /** A key as text, with whatever space or unseen sign stands in it as one plain space or none. One somebody is reached by is none. */

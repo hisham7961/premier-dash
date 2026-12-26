@@ -43,6 +43,15 @@ final class Refused extends RuntimeException
         parent::__construct($detail === null ? $why : "{$why}: {$detail}");
     }
 
+    /**
+     * Whether it may have been this one time only: a page for people or half an answer, as a provider gives them for a
+     * moment. The same thing is asked a few times more before it is believed.
+     */
+    public static function mayBeAStumble(string $why, ?string $detail): bool
+    {
+        return $why === self::NOT_AN_ANSWER && in_array($detail, ['page', 'sign_in_page', 'empty', 'cut_off'], true);
+    }
+
     /** Whether asking the same thing later can help. */
     public function mayPass(): bool
     {

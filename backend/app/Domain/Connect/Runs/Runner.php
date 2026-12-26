@@ -42,6 +42,9 @@ final readonly class Runner
     /** Refusals of our own that no waiting and no decision mends for this reading. */
     private const NEVER_ASKED = ['before_its_history', 'nothing_to_ask', 'question_not_named', 'dataset_not_named', 'manifest_gone'];
 
+    /** So often something that is no answer is asked for at the same place. */
+    private const STUMBLES = 4;
+
     public function __construct(
         private LegalEntityContext $entities,
         private ReadsASource $reader,
@@ -56,10 +59,15 @@ final readonly class Runner
         private AccountDesk $accounts,
     ) {}
 
-    /** One slice. @return ?int in how many seconds it goes on, or null where nobody has to come again */
-    public function take(int $company, int $run): ?int
+    /**
+     * One slice.
+     *
+     * @param  ?string  $turn  of the job that comes for it; one whose turn it is not any more finds nothing to do
+     * @return ?int in how many seconds it goes on, or null where nobody has to come again
+     */
+    public function take(int $company, int $run, ?string $turn = null): ?int
     {
-        return $this->entities->runOnly($company, function () use ($run): ?int {
+        return $this->entities->runOnly($company, function () use ($run, $turn): ?int {
             $run = ConnectRun::query()->find($run);
 
             if ($run === null || ! in_array($run->state, [ConnectRun::QUEUED, ConnectRun::RUNNING], true)) {
@@ -68,7 +76,7 @@ final readonly class Runner
 
             $source = ConnectSource::query()->findOrFail($run->connect_source_id);
             $account = $this->its->account($source);
-            $claimed = $this->claim($run, $source, $account);
+            $claimed = $this->claim($run, $source, $account, $turn);
 
             if (! $claimed instanceof ConnectRun) {
                 return $claimed;
@@ -84,20 +92,20 @@ final readonly class Runner
         });
     }
 
-    /** The worker was killed or something of ours broke. It is taken up again where it was, a few times. */
-    public function brokeOff(int $company, int $run): ?int
+    /** The worker with this lease was killed, or something of ours broke. It is taken up again where it was, a few times; of one another worker has nothing is said. */
+    public function brokeOff(int $company, int $run, string $lease): ?int
     {
-        return $this->entities->runOnly($company, fn (): ?int => DB::transaction(function () use ($run): ?int {
+        return $this->entities->runOnly($company, fn (): ?int => DB::transaction(function () use ($run, $lease): ?int {
             $now = ConnectRun::query()->lockForUpdate()->find($run);
 
-            return $now === null || $now->state !== ConnectRun::RUNNING ? null : $this->tryAgain($now, 'the_worker_stopped', null, null, isCounted: true);
+            return $now === null || $now->state !== ConnectRun::RUNNING || $now->lease !== $lease ? null : $this->tryAgain($now, 'the_worker_stopped', null, null, isCounted: true);
         }));
     }
 
     /** @return ConnectRun|int|null the run with its lease, or when to come again */
-    private function claim(ConnectRun $run, ConnectSource $source, ConnectAccount $account): ConnectRun|int|null
+    private function claim(ConnectRun $run, ConnectSource $source, ConnectAccount $account, ?string $turn): ConnectRun|int|null
     {
-        return DB::transaction(function () use ($run, $source, $account): ConnectRun|int|null {
+        return DB::transaction(function () use ($run, $source, $account, $turn): ConnectRun|int|null {
             DB::select('select pg_advisory_xact_lock(hashtext(?))', ['connect:account:'.$account->id]);
             $now = ConnectRun::query()->lockForUpdate()->findOrFail($run->id);
             $moment = CarbonImmutable::now();
@@ -107,10 +115,16 @@ final readonly class Runner
                 return null;
             }
 
+            if ($turn !== null && $now->turn !== $turn) {
+                return null;
+            }
+
             if ($now->due_at->greaterThan($moment)) {
                 return (int) ceil($moment->diffInSeconds($now->due_at, true));
             }
 
+            // As long as it stood in our own line nobody was asked, so that is no silence of the provider.
+            $stood = max(0, (int) ($wasCutOff ? $now->lease_until : $now->due_at)?->diffInSeconds($moment));
             $why = $this->its->whyNot($source, $account);
             $asksNobody = $now->mode === Taking::REPLAY && ! isset($now->cursor['keys']);
 
@@ -123,7 +137,7 @@ final readonly class Runner
             $waits = $asksNobody ? null : ($this->line->waits($now) ?? $this->quotaOfThePast($now, $account));
 
             if ($waits !== null) {
-                $now->update(['state' => ConnectRun::QUEUED, 'lease' => null, 'lease_until' => null, 'due_at' => $moment->addSeconds($waits)]);
+                $now->update(['state' => ConnectRun::QUEUED, 'lease' => null, 'lease_until' => null, 'due_at' => $moment->addSeconds($waits), 'beat_at' => $now->beat_at?->addSeconds($stood + $waits)]);
 
                 return $waits;
             }
@@ -135,8 +149,8 @@ final readonly class Runner
             }
 
             $now->update([
-                'state' => ConnectRun::RUNNING, 'why' => null, 'detail' => null, 'lease' => (string) Str::uuid(), 'lease_until' => $moment->addSeconds((int) config('premier.connect.lease_seconds')),
-                'began_at' => $now->began_at ?? $moment, 'beat_at' => $now->beat_at ?? $moment, 'slices' => $now->slices + 1, 'tries' => $now->tries + ($wasCutOff ? 1 : 0), 'manifest_version' => $account->manifest_version,
+                'state' => ConnectRun::RUNNING, 'why' => null, 'detail' => null, 'lease' => $turn === null || $turn === $now->lease ? (string) Str::uuid() : $turn, 'lease_until' => $moment->addSeconds((int) config('premier.connect.lease_seconds')),
+                'began_at' => $now->began_at ?? $moment, 'beat_at' => $now->beat_at?->addSeconds($stood) ?? $moment, 'slices' => $now->slices + 1, 'tries' => $now->tries + ($wasCutOff ? 1 : 0), 'manifest_version' => $account->manifest_version,
             ]);
             ConnectStream::query()->whereKey($now->connect_stream_id)->update(['asked_at' => $moment]);
 
@@ -267,10 +281,17 @@ final readonly class Runner
         $new = DB::transaction(function () use ($run, $source, $account, $reads, $page): array {
             $now = CarbonImmutable::now();
             $isHeld = ConnectRun::query()->whereKey($run->id)->where('lease', $run->lease)->where('state', ConnectRun::RUNNING)
-                ->update(['beat_at' => $now, 'lease_until' => $now->addSeconds((int) config('premier.connect.lease_seconds')), 'tries' => 0]);
+                ->update(['lease_until' => $now->addSeconds((int) config('premier.connect.lease_seconds'))] + ($page->isWaiting ? [] : ['beat_at' => $now, 'tries' => 0]));
 
             if ($isHeld !== 1) {
                 throw new LeaseLost;
+            }
+
+            // Told that it is not ready is no page. Otherwise one that never is would be waited for without an end.
+            if ($page->isWaiting) {
+                $run->fill(['cursor' => $page->cursor])->save();
+
+                return $run->getAttributes();
             }
 
             $taken = $this->facts->take($source->asScope($account->provider), $reads->dataset, $page->rows, new Taking(isset($page->cursor['keys']) ? Taking::BACKFILL : $run->mode, $account->provider, (int) $account->manifest_version, (int) $run->id, byUser: $run->asked_by === null ? null : (int) $run->asked_by));
@@ -366,6 +387,10 @@ final readonly class Runner
                 return $this->tryAgain($now, $refused->why, $refused->detail, $refused->againAfter, isCounted: $refused->why === Refused::THEIR_FAULT && $refused->detail !== 'resting');
             }
 
+            if (Refused::mayBeAStumble($refused->why, $refused->detail)) {
+                return $this->tryAgain($now, $refused->why, $refused->detail, null, isCounted: true, most: self::STUMBLES);
+            }
+
             if ($refused->why === Refused::AUTHORITY_ENDED || ($refused->why === Refused::NOT_ASKED && ! in_array($refused->detail, self::NEVER_ASKED, true))) {
                 $this->halt($now, $refused->why === Refused::AUTHORITY_ENDED ? 'state_'.ConnectAccount::NEEDS_AUTHORITY : Refusals::code((string) $refused->detail));
 
@@ -379,19 +404,21 @@ final readonly class Runner
     }
 
     /** It waits, longer each time and never as long as another one that began to wait with it. */
-    private function tryAgain(ConnectRun $run, string $why, ?string $detail, ?int $after, bool $isCounted): ?int
+    private function tryAgain(ConnectRun $run, string $why, ?string $detail, ?int $after, bool $isCounted, ?int $most = null): ?int
     {
         $tries = $run->tries + ($isCounted ? 1 : 0);
-        $silent = ($run->beat_at ?? $run->created_at)->diffInHours(now(), true);
+        $silent = (int) ($run->beat_at ?? $run->created_at)->diffInSeconds(now(), true);
 
-        if ($tries >= (int) config('premier.connect.tries') || $silent >= (int) config('premier.connect.wait_hours')) {
+        if ($tries >= ($most ?? (int) config('premier.connect.tries')) || $silent >= 3_600 * (int) config('premier.connect.wait_hours')) {
             $this->ending->over($run, $why, $detail);
 
             return null;
         }
 
-        $pause = min((int) config('premier.connect.longest_pause_seconds'), (int) config('premier.connect.pause_seconds') * 2 ** max(0, $tries - 1));
-        $wait = max($after ?? 0, $isCounted || $after === null ? $pause : 0);
+        $longest = (int) config('premier.connect.longest_pause_seconds');
+        $pause = min($longest, (int) config('premier.connect.pause_seconds') * 2 ** max(0, $tries - 1));
+        // Told to wait again and again it is asked the more seldom the longer nothing came.
+        $wait = max($after ?? 0, $isCounted || $after === null ? $pause : 0, min($longest, intdiv($silent, 10)));
         $wait += random_int(0, max(1, min(300, intdiv($wait, 4))));
         $run->update(['state' => ConnectRun::QUEUED, 'why' => $why, 'detail' => $detail === null ? null : Refusals::code($detail), 'tries' => $tries, 'due_at' => now()->addSeconds($wait), 'lease' => null, 'lease_until' => null]);
 
