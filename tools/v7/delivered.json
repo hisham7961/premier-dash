@@ -109,10 +109,15 @@
    "tax_inside_outside_and_not_told",
    "the_edge_of_a_month_is_that_of_kuwait",
    "a_figure_says_what_it_was_made_of",
-   "what_is_left_of_a_sale_is_an_estimate_where_the_share_of_advertising_is_one"
+   "what_is_left_of_a_sale_is_an_estimate_where_the_share_of_advertising_is_one",
+   "what_one_of_several_does_not_tell_is_said_beside_the_figure",
+   "what_nobody_tells_is_no_nought",
+   "a_source_that_ended_owes_nothing_of_the_days_after",
+   "a_source_that_is_new_is_named_beside_what_the_others_tell",
+   "only_what_adds_up_is_added_up_over_days_and_things"
   ],
   "remaining": "Held for every figure of the center that comes out of the registry or an engine. The areas that come later keep to it by using them; none of them exists yet.",
-  "commit": "0e5a2c88"
+  "commit": "60d3e07b"
  },
  "S2.2.7": {
   "state": "TESTED",
@@ -215,7 +220,7 @@
    "a_company_nobody_tells_of_is_named_beside_the_figure_of_the_others"
   ],
   "remaining": "Figures of the books, tax and compliance are answered with no_accounts_connected and a reason in words for a company outside of Odoo.",
-  "commit": "0e5a2c88"
+  "commit": "60d3e07b"
  },
  "S3.3.3": {
   "state": "TESTED",
@@ -266,18 +271,20 @@
  },
  "S3.4.3": {
   "state": "TESTED",
-  "evidence": "backend/app/Domain/Fabric/Identity/Keys.php backend/app/Domain/Fabric/Identity/Things.php backend/app/Domain/Fabric/Identity/Rules.php backend/app/Models/FabricEntity.php backend/app/Models/FabricEntityLink.php backend/app/Models/FabricEntityChange.php docs/v7/data/links.md",
+  "evidence": "backend/app/Domain/Fabric/Identity/Keys.php backend/app/Domain/Fabric/Identity/Things.php backend/app/Domain/Fabric/Identity/Rules.php backend/app/Models/FabricEntity.php backend/app/Models/FabricEntityLink.php backend/app/Models/FabricEntityChange.php docs/v7/data/links.md backend/app/Domain/Fabric/Identity/Lapsed.php",
   "tests": [
    "with_rows_in_them_the_tables_go_and_come_back",
    "every_row_finds_its_thing_and_what_names_none_is_told_as_such",
    "campaigns_projects_places_and_suppliers_have_their_things_too",
-   "a_person_who_is_forgotten_is_found_by_no_link_and_not_in_odoo_either"
+   "a_person_who_is_forgotten_is_found_by_no_link_and_not_in_odoo_either",
+   "a_link_by_a_code_ends_when_the_code_is_put_right_and_a_code_goes_with_the_article_that_carries_it_now",
+   "somebody_forgotten_while_the_rules_look_is_forgotten_once_they_are_done_and_stands_in_no_link"
   ],
   "remaining": "Payments and parcels have no thing of their own: they are read beside the order they name; how money follows an order to the bank is of ties.",
   "flags": [
    "fixture"
   ],
-  "commit": "06cf28d3"
+  "commit": "60d3e07b"
  },
  "S3.4.4": {
   "state": "TESTED",
@@ -291,7 +298,7 @@
    "nothing_of_another_company_is_told"
   ],
   "remaining": "Says number and version, amount or none, currency, days, tax basis, filters, who speaks, freshness, coverage, limits, the original amounts with rate and day, and the records behind it. Beside a finished consolidation run it is not laid yet: nothing of the two is mixed.",
-  "commit": "0e5a2c88"
+  "commit": "60d3e07b"
  },
  "S3.4.6": {
   "state": "TESTED",
@@ -937,19 +944,24 @@
  },
  "D02.02": {
   "state": "TESTED",
-  "evidence": "backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php backend/app/Domain/Fabric/Identity/Hands.php backend/app/Domain/Fabric/Identity/Decision.php backend/app/Jobs/Enterprise/LookForWhatIsOne.php",
+  "evidence": "backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php backend/app/Domain/Fabric/Identity/Hands.php backend/app/Domain/Fabric/Identity/Decision.php backend/app/Jobs/Enterprise/LookForWhatIsOne.php backend/app/Domain/Fabric/Identity/Lapsed.php",
   "tests": [
    "a_bar_code_joins_only_where_its_check_digit_is_right_and_nothing_speaks_against_it",
    "a_sku_that_stands_twice_on_one_side_is_only_asked_about",
    "a_name_is_a_question_and_says_what_speaks_against_it",
    "an_order_the_mirror_names_is_one_with_it_unless_two_stores_have_the_number_or_the_amounts_differ",
-   "in_a_chain_the_one_that_was_refused_stays_out_whatever_comes_later"
+   "in_a_chain_the_one_that_was_refused_stays_out_whatever_comes_later",
+   "two_stores_with_one_order_number_have_two_sales_whether_the_second_is_seen_by_the_hour_or_by_night",
+   "two_customers_known_by_two_things_are_asked_about_in_whichever_order_they_came",
+   "a_record_of_odoo_with_another_address_goes_to_whom_it_names_now_and_makes_no_two_people_one",
+   "an_order_two_stores_name_is_nobodys_by_a_rule_though_one_of_them_named_it_long_ago",
+   "a_campaign_number_two_ad_accounts_have_makes_no_two_campaigns_one"
   ],
   "remaining": "Rules are held against invented data only; how many of their questions are answered yes on live catalogues is not measured.",
   "flags": [
    "fixture"
   ],
-  "commit": "06cf28d3"
+  "commit": "60d3e07b"
  },
  "D02.03": {
   "state": "PARTIAL",
@@ -986,13 +998,15 @@
    "a_product_is_said_by_each_channel_and_by_odoo_beside_each_other_and_the_page_there_is_led_to",
    "a_customer_is_a_number_and_what_they_bought_and_never_a_name",
    "a_payment_that_names_a_number_two_stores_have_is_shown_with_neither",
-   "what_is_of_another_company_is_not_there_and_one_that_went_into_another_opens_that_one"
+   "what_is_of_another_company_is_not_there_and_one_that_went_into_another_opens_that_one",
+   "what_a_store_has_of_each_variant_stands_with_that_variant_and_its_code_still_joins_the_other_store",
+   "a_thing_goes_by_what_a_source_calls_it_and_never_by_its_name_in_odoo"
   ],
   "remaining": "The financial and marketing intelligence of the row comes with metrics, treasury and marketing. The four views open on the web; on the phone they are drawn once the piece phone draws views.",
   "flags": [
    "fixture"
   ],
-  "commit": "06cf28d3"
+  "commit": "60d3e07b"
  },
  "D02.12": {
   "state": "PARTIAL",
@@ -1034,13 +1048,16 @@
    "of_two_people_with_opposite_answers_one_is_heard_and_the_other_told",
    "a_page_of_the_queue_does_not_wait_for_a_million_links",
    "the queue names both sides and why, and sends one answer for all that were ticked",
-   "the queue answers in one go what goes together, and leaves out what something speaks against"
+   "the queue answers in one go what goes together, and leaves out what something speaks against",
+   "what_a_person_takes_back_no_rule_does_again_and_what_came_by_it_leaves_with_it",
+   "a_no_is_said_of_two_things_whichever_of_their_keys_was_asked_about",
+   "what_a_person_linked_stays_when_a_code_changes"
   ],
   "remaining": "Figures that rest on a thing are asked again through RestsOnAThing and identity.changed; the kept figures of metrics answer it once that piece is joined.",
   "flags": [
    "fixture"
   ],
-  "commit": "06cf28d3"
+  "commit": "60d3e07b"
  },
  "D02.15": {
   "state": "TESTED",
@@ -1059,22 +1076,28 @@
    "every_figure_is_told_in_both_languages_with_its_formula_and_its_basis"
   ],
   "remaining": "One registry and one contract for what is covered, asked by every older door with the same digits.",
-  "commit": "0e5a2c88"
+  "commit": "60d3e07b"
  },
  "S5.1.2": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Intelligence/Metrics/OfSelling.php backend/app/Domain/Intelligence/Metrics/OfMoneyTaken.php backend/app/Domain/Intelligence/Metrics/OfPayoutsAndBank.php backend/app/Domain/Intelligence/Metrics/OfAdvertising.php backend/app/Domain/Intelligence/Economics/Settlement.php",
+  "evidence": "backend/app/Domain/Intelligence/Metrics/OfSelling.php backend/app/Domain/Intelligence/Metrics/OfMoneyTaken.php backend/app/Domain/Intelligence/Metrics/OfPayoutsAndBank.php backend/app/Domain/Intelligence/Metrics/OfAdvertising.php backend/app/Domain/Intelligence/Economics/Settlement.php backend/app/Domain/Intelligence/Told/Heard.php backend/app/Domain/Intelligence/Told/Lives.php",
   "tests": [
    "an_order_its_payment_and_its_claim_are_three_figures_and_no_sum",
    "what_should_come_is_not_what_came_until_the_bank_shows_it_and_something_ties_the_two",
    "two_claims_to_one_order_are_not_two_sales",
-   "what_the_bank_booked_and_took_back"
+   "what_the_bank_booked_and_took_back",
+   "a_store_that_went_to_a_sister_company_and_back_has_each_order_once",
+   "of_two_orders_that_are_one_sale_the_one_that_was_sold_stays",
+   "what_came_back_of_one_sale_came_back_once",
+   "a_parcel_is_told_by_the_carrier_and_its_cash_is_taken_once",
+   "what_a_bank_took_back_is_not_received_although_the_first_stays_booked",
+   "what_reached_the_bank_is_neither_short_nor_right_while_a_fee_is_not_known"
   ],
   "remaining": "Ordered, invoiced, captured, claimed, settled and received are figures of their own; no figure adds two of them.",
-  "commit": "0e5a2c88"
+  "commit": "60d3e07b"
  },
  "S5.1.5": {
   "state": "TESTED",
@@ -1086,7 +1109,7 @@
    "EveryOlderFigureIsWhatItWasTest"
   ],
   "remaining": "Nothing of the lines of invoices was changed: every older figure, and those by product and unit among them, is compared to the digit with what it was before.",
-  "commit": "0e5a2c88"
+  "commit": "60d3e07b"
  },
  "X5.2": {
   "state": "TESTED",
@@ -1099,20 +1122,22 @@
    "a_cost_nobody_told_is_named_and_never_nought"
   ],
   "remaining": "Worked out by the engine to 149.000 and 49.666… percent, estimated with its reason.",
-  "commit": "0e5a2c88"
+  "commit": "60d3e07b"
  },
  "X5.4": {
   "state": "PARTIAL",
-  "evidence": "backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php backend/app/Domain/Fabric/Identity/Keys.php",
+  "evidence": "backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php backend/app/Domain/Fabric/Identity/Keys.php backend/app/Domain/Connect/Life/SourceDesk.php",
   "tests": [
    "an_order_an_article_and_a_customer_that_are_equal_in_two_companies_are_two_of_each",
-   "one_order_number_in_two_stores_of_a_company_is_two_orders_while_an_article_and_a_customer_are_one"
+   "one_order_number_in_two_stores_of_a_company_is_two_orders_while_an_article_and_a_customer_are_one",
+   "given_back_and_given_again_it_goes_on_where_it_ended_and_each_order_is_counted_once",
+   "by_way_of_another_company_each_has_what_was_read_for_it_and_no_order_twice"
   ],
   "remaining": "Held for two companies, and for order numbers in two stores. Not held as written for two stores of ONE company: a SKU or bar code that stands once on each side, and the same person, are linked there, as D02.02 and C7 ask. Whoever reads the row decides which of the two is meant.",
   "flags": [
    "fixture"
   ],
-  "commit": "06cf28d3"
+  "commit": "60d3e07b"
  },
  "S8.1.2": {
   "state": "TESTED",
@@ -1361,10 +1386,12 @@
    "a_version_belongs_to_a_formula",
    "a_reduction_on_a_whole_order_is_divided_over_its_lines_to_the_last_digit",
    "a_figure_says_what_it_was_made_of",
-   "services_cost_are_used_and_answer"
+   "services_cost_are_used_and_answer",
+   "lines_are_added_up_without_tax",
+   "a_price_with_tax_inside_is_not_told_as_one_without"
   ],
   "remaining": "Held in the registry, the engines and the answer of a figure. The areas that show figures come later and are held to it by using them.",
-  "commit": "0e5a2c88"
+  "commit": "60d3e07b"
  },
  "S15.4.2": {
   "state": "PARTIAL",

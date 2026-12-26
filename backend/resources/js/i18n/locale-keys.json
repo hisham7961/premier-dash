@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 31126,
-    "web_count": 28661,
+    "count": 31127,
+    "web_count": 28662,
     "handset_count": 19630,
     "keys": [
         "abc.bandCount",
@@ -4832,6 +4832,7 @@
         "hint.row.source",
         "hint.row.tax",
         "hint.row.unavailable",
+        "hint.tax.as_told",
         "hint.tax.gross",
         "hint.tax.net",
         "hint.tax.none",
