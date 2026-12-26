@@ -371,7 +371,29 @@ Not written down yet.
 
 ## 13. Performance/compatibility
 
-Not written down yet.
+| What is asked | Held by | What this does not show |
+|---|---|---|
+| compare V2.1/V3/V4/V5 existing test/benchmark baseline | `where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it` (4)<br>`turned_off_with_work_in_it_no_page_asks_for_anything_of_it_either` (4) | These count the questions to the database. The same questions of V2.1 to V5 beside the release before, one after another, are asked by `tools/bench/workforce.sh` (`WHAT=asked,business`); its times are written down once it ran on a quiet machine. |
+| realistic multi-company and multi-employee workloads | `with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are` (4)<br>`sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing` (5) | The year of work in offices of 10 to 300 is laid down for measuring and is not part of these tests. |
+| task throughput/latency | `an_office_that_asks_for_a_hundred_keeps_none_of_nine_others_from_a_turn` (6)<br>`one_of_them_does_it_and_it_is_done_once` (8) | How many pieces a minute and how long each waits is measured by `tools/bench/beside-workforce.php --what=queue`, not held by a test. |
+| dashboard and search | `with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are` (4)<br>`a_list_of_finished_tasks_names_whoever_finished_them_with_one_question_for_all` (4) |  |
+| event subscription | `only_what_is_different_is_sent_and_a_moment_that_passes_is_a_difference` (5)<br>`what_cannot_be_followed_is_asked_for_anew` (5) |  |
+| office and inspector rendering | `sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing` (5)<br>`the_panel_tells_who_answers_for_it_its_steps_and_what_the_reader_may_do` (5) | What the browser draws, and that it draws nothing while hidden or at rest, is measured by `tools/office/measure.mjs`, on a processor and without a graphics card. |
+| memory retrieval with authorization | `an_item_that_rests_on_two_rights_is_told_to_nobody_who_lacks_one_of_them` (3) | How long it takes among many memories is asked by `tools/bench/workforce-pages.php`. |
+| export | `in_a_workbook_every_table_has_a_sheet_with_its_own_columns_and_a_program_is_given_all_of_it_in_lines` (7) | The test holds what is in a file and not how long it takes. |
+| provider-cost metrics | `a_page_costs_the_same_with_three_lines_and_with_sixty` (2)<br>`to_be_let_and_to_be_asked_for_costs_little_also_three_pieces_deep` (2) |  |
+| scheduling impact on normal business. | `where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it` (4) | What employees at work cost the business questions is measured by `tools/bench/beside-workforce.php`: alone, beside the lane at full, alone again. |
+| Don't trade financial correctness/security for speed. | `a_right_that_was_taken_away_or_another_house_begins_it_anew` (5)<br>`work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told` (5)<br>`of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for` (1) |  |
+| Measure representative desktop and mobile with actual available tools and disclose scale/out-of-scope. | `sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing` (5) | The measuring itself is `tools/office/measure.mjs` in the browser of one machine. No phone, no graphics card, no network and no real model was measured; part 1 of PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md says so. |
+
+1. `backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php`
+2. `backend/tests/Feature/Workforce/Costs/WhatTheCostsAskOfTheDatabaseTest.php`
+3. `backend/tests/Feature/Workforce/Knowledge/RecallTest.php`
+4. `backend/tests/Feature/Workforce/OffCostsNothingTest.php`
+5. `backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php`
+6. `backend/tests/Feature/Workforce/Recovery/OneAdmissionTest.php`
+7. `backend/tests/Feature/Workforce/Work/ResultFilesTest.php`
+8. `backend/tests/Feature/Workforce/Work/WorkersAtOnceTest.php`
 
 ## 14. Premier Virtual Office Engine (hybrid development)
 

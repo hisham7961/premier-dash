@@ -28,7 +28,8 @@ How it was taken is in [`tools/bench/README.md`](../../tools/bench/README.md), a
 
 **With the center off nothing asks for it.** A question about the business, the law or the strategic center asks the database what the release before (`d52fdb57`) asked, and nothing of the center. The one thing more
 is whether the center is on: one setting, read by the first request in ten minutes and kept for the others. This is counted and not timed, so it does not depend on the machine, and
-`OffCostsNothingTest` holds it. With the center on and nobody at work an answer that shows tasks, requests or notices asks a few things more, and the same few for one office and for five.
+`OffCostsNothingTest` holds it. With the center on and nobody at work an answer that shows tasks, requests or notices asks a few things more, and the same few for one office and for five. In the table the first pair is asked over the same records without a workforce, the second over the same records
+with one: offices bring people, and a list of people asks more where there are more.
 
 <!-- measured: asked -->
 <!-- end -->
@@ -64,6 +65,7 @@ What does not depend on the card is what is loaded, what is drawn and how much o
 | Kept | Goes with | Held by |
 |---|---|---|
 | Whether the center is on, and since when | The moment somebody turns it on or off; ten minutes at the most | `OffAndOnAgainTest::turned_off_with_work_in_it_nothing_moves_and_on_again_everything_goes_on`, `OffCostsNothingTest` |
+| The cash flow, tax beside the books, the products to see to first, a company's figures and the law about it, as in the release before | Everything it went with before. The work of an office and its requests are not among it: no such answer tells of them, and they change many times a minute while employees work | `OffCostsNothingTest::what_is_kept_about_the_books_is_not_worked_out_again_because_an_employee_works`, `KeptPartsTest`, `KeptCashFlowTest` |
 | Which offices are open to the reader, and what the employees in them are called | The request. Nothing of it is kept for the next one, so a right taken away counts at once | `OffCostsNothingTest::with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are` |
 
 **Over their budget, each by name.** Written here with the measurement. A list has 700 ms, one record 1,000, what asks every register at once 2,000, the office as it opens 1,000, what changed in it 150.
