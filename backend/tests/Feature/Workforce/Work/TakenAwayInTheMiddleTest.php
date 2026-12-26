@@ -175,6 +175,40 @@ final class TakenAwayInTheMiddleTest extends TestCase
     }
 
     #[Test]
+    public function where_more_waits_than_may_run_what_is_critical_begins_before_what_is_routine_and_the_oldest_of_the_same_kind_first(): void
+    {
+        $this->skillsDo(['sales' => self::found()]);
+        $give = function (WorkforceOffice $office, string $priority): int {
+            $this->travel(5)->seconds();
+
+            return (int) $this->queued($office, order: ['priority' => $priority])->id;
+        };
+        $first = $give($this->oursOffice, 'normal');
+        [$older, $newer] = [$give($this->oursOffice, 'normal'), $give($this->oursOffice, 'normal')];
+        [$pressing, $pressingToo] = [$give($this->oursOffice, 'urgent'), $give($this->oursOffice, 'urgent')];
+        $this->artisan('premier:workforce-turns');
+        $run = fn (): ?int => ($its = app(RunTurns::class)->claim()) === null ? null : $this->pastTheDoors(static fn (): int => (int) WorkforceRun::query()->findOrFail($its['run'])->order_id);
+        $isOver = fn (int $order): int => $this->pastTheDoors(static fn (): int => WorkforceRun::query()->where('order_id', $order)->update(['state' => 'ended', 'outcome' => 'completed', 'ended_at' => now(), 'lease' => null, 'lease_until' => null])
+            + WorkforceOrder::query()->whereKey($order)->update(['stage' => 'cancelled', 'stage_reason' => 'not_needed']));
+
+        foreach ([$pressing, $pressingToo, $first, $older, $newer] as $is) {
+            self::assertSame($is, $run());
+            $isOver($is);
+        }
+
+        // Of several offices too: critical work does not wait because its office has something under way already.
+        [$under, $others] = [$give($this->oursOffice, 'normal'), $give($this->twoBooksOffice, 'normal')];
+        $this->artisan('premier:workforce-turns');
+        self::assertEqualsCanonicalizing([$under, $others], [$run(), $run()]);
+        // The other office was served last.
+        $this->pastTheDoors(static fn (): int => WorkforceRun::query()->where('order_id', $others)->update(['heard_at' => now()->addSecond()]));
+        $quiet = $give($this->theirsOffice, 'normal');
+        $now = $give($this->oursOffice, 'urgent');
+        $this->artisan('premier:workforce-turns');
+        self::assertSame($now, $run(), "It goes before {$quiet}, whose office has nothing under way.");
+    }
+
+    #[Test]
     public function no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may(): void
     {
         $this->skillsDo(['sales' => self::found()]);

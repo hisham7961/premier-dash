@@ -27,6 +27,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Support\AsksTheAssistant;
@@ -81,6 +82,28 @@ final class WhatIsDoneTest extends TestCase
             self::assertMatchesRegularExpression('/\p{Arabic}/u', $line['done']['ar']);
         }
         self::assertInstanceOf(AfterAFailure::class, app(Recovery::class));
+    }
+
+    #[Test]
+    public function what_is_refused_again_and_again_goes_round_stands_with_nobody_or_does_not_answer_raises_an_alarm_of_its_own(): void
+    {
+        $rings = fn (): array => array_column($this->callAs($this->owner, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/health")->assertOk()->json('data.alarms'), 'count', 'key');
+        [$lost, $round] = [$this->queued($this->oursOffice), $this->queued($this->oursOffice)];
+        $this->artisan('premier:workforce-turns');
+        self::assertSame([], $rings());
+
+        $this->pastTheDoors(function () use ($lost, $round): void {
+            $held = ['state' => 'running', 'lease' => fake()->uuid(), 'began_at' => now()->subHours(3), 'heard_at' => now()->subHours(2)];
+            WorkforceRun::query()->where('order_id', $lost->id)->update([...$held, 'version_id' => $lost->deployment->version_id, 'lease_until' => now()->subHours(2)]);
+            WorkforceRun::query()->where('order_id', $round->id)->update([...$held, 'version_id' => $round->deployment->version_id, 'lease_until' => now()->addMinutes(5), 'taken_up' => 3]);
+            DB::table('workforce_skill_uses')->insert(array_map(fn (): array => ['office_id' => $this->oursOffice->id, 'skill_key' => 'sales', 'version' => 1, 'on_behalf_of' => $this->insider->id, 'deployment_id' => $lost->deployment_id, 'state' => 'refused', 'why' => 'beyond_its_terms', 'took_ms' => 1, 'used_at' => now()], range(1, 10)));
+        });
+        config(['premier.ai.breaker' => ['enabled' => true, 'failures' => 2, 'cooldown_seconds' => 600, 'window_seconds' => 900]]);
+        Breaker::recordFailure('unreachable');
+        Breaker::recordFailure('unreachable');
+
+        self::assertSame(['loops' => 1, 'refused' => 10, 'waits' => 1, 'models' => 2], $rings());
+        Breaker::reset();
     }
 
     #[Test]

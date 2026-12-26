@@ -100,7 +100,7 @@ final readonly class Alarm
         }
 
         if (Breaker::opensIn() !== null) {
-            $add(self::MODELS, (int) Breaker::state()['failures']);
+            $add(self::MODELS, Breaker::threshold());
         }
 
         if (($tries = self::replayed($office)) !== []) {

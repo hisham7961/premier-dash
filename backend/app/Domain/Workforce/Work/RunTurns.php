@@ -19,8 +19,8 @@ use Illuminate\Support\Str;
 
 /**
  * Whose turn it is, for whatever begins a run: the board, a yes, a second try, a schedule or something that was heard.
- * The lane is shared by all offices. The one with the fewest runs under way comes first, then critical work, though of
- * one office never twice in a row while others wait, then whoever waited longest, and no office takes the whole of it.
+ * The lane is shared by all offices. Critical work comes first, though of one office never twice in a row while others
+ * wait, then the office with the fewest runs under way, then whoever waited longest, and no office takes the whole of it.
  * Inside an office it goes by what is critical, by what is due within a day, by priority, by day and by age, and an
  * employee works on no more at once than its terms say.
  */
@@ -56,7 +56,7 @@ final readonly class RunTurns
                 return null;
             }
 
-            $next = DB::selectOne('SELECT r.id, r.state '.self::WAITING." ORDER BY (r.state = 'stopping') DESC, a.under_way, (o.priority::text = 'urgent' AND s.last_served IS DISTINCT FROM (SELECT max(b.heard_at) FROM workforce_runs b)) DESC, s.last_served NULLS FIRST,
+            $next = DB::selectOne('SELECT r.id, r.state '.self::WAITING." ORDER BY (r.state = 'stopping') DESC, (o.priority::text = 'urgent' AND s.last_served IS DISTINCT FROM (SELECT max(b.heard_at) FROM workforce_runs b)) DESC, a.under_way, s.last_served NULLS FIRST,
                 (o.priority::text = 'urgent') DESC, (o.due_at IS NOT NULL AND o.due_at <= :soon) DESC, array_position(ARRAY['urgent', 'high', 'normal', 'low'], o.priority::text), o.due_at NULLS LAST, r.queued_at, r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED", $this->asked() + ['soon' => now()->addDay()->utc()->toIso8601String()], false);
 
             if ($next === null) {
