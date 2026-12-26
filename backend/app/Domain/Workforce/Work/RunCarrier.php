@@ -179,6 +179,11 @@ final readonly class RunCarrier
                 });
 
                 if ($problems !== []) {
+                    // Held or put to rest in the moment before it began: it lies by like whatever was held earlier.
+                    if (OrderStanding::waits($problems[0])) {
+                        return $this->rests($problems[0]);
+                    }
+
                     return $problems[0] === 'no_attempt_is_left' ? RunEnd::failed($problems[0]) : RunEnd::blocked(Results::key($problems[0]));
                 }
 
@@ -280,7 +285,9 @@ final readonly class RunCarrier
         if (! $before->passed) {
             $fault = array_find($before->checks, static fn (array $one): bool => ! $one['passed']);
 
-            return [null, RunEnd::blocked(Results::key($fault['why'] ?? $fault['key'] ?? 'it_did_not_pass'))];
+            $why = Results::key($fault['why'] ?? $fault['key'] ?? 'it_did_not_pass');
+
+            return [null, $why === 'held' || OrderStanding::waits($why) ? $this->rests($why) : RunEnd::blocked($why)];
         }
 
         $skills = array_column($order->deployment->version?->terms['skills'] ?? [], 'key');
@@ -443,9 +450,10 @@ final readonly class RunCarrier
 
         $why = Results::key((string) $result->why);
 
-        // Told to end, or something is held: that is for the next checkpoint, and the step is made another time.
-        if (in_array($result->why, ['stopped', 'held', 'office_does_not_work'], true) && ($end = $this->checkpoint($run, $order, $acting, $purse, $pulse)) !== null) {
-            return $end;
+        // Told to end, or something is held: that is for the next checkpoint, and the step is made another time, also
+        // where it was let go on again in the moment between.
+        if (in_array($result->why, ['stopped', 'held', 'office_does_not_work'], true)) {
+            return $this->checkpoint($run, $order, $acting, $purse, $pulse) ?? $this->rests('held');
         }
 
         $asks = $result->state === SkillResult::NEEDS_INPUT;

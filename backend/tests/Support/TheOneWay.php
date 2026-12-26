@@ -35,9 +35,11 @@ trait TheOneWay
     use SkillWorld;
     use SpendsOnResearch;
 
+    private const string BEGINS = '2026-06-08 07:00:00';
+
     /** What people of either company do. All of them may look at the books. */
     private const array DOES = [
-        'writes' => ['Hind', [P::WORKFORCE_STAFF, P::WORKFORCE_TRAIN]],
+        'writes' => ['Hind', [P::WORKFORCE_STAFF, P::WORKFORCE_TRAIN, P::WORKFORCE_DESIGN_OFFICE]],
         'appoints' => ['Adel', [P::WORKFORCE_APPOINT, P::WORKFORCE_KNOWLEDGE]],
         'gives' => ['Rana', [P::WORKFORCE_ASSIGN, P::WORKFORCE_SCHEDULE, P::WORKFORCE_USE_AI, P::AI_USE, P::REPORTS_EXPORT, P::WORKFORCE_KNOWLEDGE]],
         'looks' => ['Sami', [P::WORKFORCE_REVIEW]],
@@ -72,7 +74,7 @@ trait TheOneWay
 
     private function openTheWay(): void
     {
-        $this->travelTo('2026-06-08 07:00:00');
+        $this->travelTo(self::BEGINS);
         Http::preventStrayRequests();
         Mail::fake();
         Storage::fake('local');
@@ -262,7 +264,6 @@ trait TheOneWay
      */
     private function theyAgree(string $when, bool $everyList = false): void
     {
-        static $t0; $t0 ??= microtime(true); echo round(microtime(true)-$t0,1), ' ', $when, "\n"; //TMP
         $office = (int) $this->here()->id;
         $orders = DB::table('workforce_orders')->where('office_id', $office)->pluck('stage', 'id')->all();
         $staff = DB::table('workforce_deployments')->where('office_id', $office)->pluck('state', 'id')->all();
