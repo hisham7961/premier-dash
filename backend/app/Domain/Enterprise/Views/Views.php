@@ -119,7 +119,7 @@ final class Views
     /** @return array<string, list<array{value: int|string, title: Said|string}>> what it can be narrowed by, for whom it is asked */
     public function choices(Ask $ask, string $key): array
     {
-        return $this->over($ask->reader, $ask->companies, fn (): array => $this->choices->all($this->get($key), $ask->reader, $ask->companies));
+        return $this->over($ask->reader, $ask->companies, fn (): array => $this->choices->all($this->get($key), $ask->reader, $ask->companies, $ask->only));
     }
 
     public function of(Ask $ask, string $key): Answer
@@ -165,7 +165,7 @@ final class Views
             'currency' => $ask->currency,
             'tax_basis' => $ask->withTax ? Question::GROSS : Question::NET,
             'only' => $ask->only, 'page' => $ask->page, 'size' => $ask->size, 'sort' => $ask->sort,
-        ], $this->choices->all($view, $ask->reader, $ask->companies), $answer));
+        ], $this->choices->all($view, $ask->reader, $ask->companies, $ask->only), $answer));
     }
 
     private function workOut(View $view, Ask $ask): Answer

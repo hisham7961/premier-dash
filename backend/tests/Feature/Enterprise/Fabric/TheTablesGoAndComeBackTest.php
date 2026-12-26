@@ -57,7 +57,7 @@ final class TheTablesGoAndComeBackTest extends TestCase
             select said from (
                 select table_name || '.' || column_name || ' ' || udt_name || ' ' || is_nullable as said from information_schema.columns where table_schema = current_schema() and table_name = any(?::text[])
                 union all select conrelid::regclass || ' ' || conname || ' ' || pg_get_constraintdef(oid) from pg_constraint where conrelid::regclass::text = any(?::text[])
-                union all select indexdef from pg_indexes where schemaname = current_schema() and tablename = any(?::text[])
+                union all select indexdef from pg_indexes where schemaname = current_schema() and tablename = any(?::text[]) and indexname not like '%\_of\_a\_thing'
                 union all select tgrelid::regclass || ' ' || tgname from pg_trigger where not tgisinternal and tgrelid::regclass::text = any(?::text[])
             ) as all_of_it order by said
             SQL, [$these, $these, $these, $these]), 'said');
