@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 30940,
+    "count": 30941,
     "web_count": 28495,
-    "handset_count": 19483,
+    "handset_count": 19484,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -3990,6 +3990,7 @@
         "enterprise.files.history.when",
         "enterprise.files.pages.file",
         "enterprise.files.pages.files",
+        "enterprise.files.phone.explain",
         "enterprise.files.shape.again",
         "enterprise.files.shape.alsoMeans",
         "enterprise.files.shape.always",

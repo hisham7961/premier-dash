@@ -43,14 +43,16 @@ final readonly class Due
     {
         $lost = $this->all(static fn (): Builder => ConnectRun::query()
             ->where(static fn (Builder $either): Builder => $either
-                ->where(static fn (Builder $its): Builder => $its->where('state', ConnectRun::RUNNING)->where('lease_until', '<', now()))
+                ->where(static fn (Builder $its): Builder => $its->where('state', ConnectRun::RUNNING)->where('lease_until', '<', now())
+                    // One a job was sent for already has five minutes too.
+                    ->where(static fn (Builder $sent): Builder => $sent->whereColumn('updated_at', '<=', 'lease_until')->orWhere('updated_at', '<', now()->subMinutes(5))))
                 ->orWhere(static fn (Builder $its): Builder => $its->where('state', ConnectRun::QUEUED)->where('due_at', '<', now()->subMinutes(5))->where('updated_at', '<', now()->subMinutes(5))))->orderBy('due_at'));
 
-        foreach ($lost as $run) {
-            ReadASource::dispatch((int) $run->legal_entity_id, (int) $run->id);
-        }
+        return $this->each($lost, static function (ConnectRun $run): bool {
+            ReadASource::sendAgain($run);
 
-        return $lost->count();
+            return true;
+        });
     }
 
     /** What was halted because nothing might be asked goes on once it may again. What a person halted waits for a person. */
@@ -61,24 +63,20 @@ final readonly class Due
             ->where(static fn (Builder $either): Builder => $either->where('why', '<>', 'costs_without_a_budget')->orWhere('updated_at', '<', now()->subHour()))->orderBy('updated_at'));
 
         return $this->each($halted, function (ConnectRun $run): bool {
+            // Whatever comes of it, the others are looked at before it is again.
+            $run->touch();
             $source = ConnectSource::query()->findOrFail($run->connect_source_id);
 
             if ($source->state !== ConnectSource::GIVEN) {
-                DB::transaction(fn () => $this->ending->over(ConnectRun::query()->lockForUpdate()->findOrFail($run->id), 'source_of_no_company'));
+                DB::transaction(function () use ($run): void {
+                    $now = ConnectRun::query()->lockForUpdate()->findOrFail($run->id);
+                    RunDesk::waitsForTheClock($now) && $this->ending->over($now, 'source_of_no_company');
+                });
 
                 return false;
             }
 
-            if ($this->its->whyNot($source, $this->its->account($source)) !== null) {
-                // It is looked at again, after the others.
-                $run->touch();
-
-                return false;
-            }
-
-            ReadASource::next($this->desk->again($run));
-
-            return true;
+            return $this->its->whyNot($source, $this->its->account($source)) === null && $this->desk->letGoOn($run);
         });
     }
 
@@ -98,12 +96,12 @@ final readonly class Due
 
             // One that tells what is new since a mark has to give the first mark first.
             if (($reads->by['kind'] ?? 'none') === 'cursor' && $stream->cursor === null) {
-                $this->desk->ask($stream, Taking::FULL);
+                $this->desk->goOnWhereItBroke($stream, ConnectRun::PAST) ?? $this->desk->ask($stream, Taking::FULL);
 
                 return true;
             }
 
-            $this->desk->ask($stream, Taking::INCREMENTAL);
+            $this->desk->goOnWhereItBroke($stream, ConnectRun::NEWS) ?? $this->desk->ask($stream, Taking::INCREMENTAL);
 
             if ($stream->compare_at?->isPast() === true) {
                 $days = $this->lastDays($stream, $source);
@@ -118,10 +116,10 @@ final readonly class Due
     /** Holes are read again by themselves, one at a time and each only so often. */
     private function mend(): int
     {
-        $candidates = $this->streams(static fn (Builder $its): Builder => $its->where('state', '<>', ConnectStream::STANDS)->whereNotNull('from_day')
-            ->whereRaw("(jsonb_array_length(covers) > 1 or covers = '[]'::jsonb or (covers->0->>0)::timestamptz > from_day + interval '2 days')")
+        $candidates = $this->lookedAt('holes_looked_at', static fn (Builder $its): Builder => $its->where('state', '<>', ConnectStream::STANDS)->whereNotNull('from_day')
+            ->whereRaw("(jsonb_array_length(covers) > 1 or covers = '[]'::jsonb or (covers->0->>0)::timestamptz > least(from_day + interval '9 hours', from_day::timestamp at time zone (select s.zone from connect_sources s where s.id = connect_source_id)))")
             ->whereDoesntHave('runs', static fn (Builder $run): Builder => $run->where('lane', ConnectRun::PAST)
-                ->where(static fn (Builder $either): Builder => $either->whereIn('state', ConnectRun::LIVE)->orWhere('ended_at', '>', now()->subHours(6))))->orderBy('updated_at')->limit(50));
+                ->where(static fn (Builder $either): Builder => $either->whereIn('state', ConnectRun::LIVE)->orWhere('ended_at', '>', now()->subHours(6)))));
 
         return $this->each($candidates, function (ConnectStream $stream): bool {
             $source = ConnectSource::query()->findOrFail($stream->connect_source_id);
@@ -129,6 +127,11 @@ final readonly class Due
 
             if ($this->its->whyNot($source, $account) !== null) {
                 return false;
+            }
+
+            // One that broke off goes on where it was, and is no further try of the same hole.
+            if ($this->desk->goOnWhereItBroke($stream, ConnectRun::PAST) !== null) {
+                return true;
             }
 
             $reads = $this->its->reads($account, $stream->dataset);
@@ -142,7 +145,7 @@ final readonly class Due
                 $from = max($hole['from']->setTimezone($zone)->startOfDay(), Rhythm::oldest($reads, $source));
                 $to = min($hole['to']->setTimezone($zone)->startOfDay(), $today->startOfDay());
 
-                if ($to->lessThan($from) || ConnectRun::query()->where('connect_stream_id', $stream->id)->where('mode', Taking::BACKFILL)->whereNull('asked_by')
+                if ($to->lessThan($from) || ConnectRun::query()->where('connect_stream_id', $stream->id)->where('mode', Taking::BACKFILL)->whereNull('asked_by')->whereNull('goes_on_from')
                     ->where('to_day', $to->toDateString())->where('created_at', '>', now()->subDays(30))->count() >= self::HOLE_TRIES) {
                     continue;
                 }
@@ -159,7 +162,7 @@ final readonly class Due
     /** Told once, when it becomes late, and again only after it was well. */
     private function late(): int
     {
-        return $this->each($this->streams(static fn (Builder $its): Builder => $its->whereNull('late_since')->where(static fn (Builder $either): Builder => $either->whereNull('whole_at')->orWhereRaw('whole_at < now() - greatest(60, 3 * every_minutes) * interval \'1 minute\''))), function (ConnectStream $stream): bool {
+        return $this->each($this->lookedAt('late_looked_at', static fn (Builder $its): Builder => $its->whereNull('late_since')->where(static fn (Builder $either): Builder => $either->whereNull('whole_at')->orWhereRaw('whole_at < now() - greatest(60, 3 * every_minutes) * interval \'1 minute\''))), function (ConnectStream $stream): bool {
             $source = ConnectSource::query()->findOrFail($stream->connect_source_id);
 
             // While nothing may be asked it is no news that nothing comes.
@@ -194,6 +197,22 @@ final readonly class Due
         $from = max($today->subDays($days), Rhythm::wantedFrom($stream, $reads, $source) ?? $today);
 
         return $from->greaterThan($today) ? null : new Span($from, $today);
+    }
+
+    /**
+     * Those it looked at longest ago, and each is behind all others now. So one nothing can be done for, whoever's it is,
+     * stands before nobody.
+     *
+     * @param  'holes_looked_at'|'late_looked_at'  $when
+     * @param  \Closure(Builder<ConnectStream>): Builder<ConnectStream>  $which
+     * @return Collection<int, ConnectStream>
+     */
+    private function lookedAt(string $when, \Closure $which): Collection
+    {
+        $these = $this->streams(static fn (Builder $its): Builder => $which($its)->orderByRaw("{$when} nulls first, id"));
+        $this->entities->runUnscoped(static fn (): int => ConnectStream::query()->whereKey($these->modelKeys())->toBase()->update([$when => now()]));
+
+        return $these;
     }
 
     /**

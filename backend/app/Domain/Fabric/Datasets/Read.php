@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * The one way the facts of a dataset are asked for.
  *
  * It stays inside the companies the door let through, whatever companies are named. What is gone at the source and what
- * was only a test is left out unless somebody asks for it. The words of a bank are not among the columns.
+ * was only a test, or belongs to one of the same source, is left out unless somebody asks for it. The words of a bank are not among the columns.
  */
 final readonly class Read
 {
@@ -35,8 +35,34 @@ final readonly class Read
             ->whereIn($table.'.legal_entity_id', $companies)
             ->when($days !== null, static fn (Builder $query): Builder => $query->whereBetween($table.'.on_day', [$days->from->toDateString(), $days->to->toDateString()]))
             ->unless($withGone, static fn (Builder $query): Builder => $query->whereNull($table.'.gone_at'))
-            // Not told whether it was a test is not a test.
-            ->unless($withTests || ! isset($set->fields['is_test']), static fn (Builder $query): Builder => $query->whereRaw("({$table}.is_test is not true)"));
+            ->unless($withTests, static function (Builder $query) use ($dataset, $table): void {
+                foreach (self::noTest($dataset, $table) as $condition) {
+                    $query->whereRaw($condition);
+                }
+            });
+    }
+
+    /**
+     * What leaves out what was only a test, for whoever asks for facts with a question of their own. What came back of a
+     * payment or an order that was one is one too, although nothing in it says so.
+     *
+     * @param  string  $as  the name the table of the dataset has in the question
+     * @return list<string> conditions in SQL
+     */
+    public static function noTest(string $dataset, string $as): array
+    {
+        $fields = Datasets::get($dataset)->fields;
+
+        // Not told whether it was a test is not a test.
+        if (isset($fields['is_test'])) {
+            return ["({$as}.is_test is not true)"];
+        }
+
+        return array_values(array_map(static function (string $field, string $of) use ($as): string {
+            $its = Datasets::get($of)->table();
+
+            return "not exists (select 1 from {$its} tried where tried.connect_source_id = {$as}.connect_source_id and tried.key = {$as}.{$field} and tried.is_test)";
+        }, array_keys($of = array_intersect_key(['charge_key' => 'charges', 'order_key' => 'orders'], $fields)), $of));
     }
 
     /**

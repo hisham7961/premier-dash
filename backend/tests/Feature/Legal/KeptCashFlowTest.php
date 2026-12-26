@@ -383,6 +383,7 @@ final class KeptCashFlowTest extends TestCase
             'LawForTheCenter' => ['$this->rests->behind(EntityBooks::verifiedCompanies($company), $reader, entityIds: [(int) $company->id])'],
             'LegalProductPriorityController' => ['$rests->behind('],
             'LegalTaxReconciliationController' => ['$rests->behind('],
+            'Views' => ['$this->rests->of($is, $ask)'],
         ];
         $callers = [];
 

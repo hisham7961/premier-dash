@@ -275,4 +275,48 @@ final class TheSameIsTakenInOnceTest extends TestCase
     {
         return array_map(fn (string $table): array => DB::table($table)->where('legal_entity_id', $this->ours->id)->orderBy('id')->get()->all(), ['fabric_orders', 'fabric_order_lines', 'fabric_records']);
     }
+
+    #[Test]
+    public function a_deletion_that_is_told_again_holds_against_a_state_from_in_between(): void
+    {
+        $this->takeIn($this->shop, 'orders', $this->order('1', '2026-03-02T10:00:00Z'));
+
+        foreach (['1', 'never seen'] as $key) {
+            $this->takeIn($this->shop, 'orders', $this->gone($key, '2026-03-03T10:00:00Z'), Taking::MESSAGE);
+            $this->assertTaken(['same' => 1], $this->takeIn($this->shop, 'orders', $this->gone($key, '2026-03-05T10:00:00Z'), Taking::MESSAGE));
+            $this->assertTaken(['older' => 1], $this->takeIn($this->shop, 'orders', $this->order($key, '2026-03-04T10:00:00Z', ['state' => 'confirmed']), Taking::MESSAGE));
+            self::assertNotNull($this->fact($this->shop, 'orders', $key)->gone_at);
+        }
+
+        $this->assertTaken(['changed' => 1], $this->takeIn($this->shop, 'orders', $this->order('1', '2026-03-06T10:00:00Z'), Taking::MESSAGE));
+        self::assertNull($this->fact($this->shop, 'orders', '1')->gone_at);
+    }
+
+    #[Test]
+    public function what_a_whole_file_or_a_reading_names_again_is_there_although_a_clock_is_ahead(): void
+    {
+        $whole = $this->days('2026-03-01', '2026-03-09');
+
+        foreach ([[$this->shop, Taking::FILE, '2026-03-02T10:00:00Z'], [$this->other, Taking::FULL, now()->addMinutes(5)->toIso8601ZuluString()]] as [$source, $mode, $seen]) {
+            $both = [$this->order('1'), $this->order('2', $seen)];
+            $this->takeIn($source, 'orders', $both, $mode, $whole);
+            $this->assertTaken(['same' => 1, 'gone' => 1], $this->takeIn($source, 'orders', [$both[0]], $mode, $whole));
+            $this->assertTaken(['same' => 1, 'changed' => 1], $this->takeIn($source, 'orders', $both, $mode, $whole));
+            self::assertNull($this->fact($source, 'orders', '2')->gone_at);
+        }
+    }
+
+    #[Test]
+    public function what_a_message_brings_in_while_everything_is_read_is_not_missing(): void
+    {
+        $whole = $this->days('2026-03-01', '2026-03-09');
+        $this->takeIn($this->shop, 'orders', $this->order('old'));
+        $rows = function () {
+            yield $this->order('1');
+            $this->takeIn($this->shop, 'orders', $this->order('new'), Taking::MESSAGE);
+        };
+        $this->assertTaken(['fresh' => 1, 'gone' => 1], $this->app->make(TakesFactsIn::class)->take($this->shop->asScope('invented'), 'orders', $rows(), new Taking(Taking::FULL, 'invented', 1, whole: $whole)));
+        self::assertNull($this->fact($this->shop, 'orders', 'new')->gone_at);
+        self::assertNotNull($this->fact($this->shop, 'orders', 'old')->gone_at);
+    }
 }

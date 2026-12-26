@@ -66,4 +66,16 @@ final class WhoChoosesHowLongTest extends TestCase
         self::assertSame([$digests[1]], DB::table('fabric_orders')->where('legal_entity_id', $this->ownBooks->id)->pluck('customer')->all());
         self::assertSame(0, DB::table('audit_logs')->whereRaw("(context::text like '%noor%' or changes::text like '%noor%')")->count());
     }
+
+    #[Test]
+    public function somebody_to_forget_has_to_be_named_by_something(): void
+    {
+        $this->openTheEnterprise([P::ENTERPRISE_ADMINISTER]);
+
+        foreach (['phone' => '--', 'email' => 'none', 'number' => '0', 'account' => 'n/a'] as $kind => $value) {
+            $this->callAs($this->insider, 'POST', "/api/v1/enterprise/companies/{$this->ours->id}/forget", ['kind' => $kind, 'value' => $value])->assertUnprocessable()->assertJsonValidationErrors('value');
+        }
+
+        $this->callAs($this->insider, 'POST', "/api/v1/enterprise/companies/{$this->ours->id}/forget", ['kind' => 'number', 'value' => '7'])->assertOk();
+    }
 }

@@ -183,6 +183,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
      * @var array<string, array{kinds: list<string>, why: string}>
      */
     private const LIFT_ALLOWED = [
+        'Domain/Connect/Life/AccountDesk.php::sourcesOf' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'An account of one company can hold a source that was given to another. Pointed at another shop, '
+                .'none of them may be read on before it was seen there, whoever they belong to. The one company that '
+                .'holds the account is named and so is the account, no fact is reached, and the person is told a number.',
+        ],
         'Domain/Legal/Closing/BookClock.php::zoneOf' => [
             'kinds' => ['given_its_subject'],
             'why' => 'Which day it is where a set of books is kept is the same for every reader, and a month '

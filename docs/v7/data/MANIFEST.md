@@ -32,7 +32,7 @@ return [
 
 **Settings.** Each says in exactly one way what may be typed: `pattern` (from `/^` to `$/`), `one_of`, or `is` (`host`, `zone`, `currency`).
 
-**Errors.** A rule of `body` is `['when' => place, 'in' => [values], 'is' => word, 'says' => place, 'words' => ['their_code' => word]]`: it holds when something stands at `when` (or one of `in`). `is` and the words are those of `Connect\Contracts\Refused` (`authority_ended`, `not_allowed`, `too_fast`, `gone`, `bad_question`, `their_fault`, `not_an_answer`, `error_inside`). `status` maps a number from 400 on.
+**Errors.** A rule of `body` is `['when' => place, 'in' => [values], 'is' => word, 'says' => place, 'words' => ['their_code' => word]]`: it holds when something stands at `when` (or one of `in`). `is` and the words are those of `Connect\Contracts\Refused` (`authority_ended`, `not_allowed`, `too_fast`, `gone`, `bad_question`, `their_fault`, `not_an_answer`, `error_inside`). `status` maps a number from 400 on. A word of the provider is passed on, shown and logged only where it stands in `words`; every other one is `other`, because some repeat the right they were asked with.
 
 **Limits.** `every_ms` is needed, 0 where nothing is told. `left` may be `used/of` or `left`, with `resets` (a header) and `resets_as` (`seconds`, `unix`).
 
@@ -61,6 +61,7 @@ return [
 ```
 
 `method` may be `POST` only with `'reading' => 'why this does not change anything, with the address of the documentation that says so'`, and only for a path that ends in a word of the list `search, query, report, reports, list, graphql, searchStream, runReport, batchRunReports, get, details, status, token` or is named with a reason in `ManifestCheck::READING_POSTS`. A body is a map with the same words. For `graphql` the text stands in the manifest and begins with `query`; `mutation` and `subscription` are refused.
+At whatever path it is asked, no query and no body may say that something is to be changed, however deep it stands: a word under `_method`, `method`, `action`, `cmd`, `command` or `do` that does not begin with reading, or a text with a `mutation`, a `subscription` or a statement that writes to a table.
 
 Further words of a question (`ask`, `probe`, `one`, `then`, `granted`, the asks of a report): `host` (which of `hosts`; the first otherwise) · `headers` (constants, no right among them) · `body_as` `json` or `form` · `content` (a JSON content type of their own) · `answer` `json`, `csv` or `text` (with `format`, a class of §7) · `table` `['separator', 'encoding', 'skip', 'decimal', 'thousands']` · `told_as` (content types beside the usual, never a page) · `nothing` (a status that means "there is none", such as 404) · `packed` `gzip` · `ceiling` in bytes · `bare` with the path `*`: a file at an address the provider made, asked without our right. A list in a query is written as the same name again and again.
 
@@ -93,10 +94,11 @@ Further words of a dataset:
 `link` and `address` need `words`: the names the address of the next page may bring into the query. What it brings under another name, at another host or path ends the reading. `size` names the parameter of the page size where it is not in the query; `of_is` is `rows` or `pages`; `number` and `offset` without `of` need `ask.size`, or the last page is never told apart.
 
 A page that repeats the one before, a cursor that does not move, more pages than `Reader::MOST_PAGES` and an answer over the ceiling end the run as `partial` with the reason. A number told by the provider for the whole is compared with what came.
+What a manifest names has to be told: an answer without the number at `of`, without a plain yes or no at `more`, or with `more` and no `next`, is another shape, and an empty page before the last of `of` pages does not fit. Name `more` and `of` only where they stand in every answer. The list of sources is read to its end or not at all: at most 50 questions and 1,000 sources.
 
 ## 4. A field
 
-**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer. `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays; one that is there and empty makes it unknown.
+**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer. `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays, also inside a child row, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
 
 `'placed_at' => 'created_at'` takes a value where it stands. Otherwise a list, the first the place, the rest what is done to it, in this order: `['total_price', 'money']`, `['customer.email', 'person:customer']`, `['financial_status', 'one_of' => ['paid' => 'paid', 'pending' => 'unpaid'], 'else' => 'unknown']`.
 
@@ -112,7 +114,7 @@ A page that repeats the one before, a cursor that does not move, more pages than
 | `minus` | the other sign |
 | `one_of`, `else` | our word for theirs; a word nobody described is `unknown`, and told as a change of the source |
 | `first_of` | the first place that holds something |
-| `sum_of` | adds places of the same row; one that is missing makes the whole unknown |
+| `sum_of` | adds places of the same row; one that is empty makes the whole unknown |
 | `is` | a value that is the same for every row, with the reason in `gaps` or `says` |
 | `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
 | `nth` | for a child without a number of its own: `['nth']` |
@@ -120,7 +122,7 @@ A page that repeats the one before, a cursor that does not move, more pages than
 | `country` | two letters |
 | `list_of`, `map_of` | a list of codes; codes with amounts |
 
-`currency` of a row comes from the row; where the provider gives none, from the source, and then the manifest says `'currency' => ['source']`.
+`currency` of a row comes from the row; where the provider gives none, from the source, and then the manifest says `'currency' => ['source']`. Where it names a place and nothing stands there, a row with an amount is laid aside (`currency_unknown`).
 
 ## 5. Signing in
 
@@ -135,10 +137,10 @@ A page that repeats the one before, a cursor that does not move, more pages than
 | `client` | a number and a secret of an application exchanged the same way, or an `assertion` (`kind` `jwt_es256` or `jwt_rs256`, `claims`, `head`, `key`, `lasts`) that goes into the body as `{assertion}` |
 | `signed` | `by` a class of §7: `sigv4`, `jwt_es256`, `jwt_rs256`, `hmac`, and `with` what it needs; for `hmac`: `over` (a text with `{method} {path} {query} {body} {moment}`), `key`, `as`, `to`, `moment_to` |
 
-`also` puts further headers with `{secret:name}` to any kind. `as` (`name`, `before`) says where the short right goes if not into `Authorization: Bearer`. A secret may be `optional`. `wide` says in both languages why a right is asked for that could also write; without it `ManifestCheck` refuses such a right.
+`also` puts further headers with `{secret:name}` to any kind. `as` (`name`, `before`) says where the short right goes if not into `Authorization: Bearer`. An exchange (`ask` here and in `consent`) is asked only at a path whose last word is one for a right (`token`, `access_token`, `refresh_token`, `oauth`, or `get`, `create`, `refresh`, `grant`, `exchange`, `bearer` behind one), or that is named with a reason in `ManifestCheck::EXCHANGES`. Its `body` and `query` hold single values under the usual names of such a question and no other (`ManifestCheck::EXCHANGED`), and its headers are held to the same rules as those of every question. A secret may be `optional`. `wide` says in both languages why a right is asked for that could also write; without it `ManifestCheck` refuses such a right.
 Where the right is given on a page of the provider: `consent` with `address`, `client` (which secret is the application's number; `client_as` where its name there is not `client_id`), `words` (what else stands in the address), `between` (`,` where scopes are not parted by a space), `ask` and `gives` as above (`{code}`, `{back}`, `{verifier}`), and `harmless` (scopes that may come beside those of `reads`, such as `openid`).
 
-A right is given by a person who pastes what the provider's own page shows, or by the provider's consent page (`consent`: address, scopes, `state` and PKCE kept here, the way back is one page of the platform). `reads` is all that is asked for. Where `granted` can be asked, a scope of `refuses` stops the account until somebody takes it away at the provider; where it cannot, the account carries "how far this right reaches is not told by the provider".
+A right is given by a person who pastes what the provider's own page shows, or by the provider's consent page (`consent`: address, scopes, `state` and PKCE kept here, the way back is one page of the platform). `reads` is all that is asked for. Where `granted` can be asked, a scope of `refuses` stops the account until somebody takes it away at the provider, and so does every other one outside `reads` whose own name says that it could change something, unless the manifest says `wide`. `refuses` is needed wherever `granted` or `gives.scopes` tells how far a right reaches; where it cannot, the account carries "how far this right reaches is not told by the provider".
 
 ## 6. Messages the provider sends
 

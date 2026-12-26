@@ -19,6 +19,7 @@ use App\Domain\Intelligence\HistoricalCoverage;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
+use App\Domain\Intelligence\Told\ToldHere;
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Intelligence\WaysToAsk;
 use App\Domain\Money\CurrencyPrecision;
@@ -87,7 +88,7 @@ class AnalyticsController extends Controller
                 'aggregations' => Aggregation::all(),
                 'value_types' => ValueType::all(),
                 'total' => count($shown),
-                'of' => count(MetricRegistry::all()),
+                'of' => count(MetricRegistry::offered()),
                 'permitted' => count($metrics),
                 // Permitted, computable, and set aside as not worth offering to this business.
                 // Named rather than silently dropped, so an interface can show them behind
@@ -135,10 +136,11 @@ class AnalyticsController extends Controller
     private function drilldowns(AnalyticsRequest $request): array
     {
         $user = $request->user();
+        $told = ToldHere::anything();
         $open = [];
 
         foreach (DrilldownRegistry::all() as $id => $target) {
-            if ($user->hasPermission($target->permission)) {
+            if ($user->hasPermission($target->permission) && ($told || $id !== DrilldownRegistry::TOLD_FACTS)) {
                 $open[$id] = $target->toArray();
             }
         }

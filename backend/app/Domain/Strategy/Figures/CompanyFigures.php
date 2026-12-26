@@ -305,6 +305,20 @@ final readonly class CompanyFigures
         };
     }
 
+    /**
+     * Those a page about this company offers: what a connected source tells is among them once one may be asked for it.
+     *
+     * @return list<string>
+     */
+    public function offered(LegalEntity $company): array
+    {
+        $books = $this->books->of($company);
+        $today = BusinessTime::today();
+        $told = $this->over($books->companyIds(), self::currencyOf($books), DateRange::of($today, $today), static fn (MetricContext $over): bool => $over->hasEntities(), $company);
+
+        return $told ? self::ids() : array_values(array_filter(self::ids(), static fn (string $id): bool => ! self::isTold($id)));
+    }
+
     /** @return list<string> every figure that can be asked for by its name */
     public static function ids(): array
     {

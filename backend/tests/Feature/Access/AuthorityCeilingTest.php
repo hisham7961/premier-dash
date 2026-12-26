@@ -394,7 +394,7 @@ final class AuthorityCeilingTest extends TestCase
             self::assertTrue($this->ceiling->within([P::SALES_VIEW], static fn (): bool => $nobody(static fn (): bool => $refused($asked))));
         }
 
-        $measures = static fn (): array => array_unique(array_map(BudgetMeasure::permission(...), BudgetMeasure::readableBy(null)));
+        $measures = static fn (): array => array_unique(array_merge(...array_map(BudgetMeasure::permissions(...), BudgetMeasure::readableBy(null))));
         self::assertSame([P::SALES_VIEW], array_values($this->ceiling->within([P::SALES_VIEW], $measures)));
         self::assertGreaterThan(1, count($measures()));
     }

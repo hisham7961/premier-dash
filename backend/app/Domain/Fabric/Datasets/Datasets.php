@@ -13,6 +13,24 @@ use App\Domain\Access\Permissions as P;
  */
 final class Datasets
 {
+    /**
+     * What lasts until something ends it: the field of its state, the states in which it is not over, and what says when it was.
+     * An order is not among them. A shop that never closes its orders would have every customer kept without an end.
+     */
+    private const GOES_ON = [
+        'returns' => ['stage', ['asked', 'approved', 'received'], ['closed_at']],
+        'promotions' => ['state', ['planned', 'running'], ['ends_at']],
+        'disputes' => ['state', ['open', 'in_review'], ['closed_at']],
+        'payouts' => ['state', ['planned', 'on_the_way', 'held'], ['arrived_on']],
+        'parcels' => ['state', ['made', 'picked_up', 'in_transit', 'out_for_delivery', 'returning'], ['closed_at', 'delivered_at']],
+        'supplies' => ['state', ['asked', 'ordered', 'partly_received'], ['received_on']],
+        'freights' => ['state', ['planned', 'on_the_way', 'arrived', 'cleared'], ['received_on']],
+        'subscriptions' => ['state', ['trial', 'active', 'overdue', 'paused', 'ending'], ['ended_at']],
+        'bills' => ['state', ['draft', 'open'], ['paid_at']],
+        'incidents' => ['state', ['open', 'watched'], ['closed_at']],
+        'work_items' => ['state', ['open'], ['closed_at', 'merged_at']],
+    ];
+
     /** @var array<string, Dataset>|null */
     private static ?array $all = null;
 
@@ -226,7 +244,7 @@ final class Datasets
         $sets = [];
 
         foreach ($told as $key => $one) {
-            $sets[$key] = Dataset::of($key, $permission, $one[0], $one[1], $one[2] ?? []);
+            $sets[$key] = Dataset::of($key, $permission, $one[0], $one[1], $one[2] ?? [], isset(self::GOES_ON[$key]) ? new GoesOn(...self::GOES_ON[$key]) : null);
         }
 
         return $sets;

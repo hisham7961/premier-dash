@@ -20,7 +20,7 @@ final readonly class Readings
     public function of(ConnectImport $import, ConnectSource $source, string $path, ?Shape $shape): Reading
     {
         $company = (int) $source->legal_entity_id;
-        $person = fn (string $said): string => $this->persons->digest($company, 'customer', $said);
+        $person = fn (string $said): ?string => $this->persons->digest($company, 'customer', $said);
         $told = $import->told;
 
         if ($shape === null) {

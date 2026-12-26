@@ -35,6 +35,7 @@ return [
         'post_not_known_to_read' => 'Nothing says that this address only reads when it is asked this way.',
         'post_without_proof' => 'Say why this question changes nothing, with the address of the documentation that says so.',
         'body_with_get' => 'A question of this kind carries no body.',
+        'not_of_an_exchange' => 'This does not belong into a question for a right.',
         'path_changes' => 'By its name this address changes something.',
         'graph_changes' => 'The text has to be a query from beginning to end.',
         'page_as_answer' => 'A web page is never an answer with data.',
@@ -71,6 +72,10 @@ return [
         'costs_without_a_budget' => 'Asking costs money here, and no budget is approved for it.',
         'resting' => 'The provider failed several times. It is left alone for a while and asked again then.',
         'source_of_no_company' => 'This source is given to no company, so nothing is read from it.',
+        'source_held_back' => 'It is not certain that this source is still the one that was given to the company. Look at what stands in the account again.',
+        'too_many_pages' => 'The list at the provider does not come to an end, so it was not used.',
+        'too_many_sources' => 'More stands in this account than can be shown here. Use a right that sees fewer of them.',
+        'total_does_not_fit' => 'The provider says that there is more than what came. The rest is missing.',
         'before_its_history' => 'The provider does not keep figures from that long ago.',
         'no_right' => 'No right was given yet, or it was taken back.',
         'right_too_wide' => 'The right could change something at the provider. Take that part away there and give it again.',
@@ -125,6 +130,11 @@ return [
             'live' => 'Real account',
         ],
     ],
+    'held_back' => [
+        'not_seen_again' => 'The account was changed. Look at what stands in it: once this source is seen again, it is read on.',
+        'not_there' => 'It was not in the account when it was last looked at, so nothing is read from it.',
+        'in_another_currency' => 'The provider now tells its amounts in another currency. Take the source back, look at the account and give it anew.',
+    ],
     'change' => [
         'what' => [
             'drafted' => 'Begun',
@@ -135,6 +145,7 @@ return [
             'right_too_wide' => 'The right could write, so it was stopped',
             'sources_looked_for' => 'Looked at what stands in the account',
             'source_given' => 'A source was given to a company',
+            'source_says_otherwise' => 'The provider tells another currency or another tax rule for a source than the one it is read by',
             'source_given_back' => 'A source was given back',
         ],
     ],

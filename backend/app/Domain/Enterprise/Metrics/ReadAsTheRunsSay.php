@@ -40,7 +40,7 @@ final readonly class ReadAsTheRunsSay implements SaysHowFarItIsRead
             }
 
             $said = array_filter($this->runs->among($companies, $dataset), static fn (Covered $one): bool => $one->state !== Covered::NOT_READ);
-            $sources = DB::table('connect_sources')->whereIn('id', array_map(static fn (Covered $one): int => $one->source, $said))->get(['id', 'legal_entity_id', 'name'])->keyBy('id');
+            $sources = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->whereIn('id', array_map(static fn (Covered $one): int => $one->source, $said))->get(['id', 'legal_entity_id', 'name'])->keyBy('id');
 
             foreach ($said as $one) {
                 $days = self::days($one);

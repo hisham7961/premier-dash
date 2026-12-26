@@ -38,9 +38,11 @@
   "tests": [
    "a_question_the_manifest_does_not_name_never_leaves",
    "each_fault_is_told_at_its_place",
-   "what_changes_something_is_nowhere_in_the_words_of_the_connectors"
+   "what_changes_something_is_nowhere_in_the_words_of_the_connectors",
+   "a_right_is_exchanged_by_the_gate_alone",
+   "a_right_is_exchanged_only_where_rights_are_handed_out_and_with_nothing_else"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S2.1": {
   "state": "TESTED",
@@ -61,9 +63,10 @@
   "tests": [
    "every_question_by_post_is_proven_to_read",
    "each_fault_is_told_at_its_place",
-   "a_question_to_a_graph_that_reads_may_name_a_field_like_an_act"
+   "a_question_to_a_graph_that_reads_may_name_a_field_like_an_act",
+   "a_right_is_exchanged_only_where_rights_are_handed_out_and_with_nothing_else"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S2.2.3": {
   "state": "TESTED",
@@ -74,9 +77,10 @@
   "tests": [
    "only_one_file_can_reach_out",
    "nobody_at_an_address_a_tool_or_a_skill_holds_the_gate",
-   "a_question_the_manifest_does_not_name_never_leaves"
+   "a_question_the_manifest_does_not_name_never_leaves",
+   "a_right_is_exchanged_by_the_gate_alone"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S2.2.5": {
   "state": "TESTED",
@@ -92,7 +96,23 @@
    "the_database_takes_no_source_that_says_something_else_about_whose_it_is"
   ],
   "remaining": "One company is never read under another and several only together by name with the right to see them combined; a source is one company's by a person's hand. What is mapped between records (products, orders) comes with the pieces that map.",
-  "commit": "f83c2df7"
+  "commit": "269f1f9b"
+ },
+ "S2.2.6": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Told/Telling.php backend/app/Domain/Intelligence/QueryEngine.php backend/app/Domain/Enterprise/Metrics/MetricResult.php backend/app/Domain/Intelligence/Told/ToldSources.php",
+  "tests": [
+   "three_currencies_with_three_decimals_two_and_none",
+   "tax_inside_outside_and_not_told",
+   "the_edge_of_a_month_is_that_of_kuwait",
+   "a_figure_says_what_it_was_made_of",
+   "what_is_left_of_a_sale_is_an_estimate_where_the_share_of_advertising_is_one"
+  ],
+  "remaining": "Held for every figure of the center that comes out of the registry or an engine. The areas that come later keep to it by using them; none of them exists yet.",
+  "commit": "097c2271"
  },
  "S2.2.7": {
   "state": "TESTED",
@@ -102,9 +122,12 @@
   "evidence": "backend/app/Domain/Connect/Way/Judged.php backend/resources/connect/catalogue.php backend/app/Domain/Connect/Life/AccountDesk.php",
   "tests": [
    "what_is_no_answer_is_never_data",
-   "the_catalogue_names_what_is_not_built_and_why"
+   "the_catalogue_names_what_is_not_built_and_why",
+   "an_end_nobody_told_is_no_end",
+   "an_amount_whose_currency_nobody_told_is_laid_aside",
+   "what_is_no_longer_told_is_left_out_and_named"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S2.2.9": {
   "state": "TESTED",
@@ -118,7 +141,7 @@
    "an_area_without_its_right_is_closed_and_says_which_and_one_without_a_view_is_empty",
    "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
   ],
-  "commit": "f83c2df7"
+  "commit": "269f1f9b"
  },
  "S2.2.10": {
   "state": "TESTED",
@@ -130,7 +153,7 @@
    "the_state_follows_the_evidence_and_begins_anew_with_another_manifest",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S2.3": {
   "state": "TESTED",
@@ -153,7 +176,7 @@
    "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first",
    "while_it_is_off_the_page_of_the_switch_is_open_and_says_who_may_not_turn_it"
   ],
-  "commit": "f83c2df7"
+  "commit": "269f1f9b"
  },
  "S3.1.2": {
   "state": "TESTED",
@@ -166,7 +189,7 @@
    "each_company_says_whether_it_is_open_why_not_and_how_many_sources_it_was_given",
    "of_the_sources_given_to_a_company_it_says_how_many_stand_behind_an_active_account"
   ],
-  "commit": "f83c2df7"
+  "commit": "269f1f9b"
  },
  "S3.3.1": {
   "state": "TESTED",
@@ -180,6 +203,19 @@
    "fixture"
   ],
   "commit": "76db9be6"
+ },
+ "S3.3.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Metrics/CompaniesInAFigure.php backend/app/Domain/Strategy/Figures/CompanyFigures.php backend/app/Domain/Intelligence/QueryEngine.php",
+  "tests": [
+   "two_companies_of_which_one_is_not_in_odoo",
+   "a_company_nobody_tells_of_is_named_beside_the_figure_of_the_others"
+  ],
+  "remaining": "Figures of the books, tax and compliance are answered with no_accounts_connected and a reason in words for a company outside of Odoo.",
+  "commit": "097c2271"
  },
  "S3.3.3": {
   "state": "TESTED",
@@ -204,9 +240,11 @@
   "evidence": "backend/app/Domain/Connect/Life/SourceDesk.php backend/app/Models/ConnectSource.php backend/routes/enterprise/wire.php",
   "tests": [
    "what_stands_in_the_account_is_found_and_a_person_says_whose_it_is",
-   "nobody_gives_a_source_to_a_company_they_may_not_give_one_to"
+   "nobody_gives_a_source_to_a_company_they_may_not_give_one_to",
+   "an_account_pointed_at_another_shop_brings_nothing_in_for_what_stood_in_the_first",
+   "what_a_source_means_stays_as_it_was_given_and_what_the_provider_says_now_is_written_down"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S3.4.2": {
   "state": "TESTED",
@@ -217,9 +255,11 @@
   "tests": [
    "the_same_page_twice_is_one_fact_one_state_and_one_event",
    "in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once",
-   "the_database_takes_no_fact_and_no_part_of_another_company"
+   "the_database_takes_no_fact_and_no_part_of_another_company",
+   "a_field_stays_until_it_is_told_otherwise_and_one_that_is_told_empty_is_unknown",
+   "a_deletion_that_is_told_again_holds_against_a_state_from_in_between"
   ],
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "S3.4.3": {
   "state": "TESTED",
@@ -236,6 +276,20 @@
   ],
   "commit": "f83c2df7"
  },
+ "S3.4.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Metrics/MetricResult.php backend/app/Http/Controllers/Api/V1/Enterprise/Metrics/FigureController.php backend/app/Domain/Enterprise/Metrics/FactsBehind.php",
+  "tests": [
+   "a_figure_says_what_it_was_made_of",
+   "a_share_names_its_two_sides",
+   "nothing_of_another_company_is_told"
+  ],
+  "remaining": "Says number and version, amount or none, currency, days, tax basis, filters, who speaks, freshness, coverage, limits, the original amounts with rate and day, and the records behind it. Beside a finished consolidation run it is not laid yet: nothing of the two is mixed.",
+  "commit": "097c2271"
+ },
  "D01.01": {
   "state": "TESTED",
   "flags": [
@@ -246,7 +300,7 @@
    "the_catalogue_names_what_is_not_built_and_why",
    "the_state_follows_the_evidence_and_begins_anew_with_another_manifest"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "D01.02": {
   "state": "PARTIAL",
@@ -256,10 +310,11 @@
   "evidence": "backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php",
   "tests": [
    "it_is_a_manifest_and_what_must_come_out_comes_out",
-   "a_report_is_ordered_once_and_taken_when_it_is_ready"
+   "a_report_is_ordered_once_and_taken_when_it_is_ready",
+   "an_end_nobody_told_is_no_end"
   ],
   "remaining": "The common contracts and the reader stand and are tried on four invented providers; the connectors of real providers are the pieces shops, ads, pay, ship, tech.",
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "D01.03": {
   "state": "TESTED",
@@ -269,9 +324,11 @@
   "evidence": "backend/app/Domain/Connect/Life/AccountDesk.php backend/app/Domain/Connect/Life/SourceDesk.php",
   "tests": [
    "an_account_is_described_and_held_against_what_its_connector_asks",
-   "what_stands_in_the_account_is_found_and_a_person_says_whose_it_is"
+   "what_stands_in_the_account_is_found_and_a_person_says_whose_it_is",
+   "an_account_a_person_ended_stays_ended_whatever_is_sent",
+   "looking_for_sources_ends_with_all_of_them_or_says_why_not"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "D01.06": {
   "state": "TESTED",
@@ -299,9 +356,11 @@
    "a_lasting_right_is_exchanged_once_and_the_new_one_takes_its_place",
    "a_right_given_on_the_page_of_the_provider",
    "a_secret_goes_in_and_never_comes_out",
-   "a_right_that_ended_waits_for_a_person"
+   "a_right_that_ended_waits_for_a_person",
+   "a_right_is_got_only_while_the_account_may_be_asked_and_a_line_says_that_it_was",
+   "another_right_is_shown_the_sources_before_they_are_read_with_it_and_the_same_one_is_not"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "D01.09": {
   "state": "TESTED",
@@ -313,9 +372,13 @@
    "a_worker_that_is_killed_leaves_nothing_half_done_and_another_goes_on_from_the_last_page",
    "a_page_that_broke_while_it_was_taken_in_is_asked_for_again_and_changes_nothing_twice",
    "what_is_gone_is_marked_where_everything_was_read_and_far_too_much_of_it_is_not_believed",
-   "a_corrected_reader_changes_what_was_read_before_once_and_asks_nobody"
+   "a_corrected_reader_changes_what_was_read_before_once_and_asks_nobody",
+   "a_long_history_that_broke_off_goes_on_from_the_page_it_broke_off_at",
+   "a_mark_the_provider_does_not_know_any_more_is_replaced_by_reading_everything_once",
+   "what_a_source_told_while_a_replay_was_under_way_stands_and_everything_else_is_corrected",
+   "of_a_shop_with_few_orders_most_are_not_taken_for_gone_because_a_list_was_short"
   ],
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "D01.10": {
   "state": "TESTED",
@@ -327,9 +390,11 @@
    "a_provider_that_says_too_fast_for_an_hour_is_waited_for_and_not_asked_meanwhile",
    "a_provider_that_stays_down_is_asked_so_often_and_each_time_later_and_then_it_is_told",
    "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
-   "a_row_that_was_turned_down_is_told_in_words_asked_for_again_or_left_out_with_a_reason"
+   "a_row_that_was_turned_down_is_told_in_words_asked_for_again_or_left_out_with_a_reason",
+   "a_report_that_never_is_ready_is_looked_at_ever_more_seldom_and_ends_after_the_time_one_waits",
+   "a_page_for_people_between_two_pages_is_asked_past_at_the_same_place"
   ],
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "D01.13": {
   "state": "TESTED",
@@ -340,9 +405,10 @@
   "tests": [
    "an_account_is_well_because_a_reading_came_to_its_end_and_for_no_other_reason",
    "what_a_source_tells_is_chosen_read_and_told_with_how_far_it_came",
-   "every_reason_a_reading_can_have_is_told_in_both_languages"
+   "every_reason_a_reading_can_have_is_told_in_both_languages",
+   "an_account_is_well_once_each_stream_that_was_chosen_came_to_an_end_and_not_before"
   ],
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "S4.2.1": {
   "state": "TESTED",
@@ -354,7 +420,7 @@
    "each_fault_is_told_at_its_place",
    "it_is_a_manifest_and_what_must_come_out_comes_out"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S4.2.2": {
   "state": "TESTED",
@@ -365,7 +431,7 @@
   "tests": [
    "the_state_follows_the_evidence_and_begins_anew_with_another_manifest"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S4.2.3": {
   "state": "TESTED",
@@ -378,7 +444,7 @@
    "the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect",
    "a_server_of_ones_own_is_asked_for_by_one_and_let_through_by_another"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S4.2.4": {
   "state": "TESTED",
@@ -389,9 +455,11 @@
   "tests": [
    "what_is_no_answer_is_never_data",
    "an_error_inside_a_success_is_an_error",
-   "a_page_in_place_of_an_answer_leads_to_a_rest_too"
+   "a_page_in_place_of_an_answer_leads_to_a_rest_too",
+   "a_word_of_an_error_goes_on_only_where_the_manifest_has_it",
+   "an_end_nobody_told_is_no_end"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S4.2.5": {
   "state": "TESTED",
@@ -403,7 +471,7 @@
    "a_right_that_reaches_too_far_stops_the_account",
    "what_a_right_reaches_is_held_against_what_was_asked_for"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "K.accounts-feed": {
   "state": "TESTED",
@@ -487,9 +555,11 @@
   "tests": [
    "every_field_is_a_column_of_its_kind_and_every_column_a_field",
    "a_row_with_everything_a_dataset_can_hold_goes_in_and_comes_back",
-   "every_dataset_field_word_and_reason_is_said_in_both_languages"
+   "every_dataset_field_word_and_reason_is_said_in_both_languages",
+   "what_was_paid_out_or_is_to_be_collected_is_not_given_a_currency_by_guess",
+   "the_parts_of_a_price_are_amounts_and_none_takes_the_place_of_another"
   ],
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "D02.02": {
   "state": "TESTED",
@@ -519,7 +589,7 @@
    "one_number_in_two_shops_and_two_companies_is_three_things"
   ],
   "remaining": "One record and one fact are held. One event is told for each change; that it stands once is for hub, that an order of a store and its invoice in Odoo are one sale for links and ties.",
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "D02.09": {
   "state": "PARTIAL",
@@ -529,10 +599,11 @@
   "evidence": "backend/app/Domain/Fabric/History/Changes.php backend/app/Domain/Fabric/Intake/Intake.php",
   "tests": [
    "how_a_budget_went_is_told_in_the_order_it_happened_whatever_came_first",
-   "an_older_state_that_comes_late_is_kept_and_changes_nothing_that_stands"
+   "an_older_state_that_comes_late_is_kept_and_changes_nothing_that_stands",
+   "an_older_row_is_filled_with_what_was_known_then_and_not_with_what_came_since"
   ],
   "remaining": "Every state, its reader and version, and what a field was on a day stand. Versions of a mapping and a replay through them are for runs, figures told as restated for metrics and trust.",
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "D02.11": {
   "state": "PARTIAL",
@@ -559,10 +630,12 @@
    "a_hostile_page_leaves_no_trace_of_a_person",
    "the_longest_rule_holds_and_what_something_rests_on_stays",
    "somebody_who_asks_to_be_forgotten_is_nobody_everywhere_in_that_company_and_stays_so",
-   "whoever_runs_the_center_of_a_company_chooses_for_it_and_for_no_other"
+   "whoever_runs_the_center_of_a_company_chooses_for_it_and_for_no_other",
+   "what_goes_on_stays_and_is_as_old_as_its_end",
+   "a_dash_a_nought_or_a_word_for_nobody_is_nobody"
   ],
   "remaining": "No page asks the addresses for keeping and forgetting yet. Files that leave are for ground, taking a right back at a source for life.",
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "D02.13": {
   "state": "TESTED",
@@ -574,7 +647,7 @@
    "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets",
    "a_source_that_is_late_says_so_once_and_again_only_after_it_was_well"
   ],
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "D02.14": {
   "state": "TESTED",
@@ -594,6 +667,65 @@
    "fixture"
   ],
   "commit": "f83c2df7"
+ },
+ "D02.15": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/MetricRegistry.php backend/app/Domain/Intelligence/Metrics/OfSelling.php backend/app/Domain/Enterprise/Metrics/Dictionary.php backend/app/Domain/Intelligence/Told/SaysHowFarItIsRead.php",
+  "tests": [
+   "the_explorer",
+   "the_dashboards",
+   "the_reports_a_person_puts_together",
+   "the_goals_the_alerts_and_the_papers_of_a_company",
+   "the_months_of_a_goal_and_the_outlook",
+   "the_budgets",
+   "the_tools_of_the_assistant",
+   "every_figure_is_told_in_both_languages_with_its_formula_and_its_basis"
+  ],
+  "remaining": "One registry and one contract for what is covered, asked by every older door with the same digits.",
+  "commit": "097c2271"
+ },
+ "S5.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Metrics/OfSelling.php backend/app/Domain/Intelligence/Metrics/OfMoneyTaken.php backend/app/Domain/Intelligence/Metrics/OfPayoutsAndBank.php backend/app/Domain/Intelligence/Metrics/OfAdvertising.php backend/app/Domain/Intelligence/Economics/Settlement.php",
+  "tests": [
+   "an_order_its_payment_and_its_claim_are_three_figures_and_no_sum",
+   "what_should_come_is_not_what_came_until_the_bank_shows_it_and_something_ties_the_two",
+   "two_claims_to_one_order_are_not_two_sales",
+   "what_the_bank_booked_and_took_back"
+  ],
+  "remaining": "Ordered, invoiced, captured, claimed, settled and received are figures of their own; no figure adds two of them.",
+  "commit": "097c2271"
+ },
+ "S5.1.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/tests/Feature/Intelligence/EveryOlderFigureIsWhatItWasTest.php backend/app/Domain/Intelligence/FactSource.php",
+  "tests": [
+   "EveryOlderFigureIsWhatItWasTest"
+  ],
+  "remaining": "Nothing of the lines of invoices was changed: every older figure, and those by product and unit among them, is compared to the digit with what it was before.",
+  "commit": "097c2271"
+ },
+ "X5.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Economics/Contribution.php backend/app/Domain/Intelligence/Economics/Left.php",
+  "tests": [
+   "what_is_left_of_a_sale_is_an_estimate_where_the_share_of_advertising_is_one",
+   "a_cost_nobody_told_is_named_and_never_nought"
+  ],
+  "remaining": "Worked out by the engine to 149.000 and 49.666… percent, estimated with its reason.",
+  "commit": "097c2271"
  },
  "X5.4": {
   "state": "PARTIAL",
@@ -634,7 +766,7 @@
    "first_the_installation_is_turned_on_and_then_a_company_and_each_leaves_its_line_on_the_trail",
    "a_company_that_was_never_turned_is_off_already_and_turning_it_off_leaves_nothing_behind"
   ],
-  "commit": "f83c2df7"
+  "commit": "269f1f9b"
  },
  "S15.1.3": {
   "state": "PARTIAL",
@@ -647,7 +779,7 @@
    "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
   ],
   "remaining": "Asked again at every request and after a right was taken away; answers in the clients are named by company and view. The center keeps no answer, queues no work and writes no file or index of its own yet: the pieces that do (ground, wire, facts, files) take the scope and the version into their keys, and each has to show it.",
-  "commit": "f83c2df7"
+  "commit": "269f1f9b"
  },
  "S15.1.4": {
   "state": "TESTED",
@@ -657,9 +789,11 @@
   "evidence": "backend/app/Models/ConnectSecret.php backend/app/Domain/Connect/Way/Signing.php backend/app/Domain/Platform/EncryptedAtRest.php",
   "tests": [
    "a_right_is_in_no_error_no_log_and_no_record",
-   "a_secret_goes_in_and_never_comes_out"
+   "a_secret_goes_in_and_never_comes_out",
+   "a_word_of_an_error_goes_on_only_where_the_manifest_has_it",
+   "a_right_that_stands_among_the_rights_told_is_written_nowhere"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S15.1.5": {
   "state": "TESTED",
@@ -672,7 +806,7 @@
    "an_answer_over_its_ceiling_is_no_answer",
    "the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "269f1f9b"
  },
  "S15.1.7": {
   "state": "PARTIAL",
@@ -683,10 +817,11 @@
   "tests": [
    "a_hostile_page_leaves_no_trace_of_a_person",
    "the_text_of_a_bank_is_sealed_left_out_and_opened_with_a_right_of_its_own",
-   "no_column_of_the_facts_is_made_for_a_person"
+   "no_column_of_the_facts_is_made_for_a_person",
+   "somebody_is_taken_out_however_the_address_or_the_number_is_written"
   ],
   "remaining": "What is taken in is classed, small and kept by rule. What a model is told of it is for crew. A name inside a sentence of a source cannot be recognised; a manifest has to leave such a field out.",
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "S15.1.8": {
   "state": "PARTIAL",
@@ -696,10 +831,11 @@
   "evidence": "backend/app/Domain/Connect/Runs/RunDesk.php backend/app/Domain/Connect/Runs/Stops.php backend/app/Domain/Connect/Runs/StreamDesk.php backend/app/Models/ConnectRun.php",
   "tests": [
    "a_page_that_was_on_its_way_when_everything_was_stopped_is_not_taken_in_and_is_asked_for_again",
-   "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets"
+   "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets",
+   "one_that_a_person_halts_stays_halted_whatever_the_clock_was_about_to_do"
   ],
   "remaining": "Every reading, stop, choice and refused row stands on the trail with who and when. Approvals, links, tools and costs are written there by their own pieces (links, trust, builder, tech).",
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "S15.1.10": {
   "state": "PARTIAL",
@@ -713,7 +849,7 @@
    "reading_is_stopped_for_a_company_by_whoever_connects_and_everywhere_by_whoever_administers"
   ],
   "remaining": "Reading stops by account, provider, company and everywhere, and goes on by a decision. A stop of one area, the setting aside of data already taken in and the look at the queue on a page belong to trust, life and center.",
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "S15.2.1": {
   "state": "TESTED",
@@ -724,9 +860,11 @@
   "tests": [
    "what_came_is_kept_with_how_far_it_came_and_the_next_one_begins_where_it_began",
    "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
-   "an_account_is_asked_by_one_reading_at_a_time_and_what_is_new_goes_first"
+   "an_account_is_asked_by_one_reading_at_a_time_and_what_is_new_goes_first",
+   "of_the_jobs_that_were_sent_for_one_reading_one_has_its_turn_and_the_others_come_to_nothing",
+   "a_worker_that_failed_lets_go_of_its_own_lease_and_of_no_other"
   ],
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "S15.2.2": {
   "state": "TESTED",
@@ -736,9 +874,10 @@
   "evidence": "backend/app/Domain/Connect/Runs/InLine.php backend/app/Domain/Connect/Runs/Due.php backend/config/horizon.php",
   "tests": [
    "the_first_history_goes_back_into_the_line_after_each_slice_and_another_company_gets_on",
-   "of_two_workers_the_one_that_was_taken_for_dead_writes_nothing_when_it_comes_back"
+   "of_two_workers_the_one_that_was_taken_for_dead_writes_nothing_when_it_comes_back",
+   "holes_and_silence_of_one_company_are_seen_however_many_streams_of_another_stand_still"
   ],
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "S15.2.3": {
   "state": "PARTIAL",
@@ -749,10 +888,12 @@
   "tests": [
    "two_workers_with_the_same_orders_and_one_newer_state_leave_one_fact_and_one_state_of_each",
    "a_page_goes_in_whole_or_not_at_all",
-   "the_same_page_twice_is_one_fact_one_state_and_one_event"
+   "the_same_page_twice_is_one_fact_one_state_and_one_event",
+   "what_no_column_holds_is_turned_down_alone",
+   "what_a_message_brings_in_while_everything_is_read_is_not_missing"
   ],
   "remaining": "Held for records, facts and what is told of a change. Figures, cases, events, recommendations and outcomes belong to metrics, ties, hub, guard and assure.",
-  "commit": "f70e78f3"
+  "commit": "097c2271"
  },
  "S15.2.6": {
   "state": "PARTIAL",
@@ -763,10 +904,26 @@
   "tests": [
    "without_a_choice_nothing_goes_and_with_one_what_is_past_it_goes_whole_and_is_written_down",
    "a_period_that_was_closed_keeps_what_was_told_of_its_days",
-   "how_long_is_chosen_with_the_right_for_ones_own_company_and_each_choice_is_kept"
+   "how_long_is_chosen_with_the_right_for_ones_own_company_and_each_choice_is_kept",
+   "what_stands_goes_on_hearing_how_it_went"
   ],
   "remaining": "Keeping and removing by company and dataset, with a right and a trace, stands. No page asks for it yet; disconnecting is for life, holding an open case for ties, an improvement for assure.",
-  "commit": "f70e78f3"
+  "commit": "097c2271"
+ },
+ "S15.3.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Metrics/Figure.php backend/app/Domain/Enterprise/Metrics/Dictionary.php backend/app/Domain/Intelligence/Economics/Shares.php backend/app/Domain/Enterprise/Metrics/MetricResult.php",
+  "tests": [
+   "a_version_belongs_to_a_formula",
+   "a_reduction_on_a_whole_order_is_divided_over_its_lines_to_the_last_digit",
+   "a_figure_says_what_it_was_made_of",
+   "services_cost_are_used_and_answer"
+  ],
+  "remaining": "Held in the registry, the engines and the answer of a figure. The areas that show figures come later and are held to it by using them.",
+  "commit": "097c2271"
  },
  "S15.4.2": {
   "state": "PARTIAL",

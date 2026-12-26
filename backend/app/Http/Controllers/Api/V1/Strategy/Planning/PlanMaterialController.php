@@ -62,7 +62,7 @@ final class PlanMaterialController extends Controller
             'is_ready' => $who->isReadyFor(Purpose::PLANNING), 'profile_version' => $who->versionId,
             'figures' => array_values(array_filter(array_map(static fn (string $id): ?array => ! MeasuredBy::exists($id) || ! Needed::holds($reader, $figures->needs($who->company, [$id]), (int) $entity->id) ? null : [
                 'id' => $id, 'name' => MeasuredBy::said($id), 'note' => MeasuredBy::note($id), 'unit' => MeasuredBy::unit($id), 'over' => MeasuredBy::spans($id), 'more_is_better' => MeasuredBy::moreIsBetter($id), 'family' => MeasuredBy::family($id),
-            ], CompanyFigures::ids()))),
+            ], $figures->offered($entity)))),
             'people' => User::query()->with(['role', 'permissionOverrides'])->where('is_active', true)->orderBy('name')->get()->filter(static fn (User $one): bool => $holds($one, Permissions::STRATEGY_VIEW))->map(PlanAnswer::person(...))->values()->all(),
             'offers' => $named($who->offers()), 'segments' => $named($who->segments()), 'markets' => $named($who->markets()), 'goals' => $named($who->goals()), 'limits' => $named($who->limits()),
             'budgets' => PlanWriting::budgetsFor($who, $reader)->orderByDesc('period_start')->orderByDesc('id')->limit(100)->get()->map(static fn (Budget $one): array => [

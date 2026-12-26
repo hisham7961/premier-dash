@@ -13,7 +13,7 @@ class ConnectChange extends Model
 {
     use LegalEntityScoped;
 
-    public const WHAT = ['drafted', 'settings_changed', 'secret_given', 'secret_taken_back', 'right_ended', 'right_too_wide', 'sources_looked_for', 'source_given', 'source_given_back'];
+    public const WHAT = ['drafted', 'settings_changed', 'secret_given', 'secret_taken_back', 'right_ended', 'right_too_wide', 'sources_looked_for', 'source_given', 'source_given_back', 'source_says_otherwise'];
 
     public $timestamps = false;
 

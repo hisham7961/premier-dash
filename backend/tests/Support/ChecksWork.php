@@ -29,6 +29,7 @@ trait ChecksWork
     /** @param  list<string>  $permissions */
     private function openTheQuality(array $permissions = []): void
     {
+        $this->itIsNoonInTheOffices();
         $this->openTheOffices([P::WORKFORCE_REVIEW, P::WORKFORCE_ASSIGN, ...$permissions]);
         Queue::fake([CarryARun::class, LookAsAReviewer::class]);
     }
