@@ -12794,6 +12794,167 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/enterprise/center": {
+            "get": {
+                "operationId": "enterpriseCenterShow",
+                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "enterprise.view"
+                ],
+                "description": "Requires: enterprise.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/enterprise/center/switch": {
+            "put": {
+                "operationId": "enterpriseCenterSwitchUpdate",
+                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "enterprise.view",
+                    "enterprise.administer"
+                ],
+                "description": "Requires: enterprise.view, enterprise.administer. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/enterprise/companies/{entity}/switch": {
+            "put": {
+                "operationId": "enterpriseCompaniesSwitchUpdate",
+                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "enterprise.view",
+                    "enterprise.administer"
+                ],
+                "description": "Requires: enterprise.view, enterprise.administer. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/exports": {
             "get": {
                 "operationId": "exportsIndex",

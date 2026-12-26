@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Connect\Manifest;
+
+use App\Domain\Fabric\Datasets\Field;
+
+/** What a manifest says of one field: where the value stands and how it is read, in the few words there are for it. */
+final readonly class FieldTold
+{
+    public const PLACE = 'place';
+
+    /** The currency of the source, where a provider names none with the amount. */
+    public const SOURCE = 'source';
+
+    /** The number of the row in its parent, where a provider gives a child none of its own. */
+    public const NTH = 'nth';
+
+    /**
+     * @param  string  $from  `place`, `source`, `nth`, or one of `ManifestCheck::FROM`
+     * @param  mixed  $what  the place, the places, or the value itself
+     * @param  string  $as  the word it is read by
+     * @param  ?string  $param  what stands behind the colon of it
+     * @param  array<string, string>|null  $words  our words for theirs
+     */
+    private function __construct(
+        public Field $field,
+        public string $from,
+        public mixed $what,
+        public string $as,
+        public ?string $param,
+        public ?array $words,
+        public ?string $else,
+        public ?int $last,
+        public bool $isTurned,
+        public string $currencyField,
+    ) {}
+
+    public function needsACurrency(): bool
+    {
+        return $this->as === 'money' && $this->param === 'minor';
+    }
+
+    /** The one place a value is told missing by, or null where it is put together. */
+    public function place(): ?string
+    {
+        return $this->from === self::PLACE ? $this->what : null;
+    }
+
+    public static function whyNot(Field $field, mixed $told): ?string
+    {
+        if (is_string($told)) {
+            $told = [$told];
+        }
+
+        if (! is_array($told) || $told === []) {
+            return 'not_a_place';
+        }
+
+        if ($told === ['source']) {
+            return $field->type === 'currency' ? null : 'not_a_place';
+        }
+
+        if ($told === ['nth']) {
+            return $field->type === 'key' ? null : 'not_a_place';
+        }
+
+        $named = array_filter($told, is_string(...), ARRAY_FILTER_USE_KEY);
+        $words = array_values(array_diff_key($told, $named));
+        $from = array_values(array_intersect(ManifestCheck::FROM, array_keys($named)));
+
+        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says']) !== [] || count($from) > 1) {
+            return 'unknown_word';
+        }
+
+        if ($from === []) {
+            if (! Place::isOne($words[0] ?? null)) {
+                return 'not_a_place';
+            }
+
+            array_shift($words);
+        } elseif ($from[0] === 'is') {
+            if (! is_scalar($named['is'])) {
+                return 'not_a_place';
+            }
+        } elseif (in_array($from[0], ['first_of', 'sum_of', 'join'], true)) {
+            if (! is_array($named[$from[0]]) || count($named[$from[0]]) < 2 || array_any($named[$from[0]], static fn (mixed $one): bool => ! Place::isOne($one))) {
+                return 'not_a_place';
+            }
+        } elseif ($from[0] === 'list_of' ? ! Place::isOne($named['list_of']) : ! (Place::isOne($named['map_of']) || (is_array($named['map_of']) && count($named['map_of']) === 3 && array_all($named['map_of'], Place::isOne(...))))) {
+            return 'not_a_place';
+        }
+
+        $as = null;
+
+        foreach ($words as $word) {
+            if (! is_string($word) || preg_match(ManifestCheck::SHAPES, $word) !== 1) {
+                return 'unknown_word';
+            }
+
+            $is = explode(':', $word, 2)[0];
+
+            if (! in_array($is, ['minus', 'last'], true)) {
+                if ($as !== null) {
+                    return 'read_twice';
+                }
+
+                $as = $is;
+            }
+        }
+
+        $may = ManifestCheck::READ_AS[$field->type];
+
+        if (in_array($field->type, ['list', 'map'], true)) {
+            return in_array($may[0], $from, true) && ($field->type === 'list' ? $as === null : in_array($as, [null, 'money', 'decimal'], true)) ? null : 'wrong_kind';
+        }
+
+        if (in_array($from[0] ?? null, ['list_of', 'map_of'], true) || (($from[0] ?? null) === 'sum_of' && ! in_array($may[0], ['money', 'decimal', 'integer'], true))) {
+            return 'wrong_kind';
+        }
+
+        if ($field->type === 'person') {
+            return $as === 'person' && ! isset($named['is']) ? null : 'person_as_told';
+        }
+
+        // Nothing about a person is kept as it was told, whichever field it is put into.
+        if ($as !== null && ! in_array($as, $may, true)) {
+            return 'wrong_kind';
+        }
+
+        if ($field->type === 'one_of') {
+            $given = isset($named['one_of']) ? (array) $named['one_of'] : (isset($named['is']) ? [$named['is']] : []);
+
+            if ($given === [] || array_diff(array_map(strval(...), array_values($given)), $field->words) !== [] || (isset($named['else']) && ! in_array($named['else'], $field->words, true))) {
+                return 'not_our_word';
+            }
+
+            return null;
+        }
+
+        return isset($named['one_of']) && $field->type !== 'flag' ? 'wrong_kind' : null;
+    }
+
+    public static function read(Field $field, mixed $told): self
+    {
+        $told = is_string($told) ? [$told] : $told;
+
+        if ($told === ['source'] || $told === ['nth']) {
+            return new self($field, $told[0], null, $told[0] === 'nth' ? 'text' : 'currency', null, null, null, null, false, 'currency');
+        }
+
+        $named = array_filter($told, is_string(...), ARRAY_FILTER_USE_KEY);
+        $words = array_values(array_diff_key($told, $named));
+        $from = array_values(array_intersect(ManifestCheck::FROM, array_keys($named)))[0] ?? self::PLACE;
+        $what = $from === self::PLACE ? array_shift($words) : $named[$from];
+        [$as, $param, $last, $isTurned] = [null, null, null, false];
+
+        foreach ($words as $word) {
+            [$is, $of] = [...explode(':', $word, 2), null];
+
+            match ($is) {
+                'minus' => $isTurned = true,
+                'last' => $last = (int) $of,
+                default => [$as, $param] = [$is, $of],
+            };
+        }
+
+        return new self(
+            $field, $from, $what, $as ?? ($field->type === 'map' ? 'decimal' : ManifestCheck::READ_AS[$field->type][0]), $param,
+            isset($named['one_of']) ? array_combine(array_map(static fn (int|string $theirs): string => self::plain($theirs), array_keys($named['one_of'])), array_map(static fn (mixed $ours): string => is_bool($ours) ? ($ours ? '1' : '0') : (string) $ours, array_values($named['one_of']))) : null,
+            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'),
+        );
+    }
+
+    /** A word of a provider as it is compared: small or capital, a flag or a number says the same. */
+    public static function plain(mixed $theirs): string
+    {
+        return is_bool($theirs) ? ($theirs ? 'true' : 'false') : mb_strtolower(trim((string) $theirs));
+    }
+}

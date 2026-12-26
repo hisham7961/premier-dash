@@ -36,6 +36,7 @@ final class EncryptedAtRest
         'compliance_notices' => ['recipient', 'body'],
         'compliance_records' => ['personal_data'],
         'compliance_requirements' => ['counterparty'],
+        'connect_secrets' => ['sealed'],
         'fabric_movements' => ['about'],
         'fabric_person_keys' => ['secret'],
         'legal_obligation_contributions' => ['inputs_sealed'],
