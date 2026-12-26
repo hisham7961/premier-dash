@@ -6,7 +6,11 @@ namespace Tests\Architecture;
 
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\ConnectAccount;
+use App\Models\ConnectRefused;
+use App\Models\ConnectRun;
 use App\Models\ConnectSource;
+use App\Models\ConnectStop;
+use App\Models\ConnectStream;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -121,6 +125,13 @@ final class EnterpriseBoundaryTest extends TestCase
             'connect_accounts_state_known' => ConnectAccount::STATES,
             'connect_sources_kind_known' => ConnectSource::KINDS,
             'connect_sources_state_known' => ConnectSource::STATES,
+            'connect_streams_state_known' => ConnectStream::STATES,
+            'connect_runs_lane_known' => ConnectRun::LANES,
+            'connect_runs_mode_known' => ConnectRun::MODES,
+            'connect_runs_state_known' => ConnectRun::STATES,
+            'connect_refused_kind_known' => ConnectRefused::KINDS,
+            'connect_refused_state_known' => ConnectRefused::STATES,
+            'connect_stops_scope_known' => ConnectStop::SCOPES,
         ] as $constraint => $words) {
             preg_match_all("/'([a-z_]+)'::character varying/", (string) DB::scalar('select pg_get_constraintdef(oid) from pg_constraint where conname = ?', [$constraint]), $known);
             $this->assertEqualsCanonicalizing($words, $known[1], $constraint);

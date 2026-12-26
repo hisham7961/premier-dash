@@ -29,9 +29,10 @@ trait PlaysReadings
     /** @var list<Wanted> what the provider was asked, in turn */
     private array $wanted = [];
 
-    private function openTheReadings(): void
+    /** @param  list<string>  $permissions */
+    private function openTheReadings(array $permissions = []): void
     {
-        $this->openTheEnterprise();
+        $this->openTheEnterprise($permissions);
         $this->openTheWire();
         Queue::fake([ReadASource::class]);
     }

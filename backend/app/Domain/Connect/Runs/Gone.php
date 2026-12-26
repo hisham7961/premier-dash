@@ -78,7 +78,7 @@ final readonly class Gone
         // What came in beside this reading was not there to be named, and what changed before the span need not be in it.
         $open = Read::of($reads->dataset, [(int) $source->legal_entity_id], withTests: true)->where('connect_source_id', $source->id)
             ->where(static fn (Builder $either): Builder => $either->where('taken_at', '>=', $began)
-                ->when(($reads->by['kind'] ?? null) === 'changed', static fn (Builder $its): Builder => $its->orWhereColumn('seen_at', 'taken_at')->orWhere('seen_at', '<', $days->from)));
+                ->when(($reads->by['kind'] ?? null) === 'changed', static fn (Builder $its): Builder => $its->orWhereColumn('seen_at', 'taken_at')->orWhere('seen_at', '<', $days->from->utc())));
 
         try {
             return [DB::transaction(function () use ($run, $source, $account, $reads, $there, $open, $days): Taken {

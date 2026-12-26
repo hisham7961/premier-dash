@@ -79,7 +79,8 @@ final readonly class RunDesk
                         return $this->again($live);
                     }
 
-                    if ($by === null && $lane === ConnectRun::PAST) {
+                    // The clock takes nothing out of the hands of whoever halted it, and no place from what is past.
+                    if ($by === null && ($lane === ConnectRun::PAST || $live->why === self::BY_A_PERSON)) {
                         return $live;
                     }
 
@@ -174,7 +175,7 @@ final readonly class RunDesk
     private function mayBe(ConnectSource $source, ConnectAccount $account, ConnectStream $stream, string $mode, ?Span $days, ?array $keys = null): void
     {
         in_array($mode, ConnectRun::MODES, true) || throw new RunRefused('unknown_mode');
-        $why = $this->its->whyNot($source, $account);
+        $why = $this->its->whyNot($source, $account) ?? ($stream->is_on || ($mode === Taking::REPLAY && $keys === null) ? null : 'turned_off');
 
         // What was read already is gone over without asking anybody, so only the center has to be on for it.
         if ($why !== null && ! ($mode === Taking::REPLAY && $keys === null && str_starts_with($why, 'state_'))) {

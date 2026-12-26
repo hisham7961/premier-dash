@@ -33,7 +33,7 @@ final readonly class TellsWhoMayRenew implements HearsOfASource
 
     private function tell(SourceNews $news, ConnectAccount $account): void
     {
-        $people = User::query()->where('is_active', true)->orderBy('id')->get()
+        $people = User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides', 'companyAccess'])->orderBy('id')->get()
             ->filter(static fn (User $one): bool => OpenCompanies::whyNot($one, $news->company, Permissions::ENTERPRISE_CONNECT) === null);
         $said = static fn (string $key, string $language): string => (string) __('enterprise_runs.notice.'.$key, ['name' => $account->name], $language);
 

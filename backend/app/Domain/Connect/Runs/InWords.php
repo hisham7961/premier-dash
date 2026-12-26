@@ -15,7 +15,7 @@ final class InWords
         }
 
         foreach (array_filter([$detail, $why]) as $code) {
-            foreach (["enterprise_runs.why.{$code}", "enterprise_wire.detail.{$code}", "enterprise_wire.why.{$code}", "enterprise_facts.refused.{$code}", ...(str_starts_with($code, 'state_') ? ['enterprise_connect.account.state.'.substr($code, 6)] : [])] as $key) {
+            foreach (["enterprise_runs.why.{$code}", "enterprise_wire.problems.{$code}", "enterprise_facts.refused.{$code}", ...(str_starts_with($code, 'state_') ? ['enterprise_connect.account.state.'.substr($code, 6)] : [])] as $key) {
                 if (trans()->has($key, 'en', false)) {
                     return ['code' => $code] + self::both($key);
                 }

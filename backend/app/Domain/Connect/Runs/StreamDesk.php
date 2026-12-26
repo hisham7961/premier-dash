@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Fabric\Contracts\Taking;
+use App\Models\ConnectRun;
 use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use App\Models\User;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 /** What is read of a source, how often and from when on: chosen by a person for each dataset, and off until then. */
 final readonly class StreamDesk
 {
-    public function __construct(private LegalEntityContext $entities, private Its $its, private RunDesk $desk, private AuditLogger $audit) {}
+    public function __construct(private LegalEntityContext $entities, private Its $its, private RunDesk $desk, private Ending $ending, private AuditLogger $audit) {}
 
     /**
      * @param  ?int  $everyMinutes  empty is what is usual with this provider
@@ -34,6 +35,10 @@ final readonly class StreamDesk
                 $reads = $this->its->reads($account, $dataset);
             } catch (Refused $refused) {
                 throw new RunRefused('not_now', ['why' => $refused->detail ?? $refused->why]);
+            }
+
+            if ($isOn && $source->state !== ConnectSource::GIVEN) {
+                throw new RunRefused('not_now', ['why' => 'source_of_no_company']);
             }
 
             $every = $everyMinutes ?? $reads->everyUsual;
@@ -77,6 +82,11 @@ final readonly class StreamDesk
                 $stream->next_at = $isOn ? Rhythm::next($stream, CarbonImmutable::now()) : null;
                 $stream->save();
                 $this->audit->logChange('enterprise.runs.stream_chosen', $stream, $before, $by);
+
+                // What came of a reading that was under way stays, and what it lacks is read once this is on again.
+                foreach ($isOn ? [] : ConnectRun::query()->where('connect_stream_id', $stream->id)->whereIn('state', ConnectRun::LIVE)->lockForUpdate()->get() as $run) {
+                    $this->ending->over($run, 'turned_off');
+                }
 
                 return [$stream, $begins];
             });

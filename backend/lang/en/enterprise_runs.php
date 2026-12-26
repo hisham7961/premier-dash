@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 /** How a source is read: how far, how often, what stands in the way and what to do. */
 return [
+    'not_saved' => 'Nothing was changed.',
     'why' => [
         'by_a_person' => 'Somebody halted it. It goes on when somebody says so.',
         'replaced' => 'Another reading was asked for in its place.',
@@ -28,6 +29,9 @@ return [
         'too_many_pages' => 'There are more pages than one reading takes. Ask for fewer days at once.',
         'total_does_not_fit' => 'Fewer rows came than the provider said there are.',
         'dataset_not_named' => 'The connector this account runs on does not read this.',
+        'stopped' => 'Reading is stopped here.',
+        'setting_unfit' => 'One of the settings of the account does not fit.',
+        'ended_without_an_end' => 'The provider stopped answering before the last page.',
         'other' => 'The reason has no words of its own yet.',
     ],
     'problems' => [
@@ -43,6 +47,7 @@ return [
         'it_is_over' => 'This reading is over.',
         'it_is_settled' => 'This was settled before.',
         'nothing_with_a_number' => 'None of these has a number to ask for. Read the days again.',
+        'of_one_kind' => 'These rows are of different sources or kinds. Choose those of one.',
         'too_often' => 'The provider does not let this be read more often than every :minutes minutes.',
         'too_seldom' => 'It has to be read at least every :minutes minutes.',
         'until_is_past' => 'The end of the stop lies in the past.',

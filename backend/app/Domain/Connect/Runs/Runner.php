@@ -10,6 +10,7 @@ use App\Domain\Connect\Contracts\ReadsASource;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\SourceNews;
 use App\Domain\Connect\Contracts\Wanted;
+use App\Domain\Connect\Life\AccountDesk;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Connect\Way\Pace;
@@ -51,7 +52,7 @@ final readonly class Runner
         private Refusals $refusals,
         private Ending $ending,
         private Again $again,
-        private RightOver $right,
+        private AccountDesk $accounts,
     ) {}
 
     /** One slice. @return ?int in how many seconds it goes on, or null where nobody has to come again */
@@ -255,6 +256,13 @@ final readonly class Runner
     /** The page, how far it came, what was turned down and what was counted: one transaction, and only while the lease is held. */
     private function takeIn(ConnectRun $run, ConnectSource $source, ConnectAccount $account, Reads $reads, Page $page): void
     {
+        // Stopped while the page was on its way, it is not taken in. It is asked for again when it goes on.
+        $why = $this->its->whyNot($source->refresh(), $this->its->account($source));
+
+        if ($why !== null && ($run->mode !== Taking::REPLAY || isset($page->cursor['keys']) || ! str_starts_with($why, 'state_'))) {
+            throw new Refused(Refused::NOT_ASKED, $why);
+        }
+
         $new = DB::transaction(function () use ($run, $source, $account, $reads, $page): array {
             $now = CarbonImmutable::now();
             $isHeld = ConnectRun::query()->whereKey($run->id)->where('lease', $run->lease)->where('state', ConnectRun::RUNNING)
@@ -334,11 +342,14 @@ final readonly class Runner
     {
         // An account whose right ended is stopped as a whole, once, before the reading lets go of its place.
         if ($refused->why === Refused::AUTHORITY_ENDED) {
-            $this->entities->runOnly((int) $account->legal_entity_id, function () use ($account): void {
-                if ($this->right->of($account)) {
+            $this->entities->runOnly((int) $account->legal_entity_id, fn () => DB::transaction(function () use ($account): void {
+                // Several readings hear it at once. The first of them writes it down and says it.
+                $held = ConnectAccount::query()->lockForUpdate()->findOrFail($account->id);
+
+                if ($held->state !== ConnectAccount::NEEDS_AUTHORITY && $this->accounts->rightEnded($held)->state === ConnectAccount::NEEDS_AUTHORITY) {
                     $this->ending->say(new SourceNews(SourceNews::AUTHORITY_ENDED, (int) $account->legal_entity_id, (int) $account->id));
                 }
-            });
+            }));
         }
 
         return DB::transaction(function () use ($run, $refused): ?int {
