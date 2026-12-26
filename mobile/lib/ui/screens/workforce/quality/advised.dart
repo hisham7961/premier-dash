@@ -41,7 +41,9 @@ class Advised {
       final strings = Strings.of(context);
       sayDone(
         context,
-        cause.status == 404 ? qualitySay(strings, 'advice.gone') : strings('legal.form.failed'),
+        cause.status == 404
+            ? qualitySay(strings, 'advice.gone')
+            : refusalsOf(strings, cause).join(' '),
       );
 
       return;
