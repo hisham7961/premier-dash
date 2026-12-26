@@ -135,7 +135,13 @@ final readonly class OfficesInReach
         return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person->loadMissing(self::BY_PERSON), $office), [null, self::OFF], true));
     }
 
+    /** One question has many parts that ask who was given what. It is read once for them all, and anew for the next question. */
     private static function whyNotThis(User $reader, WorkforceOffice $office): ?string
+    {
+        return ReadOnce::during(static fn (): ?string => self::partsOfWhyNot($reader, $office));
+    }
+
+    private static function partsOfWhyNot(User $reader, WorkforceOffice $office): ?string
     {
         $companies = $office->companyIds();
 

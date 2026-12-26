@@ -44,7 +44,7 @@ final class WorkforceCenter
     ];
 
     /** Who is tried by the Academy before they begin, as `kept` names them: some of each kind of work. */
-    private const TRIED = ['trading.cfo', 'trading.sales_analyst', 'trading.legal_analyst', 'trading.demand_analyst', 'small.financial_analyst'];
+    private const TRIED = ['trading.cfo', 'trading.sales_analyst', 'trading.demand_analyst', 'small.financial_analyst'];
 
     private static ?self $one = null;
 
