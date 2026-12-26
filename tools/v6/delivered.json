@@ -1401,13 +1401,11 @@
  },
  "S13.4": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Academy/OwnCurricula.php backend/app/Domain/Workforce/Academy/Curricula.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/CurriculaController.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/ExercisesPage.vue backend/resources/js/components/workforce/academy/OwnCurriculum.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
+  "evidence": "backend/app/Domain/Workforce/Academy/OwnCurricula.php mobile/lib/ui/screens/workforce/academy/curriculum_form.dart mobile/lib/ui/screens/workforce/academy/whose.dart backend/resources/js/composables/useExerciseActs.js backend/resources/js/composables/useWhose.js mobile/test/workforce_held_to_test.dart",
   "tests": [
-   "an_exercise_of_the_office_is_tried_once_it_is_approved_and_a_wrong_reckoning_makes_it_fail",
-   "other_terms_are_tried_anew_and_a_trial_wears_out",
-   "an exercise is set for a skill, out of the books of an invented company, with what has to come",
-   "an_exercise_and_a_curriculum_are_replaced_once",
-   "the_overview_tells_what_the_page_of_the_employee_tells"
+   "WhatWasLearnedTest::a_paper_closed_to_whoever_writes_a_curriculum_is_counted_and_stays_in_it",
+   "of what has to be known names a paper that has ended, and says that others are closed",
+   "keeps for whom something is where the reader may not read the departments"
   ]
  },
  "S13.5": {
@@ -1463,15 +1461,10 @@
  },
  "S13.9": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Academy/LessonDesk.php backend/app/Domain/Workforce/Academy/LessonDecision.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/LessonsController.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/resources/js/pages/workforce/academy/LessonsPage.vue backend/resources/js/pages/workforce/academy/LessonPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
+  "evidence": "mobile/lib/ui/screens/workforce/academy/lesson_told.dart mobile/lib/ui/screens/workforce/gov/evidence.dart mobile/lib/ui/screens/workforce/gov/approval_screen.dart backend/resources/js/components/workforce/academy/LessonTold.vue backend/resources/js/components/workforce/gov/EvidencePart.vue mobile/test/workforce_held_to_test.dart",
   "tests": [
-   "a_lesson_is_what_a_second_person_agreed_to_and_it_stays_in_its_office",
-   "a lesson sets expected beside what came, names how sure the cause is, and moves on by what the reader may",
-   "a_lesson_about_a_decision_of_the_board_is_written_by_whom_the_board_is_open_to",
-   "whoever_wrote_any_words_of_a_lesson_does_not_adopt_it",
-   "a_lesson_that_was_ended_is_told_to_nobody",
-   "a_lesson_is_as_closed_as_the_work_it_came_of",
-   "a_figure_of_a_lesson_names_its_currency_and_was_seen_by_today"
+   "tells the whole lesson, whether it changed since, and the way to it",
+   "that changed keeps the reason that was written for turning it down"
   ]
  },
  "S13.10": {
@@ -2058,6 +2051,18 @@
    "an answer that was refused since is not shown again"
   ],
   "remaining": ""
+ },
+ "S18.10": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Platform/Upgrade/WorkSetAside.php backend/app/Domain/Platform/Upgrade/WordsOfThisRelease.php backend/app/Domain/Platform/Upgrade/JobsSetAside.php backend/app/Domain/Platform/Restore/CutOffWork.php backend/tests/Feature/Platform/WhatTheOlderReleaseIsNotShownTest.php backend/tests/Feature/Platform/EachStepThereAndBackTest.php backend/tests/Feature/Workforce/OffAndOnAgainTest.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php tools/upgrade/rehearse.sh docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
+  "tests": [
+   "nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back",
+   "a_right_comes_back_only_to_an_account_that_stands_as_it_stood",
+   "every_record_of_the_release_before_stays_as_it_was_on_the_way_back_and_forward_again",
+   "what_was_under_way_when_the_backup_was_taken_goes_on_and_what_was_lent_is_lent_no_longer",
+   "turned_off_with_work_in_it_nothing_moves_and_on_again_everything_goes_on"
+  ],
+  "remaining": "The containers of the pipeline (tools/upgrade/containers.sh) have not run with this release yet, and the part on speed of the document is another lane's."
  },
  "S19.1": {
   "state": "tested",
@@ -2794,6 +2799,14 @@
   ],
   "remaining": "The alarm of a provider that is weak rests on what quality measures, and is told so far from failures and results sent back. An approval that is played again is refused and stands on the trail, with no alarm of its own."
  },
+ "S27.4": {
+  "state": "partial",
+  "evidence": "docs/v6/OPERATORS_GUIDE.md docs/v6/UPGRADE.md backend/tests/Architecture/DocumentsOfV6Test.php",
+  "tests": [
+   "what_a_document_of_the_workforce_names_is_there"
+  ],
+  "remaining": "The part on speed, which the guide leads to, is not measured yet."
+ },
  "T15": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Academy/Judging/Cases.php backend/app/Domain/Workforce/Academy/Judging/Judge.php backend/app/Domain/Workforce/Academy/Judging/Tally.php backend/app/Domain/Workforce/Academy/Judging/AskedForReal.php backend/app/Console/Commands/JudgeEmployees.php backend/resources/workforce/judging/finance.php backend/resources/workforce/judging/hostile.php backend/resources/workforce/judging/leaving.php backend/tests/Support/JudgesEmployees.php backend/tests/Feature/Workforce/Judging/CasesOfEmployeesTest.php backend/tests/Feature/Workforce/Judging/TheCommandThatJudgesTest.php docs/v6/data/cases.md",
@@ -3009,6 +3022,14 @@
   "tests": [
    "what_a_document_of_the_workforce_names_is_there"
   ]
+ },
+ "S30.13": {
+  "state": "partial",
+  "evidence": "docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md tools/upgrade/rehearse.sh backend/tests/Architecture/DocumentsOfV6Test.php",
+  "tests": [
+   "what_a_document_of_the_workforce_names_is_there"
+  ],
+  "remaining": "Part 1, speed, is not measured yet and is another lane's. The containers are run by the pipeline."
  },
  "A1.1": {
   "state": "tested",

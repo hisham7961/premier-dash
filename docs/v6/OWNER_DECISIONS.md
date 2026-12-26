@@ -15,6 +15,7 @@ Open, none of them stops the work:
 | 6 | Whether the three approved pictures may lie in this public repository, for whoever goes on from another account | They do not; the direction says in words what is in them |
 | 7 | An installation with one single person: may the owner approve an employee they drafted themselves, where its terms are those of the catalogue, unchanged? §28.5 asks for no approval of one's own | No. Whoever wrote in a version does not approve it, the owner included; a second person with `workforce.appoint` does |
 | 8 | Whether many drafts of one opening (forty employees of a new company) may be approved in one act | No. Each version is approved by itself, with its digest; the password is asked for once and holds for the few minutes it always holds |
+| 9 | Whether the AI reporting accountant may read salaries and the accounts of the owners, which a balance sheet and a full income statement show | No. It prepares what its terms open, and of the rest it says which right is missing. Whoever may appoint can add the right to its terms |
 
 On the day of the upgrade the owner decides nothing: the center comes in empty and off. Rows 2 to 5 are for the day it is turned on, in this order; how each is done stands in
 [OPERATORS_GUIDE.md](OPERATORS_GUIDE.md) §1 and §5, and how it is turned off or taken back again in §2 and §10 there.
