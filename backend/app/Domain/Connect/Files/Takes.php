@@ -29,6 +29,9 @@ final readonly class Takes
 {
     private const PAGE = 500;
 
+    /** After so many pages the database has to learn that a table which was small is large now. */
+    private const COUNTED_ANEW = [4, 20, 100];
+
     /** So many lines that were turned down are kept one by one; the others are counted. */
     private const REFUSED_KEPT = 5_000;
 
@@ -115,6 +118,7 @@ final readonly class Takes
             $this->files->open($import, function (string $path) use ($import, $source, $shape): void {
                 $reading = $this->readings->of($import, $source, $path, $shape);
                 $pages = [];
+                $done = 0;
 
                 foreach ($reading->rows() as $found) {
                     $pages[$found->dataset][] = $found;
@@ -122,6 +126,7 @@ final readonly class Takes
                     if (count($pages[$found->dataset]) === self::PAGE) {
                         $this->page($import, $source, $found->dataset, $pages[$found->dataset]);
                         $pages[$found->dataset] = [];
+                        in_array(++$done, self::COUNTED_ANEW, true) && $this->stands->countAnew($found->dataset);
                     }
                 }
 
