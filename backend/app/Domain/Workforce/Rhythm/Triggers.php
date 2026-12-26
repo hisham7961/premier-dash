@@ -277,7 +277,7 @@ final readonly class Triggers implements Contract
             return 0;
         }
 
-        $this->put($all, $isJoined ? WorkforceHeard::JOINED : WorkforceHeard::GIVEN, null, $orders, array_values(array_unique($serves)), $project === null ? [] : [$project[0]]);
+        $this->put($all, $isJoined ? WorkforceHeard::JOINED : WorkforceHeard::GIVEN, $project === null ? $noPlan : null, $orders, array_values(array_unique($serves)), $project === null ? [] : [$project[0]]);
         $project === null && $noPlan !== null && $this->hasNoPlan($office, $listening, $all, $noPlan);
 
         return $given;

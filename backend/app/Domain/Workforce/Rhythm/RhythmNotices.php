@@ -49,6 +49,7 @@ final readonly class RhythmNotices
         $chiefs = $listening->filter(Team::isChief(...));
         $people = array_filter(array_map(static fn (int $number): ?User => OfficesInReach::person($number, (int) $office->id), ($chiefs->isEmpty() ? $listening : $chiefs)->pluck('responsible_user_id')->filter()->unique()->values()->all()));
         $names = TriggerCatalogue::names($last->trigger);
+        $came = $isWaitedFor ? 'heard_waits' : 'heard_nothing';
         $body = [];
 
         foreach (['en', 'ar'] as $locale) {
@@ -56,7 +57,7 @@ final readonly class RhythmNotices
         }
 
         foreach ($people === [] ? OfficeNotice::whoHolds($office, [Permissions::WORKFORCE_ASSIGN]) : $people as $person) {
-            $this->notice->tell($office, $person, NotificationTypes::WORKFORCE_WAITS, "workforce_heard:{$last->id}:{$why}:{$person->id}", self::said($isWaitedFor ? 'notices.heard_waits' : 'notices.heard_nothing'), $body, '/workforce/schedules?show=heard');
+            $this->notice->tell($office, $person, NotificationTypes::WORKFORCE_WAITS, "workforce_heard:{$last->id}:{$came}:{$why}:{$person->id}", self::said('notices.'.$came), $body, '/workforce/schedules?show=heard');
         }
     }
 

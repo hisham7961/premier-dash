@@ -377,6 +377,35 @@ final class ProjectsThatBeginByThemselvesTest extends TestCase
     }
 
     #[Test]
+    public function an_alert_that_waited_until_it_was_old_is_told_again_as_one_no_plan_came_of(): void
+    {
+        $this->forAlerts();
+        $this->theChiefRests();
+        $this->hear('one');
+        $this->travel(49)->hours();
+        app(Triggers::class)->goOver();
+        self::assertSame('nothing', $this->heardSoFar()[0][0]);
+        self::assertEqualsCanonicalizing(['What was heard waits for a plan', 'No plan came of what was heard'], $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS)->all());
+    }
+
+    #[Test]
+    public function an_alert_that_waited_for_the_chief_goes_on_waiting_for_its_plan_once_another_begins_with_it(): void
+    {
+        $this->forAlerts(besides: ['sales_analyst']);
+        $this->theChiefRests();
+        DB::table('workforce_deployments')->where('id', $this->team['sales_analyst']->id)->update(['state' => 'approved']);
+        self::assertSame(0, $this->hear('one'));
+        self::assertSame('waiting', $this->heardSoFar()[0][0]);
+        DB::table('workforce_deployments')->where('id', $this->team['sales_analyst']->id)->update(['state' => 'active']);
+        self::assertSame(1, app(Triggers::class)->goOver());
+        self::assertSame([['given', 'the_employee_is_not_at_work', 1, []]], $this->heardSoFar());
+        self::assertCount(1, $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS)->filter(static fn (string $title): bool => $title === 'What was heard waits for a plan'));
+        $this->theChiefGoesOn();
+        self::assertSame(1, app(Triggers::class)->goOver());
+        self::assertCount(1, $this->projects());
+    }
+
+    #[Test]
     public function a_plan_that_could_not_be_made_in_time_is_not_made_any_more_and_that_is_told(): void
     {
         $this->forAlerts(besides: ['sales_analyst']);
