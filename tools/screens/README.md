@@ -82,9 +82,10 @@ The other companies have none, so what the center says to them is seen as well.
 - **A part alone.** The workforce over a world that stands takes minutes instead of all of them:
   `DEMO_PART=w_ DEMO_TOKENS=/somewhere/tokens.json php ../tools/screens/demo/legal.php`. `DEMO_PART` is the beginning of the names of
   sections, `DEMO_TOKENS` the file that world came with, and `DEMO_TIMES=1` says of every act that took a second how long it took.
-- **How long.** The part of the center takes some 210 seconds of the processor, which is less than four minutes on a machine that
-  does nothing else, and eight and a half on one with twenty other programs waiting. The whole world takes about fifteen minutes of
-  the processor. Of the center's part a fifth is what comes by itself, so an employee who brings no schedule makes it shorter.
+- **How long.** The part of the center takes some 220 seconds of the processor and seven minutes by the clock on four processors
+  that others use as well. The same work was measured at 270 seconds and sixteen minutes when they were fuller, so compare two times
+  only when the machine was as busy. The whole world takes about fifteen minutes of the processor. Of the center's part a fifth is
+  what comes by itself, so an employee who brings no schedule makes it shorter, and so does one trial fewer.
 - **The clock.** A world that is only read has no scheduler. So the Control Tower and the health of running say that nobody looked at
   the clock, and some times count as missed: the offices live nine days of three weeks, and between them nothing is running.
 

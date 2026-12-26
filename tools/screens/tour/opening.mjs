@@ -166,7 +166,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             // The part of the application a page is written in comes by itself, and a page without its name has not come yet.
             const named = () => [...document.querySelectorAll('h1')].some((one) => one.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
             if (came && state === 'ordinary' && !await page.evaluate(named).catch(() => true)) {
-                await page.waitForFunction(named, null, { timeout: 5000 }).catch(() => {});
+                await page.waitForFunction(named, null, { timeout: 20_000 }).catch(() => {});
                 await settled(page, pending, { patience: 15_000 });
             }
             await Promise.allSettled(bodies);
