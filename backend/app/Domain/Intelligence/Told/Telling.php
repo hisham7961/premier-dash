@@ -187,6 +187,14 @@ final readonly class Telling
         return $found;
     }
 
+    /** @return list<Reach> how far each of them is read whose word is counted */
+    private function counted(): array
+    {
+        $heard = $this->heard();
+
+        return array_values(array_filter($this->reaches, static fn (Reach $one): bool => in_array($one->source, $heard, true)));
+    }
+
     /** The first day this one is asked for: since it was the company's, and since it is believed. */
     private function owesFrom(Voice $voice): string
     {
