@@ -56,7 +56,7 @@ final class ForAWhile
             fclose($into);
 
             if ($import->letters !== null) {
-                Letters::writeOver($path, $path.'.utf8', $import->letters);
+                LettersOfAFile::writeOver($path, $path.'.utf8', $import->letters);
                 $path .= '.utf8';
             }
 

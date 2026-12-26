@@ -206,13 +206,24 @@ final class FileController extends Controller
     {
         try {
             return $do();
-        } catch (ImportRefused|FileRefused $refused) {
-            $problems = array_map(Sentences::problem(...), $refused instanceof FileRefused ? [$refused->why] : $refused->problems);
-
-            return response()->json(['message' => __('enterprise_files.not_saved', locale: 'en'), 'message_ar' => __('enterprise_files.not_saved', locale: 'ar'), 'problems' => array_column($problems, 'code'), 'details' => array_map(static fn (array $one): array => ['code' => $one['code'], 'en' => $one['text'], 'ar' => $one['text_ar']], $problems)], 422);
+        } catch (ImportRefused $refused) {
+            return self::refused($refused->problems);
+        } catch (FileRefused $refused) {
+            return self::refused([$refused->why]);
         } catch (AttachmentRefused $refused) {
             return response()->json(['message' => $refused->said['en'], 'message_ar' => $refused->said['ar'], 'problems' => [$refused->reason], 'details' => [['code' => $refused->reason, ...$refused->said]]], 422);
         }
+    }
+
+    /** @param  list<string>  $problems */
+    private static function refused(array $problems): JsonResponse
+    {
+        $said = array_map(Sentences::problem(...), $problems);
+
+        return response()->json([
+            'message' => __('enterprise_files.not_saved', locale: 'en'), 'message_ar' => __('enterprise_files.not_saved', locale: 'ar'), 'problems' => array_column($said, 'code'),
+            'details' => array_map(static fn (array $one): array => ['code' => $one['code'], 'en' => $one['text'], 'ar' => $one['text_ar']], $said),
+        ], 422);
     }
 
     private function find(int $file): ?ConnectImport

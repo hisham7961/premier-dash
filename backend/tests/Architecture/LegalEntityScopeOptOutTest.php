@@ -274,6 +274,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'answer, and no caller exists to scope that to. It reads entity ids and hands each '
                 .'one to the method below.',
         ],
+        'Console/Commands/ClearConnectFiles.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock has to learn for which companies a file lies here that nobody took in. It reads their '
+                .'ids and hands each one to `Imports::sweep()`, which is held to that company and is where a file goes.',
+        ],
         'Console/Commands/ClearFabric.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The nightly schedule has to learn which companies chose for how long to keep what their '

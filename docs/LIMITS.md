@@ -521,12 +521,15 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
-| Size of a file | 12 MB | `Files\Ceiling::LARGEST_BYTES` | Refused with 422 before it is read |
-| Rows in a file | 250,000 | `Ceiling::MOST_ROWS` | The file is refused as a whole, never cut |
-| Columns, characters in a cell, depth of JSON or XML | 200, 32,767 and 24 | `Ceiling` | The same |
+| Size of a statement or table | 12 MB | `Ceiling::LARGEST_BYTES` | Refused with 422 before it is read |
+| Rows in it | 250,000 | `Ceiling::MOST_ROWS` | It is refused as a whole, never cut |
+| Columns in it | 200 | `Ceiling::MOST_COLUMNS` | The same |
+| Characters in a cell | 32,767 | `Ceiling::LONGEST_CELL` | The same |
+| Depth of JSON or XML | 24 | `Ceiling::DEEPEST` | The same |
 | How long one reading of it takes | 240 s | `Ceiling::MOST_SECONDS` | It stops with its reason and can be gone on with |
 | Files of a company that wait for a decision | 20 | `Imports::MOST_WAITING` | Refused with 422 until one is taken in or let go |
-| How long a file is kept that nobody took in | an hour, a day while it is being taken in | `ForAWhile::MINUTES`, `Imports::HOURS_WHILE_TAKING` | It is deleted. What was found in it stays in the history |
+| How long a file is kept that nobody took in | 60 minutes | `ForAWhile::MINUTES` | It is deleted. What was found in it stays in the history |
+| How long a file is kept while it is being taken in | 24 hours | `Imports::HOURS_WHILE_TAKING` | The same |
 | Lines left out that are kept with their reason | 5,000 | `Takes::REFUSED_KEPT` | They are counted and no longer listed |
 
 ## 14. Reading the sources of the connectivity center
