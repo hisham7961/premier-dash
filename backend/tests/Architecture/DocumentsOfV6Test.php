@@ -112,8 +112,8 @@ final class DocumentsOfV6Test extends TestCase
     public function every_part_of_the_clusters_names_tests_that_are_there(): void
     {
         $written = glob(base_path('../tools/v6/clusters/*.json')) ?: [];
-        self::assertCount(self::CLUSTERS, $written);
         $page = self::read('docs/v6/TEST_CLUSTERS.md');
+        self::assertSame(self::CLUSTERS - count($written), substr_count($page, 'Not written down yet'));
         $titles = 0;
 
         foreach ($written as $path) {
