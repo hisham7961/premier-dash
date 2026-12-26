@@ -27,6 +27,12 @@ final class Datasets
         return self::all()[$key] ?? throw new UnknownDataset($key);
     }
 
+    /** What belongs to another one and goes in with it: a line, an event, a cost. */
+    public static function part(string $key): Dataset
+    {
+        return array_merge(...array_values(array_map(static fn (Dataset $set): array => $set->children, self::all())))[$key] ?? throw new UnknownDataset($key);
+    }
+
     /** @return array<string, Dataset> */
     private static function selling(): array
     {
