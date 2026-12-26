@@ -1,0 +1,1 @@
+{"status": 200, "success": true, "data": [{"id": 73, "name": "تمر", "sku": "GHI", "quantity": 1, "currency": "KWD", "amounts": {"price_without_tax": {"amount": 10.345, "currency": "KWD"}, "total_discount": {"amount": 0, "currency": "KWD"}, "tax": {"percent": "15.00", "amount": {"amount": 0, "currency": "KWD"}}, "total": {"amount": 10.345, "currency": "KWD"}}}]}

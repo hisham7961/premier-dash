@@ -8,6 +8,7 @@ use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Reading\Table;
 use App\Domain\Connect\Way\Signers\Hmac;
+use App\Domain\Connect\Way\Signing;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -57,13 +58,15 @@ final class ManifestCheck
      *
      * @var array<string, array<string, string>>
      */
-    public const EXCHANGES = [];
+    public const EXCHANGES = [
+        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/docs/api-reference/authentication/auth-service-api-login'],
+    ];
 
     /** What may stand in an exchange, as letters alone: who asks, with which right, for which. */
     private const EXCHANGED = [
         'granttype', 'responsetype', 'scope', 'scopes', 'resource', 'audience', 'code', 'authcode', 'codeverifier', 'redirecturi', 'assertion', 'clientassertion', 'clientassertiontype',
         'clientid', 'clientsecret', 'clientkey', 'appid', 'appkey', 'appsecret', 'apikey', 'apisecret', 'key', 'secret', 'token', 'accesstoken', 'refreshtoken', 'fbexchangetoken',
-        'username', 'password', 'account', 'accountid', 'merchantid', 'tenant', 'tenantid',
+        'username', 'password', 'account', 'accountid', 'merchantid', 'tenant', 'tenantid', 'defaultprojectcode',
     ];
 
     /** Names under which a question says what is to be done. */
@@ -85,7 +88,7 @@ final class ManifestCheck
     /** What says where a value comes from, in place of one place. */
     public const FROM = ['first_of', 'sum_of', 'join', 'is', 'list_of', 'map_of'];
 
-    public const SHAPES = '/^(?:text|code|flag|integer|decimal|country|currency|minus|money(?::(?:minor|micro|100))?|moment(?::[^{}]{1,40})?|day(?::[^{}]{1,40})?|person:[a-z]{2,20}|last:[1-9])$/D';
+    public const SHAPES = '/^(?:text|code|flag|integer|decimal(?::share)?|country|currency|minus|money(?::(?:minor|micro|100))?|moment(?::[^{}]{1,40})?|day(?::[^{}]{1,40})?|person:[a-z]{2,20}|last:[1-9])$/D';
 
     /** Beside the fields of a dataset: its own number, the moment it gives for this state, and whether it is gone. */
     public const OF_EVERY_ROW = ['key', 'seen_at', 'is_gone'];
@@ -343,7 +346,10 @@ final class ManifestCheck
             $this->no('auth.name', 'missing');
         }
 
-        if (isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
+        // Cookies go back as cookies, and nothing else does.
+        $isSession = ($told['gives']['token'] ?? null) === Signing::COOKIES;
+
+        if ($isSession ? ($told['as'] ?? null) !== ['name' => 'Cookie', 'before' => ''] : isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
             $this->no('auth.as.name', 'header_unfit');
         }
 
@@ -680,8 +686,13 @@ final class ManifestCheck
         }
 
         foreach ((array) ($told['then'] ?? []) as $name => $one) {
-            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'currency', 'size', 'page', 'offset', 'cursor']);
-            isset($one['pages']) && $this->pages("{$at}.then.{$name}.pages", $one['pages'], (array) $one);
+            $isPaged = is_array($one) && isset($one['pages']);
+            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'currency', 'size', ...($isPaged ? ['page', 'offset', 'cursor'] : [])]);
+
+            if ($isPaged) {
+                $this->pages("{$at}.then.{$name}.pages", $one['pages'], $one);
+                $this->among("{$at}.then.{$name}.pages.kind", $one['pages']['kind'] ?? null, ['number', 'offset', 'cursor']);
+            }
 
             if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'address', 'take', 'read_at', 'read_on'], true)) {
                 $this->no("{$at}.then.{$name}", 'not_a_key');

@@ -13,6 +13,7 @@ use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\ShippedManifests;
 use App\Domain\Connect\Way\Destinations;
+use App\Domain\Connect\Way\Signing;
 use App\Domain\Support\HostNames;
 use App\Models\ConnectAccount;
 use App\Models\ConnectHost;
@@ -46,7 +47,8 @@ trait PlaysAProvider
     /** @param  list<string>  $folders  of manifests beside those of the platform */
     private function openTheWire(array $folders = []): void
     {
-        Sleep::fake();
+        // Whoever waits for a turn has waited: the clock goes on with it.
+        Sleep::fake(syncWithCarbon: true);
         Cache::flush();
         $this->app->instance(HostNames::class, new class(fn (string $host): array => $this->leadsTo[$host] ?? ['93.184.216.34']) extends HostNames
         {
@@ -127,6 +129,10 @@ trait PlaysAProvider
                 return $one instanceof \Closure ? $one($request) : $one;
             }
 
+            if ($of === 'auth' && $manifest->auth['gives']['token'] === Signing::COOKIES) {
+                return Http::response([], 200, ['Set-Cookie' => ["session=invented-{$turn}; Path=/; Expires=Wed, 30 Dec 2026 10:00:00 GMT; HttpOnly", "seen={$turn}; Secure"]]);
+            }
+
             if ($of === 'auth') {
                 return Http::response(array_reduce(array_keys((array) $manifest->auth['gives']), static function (array $told, string $what) use ($manifest, $turn): array {
                     $told[$manifest->auth['gives'][$what]] = ['token' => "invented-short-{$turn}", 'lasts' => 3_600, 'lasting' => "invented-lasting-{$turn}", 'scopes' => implode(' ', $manifest->auth['reads'])][$what];
@@ -151,8 +157,8 @@ trait PlaysAProvider
     }
 
     /**
-     * Which question of the manifest a request is: the first whose method, path and body fit. Two datasets can stand at
-     * one path, and then it is the one that is being read.
+     * Which question of the manifest a request is: of those whose method, path and body fit the one that shares most
+     * fixed words of its query. Among equals it is the one that is being read, and then the first.
      */
     private function questionOf(Manifest $manifest, Request $request): string
     {
@@ -164,17 +170,34 @@ trait PlaysAProvider
             }
         }
 
+        // Read name by name: PHP itself would make lists of `criteria[size]` and change a dot.
+        $query = [];
+
+        foreach (array_filter(explode('&', (string) parse_url($request->url(), PHP_URL_QUERY))) as $one) {
+            [$name, $value] = explode('=', $one, 2) + [1 => ''];
+            $query[urldecode($name)] = urldecode($value);
+        }
+
+        [$found, $most] = [null, PHP_INT_MIN];
+
         // The balance can also be what an account is tried with.
         foreach (array_filter($manifest->asks, fn (string $of): bool => explode('.', $of)[0] === $this->reading, ARRAY_FILTER_USE_KEY) + $manifest->asks as $of => $asked) {
             $body = $request->method() === 'POST' ? (array) json_decode($request->body(), true) : [];
 
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
                 && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value])) {
-                return $of;
+                $names = array_keys($asked->query);
+                $isFixed = static fn (string $name): bool => is_scalar($asked->query[$name]) && ! str_contains((string) $asked->query[$name], '{');
+                $asks = array_intersect_key($query, array_flip($names));
+                // Fixed words count most, for it and against it, then the names that stand in both; a name this question does not know speaks against it.
+                $fixed = array_filter($names, static fn (string $name): bool => $isFixed($name));
+                $same = array_filter($fixed, static fn (string $name): bool => ($query[$name] ?? null) === (string) $asked->query[$name]);
+                $shares = 300 * count($same) - 200 * count($fixed) + 2 * count($asks) - count($query);
+                [$found, $most] = $shares > $most ? [$of, $shares] : [$found, $most];
             }
         }
 
-        throw new \LogicException('Something was asked that no manifest names: '.$request->method().' '.$path);
+        return $found ?? throw new \LogicException('Something was asked that no manifest names: '.$request->method().' '.$path);
     }
 
     /**

@@ -74,7 +74,7 @@ final class ReadingOfOne
                     continue;
                 }
 
-                $slice[$nth][0]['@'.$name] = $this->toTheEnd($then, $key, $asked);
+                $slice[$nth][0]['@'.$name] = $this->toTheEnd($then, $key);
             }
         }
 
@@ -86,9 +86,8 @@ final class ReadingOfOne
      * pass for all: the items of a payout that has more than one page do not come to its amount.
      *
      * @param  array{ask: Asked, only_if: ?string, pages: ?array<string, mixed>, size: ?int}  $then
-     * @param  int  $asked  how many further questions this slice has brought so far
      */
-    private function toTheEnd(array $then, string $key, int &$asked): mixed
+    private function toTheEnd(array $then, string $key): mixed
     {
         $size = $then['size'] ?? $this->reads->size;
         $place = Place::read((string) $then['ask']->rows);
@@ -100,30 +99,28 @@ final class ReadingOfOne
         }
 
         $pages = new Pages($then['pages'], $size);
-        [$at, $all, $before] = [$pages->first(), [], null];
+        [$at, $all, $before] = [$pages->first(), [], []];
 
-        while (true) {
+        for ($number = 1; $number <= Reader::MOST_THEN_PAGES; $number++) {
             $put = $pages->put($at);
             [$call, $reply] = $this->ask($then['ask'], [...$put['words'], 'key' => $key, 'size' => $size], $put['turned'], $put['more']);
-            $rows = $reply->body === [] ? [] : array_column(is_array($reply->body) ? $place->rowsIn($reply->body) ?? throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape') : [], 0);
-            $these = $rows === [] ? null : hash('sha256', serialize($rows));
+            $rows = is_array($reply->body) && $reply->body !== [] ? array_column($place->rowsIn($reply->body) ?? throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape'), 0) : [];
 
-            if ($these !== null && $these === $before) {
+            if ($rows !== [] && $rows === $before) {
                 throw new Refused(Refused::NOT_AN_ANSWER, 'page_repeats');
             }
 
             $all = [...$all, ...$rows];
-            $next = $pages->next($call, $reply, $at, count($rows), count($all));
+            $at = $pages->next($call, $reply, $at, count($rows), count($all));
 
-            if ($next === null) {
-                return ($told = $pages->toldRows($reply)) !== null && count($all) < $told ? throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit') : $all;
+            if ($at === null) {
+                // Fewer than were told: half of the parts would look like a smaller fee.
+                return count($all) < ($pages->toldRows($reply) ?? 0) ? throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit') : $all;
             }
 
-            if (++$asked > Reader::MOST_THEN) {
-                throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_questions');
-            }
-
-            [$at, $before] = [$next, $these];
+            $before = $rows;
         }
+
+        throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_questions');
     }
 }

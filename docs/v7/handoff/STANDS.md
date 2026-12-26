@@ -126,3 +126,10 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - For a new payment provider: `Connect\Adapters\Shapes\Amounts` (smallest unit, sums that refuse a missing part), `PayoutSums`, `Holdings` (kinds of balance side by side), bound in `PayProvider`.
 - A provider with a whole name in each region: host `{region}` and a setting with `one_of` of the names. `{currency}` in a question is that of the source. A question under `then` may have `pages`.
 - A key that could also write needs `wide` in both languages; the owner reads it before giving it.
+
+## Shops and marketplaces (shops)
+- Read today, by fixture: Zid, Salla, Shopify, WooCommerce, Magento, BigCommerce, Amazon (seller), noon (own store only), Trendyol, and `own_shop` for a shop that has none (`docs/v7/data/OWN_SHOP.md`). What each gives and leaves out: `docs/v7/data/shops.md`.
+- Words that came with them, all in `MANIFEST.md`: `list[name=word].x`, `sum_of` over a list and with `-place`, `decimal:share`, `moment:zoned`, `moment:ms_of_clock`, `then.<name>.pages`, `keep_if` with `{currency}`, `gives.token` = `cookies`, `{once}` in a claim. Look there before you write an adapter.
+- `Adapters\OneOfEach('@refunds')` makes a row of each thing a further question brought; the thing it came with stands under `of`.
+- A key of Trendyol is a package and not an order; `number` is the order. A return names the package.
+- The fixture player tells questions on one path apart by the fixed words of their query: give two questions one word that differs.

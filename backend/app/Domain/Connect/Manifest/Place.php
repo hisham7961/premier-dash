@@ -7,18 +7,18 @@ namespace App\Domain\Connect\Manifest;
 use InvalidArgumentException;
 
 /**
- * Where a value stands in what a provider told: `customer.email`, `items[0].sku`, `items[*].sku`, `items[-1].id` for the last,
- * `"Net, KWD"` for a
- * name with a sign in it, `^.id` for what the row stands in, `$.currency` for the answer as a whole. It is a way to
- * walk and nothing else: no condition, no function, nothing that is worked out.
+ * Where a value stands in what a provider told: `customer.email`, `items[0].sku`, `items[*].sku`, `items[-1].id` for
+ * the last, `"Net, KWD"` for a name with a sign in it, `^.id` for what the row stands in, `$.currency` for the answer
+ * as a whole, and `sums[code=vat].value` for the one of a list that bears this word. It is a way to walk and nothing
+ * else: no function, nothing that is worked out.
  */
 final readonly class Place
 {
-    private const STEP = '/\G(?:"((?:[^"\\\\]|\\\\.)+)"|([^.\[\]"{}]+)|\[(\d{1,4}|\*|-1)\])(?:\.(?=.)|(?=\[)|$)/u';
+    private const STEP = '/\G(?:"((?:[^"\\\\]|\\\\.)+)"|([^.\[\]"{}]+)|\[(\d{1,4}|\*|-1)\]|\[([a-z_][a-z0-9_-]{0,40})=([^\[\]"{}=]{1,60})\])(?:\.(?=.)|(?=\[)|$)/iu';
 
     public const MOST_STEPS = 12;
 
-    /** @param  list<string|int>  $steps  a name, a number, or `*` told by `$every` */
+    /** @param  list<string|int|array{0: string, 1: string}>  $steps  a name, a number, `*` told by `$every`, or a name in a list and the word that stands there */
     private function __construct(public string $written, public int $up, public bool $isOfTheWhole, public array $steps, private array $every) {}
 
     public static function read(string $written): self
@@ -47,6 +47,7 @@ final readonly class Place
             $steps[] = match (true) {
                 ($met[1] ?? null) !== null => stripslashes($met[1]),
                 ($met[2] ?? null) !== null => $met[2],
+                ($met[4] ?? null) !== null => [$met[4], (string) $met[5]],
                 $met[3] === '*' => '*',
                 default => (int) $met[3],
             };
@@ -102,6 +103,19 @@ final readonly class Place
                 return [$found !== [] || $in === [], array_values(array_column($found, 1))];
             }
 
+            if (is_array($this->steps[$nth])) {
+                $these = self::bearing($in, $this->steps[$nth]);
+
+                // Which of two is meant nobody can say, so it is there and not known.
+                if (count($these) !== 1) {
+                    return [count($these) > 1, null];
+                }
+
+                $in = $these[0];
+
+                continue;
+            }
+
             // The last one of a list, however many there are.
             $step = $this->steps[$nth] === -1 && is_array($in) && array_is_list($in) ? array_key_last($in) : $this->steps[$nth];
 
@@ -113,6 +127,49 @@ final readonly class Place
         }
 
         return [true, $in];
+    }
+
+    /**
+     * The things of a list that bear a word under a name.
+     *
+     * @param  array{0: string, 1: string}  $step
+     * @return list<mixed>
+     */
+    private static function bearing(mixed $in, array $step): array
+    {
+        return ! is_array($in) || ! array_is_list($in) ? [] : array_values(array_filter($in, static fn (mixed $one): bool => is_array($one) && is_scalar($one[$step[0]] ?? null) && FieldTold::plain($one[$step[0]]) === FieldTold::plain($step[1])));
+    }
+
+    /**
+     * What stands at this place in each thing of the lists it reaches into, or null where one of them has none: a sum
+     * of the others would be too small and look like a sum.
+     *
+     * @param  list<mixed>  $around
+     * @return list<mixed>|null
+     */
+    public function inEach(mixed $row, array $around = [], mixed $whole = null): ?array
+    {
+        $first = array_search(true, $this->every, true);
+        [$lists, $rest] = [new self($this->written, $this->up, $this->isOfTheWhole, array_slice($this->steps, 0, $first), array_slice($this->every, 0, $first)), new self($this->written, 0, false, array_slice($this->steps, $first + 1), array_slice($this->every, $first + 1))];
+        $list = $lists->in($row, $around, $whole)[1];
+
+        if (! is_array($list) || ! array_is_list($list)) {
+            return null;
+        }
+
+        $all = [];
+
+        foreach ($list as $one) {
+            $below = $rest->findsSeveral() ? $rest->inEach($one) : (($at = $rest->in($one))[0] ? [$at[1]] : null);
+
+            if ($below === null) {
+                return null;
+            }
+
+            $all = [...$all, ...$below];
+        }
+
+        return $all;
     }
 
     /**
@@ -138,6 +195,11 @@ final readonly class Place
                     }
 
                     continue;
+                }
+
+                if (is_array($step)) {
+                    $these = self::bearing($in, $step);
+                    [$in, $step] = [count($these) === 1 ? $these : [], 0];
                 }
 
                 if (! is_array($in) || ! array_key_exists($step, $in)) {

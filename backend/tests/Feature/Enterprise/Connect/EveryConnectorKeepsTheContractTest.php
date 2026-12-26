@@ -158,8 +158,10 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
             $told = json_decode($body, true);
             $wanted = $this->wanted($manifest, $dataset);
 
-            // One word more than before breaks nothing.
-            $this->provider($manifest, [$dataset => [Http::response(['a_word_nobody_described' => ['x' => 1]] + $told, 200, $head), ...$this->others($manifest, $dataset)]]);
+            // One word more than before breaks nothing. Where the answer is the list itself, it stands in each of its things.
+            $word = ['a_word_nobody_described' => ['x' => 1]];
+            $more = array_is_list($told) ? array_map(static fn (array $one): array => $word + $one, $told) : $word + $told;
+            $this->provider($manifest, [$dataset => [Http::response($more, 200, $head), ...$this->others($manifest, $dataset)]]);
             self::assertNull($this->readOut($source, $dataset, $wanted)['refused'], $dataset);
 
             // The same page for ever is no end and no loop.

@@ -12,15 +12,6 @@ declare(strict_types=1);
 $notBuilt = ['en' => 'Its reader is not built yet.', 'ar' => 'قارئه لم يُبنَ بعد.'];
 
 return [
-    'zid' => ['names' => ['en' => 'Zid', 'ar' => 'زد'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
-    'salla' => ['names' => ['en' => 'Salla', 'ar' => 'سلة'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
-    'shopify' => ['names' => ['en' => 'Shopify', 'ar' => 'شوبيفاي'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
-    'woocommerce' => ['names' => ['en' => 'WooCommerce', 'ar' => 'ووكومرس'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
-    'magento' => ['names' => ['en' => 'Magento / Adobe Commerce', 'ar' => 'ماجنتو / أدوبي كومرس'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
-    'bigcommerce' => ['names' => ['en' => 'BigCommerce', 'ar' => 'بيغ كومرس'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
-    'amazon_seller' => ['names' => ['en' => 'Amazon (sellers)', 'ar' => 'أمازون (البائعون)'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
-    'noon' => ['names' => ['en' => 'noon', 'ar' => 'نون'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
-    'trendyol' => ['names' => ['en' => 'Trendyol', 'ar' => 'ترينديول'], 'area' => 'commerce', 'why' => $notBuilt, 'by_file' => ['orders', 'listings', 'payouts']],
 
     'meta_ads' => ['names' => ['en' => 'Meta Ads', 'ar' => 'إعلانات ميتا'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'google_ads' => ['names' => ['en' => 'Google Ads', 'ar' => 'إعلانات جوجل'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],

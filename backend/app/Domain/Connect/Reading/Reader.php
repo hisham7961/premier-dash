@@ -38,6 +38,9 @@ final class Reader implements ReadsASource
     /** How many further questions the rows of one page may bring. */
     public const MOST_THEN = 250;
 
+    /** How many pages one further question may have. */
+    public const MOST_THEN_PAGES = 200;
+
     /** Rows of one page where a provider hands out everything at once. */
     private const SLICE = 1_000;
 
