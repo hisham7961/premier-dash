@@ -52,6 +52,7 @@ final readonly class OwnCurricula
         return $this->shelf->change($one, $seen, $by, 'workforce.curriculum.approved', static function (WorkforceCurriculum $row) use ($by): array {
             $problems = array_keys(array_filter([
                 'state_moved' => $row->state !== WorkforceCurriculum::DRAFT,
+                'somebody_else_approves_it' => Shelf::waitsForAnother($row, $by),
                 'nothing_to_replace' => $row->replaces_id !== null && WorkforceCurriculum::query()->lockForUpdate()->find($row->replaces_id)?->state !== WorkforceCurriculum::APPROVED,
                 // What it is tried by and taught from has to stand before it does.
                 'an_exercise_is_not_approved' => WorkforceExercise::query()->whereKey($row->exercises)->where('state', WorkforceExercise::APPROVED)->count() !== count($row->exercises),

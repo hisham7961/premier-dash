@@ -104,13 +104,15 @@
   "remaining": "What may be done, from which level and what never stand and are tested. The skills that do it belong to other pieces."
  },
  "D01": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Studio/RolesHere.php backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Domain/Workforce/Studio/Beginnings.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/ProposalsOfStaffTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/NewEmployeePage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/RolesHere.php backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Domain/Workforce/Studio/Beginnings.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/ProposalsOfStaffTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/NewEmployeePage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/tests/Feature/Workforce/Academy/EveryRoleIsReadyForItsWorkTest.php",
   "tests": [
    "every_role_can_be_begun_in_every_kind_of_company_and_says_what_it_lacks",
-   "a_proposal_says_why_with_its_count_and_day_and_makes_nobody"
+   "a_proposal_says_why_with_its_count_and_day_and_makes_nobody",
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
+   "each_role_passes_with_its_own_rights_at_its_own_level"
   ],
-  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+  "remaining": ""
  },
  "D02": {
   "state": "tested",
@@ -137,9 +139,27 @@
    "late_work_is_told_to_whoever_manages_and_can_be_handed_on"
   ]
  },
- "D05": {
+ "D04": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Quality/Measures.php backend/app/Domain/Workforce/Quality/ModelFit.php backend/app/Domain/Workforce/Quality/Advice.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/tests/Feature/Workforce/Quality/AdviceTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/pages/workforce/quality/AdvicePage.vue backend/resources/js/pages/workforce/quality/ModelsPage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/app/Domain/Workforce/Work/WordsForAResult.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
+  "evidence": "backend/app/Domain/Workforce/Academy/TrialDesk.php backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Domain/Workforce/Academy/LessonDesk.php backend/app/Domain/Workforce/Academy/Materials.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/resources/js/pages/workforce/academy/AcademyPage.vue backend/resources/js/components/workforce/shared/GiveFeedback.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
+  "tests": [
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
+   "what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it",
+   "a_lesson_is_what_a_second_person_agreed_to_and_it_stays_in_its_office",
+   "other_terms_are_tried_anew_and_a_trial_wears_out",
+   "the academy says of each employee what it may do because it passed, what not yet, and who was never tested",
+   "a remark is answered with what becomes of it, and one of closed work says only that it was made",
+   "a lesson sets expected beside what came, names how sure the cause is, and moves on by what the reader may",
+   "a_lesson_about_a_decision_of_the_board_is_written_by_whom_the_board_is_open_to",
+   "whoever_wrote_any_words_of_a_lesson_does_not_adopt_it",
+   "a_lesson_that_was_ended_is_told_to_nobody",
+   "a_lesson_is_as_closed_as_the_work_it_came_of"
+  ],
+  "remaining": "The same on the phone."
+ },
+ "D05": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/Measures.php backend/app/Domain/Workforce/Quality/ModelFit.php backend/app/Domain/Workforce/Quality/Advice.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/tests/Feature/Workforce/Quality/AdviceTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/pages/workforce/quality/AdvicePage.vue backend/resources/js/pages/workforce/quality/ModelsPage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/app/Domain/Workforce/Work/WordsForAResult.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php backend/resources/js/pages/workforce/academy/AcademyEmployeePage.vue",
   "tests": [
    "an_invented_month_counted_by_hand",
    "routing_takes_the_cheaper_one_where_it_is_good_enough_and_was_asked_the_same",
@@ -149,7 +169,7 @@
    "the models of each kind of work say whether they fit, on what cases, and what may not be handed to a cheaper one",
    "the_words_are_asked_of_the_cheaper_model_that_was_shown_to_be_good_enough"
   ],
-  "remaining": "The ways into the Academy open with the piece academy"
+  "remaining": ""
  },
  "D06": {
   "state": "tested",
@@ -192,13 +212,15 @@
   "remaining": ""
  },
  "D09": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/Templates.php backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/StudioController.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/pages/workforce/studio/TemplatesPage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/Templates.php backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/StudioController.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/pages/workforce/studio/TemplatesPage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php",
   "tests": [
    "the_studio_tells_what_waits_and_where",
-   "a_template_keeps_terms_and_no_person_and_each_of_its_versions"
+   "a_template_keeps_terms_and_no_person_and_each_of_its_versions",
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
+   "other_terms_are_tried_anew_and_a_trial_wears_out"
   ],
-  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+  "remaining": ""
  },
  "D10": {
   "state": "partial",
@@ -519,14 +541,15 @@
   ]
  },
  "S6.4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/Preview.php backend/app/Domain/Workforce/Studio/Comparison.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/VersionPagesController.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/pages/workforce/studio/PreviewPage.vue backend/resources/js/pages/workforce/studio/ComparePage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/Preview.php backend/app/Domain/Workforce/Studio/Comparison.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/VersionPagesController.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/pages/workforce/studio/PreviewPage.vue backend/resources/js/pages/workforce/studio/ComparePage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php",
   "tests": [
    "the_next_stage_is_named_with_who_gives_it_and_what_stands_in_the_way",
    "what_is_promised_before_is_what_is_decided_at_work",
-   "whoever_has_work_in_hand_is_moved_with_it_and_retires_without_it"
+   "whoever_has_work_in_hand_is_moved_with_it_and_retires_without_it",
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model"
   ],
-  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+  "remaining": ""
  },
  "S6.5": {
   "state": "tested",
@@ -548,23 +571,27 @@
   ]
  },
  "S6.7": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/ProposalAnswers.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/components/workforce/studio/NextStage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/ProposalAnswers.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/components/workforce/studio/NextStage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php",
   "tests": [
    "a_proposal_says_why_with_its_count_and_day_and_makes_nobody",
    "nobody_works_because_they_have_a_name",
-   "whoever_has_work_in_hand_is_moved_with_it_and_retires_without_it"
+   "whoever_has_work_in_hand_is_moved_with_it_and_retires_without_it",
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model"
   ],
-  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+  "remaining": ""
  },
  "S6.8": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Contracts/Trials.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Studio/Builder.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/resources/js/components/workforce/studio/NextStage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Contracts/Trials.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Studio/Builder.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/resources/js/components/workforce/studio/NextStage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/tests/Feature/Workforce/Academy/EveryRoleIsReadyForItsWorkTest.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php",
   "tests": [
    "nobody_works_because_they_have_a_name",
-   "the_next_stage_is_named_with_who_gives_it_and_what_stands_in_the_way"
+   "the_next_stage_is_named_with_who_gives_it_and_what_stands_in_the_way",
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
+   "what_did_not_run_is_never_passed_and_a_gate_that_did_not_hold_allows_nothing",
+   "each_role_passes_with_its_own_rights_at_its_own_level"
   ],
-  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+  "remaining": ""
  },
  "S6.9": {
   "state": "tested",
@@ -657,7 +684,7 @@
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Skills/Library/Everyday.php backend/app/Domain/Workforce/Skills/AnswersASkill.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/SkillRegisterTest.php backend/tests/Feature/Workforce/Skills/WhatASkillLeavesBehindTest.php",
   "tests": [
-   "what_belongs_to_another_part_says_that_it_waits_for_it",
+   "what_belongs_to_another_part_is_answered_by_it",
    "another_part_answers_for_its_own_skill_and_the_desk_asks_all_the_same",
    "a_file_is_made_of_every_report_its_person_may_have_as_one_and_names_every_right_in_it",
    "what_is_asked_twice_for_one_piece_of_work_is_made_once"
@@ -669,7 +696,7 @@
   "evidence": "backend/app/Domain/Workforce/Skills/Library/Everyday.php backend/app/Domain/Workforce/Skills/OfficeNeeds.php backend/tests/Feature/Workforce/Skills/WhatOthersWroteTest.php",
   "tests": [
    "a_scan_is_not_read_where_recognition_is_not_set_up_and_says_so",
-   "what_belongs_to_another_part_says_that_it_waits_for_it"
+   "what_belongs_to_another_part_is_answered_by_it"
   ],
   "remaining": "Papers are read. Listening and speaking wait for the piece talk"
  },
@@ -1177,16 +1204,18 @@
   ]
  },
  "S12.4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Knowledge/Sources/WorkDone.php backend/app/Domain/Workforce/Knowledge/KnowledgeDesk.php backend/app/Domain/Workforce/Knowledge/Sight.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Knowledge/Sources/WorkDone.php backend/app/Domain/Workforce/Knowledge/KnowledgeDesk.php backend/app/Domain/Workforce/Knowledge/Sight.php backend/app/Domain/Workforce/Academy/TaughtPapers.php backend/app/Domain/Workforce/Academy/LessonsAdopted.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php",
   "tests": [
    "the_finished_work_of_an_employee_is_its_own_and_only_once_it_is_finished",
    "an_employee_is_not_told_what_another_employee_of_the_office_learned",
    "what_an_employee_concluded_is_a_proposal_and_no_fact_until_a_person_says_so",
    "finished_work_is_told_as_what_was_asked_and_behind_what_somebody_stated",
-   "an_employee_that_does_not_work_any_more_keeps_nothing_whoever_still_calls_in_its_name"
+   "an_employee_that_does_not_work_any_more_keeps_nothing_whoever_still_calls_in_its_name",
+   "a_paper_is_read_by_a_person_holds_from_its_day_and_is_found_by_whom_it_is_for",
+   "a_lesson_is_what_a_second_person_agreed_to_and_it_stays_in_its_office"
   ],
-  "remaining": "Work, lessons and corrections stand. What an employee was trained in is the record of the piece academy, which adds it as a source of its own."
+  "remaining": ""
  },
  "S12.5": {
   "state": "tested",
@@ -1264,6 +1293,122 @@
   ],
   "remaining": "Every recall, summary and reference is authorised again. Results and conversations belong to the pieces that keep them."
  },
+ "S13.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/Curriculum.php backend/app/Domain/Workforce/Academy/Curricula.php backend/app/Domain/Workforce/Academy/Exercises.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/AcademyController.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php backend/resources/js/pages/workforce/academy/ExercisesPage.vue backend/resources/js/pages/workforce/academy/AcademyEmployeePage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/EveryExerciseIsWorkedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
+  "tests": [
+   "the_curriculum_of_each_role_has_an_exercise_for_every_skill_and_every_kind_that_fits_it",
+   "an_exercise_of_the_office_is_tried_once_it_is_approved_and_a_wrong_reckoning_makes_it_fail",
+   "an exercise is set for a skill, out of the books of an invented company, with what has to come",
+   "an employee is tested on this version, or on chosen exercises only, and its tests stand under it",
+   "every_exercise_can_be_passed_and_every_role_can_begin_with_some_of_its_skills",
+   "a_role_is_told_with_the_skills_it_is_tried_on"
+  ]
+ },
+ "S13.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/Materials.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/MaterialsController.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/resources/js/pages/workforce/academy/MaterialsPage.vue backend/resources/js/pages/workforce/academy/MaterialPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
+  "tests": [
+   "a_paper_is_read_by_a_person_holds_from_its_day_and_is_found_by_whom_it_is_for",
+   "a_file_goes_through_the_reading_every_file_goes_through_and_a_paper_of_one_office_is_not_in_another",
+   "a paper is a draft until a person read it beside what was understood, and one that tries to give orders is said",
+   "a_paper_is_taught_until_the_next_one_begins_and_is_replaced_once"
+  ]
+ },
+ "S13.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/TaughtPapers.php backend/app/Domain/Workforce/Academy/Guards.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/MaterialPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs",
+  "tests": [
+   "a_paper_is_read_by_a_person_holds_from_its_day_and_is_found_by_whom_it_is_for",
+   "what_did_not_run_is_never_passed_and_a_gate_that_did_not_hold_allows_nothing",
+   "a paper is a draft until a person read it beside what was understood, and one that tries to give orders is said"
+  ]
+ },
+ "S13.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/OwnCurricula.php backend/app/Domain/Workforce/Academy/Curricula.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/CurriculaController.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/ExercisesPage.vue backend/resources/js/components/workforce/academy/OwnCurriculum.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
+  "tests": [
+   "an_exercise_of_the_office_is_tried_once_it_is_approved_and_a_wrong_reckoning_makes_it_fail",
+   "other_terms_are_tried_anew_and_a_trial_wears_out",
+   "an exercise is set for a skill, out of the books of an invented company, with what has to come",
+   "an_exercise_and_a_curriculum_are_replaced_once",
+   "the_overview_tells_what_the_page_of_the_employee_tells"
+  ]
+ },
+ "S13.5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Academy/ExerciseKind.php backend/app/Domain/Workforce/Academy/Examiner.php backend/app/Domain/Workforce/Academy/Place/PlaceOfPractice.php backend/app/Domain/Workforce/Academy/TrialDesk.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/TrialsController.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/TrialPage.vue backend/tests/Feature/Workforce/Academy/WhatATrialSaysTest.php backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/EveryExerciseIsWorkedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
+  "tests": [
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
+   "the_curriculum_of_each_role_has_an_exercise_for_every_skill_and_every_kind_that_fits_it",
+   "the_right_answer_passes_each_exercise_and_no_answer_with_one_point_wrong_does",
+   "what_did_not_run_is_never_passed_and_a_gate_that_did_not_hold_allows_nothing",
+   "nothing_remains_of_a_trial_but_its_result",
+   "a_whole_piece_of_work_is_carried_out_checked_and_taken_back",
+   "a test reads as expected beside got, with the reckoning, and tells wrong from not run",
+   "every_exercise_can_be_passed_and_every_role_can_begin_with_some_of_its_skills",
+   "what_is_right_in_the_money_does_not_hang_on_the_day_of_the_month",
+   "a_reviewer_and_whoever_compares_models_pass_what_they_are_there_for",
+   "the_overview_tells_what_the_page_of_the_employee_tells",
+   "a_test_is_not_carried_out_for_somebody_who_may_not_ask_for_it_any_more"
+  ],
+  "remaining": "What needs a model (wording, grounds in law found by it) is told as not run, since no model is set up here; it was never tried with a real one."
+ },
+ "S13.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/Exercises.php backend/app/Domain/Workforce/Academy/Answer.php backend/app/Domain/Workforce/Academy/Place/PlaceOfPractice.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/TrialPage.vue backend/resources/js/components/workforce/academy/TrialAnswer.vue backend/tests/Feature/Workforce/Academy/WhatATrialSaysTest.php backend/resources/js/pages/workforce/academy/academyPages.test.mjs",
+  "tests": [
+   "the_right_answer_passes_each_exercise_and_no_answer_with_one_point_wrong_does",
+   "nothing_remains_of_a_trial_but_its_result",
+   "every_exercise_has_its_reckoning_in_both_languages_and_something_that_has_to_come",
+   "a test reads as expected beside got, with the reckoning, and tells wrong from not run"
+  ]
+ },
+ "S13.7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/FeedbackController.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/resources/js/pages/workforce/academy/FeedbackPage.vue backend/resources/js/components/workforce/shared/GiveFeedback.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
+  "tests": [
+   "what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it",
+   "a remark is answered with what becomes of it, and one of closed work says only that it was made",
+   "under a result, useful is one touch and wrong asks for the reason, and what was said stands there afterwards",
+   "a_correction_tells_nobody_of_a_record_that_is_closed_to_them",
+   "the_same_remark_is_kept_once_and_counted_for_whom_it_is_told"
+  ]
+ },
+ "S13.8": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/Trial.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/AcademyController.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/AcademyPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
+  "tests": [
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
+   "what_did_not_run_is_never_passed_and_a_gate_that_did_not_hold_allows_nothing",
+   "the academy says of each employee what it may do because it passed, what not yet, and who was never tested",
+   "every page stands in Arabic without a word of English of ours, and none of them keeps score",
+   "the_overview_tells_what_the_page_of_the_employee_tells"
+  ]
+ },
+ "S13.9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/LessonDesk.php backend/app/Domain/Workforce/Academy/LessonDecision.php backend/app/Http/Controllers/Api/V1/Workforce/Academy/LessonsController.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/resources/js/pages/workforce/academy/LessonsPage.vue backend/resources/js/pages/workforce/academy/LessonPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
+  "tests": [
+   "a_lesson_is_what_a_second_person_agreed_to_and_it_stays_in_its_office",
+   "a lesson sets expected beside what came, names how sure the cause is, and moves on by what the reader may",
+   "a_lesson_about_a_decision_of_the_board_is_written_by_whom_the_board_is_open_to",
+   "whoever_wrote_any_words_of_a_lesson_does_not_adopt_it",
+   "a_lesson_that_was_ended_is_told_to_nobody",
+   "a_lesson_is_as_closed_as_the_work_it_came_of",
+   "a_figure_of_a_lesson_names_its_currency_and_was_seen_by_today"
+  ]
+ },
+ "S13.10": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/LessonDesk.php backend/app/Domain/Workforce/Academy/Shelf.php docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/resources/js/pages/workforce/academy/LessonPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
+  "tests": [
+   "a_lesson_is_what_a_second_person_agreed_to_and_it_stays_in_its_office",
+   "a_file_goes_through_the_reading_every_file_goes_through_and_a_paper_of_one_office_is_not_in_another",
+   "a lesson sets expected beside what came, names how sure the cause is, and moves on by what the reader may",
+   "a_lesson_is_as_closed_as_the_work_it_came_of"
+  ]
+ },
  "S14.1": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Quality/MeasureCatalogue.php backend/app/Domain/Workforce/Quality/Measures.php backend/app/Domain/Workforce/Quality/MeasureRecords.php backend/app/Domain/Workforce/Quality/CostOfResults.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
@@ -1311,14 +1456,15 @@
   ]
  },
  "S14.5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Quality/Measures.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/app/Console/Commands/GoOverWorkforceQuality.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/components/workforce/quality/MonthsPart.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/Measures.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/app/Console/Commands/GoOverWorkforceQuality.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/components/workforce/quality/MonthsPart.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php",
   "tests": [
    "a_month_that_is_over_is_kept_once_and_stays_what_it_was",
    "the_page_of_everybody_says_what_lies_on_their_tables_and_ranks_nobody",
-   "one employee shows its goals, its months by version, and is set beside another only over work both did"
+   "one employee shows its goals, its months by version, and is set beside another only over work both did",
+   "what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it"
   ],
-  "remaining": "What a training changed is seen by version once the Academy makes versions"
+  "remaining": ""
  },
  "S14.6": {
   "state": "tested",
@@ -2489,14 +2635,16 @@
   "remaining": ""
  },
  "M2": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Skills/SkillDesk.php backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Studio/Preview.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/PreviewPage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Skills/SkillDesk.php backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Studio/Preview.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/PreviewPage.vue backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php",
   "tests": [
    "nobody_works_because_they_have_a_name",
    "words_that_got_through_still_open_nothing",
-   "what_is_promised_before_is_what_is_decided_at_work"
+   "what_is_promised_before_is_what_is_decided_at_work",
+   "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
+   "a_whole_piece_of_work_is_carried_out_checked_and_taken_back"
   ],
-  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+  "remaining": ""
  },
  "M3": {
   "state": "partial",
@@ -2519,6 +2667,20 @@
    "whoever may not decide is told why where the button would be, and what fails its test cannot be approved",
    "stopping an office says first what it does, and every warning is confirmed"
   ]
+ },
+ "M5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/FeedbackPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
+  "tests": [
+   "what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it",
+   "other_terms_are_tried_anew_and_a_trial_wears_out",
+   "an_employee_of_a_group_is_tried_in_the_office_of_a_group",
+   "a remark is answered with what becomes of it, and one of closed work says only that it was made",
+   "a_correction_tells_nobody_of_a_record_that_is_closed_to_them",
+   "the_same_remark_is_kept_once_and_counted_for_whom_it_is_told",
+   "a_test_is_not_carried_out_for_somebody_who_may_not_ask_for_it_any_more"
+  ],
+  "remaining": "The same on the phone. That rights taken away bind at once, and a specialist two companies share, is shown by the other pieces."
  },
  "M6": {
   "state": "tested",
@@ -2587,6 +2749,11 @@
   "evidence": "docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md",
   "tests": []
  },
+ "S30.6": {
+  "state": "implemented",
+  "evidence": "docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md",
+  "tests": []
+ },
  "S30.7": {
   "state": "implemented",
   "evidence": "docs/v6/PERFORMANCE_BUDGET_AND_MODEL_ROUTING.md",
@@ -2638,7 +2805,7 @@
  },
  "A3.1": {
   "state": "partial",
-  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue mobile/lib/ui/screens/workforce/work/work_of_somebody.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/test/workforce_work_test.dart mobile/lib/ui/screens/workforce/talk/talk_with.dart mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/test/workforce_talk_test.dart",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue mobile/lib/ui/screens/workforce/work/work_of_somebody.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/test/workforce_work_test.dart mobile/lib/ui/screens/workforce/talk/talk_with.dart mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/test/workforce_talk_test.dart backend/resources/js/components/workforce/academy/TestedPart.vue",
   "tests": [
    "its_history_says_what_was_done_by_whom_and_why",
    "a part that fails, is closed or is not there yet never takes the page with it",
@@ -2648,7 +2815,7 @@
    "is the one conversation of the app about this employee",
    "stands not where the reader may not use it, whatever the link says"
   ],
-  "remaining": "Training with the academy"
+  "remaining": "What it was tested on and taught, on its page on the phone."
  },
  "A3.2": {
   "state": "tested",

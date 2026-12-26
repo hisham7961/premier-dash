@@ -88,6 +88,13 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - A piece that has something for the control tower tags a class with `Tower\TellsTheTower` (`group, counts, lines`); each number leads to the list behind it.
 - On a page: `lib/workforce/ops.js` (`rhythmOf`, `clockOf`), `useScheduleActs`, `ScheduleRow`, `StateMark` of `schedule`, `turn`, `heard`, `look`.
 
+## What an employee is tested on, taught and told (`Academy`, `../MEMORY_ACADEMY_AND_EVALUATION.md`)
+- Whether it passed: `Contracts\Trials::last(version)`; to have it tried: `run(version, exercises, by)`. An exercise is really carried out by the employee in an invented office that is taken back afterwards (`Academy\Place\PlaceOfPractice::with(terms, ofAGroup, fn (Practice, TakenBack))`), so nothing of a test is left but its result, and no real record is ever read.
+- An exercise has its reckoning, made by hand from the books of that office (`resources/workforce/academy`), and the points that have to come. A skill gets one with it, or `EveryRoleIsTriedTest` says so; a role holds what its skills need, or `EveryRoleIsReadyForItsWorkTest` says so.
+- What people say of a result: `Contracts\Feedback::give(ActingFor, Remark)`. It changes nothing until a person makes of it a correction, an exercise or other terms. On a page: `<GiveFeedback :order :result />` on the page of the result; from a talk, a message or a meeting the way leads there.
+- Papers (`Materials`), exercises (`OwnExercises`) and curricula (`OwnCurricula`) of an office hold once somebody else than their writer said yes. A lesson (`LessonDesk`) is adopted by somebody who wrote none of its words, and is as closed to a reader as the work or the decision it came from (`WorkBehind`).
+- On a page: `components/workforce/academy/TestedPart.vue` on the page of an employee, `useExerciseActs`, `useLessonActs`; from elsewhere `/workforce/academy/employees/{deployment}` and `/workforce/lessons?result=…&of=…` or `?decision=…`.
+
 ## Skills (`Skills`)
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.

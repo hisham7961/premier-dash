@@ -65,6 +65,10 @@ final readonly class OwnExercises
                 return ['state_moved'];
             }
 
+            if (Shelf::waitsForAnother($row, $by)) {
+                return ['somebody_else_approves_it'];
+            }
+
             if ($row->replaces_id !== null && WorkforceExercise::query()->lockForUpdate()->find($row->replaces_id)?->state !== WorkforceExercise::APPROVED) {
                 return ['nothing_to_replace'];
             }

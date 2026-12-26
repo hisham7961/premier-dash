@@ -9,7 +9,7 @@ const props = defineProps({ one: { type: Object, required: true }, says: { type:
 const { t, locale } = useI18n();
 const lines = computed(() => [
     ...props.says, forWhom(props.one.for, locale.value) ?? t('workforce.academy.everybody'), t('workforce.academy.version', { n: props.one.version }),
-    props.one.by_one_person ? t('workforce.academy.onePerson') : null, props.one.ended_why === 'replaced' ? t('workforce.academy.replaced') : props.one.ended_why,
+    props.one.by_one_person ? t('workforce.academy.onePerson') : null, props.one.waits_for_another ? t('workforce.academy.anotherApproves') : null, props.one.ended_why === 'replaced' ? t('workforce.academy.replaced') : props.one.ended_why,
 ].filter(Boolean));
 </script>
 

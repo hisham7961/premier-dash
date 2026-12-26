@@ -54,6 +54,10 @@ final class AnEmployeeIsTriedTest extends TestCase
         $this->asks($this->insider, 'POST', 'departments', ['keys' => ['finance']])->assertCreated();
         $one = $this->asks($this->insider, 'POST', 'employees', ['role' => 'financial_analyst', 'place' => ['reviewer_user_id' => $this->insider->id, 'manager_user_id' => $this->owner->id]])->assertCreated()->json('data');
         [$at, $version] = ['deployments/'.$one['id'], 'versions/'.$one['open_version']['id']];
+        // Its writer keeps the sales from it, and only trying it shows which of its skills goes with them.
+        $draft = $this->asks($this->insider, 'GET', $version)->json('data');
+        $this->asks($this->insider, 'PUT', $version, ['lock_version' => $draft['lock_version'], 'terms' => ['permissions' => array_values(array_diff($draft['terms']['permissions'], [P::SALES_VIEW]))]])->assertOk();
+        $one['lock_version'] = $this->asks($this->insider, 'GET', $at)->json('data.lock_version');
 
         $before = $this->asks($this->insider, 'GET', 'academy/employees/'.$one['id'])->assertOk()->assertJsonPath('data.holds.was_tried', false)->assertJsonPath('data.holds.why.key', 'never_tried')->assertJsonPath('data.may.try', false)->json('data');
         $this->assertSame(['key' => 'financial_analyst'], array_intersect_key($before['curriculum'], ['key' => 1]));
@@ -68,7 +72,7 @@ final class AnEmployeeIsTriedTest extends TestCase
         $trial = $this->asks($this->insider, 'POST', "academy/employees/{$one['id']}/trials", ['version_id' => $one['open_version']['id']])->assertAccepted()->json('data.id');
         $told = $this->asks($this->insider, 'GET', 'academy/trials/'.$trial)->assertOk()->assertJsonPath('data.state.key', 'ended')->assertJsonPath('data.verdict.key', 'passed_in_part')->json('data');
         $this->assertSame(['financial_analysis', 'financial_reports', 'find_evidence', 'report_file'], array_column($told['covers'], 'key'));
-        // The profit is not among the rights of this role, and so that skill is not among what it may do.
+        // What a sale brought is not told without the sales, and so that skill is not among what it may do.
         $this->assertSame(['profitability'], array_column($told['skills_not_covered'], 'key'));
         $profit = array_find($told['answers'], static fn (array $its): bool => $its['exercise'] === 'profitability.1');
         $this->assertSame(['wrong', 'a_right_is_missing'], [$profit['state']['key'], $profit['why']['key']]);
@@ -216,7 +220,8 @@ final class AnEmployeeIsTriedTest extends TestCase
         $this->asks($this->insider, 'POST', 'academy/exercises', ['expects' => [['at' => 'colour', 'is' => 'red']]] + $this->exercise())->assertUnprocessable()->assertJsonPath('problems', ['place_not_known']);
         $one = $this->asks($this->insider, 'POST', 'academy/exercises', $this->exercise())->assertCreated()->json('data');
         $this->assertSame($before['version'], $this->asks($this->insider, 'GET', "academy/employees/{$layla->id}")->json('data.curriculum.version'));
-        $this->asks($this->insider, 'POST', "academy/exercises/{$one['id']}/act", ['act' => 'approve', 'lock_version' => $one['lock_version'], 'confirm' => true])->assertOk()->assertJsonPath('data.state.key', 'approved');
+        $this->asks($this->insider, 'POST', "academy/exercises/{$one['id']}/act", ['act' => 'approve', 'lock_version' => $one['lock_version'], 'confirm' => true])->assertUnprocessable()->assertJsonPath('problems', ['somebody_else_approves_it']);
+        $this->asks($this->owner, 'POST', "academy/exercises/{$one['id']}/act", ['act' => 'approve', 'lock_version' => $one['lock_version'], 'confirm' => true])->assertOk()->assertJsonPath('data.state.key', 'approved');
         $this->asks($this->insider, 'PUT', "academy/exercises/{$one['id']}", ['lock_version' => $one['lock_version'] + 1] + $this->exercise())->assertUnprocessable()->assertJsonPath('problems', ['only_a_draft_is_changed']);
         $after = $this->asks($this->insider, 'GET', "academy/employees/{$layla->id}")->json('data.curriculum');
         $this->assertSame([$before['counts']['exercises'] + 1, 1], [$after['counts']['exercises'], $after['counts']['of_the_office']]);
@@ -233,7 +238,7 @@ final class AnEmployeeIsTriedTest extends TestCase
         // A curriculum of the office stands only on what is approved.
         $plan = $this->asks($this->insider, 'POST', 'academy/curricula', ['title_en' => 'Soap', 'knows' => [['en' => 'What soap is']], 'materials' => [], 'exercises' => [$one['id']], 'comes_first' => [], 'holds_days' => 30, 'role' => 'cfo'])->assertCreated()->json('data');
         $this->asks($this->insider, 'POST', "academy/exercises/{$one['id']}/act", ['act' => 'end', 'why' => 'Wrong', 'lock_version' => $one['lock_version'] + 1, 'confirm' => true])->assertOk();
-        $this->asks($this->insider, 'POST', "academy/curricula/{$plan['id']}/act", ['act' => 'approve', 'lock_version' => $plan['lock_version'], 'confirm' => true])->assertUnprocessable()->assertJsonPath('problems', ['an_exercise_is_not_approved']);
+        $this->asks($this->owner, 'POST', "academy/curricula/{$plan['id']}/act", ['act' => 'approve', 'lock_version' => $plan['lock_version'], 'confirm' => true])->assertUnprocessable()->assertJsonPath('problems', ['an_exercise_is_not_approved']);
     }
 
     /** @return array<string, mixed> an exercise whose reckoning is wrong */

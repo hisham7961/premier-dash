@@ -1,0 +1,8 @@
+# `phoneread2` — talking, meeting and time on the phone, read by somebody who built none of it
+
+Paragraphs: §17, §18, §20, §21, §28.12. What stands: the parts `phone6` (messages, meetings and their minutes, talking to an employee, one's own assistant) and `phone7` (the control tower with the list behind each number, the day, schedules, health), as `phone.md` beside this page words them. What the first reading found is mended everywhere it was looked for (`phoneread.md`; what changed in the shared sheets stands in the last section of its report). `phone4` and `phone8` are built meanwhile and are read later.
+
+- Code: `mobile/lib/ui/screens/workforce/{talk,ops}`, the assistant as it is opened from the workforce, `mobile/lib/data/workforce`, `mobile/lib/state/workforce_*`, words in `mobile/lib/l10n/workforce`; tests `mobile/test/workforce_*`.
+- Beside it: the page of the same name on the web, its address in `docs/openapi.json`, `docs/v6/data/talk.md` and `docs/v6/OPERATIONS_RECOVERY_AND_QUALITY.md`.
+- What costs most comes first: words that reach somebody who may not have them, what is private to one person (an assistant, a talk, a meeting), a point of the minutes approved over another one, a number that does not agree with its list, a time told by the wrong clock, a schedule turned on or moved without being meant, an old answer that is taken for a new one, a page that says all is well while something stands still.
+- A probe is a test of Flutter of your own (`mobile/test/zz_*.dart`, not committed) with the answers of the server as they really are; where an answer has to be fetched, run the server on the database of this tree.

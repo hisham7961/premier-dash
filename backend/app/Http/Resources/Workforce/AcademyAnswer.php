@@ -11,6 +11,7 @@ use App\Domain\Workforce\Academy\Exercises;
 use App\Domain\Workforce\Academy\FeedbackDesk;
 use App\Domain\Workforce\Academy\LessonDesk;
 use App\Domain\Workforce\Academy\Materials;
+use App\Domain\Workforce\Academy\Shelf;
 use App\Domain\Workforce\Academy\Trial;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Knowledge\OfficeDay;
@@ -284,14 +285,16 @@ final readonly class AcademyAnswer
     private function made(WorkforceMaterial|WorkforceExercise|WorkforceCurriculum $one, string $what, WorkforceOffice $office, User $reader): array
     {
         $teaches = OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_TRAIN, $office);
+        $isReady = $teaches && $one->state === ($what === 'material' ? 'read' : 'draft');
+        $waits = $isReady && Shelf::waitsForAnother($one, $reader);
 
         return [
             'id' => (int) $one->id, 'lock_version' => $one->lock_version, 'version' => $one->version, 'replaces_id' => $one->replaces_id, 'state' => self::say('state', $one->state),
             'for' => ['department' => $one->department_id === null ? null : self::department($one->department_id), 'role' => $this->role($one->role), 'employee' => StaffAnswer::employee($one->deployment)],
             'made_by' => StaffAnswer::person($one->maker), 'created_at' => $one->created_at?->toIso8601String(), 'approved_by' => StaffAnswer::person($one->approver), 'approved_at' => $one->approved_at?->toIso8601String(),
-            'by_one_person' => $one->approved_by !== null && $one->approved_by === $one->made_by, 'ended_at' => $one->ended_at?->toIso8601String(), 'ended_why' => $one->ended_why,
+            'by_one_person' => $one->approved_by !== null && $one->approved_by === $one->made_by, 'waits_for_another' => $waits, 'ended_at' => $one->ended_at?->toIso8601String(), 'ended_why' => $one->ended_why,
             'may' => [
-                'change' => $teaches && $one->state === 'draft', 'approve' => $teaches && $one->state === ($what === 'material' ? 'read' : 'draft'), 'end' => $teaches && $one->state !== 'ended', 'replace' => $teaches && $one->state === 'approved',
+                'change' => $teaches && $one->state === 'draft', 'approve' => $isReady && ! $waits, 'end' => $teaches && $one->state !== 'ended', 'replace' => $teaches && $one->state === 'approved',
                 ...($what === 'material' ? ['read' => $teaches && in_array($one->state, ['draft', 'read'], true)] : []),
             ],
         ];

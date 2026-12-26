@@ -31,6 +31,15 @@ final readonly class Shelf
     }
 
     /**
+     * Whoever wrote what employees are taught by or tested on does not say yes to it themselves. Only the owner may, who
+     * answers for everything there, and then it is said that one person did both.
+     */
+    public static function waitsForAnother(Model $one, User $by): bool
+    {
+        return (int) $one->getAttribute('made_by') === (int) $by->id && ! $by->actsAsOwner();
+    }
+
+    /**
      * @template T of Model
      *
      * @param  Closure(): T  $make

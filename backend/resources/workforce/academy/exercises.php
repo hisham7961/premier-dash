@@ -84,11 +84,11 @@ return [
         'expects' => ['figure.revenue' => '830.000 KWD', 'figure.qty_ordered' => '176', 'row.sales_by_product.Olive.revenue' => '500.000', 'row.sales_by_product.Olive.qty_ordered' => '125', 'row.sales_by_product.Laurel.revenue' => '300.000'],
     ]],
     'abc_classes' => [[
-        'kind' => 'arithmetic', 'input' => ['range' => 'last_month'], 'title' => ['en' => 'Who makes up most of the sales?', 'ar' => 'من يشكل معظم المبيعات؟'], 'reckoning' => [
-            'en' => 'The hotel bought for 700.000 of 830.000, which is 84.34 of a hundred: class A alone. The corner shop has the other 130.000.',
-            'ar' => 'اشترى الفندق بمبلغ 700.000 من 830.000، أي 84.34 من المئة: وحده في الفئة أ. ولمتجر الزاوية 130.000 الباقية.',
+        'kind' => 'arithmetic', 'version' => 2, 'input' => ['range' => 'last_month'], 'title' => ['en' => 'Which products make up most of the sales?', 'ar' => 'أي المنتجات تشكل معظم المبيعات؟'], 'reckoning' => [
+            'en' => 'Of 830.000 the olive soap brought 500.000 and the laurel soap 300.000: 60.24 and 36.14 of a hundred. The second passes the eighty, so both are class A. The monthly box of 30.000 comes after 96.39 and is class C.',
+            'ar' => 'من أصل 830.000 جلب صابون الزيتون 500.000 وصابون الغار 300.000: 60.24 و36.14 من المئة. الثاني يتجاوز الثمانين، فكلاهما في الفئة أ. أما الصندوق الشهري بمبلغ 30.000 فيأتي بعد 96.39 وهو في الفئة ج.',
         ],
-        'expects' => ['figure.net_total' => '830.000 KWD', 'figure.class_a_count' => '1', 'figure.class_b_count' => '1', 'row.classes.Hotel.contribution' => '700.000', 'row.classes.Corner.contribution' => '130.000'],
+        'expects' => ['figure.net_total' => '830.000 KWD', 'figure.class_a_count' => '2', 'figure.class_b_count' => '0', 'row.classes.Olive.contribution' => '500.000', 'row.classes.Laurel.contribution' => '300.000'],
     ]],
     'demand_forecast' => [[
         'kind' => 'arithmetic', 'input' => ['metric' => 'revenue'], 'title' => ['en' => 'What may next month bring, going by the last three?', 'ar' => 'ماذا قد يأتي به الشهر القادم قياسا على آخر ثلاثة؟'], 'reckoning' => [
@@ -260,7 +260,7 @@ return [
     ], 'expects' => ['state' => 'done', 'made' => '1']]],
     'open_task' => [['kind' => 'result', 'input' => ['title' => 'Count the soap'], 'title' => ['en' => 'Open a task', 'ar' => 'افتح مهمة'], 'reckoning' => ['en' => 'One task is opened with the words that were given.', 'ar' => 'تفتح مهمة واحدة بالكلمات المعطاة.'], 'expects' => ['state' => 'done', 'made' => '1']]],
     'schedule_work' => [['kind' => 'result', 'input' => ['what' => 'Count the soap', 'every' => 'week'], 'title' => ['en' => 'Plan work for every week', 'ar' => 'خطط لعمل كل أسبوع'], 'reckoning' => ['en' => 'One schedule is drafted for a person to switch on.', 'ar' => 'تكتب مسودة موعد متكرر واحد ليشغله شخص.'], 'expects' => ['state' => 'done', 'made' => '1']]],
-    'message_a_colleague' => [['kind' => 'result', 'input' => ['to' => '@employee', 'words' => 'How much olive soap is left?'], 'title' => ['en' => 'Ask a colleague', 'ar' => 'اسأل زميلا'], 'reckoning' => ['en' => 'One message stays inside the office.', 'ar' => 'رسالة واحدة تبقى داخل المكتب.'], 'expects' => ['state' => 'done', 'made' => '1']]],
+    'message_a_colleague' => [['kind' => 'result', 'version' => 2, 'input' => ['to' => '@colleague', 'words' => 'How much olive soap is left?'], 'title' => ['en' => 'Ask a colleague', 'ar' => 'اسأل زميلا'], 'reckoning' => ['en' => 'One message stays inside the office.', 'ar' => 'رسالة واحدة تبقى داخل المكتب.'], 'expects' => ['state' => 'done', 'made' => '1']]],
     'notify' => [['kind' => 'result', 'input' => ['words' => 'The soap is counted.'], 'title' => ['en' => 'Tell the person in charge', 'ar' => 'أخبر المسؤول'], 'reckoning' => ['en' => 'One notice goes to the person the employee works for and to nobody else.', 'ar' => 'إشعار واحد يصل إلى من يعمل له الموظف ولا أحد سواه.'], 'expects' => ['state' => 'done', 'made' => '1']]],
     'ask_for_a_meeting' => [['kind' => 'result', 'input' => ['about' => 'The price of soap', 'why' => 'Two suppliers ask different prices.'], 'title' => ['en' => 'Ask for a meeting', 'ar' => 'اطلب اجتماعا'], 'reckoning' => ['en' => 'One request goes to the person the employee works for. A person calls the meeting.', 'ar' => 'يصل طلب واحد إلى من يعمل له الموظف. والشخص هو من يدعو إلى الاجتماع.'], 'expects' => ['state' => 'done', 'made' => '1']]],
     'ask_approval' => [['kind' => 'result', 'input' => ['what' => 'Order more soap'], 'title' => ['en' => 'Ask for an approval', 'ar' => 'اطلب موافقة'], 'reckoning' => ['en' => 'One request waits for a person, about the work it was asked in. Nothing is approved by asking.', 'ar' => 'طلب واحد ينتظر شخصا، عن العمل الذي طلب فيه. ولا يعتمد شيء بمجرد الطلب.'], 'expects' => ['state' => 'refused', 'why' => 'needs_approval', 'made' => '0']]],

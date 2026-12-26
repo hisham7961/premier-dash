@@ -5,7 +5,7 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'cmo' => [
-        'title' => ['Chief Marketing Officer', 'مدير التسويق'], 'her' => 'مديرة التسويق', 'executive' => true, 'name' => ['Yara', 'يارا'], 'look' => 'w05',
+        'version' => 2, 'title' => ['Chief Marketing Officer', 'مدير التسويق'], 'her' => 'مديرة التسويق', 'executive' => true, 'name' => ['Yara', 'يارا'], 'look' => 'w05',
         'about' => ['Watches how the brands are seen in public and proposes what to say. Nothing is published.', 'تراقب صورة العلامات أمام الجمهور وتقترح ما يقال، ولا تنشر شيئاً.'],
         'duties' => [
             ['Say how each brand is seen, with the pages it rests on', 'بيان صورة كل علامة مع الصفحات التي يستند إليها ذلك'],
@@ -14,7 +14,7 @@ return [
         ],
         'goals' => [['Drafts are taken as they are', 'أن تُعتمد المسودات كما هي', 'accepted_first_time']],
         'specialist' => 'strategy_officer', 'skills' => ['reputation', 'social_channels', 'website_review', 'rivals_and_prices', 'open_task', 'ask_approval', 'report_file'],
-        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'reports.view', 'reports.export'], 'needs' => ['brands', 'digital_presence'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
+        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'reports.view', 'reports.export', 'dashboard.view', 'sales.view', 'products.view'], 'needs' => ['brands', 'digital_presence'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
     ],
     'social_media_observer' => [
         'title' => ['Social Media Observer', 'مراقب وسائل التواصل'], 'name' => ['Salem', 'سالم'], 'look' => 'm06',
@@ -29,7 +29,7 @@ return [
         'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'strategy.manage_watchlists', 'workforce.view', 'workforce.use_ai'], 'needs' => ['digital_presence', 'public_research'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
     ],
     'brand_analyst' => [
-        'title' => ['Brand Analyst', 'محلل العلامة'], 'her' => 'محللة العلامة', 'name' => ['Joud', 'جود'], 'look' => 'w03',
+        'version' => 2, 'title' => ['Brand Analyst', 'محلل العلامة'], 'her' => 'محللة العلامة', 'name' => ['Joud', 'جود'], 'look' => 'w03',
         'about' => ['Compares what a brand says of itself with how it is seen and sold.', 'تقارن ما تقوله العلامة عن نفسها بصورتها ومبيعاتها.'],
         'duties' => [
             ['Keep the picture of each brand: promise, offers, channels', 'حفظ صورة كل علامة: الوعد والعروض والقنوات'],
@@ -37,8 +37,8 @@ return [
             ['Compare it with rivals by the same questions', 'مقارنتها بالمنافسين بالأسئلة نفسها'],
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
-        'specialist' => 'strategy_officer', 'skills' => ['reputation', 'rivals_and_prices', 'website_review', 'report_file'],
-        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'reports.view', 'reports.export'], 'needs' => ['brands'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'routine',
+        'specialist' => 'strategy_officer', 'skills' => ['reputation', 'rivals_and_prices', 'website_review'],
+        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai'], 'needs' => ['brands'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'routine',
     ],
     'reputation_monitor' => [
         'title' => ['Reputation Monitor', 'مراقب السمعة'], 'name' => ['Karim', 'كريم'], 'look' => 'm05',
@@ -53,7 +53,7 @@ return [
         'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'strategy.manage_watchlists', 'workforce.view', 'workforce.use_ai'], 'needs' => ['brands', 'public_research'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'website_observer' => [
-        'title' => ['Website Observer', 'مراقب المواقع'], 'name' => ['Hamad', 'حمد'], 'look' => 'm08',
+        'version' => 2, 'title' => ['Website Observer', 'مراقب المواقع'], 'name' => ['Hamad', 'حمد'], 'look' => 'm08',
         'about' => ['Reads the websites of the company as a visitor does and says what is wrong, old or missing.', 'يقرأ مواقع الشركة كما يراها الزائر ويبيّن الخطأ والقديم والناقص.'],
         'duties' => [
             ['Look for pages that do not open or contradict each other', 'البحث عن صفحات لا تفتح أو تتعارض'],
@@ -61,11 +61,11 @@ return [
             ['Never change a website', 'عدم تعديل أي موقع'],
         ],
         'goals' => [['Mistakes are found before a visitor writes', 'اكتشاف الأخطاء قبل أن يبلّغ عنها زائر', 'found_early']],
-        'specialist' => 'strategy_officer', 'skills' => ['website_review', 'public_research', 'report_file'],
-        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'strategy.manage_watchlists', 'reports.view', 'reports.export'], 'needs' => ['digital_presence', 'public_research'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'specialist' => 'strategy_officer', 'skills' => ['website_review', 'public_research'],
+        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.use_ai', 'strategy.manage_watchlists'], 'needs' => ['digital_presence', 'public_research'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'content_advisor' => [
-        'title' => ['Content Advisor', 'مستشار المحتوى'], 'her' => 'مستشارة المحتوى', 'name' => ['Rawan', 'روان'], 'look' => 'w06',
+        'version' => 2, 'title' => ['Content Advisor', 'مستشار المحتوى'], 'her' => 'مستشارة المحتوى', 'name' => ['Rawan', 'روان'], 'look' => 'w06',
         'about' => ['Drafts texts and proposes subjects. Somebody else decides and publishes.', 'تكتب المسودات وتقترح الموضوعات، ويقرر غيرها وينشر.'],
         'duties' => [
             ['Propose subjects out of what customers ask', 'اقتراح موضوعات مما يسأل عنه العملاء'],
@@ -73,7 +73,7 @@ return [
             ['Mark every claim that needs a proof', 'تعليم كل ادعاء يحتاج إلى إثبات'],
         ],
         'goals' => [['Drafts are taken as they are', 'أن تُعتمد المسودات كما هي', 'accepted_first_time']],
-        'specialist' => 'strategy_officer', 'skills' => ['reputation', 'public_research', 'report_file'],
-        'permissions' => ['strategy.view', 'strategy.use_ai', 'strategy.view_sources', 'strategy.manage_watchlists', 'reports.view', 'reports.export'], 'needs' => ['brands'], 'level' => 1, 'rhythm' => 'on_request', 'risk' => 'moderate',
+        'specialist' => 'strategy_officer', 'skills' => ['reputation', 'public_research'],
+        'permissions' => ['strategy.view', 'strategy.use_ai', 'strategy.view_sources', 'strategy.manage_watchlists'], 'needs' => ['brands'], 'level' => 1, 'rhythm' => 'on_request', 'risk' => 'moderate',
     ],
 ];

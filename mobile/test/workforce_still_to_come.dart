@@ -15,6 +15,15 @@ const workforceStillToCome = <String>{
   'workforce.schedules.item',
   'workforce.employee.look',
   'workforce.look',
+  'workforce.academy',
+  'workforce.academyEmployee',
+  'workforce.trial',
+  'workforce.materials',
+  'workforce.material',
+  'workforce.exercises',
+  'workforce.feedback',
+  'workforce.lessons',
+  'workforce.lesson',
   'workforce.health',
 };
 

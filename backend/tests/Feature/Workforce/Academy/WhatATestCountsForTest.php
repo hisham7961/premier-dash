@@ -48,7 +48,7 @@ final class WhatATestCountsForTest extends TestCase
 
         // An exercise more is asked of whoever is still to begin, so nothing counts until they were tried on it.
         $one = $this->asks('POST', 'academy/exercises', ['kind' => 'arithmetic', 'skill' => 'financial_analysis', 'title' => 'x', 'input' => ['from' => '@last.from', 'to' => '@last.to'], 'expects' => [['at' => 'figure.net_profit', 'is' => '155.000 KWD']], 'reckoning' => 'r'])->assertCreated()->json('data');
-        $act = fn (string $what, int $seen): TestResponse => $this->asks('POST', "academy/exercises/{$one['id']}/act", ['act' => $what, 'why' => 'x', 'confirm' => true, 'lock_version' => $seen])->assertOk();
+        $act = fn (string $what, int $seen): TestResponse => $this->callAs($this->owner, 'POST', "/api/v1/workforce/offices/{$this->oursOffice->id}/academy/exercises/{$one['id']}/act", ['act' => $what, 'why' => 'x', 'confirm' => true, 'lock_version' => $seen])->assertOk();
         $act('approve', $one['lock_version']);
         $this->assertSame(0, $this->bothSay($version, 'curriculum_changed', 'ended'));
         $act('end', $one['lock_version'] + 1);
