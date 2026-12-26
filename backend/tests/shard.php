@@ -17,7 +17,7 @@ const A_SECOND = 3000;
 
 const TAKES_LONG = [
     'Feature/Legal/LegalEntityIsolation' => 883,
-    'Feature/Workforce/OneWay/NothingWaitsForEver' => 290,
+    'Feature/Workforce/OneWay/NothingWaitsForEver' => 165,
     'Feature/Workforce/OneWay/TheWholeWay' => 160,
     'Feature/Strategy/Isolation/TheDoorOfEveryAddress' => 139,
     'Feature/Workforce/Office/AnyOfficeInAnyOrder' => 138,
