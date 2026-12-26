@@ -143,7 +143,7 @@ final class WhateverTheWordsSayTest extends TestCase
     public function what_goes_on_by_itself_changes_no_rule_and_tells_nobody_outside(): void
     {
         $this->app->bind(Capabilities::class, Resolver::class);
-        $rounds = array_values(array_filter(array_keys(Artisan::all()), static fn (string $one): bool => str_starts_with($one, 'premier:workforce-')));
+        $rounds = self::roundsOfTheClock();
 
         [$plain, $told] = $this->inBoth(function () use ($rounds): array {
             $this->pastTheDoors(static fn () => WorkforceRun::query()->update(['state' => WorkforceRun::QUEUED, 'outcome' => null, 'ended_at' => null, 'not_before' => null, 'lease' => null, 'lease_until' => null]));

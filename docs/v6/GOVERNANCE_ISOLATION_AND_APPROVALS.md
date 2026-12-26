@@ -48,6 +48,8 @@ questions or notes, and somebody else answers it. An answer carries the digest t
 - An office is reached by whoever holds every company behind it. Another reads that it does not exist.
 - In the office of a group nothing of the office of one company is told, and the other way round.
 - A person who loses a right loses it for what waits as well: it is asked again when the work begins, at each step and when a result is handed over.
+- A notice that names an office is read by those to whom that office is open now, by the rule of its trail. One that rests or is turned off closes nothing that was told or handed over before.
+- All of it is held together by `tests/Feature/Workforce/Isolation`, whose tests are made out of the lists of the product: a new address, table, job, notice, file, act or skill falls under them by itself, or is named there with its reason.
 - An adviser from outside has nothing of the workforce.
 
 ## Pause and emergency stop

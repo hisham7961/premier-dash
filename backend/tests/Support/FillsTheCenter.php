@@ -40,7 +40,7 @@ trait FillsTheCenter
     private const NEVER = 990_000;
 
     /** The words, not numbers, in the addresses of an office of the workforce. */
-    private const WORDS_OF_AN_OFFICE = ['role' => 'financial_analyst', 'count' => 'work.running', 'skill' => 'profitability', 'template' => 'financial_analyst', 'who' => 'd1'];
+    private const WORDS_OF_AN_OFFICE = ['role' => 'financial_analyst', 'count' => 'work.running', 'skill' => 'profitability', 'template' => 'financial_analyst', 'who' => 'd1', 'advice' => 'aaaaaaaaaaaaaaaaaaaa'];
 
     /** @param  int  $from  the numbers of its records begin after this one, in every table */
     private function fill(LegalEntity $company, int $from): void

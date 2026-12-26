@@ -20,7 +20,10 @@ use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -204,6 +207,7 @@ trait FillsEveryOffice
                 'payload' => ['note' => $word], 'payload_digest' => str_repeat('a', 64), 'requested_by' => $me, 'request_note' => $word,
             ],
             'workforce_approvers' => ['field' => 'law'],
+            'workforce_advice_taken' => ['kind' => 'train', 'did' => 'trial_begun', 'because' => [['key' => 'rework', 'count' => 3, 'of' => 10, 'share' => null, 'issue' => null, 'work' => null]], 'note' => hash('sha256', $word), 'deployment_id' => $its('deployments'), 'done_to_id' => $its('deployments')],
             'workforce_budgets' => ['scope' => 'office', 'currency' => 'USD', 'month_money' => 5, 'month_usd' => 5, 'words' => $word],
             'workforce_checks' => ['gate' => (string) Str::uuid(), 'moment' => 'after', 'state' => 'failed', 'severity' => 'minor', 'key' => 'invented', 'why' => 'figures_differ', 'list_version' => 1, 'deliverable_id' => $its('deliverables')],
             'workforce_cost_shares' => ['how' => 'undivided'],
@@ -305,6 +309,17 @@ trait FillsEveryOffice
 
         return collect(DB::select(implode(' union all ', array_map(static fn (array $one): string => "select '{$one[0]}' as name, "
             ."md5(coalesce(string_agg(t::text, '|' order by t::text), '')) as rows from \"{$one[0]}\" t where {$one[1]} = {$id}", $tables))))->pluck('rows', 'name')->sortKeys()->all();
+    }
+
+    /** Every round over the offices that the clock calls. A command that a person starts is none of them. @return list<string> */
+    private static function roundsOfTheClock(): array
+    {
+        preg_match_all('/premier:workforce-[a-z-]+/', implode(' ', array_map(static fn (Event $one): string => (string) $one->command, app(Schedule::class)->events())), $found);
+        $rounds = array_values(array_unique($found[0]));
+        // The cases an employee is judged by are done by somebody at the machine, in a place that is put away again.
+        self::assertEqualsCanonicalizing(['premier:workforce-cases'], array_values(array_diff(array_filter(array_keys(Artisan::all()), static fn (string $one): bool => str_starts_with($one, 'premier:workforce-')), $rounds)));
+
+        return $rounds;
     }
 
     /** Whoever holds every permission there is and both, so that nothing but the address keeps two offices apart. */

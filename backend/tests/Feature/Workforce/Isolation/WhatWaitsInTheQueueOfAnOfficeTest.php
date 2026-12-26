@@ -130,8 +130,8 @@ final class WhatWaitsInTheQueueOfAnOfficeTest extends TestCase
     {
         $right = static fn (string $one): int => (int) DB::table('permissions')->where('key', $one)->value('id');
         $office = $this->groupOffice;
-        $rounds = array_values(array_filter(array_keys(Artisan::all()), static fn (string $one): bool => str_starts_with($one, 'premier:workforce-')));
-        $this->assertGreaterThan(8, count($rounds));
+        $rounds = self::roundsOfTheClock();
+        $this->assertGreaterThan(7, count($rounds));
         $made = [];
         $logged = [];
         Event::listen(MessageLogged::class, static function (MessageLogged $one) use (&$logged): void {

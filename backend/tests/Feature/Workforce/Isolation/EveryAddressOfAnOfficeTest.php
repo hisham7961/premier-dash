@@ -34,6 +34,7 @@ final class EveryAddressOfAnOfficeTest extends TestCase
     private const NOTHING_OF_IT = [
         'deployments/{deployment}/officer' => 'an employee who stands behind an officer of the law or of strategy',
         'events' => 'a picture that was asked for before, as `WhatIsKeptAndRepeatedTest` does',
+        'quality/advice/{advice}' => 'an advice, which is worked out of a month of work and has a name of its own in each office: AdviceTest',
         'layout/compare' => 'two versions of the house that were published',
     ];
 
