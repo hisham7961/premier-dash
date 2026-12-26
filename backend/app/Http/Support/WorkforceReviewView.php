@@ -31,6 +31,9 @@ final class WorkforceReviewView
     /** What a result says, as its own page has it. */
     private const CONTENT = ['asked', 'answer', 'parts', 'figures', 'tables', 'findings', 'sources', 'coverage', 'unknown', 'assumptions', 'advice', 'made', 'words'];
 
+    /** @var array<string, array<string, string>> by language: the same dozen measures are explained beside each of three hundred employees */
+    private static array $said = [];
+
     public const WITH = ['reviewer:id,name', 'reviewingEmployee.employee', 'reviewingEmployee.department', 'worker.employee', 'worker.department', 'reportsTo:id,name'];
 
     /**
@@ -140,7 +143,9 @@ final class WorkforceReviewView
 
     public static function say(string $key, string $locale, array $with = []): string
     {
-        return (string) __(self::WORDS.$key, $with, $locale);
+        $say = static fn (): string => (string) __(self::WORDS.$key, $with, $locale);
+
+        return $with === [] ? self::$said[$locale][$key] ??= $say() : $say();
     }
 
     /** @return list<string> */

@@ -39,12 +39,15 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `$version->writers()` and `writersUnapproved()` say whose words it holds, also through copies and templates: nobody approves their own.
 - `Proposals::in` reads which staff an office could do with and makes nothing; `ProposalAnswers` puts aside, takes back, takes up.
 - `WordsThatGive::in` finds instructions that read as a permission. What slips past opens nothing.
+- What was refused is written on: `StaffDesk::mayGoOnFrom($version, $office, $by)`, told as `next_version` in `may` of a version; the next one begins with the same words (`POST deployments/{deployment}/versions`).
+- The choices of the studio say for each skill in `asks` what its rights are, what the act takes that it ends in with them (`SkillDesk::takes($skill)`), and in `more_with` with which it says more.
 - A link begins somebody: `/workforce/studio/new?from=role:{key}|template:{id}|copy:{id}|shared:{id}|own`; a new version of somebody at work: `/workforce/studio?change={deployment}`.
 
 ## Work (`Orders`, on the one task board)
 - Give: `OrderBoard::give(new OrderDraft(title, purpose, to, …), ActingFor)` gives `Given {order, created, problems}`; the same work asked twice is one order. An alert gives `about` and `evidence`: it is taken up again only on other evidence.
 - Every change goes through `OrderBoard` (`move, needs, answer, redirect, reassign, start, pause, goOn, cancel, reopen, close, stopped`), `$seen` is the `lock_version`. `OrderMoves` is the closed list. `Stage::Completed` needs a result that passed.
 - An approval that was given: `move($order, Stage::Queued, $by, facts: ['approval' => $id])`; its aim must be the present one.
+- To hand work on asks on every page the same: `handsOn(rows, order, …)` of `lib/workforce/work.js`, `handsOnAsks` on the phone, out of `GET whom`. Who takes work of an employee names who looks at it then. `reviewer` of an order is whoever was asked for the look, else who the order names, and `mine` of that person has it.
 - To be found by the search of the center: tag `Contracts\Searched`.
 - Who has a task, for older pages too: `WhoHasIt::of($task, $reader)`. A task of an employee says so by its name in the language of the reader.
 - `premier:before-older-release --to=v5|v4` hands the work of employees to whoever answers for them.
@@ -81,6 +84,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - A message: `Talk\Messages::send(MessageDraft, ActingFor)`. A meeting: `Talk\MeetingDesk::call(MeetingDraft, ActingFor)`. Both give back the record, or in codes what stands against it. A message goes only to those who can open what it is about.
 - What really runs now, in which room and who has a part in it: `Talk\GoingOn::in($office)`, one query however many there are. Minutes: `Talk\Minutes`; what came out of work, in words for a reader: `Talk\WhatCameOut::of(orders, reader)`.
 - **What is private stays private at every door**: the work of a personal assistant belongs to its person, what a meeting gave to whoever may open it or has a part in that work. The rule stands in `seenBy(User)` of `WorkforceOrder`, `WorkforceDeployment` and `WorkforceReview`: every list, sum of lines, search or notice that names one of them asks it.
+- What became of somebody's part of a meeting: `gave`, `works_on_it`, `waits_for_somebody` with its reason, `gave_nothing`, `could_not`, `not_asked_yet`.
 - Nobody decides in a meeting what they proposed there, but the owner. A legal or strategic decision is never made in a meeting: the point leads to where it is.
 - On a page: `<TalkWith :employee />` beside an employee, `<MessagesAbout :about="{ kind, id, name }" />` on what is written about, `useWriting()`, `useRecords()`; `ChooseWho` takes `several`, `FormFields` the type `moment`.
 

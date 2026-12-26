@@ -93,16 +93,14 @@ final readonly class OfficesInReach
      */
     public static function known(User $reader): array
     {
-        if ($reader->isFromOutside()) {
-            return [];
-        }
-
-        $offices = ReadOnce::of('every office there is', static fn (): Rows => self::rows()->orderBy('id')->get());
         // One question for all of them: this is asked with every list of tasks, however many offices there are.
-        $whole = CompanyAuthority::withAllTheirBooks($reader, $offices->flatMap(static fn (WorkforceOffice $office): array => $office->companyIds())->unique()->values()->all());
+        return $reader->isFromOutside() ? [] : ReadOnce::during(static function () use ($reader): array {
+            $offices = ReadOnce::of('every office there is', static fn (): Rows => self::rows()->orderBy('id')->get());
+            $whole = CompanyAuthority::withAllTheirBooks($reader, $offices->flatMap(static fn (WorkforceOffice $office): array => $office->companyIds())->unique()->values()->all());
 
-        return $offices->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office, $whole)])
-            ->reject(static fn (array $one): bool => $one[1] === self::NOT_THERE)->values()->all();
+            return $offices->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office, $whole)])
+                ->reject(static fn (array $one): bool => $one[1] === self::NOT_THERE)->values()->all();
+        });
     }
 
     /** What an office asks of whoever reads it, for every company in it. @return list<string> */
@@ -175,15 +173,40 @@ final readonly class OfficesInReach
      */
     public static function ahead(iterable $people): void
     {
-        $all = array_values(array_filter([...$people]));
+        $all = [];
 
-        if ($all !== [] && ReadOnce::isGoingOn()) {
-            (new Rows($all))->loadMissing(self::BY_PERSON);
-            CompanyAuthority::ahead($all);
+        // Three hundred employees are answered for by a dozen people.
+        foreach (ReadOnce::isGoingOn() ? $people : [] as $one) {
+            $one === null || $all[spl_object_id($one)] = $one;
+        }
+
+        if ($all !== []) {
+            self::withWhatTheyWereGiven(array_values($all));
+            CompanyAuthority::ahead(array_values($all));
         }
     }
 
-    /** The same for somebody and an office that are at hand. Whether the office is on today is another question. */
+    /**
+     * Somebody who comes twice in one step, as a colleague and as whoever answers for an employee, was given the same.
+     *
+     * @param  non-empty-list<User>  $all
+     */
+    private static function withWhatTheyWereGiven(array $all): void
+    {
+        $known = ReadOnce::among('given to ', array_map(static fn (User $one): int => (int) $one->id, $all), static function (array $of) use ($all): array {
+            $first = (new Rows($all))->unique('id')->whereIn('id', $of);
+            $first->loadMissing(self::BY_PERSON);
+
+            return $first->keyBy('id')->all();
+        });
+
+        foreach ($all as $one) {
+            foreach (self::BY_PERSON as $what) {
+                $one->relationLoaded($what) || $one->setRelation($what, $known[(int) $one->id]->getRelation($what));
+            }
+        }
+    }
+
     /**
      * The same for people who are known by their number alone, before {@see person()} is asked for each of them.
      *
@@ -203,6 +226,7 @@ final readonly class OfficesInReach
         return ReadOnce::among('account in use ', $numbers, static fn (array $of): array => User::query()->where('is_active', true)->whereKey($of)->get()->keyBy('id')->all());
     }
 
+    /** The same for somebody and an office that are at hand. Whether the office is on today is another question. */
     public static function reaches(?User $person, WorkforceOffice $office): bool
     {
         return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person->loadMissing(self::BY_PERSON), $office), [null, self::OFF], true));
