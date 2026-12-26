@@ -620,6 +620,12 @@ gone through about once a week, up to three sites a day; the days and amounts no
 Accounts and shops that show their figures only after a sign-in are never signed in to: their figures arrive as a
 file somebody exported there, on the page of the channel.
 
+### The workforce center
+
+It comes in empty and off, for the installation and for every office. No employee is there, nothing begins by itself and nothing is paid. No setting has to be added; one more supervisor,
+`supervisor-workforce`, works in the container `worker`, with up to 3 processes of 512 MB. [v6/UPGRADE.md](v6/UPGRADE.md) has the steps and what is different, and
+[v6/OPERATORS_GUIDE.md](v6/OPERATORS_GUIDE.md) how it is turned on, watched, stopped and what it may spend.
+
 ## 6. Going back
 
 What to do depends on what was recorded since the upgrade. Whatever it is, it is done with the new
@@ -627,22 +633,25 @@ release's code, and the old code comes last: with that one in place `migrate:rol
 "Migration not found" for each and takes nothing back.
 
 **Which release you come from decides what is lost.** Everything below about the legal centre is for an
-installation that ran the release before it had one (`d61d8c7`). The release before this one (`fb44e9e6`) has
-the legal centre and goes on with it, on the new schema or on its own. What it does not have is what the
+installation that ran the release before it had one (`d61d8c7`). The release before this one (`d52fdb57`) has the
+legal centre and the strategic center and goes on with both, on the new schema or on its own: what is lost of the
+workforce center, and what is not, is in [v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md](v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) §3.
+The one before that (`fb44e9e6`) has the legal centre and goes on with it. What it does not have is what the
 migrations from `2027_05_02_090000` on brought. While its images run it asks for none of the narrower rights
 either: whoever may open the ledger there opens the entries of salaries, loans and shareholders again, and an
 adviser from outside sees again every record of the parts they were engaged for. Close those accounts first
 where that matters.
 
 **Before any older release runs on this schema** stop the workers and run `php artisan premier:before-older-release --write`,
-with this release's code. It sets aside the pieces of work about something the older release does not have, because that
-release opens the record behind each one it lists: with one of them there, its lists of work and its control tower answer
+with this release's code. It sets aside what the older release has no word for: pieces of work about something it does
+not have, and the requests, notices, conversations, permissions and waiting jobs of the workforce center. An older release
+opens the record behind each piece of work it lists: with one of them there, its lists of work and its control tower answer
 with an error. `--to` says which release comes back. `--to=v5` is the one meant by itself, and sets aside the work of the
 workforce center alone. `--to=v4` sets aside the work of the strategic center as well.
 
 A duty, an action or a plan that an AI employee has goes to the person who answers for it, because neither older release
 knows an employee and would list it as nobody's. `premier:upgrade` brings the rest back under the numbers it had when this
-release returns. Every order of the workforce center keeps its number and finds its task again, and one whose task was
+release returns, permissions only to accounts that are still what they were. Every order of the workforce center keeps its number and finds its task again, and one whose task was
 finished or handed on meanwhile follows it at the next look, within five minutes.
 
 **Nothing worth keeping was recorded in the legal centre.** Go back to the old images, as
@@ -738,6 +747,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_06_01_091000` to `2027_06_25_090000`, but for the two below | Nothing: every record of the strategic center and of the research is deleted. Questions for approval and notices about them stay, and lead nowhere | Restore the backup to have them. Coming forward again the center is empty and off |
 | `2027_06_03_091000` | What was spent on models and searches, which no longer says for which company. Budgets of a company are deleted | Nothing |
 | `2027_06_17_090000` | A source the platform came upon by itself, which waits for somebody to propose it, reads as proposed. A look that ended in a way the older release has no word for reads as one that did not complete. Which hosts are official is deleted | Look at the proposed sources of each place before going back |
+| `2027_07_01_090000` | Nothing: the eighteen permissions of the workforce center are deleted with whom they were given to, and so are the requests, notices, conversations, files and guardrail decisions that are about it | Give them again after coming forward |
+| `2027_07_01_091000` to `2027_07_18_091000` | Nothing: every record of the workforce center is deleted, with its tasks and the budgets of its offices. Older work an employee had goes to the person who answers for it. What was spent stays, and no longer says for which office | Restore the backup to have them. Coming forward again the center is empty and off |
+| `2027_07_19_120000` | What was set aside for an older release comes back first, so that the step after it finds it | Nothing |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |
 | `2027_04_15_091000` | Nothing: why a question to an adviser was taken back is deleted. It stays taken back | Nothing |
@@ -781,6 +793,7 @@ Between 22 and 24 December 2026, on PostgreSQL 16, on one development machine wh
 | What everybody could do before, asked again afterwards: each of the 370 addresses of `main` at `d61d8c7`, by the owner, by one person of each role, by one who holds every permission, by one who holds none and by one who holds only what the address asks | `tools/release/walk.sh` | Nobody is shut out of an address or refused what they were given before, and nothing they were told is gone, but for 43 differences that were decided. Each stands in `tools/release/on_purpose.json` with its reason. One table of the older release held no record to ask for: what an authority registered of a decision |
 
 The way to the strategic center, back and forward again has its own table: [v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) §4.
+So has the way to the workforce center, from both releases before it: [v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md](v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) §5 and §6.
 
 [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §8 has every rehearsal from `main`, and
 what of it could not be tried.

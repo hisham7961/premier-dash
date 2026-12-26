@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Models\WorkforceHeard;
@@ -21,8 +22,12 @@ final class CheckWorkforceSkills extends Command
 
     private const AT_ONCE = 1000;
 
-    public function handle(SkillRegister $register, OfficeContext $offices): int
+    public function handle(SkillRegister $register, OfficeContext $offices, WorkforceSwitch $switch): int
     {
+        if (! $switch->isOn()) {
+            return self::SUCCESS;
+        }
+
         $off = $register->settle();
         $days = (int) config('premier.workforce.skill_uses_keep_days');
         $gone = $days <= 0 ? 0 : $offices->upkeep(static function () use ($days): int {

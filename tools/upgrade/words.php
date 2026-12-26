@@ -37,7 +37,7 @@ restore_exception_handler();
 config(['database.connections.pgsql.database' => $database, 'logging.default' => 'null']);
 DB::purge('pgsql');
 
-$owner = (int) DB::table('users')->where('is_owner', true)->min('id');
+$owner = (int) (DB::table('users')->where('is_owner', true)->min('id') ?? DB::table('users')->min('id'));
 $entity = (int) DB::table('legal_entities')->min('id');
 $times = ['created_at' => now(), 'updated_at' => now()];
 $ofEntity = ['scope_kind' => 'legal_entity', 'legal_entity_id' => $entity];

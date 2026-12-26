@@ -18,8 +18,12 @@ use App\Models\ReportExport;
 use App\Models\SyncJob;
 use App\Models\SyncRun;
 use App\Models\User;
+use App\Models\WorkforceGrant;
+use App\Models\WorkforceRun;
+use App\Models\WorkforceTrial;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Records that say something is under way, in a database that was copied while it was.
@@ -31,6 +35,8 @@ use Illuminate\Database\Eloquent\Builder;
 final class CutOffWork
 {
     public const WHY = 'It was under way when the backup that has been restored was taken.';
+
+    private const LENT = 'A backup was restored, which does not know whether this was taken back since. Lend it again where it is wanted.';
 
     public function __construct(private readonly LegalEntityContext $entities) {}
 
@@ -88,6 +94,20 @@ final class CutOffWork
             'accounts such a recovery kept shut' => [
                 User::query()->withTrashed()->whereNotNull('recovering_since'),
                 ['recovering_since' => null],
+            ],
+            // Its worker is gone. What it had finished is kept step by step, and the next worker goes on from there.
+            'runs of an AI employee' => [
+                WorkforceRun::query()->withoutGlobalScopes()->whereIn('state', [WorkforceRun::RUNNING, WorkforceRun::STOPPING])->where('lease_until', '>', $now),
+                ['lease_until' => $now],
+            ],
+            'tests of an AI employee' => [
+                WorkforceTrial::query()->withoutGlobalScopes()->whereIn('state', [WorkforceTrial::ASKED, WorkforceTrial::RUNNING]),
+                ['state' => WorkforceTrial::NOT_RUN, 'why' => 'the_worker_stopped', 'ended_at' => $now],
+            ],
+            // One that was taken back after the backup was taken would open once more.
+            'rights lent to an AI employee for a time' => [
+                WorkforceGrant::query()->withoutGlobalScopes()->where('state', WorkforceGrant::IN_FORCE)->where('ends_at', '>', $now),
+                ['state' => WorkforceGrant::TAKEN_BACK, 'ended_at' => $now, 'ended_because' => self::LENT, 'lock_version' => DB::raw('lock_version + 1')],
             ],
         ];
     }

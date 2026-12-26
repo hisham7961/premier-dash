@@ -46,7 +46,7 @@ final class WaitingWork
     }
 
     /** @return list<string> */
-    private static function names(): array
+    public static function names(): array
     {
         return array_values(array_unique(array_merge(...array_column(config('horizon.defaults'), 'queue'))));
     }

@@ -29,6 +29,7 @@ final class BackToTheReleaseBeforeTest extends TestCase
         $done = DB::table('tasks')->insertGetId($own + ['state' => Task::DONE, 'origin' => Task::BY_A_PERSON, 'completed_by' => $this->insider->id, 'completed_at' => now()]);
         $byLayla = DB::table('tasks')->insertGetId($own + ['state' => Task::DONE, 'origin' => Task::BY_THE_WORKFORCE, 'workforce_office_id' => $this->oursOffice->id,
             'completed_by_deployment_id' => $layla->id, 'completed_at' => now(), 'assigned_by' => $this->owner->id, 'assigned_deployment_id' => $layla->id, 'assigned_at' => now()]);
+        $hasLayla = DB::table('tasks')->insertGetId($own + ['state' => Task::OPEN, 'origin' => Task::BY_A_PERSON, 'assigned_by' => $this->owner->id, 'assigned_at' => now(), 'workforce_office_id' => $this->oursOffice->id, 'assigned_deployment_id' => $layla->id]);
         $ofTheGroup = (int) $this->order($this->groupOffice)->task_id;
         $before = $this->rows($open, $done);
         $columns = Schema::getColumnListing('tasks');
@@ -47,6 +48,8 @@ final class BackToTheReleaseBeforeTest extends TestCase
         $this->assertSame([], array_values(array_filter(Schema::getColumnListing('tasks'), static fn (string $column): bool => str_contains($column, 'workforce') || str_contains($column, 'deployment'))));
         $this->assertEquals($before, array_map(static fn (array $row): array => $row + ['workforce_office_id' => null, 'assigned_deployment_id' => null, 'completed_by_deployment_id' => null], $this->rows($open, $done)));
         $this->assertNull(DB::table('tasks')->find($ofTheGroup));
+        // And what one still has is with somebody.
+        $this->assertSame($this->owner->id, DB::table('tasks')->find($hasLayla)->assigned_to);
         // What an employee closed is closed by whoever gave it to them: the older board asks for a person.
         $this->assertSame([Task::DONE, $this->owner->id, 'schedule'], [($task = DB::table('tasks')->find($byLayla))->state, $task->completed_by, $task->origin]);
 
