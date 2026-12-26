@@ -51,7 +51,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - To be found by the search of the center: tag `Contracts\Searched`.
 - Who has a task, for older pages too: `WhoHasIt::of($task, $reader)`. A task of an employee says so by its name in the language of the reader.
 - `premier:before-older-release --to=v5|v4` hands the work of employees to whoever answers for them.
-- Work that waits for a yes and is given another aim, day or employee: its request is withdrawn and asked anew, and a result made for the former aim goes back. Held by `ChangedWhileItWaitsTest`: whoever adds something that waits, or a way to change what waits, adds its case.
+- Work that waits for a yes and is given another aim, day or employee: its request is withdrawn and asked anew, and a result made for the former aim goes back. Held by `ChangedWhileItWaitsTest`: whoever adds something that waits, or a way to change what waits, adds its case. Whatever waits has an end, whoever leaves and whatever is turned off meanwhile: `NothingWaitsForEverTest` walks it from lists of kinds and events, and `EVERY_PAIR=1` walks each with each. Work of somebody who is gone is done in the name of whoever hands it on (`OrderBoard::reassign`), a project in that of whoever plans it anew, a meeting is led by whoever governs.
 
 ## Doing it (`Work`)
 - `Runner::begin(order, acting)` puts it in the queue, once; `stop(order, acting, why)`: with a reason of the board the run ends, with any other it lies by and goes on from its last step once nothing holds it. Whoever holds something moves nothing on the board.

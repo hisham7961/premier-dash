@@ -34,6 +34,6 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 - `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` say the same of what the module uses (read on 26 December). Whoever adds a module adds it to all three.
 - The numbers a picture may cost are measured on a machine with a graphics card, or said not to be measured: the container here has none.
 - The command that measures everything, on a machine with nothing else to do; then the day, the commit and what is over its budget are written into part 1 by hand.
-- `for c in d52fdb57 fb44e9e6; do bash tools/upgrade/rehearse.sh $c || break; done` once more after the last migration, and the pipeline with `only=upgrade`.
+- The way there and back was rehearsed after the last migration (`2515008c`), and the pipeline with `only=upgrade` was green after it. Only after another migration once more: `for c in d52fdb57 fb44e9e6; do bash tools/upgrade/rehearse.sh $c || break; done`.
 - After any change of furniture, people or light of the office: `node tools/office/phone.mjs` (the small pictures of the phone).
 - Every row that is `partial` read again against the joined tree: `python3 tools/v6/matrix.py --count`.

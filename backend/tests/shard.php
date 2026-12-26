@@ -17,6 +17,7 @@ const A_SECOND = 3000;
 
 const TAKES_LONG = [
     'Feature/Legal/LegalEntityIsolation' => 883,
+    'Feature/Workforce/OneWay/NothingWaitsForEver' => 290,
     'Feature/Workforce/OneWay/TheWholeWay' => 160,
     'Feature/Strategy/Isolation/TheDoorOfEveryAddress' => 139,
     'Feature/Workforce/Office/AnyOfficeInAnyOrder' => 138,
@@ -46,6 +47,7 @@ const TAKES_LONG = [
     'Feature/Reporting/Export' => 62,
     'Feature/Workforce/Academy/EveryExerciseIsWorked' => 59,
     'Feature/Workforce/OlderPages' => 57,
+    'Feature/Workforce/OneWay/GoesOnWithWhoeverIsThere' => 57,
     'Feature/Workforce/OneWay/SeveralAtOnce' => 57,
     'Feature/Access/RightOfOneCompanyOnEveryPage' => 55,
     'Feature/Workforce/Isolation/NoOtherPageTellsOfAnOffice' => 55,

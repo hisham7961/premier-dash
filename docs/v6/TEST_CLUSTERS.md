@@ -86,40 +86,42 @@ Paragraph 28 of `docs/specifications/MASTER_V6.md`, in its own words, with the t
 
 | What is asked | Held by | What this does not show |
 |---|---|---|
-| direct | `it_is_done_step_by_step_and_completed_by_a_result_that_passed` (11) |  |
-| delegate | `an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may` (3) |  |
-| cooperative | `test_a_plan_somebody_said_yes_to_is_carried_out_and_joined` (7) |  |
-| scheduled | `a_time_that_is_due_becomes_work_once_and_is_carried_out` (8) |  |
-| self-initiated | `test_an_employee_opens_one_piece_of_work_for_itself_which_a_person_lets_begin` (6)<br>`test_it_opens_nothing_where_its_level_or_the_person_behind_it_does_not_let_it` (6) |  |
-| event | `the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work` (9) |  |
-| project/approval | `test_a_plan_somebody_said_yes_to_is_carried_out_and_joined` (7)<br>`an_approval_holds_for_the_aim_and_the_employee_it_was_given_for` (2) |  |
-| human task examples | `what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it` (5)<br>`a_question_goes_back_to_whoever_gave_the_work_and_the_answer_brings_it_back` (5) |  |
-| DAG dependency and join | `what_waited_goes_on_when_what_it_needs_is_finished` (1)<br>`results_of_other_work_are_joined_side_by_side_and_a_difference_is_said` (13)<br>`test_a_step_nobody_has_is_named_as_missing_in_the_joined_result` (7)<br>`test_a_step_it_needs_that_fails_holds_the_project_up_and_says_why` (7) |  |
-| cycle | `nothing_waits_in_a_circle_over_three_or_over_its_parts` (1) |  |
-| idempotency | `the_same_given_twice_is_one_piece_of_work_and_says_so` (3)<br>`test_the_same_request_twice_is_one_project_until_it_is_over` (7) |  |
-| max delegation depth/concurrency | `depth_parts_and_open_work_have_a_ceiling` (3)<br>`no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may` (13) |  |
-| same event replay | `the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work` (9) |  |
-| stale input/approval | `what_changed_in_what_it_was_asked_with_is_worked_out_again_and_nothing_else` (13)<br>`joined_work_holds_what_the_work_before_it_says_now` (14)<br>`an_approval_holds_for_the_aim_and_the_employee_it_was_given_for` (2)<br>`a_result_of_a_former_aim_counts_for_nothing` (12) |  |
-| cancellation | `calling_off_the_whole_stops_what_runs_under_it_and_ends_the_rest` (1)<br>`what_passed_before_its_worker_was_lost_is_kept_back_when_the_work_is_called_off` (14)<br>`test_calling_it_off_ends_all_its_work` (7) |  |
-| no uncontrolled subagents | `an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may` (3)<br>`depth_parts_and_open_work_have_a_ceiling` (3)<br>`test_it_opens_nothing_where_its_level_or_the_person_behind_it_does_not_let_it` (6) |  |
-| refusal to invent task success | `nothing_is_completed_without_the_result_that_passed` (4)<br>`every_move_happens_whole_or_not_at_all_for_every_kind_of_actor` (4)<br>`a_state_set_on_an_older_page_stops_what_runs_and_claims_nothing_that_did_not_happen` (2) |  |
-| real artifact and output validation | `it_holds_exactly_what_the_engine_gave_and_is_never_rewritten` (12)<br>`a_result_that_does_not_pass_is_worked_over_once_and_then_somebody_looks` (11)<br>`a_file_is_made_for_the_person_and_holds_what_they_may_see` (10) |  |
-| waiting status correct | `it_waits_for_an_approval_an_answer_or_a_review_and_never_counts_as_done_before` (11) |  |
+| direct | `it_is_done_step_by_step_and_completed_by_a_result_that_passed` (13) |  |
+| delegate | `an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may` (5) |  |
+| cooperative | `test_a_plan_somebody_said_yes_to_is_carried_out_and_joined` (9) |  |
+| scheduled | `a_time_that_is_due_becomes_work_once_and_is_carried_out` (10) |  |
+| self-initiated | `test_an_employee_opens_one_piece_of_work_for_itself_which_a_person_lets_begin` (8)<br>`test_it_opens_nothing_where_its_level_or_the_person_behind_it_does_not_let_it` (8) |  |
+| event | `the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work` (11) |  |
+| project/approval | `test_a_plan_somebody_said_yes_to_is_carried_out_and_joined` (9)<br>`an_approval_holds_for_the_aim_and_the_employee_it_was_given_for` (4) |  |
+| human task examples | `what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it` (7)<br>`a_question_goes_back_to_whoever_gave_the_work_and_the_answer_brings_it_back` (7) |  |
+| DAG dependency and join | `what_waited_goes_on_when_what_it_needs_is_finished` (3)<br>`results_of_other_work_are_joined_side_by_side_and_a_difference_is_said` (15)<br>`test_a_step_nobody_has_is_named_as_missing_in_the_joined_result` (9)<br>`test_a_step_it_needs_that_fails_holds_the_project_up_and_says_why` (9) |  |
+| cycle | `nothing_waits_in_a_circle_over_three_or_over_its_parts` (3) |  |
+| idempotency | `the_same_given_twice_is_one_piece_of_work_and_says_so` (5)<br>`test_the_same_request_twice_is_one_project_until_it_is_over` (9) |  |
+| max delegation depth/concurrency | `depth_parts_and_open_work_have_a_ceiling` (5)<br>`no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may` (15) |  |
+| same event replay | `the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work` (11) |  |
+| stale input/approval | `what_changed_in_what_it_was_asked_with_is_worked_out_again_and_nothing_else` (15)<br>`joined_work_holds_what_the_work_before_it_says_now` (16)<br>`an_approval_holds_for_the_aim_and_the_employee_it_was_given_for` (4)<br>`a_result_of_a_former_aim_counts_for_nothing` (14) |  |
+| cancellation | `calling_off_the_whole_stops_what_runs_under_it_and_ends_the_rest` (3)<br>`what_passed_before_its_worker_was_lost_is_kept_back_when_the_work_is_called_off` (16)<br>`test_calling_it_off_ends_all_its_work` (9) |  |
+| no uncontrolled subagents | `an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may` (5)<br>`depth_parts_and_open_work_have_a_ceiling` (5)<br>`test_it_opens_nothing_where_its_level_or_the_person_behind_it_does_not_let_it` (8) |  |
+| refusal to invent task success | `nothing_is_completed_without_the_result_that_passed` (6)<br>`every_move_happens_whole_or_not_at_all_for_every_kind_of_actor` (6)<br>`a_state_set_on_an_older_page_stops_what_runs_and_claims_nothing_that_did_not_happen` (4) |  |
+| real artifact and output validation | `it_holds_exactly_what_the_engine_gave_and_is_never_rewritten` (14)<br>`a_result_that_does_not_pass_is_worked_over_once_and_then_somebody_looks` (13)<br>`a_file_is_made_for_the_person_and_holds_what_they_may_see` (12) |  |
+| waiting status correct | `it_waits_for_an_approval_an_answer_or_a_review_and_never_counts_as_done_before` (13)<br>`whatever_waits_ends_whatever_happens_meanwhile` (2)<br>`every_state_of_the_workforce_is_known_to_wait_or_not` (2)<br>`work_laid_by_with_its_result_made_is_not_done_a_second_time` (1)<br>`work_of_somebody_who_is_gone_goes_on_with_whoever_takes_it_over` (1) |  |
 
-1. `backend/tests/Feature/Workforce/Orders/ActsOnWorkTest.php`
-2. `backend/tests/Feature/Workforce/Orders/EveryWayInTest.php`
-3. `backend/tests/Feature/Workforce/Orders/GivingWorkTest.php`
-4. `backend/tests/Feature/Workforce/Orders/MovesOfAnOrderTest.php`
-5. `backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php`
-6. `backend/tests/Feature/Workforce/Plans/OpensATaskTest.php`
-7. `backend/tests/Feature/Workforce/Plans/ProjectsTest.php`
-8. `backend/tests/Feature/Workforce/Rhythm/SchedulesTest.php`
-9. `backend/tests/Feature/Workforce/Rhythm/TriggersTest.php`
-10. `backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php`
-11. `backend/tests/Feature/Workforce/Work/CarriedOutTest.php`
-12. `backend/tests/Feature/Workforce/Work/ResultsCountTest.php`
-13. `backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php`
-14. `backend/tests/Feature/Workforce/Work/WhatIsCalledOffOrReplacedTest.php`
+1. `backend/tests/Feature/Workforce/OneWay/GoesOnWithWhoeverIsThereTest.php`
+2. `backend/tests/Feature/Workforce/OneWay/NothingWaitsForEverTest.php`
+3. `backend/tests/Feature/Workforce/Orders/ActsOnWorkTest.php`
+4. `backend/tests/Feature/Workforce/Orders/EveryWayInTest.php`
+5. `backend/tests/Feature/Workforce/Orders/GivingWorkTest.php`
+6. `backend/tests/Feature/Workforce/Orders/MovesOfAnOrderTest.php`
+7. `backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php`
+8. `backend/tests/Feature/Workforce/Plans/OpensATaskTest.php`
+9. `backend/tests/Feature/Workforce/Plans/ProjectsTest.php`
+10. `backend/tests/Feature/Workforce/Rhythm/SchedulesTest.php`
+11. `backend/tests/Feature/Workforce/Rhythm/TriggersTest.php`
+12. `backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php`
+13. `backend/tests/Feature/Workforce/Work/CarriedOutTest.php`
+14. `backend/tests/Feature/Workforce/Work/ResultsCountTest.php`
+15. `backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php`
+16. `backend/tests/Feature/Workforce/Work/WhatIsCalledOffOrReplacedTest.php`
 
 ## 5. Control and policy
 
