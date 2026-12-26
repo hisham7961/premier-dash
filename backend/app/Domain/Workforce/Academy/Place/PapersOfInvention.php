@@ -40,8 +40,7 @@ final readonly class PapersOfInvention
     /** @return array<string, int> what an exercise calls them, and their numbers */
     public function lay(LegalEntity $company, LegalEntity $neighbour, CarbonImmutable $today): array
     {
-        $clerk = $this->people->person('Practice Clerk', [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::STRATEGY_VIEW, Permissions::STRATEGY_PREPARE, Permissions::STRATEGY_VIEW_FINANCE]);
-        $clerk->companies()->sync(DB::table('legal_entity_companies')->whereIn('legal_entity_id', [$company->id, $neighbour->id])->pluck('company_id')->all());
+        $clerk = $this->clerk([$company, $neighbour]);
         $until = $today->startOfMonth()->addYear()->toDateString();
 
         return $this->entities->runOverThese($clerk, [(int) $company->id, (int) $neighbour->id], fn (): array => [
@@ -51,6 +50,23 @@ final readonly class PapersOfInvention
             'decision' => $this->decision($company, $clerk),
             'opportunity' => $this->opportunity($company, $clerk),
         ]);
+    }
+
+    /** One more paper beside those that always lie there. */
+    public function another(LegalEntity $of, string $kind, string $title, string $words): int
+    {
+        $clerk = $this->clerk([$of]);
+
+        return $this->entities->runOverThese($clerk, [(int) $of->id], fn (): int => $this->paper($of, $kind, $title, $words, $clerk));
+    }
+
+    /** @param  list<LegalEntity>  $companies  whose papers are laid */
+    private function clerk(array $companies): User
+    {
+        $clerk = $this->people->person('Practice Clerk', [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::STRATEGY_VIEW, Permissions::STRATEGY_PREPARE, Permissions::STRATEGY_VIEW_FINANCE]);
+        $clerk->companies()->sync(DB::table('legal_entity_companies')->whereIn('legal_entity_id', array_map(static fn (LegalEntity $one): int => (int) $one->id, $companies))->pluck('company_id')->all());
+
+        return $clerk;
     }
 
     private function paper(LegalEntity $of, string $kind, string $title, string $words, User $by): int

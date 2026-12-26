@@ -102,6 +102,9 @@ final readonly class StrategyWriter
             $isDown === null || $down[] = $isDown;
         } while ($words === null && $isDown !== null && count($down) < self::MOST_IN_TURN && $this->isInARun());
 
+        // Nobody was left to ask after one that did not answer. That is what happened, and not that there is no model.
+        $words === null && $down !== [] && $why === 'no_model' && $why = 'no_answer';
+
         return $words;
     }
 
@@ -216,6 +219,11 @@ final readonly class StrategyWriter
         $text = trim($answer->content);
 
         if ($text === '' || $answer->truncated() || $answer->filtered() || ($minimiser !== null && $minimiser->invented($text) !== [])) {
+            return null;
+        }
+
+        // Before the names come back, and beside the lines that were sent: one that gave orders was not.
+        if (BeyondTheRecord::in($text, array_values(array_filter($lines, static fn (string $one): bool => Quoted::scan($one) === []))) !== []) {
             return null;
         }
 
