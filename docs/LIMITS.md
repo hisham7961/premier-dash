@@ -517,7 +517,30 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Findings in one review | 20 | `GiveReviewRequest::MOST_FINDINGS` | Refused with 422 |
 | Days one page of performance reads | 731 | `PerformanceRequest::MOST_DAYS` | Refused with 422 |
 
-## 13. What has no ceiling
+## 13. Reading the sources of the connectivity center
+
+What a provider allows in a second and in a day stands with its connector, and is kept to as well.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Readings under way at once | 3 | `horizon.defaults.supervisor-connect.maxProcesses`, `CONNECT_READINGS_AT_ONCE` | The next waits |
+| Readings of one company at once while others wait | 2 | `premier.connect.of_a_company`, `CONNECT_READINGS_OF_A_COMPANY` | The other company goes first |
+| Readings that ask one account at once | 1 | `InLine::waits` | The next waits, and what is new goes before what is past |
+| Seconds a reading keeps its turn | 45 seconds | `premier.connect.slice_seconds` | It goes back to the end of the line and on from its last page |
+| Pages a reading takes in one turn | 40 | `premier.connect.slice_pages` | The same |
+| A reading nobody hears of | 240 seconds | `premier.connect.lease_seconds` | Another worker takes it up where it was, and the one before writes nothing more |
+| Tries at a provider that fails | 8 | `premier.connect.tries` | The reading ends as it is, partial or failed, and says why |
+| First wait before the next try | 60 seconds | `premier.connect.pause_seconds` | Each wait is twice as long as the one before |
+| Longest wait between two tries | 3,600 seconds | `premier.connect.longest_pause_seconds` | The wait grows no more |
+| Waiting for a provider that says "too fast" | 36 hours | `premier.connect.wait_hours` | The reading ends as it is and says why |
+| What the reading of the past takes of a day's quota | 60 % | `premier.connect.past_of_a_day` | It waits for the next day. What is new goes on |
+| Days that are compared to find what is gone at the source | 35 days | `premier.connect.compare_days` | What is older is compared when somebody asks |
+| Between two such comparisons | 7 days | `premier.connect.compare_every_days` | The next one is due |
+| Readings put into the line in one minute | 200 | `Due::AT_ONCE` | The rest is put there in the next, the longest waiting first |
+| Refused rows kept of one page | 200 | `Refusals::OF_A_PAGE` | The others are counted and not kept one by one |
+| Refused rows asked for again at once | 100 | `PlayRefusedRequest` | Refused with 422 |
+
+## 14. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

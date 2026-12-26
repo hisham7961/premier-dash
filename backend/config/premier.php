@@ -603,8 +603,8 @@ return [
      */
     // Reading the sources of the connectivity center.
     'connect' => [
-        // Readings under way at once, of all companies together, and how many of them one company may have while another waits.
-        'at_once' => (int) env('CONNECT_READINGS_AT_ONCE', 3),
+        // So many of the readings under way one company may have while another waits. How many there are at once is the
+        // number of workers in `config/horizon.php`.
         'of_a_company' => (int) env('CONNECT_READINGS_OF_A_COMPANY', 2),
         // After so many seconds or pages a reading goes back into the line, and another has its turn.
         'slice_seconds' => 45,

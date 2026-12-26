@@ -13,7 +13,7 @@ What is read of a source is chosen for each dataset; each reading stands with wh
 ## A reading
 
 1. `Due` looks every minute (`premier:connect-due`) for what is due by its rhythm, readings whose worker is gone, those that may go on again, holes, and what is late. It puts work into the line and asks nobody anything.
-2. `Runner` takes one slice: 45 seconds or 40 pages. It waits where three run already, two of the same company, or another one asks the same account; what is new goes before what is past.
+2. `Runner` takes one slice: 45 seconds or 40 pages. It waits where two of the same company run while another company waits, or where another one asks the same account; what is new goes before what is past.
 3. Page after page, each in one transaction with its cursor and its numbers, under a lease of four minutes. A worker that lost its lease writes nothing more. Between two pages the switch, the stops and the state of the account are asked again.
 4. The mark moves only when the reading came to its end, to the moment it began. So whatever changed meanwhile comes with the next.
 

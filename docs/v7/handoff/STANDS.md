@@ -61,6 +61,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `connect_evidence` is written by nobody yet: whoever lets a person confirm what an account read. `Support\Breaker` is a breaker for anything.
 - Tests: `use PlaysAProvider;` after `EnterpriseWorld`: `openTheWire()`, `connected($manifest, $company, to:)`, `provider($manifest, ['orders' => [Http::response(…)]])`, `readOut($source, 'orders')`, `$this->sent`.
 
+## Reading as work (`runs`, `../data/runs.md`)
+- `Fabric\Contracts\TellsHowFarASourceGoes::of($source, $dataset): Covered` and `among($companies, ?$dataset)` are the one answer to how complete something is: `state` (not_read, never, whole, holes, late, partial, halted), `from` (null is "from the beginning"), `to`, `holes`, `lag` in seconds, `keptAside`, `why`, `has($from, $to)`. Files brought by hand are in it. A figure over a hole says so.
+- `Connect\Runs\RunDesk`: `ask($stream, $mode, ?Span, ?User, isBelieved)`, `askForThese($stream, $keys, $by)`, `stop`, `goOn`. `StreamDesk::choose($source, $dataset, $isOn, ?$everyMinutes, ?$from, $by)` turns a dataset on; the first time it asks for the history itself. They throw `RunRefused` (`problem`, sentences in `enterprise_runs.problems`).
+- `Stops::stop($company, account|provider|null, $why, ?$until, $by)`, `lift`, `stopEverywhere`, `liftEverywhere`. `SaysWhatIsStopped` knows the stop of a whole company, so your work halts with it.
+- `Health::of($account): AccountState` (unknown, healthy, degraded, failing, halted; `why`, `next`, `evidence`). `InWords::why($why, $detail)` is the sentence of any reason in both languages: put yours into `enterprise_runs.why`.
+- To hear of a source (right ended, late, rows refused, another shape, stands still, well again): a class `HearsOfASource` with its `TAG`. It is called inside the transaction: do no more than put work into the line.
+- Addresses below `enterprise/companies/{entity}`: `sources/{source}/streams[/{dataset}[/runs|/replay]]`, `runs[/{run}[/stop]]`, `refused-rows[/play|/{id}/give-up]`, `reading-stops[/{id}/end]`, `accounts/{account}/health`; for every company `enterprise/center/reading-stops`. Each answer has `may`.
+- Tests: `use PlaysReadings;` after `PlaysAProvider`: `openTheReadings([perms])`, `readFrom($company, $shape, $dataset, $as)`, `theProviderGives(fn (Wanted) => [self::page([self::order(…)])])`, `slice($run)`, `carry($run)`.
+
 ## Rights
 - The 26 permissions `enterprise.*` stand, in no role, each in its half of `Workforce\Staff\RightsOfEmployees`. `PermissionCatalogueTest::ITS_PIECE_COMES` names the piece that asks for each first: ask for yours and take it out.
 - A figure keeps the permission of what it rests on besides (`finance.view_profit`, `finance.view_bank_balances`, `sales.view_customers`).
