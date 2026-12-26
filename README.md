@@ -1,8 +1,9 @@
 # Premier Dashboard
 
 A private executive management platform for the owner's companies: sales, finance, stock and customers
-in one dashboard, one Legal & Compliance Center beside them, and one Strategic Intelligence Center over
-both. It reads Odoo and is **strictly read-only** there.
+in one dashboard, one Legal & Compliance Center beside them, one Strategic Intelligence Center over
+both, and one AI Workforce Center whose digital employees work with all three. It reads Odoo and is
+**strictly read-only** there.
 
 | Surface | Stack |
 |---|---|
@@ -22,6 +23,12 @@ authoritative source of business data, and this platform **never writes to it**.
 | Document | What it covers |
 |---|---|
 | [docs/v5/FINAL_OWNER_REPORT_AR.md](docs/v5/FINAL_OWNER_REPORT_AR.md) | The state of this release, in Arabic: what is built, tested and open, and what the owner has to do and decide |
+| [docs/v6/REQUIREMENT_COMPLETION_MATRIX.md](docs/v6/REQUIREMENT_COMPLETION_MATRIX.md), [docs/v6/TEST_CLUSTERS.md](docs/v6/TEST_CLUSTERS.md) | Every requirement of V6 with its state, evidence and tests |
+| [docs/v6/OPERATORS_GUIDE.md](docs/v6/OPERATORS_GUIDE.md) | The AI Workforce Center day by day: turning it on, stopping it, its workers, its clock, models and money |
+| [docs/v6/UPGRADE.md](docs/v6/UPGRADE.md), [docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md](docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) | From the release before to V6, the ways back, and what it asks of the machine |
+| [docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md](docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md), [docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md](docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md), [docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md](docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md) | Who works in an office and how one is written, how work is planned, shared and handed on, and what is remembered, taught and tested |
+| [docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md](docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md), [docs/v6/ARCHITECTURE_AND_REUSE.md](docs/v6/ARCHITECTURE_AND_REUSE.md) | What an AI employee may do and who decides it, and what V6 reuses of the platform and added to it |
+| [docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md](docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md), [docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md](docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md) | The virtual office: which record is drawn as what, and where every file of it comes from, with its licence |
 | [docs/v5/REQUIREMENT_COMPLETION_MATRIX.md](docs/v5/REQUIREMENT_COMPLETION_MATRIX.md) | Every requirement of V5 with its state, evidence and tests |
 | [docs/UPGRADE.md](docs/UPGRADE.md), [docs/v5/UPGRADE.md](docs/v5/UPGRADE.md), [docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) | From the release before to this one, turning the strategic center on, and the ways back |
 | [docs/v5/NAVIGATION_AND_PARITY.md](docs/v5/NAVIGATION_AND_PARITY.md) | The pages of the Strategic Intelligence Center on both clients |

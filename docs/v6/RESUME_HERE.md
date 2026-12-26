@@ -31,7 +31,7 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 
 - `PermissionCatalogueTest::ITS_PIECE_COMES` is empty: every permission of the center is asked for by something.
 - `NOT_THERE_YET` in `backend/resources/js/testing/workforce.mjs` names only the pages of the tests.
-- `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` agree on what the module uses.
+- `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` say the same of what the module uses (read on 26 December). Whoever adds a module adds it to all three.
 - The numbers a picture may cost are measured on a machine with a graphics card, or said not to be measured: the container here has none.
 - The command that measures everything, on a machine with nothing else to do; then the day, the commit and what is over its budget are written into part 1 by hand.
 - `for c in d52fdb57 fb44e9e6; do bash tools/upgrade/rehearse.sh $c || break; done` once more after the last migration, and the pipeline with `only=upgrade`.
