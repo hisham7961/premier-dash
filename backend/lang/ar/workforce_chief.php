@@ -135,7 +135,7 @@ return [
         'has_to_be_told_more' => 'يحتاج إلى معلومات إضافية أولاً.',
         'nobody_to_review_it' => 'يتطلب مستوى مخاطره مراجعة شخص، ولا أحد هنا مخوّل بذلك.',
         'method_is_not_there' => 'هذا النوع من العمل غير موجود.',
-        'the_employee_is_not_at_work' => 'هذا الموظف الذكي ليس في العمل الآن.',
+        'the_employee_is_not_at_work' => 'هذا الموظف ليس في العمل الآن.',
         'was_called_off' => 'أُلغي هذا الجزء.',
         'nobody_saw_to_it_in_time' => 'انتظر شخصاً ولم يتابعه أحد في الوقت المناسب.',
         'a_person_went_on_without_it' => 'قرر شخص المتابعة من دونه.',

@@ -25,7 +25,7 @@ const load = computed(() => {
     return [tn('workforce.quality.measures.open', open), late > 0 ? tn('workforce.quality.measures.late', late) : null, review > 0 ? tn('workforce.quality.measures.inReview', review) : null, stuck > 0 ? tn('workforce.quality.measures.stuck', stuck) : null].filter(Boolean);
 });
 const below = (measure) => [
-    measure.share === null ? word('tooFew') : countsOf(measure, t, locale.value),
+    measure.share === null ? null : countsOf(measure, t, locale.value),
     measure.target === null ? null : word(measure.more_is_better ? 'goalUp' : 'goalDown', { goal: `${Number(measure.target)}%` }),
 ].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
 </script>
@@ -42,7 +42,7 @@ const below = (measure) => [
         <div v-for="measure in known" :key="measure.key">
           <dt>{{ inLocale(measure, 'name', locale) }}</dt>
           <dd><strong class="figures">{{ isolateFigures(measured(measure, t, locale)) }}</strong><StateMark v-if="measure.reaches === false" :told="{ tone: 'warning', icon: 'alert', en: word('short'), ar: word('short') }" /></dd>
-          <dd class="staff__below">{{ isolateFigures(below(measure)) }}</dd>
+          <dd v-if="below(measure)" class="staff__below">{{ isolateFigures(below(measure)) }}</dd>
           <dd v-if="measure.state.code !== 'verified'"><StateMark :told="markOf('measure', measure.state)" /></dd>
         </div>
       </dl>

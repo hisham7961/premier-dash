@@ -10,6 +10,8 @@ import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { daysOf } from '../../../lib/strategy/words.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
+import { formatNumber } from '../../../lib/format.js';
+import { tooFewFor } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
@@ -31,6 +33,7 @@ const departments = computed(() => {
 
     return groups;
 });
+const fewer = computed(() => tooFewFor((now.value?.staff ?? []).flatMap((one) => one.measures)));
 const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`, query: list.filters.value.days ? { days: list.filters.value.days } : {} });
 </script>
 
@@ -40,7 +43,7 @@ const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`,
     <UiField class="days" :label="word('days')" for-id="performance-days"><UiSelect id="performance-days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="(days) => list.set({ days })" /></UiField>
     <WorkforceRegion :title="t('workforce.quality.pages.performance')" quiet :resource="list.resource" :is-empty="(answer) => answer.data.staff.length === 0" :empty="word('none')" :rows="8">
       <div v-if="now" class="parts">
-        <p class="note">{{ isolateFigures(daysOf({ start: now.from, end: now.until }, locale)) }}. {{ word('how') }}{{ leftOut > 0 ? ` ${isolateFigures(tn('workforce.quality.measures.leftOut', leftOut))}` : '' }}</p>
+        <p class="note">{{ isolateFigures(daysOf({ start: now.from, end: now.until }, locale)) }}. {{ word('how') }}{{ fewer === null ? '' : ` ${isolateFigures(word('fewer', { n: formatNumber(fewer) }))}` }}{{ leftOut > 0 ? ` ${isolateFigures(tn('workforce.quality.measures.leftOut', leftOut))}` : '' }}</p>
         <section v-for="group in departments" :key="group.name"><h3>{{ group.name }}</h3><ul><StaffRow v-for="one in group.staff" :key="one.who.id" :one="one" :to="toOne(one)" /></ul></section>
       </div>
     </WorkforceRegion>

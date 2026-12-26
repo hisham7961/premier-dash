@@ -8,7 +8,7 @@ export default {
     old: 'The connection was lost, so this may have moved on.', again: 'Ask again',
     withheld: 'Some of the work you see people at is not yours to read. Their state is shown, and what it is about is not.',
     beingBuilt: 'The house of this office is being built. It stands here within a few minutes.',
-    nobodyYet: 'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.', toStudio: 'Create an AI employee',
+    nobodyYet: 'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.', toStudio: 'Take in an AI employee',
     may: { arrange: 'Arrange the rooms', meet: 'Meetings' },
 
     standings: {

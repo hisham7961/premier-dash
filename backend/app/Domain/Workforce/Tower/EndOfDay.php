@@ -68,7 +68,7 @@ final readonly class EndOfDay
             'day' => $from->toDateString(), 'today' => CarbonImmutable::now($hours['zone'])->toDateString(), 'zone' => $hours['zone'], 'is_over' => $isOver, 'as_of' => now()->toIso8601String(), 'counts' => $counts,
             'finished' => $with($finished)->get()->map(fn (WorkforceOrder $one): array => $row($one) + ['result' => $this->results->passed($one)])->all(),
             'failed' => $with($failed)->get()->map(static fn (WorkforceOrder $one): array => $row($one) + ['why' => $why($one)])->all(),
-            'open' => $with($open)->get()->map(static fn (WorkforceOrder $one): array => $row($one) + ['stage' => $one->stage->value, 'due_on' => $one->due_on?->toDateString()])->all(),
+            'open' => $with($open)->get()->map(static fn (WorkforceOrder $one): array => $row($one) + ['stage' => $one->stage->value, 'due_on' => $one->due_on?->toDateString(), 'is_overdue' => $one->due_at !== null && $one->due_at->isPast()])->all(),
             'tomorrow' => $isOver ? null : ['schedules' => $tomorrow, 'due' => $with($due)->get()->map(static fn (WorkforceOrder $one): array => $row($one) + ['due_on' => $one->due_on?->toDateString()])->all()],
             'why_no_tomorrow' => $isOver ? ['key' => self::NOT_KEPT, 'en' => WhyItStands::said(self::NOT_KEPT, 'en'), 'ar' => WhyItStands::said(self::NOT_KEPT, 'ar')] : null,
             'sentence' => self::sentence($counts, $isOver),

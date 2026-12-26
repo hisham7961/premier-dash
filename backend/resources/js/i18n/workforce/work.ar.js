@@ -23,7 +23,7 @@ export default {
     },
     yours: {
         title: 'بانتظارك', none: 'لا شيء بانتظارك هنا.', all: { one: 'عرضه', two: 'عرض الاثنين', few: 'عرض الكل ({n})', many: 'عرض الكل ({n})', other: 'عرض الكل ({n})' },
-        act: { asks_you: 'الجواب', to_approve: 'اتخاذ القرار', to_review: 'مراجعته', stands_still: 'معرفة السبب', yours: 'فتحه' },
+        act: { asks_you: 'الجواب', to_approve: 'اتخاذ القرار', to_review: 'مراجعة النتيجة', stands_still: 'معرفة السبب', yours: 'فتحه' },
     },
     board: {
         label: 'طريقة عرض العمل', board: 'لوحة', list: 'قائمة', now: 'الآن', held_up: 'متوقف', next: 'التالي', done: 'أُنجز',
@@ -66,7 +66,7 @@ export default {
     around: { parent: 'جزء من', children: 'أجزاؤه', needs: 'ينتظر', holds_up: 'ينتظر هذا العمل', none: 'عمل قائم بذاته.' },
     aim: {
         purpose: 'المطلوب والغرض منه', detail: 'تفاصيل إضافية', result: 'المتوقع منه', question: 'السؤال', instructions: 'التعليمات', period: 'أرقام الفترة', kind: 'كيف نشأ', asked_by: 'طلبه', on_behalf_of: 'لصالح', responsible: 'المسؤول عنه', reviewer: 'يراجع النتيجة',
-        due: 'الموعد', dueZone: '{day} بتوقيت {zone}', given: 'أُسند', department: 'القسم', priority: 'الأولوية', risk: 'درجة الحساسية', expected_outcome: 'الأثر المتوقع', look_on: 'تُراجع نتيجته', plan: 'الهدف', planOf: 'رقم {n}', why: 'سبب التغيير', number: 'الهدف {n}، {when}', from: 'من {from} إلى {to}', since: 'من {from}', upTo: 'حتى {to}',
+        due: 'الموعد', dueZone: '{day}، {clock}', given: 'أُسند', department: 'القسم', priority: 'الأولوية', risk: 'درجة الحساسية', expected_outcome: 'الأثر المتوقع', look_on: 'تُراجع نتيجته', plan: 'الهدف', planOf: 'رقم {n}', why: 'سبب التغيير', number: 'الهدف {n}، {when}', from: 'من {from} إلى {to}', since: 'من {from}', upTo: 'حتى {to}',
     },
     said: { question: 'سؤال', answer: 'جواب', handover: 'تسليم', note: 'ملاحظة', reason: 'السبب', done: 'ما تم', accepted: 'قبول', declined: 'اعتذار', evidence: 'دليل', outside: 'تم خارج النظام', redirected: 'هدف آخر', reopened: 'إعادة فتح', open: 'ما بقي', other: 'قيل', none: 'لم يُسأل شيء ولم يُسلّم.' },
     results: {

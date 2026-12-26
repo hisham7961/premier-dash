@@ -28,7 +28,7 @@ export default {
 
     employees: {
         subtitle: 'من يعمل هنا من تلقاء نفسه، ولصالح من، وإلى أي مدى.', find: 'الاسم أو المسمى', state: 'الوضع', anyState: 'كل الأوضاع', none: 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
-        name: 'الموظف', department: 'القسم', manager: 'المدير', level: 'المستوى', stands: 'الوضع', since: 'منذ', studio: 'إنشاء موظف', organisation: 'الهيكل التنظيمي', held: 'لا يعمل اليوم',
+        name: 'الموظف', department: 'القسم', manager: 'المدير', level: 'المستوى', stands: 'الوضع', since: 'منذ', studio: 'تعيين موظف', organisation: 'الهيكل التنظيمي', held: 'لا يعمل اليوم',
     },
     employee: {
         gone: 'هذا الموظف ليس هنا', goneBody: 'لا يعمل في هذا المكتب، أو أن رقمه مختلف.',
@@ -84,7 +84,7 @@ export default {
     },
 
     mine: {
-        subtitle: 'كل ما أُسند إليك وما ينتظر كلمتك في جميع مكاتبك.', none: 'لا شيء ينتظرك.', group: { asks_you: 'لا أحد يسألك عن شيء.', to_review: 'لا شيء للمراجعة.', yours: 'لا عمل بين يديك.', declined: 'لم يُعتذر عن أي عمل.', stands_still: 'لا شيء متوقف.' },
+        subtitle: 'ما أُسند إليك في مكاتبك وما ينتظر كلمتك. مهام القانون والاستراتيجية في صفحة العمل.', none: 'لا شيء ينتظرك.', group: { asks_you: 'لا أحد يسألك عن شيء.', to_review: 'لا شيء للمراجعة.', yours: 'لا عمل بين يديك.', declined: 'لم يُعتذر عن أي عمل.', stands_still: 'لا شيء متوقف.' },
         accepted: 'قُبل {when}', office: 'المكتب', more: 'عرض الكل ({n})', of: '{n} من {of}', open: 'فتح',
     },
     act: {

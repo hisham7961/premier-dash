@@ -83,6 +83,21 @@ final class HoursOfThePlaceTest extends TestCase
     }
 
     #[Test]
+    public function a_time_that_was_missed_shows_no_work_of_an_earlier_one(): void
+    {
+        $one = $this->schedule($this->analyst, ['every' => 'day']);
+        $this->told('2027-07-14 08:00');
+        $made = $this->comeOf($one)->sole();
+        $this->ask($this->insider, 'GET', "/schedules/{$one->id}")->assertJsonPath('data.last.came_to', 'given')->assertJsonPath('data.last.order.id', $made->id);
+
+        // Nobody looks on the 15th until its hour is long over.
+        $this->told('2027-07-15 23:30');
+        $page = $this->ask($this->insider, 'GET', "/schedules/{$one->id}")->assertOk();
+        self::assertSame(['2027-07-15', 'missed', null], [$page->json('data.last.slot'), $page->json('data.last.came_to'), $page->json('data.last.order')]);
+        self::assertSame($made->id, $this->again($one)->last_order_id, 'the schedule still knows what it became before');
+    }
+
+    #[Test]
     public function the_next_time_follows_the_clock_and_the_weekend_of_the_place(): void
     {
         $month = $this->schedule($this->analyst, ['every' => 'month', 'on_day' => 20]);

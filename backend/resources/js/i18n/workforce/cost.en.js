@@ -22,7 +22,7 @@ export default {
         see: 'See the budgets',
     },
     waits: {
-        title: 'Waits for a budget', none: 'No task waits for money.', task: 'Task', who: 'AI employee', why: 'Why it waits', since: 'Waits since', due: 'Due',
+        title: 'Waits for a budget', none: 'No task waits for money.', task: 'Task', who: 'Who does it', why: 'Why it waits', since: 'Waits since', due: 'Due',
         some: 'The first {shown} of {all} are shown.', nobody: 'Not given to anybody', noTime: 'Not known', noDue: 'No date',
     },
     limits: {
@@ -36,8 +36,9 @@ export default {
     outlook: {
         title: 'What this month may come to',
         about: 'If work goes on as before', range: 'Between {low} and {high}, by the quieter and the busier week.', soFar: 'So far', days: 'Days left',
-        basis: 'It rests on {calls} calls over {days} whole days, from {from} to {to}.',
-        needs: 'It takes at least {days} whole days with {calls} calls.', had: 'So far there are {days} days with {calls} calls.',
+        nDays: { one: '{n} whole day', other: '{n} whole days' }, nCalls: { one: '{n} call', other: '{n} calls' },
+        basis: 'It rests on {calls} over {days}, from {from} to {to}.',
+        needs: 'It takes at least {days} with {calls}.', had: 'So far there are {days} with {calls}.',
         assumes: { work_goes_on_as_before: 'Work goes on as it did in these days.', prices_stay: 'Prices stay as they are.', part_of_it_is_estimated: 'Part of what was spent is itself an estimate, because its bill has not come.' },
     },
     by: {

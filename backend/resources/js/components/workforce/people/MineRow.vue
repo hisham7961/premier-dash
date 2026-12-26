@@ -1,6 +1,7 @@
 <script setup>
 /* A piece of work that is mine or waits for my word, with its office and what can be done with it right here. */
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import OrderRow from '../shared/OrderRow.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -15,12 +16,15 @@ const props = defineProps({
     /** Of `useWorkActs().offered`. The first stands out: it is what is asked. */
     acts: { type: Array, required: true },
     busy: { type: String, default: null },
+    /** What the reader has to come to on the page of the work, in a word: `to_review`. It leads there and stands before every act. */
+    leads: { type: String, default: null },
     /** In whose hands it is stands with it where that is not the reader. */
     own: { type: Boolean, default: false },
 });
 defineEmits(['act']);
 
 const FEW = 3;
+const router = useRouter();
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.people.${key}`, values);
 /** The page of the work names its office, whichever is open. */
@@ -35,8 +39,9 @@ const title = computed(() => asWritten(inLocale(props.order, 'title', locale.val
     <ul class="mine__work"><OrderRow :order="line" :own="own" /></ul>
     <p v-if="order.note" class="mine__note"><bdi>{{ isolateFigures(noteOf(order, locale)) }}</bdi></p>
     <p class="mine__about"><bdi v-for="text in about" :key="text">{{ isolateFigures(text) }}</bdi></p>
-    <div v-if="acts.length > 0" class="mine__acts">
-      <UiButton v-for="(act, index) in first" :key="act" size="sm" :variant="index === 0 ? 'primary' : 'secondary'" :loading="busy === `${act}-${order.id}`" :aria-label="`${word(`act.${act}`)}: ${title}`" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton>
+    <div v-if="acts.length > 0 || leads !== null" class="mine__acts">
+      <UiButton v-if="leads !== null" size="sm" variant="primary" :aria-label="`${t(`workforce.work.yours.act.${leads}`)}: ${title}`" @click="router.push(line.to)">{{ t(`workforce.work.yours.act.${leads}`) }}</UiButton>
+      <UiButton v-for="(act, index) in first" :key="act" size="sm" :variant="index === 0 && leads === null ? 'primary' : 'secondary'" :loading="busy === `${act}-${order.id}`" :aria-label="`${word(`act.${act}`)}: ${title}`" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton>
       <details v-if="rest.length > 0"><summary>{{ word('act.more') }}</summary><div><UiButton v-for="act in rest" :key="act" size="sm" variant="ghost" :loading="busy === `${act}-${order.id}`" :aria-label="`${word(`act.${act}`)}: ${title}`" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div></details>
     </div>
   </li>
