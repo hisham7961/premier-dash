@@ -35,6 +35,7 @@ final class Statements
      * @param  Closure(): iterable<int, array<string, mixed>>  $read  the file from its beginning, as {@see Said} has it
      * @param  Closure(string): string  $person  what is kept of whoever stands on the other side
      * @param  Closure(string, string): list<string>  $earlier  the keys of movements that came in before, by reference and amount
+     * @param  list<string>  $knownAs  how the account of the source is written in what was taken before
      */
     public function __construct(
         private readonly Closure $read,
@@ -43,6 +44,7 @@ final class Statements
         private readonly ?string $currency,
         private readonly Closure $person,
         private readonly Closure $earlier,
+        private readonly array $knownAs = [],
     ) {}
 
     /** @return list<Section> */
@@ -58,7 +60,7 @@ final class Statements
             if ($said['what'] === Said::ACCOUNT) {
                 $number = $said['number'];
                 // The number of a card is not kept in any form: its last digits have to do.
-                $digest = $number === null || $said['is_card'] ? null : Account::digest($this->company, $number);
+                $digest = $number === null || $said['is_card'] ? null : Account::digest($this->company, $number, $this->knownAs);
                 $this->sections[] = new Section($digest, $number === null ? null : Account::hint($number), $said['currency'] ?? $this->currency, $said['statement'], $said['made_at'], $said['is_whole'], $said['from'], $said['to']);
 
                 continue;
@@ -134,10 +136,10 @@ final class Statements
                     continue;
                 }
 
-                $key = $this->keyOf($said, $values, $places);
+                [$key, $otherwise] = $this->keysOf($said, $values, $places);
 
                 if ($said['is_reversal']) {
-                    $reversals[] = [$line, $key, $values, $seen];
+                    $reversals[] = [$line, $key, $values, $seen, $otherwise];
 
                     continue;
                 }
@@ -146,12 +148,12 @@ final class Statements
                     $answers[$pair][] = $key;
                 }
 
-                yield Found::row('movements', $line, new Row($key, $seen, $values));
+                yield Found::row('movements', $line, new Row($key, $seen, $values), $otherwise);
             }
         }
 
-        foreach ($reversals as [$line, $key, $values, $seen]) {
-            yield Found::row('movements', $line, new Row($key, $seen, [...$values, ...$this->takesBack($values, $answers)]));
+        foreach ($reversals as [$line, $key, $values, $seen, $otherwise]) {
+            yield Found::row('movements', $line, new Row($key, $seen, [...$values, ...$this->takesBack($values, $answers)]), $otherwise);
         }
 
         yield from $this->balances($balances);
@@ -192,25 +194,38 @@ final class Statements
 
         return array_filter([
             'state' => $said['state'], 'booked_on' => $said['booked_on'], 'value_on' => $said['value_on'], 'amount' => $said['amount'], 'currency' => $currency, 'kind' => $said['kind'],
-            'reference' => $said['reference'] === null ? null : Unwelcome::without($said['reference']), 'about' => $said['about'] === null ? null : Unwelcome::without($said['about']),
+            // One that is somebody's address is none.
+            'reference' => $said['reference'] === null || str_contains($said['reference'], '@') ? null : Unwelcome::without($said['reference']), 'about' => $said['about'] === null ? null : Unwelcome::without($said['about']),
             'other_side' => $said['other_side'] === null ? null : ($this->person)($said['other_side']), 'fee' => $said['fee'],
             'original_amount' => $isElsewhere ? $said['original_amount'] : null, 'original_currency' => $isElsewhere ? $said['original_currency'] : null, 'rate' => $isElsewhere ? $said['rate'] : null,
         ], static fn (mixed $value): bool => $value !== null);
     }
 
     /**
+     * The number a movement goes by, and the one it has where the bank gave its number twice in one file and once in another.
+     *
      * @param  array<string, mixed>  $said
      * @param  array<string, mixed>  $values
      * @param  array<string, int>  $places
+     * @return array{0: string, 1: ?string}
      */
-    private function keyOf(array $said, array $values, array &$places): string
+    private function keysOf(array $said, array $values, array &$places): array
     {
-        if ($said['number'] !== null && $this->numbers[hash('xxh128', $said['number'], true)] === 1) {
-            return mb_substr($said['number'], 0, 191);
+        $number = $said['number'] === null || str_contains($said['number'], '@') ? null : mb_substr($said['number'], 0, 150);
+
+        if ($number === null) {
+            return [self::placed(MadeKey::of('movements', $values), $places), null];
         }
 
         // Some banks give a payment and its fee one number. The amount tells them apart, whichever stands first.
-        $made = $said['number'] !== null ? mb_substr($said['number'], 0, 150).':'.$said['amount'] : MadeKey::of('movements', $values);
+        $both = $number.':'.$said['amount'];
+
+        return $this->numbers[hash('xxh128', $said['number'], true)] === 1 ? [$number, $both] : [self::placed($both, $places), $number];
+    }
+
+    /** @param  array<string, int>  $places */
+    private static function placed(string $made, array &$places): string
+    {
         $mark = hash('xxh128', $made, true);
 
         return MadeKey::placed($made, $places[$mark] = ($places[$mark] ?? 0) + 1);
