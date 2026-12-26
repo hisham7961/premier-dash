@@ -432,8 +432,9 @@ final class DrilldownFilterTest extends TestCase
                  */
                 // And the legal registers, which say how things stand now: a duty that fell due
                 // last month and is still open belongs in the list whatever month is looked at.
+                // The facts behind a told figure are those of the figure's own days, which it names itself.
                 self::assertContains($id, [
-                    'stock', 'subscriptions',
+                    'told_facts', 'stock', 'subscriptions',
                     'legal-obligations', 'legal-documents', 'legal-rule-versions', 'legal-cases', 'legal-filings',
                 ], 'another target claims to have no period');
             }

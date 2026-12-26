@@ -24,7 +24,7 @@ const field = (key, type, more = {}) => ({ key, name: `The ${key}`, name_ar: `ح
 const kind = { data: { ...both('bank_lines', 'Lines of an account'), dataset: 'movements', needs: ['booked_on', 'amount'], asks: [], numbered: null, sums: {}, parts: [], fields: [field('booked_on', 'day'), field('amount', 'money'), field('state', 'one_of', { is_required: true, words: [both('booked', 'Booked'), both('pending', 'Pending')] })], days: [both('dmy', 'Day first'), both('mdy', 'Month first')], amounts: [both('point', 'A point before the fils')] } };
 
 const open = (path, answers = {}, over = {}) => openPage(path, {
-    companies: [{ id: 1, name: 'First' }, { id: 2, name: 'Second' }], selected: [1], invented: /files/, ...over,
+    companies: [{ id: 1, name: 'First' }, { id: 2, name: 'Second' }], selected: [1], ...over,
     answers: { '/enterprise/center': enterpriseCenter({ sources: { 7: 1 } }), '/enterprise/companies/7/files': list(), '/enterprise/companies/7/files/shapes': { data: [] }, ...answers },
 });
 const at = '/enterprise/integrations/files';

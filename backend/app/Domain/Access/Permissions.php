@@ -929,7 +929,12 @@ final class Permissions
      */
     public static function figuresNeed(string $permission, bool $inAFile = false): array
     {
-        $needs = $permission === self::FINANCE_VIEW_TAX ? [$permission, self::TAX_VIEW_EXPOSURE] : [$permission];
+        $needs = match (true) {
+            $permission === self::FINANCE_VIEW_TAX => [$permission, self::TAX_VIEW_EXPOSURE],
+            // Whoever may see one part of the center may see nothing of it before the center itself is open to them.
+            str_starts_with($permission, 'enterprise.') => array_values(array_unique([$permission, self::ENTERPRISE_VIEW])),
+            default => [$permission],
+        };
 
         return $inAFile && array_filter($needs, self::isAboutTax(...)) !== []
             ? array_values(array_unique([...$needs, self::TAX_EXPORT]))

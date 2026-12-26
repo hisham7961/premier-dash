@@ -128,7 +128,7 @@ class GenerateMetricDoc extends Command
                         ? '`'.$metric->taxBasis.'` → switches'
                         : '`'.$metric->taxBasis.'`',
                     // Every one it takes: an amount of tax takes the permission to see those as well.
-                    '`'.implode('`, `', Permissions::figuresNeed($metric->permission)).'`',
+                    '`'.implode('`, `', array_unique(array_merge(...array_map(static fn (string $one): array => Permissions::figuresNeed($one), $metric->needs())))).'`',
                 );
             }
 

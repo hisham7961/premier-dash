@@ -6,7 +6,7 @@ namespace App\Domain\Connect\Files\Shapes;
 
 use App\Domain\Connect\Files\Unwelcome;
 use App\Domain\Connect\Files\Written\Amounts;
-use App\Domain\Connect\Files\Written\Days;
+use App\Domain\Connect\Files\Written\WrittenDays;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -153,7 +153,7 @@ final readonly class Shape
         }
 
         $types = array_merge($this->typesOf($dataset, $this->columns), ...array_map(fn (array $child): array => isset($dataset->children[$child['dataset']]) ? $this->typesOf($dataset->children[$child['dataset']], $child['columns']) : [], $this->children));
-        $problems[] = array_intersect(['day', 'moment'], $types) !== [] && ! in_array($this->days, Days::ALL, true) ? 'days_not_settled' : null;
+        $problems[] = array_intersect(['day', 'moment'], $types) !== [] && ! in_array($this->days, WrittenDays::ALL, true) ? 'days_not_settled' : null;
         $problems[] = array_intersect(['money', 'rate', 'quantity', 'decimal'], $types) !== [] && ! in_array($this->amounts, Amounts::ALL, true) ? 'amounts_not_settled' : null;
         $problems[] = $this->currency !== null && ! KnownCodes::exists($this->currency) ? 'currency_unknown' : null;
         $problems[] = $this->zone !== null && ! in_array($this->zone, DateTimeZone::listIdentifiers(), true) ? 'zone_unknown' : null;

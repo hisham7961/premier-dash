@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'reading_stops.update' => 'Stop reading a provider, or with none named everything, for every company, with a password. Nothing is asked from then on; what was read stays. With `until` it ends by itself.',
-    'reading_stops.destroy' => 'Let reading of a provider, or of everything, go on for every company, with a password. The stops of single companies stand as they are.',
+    'center.reading_stops.update' => 'Stop reading a provider, or with none named everything, for every company, with a password. Nothing is asked from then on; what was read stays. With `until` it ends by itself.',
+    'center.reading_stops.destroy' => 'Let reading of a provider, or of everything, go on for every company, with a password. The stops of single companies stand as they are.',
     'companies.streams.index' => 'What a source can tell, one entry for each dataset its connector reads: whether it is read, how often, what may be chosen, and how far it came (`coverage` with its state, the reason, the first and last moment that was read whole, the holes between them and how long ago that is). `why_not` says why nothing is read at all now. `may` holds what the reader may do.',
     'companies.streams.update' => 'Choose whether a dataset of a source is read, how often and from which day on. The first time it is turned on its history is read beside what is new. Turned off, what was read stays.',
     'companies.streams.ask' => ['says' => 'Read by hand: what is new now (`incremental`), chosen days (`backfill`), chosen days and which of them are gone (`reconcile`), or all there is (`full`). The answer is the reading, which waits for its turn. Asked for twice it is the same one.', 'answers' => [202 => 'Envelope']],

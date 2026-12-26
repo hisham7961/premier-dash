@@ -13,7 +13,7 @@ use DateTimeZone;
  * `03/04/2027` is in April or in March. One day of a column that has no thirteenth month settles it for all of them;
  * where none does, whoever has the file is asked.
  */
-final class Days
+final class WrittenDays
 {
     /** `2027-01-31`, `2027/01/31`, `20270131` */
     public const YEAR_FIRST = 'ymd';

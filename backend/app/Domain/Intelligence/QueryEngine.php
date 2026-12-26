@@ -13,6 +13,8 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\ProductUnit;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\Told\Telling;
+use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
@@ -65,7 +67,7 @@ final class QueryEngine
         $display = $query->resolvedMetrics();
         $computed = $query->computedMetrics();
 
-        if (! $context->hasCompanies()) {
+        if (! $context->hasCompanies() && ! $context->hasEntities()) {
             return $this->allUnavailable($query, $display, Unavailable::NO_COMPANY_IN_SCOPE);
         }
 
@@ -73,7 +75,7 @@ final class QueryEngine
         $buckets = [];
         /** @var array<string, ResultRow> $identity */
         $identity = [];
-        /** @var list<string> $unread the figures of a source nobody has ever read from Odoo */
+        /** @var array<string, Metric> $unread why, by the figures of a source nobody has ever read from Odoo */
         $unread = [];
         $truncated = false;
         $refusedBecause = null;
@@ -86,6 +88,12 @@ final class QueryEngine
             ));
 
             if ($metricIds === []) {
+                continue;
+            }
+
+            if (($none = $this->nobodyToAsk($source, $context)) !== null) {
+                $unread = [...$unread, ...array_fill_keys($metricIds, $none)];
+
                 continue;
             }
 
@@ -104,11 +112,11 @@ final class QueryEngine
             }
 
             if ($this->nobodyRead($rows, $source, $context)) {
-                array_push($unread, ...$metricIds);
+                $unread = [...$unread, ...array_fill_keys($metricIds, Metric::unavailable(Unavailable::NEVER_SYNCED))];
                 $rows = array_map(self::withheld(...), $rows);
             }
 
-            foreach ($rows as $row) {
+            foreach (FactSource::isTold($source) ? $this->marked($rows, $source, $context, $query->grain) : $rows as $row) {
                 $key = $row->fingerprint();
                 $identity[$key] ??= $row;
                 $buckets[$key] = [...($buckets[$key] ?? []), ...$row->metrics];
@@ -125,7 +133,7 @@ final class QueryEngine
 
         foreach ($buckets as $key => $metrics) {
             $row = $identity[$key];
-            $rows[] = $row->withMetrics($this->complete($metrics, $computed, $context, $unread));
+            $rows[] = $row->withMetrics($this->complete($metrics, $computed, $context, $unread, $row, $query->grain));
         }
 
         if ($query->grain !== null && $query->dimensions === []) {
@@ -409,7 +417,7 @@ final class QueryEngine
             ...$selects,
             "{$currency} as agg_currency",
             "({$date})::date as agg_date",
-            'f.company_id as agg_company',
+            FactSource::companyColumn($source).' as agg_company',
             'count(*) as agg_count',
         ];
 
@@ -420,7 +428,7 @@ final class QueryEngine
         $moneyRecords = $this->fetch(
             $base,
             $moneySelect,
-            [...$groupExpressions, $currency, "({$date})::date", 'f.company_id'],
+            [...$groupExpressions, $currency, "({$date})::date", FactSource::companyColumn($source)],
             self::foldCeiling() + 1,
         );
 
@@ -492,7 +500,7 @@ final class QueryEngine
             $metrics = [];
 
             foreach ($money as $id => $definition) {
-                $metrics[$id] = $this->foldMoney($byGroup[$key] ?? [], $definition, $context->reportingCurrency);
+                $metrics[$id] = $this->foldMoney($byGroup[$key] ?? [], $definition, $context->reportingCurrency, FactSource::isTold($source));
             }
 
             $companionRecord = $scalarByGroup[$key] ?? null;
@@ -747,7 +755,7 @@ final class QueryEngine
      *
      * @param  list<object>  $records
      */
-    private function foldMoney(array $records, MetricDefinition $definition, string $reportingCurrency): Metric
+    private function foldMoney(array $records, MetricDefinition $definition, string $reportingCurrency, bool $isTold = false): Metric
     {
         $alias = 'm_'.$definition->id;
         $rows = [];
@@ -804,6 +812,12 @@ final class QueryEngine
             return $definition->nullableMeasure && $factRows > 0 && ! $zeroOnly
                 ? self::notRecorded($definition, $factRows)
                 : Metric::ok(Money::zero($reportingCurrency), ['records' => $factRows]);
+        }
+
+        // A company without books has no rates of its own. Those of the only account there is will do; of two accounts neither is its.
+        if ($isTold && array_any($rows, static fn (object $row): bool => $row->agg_company === null && $row->agg_currency !== $reportingCurrency && ! BigDecimal::of((string) $row->agg_amount)->isZero())
+            && ! CurrencyConverter::make()->hasOneTableFor(null)) {
+            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, meta: ['records' => $factRows]);
         }
 
         return $this->aggregator->fold($rows, $reportingCurrency);
@@ -1106,10 +1120,10 @@ final class QueryEngine
      *
      * @param  array<string, Metric>  $metrics
      * @param  list<string>  $computed
-     * @param  list<string>  $unread
+     * @param  array<string, Metric>  $unread  why there is no figure, by the metrics that have none
      * @return array<string, Metric>
      */
-    private function complete(array $metrics, array $computed, MetricContext $context, array $unread = []): array
+    private function complete(array $metrics, array $computed, MetricContext $context, array $unread = [], ?ResultRow $row = null, ?string $grain = null): array
     {
         foreach ($computed as $id) {
             $definition = MetricRegistry::get($id);
@@ -1118,9 +1132,7 @@ final class QueryEngine
                 continue;
             }
 
-            $metrics[$id] ??= in_array($id, $unread, true)
-                ? Metric::unavailable(Unavailable::NEVER_SYNCED)
-                : $this->zeroFor($definition, $context);
+            $metrics[$id] ??= $unread[$id] ?? $this->nothingMatched($definition, $context, $row, $grain);
         }
 
         foreach ($computed as $id) {
@@ -1302,7 +1314,7 @@ final class QueryEngine
      * The totals row: the same question asked without any grouping.
      *
      * @param  list<string>  $computed
-     * @param  list<string>  $unread
+     * @param  array<string, Metric>  $unread  why there is no figure, by the metrics that have none
      * @return array<string, Metric>
      */
     private function totals(AnalyticsQuery $query, MetricContext $context, array $computed, array $unread, AnswerUnits $units): array
@@ -1316,7 +1328,7 @@ final class QueryEngine
                 static fn (string $id): bool => MetricRegistry::get($id)->source === $source,
             ));
 
-            if (array_diff($ids, $unread) === []) {
+            if (array_diff($ids, array_keys($unread)) === []) {
                 continue;
             }
 
@@ -1326,8 +1338,8 @@ final class QueryEngine
                 continue;
             }
 
-            $metrics = [...$metrics, ...$rows[0]->metrics];
-            $total = $rows[0];
+            $total = FactSource::isTold($source) ? $this->marked($rows, $source, $context, null)[0] : $rows[0];
+            $metrics = [...$metrics, ...$total->metrics];
         }
 
         // In the unit of the rows, which this figure is the sum of.
@@ -1337,6 +1349,65 @@ final class QueryEngine
         }
 
         return $this->complete($metrics, $computed, $context, $unread);
+    }
+
+    /**
+     * Why a source cannot answer at all for whoever is in view, before anything is read of it.
+     *
+     * The books of the mirror answer for the companies kept in Odoo, and what stores, banks and platforms tell for the
+     * companies they were given to. A company with one of the two has the figures of that one, and not a nought of the other.
+     */
+    private function nobodyToAsk(string $source, MetricContext $context): ?Metric
+    {
+        if (FactSource::isTold($source)) {
+            return Telling::of($source, $context)->whyNot();
+        }
+
+        return $context->hasCompanies() ? null : Metric::unavailable(Unavailable::NO_ACCOUNTS_CONNECTED);
+    }
+
+    /**
+     * What sources tell, no surer than how far they are read.
+     *
+     * @param  list<ResultRow>  $rows
+     * @return list<ResultRow>
+     */
+    private function marked(array $rows, string $source, MetricContext $context, ?string $grain): array
+    {
+        return array_map(fn (ResultRow $row): ResultRow => $row->withMetrics(array_map(
+            fn (Metric $figure): Metric => $this->asFarAsItIsKnown($figure, $source, $context, $row, $grain),
+            $row->metrics,
+        )), $rows);
+    }
+
+    private function asFarAsItIsKnown(Metric $figure, string $source, MetricContext $context, ?ResultRow $row, ?string $grain): Metric
+    {
+        $telling = Telling::of($source, $context);
+
+        if (is_numeric($company = $row?->keys['business'] ?? null)) {
+            $telling = $telling->ofOne((int) $company);
+        }
+
+        if (($none = $telling->whyNot()) !== null) {
+            return $none;
+        }
+
+        [$start, $end] = [$context->range->startDate(), $context->range->endDate()];
+
+        if ($grain !== null && $row?->bucket !== null) {
+            $start = max($start, substr($row->bucket, 0, 10));
+            $end = min($end, Grain::bucketEnd($grain, $row->bucket)->toDateString());
+        }
+
+        return $telling->knowsNothingOf($start, $end) ? Metric::unavailable(Unavailable::BEFORE_COVERAGE) : $telling->marked($figure, $start, $end);
+    }
+
+    /** A metric with no row of its own: a nought where its records were read for it, and otherwise why there is none. */
+    private function nothingMatched(MetricDefinition $definition, MetricContext $context, ?ResultRow $row, ?string $grain): Metric
+    {
+        $zero = $this->zeroFor($definition, $context);
+
+        return FactSource::isTold($definition->source) ? $this->asFarAsItIsKnown($zero, $definition->source, $context, $row, $grain) : $zero;
     }
 
     /**
@@ -1383,7 +1454,7 @@ final class QueryEngine
      *
      * @param  list<ResultRow>  $rows
      * @param  list<string>  $computed
-     * @param  list<string>  $unread
+     * @param  array<string, Metric>  $unread  why there is no figure, by the metrics that have none
      * @return list<ResultRow>
      */
     private function fillTimeAxis(array $rows, AnalyticsQuery $query, MetricContext $context, array $computed, array $unread): array
@@ -1415,26 +1486,24 @@ final class QueryEngine
          * measurement, and refusing it would be the mirror image of the same lie.
          */
         $importedFrom = HistoricalCoverage::importedFrom($query->sources(), $context);
+        $ofTheMirror = array_values(array_filter($computed, static fn (string $id): bool => ! FactSource::isTold(MetricRegistry::get($id)->source)));
         $before = null;
 
         while ($cursor->lessThanOrEqualTo($end) && $guard++ < 2000) {
             $key = $cursor->toDateTimeString();
 
             if (! isset($present[$key]) && $importedFrom !== null && $cursor->lessThan($importedFrom)) {
-                $before ??= $this->allUnread($computed);
-                $filled[] = new ResultRow(keys: [], labels: [], bucket: $key, metrics: $before);
+                $before ??= $this->allUnread($ofTheMirror);
+                $row = new ResultRow(keys: [], labels: [], bucket: $key, metrics: $before);
+                $filled[] = $ofTheMirror === $computed ? $row : $row->withMetrics($this->complete($before, $computed, $context, $unread, $row, $query->grain));
 
                 $cursor = $this->advance($cursor, $query->grain);
 
                 continue;
             }
 
-            $filled[] = $present[$key] ?? new ResultRow(
-                keys: [],
-                labels: [],
-                bucket: $key,
-                metrics: $this->complete([], $computed, $context, $unread),
-            );
+            $row = new ResultRow(keys: [], labels: [], bucket: $key, metrics: []);
+            $filled[] = $present[$key] ?? $row->withMetrics($this->complete([], $computed, $context, $unread, $row, $query->grain));
 
             $cursor = $this->advance($cursor, $query->grain);
         }
@@ -1631,6 +1700,21 @@ final class QueryEngine
     }
 
     /**
+     * For figures out of the sources of a company: which companies, who was asked, and how far each is read.
+     *
+     * @return array<string, mixed>
+     */
+    private function toldBy(AnalyticsQuery $query, MetricContext $context): array
+    {
+        $told = array_values(array_filter($query->sources(), FactSource::isTold(...)));
+
+        return $told === [] ? [] : [
+            'entities' => $context->entityIds,
+            'told_by' => array_combine($told, array_map(static fn (string $source): array => Telling::of($source, $context)->told(), $told)),
+        ];
+    }
+
+    /**
      * Everything a reader needs in order to know what the figures mean.
      *
      * @param  list<string>  $display
@@ -1667,6 +1751,7 @@ final class QueryEngine
             // as a dictionary would be handed a list.
             ...($words === [] ? [] : ['dimension_values' => $words]),
             'sources' => $sources,
+            ...$this->toldBy($query, $context),
             'definitions' => array_map(
                 static fn (string $id): MetricDefinition => MetricRegistry::get($id),
                 array_values(array_filter($display, static fn (string $id): bool => MetricRegistry::has($id))),

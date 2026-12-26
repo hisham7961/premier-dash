@@ -52,7 +52,7 @@ final class TowerController extends Controller
     {
         $zone = $this->hours->of($office)['zone'];
         $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds()))));
-        $reads = array_filter(array_map(static fn (SourceStanding $one): ?CarbonImmutable => $one->lastRead, $books === [] ? [] : $sources->of(FactSource::all(), $books)));
+        $reads = array_filter(array_map(static fn (SourceStanding $one): ?CarbonImmutable => $one->lastRead, $books === [] ? [] : $sources->of(FactSource::ofTheMirror(), $books)));
 
         return response()->json(['data' => [
             'counts' => Tower::numbers($this->tower->counts($office, $request->user())),
