@@ -132,6 +132,20 @@ final readonly class OfficesInReach
         return array_all($office->companyIds(), static fn (int $company): bool => CompanyAuthority::holdsForEntity($reader, $permission, $company));
     }
 
+    /**
+     * Whether somebody holds one of these in every office there is that is not off: what touches all of them is not
+     * decided out of one.
+     *
+     * @param  list<string>  $permissions  one of them is enough in each
+     */
+    public static function holdsInEveryOffice(User $person, array $permissions): bool
+    {
+        $all = self::rows()->where('state', '<>', WorkforceOffice::OFF)->get();
+
+        return $all->isNotEmpty() && $all->every(static fn (WorkforceOffice $one): bool => in_array(self::whyNotThis($person, $one), [null, self::OFF], true)
+            && array_any($permissions, static fn (string $any): bool => self::holdsFor($person, $any, $one)));
+    }
+
     /** @return list<string> the permissions somebody holds for every company of an office, given as it is at hand or by its number */
     public static function heldAt(User $reader, int|WorkforceOffice $of): array
     {

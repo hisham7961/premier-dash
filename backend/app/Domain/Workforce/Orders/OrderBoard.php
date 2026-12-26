@@ -432,9 +432,14 @@ final readonly class OrderBoard
 
             $this->onTheTrail('workforce.order.redirected', $order, $office, $by->actor(), ['plan_version' => ['before' => $order->plan_version - 1, 'after' => $order->plan_version]]);
 
+            // What was made for the aim before waits for nobody's word any more: no word on it could count.
+            app(Deliverables::class)->calledOff($order);
+
             return match (true) {
                 $order->stage === Stage::Running && ! $this->isWorkOfAPerson($order) => $this->halt($order, $office, $by, 'to_redirect'),
                 in_array($order->stage, [Stage::InReview, Stage::NeedsAnswer], true) => $this->goOnWith($order, $office, $by),
+                // What waits was asked of the aim before, and nobody could say yes to it any more: it is asked of this one.
+                $order->stage === Stage::NeedsApproval => $this->put($order, $office, Stage::NeedsApproval, $by->actor(), self::CHANGED_SINCE_APPROVED, person: $by->isAnEmployee() ? null : $by->user),
                 default => $this->askedAnew($order, $office, $by) ?? [],
             };
         });

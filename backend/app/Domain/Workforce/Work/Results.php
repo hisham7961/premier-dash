@@ -186,7 +186,7 @@ final readonly class Results implements Deliverables
     /** What its run made is settled with the run. This is for what waits for somebody's look, or was made by hand. */
     public function calledOff(WorkforceOrder $order): void
     {
-        self::keepBack('order_id', (int) $order->id, [WorkforceDeliverable::MADE, WorkforceDeliverable::IN_REVIEW]);
+        self::keepBack('order_id', (int) $order->id, [WorkforceDeliverable::MADE, WorkforceDeliverable::IN_REVIEW], $order->stage === Stage::Cancelled ? self::TOO_LATE : 'the_aim_is_another_by_now');
     }
 
     /**
@@ -283,8 +283,9 @@ final readonly class Results implements Deliverables
         $again = $order->attempts < (int) ($order->limits['attempts'] ?? config('premier.workforce.ceilings.attempts'));
 
         return match (true) {
-            // Somebody took the work elsewhere meanwhile. The verdict stands with the result.
-            $order->stage !== Stage::InReview => [],
+            // Somebody took the work elsewhere meanwhile, or whoever has it now made another. The verdict stands with the
+            // result it was given to, and says nothing of the one that waits beside it.
+            $order->stage !== Stage::InReview || WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->where('number', '>', $made->number)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)->exists() => [],
             $verdict === WorkforceDeliverable::PASSED => $board->move($order, Stage::Completed, $by, null, ['deliverable' => (int) $made->id]),
             $verdict === WorkforceDeliverable::SENT_BACK && $again => $board->move($order, Stage::Queued, Actor::platform(), 'sent_back_by_a_review'),
             default => $board->move($order, Stage::Failed, Actor::platform(), $verdict === WorkforceDeliverable::REFUSED ? 'refused_by_a_review' : 'sent_back_too_often', ['note' => $note]),
