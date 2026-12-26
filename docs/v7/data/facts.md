@@ -12,7 +12,6 @@ Only `Fabric\Intake\Intake` writes here. A model of a fact and of a record canno
 | On the way and in store | `fabric_parcels`, `fabric_parcel_events`, `fabric_stock`, `fabric_supplies`, `fabric_supply_lines`, `fabric_freights`, `fabric_freight_lines`, `fabric_freight_costs`, `fabric_defects` |
 | Being found | `fabric_campaigns`, `fabric_creatives`, `fabric_ad_days`, `fabric_ad_claims`, `fabric_web_days`, `fabric_search_days` |
 | Subscribers, systems and work | `fabric_subscriptions`, `fabric_plans`, `fabric_bills`, `fabric_cost_lines`, `fabric_usage_days`, `fabric_service_checks`, `fabric_incidents`, `fabric_resources`, `fabric_work_items`, `fabric_case_events` |
-| The books of another program, as a file or a connection told them | `fabric_ledger_balances`, `fabric_ledger_entries`, `fabric_ledger_lines` |
 | What the digests of a company's persons are made with, sealed. It outlives a new key of the platform, so a customer stays the same one | `fabric_person_keys` |
 | For how long a company keeps what a dataset told, each choice with its reason and who made it | `fabric_keep_rules` |
 

@@ -50,8 +50,8 @@ final class EachStepThereAndBackTest extends TestCase
             $missing = array_diff(array_map(json_encode(...), $rows), array_map(json_encode(...), $kept));
             $missing === [] || $lost[$table] = array_slice($missing, 0, 2);
 
-            // So does whatever the older release would show by a bare name of the workforce center.
-            $named = count(array_filter($before[$table], static fn (array $row): bool => str_starts_with((string) ($row['operation'] ?? $row['type'] ?? ''), 'workforce')));
+            // So does whatever the older release would show by a bare name of one of the newer centers.
+            $named = count(array_filter($before[$table], static fn (array $row): bool => preg_match('/^(workforce|enterprise)/', (string) ($row['operation'] ?? $row['type'] ?? '')) === 1));
 
             if (! in_array($table, ['permissions', 'permission_role', 'permission_user'], true)) {
                 $this->assertCount(count($before[$table]) - ($table === 'tasks' ? $gone : $named), $rows, $table);
@@ -59,7 +59,7 @@ final class EachStepThereAndBackTest extends TestCase
         }
 
         $this->assertSame([], $lost);
-        $this->assertSame([], array_filter(array_column($older['permissions'], 'key'), static fn (string $key): bool => str_starts_with($key, 'workforce')));
+        $this->assertSame([], array_filter(array_column($older['permissions'], 'key'), static fn (string $key): bool => preg_match('/^(workforce|enterprise)/', $key) === 1));
 
         $this->take($migrations, 'up');
 

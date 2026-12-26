@@ -91,7 +91,7 @@ final readonly class SourceDesk
     /** @return array<string, mixed> what is the same of it wherever it stands. The brand is one of the company and does not go along. */
     private static function same(ConnectSource $source): array
     {
-        return $source->only(['connect_account_id', 'held_by', 'kind', 'key', 'name', 'currency', 'zone', 'is_tax_inside', 'seen_at']);
+        return $source->only(['connect_account_id', 'held_by', 'kind', 'key', 'name', 'currency', 'zone', 'is_tax_inside', 'seen_at', 'held_back_at', 'held_back_why']);
     }
 
     /**

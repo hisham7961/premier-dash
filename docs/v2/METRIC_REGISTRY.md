@@ -119,13 +119,13 @@ Can be cut by: `company`, `connection`
 
 > طلبات المتاجر والأسواق المتصلة، مقيسة على يوم الطلب. لا تدخل فيها الطلبات التجريبية ولا ما لم يعد موجوداً في المتجر، والطلب الذي يذكره مصدران يُعدّ مرة واحدة.
 
-Can be cut by: `country`, `city`, `currency`, `business`, `source`, `store_channel`, `payment_method`, `told_payment`, `told_state`
+Can be cut by: `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `payment_method`, `told_payment`, `told_state`
 
 **`store_lines`** — Lines of the orders of connected stores that were neither cancelled nor failed, measured on the day of the order.
 
 > بنود طلبات المتاجر المتصلة التي لم تُلغَ ولم تفشل، مقيسة على يوم الطلب.
 
-Can be cut by: `country`, `city`, `currency`, `business`, `source`, `store_channel`, `listing`, `store_category`, `payment_method`, `told_state`
+Can be cut by: `product`, `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `listing`, `store_category`, `payment_method`, `told_state`
 
 **`store_returns`** — Returns, refunds, cancellations and exchanges as the stores tell them, measured on the day each was made.
 
@@ -137,7 +137,7 @@ Can be cut by: `currency`, `business`, `source`, `told_state`, `told_kind`
 
 > المدفوعات كما يذكرها من استلمها، مقيسة على يوم كل منها. لا تدخل فيها المدفوعات التجريبية.
 
-Can be cut by: `currency`, `business`, `source`, `payment_method`, `told_state`
+Can be cut by: `customer`, `currency`, `business`, `source`, `payment_method`, `told_state`
 
 **`charge_refunds`** — Refunds of payments as whoever paid them back tells them, measured on the day of the refund.
 
@@ -215,13 +215,13 @@ Can be cut by: `business`, `source`, `service`, `project`
 
 > الاشتراكات كما تذكرها خدمات الفوترة المتصلة الآن. لا تضيّقها الأيام المطلوبة، فهي الوضع القائم.
 
-Can be cut by: `currency`, `business`, `source`, `told_state`, `project`, `plan`
+Can be cut by: `customer`, `currency`, `business`, `source`, `told_state`, `project`, `plan`
 
 **`stock_elsewhere`** — Stock on the last day each connected warehouse, carrier or marketplace told of. The days asked about do not narrow it.
 
 > المخزون في آخر يوم ذكره كل مستودع أو شركة توصيل أو سوق متصل. لا تضيّقه الأيام المطلوبة.
 
-Can be cut by: `currency`, `expiry_window`, `business`, `source`, `listing`, `told_kind`, `stock_place`
+Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `listing`, `told_kind`, `stock_place`
 
 ## Metrics
 
@@ -904,7 +904,7 @@ Recomputed as `store_returns` ÷ `store_order_count` × 100.
 | `subscribers_leaving` — Subscribers who are leaving | مشتركون في طريق المغادرة | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `subscriber_revenue_monthly` — Subscribed by month | قيمة الاشتراكات الشهرية | money | `semi_additive` | as_of_last_told | `net` | `enterprise.view_technology`, `enterprise.view` |
 | `average_subscriber_revenue` — Month of a subscriber | قيمة شهر المشترك | money | `ratio` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
-| `subscriber_months` — Months subscribers have stayed | مجموع أشهر المشتركين | decimal | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `subscriber_months` — Subscriber months | مجموع أشهر المشتركين | decimal | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `average_subscriber_months` — Months a subscriber has stayed | متوسط أشهر بقاء المشترك | decimal | `ratio` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 
 **`subscribers`** · Running subscriptions that are paid for: active, overdue and ending ones. Trials and paused ones are not among them.
@@ -990,11 +990,11 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | --- | --- | --- | --- | --- |
 | `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines`, `result_lines` |
 | `connection` — Odoo connection | اتصال أودو | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines`, `result_lines` |
-| `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
+| `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods`, `store_lines`, `stock_elsewhere` |
 | `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `product_type` — Kind of product | نوع الصنف | catalogue | yes | `sales_lines`, `invoice_lines`, `purchase_lines`, `inventory` |
-| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods` |
+| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods`, `store_orders`, `store_lines`, `charges`, `subscriptions_elsewhere` |
 | `salesperson` — Salesperson | مندوب المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `sales_team` — Sales team | فريق المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices`, `invoice_lines`, `store_orders`, `store_lines`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `usage_days` |

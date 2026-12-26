@@ -71,8 +71,7 @@ final class Rows
     public function isWanted(mixed $raw, array $around, mixed $whole): bool
     {
         foreach (array_keys($this->reads->keepIf) as $place) {
-            $this->of['keep_if.'.$place] = ($this->of['keep_if.'.$place] ?? 0) + 1;
-            $this->had['keep_if.'.$place] = ($this->had['keep_if.'.$place] ?? 0) + (Place::read($place)->in($raw, $around, $whole)[0] ? 1 : 0);
+            $this->had('keep_if.'.$place, Place::read($place)->in($raw, $around, $whole)[0]);
         }
 
         return self::kept($this->reads->keepIf, $raw, $around, $whole);
@@ -118,7 +117,16 @@ final class Rows
         return $this->words->unknown();
     }
 
-    /** @return list<string> fields of the manifest whose place no row had */
+    /** Writes down that a row was looked at for something, and whether it was there. */
+    private function had(string $what, bool $isThere): bool
+    {
+        $this->of[$what] = ($this->of[$what] ?? 0) + 1;
+        $this->had[$what] = ($this->had[$what] ?? 0) + ($isThere ? 1 : 0);
+
+        return $isThere;
+    }
+
+    /** @return list<string> fields of the manifest and lists of a row whose place no row had */
     public function missing(): array
     {
         return array_values(array_filter(array_keys($this->of), fn (string $field): bool => ($this->had[$field] ?? 0) === 0));
@@ -127,13 +135,16 @@ final class Rows
     /** @param  list<mixed>  $around */
     private function row(string $key, mixed $raw, array $around, mixed $whole, int $nth): Row
     {
-        $values = $this->values($this->fields, '', $raw, $around, $whole, $nth, []);
+        $ofGone = array_intersect_key($this->fields, array_flip(ManifestCheck::OF_EVERY_ROW));
+        // Of one that is gone nothing else counts, so nothing else can keep it from being told.
+        $isGone = isset($ofGone['is_gone']) && ($this->values(['is_gone' => $ofGone['is_gone']], '', $raw, $around, $whole, $nth, [])['is_gone'] ?? false) === true;
+        $values = $this->values($isGone ? $ofGone : $this->fields, '', $raw, $around, $whole, $nth, []);
         $children = [];
 
-        foreach ($this->children as $child => $told) {
+        foreach ($isGone ? [] : $this->children as $child => $told) {
             $below = $told['rows']->isOfTheWhole || $told['rows']->up > 0 ? null : $told['rows']->rowsIn($raw);
 
-            if ($below === null) {
+            if (! $this->had($child, $below !== null)) {
                 continue;
             }
 
@@ -147,7 +158,6 @@ final class Rows
             }
         }
 
-        $isGone = ($values['is_gone'] ?? false) === true;
         $seenAt = $values['seen_at'] ?? null;
 
         foreach ($isGone ? [] : $this->reads->dataset()->required() as $field) {
@@ -156,7 +166,7 @@ final class Rows
             }
         }
 
-        return new Row($key, $seenAt instanceof CarbonImmutable ? $seenAt : null, $isGone ? [] : array_diff_key($values, array_flip(ManifestCheck::OF_EVERY_ROW)), $isGone ? [] : $children, $isGone);
+        return new Row($key, $seenAt instanceof CarbonImmutable ? $seenAt : null, array_diff_key($values, array_flip(ManifestCheck::OF_EVERY_ROW)), $children, $isGone);
     }
 
     /**
@@ -170,23 +180,28 @@ final class Rows
         $values = [];
 
         foreach ($fields as $key => $told) {
-            $place = $told->place();
+            $places = $told->places();
 
-            if ($place !== null) {
-                $this->of[$of.$key] = ($this->of[$of.$key] ?? 0) + 1;
+            if ($places !== []) {
+                $isThere = static fn (string $place): bool => Place::read($place)->in($raw, $around, $whole)[0];
 
-                if (! Place::read($place)->in($raw, $around, $whole)[0]) {
+                if (! $this->had($of.$key, $told->needsEveryPlace() ? array_all($places, $isThere) : array_any($places, $isThere))) {
                     continue;
                 }
-
-                $this->had[$of.$key] = ($this->had[$of.$key] ?? 0) + 1;
             }
 
+            $in = $told->currencyField;
+            // That of the source is meant only where the manifest says so or asks for none. One that has a place and is not told there is unknown.
+            $currency = $values[$in] ?? $above[$in] ?? (isset($fields[$in]) || isset($this->fields[$in]) ? null : $this->currency);
+
             try {
-                $currency = $values[$told->currencyField] ?? $above[$told->currencyField] ?? $this->currency;
                 $values[$key] = $this->value($told, $raw, $around, $whole, $nth, is_string($currency) ? $currency : null);
             } catch (Unread $unread) {
-                throw new Unread($unread->why, $of.$key);
+                throw new Unread($unread->why, $unread->why === 'currency_unknown' ? $of.$in : $of.$key);
+            }
+
+            if ($currency === null && isset($values[$key]) && ($told->field->type === 'money' || $told->as === 'money')) {
+                throw new Unread('currency_unknown', $of.$in);
             }
         }
 

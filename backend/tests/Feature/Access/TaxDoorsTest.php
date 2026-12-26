@@ -358,7 +358,7 @@ final class TaxDoorsTest extends TestCase
     public function every_report_and_figure_of_tax_is_closed_without_each_of_its_permissions(): void
     {
         // The tax on one sale or one bill belongs to that document, and opens with it.
-        $ofADocument = ['revenue_incl_tax', 'sales_tax', 'invoiced_revenue_incl_tax', 'invoiced_total_incl_tax', 'invoice_tax', 'purchase_cost_incl_tax'];
+        $ofADocument = ['revenue_incl_tax', 'sales_tax', 'invoiced_revenue_incl_tax', 'invoiced_total_incl_tax', 'invoice_tax', 'purchase_cost_incl_tax', 'store_tax'];
         $figures = array_values(array_filter(MetricRegistry::ids(), static fn (string $id): bool => str_contains($id, 'tax') && ! in_array($id, $ofADocument, true)));
         // Beside the returns stand two about what related companies sold each other and at what price. They hold no tax.
         $reports = array_values(array_filter(ReportCatalogue::all(), static fn (ReportDefinition $one): bool => in_array($one->category, ['tax', 'returns'], true)

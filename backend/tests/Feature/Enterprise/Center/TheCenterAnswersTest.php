@@ -15,6 +15,7 @@ use App\Domain\Strategy\Said;
 use App\Models\ConnectAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\CountsWhatIsAsked;
 use Tests\Support\EnterpriseWorld;
@@ -40,11 +41,28 @@ final class TheCenterAnswersTest extends TestCase
     public function the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first(): void
     {
         $its = array_filter(PageRegistry::all(), static fn ($page): bool => str_starts_with($page->address, '/enterprise'));
-        self::assertSame(['enterprise', ...array_map(static fn (string $one): string => 'enterprise.'.$one, array_slice(self::AREAS, 1))], array_slice(array_keys($its), 0, 9));
+        // Pages that stand inside an area come after it. The nine themselves keep their order.
+        $areas = ['enterprise', ...array_map(static fn (string $one): string => 'enterprise.'.$one, array_slice(self::AREAS, 1))];
+        self::assertSame($areas, array_values(array_intersect(array_keys($its), $areas)));
+        self::assertSame('enterprise', array_key_first($its));
         self::assertSame(self::AREAS, array_column($this->told($this->insider)['areas'], 'key'));
         // What is led to is a page of the platform, and the workforce is one of them and no area.
         self::assertSame([], array_values(array_filter(Areas::LEADS_TO, static fn (string $id): bool => PageRegistry::find($id) === null)));
         self::assertContains('workforce', $this->told($this->insider)['leads_to']);
+    }
+
+    /** After an area was named otherwise on purpose: `WRITE_AREAS=1`, and both clients. */
+    #[Test]
+    public function the_web_and_the_phone_are_tried_with_the_names_of_the_areas_as_they_are_sent(): void
+    {
+        $file = base_path('tests/Fixtures/enterprise/areas.json');
+        $sent = json_encode(array_map(static fn (array $one): array => Arr::only($one, ['key', 'title', 'about']), $this->told($this->insider)['areas']), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+
+        if (getenv('WRITE_AREAS')) {
+            file_put_contents($file, $sent);
+        }
+
+        self::assertStringEqualsFile($file, $sent);
     }
 
     #[Test]

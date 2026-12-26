@@ -142,7 +142,7 @@ class DashboardBuilderController extends Controller
                         'label' => DimensionRegistry::get($id)->label,
                         'label_ar' => DimensionRegistry::get($id)->labelAr,
                     ],
-                    array_keys(DimensionRegistry::all()),
+                    array_keys(DimensionRegistry::offered()),
                 ),
                 // Both carry their own bilingual names, so a picker never has to keep a second
                 // copy of them in the browser's dictionaries and watch it drift.

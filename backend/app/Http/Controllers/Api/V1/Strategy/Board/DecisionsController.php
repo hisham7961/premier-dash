@@ -99,7 +99,7 @@ final class DecisionsController extends Controller
             'criteria' => array_map(static fn (string $one): array => ['key' => $one, 'name' => Said::of('strategy_board.criteria.'.$one), 'weight' => $model->weights[$one] ?? null], Criteria::ALL), 'weights_version' => $version,
             'levers' => array_map(static fn (string $one): array => ['key' => $one, 'name' => ['en' => (string) __('strategy_board.levers.'.$one, [], 'en'), 'ar' => (string) __('strategy_board.levers.'.$one, [], 'ar')]], Lever::MODELLED),
             'measures' => array_map(static fn (string $one): array => ['key' => $one, 'name' => $one === Measures::OWN ? Said::of('strategy_board.outcome.own_figure') : PacketMaker::nameOf($one)],
-                [...array_values(array_filter(CompanyFigures::ids(), static fn (string $one): bool => Packet::mayRead($reader, (int) $entity->id, $figures->needs($entity, [$one])))), Measures::OWN]),
+                [...array_values(array_filter($figures->offered($entity), static fn (string $one): bool => Packet::mayRead($reader, (int) $entity->id, $figures->needs($entity, [$one])))), Measures::OWN]),
             'currency' => $books->of($entity)->currency, 'may_see_money' => BoardAnswer::hasFinance($reader, (int) $entity->id),
         ]]);
     }

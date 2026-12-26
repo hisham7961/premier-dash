@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Enterprise\Wire;
 
+use App\Http\Requests\Strategy\CurrencyInUse;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** Whose a source is from now on, and by which zone its days are counted. */
 final class GiveSourceRequest extends FormRequest
 {
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<mixed>> */
     public function rules(): array
     {
         return [
             'company_id' => ['required', 'integer', 'min:1'],
             'zone' => ['required', 'string', 'max:64'],
-            'currency' => ['nullable', 'string', 'size:3'],
+            'currency' => ['nullable', 'string', new CurrencyInUse],
             'brand_id' => ['nullable', 'integer', 'min:1'],
         ];
     }

@@ -29,8 +29,8 @@ class AreaScreen extends StatelessWidget {
   final AuthController auth;
   final FiltersController filters;
 
-  static String? _said(Strings strings, Object? words) =>
-      inLanguage(strings, mapOf(words)['en'], mapOf(words)['ar']);
+  static String? _said(Strings strings, Object? sentence) =>
+      inLanguage(strings, mapOf(sentence)['text'], mapOf(sentence)['text_ar']);
 
   static String _pageOf(String area) =>
       area == enterpriseAreas.first ? 'enterprise' : 'enterprise.$area';
@@ -69,7 +69,7 @@ class AreaScreen extends StatelessWidget {
       return StateBlock(
         state: LoadState.forbidden,
         title: t('closed'),
-        body: _said(strings, own['needs']),
+        body: inLanguage(strings, mapOf(own['needs'])['en'], mapOf(own['needs'])['ar']),
       );
     }
     if (own['state'] == 'ready') {

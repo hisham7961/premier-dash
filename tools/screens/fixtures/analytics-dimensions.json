@@ -63,7 +63,9 @@
                 "invoice_lines",
                 "inventory",
                 "purchase_lines",
-                "returned_goods"
+                "returned_goods",
+                "store_lines",
+                "stock_elsewhere"
             ],
             "available": true
         },
@@ -146,7 +148,11 @@
                 "invoices",
                 "payments",
                 "deliveries",
-                "returned_goods"
+                "returned_goods",
+                "store_orders",
+                "store_lines",
+                "charges",
+                "subscriptions_elsewhere"
             ],
             "available": true
         },
@@ -1801,6 +1807,7 @@
                 "connection"
             ],
             "store_orders": [
+                "customer",
                 "country",
                 "city",
                 "currency",
@@ -1812,6 +1819,8 @@
                 "told_state"
             ],
             "store_lines": [
+                "product",
+                "customer",
                 "country",
                 "city",
                 "currency",
@@ -1831,6 +1840,7 @@
                 "told_kind"
             ],
             "charges": [
+                "customer",
                 "currency",
                 "business",
                 "source",
@@ -1926,6 +1936,7 @@
                 "project"
             ],
             "subscriptions_elsewhere": [
+                "customer",
                 "currency",
                 "business",
                 "source",
@@ -1934,6 +1945,7 @@
                 "plan"
             ],
             "stock_elsewhere": [
+                "product",
                 "currency",
                 "expiry_window",
                 "business",

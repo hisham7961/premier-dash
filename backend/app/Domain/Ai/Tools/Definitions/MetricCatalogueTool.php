@@ -89,7 +89,7 @@ final class MetricCatalogueTool implements AiTool
 
         $dimensions = [];
 
-        foreach (DimensionRegistry::all() as $dimension) {
+        foreach (DimensionRegistry::offered() as $dimension) {
             $dimensions[] = [
                 'id' => $dimension->id,
                 'name' => $context->isArabic() ? $dimension->labelAr : $dimension->label,

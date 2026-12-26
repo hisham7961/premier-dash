@@ -189,7 +189,10 @@ final class Judged
                 continue;
             }
 
-            return [$words[$code ?? ''] ?? $rule['is'], $code !== null && preg_match('/^[a-z0-9_.:-]{1,48}$/D', $code) === 1 && preg_match('/\d{7,}/', $code) !== 1 ? $code : null];
+            // Their own word goes on only where somebody wrote it into the manifest. Some repeat the right they were asked with.
+            return [$words[$code ?? ''] ?? $rule['is'], match (true) {
+                $code === null => null, isset($words[$code]) => $code, default => 'other'
+            }];
         }
 
         return null;

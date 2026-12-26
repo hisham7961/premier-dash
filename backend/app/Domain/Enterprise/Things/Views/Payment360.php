@@ -48,7 +48,7 @@ final class Payment360 implements View
             return Building::for($ask)->block('payments', self::say('choose.payment'), static fn (): Table => self::some($ask))->answer(self::coverage($ask, 'charges', null, ['payment_account']));
         }
 
-        $payout = $charge->payout_key === null ? null : DB::table('fabric_payouts')->where('connect_source_id', $charge->connect_source_id)->where('key', $charge->payout_key)->whereNull('gone_at')->first();
+        $payout = $charge->payout_key === null ? null : DB::table('fabric_payouts')->where('legal_entity_id', $charge->legal_entity_id)->where('connect_source_id', $charge->connect_source_id)->where('key', $charge->payout_key)->whereNull('gone_at')->first();
 
         return Building::for($ask)
             ->add(self::say('blocks.amounts'), static fn (): Figures => new Figures('amounts', self::say('blocks.amounts'), array_map(
@@ -110,9 +110,9 @@ final class Payment360 implements View
     private static function back(stdClass $charge): Table
     {
         $rows = DB::select(<<<'SQL'
-            select 'refund' as what, r.id, r.amount, r.currency, r.state, r.reason, r.made_at as at from fabric_refunds r where r.connect_source_id = ? and r.charge_key = ? and r.gone_at is null
-            union all select 'dispute', d.id, d.amount, d.currency, d.state, d.reason, d.opened_at from fabric_disputes d where d.connect_source_id = ? and d.charge_key = ? and d.gone_at is null order by at, id
-            SQL, [$charge->connect_source_id, $charge->key, $charge->connect_source_id, $charge->key]);
+            select 'refund' as what, r.id, r.amount, r.currency, r.state, r.reason, r.made_at as at from fabric_refunds r where r.legal_entity_id = ? and r.connect_source_id = ? and r.charge_key = ? and r.gone_at is null
+            union all select 'dispute', d.id, d.amount, d.currency, d.state, d.reason, d.opened_at from fabric_disputes d where d.legal_entity_id = ? and d.connect_source_id = ? and d.charge_key = ? and d.gone_at is null order by at, id
+            SQL, [$charge->legal_entity_id, $charge->connect_source_id, $charge->key, $charge->legal_entity_id, $charge->connect_source_id, $charge->key]);
 
         return new Table('back', self::say('blocks.back'), [
             new Column('what', self::say('columns.what'), Column::WORDS, true), new Column('state', self::say('fields.state')), new Column('amount', self::say('fields.amount'), Column::FIGURE), new Column('reason', self::say('columns.reason')), new Column('at', self::say('columns.since'), Column::MOMENT),

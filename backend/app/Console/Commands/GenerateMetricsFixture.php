@@ -32,7 +32,7 @@ class GenerateMetricsFixture extends Command
     public function handle(): int
     {
         if ($this->option('dimensions')) {
-            $this->output->writeln((string) json_encode(WaysToAsk::described(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            $this->output->writeln((string) json_encode(WaysToAsk::described(all: true), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 
             return self::SUCCESS;
         }

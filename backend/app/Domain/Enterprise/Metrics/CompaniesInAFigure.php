@@ -41,7 +41,7 @@ final readonly class CompaniesInAFigure implements CompaniesOfTheCenter
         }
 
         if (! $companies->isCombined() && ! $this->entities->isCombined()) {
-            $inView = array_values(array_filter($inView, static fn (int $one): bool => CompanyAuthority::companiesBehind($one) !== []));
+            $inView = array_keys(array_filter(CompanyAuthority::companiesBehindEach($inView), static fn (array $books): bool => $books !== []));
         }
 
         return count($inView) < 2 || $reader?->hasPermission(Permissions::REPORTS_VIEW_COMBINED) === true ? $inView : [];
@@ -51,6 +51,6 @@ final readonly class CompaniesInAFigure implements CompaniesOfTheCenter
     {
         sort($entities);
 
-        return array_values(array_filter($entities, static fn (int $one): bool => array_diff(CompanyAuthority::companiesBehind($one), $books) === []));
+        return array_keys(array_filter(CompanyAuthority::companiesBehindEach($entities), static fn (array $its): bool => array_diff($its, $books) === []));
     }
 }

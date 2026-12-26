@@ -19,7 +19,7 @@ final class SigV4 implements SignsARequest
         $moment = now('UTC')->format('Ymd\THis\Z');
         $day = substr($moment, 0, 8);
         [$region, $service] = [(string) ($settings['region'] ?? 'us-east-1'), (string) ($settings['service'] ?? '')];
-        $body = hash('sha256', Written::body($call->body));
+        $body = hash('sha256', Written::body($call->body, $call->bodyAs));
         $headers = array_filter(['host' => $call->host, 'x-amz-content-sha256' => $body, 'x-amz-date' => $moment, 'x-amz-security-token' => $secrets['session'] ?? null]);
         ksort($headers);
         $names = implode(';', array_keys($headers));

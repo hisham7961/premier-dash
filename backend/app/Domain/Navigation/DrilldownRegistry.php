@@ -36,6 +36,9 @@ use App\Domain\Access\Permissions;
  */
 final class DrilldownRegistry
 {
+    /** What connected sources told. It is offered where one of them can be asked at all. */
+    public const TOLD_FACTS = 'told_facts';
+
     /** @var array<string, DrilldownTarget>|null */
     private static ?array $targets = null;
 
@@ -332,7 +335,7 @@ final class DrilldownRegistry
              * serves all of them, and is told by `figure` which one is opened.
              */
             new DrilldownTarget(
-                id: 'told_facts',
+                id: self::TOLD_FACTS,
                 label: 'What the sources told',
                 labelAr: 'ما ذكرته المصادر',
                 route: 'api.v1.enterprise.views.metrics.facts',
