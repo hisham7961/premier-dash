@@ -355,10 +355,12 @@ final class LegalEntityAccessTest extends TestCase
         // advisers, the record of who was engaged, whatever became of it, the search, which puts what
         // that record answers in order by name, and the desk that writes one and looks for another in
         // its way. What an adviser gets in by is EngagementInForce, which asks.
+        // And the way back to this release after an older one ran: a right that waited comes back unless its grant was
+        // taken back meanwhile. One that has run out, or has not begun, stands beside its rights as it did before.
         self::assertEqualsCanonicalizing(
             [
                 'StandingGrant.php', 'LegalEntityDirectory.php', 'UserLegalEntityAccess.php', 'LegalEntityAccessController.php', 'EntityRestore.php', 'ExistingCompanies.php',
-                'OutsideAdvisers.php', 'OutsideKinds.php', 'EngagementDesk.php',
+                'OutsideAdvisers.php', 'OutsideKinds.php', 'EngagementDesk.php', 'WorkSetAside.php',
             ],
             array_values(array_unique($readers)),
         );

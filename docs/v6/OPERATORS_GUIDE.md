@@ -50,7 +50,7 @@ A permission of the center gives none of the figures behind it: an employee read
 - It holds at once. The step that runs ends, no further call is made, and the page says when everything has come to rest. A call that was sent is billed.
 - A pause is lifted by whoever may set one. A stop only by `workforce.govern` or `workforce.administer`, with a reason.
 - Nothing is deleted by any of them. Going on again, every right, budget and rule is asked anew, and work is taken up behind its last finished step.
-- No command of the server turns the center off. Where no page opens any more, stop `worker` and `scheduler`.
+- Where no page opens: `php artisan premier:workforce-stop --by=NAME` says what would rest, and with `--because="…" --write` it stops every office, or one with `--office=NUMBER`. NAME is somebody who may do it on the page. It is lifted on the page.
 
 ## 3. Workers, queues and capacity
 
