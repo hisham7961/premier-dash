@@ -26,7 +26,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `DepartmentDesk`, `PeopleDesk`: departments and people of the platform as colleagues. `standsAs()` null means that nobody said, and is shown so.
 - Name, face and link of whoever it is: `Who`.
 - **Whether somebody still belongs to an office** (reaches it, last day not over): `StillHere`. Whoever names a person to manage, review or answer asks it.
-- A change of place is told by `StaffEvents::placed` with what of it changed and why (`DeploymentPlaced` is version 2). Reasons of acts on an employee are kept in `workforce_event_reasons` and never written over: `EmployeeHistory`, `GET deployments/{d}/history`, shown by `components/workforce/people/HistoryPart`.
+- A change of place is told by `StaffEvents::placed` with what of it changed and why (`EventType::DeploymentPlaced` is version 2). Reasons of acts on an employee are kept in `workforce_event_reasons` and never written over: `EmployeeHistory`, `GET deployments/{d}/history`, shown by `components/workforce/people/HistoryPart`.
 - **Whoever changes the name or the place of an employee calls `VersionRequests::renew($office, $deployment)`** in the same transaction: a waiting approval is of the name and place that were read.
 - Promotion (`PromotionOfAnEmployee`), handing over open work and reviews (`Handover`), leaving (`PeopleDesk::leave`). Work goes to another reviewer only through `OrderBoard::reviewsNow`.
 - `WhoWorksOn::find` (which employees stand behind an assistant, an officer, a task, a decision) needs its reader.
@@ -43,7 +43,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 
 ## Work (`Orders`, on the one task board)
 - Give: `OrderBoard::give(new OrderDraft(title, purpose, to, …), ActingFor)` gives `Given {order, created, problems}`; the same work asked twice is one order. An alert gives `about` and `evidence`: it is taken up again only on other evidence.
-- Every change goes through `OrderBoard` (`move, needs, answer, redirect, reassign, start, pause, goOn, cancel, reopen, close, stopped`), `$seen` is the `lock_version`. `OrderMoves` is the closed list. `Completed` needs a result that passed.
+- Every change goes through `OrderBoard` (`move, needs, answer, redirect, reassign, start, pause, goOn, cancel, reopen, close, stopped`), `$seen` is the `lock_version`. `OrderMoves` is the closed list. `Stage::Completed` needs a result that passed.
 - An approval that was given: `move($order, Stage::Queued, $by, facts: ['approval' => $id])`; its aim must be the present one.
 - To be found by the search of the center: tag `Contracts\Searched`.
 - Who has a task, for older pages too: `WhoHasIt::of($task, $reader)`. A task of an employee says so by its name in the language of the reader.
@@ -71,6 +71,8 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Which kind of work: `KindOfWork::of(skill definitions, department key)`: law, finance, research, data, other. Which model is good enough for it: `ModelFit::table($office)`; another than the first of a profile: `ModelFit::choose(kind, profile, classification, allowed)`, null leaves it to the profile. The words of a result are asked that way.
 - On a page: `<WorkQuality :order :result />` in `components/workforce/shared/`; checks and one review as `CheckRows` and `ReviewSaid`.
 - Measures come from `MeasureCatalogue` with their sample. What cannot be measured is `unavailable` and never nought; nothing is sorted or ranked by a measure.
+- An advice on the staff has a key, a form it opens (`AdviceTaken::formOf`) and a note. A page that is such a form takes `advice` from its address and sends the note back once its act is done: `useAdvice()` on the web, the mixin `TakesAdvice` on the phone. The server looks for itself whether it was done.
+- What an employee does behind a record of an older center is told by `WorkforceWorkView` and drawn by `WhoWorksOn`; behind a task by `GET mine/work-behind`.
 
 ## Talking and meeting (`Talk`)
 - The conversation of the platform stays the only one: `POST /ai/conversations/ask` with a `context.kind` of `workforce_employee`, `workforce_assistant` or `workforce_meeting`; `Ai\Chat\Colleagues` answers for them. Without a model an employee answers out of its records. What it cannot answer becomes one offer, and one offer is one piece of work.
@@ -87,6 +89,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - What is done after a failure is one table, `Recovery\WhatIsDone::TABLE`, each line with its test and its words. Whose turn it is when much waits: `Work\RunTurns::claim()`.
 - A piece that has something for the control tower tags a class with `Tower\TellsTheTower` (`group, counts, lines`); each number leads to the list behind it.
 - On a page: `lib/workforce/ops.js` (`rhythmOf`, `clockOf`), `useScheduleActs`, `ScheduleRow`, `StateMark` of `schedule`, `turn`, `heard`, `look`.
+- An hour or an event may begin a project (`does: project`, only where the Chief of Staff is asked): `ProjectDesk` makes one for the same hour or alert, and `came_from` leads back. What a critical alert waits for is asked of `Waking::whatWasHeardWaitsFor()`.
 
 ## What an employee is tested on, taught and told (`Academy`, `../MEMORY_ACADEMY_AND_EVALUATION.md`)
 - Whether it passed: `Contracts\Trials::last(version)`; to have it tried: `run(version, exercises, by)`. An exercise is really carried out by the employee in an invented office that is taken back afterwards (`Academy\Place\PlaceOfPractice::with(terms, ofAGroup, fn (Practice, TakenBack))`), so nothing of a test is left but its result, and no real record is ever read.
@@ -141,15 +144,16 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - On a page: `HousePlan` (`layout, seats, label`) and `lib/workforce/arrange.js` (`namesIn, desksOf, sittersOf`); the draft of the workshop is `useOfficeDraft`; a figure from near `FigureStage`, the choice of a look `LookChoice` and `WhoFace pictured`.
 
 ## Who is where, and what they do (`Office\Projection`, `../OFFICE_DESIGN_AND_STATE_MAPPING.md`)
-- `Office\StateMapping` is the one table from a record to state, posture, mark and place, `Office\Projection` the one answer about an office: `GET offices/{o}/now`, `/events?after&known`, `/figures/{d12|u7}`, `GET mine/houses`. Whoever shows somebody at work anywhere takes it from there and makes up no state of their own. A new kind of record that moves somebody gets its row in the table.
+- `Office\StateMapping` is the one table from a record to state, posture, mark and place, `Office\Projection` the one answer about an office: `GET offices/{o}/now`, `GET offices/{o}/events?after&known`, `GET offices/{o}/figures/{d12|u7}`, `GET mine/houses`. Whoever shows somebody at work anywhere takes it from there and makes up no state of their own. A new kind of record that moves somebody gets its row in the table.
 - Work closed to the reader keeps its true state and tells no word more (`is_withheld`). A colleague is there only while they reach the office. `lib/workforce/office.js` `handsOf` says when "nothing in hand" may be said.
 - On a page: `composables/useOfficePicture.js` follows an office; `components/office/{MarkSign, PlanDrawing, HouseFront, LeadLines}` are the drawn parts, on the palette `--hq-…`. Links into the picture: `/workforce/office?office=1&at=f2&picked=d12`.
+- Every moment is told beside itself as the clock of the office shows it (`Picture::moment`, `OfficeHours::there`: `…_there`); a page shows that one.
 
 ## The picture (`resources/js/office`)
 The engine knows neither the server nor Vue: `openOffice(canvas, …)`, `openTable(…)`, `office.arrange(…)`, `openWardrobe(…)`, and without three `arrangeFlat(…)`; what goes in and out in `contract.js` and the readme. Loaded only when it is shown. A layout that was read is never changed in place. To look at it: `node tools/office/look.mjs`.
 
 ## Pages
-Shared parts, the frame and how a page is listed: `resources/js/components/workforce/README.md`. A page has its row in `Domain/Navigation/Pages/WorkforcePages.php` and none before it stands. Words in `resources/js/i18n/workforce/<piece>.{en,ar}.js`. The answer says in `may` what the reader may do: a button is shown by that alone.
+Shared parts, the frame and how a page is listed: `resources/js/components/workforce/README.md`. A page has its row in `app/Domain/Navigation/Pages/WorkforcePages.php` and none before it stands. Words in `resources/js/i18n/workforce/<piece>.{en,ar}.js`. The answer says in `may` what the reader may do: a button is shown by that alone.
 A page that renews itself asks with `again()` of its resource and not with `load()`: where the server cannot be reached, the last that was known stays and is said to be old.
 
 ## The phone (`mobile/lib/ui/screens/workforce`)
@@ -159,4 +163,4 @@ Parts that others may use: `giveWork(page, …)`, `WorkOfSomebody`, `ResultsOfSo
 
 ## Tests
 `Tests\Support\WorkforceWorld`: offices `$oursOffice, $twoBooksOffice, $ownBooksOffice, $plannedOffice, $theirsOffice, $groupOffice`, people `$owner, $insider, $stranger, $half, $adviser`; `employ`, `order`, `inOffice`, `pastTheDoors`, `putOffice`, `callAs`, `skillsAreThere`, `testsSay`. Beside it `WorkInAnOffice`, `SkillWorld`, `PaysForTheWorkforce`, `RemembersInAnOffice`.
-Take your permissions out of `ITS_PIECE_COMES` in `PermissionCatalogueTest`; a table stands in `docs/v6/data/<piece>.md` with `Class::test`; an address has its line in `GenerateOpenApi`; a limit stands in `docs/LIMITS.md`; states have their words (`EveryStateHasWordsTest`), acts on the trail their names (`ActsOnTheTrailAreNamedTest`).
+Take your permissions out of `ITS_PIECE_COMES` in `PermissionCatalogueTest`; a table stands in `docs/v6/data/<piece>.md` with the class and the name of its test; an address has its line in `GenerateOpenApi`; a limit stands in `docs/LIMITS.md`; states have their words (`EveryStateHasWordsTest`), acts on the trail their names (`ActsOnTheTrailAreNamedTest`).

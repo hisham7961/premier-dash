@@ -31,7 +31,7 @@
 - Within one request: `Support\ReadOnce::of($what, $read)`, and under the legal scope `LegalEntityContext::once($what, $read)`, whose key holds the reader and the companies in view. Neither remembers in a request that writes.
 - Lines of the ledger by kind: `LedgerDisclosure::countedByKind()` once, then `openOf()` and `withheldOf()` from its answer, and `first()` for the page. Never `kindOf()` over the whole ledger for each of the three.
 - Only plain arrays can be kept (`cache.serializable_classes` is false). What a key has to hold: `sec` §7.
-- **A long file** is written by a worker: over `EXPORT_INLINE_ROWS` lines the answer is 202 and the file appears among the exports. A new kind of file is made by a class that carries `Reporting\MadeLater` (`makes`, `isStillTheirs`, `finish`); the web takes it with `ExportsMenu`, the phone with `WaitedFile`.
+- **A long file** is written by a worker: over `EXPORT_INLINE_ROWS` lines the answer is 202 and the file appears among the exports. A new kind of file is made by a class that carries `Reporting\MadeLater` (`makes`, `isStillTheirs`, `finish`); web and phone take it with `WaitedFile`.
 
 ## 4. Rules for a new page
 1. A key names companies, account, rights or reader, currency, tax basis, day in the entity's zone, version of the data, of the rules and of the shape. Where one cannot be named, nothing is kept.

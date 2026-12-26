@@ -14,7 +14,7 @@ const refused = (status, message = 'Not here.') => () => new Response(JSON.strin
 const SHARED = { [`${HERE}/academy/choices`]: its.choices(), [`${HERE}/departments`]: its.departments(), [`${HERE}/academy`]: its.overview() };
 const open = (path, answers = {}, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
     // Until the list of the server is written again and names them.
-    locale, invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
+    locale,
     answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...SHARED, ...answers },
 });
 const read = (page) => (page.all('main').map((piece) => piece.text()).join(' ') || page.text()).replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ');

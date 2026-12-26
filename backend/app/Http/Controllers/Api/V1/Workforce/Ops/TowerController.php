@@ -92,7 +92,7 @@ final class TowerController extends Controller
                 Tower::WORK => $this->work($office, $rows, $reader),
                 Tower::EMPLOYEES => (new Rows($rows->all()))->loadMissing(StaffAnswer::ROW)->toBase()->map(static fn (WorkforceDeployment $who): array => $staff->row($who, $office, $reader))->all(),
                 Tower::SCHEDULES => $this->answer->schedules($rows, $office, $reader),
-                Tower::APPROVALS => $rows->map(static fn ($asked): array => $gov->request($asked, $office, $reader))->all(),
+                Tower::APPROVALS => $gov->requests($rows, $office, $reader),
                 default => $one['by']?->lines($rows, $reader) ?? [],
             },
             'meta' => ['count' => $count, 'kind' => $one['group'], 'total' => $total, 'page' => $page, 'pages' => max(1, (int) ceil($total / $size)), 'as_of' => now()->toIso8601String()],
