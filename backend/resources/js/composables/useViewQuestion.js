@@ -5,7 +5,8 @@
  * Days, currency and tax are the choice a reader takes along through the product. Where the address names none, that
  * choice holds; where it names them, they become it.
  */
-import { computed, provide, watch } from 'vue';
+import { computed, provide, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useAddressFilters } from './useAddressFilters.js';
 import { useResource } from './useResource.js';
 import { enterpriseViews } from '../api/enterpriseViews.js';
@@ -27,10 +28,24 @@ export function useViewQuestion(view, companies) {
         if (TAX.includes(tax) && store.taxBasis !== tax) store.setTaxBasis(tax);
     }, { immediate: true, flush: 'sync' });
 
+    /*
+     * What a page was narrowed to is a record or a word of the companies it was chosen for. For others it is not asked
+     * for from the first moment on, and is taken out of the address as soon as the address says the others.
+     */
+    const isOfOthers = ref(false);
+    const route = useRoute();
+    const sayingNothing = Object.fromEntries(['page', ...NARROWING].map((name) => [name, null]));
+    watch(companies, (_now, before) => { if (before !== null && NARROWING.some((name) => address.asked.value[name] !== undefined)) isOfOthers.value = true; }, { flush: 'sync' });
+    watch(() => [route.query.entity, route.query.entities, isOfOthers.value], async () => {
+        if (!isOfOthers.value || String(route.query.entities ?? route.query.entity ?? companies()) !== companies()) return;
+        await address.set(sayingNothing);
+        isOfOthers.value = false;
+    });
+
     const asked = computed(() => {
         const { companies: _accounts, ...days } = store.query;
 
-        return { ...days, ...address.asked.value, companies: companies() };
+        return { ...days, ...address.asked.value, ...(isOfOthers.value ? Object.fromEntries(Object.keys(sayingNothing).map((name) => [name, undefined])) : {}), companies: companies() };
     });
 
     const resource = useResource((signal) => enterpriseViews.show(view(), asked.value, signal), {
@@ -63,12 +78,11 @@ export function useViewQuestion(view, companies) {
         chooseMoney,
         /** Something on the page narrows it besides days and companies, so that nothing found is not nothing there. */
         isNarrowed: computed(() => NARROWING.some((name) => address.asked.value[name] !== undefined)),
-        widen: () => address.set({ page: null, ...Object.fromEntries(NARROWING.map((name) => [name, null])) }),
+        widen: () => address.set(sayingNothing),
         /** Without anything the address says of it, where the server cannot read what it says. */
         beginAgain: () => { store.setRange('last_30_days'); address.clear(); },
     };
     provide('enterprise.question', question);
-
 
     return { ...question, resource };
 }

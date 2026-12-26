@@ -6,17 +6,17 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 440 |
-| PARTIAL | 7 |
+| NOT_STARTED | 423 |
+| PARTIAL | 8 |
 | IMPLEMENTED | 0 |
-| TESTED | 7 |
+| TESTED | 23 |
 | VERIFIED | 0 |
 | EXTERNAL_BLOCKED | 0 |
 | **all** | **454** |
 
 | Tried on | Rows |
 |---|---:|
-| invented records (`fixture`) | 14 |
+| invented records (`fixture`) | 31 |
 | a trial system of a provider (`sandbox`) | 0 |
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
@@ -33,7 +33,7 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | O3.2 | The abilities of V7 reach the employees that exist as authorised tools and skills; no second employee, manager, task system, memory, dashboard or engine; offices and their customising stay | NOT_STARTED |  |  |  |  |
 | O4.1 | One company, account, connection and source is held apart from every other | NOT_STARTED |  |  |  |  |
 | O4.2 | One transaction, revenue, cost or calculation is not counted twice across sources | NOT_STARTED |  |  |  |  |
-| O4.3 | Odoo and every other source is only read | NOT_STARTED |  |  |  |  |
+| O4.3 | Odoo and every other source is only read | TESTED | fixture | backend/app/Domain/Connect/Way/Gate.php backend/app/Domain/Connect/Manifest/ManifestCheck.php backend/app/Domain/Connect/Way/Line.php<br>Tests: `a_question_the_manifest_does_not_name_never_leaves`, `each_fault_is_told_at_its_place`, `what_changes_something_is_nowhere_in_the_words_of_the_connectors` |  | `b393c609` |
 | O4.4 | No customer chat, tickets or replies; no payment, advertising, publishing or change of an account outside | NOT_STARTED |  |  |  |  |
 | O4.5 | Nothing private and no credential in the public repository | NOT_STARTED |  |  |  |  |
 | O4.6 | What is missing or not verified is never told as confirmed | NOT_STARTED |  |  |  |  |
@@ -47,16 +47,16 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
 | S2.1 | Gates G0 to G2 recorded with evidence and commit; a draft pull request for the branch; no force push, no rewritten history, no reset mirror | NOT_STARTED |  |  |  |  |
-| S2.2.1 | No creating, changing or deleting of any business record outside; a POST that reads is used only where it is proven to read | NOT_STARTED |  |  |  |  |
+| S2.2.1 | No creating, changing or deleting of any business record outside; a POST that reads is used only where it is proven to read | TESTED | fixture | backend/app/Domain/Connect/Manifest/ManifestCheck.php backend/tests/Architecture/ReadingPostsTest.php<br>Tests: `every_question_by_post_is_proven_to_read`, `each_fault_is_told_at_its_place`, `a_question_to_a_graph_that_reads_may_name_a_field_like_an_act` |  | `b393c609` |
 | S2.2.2 | No inbox, ticket, reply, mass message, pipeline of leads or campaign carried out; analysis of customers only and no text of a message taken in | NOT_STARTED |  |  |  |  |
-| S2.2.3 | No tool, dormant right, hidden address or general request by which anything could be changed outside or any address be asked | NOT_STARTED |  |  |  |  |
+| S2.2.3 | No tool, dormant right, hidden address or general request by which anything could be changed outside or any address be asked | TESTED | fixture | backend/app/Domain/Connect/Way/Gate.php backend/app/Domain/Connect/Way/Line.php backend/tests/Architecture/ConnectReachesOnlyThroughTheGateTest.php<br>Tests: `only_one_file_can_reach_out`, `nobody_at_an_address_a_tool_or_a_skill_holds_the_gate`, `a_question_the_manifest_does_not_name_never_leaves` |  | `b393c609` |
 | S2.2.4 | No deployment, payment, transfer, investment, purchase, filing, booking, publication, change of another repository or recall carried out | NOT_STARTED |  |  |  |  |
 | S2.2.5 | No mixing of companies, brands or connections without an approved mapping; a view of the group is derived and no back door | TESTED | fixture | backend/app/Http/Middleware/EnterEnterpriseScope.php backend/app/Domain/Enterprise/Center/EnterpriseScope.php backend/app/Domain/Enterprise/Center/OpenCompanies.php backend/app/Models/ConnectSource.php<br>Tests: `every_address_about_a_company_has_the_same_answer_for`, `several_companies_ask_for_the_right_to_see_them_together_and_what_is_closed_is_left_out_by_name`, `what_a_reader_chose_elsewhere_does_not_widen_or_narrow_what_an_address_names`, `an_account_of_one_company_can_hold_a_source_of_another_and_each_sees_its_own`, `the_database_takes_no_source_that_says_something_else_about_whose_it_is` | One company is never read under another and several only together by name with the right to see them combined; a source is one company's by a person's hand. What is mapped between records (products, orders) comes with the pieces that map. | `54402757` |
 | S2.2.6 | Exact decimals, currency, source and day of a rate, basis of tax, zone and period with every amount; unknown, estimated, attributed and recommended are told as what they are | NOT_STARTED |  |  |  |  |
-| S2.2.7 | No reading behind a sign-in by scraping, no shared credential, no invented interface, figure or conclusion about law | NOT_STARTED |  |  |  |  |
+| S2.2.7 | No reading behind a sign-in by scraping, no shared credential, no invented interface, figure or conclusion about law | TESTED | fixture | backend/app/Domain/Connect/Way/Judged.php backend/resources/connect/catalogue.php backend/app/Domain/Connect/Life/AccountDesk.php<br>Tests: `what_is_no_answer_is_never_data`, `the_catalogue_names_what_is_not_built_and_why` |  | `b393c609` |
 | S2.2.8 | The public repository holds invented records only | NOT_STARTED |  |  |  |  |
 | S2.2.9 | Every access and every use of a tool is decided at the server and not by what a screen shows | TESTED | fixture | backend/app/Http/Support/EnterpriseDoor.php backend/app/Http/Middleware/EnterEnterpriseCompany.php backend/app/Http/Middleware/EnterEnterpriseScope.php backend/routes/enterprise.php<br>Tests: `every_address_about_a_company_has_the_same_answer_for`, `nobody_turns_it_without_the_right_without_the_password_or_for_a_company_that_is_not_theirs_whole`, `an_area_without_its_right_is_closed_and_says_which_and_one_without_a_view_is_empty`, `work_asks_again_whether_it_may_go_on_in_the_name_of_somebody` |  | `54402757` |
-| S2.2.10 | Mock, fixture, sandbox, live and independently verified evidence are told apart | NOT_STARTED |  |  |  |  |
+| S2.2.10 | Mock, fixture, sandbox, live and independently verified evidence are told apart | TESTED | fixture | backend/app/Domain/Connect/Registry/Connectors.php backend/app/Models/ConnectEvidence.php<br>Tests: `the_state_follows_the_evidence_and_begins_anew_with_another_manifest`, `what_is_written_of_its_proof_is_true` |  | `b393c609` |
 | S2.3 | A map of what is used again, with class, table and test; what is missing in the ground is built as little as needed | NOT_STARTED |  |  |  |  |
 
 ## One center (section 3)
@@ -70,7 +70,7 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | S3.3.2 | A company without Odoo has the figures its other sources carry; accounting, tax and compliance are told as unavailable and no statement is inferred | NOT_STARTED |  |  |  |  |
 | S3.3.3 | Choice of company, connection, all authorised companies, brand, project and channel; days and comparison; currency and tax basis shown | NOT_STARTED |  |  |  |  |
 | S3.3.4 | Management figures of a group and formal consolidation stay apart; cash of the group is not told as free to move | NOT_STARTED |  |  |  |  |
-| S3.4.1 | Scope of a source: group, company, brand, project, account, store, connection, dataset | NOT_STARTED |  |  |  |  |
+| S3.4.1 | Scope of a source: group, company, brand, project, account, store, connection, dataset | TESTED | fixture | backend/app/Domain/Connect/Life/SourceDesk.php backend/app/Models/ConnectSource.php backend/routes/enterprise/wire.php<br>Tests: `what_stands_in_the_account_is_found_and_a_person_says_whose_it_is`, `nobody_gives_a_source_to_a_company_they_may_not_give_one_to` |  | `b393c609` |
 | S3.4.2 | Record of a source: own key, its time, our time, revision, digest, scope, version of the reader, evidence | TESTED | fixture | backend/database/migrations/2027_08_02_090000_what_a_source_said_is_kept_with_every_state_it_had.php backend/app/Models/FabricRecord.php backend/app/Domain/Fabric/Intake/Intake.php<br>Tests: `the_same_page_twice_is_one_fact_one_state_and_one_event`, `in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once`, `the_database_takes_no_fact_and_no_part_of_another_company` |  | `54402757` |
 | S3.4.3 | Thing and link: identity within its scope, keys, how sure, how matched, evidence, who decided, version | NOT_STARTED |  |  |  |  |
 | S3.4.4 | Result of a figure: number and version, amount or none, currency, period, tax basis, filters, authority, freshness, coverage, limits, origin | NOT_STARTED |  |  |  |  |
@@ -83,14 +83,14 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| D01.01 | Connector registry and capability manifest: provider, supported datasets, API version, authentication, read scopes, pagination, limits, incremental strategy, supported history, known gaps and adapter status. | NOT_STARTED |  |  |  |  |
-| D01.02 | Managed adapters for prioritized sources, with provider-specific semantics behind common contracts; reuse existing Odoo connection machinery and read-only guards. | NOT_STARTED |  |  |  |  |
-| D01.03 | Multiple accounts per provider and company; explicit legal entity, brand/store/project and source ownership mapping. No automatic cross-company account assignment. | NOT_STARTED |  |  |  |  |
+| D01.01 | Connector registry and capability manifest: provider, supported datasets, API version, authentication, read scopes, pagination, limits, incremental strategy, supported history, known gaps and adapter status. | TESTED | fixture | backend/app/Domain/Connect/Registry/Connectors.php backend/app/Http/Controllers/Api/V1/Enterprise/Wire/ConnectorsController.php docs/v7/data/MANIFEST.md<br>Tests: `the_catalogue_names_what_is_not_built_and_why`, `the_state_follows_the_evidence_and_begins_anew_with_another_manifest` |  | `b393c609` |
+| D01.02 | Managed adapters for prioritized sources, with provider-specific semantics behind common contracts; reuse existing Odoo connection machinery and read-only guards. | PARTIAL | fixture | backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `a_report_is_ordered_once_and_taken_when_it_is_ready` | The common contracts and the reader stand and are tried on four invented providers; the connectors of real providers are the pieces shops, ads, pay, ship, tech. | `b393c609` |
+| D01.03 | Multiple accounts per provider and company; explicit legal entity, brand/store/project and source ownership mapping. No automatic cross-company account assignment. | TESTED | fixture | backend/app/Domain/Connect/Life/AccountDesk.php backend/app/Domain/Connect/Life/SourceDesk.php<br>Tests: `an_account_is_described_and_held_against_what_its_connector_asks`, `what_stands_in_the_account_is_found_and_a_person_says_whose_it_is` |  | `b393c609` |
 | D01.04 | Universal integration builder: configurable approved read endpoints, auth templates, pagination, field mapping, transforms, schedules, incremental cursors and preview. No arbitrary code or shell execution. | NOT_STARTED |  |  |  |  |
 | D01.05 | AI-assisted API documentation reader: use authorized public documentation, produce versioned manifest/mapping proposals with sources, identify unsupported fields and required scopes; human approves endpoint/auth activation. Never generate or expose real credentials. | NOT_STARTED |  |  |  |  |
 | D01.06 | CSV/XLSX and other supported domain-specific file imports with schema preview, explicit scope, validation, duplicate detection, import history and quarantine; no macro/formula execution. | NOT_STARTED |  |  |  |  |
 | D01.07 | Guided connection onboarding: draft → validated → authorized → sandbox/live test → active; status reflects actual evidence, not a successful login alone. | NOT_STARTED |  |  |  |  |
-| D01.08 | Credential lifecycle and least privilege: OAuth where supported, encrypted tokens, scoped secret references, refresh/expiry/revocation handling, account reauthorization and audit. Secrets are server-side only. | NOT_STARTED |  |  |  |  |
+| D01.08 | Credential lifecycle and least privilege: OAuth where supported, encrypted tokens, scoped secret references, refresh/expiry/revocation handling, account reauthorization and audit. Secrets are server-side only. | TESTED | fixture | backend/app/Domain/Connect/Way/Signing.php backend/app/Domain/Connect/Way/Consent.php backend/app/Domain/Connect/Life/AccountDesk.php backend/app/Models/ConnectSecret.php<br>Tests: `a_lasting_right_is_exchanged_once_and_the_new_one_takes_its_place`, `a_right_given_on_the_page_of_the_provider`, `a_secret_goes_in_and_never_comes_out`, `a_right_that_ended_waits_for_a_person` |  | `b393c609` |
 | D01.09 | Full, incremental, backfill and reconciliation modes; checkpoints and resumability; no destructive synchronization by default; preserve source revisions and tombstones. | NOT_STARTED |  |  |  |  |
 | D01.10 | Rate limits, bounded retry with jitter, circuit breakers, pagination safeguards, per-source quotas, timeout and dead-letter handling; no silent partial success. | NOT_STARTED |  |  |  |  |
 | D01.11 | Signed inbound webhook intake where available, event idempotency and replay protection; fallback to polling. Read-only source access; no automatic external subscription creation without owner authorization. | NOT_STARTED |  |  |  |  |
@@ -104,11 +104,11 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| S4.2.1 | Each connector declares identity, abilities, reading operations, scopes, pages, zone, currency, tax basis, version, repeats, mapping, doubles, health and errors | NOT_STARTED |  |  |  |  |
-| S4.2.2 | Eight states of a connector, apart from the health of a connection, each with its evidence | NOT_STARTED |  |  |  |  |
-| S4.2.3 | Only approved hosts and exact abilities; redirects, names, private ranges and credentials passed on are judged | NOT_STARTED |  |  |  |  |
-| S4.2.4 | A redirect, a sign-in page, an error inside a success, another shape and an unclear sign-in are failures and never data or health | NOT_STARTED |  |  |  |  |
-| S4.2.5 | A right that could write does not make writing possible; wide rights are refused where they can be told | NOT_STARTED |  |  |  |  |
+| S4.2.1 | Each connector declares identity, abilities, reading operations, scopes, pages, zone, currency, tax basis, version, repeats, mapping, doubles, health and errors | TESTED | fixture | backend/app/Domain/Connect/Manifest/Manifest.php backend/app/Domain/Connect/Manifest/ManifestCheck.php docs/v7/data/MANIFEST.md<br>Tests: `each_fault_is_told_at_its_place`, `it_is_a_manifest_and_what_must_come_out_comes_out` |  | `b393c609` |
+| S4.2.2 | Eight states of a connector, apart from the health of a connection, each with its evidence | TESTED | fixture | backend/app/Domain/Connect/Registry/Connector.php backend/app/Domain/Connect/Registry/Connectors.php<br>Tests: `the_state_follows_the_evidence_and_begins_anew_with_another_manifest` |  | `b393c609` |
+| S4.2.3 | Only approved hosts and exact abilities; redirects, names, private ranges and credentials passed on are judged | TESTED | fixture | backend/app/Domain/Connect/Way/Gate.php backend/app/Domain/Connect/Way/Destinations.php backend/app/Domain/Connect/Life/HostDesk.php<br>Tests: `a_name_that_leads_inside_between_two_questions_is_not_followed`, `the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect`, `a_server_of_ones_own_is_asked_for_by_one_and_let_through_by_another` |  | `b393c609` |
+| S4.2.4 | A redirect, a sign-in page, an error inside a success, another shape and an unclear sign-in are failures and never data or health | TESTED | fixture | backend/app/Domain/Connect/Way/Judged.php<br>Tests: `what_is_no_answer_is_never_data`, `an_error_inside_a_success_is_an_error`, `a_page_in_place_of_an_answer_leads_to_a_rest_too` |  | `b393c609` |
+| S4.2.5 | A right that could write does not make writing possible; wide rights are refused where they can be told | TESTED | fixture | backend/app/Domain/Connect/Way/Rights.php backend/app/Domain/Connect/Life/AccountDesk.php<br>Tests: `a_right_that_reaches_too_far_stops_the_account`, `what_a_right_reaches_is_held_against_what_was_asked_for` |  | `b393c609` |
 | S4.2.6 | The worker that reads public documentation has no credential and no way inside; private Odoo addresses stay a matter of Odoo | NOT_STARTED |  |  |  |  |
 
 ## Catalogue of connectors (section 4.1)
@@ -530,8 +530,8 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | S15.1.1 | Existing sign-in, second factor, recovery, roles, membership, trail and approvals; new abilities refused until given | TESTED | fixture | backend/app/Domain/Access/Permissions.php backend/app/Domain/Access/CompanyAuthority.php backend/app/Domain/Enterprise/Center/EnterpriseSwitch.php backend/app/Models/Scopes/ApprovalScope.php backend/app/Models/Scopes/TaskScope.php<br>Tests: `nobody_turns_it_without_the_right_without_the_password_or_for_a_company_that_is_not_theirs_whole`, `what_waits_for_a_yes_is_seen_where_the_center_is_open_and_nowhere_else`, `first_the_installation_is_turned_on_and_then_a_company_and_each_leaves_its_line_on_the_trail` |  | `54402757` |
 | S15.1.2 | Every route, file, search, widget, drill-down, channel, job, event, credential, import, tool and memory asks for scope at the server; guessed numbers tell nothing | NOT_STARTED |  |  |  |  |
 | S15.1.3 | Scope and version stand in keys of caches, queues, paths, indexes and search; nothing shared between companies; asked again when a role changes or a source goes | PARTIAL | fixture | backend/app/Domain/Enterprise/Center/OpenCompanies.php backend/app/Domain/Enterprise/Center/EnterpriseScope.php backend/resources/js/composables/centerView.js mobile/lib/ui/screens/enterprise/enterprise_page.dart<br>Tests: `every_address_about_a_company_has_the_same_answer_for`, `work_asks_again_whether_it_may_go_on_in_the_name_of_somebody` | Asked again at every request and after a right was taken away; answers in the clients are named by company and view. The center keeps no answer, queues no work and writes no file or index of its own yet: the pieces that do (ground, wire, facts, files) take the scope and the version into their keys, and each has to show it. | `54402757` |
-| S15.1.4 | Secrets encrypted, held at the server, redacted, turned over and taken back, never in a client, address, prompt, log or file | NOT_STARTED |  |  |  |  |
-| S15.1.5 | One approved way out with a list of hosts, judged addresses, no redirect, limits of time and size; public research apart; no request of a model's own | NOT_STARTED |  |  |  |  |
+| S15.1.4 | Secrets encrypted, held at the server, redacted, turned over and taken back, never in a client, address, prompt, log or file | TESTED | fixture | backend/app/Models/ConnectSecret.php backend/app/Domain/Connect/Way/Signing.php backend/app/Domain/Platform/EncryptedAtRest.php<br>Tests: `a_right_is_in_no_error_no_log_and_no_record`, `a_secret_goes_in_and_never_comes_out` |  | `b393c609` |
+| S15.1.5 | One approved way out with a list of hosts, judged addresses, no redirect, limits of time and size; public research apart; no request of a model's own | TESTED | fixture | backend/app/Domain/Connect/Way/Line.php backend/app/Domain/Connect/Way/Gate.php<br>Tests: `only_one_file_can_reach_out`, `an_answer_over_its_ceiling_is_no_answer`, `the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect` |  | `b393c609` |
 | S15.1.6 | Messages judged by signature, moment, size, kind and the connection they belong to; files by size and kind, no macro, no link followed, no formula in exports | NOT_STARTED |  |  |  |  |
 | S15.1.7 | Personal, financial and contract data are classed and kept small, masked before a model, held as long as the rule says; no protected attribute inferred | PARTIAL | fixture | backend/app/Domain/Fabric/Intake/Persons.php backend/app/Domain/Fabric/Intake/Reads.php backend/app/Domain/Fabric/Datasets/Dataset.php<br>Tests: `a_hostile_page_leaves_no_trace_of_a_person`, `the_text_of_a_bank_is_sealed_left_out_and_opened_with_a_right_of_its_own`, `no_column_of_the_facts_is_made_for_a_person` | What is taken in is classed, small and kept by rule. What a model is told of it is for crew. A name inside a sentence of a source cannot be recognised; a manifest has to leave such a field out. | `54402757` |
 | S15.1.8 | Questions to sources, approvals, changes, links, files, tools, costs, runs and changed evidence stand on the trail; errors help and give nothing away | NOT_STARTED |  |  |  |  |

@@ -264,6 +264,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'answer, and no caller exists to scope that to. It reads entity ids and hands each '
                 .'one to the method below.',
         ],
+        'Console/Commands/ClearFabric.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies chose for how long to keep what their '
+                .'sources told, and has no reader to be scoped by. It reads their ids and hands each one to the '
+                .'method below, which is held to that company and is where anything is taken away.',
+        ],
         'Console/Commands/EscalateGuardrailHolds.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'A schedule has no reader, so under the scope no hold would ever be found waiting. It '

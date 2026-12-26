@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Connect\Life;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
+use App\Models\ConnectAccount;
+use App\Models\ConnectChange;
+use App\Models\ConnectSource;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Whose a store, an ad account or a bank account is. Only a person says it, and for a company they may say it for.
+ *
+ * Once facts were read from a row its company never changes: given to another one, the row ends and a new one begins,
+ * and what was read before stays with whom it was read for.
+ */
+final readonly class SourceDesk
+{
+    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities) {}
+
+    /**
+     * @param  string  $zone  in which its days are counted. A person confirms it, because a figure of a day hangs on it
+     * @param  ?string  $currency  where the provider does not tell
+     * @param  ?int  $brand  of that company, where the whole of it is one brand's
+     */
+    public function give(ConnectSource $source, LegalEntity $to, string $zone, ?string $currency, User $by, ?int $brand = null): ConnectSource
+    {
+        in_array($zone, timezone_identifiers_list(), true) || throw NotSo::because('zone_missing');
+        $currency === null || preg_match('/^[A-Z]{3}$/D', $currency) === 1 || throw NotSo::because('setting_unfit:currency');
+
+        if (! CompanyAuthority::holdsForEntity($by, Permissions::ENTERPRISE_ASSIGN_SOURCES, (int) $to->id)) {
+            throw NotSo::because('company_out_of_reach');
+        }
+
+        return DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand): ConnectSource {
+            $now = $this->held($source);
+            $isGiven = $now->state === ConnectSource::GIVEN;
+            $isGiven && (int) $now->legal_entity_id === (int) $to->id && throw NotSo::because('same_company');
+            $given = ['zone' => $zone, 'currency' => $now->currency ?? $currency, 'state' => ConnectSource::GIVEN, 'given_at' => now(), 'given_by' => $by->id, 'strategy_brand_id' => $brand];
+
+            if ($isGiven) {
+                $this->end($now, 'given_elsewhere', $by);
+            }
+
+            // A row nothing was ever read from may simply be told whose it is.
+            $row = $isGiven
+                ? $this->entities->runOnly((int) $to->id, static fn (): ConnectSource => ConnectSource::query()->create([...self::same($now), ...$given, 'legal_entity_id' => $to->id]))
+                : tap($now, static fn (ConnectSource $one): bool => $one->update([...$given, 'legal_entity_id' => $to->id]));
+
+            $this->written($row, 'source_given', $by, ['source' => $row->id, 'before' => $isGiven ? $now->id : null]);
+            $this->told('enterprise.source.given', $row, [(int) $to->id, (int) $source->legal_entity_id, (int) $now->held_by], $by);
+
+            return $row;
+        });
+    }
+
+    /** Nothing more is read from it. It stands with whoever holds the account again, to be given anew. */
+    public function takeBack(ConnectSource $source, User $by): ConnectSource
+    {
+        return DB::transaction(function () use ($source, $by): ConnectSource {
+            $now = $this->held($source);
+            $now->state === ConnectSource::GIVEN || throw NotSo::because('source_is_over');
+            $this->end($now, 'given_back', $by);
+            $this->entities->runOnly((int) $now->held_by, static fn (): ConnectSource => ConnectSource::query()->create([...self::same($now), 'legal_entity_id' => $now->held_by, 'state' => ConnectSource::FOUND]));
+            $this->written($now, 'source_given_back', $by, ['source' => $now->id]);
+            $this->told('enterprise.source.given_back', $now, [(int) $now->legal_entity_id, (int) $now->held_by], $by);
+
+            return $now;
+        });
+    }
+
+    private function held(ConnectSource $source): ConnectSource
+    {
+        $now = $this->entities->runOnly((int) $source->legal_entity_id, static fn (): ?ConnectSource => ConnectSource::query()->lockForUpdate()->find($source->id));
+
+        return $now === null || $now->state === ConnectSource::ENDED ? throw NotSo::because('source_is_over') : $now;
+    }
+
+    private function end(ConnectSource $source, string $why, User $by): void
+    {
+        $source->update(['state' => ConnectSource::ENDED, 'ended_at' => now(), 'ended_by' => $by->id, 'ended_why' => $why]);
+    }
+
+    /** @return array<string, mixed> what is the same of it wherever it stands. The brand is one of the company and does not go along. */
+    private static function same(ConnectSource $source): array
+    {
+        return $source->only(['connect_account_id', 'held_by', 'kind', 'key', 'name', 'currency', 'zone', 'is_tax_inside', 'seen_at']);
+    }
+
+    /**
+     * On the trail of each company it touches: whose it is now, whose it was, and who holds the account. None of the
+     * lines says which the others are.
+     *
+     * @param  list<int>  $companies
+     */
+    private function told(string $what, ConnectSource $source, array $companies, User $by): void
+    {
+        foreach (array_unique($companies) as $company) {
+            $this->audit->log($what, $company === (int) $source->legal_entity_id ? $source : null, context: ['legal_entity_id' => $company, 'provider_key' => $source->key], actor: $by);
+        }
+    }
+
+    /** @param  array<string, mixed>  $facts */
+    private function written(ConnectSource $source, string $what, User $by, array $facts): void
+    {
+        // The line stands with the account, so its company is the one that holds it, and it names no other one.
+        $this->entities->runOnly((int) $source->held_by, static function () use ($source, $what, $by, $facts): void {
+            $state = (string) ConnectAccount::query()->whereKey($source->connect_account_id)->value('state');
+            ConnectChange::query()->create(['legal_entity_id' => $source->held_by, 'connect_account_id' => $source->connect_account_id, 'what' => $what, 'state_before' => $state, 'state_after' => $state, 'facts' => array_filter($facts), 'by' => $by->id, 'at' => now()]);
+        });
+    }
+}

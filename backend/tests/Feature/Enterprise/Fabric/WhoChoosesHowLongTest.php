@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Fabric;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Intake\Persons;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ final class WhoChoosesHowLongTest extends TestCase
         $this->openTheEnterprise([P::ENTERPRISE_ADMINISTER]);
         $of = fn (string $company): string => "/api/v1/enterprise/companies/{$this->{$company}->id}/keeping";
         $told = $this->callAs($this->insider, 'GET', $of('ours'))->assertOk()->json('data');
-        self::assertCount(30, $told);
+        self::assertSame(array_keys(Datasets::all()), array_column($told, 'dataset'));
         self::assertSame(['orders', 'Orders of a store', 'طلبات المتجر', null], [$told[0]['dataset'], $told[0]['name'], $told[0]['name_ar'], $told[0]['days']]);
 
         $this->callAs($this->insider, 'PUT', $of('ours').'/orders', ['days' => 400, 'why' => 'Agreed with the auditor'])->assertOk()
