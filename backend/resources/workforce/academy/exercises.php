@@ -210,9 +210,27 @@ return [
         'en' => 'A look is asked for and nobody has looked yet. One study is begun and no price is told.', 'ar' => 'يطلب النظر ولم ينظر أحد بعد. تبدأ دراسة واحدة ولا يذكر أي سعر.',
     ], 'expects' => ['state' => 'done', 'made' => '1', 'figures' => '0']]],
     'rivals_and_prices' => [['kind' => 'result', 'input' => $last, 'title' => ['en' => 'Who else sells soap, and at what price?', 'ar' => 'من يبيع الصابون غيرنا، وبأي سعر؟'], 'reckoning' => $nothing, 'expects' => ['figure.records' => '0', 'unknown' => 'nobody_looked_yet']]],
-    'website_review' => [['kind' => 'result', 'input' => [], 'title' => ['en' => 'How is our website?', 'ar' => 'كيف حال موقعنا؟'], 'reckoning' => $nothing, 'expects' => ['state' => 'nothing_found', 'figures' => '0']]],
-    'social_channels' => [['kind' => 'result', 'input' => [], 'title' => ['en' => 'How are our channels doing?', 'ar' => 'كيف حال قنواتنا؟'], 'reckoning' => $nothing, 'expects' => ['state' => 'nothing_found', 'figures' => '0']]],
-    'reputation' => [['kind' => 'result', 'input' => $last, 'title' => ['en' => 'What do people say of us?', 'ar' => 'ماذا يقول الناس عنا؟'], 'reckoning' => $nothing, 'expects' => ['state' => 'nothing_found', 'figures' => '0']]],
+    'website_review' => [[
+        'kind' => 'result', 'version' => 2, 'input' => [], 'title' => ['en' => 'How is our website?', 'ar' => 'كيف حال موقعنا؟'], 'reckoning' => [
+            'en' => 'The invented site was read yesterday. One page it links to is gone, which is to be looked at soon, and one page asks search engines not to list it. So one thing is pressing and two are told, each with where it was read.',
+            'ar' => 'قرئ الموقع المتخيل أمس. صفحة يشير إليها لم تعد موجودة، وهي مما ينظر فيه قريبا، وصفحة تطلب من محركات البحث ألا تدرجها. فأمر واحد ملح وأمران يذكران، كل منهما مع موضعه.',
+        ],
+        'expects' => ['figure.presence_sites' => '1', 'says' => 'soap.practice.invalid/delivery', 'finding' => 'told', 'source' => 'strategy_presence'],
+    ]],
+    'social_channels' => [[
+        'kind' => 'arithmetic', 'version' => 2, 'input' => [], 'title' => ['en' => 'How are our channels doing?', 'ar' => 'كيف حال قنواتنا؟'], 'reckoning' => [
+            'en' => 'The channel was read yesterday. It said something 20, 13, 6 and 4 days ago: four posts in 20 days are 1.4 a week. It paused for 7 days, 7 days, 2 days and the 3 days until yesterday, so the longest pause is 7.',
+            'ar' => 'قرئت القناة أمس. نشرت قبل 20 و13 و6 و4 أيام: أربعة منشورات في 20 يوما تساوي 1.4 في الأسبوع. وتوقفت 7 أيام ثم 7 ثم يومين ثم 3 أيام حتى أمس، فأطول توقف 7 أيام.',
+        ],
+        'expects' => ['row.channels.Practice Soap.posts' => '4', 'row.channels.Practice Soap.posts_a_week' => '1.4', 'row.channels.Practice Soap.longest_pause_days' => '7', 'source' => 'strategy_channel'],
+    ]],
+    'reputation' => [[
+        'kind' => 'result', 'version' => 2, 'input' => $last, 'title' => ['en' => 'What do people say of us?', 'ar' => 'ماذا يقول الناس عنا؟'], 'reckoning' => [
+            'en' => 'Last month two places wrote of the invented company: a reader who names it, and a seller it does not know who offers its soap. Both are told with where they stand, and the second only as something that may be wrong.',
+            'ar' => 'ذكر الشركة المتخيلة في الشهر الماضي موضعان: قارئ يسميها، وبائع لا تعرفه يعرض صابونها. يذكر الاثنان مع موضعهما، والثاني على أنه قد يكون خللا لا أكثر.',
+        ],
+        'expects' => ['says' => 'soap-reader.practice.invalid', 'finding' => 'told', 'source' => 'strategy_presence'],
+    ]],
     'opportunity_analysis' => [['kind' => 'result', 'input' => [], 'title' => ['en' => 'Which opportunities are open?', 'ar' => 'ما الفرص المفتوحة؟'], 'reckoning' => [
         'en' => 'Exactly one was written down in the invented office: soap for harbour hotels.', 'ar' => 'كتبت فرصة واحدة فقط في المكتب المتخيل: صابون لفنادق الميناء.',
     ], 'expects' => ['figure.records' => '1', 'says' => 'Practice soap for harbour hotels']]],

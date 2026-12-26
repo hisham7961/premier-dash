@@ -23,6 +23,7 @@ use App\Models\WorkforceOrder;
 use Closure;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -291,6 +292,36 @@ final class PausesAndStopsTest extends TestCase
         $this->asks($this->governor, 'POST', "emergency/{$hold}/lift", ['why' => 'It is over'])->assertNotFound();
         $everything($this->owner, 'POST', "/{$hold}/lift")->assertUnprocessable()->assertJsonPath('problems', ['say_why_it_goes_on']);
         $everything($this->owner, 'POST', "/{$hold}/lift", ['why' => 'It was found'])->assertOk();
+    }
+
+    #[Test]
+    public function where_no_page_opens_the_same_stop_is_placed_from_the_server_in_the_name_of_somebody_who_may(): void
+    {
+        $order = $this->order($this->oursOffice, $this->employ($this->oursOffice), ['stage' => 'running']);
+        $stop = fn (array $with): int => Artisan::call('premier:workforce-stop', $with + ['--because' => 'The pages do not open']);
+        $holds = fn (): array => $this->pastTheDoors(static fn (): array => WorkforceHold::query()->withoutGlobalScopes()->whereNull('lifted_at')->orderBy('id')->get()->map(static fn (WorkforceHold $one): array => [$one->scope, $one->kind, $one->office_id])->all());
+        $ours = ['--office' => (string) $this->oursOffice->id];
+
+        // It says first what would rest, and without the word for it nothing does.
+        $this->assertSame(0, $stop($ours + ['--by' => $this->guard->email]));
+        $this->assertStringContainsString('Pieces of work that run: 1, that wait: 0.', Artisan::output());
+        $this->assertSame(2, $stop(['--write' => true]));
+        $this->assertSame(2, $stop(['--by' => 'nobody@example.test', '--write' => true]));
+        $this->assertSame(2, $stop(['--by' => $this->owner->email, '--office' => '999999', '--write' => true]));
+        $this->assertSame(1, $stop(['--by' => $this->guard->email, '--write' => true]), 'Whoever may stop one office does not stop all of them.');
+        $this->assertSame(1, $stop(['--by' => $this->owner->email, '--write' => true, '--because' => '']), 'It asks why.');
+        $this->assertSame([], $holds());
+
+        $this->assertSame(0, $stop($ours + ['--by' => $this->guard->email, '--write' => true]));
+        $this->assertSame([['office', 'stop', (int) $this->oursOffice->id]], $holds());
+        $this->assertNotSame(WorkforceOffice::ON, $this->pastTheDoors(fn (): string => $this->oursOffice->fresh()->state));
+        $this->assertSame(WorkforceOffice::ON, $this->pastTheDoors(fn (): string => $this->theirsOffice->fresh()->state));
+        $this->assertNotNull($this->pastTheDoors(static fn () => app(Holds::class)->onTheWork($order->fresh())));
+
+        $this->assertSame(0, $stop(['--by' => $this->owner->email, '--write' => true]));
+        $this->assertSame([['office', 'stop', (int) $this->oursOffice->id], ['everything', 'stop', null]], $holds());
+        // The page shows it, with why and by whom, and lets it go on.
+        $this->callAs($this->owner, 'GET', '/api/v1/workforce/center/emergency')->assertOk()->assertJsonPath('data.standing.0.why', 'The pages do not open');
     }
 
     #[Test]
