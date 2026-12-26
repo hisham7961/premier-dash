@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 /** How a source is described, reached and read. */
 return [
+    'not_saved' => 'It was not done.',
+    'not_found' => 'There is no connector of this name.',
     'fault' => [
         'missing' => 'Something that has to be here is missing.',
         'unknown_word' => 'This word is not one that can be used here.',
@@ -45,7 +47,7 @@ return [
         'person_as_told' => 'A person is kept as a sign that names nobody, and never as they were told.',
         'not_our_word' => 'It leads to a word the dataset does not know.',
     ],
-    'why' => [
+    'problems' => [
         'authority_ended' => 'The right has ended or was taken back at the provider.',
         'not_allowed' => 'The right does not reach this far.',
         'too_fast' => 'The provider asked to be left alone for a while.',
@@ -55,8 +57,6 @@ return [
         'not_an_answer' => 'What came back is no answer with data.',
         'error_inside' => 'The answer says it went well and carries an error.',
         'not_asked' => 'Nothing was asked.',
-    ],
-    'detail' => [
         'off' => 'The center is off for this company.',
         'stopped' => 'Reading is stopped for this company.',
         'account_gone' => 'This account is no longer here.',
@@ -65,7 +65,7 @@ return [
         'manifest_faulty' => 'The description of the connector has a fault, so it is not used.',
         'not_named' => 'The connector does not name this question.',
         'host_not_approved' => 'The server of your own is not approved yet by a second person.',
-        'setting_unfit' => 'One of the settings does not fit.',
+        'setting_unfit' => 'One of the fields is not written as it has to be.',
         'leads_inside' => 'The name leads to a place inside a network and was not asked.',
         'name_unknown' => 'There is no server of this name.',
         'costs_without_a_budget' => 'Asking costs money here, and no budget is approved for it.',
@@ -74,14 +74,13 @@ return [
         'before_its_history' => 'The provider does not keep figures from that long ago.',
         'no_right' => 'No right was given yet, or it was taken back.',
         'right_too_wide' => 'The right could change something at the provider. Take that part away there and give it again.',
-        'secret_unfit' => 'What was pasted is not usable as a secret of this kind.',
-    ],
-    'refusal' => [
-        'gone' => 'This record is no longer here.',
+        'taken_back' => 'The right was taken back here.',
+        'secrets_of_the_application_first' => 'First enter the number and the secret of the application, then go to the page of the provider.',
+        'consent_gave_nothing' => 'The provider sent you back without a right. Begin again.',
+        'brand_of_another' => 'This brand is not one of that company.',
         'changed_meanwhile' => 'Somebody changed this account in the meantime. Look at it again, then decide.',
         'unknown_provider' => 'There is no connector for this provider.',
-        'setting_missing' => '":name" is needed.',
-        'setting_unfit' => '":name" is not written as it has to be.',
+        'setting_missing' => 'One of the fields that are needed is empty.',
         'no_such_secret' => 'This connector asks for no such secret.',
         'secret_unfit' => 'What was pasted is empty, too long or holds signs that cannot be sent.',
         'ends_in_the_past' => 'This right has ended already.',
