@@ -55,9 +55,9 @@ final class FileController extends Controller
     {
         $company = (int) $this->scope->company()->id;
         $before = $request->integer('before');
-        $page = ConnectImport::query()->with(['source', 'takenBy', 'undoneBy', 'lookedBy'])->where('legal_entity_id', $company)->when($before > 0, static fn ($query) => $query->where('id', '<', $before))
+        $page = ConnectImport::query()->with(['connectSource', 'takenBy', 'undoneBy', 'lookedBy'])->where('legal_entity_id', $company)->when($before > 0, static fn ($query) => $query->where('id', '<', $before))
             ->when($request->integer('source') > 0, static fn ($query) => $query->where('connect_source_id', $request->integer('source')))->orderByDesc('id')->limit(self::PAGE + 1)->get();
-        $last = ConnectImport::query()->where('legal_entity_id', $company)->where('state', ConnectImport::TAKEN)->groupBy('connect_source_id')->selectRaw('connect_source_id, max(covers_to) as covers_to')->pluck('covers_to', 'connect_source_id');
+        $last = ConnectImport::query()->where('legal_entity_id', $company)->where('state', ConnectImport::TAKEN)->groupBy('connect_source_id')->selectRaw('connect_source_id, max(covers_to) as covers_to')->toBase()->pluck('covers_to', 'connect_source_id');
 
         return response()->json(['data' => [
             'files' => $page->take(self::PAGE)->map($this->brief(...))->values()->all(),
@@ -159,7 +159,7 @@ final class FileController extends Controller
         $found = Kinds::find($kind);
 
         return $found === null ? $this->notThere() : response()->json(['data' => [
-            'key' => $found->key, ...Sentences::kind($found->key), 'dataset' => $found->dataset, 'needs' => $found->needs, 'asks' => $found->asks, 'numbered' => $found->number, 'fields' => Template::fields($found),
+            'key' => $found->key, ...Sentences::kind($found->key), 'dataset' => $found->dataset, 'needs' => $found->needs, 'asks' => $found->asks, 'numbered' => $found->number, 'fields' => Template::fields($found), 'parts' => Template::parts($found), 'sums' => (object) $found->sums,
             'days' => self::choices('days'), 'amounts' => self::choices('amounts'),
         ]]);
     }
@@ -206,18 +206,29 @@ final class FileController extends Controller
     {
         try {
             return $do();
-        } catch (ImportRefused|FileRefused $refused) {
-            $problems = array_map(Sentences::problem(...), $refused instanceof FileRefused ? [$refused->why] : $refused->problems);
-
-            return response()->json(['message' => __('enterprise_files.not_saved', locale: 'en'), 'message_ar' => __('enterprise_files.not_saved', locale: 'ar'), 'problems' => array_column($problems, 'code'), 'details' => $problems], 422);
+        } catch (ImportRefused $refused) {
+            return self::refused($refused->problems);
+        } catch (FileRefused $refused) {
+            return self::refused([$refused->why]);
         } catch (AttachmentRefused $refused) {
-            return response()->json(['message' => $refused->said['en'], 'message_ar' => $refused->said['ar'], 'problems' => [$refused->reason], 'details' => [['code' => $refused->reason, 'text' => $refused->said['en'], 'text_ar' => $refused->said['ar']]]], 422);
+            return response()->json(['message' => $refused->said['en'], 'message_ar' => $refused->said['ar'], 'problems' => [$refused->reason], 'details' => [['code' => $refused->reason, ...$refused->said]]], 422);
         }
+    }
+
+    /** @param  list<string>  $problems */
+    private static function refused(array $problems): JsonResponse
+    {
+        $said = array_map(Sentences::problem(...), $problems);
+
+        return response()->json([
+            'message' => __('enterprise_files.not_saved', locale: 'en'), 'message_ar' => __('enterprise_files.not_saved', locale: 'ar'), 'problems' => array_column($said, 'code'),
+            'details' => array_map(static fn (array $one): array => ['code' => $one['code'], 'en' => $one['text'], 'ar' => $one['text_ar']], $said),
+        ], 422);
     }
 
     private function find(int $file): ?ConnectImport
     {
-        return ConnectImport::query()->with(['source', 'mapping', 'takenBy', 'undoneBy', 'lookedBy'])->where('legal_entity_id', $this->scope->company()->id)->whereKey($file)->first();
+        return ConnectImport::query()->with(['connectSource', 'connectMapping', 'takenBy', 'undoneBy', 'lookedBy'])->where('legal_entity_id', $this->scope->company()->id)->whereKey($file)->first();
     }
 
     private function mayRead(ConnectImport $import, User $reader): bool
@@ -229,7 +240,7 @@ final class FileController extends Controller
     private function brief(ConnectImport $import): array
     {
         return [
-            'id' => (int) $import->id, 'name' => $import->file_name, 'source' => $import->source === null ? null : self::source($import->source), 'kind' => $import->kind === null ? null : ['key' => $import->kind, ...Sentences::kind($import->kind)],
+            'id' => (int) $import->id, 'name' => $import->file_name, 'source' => $import->connectSource === null ? null : self::source($import->connectSource), 'kind' => $import->kind === null ? null : ['key' => $import->kind, ...Sentences::kind($import->kind)],
             'format' => ['key' => $import->format, ...Words::name("enterprise_files.formats.{$import->format}")], 'state' => ['key' => $import->state, ...Words::name("enterprise_files.states.{$import->state}")], 'why' => Sentences::why($import->state_why),
             'rows' => ['read' => $import->rows_read, 'fresh' => $import->rows_fresh, 'changed' => $import->rows_changed, 'same' => $import->rows_same, 'older' => $import->rows_older, 'refused' => $import->rows_refused, 'gone' => $import->rows_gone],
             'from' => $import->covers_from?->toDateString(), 'to' => $import->covers_to?->toDateString(), 'account' => $import->account_hint,
@@ -256,20 +267,28 @@ final class FileController extends Controller
                 'undo' => $mayRead && in_array($import->state, [ConnectImport::TAKEN, ConnectImport::STOPPED], true), 'let_go' => $waits, 'shape' => $waits && $isTheirs && ! Format::isAStatement($import->format),
             ])),
             'because' => $import->told['because'] ?? null, 'undone_because' => $import->undone_because, 'given' => (object) ($import->told['given'] ?? []),
-            'asked' => array_map(static fn (string $field): array => ['key' => $field, ...Sentences::named($field), 'type' => $field === 'key' ? 'key' : Datasets::get((string) $import->dataset)->fields[$field]->type], $found['asked'] ?? []),
+            'asked' => array_map(static fn (string $field): array => ['key' => $field, ...Sentences::named($field), ...($field === 'key' ? ['type' => 'key', 'words' => []] : self::typed($import, $field))], $found['asked'] ?? []),
             'accounts' => $mayRead ? $found['accounts'] ?? [] : [],
             'statements' => $mayRead ? array_map(static fn (array $one): array => array_diff_key($one, ['account' => true]), $found['sections'] ?? []) : [],
             'seen' => isset($found['seen']) ? [
                 'read' => $found['seen']['read'], 'refused' => $found['seen']['refused'], 'there' => array_sum(array_column($found['seen']['datasets'], 'there')), 'currencies' => (object) $found['seen']['currencies'],
                 'lines' => array_map(static fn (array $one): array => ['line' => $one['line'], 'field' => $one['field'] === null ? null : Sentences::named($one['field']), ...Sentences::line($one['why'])], $found['seen']['lines']),
             ] : null,
-            'sample' => $sample === null ? null : [...$sample, 'columns' => array_map(static fn (string $field): array => ['key' => $field, ...Sentences::named($field), 'type' => Datasets::get((string) $import->dataset)->fields[$field]->type], $sample['columns'])],
+            'sample' => $sample === null ? null : [...$sample, 'columns' => array_map(static fn (string $field): array => ['key' => $field, ...Sentences::named($field), ...self::typed($import, $field)], $sample['columns'])],
             'table' => $waits && $isTheirs ? app(Sample::class)->raw($import) : null,
             'shape' => $isTheirs && $waits ? [
-                'proposal' => $found['proposal'] ?? ($import->mapping?->body), 'open' => array_map(static fn (string $one): array => Sentences::problem('shape.'.$one), $found['open'] ?? []), 'days' => $found['days'] ?? [], 'amounts' => $found['amounts'] ?? [],
-                'headings_at' => $found['headings_at'] ?? null, 'left_out' => $found['left_out'] ?? [], 'used' => $import->mapping === null ? null : ['id' => (int) $import->mapping->id, 'name' => $import->mapping->name, 'version' => $import->mapping->version],
+                'proposal' => $found['proposal'] ?? ($import->connectMapping?->body), 'open' => array_map(static fn (string $one): array => Sentences::problem('shape.'.$one), $found['open'] ?? []), 'days' => $found['days'] ?? [], 'amounts' => $found['amounts'] ?? [],
+                'headings_at' => $found['headings_at'] ?? null, 'left_out' => $found['left_out'] ?? [], 'used' => $import->connectMapping === null ? null : ['id' => (int) $import->connectMapping->id, 'name' => $import->connectMapping->name, 'version' => $import->connectMapping->version],
             ] : null,
         ];
+    }
+
+    /** @return array{type: string, words: list<array{key: string, name: string, name_ar: string}>} */
+    private static function typed(ConnectImport $import, string $field): array
+    {
+        $its = Datasets::get((string) $import->dataset)->fields[$field];
+
+        return ['type' => $its->type, 'words' => Template::words($its)];
     }
 
     /** @return array<string, mixed> */

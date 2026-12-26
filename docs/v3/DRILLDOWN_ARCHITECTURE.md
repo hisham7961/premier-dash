@@ -36,7 +36,7 @@ found it on the owner's screen rather than in a test.
 where there is one, the permission that route's own middleware enforces, the filters that carry a
 figure's grouping into the list, and whether the list has a period to carry.
 
-Seventeen targets: orders, subscriptions, invoices, payments, customers, suppliers, products,
+Eighteen targets: `told_facts`, orders, subscriptions, invoices, payments, customers, suppliers, products,
 purchase-orders, deliveries, returns, stock, ledger-lines, and the records of the Legal Center,
 legal-obligations, legal-documents, legal-rule-versions, legal-cases and legal-filings. The reports
 now use the metrics' spelling, because it was the spelling used by five times as many declarations and it matches the
@@ -59,6 +59,9 @@ cannot fall behind when a route is tightened.
 
 Two more hold the edges: no target is registered that no figure opens, and every filter carries a
 dimension that exists.
+
+`told_facts` is one target for every figure over what connected sources tell: the facts are found by the
+figure's own rule, so the address takes `figure` beside the companies and the days.
 
 The five legal targets are the ones no metric names. A legal record is this platform's own and not
 a row of the mirror, so the metric registry has nothing to say about it, and the legal reports in

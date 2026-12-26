@@ -94,7 +94,7 @@ class AnalyticsController extends Controller
                 // "everything else" instead of pretending they do not exist.
                 'off_profile' => $offProfile,
                 'profile' => $profile->describe(),
-                'permissions' => Permissions::namesForFigures(array_map(static fn (MetricDefinition $metric): string => $metric->permission, $shown)),
+                'permissions' => Permissions::namesForFigures(array_merge(...array_map(static fn (MetricDefinition $metric): array => $metric->needs(), array_values($shown)))),
                 /*
                  * Where each figure's `drilldown` can be opened, for the reader asking.
                  *

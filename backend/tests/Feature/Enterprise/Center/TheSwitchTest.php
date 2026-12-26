@@ -91,12 +91,6 @@ final class TheSwitchTest extends TestCase
         self::assertSame([false, null, null, null], [$its['on'], $its['since'], $its['by'], $its['reason']]);
         self::assertFalse(EnterpriseSwitchRow::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->twoBooks->id)->exists());
         self::assertFalse(AuditLog::query()->where('action', 'enterprise.company.turned_off')->exists());
-
-        // A row that knows no moment is told without one, to everybody who may turn it.
-        EnterpriseSwitchRow::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $this->twoBooks->id, 'is_on' => false]);
-        foreach ([$this->insider, $this->owner] as $reader) {
-            $this->callAs($reader, 'GET', '/api/v1/enterprise/center')->assertOk();
-        }
     }
 
     #[Test]
@@ -113,6 +107,16 @@ final class TheSwitchTest extends TestCase
             self::assertSame([$state, 'partial'], [$pages['enterprise']['state'], $pages['enterprise.settings']['state']]);
             self::assertSame([['turn', []]], array_map(static fn (array $part): array => [$part['part'], $part['companies']], $pages['enterprise.settings']['parts']));
         }
+    }
+
+    #[Test]
+    public function a_company_nobody_has_turned_yet_is_told_as_off_and_without_a_day(): void
+    {
+        EnterpriseSwitchRow::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->ours->id)
+            ->update(['is_on' => false, 'turned_at' => null, 'turned_by' => null, 'turned_because' => null]);
+
+        $told = collect($this->actingAs($this->insider)->getJson('/api/v1/enterprise/center')->assertOk()->json('data.companies'))->firstWhere('id', $this->ours->id);
+        self::assertSame([false, null, null, null], [$told['on'], $told['since'], $told['by'], $told['reason']]);
     }
 
     #[Test]

@@ -57,7 +57,7 @@ class ConnectImport extends Model
     }
 
     /** @return BelongsTo<ConnectMapping, $this> */
-    public function mapping(): BelongsTo
+    public function connectMapping(): BelongsTo
     {
         return $this->belongsTo(ConnectMapping::class, 'connect_mapping_id');
     }

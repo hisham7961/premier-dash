@@ -5,6 +5,8 @@ library;
 const enterpriseAddresses = <String, String>{
   'enterprise': '/enterprise',
   'enterprise.integrations': '/enterprise/integrations',
+  'enterprise.files': '/enterprise/integrations/files',
+  'enterprise.file': '/enterprise/integrations/files/:id',
   'enterprise.data': '/enterprise/data',
   'enterprise.marketing': '/enterprise/marketing',
   'enterprise.commerce': '/enterprise/commerce',
@@ -12,5 +14,8 @@ const enterpriseAddresses = <String, String>{
   'enterprise.supply': '/enterprise/supply',
   'enterprise.technology': '/enterprise/technology',
   'enterprise.excellence': '/enterprise/excellence',
+  'enterprise.matches': '/enterprise/matches',
+  'enterprise.match': '/enterprise/matches/:match',
+  'enterprise.thing': '/enterprise/things/:thing',
   'enterprise.settings': '/enterprise/settings',
 };

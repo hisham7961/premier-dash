@@ -31,9 +31,15 @@ final class Filter
 
     public const PROCESS = 'process';
 
+    public const CUSTOMER = 'customer';
+
+    public const ORDER = 'order';
+
+    public const PAYMENT = 'payment';
+
     public const STATE = 'state';
 
     public const SEARCH = 'search';
 
-    public const ALL = [self::SOURCE, self::PROVIDER, self::BRAND, self::PROJECT, self::CHANNEL, self::COUNTRY, self::PRODUCT, self::CAMPAIGN, self::CARRIER, self::PLACE, self::SUPPLIER, self::PROCESS, self::STATE, self::SEARCH];
+    public const ALL = [self::SOURCE, self::PROVIDER, self::BRAND, self::PROJECT, self::CHANNEL, self::COUNTRY, self::PRODUCT, self::CAMPAIGN, self::CARRIER, self::PLACE, self::SUPPLIER, self::PROCESS, self::CUSTOMER, self::ORDER, self::PAYMENT, self::STATE, self::SEARCH];
 }
