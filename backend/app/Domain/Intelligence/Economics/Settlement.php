@@ -10,7 +10,8 @@ use App\Domain\Money\Money;
 
 /**
  * From what was taken to what reached the bank: 300 taken less a fee of 6 is 294 to be expected, and that is all that is
- * known until a movement at the bank is tied to it.
+ * known until a movement at the bank is tied to it. Where a fee is missing or assumed the bank is held against what the
+ * payer says it paid, and where the payer says nothing either, nobody can tell whether something is short.
  */
 final class Settlement
 {
@@ -52,12 +53,23 @@ final class Settlement
             return new Settled($expected, $says, Metric::ok($came), $none, Settled::NOT_COMPARABLE, $link);
         }
 
+        if ($expected->isEstimated()) {
+            // What is not known of a fee cannot be told from what did not arrive. The payer's own word can be held against the bank.
+            return $told?->currency === $currency ? self::against($told, $came, $expected, $says, $link, Settled::AGAINST_TOLD)
+                : new Settled($expected, $says, Metric::ok($came), Metric::ok($came->minus($due))->asSureAs($expected), Settled::NOT_ENOUGH_TOLD, $link);
+        }
+
+        return self::against($due, $came, $expected, $says, $link, Settled::AGAINST_EXPECTED);
+    }
+
+    private static function against(Money $due, Money $came, Metric $expected, Metric $says, string $link, string $against): Settled
+    {
         $difference = $came->minus($due);
 
-        return new Settled($expected, $says, Metric::ok($came), Metric::ok($difference)->asSureAs($expected), match (true) {
+        return new Settled($expected, $says, Metric::ok($came), Metric::ok($difference), match (true) {
             $difference->isZero() => Settled::VERIFIED,
             $difference->isNegative() => Settled::SHORT,
             default => Settled::OVER,
-        }, $link);
+        }, $link, $against);
     }
 }

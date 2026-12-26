@@ -12,6 +12,7 @@ use App\Models\FabricAuthority;
 use App\Models\FabricAuthorityVoice;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -51,7 +52,7 @@ final readonly class Authorities
             }
 
             $found[$company] = array_map(fn (array $part): Speaks => match (true) {
-                $part['what'] === null => new Speaks($company, $fact, $part['from'], $part['to'], $this->usual($company, $fact), Facts::datasetsOf($fact) === [] ? self::booksOf($company) : []),
+                $part['what'] === null => new Speaks($company, $fact, $part['from'], $part['to'], $this->usual($company, $fact, $part['from'], $part['to']), Facts::datasetsOf($fact) === [] ? self::booksOf($company) : []),
                 $part['what'] instanceof Speaks => new Speaks($company, $fact, $part['from'], $part['to'], $part['what']->sources, $part['what']->accounts, $part['what']->version),
                 default => self::said($part['what'], $part['from'], $part['to']),
             }, Days::divided($decided));
@@ -80,13 +81,16 @@ final readonly class Authorities
         return $found;
     }
 
-    /** @return list<int> sources that speak where nobody decided, of those that tell of it at all */
-    public function usual(int $company, string $fact): array
+    /** @return list<int> sources that speak on any of these days where nobody decided, of those that tell of it at all */
+    public function usual(int $company, string $fact, ?string $from = null, ?string $to = null): array
     {
+        $ended = DB::table('connect_sources')->where('legal_entity_id', $company)->whereNotNull('ended_at')->pluck('ended_at', 'id')
+            ->map(static fn (string $one): string => CarbonImmutable::parse($one)->setTimezone((string) config('premier.business_timezone'))->toDateString())->all();
         $found = [];
 
         foreach (Facts::datasetsOf($fact) as $dataset) {
-            $found = [...$found, ...Facts::usual($dataset, self::telling($company, $dataset))];
+            $speaks = Facts::usual($dataset, self::telling($company, $dataset), $ended);
+            $found = [...$found, ...array_keys(array_filter($speaks, static fn (?string $since, int $one): bool => ($to === null || ($since ?? $to) <= $to) && ($from === null || ($ended[$one] ?? $from) >= $from), ARRAY_FILTER_USE_BOTH))];
         }
 
         return array_values(array_unique($found));

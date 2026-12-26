@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  * that was read whole and sold nothing sold nothing.
  *
  * What is brought in by other ways than a reading is told by what arrived. A first reading that never came to its end
- * covers nothing yet: half of a past is not a figure of it.
+ * covers nothing yet: half of a past is not a figure of it, and beside others it is named as what is missing.
  */
 final readonly class ReadAsTheRunsSay implements SaysHowFarItIsRead
 {
@@ -46,9 +46,10 @@ final readonly class ReadAsTheRunsSay implements SaysHowFarItIsRead
                 $days = self::days($one);
                 unset($found[$one->source]);
 
-                if ($days !== null && isset($sources[$one->source])) {
+                if (isset($sources[$one->source])) {
                     $source = $sources[$one->source];
-                    $found[$one->source] = new Reach((int) $source->legal_entity_id, $one->source, (string) $source->name, ...$days);
+                    $its = [(int) $source->legal_entity_id, $one->source, (string) $source->name];
+                    $found[$one->source] = $days === null ? Reach::nothingYet(...$its) : new Reach(...$its, ...$days);
                 }
             }
 
@@ -62,7 +63,7 @@ final readonly class ReadAsTheRunsSay implements SaysHowFarItIsRead
      * The whole days without a hole up to the last that was read. What lies before a hole was read too, but a figure over
      * both sides of it would be short of what happened in between.
      *
-     * @return array{0: string, 1: string}|null
+     * @return array{0: string, 1: string, 2: string}|null the third is the day it was last read whole on, be it in the middle of it
      */
     private static function days(Covered $covered): ?array
     {
@@ -82,7 +83,7 @@ final readonly class ReadAsTheRunsSay implements SaysHowFarItIsRead
         $first = $first === null || $first->equalTo($first->startOfDay()) ? $first : $first->addDay();
         $last = $covered->to->setTimezone($zone);
         $last = $last->isSameDay(CarbonImmutable::now($zone)) || $last->greaterThanOrEqualTo($last->endOfDay()->startOfSecond()) ? $last : $last->subDay();
-        $days = [$first?->toDateString() ?? self::FROM_THE_BEGINNING, $last->toDateString()];
+        $days = [$first?->toDateString() ?? self::FROM_THE_BEGINNING, $last->toDateString(), $covered->to->setTimezone($zone)->toDateString()];
 
         return $days[0] <= $days[1] ? $days : null;
     }

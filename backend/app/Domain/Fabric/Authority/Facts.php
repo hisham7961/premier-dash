@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Fabric\Authority;
 
+use Carbon\CarbonImmutable;
+
 /**
  * The facts somebody is believed for, where each stands, and in which order the kinds of a source are believed until
  * somebody decided: the shop for its orders, whoever takes the payment for the payment, the bank for what moved, the
@@ -38,9 +40,10 @@ final class Facts
         'disputes' => [['payment_account'], ['store', 'marketplace']],
         'payouts' => [['payment_account', 'marketplace', 'carrier']],
         'movements' => [['bank_account'], ['payment_account']],
-        'parcels' => [['carrier', 'warehouse'], ['store', 'marketplace']],
+        'parcels' => [['carrier'], ['warehouse'], ['store', 'marketplace']],
         'ad_days' => [['ad_account', 'marketplace']],
         'subscriptions' => [['app', 'system', 'payment_account']],
+        'stock' => [['warehouse', 'carrier', 'marketplace'], ['store']],
     ];
 
     /** @return list<string> */
@@ -76,14 +79,33 @@ final class Facts
 
     /**
      * Those that speak until somebody decided. Two of the same standing are two things, as two shops are, and both speak.
+     * One that ended here speaks to its last day, and whoever comes next in the order after it.
      *
      * @param  array<int, string>  $kinds  the kind of each source that tells of it, by its number
-     * @return list<int>
+     * @param  array<int, string>  $ended  the day those ended here that did, by their number
+     * @return array<int, ?string> by its number the first day each of them speaks for, none where it always did
      */
-    public static function usual(string $dataset, array $kinds): array
+    public static function usual(string $dataset, array $kinds, array $ended = []): array
     {
-        $ranks = array_map(static fn (string $kind): int => self::rank($dataset, $kind), $kinds);
+        [$ranks, $speaks, $from] = [[], [], null];
 
-        return $ranks === [] ? [] : array_keys($ranks, min($ranks), true);
+        foreach ($kinds as $source => $kind) {
+            $ranks[self::rank($dataset, $kind)][] = $source;
+        }
+
+        ksort($ranks);
+
+        foreach ($ranks as $together) {
+            $speaks += array_fill_keys($together, $from);
+
+            if (array_any($together, static fn (int $one): bool => ! isset($ended[$one]))) {
+                break;
+            }
+
+            $last = max(array_map(static fn (int $one): string => $ended[$one], $together));
+            $from = max($from ?? '', CarbonImmutable::parse($last)->addDay()->toDateString());
+        }
+
+        return $speaks;
     }
 }

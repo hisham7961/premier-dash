@@ -399,6 +399,8 @@ final class TheOneWayOutTest extends TestCase
     #[Test]
     public function a_turn_nobody_waits_for_is_not_taken(): void
     {
+        // They wait beside each other: what one of them sleeps does not move the clock of the others.
+        Sleep::fake();
         $pace = app(Pace::class);
         $due = array_fill(0, 20, 0);
         $asked = 0;

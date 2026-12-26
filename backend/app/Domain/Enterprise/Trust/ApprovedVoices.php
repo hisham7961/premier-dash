@@ -7,6 +7,7 @@ namespace App\Domain\Enterprise\Trust;
 use App\Domain\Fabric\Authority\Authorities;
 use App\Domain\Fabric\Authority\Facts;
 use App\Domain\Fabric\Authority\Speaks;
+use App\Domain\Intelligence\Told\Lives;
 use App\Domain\Intelligence\Told\Reach;
 use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Intelligence\Told\SaysWhoSpeaks;
@@ -57,18 +58,25 @@ final class ApprovedVoices implements SaysWhoSpeaks
         }
 
         $kinds = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->pluck('kind', 'id')->all();
+        $lives = Lives::of(array_map(static fn (Reach $one): int => $one->source, $telling));
         $windows = ReadOnce::of('who is approved for '.$fact.' of '.implode(',', $companies), fn (): array => $this->authorities->over($companies, $fact, self::$asIf));
         $voices = [];
 
         foreach ($companies as $company) {
             $its = array_values(array_filter($telling, static fn (Reach $one): bool => $one->company === $company));
-            $usual = Facts::usual($dataset, array_combine(array_map(static fn (Reach $one): int => $one->source, $its), array_map(static fn (Reach $one): string => (string) ($kinds[$one->source] ?? ''), $its)));
+            // One of which nothing was read whole yet is believed only where somebody decided it: until then another one may speak.
+            $read = array_map(static fn (Reach $one): int => $one->source, array_values(array_filter($its, static fn (Reach $one): bool => ! $one->isNothingYet())));
+            $usual = Facts::usual($dataset, array_combine($read, array_map(static fn (int $one): string => (string) ($kinds[$one] ?? ''), $read)), array_filter(array_combine($read, array_map($lives->until(...), $read))));
 
             foreach ($its === [] ? [] : $windows[$company] as $window) {
                 $isDecided = $window->isApproved() && $window->sources !== [];
 
-                foreach ($isDecided ? $window->sources : $usual as $source) {
-                    $voices[] = new Voice($company, $source, $window->from, $window->to, $isDecided, $isDecided ? $window->version : null);
+                foreach ($isDecided ? array_fill_keys($window->sources, null) : $usual as $source => $since) {
+                    $from = $since === null || $window->from === null ? $since ?? $window->from : max($since, $window->from);
+
+                    if ($from === null || $window->to === null || $from <= $window->to) {
+                        $voices[] = new Voice($company, $source, $from, $window->to, $isDecided, $isDecided ? $window->version : null);
+                    }
                 }
             }
         }

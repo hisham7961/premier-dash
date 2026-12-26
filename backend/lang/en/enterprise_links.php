@@ -19,7 +19,7 @@ return [
     ],
     'calls' => [
         'odoo' => 'Record :key', 'key' => 'Number :key', 'self' => 'The whole account',
-        'v' => 'Variant :key', 'p' => 'Product :key', 's' => 'SKU :key', 'b' => 'Bar code :key', 'c' => 'Campaign :key', 'u' => 'Named ":key" on orders and visits', 'k' => 'Number :key', 'n' => 'Named ":key"',
+        'v' => 'Variant :key', 'p' => 'Product :key', 'w' => 'Product and code :key', 's' => 'SKU :key', 'b' => 'Bar code :key', 'c' => 'Campaign :key', 'u' => 'Named ":key" on orders and visits', 'k' => 'Number :key', 'n' => 'Named ":key"',
         'person_e' => 'Known by an email address', 'person_t' => 'Known by a telephone number', 'person_a' => 'Known by an account number', 'person_x' => 'Forgotten at their request', 'person_s' => 'Known by a number of this source',
     ],
     'odoo_state' => ['draft' => 'Quotation', 'sent' => 'Quotation sent', 'sale' => 'Sales order', 'done' => 'Locked', 'cancel' => 'Cancelled', 'other' => 'Another state'],
@@ -32,7 +32,7 @@ return [
     ],
     'rules' => [
         'first_told' => 'First seen here', 'by_hand' => 'Decided by a person',
-        'own_sku' => 'The SKU on a line is that of a product of the same store', 'same_gtin' => 'The same bar code', 'same_sku' => 'The same SKU', 'like_name' => 'A similar name',
+        'own_article' => 'The line names a product of the same store', 'own_sku' => 'The SKU on a line is that of a product of the same store', 'same_gtin' => 'The same bar code', 'same_sku' => 'The same SKU', 'like_name' => 'A similar name',
         'same_person' => 'The same address or telephone number', 'same_record' => 'Both lead to one customer in Odoo',
         'named_order' => 'Odoo names the number of the order', 'marketplace_number' => 'The store names the number of the marketplace',
         'named_campaign' => 'The link of the ad names the campaign', 'campaign_words' => 'Orders and visits name the campaign', 'same_campaign_name' => 'Two campaigns of one name',

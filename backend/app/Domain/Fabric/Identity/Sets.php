@@ -18,24 +18,34 @@ final class Sets
 
     public const KEPT_APART = 'kept_apart';
 
+    /** Two that are known by different things, and only a record between them carries both. */
+    public const TWO_PERSONS = 'two_persons';
+
     /** @var array<string, string> each node and the one above it */
     private array $above = [];
 
-    /** @var array<string, array{refs: array<string, true>, origins: array<string, true>, keys: list<int>, things: list<int>}> */
+    /** @var array<string, array{refs: array<string, true>, origins: array<string, true>, persons: array<string, true>, keys: list<int>, things: list<int>}> */
     private array $held = [];
 
     /** @var array<string, array<string, true>> */
     private array $apart = [];
 
-    /** A key that was told. `$origin` is null for one that only stands for another of its source. */
-    public function key(int $id, string $ref, ?string $origin, ?int $thing): void
+    /**
+     * A key that was told. `$origin` is null for one that only stands for another of its source, `$person` what somebody is
+     * known by where the key is that.
+     */
+    public function key(int $id, string $ref, ?string $origin, ?int $thing, ?string $person = null): void
     {
         $node = $thing === null ? 'k'.$id : 'e'.$thing;
         $this->above['k'.$id] = $node;
         $this->above[$node] ??= $node;
-        $this->held[$node] ??= ['refs' => [], 'origins' => [], 'keys' => [], 'things' => $thing === null ? [] : [$thing]];
+        $this->held[$node] ??= ['refs' => [], 'origins' => [], 'persons' => [], 'keys' => [], 'things' => $thing === null ? [] : [$thing]];
         $this->held[$node]['refs'][$ref] = true;
         $this->held[$node]['keys'][] = $id;
+
+        if ($person !== null) {
+            $this->held[$node]['persons'][$person] = true;
+        }
 
         if ($origin !== null) {
             $this->held[$node]['origins'][$origin] = true;
@@ -43,12 +53,16 @@ final class Sets
     }
 
     /** What hangs on a thing already, looked at now or not. */
-    public function standing(int $thing, string $ref, ?string $origin): void
+    public function standing(int $thing, string $ref, ?string $origin, ?string $person = null): void
     {
         $node = 'e'.$thing;
         $this->above[$node] ??= $node;
-        $this->held[$node] ??= ['refs' => [], 'origins' => [], 'keys' => [], 'things' => [$thing]];
+        $this->held[$node] ??= ['refs' => [], 'origins' => [], 'persons' => [], 'keys' => [], 'things' => [$thing]];
         $this->held[$node]['refs'][$ref] = true;
+
+        if ($person !== null) {
+            $this->held[$node]['persons'][$person] = true;
+        }
 
         if ($origin !== null) {
             $this->held[$node]['origins'][$origin] = true;
@@ -81,9 +95,17 @@ final class Sets
             }
         }
 
+        [$ours, $theirs] = [$this->held[$one]['persons'], $this->held[$other]['persons']];
+
+        // Only a person who knows more may say that somebody goes by both.
+        if (array_diff_key($ours, $theirs) !== [] && array_diff_key($theirs, $ours) !== []) {
+            return self::TWO_PERSONS;
+        }
+
         $this->above[$other] = $one;
         $this->held[$one] = [
             'refs' => $this->held[$one]['refs'] + $this->held[$other]['refs'], 'origins' => $this->held[$one]['origins'] + $this->held[$other]['origins'],
+            'persons' => $ours + $theirs,
             'keys' => [...$this->held[$one]['keys'], ...$this->held[$other]['keys']], 'things' => [...$this->held[$one]['things'], ...$this->held[$other]['things']],
         ];
         unset($this->held[$other]);

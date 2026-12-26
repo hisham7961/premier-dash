@@ -105,6 +105,10 @@ const enterpriseWebOnly = <String, String>{};
 EnterpriseModule? enterpriseModule(String page) =>
     enterprisePages.where((one) => one.page == page).firstOrNull;
 
+/// The pages of their own that belong to an area beside its views: no record, which needs a number to be opened.
+Iterable<EnterpriseModule> pagesWithin(String area) =>
+    enterprisePages.where((one) => one.behind == area && !one.address.contains(':'));
+
 /// The center its navigation, its frame and its search are made of.
 PagesCenter<EnterpriseGroup, EnterpriseModule> get enterpriseCenter => PagesCenter(
   entry: 'nav.enterprise',
