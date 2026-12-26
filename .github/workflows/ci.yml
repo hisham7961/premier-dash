@@ -522,6 +522,11 @@ jobs:
           test "$(git ls-files | grep -cE '\.env(\.prod)?\.example$')" -eq 2
           echo '    only backend/.env.example and infrastructure/.env.prod.example are tracked'
 
+      - name: No test of the release before is gone without a word
+        # Here because this is the job that has the history. A file of tests that another one was
+        # written over turns nothing red.
+        run: python3 tools/release/tests_gone.py
+
       - name: The scanner can see a real application key
         shell: bash
         # Added because it could not. `APP_KEY=base64:<44 chars>` is the key that protects the

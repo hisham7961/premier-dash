@@ -412,86 +412,86 @@ A window of 1440x900. The processor painted: the columns marked with * are those
 
 | Page | Budget, ms | First reader | Next reader | Statements | One asked at most | Slowest answer |
 |---|---:|---:|---:|---:|---:|---|
-| (what changed since a number) | 150 | 434 | 446 | 68 | 4 | `events?after={after}&known={known}` |
-| studio.templates | 700 | 954 | 940 | 257 | 10 | `studio?` |
+| (what changed since a number) | 150 | 434 | 446 | 68 | 4 | `…/events?after={after}&known={known}` |
+| studio.templates | 700 | 954 | 940 | 257 | 10 | `…/studio` |
 | (what opening the platform asks) | 1,000 | 1,276 | 1,232 | 222 | 28 | `/auth/me` |
-| performance.advice | 700 | 799 | 879 | 97 | 3 | `quality/advice?` |
-| work | 700 | 830 | 822 | 122 | 6 | `tasks/board?` |
-| performance | 2,000 | 2,310 | 2,339 | 46 | 3 | `performance?` |
+| performance.advice | 700 | 799 | 879 | 97 | 3 | `…/quality/advice` |
+| work | 700 | 830 | 822 | 122 | 6 | `…/tasks/board` |
+| performance | 2,000 | 2,310 | 2,339 | 46 | 3 | `…/performance` |
 | (general search, center on) | 700 | 692 | 617 | 445 | 8 | `/search?q=%D9%87%D8%A7%D9%85%D8%B4` |
-| studio | 1,000 | 954 | 940 | 395 | 10 | `studio?` |
-| approvals.one | 1,000 | 652 | 659 | 89 | 11 | `approvals/{approval}?` |
+| studio | 1,000 | 954 | 940 | 395 | 10 | `…/studio` |
+| approvals.one | 1,000 | 652 | 659 | 89 | 11 | `…/approvals/{approval}` |
 | (recall, with its rights) | 700 | 448 | 433 | 302 | 14 | `recall:ما نعرفه عن هامش الضمادات` |
-| (the office as it opens) | 1,000 | 594 | 489 | 133 | 4 | `now` |
-| results | 700 | 328 | 352 | 43 | 4 | `results?` |
-| academy | 2,000 | 878 | 844 | 56 | 4 | `academy?` |
-| (what changed, of an hour ago) | 1,000 | 414 | 429 | 67 | 4 | `events?after={before}&known={known}` |
-| (asked again while work goes on) | 150 | 55 | 54 | 97 | 3 | `academy/trials/{trial}` |
-| studio.template | 1,000 | 359 | 344 | 302 | 6 | `people/candidates?` |
-| schedules | 700 | 240 | 216 | 76 | 4 | `schedules?` |
-| employees | 700 | 228 | 208 | 63 | 5 | `employees?` |
-| approvals | 700 | 224 | 196 | 97 | 4 | `approvals?` |
-| (all my offices beside each other) | 2,000 | 634 | 601 | 103 | 5 | `mine/tower` |
-| skills | 700 | 213 | 218 | 71 | 6 | `skills?` |
-| workforce | 2,000 | 578 | 508 | 148 | 4 | `now?` |
-| trail | 700 | 197 | 172 | 31 | 4 | `trail?` |
-| studio.version | 1,000 | 273 | 279 | 255 | 6 | `versions/{version}/builder?` |
-| lessons | 700 | 190 | 180 | 63 | 4 | `academy/lessons?` |
-| quality.reviews | 700 | 180 | 150 | 31 | 3 | `quality/reviews?` |
-| studio.new | 1,000 | 255 | 234 | 93 | 6 | `studio/roles?` |
-| day | 2,000 | 504 | 493 | 67 | 4 | `day?` |
-| skill | 1,000 | 234 | 223 | 92 | 6 | `skills/{skill}?` |
-| people | 700 | 159 | 135 | 39 | 3 | `people?` |
-| rooms.arrange | 1,000 | 226 | 110 | 130 | 3 | `layout?` |
-| rooms | 1,000 | 226 | 110 | 72 | 3 | `layout?` |
-| tower.count | 700 | 157 | 158 | 36 | 3 | `tower/{count}?` |
-| (files) | 1,000 | 225 | 224 | 180 | 7 | `POST costs/files` |
-| studio.preview | 1,000 | 222 | 210 | 95 | 6 | `versions/{version}/preview?` |
-| messages.one | 1,000 | 208 | 195 | 37 | 3 | `messages/{message}?` |
-| (figures of cost and of the queue) | 1,000 | 200 | 194 | 177 | 7 | `costs` |
-| (search of the center) | 700 | 140 | 130 | 79 | 4 | `search?q=%D8%A7%D9%84%D9%85%D9%88%D8%B1%D8%AF%D9%8A%D9%86` |
-| quality.item | 1,000 | 186 | 186 | 69 | 4 | `quality/reviews/{review}?` |
-| costs.load | 700 | 130 | 124 | 38 | 3 | `costs/load?` |
-| performance.item | 1,000 | 169 | 165 | 64 | 3 | `performance/{deployment}?` |
-| memory | 700 | 117 | 115 | 41 | 3 | `knowledge?` |
-| lesson | 1,000 | 163 | 122 | 63 | 4 | `academy/lessons/{lesson}?` |
-| employee.look | 1,000 | 162 | 135 | 76 | 4 | `deployments/{deployment}?` |
-| employee | 1,000 | 162 | 135 | 153 | 4 | `deployments/{deployment}?` |
-| projects | 700 | 106 | 96 | 42 | 3 | `projects?state=open&` |
-| tower | 2,000 | 279 | 300 | 66 | 5 | `tower?` |
-| projects.item | 1,000 | 142 | 119 | 167 | 4 | `projects/{project}?` |
-| rooms.versions | 1,000 | 132 | 130 | 27 | 3 | `layout/versions?` |
-| costs | 2,000 | 254 | 257 | 97 | 7 | `costs?` |
-| quality | 2,000 | 247 | 246 | 41 | 3 | `quality?` |
-| person | 1,000 | 122 | 104 | 81 | 3 | `colleagues/{user}?` |
-| feedback | 700 | 85 | 73 | 64 | 4 | `academy/feedback?` |
-| health | 2,000 | 226 | 203 | 70 | 6 | `health?` |
-| costs.lines | 700 | 77 | 65 | 34 | 3 | `costs/entries?` |
-| emergency | 2,000 | 218 | 220 | 111 | 4 | `emergency/targets?` |
-| work.item | 1,000 | 108 | 104 | 249 | 5 | `messages?box=all&order=7&per_page=5&` |
-| meetings.one | 1,000 | 107 | 92 | 84 | 3 | `meetings/{meeting}?` |
-| exercises | 700 | 70 | 56 | 59 | 3 | `academy/exercises?` |
-| schedules.item | 1,000 | 99 | 93 | 39 | 4 | `schedules/{schedule}?` |
-| costs.budgets | 700 | 67 | 60 | 43 | 4 | `costs/budgets?` |
-| materials | 700 | 66 | 61 | 59 | 3 | `academy/materials?` |
-| messages | 700 | 63 | 48 | 30 | 3 | `messages?box=inbox&` |
-| studio.compare | 1,000 | 90 | 72 | 96 | 4 | `versions/{version}/compare?` |
-| skillReviews | 700 | 60 | 44 | 18 | 2 | `center/skills/reviews?` |
-| governance | 2,000 | 167 | 164 | 54 | 4 | `governance?` |
-| assistant | 1,000 | 81 | 67 | 35 | 3 | `assistant?` |
-| memoryItem | 1,000 | 68 | 77 | 46 | 3 | `knowledge/{knowledge}?` |
-| results.item | 1,000 | 71 | 75 | 97 | 4 | `results/{result}?` |
-| academyEmployee | 1,000 | 74 | 74 | 74 | 3 | `academy/employees/{deployment}?` |
-| meetings | 700 | 49 | 47 | 55 | 3 | `meetings?state=coming&` |
-| ask | 700 | 45 | 41 | 30 | 3 | `playbooks?` |
-| quality.rules | 700 | 43 | 38 | 30 | 3 | `quality/rules?` |
-| look | 1,000 | 57 | 44 | 25 | 3 | `mine/look?` |
-| trial | 1,000 | 52 | 48 | 31 | 3 | `academy/trials/{trial}?` |
-| publicKnowledge | 700 | 35 | 26 | 17 | 2 | `center/public-knowledge?` |
-| preferences | 700 | 32 | 26 | 21 | 2 | `mine/preferences?` |
-| material | 1,000 | 44 | 37 | 32 | 3 | `academy/materials/{material}?` |
-| mine | 2,000 | 86 | 74 | 38 | 4 | `mine/orders?most=20&` |
-| models | 2,000 | 65 | 48 | 30 | 3 | `quality/models?` |
+| (the office as it opens) | 1,000 | 594 | 489 | 133 | 4 | `…/now` |
+| results | 700 | 328 | 352 | 43 | 4 | `…/results` |
+| academy | 2,000 | 878 | 844 | 56 | 4 | `…/academy` |
+| (what changed, of an hour ago) | 1,000 | 414 | 429 | 67 | 4 | `…/events?after={before}&known={known}` |
+| (asked again while work goes on) | 150 | 55 | 54 | 97 | 3 | `…/academy/trials/{trial}` |
+| studio.template | 1,000 | 359 | 344 | 302 | 6 | `…/people/candidates` |
+| schedules | 700 | 240 | 216 | 76 | 4 | `…/schedules` |
+| employees | 700 | 228 | 208 | 63 | 5 | `…/employees` |
+| approvals | 700 | 224 | 196 | 97 | 4 | `…/approvals` |
+| (all my offices beside each other) | 2,000 | 634 | 601 | 103 | 5 | `…/mine/tower` |
+| skills | 700 | 213 | 218 | 71 | 6 | `…/skills` |
+| workforce | 2,000 | 578 | 508 | 148 | 4 | `…/now` |
+| trail | 700 | 197 | 172 | 31 | 4 | `…/trail` |
+| studio.version | 1,000 | 273 | 279 | 255 | 6 | `…/versions/{version}/builder` |
+| lessons | 700 | 190 | 180 | 63 | 4 | `…/academy/lessons` |
+| quality.reviews | 700 | 180 | 150 | 31 | 3 | `…/quality/reviews` |
+| studio.new | 1,000 | 255 | 234 | 93 | 6 | `…/studio/roles` |
+| day | 2,000 | 504 | 493 | 67 | 4 | `…/day` |
+| skill | 1,000 | 234 | 223 | 92 | 6 | `…/skills/{skill}` |
+| people | 700 | 159 | 135 | 39 | 3 | `…/people` |
+| rooms.arrange | 1,000 | 226 | 110 | 130 | 3 | `…/layout` |
+| rooms | 1,000 | 226 | 110 | 72 | 3 | `…/layout` |
+| tower.count | 700 | 157 | 158 | 36 | 3 | `…/tower/{count}` |
+| (files) | 1,000 | 225 | 224 | 180 | 7 | `…/POST costs/files` |
+| studio.preview | 1,000 | 222 | 210 | 95 | 6 | `…/versions/{version}/preview` |
+| messages.one | 1,000 | 208 | 195 | 37 | 3 | `…/messages/{message}` |
+| (figures of cost and of the queue) | 1,000 | 200 | 194 | 177 | 7 | `…/costs` |
+| (search of the center) | 700 | 140 | 130 | 79 | 4 | `…/search?q=%D8%A7%D9%84%D9%85%D9%88%D8%B1%D8%AF%D9%8A%D9%86` |
+| quality.item | 1,000 | 186 | 186 | 69 | 4 | `…/quality/reviews/{review}` |
+| costs.load | 700 | 130 | 124 | 38 | 3 | `…/costs/load` |
+| performance.item | 1,000 | 169 | 165 | 64 | 3 | `…/performance/{deployment}` |
+| memory | 700 | 117 | 115 | 41 | 3 | `…/knowledge` |
+| lesson | 1,000 | 163 | 122 | 63 | 4 | `…/academy/lessons/{lesson}` |
+| employee.look | 1,000 | 162 | 135 | 76 | 4 | `…/deployments/{deployment}` |
+| employee | 1,000 | 162 | 135 | 153 | 4 | `…/deployments/{deployment}` |
+| projects | 700 | 106 | 96 | 42 | 3 | `…/projects?state=open&` |
+| tower | 2,000 | 279 | 300 | 66 | 5 | `…/tower` |
+| projects.item | 1,000 | 142 | 119 | 167 | 4 | `…/projects/{project}` |
+| rooms.versions | 1,000 | 132 | 130 | 27 | 3 | `…/layout/versions` |
+| costs | 2,000 | 254 | 257 | 97 | 7 | `…/costs` |
+| quality | 2,000 | 247 | 246 | 41 | 3 | `…/quality` |
+| person | 1,000 | 122 | 104 | 81 | 3 | `…/colleagues/{user}` |
+| feedback | 700 | 85 | 73 | 64 | 4 | `…/academy/feedback` |
+| health | 2,000 | 226 | 203 | 70 | 6 | `…/health` |
+| costs.lines | 700 | 77 | 65 | 34 | 3 | `…/costs/entries` |
+| emergency | 2,000 | 218 | 220 | 111 | 4 | `…/emergency/targets` |
+| work.item | 1,000 | 108 | 104 | 249 | 5 | `…/messages?box=all&order=7&per_page=5&` |
+| meetings.one | 1,000 | 107 | 92 | 84 | 3 | `…/meetings/{meeting}` |
+| exercises | 700 | 70 | 56 | 59 | 3 | `…/academy/exercises` |
+| schedules.item | 1,000 | 99 | 93 | 39 | 4 | `…/schedules/{schedule}` |
+| costs.budgets | 700 | 67 | 60 | 43 | 4 | `…/costs/budgets` |
+| materials | 700 | 66 | 61 | 59 | 3 | `…/academy/materials` |
+| messages | 700 | 63 | 48 | 30 | 3 | `…/messages?box=inbox&` |
+| studio.compare | 1,000 | 90 | 72 | 96 | 4 | `…/versions/{version}/compare` |
+| skillReviews | 700 | 60 | 44 | 18 | 2 | `…/center/skills/reviews` |
+| governance | 2,000 | 167 | 164 | 54 | 4 | `…/governance` |
+| assistant | 1,000 | 81 | 67 | 35 | 3 | `…/assistant` |
+| memoryItem | 1,000 | 68 | 77 | 46 | 3 | `…/knowledge/{knowledge}` |
+| results.item | 1,000 | 71 | 75 | 97 | 4 | `…/results/{result}` |
+| academyEmployee | 1,000 | 74 | 74 | 74 | 3 | `…/academy/employees/{deployment}` |
+| meetings | 700 | 49 | 47 | 55 | 3 | `…/meetings?state=coming&` |
+| ask | 700 | 45 | 41 | 30 | 3 | `…/playbooks` |
+| quality.rules | 700 | 43 | 38 | 30 | 3 | `…/quality/rules` |
+| look | 1,000 | 57 | 44 | 25 | 3 | `…/mine/look` |
+| trial | 1,000 | 52 | 48 | 31 | 3 | `…/academy/trials/{trial}` |
+| publicKnowledge | 700 | 35 | 26 | 17 | 2 | `…/center/public-knowledge` |
+| preferences | 700 | 32 | 26 | 21 | 2 | `…/mine/preferences` |
+| material | 1,000 | 44 | 37 | 32 | 3 | `…/academy/materials/{material}` |
+| mine | 2,000 | 86 | 74 | 38 | 4 | `…/mine/orders?most=20&` |
+| models | 2,000 | 65 | 48 | 30 | 3 | `…/quality/models` |
 <!-- end -->
 
 </details>

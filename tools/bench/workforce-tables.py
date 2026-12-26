@@ -24,7 +24,9 @@ def pages(told):
     for name, one in told['pages'].items():
         budget = one.get('budget', 1000)
         first, after = one['first'], one.get('next') or one['first']
-        rows.append((max(first, after) / budget, name.split('.', 1)[-1], budget, first, after, one.get('statements', 0), one.get('again', 0), one.get('slowest', '')))
+        # What stands before the address of an office is the same for all of them, and is left out by name.
+        asked = one.get('slowest', '').removesuffix('?')
+        rows.append((max(first, after) / budget, name.split('.', 1)[-1], budget, first, after, one.get('statements', 0), one.get('again', 0), asked if asked.startswith(('/', 'recall:')) else '…/' + asked))
     over = [r[1] for r in rows if r[0] > 1]
     load = told.get('load')
     said = f'{len(rows)} pages. Over their budget: {len(over)}{" (" + ", ".join(over) + ")" if over else ""}.' + ('' if load is None else f' Load of the machine: {load if not isinstance(load, float) else round(load, 1)}.')

@@ -14,6 +14,7 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 | How several engineers are led side by side | `tools/v6/lead/` (scripts of the lead), `tools/v4/lead/` (work trees, taking in, checks, sending) |
 | The office engine | `docs/v6/OFFICE_VISUAL_DIRECTION.md` (the approved look), `backend/resources/js/office/README.md`, `node tools/office/look.mjs` |
 | V5's own answers beside those of V6, off and on, word for word | `tools/release/ask.php`, `tools/release/compare.py`, with the reasons in `tools/release/workforce_off.json` and `workforce_on.json` |
+| That no test of the release before is gone without a word | `python3 tools/release/tests_gone.py`, run by the pipeline as well; what got another name stands in `tools/release/tests_renamed.json` |
 | Which test answers for which words of the clusters of section 28 | `tools/v6/clusters/*.json`, `python3 tools/v6/clusters.py --check`, from them `docs/v6/TEST_CLUSTERS.md` |
 | Going up from V5 or V4 and back, and running it | `docs/v6/UPGRADE.md`, `docs/v6/OPERATORS_GUIDE.md`, `docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`, `tools/upgrade/rehearse.sh` |
 | How long everything takes, and what employees at work cost the business | `tools/bench/README.md`: one command, `tools/bench/workforce.sh <a filled database> <a world with the center> <folder>`, writes its tables into part 1 of `docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md` |
