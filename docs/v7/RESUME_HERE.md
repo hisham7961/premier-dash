@@ -2,7 +2,7 @@
 
 Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed to go on from another account or machine is in the repository; nothing here depends on a conversation.
 
-**What is asked**: `docs/v7/OWNER_DIRECTIVE.md` (the owner's order, word for word) and `docs/specifications/MASTER_V7.md` (as handed over). Branch `claude/v7-enterprise-connectivity`, begun from the verified `main` at `f657d983`. Not to be merged into `main` and not to be deployed without the owner's own word.
+**What is asked**: `docs/v7/OWNER_DIRECTIVE.md` (the owner's order, word for word) and `docs/specifications/MASTER_V7.md` (as handed over). Branch `claude/v7-enterprise-connectivity`, begun from the verified `main` at `f657d983`, and holding the one repair that went there since (`fe8ed395`). Not to be merged into `main` and not to be deployed without the owner's own word.
 
 **How it is built**
 

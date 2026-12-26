@@ -7,7 +7,7 @@ namespace Tests\Unit\Enterprise\Files;
 use App\Domain\Connect\Files\Ceiling;
 use App\Domain\Connect\Files\FileRefused;
 use App\Domain\Connect\Files\Format;
-use App\Domain\Connect\Files\Letters;
+use App\Domain\Connect\Files\LettersOfAFile;
 use App\Domain\Support\TemporaryFolder;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
@@ -219,11 +219,11 @@ final class FormatsTest extends TestCase
     {
         return TemporaryFolder::during(function (string $folder) use ($said, $name, $letters): array {
             file_put_contents($folder.'/came', $said);
-            $letters = str_starts_with($said, 'PK') ? null : Letters::of($folder.'/came', $letters);
+            $letters = str_starts_with($said, 'PK') ? null : LettersOfAFile::of($folder.'/came', $letters);
             $format = Format::of($folder.'/came', $name, $letters);
 
             if ($letters !== null) {
-                Letters::writeOver($folder.'/came', $folder.'/read', $letters);
+                LettersOfAFile::writeOver($folder.'/came', $folder.'/read', $letters);
             }
 
             $rows = [];

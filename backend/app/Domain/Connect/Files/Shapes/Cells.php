@@ -6,8 +6,8 @@ namespace App\Domain\Connect\Files\Shapes;
 
 use App\Domain\Connect\Files\Unwelcome;
 use App\Domain\Connect\Files\Written\Amounts;
-use App\Domain\Connect\Files\Written\Days;
 use App\Domain\Connect\Files\Written\Digits;
+use App\Domain\Connect\Files\Written\WrittenDays;
 use App\Domain\Fabric\Datasets\Field;
 use App\Domain\Support\Tables\TableFile;
 use Closure;
@@ -53,7 +53,7 @@ final readonly class Cells
             'rate', 'quantity', 'decimal' => Amounts::read(rtrim($said, " %\u{066A}"), (string) $this->amounts)[0] ?? throw new Unreadable('not_a_number', $field->key),
             'integer' => $this->whole($field, $said),
             'flag' => $this->flag($field, $said),
-            'day' => Days::read($said, (string) $this->days) ?? throw new Unreadable('not_a_day', $field->key),
+            'day' => WrittenDays::read($said, (string) $this->days) ?? throw new Unreadable('not_a_day', $field->key),
             'moment' => $this->moment($field, $said),
             'one_of' => $this->word($field, $said),
             'person' => ($this->person)($said),
@@ -108,7 +108,7 @@ final readonly class Cells
 
     private function moment(Field $field, string $said): string
     {
-        $moment = Days::moment($said, (string) $this->days, $this->zone) ?? throw new Unreadable('not_a_day', $field->key);
+        $moment = WrittenDays::moment($said, (string) $this->days, $this->zone) ?? throw new Unreadable('not_a_day', $field->key);
 
         return $moment->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
     }

@@ -51,7 +51,7 @@ final readonly class Imports
             throw new ImportRefused('too_many_waiting');
         }
 
-        $letters = $file['extension'] === Format::XLSX ? null : Letters::of($file['path'], is_string($told['letters'] ?? null) ? $told['letters'] : null);
+        $letters = $file['extension'] === Format::XLSX ? null : LettersOfAFile::of($file['path'], is_string($told['letters'] ?? null) ? $told['letters'] : null);
         $format = Format::of($file['path'], $file['extension'], $letters);
 
         if ($format !== Format::XLSX && $letters === null) {
@@ -185,11 +185,11 @@ final readonly class Imports
     }
 
     /** Files nobody took in time go, whatever they are waiting for, and so does what lies on the disk without a row. */
-    public function sweep(): int
+    public function sweep(int $company): int
     {
         $gone = 0;
 
-        foreach (ConnectImport::query()->whereNotNull('file_path')->where('kept_until', '<', now())->orderBy('id')->get() as $import) {
+        foreach (ConnectImport::query()->where('legal_entity_id', $company)->whereNotNull('file_path')->where('kept_until', '<', now())->orderBy('id')->get() as $import) {
             if ($import->state === ConnectImport::LOOKED || $import->state === ConnectImport::LOOKING) {
                 $this->takes->letGo($import, 'not_taken_in_time');
             } else {
@@ -203,7 +203,7 @@ final readonly class Imports
 
         $disk = Storage::disk(ReportExport::disk());
 
-        foreach ($disk->allFiles(ForAWhile::FOLDER) as $path) {
+        foreach ($disk->allFiles(ForAWhile::FOLDER.'/'.$company) as $path) {
             if ($disk->lastModified($path) < now()->subHours(2 * self::HOURS_WHILE_TAKING)->getTimestamp() && ConnectImport::query()->where('file_path', $path)->doesntExist()) {
                 $this->files->drop($path);
                 $gone++;

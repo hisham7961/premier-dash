@@ -11,6 +11,8 @@ use App\Domain\Connect\Life\AccountDesk;
 use App\Domain\Connect\Life\NotSo;
 use App\Domain\Connect\Life\SourceDesk;
 use App\Domain\Connect\Manifest\Manifest;
+use App\Domain\Connect\Runs\Its;
+use App\Domain\Connect\Runs\Stops;
 use App\Domain\Enterprise\Contracts\SaysWhatIsStopped;
 use App\Models\ConnectAccount;
 use App\Models\ConnectChange;
@@ -208,6 +210,10 @@ final class WhenAnAccountIsChangedTest extends TestCase
         self::assertSame([[], []], [$this->sent, $lines]);
 
         $stop->holds = false;
+        $one = app(Stops::class)->stop($this->ours, $this->account, 'A look at it first', null, $this->owner);
+        $this->say('PUT', '/consent', ['state' => $word, 'code' => 'the-code'])->assertStatus(422)->assertJsonPath('problems', ['stopped']);
+        self::assertSame([[], []], [$this->sent, $lines]);
+        app(Stops::class)->lift($one, null, $this->owner);
         $this->say('PUT', '/consent', ['state' => $word, 'code' => 'the-code'])->assertOk();
         self::assertSame([[['auth', 'answered']], 1], [$lines, count($this->sent)]);
 
@@ -258,6 +264,7 @@ final class WhenAnAccountIsChangedTest extends TestCase
     {
         [$sent, $now] = [count($this->sent), $this->standing()];
         self::assertSame([ConnectSource::GIVEN, $why], [$now->state, $now->held_back_why]);
+        self::assertSame('source_held_back', app(Its::class)->whyNot($now, new ConnectAccount(['origin' => $this->account->origin])), 'no reading of it begins or goes on');
         $read = $this->readOut($this->source, 'orders');
         self::assertSame([0, 'source_held_back', $sent], [array_sum(array_map(static fn (Page $page): int => count($page->rows), $read['pages'])), $read['refused']?->detail, count($this->sent)]);
 

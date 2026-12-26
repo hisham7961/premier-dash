@@ -14,6 +14,7 @@ use App\Domain\Connect\Contracts\SaysWhetherToRead;
 use App\Domain\Connect\Manifest\Asked;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\Manifests;
+use App\Domain\Connect\Runs\Stops;
 use App\Domain\Support\Breaker;
 use App\Models\ConnectAccount;
 use Illuminate\Contracts\Cache\Repository as Cache;
@@ -45,6 +46,7 @@ final class Gate implements AsksAProvider
         private readonly Signing $signing,
         private readonly Line $line,
         private readonly Cache $cache,
+        private readonly Stops $stops,
     ) {}
 
     public function ask(ConnectAccount $account, Call $call): Reply
@@ -100,7 +102,7 @@ final class Gate implements AsksAProvider
     public function mayGetARight(ConnectAccount $account): ConnectAccount
     {
         $now = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): ?ConnectAccount => ConnectAccount::query()->find($account->id)) ?? throw new Refused(Refused::NOT_ASKED, 'account_gone');
-        $why = $this->switch->whyNot((int) $now->legal_entity_id) ?? ($now->isOver() ? 'account_is_over' : null);
+        $why = $this->switch->whyNot((int) $now->legal_entity_id) ?? ($this->stops->holds($now) ? 'stopped' : null) ?? ($now->isOver() ? 'account_is_over' : null);
 
         if ($why !== null) {
             throw new Refused(Refused::NOT_ASKED, $why);
@@ -125,6 +127,10 @@ final class Gate implements AsksAProvider
 
         if ($off !== null) {
             throw new Refused(Refused::NOT_ASKED, $off);
+        }
+
+        if ($this->stops->holds($account)) {
+            throw new Refused(Refused::NOT_ASKED, 'stopped');
         }
 
         if (! in_array($account->state, self::ASKED_IN, true)) {

@@ -62,7 +62,7 @@ final class Pace
             return;
         }
 
-        $day = 'connect:day:'.$account.':'.now('UTC')->format('Y-m-d');
+        $day = self::day($account);
         $asked = (int) Cache::get($day, 0);
 
         if ($asked >= $aDay) {
@@ -70,6 +70,17 @@ final class Pace
         }
 
         Cache::put($day, $asked + 1, 172_800);
+    }
+
+    /** How many questions of an account with a limit by the day were asked today. */
+    public static function usedToday(int $account): int
+    {
+        return (int) Cache::get(self::day($account), 0);
+    }
+
+    private static function day(int $account): string
+    {
+        return 'connect:day:'.$account.':'.now('UTC')->format('Y-m-d');
     }
 
     /** The provider said when to come again. */

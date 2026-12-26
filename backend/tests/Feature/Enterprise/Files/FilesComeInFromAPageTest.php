@@ -3,6 +3,8 @@
 namespace Tests\Feature\Enterprise\Files;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Ai\Attachments\Scanning\FileScanner;
+use App\Domain\Ai\Attachments\Scanning\ScanVerdict;
 use App\Domain\Connect\Files\FileRefused;
 use App\Domain\Connect\Files\Kinds\Kinds;
 use App\Domain\Connect\Files\Looks;
@@ -127,6 +129,35 @@ final class FilesComeInFromAPageTest extends TestCase
         }
 
         self::assertSame(0, ConnectImport::query()->withoutLegalEntityScope()->where('state', ConnectImport::LOOKED)->count());
+    }
+
+    /** The scanner speaks before anything reads the file, and its silence is not taken for a yes. */
+    #[Test]
+    public function what_a_scan_objects_to_or_nobody_could_scan_is_neither_read_nor_kept(): void
+    {
+        $source = $this->fileSource($this->ours);
+        $says = null;
+        $this->app->bind(FileScanner::class, static function () use (&$says): FileScanner {
+            return new class($says) implements FileScanner
+            {
+                public function __construct(private readonly ScanVerdict $says) {}
+
+                public function scan(string $path): ScanVerdict
+                {
+                    return $this->says;
+                }
+            };
+        });
+
+        foreach (['malware_found' => ScanVerdict::quarantined('test-scanner', 'Invented.Mark', '9.9'), 'scanner_silent' => ScanVerdict::waiting()] as $why => $says) {
+            $this->bringBy($this->insider, $source, 'march.csv', self::TABLE)->assertUnprocessable()->assertJsonPath('problems', [$why]);
+        }
+
+        self::assertSame(0, ConnectImport::query()->withoutLegalEntityScope()->count());
+        self::assertSame([], Storage::disk(config('premier.exports.disk', 'local'))->allFiles());
+
+        $says = ScanVerdict::clean('test-scanner', '9.9');
+        $this->bringBy($this->insider, $source, 'march.csv', self::TABLE)->assertCreated();
     }
 
     /** Filled in as it is, every template is understood without a question about its columns. */

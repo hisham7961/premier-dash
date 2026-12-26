@@ -12,6 +12,7 @@ Only `Fabric\Intake\Intake` writes here. A model of a fact and of a record canno
 | On the way and in store | `fabric_parcels`, `fabric_parcel_events`, `fabric_stock`, `fabric_supplies`, `fabric_supply_lines`, `fabric_freights`, `fabric_freight_lines`, `fabric_freight_costs`, `fabric_defects` |
 | Being found | `fabric_campaigns`, `fabric_creatives`, `fabric_ad_days`, `fabric_ad_claims`, `fabric_web_days`, `fabric_search_days` |
 | Subscribers, systems and work | `fabric_subscriptions`, `fabric_plans`, `fabric_bills`, `fabric_cost_lines`, `fabric_usage_days`, `fabric_service_checks`, `fabric_incidents`, `fabric_resources`, `fabric_work_items`, `fabric_case_events` |
+| The books of another program, as a file or a connection told them | `fabric_ledger_balances`, `fabric_ledger_entries`, `fabric_ledger_lines` |
 | What the digests of a company's persons are made with, sealed. It outlives a new key of the platform, so a customer stays the same one | `fabric_person_keys` |
 | For how long a company keeps what a dataset told, each choice with its reason and who made it | `fabric_keep_rules` |
 
@@ -35,7 +36,7 @@ A person is a letter and 64 signs: `e` an e-mail address, `t` a telephone number
 
 ## Keeping and forgetting
 
-Nothing goes before a person with `enterprise.administer` chose for how long. The longest rule holds (`Fabric\Contracts\SaysHowLongToKeep`), and what something rests on stays (`Fabric\Contracts\HoldsFacts`; a closed and approved period answers already). `premier:fabric-clear` runs each night, takes a dated fact away with all its states, a standing one only once it is gone, and writes on the trail what went, by whose rule and what was held. What is older than a company keeps is not taken in again.
+Nothing goes before a person with `enterprise.administer` chose for how long. The longest rule holds (`Fabric\Contracts\SaysHowLongToKeep`), and what something rests on stays (`Fabric\Contracts\HoldsFacts`; a closed and approved period answers already). `premier:fabric-clear` runs each night, takes a dated fact away with all its states, a standing one only once it is gone, and writes on the trail what went, by whose rule and what was held. While the center is off for a company, or for all, nothing of it goes: its rule waits, and holds again from the first night after the center was turned on. What is older than a company keeps is not taken in again.
 `Fabric\Keep\Forget` puts one digest made of nothing in place of a person in every fact and state of a company; the trail holds how many rows and not who.
 
 ## What holds it

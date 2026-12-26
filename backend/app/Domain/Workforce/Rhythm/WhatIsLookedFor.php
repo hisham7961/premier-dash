@@ -53,7 +53,7 @@ final readonly class WhatIsLookedFor
     {
         $today = CarbonImmutable::now($this->hours->of($office)['zone'])->startOfDay();
         $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds()))));
-        $stands = $books === [] ? [] : $this->sources->of(FactSource::all(), $books);
+        $stands = $books === [] ? [] : $this->sources->of(FactSource::ofTheMirror(), $books);
         $reads = array_filter(array_map(static fn (SourceStanding $one): ?CarbonImmutable => $one->state === SourceStanding::NEVER ? null : $one->lastRead, $stands));
 
         if ($reads === [] || array_any($stands, static fn (SourceStanding $one): bool => $one->state === SourceStanding::ARRIVING) || min($reads)->lessThan($today)) {

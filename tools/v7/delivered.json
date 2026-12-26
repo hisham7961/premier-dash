@@ -1,4 +1,34 @@
 {
+ "O1.1": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/READINESS_BEFORE_V7.md docs/v6/FINAL_OWNER_REPORT_AR.md",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
+ },
+ "O1.2": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/READINESS_BEFORE_V7.md docs/v7/OWNER_DECISIONS.md",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
+ },
+ "O2.1": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/specifications/MASTER_V7.md docs/v7/OWNER_DIRECTIVE.md",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
+ },
  "O4.3": {
   "state": "TESTED",
   "flags": [
@@ -11,6 +41,16 @@
    "what_changes_something_is_nowhere_in_the_words_of_the_connectors"
   ],
   "commit": "ca0e5f3a"
+ },
+ "S2.1": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/READINESS_BEFORE_V7.md docs/v7/IMPLEMENTATION_TRACKER.md",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "The draft pull request is the tenth of the repository; that nothing is forced holds as long as the branch lives and is looked at again at the last gate.",
+  "commit": "89bbbda7"
  },
  "S2.2.1": {
   "state": "TESTED",
@@ -52,7 +92,7 @@
    "the_database_takes_no_source_that_says_something_else_about_whose_it_is"
   ],
   "remaining": "One company is never read under another and several only together by name with the right to see them combined; a source is one company's by a person's hand. What is mapped between records (products, orders) comes with the pieces that map.",
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S2.2.7": {
   "state": "TESTED",
@@ -78,7 +118,7 @@
    "an_area_without_its_right_is_closed_and_says_which_and_one_without_a_view_is_empty",
    "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
   ],
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S2.2.10": {
   "state": "TESTED",
@@ -92,6 +132,17 @@
   ],
   "commit": "ca0e5f3a"
  },
+ "S2.3": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/ARCHITECTURE_AND_REUSE.md docs/v5/handoff/reuse/arch.md docs/v6/handoff/reuse/README.md backend/tests/Architecture/EnterpriseBoundaryTest.php backend/tests/Architecture/SharedServicesAreNotCopiedTest.php",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there",
+   "a_module_uses_what_it_may_and_is_named_by_whom_it_may"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
+ },
  "S3.1.1": {
   "state": "TESTED",
   "flags": [
@@ -99,9 +150,10 @@
   ],
   "evidence": "backend/app/Domain/Navigation/Pages/EnterprisePages.php backend/resources/js/components/SideNav.vue backend/resources/js/lib/enterprise/pages/base.js mobile/lib/ui/screens/enterprise/enterprise_modules.dart",
   "tests": [
-   "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first"
+   "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first",
+   "while_it_is_off_the_page_of_the_switch_is_open_and_says_who_may_not_turn_it"
   ],
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S3.1.2": {
   "state": "TESTED",
@@ -111,9 +163,10 @@
   "evidence": "backend/app/Domain/Enterprise/Center/Areas.php backend/resources/js/pages/enterprise/AreaPage.vue backend/resources/js/pages/enterprise/SettingsPage.vue backend/resources/js/lib/enterprise/sitemap.js mobile/lib/ui/screens/enterprise/settings_screen.dart",
   "tests": [
    "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first",
-   "each_company_says_whether_it_is_open_why_not_and_how_many_sources_it_was_given"
+   "each_company_says_whether_it_is_open_why_not_and_how_many_sources_it_was_given",
+   "of_the_sources_given_to_a_company_it_says_how_many_stand_behind_an_active_account"
   ],
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S3.3.1": {
   "state": "TESTED",
@@ -166,7 +219,7 @@
    "in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once",
    "the_database_takes_no_fact_and_no_part_of_another_company"
   ],
-  "commit": "54402757"
+  "commit": "f70e78f3"
  },
  "S3.4.3": {
   "state": "TESTED",
@@ -181,7 +234,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "D01.01": {
   "state": "TESTED",
@@ -234,7 +287,7 @@
    "two_hundred_thousand_lines_come_in_within_a_minute_and_little_memory",
    "a_file_belongs_to_its_company_and_what_it_holds_to_those_who_may_see_it"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "D01.08": {
   "state": "TESTED",
@@ -249,6 +302,47 @@
    "a_right_that_ended_waits_for_a_person"
   ],
   "commit": "ca0e5f3a"
+ },
+ "D01.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/RunDesk.php backend/app/Domain/Connect/Runs/Runner.php backend/app/Domain/Connect/Runs/Gone.php backend/app/Domain/Connect/Runs/Again.php",
+  "tests": [
+   "a_worker_that_is_killed_leaves_nothing_half_done_and_another_goes_on_from_the_last_page",
+   "a_page_that_broke_while_it_was_taken_in_is_asked_for_again_and_changes_nothing_twice",
+   "what_is_gone_is_marked_where_everything_was_read_and_far_too_much_of_it_is_not_believed",
+   "a_corrected_reader_changes_what_was_read_before_once_and_asks_nobody"
+  ],
+  "commit": "f70e78f3"
+ },
+ "D01.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Runner.php backend/app/Domain/Connect/Runs/InLine.php backend/app/Domain/Connect/Runs/Refusals.php backend/app/Domain/Connect/Way/Pace.php",
+  "tests": [
+   "a_provider_that_says_too_fast_for_an_hour_is_waited_for_and_not_asked_meanwhile",
+   "a_provider_that_stays_down_is_asked_so_often_and_each_time_later_and_then_it_is_told",
+   "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
+   "a_row_that_was_turned_down_is_told_in_words_asked_for_again_or_left_out_with_a_reason"
+  ],
+  "commit": "f70e78f3"
+ },
+ "D01.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Coverage.php backend/app/Domain/Connect/Runs/Health.php backend/app/Domain/Fabric/Contracts/Covered.php backend/app/Http/Controllers/Api/V1/Enterprise/Runs/StreamsController.php",
+  "tests": [
+   "an_account_is_well_because_a_reading_came_to_its_end_and_for_no_other_reason",
+   "what_a_source_tells_is_chosen_read_and_told_with_how_far_it_came",
+   "every_reason_a_reading_can_have_is_told_in_both_languages"
+  ],
+  "commit": "f70e78f3"
  },
  "S4.2.1": {
   "state": "TESTED",
@@ -321,20 +415,20 @@
    "the_books_of_another_program_come_in_as_balances_and_entries",
    "every_template_is_understood_in_both_languages"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "F.csv": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Connect/Files/Csv.php backend/app/Domain/Connect/Files/Letters.php backend/app/Domain/Connect/Files/Shapes/Shaper.php",
+  "evidence": "backend/app/Domain/Connect/Files/Csv.php backend/app/Domain/Connect/Files/LettersOfAFile.php backend/app/Domain/Connect/Files/Shapes/Shaper.php",
   "tests": [
    "a_table_is_found_under_what_stands_above_it_in_the_letters_of_the_region",
    "days_that_can_be_read_two_ways_are_asked_and_never_guessed",
    "a_table_whose_columns_changed_is_not_read_by_the_old_shape"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "F.xlsx": {
   "state": "TESTED",
@@ -346,7 +440,7 @@
    "a_formula_is_never_worked_out_and_one_without_a_result_is_empty",
    "what_is_not_what_it_should_be_is_turned_down_whole"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "F.ofx": {
   "state": "TESTED",
@@ -357,7 +451,7 @@
   "tests": [
    "ofx_is_read_in_both_of_its_spellings_and_says_what_replaces_what"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "F.mt940": {
   "state": "TESTED",
@@ -370,7 +464,7 @@
    "numbered_parts_of_a_german_statement_are_put_together",
    "a_statement_is_looked_at_first_and_then_its_movements_and_its_balance_stand"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "F.camt": {
   "state": "TESTED",
@@ -382,7 +476,7 @@
    "a_statement_of_iso_20022_is_read_with_its_batch_its_other_currency_and_what_is_pending",
    "the_older_versions_the_report_of_a_day_and_the_notice_are_read_too"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "D02.01": {
   "state": "TESTED",
@@ -395,7 +489,7 @@
    "a_row_with_everything_a_dataset_can_hold_goes_in_and_comes_back",
    "every_dataset_field_word_and_reason_is_said_in_both_languages"
   ],
-  "commit": "54402757"
+  "commit": "f70e78f3"
  },
  "D02.02": {
   "state": "TESTED",
@@ -411,7 +505,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "D02.03": {
   "state": "PARTIAL",
@@ -425,7 +519,7 @@
    "one_number_in_two_shops_and_two_companies_is_three_things"
   ],
   "remaining": "One record and one fact are held. One event is told for each change; that it stands once is for hub, that an order of a store and its invoice in Odoo are one sale for links and ties.",
-  "commit": "54402757"
+  "commit": "f70e78f3"
  },
  "D02.09": {
   "state": "PARTIAL",
@@ -438,7 +532,7 @@
    "an_older_state_that_comes_late_is_kept_and_changes_nothing_that_stands"
   ],
   "remaining": "Every state, its reader and version, and what a field was on a day stand. Versions of a mapping and a replay through them are for runs, figures told as restated for metrics and trust.",
-  "commit": "54402757"
+  "commit": "f70e78f3"
  },
  "D02.11": {
   "state": "PARTIAL",
@@ -453,7 +547,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "D02.12": {
   "state": "PARTIAL",
@@ -468,7 +562,19 @@
    "whoever_runs_the_center_of_a_company_chooses_for_it_and_for_no_other"
   ],
   "remaining": "No page asks the addresses for keeping and forgetting yet. Files that leave are for ground, taking a right back at a source for life.",
-  "commit": "54402757"
+  "commit": "f70e78f3"
+ },
+ "D02.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Rhythm.php backend/app/Domain/Connect/Runs/StreamDesk.php backend/app/Domain/Connect/Runs/Coverage.php",
+  "tests": [
+   "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets",
+   "a_source_that_is_late_says_so_once_and_again_only_after_it_was_well"
+  ],
+  "commit": "f70e78f3"
  },
  "D02.14": {
   "state": "TESTED",
@@ -487,7 +593,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "X5.4": {
   "state": "PARTIAL",
@@ -500,7 +606,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "S8.1.2": {
   "state": "TESTED",
@@ -514,7 +620,7 @@
    "a_statement_of_swift_is_read_with_and_without_a_day_of_booking_and_with_what_is_taken_back",
    "taking_a_statement_back_leaves_what_another_one_says_too"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "S15.1.1": {
   "state": "TESTED",
@@ -525,9 +631,10 @@
   "tests": [
    "nobody_turns_it_without_the_right_without_the_password_or_for_a_company_that_is_not_theirs_whole",
    "what_waits_for_a_yes_is_seen_where_the_center_is_open_and_nowhere_else",
-   "first_the_installation_is_turned_on_and_then_a_company_and_each_leaves_its_line_on_the_trail"
+   "first_the_installation_is_turned_on_and_then_a_company_and_each_leaves_its_line_on_the_trail",
+   "a_company_that_was_never_turned_is_off_already_and_turning_it_off_leaves_nothing_behind"
   ],
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S15.1.3": {
   "state": "PARTIAL",
@@ -540,7 +647,7 @@
    "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
   ],
   "remaining": "Asked again at every request and after a right was taken away; answers in the clients are named by company and view. The center keeps no answer, queues no work and writes no file or index of its own yet: the pieces that do (ground, wire, facts, files) take the scope and the version into their keys, and each has to show it.",
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S15.1.4": {
   "state": "TESTED",
@@ -579,7 +686,59 @@
    "no_column_of_the_facts_is_made_for_a_person"
   ],
   "remaining": "What is taken in is classed, small and kept by rule. What a model is told of it is for crew. A name inside a sentence of a source cannot be recognised; a manifest has to leave such a field out.",
-  "commit": "54402757"
+  "commit": "f70e78f3"
+ },
+ "S15.1.8": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/RunDesk.php backend/app/Domain/Connect/Runs/Stops.php backend/app/Domain/Connect/Runs/StreamDesk.php backend/app/Models/ConnectRun.php",
+  "tests": [
+   "a_page_that_was_on_its_way_when_everything_was_stopped_is_not_taken_in_and_is_asked_for_again",
+   "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets"
+  ],
+  "remaining": "Every reading, stop, choice and refused row stands on the trail with who and when. Approvals, links, tools and costs are written there by their own pieces (links, trust, builder, tech).",
+  "commit": "f70e78f3"
+ },
+ "S15.1.10": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Stops.php backend/app/Providers/Enterprise/Runs/StopsOfReading.php",
+  "tests": [
+   "a_stop_is_about_one_account_or_one_provider_or_everything_and_ends_by_itself_where_that_was_said",
+   "the_center_turned_off_and_on_again_goes_on_where_it_was_and_what_came_meanwhile_is_read",
+   "reading_is_stopped_for_a_company_by_whoever_connects_and_everywhere_by_whoever_administers"
+  ],
+  "remaining": "Reading stops by account, provider, company and everywhere, and goes on by a decision. A stop of one area, the setting aside of data already taken in and the look at the queue on a page belong to trust, life and center.",
+  "commit": "f70e78f3"
+ },
+ "S15.2.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/Runner.php backend/app/Domain/Connect/Runs/Covers.php backend/app/Domain/Connect/Runs/Ending.php",
+  "tests": [
+   "what_came_is_kept_with_how_far_it_came_and_the_next_one_begins_where_it_began",
+   "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
+   "an_account_is_asked_by_one_reading_at_a_time_and_what_is_new_goes_first"
+  ],
+  "commit": "f70e78f3"
+ },
+ "S15.2.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Runs/InLine.php backend/app/Domain/Connect/Runs/Due.php backend/config/horizon.php",
+  "tests": [
+   "the_first_history_goes_back_into_the_line_after_each_slice_and_another_company_gets_on",
+   "of_two_workers_the_one_that_was_taken_for_dead_writes_nothing_when_it_comes_back"
+  ],
+  "commit": "f70e78f3"
  },
  "S15.2.3": {
   "state": "PARTIAL",
@@ -593,7 +752,7 @@
    "the_same_page_twice_is_one_fact_one_state_and_one_event"
   ],
   "remaining": "Held for records, facts and what is told of a change. Figures, cases, events, recommendations and outcomes belong to metrics, ties, hub, guard and assure.",
-  "commit": "54402757"
+  "commit": "f70e78f3"
  },
  "S15.2.6": {
   "state": "PARTIAL",
@@ -607,7 +766,7 @@
    "how_long_is_chosen_with_the_right_for_ones_own_company_and_each_choice_is_kept"
   ],
   "remaining": "Keeping and removing by company and dataset, with a right and a trace, stands. No page asks for it yet; disconnecting is for life, holding an open case for ties, an improvement for assure.",
-  "commit": "54402757"
+  "commit": "f70e78f3"
  },
  "S15.4.2": {
   "state": "PARTIAL",
@@ -653,5 +812,17 @@
    "fixture"
   ],
   "commit": "76db9be6"
+ },
+ "P0": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/READINESS_BEFORE_V7.md docs/v7/ARCHITECTURE_AND_REUSE.md docs/v7/REQUIREMENT_COMPLETION_MATRIX.md docs/v7/handoff/briefs/README.md",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it",
+   "every_piece_with_rows_has_a_brief",
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
  }
 }

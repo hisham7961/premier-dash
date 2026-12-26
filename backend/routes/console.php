@@ -652,7 +652,8 @@ Schedule::command('premier:workforce-skills')
     ->onOneServer()
     ->description('Hold every skill to its contract, and forget old uses');
 
-// How long a company keeps what its sources told is its own choice. Where nobody chose, this takes nothing away.
+// How long a company keeps what its sources told is its own choice. Where nobody chose, or while the center is
+// off for it, this takes nothing away.
 Schedule::command('premier:fabric-clear')
     ->dailyAt('03:40')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
@@ -668,6 +669,14 @@ Schedule::command('premier:connect-files-clear')
     ->withoutOverlapping(10)
     ->onOneServer()
     ->description('Let go of files that were looked at and not taken');
+
+// What is new at the sources, each by its own rhythm. It only puts work into the line; who asks a provider is a worker.
+Schedule::command('premier:connect-due')
+    ->everyMinute()
+    ->name('connect-due')
+    ->withoutOverlapping(5)
+    ->onOneServer()
+    ->description('Put the readings of sources that are due into the line');
 
 // Which things of several sources are one: everything each night, what came in lately through the day.
 Schedule::command('premier:things-match')

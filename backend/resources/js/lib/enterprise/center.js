@@ -16,6 +16,7 @@ import { LISTS } from './pages/index.js';
 import { ENTERPRISE_GROUPS, LEADS_TO } from './sitemap.js';
 
 export const ENTERPRISE_HOME = '/enterprise';
+export const ENTERPRISE_SETTINGS = '/enterprise/settings';
 
 /** Every page of the center, each with the key of its name. */
 export const EVERY_PAGE = Object.entries(LISTS).flatMap(([piece, pages]) => pages.map((page) => ({
@@ -44,8 +45,11 @@ export const enterprisePageAt = (path) => pageAt(ENTERPRISE_CENTER, path);
 
 export const enterpriseNavigation = (opens, path) => navigationOf(ENTERPRISE_CENTER, opens, path);
 
-/** The tower where the center is theirs, or null: what is led to from inside opens nobody the center. */
-export const wayIntoEnterprise = (opens) => wayInto({ ...ENTERPRISE_CENTER, groups: ['areas'] }, opens);
+/**
+ * The tower where the center is theirs, and the place it is turned on for whoever may, which is there while it is off.
+ * Otherwise null: what is led to from inside opens nobody the center.
+ */
+export const wayIntoEnterprise = (opens) => wayInto({ ...ENTERPRISE_CENTER, groups: ['areas'] }, opens) ?? opens(ENTERPRISE_SETTINGS, 'turn');
 
 /** The routes of the center, for `router.js`. */
 export const enterpriseRoutes = () => EVERY_PAGE.map((page) => ({

@@ -27,6 +27,8 @@ final class MetricContext
         public readonly bool $includeTax = false,
         /** A record of the books rather than an answer to somebody. See `CompanyContext::runOver()`. */
         private readonly bool $onNobodysBehalf = false,
+        /** @var list<int> the legal companies whose own sources may answer. See {@see CompaniesOfTheCenter}. */
+        public readonly array $entityIds = [],
     ) {}
 
     public static function from(
@@ -46,12 +48,13 @@ final class MetricContext
             $user,
             $includeTax,
             $companies->answersOnNobodysBehalf(),
+            app(CompaniesOfTheCenter::class)->of($companies),
         );
     }
 
     public function withRange(DateRange $range): self
     {
-        return new self($this->companyIds, $range, $this->reportingCurrency, $this->user, $this->includeTax, $this->onNobodysBehalf);
+        return new self($this->companyIds, $range, $this->reportingCurrency, $this->user, $this->includeTax, $this->onNobodysBehalf, $this->entityIds);
     }
 
     /**
@@ -70,13 +73,30 @@ final class MetricContext
             ? $this->companyIds
             : array_values(array_intersect($this->companyIds, $wanted));
 
-        return new self($narrowed, $this->range, $this->reportingCurrency, $this->user, $this->includeTax, $this->onNobodysBehalf);
+        return new self(
+            $narrowed, $this->range, $this->reportingCurrency, $this->user, $this->includeTax, $this->onNobodysBehalf,
+            $this->entityIds === [] || $narrowed === $this->companyIds ? $this->entityIds : app(CompaniesOfTheCenter::class)->narrowedTo($this->entityIds, $narrowed),
+        );
+    }
+
+    /**
+     * Only some of the legal companies already resolved. Like the books it is an intersection, so nobody is reached by it;
+     * the books stay as they are, because what a source tells and what the books say are never one figure.
+     *
+     * @param  list<int>  $entityIds
+     */
+    public function withEntities(array $entityIds): self
+    {
+        return new self(
+            $this->companyIds, $this->range, $this->reportingCurrency, $this->user, $this->includeTax, $this->onNobodysBehalf,
+            array_values(array_intersect($this->entityIds, array_map(intval(...), $entityIds))),
+        );
     }
 
     /** Report in a different currency, same scope and period. */
     public function withCurrency(string $currency): self
     {
-        return new self($this->companyIds, $this->range, strtoupper($currency), $this->user, $this->includeTax, $this->onNobodysBehalf);
+        return new self($this->companyIds, $this->range, strtoupper($currency), $this->user, $this->includeTax, $this->onNobodysBehalf, $this->entityIds);
     }
 
     /** The comparable earlier period, same scope and currency. */
@@ -88,6 +108,12 @@ final class MetricContext
     public function hasCompanies(): bool
     {
         return $this->companyIds !== [];
+    }
+
+    /** Whether anything told by a source of a company, and not by Odoo, can be in the answer. */
+    public function hasEntities(): bool
+    {
+        return $this->entityIds !== [];
     }
 
     /** Whether this is being worked out for a set of books, with no reader to check. */
@@ -117,6 +143,7 @@ final class MetricContext
             $this->reportingCurrency,
             $this->includeTax ? 'incl' : 'excl',
             ...($this->onNobodysBehalf ? ['for the books'] : []),
+            ...($this->entityIds === [] ? [] : ['of the companies '.implode('.', $this->entityIds)]),
             ...array_filter([app(AuthorityCeiling::class)->mark()]),
             ...$extra,
         ])), 0, 24);

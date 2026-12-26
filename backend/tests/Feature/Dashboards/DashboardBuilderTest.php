@@ -340,7 +340,8 @@ final class DashboardBuilderTest extends TestCase
             ->assertOk()
             ->json('data.widgets'))->keyBy('key');
 
-        self::assertCount(count(WidgetKind::all()), $kinds);
+        // Every one there is, but for the part of a center that is off here.
+        self::assertSame(array_values(array_diff(WidgetKind::all(), [WidgetKind::ENTERPRISE_VIEW])), $kinds->keys()->all());
         self::assertTrue($kinds[WidgetKind::KPI]['permitted']);
         self::assertFalse($kinds[WidgetKind::CASH_FLOW]['permitted'],
             'the widget is still listed, so the owner can see the product has one');

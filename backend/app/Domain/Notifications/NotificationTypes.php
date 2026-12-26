@@ -138,6 +138,9 @@ final class NotificationTypes
 
     public const WORKFORCE_MEETING = 'workforce_meeting';
 
+    /** A source of the connectivity center reads no more until somebody does something about it. */
+    public const ENTERPRISE_SOURCE = 'enterprise_source';
+
     /**
      * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
      *
@@ -754,6 +757,18 @@ final class NotificationTypes
                 'description_ar' => 'كتب إليك شخص أو موظف ذكاء اصطناعي عن عمل في أحد المكاتب، أو ذكرك.',
                 'push_body' => 'There is a message for you in the workforce center.',
                 'push_body_ar' => 'توجد رسالة لك في مركز القوى العاملة.',
+            ],
+            self::ENTERPRISE_SOURCE => [
+                'name' => 'A source needs somebody',
+                'name_ar' => 'مصدر بيانات يحتاج إلى إجراء',
+                'permission' => Permissions::ENTERPRISE_CONNECT,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'The right to read an account at a provider has ended, so nothing new comes from it until somebody gives it again. Told once, to whoever may connect accounts.',
+                'description_ar' => 'انتهت صلاحية قراءة حساب لدى أحد المزوّدين، فلا يصل منه جديد إلى أن يمنحها أحد من جديد. يُبلَّغ مرة واحدة لمن يحق له ربط الحسابات.',
+                'push_body' => 'A connected account needs you.',
+                'push_body_ar' => 'حساب مرتبط يحتاج إليك.',
             ],
             self::WORKFORCE_MEETING => [
                 'name' => 'Meetings of the workforce',
