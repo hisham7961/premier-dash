@@ -157,9 +157,9 @@ What holds for all three:
 
 Measured on 26 December 2026 in a browser of the container, 1600 by 900, middle quality, where the processor paints and other work ran beside it. Draws, triangles and weight are the same on every device; the time of a picture is not.
 
-| People, and what is seen | Draws | Triangles | Before the first picture | Memory of the page | A picture here |
+| People, and what is seen | Draws | Triangles | Files in all | Memory of the page | A picture here |
 |---|---|---|---|---|---|
-| 30, a floor | 59 | 174,000 | 7.4 MB unpacked, below 5 MB on the way | 42 MB | about 0.1 s |
+| 30, a floor | 59 | 174,000 | 7.4 MB, of them at most 5 before the first picture | 42 MB | about 0.1 s |
 | 60, a floor of the group | 114 | 401,000 | the same | 47 MB | about 0.1 s |
 | 300 on 11 floors, a floor | 119 | 402,000 | the same | 63 MB | 0.2 to 0.4 s |
 | 300 on 11 floors, the whole house from the street | 453 | 1,047,000 | the same | 97 MB | 0.3 to 0.4 s |
