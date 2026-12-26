@@ -128,7 +128,7 @@ class _RowsState extends State<_Rows> {
               if (hasMore && _isAsking)
                 const Padding(
                   padding: EdgeInsets.all(12),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: Center(child: PressedMark()),
                 )
               else if (hasMore)
                 Builder(builder: (within) => LinkLine(strings('app.more'), () => _more(within)))

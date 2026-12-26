@@ -46,7 +46,7 @@ const meta = computed(() => (shown.value === 'list' ? list.meta.value : board.da
 const mayGive = computed(() => meta.value?.may.includes('give') === true);
 const isEmpty = (answer) => answer.data.parts.every(({ total }) => total === 0);
 
-useWhileUnderWay(() => shown.value === 'board' && (now.value?.parts.find(({ part }) => part === 'now')?.total ?? 0) > 0, () => board.load(), 15000);
+useWhileUnderWay(() => shown.value === 'board' && (now.value?.parts.find(({ part }) => part === 'now')?.total ?? 0) > 0, () => board.again(), 15000);
 
 const named = computed(() => (typeof route.query.to === 'string' && /^[du][1-9]\d*$/.test(route.query.to) ? route.query.to : null));
 const isGiving = ref(named.value !== null || /^[1-9]\d*$/.test(route.query.task ?? ''));

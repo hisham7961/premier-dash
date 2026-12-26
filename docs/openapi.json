@@ -107707,7 +107707,7 @@
         "/api/v1/workforce/offices/{office}/academy": {
             "get": {
                 "operationId": "workforceOfficesAcademyIndex",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Who of the employees of an office may use which skills because they passed what those are tried on, who only a part of them, who was never tried, and what is missing. `meta.counts` says what waits: tests that run or wear out, papers, remarks and lessons.",
                 "tags": [
                     "Analytics"
                 ],
@@ -107765,7 +107765,7 @@
         "/api/v1/workforce/offices/{office}/academy/choices": {
             "get": {
                 "operationId": "workforceOfficesAcademyChoices",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "What the forms of the academy offer: kinds of papers and exercises, roles, departments and employees, the rights a paper can ask for, and the words for each state.",
                 "tags": [
                     "Analytics"
                 ],
@@ -107823,7 +107823,7 @@
         "/api/v1/workforce/offices/{office}/academy/curricula": {
             "get": {
                 "operationId": "workforceOfficesAcademyCurriculaIndex",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "What the office wants a role, a department or one employee to know beside what their role asks for.",
                 "tags": [
                     "Analytics"
                 ],
@@ -107879,7 +107879,7 @@
             },
             "post": {
                 "operationId": "workforceOfficesAcademyCurriculaStore",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Write a curriculum of the office: what has to be known, by which papers and exercises, what comes first and how long a test holds. It is a draft until somebody approves it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -107944,7 +107944,7 @@
         "/api/v1/workforce/offices/{office}/academy/curricula/{curriculum}": {
             "get": {
                 "operationId": "workforceOfficesAcademyCurriculaShow",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One curriculum of the office.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108008,7 +108008,7 @@
             },
             "put": {
                 "operationId": "workforceOfficesAcademyCurriculaUpdate",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Change a curriculum that is still a draft.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108081,7 +108081,7 @@
         "/api/v1/workforce/offices/{office}/academy/curricula/{curriculum}/act": {
             "post": {
                 "operationId": "workforceOfficesAcademyCurriculaAct",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Approve a curriculum, or end it. Whoever wrote it does not approve it, unless they are the owner. It stands only on papers and exercises that are approved.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108154,7 +108154,7 @@
         "/api/v1/workforce/offices/{office}/academy/employees/{deployment}": {
             "get": {
                 "operationId": "workforceOfficesAcademyEmployee",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One employee in the academy: which test counts now and why, its curriculum, its tests, the papers it is taught, what was said of its results, and in `may` whether its reader may have it tried.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108220,7 +108220,7 @@
         "/api/v1/workforce/offices/{office}/academy/employees/{deployment}/trials": {
             "post": {
                 "operationId": "workforceOfficesAcademyTrialsStore",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Have an employee tried on the exercises of its curriculum, or on those that are named, by the version that is named. It is carried out in an invented office that is taken back afterwards. Asked for again while one runs, that one is given back.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108293,7 +108293,7 @@
         "/api/v1/workforce/offices/{office}/academy/exercises": {
             "get": {
                 "operationId": "workforceOfficesAcademyExercisesIndex",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "The exercises the office set itself, each with how it was worked out.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108349,7 +108349,7 @@
             },
             "post": {
                 "operationId": "workforceOfficesAcademyExercisesStore",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Set an exercise for a skill: what is asked, what has to come and how that was worked out. It is a draft until somebody approves it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108414,7 +108414,7 @@
         "/api/v1/workforce/offices/{office}/academy/exercises/{exercise}": {
             "get": {
                 "operationId": "workforceOfficesAcademyExercisesShow",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One exercise of the office.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108478,7 +108478,7 @@
             },
             "put": {
                 "operationId": "workforceOfficesAcademyExercisesUpdate",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Change an exercise that is still a draft.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108551,7 +108551,7 @@
         "/api/v1/workforce/offices/{office}/academy/exercises/{exercise}/act": {
             "post": {
                 "operationId": "workforceOfficesAcademyExercisesAct",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Approve an exercise, or end it. Whoever wrote it does not approve it, unless they are the owner. Once it is approved, the employees it is for are tried on it before their next version begins.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108624,7 +108624,7 @@
         "/api/v1/workforce/offices/{office}/academy/feedback": {
             "get": {
                 "operationId": "workforceOfficesAcademyFeedbackIndex",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "What people said of results. Whoever trains employees reads all of it, everybody else what they said themselves.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108682,7 +108682,7 @@
         "/api/v1/workforce/offices/{office}/academy/feedback/{feedback}": {
             "get": {
                 "operationId": "workforceOfficesAcademyFeedbackShow",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One remark with the result it is about and what came of it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108748,7 +108748,7 @@
         "/api/v1/workforce/offices/{office}/academy/feedback/{feedback}/review": {
             "post": {
                 "operationId": "workforceOfficesAcademyFeedbackReview",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Answer a remark: refuse it, or make nothing of it, a correction that is remembered, an exercise, or a sentence more in the terms of the employee as a new draft. Nothing changes before that.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108821,7 +108821,7 @@
         "/api/v1/workforce/offices/{office}/academy/lessons": {
             "get": {
                 "operationId": "workforceOfficesAcademyLessonsIndex",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "What the office learned from what it decided and what came of it. A lesson is as closed to a reader as the work or the decision it came from.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108877,7 +108877,7 @@
             },
             "post": {
                 "operationId": "workforceOfficesAcademyLessonsStore",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Write down what was recommended, assumed, decided and expected, and what was measured afterwards.",
                 "tags": [
                     "Analytics"
                 ],
@@ -108942,7 +108942,7 @@
         "/api/v1/workforce/offices/{office}/academy/lessons/{lesson}": {
             "get": {
                 "operationId": "workforceOfficesAcademyLessonsShow",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One lesson: what was expected beside what came, why it came otherwise, what is better done, who wrote and who adopted it, and in `may` what its reader may do.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109006,7 +109006,7 @@
             },
             "put": {
                 "operationId": "workforceOfficesAcademyLessonsUpdate",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Change a lesson that nobody was asked to adopt yet.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109079,7 +109079,7 @@
         "/api/v1/workforce/offices/{office}/academy/lessons/{lesson}/act": {
             "post": {
                 "operationId": "workforceOfficesAcademyLessonsAct",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Say why it came otherwise, hand a lesson in, end it, or offer it to all companies in words that name none. It is adopted through the approvals of the office, by somebody who wrote none of its words.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109152,7 +109152,7 @@
         "/api/v1/workforce/offices/{office}/academy/materials": {
             "get": {
                 "operationId": "workforceOfficesAcademyMaterialsIndex",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "The papers employees are taught from, how each stands today and for whom it is.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109208,7 +109208,7 @@
             },
             "post": {
                 "operationId": "workforceOfficesAcademyMaterialsStore",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Add a paper, as a file or as words. It is a draft until a person has read its words, and no employee is told anything of it before it is approved.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109273,7 +109273,7 @@
         "/api/v1/workforce/offices/{office}/academy/materials/{material}": {
             "get": {
                 "operationId": "workforceOfficesAcademyMaterialsShow",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One paper: its words, what was read out of its file beside them, for whom it is, from when until when, and in `may` what its reader may do.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109339,7 +109339,7 @@
         "/api/v1/workforce/offices/{office}/academy/materials/{material}/act": {
             "post": {
                 "operationId": "workforceOfficesAcademyMaterialsAct",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Confirm the words of a paper, approve it from a day on, or end it. Whoever wrote it does not approve it, unless they are the owner.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109412,7 +109412,7 @@
         "/api/v1/workforce/offices/{office}/academy/practice": {
             "get": {
                 "operationId": "workforceOfficesAcademyPractice",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "The books of the invented office an exercise is worked out from, as whoever sets one may read them. They are nobody's books.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109470,7 +109470,7 @@
         "/api/v1/workforce/offices/{office}/academy/roles/{role}": {
             "get": {
                 "operationId": "workforceOfficesAcademyRole",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "What a role has to know: its curriculum with its papers, its exercises and what comes first, and the skills it is tried on.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109536,7 +109536,7 @@
         "/api/v1/workforce/offices/{office}/academy/trials": {
             "get": {
                 "operationId": "workforceOfficesAcademyTrialsIndex",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "The tests of the office, the newest first: whose version was tried, who asked for it, how it ended and whether it counts.",
                 "tags": [
                     "Analytics"
                 ],
@@ -109594,7 +109594,7 @@
         "/api/v1/workforce/offices/{office}/academy/trials/{trial}": {
             "get": {
                 "operationId": "workforceOfficesAcademyTrialsShow",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One test, item by item: what was asked, what came, what had to come with how that was worked out, and why something was not run.",
                 "tags": [
                     "Analytics"
                 ],
@@ -117770,7 +117770,7 @@
         "/api/v1/workforce/offices/{office}/orders/{order}/feedback": {
             "post": {
                 "operationId": "workforceOfficesOrdersFeedback",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Say of a result whether it was useful, not useful, wrong or incomplete, with the reason and the right answer. It is kept beside the result, which stays as it was, and changes nothing until a person makes something of it.",
                 "tags": [
                     "Records"
                 ],
@@ -121865,6 +121865,65 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/schedules/when": {
+            "get": {
+                "operationId": "workforceOfficesSchedulesWhen",
+                "summary": "The next three times a rhythm would have in the office, by its clock, its weekend and its quiet hours, each also as the hour the clock of the place shows. Nothing is kept. With `schedule` the times of one that stands count.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view",
+                    "workforce.schedule"
+                ],
+                "description": "Requires: workforce.view, workforce.schedule. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/workforce/offices/{office}/schedules/{schedule}": {

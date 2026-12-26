@@ -12,6 +12,9 @@
  *
  * What a page narrows by itself, a state or a page number, it gives as `also`. Until the new answer
  * comes, `isEarlier` says that what is there answers the question before.
+ *
+ * A page that renews itself asks with `again()`. Where the server cannot be reached then, the last that was known
+ * stays and `isOld` says so, until an answer comes.
  */
 
 import { computed, getCurrentScope, onScopeDispose, ref, shallowRef, watch } from 'vue';
@@ -44,6 +47,9 @@ function which() {
 /** What was handed to `load()`, without the press of a button that called it. */
 const told = (args) => args.filter((one) => typeof one?.preventDefault !== 'function');
 
+/** Nobody answered, or only what stands before the server did: nothing is known of how things are now. */
+const isOutOfReach = (cause) => cause instanceof ApiError && [0, 502, 503, 504].includes(cause.status);
+
 /**
  * @param {(signal: AbortSignal, ...args: unknown[]) => Promise<object>} loader
  * @param {object} options
@@ -56,6 +62,7 @@ export function useResource(loader, { immediate = false, ready = () => true, als
     const state = ref('idle'); // idle | loading | ready | error | forbidden | off | offline
     const error = ref(null);
     const isEarlier = ref(false);
+    const isOld = ref(false);
 
     let controller = null;
     let asked = null; // The arguments of the last question, or null where none was asked.
@@ -67,11 +74,16 @@ export function useResource(loader, { immediate = false, ready = () => true, als
         data.value = null;
         error.value = null;
         isEarlier.value = false;
+        isOld.value = false;
         answers = null;
     }
 
-    async function load(...args) {
-        asked = told(args);
+    const load = (...args) => ask(told(args), false);
+    /** The same question once more, without anybody having pressed anything. */
+    const again = () => ask(asked ?? [], true);
+
+    async function ask(args, isByItself) {
+        asked = args;
         controller?.abort();
         controller = new AbortController();
         const mine = controller;
@@ -90,11 +102,18 @@ export function useResource(loader, { immediate = false, ready = () => true, als
             data.value = payload;
             answers = { question, narrowed };
             isEarlier.value = false;
+            isOld.value = false;
             state.value = 'ready';
             return payload;
         } catch (cause) {
             if (cause?.name === 'AbortError' || mine.signal.aborted) return null;
+            if ((isByItself || isOld.value) && data.value !== null && !isEarlier.value && isOutOfReach(cause)) {
+                isOld.value = true;
+                state.value = 'ready';
+                return null;
+            }
             error.value = cause;
+            isOld.value = false;
 
             if (cause instanceof ApiError && ['not_turned_on', 'strategy_is_off', 'workforce_is_off'].includes(cause.error)) {
                 // Somebody may open it, and the part of the center it is in is turned off.
@@ -150,7 +169,10 @@ export function useResource(loader, { immediate = false, ready = () => true, als
         state,
         error,
         load,
+        again,
         clear,
+        /** The server could not be asked again: what is there is the last that was known. */
+        isOld,
         /** What is there answers the question before: another page of the list, another state. */
         isEarlier,
         isLoading: computed(() => state.value === 'loading'),

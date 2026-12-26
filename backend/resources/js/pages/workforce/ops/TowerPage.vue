@@ -34,7 +34,7 @@ const others = computed(() => waitsForSomebody(counts.value));
 const done = computed(() => [{ key: 'work.done_today', count: counts.value.work.done_today, tone: 'good' }, ...(counts.value.projects?.finished_today > 0 ? [{ key: 'projects.finished_today', count: counts.value.projects.finished_today, tone: 'good' }] : [])].filter(({ count }) => count > 0));
 const beside = computed(() => nowIn(counts.value));
 /** It moves by itself while somebody works, and is asked for again quietly. */
-useWhileUnderWay(() => now.value !== null, () => read.load(), 60000);
+useWhileUnderWay(() => now.value !== null, () => read.again(), 60000);
 </script>
 
 <template>

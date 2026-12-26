@@ -19,7 +19,7 @@ const { t, tn } = useI18n();
 const word = (key, values) => t(`workforce.academy.overview.${key}`, values);
 const read = useWorkforceResource((ask) => ask('/academy'));
 const counts = computed(() => read.data.value?.meta.counts);
-useWhileUnderWay(() => (counts.value?.under_way ?? 0) > 0, () => read.load());
+useWhileUnderWay(() => (counts.value?.under_way ?? 0) > 0, () => read.again());
 
 const GROUPS = ['notYet', 'partly', 'shown'];
 const groups = computed(() => {

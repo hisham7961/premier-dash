@@ -58,6 +58,7 @@ const NO_MORE_THAN_ITSELF = {
     'components/workforce/arrange/PublishDialog.vue': ['workforce.rooms.arrange', ['workforce.rooms.versions']],
     'components/workforce/arrange/Workshop.vue': ['workforce.rooms.arrange', ['workforce.rooms']],
     'components/workforce/ops/CountLinks.vue': ['workforce.tower', ['workforce.tower.count']],
+    'pages/workforce/academy/MaterialsPage.vue': ['workforce.materials', ['workforce.material']],
 };
 
 /** What is drawn or followed only after somebody was asked. */
