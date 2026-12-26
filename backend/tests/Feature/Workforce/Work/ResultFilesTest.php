@@ -66,6 +66,36 @@ final class ResultFilesTest extends TestCase
     }
 
     #[Test]
+    public function worked_out_in_english_it_is_an_arabic_document_whose_every_heading_can_be_read_out_of_the_pdf(): void
+    {
+        $this->requireHeadlessBrowser();
+        $this->requirePdfText();
+        app()->setLocale('en');
+        $made = $this->made();
+        $result = $made->result();
+        $read = static fn (string $one): string => (string) preg_replace('/[\s\x{0640}\x{064B}-\x{0652}]+/u', '', $one);
+        $said = $read($this->pages($made, 'ar'));
+
+        // Lam and alif are one sign on the page, and the reader of the file gives their two letters in either order.
+        $holds = static fn (string $one, string $what): mixed => self::assertMatchesRegularExpression('/'.preg_replace('/ل([اأإآ])/u', '(?:ل$1|$1ل)', preg_quote($read($one), '/')).'/u', $said, $what);
+
+        self::assertNotSame([], $result->tables);
+        foreach ($result->tables as $table) {
+            $holds($table['title']['ar'], 'the title of a table');
+            foreach ($table['columns'] as $column) {
+                self::assertMatchesRegularExpression('/\p{Arabic}/u', $column['label']['ar']);
+                // A long heading is broken over lines, so its words are looked for one by one.
+                foreach (preg_split('/\s+/u', $column['label']['ar']) as $word) {
+                    $holds($word, $column['key']);
+                }
+            }
+        }
+        foreach ($result->answer as $sentence) {
+            $holds(trim(explode(' ', $sentence['ar'])[0], ':.'), $sentence['ar']);
+        }
+    }
+
+    #[Test]
     public function in_a_workbook_every_table_has_a_sheet_with_its_own_columns_and_a_program_is_given_all_of_it_in_lines(): void
     {
         $made = $this->made();
