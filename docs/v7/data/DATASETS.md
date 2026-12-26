@@ -14,9 +14,9 @@ A connector fills the fields its provider really tells. What it does not tell st
 | `seen_at` | the moment the source gives for this state (its "updated at"), otherwise the moment it was read |
 | `taken_at` | when it came in |
 | `gone_at` | the source no longer has it; the fact stays |
-| `on_day` | the day it counts for: a moment is turned into the day of the company, a day told by the source is taken as told |
+| `on_day` | the day it counts for: a moment is turned into the day of the company, a day told by the source is taken as told. What stands without a day of its own has the day of `seen_at` |
 
-Money is `numeric(20,6)` in the currency beside it and never converted here. `is_tax_inside` says whether tax is in the amounts: yes, no or not known. Quantities are `numeric(18,4)`. A code is lower case, `[a-z0-9_.:-]`. What the source calls a state is kept as `said_state` beside ours. A person is a digest made for this company; no name, address, number or message is taken in.
+Money is `numeric(20,6)` in the currency beside it and never converted here; what has more places stands to its last digit in the record. `is_tax_inside` says whether tax is in the amounts: yes, no or not known. Quantities are `numeric(18,4)`. A code is lower case, `[a-z0-9_.:-]`. What the source calls a state is kept as `said_state` beside ours. A person is a digest made for this company; no name, address, number or message is taken in.
 A child row (`↳`) belongs to its parent and goes in, changes and leaves with it.
 
 ## 2. Selling
@@ -43,6 +43,12 @@ A settlement report of a marketplace and the cash a carrier collected and hands 
 A bank account or wallet is a source of kind `bank_account`; its number is kept as a digest and its last digits.
 **`balances`** (`fabric_balances`, `at`): `at`, `kind` booked · available · pending · reserved · restricted · credit_line, `amount`, `currency`.
 **`movements`** (`fabric_movements`, `booked_on`): `state` pending · booked · reversed, `booked_on`, `value_on`, `amount` (signed), `currency`, `kind` transfer · payout · card · fee · interest · exchange · cash · tax · other · unknown, `reference`, `about` (the text of the bank; read only with `enterprise.view_bank_details`), `other_side` (digest), `other_side_kind` company · person · bank · authority · unknown, `original_amount`, `original_currency`, `rate`, `fee`, `balance_after`, `reverses_key`.
+
+### In the books of another program
+
+What a bookkeeper's program says, brought as a table or read from it. Figures to manage by: no return and no law-grade book is made of them.
+**`ledger_balances`** (`fabric_ledger_balances`, `on_day`): `on_day`, `account_code`, `account_name`, `account_kind` asset · liability · equity · income · expense · unknown, `debit`, `credit`, `currency`. Without a number of its own a balance goes by its day, account and currency.
+**`ledger_entries`** (`fabric_ledger_entries`, `on_day`): `on_day`, `number`, `about` (read as the text of a bank is), `state` posted · draft · void, `currency`. **`ledger_lines`** (`fabric_ledger_lines`): `account_code`, `account_name`, `account_kind`, `debit`, `credit`, `currency`.
 
 ## 5. On the way and in store
 

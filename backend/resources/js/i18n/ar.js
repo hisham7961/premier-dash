@@ -4,8 +4,8 @@ import workforce from './workforce/ar.js';
 
 export default {
     strategy,
-    workforce,
     enterprise,
+    workforce,
     search: {
         label: 'بحث',
         placeholder: 'ابحث في الصفحات والطلبات والعملاء والسجلات القانونية…',
@@ -16062,6 +16062,21 @@ export default {
                     cancelled: 'إيقاف تقرير',
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
+                enterprise: {
+                    facts: {
+                        keeping_chosen: 'تحديد مدة الاحتفاظ ببيانات المصادر',
+                        cleared: 'حذف بيانات مصادر انتهت مدتها',
+                        person_forgotten: 'محو أثر شخص من بيانات المصادر',
+                    },
+                    center: {
+                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي',
+                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي',
+                    },
+                    company: {
+                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
+                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
+                    },
+                },
                 workforce: {
                     center: {
                         turned_on: 'شُغّل مركز القوى العاملة',
@@ -16270,16 +16285,6 @@ export default {
                     },
                     quality_rules: {
                         changed: 'تغيّرت قواعد الجودة',
-                    },
-                },
-                enterprise: {
-                    center: {
-                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي',
-                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي',
-                    },
-                    company: {
-                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
-                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
                     },
                 },
                 strategy: {

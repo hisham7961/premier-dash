@@ -1,15 +1,18 @@
-/*
- * What the pages of the center can be narrowed to beside companies. Days, the tax basis and the currency are those of
- * the whole application; how each stands in an address is said once, for every center. What only one table of a page can
- * be narrowed to, such as a source or a campaign, belongs to that table and stands in its definition.
- */
-export { companiesIn, daysIn, inAddress, readable } from '../strategy/filters.js';
+/* What a view can be narrowed by, one word for one thing on every page (`Enterprise\Views\Filter` on the server). */
 
-/** In the order they are offered in. */
-export const FILTERS = ['days', 'country', 'basis', 'currency'];
+/** Those a view names for itself, in the order they stand on a page. */
+export const FILTERS = [
+    'search', 'source', 'provider', 'brand', 'project', 'channel', 'country', 'product', 'campaign', 'carrier', 'place', 'supplier', 'process', 'state',
+];
 
-/** None of them belongs to one company alone. */
-export const OF_A_COMPANY = [];
+/** Those that belong to every view. */
+export const OF_EVERY_VIEW = ['range', 'start', 'end', 'against', 'currency', 'tax_basis', 'page', 'size', 'sort'];
 
-/** What the center keeps itself. */
-export const KEPT_HERE = ['country'];
+/** What makes an empty page a page with nothing that fits. */
+export const NARROWING = FILTERS;
+
+/** What goes along from one view to the next: the days and the currency. The rest belongs to the view it was chosen on. */
+export const TAKEN_ALONG = ['companies', 'range', 'start', 'end', 'against', 'currency', 'tax_basis'];
+
+export const COMPARISONS = ['none', 'previous', 'last_year'];
+export const TAX = ['excluding_tax', 'including_tax'];

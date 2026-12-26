@@ -19,12 +19,18 @@ final class Datasets
     /** @return array<string, Dataset> by key */
     public static function all(): array
     {
-        return self::$all ??= array_merge(self::selling(), self::beingPaid(), self::atTheBank(), self::onTheWay(), self::beingFound(), self::subscribersAndSystems());
+        return self::$all ??= array_merge(self::selling(), self::beingPaid(), self::atTheBank(), self::inTheBooks(), self::onTheWay(), self::beingFound(), self::subscribersAndSystems());
     }
 
     public static function get(string $key): Dataset
     {
         return self::all()[$key] ?? throw new UnknownDataset($key);
+    }
+
+    /** What belongs to another one and goes in with it: a line, an event, a cost. */
+    public static function part(string $key): Dataset
+    {
+        return array_merge(...array_values(array_map(static fn (Dataset $set): array => $set->children, self::all())))[$key] ?? throw new UnknownDataset($key);
     }
 
     /** @return array<string, Dataset> */
@@ -95,6 +101,19 @@ final class Datasets
                 'state' => 'one_of!:pending,booked,reversed', 'booked_on' => 'day!', 'value_on' => 'day', 'amount' => 'money!', 'currency' => 'currency!',
                 'kind' => 'one_of!:transfer,payout,card,fee,interest,exchange,cash,tax,other,unknown', 'reference' => 'text', 'about' => 'private', 'other_side' => 'person',
                 'other_side_kind' => 'one_of:company,person,bank,authority,unknown', 'original_amount' => 'money', 'original_currency' => 'currency', 'rate' => 'rate', 'fee' => 'money', 'balance_after' => 'money', 'reverses_key' => 'key',
+            ]],
+        ]);
+    }
+
+    /** The accounts of a company as another program keeps them. Figures to manage by, which no return and no law-grade book is made of. @return array<string, Dataset> */
+    private static function inTheBooks(): array
+    {
+        $kinds = 'one_of:asset,liability,equity,income,expense,unknown';
+
+        return self::sets(P::ENTERPRISE_VIEW_TREASURY, [
+            'ledger_balances' => ['on_day', ['on_day' => 'day!', 'account_code' => 'key!', 'account_name' => 'text', 'account_kind' => $kinds, 'debit' => 'money', 'credit' => 'money', 'currency' => 'currency!']],
+            'ledger_entries' => ['on_day', ['on_day' => 'day!', 'number' => 'key', 'about' => 'private', 'state' => 'one_of!:posted,draft,void', 'currency' => 'currency'], [
+                'ledger_lines' => ['account_code' => 'key!', 'account_name' => 'text', 'account_kind' => $kinds, 'debit' => 'money', 'credit' => 'money', 'currency' => 'currency'],
             ]],
         ]);
     }

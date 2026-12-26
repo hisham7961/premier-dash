@@ -1,0 +1,244 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Connect\Reading;
+
+use App\Domain\Connect\Manifest\FieldTold;
+use App\Domain\Connect\Manifest\ManifestCheck;
+use App\Domain\Connect\Manifest\Place;
+use App\Domain\Connect\Manifest\Reads;
+use App\Domain\Fabric\Contracts\Row;
+use App\Domain\Fabric\Datasets\Dataset;
+use App\Domain\Fabric\Datasets\Field;
+use App\Domain\Fabric\Intake\Persons;
+use Carbon\CarbonImmutable;
+
+/**
+ * Makes rows of the fabric out of what a provider told. One that cannot be read is laid aside with its number, the
+ * field and the kind of value that stood there, never the value, and the others go on.
+ */
+final class Rows
+{
+    /** @var array<string, FieldTold> */
+    private array $fields;
+
+    /** @var array<string, array{rows: Place, keep: array<string, list<mixed>>, fields: array<string, FieldTold>}> */
+    private array $children = [];
+
+    private readonly Words $words;
+
+    /** @var array<string, int> how many rows had the place of a field */
+    private array $had = [];
+
+    /** @var array<string, int> how many rows there were to have it */
+    private array $of = [];
+
+    public function __construct(private readonly Reads $reads, Persons $persons, int $company, private readonly ?string $currency, string $zone)
+    {
+        $dataset = $reads->dataset();
+        $this->fields = self::told($dataset, $reads->map);
+        $this->words = new Words($persons, $company, $reads->zone === 'source' ? $zone : $reads->zone, $reads->decimal, $reads->thousands);
+
+        foreach ($reads->with as $child => $one) {
+            $this->children[$child] = ['rows' => Place::read($one['rows']), 'keep' => (array) ($one['keep_if'] ?? []), 'fields' => self::told($dataset->children[$child], $one['map'])];
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $map
+     * @return array<string, FieldTold> currencies first, because amounts lean on them
+     */
+    private static function told(Dataset $dataset, array $map): array
+    {
+        $told = [];
+
+        foreach ($map as $key => $one) {
+            $field = $dataset->fields[$key] ?? Field::read($key, ['key' => 'key', 'seen_at' => 'moment', 'is_gone' => 'flag'][$key]);
+            $told[$key] = FieldTold::read($field, $one);
+        }
+
+        uasort($told, static fn (FieldTold $a, FieldTold $b): int => ($b->field->type === 'currency') <=> ($a->field->type === 'currency'));
+
+        return $told;
+    }
+
+    /**
+     * Whether a row is taken at all.
+     *
+     * @param  list<mixed>  $around
+     */
+    public function isWanted(mixed $raw, array $around, mixed $whole): bool
+    {
+        foreach (array_keys($this->reads->keepIf) as $place) {
+            $this->of['keep_if.'.$place] = ($this->of['keep_if.'.$place] ?? 0) + 1;
+            $this->had['keep_if.'.$place] = ($this->had['keep_if.'.$place] ?? 0) + (Place::read($place)->in($raw, $around, $whole)[0] ? 1 : 0);
+        }
+
+        return self::kept($this->reads->keepIf, $raw, $around, $whole);
+    }
+
+    /**
+     * @param  list<array{0: mixed, 1: list<mixed>}>  $raws
+     * @return array{rows: list<Row>, refused: list<array{key: ?string, why: string, field: ?string, given: ?string}>}
+     */
+    public function of(array $raws, mixed $whole): array
+    {
+        [$rows, $refused] = [[], []];
+
+        foreach ($raws as $nth => [$raw, $around]) {
+            $key = null;
+
+            try {
+                if (! is_array($raw)) {
+                    throw new Unread('not_a_row');
+                }
+
+                $key = $this->key($raw, $around, $whole, $nth) ?? throw new Unread('key_missing', 'key');
+                $rows[] = $this->row($key, $raw, $around, $whole, $nth);
+            } catch (Unread $unread) {
+                $refused[] = ['key' => $key, 'why' => $unread->why, 'field' => $unread->field, 'given' => $unread->field === null ? get_debug_type($raw) : $this->kindOf($unread->field, $raw, $around, $whole)];
+            }
+        }
+
+        return ['rows' => $rows, 'refused' => $refused];
+    }
+
+    /** @param  list<mixed>  $around */
+    public function key(mixed $raw, array $around, mixed $whole, int $nth = 0): ?string
+    {
+        $key = $this->value($this->fields['key'], $raw, $around, $whole, $nth, null);
+
+        return is_string($key) && mb_strlen($key) <= 191 ? $key : null;
+    }
+
+    /** @return array<string, int> */
+    public function unknownWords(): array
+    {
+        return $this->words->unknown();
+    }
+
+    /** @return list<string> fields of the manifest whose place no row had */
+    public function missing(): array
+    {
+        return array_values(array_filter(array_keys($this->of), fn (string $field): bool => ($this->had[$field] ?? 0) === 0));
+    }
+
+    /** @param  list<mixed>  $around */
+    private function row(string $key, mixed $raw, array $around, mixed $whole, int $nth): Row
+    {
+        $values = $this->values($this->fields, '', $raw, $around, $whole, $nth, []);
+        $children = [];
+
+        foreach ($this->children as $child => $told) {
+            $below = $told['rows']->isOfTheWhole || $told['rows']->up > 0 ? null : $told['rows']->rowsIn($raw);
+
+            if ($below === null) {
+                continue;
+            }
+
+            $children[$child] = [];
+            $nthOne = 0;
+
+            foreach ($below as [$one, $above]) {
+                if (self::kept($told['keep'], $one, [...$above, $raw], $whole)) {
+                    $children[$child][] = $this->values($told['fields'], $child.'.', $one, [...$above, ...$around], $whole, ++$nthOne, $values);
+                }
+            }
+        }
+
+        $isGone = ($values['is_gone'] ?? false) === true;
+        $seenAt = $values['seen_at'] ?? null;
+
+        foreach ($isGone ? [] : $this->reads->dataset()->required() as $field) {
+            if (($values[$field] ?? null) === null && $this->reads->dataset()->fields[$field]->type !== 'currency') {
+                throw new Unread('field_missing', $field);
+            }
+        }
+
+        return new Row($key, $seenAt instanceof CarbonImmutable ? $seenAt : null, $isGone ? [] : array_diff_key($values, array_flip(ManifestCheck::OF_EVERY_ROW)), $isGone ? [] : $children, $isGone);
+    }
+
+    /**
+     * @param  array<string, FieldTold>  $fields
+     * @param  list<mixed>  $around
+     * @param  array<string, mixed>  $above  the fields of what it belongs to
+     * @return array<string, mixed> a field that was not told is not in it, one that was told empty is null
+     */
+    private function values(array $fields, string $of, mixed $raw, array $around, mixed $whole, int $nth, array $above): array
+    {
+        $values = [];
+
+        foreach ($fields as $key => $told) {
+            $place = $told->place();
+
+            if ($place !== null) {
+                $this->of[$of.$key] = ($this->of[$of.$key] ?? 0) + 1;
+
+                if (! Place::read($place)->in($raw, $around, $whole)[0]) {
+                    continue;
+                }
+
+                $this->had[$of.$key] = ($this->had[$of.$key] ?? 0) + 1;
+            }
+
+            try {
+                $currency = $values[$told->currencyField] ?? $above[$told->currencyField] ?? $this->currency;
+                $values[$key] = $this->value($told, $raw, $around, $whole, $nth, is_string($currency) ? $currency : null);
+            } catch (Unread $unread) {
+                throw new Unread($unread->why, $of.$key);
+            }
+        }
+
+        return $values;
+    }
+
+    /** @param  list<mixed>  $around */
+    private function value(FieldTold $told, mixed $raw, array $around, mixed $whole, int $nth, ?string $currency): mixed
+    {
+        $at = static fn (string $place): mixed => Place::read($place)->in($raw, $around, $whole)[1];
+
+        if ($told->from === 'list_of') {
+            return ($given = $at($told->what)) === null ? null : $this->words->listed($given);
+        }
+
+        if ($told->from === 'map_of') {
+            return ($given = $at(is_array($told->what) ? $told->what[0] : $told->what)) === null ? null : $this->words->mapped($told, $given, $currency);
+        }
+
+        return $this->words->read($told, match ($told->from) {
+            FieldTold::PLACE => $at($told->what),
+            FieldTold::SOURCE => $this->currency,
+            FieldTold::NTH => (string) $nth,
+            'is' => $told->what,
+            'first_of' => array_find(array_map($at, $told->what), static fn (mixed $one): bool => $one !== null && $one !== ''),
+            default => array_map($at, $told->what),
+        }, $currency);
+    }
+
+    /**
+     * @param  array<string, list<mixed>>  $keep
+     * @param  list<mixed>  $around
+     */
+    private static function kept(array $keep, mixed $raw, array $around, mixed $whole): bool
+    {
+        foreach ($keep as $place => $values) {
+            [$is, $value] = Place::read($place)->in($raw, $around, $whole);
+
+            // Without the place nobody can say which side it is on. Taken, it is laid aside or told as missing further on; left out, it would be gone without a word.
+            if ($is && ! in_array(FieldTold::plain(is_scalar($value) ? $value : ''), array_map(FieldTold::plain(...), $values), true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @param  list<mixed>  $around */
+    private function kindOf(string $field, mixed $raw, array $around, mixed $whole): ?string
+    {
+        $place = ($this->fields[$field] ?? null)?->place();
+
+        return $place === null ? null : get_debug_type(Place::read($place)->in($raw, $around, $whole)[1]);
+    }
+}

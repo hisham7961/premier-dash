@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal\Intake;
+namespace App\Domain\Support\Tables;
 
 use RuntimeException;
 use Throwable;
