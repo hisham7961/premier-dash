@@ -140,7 +140,7 @@ final class InventedBlocks
             ]),
             new Blocks\Found('open', self::say('found', 'Open findings', 'ملاحظات مفتوحة'), [
                 ['id' => 41, 'title' => self::say('found_payout', 'Three payouts are short', 'ثلاث دفعات ناقصة'), 'severity' => 'critical', 'state' => 'open', 'since' => '2026-12-18', 'value' => self::kwd('361.500'), 'link' => '/strategy/incidents/41'],
-                ['id' => 39, 'title' => self::say('found_stock', 'A product will run out in 6 days', 'منتج سينفد خلال 6 أيام'), 'severity' => 'medium', 'state' => 'acknowledged', 'since' => '2026-12-15', 'value' => null, 'link' => '/strategy/incidents/39'],
+                ['id' => 39, 'title' => self::say('found_stock', 'A product will run out in 6 days', 'منتج سينفد خلال 6 أيام'), 'severity' => 'medium', 'state' => 'taken', 'since' => '2026-12-15', 'value' => null, 'link' => '/strategy/incidents/39'],
             ], 5),
             new Blocks\Sentences('to_know', self::say('sentences', 'To know', 'ما ينبغي معرفته'), [
                 ['said' => self::say('know_tax', 'Amounts are without tax.', 'المبالغ من دون ضريبة.'), 'tone' => null, 'link' => null],

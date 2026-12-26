@@ -1,8 +1,10 @@
 import strategy from './strategy/en.js';
+import enterprise from './enterprise/en.js';
 import workforce from './workforce/en.js';
 
 export default {
     strategy,
+    enterprise,
     workforce,
     search: {
         label: 'Search',
