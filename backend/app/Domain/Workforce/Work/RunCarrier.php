@@ -287,7 +287,11 @@ final readonly class RunCarrier
 
             $why = Results::key($fault['why'] ?? $fault['key'] ?? 'it_did_not_pass');
 
-            return [null, $why === 'held' || OrderStanding::waits($why) ? $this->rests($why) : RunEnd::blocked($why)];
+            return [null, match (true) {
+                $why === 'held' => $this->rests(OrderStanding::HELD),
+                OrderStanding::waits($why) => $this->rests($why),
+                default => RunEnd::blocked($why),
+            }];
         }
 
         $skills = array_column($order->deployment->version?->terms['skills'] ?? [], 'key');

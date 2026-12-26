@@ -40,7 +40,7 @@ final readonly class RunBook
         if ($alive !== null && $alive->state === WorkforceRun::QUEUED && $alive->began_at === null) {
             // Nobody has begun with it, so it is for whoever has the work now.
             $alive->fill([...$now, 'not_before' => null])->save();
-        } elseif ($alive !== null && $alive->state === WorkforceRun::QUEUED && ($alive->why === 'held' || OrderStanding::waits($alive->why))) {
+        } elseif ($alive !== null && $alive->state === WorkforceRun::QUEUED && OrderStanding::waits($alive->why)) {
             // What held it is over, or it would not be given again: it goes on now, and not after the rest it was sent to.
             $alive->fill(['not_before' => null, 'why' => null])->save();
         }
