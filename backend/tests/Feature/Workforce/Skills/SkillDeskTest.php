@@ -168,7 +168,7 @@ final class SkillDeskTest extends TestCase
         $reports = $this->employeeWith($this->oursOffice, ['financial_analysis'], [P::FINANCE_VIEW, P::REPORTS_VIEW]);
         [$statement] = $this->useAs($reports, $this->oursOffice, 'financial_analysis', self::MAY)->tables;
         $this->assertStringContainsString('1000.5', (string) json_encode($statement['rows']));
-        $profits = array_filter($statement['rows'], static fn (array $row): bool => preg_match('/profit|ربح/iu', (string) $row['figure']) === 1 && is_array($row['value']));
+        $profits = array_filter($statement['rows'], static fn (array $row): bool => preg_match('/profit|ربح/iu', implode(' ', (array) $row['figure'])) === 1 && is_array($row['value']));
         $this->assertSame([], $profits);
 
         // The version in force counts, not the terms somebody hands over.
@@ -275,14 +275,14 @@ final class SkillDeskTest extends TestCase
         $read = function (array $rights) use ($model): array {
             $result = $this->useAs($this->employeeWith($this->oursOffice, ['model_benchmark'], $rights), $this->oursOffice, 'model_benchmark', by: $this->owner);
             $this->assertSame(SkillResult::DONE, $result->state, (string) $result->why);
-            $rows = array_values(array_filter($result->tables[0]['rows'], static fn (array $row): bool => $row['model'] === $model->name && $row['share']['value'] !== null));
+            $rows = array_values(array_filter($result->tables[0]['rows'], static fn (array $row): bool => in_array($model->name, (array) $row['model'], true) && $row['share']['value'] !== null));
             $this->assertCount(1, $rows);
 
             return [$rows[0], $result];
         };
 
         [$row, $result] = $read([P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS]);
-        $this->assertSame([__('workforce_quality.fit_states.good_enough', [], $result->tables[0]['language']), '90.0', '40', '0.009000', 'USD'], [$row['fit'], $row['share']['value'], $row['cases']['value'], $row['cost']['value'], $row['cost']['currency']]);
+        $this->assertSame([['en' => __('workforce_quality.fit_states.good_enough', [], 'en'), 'ar' => __('workforce_quality.fit_states.good_enough', [], 'ar')], '90.0', '40', '0.009000', 'USD'], [$row['fit'], $row['share']['value'], $row['cases']['value'], $row['cost']['value'], $row['cost']['currency']]);
         $this->assertContains(P::WORKFORCE_VIEW_COSTS, $result->restsOn);
 
         [$row, $result] = $read([P::WORKFORCE_VIEW]);
