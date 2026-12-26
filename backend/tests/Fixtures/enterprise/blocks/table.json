@@ -1,0 +1,301 @@
+{
+    "data": {
+        "view": {
+            "key": "example.sales",
+            "area": "example",
+            "title": {
+                "key": "enterprise_example.view",
+                "text": "Sales of the shops",
+                "text_ar": "مبيعات المتاجر"
+            },
+            "about": {
+                "key": "enterprise_example.view_about",
+                "text": "How do the shops do, and what became of what they sold?",
+                "text_ar": "كيف أداء المتاجر، وما مصير ما باعته؟"
+            },
+            "filters": [
+                "source",
+                "channel",
+                "search"
+            ],
+            "sorts": [
+                {
+                    "key": "placed_on",
+                    "title": {
+                        "key": "enterprise_example.placed_on",
+                        "text": "Placed on",
+                        "text_ar": "تاريخ الطلب"
+                    }
+                },
+                {
+                    "key": "amount",
+                    "title": {
+                        "key": "enterprise_example.amount",
+                        "text": "Amount",
+                        "text_ar": "المبلغ"
+                    }
+                }
+            ],
+            "is_of_days": true,
+            "takes_several": true,
+            "is_exported": true,
+            "version": 1
+        },
+        "asked": {
+            "companies": [
+                {
+                    "id": 3,
+                    "name": "Example Trading Co.",
+                    "name_ar": "شركة المثال للتجارة"
+                }
+            ],
+            "left_out": [
+                {
+                    "id": 4,
+                    "name": "Example Retail",
+                    "name_ar": "المثال للتجزئة",
+                    "why": {
+                        "key": "enterprise_example.is_off",
+                        "text": "The center is off for this company.",
+                        "text_ar": "المركز متوقف لهذه الشركة."
+                    }
+                }
+            ],
+            "days": {
+                "preset": "last_30_days",
+                "start": "2026-11-22",
+                "end": "2026-12-21",
+                "days": 30
+            },
+            "against": {
+                "preset": "custom",
+                "start": "2026-10-23",
+                "end": "2026-11-21",
+                "days": 30
+            },
+            "against_is": "previous",
+            "currency": null,
+            "tax_basis": "excluding_tax",
+            "only": {
+                "source": 5
+            },
+            "page": 1,
+            "size": 25,
+            "sort": null
+        },
+        "choices": {
+            "source": [
+                {
+                    "value": 5,
+                    "title": "Example Shop"
+                },
+                {
+                    "value": 6,
+                    "title": "متجر المثال الثاني"
+                }
+            ],
+            "channel": [
+                {
+                    "value": "web",
+                    "title": {
+                        "key": "enterprise_example.web",
+                        "text": "Website",
+                        "text_ar": "الموقع"
+                    }
+                }
+            ],
+            "currency": [
+                {
+                    "value": "KWD",
+                    "title": "KWD"
+                },
+                {
+                    "value": "USD",
+                    "title": "USD"
+                }
+            ]
+        },
+        "state": "ready",
+        "blocks": [
+            {
+                "kind": "table",
+                "key": "orders",
+                "title": {
+                    "key": "enterprise_example.table",
+                    "text": "Orders",
+                    "text_ar": "الطلبات"
+                },
+                "says": null,
+                "columns": [
+                    {
+                        "key": "order",
+                        "title": {
+                            "key": "enterprise_example.order",
+                            "text": "Order",
+                            "text_ar": "الطلب"
+                        },
+                        "type": "words",
+                        "is_main": true,
+                        "sort": null
+                    },
+                    {
+                        "key": "placed_on",
+                        "title": {
+                            "key": "enterprise_example.placed_on",
+                            "text": "Placed on",
+                            "text_ar": "تاريخ الطلب"
+                        },
+                        "type": "day",
+                        "is_main": false,
+                        "sort": "placed_on"
+                    },
+                    {
+                        "key": "state",
+                        "title": {
+                            "key": "enterprise_example.state",
+                            "text": "State",
+                            "text_ar": "الحالة"
+                        },
+                        "type": "state",
+                        "is_main": true,
+                        "sort": null
+                    },
+                    {
+                        "key": "amount",
+                        "title": {
+                            "key": "enterprise_example.amount",
+                            "text": "Amount",
+                            "text_ar": "المبلغ"
+                        },
+                        "type": "figure",
+                        "is_main": true,
+                        "sort": "amount"
+                    },
+                    {
+                        "key": "read_at",
+                        "title": {
+                            "key": "enterprise_example.read_at",
+                            "text": "Read at",
+                            "text_ar": "وقت القراءة"
+                        },
+                        "type": "moment",
+                        "is_main": false,
+                        "sort": null
+                    }
+                ],
+                "rows": [
+                    {
+                        "key": "o1",
+                        "cells": {
+                            "order": "1001",
+                            "placed_on": "2026-12-20",
+                            "state": {
+                                "said": {
+                                    "key": "enterprise_example.paid",
+                                    "text": "Paid",
+                                    "text_ar": "مدفوع"
+                                },
+                                "tone": "good"
+                            },
+                            "amount": {
+                                "state": "ok",
+                                "value": "42.500",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "read_at": "2026-12-21T03:00:00+00:00"
+                        },
+                        "link": "/enterprise/commerce?view=commerce.orders&search=1001",
+                        "tone": null
+                    },
+                    {
+                        "key": "o2",
+                        "cells": {
+                            "order": "1002",
+                            "placed_on": "2026-12-20",
+                            "state": {
+                                "said": {
+                                    "key": "enterprise_example.waits",
+                                    "text": "Waits for payment",
+                                    "text_ar": "بانتظار الدفع"
+                                },
+                                "tone": "watch"
+                            },
+                            "amount": {
+                                "state": "ok",
+                                "value": "1048576.125",
+                                "currency": "KWD",
+                                "decimals": 3
+                            },
+                            "read_at": "2026-12-21T03:00:00+00:00"
+                        },
+                        "link": null,
+                        "tone": "watch"
+                    },
+                    {
+                        "key": "o3",
+                        "cells": {
+                            "order": "1003",
+                            "placed_on": null,
+                            "state": {
+                                "said": {
+                                    "key": "enterprise_example.not_known",
+                                    "text": "Not known",
+                                    "text_ar": "غير معروف"
+                                },
+                                "tone": "unknown"
+                            },
+                            "amount": {
+                                "state": "unavailable",
+                                "value": null,
+                                "reason": "data_not_available",
+                                "detail": "The currency of this order is not known.",
+                                "detail_ar": "عملة هذا الطلب غير معروفة."
+                            },
+                            "read_at": null
+                        },
+                        "link": null,
+                        "tone": null
+                    }
+                ],
+                "page": 1,
+                "pages": 3,
+                "all": 53,
+                "sums": {
+                    "amount": {
+                        "state": "ok",
+                        "value": "1048618.625",
+                        "currency": "KWD",
+                        "decimals": 3
+                    }
+                }
+            }
+        ],
+        "coverage": [
+            {
+                "company": 3,
+                "dataset": "store_orders",
+                "source": 5,
+                "name": {
+                    "key": "enterprise_example.shop",
+                    "text": "Example Shop",
+                    "text_ar": "متجر المثال"
+                },
+                "state": "complete",
+                "from": "2026-01-01",
+                "to": "2026-12-21",
+                "seen_at": "2026-12-21T08:30:00+00:00",
+                "share": null,
+                "why": null
+            }
+        ],
+        "gaps": [],
+        "withheld": [],
+        "as_of": "2026-12-21T08:30:00+00:00",
+        "method": {
+            "key": "enterprise_example.method",
+            "text": "Orders as each shop told them, returns on the day they were sent back.",
+            "text_ar": "الطلبات كما أبلغ عنها كل متجر، والمرتجعات في يوم إعادتها."
+        }
+    }
+}

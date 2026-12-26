@@ -33,11 +33,14 @@ const SHAPES = [0, 1, 3];
 const props = defineProps({
     /** `[{ key, name, across, up, group?, to? }]`. A value is a decimal, or null where it is not known. */
     points: { type: Array, required: true },
-    /** `{ label, kind?: 'percent'|'number', min?, max?, line? }`. `line` is drawn across the picture and named by `lineLabel`. */
+    /** `{ label, kind?: 'percent'|'number', min?, max?, line? }`. `line` is drawn across the picture and named by `lineLabel`.
+     *  `write` puts a value into the words of its own unit, where a plain number would not say it. */
     across: { type: Object, required: true },
     up: { type: Object, required: true },
     /** `[{ key, label }]`, three at the most, in a lasting order: a filter that leaves one out changes no colour. */
     groups: { type: Array, default: () => [] },
+    /** What a third figure of each is called, `extra` in a point and written already. It stands in the list and not in the picture. */
+    extra: { type: String, default: null },
     /** What the picture shows, for whoever cannot see it. */
     label: { type: String, default: null },
     height: { type: Number, default: 340 },
@@ -66,13 +69,16 @@ const rows = computed(() => {
 const drawn = computed(() => rows.value.filter(({ number }) => number !== null));
 const counts = computed(() => ({ placed: rows.value.filter(({ isPlaced }) => isPlaced).length, without: rows.value.filter(({ isPlaced }) => !isPlaced).length }));
 const says = computed(() => props.label ?? word('scatterSays', { count: props.points.length, across: props.across.label, up: props.up.label }));
-const written = (value, axis) => valueOf(value, axis.kind ?? 'number', locale.value);
+const written = (value, axis) => (axis.write && isKnown(value) ? axis.write(value) : valueOf(value, axis.kind ?? 'number', locale.value));
+/** On an axis there is no room for the unit, which its name says. */
+const ticked = (value, axis) => valueOf(value, axis.kind ?? 'number', locale.value);
 
 const columns = computed(() => [
     { key: 'name', label: word('name'), primary: true },
     ...(props.groups.length > 1 ? [{ key: 'groupName', label: word('group') }] : []),
     { key: 'across', label: props.across.label, numeric: true },
     { key: 'up', label: props.up.label, numeric: true },
+    ...(props.extra ? [{ key: 'extra', label: props.extra, numeric: true, sentence: true }] : []),
 ]);
 
 let painted = false;
@@ -98,7 +104,7 @@ function axisOf(axis, dark, { isUp }) {
         splitLine: { lineStyle: { color: line, type: 'dashed' } },
         axisLabel: { color: label, fontSize: 11, hideOverlap: true,
             // Clear of a point that stands on the axis itself.
-            margin: isUp ? 18 : 20, formatter: (value) => isolate(written(String(value), axis)) },
+            margin: isUp ? 18 : 20, formatter: (value) => isolate(ticked(String(value), axis)) },
     };
 }
 

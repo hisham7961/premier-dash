@@ -6,13 +6,12 @@ namespace App\Domain\Workforce\Offices;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\SwitchOfACenter;
 use App\Domain\Notifications\CentersThatAreOff;
 use App\Domain\Support\ReadOnce;
-use App\Models\AppSetting;
 use App\Models\User;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Whether the workforce is on: for the installation, and then for each office by itself. It is off until somebody
@@ -23,13 +22,16 @@ final readonly class WorkforceSwitch implements CentersThatAreOff
     /** The code of every refusal because of it. */
     public const OFF = 'off';
 
-    private const SETTING = 'workforce.center';
+    private SwitchOfACenter $center;
 
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(AuditLogger $audit)
+    {
+        $this->center = new SwitchOfACenter('workforce', $audit);
+    }
 
     public function isOn(): bool
     {
-        return ($this->center()['on'] ?? false) === true;
+        return $this->center->isOn();
     }
 
     public function isOff(string $permission): bool
@@ -58,7 +60,7 @@ final readonly class WorkforceSwitch implements CentersThatAreOff
     /** @return array{on: bool, since: string|null, by: int|null, reason: string|null} */
     public function center(): array
     {
-        return ReadOnce::of('the switch of the center', static fn (): ?array => AppSetting::get(self::SETTING)) ?? ['on' => false, 'since' => null, 'by' => null, 'reason' => null];
+        return $this->center->told();
     }
 
     /** Whether there is no office this reader could open now. */
@@ -74,17 +76,7 @@ final readonly class WorkforceSwitch implements CentersThatAreOff
             return ['not_permitted'];
         }
 
-        DB::transaction(function () use ($on, $by, $reason): void {
-            // Two at once settle it one after the other, and the second one changes nothing.
-            DB::select('select pg_advisory_xact_lock(hashtext(?))', [self::SETTING]);
-
-            if ($this->isOn() === $on) {
-                return;
-            }
-
-            AppSetting::set(self::SETTING, ['on' => $on, 'since' => now()->toIso8601String(), 'by' => (int) $by->id, 'reason' => $reason], 'workforce', userId: (int) $by->id);
-            $this->audit->log($on ? 'workforce.center.turned_on' : 'workforce.center.turned_off', actor: $by);
-        });
+        $this->center->turn($on, $by, $reason);
 
         return [];
     }

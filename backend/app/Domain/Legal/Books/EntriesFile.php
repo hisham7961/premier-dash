@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Books;
 
-use App\Domain\Legal\Intake\NotATable;
-use App\Domain\Legal\Intake\TableFile;
 use App\Domain\Legal\Profile\Statement;
+use App\Domain\Support\Tables\NotATable;
+use App\Domain\Support\Tables\TableFile;
 use App\Models\LegalAccountingEntry;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;

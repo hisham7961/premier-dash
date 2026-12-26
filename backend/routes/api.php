@@ -4973,6 +4973,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // The workforce center, in the same manner.
         require __DIR__.'/workforce.php';
 
+        // And the connectivity and operational intelligence center.
+        require __DIR__.'/enterprise.php';
+
         /*
          * A client reporting its own crash.
          *

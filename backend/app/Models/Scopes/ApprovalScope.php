@@ -10,6 +10,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\OnItsOwnPage;
+use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\Approval;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,6 +84,13 @@ final class ApprovalScope implements Scope
         if (($open = CompanyAuthority::whereStrategyIsRead($reader = $companies->user())) !== null) {
             $builder->where(static fn (Builder $either): Builder => $either
                 ->whereNotIn($table.'.operation', ApprovalOperation::OF_STRATEGY)
+                ->orWhereIn($table.'.legal_entity_id', $open));
+        }
+
+        // The same of what the connectivity center asks for, and nobody has it while that is off.
+        if (($open = OpenCompanies::whereItIsRead($reader)) !== null) {
+            $builder->where(static fn (Builder $either): Builder => $either
+                ->whereNotLike($table.'.operation', 'enterprise.%')
                 ->orWhereIn($table.'.legal_entity_id', $open));
         }
 

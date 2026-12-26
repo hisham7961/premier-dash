@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal\Intake;
+namespace App\Domain\Support\Tables;
 
 use App\Domain\Support\WorkbookClaims;
 use DateTimeInterface;
@@ -31,29 +31,34 @@ final class TableFile
     private const MOST_UNPACKED = 100 * 1024 * 1024;
 
     /** What stands between two columns of a csv. A spreadsheet writes the one its country uses. */
-    private const SEPARATORS = [',', ';', "\t"];
+    private const SEPARATORS = [',', ';', "\t", '|'];
+
+    /** How far down it is looked for one, where words stand above the table. */
+    private const LINES_ABOVE = 30;
 
     /**
      * Every row that says something, with the sheet it is on and the line a person finds it by.
      *
+     * @param  bool  $withTimes  whether a cell that holds a moment is told with its time of day, where it has one
      * @return Generator<int, array{sheet: int, line: int, cells: list<string>}>
      *
      * @throws NotATable
      */
-    public static function rows(string $path, string $format): Generator
+    public static function rows(string $path, string $format, bool $withTimes = false): Generator
     {
         if (! in_array($format, self::FORMATS, true) || ($format === 'xlsx' && (! self::unpacksToSomethingSane($path) || WorkbookClaims::areAbsurd($path)))) {
             throw new NotATable;
         }
 
         $reader = $format === 'csv' ? self::csv($path) : self::xlsx();
+        $unworked = $format === 'csv' ? [] : UnworkedFormulas::in($path);
 
         try {
             $reader->open($path);
 
             foreach ($reader->getSheetIterator() as $at => $sheet) {
                 foreach ($sheet->getRowIterator() as $line => $row) {
-                    $cells = self::cells($row);
+                    $cells = self::cells($row, $withTimes, $format === 'csv' ? null : ($unworked[(int) $line] ?? []));
                     $said = implode('', $cells);
 
                     if ($said === '') {
@@ -130,7 +135,7 @@ final class TableFile
         return new XlsxReader($options);
     }
 
-    /** What separates the columns, by the first line, which names them. */
+    /** What separates the columns, by the first line that has one of them, which names them. */
     private static function separator(string $path): string
     {
         $file = @fopen($path, 'rb');
@@ -139,33 +144,46 @@ final class TableFile
             return self::SEPARATORS[0];
         }
 
-        $first = (string) fgets($file, 65536);
-        fclose($file);
+        $counts = [0];
 
-        // A mark inside quotes belongs to a name.
-        $names = (string) preg_replace('/"[^"]*"/', '', $first);
-        $counts = array_map(static fn (string $separator): int => substr_count($names, $separator), self::SEPARATORS);
+        for ($line = 0; $line < self::LINES_ABOVE && max($counts) === 0 && ($first = fgets($file, 65536)) !== false; $line++) {
+            // A mark inside quotes belongs to a name.
+            $names = (string) preg_replace('/"[^"]*"/', '', $first);
+            $counts = array_map(static fn (string $separator): int => substr_count($names, $separator), self::SEPARATORS);
+        }
+
+        fclose($file);
 
         return self::SEPARATORS[(int) array_search(max($counts), $counts, true)];
     }
 
-    /** @return list<string> */
-    private static function cells(Row $row): array
+    /**
+     * @param  ?array<int, true>  $unworked  the columns whose formula has no result in the file. Null for a file of plain text, where a formula is what somebody wrote
+     * @return list<string>
+     */
+    private static function cells(Row $row, bool $withTimes, ?array $unworked): array
     {
-        return array_values(array_map(static function ($cell): string {
+        $cells = array_values($row->getCells());
+
+        return array_map(static function ($cell, int $at) use ($withTimes, $unworked): string {
+            // The library tells a result that is not there as a nought. Nothing is there.
+            if (isset($unworked[$at])) {
+                return '';
+            }
+
             // A formula is never worked out here: what the spreadsheet last wrote beside it is read.
-            $value = $cell instanceof FormulaCell ? $cell->getComputedValue() : $cell->getValue();
+            $value = $cell instanceof FormulaCell && $unworked !== null ? $cell->getComputedValue() : $cell->getValue();
 
             return match (true) {
                 $value === null => '',
                 is_bool($value) => $value ? 'true' : 'false',
-                $value instanceof DateTimeInterface => $value->format('Y-m-d'),
+                $value instanceof DateTimeInterface => $value->format($withTimes && $value->format('His') !== '000000' ? 'Y-m-d H:i:s' : 'Y-m-d'),
                 is_string($value) => trim($value),
                 // Written the shortest way that reads back as the same number, which is the way the
                 // file has it.
                 default => (string) json_encode($value),
             };
-        }, $row->getCells()));
+        }, $cells, array_keys($cells));
     }
 
     /** A workbook is a zip, and a small zip can unpack to something enormous. */

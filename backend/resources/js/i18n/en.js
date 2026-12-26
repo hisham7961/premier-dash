@@ -1,8 +1,10 @@
 import strategy from './strategy/en.js';
+import enterprise from './enterprise/en.js';
 import workforce from './workforce/en.js';
 
 export default {
     strategy,
+    enterprise,
     workforce,
     search: {
         label: 'Search',
@@ -15371,6 +15373,14 @@ export default {
                         keeping_chosen: 'How long source data is kept was chosen',
                         cleared: 'Source data past its time taken away',
                         person_forgotten: 'Person forgotten in source data',
+                    },
+                    center: {
+                        turned_on: 'Connectivity center turned on',
+                        turned_off: 'Connectivity center turned off',
+                    },
+                    company: {
+                        turned_on: 'Connectivity center turned on for a company',
+                        turned_off: 'Connectivity center turned off for a company',
                     },
                 },
                 workforce: {

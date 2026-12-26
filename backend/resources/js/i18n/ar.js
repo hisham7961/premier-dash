@@ -1,8 +1,10 @@
 import strategy from './strategy/ar.js';
+import enterprise from './enterprise/ar.js';
 import workforce from './workforce/ar.js';
 
 export default {
     strategy,
+    enterprise,
     workforce,
     search: {
         label: 'بحث',
@@ -16063,6 +16065,14 @@ export default {
                         keeping_chosen: 'تحديد مدة الاحتفاظ ببيانات المصادر',
                         cleared: 'حذف بيانات مصادر انتهت مدتها',
                         person_forgotten: 'محو أثر شخص من بيانات المصادر',
+                    },
+                    center: {
+                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي',
+                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي',
+                    },
+                    company: {
+                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
+                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
                     },
                 },
                 workforce: {
