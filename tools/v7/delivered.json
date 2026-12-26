@@ -345,9 +345,14 @@
    "the_same_file_is_not_taken_twice_unless_it_was_taken_back",
    "what_is_not_what_it_should_be_is_turned_down_whole",
    "two_hundred_thousand_lines_come_in_within_a_minute_and_little_memory",
-   "a_file_belongs_to_its_company_and_what_it_holds_to_those_who_may_see_it"
+   "a_file_belongs_to_its_company_and_what_it_holds_to_those_who_may_see_it",
+   "a_file_that_is_taken_back_leaves_what_the_others_say_and_can_be_brought_again",
+   "a_file_is_looked_at_anew_where_another_one_came_in_since",
+   "what_is_newer_stays_whichever_file_comes_last",
+   "what_columns_mean_is_settled_for_each_source_by_itself",
+   "the_number_of_a_card_is_kept_nowhere_however_it_is_written"
   ],
-  "commit": "f83c2df7"
+  "commit": "e903c7a5"
  },
  "D01.08": {
   "state": "TESTED",
@@ -486,7 +491,7 @@
    "the_books_of_another_program_come_in_as_balances_and_entries",
    "every_template_is_understood_in_both_languages"
   ],
-  "commit": "f83c2df7"
+  "commit": "e903c7a5"
  },
  "F.csv": {
   "state": "TESTED",
@@ -497,9 +502,13 @@
   "tests": [
    "a_table_is_found_under_what_stands_above_it_in_the_letters_of_the_region",
    "days_that_can_be_read_two_ways_are_asked_and_never_guessed",
-   "a_table_whose_columns_changed_is_not_read_by_the_old_shape"
+   "a_table_whose_columns_changed_is_not_read_by_the_old_shape",
+   "a_line_that_was_cut_in_the_wrong_places_is_told_and_not_taken_in",
+   "a_day_or_an_amount_that_can_be_read_two_ways_is_asked_wherever_in_the_table_it_stands",
+   "a_sign_beside_an_amount_says_its_currency_or_has_to_go_with_it",
+   "what_a_table_calls_pending_is_not_booked_and_columns_nobody_reads_are_named"
   ],
-  "commit": "f83c2df7"
+  "commit": "e903c7a5"
  },
  "F.xlsx": {
   "state": "TESTED",
@@ -509,9 +518,10 @@
   "evidence": "backend/app/Domain/Connect/Files/Xlsx.php backend/app/Domain/Support/Tables/TableFile.php",
   "tests": [
    "a_formula_is_never_worked_out_and_one_without_a_result_is_empty",
-   "what_is_not_what_it_should_be_is_turned_down_whole"
+   "what_is_not_what_it_should_be_is_turned_down_whole",
+   "the_other_sheets_of_a_workbook_are_named_and_change_nothing_of_the_one_that_is_read"
   ],
-  "commit": "f83c2df7"
+  "commit": "e903c7a5"
  },
  "F.ofx": {
   "state": "TESTED",
@@ -520,9 +530,10 @@
   ],
   "evidence": "backend/app/Domain/Connect/Files/Ofx.php",
   "tests": [
-   "ofx_is_read_in_both_of_its_spellings_and_says_what_replaces_what"
+   "ofx_is_read_in_both_of_its_spellings_and_says_what_replaces_what",
+   "an_amount_in_another_currency_is_kept_in_that_one"
   ],
-  "commit": "f83c2df7"
+  "commit": "e903c7a5"
  },
  "F.mt940": {
   "state": "TESTED",
@@ -533,9 +544,11 @@
   "tests": [
    "a_statement_of_swift_is_read_with_and_without_a_day_of_booking_and_with_what_is_taken_back",
    "numbered_parts_of_a_german_statement_are_put_together",
-   "a_statement_is_looked_at_first_and_then_its_movements_and_its_balance_stand"
+   "a_statement_is_looked_at_first_and_then_its_movements_and_its_balance_stand",
+   "a_number_the_bank_gives_again_names_a_second_movement_and_the_first_one_stays",
+   "statements_of_one_file_that_share_days_bring_each_movement_once"
   ],
-  "commit": "f83c2df7"
+  "commit": "e903c7a5"
  },
  "F.camt": {
   "state": "TESTED",
@@ -545,9 +558,11 @@
   "evidence": "backend/app/Domain/Connect/Files/Camt.php",
   "tests": [
    "a_statement_of_iso_20022_is_read_with_its_batch_its_other_currency_and_what_is_pending",
-   "the_older_versions_the_report_of_a_day_and_the_notice_are_read_too"
+   "the_older_versions_the_report_of_a_day_and_the_notice_are_read_too",
+   "what_a_later_statement_let_go_is_expected_again_when_that_statement_is_taken_back",
+   "a_notice_of_one_movement_says_nothing_of_the_others_of_its_day"
   ],
-  "commit": "f83c2df7"
+  "commit": "e903c7a5"
  },
  "D02.01": {
   "state": "TESTED",
@@ -755,7 +770,7 @@
    "a_statement_of_swift_is_read_with_and_without_a_day_of_booking_and_with_what_is_taken_back",
    "taking_a_statement_back_leaves_what_another_one_says_too"
   ],
-  "commit": "f83c2df7"
+  "commit": "e903c7a5"
  },
  "S15.1.1": {
   "state": "TESTED",
