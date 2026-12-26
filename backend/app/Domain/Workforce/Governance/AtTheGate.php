@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Governance;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Events\EventType;
@@ -22,7 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class AtTheGate
 {
-    public function __construct(private ApprovalGate $gate, private OfficeEvents $events, private CompanyContext $companies) {}
+    public function __construct(private ApprovalGate $gate, private OfficeEvents $events) {}
 
     /**
      * The same thing asked for again, over the same words, is the request that waits already. Over other words the
@@ -41,7 +40,7 @@ final readonly class AtTheGate
                 return [$before, []];
             }
 
-            $this->putAside($before, $by);
+            $this->gate->supersede($before, $by);
         }
 
         [$asked, $problems] = $this->gate->request($operation, $by, $payload,
@@ -66,17 +65,11 @@ final readonly class AtTheGate
     public function drop(string $operation, Model $subject, ?User $by, ?int $but = null): void
     {
         foreach ($this->waiting($operation, $subject) as $one) {
-            (int) $one->id === $but || $this->putAside($one, $by);
+            (int) $one->id === $but || $this->gate->supersede($one, $by);
         }
     }
 
-    /** The clock settles things as well, with nobody before it whose companies would open the request. */
-    private function putAside(Approval $one, ?User $by): void
-    {
-        $this->companies->runUnscoped(fn (): array => $this->gate->supersede((int) $one->id, $by));
-    }
-
-    /** What waits about something, whoever has it settled. @return iterable<Approval> */
+    /** What waits about something, whoever has it settled: also the clock, with nobody before it whose companies would open it. @return iterable<Approval> */
     public function waiting(string $operation, Model $subject): iterable
     {
         return Approval::query()->withoutGlobalScope(ApprovalScope::class)->pending()->forOperation($operation)->forSubject($subject->getMorphClass(), (int) $subject->getKey())->orderBy('id')->get();
