@@ -316,8 +316,8 @@ trait FillsEveryOffice
     {
         preg_match_all('/premier:workforce-[a-z-]+/', implode(' ', array_map(static fn (Event $one): string => (string) $one->command, app(Schedule::class)->events())), $found);
         $rounds = array_values(array_unique($found[0]));
-        // The cases an employee is judged by are done by somebody at the machine, in a place that is put away again.
-        self::assertEqualsCanonicalizing(['premier:workforce-cases'], array_values(array_diff(array_filter(array_keys(Artisan::all()), static fn (string $one): bool => str_starts_with($one, 'premier:workforce-')), $rounds)));
+        // The cases an employee is judged by are done in a place that is put away again, and whoever keeps the machine may stop everything from it.
+        self::assertEqualsCanonicalizing(['premier:workforce-cases', 'premier:workforce-stop'], array_values(array_diff(array_filter(array_keys(Artisan::all()), static fn (string $one): bool => str_starts_with($one, 'premier:workforce-')), $rounds)));
 
         return $rounds;
     }
