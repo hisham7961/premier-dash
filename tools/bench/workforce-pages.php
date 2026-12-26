@@ -106,6 +106,7 @@ $besides = [
     '(general search, center on)' => [700, ['/api/v1/search?q=margin', '/api/v1/search?q=%D9%87%D8%A7%D9%85%D8%B4']],
     '(search of the center)' => [700, [$own.'search?q=margin', $own.'search?q=%D8%A7%D9%84%D9%85%D9%88%D8%B1%D8%AF%D9%8A%D9%86']],
     '(recall, with its rights)' => [700, ['recall:What is known of receivables of the clinics', 'recall:ما نعرفه عن هامش الضمادات']],
+    '(all my offices beside each other)' => [2000, ['/api/v1/workforce/mine/tower']],
     '(files)' => [1000, ['POST '.$own.'costs/files', 'POST '.$own.'results/{result}/files']],
     '(figures of cost and of the queue)' => [1000, [$own.'costs', $own.'costs/by/deployment', $own.'costs/entries', $own.'costs/load']],
 ];
