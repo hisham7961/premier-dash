@@ -29,6 +29,7 @@ return [
 
             Route::middleware($schedule)->group(static function (): void {
                 Route::get('fits', 'fits')->name('fits');
+                Route::get('when', 'when')->name('when');
                 Route::put('quiet-hours', 'quiet')->name('quiet');
                 Route::post('/', 'store')->name('store');
                 Route::patch('{schedule}', 'update')->name('update');

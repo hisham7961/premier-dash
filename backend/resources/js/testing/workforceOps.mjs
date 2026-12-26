@@ -6,6 +6,9 @@ import { LINES } from './workforceGov.mjs';
 
 const say = (en, ar) => ({ en, ar });
 const NOW = '2026-12-22T09:00:00+00:00';
+/** A moment as the clock of Kuwait shows it, as the server writes it beside the moment. */
+const there = (at) => (at ? new Date(Date.parse(at) + 3 * 3600000).toISOString().slice(0, 16) : null);
+const KUWAIT_TIME = { name: 'Kuwait Time', name_ar: 'توقيت الكويت' };
 const being = (id, name, name_ar, title, title_ar, department, department_ar, cast) => ({ id: `d${id}`, being: 'ai', name, name_ar, title, title_ar, department, department_ar, look: { cast }, state: 'active', to: `/workforce/employees/${id}?office=21` });
 export const LAYLA = being(12, 'Layla', 'ليلى', 'Financial Analyst', 'محللة مالية', 'Finance', 'المالية', 'w01');
 export const OMAR = being(14, 'Omar', 'عمر', 'Market Researcher', 'باحث أسواق', 'Marketing', 'التسويق', 'm02');
@@ -16,8 +19,10 @@ const orderIn = (id, title, stage) => ({ id, title, stage, to: `/workforce/work/
 
 /* ── Schedules ────────────────────────────────────────────────────────────────────────── */
 
+/** With what the clock of the office shows. */
+const clocked = (one) => ({ ...one, clock: KUWAIT_TIME, next_there: there(one.next_at), paused: one.paused && { ...one.paused, there: there(one.paused.since) } });
 const WEEK = say('The week of sales', 'مبيعات الأسبوع');
-export const scheduleOf = (id, over = {}) => ({
+export const scheduleOf = (id, over = {}) => clocked({
     id, does: 'work', names: WEEK, purpose: null, who: LAYLA, for: HUDA, every: 'week', at: '08:00', on_day: 7, from_on: null, zone: 'Asia/Kuwait', skill: null, method: { key: 'sales_review', names: say('Review of sales', 'مراجعة المبيعات') }, question: null, priority: 'normal',
     of_the_terms: false, proposed_by_the_employee: false, state: 'on', state_why: null, paused: null, next_at: '2026-12-27T05:00:00+00:00', waits: null,
     last: { slot: '2026-12-20', came_to: 'given', why: null, at: '2026-12-20T05:00:20+00:00', order: orderIn(39, 'The week of sales', 'completed') }, missed_in_a_row: 0, seen: 3, may: ['change', 'pause', 'end'], ...over,
@@ -30,7 +35,7 @@ export const SCHEDULES = {
     paused: scheduleOf(6, { names: say('The quarter', 'ربع السنة'), every: 'quarter', on_day: 5, paused: { since: '2026-12-10T08:00:00+00:00', why: 'Not before the audit' }, next_at: null, may: ['change', 'go_on', 'end'], of_the_terms: true }),
     dayEnd: scheduleOf(8, { does: 'day_end', names: say('The end of the day', 'نهاية اليوم'), who: null, every: 'day', at: '18:00', on_day: null, method: null, next_at: '2026-12-22T15:00:00+00:00', last: { slot: '2026-12-21', came_to: 'told', why: null, at: '2026-12-21T15:00:10+00:00', order: null } }),
 };
-const CLOCK = { zone: 'Asia/Kuwait', quiet_hours: { from: '22:00', until: '06:00' }, off_days: [5, 6], may: ['add', 'keep_quiet'] };
+const CLOCK = { zone: 'Asia/Kuwait', clock: KUWAIT_TIME, quiet_hours: { from: '22:00', until: '06:00' }, off_days: [5, 6], may: ['add', 'keep_quiet'] };
 export const schedules = (rows = Object.values(SCHEDULES), over = {}) => ({ query }) => {
     const found = rows.filter(({ state }) => (query.get('state') ? state === query.get('state') : state !== 'ended'));
 
@@ -40,15 +45,17 @@ export const schedule = (one = SCHEDULES.missed) => ({ data: { ...one, before: [
     { slot: '2026-12-22', state: 'refused', came_to: 'missed', why: NOBODY_LOOKED, order: null, at: '2026-12-22T08:00:00+00:00' }, { slot: '2026-12-21', state: 'refused', came_to: 'refused', why: why('level_too_low', 'The level of the employee does not permit it.', 'لا يسمح مستوى الموظف بذلك.'), order: null, at: '2026-12-21T04:30:00+00:00' },
     { slot: '2026-12-20', state: 'finished', came_to: 'given', why: null, order: 31, at: '2026-12-20T04:30:00+00:00' },
 ] } });
-const timeOf = ({ id, does, names, who }, at, day) => ({ schedule: id, does, names, who, at, day });
+const timeOf = ({ id, does, names, who }, at, day) => ({ schedule: id, does, names, who, at, there: there(at), day });
 export const coming = (over = {}) => ({ data: [
     timeOf(SCHEDULES.dayEnd, '2026-12-22T15:00:00+00:00', '2026-12-22'), timeOf(SCHEDULES.missed, '2026-12-23T04:30:00+00:00', '2026-12-23'), timeOf(SCHEDULES.dayEnd, '2026-12-23T15:00:00+00:00', '2026-12-23'), timeOf(SCHEDULES.week, '2026-12-27T05:00:00+00:00', '2026-12-27'),
-], meta: { until: '2026-12-28T21:00:00+00:00', zone: 'Asia/Kuwait', is_all: true, ...over } });
+], meta: { clock: KUWAIT_TIME, until: '2026-12-29T00:00:00+03:00', zone: 'Asia/Kuwait', is_all: true, ...over } });
 const fit = (key, names, over = {}) => ({ key, does: 'work', every: 'day', at: '08:00', on_day: null, method: 'cash_outlook', names, work: say('Cash outlook', 'توقع السيولة'), deployment: 12, who: LAYLA, stands: null, why_not: null, ...over });
 export const fits = () => ({ data: [
     fit('money', say('Money', 'المال')), fit('week', say('The week', 'الأسبوع'), { every: 'week', on_day: 7, at: '09:00', method: 'sales_review', work: say('Review of sales', 'مراجعة المبيعات'), stands: 3 }),
     fit('brief', say('The brief of the morning', 'موجز الصباح'), { method: null, work: null, deployment: null, who: null, why_not: why('nobody_here_can_do_it', 'Nobody at work here has the skills for it.', 'لا أحد على رأس العمل هنا لديه المهارات لذلك.') }),
 ], meta: CLOCK });
+/** The next times of a rhythm nobody has kept yet: here always those of eight on Sundays. */
+export const when = () => ({ data: ['2026-12-27T05:00:00+00:00', '2027-01-03T05:00:00+00:00', '2027-01-10T05:00:00+00:00'].map((at) => ({ at, there: there(at) })), meta: CLOCK });
 export const heard = () => ({ query }) => {
     const all = [
         { id: 9, trigger: { key: 'law_changed', names: say('A law changed', 'تغيّر قانون') }, is_critical: true, happened_at: '2026-12-22T06:00:00+00:00', heard_at: '2026-12-22T06:01:00+00:00', state: 'given', why: null, of: 2, orders: [orderIn(44, 'What the new rule means', 'running')] },
@@ -69,9 +76,9 @@ const COUNTS = {
 const noughts = (counts) => Object.fromEntries(Object.entries(counts).map(([group, some]) => [group, Object.fromEntries(Object.keys(some).map((key) => [key, 0]))]));
 export const tower = ({ counts = COUNTS, zone = 'Asia/Kuwait', as_of = NOW, ...over } = {}) => ({ data: {
     counts, clock: { late: false, last: null }, not_counted: [], cost_today: { day: '2026-12-22', currency: 'USD', actual: '0.41', estimated: '0.10', held: '0.05', total: '0.56', unmeasured: 1 },
-    next: coming().data.slice(0, 3).map(({ schedule: id, names, who, at }) => ({ schedule: id, names, who, at })), books_read: { oldest: '2026-12-22T03:10:00+00:00', why: null }, models: { state: 'closed', failures: 0, threshold: 5, opens_in: null },
+    next: coming().data.slice(0, 3).map(({ schedule: id, names, who, at }) => ({ schedule: id, names, who, at, there: there(at) })), books_read: { oldest: '2026-12-22T03:10:00+00:00', why: null }, models: { state: 'closed', failures: 0, threshold: 5, opens_in: null },
     switches: [{ what: 'research_company', id: 7, name: say('Rosalie Trading', 'روزالي للتجارة'), on: true, stopped: null }, { what: 'provider', id: 2, name: say('Invented provider', 'مزوّد مخترع'), on: false, stopped: null }], ...over,
-}, meta: { as_of, zone } });
+}, meta: { as_of, zone, clock: KUWAIT_TIME } });
 /** An office on its first day: nothing is wrong, nothing waits and nothing was finished. */
 export const quietTower = (over = {}) => tower({ counts: noughts(COUNTS), next: [], cost_today: null, books_read: { oldest: null, why: why('no_books_are_read', 'No books are read for this company.', 'لا تُقرأ دفاتر لهذه الشركة.') }, models: { state: 'off', failures: 0, threshold: 5, opens_in: null }, switches: [], ...over });
 
@@ -97,12 +104,12 @@ export const day = ({ query } = { query: new URLSearchParams() }) => {
     const isOver = on < '2026-12-22';
 
     return { data: {
-        day: on, zone: 'Asia/Kuwait', is_over: isOver, as_of: NOW, counts: { finished: 3, failed: 1, open: 60, late: 1, due_tomorrow: isOver ? null : 1, tomorrow: isOver ? null : 2 },
+        day: on, today: '2026-12-22', zone: 'Asia/Kuwait', clock: KUWAIT_TIME, is_over: isOver, as_of: NOW, counts: { finished: 3, failed: 1, open: 60, late: 1, due_tomorrow: isOver ? null : 1, tomorrow: isOver ? null : 2 },
         finished: [dayLine(39, 'The week of sales', { result: 71 }), dayLine(40, 'Call the landlord', { who: HUDA, result: null }), dayLine(43, null, { result: 72 })],
         failed: [dayLine(46, 'Read the price lists', { who: OMAR, why: why('went_wrong', 'It went wrong three times.', 'تعذر إنجازه ثلاث مرات.') })],
         open: [dayLine(41, 'Compare the prices of three rivals', { stage: 'blocked', due_on: '2026-12-21' }), dayLine(42, 'Cash of the next month', { stage: 'needs_answer', due_on: null })],
         why_no_tomorrow: isOver ? why('what_was_set_is_not_kept', 'What was set for the day after is not kept. What comes next is on the page of schedules.', 'ما كان محددًا لليوم التالي لا يُحفظ. وما هو قادم يظهر في صفحة المواعيد الدورية.') : null,
-        tomorrow: isOver ? null : { schedules: [SCHEDULES.missed, SCHEDULES.dayEnd].map(({ id, names, who }, at) => ({ schedule: id, names, who, at: ['2026-12-23T04:30:00+00:00', '2026-12-23T15:00:00+00:00'][at] })), due: [dayLine(47, 'Renew the licence', { due_on: '2026-12-23' })] },
+        tomorrow: isOver ? null : { schedules: [SCHEDULES.missed, SCHEDULES.dayEnd].map(({ id, names, who }, at) => ({ schedule: id, names, who, at: ['2026-12-23T04:30:00+00:00', '2026-12-23T15:00:00+00:00'][at], there: ['2026-12-23T07:30', '2026-12-23T18:00'][at] })), due: [dayLine(47, 'Renew the licence', { due_on: '2026-12-23' })] },
         sentence: isOver ? say('Finished: 3. Did not succeed: 1. Open now: 60, of which late: 1.', 'أُنجز: 3. لم ينجح: 1. المفتوح الآن: 60، ومنها متأخر: 1.') : say('Finished: 3. Did not succeed: 1. Still open: 60, of which late: 1. Tomorrow: by schedule 2, due 1.', 'أُنجز: 3. لم ينجح: 1. لا يزال مفتوحاً: 60، منها متأخر: 1. غداً: حسب الجدول 2، ومستحق 1.'),
     } };
 };
@@ -138,7 +145,7 @@ export const opsAnswers = (over = {}) => ({
     '/workforce/center/running': running(),
     ...Object.fromEntries(Object.entries({
         '/tower': tower(), ...Object.fromEntries(Object.entries(LISTS).map(([count, rows]) => [`/tower/${count}`, { data: rows, meta: listMeta(count, rows) }])), '/day': day, '/heard': heard(), '/health': health(),
-        '/schedules': schedules(), '/schedules/coming': coming(), '/schedules/fits': fits(), ...Object.fromEntries(Object.values(SCHEDULES).map((one) => [`/schedules/${one.id}`, schedule(one)])),
+        '/schedules': schedules(), '/schedules/coming': coming(), '/schedules/fits': fits(), '/schedules/when': when(), ...Object.fromEntries(Object.values(SCHEDULES).map((one) => [`/schedules/${one.id}`, schedule(one)])),
         '/whom': { data: [{ ...LAYLA, held: null }, { ...OMAR, held: { text: 'Paused', text_ar: 'موقوف' } }, { ...HUDA, held: null }], meta: { may: ['give'] } },
         '/methods': { data: [{ key: 'sales_review', name: 'Review of sales', name_ar: 'مراجعة المبيعات', is_ready: true, fields: [] }, { key: 'compare_two', name: 'Compare two offers', name_ar: 'مقارنة عرضين', is_ready: true, fields: [{ name: 'first', type: 'text', is_needed: true, label: say('First', 'الأول') }] }] }, ...over,
     }).map(([path, answer]) => { const [method, at] = path.includes(' ') ? path.split(' ') : [null, path]; return [`${method ? `${method} ` : ''}/workforce/offices/21${at}`, answer]; })),

@@ -125,6 +125,41 @@ final class HoursOfThePlaceTest extends TestCase
     }
 
     #[Test]
+    public function the_next_times_are_shown_by_the_clock_of_the_place_before_anything_is_kept(): void
+    {
+        $when = fn (array $rhythm, ?User $who = null): TestResponse => $this->ask($who ?? $this->insider, 'GET', '/schedules/when?'.http_build_query($rhythm));
+        $there = fn (array $rhythm): array => $when($rhythm)->assertOk()->json('data.*.there');
+
+        // It is Wednesday the 14th, seven in the morning.
+        self::assertSame(['2027-07-14T08:00', '2027-07-15T08:00', '2027-07-16T08:00'], $there(['every' => 'day', 'at' => '08:00']));
+        self::assertSame(['2027-07-18T09:00', '2027-07-25T09:00', '2027-08-01T09:00'], $there(['every' => 'week', 'at' => '09:00', 'on_day' => 7]));
+        self::assertSame(['2027-10-05T09:00', '2028-01-05T09:00', '2028-04-05T09:00'], $there(['every' => 'quarter', 'at' => '09:00', 'on_day' => 5, 'from_on' => '2027-07-20']));
+        $when(['every' => 'day', 'at' => '08:00'])->assertJsonPath('data.0.at', '2027-07-14T05:00:00+00:00')->assertJsonPath('meta.clock.name', 'Kuwait Time');
+
+        // What falls into the quiet hours is shown when they are over, and what is urgent is not kept by them.
+        $this->quiet('22:00', '09:30');
+        self::assertSame('2027-07-14T09:30', $there(['every' => 'day', 'at' => '08:00'])[0]);
+        self::assertSame('2027-07-14T08:00', $there(['every' => 'day', 'at' => '08:00', 'priority' => 'urgent'])[0]);
+
+        // One that had its time today is not promised a second one, and the answers agree with each other.
+        $one = $this->schedule($this->analyst, ['at' => '09:30']);
+        $this->told('2027-07-14 09:30');
+        self::assertSame('2027-07-15T17:00', $there(['every' => 'day', 'at' => '17:00', 'schedule' => $one->id])[0]);
+        $this->ask($this->insider, 'GET', "/schedules/{$one->id}")->assertJsonPath('data.next_there', '2027-07-15T09:30')->assertJsonPath('data.clock.name_ar', 'توقيت الكويت');
+        $this->ask($this->insider, 'GET', '/schedules/coming?days=2')->assertJsonPath('data.0.there', '2027-07-15T09:30');
+        $this->ask($this->insider, 'GET', '/day')->assertJsonPath('data.tomorrow.schedules.0.there', '2027-07-15T09:30')->assertJsonPath('data.today', '2027-07-14')->assertJsonPath('data.clock.name', 'Kuwait Time');
+        $this->ask($this->insider, 'GET', '/tower')->assertJsonPath('data.next.0.there', '2027-07-15T09:30');
+
+        // Asking keeps nothing, needs the right to set one, and tells nothing of another office.
+        self::assertSame(1, $this->pastTheDoors(static fn (): int => WorkforceSchedule::query()->count()));
+        $when(['every' => 'week', 'at' => '08:00'])->assertUnprocessable();
+        $when(['every' => 'week', 'at' => '08:00', 'on_day' => 8])->assertUnprocessable();
+        $when(['every' => 'day', 'at' => '25:00'])->assertUnprocessable();
+        $when(['every' => 'day', 'at' => '08:00', 'schedule' => 987654])->assertNotFound();
+        self::assertContains($when(['every' => 'day', 'at' => '08:00'], $this->stranger)->status(), [403, 404]);
+    }
+
+    #[Test]
     public function an_end_of_the_day_that_is_paused_tells_nothing_until_it_goes_on(): void
     {
         $one = $this->dayEnd('18:00');

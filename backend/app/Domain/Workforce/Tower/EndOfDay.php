@@ -59,13 +59,13 @@ final readonly class EndOfDay
         $tomorrow = $schedules->map(function (WorkforceSchedule $one) use ($office, $hours, $to, $after): ?array {
             $next = $this->hours->cadence($one, $office, $hours)->after(max($to->subSecond(), now()->toImmutable()));
 
-            return $next->greaterThanOrEqualTo($after) ? null : ['schedule' => (int) $one->id, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $next->toIso8601String()];
+            return $next->greaterThanOrEqualTo($after) ? null : ['schedule' => (int) $one->id, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $next->toIso8601String(), 'there' => OfficeHours::there($next, $hours['zone'])];
         })->filter()->sortBy('at')->values()->all();
         $counts = ['finished' => (clone $finished)->count(), 'failed' => (clone $failed)->count(), 'open' => (clone $open)->count(), 'late' => (clone $late)->count(), 'due_tomorrow' => $isOver ? null : (clone $due)->count(), 'tomorrow' => $isOver ? null : count($tomorrow)];
         $with = static fn (Builder $some): Builder => $some->with(['deployment.employee', 'task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')])->orderBy('stage_at')->orderBy('id')->limit(self::MOST);
 
         return [
-            'day' => $from->toDateString(), 'zone' => $hours['zone'], 'is_over' => $isOver, 'as_of' => now()->toIso8601String(), 'counts' => $counts,
+            'day' => $from->toDateString(), 'today' => CarbonImmutable::now($hours['zone'])->toDateString(), 'zone' => $hours['zone'], 'is_over' => $isOver, 'as_of' => now()->toIso8601String(), 'counts' => $counts,
             'finished' => $with($finished)->get()->map(fn (WorkforceOrder $one): array => $row($one) + ['result' => $this->results->passed($one)])->all(),
             'failed' => $with($failed)->get()->map(static fn (WorkforceOrder $one): array => $row($one) + ['why' => $why($one)])->all(),
             'open' => $with($open)->get()->map(static fn (WorkforceOrder $one): array => $row($one) + ['stage' => $one->stage->value, 'due_on' => $one->due_on?->toDateString()])->all(),

@@ -28,6 +28,12 @@ Map<String, Object> withData(Object? answer, Map<String, Object?> over) => {
 /// Every page this app has of the pieces, all of them open.
 final everyPage = <String, String>{
   for (final page in [
+    'tower',
+    'tower.count',
+    'day',
+    'schedules',
+    'schedules.item',
+    'health',
     'costs',
     'costs.budgets',
     'costs.lines',
