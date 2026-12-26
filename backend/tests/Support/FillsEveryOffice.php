@@ -58,7 +58,19 @@ trait FillsEveryOffice
     {
         $by ??= $this->insider;
 
-        foreach (['tasks', ...array_keys(self::tablesOfOffices())] as $table) {
+        $numbered = ['tasks', ...array_keys(self::tablesOfOffices())];
+
+        // A sequence keeps its place when the rows of a test are taken back: the next test begins where this one did.
+        if ($this->rowOf === []) {
+            $before = array_map(static fn (string $table): int => (int) DB::table($table)->max('id'), array_combine($numbered, $numbered));
+            array_unshift($this->beforeApplicationDestroyedCallbacks, static function () use ($before): void {
+                foreach ($before as $table => $last) {
+                    DB::statement("select setval(pg_get_serial_sequence('{$table}', 'id'), ".($last + 1).')');
+                }
+            });
+        }
+
+        foreach ($numbered as $table) {
             DB::statement("select setval(pg_get_serial_sequence('{$table}', 'id'), {$from})");
         }
 
