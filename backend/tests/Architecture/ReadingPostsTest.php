@@ -21,7 +21,7 @@ final class ReadingPostsTest extends TestCase
     {
         $named = [];
 
-        foreach ((new ShippedManifests(resource_path('connect')))->all() as $told) {
+        foreach ([...(new ShippedManifests(resource_path('connect')))->all(), ...(new ShippedManifests(base_path('tests/Fixtures/connect/_shape')))->all()] as $told) {
             $manifest = Manifest::of($told);
 
             foreach ($manifest->asks as $of => $asked) {
@@ -39,6 +39,8 @@ final class ReadingPostsTest extends TestCase
         }
 
         // One that is named by hand and asked by nobody has no reason to stand there.
+        self::assertNotSame([], $named, 'the invented ones ask by POST too');
+
         foreach (ManifestCheck::READING_POSTS as $provider => $paths) {
             foreach ($paths as $path => $why) {
                 self::assertContains("{$provider} {$path}", $named);
