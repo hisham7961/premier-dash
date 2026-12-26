@@ -15,6 +15,9 @@ use App\Domain\Connect\Way\Written;
  */
 final class Hmac implements SignsARequest
 {
+    /** What of the question itself can be signed. */
+    public const OVER = ['method', 'path', 'query', 'body', 'moment'];
+
     public function headers(Call $call, array $secrets, array $settings): array
     {
         $moment = ($settings['moment'] ?? 'unix') === 'ms' ? (string) now()->getTimestampMs() : (string) now()->getTimestamp();

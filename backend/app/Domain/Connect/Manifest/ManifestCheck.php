@@ -6,6 +6,8 @@ namespace App\Domain\Connect\Manifest;
 
 use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Reading\Table;
+use App\Domain\Connect\Way\Signers\Hmac;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -112,10 +114,13 @@ final class ManifestCheck
         $this->limits($told['limits'] ?? []);
         $this->errors($told['errors'] ?? []);
 
-        foreach (['gaps', 'costs'] as $said) {
-            if (($told[$said] ?? null) !== null) {
-                $this->words($said, $told[$said]);
-            }
+        if (($told['costs'] ?? null) !== null) {
+            $this->words('costs', $told['costs']);
+        }
+
+        // As many in one language as in the other: a gap told to half of the readers is hidden from the rest.
+        if (isset($told['gaps']) && (! is_array($told['gaps']) || ! is_array($told['gaps']['en'] ?? null) || ! is_array($told['gaps']['ar'] ?? null) || count($told['gaps']['en']) !== count($told['gaps']['ar']))) {
+            $this->no('gaps', 'words_missing');
         }
 
         if (! is_array($told['datasets'] ?? null) || $told['datasets'] === []) {
@@ -305,7 +310,7 @@ final class ManifestCheck
             $this->no('auth.name', 'missing');
         }
 
-        if ($kind === 'signed' && ! in_array($told['by'] ?? null, Known::signers(), true)) {
+        if ($kind === 'signed' && ! Known::signs($told['by'] ?? null)) {
             $this->no('auth.by', 'unknown_adapter');
         }
 
@@ -318,7 +323,7 @@ final class ManifestCheck
         }
 
         foreach ((array) ($told['with'] ?? []) as $name => $value) {
-            $this->blanks("auth.with.{$name}", $value, $settings, [], $secrets);
+            $this->blanks("auth.with.{$name}", $value, $settings, $name === 'over' ? Hmac::OVER : [], $secrets);
         }
 
         $this->rights($told);
@@ -538,7 +543,7 @@ final class ManifestCheck
         $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says']);
 
         if (isset($told['report'])) {
-            if (! in_array($told['report']['kind'] ?? null, Known::reports(), true)) {
+            if (! Known::has(Known::REPORT, $told['report']['kind'] ?? null)) {
                 $this->no("{$at}.report.kind", 'unknown_adapter');
             }
 
@@ -549,7 +554,7 @@ final class ManifestCheck
             }
 
             foreach ((array) ($told['report']['asks'] ?? []) as $name => $ask) {
-                in_array($name, ['order', 'look', 'take'], true) || $this->no("{$at}.report.asks.{$name}", 'unknown_word');
+                in_array($name, ['order', 'look', 'address', 'take'], true) || $this->no("{$at}.report.asks.{$name}", 'unknown_word');
                 $this->question("{$at}.report.asks.{$name}", $ask, $settings, $hosts, $key, Blanks::WORDS);
             }
         } else {
@@ -588,7 +593,7 @@ final class ManifestCheck
         foreach ((array) ($told['then'] ?? []) as $name => $one) {
             $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'size']);
 
-            if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'take'], true)) {
+            if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'address', 'take'], true)) {
                 $this->no("{$at}.then.{$name}", 'not_a_key');
             }
         }
@@ -597,7 +602,7 @@ final class ManifestCheck
             $this->question("{$at}.one", $told['one'], $settings, $hosts, $key, ['key', 'source']);
         }
 
-        if (isset($told['shape']) && ! in_array($told['shape'], Known::shapes(), true)) {
+        if (isset($told['shape']) && ! Known::has(Known::SHAPE, $told['shape'])) {
             $this->no("{$at}.shape", 'unknown_adapter');
         }
 
@@ -714,9 +719,16 @@ final class ManifestCheck
             $this->no("{$at}.content", 'unknown_word');
         }
 
-        if (($ask['answer'] ?? 'json') === 'text' && ! in_array($ask['format'] ?? null, Known::formats(), true)) {
+        if (($ask['answer'] ?? 'json') === 'text' && ! Known::has(Known::FORMAT, $ask['format'] ?? null)) {
             $this->no("{$at}.format", 'unknown_adapter');
         }
+
+        $table = (array) ($ask['table'] ?? []);
+        $this->onlyThese("{$at}.table", $table, ['separator', 'encoding', 'skip', 'decimal', 'thousands']);
+        $this->among("{$at}.table.separator", $table['separator'] ?? ',', [',', ';', "\t", '|']);
+        $this->among("{$at}.table.encoding", $table['encoding'] ?? 'utf-8', Table::ENCODINGS);
+        $this->among("{$at}.table.decimal", $table['decimal'] ?? '.', ['.', ',']);
+        $this->among("{$at}.table.thousands", $table['thousands'] ?? '', ['', ',', '.', ' ', "'"]);
 
         foreach ((array) ($ask['told_as'] ?? []) as $kind) {
             if (! is_string($kind) || str_contains(strtolower($kind), 'html')) {

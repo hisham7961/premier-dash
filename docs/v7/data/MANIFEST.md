@@ -18,7 +18,7 @@ return [
     'probe' => ['path' => '/admin/api/2026-10/shop.json', 'must' => ['shop.id'], 'name' => 'shop.name'],
     'sources' => ['kind' => 'store', 'one' => ['key' => 'shop.id', 'name' => 'shop.name', 'currency' => 'shop.currency', 'zone' => 'shop.iana_timezone', 'is_tax_inside' => 'shop.taxes_included']],
     'limits' => ['every_ms' => 550, 'left' => ['header' => 'X-Shopify-Shop-Api-Call-Limit', 'as' => 'used/of'], 'again_after' => 'Retry-After', 'a_day' => null],
-    'errors' => ['body' => [['when' => 'errors', 'is' => 'refused', 'says' => 'errors']], 'status' => [402 => 'not_allowed']],
+    'errors' => ['body' => [['when' => 'errors', 'is' => 'error_inside', 'says' => 'errors']], 'status' => [402 => 'not_allowed']],
     'datasets' => ['orders' => [ … §2 … ]],
     'messages' => [ … §6 … ],
     'gaps' => ['en' => […], 'ar' => […]],       // what this provider does not tell, in words
@@ -26,7 +26,19 @@ return [
 ];
 ```
 
-`{setting}` and the words `{since} {until} {day} {source} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key.
+`{setting}` and the words `{since} {until} {day} {source} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key. A place whose word is not known leaves its line of the query or body out.
+
+**Hosts.** An exact name of the internet, or one label of it from a setting that lets no dot through, with two fixed labels to its right. A name inside a network, a number and a port are refused, and so is a name that leads to a private address at the moment of asking, without any exception. A shop or a system on the owner's own server is written `{own:setting}` with a setting of `'is' => 'host'`: that name is asked only once a second person approved it (`connect_hosts`). Every host of a manifest that did not come with the platform waits for the same approval.
+
+**Settings.** Each says in exactly one way what may be typed: `pattern` (from `/^` to `$/`), `one_of`, or `is` (`host`, `zone`, `currency`).
+
+**Errors.** A rule of `body` is `['when' => place, 'in' => [values], 'is' => word, 'says' => place, 'words' => ['their_code' => word]]`: it holds when something stands at `when` (or one of `in`). `is` and the words are those of `Connect\Contracts\Refused` (`authority_ended`, `not_allowed`, `too_fast`, `gone`, `bad_question`, `their_fault`, `not_an_answer`, `error_inside`). `status` maps a number from 400 on.
+
+**Limits.** `every_ms` is needed, 0 where nothing is told. `left` may be `used/of` or `left`, with `resets` (a header) and `resets_as` (`seconds`, `unix`).
+
+**Costs.** Not null means: asked only while whoever holds the budgets says so (`Connect\Contracts\SaysWhetherItMayCost`); without an answer, no.
+
+**Versions.** A connector that changes gets the next `version`; the one before stays as `<provider>.v<N>.php` for accounts that still run on it.
 
 ## 2. A dataset
 
@@ -50,6 +62,22 @@ return [
 
 `method` may be `POST` only with `'reading' => 'why this does not change anything, with the address of the documentation that says so'`, and only for a path that ends in a word of the list `search, query, report, reports, list, graphql, searchStream, runReport, batchRunReports, get, details, status, token` or is named with a reason in `ManifestCheck::READING_POSTS`. A body is a map with the same words. For `graphql` the text stands in the manifest and begins with `query`; `mutation` and `subscription` are refused.
 
+Further words of a question (`ask`, `probe`, `one`, `then`, `granted`, the asks of a report): `host` (which of `hosts`; the first otherwise) · `headers` (constants, no right among them) · `body_as` `json` or `form` · `content` (a JSON content type of their own) · `answer` `json`, `csv` or `text` (with `format`, a class of §7) · `table` `['separator', 'encoding', 'skip', 'decimal', 'thousands']` · `told_as` (content types beside the usual, never a page) · `nothing` (a status that means "there is none", such as 404) · `packed` `gzip` · `ceiling` in bytes · `bare` with the path `*`: a file at an address the provider made, asked without our right. A list in a query is written as the same name again and again.
+
+Further words of a dataset:
+
+| Word | |
+|---|---|
+| `must` | places that hold something in every true answer; for a table the headings. What lacks them is no answer |
+| `rows_may_miss` | the place of the rows is left out when there are none; only with `must`, or another answer would read as "nothing" |
+| `one_row` | the answer, or what stands at `rows`, is the one row |
+| `one` | a question for one row by `{key}`: used for messages and when somebody looks at one record |
+| `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); at most `Reader::MOST_THEN` for each slice of rows |
+| `report` | `['kind' => key of §7, 'asks' => ['order' => …, 'look' => …, 'address' => …, 'take' => …]]` in place of `ask` and `pages`; `look` and `address` only where the provider has them. Ordered once: where it stands is kept with the run |
+| `shape` | a class of §7 that makes rows out of a row |
+
+`by.as` is how a moment is written: `iso`, `unix`, `ms`, `day` or a form of PHP. `by.until` says whether `{until}` belongs to the span (`inside`, as usual, or `after`). For `day`, `overlap_days` reads the last days again. For `cursor`, `by.next` is where the mark for the next time stands. `days.at_once` cuts a long span into questions for any kind of page. A day before `days.back` is refused, not quietly cut.
+
 ## 3. Pages
 
 | kind | needs |
@@ -62,9 +90,13 @@ return [
 | `address` | `next`: a whole address in the answer, taken only on the same host and path |
 | `days` | one question for each span of days |
 
+`link` and `address` need `words`: the names the address of the next page may bring into the query. What it brings under another name, at another host or path ends the reading. `size` names the parameter of the page size where it is not in the query; `of_is` is `rows` or `pages`; `number` and `offset` without `of` need `ask.size`, or the last page is never told apart.
+
 A page that repeats the one before, a cursor that does not move, more pages than `Reader::MOST_PAGES` and an answer over the ceiling end the run as `partial` with the reason. A number told by the provider for the whole is compared with what came.
 
 ## 4. A field
+
+**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer. `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays; one that is there and empty makes it unknown.
 
 `'placed_at' => 'created_at'` takes a value where it stands. Otherwise a list, the first the place, the rest what is done to it, in this order: `['total_price', 'money']`, `['customer.email', 'person:customer']`, `['financial_status', 'one_of' => ['paid' => 'paid', 'pending' => 'unpaid'], 'else' => 'unknown']`.
 
@@ -73,7 +105,7 @@ A page that repeats the one before, a cursor that does not move, more pages than
 | `text`, `code`, `flag`, `integer`, `decimal` | reads it strictly; what is not that is refused and not turned into a nought |
 | `money` · `money:minor` · `money:micro` · `money:100` | an amount as it stands · in the smallest unit of its currency · in millionths · in hundredths whatever the currency |
 | `moment` · `moment:unix` · `moment:ms` · `moment:Y-m-d H:i:s` | a point in time; without a zone it is in the `zone` of the dataset |
-| `day` | a day as told |
+| `day` · `day:d/m/Y` | a day as told |
 | `currency` | ISO 4217, upper case |
 | `person:customer` | a digest for this company; what went in is forgotten |
 | `last:4` | only the last characters |
@@ -82,6 +114,10 @@ A page that repeats the one before, a cursor that does not move, more pages than
 | `first_of` | the first place that holds something |
 | `sum_of` | adds places of the same row; one that is missing makes the whole unknown |
 | `is` | a value that is the same for every row, with the reason in `gaps` or `says` |
+| `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
+| `nth` | for a child without a number of its own: `['nth']` |
+| `of` | the field that holds the currency of this amount, where it is not `currency` |
+| `country` | two letters |
 | `list_of`, `map_of` | a list of codes; codes with amounts |
 
 `currency` of a row comes from the row; where the provider gives none, from the source, and then the manifest says `'currency' => ['source']`.
@@ -94,9 +130,13 @@ A page that repeats the one before, a cursor that does not move, more pages than
 | `bearer` | |
 | `basic` | two secrets, or one with an empty other half |
 | `query` | only where the provider knows nothing else; the address is never logged |
-| `refresh` | a lasting right exchanged for a short one: `ask` (the exchange, on a host of the manifest), `token`, `lasts`, `rotates` (a new lasting one comes back and is kept in the same transaction) |
-| `client` | a number and a secret of an application exchanged the same way |
-| `signed` | a class of §7: `sigv4`, `jwt_es256`, `jwt_rs256`, `hmac` |
+| `none` | nothing goes along |
+| `refresh` | a lasting right exchanged for a short one: `ask` (`host`, `path`, `body`, `body_as` which is `form` unless told, `query`, `headers`, `basic` with two secrets), `gives` (`token`, `lasts`, `scopes`, `lasting`: where each stands), `rotates` (the secret whose place the new lasting one takes, in the same transaction) |
+| `client` | a number and a secret of an application exchanged the same way, or an `assertion` (`kind` `jwt_es256` or `jwt_rs256`, `claims`, `head`, `key`, `lasts`) that goes into the body as `{assertion}` |
+| `signed` | `by` a class of §7: `sigv4`, `jwt_es256`, `jwt_rs256`, `hmac`, and `with` what it needs; for `hmac`: `over` (a text with `{method} {path} {query} {body} {moment}`), `key`, `as`, `to`, `moment_to` |
+
+`also` puts further headers with `{secret:name}` to any kind. `as` (`name`, `before`) says where the short right goes if not into `Authorization: Bearer`. A secret may be `optional`. `wide` says in both languages why a right is asked for that could also write; without it `ManifestCheck` refuses such a right.
+Where the right is given on a page of the provider: `consent` with `address`, `client` (which secret is the application's number), `words` (what else stands in the address), `ask` and `gives` as above (`{code}`, `{back}`, `{verifier}`), and `harmless` (scopes that may come beside those of `reads`, such as `openid`).
 
 A right is given by a person who pastes what the provider's own page shows, or by the provider's consent page (`consent`: address, scopes, `state` and PKCE kept here, the way back is one page of the platform). `reads` is all that is asked for. Where `granted` can be asked, a scope of `refuses` stops the account until somebody takes it away at the provider; where it cannot, the account carries "how far this right reaches is not told by the provider".
 
@@ -107,10 +147,10 @@ A right is given by a person who pastes what the provider's own page shows, or b
 
 ## 7. The four contracts for what data cannot say
 
-`Connect\Contracts\SignsARequest` (a signature over the request), `Connect\Contracts\MakesAReport` (ask for a report, look whether it is ready, take it), `Connect\Contracts\ReadsAFile` (a format that is no table), `Connect\Contracts\ShapesARow` (one row told in several places that no word of §4 puts together). None of them holds a way out: they hand back a `Call` or rows, and the gate asks. Named in the manifest by a key of `Connect\Adapters\Known`.
+`Connect\Contracts\SignsARequest` (a signature over the request), `Connect\Contracts\MakesAReport` (ask for a report, look whether it is ready, take it), `Connect\Contracts\ReadsAFile` (a format that is no table), `Connect\Contracts\ShapesARow` (one row told in several places that no word of §4 puts together). None of them holds a way out: they hand back a `Call` or rows, and the gate asks. What signs is named in `Connect\Adapters\Known`; the others by the piece that needs them, in its own provider: `$this->app->bind(Known::REPORT.'amazon', AmazonReports::class)` (`Known::FORMAT`, `Known::SHAPE`).
 
 ## 8. What is proven
 
-`tests/Fixtures/connect/<provider>/` holds invented answers in the shape of the documentation: `probe.json`, `<dataset>-1.json`, `<dataset>-2.json`, `expected.json` (the rows that must come out). `EveryConnectorKeepsTheContractTest` plays for each: pages to the end, the same page twice, one row changed, an empty answer, 401, 403, 429 with and without a wait, 500 then well, a redirect to another host, a sign-in page with 200, an error inside 200, a body cut off, a field gone, a field new, a word nobody described, a number as text, a currency missing; and that nothing but the declared readings left the building, that no secret stands in what was written down, and that every row carries the company of its source.
+`tests/Fixtures/connect/<provider>/` holds invented answers in the shape of the documentation: `probe.json`, `<dataset>-1.json`, `<dataset>-2.json` (`.csv`, `.gz` where it is that), `<dataset>.one.json`, `<dataset>.<then>.json`, `<file>.head.json` for headers, and `expected.json`: the rows that must come out of each dataset, a person as `@person`, and where needed `@now`, `@since` (by dataset), `@settings`, `@key`, `@currency`, `@zone`. `_shape/` holds four invented providers to copy from. `EveryConnectorKeepsTheContractTest` plays for each: pages to the end, the same page twice, one row changed, an empty answer, 401, 403, 429 with and without a wait, 500 then well, a redirect to another host, a sign-in page with 200, an error inside 200, a body cut off, a field gone, a field new, a word nobody described, a number as text, a currency missing; and that nothing but the declared readings left the building, that no secret stands in what was written down, and that every row carries the company of its source.
 
-`implemented` is a manifest that passes `ManifestCheck`; `fixture_tested` one whose fixtures pass; `sandbox_verified` and `live_verified` are written by `connect_evidence` when an account of that kind read something and a person looked at it. `blocked_external` names what is missing (no public documentation, a contract with the provider, a country), and what can be brought in as a file instead.
+`implemented` is a manifest that passes `ManifestCheck`; `fixture_tested` one whose fixtures pass: `CONNECT_PROOF=write` makes the test write `resources/connect/proof/<provider>.json`, which names this very manifest and these answers; `sandbox_verified` and `live_verified` are written by `connect_evidence` when an account of that kind read something and a person looked at it. `blocked_external` names what is missing (no public documentation, a contract with the provider, a country), and what can be brought in as a file instead.
