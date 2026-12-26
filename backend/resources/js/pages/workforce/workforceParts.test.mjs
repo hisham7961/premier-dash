@@ -45,6 +45,12 @@ test('waiting, refused and empty are drawn by the one state block', () => {
     assert.deepEqual(asking.filter((path) => !/<(?:WorkforceRegion|StateBlock|ResourceState|RecordState|DataTable)\b/.test(read(path))), []);
 });
 
+test('a page has one heading of the first level, also while it waits and where it cannot be shown', () => {
+    // The page names itself. What stands in it, a record that is still read or is not there, is no page of its own.
+    const twice = holding(/<WorkforcePage\b/).filter((path) => /<(?:RecordState|ResourceState|StateBlock)\b[^>]*\s:?page[\s>=/]/.test(read(path)));
+    assert.deepEqual(twice, []);
+});
+
 test('a page of another\'s words is never read as markup', () => {
     assert.deepEqual(holding(/\bv-html\b|\binnerHTML\b/), []);
 });

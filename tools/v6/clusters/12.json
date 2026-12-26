@@ -91,7 +91,8 @@
    "tests": {
     "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
      "the management view tells the same people with the same words and opens the same panel",
-     "in the management view the keyboard goes into what is opened, and back to the row it came from"
+     "in the management view the keyboard goes into what is opened, and back to the row it came from",
+     "from the list beside the office the keyboard comes back to that list, whose row went with it"
     ],
     "backend/resources/js/components/uiModal.test.mjs": [
      "the keyboard goes into a dialog that opens, and back to the button when it closes",
@@ -105,6 +106,9 @@
     ],
     "mobile/test/workforce_people_test.dart": [
      "a row that leads to somebody is one button, and is called by the name"
+    ],
+    "backend/resources/js/pages/workforce/workforceParts.test.mjs": [
+     "a page has one heading of the first level, also while it waits and where it cannot be shown"
     ]
    },
    "not_shown": "No screen reader was used: there is none here. What one is given, a name for everything that can be reached, was read from the browser by tools/screens/keys.mjs, which also goes through the main acts, the switch of the office and the management view by keys alone. It needs a running application and is no part of the pipeline."
