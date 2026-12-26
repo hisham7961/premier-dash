@@ -1,10 +1,14 @@
 /// What the pages of the law, the strategy and the assistant say of the workforce behind them.
 library;
 
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/behind_it.dart';
 
+import 'legal_screen.dart' show Asked;
 import 'workforce_kept.dart';
 import 'workforce_screen.dart';
 
@@ -95,5 +99,57 @@ void main() {
     expect(closed.says('The plan'), isTrue);
     expect(closed.says('AI employees on this'), isFalse);
     expect(closed.asked.where((one) => one.path.startsWith('/workforce/mine')), isEmpty);
+  });
+
+  testWidgets('a page of another center stands whole while the workforce does not answer', (
+    tester,
+  ) async {
+    final later = Completer<Object>();
+
+    for (final Object answer in [(Asked _) => later.future, 503]) {
+      final screen = await openWorkforce(
+        tester,
+        pages: everyPage,
+        page: (auth, filters) => Scaffold(
+          body: BehindIt.of('plan', 3, auth: auth, filters: filters, child: const Text('The plan')),
+        ),
+        answers: {'/workforce/mine/who-works-on': answer},
+      );
+      expect(screen.asked.where((one) => one.path.startsWith('/workforce/mine')), hasLength(1));
+      expect(screen.says('The plan'), isTrue);
+      expect(screen.says('AI employees on this'), isFalse);
+    }
+
+    later.complete({'data': <Object>[]});
+    await tester.pumpAndSettle();
+  });
+
+  test('no page outside the center reaches it by another way than these', () {
+    final of = RegExp(
+      r"^import '[^']*(?:data/workforce|screens/workforce|(?<=/|')workforce)/([\w/]+)\.dart'",
+      multiLine: true,
+    );
+    final own = RegExp(
+      r'^lib/(?:ui/screens/workforce|ui/office|data/workforce|l10n|state|models)/',
+    );
+    final ways = <String, Set<String>>{};
+
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (own.hasMatch(file.path) || !file.path.endsWith('.dart')) continue;
+      for (final way in of.allMatches(file.readAsStringSync())) {
+        (ways[way[1]!] ??= {}).add(file.path.split('/').last);
+      }
+    }
+
+    expect(ways.keys.toSet(), {
+      // What is tried above: it asks nothing where the center is closed.
+      'parts/behind_it',
+      // The entry of the menu, the names of its pages in the search, and where its addresses lead. They ask nothing.
+      'workforce_modules', 'workforce_nav', 'workforce_links',
+      // Gives work that an answer of the assistant offers, once somebody presses it.
+      'workforce_desk',
+    });
+    expect(ways['workforce_desk'], {'answer_offer.dart'});
+    expect(ways['parts/behind_it']!.length, greaterThan(7));
   });
 }
