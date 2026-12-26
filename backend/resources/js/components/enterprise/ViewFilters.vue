@@ -1,0 +1,90 @@
+<script setup>
+/*
+ * What a view is asked: the days, what they are compared with, and what the view can be narrowed by. The everyday ones
+ * stand in a row; the others behind a line that says how many of them are set.
+ */
+import { computed, ref, useId, watch } from 'vue';
+import FilterBar from '../legal/FilterBar.vue';
+import SearchField from '../legal/SearchField.vue';
+import UiButton from '../UiButton.vue';
+import UiField from '../UiField.vue';
+import UiInput from '../UiInput.vue';
+import UiSelect from '../UiSelect.vue';
+import { COMPARISONS, FILTERS, TAX } from '../../lib/enterprise/filters.js';
+import { sentenceOf } from '../../lib/strategy/words.js';
+import { useI18n } from '../../i18n/index.js';
+import { RANGE_PRESETS } from '../../stores/filters.js';
+
+const props = defineProps({
+    /** What `useViewQuestion` gave. */
+    question: { type: Object, required: true },
+    /** The view and the choices of its last answer. */
+    view: { type: Object, required: true },
+    choices: { type: Object, required: true },
+});
+const { t, locale } = useI18n();
+const id = useId();
+const asked = computed(() => props.question.asked.value);
+const word = (key) => t(`enterprise.ground.filter.${key}`);
+
+/** In a row at once. Beyond these a phone has more questions than answers in view. */
+const AT_ONCE = 2;
+
+const isCustom = ref(asked.value.range === 'custom');
+const days = ref({ start: asked.value.start ?? '', end: asked.value.end ?? '' });
+const wrong = computed(() => (days.value.start && days.value.end && days.value.start > days.value.end ? word('daysTurned') : null));
+watch(() => [asked.value.range, asked.value.start, asked.value.end], ([range, start, end]) => {
+    isCustom.value = range === 'custom';
+    if (range === 'custom') days.value = { start: start ?? '', end: end ?? '' };
+});
+function chooseRange(range) {
+    isCustom.value = range === 'custom';
+    if (range !== 'custom') props.question.chooseDays({ range });
+}
+function chooseDay(side, day) {
+    days.value = { ...days.value, [side]: day };
+    // Half a span is not asked for, and neither is one that runs backwards.
+    if (days.value.start && days.value.end && wrong.value === null) props.question.chooseDays({ range: 'custom', ...days.value });
+}
+
+const ranges = computed(() => [...RANGE_PRESETS, 'custom'].map((value) => ({ value, label: t(`range.${value}`) })));
+const comparisons = computed(() => COMPARISONS.map((value) => ({ value, label: t(`enterprise.ground.against.${value}`) })));
+const currencies = computed(() => [{ value: '', label: word('ownCurrency') }, ...(props.choices.currency ?? []).map(({ value }) => ({ value, label: value }))]);
+const taxes = computed(() => TAX.map((value) => ({ value, label: t(`enterprise.ground.tax.${value}`) })));
+
+/** Those of this view that have something to choose, or are set already. */
+const lists = computed(() => FILTERS.filter((name) => name !== 'search' && props.view.filters.includes(name) && ((props.choices[name] ?? []).length > 0 || asked.value[name]))
+    .map((name) => ({
+        name,
+        label: word(name),
+        options: [{ value: '', label: t(`enterprise.ground.filter.any`) }, ...(props.choices[name] ?? []).map(({ value, title }) => ({ value: String(value), label: sentenceOf(title, locale.value) }))],
+    })));
+const first = computed(() => lists.value.slice(0, AT_ONCE));
+const others = computed(() => lists.value.slice(AT_ONCE));
+const hidden = computed(() => others.value.filter(({ name }) => asked.value[name]).length + Number(Boolean(asked.value.currency)) + Number(asked.value.tax_basis === 'including_tax'));
+</script>
+
+<template>
+  <FilterBar :hidden="hidden">
+    <template v-if="view.is_of_days">
+      <UiField :label="word('days')" :for-id="`${id}-days`"><UiSelect :id="`${id}-days`" :model-value="isCustom ? 'custom' : asked.range" :options="ranges" @update:model-value="chooseRange" /></UiField>
+      <template v-if="isCustom">
+        <UiField :label="word('from')" :for-id="`${id}-from`" :error="wrong"><UiInput :id="`${id}-from`" type="date" :model-value="days.start" @update:model-value="chooseDay('start', $event)" /></UiField>
+        <UiField :label="word('to')" :for-id="`${id}-to`"><UiInput :id="`${id}-to`" type="date" :model-value="days.end" @update:model-value="chooseDay('end', $event)" /></UiField>
+      </template>
+      <UiField :label="word('against')" :for-id="`${id}-against`"><UiSelect :id="`${id}-against`" :model-value="asked.against ?? 'none'" :options="comparisons" @update:model-value="question.narrow({ against: $event === 'none' ? null : $event })" /></UiField>
+    </template>
+    <UiField v-for="one in first" :key="one.name" :label="one.label" :for-id="`${id}-${one.name}`"><UiSelect :id="`${id}-${one.name}`" :model-value="asked[one.name] ?? ''" :options="one.options" @update:model-value="question.narrow({ [one.name]: $event || null })" /></UiField>
+    <SearchField v-if="view.filters.includes('search')" :id="`${id}-search`" :label="word('search')" :model-value="asked.search ?? ''" @update:model-value="question.narrow({ search: $event || null })" />
+    <UiButton v-if="question.isNarrowed.value" variant="ghost" class="filters__clear" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
+    <template #more>
+      <UiField v-for="one in others" :key="one.name" :label="one.label" :for-id="`${id}-${one.name}`"><UiSelect :id="`${id}-${one.name}`" :model-value="asked[one.name] ?? ''" :options="one.options" @update:model-value="question.narrow({ [one.name]: $event || null })" /></UiField>
+      <UiField :label="word('currency')" :for-id="`${id}-currency`"><UiSelect :id="`${id}-currency`" :model-value="asked.currency ?? ''" :options="currencies" @update:model-value="question.chooseMoney({ currency: $event || null })" /></UiField>
+      <UiField :label="word('tax_basis')" :for-id="`${id}-tax`"><UiSelect :id="`${id}-tax`" :model-value="asked.tax_basis ?? 'excluding_tax'" :options="taxes" @update:model-value="question.chooseMoney({ tax_basis: $event })" /></UiField>
+    </template>
+  </FilterBar>
+</template>
+
+<style scoped>
+.filters__clear { align-self: end; }
+</style>

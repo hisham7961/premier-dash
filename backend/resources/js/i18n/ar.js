@@ -1,8 +1,10 @@
 import strategy from './strategy/ar.js';
+import enterprise from './enterprise/ar.js';
 import workforce from './workforce/ar.js';
 
 export default {
     strategy,
+    enterprise,
     workforce,
     search: {
         label: 'بحث',

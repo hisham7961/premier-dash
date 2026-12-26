@@ -1,0 +1,52 @@
+<script setup>
+/* From one amount to another, each step with its sign. Where one is not known the picture has a gap and the end is told as not known. */
+import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
+import ViewFigure from '../ViewFigure.vue';
+import WaterfallChart from '../../WaterfallChart.vue';
+import WhyMissing from '../WhyMissing.vue';
+import { isolate } from '../../figureText.js';
+import { decimalSign, formatPercent } from '../../../lib/money.js';
+import { placeOf, placesOf, withoutSign } from '../../../lib/enterprise/figures.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ block: { type: Object, required: true } });
+const { t, locale } = useI18n();
+
+const lines = computed(() => [
+    { key: ' from', ...props.block.from, isTotal: true }, ...props.block.steps, { key: ' to', ...props.block.to, isTotal: true },
+].map((line) => ({
+    ...line, name: sentenceOf(line.title, locale.value), share: line.share ? isolate(formatPercent(line.share, { locale: locale.value, decimals: 1 })) : null,
+})));
+/** A bridge with a hole in it stands on nothing after the hole. */
+const isDrawn = computed(() => lines.value.every(({ value }) => placeOf(value) !== null));
+const drawn = computed(() => lines.value.map(({ key, name, value, isTotal }) => (isTotal
+    ? { id: key, label: name, value: value.value, sign: 0 }
+    : { id: key, label: name, value: withoutSign(value.value), sign: decimalSign(value.value) < 0 ? -1 : 1 })));
+</script>
+
+<template>
+  <div class="bridge">
+    <WaterfallChart v-if="isDrawn" :steps="drawn" :currency="block.from.value.currency ?? null" :decimals="placesOf(block.from.value)" :label="t('enterprise.ground.pictureOf', { title: sentenceOf(block.title, locale) })" />
+    <ol class="bridge__all">
+      <li v-for="line in lines" :key="line.key" class="line" :class="{ 'line--total': line.isTotal }">
+        <span class="line__name"><OpenableName :to="line.link ?? null">{{ line.name }}</OpenableName></span>
+        <span class="line__value"><ViewFigure :metric="line.value" :signed="!line.isTotal" /></span>
+        <span class="line__share num">{{ line.share }}</span>
+      </li>
+    </ol>
+    <WhyMissing :figures="lines.map(({ name, value }) => ({ label: name, metric: value }))" />
+  </div>
+</template>
+
+<style scoped>
+.bridge { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.bridge__all { margin: 0; padding: 0; list-style: none; }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(3.75rem, auto); align-items: baseline; gap: 2px 14px; padding-block: 7px; font-size: 0.875rem; line-height: 1.5; border-block-end: 1px solid var(--border); }
+.line:last-child { border: 0; }
+.line__name { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.line__value { color: var(--text); text-align: end; }
+.line__share { color: var(--text-muted); text-align: end; }
+.line--total { font-weight: 650; }
+</style>
