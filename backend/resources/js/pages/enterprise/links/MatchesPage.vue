@@ -90,7 +90,7 @@ async function look() {
 
 <style scoped>
 .matches { list-style: none; margin: 0; padding: 2px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.several { position: sticky; top: 64px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; padding: 10px 16px; background: var(--surface); border: 1px solid var(--brand); border-radius: var(--radius-lg); font-weight: 600; }
+.several { position: sticky; top: 64px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; padding: 10px 16px; background: var(--surface); border: 1px solid var(--brand-500); border-radius: var(--radius-lg); font-weight: 600; }
 .several span { margin-inline-end: auto; }
 .note { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>
