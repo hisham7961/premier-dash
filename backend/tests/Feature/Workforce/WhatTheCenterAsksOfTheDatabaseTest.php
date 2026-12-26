@@ -6,6 +6,8 @@ namespace Tests\Feature\Workforce;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Governance\ApprovalNotices;
+use App\Domain\Workforce\Offices\OfficeDesk;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Quality\Measures;
 use App\Models\Approval;
 use App\Models\User;
@@ -14,6 +16,7 @@ use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceExercise;
 use App\Models\WorkforceHold;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
 use App\Models\WorkforceQualityRule;
@@ -72,6 +75,21 @@ final class WhatTheCenterAsksOfTheDatabaseTest extends TestCase
         }
 
         self::assertSame([], $grew);
+    }
+
+    /** Every list of tasks of the older pages asks it, and nothing kept what it read from one office to the next. */
+    #[Test]
+    public function the_offices_open_to_a_reader_are_found_with_as_many_questions_however_many_there_are(): void
+    {
+        $asks = fn (): int => $this->queries(fn () => self::assertNotSame([], OfficesInReach::of($this->insider->fresh(['role', 'permissionOverrides']))));
+        $asks();
+        $few = $asks();
+
+        foreach ([[$this->ours, $this->ownBooks], [$this->twoBooks, $this->ownBooks], [$this->ours, $this->planned]] as $n => $companies) {
+            $this->putOffice(app(OfficeDesk::class)->forGroup($companies, ['en' => "Group {$n}", 'ar' => "مجموعة {$n}"], $this->owner)[0], WorkforceOffice::ON);
+        }
+
+        self::assertSame($few, $asks());
     }
 
     #[Test]
