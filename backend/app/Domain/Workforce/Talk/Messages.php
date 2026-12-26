@@ -129,7 +129,7 @@ final readonly class Messages
         $order = $what === 'order' ? WorkforceOrder::query()->seenBy($by->user)->where('office_id', $by->office->id)->find($id) : null;
         $isThere = match ($what) {
             'order' => $order !== null,
-            'project' => $this->projects->takesWork($id, $by->office) || WorkforceOrder::query()->where(['office_id' => $by->office->id, 'project_id' => $id])->exists(),
+            'project' => $this->projects->isThere($id, $by->office),
             'department' => WorkforceDepartment::query()->where('office_id', $by->office->id)->whereNull('archived_at')->whereKey($id)->exists(),
             'meeting' => MeetingRights::openTo($by->user)->where('office_id', $by->office->id)->whereKey($id)->exists(),
             default => false,

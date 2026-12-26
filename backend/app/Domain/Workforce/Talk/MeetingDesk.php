@@ -316,7 +316,7 @@ final readonly class MeetingDesk
                 default => ($employee = WorkforceDeployment::query()->find($held->to_deployment_id)) === null ? null : Assignee::employee($employee),
             };
             $given = $this->board->give(new OrderDraft(
-                title: mb_strimwidth($held->words, 0, 160, '…'), purpose: mb_substr($held->words, 0, 2000), to: $to, kind: 'follow_up', project: $row->project_id, meeting: (int) $row->id,
+                title: mb_strimwidth($held->words, 0, 160, '…'), purpose: mb_substr($held->words, 0, 2000), to: $to, kind: 'follow_up', project: $this->stillTakes($row, $office), meeting: (int) $row->id,
                 input: ['question' => mb_substr($held->words, 0, 4000)], expects: ['result' => self::says('expects', $by)], dueOn: $held->due_on?->toDateString(), key: "meeting:{$row->id}:action:{$held->id}",
             ), ActingFor::person($by, $office));
 
@@ -506,7 +506,7 @@ final readonly class MeetingDesk
         foreach (Part::query()->where('meeting_id', $meeting->id)->whereNotNull('deployment_id')->whereNull('order_id')->with('deployment.employee')->get() as $part) {
             $asked = $part->asked_for ?? $meeting->aim;
             $given = $this->board->give(new OrderDraft(
-                title: mb_strimwidth($meeting->subject, 0, 200, '…'), purpose: mb_substr($meeting->aim, 0, 2000), to: Assignee::employee($part->deployment), kind: 'collaborative', project: $meeting->project_id, meeting: (int) $meeting->id,
+                title: mb_strimwidth($meeting->subject, 0, 200, '…'), purpose: mb_substr($meeting->aim, 0, 2000), to: Assignee::employee($part->deployment), kind: 'collaborative', project: $this->stillTakes($meeting, $office), meeting: (int) $meeting->id,
                 input: ['question' => mb_substr($asked, 0, 4000)], expects: ['result' => self::says('expects', $by)], sources: $sources, limits: $meeting->limits, resultsOf: $resultsOf, key: "meeting:{$meeting->id}:part:{$part->id}",
             ), ActingFor::person($by, $office));
             $part->update(['order_id' => $given->order?->id, 'why_not' => $given->problems[0] ?? null]);
@@ -548,10 +548,16 @@ final readonly class MeetingDesk
             'order_not_found' => $about !== null && $about[0] === 'order' && ! WorkforceOrder::query()->seenBy($by->user)->where('office_id', $by->office->id)->whereKey($about[1])->exists(),
             'an_employee_speaks_of_its_own_work' => $by->isAnEmployee() && ($about === null || $about[0] !== 'order' || $by->order === null || $about[1] !== (int) $by->order->id),
             'department_not_found' => $about !== null && $about[0] === 'department' && ! WorkforceDepartment::query()->where('office_id', $by->office->id)->whereKey($about[1])->exists(),
-            'project_not_found' => $about !== null && $about[0] === 'project' && ! $this->projects->takesWork($about[1], $by->office),
+            'project_not_found' => $about !== null && $about[0] === 'project' && ! $this->projects->isThere($about[1], $by->office),
             'too_many_in_a_meeting' => count($draft->people) + count($draft->employees) + 1 > (int) config('premier.workforce.talk.people_in_a_meeting'),
             'nobody_is_asked_in' => ! $by->isAnEmployee() && $draft->people === [] && $draft->employees === [],
         ])) ?: [...$this->whoIsNotThere($draft->people, array_keys($draft->employees), $by->office), ...$this->references->problems($draft->evidence, $by)];
+    }
+
+    /** The project the meeting is about, as long as work can be added to it. What follows from one that is over stands by itself. */
+    private function stillTakes(M $meeting, WorkforceOffice $office): ?int
+    {
+        return $meeting->project_id !== null && $this->projects->takesWork($meeting->project_id, $office) ? $meeting->project_id : null;
     }
 
     /**

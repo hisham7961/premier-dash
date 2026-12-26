@@ -16,6 +16,11 @@ final readonly class NoProjects implements Projects
         return false;
     }
 
+    public function isThere(int $project, WorkforceOffice $office): bool
+    {
+        return false;
+    }
+
     public function leftOut(WorkforceOrder $whole): array
     {
         return [];

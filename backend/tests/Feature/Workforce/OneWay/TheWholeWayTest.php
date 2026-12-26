@@ -27,6 +27,7 @@ final class TheWholeWayTest extends TestCase
         $order = $this->aQuestionToAPersonAndItsAnswer();
         $project = $this->aPlanOfSeveralWithAYes();
         $this->aMeetingAboutIt($project);
+        $this->whatWasCorrectedIsLearned($order);
     }
 
     private function theyGoAPartOfIt(): void
@@ -117,9 +118,11 @@ final class TheWholeWayTest extends TestCase
         $this->theClockComesBy();
         $p = $this->does('gives', 'GET', 'projects/'.$made['id']);
         echo json_encode([$p['state'], $p['why'], $p['steps'], $p['result'], $p['may'], $p['lies_with'], $this->stands($p['order_id'])]), "\n";
-        $w = $this->does('looks', 'GET', 'quality/reviews?state=waiting');
-        echo json_encode(array_map(fn ($o) => [$o['order']['id'], $o['reviewer']['id'], $o['level'], $o['why']], $w)), "\n";
-        $this->theyAgree('joined');
+        $this->looksAt($p['order_id']);
+        $this->theClockComesBy();
+        $p = $this->does('gives', 'GET', 'projects/'.$made['id']);
+        echo json_encode([$p['state'], $p['why'], $p['steps'], $p['result'], $p['may'], $p['lies_with'], $this->stands($p['order_id'])]), "\n";
+        $this->theyAgree('joined', true);
 
         return $made['id'];
     }
@@ -152,5 +155,37 @@ final class TheWholeWayTest extends TestCase
         echo json_encode($this->does('gives', 'GET', 'meetings/'.$meeting)['minutes']), "\n";
         $this->theClockComesBy();
         $this->theyAgree('after');
+    }
+
+    private function whatWasCorrectedIsLearned(int $order): void
+    {
+        $analyst = $this->team['financial_analyst'];
+        $said = $this->does('gives', 'POST', "orders/{$order}/feedback", ['verdict' => 'incomplete', 'reason' => 'The rent was not named', 'right_answer' => 'Name the largest expense beside the sales.']);
+        $said = $this->does('governs', 'GET', 'academy/feedback/'.$said['id']);
+        $asked = ['accepts' => true, 'lock_version' => $said['lock_version'], 'becomes' => 'terms', 'terms' => ['also' => 'Name the largest expense beside the sales.']];
+        echo $this->asks('governs', 'POST', "academy/feedback/{$said['id']}/review", $asked)->getContent(), "\n";
+        $said = $this->does('writes', 'POST', "academy/feedback/{$said['id']}/review", $asked);
+        echo json_encode($said), "\n";
+        $version = $said['new_version_id'];
+        $read = $this->does('writes', 'GET', 'versions/'.$version);
+        echo json_encode([$read['state'], $read['terms']['instructions'], $read['trial']]), "\n";
+        $this->does('writes', 'POST', "versions/{$version}/moves", ['to' => 'testing', 'lock_version' => $read['lock_version']]);
+        $lock = fn () => $this->does('writes', 'GET', 'versions/'.$version)['lock_version'];
+        echo $this->asks('writes', 'POST', "versions/{$version}/moves", ['to' => 'in_review', 'lock_version' => $lock()])->getContent(), "\n";
+        $this->isTried($analyst['id'], $version);
+        $this->does('writes', 'POST', "versions/{$version}/moves", ['to' => 'in_review', 'lock_version' => $lock()]);
+        $this->isApproved('versions/'.$version);
+        $now = $this->does('gives', 'GET', 'deployments/'.$analyst['id']);
+        echo json_encode([$now['state'], $now['version'], $now['in_force']['number']]), "\n";
+        $lesson = $this->does('gives', 'POST', 'academy/lessons', ['title' => 'Rent first', 'language' => 'en', 'recommended' => 'Look at the rent before the sales.', 'order_id' => $order]);
+        echo json_encode($lesson), "\n";
+        $lesson = $this->does('gives', 'POST', "academy/lessons/{$lesson['id']}/act", ['act' => 'review', 'lock_version' => $lesson['lock_version'], 'cause' => 'likely', 'better' => 'Name the rent first.']);
+        $lesson = $this->does('gives', 'POST', "academy/lessons/{$lesson['id']}/act", ['act' => 'propose', 'lock_version' => $lesson['lock_version']]);
+        $w = $this->does('appoints', 'GET', 'approvals?status=pending&for=me');
+        echo json_encode($w), "\n";
+        $w = $this->does('appoints', 'GET', 'approvals/'.$w[0]['id']);
+        $this->does('appoints', 'POST', 'approvals/'.$w['id'].'/approve', ['digest' => $w['digest']]);
+        echo json_encode($this->does('gives', 'GET', 'academy/lessons/'.$lesson['id'])), "\n";
+        $this->theyAgree('learned', true);
     }
 }

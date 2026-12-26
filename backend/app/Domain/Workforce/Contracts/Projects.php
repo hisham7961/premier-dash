@@ -15,6 +15,9 @@ interface Projects
 {
     public function takesWork(int $project, WorkforceOffice $office): bool;
 
+    /** Whether it is a project of this office, under way or over: a result is met about once it is there. */
+    public function isThere(int $project, WorkforceOffice $office): bool;
+
     /**
      * The steps of a project that are missing in its joined result, for whoever joins it.
      *
