@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { openPage } from '../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../testing/enterprise.mjs';
+import { withPages } from '../../testing/pages.mjs';
 import { routes } from '../../router.js';
 import { addressIn, namedIn } from '../../api/enterprise.js';
 import { EVERY_PAGE } from '../../lib/enterprise/center.js';
@@ -145,9 +146,60 @@ test('an area with nothing in it says which first step is missing, a closed one 
 test('the tower says how many systems each company was given, and nothing of one that is closed', async () => {
     const page = await open('/enterprise?entity=7', { sources: { 7: 3 }, states: { 8: 'part_of_the_books' } });
 
-    assert.match(page.text(), /Rosalie Trading.?\s+On\s+3 systems connected/);
+    assert.match(page.text(), /Rosalie Trading.?\s+On\s+3 sources given to it, 3 with an active account/);
     assert.doesNotMatch(page.text(), /Gulf Harbour[^]{0,40}No system connected/);
     page.close();
+});
+
+test('sources behind accounts that are not active are told apart from those that can be read', async () => {
+    const some = await open('/enterprise?entity=7', { sources: { 7: 5, 8: 2 }, active: { 7: 1 } });
+    assert.match(some.text(), /5 sources given to it, 1 with an active account/);
+    assert.match(some.text(), /2 sources given to it, none with an active account/);
+    some.close();
+
+    const none = await open('/enterprise/marketing?entity=7', { sources: { 7: 2 }, active: {} });
+    assert.match(none.text(), /Sources were given to .?Rosalie Trading.?, and no account behind them is active\./);
+    assert.match(none.text(), /Open the integrations/);
+    none.close();
+});
+
+test('with several companies in view each is told of its own first step', async () => {
+    const page = await open('/enterprise/marketing?entities=7,8', { sources: { 7: 2, 8: 0 } });
+    const said = page.text().replace(/[\u2066-\u2069]/g, '');
+    page.close();
+
+    assert.match(said, /No system has been connected for Gulf Harbour\./);
+    assert.match(said, /Sources were given to Rosalie Trading, and nothing in this area/);
+    assert.match(said, /Open the integrations/);
+});
+
+test('the way to the switch is offered to whoever the server lets turn it, of all or of the company in view', async () => {
+    for (const [may, on] of [[true, false], [false, false], [true, true], [false, true]]) {
+        const page = await open('/enterprise/marketing?entity=7', { on, may: may ? ['turn'] : [], states: { 7: 'off' } });
+        const said = page.text();
+        page.close();
+        assert.equal(/Open the settings/.test(said), may, `may ${may}, on ${on}`);
+        if (on) assert.equal(/Somebody who administers the center can turn it on/.test(said), !may);
+    }
+});
+
+test('while every center is off the menu leads whoever may turn this one to its switch, and a mere reader nowhere', async () => {
+    const { default: SideNav } = await import('../../components/SideNav.vue');
+    const lines = async (on, permissions) => {
+        const reader = { id: 1, name: 'Invented Reader', is_owner: false, permissions, company_permissions: {}, companies: companies.map((one) => ({ ...one, name_ar: one.name })), locale: 'en' };
+        const user = withPages(reader);
+        const isOff = (id) => !on && /^enterprise(\.|$)/.test(id) && id !== 'enterprise.settings';
+        user.pages = Object.fromEntries(Object.entries(user.pages).map(([id, one]) => [id, isOff(id) ? { state: 'off' } : one]));
+        const page = await open('/enterprise/settings', { on, may: ['turn'] }, { beside: SideNav, answers: { '/auth/me': { user, demo_mode: false, server_time: '2026-12-22T09:00:00Z' } }, otherwise: { data: [] } });
+        const found = page.all('a').filter((one) => one.text().includes(en.nav.enterprise)).map((one) => one.getAttribute('href'));
+        page.close();
+
+        return found;
+    };
+
+    assert.deepEqual(await lines(false, ['enterprise.view', 'enterprise.administer']), ['/enterprise/settings']);
+    assert.deepEqual(await lines(false, ['enterprise.view']), []);
+    for (const permissions of [['enterprise.view', 'enterprise.administer'], ['enterprise.view']]) assert.deepEqual(await lines(true, permissions), ['/enterprise']);
 });
 
 test('the center and a company are turned with a reason, by whoever may, and by nobody else', async () => {

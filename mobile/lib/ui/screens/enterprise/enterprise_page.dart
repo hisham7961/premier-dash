@@ -146,11 +146,19 @@ class _EnterprisePageState extends State<EnterprisePage> {
           ),
   );
 
+  /// The server says who may turn all of it, and who a company.
+  static bool _mayTurn(Map<String, dynamic> one) => listOf(one['may']).contains('turn');
+
   Widget _within(BuildContext context, Map<String, dynamic> answer) {
     // Another answer can have come since, on a page that was opened over this one.
     final center = _view.directory ?? answer;
     if (center['is_on'] != true) {
-      return ClosedCenter.off(auth: widget.auth, filters: widget.filters, words: _words);
+      return ClosedCenter.off(
+        auth: widget.auth,
+        filters: widget.filters,
+        words: _words,
+        turns: _mayTurn(center),
+      );
     }
     if (_view.companies.isEmpty) return const ClosedCenter.none();
 
@@ -183,7 +191,13 @@ class _EnterprisePageState extends State<EnterprisePage> {
         else if (company['closed'] != null)
           ClosedCenter.part(company)
         else if (company['is_on'] != true)
-          ClosedCenter.offFor(company, auth: widget.auth, filters: widget.filters, words: _words)
+          ClosedCenter.offFor(
+            company,
+            auth: widget.auth,
+            filters: widget.filters,
+            words: _words,
+            turns: _mayTurn(company),
+          )
         else
           _of(context, center, [idOf(company['id'])], [company]),
       ],

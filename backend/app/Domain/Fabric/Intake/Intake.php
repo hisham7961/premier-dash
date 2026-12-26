@@ -228,7 +228,8 @@ final readonly class Intake implements TakesFactsIn
             self::unset($stands, $row->key, $records, $over);
             $record($row, $digest, $at, ++$stands->top, true, $person);
 
-            if ($isClash && ! $row->isGone && ! $stands->isGone) {
+            // Read again by a corrected reader it is told differently, and the source did not contradict itself.
+            if ($isClash && $how->mode !== Taking::REPLAY && ! $row->isGone && ! $stands->isGone) {
                 $clashes[] = [$row->key, $at, [$before, $stands->record], $stands->top, self::differing($stands->body, $row->body)];
             }
 
@@ -244,7 +245,7 @@ final readonly class Intake implements TakesFactsIn
             }
         }
 
-        $ids = $this->tables->record($over, array_values($records));
+        $ids = $this->tables->record($source, $over, array_values($records));
         $this->write($source, $set, $standing, $ids, $now, $zone);
         $this->say($source, $set, $how, $standing, $ids, $changes, $clashes);
 

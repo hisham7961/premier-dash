@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Enterprise\Wire;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/** Whose a source is from now on, and by which zone its days are counted. */
+final class GiveSourceRequest extends FormRequest
+{
+    /** @return array<string, list<string>> */
+    public function rules(): array
+    {
+        return [
+            'company_id' => ['required', 'integer', 'min:1'],
+            'zone' => ['required', 'string', 'max:64'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'brand_id' => ['nullable', 'integer', 'min:1'],
+        ];
+    }
+}

@@ -88,6 +88,12 @@ final class Stands
         } while ($page->count() === 500);
     }
 
+    /** Until it counts by itself, the database looks through a table line by line that was nearly empty a minute ago. */
+    public function countAnew(string $dataset): void
+    {
+        DB::statement('ANALYZE fabric_records, connect_import_rows, '.Datasets::get($dataset)->table());
+    }
+
     private function of(ConnectSource $source, string $dataset): Builder
     {
         return DB::table(Datasets::get($dataset)->table())->where('legal_entity_id', $source->legal_entity_id)->where('connect_source_id', $source->id);

@@ -71,14 +71,14 @@ final readonly class Tables
     }
 
     /**
-     * @param  list<int>  $over  records that held until now
+     * @param  list<int>  $over  records of this source that held until now
      * @param  list<array<string, mixed>>  $records
      * @return array<string, int> their numbers, by key and revision
      */
-    public function record(array $over, array $records): array
+    public function record(SourceScope $source, array $over, array $records): array
     {
         if ($over !== []) {
-            DB::update('update fabric_records set is_last = false where id = any (?::bigint[])', [self::array($over)]);
+            DB::update('update fabric_records set is_last = false where id = any (?::bigint[]) and legal_entity_id = ?', [self::array($over), $source->company]);
         }
 
         $ids = [];

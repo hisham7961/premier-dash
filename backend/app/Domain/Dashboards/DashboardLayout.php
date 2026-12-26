@@ -116,6 +116,10 @@ final class DashboardLayout
             'range' => self::range($widget['range'] ?? null, $at),
         ];
 
+        if ($kind === WidgetKind::ENTERPRISE_VIEW) {
+            return [...$row, 'view' => self::named($widget['view'] ?? null, '/^[a-z_]+\.[a-z0-9_]+$/', "{$at}.view"), 'block' => self::named($widget['block'] ?? null, '/^[a-z0-9_.-]+$/', "{$at}.block")];
+        }
+
         if (! WidgetKind::isQuery($kind)) {
             // A panel widget has no query of its own: it shows an engine's answer, and which
             // engine is decided by its kind. Nothing else about it is configurable, which is
@@ -142,6 +146,25 @@ final class DashboardLayout
                 ? $widget['direction']
                 : 'desc',
         ];
+    }
+
+    /**
+     * The name of a page or of a part of it, or null while nobody chose one. Whether there is such a page, and whether
+     * it is this reader's, is said by the center each time it is drawn.
+     *
+     * @throws InvalidWidget
+     */
+    private static function named(mixed $given, string $spelled, string $at): ?string
+    {
+        if ($given === null || $given === '') {
+            return null;
+        }
+
+        if (! is_string($given) || strlen($given) > 100 || preg_match($spelled, $given) !== 1) {
+            throw new InvalidWidget($at, 'This is not the name of a page of the connectivity center.', 'هذا ليس اسم صفحة في مركز التكاملات.');
+        }
+
+        return $given;
     }
 
     private static function identifier(mixed $given, int $index): string

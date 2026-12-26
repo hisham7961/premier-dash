@@ -8,7 +8,7 @@ use App\Domain\Connect\Files\Kinds\Kind;
 use App\Domain\Connect\Files\Kinds\Kinds;
 use App\Domain\Connect\Files\Unwelcome;
 use App\Domain\Connect\Files\Written\Amounts;
-use App\Domain\Connect\Files\Written\Days;
+use App\Domain\Connect\Files\Written\WrittenDays;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -85,7 +85,7 @@ final class Proposal
         $key = null;
 
         if ($kind->number !== null) {
-            $heading = $this->named(Kinds::names($kind->number === 'line' ? 'key' : $kind->number), $used);
+            $heading = $this->named([...Kinds::numbers($kind->number === 'line'), ...Kinds::names($kind->number === 'line' ? 'key' : $kind->number)], $used);
             $key = match (true) {
                 $heading !== null => ['from' => [$heading]],
                 in_array('key', $kind->asks, true) => ['asked' => true],
@@ -151,7 +151,7 @@ final class Proposal
             }
         }
 
-        $ways = $areDays ? Days::waysOf($said) : Amounts::waysOf($said);
+        $ways = $areDays ? WrittenDays::waysOf($said) : Amounts::waysOf($said);
 
         return $ways['asks'] || count($ways['fits']) !== 1 ? $ways['fits'] : [$ways['fits'][0]];
     }

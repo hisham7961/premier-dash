@@ -8,14 +8,15 @@ use App\Domain\Enterprise\Center\Areas;
 use App\Domain\Enterprise\Views\Asked\OffersAChoice;
 use App\Domain\Enterprise\Views\Asked\OfItsRecords;
 use App\Domain\Enterprise\Views\Filter;
+use App\Domain\Enterprise\Views\Kept\FactsMoved;
 use App\Domain\Enterprise\Views\Kept\SaysWhatMoved;
 use App\Domain\Enterprise\Views\Kept\SourcesMoved;
 use App\Domain\Enterprise\Views\Own\SourcesToday;
 use App\Domain\Strategy\Said;
-use App\Models\ConnectAccount;
 use App\Models\ConnectSource;
 use App\Models\StrategyBrand;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
 /** The views of the center: the example every one is written after, what they can be narrowed by, and what says that something moved. */
@@ -24,7 +25,7 @@ final class GroundProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag(SourcesToday::class, Areas::VIEWS);
-        $this->app->tag(SourcesMoved::class, SaysWhatMoved::TAG);
+        $this->app->tag([SourcesMoved::class, FactsMoved::class], SaysWhatMoved::TAG);
 
         foreach ([
             Filter::SOURCE => self::sources(...),
@@ -56,9 +57,9 @@ final class GroundProvider extends ServiceProvider
      */
     private static function providers(User $reader, array $companies): array
     {
-        return ConnectAccount::query()->withoutLegalEntityScope()
-            ->whereIn('id', ConnectSource::query()->whereIn('legal_entity_id', $companies)->where('state', '!=', ConnectSource::FOUND)->select('connect_account_id'))
-            ->distinct()->orderBy('provider')->pluck('provider')->map(static fn (string $one): array => ['value' => $one, 'title' => str($one)->headline()->value()])->values()->all();
+        // The account may be held by another company: what is offered is the word of its provider and nothing of the account.
+        return DB::table('connect_sources as s')->join('connect_accounts as a', 'a.id', '=', 's.connect_account_id')
+            ->whereIn('s.legal_entity_id', $companies)->where('s.state', '!=', ConnectSource::FOUND)->distinct()->orderBy('a.provider')->pluck('a.provider')->map(static fn (string $one): array => ['value' => $one, 'title' => str($one)->headline()->value()])->values()->all();
     }
 
     /**

@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Support\AWrittenView;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\InventedBlocks;
 use Tests\TestCase;
 
 /** One way to a view: who may ask it, for whom, with which words, and how long its answer stands. */
@@ -103,7 +104,8 @@ final class AViewIsAskedTest extends TestCase
         $this->look('tower.of_one', $both)->assertStatus(422)->assertJsonValidationErrorFor('companies');
 
         $this->turnTheEnterprise(false, $this->ownBooks);
-        $this->look('integrations.sources_today', $both)->assertOk()->assertJsonPath('data.asked.left_out.0.id', $this->ownBooks->id)->assertJsonPath('data.asked.left_out.0.why', 'off');
+        $this->look('integrations.sources_today', $both)->assertOk()->assertJsonPath('data.asked.left_out.0.id', $this->ownBooks->id)->assertJsonPath('data.asked.left_out.0.why', 'off')
+            ->assertJsonStructure(['data' => ['asked' => ['left_out' => [array_keys(InventedBlocks::all()['said']->asked['left_out'][0])]]]]);
 
         $this->turnTheEnterprise(true, $this->ownBooks);
         $this->insider = $this->takeAway($this->insider, P::REPORTS_VIEW_COMBINED);
@@ -162,7 +164,7 @@ final class AViewIsAskedTest extends TestCase
     #[Test]
     public function an_answer_is_kept_until_something_it_rests_on_moves(): void
     {
-        $view = AWrittenView::named('kept', static fn (): Answer => new Answer([self::figures(1)], coverage: [new Covered(1, 'connect', null, self::title('table'), Covered::COMPLETE, seenAt: now()->toImmutable())]), ['filters' => [Filter::SOURCE]]);
+        $view = AWrittenView::named('kept', static fn (): Answer => new Answer([self::figures(1)], coverage: [new Covered(1, 'connect', null, self::title('table'), Covered::COMPLETE, seenAt: now()->toImmutable())]), ['filters' => [Filter::SOURCE], 'datasets' => ['orders']]);
         $source = $this->sources($this->ours)['store'];
         $again = function (string $why, bool $isAnother = true, array $with = [], ?User $as = null) use ($view): void {
             $before = $view->workedOut;
@@ -181,6 +183,14 @@ final class AViewIsAskedTest extends TestCase
         $source->account()->withoutGlobalScopes()->first()->forceFill(['answered_at' => now()])->save();
         $again('a source answered again');
         $again('and nothing since', false);
+
+        $order = ['key' => '1', 'seen_at' => '2026-03-02T10:00:00Z', 'number' => self::SAME_ORDER, 'placed_at' => '2026-03-02T09:00:00Z', 'state' => 'placed', 'currency' => 'KWD', 'goods' => '10', 'total' => '10', 'children' => ['order_lines' => [['key' => 'a', 'sku' => 'ABC', 'quantity' => 2, 'unit_price' => '5', 'total' => '10']]]];
+        $this->takeIn($source, 'orders', [$order]);
+        $again('the shop told of an order');
+        $this->takeIn($source, 'orders', [$order]);
+        $again('it told the same again', false);
+        $this->takeIn($source, 'orders', [[...$order, 'seen_at' => '2026-03-02T11:00:00Z', 'state' => 'confirmed']]);
+        $again('the order is another one, taken in at the same moment');
 
         $this->inCompany($this->ours, $this->owner, fn () => app(AuditLogger::class)->log('enterprise.invented_decision', $this->ours));
         $again('a person decided something');

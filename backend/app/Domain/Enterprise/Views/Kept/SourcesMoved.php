@@ -11,13 +11,7 @@ final class SourcesMoved implements SaysWhatMoved
 {
     public function mark(array $companies, array $datasets): string
     {
-        $these = '{'.implode(',', $companies).'}';
-
-        return (string) DB::scalar(<<<'SQL'
-            select concat(
-                (select coalesce(max(s.updated_at)::text, '') || '/' || count(*) from connect_sources s where s.legal_entity_id = any(?::bigint[])), ' ',
-                (select coalesce(max(a.updated_at)::text, '') from connect_accounts a where a.id in (select s.connect_account_id from connect_sources s where s.legal_entity_id = any(?::bigint[])))
-            )
-            SQL, [$these, $these]);
+        return (string) DB::table('connect_sources as s')->join('connect_accounts as a', 'a.id', '=', 's.connect_account_id')->whereIn('s.legal_entity_id', $companies)
+            ->selectRaw("concat(max(s.updated_at), '/', count(*), ' ', max(a.updated_at)) as mark")->value('mark');
     }
 }

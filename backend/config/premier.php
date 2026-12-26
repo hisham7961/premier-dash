@@ -601,6 +601,29 @@ return [
      * The AI Workforce Center. A version of an employee may name less than these and never more, and what is
      * lowered here holds at once for everybody.
      */
+    // Reading the sources of the connectivity center.
+    'connect' => [
+        // So many of the readings under way one company may have while another waits. How many there are at once is the
+        // number of workers in `config/horizon.php`.
+        'of_a_company' => (int) env('CONNECT_READINGS_OF_A_COMPANY', 2),
+        // After so many seconds or pages a reading goes back into the line, and another has its turn.
+        'slice_seconds' => 45,
+        'slice_pages' => 40,
+        // One nobody heard of for so long is taken up by another worker where it was.
+        'lease_seconds' => 240,
+        // So often a provider that fails is asked again before the reading ends as it is, each time after a longer wait.
+        'tries' => 8,
+        'pause_seconds' => 60,
+        'longest_pause_seconds' => 3_600,
+        // One that is only told to wait is left waiting for so long at most.
+        'wait_hours' => 36,
+        // Of what a provider allows in a day, the reading of the past takes no more than so many hundredths.
+        'past_of_a_day' => 60,
+        // Every week the last days are read again and compared, to find what is gone at the source.
+        'compare_days' => 35,
+        'compare_every_days' => 7,
+    ],
+
     'workforce' => [
         // The office as it is seen.
         'picture' => [

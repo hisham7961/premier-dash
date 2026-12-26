@@ -403,7 +403,6 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Access/AdviserAssignments.php::tasks' => 'The work of one adviser that is named after a record they were given no longer. Only numbers come out, and they are taken away from what is shown.',
         'app/Http/Support/EngagementView.php::legal_entities' => 'The names of the businesses on engagements the caller already read: an adviser\'s own, so that one that has ended is still named to them, or those of businesses whoever engages people reaches themselves.',
         'app/Providers/Consolidation/PairedByTheRegister.php::intercompany_links' => 'Which documents of two companies somebody linked, asked by the numbers of the documents on both sides, all of them out of books that very consolidation was permitted to read. Only those numbers come out.',
-        'app/Domain/Legal/Restore/EntityRestore.php::user_legal_entity_access' => 'A command run on the server, ending an engagement that comes back out of a copy. Only the day the same adviser was next engaged for the same business is read.',
         'app/Domain/Legal/Restore/EntityRestore.php::legal_closing_periods' => 'The same command, asking whether the period an exception out of the copy belongs to is closed here, by the number of that period. Nothing of it comes out.',
         'app/Console/Commands/UpgradeInstallation.php::legal_entity_module_switches' => 'A command run on the server, asking which parts of the centre were ever turned on or off. Only the names of parts come out, and of no business.',
         'app/Console/Commands/UpgradeInstallation.php::legal_monitoring_runs' => 'The same command, counting the businesses nothing was ever worked out for. Only a number comes out.',
@@ -416,8 +415,17 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::legal_guardrail_decisions' => 'The same conditions, for the guardrail decisions about those requests. Only how many come out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::tasks' => 'A command run on the server, putting away the work of every company that an older release cannot open, and back again whole. Only how many come out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::user_legal_entity_access' => 'The same command on the way forward, asking whether the person a right was given to is still let into its books. Nothing comes out but the right.',
+        'app/Domain/Connect/Runs/Refusals.php::connect_refused' => 'Rows of one page that could not be taken in, each written with the company of the reading, which was itself found within its scope.',
         'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
+
+    /** What stands at that place of a list whose entries each have a name. */
+    private static function oneOf(string $statement, int $at): string
+    {
+        $from = strrpos(substr($statement, 0, $at), '=>');
+
+        return explode('=>', substr($statement, $from === false ? 0 : $from + 2))[0];
+    }
 
     /** A question put to the database without the model is a question put without the scope. */
     #[Test]
@@ -451,16 +459,21 @@ final class EveryTableIsIsolatedTest extends TestCase
                     $probes[] = $path.'::'.$found[1];
                 }
 
-                preg_match_all('/(?:DB::table|DB::connection\([^)]*\)->table|->from)\(\s*[\'"]('.$names.')\b|\b(?:from|join|update|into)\s+"?('.$names.')\b/', $statement, $found, PREG_SET_ORDER);
+                preg_match_all('/(?:DB::table|DB::connection\([^)]*\)->table|->from)\(\s*[\'"]('.$names.')\b|\b(?:from|join|update|into)\s+"?('.$names.')\b/', $statement, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
                 foreach ($found as $one) {
-                    $table = $one[2] ?? $one[1];
+                    [$table, $at] = $one[2] ?? $one[1];
                     // Who is asking says whose rows are wanted in the table of grants, and nowhere else.
                     $owner = $table === 'user_legal_entity_access' ? 'user_id|legal_entity_id' : 'legal_entity_id|company_id|odoo_connection_id';
 
                     // Naming the owner through the row the statement stands inside is naming it: that row was
                     // itself read through the scope.
                     if (preg_match('/[wW]here(?:In|IntegerInRaw)?\(\s*[\'"](?:\w+\.)?(?:'.$owner.')[\'"]|whereColumn\(\s*[\'"]\w+\.('.$owner.')[\'"],\s*[\'"]\w+\.\1[\'"]|insert(?:OrIgnore|GetId)?\(/', $statement) === 1) {
+                        continue;
+                    }
+
+                    // One that is written out names it by a value bound to it, or by that row. Of several in one list each says its own.
+                    if (isset($one[2]) && preg_match('/\b(?:'.$owner.') = (?:any\s?\()?\?|\b\w+\.('.$owner.') = \w+\.\1\b/', self::oneOf($statement, $at)) === 1) {
                         continue;
                     }
 

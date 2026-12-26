@@ -179,7 +179,7 @@ final readonly class Retention
 
         do {
             $over = $set->isStanding()
-                ? '(not r.is_last and exists (select 1 from fabric_records n where n.connect_source_id = r.connect_source_id and n.dataset = r.dataset and n.key = r.key and n.seen_at > r.seen_at and n.seen_at < ?::timestamptz))'
+                ? '(not r.is_last and exists (select 1 from fabric_records n where n.legal_entity_id = r.legal_entity_id and n.connect_source_id = r.connect_source_id and n.dataset = r.dataset and n.key = r.key and n.seen_at > r.seen_at and n.seen_at < ?::timestamptz))'
                 : '(false and ?::timestamptz is null)';
             $records = DB::select(<<<SQL
                 select r.id, r.connect_source_id, r.key, f.id as fact, f.on_day from fabric_records r

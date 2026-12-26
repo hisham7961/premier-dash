@@ -234,6 +234,21 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The door of the connectivity center, a job and a kept answer ask for which of the companies that were '
                 .'already found to be somebody\'s it is on. It is given the ids, answers with those of them, and says nothing else.',
         ],
+        'Domain/Connect/Runs/Due.php::all' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock looks over every company for what is due, two hundred at a time, and takes of each row whose it '
+                .'is. Whatever is then done with one is done in its company alone, and nothing of it is answered to anybody.',
+        ],
+        'Domain/Connect/Runs/Stops.php::among' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The center asks which of the companies somebody was already found to see have their reading stopped. It is '
+                .'given the ids, answers with those of them, and says nothing else.',
+        ],
+        'Domain/Connect/Runs/InLine.php::waits' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Whose turn it is to ask a provider depends on how many readings run in all companies, and on whether the '
+                .'same account is asked for another one. Two numbers and a yes come out, and a reading is told to wait or to go.',
+        ],
         'Domain/Strategy/Center/StrategySwitch.php::among' => [
             'kinds' => ['enumerates'],
             'why' => 'The door of the strategic center asks for which of the companies somebody named, and was '
@@ -263,6 +278,17 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The nightly schedule has to learn which entities have a letter waiting for an '
                 .'answer, and no caller exists to scope that to. It reads entity ids and hands each '
                 .'one to the method below.',
+        ],
+        'Console/Commands/ClearConnectFiles.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock has to learn for which companies a file lies here that nobody took in. It reads their '
+                .'ids and hands each one to `Imports::sweep()`, which is held to that company and is where a file goes.',
+        ],
+        'Console/Commands/ClearFabric.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies chose for how long to keep what their '
+                .'sources told, and has no reader to be scoped by. It reads their ids and hands each one to the '
+                .'method below, which is held to that company and is where anything is taken away.',
         ],
         'Console/Commands/EscalateGuardrailHolds.php::handle' => [
             'kinds' => ['enumerates'],

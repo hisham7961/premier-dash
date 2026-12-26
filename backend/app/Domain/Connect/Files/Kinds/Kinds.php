@@ -14,7 +14,7 @@ use App\Domain\Support\Tables\TableFile;
 final class Kinds
 {
     /** What a table of one kind of thing is told from, in an example that is invented. */
-    private const EXAMPLES = ['money' => '125.500', 'day' => '2027-01-31', 'moment' => '2027-01-31 14:30', 'currency' => 'KWD', 'country' => 'KW', 'quantity' => '3', 'integer' => '3', 'decimal' => '1.5', 'rate' => '0.05', 'flag' => 'yes', 'person' => 'customer-77', 'list' => 'one, two'];
+    private const EXAMPLES = ['money' => '125.50', 'day' => '2027-01-31', 'moment' => '2027-01-31 14:30', 'currency' => 'KWD', 'country' => 'KW', 'quantity' => '3', 'integer' => '3', 'decimal' => '1.5', 'rate' => '0.05', 'flag' => 'yes', 'person' => 'customer-77', 'list' => 'one, two'];
 
     /** @var array<string, Kind>|null */
     private static ?array $all = null;
@@ -69,6 +69,18 @@ final class Kinds
         return array_values(array_unique([...array_map(TableFile::plain(...), $own), ...self::$names[$field] ?? []]));
     }
 
+    /** @return list<string> what a template calls the number of a line, or of the whole a line belongs to */
+    public static function numbers(bool $isOfALine): array
+    {
+        return self::said('enterprise_files.whole.'.($isOfALine ? 'line' : 'number'));
+    }
+
+    /** @return list<string> words of ours in both languages, joined as a template joins them */
+    private static function said(string ...$keys): array
+    {
+        return array_map(static fn (string $language): string => TableFile::plain(implode(': ', array_map(static fn (string $key): string => (string) __($key, locale: $language), $keys))), ['en', 'ar']);
+    }
+
     private static function plain(Dataset $dataset): Kind
     {
         $columns = static fn (Dataset $one): array => array_map(self::example(...), array_filter($one->fields, static fn (Field $field): bool => $field->type !== 'map'));
@@ -76,7 +88,7 @@ final class Kinds
 
         foreach ($dataset->children as $name => $child) {
             $its = $columns($child);
-            $children[] = ['dataset' => $name, 'fixed' => [], 'columns' => array_combine(array_keys($its), array_map(static fn (string $field, string $example): array => [self::names($field), $example], array_keys($its), $its))];
+            $children[] = ['dataset' => $name, 'fixed' => [], 'columns' => array_combine(array_keys($its), array_map(static fn (string $field, string $example): array => [[...self::said('enterprise_facts.datasets.'.$name, 'enterprise_facts.fields.'.$field), ...self::names($field)], $example], array_keys($its), $its))];
         }
 
         $number = $children === [] && isset(Shape::NATURAL[$dataset->key]) ? null : ($children === [] ? 'line' : 'number');

@@ -12,6 +12,7 @@ use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Navigation\PageRegistry;
 use App\Domain\Strategy\Said;
+use App\Models\ConnectAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -84,6 +85,25 @@ final class TheCenterAnswersTest extends TestCase
         self::assertSame([null, 'part_of_the_books', null], [$half[$this->twoBooks->id]['on'], $half[$this->twoBooks->id]['state'], $half[$this->twoBooks->id]['sources']]);
         self::assertSame([(int) $this->ours->id], array_column($this->told($this->ofOne)['companies'], 'id'));
         self::assertSame([(int) $this->theirs->id], array_column($this->told($this->stranger)['companies'], 'id'));
+    }
+
+    #[Test]
+    public function of_the_sources_given_to_a_company_it_says_how_many_stand_behind_an_active_account(): void
+    {
+        foreach (ConnectAccount::STATES as $at => $state) {
+            $this->giveSource($this->accountOf($this->ours, 'invented_shop_'.$at, ['state' => $state]), $this->ours, 'store', 'store-'.$at);
+        }
+        // Held by a company that is not in view of its own, and given to another.
+        $this->giveSource($this->accountOf($this->twoBooks, 'invented_shop'), $this->ownBooks, 'store', 'held-elsewhere');
+        $its = fn (): array => array_map(static fn (array $one): array => [$one['sources'], $one['sources_active']], array_column($this->told($this->insider)['companies'], null, 'id'));
+
+        self::assertSame([9, 1], $its()[$this->ours->id]);
+        self::assertSame([1, 1], $its()[$this->ownBooks->id]);
+        self::assertSame([null, null], $its()[$this->twoBooks->id]);
+
+        // The right is taken back at the account, and its source stays given.
+        ConnectAccount::query()->withoutLegalEntityScope()->where('state', ConnectAccount::ACTIVE)->update(['state' => ConnectAccount::NEEDS_AUTHORITY]);
+        self::assertSame([9, 0], $its()[$this->ours->id]);
     }
 
     #[Test]

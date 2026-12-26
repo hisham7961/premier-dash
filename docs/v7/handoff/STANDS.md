@@ -20,6 +20,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `GET companies/{entity}/keeping`, `PUT …/keeping/{dataset}`, `POST …/forget` with `enterprise.administer` answer for how long is kept and forget a person (`Fabric\Keep\Retention`, `Forget`). No page asks them yet.
 - In a test: `Tests\Support\FabricWorld` (`takeIn`, `order`, `gone`, `fact`, `states`). Surprise: facts cannot be made with a factory or saved, on purpose.
 
+## Which things are one (`links`, `../data/links.md`)
+- `Fabric\Identity\Things::linkedTo(new Reference('order', 'source:12', $key))` gives the `FabricEntity` a key means, for the companies in scope; `Things::of(kind, company)` those that stand; `$thing->links` what hangs on it. What a row calls its thing is `Keys::sql(kind, dataset, row)`: an article is `v:`, `p:`, `s:` or `b:` and its number, a campaign `c:`, a project `k:`; an order and a customer go by the key and the digest alone, the mirror by the Odoo number.
+- Figures by thing: `Joined::to($query, 'product', 'order_lines', 'f')` puts `of_thing.fabric_entity_id` beside each row, `Joined::covered(companies, kind, dataset, amount, days)` says how much of the money has none.
+- Everything a source tells has a thing once `Matcher::propose(company, kind)` ran (each night, new orders and customers each hour). An article that stands in the mirror only has none.
+- Two orders of two stores with one number are two things and are never even asked about.
+- `IdentityChanged` (`identity.changed`) is told after every change. Whoever keeps something by thing answers `RestsOnAThing` (tag `RestsOnAThing::TAG`), and is told of before a decision is confirmed.
+- Views `commerce.product_360`, `commerce.customer_360`, `commerce.order_360` (filter: the number of the thing) and `treasury.payment_360` (filter: the id of the `FabricCharge`). `/enterprise/things/:thing` and `/enterprise/matches?kind=order` can be led to on web and phone. A filter whose choices are too many to list implements `FindsAChoice`.
+- In a test: `Tests\Support\ThingsOfTheWorld` over `EnterpriseWorld` (`offers`, `sells`, `look`, `thingOf`, `questions`).
+
 ## The center, its doors and the invented world (`base`)
 - `Enterprise\Center\EnterpriseSwitch`: `isOnFor` (may be opened), `worksFor` and `whyNot(company)`: `off|stopped|null` (may work; bound as `SaysWhetherToRead`). `OpenCompanies::whyNot(User, company, permission)` and `::of(User, permission)` are what a job, a file, a kept answer and a tool ask again before they hand anything over.
 - Doors: a file `routes/enterprise/<piece>.php` with `company` (`EnterpriseScope::company()`), `views` (`?companies=3,5|all`; `EnterpriseScope::$companies`, `ids()`, `told()` names who was left out) and `center`. The answer behind `views` carries `told()`. `Isolation\TheDoorOfEveryCompanyTest` knocks on every address by itself.
@@ -33,12 +42,42 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 ## A page of the center on the web (`base`)
 - Pages: `resources/js/lib/enterprise/pages/<piece>.js`, a list by default (`id, to, key, within, of, takes, component`; how, stands in `lib/enterprise/center.js`). Words: `resources/js/i18n/enterprise/<piece>.en.js` and `.ar.js`, read as `enterprise.<piece>.…`; the name of a page is `enterprise.<piece>.pages.<key>`. Both are found by their names: there is no list to add to.
 - A page is an `EnterprisePage` (title, and that work was stopped). It reads with `useEnterpriseResource((ask) => ask('/views/<key>', {…}))`: companies and filters go with it. What belongs to one company, `ask('/sources')`, is asked at `/enterprise/companies/{entity}/…` and throws while several are in view: such a page is `of: 'company'`. It acts through `useEnterpriseApi()`.
-- `pages/enterprise/AreaPage.vue` is the page of all nine areas. Where the server gives an area views it only names them: `ground` draws them there.
+- `pages/enterprise/AreaPage.vue` is the page of all nine areas and draws their views (next section).
 - Tests: `testing/enterprise.mjs` (`enterpriseCenter({ on, may, states, sources, areas })`) as the answer of `/enterprise/center`, then `openPage`. An address the lead has not yet written into `docs/openapi.json` fails there on purpose.
 
 ## A page of the center on the phone (`base`)
 - `mobile/lib/ui/screens/enterprise/README.md` says it in four steps. Dart finds no files by itself: a piece adds one line to `_pages` in `enterprise_modules.dart` and one to each table of `l10n/enterprise/words.dart`; `enterprise_frame_test.dart` fails where one is missing. The words of the web come over with `node tools/v6/phone_words.mjs enterprise/<piece>`, those of the trail with `enterprise/acts`.
 - `EnterprisePage` hands its regions an `EnterpriseSubject` with the desk to ask through. `test/enterprise_screen.dart` opens one.
+
+## A view: what a page of an area is made of (`ground`)
+- A page is a class: `Enterprise\Views\View`, tagged `Areas::VIEWS` in your provider. Written as `Enterprise\Views\Own\SourcesToday` is: `definition()` and `answer(Ask)`. Web, files, planned files, dashboards and the phone draw it without a line of yours. `Building::for($ask)->add($title, fn () => new Table(…), 'finance.view_profit')->answer($coverage, $gaps, $method)` lets a block that throws harm only itself and leaves out one its reader may not see, by name. The state follows from the coverage (`Standing`).
+- Ask it as `Views::ask(key, reader, companies, given)`, then `::of()` or `::told()`: every right and company is asked again there. `$ask->only['brand']`, `->days`, `->against`, `->currency`, `->withTax`, `->page`, `->size`, `->sort` (a bare key is the usual way of its column, `-key` the other).
+- A filter gets its choices from whoever carries `OffersAChoice::TAG` (source, provider, brand, project and channel stand; add country, product, campaign, carrier, place, supplier or process once), or from the view itself with `OffersItsOwn`. What is not among them is 404 as a record and 422 as a word.
+- An answer is kept until a fact of its `datasets`, a source, a line on the trail, Odoo, the day or the rights move. What moves otherwise in your tables says so with `SaysWhatMoved::TAG`. A class of your own inside a block goes into `Kept\AsKept::MADE_OF`, or the answer is worked out each time.
+- The sixteen: `Figures` tiles with before and range; `Course` lines over time with a forecast and events; `Bars`; `Shares` of one whole; `Steps` from a sum to a sum; `Funnel`; `Table` pages by itself; `Cohorts`; `Points` in two measures; `Paths` activities and the ways between; `Beside` things next to each other; `Timeline`; `Found` findings; `Said` sentences with their evidence; `Trust` sources; `Leads` the ways on.
+- In all of them money is `Money`, a percentage and a share are out of 100 (`4.95` is 4.95 %), what is not known is null with its reason and never 0, a tone is one of `Block::GOOD|WATCH|ACT|UNKNOWN`. An invented answer of each stands in `backend/tests/Fixtures/enterprise/blocks/` (written by `WRITE_BLOCKS=1 … --filter=EveryBlockIsWrittenDown`): draw the phone from these.
+- On the web `<ViewPage view="commerce.sales" companies="3,5" />` is the whole page, `<ViewBlock :block>` one part. Words of your own go into `lang/{en,ar}/enterprise_<piece>.php`, never into the client.
+- A file has every row up to 5,000, is made in the request, and is judged again when it is taken (`relies_on`). A planned one keeps the question and not the answer: `report_schedules.definition` with report `enterprise_view`.
+- `EveryViewKeepsTheContractTest` walks your view by itself. Put into its `everything()` the facts it needs to say something.
+
+## The way out and the desk of an account (`wire`, `../data/{MANIFEST,wire}.md`)
+- A connector is `resources/connect/<provider>.php` plus `tests/Fixtures/connect/<provider>/`. Copy one of the four of `_shape/`. `EveryConnectorKeepsTheContractTest` finds it by its file; `CONNECT_PROOF=write` with that test writes its proof. Its line in `resources/connect/catalogue.php` may go.
+- Read a source: `app(ReadsASource::class)->pages($source, $dataset, new Wanted('incremental', since:, cursor:, key:, mostRows:))`, pages with rows, what was laid aside, unknown words and the cursor to go on with. It throws `Refused` (`mayPass()`, `againAfter`). Never ask a provider inside a transaction: `Signing` throws.
+- What no manifest can say is a class bound in your own provider: `$this->app->bind(Known::REPORT.'amazon', …)` (`FORMAT`, `SHAPE`). Manifests from elsewhere (the builder): a `GivesManifests` with the tag `Manifests::TAG`.
+- What costs is asked only where `SaysWhetherItMayCost` answers; nobody does yet.
+- `Connect\Life\AccountDesk`: `draft, change, giveSecrets, consentPage, consented, takeBackSecrets, findSources, rightEnded`; `move($account, $seen, fn)` is for the moves of `life` and `runs` (row held, version compared). `SourceDesk::give/takeBack`, `HostDesk`. They throw `NotSo` (`problems`, sentences in `enterprise_wire.problems`; `NotSo::word($why, $detail)` finds the one for a `Refused`).
+- Addresses `enterprise/companies/{entity}/{connectors,accounts,sources,hosts}`. Every provider's consent page leads back to the page `/enterprise/connect/back` (`Consent::WAY_BACK`), which `center` builds: `state` begins with `<company>.<account>.`, and it puts `state` and `code` to `accounts/<account>/consent`.
+- `connect_evidence` is written by nobody yet: whoever lets a person confirm what an account read. `Support\Breaker` is a breaker for anything.
+- Tests: `use PlaysAProvider;` after `EnterpriseWorld`: `openTheWire()`, `connected($manifest, $company, to:)`, `provider($manifest, ['orders' => [Http::response(…)]])`, `readOut($source, 'orders')`, `$this->sent`.
+
+## Reading as work (`runs`, `../data/runs.md`)
+- `Fabric\Contracts\TellsHowFarASourceGoes::of($source, $dataset): Covered` and `among($companies, ?$dataset)` are the one answer to how complete something is: `state` (not_read, never, whole, holes, late, partial, halted), `from` (null is "from the beginning"), `to`, `holes`, `lag` in seconds, `keptAside`, `why`, `has($from, $to)`. Files brought by hand are in it. A figure over a hole says so.
+- `Connect\Runs\RunDesk`: `ask($stream, $mode, ?Span, ?User, isBelieved)`, `askForThese($stream, $keys, $by)`, `stop`, `goOn`. `StreamDesk::choose($source, $dataset, $isOn, ?$everyMinutes, ?$from, $by)` turns a dataset on; the first time it asks for the history itself. They throw `RunRefused` (`problem`, sentences in `enterprise_runs.problems`).
+- `Stops::stop($company, account|provider|null, $why, ?$until, $by)`, `lift`, `stopEverywhere`, `liftEverywhere`. `SaysWhatIsStopped` knows the stop of a whole company, so your work halts with it.
+- `Health::of($account): AccountState` (unknown, healthy, degraded, failing, halted; `why`, `next`, `evidence`). `InWords::why($why, $detail)` is the sentence of any reason in both languages: put yours into `enterprise_runs.why`.
+- To hear of a source (right ended, late, rows refused, another shape, stands still, well again): a class `HearsOfASource` with its `TAG`. It is called inside the transaction: do no more than put work into the line.
+- Addresses below `enterprise/companies/{entity}`: `sources/{source}/streams[/{dataset}[/runs|/replay]]`, `runs[/{run}[/stop]]`, `refused-rows[/play|/{id}/give-up]`, `reading-stops[/{id}/end]`, `accounts/{account}/health`; for every company `enterprise/center/reading-stops`. Each answer has `may`.
+- Tests: `use PlaysReadings;` after `PlaysAProvider`: `openTheReadings([perms])`, `readFrom($company, $shape, $dataset, $as)`, `theProviderGives(fn (Wanted) => [self::page([self::order(…)])])`, `slice($run)`, `carry($run)`.
 
 ## Rights
 - The 26 permissions `enterprise.*` stand, in no role, each in its half of `Workforce\Staff\RightsOfEmployees`. `PermissionCatalogueTest::ITS_PIECE_COMES` names the piece that asks for each first: ask for yours and take it out.
@@ -59,8 +98,17 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A table: its page in `docs/v7/data/<piece>.md` (`| What | Tables |`), a model with `LegalEntityScoped`, `EnterpriseBoundaryTest`, `EveryTableIsIsolatedTest`, a word in both languages for every state, every column named outside the migrations.
 - A model with `LegalEntityScoped` is read as another company by `LegalEntityIsolationTest` at once: `tests/Support/EnterpriseRecords.php` writes a row out of what the database says of its table. Where two columns go together it cannot guess, so say it in `says()` there. Run it with `--filter 'a row of <table>'`.
 - A relation has one name for one thing in the whole application: to a source it is `connectSource()`, never `source()`, to a company `legalEntity()`.
+- An address: a line in `backend/resources/openapi/<piece>.php`, by its name behind `api.v1.enterprise.`: a sentence, or `says` with `answers` (`[201 => 'Envelope']`, a file is `Binary`) and `refuses` (409, and 422 of a DELETE) where the record itself can refuse. Then `php artisan premier:openapi` in your tree, so that your tests of the web and of the document see it; the lead writes `docs/openapi.json` again when the pieces are joined.
 - A module used for the first time: `EnterpriseBoundaryTest::MAY_USE` says whether it may be; the lead writes it into the two maps.
 - A test of the release before that is renamed: `tools/release/tests_renamed.json`, with a reason.
+
+## Statements and tables brought by hand (`files`)
+- `Connect\Files\Imports` is the way a file goes: `bring`, `lookAgain`, `readBy`, `take`, `undo`, `letGo`. Its source is a `ConnectSource` of origin `file`; its rows pass `TakesFactsIn` as `Taking::FILE` and are facts like any other.
+- A fact that something was built on (a match, a payment told to a book) keeps its file from being taken back: write a class with `HoldsFacts` (`among`, `why`) and tag it `fabric.holds`.
+- A new kind of table is one entry in `resources/connect/files.php` and its headings in `headings.php`: proposal, sample, template and page follow. A new format is a `ReadsAFile` named in `Format`.
+- A movement keeps the number of the bank where the file gives it once. An intake of a file finds it by either form, so ask for a movement by its record and not by building its key.
+- The books of another program are `ledger_balances`, `ledger_entries` and `ledger_lines`, with `enterprise.view_treasury`. They are never added to the books in Odoo.
+- A file as large as it may be has to be tested outside a transaction (`WorkersOfTheirOwn`): inside one, the row that counts its progress grows a version for every page and every key that points at it walks all of them.
 
 ## Figures (metrics)
 - A figure over connected sources is one line in `Intelligence\Metrics\Of<Area>` (found by its name) over a source of `Told\ToldSources`. Then every older door has it. Words in `lang/{en,ar}/enterprise_metrics.php`; afterwards `premier:metrics-doc`, `premier:metrics-fixture` (also `--dimensions`) and the word of a new dimension or group in web and phone.

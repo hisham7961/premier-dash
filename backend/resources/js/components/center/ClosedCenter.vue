@@ -18,6 +18,8 @@ const props = defineProps({
     store: { type: Object, required: true },
     /** Where the center is turned on. */
     settings: { type: String, required: true },
+    /** Whether this reader may turn it, where the center says so. Otherwise whoever can open the settings may. */
+    turns: { type: Boolean, default: undefined },
     /** Keys of this center for what it says otherwise than every other, by the key that is replaced. */
     own: { type: Object, default: () => ({}) },
 });
@@ -27,7 +29,7 @@ const opens = useOpenable();
 const choosing = ref(false);
 
 const called = computed(() => ({ company: props.store.company === null ? '' : asWritten(inLocale(props.store.company, 'name', locale.value)) }));
-const mayTurn = computed(() => opens(props.settings) !== null);
+const mayTurn = computed(() => (props.turns ?? true) && opens(props.settings) !== null);
 
 const say = (key) => t(props.own[key] ?? `strategy.web.${key}`, called.value);
 

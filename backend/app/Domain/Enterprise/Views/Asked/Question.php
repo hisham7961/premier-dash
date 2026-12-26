@@ -39,7 +39,7 @@ final readonly class Question
 
     public const LONGEST_SEARCH = 100;
 
-    private const USUAL_RANGE = 'last_30_days';
+    public const USUAL_RANGE = 'last_30_days';
 
     private const LONGEST_DAYS = 1830;
 
@@ -47,7 +47,7 @@ final readonly class Question
 
     private const LAST_PAGE = 100000;
 
-    public function __construct(private Choices $choices) {}
+    public function __construct(private FilterChoices $choices) {}
 
     /**
      * Asked inside the scope of the companies, which have been judged before.
@@ -211,7 +211,7 @@ final readonly class Question
             } elseif ($filter === Filter::SEARCH) {
                 $value = trim((string) preg_replace('/\s+/u', ' ', (string) $value));
                 mb_strlen($value) <= self::LONGEST_SEARCH ? ($value === '' ?: $only[$filter] = $value) : $wrong[$filter] = self::says('too_much_to_search', ['most' => self::LONGEST_SEARCH]);
-            } elseif (($held = array_find($this->choices->of($view, $filter, $reader, $companies), static fn (array $one): bool => (string) $one['value'] === (string) $value)) !== null) {
+            } elseif (($held = $this->choices->find($view, $filter, $reader, $companies, (string) $value)) !== null) {
                 $only[$filter] = $held['value'];
             } elseif ($this->choices->isOfRecords($view, $filter, $reader, $companies)) {
                 throw new NoSuchChoice;

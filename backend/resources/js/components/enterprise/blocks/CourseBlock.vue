@@ -42,7 +42,7 @@ const figures = computed(() => lines.value.flatMap(({ values }) => values.map((m
     </ul>
     <CourseChart v-if="isDrawn" :steps="block.steps" :every="block.every" :lines="lines" :marks="marks.filter(({ at }) => at !== null)" :band="hasBand ? block.band : null" :label="t('enterprise.ground.pictureOf', { title: sentenceOf(block.title, locale) })" />
     <ol v-if="marks.length > 0" class="over__marks">
-      <li v-for="mark in marks" :key="mark.number"><span class="over__number num">{{ mark.number }}</span><span class="figures">{{ formatDate(mark.day, locale) }}</span>{{ ' ' }}<OpenableName :to="mark.link">{{ isolateFigures(sentenceOf(mark.said, locale)) }}</OpenableName></li>
+      <li v-for="mark in marks" :key="mark.number"><span class="over__number num">{{ mark.number }}</span>{{ ' ' }}<span class="figures">{{ formatDate(mark.day, locale) }}</span>{{ ' ' }}<OpenableName :to="mark.link">{{ isolateFigures(sentenceOf(mark.said, locale)) }}</OpenableName></li>
     </ol>
     <WhyMissing :figures="figures" />
     <AsTable :columns="columns" :rows="rows" />
@@ -58,5 +58,5 @@ const figures = computed(() => lines.value.flatMap(({ values }) => values.map((m
 .over__key--2 { border-block-start-style: dotted; }
 .over__key--band { height: 10px; border: 0; border-radius: 2px; background: color-mix(in srgb, var(--colour) 24%, transparent); }
 .over__marks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.7; color: var(--text-muted); }
-.over__number { display: inline-block; min-width: 1.5em; font-weight: 700; color: var(--chart-marker-text); }
+.over__number { display: inline-block; min-width: 1.5em; margin-inline-end: 4px; font-weight: 700; color: var(--chart-marker-text); }
 </style>

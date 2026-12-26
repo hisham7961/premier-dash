@@ -159,6 +159,7 @@ final class Engagement
         'odoo_key_expired',
         'security_event',
         'malware_scan',
+        'enterprise_source',
     ];
 
     /** The state of an engagement as the person engaged is told it. */

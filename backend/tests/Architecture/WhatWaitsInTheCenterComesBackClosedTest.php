@@ -44,6 +44,8 @@ final class WhatWaitsInTheCenterComesBackClosedTest extends TestCase
 
     /** @var array<string, string> */
     private const LETS_NOBODY = [
+        'connect_stops' => 'holds the reading of an account back and lets nobody do anything: one that was ended since the backup stands again until somebody ends it',
+        'connect_streams' => 'is read only where the connectivity center of the company is on, and that comes back off',
         'adviser_assignments' => 'opens a record only under the engagement it was given in, which comes back ended',
         'legal_entity_module_decisions' => 'what was decided on which day about the parts of the legal center a company uses',
         'legal_entity_module_switches' => 'which parts of the legal center a company uses: a page, and no permission to open it',

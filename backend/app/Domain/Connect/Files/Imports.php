@@ -51,7 +51,7 @@ final readonly class Imports
             throw new ImportRefused('too_many_waiting');
         }
 
-        $letters = $file['extension'] === Format::XLSX ? null : Letters::of($file['path'], is_string($told['letters'] ?? null) ? $told['letters'] : null);
+        $letters = $file['extension'] === Format::XLSX ? null : LettersOfAFile::of($file['path'], is_string($told['letters'] ?? null) ? $told['letters'] : null);
         $format = Format::of($file['path'], $file['extension'], $letters);
 
         if ($format !== Format::XLSX && $letters === null) {
@@ -61,11 +61,16 @@ final readonly class Imports
         $path = $this->files->put($company, $file['path']);
 
         try {
-            return ConnectImport::query()->create([
-                'legal_entity_id' => $company, 'connect_source_id' => $source->id, 'file_name' => mb_substr(Unwelcome::without($file['name']), 0, 255), 'file_sha256' => $file['sha256'], 'file_bytes' => $file['bytes'], 'format' => $format,
-                'letters' => $format === Format::XLSX ? null : $letters, 'file_path' => $path, 'kept_until' => now()->addMinutes(ForAWhile::MINUTES), 'told' => $this->said($told), 'state' => ConnectImport::LOOKING,
-                'looked_by' => $by->id, 'looked_at' => now(),
-            ])->refresh();
+            return DB::transaction(function () use ($source, $by, $file, $told, $company, $format, $letters, $path): ConnectImport {
+                $import = ConnectImport::query()->create([
+                    'legal_entity_id' => $company, 'connect_source_id' => $source->id, 'file_name' => mb_substr(Unwelcome::without($file['name']), 0, 255), 'file_sha256' => $file['sha256'], 'file_bytes' => $file['bytes'], 'format' => $format,
+                    'letters' => $format === Format::XLSX ? null : $letters, 'file_path' => $path, 'kept_until' => now()->addMinutes(ForAWhile::MINUTES), 'told' => $this->said($told), 'state' => ConnectImport::LOOKING,
+                    'looked_by' => $by->id, 'looked_at' => now(),
+                ])->refresh();
+                $this->audit->log('enterprise.files.brought', $import, context: ['legal_entity_id' => $company, 'format' => $format], actor: $by);
+
+                return $import;
+            });
         } catch (\Throwable $why) {
             $this->files->drop($path);
 
@@ -85,6 +90,8 @@ final readonly class Imports
                 'told' => [...$import->told, ...$this->said($told)], 'connect_mapping_id' => $mapping?->id ?? (isset($told['kind']) || isset($told['headings_at']) || isset($told['sheet']) ? null : $import->connect_mapping_id), 'looked_digest' => null,
                 'state' => ConnectImport::LOOKING, 'looked_by' => $by->id, 'looked_at' => now(), 'kept_until' => now()->addMinutes(ForAWhile::MINUTES),
             ]);
+            // A shape that was confirmed has its own line on the trail.
+            $mapping !== null || $this->audit->log('enterprise.files.read_anew', $import, context: ['legal_entity_id' => (int) $import->legal_entity_id, 'told' => array_values(array_diff(array_keys($told), ['given']))], actor: $by);
         });
     }
 
@@ -178,11 +185,11 @@ final readonly class Imports
     }
 
     /** Files nobody took in time go, whatever they are waiting for, and so does what lies on the disk without a row. */
-    public function sweep(): int
+    public function sweep(int $company): int
     {
         $gone = 0;
 
-        foreach (ConnectImport::query()->whereNotNull('file_path')->where('kept_until', '<', now())->orderBy('id')->get() as $import) {
+        foreach (ConnectImport::query()->where('legal_entity_id', $company)->whereNotNull('file_path')->where('kept_until', '<', now())->orderBy('id')->get() as $import) {
             if ($import->state === ConnectImport::LOOKED || $import->state === ConnectImport::LOOKING) {
                 $this->takes->letGo($import, 'not_taken_in_time');
             } else {
@@ -196,7 +203,7 @@ final readonly class Imports
 
         $disk = Storage::disk(ReportExport::disk());
 
-        foreach ($disk->allFiles(ForAWhile::FOLDER) as $path) {
+        foreach ($disk->allFiles(ForAWhile::FOLDER.'/'.$company) as $path) {
             if ($disk->lastModified($path) < now()->subHours(2 * self::HOURS_WHILE_TAKING)->getTimestamp() && ConnectImport::query()->where('file_path', $path)->doesntExist()) {
                 $this->files->drop($path);
                 $gone++;

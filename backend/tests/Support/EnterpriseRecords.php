@@ -72,7 +72,8 @@ final class EnterpriseRecords
         foreach ($its['columns'] as $column => $of) {
             $row[$column] ??= match (true) {
                 $column === 'legal_entity_id' => $company->id,
-                isset($its['leads'][$column]) => self::ledTo($its['leads'][$column], $company, $by, $made),
+                // What leads to a row of the same table says only which rows go together, and this is the first.
+                isset($its['leads'][$column]) && $its['leads'][$column]['to'] !== $table => self::ledTo($its['leads'][$column], $company, $by, $made),
                 default => self::word($table.$column.$company->id, $column, $of),
             };
         }
@@ -86,6 +87,14 @@ final class EnterpriseRecords
         return match ($table) {
             'connect_secrets' => ['sealed' => 'invented'],
             'connect_import_rows' => ['was' => 'fresh', 'key' => 'invented'],
+            'connect_streams' => ['state' => 'never', 'covers' => '[]'],
+            'connect_runs' => ['state' => 'queued', 'told' => '{}'] + array_fill_keys(['lease', 'lease_until', 'ended_at', 'from_day', 'to_day'], null),
+            'connect_run_keys' => ['keys' => '[]'],
+            'connect_refused' => ['kind' => 'message', 'state' => 'open', 'ended_at' => null],
+            'connect_stops' => ['scope' => 'company'] + array_fill_keys(['connect_account_id', 'provider', 'lifted_at', 'lifted_by'], null),
+            'fabric_entities' => ['kind' => 'order'],
+            'fabric_entity_links' => ['kind' => 'order', 'origin' => 'odoo:1', 'connect_source_id' => null, 'state' => 'linked'],
+            'fabric_entity_changes' => ['kind' => 'order'],
             default => [],
         };
     }

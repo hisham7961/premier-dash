@@ -32,5 +32,12 @@ export function closedPart(page, part, ...chosen) {
     return closed !== null && chosen.some((ids) => covers(closed.companies ?? [], ids)) ? null : closed;
 }
 
+/** Whether a section of a page is open to its reader for any company at all. */
+export const opensPart = (page, part) => {
+    const closed = page?.parts?.find((one) => one.part === part);
+
+    return closed === undefined || (closed.companies ?? []).length > 0;
+};
+
 /** What a page is made of, for whoever draws the way to it: never an entry for one that is not theirs, or is turned off. */
 export const isOffered = (page) => page !== null && page !== undefined && page.state !== 'off';

@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Connect\Runs;
+
+use App\Domain\Connect\Manifest\Reads;
+use App\Domain\Fabric\Contracts\Span;
+use App\Domain\Fabric\Contracts\Taken;
+use App\Domain\Fabric\Contracts\Taking;
+use App\Domain\Fabric\Datasets\Read;
+use App\Domain\Fabric\Intake\Intake;
+use App\Models\ConnectAccount;
+use App\Models\ConnectRun;
+use App\Models\ConnectRunKeys;
+use App\Models\ConnectSource;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * What is gone at the source: it stood here, the source was asked for everything of these days, came to the end, and did
+ * not name it. Only what the question had to bring is concluded about, and nothing is deleted.
+ *
+ * Where far more is missing than usually goes, it is rather the right that became narrower or the question that is
+ * wrong. Then nothing is marked, and it waits until somebody looked.
+ */
+final readonly class Gone
+{
+    /** The reading is whole, and what was missing from it is not believed. */
+    public const NOT_BELIEVED = 'missing_not_believed';
+
+    /** Rows without a readable number came, so nobody can say which is missing. */
+    public const NOT_KNOWN = 'missing_not_known';
+
+    /** So many may be gone at once, whatever part of the whole they are. */
+    private const FEW = 25;
+
+    /** One in so many. */
+    private const OF = 5;
+
+    public function __construct(private Intake $intake) {}
+
+    /** Whether the keys of a reading have to be remembered until it is over. */
+    public static function isAsked(ConnectRun $run, Reads $reads): bool
+    {
+        $kind = $reads->by['kind'] ?? 'none';
+
+        return match (true) {
+            $run->mode === Taking::REPLAY || $kind === 'cursor' => false,
+            $kind === 'none' => $reads->isWhole,
+            $kind === 'day' => $reads->isWhole || $run->mode === Taking::RECONCILE,
+            default => $run->mode === Taking::RECONCILE,
+        };
+    }
+
+    /**
+     * Within the transaction in which the reading becomes whole.
+     *
+     * @return array{0: Taken, 1: ?string} what is gone, and why nothing was concluded
+     */
+    public function of(ConnectRun $run, Reads $reads, ConnectSource $source, ConnectAccount $account): array
+    {
+        $none = new Taken(0);
+
+        if (! self::isAsked($run, $reads)) {
+            return [$none, null];
+        }
+
+        if (($run->told['no_number'] ?? 0) > 0) {
+            return [$none, self::NOT_KNOWN];
+        }
+
+        $there = ConnectRunKeys::query()->where('connect_run_id', $run->id)->orderBy('id')->pluck('keys')->flatten()->map(strval(...))->all();
+        $days = self::days($run, $reads, $source);
+        $began = $run->began_at ?? CarbonImmutable::now();
+        // What came in beside this reading was not there to be named, and what changed before the span need not be in it.
+        $open = Read::of($reads->dataset, [(int) $source->legal_entity_id], withTests: true)->where('connect_source_id', $source->id)
+            ->where(static fn (Builder $either): Builder => $either->where('taken_at', '>=', $began)
+                ->when(($reads->by['kind'] ?? null) === 'changed', static fn (Builder $its): Builder => $its->orWhereColumn('seen_at', 'taken_at')->orWhere('seen_at', '<', $days->from->utc())));
+
+        try {
+            return [DB::transaction(function () use ($run, $source, $account, $reads, $there, $open, $days): Taken {
+                $span = ($reads->by['kind'] ?? null) === 'day' ? $days : self::ever();
+                $gone = $this->intake->missing($source->asScope($account->provider), $reads->dataset, $span, [...$there, ...$open->pluck('key')->all()], new Taking($run->mode, $account->provider, (int) $run->manifest_version, (int) $run->id));
+
+                if (! $run->is_believed && $gone->gone > 0 && ($run->rows_seen === 0 || ($gone->gone > self::FEW && $gone->gone * self::OF > $run->rows_seen))) {
+                    throw new RunRefused(self::NOT_BELIEVED);
+                }
+
+                return $gone;
+            }), null];
+        } catch (RunRefused) {
+            // What was marked in there is taken back with it.
+            return [$none, self::NOT_BELIEVED];
+        }
+    }
+
+    /** The days the question was about, in the days of the source. */
+    private static function days(ConnectRun $run, Reads $reads, ConnectSource $source): Span
+    {
+        if (! Rhythm::goesByTime($reads)) {
+            return self::ever();
+        }
+
+        $zone = Rhythm::zone($reads, $source);
+        $began = ($run->began_at ?? CarbonImmutable::now())->setTimezone($zone);
+        [$from, $to] = $run->from_day !== null && $run->to_day !== null
+            ? [CarbonImmutable::parse($run->from_day->format('Y-m-d'), $zone), CarbonImmutable::parse($run->to_day->format('Y-m-d'), $zone)]
+            : [$run->since_at?->setTimezone($zone)->startOfDay() ?? $began->startOfDay()->subDays($reads->daysBack), $began->startOfDay()];
+
+        // Asked in days of another clock than the one the source is counted by, the first and the last may be cut.
+        if ($zone !== $source->zone && $from->addDays(2)->lessThanOrEqualTo($to)) {
+            return new Span($from->addDay(), $to->subDay());
+        }
+
+        return new Span($from, $to);
+    }
+
+    private static function ever(): Span
+    {
+        return new Span(CarbonImmutable::parse('1900-01-01', 'UTC'), CarbonImmutable::parse('2999-12-31', 'UTC'));
+    }
+}

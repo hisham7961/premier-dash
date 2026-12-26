@@ -187,7 +187,7 @@ final class InventedBlocks
             ['key' => 'placed_on', 'title' => self::say('placed_on', 'Placed on', 'تاريخ الطلب')], ['key' => 'amount', 'title' => self::say('amount', 'Amount', 'المبلغ')],
         ]), [
             'companies' => [['id' => 3, 'name' => 'Example Trading Co.', 'name_ar' => 'شركة المثال للتجارة']],
-            'left_out' => [['id' => 4, 'name' => 'Example Retail', 'name_ar' => 'المثال للتجزئة', 'why' => self::say('is_off', 'The center is off for this company.', 'المركز متوقف لهذه الشركة.')]],
+            'left_out' => [['id' => 4, 'name' => 'Example Retail', 'name_ar' => 'المثال للتجزئة', 'why' => 'off', 'says' => ['en' => 'The center is off for this company.', 'ar' => 'المركز متوقف لهذه الشركة.']]],
             'days' => ['preset' => 'last_30_days', 'start' => '2026-11-22', 'end' => '2026-12-21', 'days' => 30], 'against' => ['preset' => 'custom', 'start' => '2026-10-23', 'end' => '2026-11-21', 'days' => 30], 'against_is' => 'previous',
             'currency' => null, 'tax_basis' => 'excluding_tax', 'only' => ['source' => 5], 'page' => 1, 'size' => 25, 'sort' => null,
         ], ['source' => [['value' => 5, 'title' => 'Example Shop'], ['value' => 6, 'title' => 'متجر المثال الثاني']], 'channel' => [['value' => 'web', 'title' => self::say('web', 'Website', 'الموقع')]], 'currency' => [['value' => 'KWD', 'title' => 'KWD'], ['value' => 'USD', 'title' => 'USD']]], $answer);

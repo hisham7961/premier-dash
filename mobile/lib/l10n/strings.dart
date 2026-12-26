@@ -8631,8 +8631,7 @@ const Map<String, String> _en = {
   'metric.reason.not_said_by_own_entries': 'These figures would come out of the entries of the company\'s own books, and an entry does not say this.',
   'metric.reason.no_source_tells_it':
       'No connected source of these companies tells anything of this.',
-  'metric.reason.no_accounts_connected':
-      'This company is not kept in Odoo here, so nothing of its accounting, tax or compliance is known from the books.',
+  'metric.reason.no_accounts_connected': 'This company is not kept in Odoo here, so nothing of its accounting, tax or compliance is known from the books.',
   'metric.reason.months_without_entries': 'The entries of the company\'s own books say nothing of some of these months, so what the whole comes to is not known.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
@@ -24136,10 +24135,8 @@ const Map<String, String> _ar = {
       'هذه الدفاتر في أكثر من حساب على أودو، ولا تُجمع مبالغ حسابات مختلفة معاً.',
   'metric.reason.not_said_by_own_entries':
       'كان هذا الرقم سيُستخرج من قيود دفاتر الشركة نفسها، والقيد لا يذكر هذا.',
-  'metric.reason.no_source_tells_it':
-      'لا يوجد مصدر متصل لهذه الشركات يذكر شيئاً عن هذا.',
-  'metric.reason.no_accounts_connected':
-      'هذه الشركة غير مرتبطة بأودو هنا، فلا يُعرف من الدفاتر شيء عن محاسبتها أو ضريبتها أو امتثالها.',
+  'metric.reason.no_source_tells_it': 'لا يوجد مصدر متصل لهذه الشركات يذكر شيئاً عن هذا.',
+  'metric.reason.no_accounts_connected': 'هذه الشركة غير مرتبطة بأودو هنا، فلا يُعرف من الدفاتر شيء عن محاسبتها أو ضريبتها أو امتثالها.',
   'metric.reason.months_without_entries':
       'لا تذكر قيود دفاتر الشركة نفسها شيئاً عن بعض هذه الأشهر، فلا يُعرف كم يبلغ المجموع.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',

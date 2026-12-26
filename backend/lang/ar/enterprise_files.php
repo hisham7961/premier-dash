@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 /** Tables and statements that people bring: their kinds, what is found in them, and why something was not done. */
 return [
+    'none' => 'لا شيء',
     'not_found' => 'هذا الملف غير موجود.',
     'not_saved' => 'لم يتغيّر شيء.',
     'kinds' => [

@@ -1,31 +1,61 @@
 <script setup>
 /*
- * One of the nine areas of the center. The server says whether it is open to this reader and what stands in it; while
- * nothing does, the page says why and where the first step is. The tower shows the other areas and the companies as well.
+ * One of the nine areas of the center: its pages as a short table of contents, and the one that is open. The first
+ * opens first, and the last one read when somebody comes back. The server says whether the area is open to this reader
+ * and what stands in it; while nothing does, the page says why and where the first step is. The tower shows the other
+ * areas and the companies as well.
  */
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AreasOfTheCenter from '../../components/enterprise/AreasOfTheCenter.vue';
 import CompaniesOfTheCenter from '../../components/enterprise/CompaniesOfTheCenter.vue';
 import EnterprisePage from '../../components/enterprise/EnterprisePage.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
+import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import ViewContents from '../../components/enterprise/ViewContents.vue';
+import ViewPage from '../../components/enterprise/ViewPage.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatList } from '../../lib/format.js';
-import { useCompaniesInView } from '../../composables/useEnterpriseView.js';
+import { useCompaniesInView, useEnterpriseResource, useEnterpriseView } from '../../composables/useEnterpriseView.js';
 import { useEnterpriseStore } from '../../stores/enterprise.js';
+import { useEnterpriseViewsStore } from '../../stores/enterpriseViews.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
 const store = useEnterpriseStore();
-const { key } = useRoute().meta.page;
+const read = useEnterpriseViewsStore();
+const route = useRoute();
+const { key } = route.meta.page;
+const here = route.path;
 const inView = useCompaniesInView();
+const { scope } = useEnterpriseView();
 
 const area = computed(() => store.told?.data?.areas.find((one) => one.key === key) ?? null);
+const isReady = computed(() => area.value?.state === 'ready');
 const isTower = key === 'tower';
-const companies = computed(() => formatList(inView.value.map((one) => asWritten(inLocale(one, 'name', locale.value))), locale.value));
-const hasSource = computed(() => inView.value.some(({ sources }) => sources > 0));
+/** What an area with nothing in it waits for, each said of the companies it is true of and of no other. */
+const waits = computed(() => {
+    const of = { noSource: [], notActive: [], noView: [] };
+    inView.value.forEach((one) => of[one.sources === 0 ? 'noSource' : one.sources_active === 0 ? 'notActive' : 'noView'].push(asWritten(inLocale(one, 'name', locale.value))));
+
+    return Object.entries(of).filter(([, names]) => names.length > 0).map(([why, names]) => ({ why, said: t(`enterprise.base.area.${why}`, { companies: formatList(names, locale.value) }) }));
+});
+const hasFirstStep = computed(() => key !== 'integrations' && waits.value.some(({ why }) => why !== 'noView'));
 const said = (words) => words?.[locale.value] ?? words?.en ?? null;
+
+const offered = useEnterpriseResource((ask) => ask('/views', { area: key }), { ready: () => isReady.value });
+const views = computed(() => offered.data.value?.data?.views ?? []);
+const whose = computed(() => (scope.value === null ? null : scope.value.kind === 'group' ? scope.value.ids.join(',') : String(scope.value.id)));
+
+/** The one the address names, even where the contents do not: whether it is theirs is the server's to say. Else the last one read, else the first. */
+const open = computed((before) => {
+    if (route.path !== here) return before ?? null;
+    if (typeof route.query.view === 'string' && route.query.view !== '') return route.query.view;
+
+    return (views.value.find((one) => one.key === read.last[key]) ?? views.value[0])?.key ?? null;
+});
+watch([open, views], () => { if (views.value.some((one) => one.key === open.value)) read.remember(key, open.value); }, { immediate: true });
 </script>
 
 <template>
@@ -34,13 +64,16 @@ const said = (words) => words?.[locale.value] ?? words?.en ?? null;
     <StateBlock v-else-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
     <StateBlock
       v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')"
-      :body="t(hasSource ? 'enterprise.base.area.noView' : 'enterprise.base.area.noSource', { companies })"
+      :body="waits.map(({ said: sentence }) => sentence).join(' ')"
     >
-      <OpenableLink v-if="!hasSource && key !== 'integrations'" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
+      <OpenableLink v-if="hasFirstStep" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
     </StateBlock>
-    <ul v-else class="area__views">
-      <li v-for="view in area.views" :key="view.key"><h2>{{ said(view.title) }}</h2><p>{{ said(view.about) }}</p></li>
-    </ul>
+    <ResourceState v-else :resource="offered" :rows="6">
+      <div v-if="open !== null && whose !== null" class="area" :class="{ 'area--listed': views.length > 1 }">
+        <ViewContents v-if="views.length > 1" :views="views" :open="open" />
+        <ViewPage :key="open" class="area__view" :view="open" :companies="whose" />
+      </div>
+    </ResourceState>
 
     <template v-if="isTower && store.told">
       <AreasOfTheCenter :areas="store.told.data.areas" />
@@ -51,8 +84,7 @@ const said = (words) => words?.[locale.value] ?? words?.en ?? null;
 
 <style scoped>
 .area__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
-.area__views { list-style: none; margin: 0; padding: 0; }
-.area__views li { padding: 12px 0; border-block-start: 1px solid var(--border); }
-.area__views h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
-.area__views p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
+.area { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.area__view { min-width: 0; }
+@media (min-width: 1680px) { .area--listed { grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; } }
 </style>
