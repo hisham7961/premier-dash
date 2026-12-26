@@ -66,4 +66,13 @@ const workforceAddresses = <String, String>{
   'workforce.employee': '/workforce/employees/:deployment',
   'workforce.people': '/workforce/people',
   'workforce.person': '/workforce/people/:person',
+  'workforce.academy': '/workforce/academy',
+  'workforce.academyEmployee': '/workforce/academy/employees/:deployment',
+  'workforce.trial': '/workforce/academy/trials/:trial',
+  'workforce.materials': '/workforce/academy/materials',
+  'workforce.material': '/workforce/academy/materials/:material',
+  'workforce.exercises': '/workforce/academy/exercises',
+  'workforce.feedback': '/workforce/academy/feedback',
+  'workforce.lessons': '/workforce/lessons',
+  'workforce.lesson': '/workforce/lessons/:lesson',
 };
