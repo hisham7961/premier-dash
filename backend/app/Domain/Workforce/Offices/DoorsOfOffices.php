@@ -16,9 +16,4 @@ final class DoorsOfOffices implements OfficeDoors
             OfficesInReach::known($reader), static fn (array $one): bool => in_array($one[1], [null, OfficesInReach::OFF], true),
         )));
     }
-
-    public function wereEverOpen(): bool
-    {
-        return app(WorkforceSwitch::class)->center()['since'] !== null;
-    }
 }

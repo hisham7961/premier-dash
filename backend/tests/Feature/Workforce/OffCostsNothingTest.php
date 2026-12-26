@@ -48,16 +48,15 @@ final class OffCostsNothingTest extends TestCase
     }
 
     #[Test]
-    public function turned_off_again_only_the_notices_ask_whose_offices_are_open(): void
+    public function turned_off_with_work_in_it_no_page_asks_for_anything_of_it_either(): void
     {
         $this->order($this->oursOffice, $this->employ($this->oursOffice), ['stage' => 'in_review']);
         $this->order($this->groupOffice, $this->employ($this->groupOffice), ['stage' => 'queued']);
         self::assertNotSame([], $this->ofTheCenter('/api/v1/auth/me'), 'on, it is asked who may open what');
         $this->turnTheWorkforce(false);
 
-        // What an office told somebody while it was on is read while it is off, by whoever it is open to.
         foreach (self::ASKED as $address) {
-            self::assertSame($address === '/api/v1/legal/inbox' ? ['workforce_offices', 'workforce_office_members'] : [], $this->ofTheCenter($address), $address);
+            self::assertSame([], $this->ofTheCenter($address), $address);
         }
     }
 

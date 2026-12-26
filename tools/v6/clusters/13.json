@@ -6,7 +6,7 @@
       "tests": {
         "backend/tests/Feature/Workforce/OffCostsNothingTest.php": [
           "where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it",
-          "turned_off_again_only_the_notices_ask_whose_offices_are_open"
+          "turned_off_with_work_in_it_no_page_asks_for_anything_of_it_either"
         ]
       },
       "not_shown": "These count the questions to the database. The same questions of V2.1 to V5 beside the release before, one after another, are asked by `tools/bench/workforce.sh` (`WHAT=asked,business`); its times are written down once it ran on a quiet machine."
