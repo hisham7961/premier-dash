@@ -1,4 +1,34 @@
 {
+ "O1.1": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/READINESS_BEFORE_V7.md docs/v6/FINAL_OWNER_REPORT_AR.md",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
+ },
+ "O1.2": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/READINESS_BEFORE_V7.md docs/v7/OWNER_DECISIONS.md",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
+ },
+ "O2.1": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/specifications/MASTER_V7.md docs/v7/OWNER_DIRECTIVE.md",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
+ },
  "O4.3": {
   "state": "TESTED",
   "flags": [
@@ -11,6 +41,16 @@
    "what_changes_something_is_nowhere_in_the_words_of_the_connectors"
   ],
   "commit": "ca0e5f3a"
+ },
+ "S2.1": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/READINESS_BEFORE_V7.md docs/v7/IMPLEMENTATION_TRACKER.md",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "The draft pull request is the tenth of the repository; that nothing is forced holds as long as the branch lives and is looked at again at the last gate.",
+  "commit": "89bbbda7"
  },
  "S2.2.1": {
   "state": "TESTED",
@@ -91,6 +131,17 @@
    "what_is_written_of_its_proof_is_true"
   ],
   "commit": "ca0e5f3a"
+ },
+ "S2.3": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/ARCHITECTURE_AND_REUSE.md docs/v5/handoff/reuse/arch.md docs/v6/handoff/reuse/README.md backend/tests/Architecture/EnterpriseBoundaryTest.php backend/tests/Architecture/SharedServicesAreNotCopiedTest.php",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there",
+   "a_module_uses_what_it_may_and_is_named_by_whom_it_may"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
  },
  "S3.1.1": {
   "state": "TESTED",
@@ -758,5 +809,17 @@
    "fixture"
   ],
   "commit": "76db9be6"
+ },
+ "P0": {
+  "state": "TESTED",
+  "flags": [],
+  "evidence": "docs/v7/READINESS_BEFORE_V7.md docs/v7/ARCHITECTURE_AND_REUSE.md docs/v7/REQUIREMENT_COMPLETION_MATRIX.md docs/v7/handoff/briefs/README.md",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it",
+   "every_piece_with_rows_has_a_brief",
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "remaining": "",
+  "commit": "89bbbda7"
  }
 }

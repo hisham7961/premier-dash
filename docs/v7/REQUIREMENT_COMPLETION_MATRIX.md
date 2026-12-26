@@ -6,10 +6,10 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 397 |
+| NOT_STARTED | 391 |
 | PARTIAL | 13 |
 | IMPLEMENTED | 0 |
-| TESTED | 44 |
+| TESTED | 50 |
 | VERIFIED | 0 |
 | EXTERNAL_BLOCKED | 0 |
 | **all** | **454** |
@@ -25,9 +25,9 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| O1.1 | V6 merged into main and verified there; the last pipeline, the measurements and the acceptance report of V6 read | NOT_STARTED |  |  |  |  |
-| O1.2 | Trackers, approved decisions and open matters of all versions reviewed; what can be mended is mended first; a focused note, no second audit | NOT_STARTED |  |  |  |  |
-| O2.1 | One dedicated V7 branch from the verified main; the specification word for word under docs/specifications/MASTER_V7.md | NOT_STARTED |  |  |  |  |
+| O1.1 | V6 merged into main and verified there; the last pipeline, the measurements and the acceptance report of V6 read | TESTED |  | docs/v7/READINESS_BEFORE_V7.md docs/v6/FINAL_OWNER_REPORT_AR.md<br>Tests: `what_a_document_of_the_center_names_is_there` |  | `89bbbda7` |
+| O1.2 | Trackers, approved decisions and open matters of all versions reviewed; what can be mended is mended first; a focused note, no second audit | TESTED |  | docs/v7/READINESS_BEFORE_V7.md docs/v7/OWNER_DECISIONS.md<br>Tests: `what_a_document_of_the_center_names_is_there` |  | `89bbbda7` |
+| O2.1 | One dedicated V7 branch from the verified main; the specification word for word under docs/specifications/MASTER_V7.md | TESTED |  | docs/specifications/MASTER_V7.md docs/v7/OWNER_DIRECTIVE.md<br>Tests: `every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it` |  | `89bbbda7` |
 | O2.2 | One additional main module in Premier Dash; D01 to D11, their engines and acceptance criteria without omission | NOT_STARTED |  |  |  |  |
 | O3.1 | Everything of V1 to V6 stays; the engines for finance, accounting, law, strategy, analysis and AI are used and not built again | NOT_STARTED |  |  |  |  |
 | O3.2 | The abilities of V7 reach the employees that exist as authorised tools and skills; no second employee, manager, task system, memory, dashboard or engine; offices and their customising stay | NOT_STARTED |  |  |  |  |
@@ -46,7 +46,7 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| S2.1 | Gates G0 to G2 recorded with evidence and commit; a draft pull request for the branch; no force push, no rewritten history, no reset mirror | NOT_STARTED |  |  |  |  |
+| S2.1 | Gates G0 to G2 recorded with evidence and commit; a draft pull request for the branch; no force push, no rewritten history, no reset mirror | TESTED |  | docs/v7/READINESS_BEFORE_V7.md docs/v7/IMPLEMENTATION_TRACKER.md<br>Tests: `what_a_document_of_the_center_names_is_there` | The draft pull request is the tenth of the repository; that nothing is forced holds as long as the branch lives and is looked at again at the last gate. | `89bbbda7` |
 | S2.2.1 | No creating, changing or deleting of any business record outside; a POST that reads is used only where it is proven to read | TESTED | fixture | backend/app/Domain/Connect/Manifest/ManifestCheck.php backend/tests/Architecture/ReadingPostsTest.php<br>Tests: `every_question_by_post_is_proven_to_read`, `each_fault_is_told_at_its_place`, `a_question_to_a_graph_that_reads_may_name_a_field_like_an_act` |  | `ca0e5f3a` |
 | S2.2.2 | No inbox, ticket, reply, mass message, pipeline of leads or campaign carried out; analysis of customers only and no text of a message taken in | NOT_STARTED |  |  |  |  |
 | S2.2.3 | No tool, dormant right, hidden address or general request by which anything could be changed outside or any address be asked | TESTED | fixture | backend/app/Domain/Connect/Way/Gate.php backend/app/Domain/Connect/Way/Line.php backend/tests/Architecture/ConnectReachesOnlyThroughTheGateTest.php<br>Tests: `only_one_file_can_reach_out`, `nobody_at_an_address_a_tool_or_a_skill_holds_the_gate`, `a_question_the_manifest_does_not_name_never_leaves` |  | `ca0e5f3a` |
@@ -57,7 +57,7 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | S2.2.8 | The public repository holds invented records only | NOT_STARTED |  |  |  |  |
 | S2.2.9 | Every access and every use of a tool is decided at the server and not by what a screen shows | TESTED | fixture | backend/app/Http/Support/EnterpriseDoor.php backend/app/Http/Middleware/EnterEnterpriseCompany.php backend/app/Http/Middleware/EnterEnterpriseScope.php backend/routes/enterprise.php<br>Tests: `every_address_about_a_company_has_the_same_answer_for`, `nobody_turns_it_without_the_right_without_the_password_or_for_a_company_that_is_not_theirs_whole`, `an_area_without_its_right_is_closed_and_says_which_and_one_without_a_view_is_empty`, `work_asks_again_whether_it_may_go_on_in_the_name_of_somebody` |  | `54402757` |
 | S2.2.10 | Mock, fixture, sandbox, live and independently verified evidence are told apart | TESTED | fixture | backend/app/Domain/Connect/Registry/Connectors.php backend/app/Models/ConnectEvidence.php<br>Tests: `the_state_follows_the_evidence_and_begins_anew_with_another_manifest`, `what_is_written_of_its_proof_is_true` |  | `ca0e5f3a` |
-| S2.3 | A map of what is used again, with class, table and test; what is missing in the ground is built as little as needed | NOT_STARTED |  |  |  |  |
+| S2.3 | A map of what is used again, with class, table and test; what is missing in the ground is built as little as needed | TESTED |  | docs/v7/ARCHITECTURE_AND_REUSE.md docs/v5/handoff/reuse/arch.md docs/v6/handoff/reuse/README.md backend/tests/Architecture/EnterpriseBoundaryTest.php backend/tests/Architecture/SharedServicesAreNotCopiedTest.php<br>Tests: `what_a_document_of_the_center_names_is_there`, `a_module_uses_what_it_may_and_is_named_by_whom_it_may` |  | `89bbbda7` |
 
 ## One center (section 3)
 
@@ -579,7 +579,7 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| P0 | Ground verified, gates, inventory, requirements mapped, tests and evidence planned | NOT_STARTED |  |  |  |  |
+| P0 | Ground verified, gates, inventory, requirements mapped, tests and evidence planned | TESTED |  | docs/v7/READINESS_BEFORE_V7.md docs/v7/ARCHITECTURE_AND_REUSE.md docs/v7/REQUIREMENT_COMPLETION_MATRIX.md docs/v7/handoff/briefs/README.md<br>Tests: `every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it`, `every_piece_with_rows_has_a_brief`, `what_a_document_of_the_center_names_is_there` |  | `89bbbda7` |
 | P1 | Contracts and life of connectors, scope, provenance, figures, security, events and trust: isolation, no writing, migration, replay and figures tried | NOT_STARTED |  |  |  |  |
 | P2 | One shop, one platform of advertising, one gateway, files and order to cash from source to report, nothing counted twice, honest states | NOT_STARTED |  |  |  |  |
 | P3 | Marketing and commerce whole, leaks and terms, scenarios, guardians | NOT_STARTED |  |  |  |  |
