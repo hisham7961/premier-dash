@@ -35,7 +35,7 @@ final class Pace
         $aDay = $limits['a_day'] ?? null;
 
         if ($aDay !== null) {
-            $day = 'connect:day:'.$account.':'.now('UTC')->format('Y-m-d');
+            $day = self::day($account);
             Cache::add($day, 0, 172_800);
 
             if ((int) Cache::increment($day) > (int) $aDay) {
@@ -61,6 +61,17 @@ final class Pace
         if ($at > $now) {
             Sleep::usleep(($at - $now) * 1_000);
         }
+    }
+
+    /** How many questions of an account with a limit by the day were asked today. */
+    public static function usedToday(int $account): int
+    {
+        return (int) Cache::get(self::day($account), 0);
+    }
+
+    private static function day(int $account): string
+    {
+        return 'connect:day:'.$account.':'.now('UTC')->format('Y-m-d');
     }
 
     /** The provider said when to come again. */
