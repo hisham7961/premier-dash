@@ -94,6 +94,8 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 ## What an employee is tested on, taught and told (`Academy`, `../MEMORY_ACADEMY_AND_EVALUATION.md`)
 - Whether it passed: `Contracts\Trials::last(version)`; to have it tried: `run(version, exercises, by)`. An exercise is really carried out by the employee in an invented office that is taken back afterwards (`Academy\Place\PlaceOfPractice::with(terms, ofAGroup, fn (Practice, TakenBack))`), so nothing of a test is left but its result, and no real record is ever read.
 - An exercise has its reckoning, made by hand from the books of that office (`resources/workforce/academy`), and the points that have to come. A skill gets one with it, or `EveryRoleIsTriedTest` says so; a role holds what its skills need, or `EveryRoleIsReadyForItsWorkTest` says so.
+- What only a group can use (`SkillDefinition::isOnlyForAGroup`) is left out by `TermsCheck::over` where a role becomes the terms of an employee of one company. What a role watches outside the books, its site, channels and words of others, is laid out by `Academy\Place\PresenceOfInvention`.
+- Cases by which employees are judged, with the answer worked out by hand: `resources/workforce/judging/*.php`, `php artisan premier:workforce-cases --write=../docs/v6/data/cases.md` after any change of them.
 - What people say of a result: `Contracts\Feedback::give(ActingFor, Remark)`. It changes nothing until a person makes of it a correction, an exercise or other terms. On a page: `<GiveFeedback :order :result />` on the page of the result; from a talk, a message or a meeting the way leads there.
 - Papers (`Materials`), exercises (`OwnExercises`) and curricula (`OwnCurricula`) of an office hold once somebody else than their writer said yes. A lesson (`LessonDesk`) is adopted by somebody who wrote none of its words, and is as closed to a reader as the work or the decision it came from (`WorkBehind`).
 - On a page: `components/workforce/academy/TestedPart.vue` on the page of an employee, `useExerciseActs`, `useLessonActs`; from elsewhere `/workforce/academy/employees/{deployment}` and `/workforce/lessons?result=…&of=…` or `?decision=…`.
@@ -116,6 +118,8 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Research, provider and model have one switch each: `SwitchDesk`.
 - The approval center holds every request of the company, of its books and, in the office of a group, of the group; `GovAnswer::requests` tells each with `of` (`workforce`, `law`, `strategy`, `business`) and `to`, the page it is decided on. A new operation is there by itself (`every_kind_of_request_of_a_company_its_books_and_its_group_stands_there_by_its_name`); what a page of the business decides is named in `ApprovalOperation::OF_THE_BUSINESS`.
 - A rule is about one brand or one activity as well (`WhatItIsAbout`); of a plan the approval center shows each part with whom it goes to.
+
+- Where no page opens: `php artisan premier:workforce-stop --by=NAME [--office=N] --because=… --write`, over the same `HoldDesk`. What waits on the way back to an older release: `App\Domain\Platform\Upgrade\WorkSetAside`; a new table or word an older release has no place for goes in there, and `tools/upgrade/rehearse.sh` says whether it does.
 
 ## Money (`Costs`)
 - `PursesOfRuns::ofRun($run, $acting, $estimate)`; before each step `allows(Amounts)`; on no, `why()` becomes the reason of the order and `again()` the time to look again; `close()` at the end.
