@@ -47,5 +47,5 @@ Nothing goes before a person with `enterprise.administer` chose for how long. Th
 | What is not an amount is turned down and never a nought | `ARowIsReadStrictlyTest` |
 | A page that puts a person everywhere leaves no trace of one | `NobodyIsKeptByNameTest` |
 | What stood on a day, and only for the company in scope | `WhatStoodThenAndWhoseItIsTest` |
-| Keeping, holding and forgetting | `KeepingAndForgettingTest` |
+| Keeping, holding and forgetting, and who may ask for it | `KeepingAndForgettingTest`, `WhoChoosesHowLongTest` |
 | The tables go and come back with rows in them | `TheTablesGoAndComeBackTest` |
