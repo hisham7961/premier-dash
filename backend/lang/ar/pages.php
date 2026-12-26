@@ -57,6 +57,7 @@ return [
             'analyses' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
             'analysis' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
         ],
+        'enterprise' => ['settings' => ['turn' => 'تشغيل المركز وإيقافه']],
         'workforce' => [
             'office' => ['arrange' => 'ترتيب المكتب', 'give' => 'إسناد العمل', 'costs' => 'تكلفة العمل'],
             'studio' => [

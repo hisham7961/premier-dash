@@ -10,6 +10,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Facts, records and children point at the pair (`connect_source_id`, `legal_entity_id`) with one foreign key over both.
 - The words of their states are in `lang/{en,ar}/enterprise_connect.php`.
 
+## The center, its doors and the invented world (`base`)
+- `Enterprise\Center\EnterpriseSwitch`: `isOnFor` (may be opened), `worksFor` and `whyNot(company)`: `off|stopped|null` (may work; bound as `SaysWhetherToRead`). `OpenCompanies::whyNot(User, company, permission)` and `::of(User, permission)` are what a job, a file, a kept answer and a tool ask again before they hand anything over.
+- Doors: a file `routes/enterprise/<piece>.php` with `company` (`EnterpriseScope::company()`), `views` (`?companies=3,5|all`; `EnterpriseScope::$companies`, `ids()`, `told()` names who was left out) and `center`. The answer behind `views` carries `told()`. `Isolation\TheDoorOfEveryCompanyTest` knocks on every address by itself.
+- `App\Providers\Enterprise\<Piece>Provider` is found by its name. A view is a class with the tag `Areas::VIEWS`; its `area` is one of `tower, integrations, data, marketing, commerce, treasury, supply, technology, excellence` (nine as in §3.1; the workforce is led to). `Strategy\Said` takes keys of `enterprise_<piece>` too.
+- An approval `enterprise.…`, a task whose kind asks for `enterprise.…` and a notice of such a permission are shown only while the center is open to their reader: name them so and nothing else is needed.
+- Tests: `use EnterpriseWorld;` then `openTheEnterprise([permissions])`. On: `$ours` (Odoo), `$ownBooks` (none), `$theirs` (another owner). People: `$owner, $insider, $ofOne, $half, $stranger, $adviser`.
+  - open or close: `turnTheEnterprise(bool, ?LegalEntity)`; accounts and sources: `sources($company)` (nine with the same keys in each: `store, storeTwo, ads, adsTwo, gateway, bank, carrier, project, table`), `accountOf($company, 'invented_shop', [...])`, `giveSource($account, $company, 'store', 'store-1', [...])`.
+  - rows by the contract: `takeIn($source, 'orders', [['key' => '1', 'seen_at' => '…Z', 'number' => self::SAME_ORDER, …, 'children' => […]]], ?Taking)` (asks for `TakesFactsIn`, which `facts` answers); be somebody: `inCompany($company, $user, fn () => …)`, be nobody: `unattended($company, fn)`.
+  - Everybody made with `userWith()` shares one role: make whoever lacks a right last.
+
 ## Rights
 - The 26 permissions `enterprise.*` stand, in no role, each in its half of `Workforce\Staff\RightsOfEmployees`. `PermissionCatalogueTest::ITS_PIECE_COMES` names the piece that asks for each first: ask for yours and take it out.
 - A figure keeps the permission of what it rests on besides (`finance.view_profit`, `finance.view_bank_balances`, `sales.view_customers`).

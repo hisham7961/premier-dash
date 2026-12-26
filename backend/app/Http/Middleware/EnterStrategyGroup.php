@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Center\GroupInView;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Http\Support\NamedEntities;
 use App\Http\Support\StrategyDoor;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -44,7 +44,7 @@ final readonly class EnterStrategyGroup
             }
         }
 
-        $asked = self::asked($request, $reader);
+        $asked = NamedEntities::numbers($request, $reader);
 
         if ($asked === []) {
             return StrategyDoor::closed('name_the_companies', 422);
@@ -76,19 +76,5 @@ final readonly class EnterStrategyGroup
         $this->group->leftOut = array_map(static fn (int $id): array => ['company' => $named[$id], 'why' => $why[$id]], array_keys($why));
 
         return $next($request);
-    }
-
-    /** @return list<int> */
-    private static function asked(Request $request, User $reader): array
-    {
-        $raw = $request->query('entities');
-
-        if (is_string($raw) && strtolower(trim($raw)) === 'all') {
-            return LegalEntityContext::grantedTo($reader);
-        }
-
-        $numbers = array_map(static fn (mixed $one): int => is_scalar($one) ? (int) $one : 0, is_array($raw) ? $raw : explode(',', (string) $raw));
-
-        return array_values(array_unique(array_filter($numbers, static fn (int $one): bool => $one > 0)));
     }
 }
