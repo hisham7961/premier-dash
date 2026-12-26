@@ -2103,8 +2103,8 @@
   "remaining": ""
  },
  "S18.10": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Platform/Upgrade/WorkSetAside.php backend/app/Domain/Platform/Upgrade/WordsOfThisRelease.php backend/app/Domain/Platform/Upgrade/JobsSetAside.php backend/app/Domain/Platform/Restore/CutOffWork.php backend/tests/Feature/Platform/WhatTheOlderReleaseIsNotShownTest.php backend/tests/Feature/Platform/EachStepThereAndBackTest.php backend/tests/Feature/Workforce/OffAndOnAgainTest.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php tools/upgrade/rehearse.sh docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Platform/Upgrade/WorkSetAside.php backend/app/Domain/Platform/Upgrade/WordsOfThisRelease.php backend/app/Domain/Platform/Upgrade/JobsSetAside.php backend/app/Domain/Platform/Restore/CutOffWork.php backend/tests/Feature/Platform/WhatTheOlderReleaseIsNotShownTest.php backend/tests/Feature/Platform/EachStepThereAndBackTest.php backend/tests/Feature/Workforce/OffAndOnAgainTest.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php tools/upgrade/rehearse.sh tools/upgrade/containers.sh docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
   "tests": [
    "nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back",
    "a_right_comes_back_only_to_an_account_that_stands_as_it_stood",
@@ -2112,7 +2112,7 @@
    "what_was_under_way_when_the_backup_was_taken_goes_on_and_what_was_lent_is_lent_no_longer",
    "turned_off_with_work_in_it_nothing_moves_and_on_again_everything_goes_on"
   ],
-  "remaining": "The containers of the pipeline (tools/upgrade/containers.sh) have not run with this release yet, and the part on speed of the document is another lane's."
+  "remaining": "Rehearsed from V5 and from V4 and back, on a scratch database and in containers, after the last migration. Not on the owner's own server and data."
  },
  "S19.1": {
   "state": "tested",

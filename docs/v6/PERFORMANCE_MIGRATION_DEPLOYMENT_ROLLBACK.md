@@ -204,7 +204,9 @@ The tables without a record need what cannot be invented: a registration bound t
 
 Tests hold the core of it in every build: `EachStepThereAndBackTest`, `ThereAndBackTest`, `WhatTheOlderReleaseIsNotShownTest`, `BackToTheReleaseBeforeTest`, `OffAndOnAgainTest`, `AfterRestoreTest` and `WhatIsNeverRemovedTest`.
 
-**Could not be tried here:** your own data and your server, people working meanwhile, and the containers, which the pipeline runs with [`tools/upgrade/containers.sh`](../../tools/upgrade/containers.sh).
+**In containers** the pipeline went the same way from both releases with [`tools/upgrade/containers.sh`](../../tools/upgrade/containers.sh), after the last migration: run 51946083689 of `ci.yml`, every step as it should be.
+
+**Could not be tried here:** your own data and your server, and people working meanwhile.
 
 ## 7. How to rehearse it yourself, with your own data
 
