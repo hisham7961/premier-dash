@@ -19,7 +19,7 @@ export function useOrderActs(order, after) {
     const { t, locale } = useI18n();
     const office = useWorkforceApi();
     const dialog = useDialog(after);
-    const { busy, refusals, run } = useAct();
+    const { busy, refusals, run, forget } = useAct();
     /** `pause` or `cancel` while it is asked once more. */
     const halting = ref(null);
     const word = (key) => t(`workforce.work.acts.${key}`);
@@ -32,6 +32,9 @@ export function useOrderActs(order, after) {
             throw error;
         }
     }
+
+    /** Why a word was not taken stands with the acts: the form it was said in is put away. */
+    const changed = (error) => run(() => Promise.reject(error));
 
     /** One press and nothing to say. */
     async function press(act, path, said) {
@@ -62,12 +65,14 @@ export function useOrderActs(order, after) {
             send: (body) => send('reassign', body),
         }),
         finish: () => {
-            const reviews = order.value.stage === 'in_review';
+            const { seen, stage } = order.value;
+            const reviews = stage === 'in_review';
 
-            return {
+            // Whoever reviews says it of the result they read.
+            return dialog.verdict('finish', {
                 title: word('finishTitle'), action: word('finish'), said: word(reviews ? 'reviewDone' : 'finished'),
-                fields: [{ key: 'done', type: 'long', label: word(reviews ? 'finishReview' : 'finishWhat'), required: true }], send: (body) => send('finish', body),
-            };
+                fields: [{ key: 'done', type: 'long', label: word(reviews ? 'finishReview' : 'finishWhat'), required: true }], send: (body) => send('finish', { ...body, seen }),
+            }, changed);
         },
         reopen: () => ({
             title: word('reopenTitle'), action: word('reopen'), said: word('reopened'), fields: [{ key: 'why', type: 'long', label: word('reopenWhy'), required: true }], send: (body) => send('reopen', body),
@@ -88,7 +93,7 @@ export function useOrderActs(order, after) {
     /** Do one of them: asked once more, told something first, or done by the press. */
     function act(asked) {
         const name = called(asked);
-
+        forget();
         if (['pause', 'cancel'].includes(name)) halting.value = name;
         else if (forms[name]) dialog.ask(forms[name], asked);
         else if (pressed[name]) press(name, ...pressed[name]);

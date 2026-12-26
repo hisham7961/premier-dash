@@ -36,6 +36,8 @@ const _inOrder = [
 /// Those a project can be waiting for.
 const letsProjectGoOn = {'accept', 'ask_for_yes', 'decide_yes', 'outcome'};
 
+/// Each goes with what was read of the project when the act was opened. Refusing its plan and calling it off
+/// hold however it stands by now, and go with what [seen] says was seen of it last.
 List<(String, PageAct)> projectActs(
   Strings strings,
   ChiefRepository chief,
@@ -48,10 +50,11 @@ List<(String, PageAct)> projectActs(
   final (proposed, plan) = (mapOrNull(project['proposed']), mapOrNull(project['plan']));
   String t(String key, [Map<String, Object?>? args]) => chiefSay(strings, 'acts.$key', args);
 
-  Future<void> send(String act, [Json body = const {}]) => chief.act(id, act, seen(), {
-    for (final MapEntry(:key, :value) in body.entries)
-      if (!isBlank(value)) key: value,
-  });
+  Future<void> send(String act, Json body, {bool goesOn = false}) =>
+      chief.act(id, act, goesOn ? seen() : project['seen'], {
+        for (final MapEntry(:key, :value) in body.entries)
+          if (!isBlank(value)) key: value,
+      });
   final number = {'number': proposed?['number']};
   List<(String, String, String?)> parts(Iterable<Json> steps) => [
     for (final one in steps) ('${one['key']}', partTitle(strings, one), null),
@@ -82,9 +85,10 @@ List<(String, PageAct)> projectActs(
       t(which),
       title: t(which),
       danger: true,
+      goesOn: true,
       asks: () async =>
           (_) => [noteAsk('why', t('why'))],
-      send: (said) => send('refuse', {...number, ...said}),
+      send: (said) => send('refuse', {...number, ...said}, goesOn: true),
       done: t('refused'),
     ),
     'cancel' => askAct(
@@ -92,9 +96,10 @@ List<(String, PageAct)> projectActs(
       title: t(which),
       body: t('cancelBody'),
       danger: true,
+      goesOn: true,
       asks: () async =>
           (_) => [noteAsk('why', t('why'))],
-      send: (said) => send('cancel', said),
+      send: (said) => send('cancel', said, goesOn: true),
       done: t('cancelled'),
     ),
     'without' => askAct(

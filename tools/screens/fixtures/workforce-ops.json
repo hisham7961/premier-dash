@@ -1,0 +1,2651 @@
+{
+ "/workforce/center/running": {
+  "data": {
+   "runs": {
+    "going_on": 1,
+    "places": 3,
+    "gives_way_to": null,
+    "without_a_worker": 0,
+    "waiting": 2,
+    "waiting_since": "2026-12-22T08:55:00+00:00",
+    "ended": 40,
+    "failed": 0,
+    "tried_again": 2,
+    "taken_up_again": 1,
+    "seconds_half": 42,
+    "seconds_most": 610,
+    "tokens": 18250,
+    "pages": 12
+   },
+   "tools": [
+    {
+     "skill": "sales",
+     "names": {
+      "en": "Sales",
+      "ar": "المبيعات"
+     },
+     "used": 31,
+     "failed": 2,
+     "refused": 1,
+     "ms": 420,
+     "last_at": "2026-12-22T08:50:00+00:00"
+    },
+    {
+     "skill": "gone_by_now",
+     "names": null,
+     "used": 1,
+     "failed": 0,
+     "refused": 0,
+     "ms": null,
+     "last_at": "2026-12-22T08:00:00+00:00"
+    }
+   ],
+   "schedules": {
+    "on": 5,
+    "due_and_waiting": 0,
+    "missed": 0
+   },
+   "heard": {
+    "waiting": 1,
+    "came": 6
+   },
+   "work": {
+    "open": 90,
+    "overdue": 4,
+    "oldest": "2026-12-18T08:00:00+00:00"
+   },
+   "looks": [
+    {
+     "command": "premier:workforce-turns",
+     "last": "2026-12-22T08:59:00+00:00",
+     "late": false
+    },
+    {
+     "command": "premier:workforce-orders",
+     "last": "2026-12-22T08:50:00+00:00",
+     "late": false
+    }
+   ],
+   "models": {
+    "state": "closed",
+    "failures": 0,
+    "threshold": 5,
+    "opens_in": null
+   },
+   "left_in_peace": [],
+   "as_of": "2026-12-22T09:00:00+00:00",
+   "hours": 24,
+   "what_is_done": [
+    {
+     "key": "failed",
+     "by_itself": true,
+     "asks": "responsible",
+     "what": {
+      "en": "Work fails",
+      "ar": "يفشل العمل"
+     },
+     "done": {
+      "en": "It is tried again after a pause that grows, a set number of times.",
+      "ar": "يُعاد بعد مهلة تطول، عدداً محدداً من المرات."
+     }
+    },
+    {
+     "key": "worker_or_server_stopped",
+     "by_itself": true,
+     "asks": "nobody",
+     "what": {
+      "en": "The server or a worker stopped",
+      "ar": "توقف الخادم أو أحد منفّذيه"
+     },
+     "done": {
+      "en": "Work goes on from its last finished step.",
+      "ar": "يستمر العمل من آخر خطوة مكتملة."
+     }
+    }
+   ],
+   "offices": {
+    "on": 6,
+    "paused": 1
+   },
+   "queue": {
+    "jobs": null,
+    "why": "queue_does_not_answer"
+   }
+  }
+ },
+ "/workforce/offices/21/tower": {
+  "data": {
+   "counts": {
+    "employees": {
+     "at_work": 6,
+     "busy": 2,
+     "free": 4,
+     "suspended": 1,
+     "being_prepared": 0
+    },
+    "work": {
+     "open": 14,
+     "running": 2,
+     "queued": 3,
+     "waiting": 4,
+     "needs_answer": 2,
+     "needs_approval": 1,
+     "in_review": 2,
+     "stuck": 3,
+     "late": 1,
+     "at_risk": 2,
+     "critical": 1,
+     "high": 0,
+     "done_today": 5,
+     "done_with_a_result": 4,
+     "failed_today": 0
+    },
+    "schedules": {
+     "today": 1,
+     "missed": 1,
+     "due_and_waiting": 0,
+     "paused": 1,
+     "proposed": 1,
+     "stopped": 1
+    },
+    "approvals": {
+     "for_you": 2
+    },
+    "projects": {
+     "open": 3,
+     "stuck": 0,
+     "to_decide": 1,
+     "late": 0,
+     "finished_today": 0
+    },
+    "quality": {
+     "waiting": 2,
+     "for_you": 1,
+     "waiting_long": 0,
+     "given_today": 3,
+     "sent_back_today": 1
+    }
+   },
+   "clock": {
+    "late": false,
+    "last": null
+   },
+   "not_counted": [],
+   "cost_today": {
+    "day": "2026-12-22",
+    "currency": "USD",
+    "actual": "0.41",
+    "estimated": "0.10",
+    "held": "0.05",
+    "total": "0.56",
+    "unmeasured": 1
+   },
+   "next": [
+    {
+     "schedule": 8,
+     "names": {
+      "en": "The end of the day",
+      "ar": "نهاية اليوم"
+     },
+     "who": null,
+     "at": "2026-12-22T15:00:00+00:00",
+     "there": "2026-12-22T18:00"
+    },
+    {
+     "schedule": 4,
+     "names": {
+      "en": "Whether the figures are complete",
+      "ar": "اكتمال الأرقام"
+     },
+     "who": {
+      "id": "d12",
+      "being": "ai",
+      "name": "Layla",
+      "name_ar": "ليلى",
+      "title": "Financial Analyst",
+      "title_ar": "محللة مالية",
+      "department": "Finance",
+      "department_ar": "المالية",
+      "look": {
+       "cast": "w01"
+      },
+      "state": "active",
+      "to": "/workforce/employees/12?office=21"
+     },
+     "at": "2026-12-23T04:30:00+00:00",
+     "there": "2026-12-23T07:30"
+    },
+    {
+     "schedule": 8,
+     "names": {
+      "en": "The end of the day",
+      "ar": "نهاية اليوم"
+     },
+     "who": null,
+     "at": "2026-12-23T15:00:00+00:00",
+     "there": "2026-12-23T18:00"
+    }
+   ],
+   "books_read": {
+    "oldest": "2026-12-22T03:10:00+00:00",
+    "why": null
+   },
+   "models": {
+    "state": "closed",
+    "failures": 0,
+    "threshold": 5,
+    "opens_in": null
+   },
+   "switches": [
+    {
+     "what": "research_company",
+     "id": 7,
+     "name": {
+      "en": "Rosalie Trading",
+      "ar": "روزالي للتجارة"
+     },
+     "on": true,
+     "stopped": null
+    },
+    {
+     "what": "provider",
+     "id": 2,
+     "name": {
+      "en": "Invented provider",
+      "ar": "مزوّد مخترع"
+     },
+     "on": false,
+     "stopped": null
+    }
+   ]
+  },
+  "meta": {
+   "as_of": "2026-12-22T09:00:00+00:00",
+   "zone": "Asia/Kuwait",
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   }
+  }
+ },
+ "/workforce/offices/21/tower/work.stuck": {
+  "data": [
+   {
+    "id": 41,
+    "office_id": 21,
+    "task_id": 41,
+    "title": "Compare the prices of three rivals",
+    "title_ar": null,
+    "is_closed_to_you": false,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "department": null,
+    "stage": "blocked",
+    "task_state": "open",
+    "why": {
+     "key": "no_budget",
+     "text": "No budget is in force.",
+     "text_ar": "لا توجد ميزانية سارية."
+    },
+    "note": null,
+    "since": "2026-12-22T09:00:00+00:00",
+    "steps_done": null,
+    "steps_known": null,
+    "due": "2026-12-21",
+    "is_overdue": true,
+    "priority": "urgent",
+    "risk": "routine",
+    "at": "2026-12-22T09:00:00+00:00",
+    "seen": 1,
+    "to": "/workforce/work/41?office=21",
+    "others": [
+     {
+      "id": "d14",
+      "being": "ai",
+      "name": "Omar",
+      "name_ar": "عمر",
+      "title": "Market Researcher",
+      "title_ar": "باحث أسواق",
+      "department": "Marketing",
+      "department_ar": "التسويق",
+      "look": {
+       "cast": "m02"
+      },
+      "state": "active",
+      "to": "/workforce/employees/14?office=21"
+     }
+    ]
+   },
+   {
+    "id": 42,
+    "office_id": 21,
+    "task_id": 42,
+    "title": "Cash of the next month",
+    "title_ar": null,
+    "is_closed_to_you": false,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "department": null,
+    "stage": "needs_answer",
+    "task_state": "open",
+    "why": null,
+    "note": null,
+    "since": "2026-12-22T09:00:00+00:00",
+    "steps_done": null,
+    "steps_known": null,
+    "due": null,
+    "is_overdue": false,
+    "priority": "normal",
+    "risk": "routine",
+    "at": "2026-12-22T09:00:00+00:00",
+    "seen": 1,
+    "to": "/workforce/work/42?office=21",
+    "others": []
+   },
+   {
+    "id": 43,
+    "office_id": 21,
+    "task_id": 43,
+    "title": null,
+    "title_ar": null,
+    "is_closed_to_you": false,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "department": null,
+    "stage": "blocked",
+    "task_state": "open",
+    "why": {
+     "key": "no_budget",
+     "text": "No budget is in force.",
+     "text_ar": "لا توجد ميزانية سارية."
+    },
+    "note": null,
+    "since": "2026-12-22T09:00:00+00:00",
+    "steps_done": null,
+    "steps_known": null,
+    "due": null,
+    "is_overdue": false,
+    "priority": "normal",
+    "risk": "routine",
+    "at": "2026-12-22T09:00:00+00:00",
+    "seen": 1,
+    "to": "/workforce/work/43?office=21",
+    "others": []
+   }
+  ],
+  "meta": {
+   "count": "work.stuck",
+   "kind": "work",
+   "total": 3,
+   "page": 1,
+   "pages": 1,
+   "as_of": "2026-12-22T09:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/tower/employees.at_work": {
+  "data": [
+   {
+    "id": 12,
+    "name": "Layla",
+    "name_ar": "ليلى",
+    "title": "Financial Analyst",
+    "title_ar": "محللة مالية",
+    "look": {
+     "cast": "w01"
+    },
+    "department": {
+     "id": 3,
+     "name": "Finance",
+     "name_ar": "المالية"
+    },
+    "state": "limited"
+   }
+  ],
+  "meta": {
+   "count": "employees.at_work",
+   "kind": "employees",
+   "total": 1,
+   "page": 1,
+   "pages": 1,
+   "as_of": "2026-12-22T09:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/tower/approvals.for_you": {
+  "data": [
+   {
+    "id": 7,
+    "office_id": 21,
+    "operation": {
+     "key": "workforce.version.approve",
+     "name": "Approve the terms of an AI employee",
+     "name_ar": "اعتماد شروط عمل موظف ذكاء اصطناعي"
+    },
+    "of": "workforce",
+    "answered_here": true,
+    "to": "/workforce/approvals/7?office=21",
+    "status": "pending",
+    "title": "Nura Salem, version 3",
+    "title_ar": "نورة سالم، الإصدار 3",
+    "version": "3",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asked_by": {
+     "kind": "person",
+     "id": 5,
+     "name": "Sami Hadi",
+     "name_ar": "Sami Hadi",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_at": "2026-12-21T08:00:00Z",
+    "note": null,
+    "decided_by": null,
+    "decided_at": null,
+    "answer": null,
+    "expires_at": "2027-01-04T08:00:00Z",
+    "may": [
+     "approve",
+     "refuse"
+    ],
+    "waits_for_you": true,
+    "why_not_yours": null,
+    "takes": null
+   },
+   {
+    "id": 8,
+    "office_id": 21,
+    "operation": {
+     "key": "workforce.work.approve",
+     "name": "Let work of an AI employee go on",
+     "name_ar": "الإذن باستمرار عمل موظف ذكاء اصطناعي"
+    },
+    "of": "workforce",
+    "answered_here": true,
+    "to": "/workforce/approvals/8?office=21",
+    "status": "pending",
+    "title": "Work of Omar Adel: Compare the prices of three rivals",
+    "title_ar": "عمل عمر عادل: مقارنة أسعار ثلاثة منافسين",
+    "version": "1",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asked_by": {
+     "kind": "person",
+     "id": 5,
+     "name": "Sami Hadi",
+     "name_ar": "Sami Hadi",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_at": "2026-12-21T08:00:00Z",
+    "note": null,
+    "decided_by": null,
+    "decided_at": null,
+    "answer": null,
+    "expires_at": null,
+    "may": [
+     "approve",
+     "refuse"
+    ],
+    "waits_for_you": true,
+    "why_not_yours": null,
+    "takes": null
+   }
+  ],
+  "meta": {
+   "count": "approvals.for_you",
+   "kind": "approvals",
+   "total": 2,
+   "page": 1,
+   "pages": 1,
+   "as_of": "2026-12-22T09:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/tower/schedules.missed": {
+  "data": [
+   {
+    "id": 4,
+    "does": "work",
+    "names": {
+     "en": "Whether the figures are complete",
+     "ar": "اكتمال الأرقام"
+    },
+    "purpose": null,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "for": {
+     "id": "u6",
+     "being": "human",
+     "name": "Huda Nasser",
+     "name_ar": null,
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "state": null,
+     "to": "/workforce/people/6"
+    },
+    "every": "day",
+    "at": "07:30",
+    "on_day": null,
+    "from_on": null,
+    "zone": "Asia/Kuwait",
+    "skill": null,
+    "method": {
+     "key": "sales_review",
+     "names": {
+      "en": "Review of sales",
+      "ar": "مراجعة المبيعات"
+     }
+    },
+    "question": null,
+    "priority": "normal",
+    "of_the_terms": false,
+    "proposed_by_the_employee": false,
+    "state": "on",
+    "state_why": null,
+    "paused": null,
+    "next_at": "2026-12-23T04:30:00+00:00",
+    "waits": null,
+    "last": {
+     "slot": "2026-12-22",
+     "came_to": "missed",
+     "why": {
+      "key": "nobody_looked_at_that_time",
+      "en": "Nobody looked at that time. The server or its clock was not running.",
+      "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+     },
+     "at": "2026-12-22T08:00:00+00:00",
+     "order": null
+    },
+    "missed_in_a_row": 2,
+    "seen": 3,
+    "may": [
+     "change",
+     "pause",
+     "end"
+    ],
+    "clock": {
+     "name": "Kuwait Time",
+     "name_ar": "توقيت الكويت"
+    },
+    "next_there": "2026-12-23T07:30"
+   }
+  ],
+  "meta": {
+   "count": "schedules.missed",
+   "kind": "schedules",
+   "total": 1,
+   "page": 1,
+   "pages": 1,
+   "as_of": "2026-12-22T09:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/tower/quality.for_you": {
+  "data": [
+   {
+    "id": 5,
+    "title": {
+     "en": "Cash of the next month",
+     "ar": "Cash of the next month"
+    },
+    "state": "waiting",
+    "at": "2026-12-21T09:00:00+00:00",
+    "to": "/workforce/quality/reviews/5?office=21"
+   },
+   {
+    "id": 6,
+    "title": {
+     "en": null,
+     "ar": null
+    },
+    "state": "waiting",
+    "at": "2026-12-22T09:00:00+00:00",
+    "to": "/workforce/quality/reviews/6?office=21"
+   }
+  ],
+  "meta": {
+   "count": "quality.for_you",
+   "kind": "quality",
+   "total": 2,
+   "page": 1,
+   "pages": 1,
+   "as_of": "2026-12-22T09:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/tower/projects.to_decide": {
+  "data": [
+   {
+    "id": 2,
+    "title": {
+     "en": "A second shop",
+     "ar": "A second shop"
+    },
+    "state": "to_decide",
+    "at": "2026-12-22T09:00:00+00:00",
+    "to": "/workforce/projects/2?office=21"
+   }
+  ],
+  "meta": {
+   "count": "projects.to_decide",
+   "kind": "projects",
+   "total": 1,
+   "page": 1,
+   "pages": 1,
+   "as_of": "2026-12-22T09:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/tower/work.late": {
+  "data": [],
+  "meta": {
+   "count": "work.late",
+   "kind": "work",
+   "total": 0,
+   "page": 1,
+   "pages": 1,
+   "as_of": "2026-12-22T09:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/day": {
+  "data": {
+   "day": "2026-12-22",
+   "today": "2026-12-22",
+   "zone": "Asia/Kuwait",
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "is_over": false,
+   "as_of": "2026-12-22T09:00:00+00:00",
+   "counts": {
+    "finished": 3,
+    "failed": 1,
+    "open": 60,
+    "late": 1,
+    "due_tomorrow": 1,
+    "tomorrow": 2
+   },
+   "finished": [
+    {
+     "order": 39,
+     "title": "The week of sales",
+     "to": "/workforce/work/39?office=21",
+     "who": {
+      "id": "d12",
+      "being": "ai",
+      "name": "Layla",
+      "name_ar": "ليلى",
+      "title": "Financial Analyst",
+      "title_ar": "محللة مالية",
+      "department": "Finance",
+      "department_ar": "المالية",
+      "look": {
+       "cast": "w01"
+      },
+      "state": "active",
+      "to": "/workforce/employees/12?office=21"
+     },
+     "at": "2026-12-22T07:00:00+00:00",
+     "result": 71
+    },
+    {
+     "order": 40,
+     "title": "Call the landlord",
+     "to": "/workforce/work/40?office=21",
+     "who": {
+      "id": "u6",
+      "being": "human",
+      "name": "Huda Nasser",
+      "name_ar": null,
+      "title": null,
+      "title_ar": null,
+      "department": null,
+      "department_ar": null,
+      "look": {
+       "cast": null
+      },
+      "state": null,
+      "to": "/workforce/people/6"
+     },
+     "at": "2026-12-22T07:00:00+00:00",
+     "result": null
+    },
+    {
+     "order": 43,
+     "title": null,
+     "to": "/workforce/work/43?office=21",
+     "who": {
+      "id": "d12",
+      "being": "ai",
+      "name": "Layla",
+      "name_ar": "ليلى",
+      "title": "Financial Analyst",
+      "title_ar": "محللة مالية",
+      "department": "Finance",
+      "department_ar": "المالية",
+      "look": {
+       "cast": "w01"
+      },
+      "state": "active",
+      "to": "/workforce/employees/12?office=21"
+     },
+     "at": "2026-12-22T07:00:00+00:00",
+     "result": 72
+    }
+   ],
+   "failed": [
+    {
+     "order": 46,
+     "title": "Read the price lists",
+     "to": "/workforce/work/46?office=21",
+     "who": {
+      "id": "d14",
+      "being": "ai",
+      "name": "Omar",
+      "name_ar": "عمر",
+      "title": "Market Researcher",
+      "title_ar": "باحث أسواق",
+      "department": "Marketing",
+      "department_ar": "التسويق",
+      "look": {
+       "cast": "m02"
+      },
+      "state": "active",
+      "to": "/workforce/employees/14?office=21"
+     },
+     "at": "2026-12-22T07:00:00+00:00",
+     "why": {
+      "key": "went_wrong",
+      "en": "It went wrong three times.",
+      "ar": "تعذر إنجازه ثلاث مرات."
+     }
+    }
+   ],
+   "open": [
+    {
+     "order": 41,
+     "title": "Compare the prices of three rivals",
+     "to": "/workforce/work/41?office=21",
+     "who": {
+      "id": "d12",
+      "being": "ai",
+      "name": "Layla",
+      "name_ar": "ليلى",
+      "title": "Financial Analyst",
+      "title_ar": "محللة مالية",
+      "department": "Finance",
+      "department_ar": "المالية",
+      "look": {
+       "cast": "w01"
+      },
+      "state": "active",
+      "to": "/workforce/employees/12?office=21"
+     },
+     "at": "2026-12-22T07:00:00+00:00",
+     "stage": "blocked",
+     "due_on": "2026-12-21"
+    },
+    {
+     "order": 42,
+     "title": "Cash of the next month",
+     "to": "/workforce/work/42?office=21",
+     "who": {
+      "id": "d12",
+      "being": "ai",
+      "name": "Layla",
+      "name_ar": "ليلى",
+      "title": "Financial Analyst",
+      "title_ar": "محللة مالية",
+      "department": "Finance",
+      "department_ar": "المالية",
+      "look": {
+       "cast": "w01"
+      },
+      "state": "active",
+      "to": "/workforce/employees/12?office=21"
+     },
+     "at": "2026-12-22T07:00:00+00:00",
+     "stage": "needs_answer",
+     "due_on": null
+    }
+   ],
+   "why_no_tomorrow": null,
+   "tomorrow": {
+    "schedules": [
+     {
+      "schedule": 4,
+      "names": {
+       "en": "Whether the figures are complete",
+       "ar": "اكتمال الأرقام"
+      },
+      "who": {
+       "id": "d12",
+       "being": "ai",
+       "name": "Layla",
+       "name_ar": "ليلى",
+       "title": "Financial Analyst",
+       "title_ar": "محللة مالية",
+       "department": "Finance",
+       "department_ar": "المالية",
+       "look": {
+        "cast": "w01"
+       },
+       "state": "active",
+       "to": "/workforce/employees/12?office=21"
+      },
+      "at": "2026-12-23T04:30:00+00:00",
+      "there": "2026-12-23T07:30"
+     },
+     {
+      "schedule": 8,
+      "names": {
+       "en": "The end of the day",
+       "ar": "نهاية اليوم"
+      },
+      "who": null,
+      "at": "2026-12-23T15:00:00+00:00",
+      "there": "2026-12-23T18:00"
+     }
+    ],
+    "due": [
+     {
+      "order": 47,
+      "title": "Renew the licence",
+      "to": "/workforce/work/47?office=21",
+      "who": {
+       "id": "d12",
+       "being": "ai",
+       "name": "Layla",
+       "name_ar": "ليلى",
+       "title": "Financial Analyst",
+       "title_ar": "محللة مالية",
+       "department": "Finance",
+       "department_ar": "المالية",
+       "look": {
+        "cast": "w01"
+       },
+       "state": "active",
+       "to": "/workforce/employees/12?office=21"
+      },
+      "at": "2026-12-22T07:00:00+00:00",
+      "due_on": "2026-12-23"
+     }
+    ]
+   },
+   "sentence": {
+    "en": "Finished: 3. Did not succeed: 1. Still open: 60, of which late: 1. Tomorrow: by schedule 2, due 1.",
+    "ar": "أُنجز: 3. لم ينجح: 1. لا يزال مفتوحاً: 60، منها متأخر: 1. غداً: حسب الجدول 2، ومستحق 1."
+   }
+  }
+ },
+ "/workforce/offices/21/heard": {
+  "data": [
+   {
+    "id": 9,
+    "trigger": {
+     "key": "law_changed",
+     "names": {
+      "en": "A law changed",
+      "ar": "تغيّر قانون"
+     }
+    },
+    "is_critical": true,
+    "happened_at": "2026-12-22T06:00:00+00:00",
+    "heard_at": "2026-12-22T06:01:00+00:00",
+    "state": "given",
+    "why": null,
+    "of": 2,
+    "orders": [
+     {
+      "id": 44,
+      "title": "What the new rule means",
+      "stage": "running",
+      "to": "/workforce/work/44?office=21"
+     }
+    ]
+   },
+   {
+    "id": 8,
+    "trigger": {
+     "key": "sync_done",
+     "names": {
+      "en": "The books of the day are read",
+      "ar": "قُرئت دفاتر اليوم"
+     }
+    },
+    "is_critical": false,
+    "happened_at": "2026-12-22T03:00:00+00:00",
+    "heard_at": "2026-12-22T03:00:00+00:00",
+    "state": "joined",
+    "why": null,
+    "of": 1,
+    "orders": [
+     {
+      "id": 45,
+      "title": null,
+      "stage": "queued",
+      "to": "/workforce/work/45?office=21"
+     }
+    ]
+   },
+   {
+    "id": 7,
+    "trigger": {
+     "key": "public_changed",
+     "names": {
+      "en": "A public source changed",
+      "ar": "تغيّر مصدر عام"
+     }
+    },
+    "is_critical": false,
+    "happened_at": "2026-12-21T03:00:00+00:00",
+    "heard_at": "2026-12-21T03:00:00+00:00",
+    "state": "nothing",
+    "why": {
+     "key": "enough_for_today",
+     "en": "There were too many of these in a day. No more work was made of them.",
+     "ar": "ورد الكثير منها في يوم واحد. لم يُنشأ منها عمل آخر."
+    },
+    "facts": {
+     "pages": 7731
+    },
+    "of": 1,
+    "orders": []
+   }
+  ],
+  "meta": {
+   "total": 3,
+   "page": 1,
+   "pages": 1,
+   "triggers": []
+  }
+ },
+ "/workforce/offices/21/health": {
+  "data": {
+   "runs": {
+    "going_on": 1,
+    "places": 3,
+    "gives_way_to": null,
+    "without_a_worker": 0,
+    "waiting": 2,
+    "waiting_since": "2026-12-22T08:55:00+00:00",
+    "ended": 40,
+    "failed": 0,
+    "tried_again": 2,
+    "taken_up_again": 1,
+    "seconds_half": 42,
+    "seconds_most": 610,
+    "tokens": 18250,
+    "pages": 12
+   },
+   "tools": [
+    {
+     "skill": "sales",
+     "names": {
+      "en": "Sales",
+      "ar": "المبيعات"
+     },
+     "used": 31,
+     "failed": 2,
+     "refused": 1,
+     "ms": 420,
+     "last_at": "2026-12-22T08:50:00+00:00"
+    },
+    {
+     "skill": "gone_by_now",
+     "names": null,
+     "used": 1,
+     "failed": 0,
+     "refused": 0,
+     "ms": null,
+     "last_at": "2026-12-22T08:00:00+00:00"
+    }
+   ],
+   "schedules": {
+    "on": 5,
+    "due_and_waiting": 0,
+    "missed": 0
+   },
+   "heard": {
+    "waiting": 1,
+    "came": 6
+   },
+   "work": {
+    "open": 14,
+    "overdue": 1,
+    "waits_for_a_budget": 1,
+    "oldest": "2026-12-18T08:00:00+00:00"
+   },
+   "alarms": [],
+   "looks": [
+    {
+     "command": "premier:workforce-turns",
+     "last": "2026-12-22T08:59:00+00:00",
+     "late": false
+    },
+    {
+     "command": "premier:workforce-orders",
+     "last": "2026-12-22T08:50:00+00:00",
+     "late": false
+    }
+   ],
+   "models": {
+    "state": "closed",
+    "failures": 0,
+    "threshold": 5,
+    "opens_in": null
+   },
+   "left_in_peace": [],
+   "as_of": "2026-12-22T09:00:00+00:00",
+   "hours": 24,
+   "what_is_done": [
+    {
+     "key": "failed",
+     "by_itself": true,
+     "asks": "responsible",
+     "what": {
+      "en": "Work fails",
+      "ar": "يفشل العمل"
+     },
+     "done": {
+      "en": "It is tried again after a pause that grows, a set number of times.",
+      "ar": "يُعاد بعد مهلة تطول، عدداً محدداً من المرات."
+     }
+    },
+    {
+     "key": "worker_or_server_stopped",
+     "by_itself": true,
+     "asks": "nobody",
+     "what": {
+      "en": "The server or a worker stopped",
+      "ar": "توقف الخادم أو أحد منفّذيه"
+     },
+     "done": {
+      "en": "Work goes on from its last finished step.",
+      "ar": "يستمر العمل من آخر خطوة مكتملة."
+     }
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules": {
+  "data": [
+   {
+    "id": 7,
+    "does": "work",
+    "names": {
+     "en": "Prices of the rivals",
+     "ar": "أسعار المنافسين"
+    },
+    "purpose": null,
+    "who": {
+     "id": "d14",
+     "being": "ai",
+     "name": "Omar",
+     "name_ar": "عمر",
+     "title": "Market Researcher",
+     "title_ar": "باحث أسواق",
+     "department": "Marketing",
+     "department_ar": "التسويق",
+     "look": {
+      "cast": "m02"
+     },
+     "state": "active",
+     "to": "/workforce/employees/14?office=21"
+    },
+    "for": {
+     "id": "u6",
+     "being": "human",
+     "name": "Huda Nasser",
+     "name_ar": null,
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "state": null,
+     "to": "/workforce/people/6"
+    },
+    "every": "workday",
+    "at": "08:15",
+    "on_day": null,
+    "from_on": null,
+    "zone": "Asia/Kuwait",
+    "skill": null,
+    "method": {
+     "key": "sales_review",
+     "names": {
+      "en": "Review of sales",
+      "ar": "مراجعة المبيعات"
+     }
+    },
+    "question": null,
+    "priority": "normal",
+    "of_the_terms": false,
+    "proposed_by_the_employee": true,
+    "state": "proposed",
+    "state_why": null,
+    "paused": null,
+    "next_at": null,
+    "waits": null,
+    "last": null,
+    "missed_in_a_row": 0,
+    "seen": 3,
+    "may": [
+     "change",
+     "turn_on",
+     "end"
+    ],
+    "clock": {
+     "name": "Kuwait Time",
+     "name_ar": "توقيت الكويت"
+    },
+    "next_there": null
+   },
+   {
+    "id": 5,
+    "does": "work",
+    "names": {
+     "en": "Closing of the month",
+     "ar": "إقفال الشهر"
+    },
+    "purpose": null,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "for": {
+     "id": "u6",
+     "being": "human",
+     "name": "Huda Nasser",
+     "name_ar": null,
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "state": null,
+     "to": "/workforce/people/6"
+    },
+    "every": "month",
+    "at": "08:00",
+    "on_day": 1,
+    "from_on": null,
+    "zone": "Asia/Kuwait",
+    "skill": null,
+    "method": {
+     "key": "sales_review",
+     "names": {
+      "en": "Review of sales",
+      "ar": "مراجعة المبيعات"
+     }
+    },
+    "question": null,
+    "priority": "normal",
+    "of_the_terms": false,
+    "proposed_by_the_employee": false,
+    "state": "stopped",
+    "state_why": {
+     "key": "not_yours_to_give",
+     "en": "The person it is done for may no longer give work here.",
+     "ar": "لم يعد من يُنجز له مخولاً بإسناد عمل هنا."
+    },
+    "paused": null,
+    "next_at": null,
+    "waits": null,
+    "last": {
+     "slot": "2026-12-20",
+     "came_to": "given",
+     "why": null,
+     "at": "2026-12-20T05:00:20+00:00",
+     "order": {
+      "id": 39,
+      "title": "The week of sales",
+      "stage": "completed",
+      "to": "/workforce/work/39?office=21"
+     }
+    },
+    "missed_in_a_row": 0,
+    "seen": 3,
+    "may": [
+     "change",
+     "turn_on",
+     "end"
+    ],
+    "clock": {
+     "name": "Kuwait Time",
+     "name_ar": "توقيت الكويت"
+    },
+    "next_there": null
+   },
+   {
+    "id": 3,
+    "does": "work",
+    "names": {
+     "en": "The week of sales",
+     "ar": "مبيعات الأسبوع"
+    },
+    "purpose": null,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "for": {
+     "id": "u6",
+     "being": "human",
+     "name": "Huda Nasser",
+     "name_ar": null,
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "state": null,
+     "to": "/workforce/people/6"
+    },
+    "every": "week",
+    "at": "08:00",
+    "on_day": 7,
+    "from_on": null,
+    "zone": "Asia/Kuwait",
+    "skill": null,
+    "method": {
+     "key": "sales_review",
+     "names": {
+      "en": "Review of sales",
+      "ar": "مراجعة المبيعات"
+     }
+    },
+    "question": null,
+    "priority": "normal",
+    "of_the_terms": false,
+    "proposed_by_the_employee": false,
+    "state": "on",
+    "state_why": null,
+    "paused": null,
+    "next_at": "2026-12-27T05:00:00+00:00",
+    "waits": null,
+    "last": {
+     "slot": "2026-12-20",
+     "came_to": "given",
+     "why": null,
+     "at": "2026-12-20T05:00:20+00:00",
+     "order": {
+      "id": 39,
+      "title": "The week of sales",
+      "stage": "completed",
+      "to": "/workforce/work/39?office=21"
+     }
+    },
+    "missed_in_a_row": 0,
+    "seen": 3,
+    "may": [
+     "change",
+     "pause",
+     "end"
+    ],
+    "clock": {
+     "name": "Kuwait Time",
+     "name_ar": "توقيت الكويت"
+    },
+    "next_there": "2026-12-27T08:00"
+   },
+   {
+    "id": 4,
+    "does": "work",
+    "names": {
+     "en": "Whether the figures are complete",
+     "ar": "اكتمال الأرقام"
+    },
+    "purpose": null,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "for": {
+     "id": "u6",
+     "being": "human",
+     "name": "Huda Nasser",
+     "name_ar": null,
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "state": null,
+     "to": "/workforce/people/6"
+    },
+    "every": "day",
+    "at": "07:30",
+    "on_day": null,
+    "from_on": null,
+    "zone": "Asia/Kuwait",
+    "skill": null,
+    "method": {
+     "key": "sales_review",
+     "names": {
+      "en": "Review of sales",
+      "ar": "مراجعة المبيعات"
+     }
+    },
+    "question": null,
+    "priority": "normal",
+    "of_the_terms": false,
+    "proposed_by_the_employee": false,
+    "state": "on",
+    "state_why": null,
+    "paused": null,
+    "next_at": "2026-12-23T04:30:00+00:00",
+    "waits": null,
+    "last": {
+     "slot": "2026-12-22",
+     "came_to": "missed",
+     "why": {
+      "key": "nobody_looked_at_that_time",
+      "en": "Nobody looked at that time. The server or its clock was not running.",
+      "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+     },
+     "at": "2026-12-22T08:00:00+00:00",
+     "order": null
+    },
+    "missed_in_a_row": 2,
+    "seen": 3,
+    "may": [
+     "change",
+     "pause",
+     "end"
+    ],
+    "clock": {
+     "name": "Kuwait Time",
+     "name_ar": "توقيت الكويت"
+    },
+    "next_there": "2026-12-23T07:30"
+   },
+   {
+    "id": 6,
+    "does": "work",
+    "names": {
+     "en": "The quarter",
+     "ar": "ربع السنة"
+    },
+    "purpose": null,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "for": {
+     "id": "u6",
+     "being": "human",
+     "name": "Huda Nasser",
+     "name_ar": null,
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "state": null,
+     "to": "/workforce/people/6"
+    },
+    "every": "quarter",
+    "at": "08:00",
+    "on_day": 5,
+    "from_on": null,
+    "zone": "Asia/Kuwait",
+    "skill": null,
+    "method": {
+     "key": "sales_review",
+     "names": {
+      "en": "Review of sales",
+      "ar": "مراجعة المبيعات"
+     }
+    },
+    "question": null,
+    "priority": "normal",
+    "of_the_terms": true,
+    "proposed_by_the_employee": false,
+    "state": "on",
+    "state_why": null,
+    "paused": {
+     "since": "2026-12-10T08:00:00+00:00",
+     "why": "Not before the audit",
+     "there": "2026-12-10T11:00"
+    },
+    "next_at": null,
+    "waits": null,
+    "last": {
+     "slot": "2026-12-20",
+     "came_to": "given",
+     "why": null,
+     "at": "2026-12-20T05:00:20+00:00",
+     "order": {
+      "id": 39,
+      "title": "The week of sales",
+      "stage": "completed",
+      "to": "/workforce/work/39?office=21"
+     }
+    },
+    "missed_in_a_row": 0,
+    "seen": 3,
+    "may": [
+     "change",
+     "go_on",
+     "end"
+    ],
+    "clock": {
+     "name": "Kuwait Time",
+     "name_ar": "توقيت الكويت"
+    },
+    "next_there": null
+   },
+   {
+    "id": 8,
+    "does": "day_end",
+    "names": {
+     "en": "The end of the day",
+     "ar": "نهاية اليوم"
+    },
+    "purpose": null,
+    "who": null,
+    "for": {
+     "id": "u6",
+     "being": "human",
+     "name": "Huda Nasser",
+     "name_ar": null,
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "state": null,
+     "to": "/workforce/people/6"
+    },
+    "every": "day",
+    "at": "18:00",
+    "on_day": null,
+    "from_on": null,
+    "zone": "Asia/Kuwait",
+    "skill": null,
+    "method": null,
+    "question": null,
+    "priority": "normal",
+    "of_the_terms": false,
+    "proposed_by_the_employee": false,
+    "state": "on",
+    "state_why": null,
+    "paused": null,
+    "next_at": "2026-12-22T15:00:00+00:00",
+    "waits": null,
+    "last": {
+     "slot": "2026-12-21",
+     "came_to": "told",
+     "why": null,
+     "at": "2026-12-21T15:00:10+00:00",
+     "order": null
+    },
+    "missed_in_a_row": 0,
+    "seen": 3,
+    "may": [
+     "change",
+     "pause",
+     "end"
+    ],
+    "clock": {
+     "name": "Kuwait Time",
+     "name_ar": "توقيت الكويت"
+    },
+    "next_there": "2026-12-22T18:00"
+   }
+  ],
+  "meta": {
+   "total": 6,
+   "page": 1,
+   "pages": 1,
+   "zone": "Asia/Kuwait",
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "quiet_hours": {
+    "from": "22:00",
+    "until": "06:00"
+   },
+   "off_days": [
+    5,
+    6
+   ],
+   "may": [
+    "add",
+    "keep_quiet"
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules/coming": {
+  "data": [
+   {
+    "schedule": 8,
+    "does": "day_end",
+    "names": {
+     "en": "The end of the day",
+     "ar": "نهاية اليوم"
+    },
+    "who": null,
+    "at": "2026-12-22T15:00:00+00:00",
+    "there": "2026-12-22T18:00",
+    "day": "2026-12-22"
+   },
+   {
+    "schedule": 4,
+    "does": "work",
+    "names": {
+     "en": "Whether the figures are complete",
+     "ar": "اكتمال الأرقام"
+    },
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "at": "2026-12-23T04:30:00+00:00",
+    "there": "2026-12-23T07:30",
+    "day": "2026-12-23"
+   },
+   {
+    "schedule": 8,
+    "does": "day_end",
+    "names": {
+     "en": "The end of the day",
+     "ar": "نهاية اليوم"
+    },
+    "who": null,
+    "at": "2026-12-23T15:00:00+00:00",
+    "there": "2026-12-23T18:00",
+    "day": "2026-12-23"
+   },
+   {
+    "schedule": 3,
+    "does": "work",
+    "names": {
+     "en": "The week of sales",
+     "ar": "مبيعات الأسبوع"
+    },
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "at": "2026-12-27T05:00:00+00:00",
+    "there": "2026-12-27T08:00",
+    "day": "2026-12-27"
+   }
+  ],
+  "meta": {
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "until": "2026-12-29T00:00:00+03:00",
+   "zone": "Asia/Kuwait",
+   "is_all": true
+  }
+ },
+ "/workforce/offices/21/schedules/fits": {
+  "data": [
+   {
+    "key": "money",
+    "does": "work",
+    "every": "day",
+    "at": "08:00",
+    "on_day": null,
+    "method": "cash_outlook",
+    "names": {
+     "en": "Money",
+     "ar": "المال"
+    },
+    "work": {
+     "en": "Cash outlook",
+     "ar": "توقع السيولة"
+    },
+    "deployment": 12,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "stands": null,
+    "why_not": null
+   },
+   {
+    "key": "week",
+    "does": "work",
+    "every": "week",
+    "at": "09:00",
+    "on_day": 7,
+    "method": "sales_review",
+    "names": {
+     "en": "The week",
+     "ar": "الأسبوع"
+    },
+    "work": {
+     "en": "Review of sales",
+     "ar": "مراجعة المبيعات"
+    },
+    "deployment": 12,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "department": "Finance",
+     "department_ar": "المالية",
+     "look": {
+      "cast": "w01"
+     },
+     "state": "active",
+     "to": "/workforce/employees/12?office=21"
+    },
+    "stands": 3,
+    "why_not": null
+   },
+   {
+    "key": "brief",
+    "does": "work",
+    "every": "day",
+    "at": "08:00",
+    "on_day": null,
+    "method": null,
+    "names": {
+     "en": "The brief of the morning",
+     "ar": "موجز الصباح"
+    },
+    "work": null,
+    "deployment": null,
+    "who": null,
+    "stands": null,
+    "why_not": {
+     "key": "nobody_here_can_do_it",
+     "en": "Nobody at work here has the skills for it.",
+     "ar": "لا أحد على رأس العمل هنا لديه المهارات لذلك."
+    }
+   }
+  ],
+  "meta": {
+   "zone": "Asia/Kuwait",
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "quiet_hours": {
+    "from": "22:00",
+    "until": "06:00"
+   },
+   "off_days": [
+    5,
+    6
+   ],
+   "may": [
+    "add",
+    "keep_quiet"
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules/when": {
+  "data": [
+   {
+    "at": "2026-12-27T05:00:00+00:00",
+    "there": "2026-12-27T08:00"
+   },
+   {
+    "at": "2027-01-03T05:00:00+00:00",
+    "there": "2027-01-03T08:00"
+   },
+   {
+    "at": "2027-01-10T05:00:00+00:00",
+    "there": "2027-01-10T08:00"
+   }
+  ],
+  "meta": {
+   "zone": "Asia/Kuwait",
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "quiet_hours": {
+    "from": "22:00",
+    "until": "06:00"
+   },
+   "off_days": [
+    5,
+    6
+   ],
+   "may": [
+    "add",
+    "keep_quiet"
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules/7": {
+  "data": {
+   "id": 7,
+   "does": "work",
+   "names": {
+    "en": "Prices of the rivals",
+    "ar": "أسعار المنافسين"
+   },
+   "purpose": null,
+   "who": {
+    "id": "d14",
+    "being": "ai",
+    "name": "Omar",
+    "name_ar": "عمر",
+    "title": "Market Researcher",
+    "title_ar": "باحث أسواق",
+    "department": "Marketing",
+    "department_ar": "التسويق",
+    "look": {
+     "cast": "m02"
+    },
+    "state": "active",
+    "to": "/workforce/employees/14?office=21"
+   },
+   "for": {
+    "id": "u6",
+    "being": "human",
+    "name": "Huda Nasser",
+    "name_ar": null,
+    "title": null,
+    "title_ar": null,
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "state": null,
+    "to": "/workforce/people/6"
+   },
+   "every": "workday",
+   "at": "08:15",
+   "on_day": null,
+   "from_on": null,
+   "zone": "Asia/Kuwait",
+   "skill": null,
+   "method": {
+    "key": "sales_review",
+    "names": {
+     "en": "Review of sales",
+     "ar": "مراجعة المبيعات"
+    }
+   },
+   "question": null,
+   "priority": "normal",
+   "of_the_terms": false,
+   "proposed_by_the_employee": true,
+   "state": "proposed",
+   "state_why": null,
+   "paused": null,
+   "next_at": null,
+   "waits": null,
+   "last": null,
+   "missed_in_a_row": 0,
+   "seen": 3,
+   "may": [
+    "change",
+    "turn_on",
+    "end"
+   ],
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "next_there": null,
+   "before": [
+    {
+     "slot": "2026-12-22",
+     "state": "refused",
+     "came_to": "missed",
+     "why": {
+      "key": "nobody_looked_at_that_time",
+      "en": "Nobody looked at that time. The server or its clock was not running.",
+      "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+     },
+     "order": null,
+     "at": "2026-12-22T08:00:00+00:00"
+    },
+    {
+     "slot": "2026-12-21",
+     "state": "refused",
+     "came_to": "refused",
+     "why": {
+      "key": "level_too_low",
+      "en": "The level of the employee does not permit it.",
+      "ar": "لا يسمح مستوى الموظف بذلك."
+     },
+     "order": null,
+     "at": "2026-12-21T04:30:00+00:00"
+    },
+    {
+     "slot": "2026-12-20",
+     "state": "finished",
+     "came_to": "given",
+     "why": null,
+     "order": 31,
+     "at": "2026-12-20T04:30:00+00:00"
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules/5": {
+  "data": {
+   "id": 5,
+   "does": "work",
+   "names": {
+    "en": "Closing of the month",
+    "ar": "إقفال الشهر"
+   },
+   "purpose": null,
+   "who": {
+    "id": "d12",
+    "being": "ai",
+    "name": "Layla",
+    "name_ar": "ليلى",
+    "title": "Financial Analyst",
+    "title_ar": "محللة مالية",
+    "department": "Finance",
+    "department_ar": "المالية",
+    "look": {
+     "cast": "w01"
+    },
+    "state": "active",
+    "to": "/workforce/employees/12?office=21"
+   },
+   "for": {
+    "id": "u6",
+    "being": "human",
+    "name": "Huda Nasser",
+    "name_ar": null,
+    "title": null,
+    "title_ar": null,
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "state": null,
+    "to": "/workforce/people/6"
+   },
+   "every": "month",
+   "at": "08:00",
+   "on_day": 1,
+   "from_on": null,
+   "zone": "Asia/Kuwait",
+   "skill": null,
+   "method": {
+    "key": "sales_review",
+    "names": {
+     "en": "Review of sales",
+     "ar": "مراجعة المبيعات"
+    }
+   },
+   "question": null,
+   "priority": "normal",
+   "of_the_terms": false,
+   "proposed_by_the_employee": false,
+   "state": "stopped",
+   "state_why": {
+    "key": "not_yours_to_give",
+    "en": "The person it is done for may no longer give work here.",
+    "ar": "لم يعد من يُنجز له مخولاً بإسناد عمل هنا."
+   },
+   "paused": null,
+   "next_at": null,
+   "waits": null,
+   "last": {
+    "slot": "2026-12-20",
+    "came_to": "given",
+    "why": null,
+    "at": "2026-12-20T05:00:20+00:00",
+    "order": {
+     "id": 39,
+     "title": "The week of sales",
+     "stage": "completed",
+     "to": "/workforce/work/39?office=21"
+    }
+   },
+   "missed_in_a_row": 0,
+   "seen": 3,
+   "may": [
+    "change",
+    "turn_on",
+    "end"
+   ],
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "next_there": null,
+   "before": [
+    {
+     "slot": "2026-12-22",
+     "state": "refused",
+     "came_to": "missed",
+     "why": {
+      "key": "nobody_looked_at_that_time",
+      "en": "Nobody looked at that time. The server or its clock was not running.",
+      "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+     },
+     "order": null,
+     "at": "2026-12-22T08:00:00+00:00"
+    },
+    {
+     "slot": "2026-12-21",
+     "state": "refused",
+     "came_to": "refused",
+     "why": {
+      "key": "level_too_low",
+      "en": "The level of the employee does not permit it.",
+      "ar": "لا يسمح مستوى الموظف بذلك."
+     },
+     "order": null,
+     "at": "2026-12-21T04:30:00+00:00"
+    },
+    {
+     "slot": "2026-12-20",
+     "state": "finished",
+     "came_to": "given",
+     "why": null,
+     "order": 31,
+     "at": "2026-12-20T04:30:00+00:00"
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules/3": {
+  "data": {
+   "id": 3,
+   "does": "work",
+   "names": {
+    "en": "The week of sales",
+    "ar": "مبيعات الأسبوع"
+   },
+   "purpose": null,
+   "who": {
+    "id": "d12",
+    "being": "ai",
+    "name": "Layla",
+    "name_ar": "ليلى",
+    "title": "Financial Analyst",
+    "title_ar": "محللة مالية",
+    "department": "Finance",
+    "department_ar": "المالية",
+    "look": {
+     "cast": "w01"
+    },
+    "state": "active",
+    "to": "/workforce/employees/12?office=21"
+   },
+   "for": {
+    "id": "u6",
+    "being": "human",
+    "name": "Huda Nasser",
+    "name_ar": null,
+    "title": null,
+    "title_ar": null,
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "state": null,
+    "to": "/workforce/people/6"
+   },
+   "every": "week",
+   "at": "08:00",
+   "on_day": 7,
+   "from_on": null,
+   "zone": "Asia/Kuwait",
+   "skill": null,
+   "method": {
+    "key": "sales_review",
+    "names": {
+     "en": "Review of sales",
+     "ar": "مراجعة المبيعات"
+    }
+   },
+   "question": null,
+   "priority": "normal",
+   "of_the_terms": false,
+   "proposed_by_the_employee": false,
+   "state": "on",
+   "state_why": null,
+   "paused": null,
+   "next_at": "2026-12-27T05:00:00+00:00",
+   "waits": null,
+   "last": {
+    "slot": "2026-12-20",
+    "came_to": "given",
+    "why": null,
+    "at": "2026-12-20T05:00:20+00:00",
+    "order": {
+     "id": 39,
+     "title": "The week of sales",
+     "stage": "completed",
+     "to": "/workforce/work/39?office=21"
+    }
+   },
+   "missed_in_a_row": 0,
+   "seen": 3,
+   "may": [
+    "change",
+    "pause",
+    "end"
+   ],
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "next_there": "2026-12-27T08:00",
+   "before": [
+    {
+     "slot": "2026-12-22",
+     "state": "refused",
+     "came_to": "missed",
+     "why": {
+      "key": "nobody_looked_at_that_time",
+      "en": "Nobody looked at that time. The server or its clock was not running.",
+      "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+     },
+     "order": null,
+     "at": "2026-12-22T08:00:00+00:00"
+    },
+    {
+     "slot": "2026-12-21",
+     "state": "refused",
+     "came_to": "refused",
+     "why": {
+      "key": "level_too_low",
+      "en": "The level of the employee does not permit it.",
+      "ar": "لا يسمح مستوى الموظف بذلك."
+     },
+     "order": null,
+     "at": "2026-12-21T04:30:00+00:00"
+    },
+    {
+     "slot": "2026-12-20",
+     "state": "finished",
+     "came_to": "given",
+     "why": null,
+     "order": 31,
+     "at": "2026-12-20T04:30:00+00:00"
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules/4": {
+  "data": {
+   "id": 4,
+   "does": "work",
+   "names": {
+    "en": "Whether the figures are complete",
+    "ar": "اكتمال الأرقام"
+   },
+   "purpose": null,
+   "who": {
+    "id": "d12",
+    "being": "ai",
+    "name": "Layla",
+    "name_ar": "ليلى",
+    "title": "Financial Analyst",
+    "title_ar": "محللة مالية",
+    "department": "Finance",
+    "department_ar": "المالية",
+    "look": {
+     "cast": "w01"
+    },
+    "state": "active",
+    "to": "/workforce/employees/12?office=21"
+   },
+   "for": {
+    "id": "u6",
+    "being": "human",
+    "name": "Huda Nasser",
+    "name_ar": null,
+    "title": null,
+    "title_ar": null,
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "state": null,
+    "to": "/workforce/people/6"
+   },
+   "every": "day",
+   "at": "07:30",
+   "on_day": null,
+   "from_on": null,
+   "zone": "Asia/Kuwait",
+   "skill": null,
+   "method": {
+    "key": "sales_review",
+    "names": {
+     "en": "Review of sales",
+     "ar": "مراجعة المبيعات"
+    }
+   },
+   "question": null,
+   "priority": "normal",
+   "of_the_terms": false,
+   "proposed_by_the_employee": false,
+   "state": "on",
+   "state_why": null,
+   "paused": null,
+   "next_at": "2026-12-23T04:30:00+00:00",
+   "waits": null,
+   "last": {
+    "slot": "2026-12-22",
+    "came_to": "missed",
+    "why": {
+     "key": "nobody_looked_at_that_time",
+     "en": "Nobody looked at that time. The server or its clock was not running.",
+     "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+    },
+    "at": "2026-12-22T08:00:00+00:00",
+    "order": null
+   },
+   "missed_in_a_row": 2,
+   "seen": 3,
+   "may": [
+    "change",
+    "pause",
+    "end"
+   ],
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "next_there": "2026-12-23T07:30",
+   "before": [
+    {
+     "slot": "2026-12-22",
+     "state": "refused",
+     "came_to": "missed",
+     "why": {
+      "key": "nobody_looked_at_that_time",
+      "en": "Nobody looked at that time. The server or its clock was not running.",
+      "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+     },
+     "order": null,
+     "at": "2026-12-22T08:00:00+00:00"
+    },
+    {
+     "slot": "2026-12-21",
+     "state": "refused",
+     "came_to": "refused",
+     "why": {
+      "key": "level_too_low",
+      "en": "The level of the employee does not permit it.",
+      "ar": "لا يسمح مستوى الموظف بذلك."
+     },
+     "order": null,
+     "at": "2026-12-21T04:30:00+00:00"
+    },
+    {
+     "slot": "2026-12-20",
+     "state": "finished",
+     "came_to": "given",
+     "why": null,
+     "order": 31,
+     "at": "2026-12-20T04:30:00+00:00"
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules/6": {
+  "data": {
+   "id": 6,
+   "does": "work",
+   "names": {
+    "en": "The quarter",
+    "ar": "ربع السنة"
+   },
+   "purpose": null,
+   "who": {
+    "id": "d12",
+    "being": "ai",
+    "name": "Layla",
+    "name_ar": "ليلى",
+    "title": "Financial Analyst",
+    "title_ar": "محللة مالية",
+    "department": "Finance",
+    "department_ar": "المالية",
+    "look": {
+     "cast": "w01"
+    },
+    "state": "active",
+    "to": "/workforce/employees/12?office=21"
+   },
+   "for": {
+    "id": "u6",
+    "being": "human",
+    "name": "Huda Nasser",
+    "name_ar": null,
+    "title": null,
+    "title_ar": null,
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "state": null,
+    "to": "/workforce/people/6"
+   },
+   "every": "quarter",
+   "at": "08:00",
+   "on_day": 5,
+   "from_on": null,
+   "zone": "Asia/Kuwait",
+   "skill": null,
+   "method": {
+    "key": "sales_review",
+    "names": {
+     "en": "Review of sales",
+     "ar": "مراجعة المبيعات"
+    }
+   },
+   "question": null,
+   "priority": "normal",
+   "of_the_terms": true,
+   "proposed_by_the_employee": false,
+   "state": "on",
+   "state_why": null,
+   "paused": {
+    "since": "2026-12-10T08:00:00+00:00",
+    "why": "Not before the audit",
+    "there": "2026-12-10T11:00"
+   },
+   "next_at": null,
+   "waits": null,
+   "last": {
+    "slot": "2026-12-20",
+    "came_to": "given",
+    "why": null,
+    "at": "2026-12-20T05:00:20+00:00",
+    "order": {
+     "id": 39,
+     "title": "The week of sales",
+     "stage": "completed",
+     "to": "/workforce/work/39?office=21"
+    }
+   },
+   "missed_in_a_row": 0,
+   "seen": 3,
+   "may": [
+    "change",
+    "go_on",
+    "end"
+   ],
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "next_there": null,
+   "before": [
+    {
+     "slot": "2026-12-22",
+     "state": "refused",
+     "came_to": "missed",
+     "why": {
+      "key": "nobody_looked_at_that_time",
+      "en": "Nobody looked at that time. The server or its clock was not running.",
+      "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+     },
+     "order": null,
+     "at": "2026-12-22T08:00:00+00:00"
+    },
+    {
+     "slot": "2026-12-21",
+     "state": "refused",
+     "came_to": "refused",
+     "why": {
+      "key": "level_too_low",
+      "en": "The level of the employee does not permit it.",
+      "ar": "لا يسمح مستوى الموظف بذلك."
+     },
+     "order": null,
+     "at": "2026-12-21T04:30:00+00:00"
+    },
+    {
+     "slot": "2026-12-20",
+     "state": "finished",
+     "came_to": "given",
+     "why": null,
+     "order": 31,
+     "at": "2026-12-20T04:30:00+00:00"
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/schedules/8": {
+  "data": {
+   "id": 8,
+   "does": "day_end",
+   "names": {
+    "en": "The end of the day",
+    "ar": "نهاية اليوم"
+   },
+   "purpose": null,
+   "who": null,
+   "for": {
+    "id": "u6",
+    "being": "human",
+    "name": "Huda Nasser",
+    "name_ar": null,
+    "title": null,
+    "title_ar": null,
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "state": null,
+    "to": "/workforce/people/6"
+   },
+   "every": "day",
+   "at": "18:00",
+   "on_day": null,
+   "from_on": null,
+   "zone": "Asia/Kuwait",
+   "skill": null,
+   "method": null,
+   "question": null,
+   "priority": "normal",
+   "of_the_terms": false,
+   "proposed_by_the_employee": false,
+   "state": "on",
+   "state_why": null,
+   "paused": null,
+   "next_at": "2026-12-22T15:00:00+00:00",
+   "waits": null,
+   "last": {
+    "slot": "2026-12-21",
+    "came_to": "told",
+    "why": null,
+    "at": "2026-12-21T15:00:10+00:00",
+    "order": null
+   },
+   "missed_in_a_row": 0,
+   "seen": 3,
+   "may": [
+    "change",
+    "pause",
+    "end"
+   ],
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
+   "next_there": "2026-12-22T18:00",
+   "before": [
+    {
+     "slot": "2026-12-22",
+     "state": "refused",
+     "came_to": "missed",
+     "why": {
+      "key": "nobody_looked_at_that_time",
+      "en": "Nobody looked at that time. The server or its clock was not running.",
+      "ar": "لم ينظر أحد في ذلك الوقت. لم يكن الخادم أو ساعته يعمل."
+     },
+     "order": null,
+     "at": "2026-12-22T08:00:00+00:00"
+    },
+    {
+     "slot": "2026-12-21",
+     "state": "refused",
+     "came_to": "refused",
+     "why": {
+      "key": "level_too_low",
+      "en": "The level of the employee does not permit it.",
+      "ar": "لا يسمح مستوى الموظف بذلك."
+     },
+     "order": null,
+     "at": "2026-12-21T04:30:00+00:00"
+    },
+    {
+     "slot": "2026-12-20",
+     "state": "finished",
+     "came_to": "given",
+     "why": null,
+     "order": 31,
+     "at": "2026-12-20T04:30:00+00:00"
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/whom": {
+  "data": [
+   {
+    "id": "d12",
+    "being": "ai",
+    "name": "Layla",
+    "name_ar": "ليلى",
+    "title": "Financial Analyst",
+    "title_ar": "محللة مالية",
+    "department": "Finance",
+    "department_ar": "المالية",
+    "look": {
+     "cast": "w01"
+    },
+    "state": "active",
+    "to": "/workforce/employees/12?office=21",
+    "held": null
+   },
+   {
+    "id": "d14",
+    "being": "ai",
+    "name": "Omar",
+    "name_ar": "عمر",
+    "title": "Market Researcher",
+    "title_ar": "باحث أسواق",
+    "department": "Marketing",
+    "department_ar": "التسويق",
+    "look": {
+     "cast": "m02"
+    },
+    "state": "active",
+    "to": "/workforce/employees/14?office=21",
+    "held": {
+     "text": "Paused",
+     "text_ar": "موقوف"
+    }
+   },
+   {
+    "id": "u6",
+    "being": "human",
+    "name": "Huda Nasser",
+    "name_ar": null,
+    "title": null,
+    "title_ar": null,
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "state": null,
+    "to": "/workforce/people/6",
+    "held": null
+   }
+  ],
+  "meta": {
+   "may": [
+    "give"
+   ]
+  }
+ },
+ "/workforce/offices/21/methods": {
+  "data": [
+   {
+    "key": "sales_review",
+    "name": "Review of sales",
+    "name_ar": "مراجعة المبيعات",
+    "is_ready": true,
+    "fields": []
+   },
+   {
+    "key": "compare_two",
+    "name": "Compare two offers",
+    "name_ar": "مقارنة عرضين",
+    "is_ready": true,
+    "fields": [
+     {
+      "name": "first",
+      "type": "text",
+      "is_needed": true,
+      "label": {
+       "en": "First",
+       "ar": "الأول"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

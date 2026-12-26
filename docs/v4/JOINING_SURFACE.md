@@ -97,6 +97,7 @@ An interface stands in the module that asks. The class that answers is bound in 
 | | `ArchivedPapers` | `PapersGivenForFindings` | The papers given for a finding |
 | | `ProductPapers` | `ProductFilesOnRecord` | Whether a product has its file |
 | Control tower | `BooksMoved` | `BooksMovedSince` | Whether the books of a company were read again, for what is kept of it |
+| | `BooksOfInvention` | `ReadsBooksOfInvention` | Books of a company of invention, read as an Odoo database is, for the trials of the workforce |
 | | `DeclaredDividends` | `RecordedDividends` | Dividends the owners decided |
 | Recovery of an account | `SecondPerson` | `RecoveryApproval` | The second person's yes, through the shared gate |
 | | `RecoveryNews` | `RecoveryNotices` | Who is told that an account is being recovered |

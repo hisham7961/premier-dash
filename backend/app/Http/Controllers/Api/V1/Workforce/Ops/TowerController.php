@@ -28,6 +28,7 @@ use App\Http\Resources\Workforce\GovAnswer;
 use App\Http\Resources\Workforce\OpsAnswer;
 use App\Http\Resources\Workforce\StaffAnswer;
 use App\Http\Support\Refusal;
+use App\Http\Support\Words;
 use App\Http\Support\WorkforceOrderView;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -54,6 +55,7 @@ final class TowerController extends Controller
             $counts[$group][$name] = $one['list']?->count() ?? $one['query']->count();
         }
 
+        $zone = $this->hours->of($office)['zone'];
         $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds()))));
         $reads = array_filter(array_map(static fn (SourceStanding $one): ?CarbonImmutable => $one->lastRead, $books === [] ? [] : $sources->of(FactSource::all(), $books)));
 
@@ -65,10 +67,10 @@ final class TowerController extends Controller
             'not_counted' => array_map(static fn (string $group): array => ['group' => $group, 'why' => OpsAnswer::why('its_piece_is_not_there')], $this->tower->notCountedYet()),
             'cost_today' => $this->tower->costToday($office, $request->user()),
             'next' => WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department'])->inForce()->paused(false)->where('next_at', '>=', Tower::longSince()->utc())->orderBy('next_at')->limit(5)->get()
-                ->map(static fn (WorkforceSchedule $one): array => ['schedule' => (int) $one->id, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $one->next_at->toIso8601String()])->all(),
+                ->map(static fn (WorkforceSchedule $one): array => ['schedule' => (int) $one->id, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $one->next_at->toIso8601String(), 'there' => OfficeHours::there($one->next_at, $zone)])->all(),
             'books_read' => ['oldest' => $reads === [] ? null : min($reads)->toIso8601String(), 'why' => $reads === [] ? OpsAnswer::why('no_books_are_read') : null],
             'models' => Breaker::state(), 'switches' => $switches->of($office, $request->user()),
-        ], 'meta' => ['as_of' => now()->toIso8601String(), 'zone' => $this->hours->of($office)['zone']]]);
+        ], 'meta' => ['as_of' => now()->toIso8601String(), 'zone' => $zone, 'clock' => Words::zone($zone)]]);
     }
 
     /** The rows a number was counted from, by the same query. */
@@ -105,7 +107,7 @@ final class TowerController extends Controller
         // What is open now is not what was open then, so a day long over is not told as if it were known.
         return $on->greaterThan($today) || $on->lessThan($today->subDays(31))
             ? Refusal::because([$on->greaterThan($today) ? 'this_day_has_not_come' : 'this_day_is_too_long_ago'], OpsAnswer::WORDS)
-            : response()->json(['data' => $days->of($office, $request->user(), $on)]);
+            : response()->json(['data' => $days->of($office, $request->user(), $on) + ['clock' => Words::zone($today->getTimezone()->getName())]]);
     }
 
     public function heard(ListOpsRequest $request, WorkforceOffice $office): JsonResponse

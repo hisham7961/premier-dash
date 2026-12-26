@@ -59,18 +59,22 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
 
   Widget _sheetOf(int id) => ApprovalSheet(auth: widget.auth, filters: widget.filters, id: id);
 
-  /// What an office of the workforce asked for is answered on its page there, for whoever may open it.
-  Future<void> Function()? _inOffice(Json row) => '${row['operation']}'.startsWith('workforce.')
-      ? legalLink(
-          context,
-          Uri(
-            path: '/workforce/approvals/${row['id']}',
-            queryParameters: {'entity': ?row['legal_entity_id']?.toString()},
-          ).toString(),
-          auth: widget.auth,
-          filters: widget.filters,
-        )
-      : null;
+  /// What an office of the workforce asked for is answered on its page there, for whoever may open it. The
+  /// office of a group is of no single company, and is named itself. A request that says neither is opened here.
+  Future<void> Function()? _inOffice(Json row) {
+    final (office, company) = (row['workforce_office_id'], row['legal_entity_id']);
+    if (!'${row['operation']}'.startsWith('workforce.') || (office ?? company) == null) return null;
+
+    return legalLink(
+      context,
+      Uri(
+        path: '/workforce/approvals/${row['id']}',
+        queryParameters: office != null ? {'office': '$office'} : {'entity': '$company'},
+      ).toString(),
+      auth: widget.auth,
+      filters: widget.filters,
+    );
+  }
 
   Future<void> _open(int id) async {
     if (!mounted) return;

@@ -69,7 +69,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
             foot: _foot,
             auth: widget.auth,
             filters: widget.filters,
-            start: widget.start,
+            start: subject.stillFor(widget.start),
           ),
         ),
       ];

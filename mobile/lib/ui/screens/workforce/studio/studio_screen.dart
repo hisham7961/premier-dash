@@ -11,7 +11,8 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../../../core/api_client.dart' show refusalIn;
+import '../../legal/act_sheet.dart' show FormAsk, refusalsOf, sayDone;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/words.dart' show beside;
@@ -117,8 +118,19 @@ class _StudioState extends State<_Studio> {
     super.initState();
     if (widget.change == null || !_begins) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _change(Strings.of(context), of: widget.change).form!(context);
+      if (mounted) _begin(_change(Strings.of(context), of: widget.change));
     });
+  }
+
+  /// Opens an act that no button was pressed for: why it was not done is said here.
+  Future<void> _begin(PageAct act) async {
+    try {
+      await act.form!(context);
+    } catch (thrown) {
+      final cause = refusalIn(thrown);
+      if (cause == null) rethrow;
+      if (mounted) sayDone(context, refusalsOf(Strings.of(context), cause).join(' '));
+    }
   }
 
   VoidCallback? _to(String link) => wayTo(

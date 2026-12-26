@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { workQuality } from '../../../testing/workforceQuality.mjs';
+import { feedback } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { costOf } from '../../../testing/workforceCost.mjs';
 import { RANA, asking, board, lineOf, methods, orderIn, question, result, resultLine, results, run, runs, tasks, whom, working } from '../../../testing/workforceWork.mjs';
@@ -12,10 +13,9 @@ const PAGES = ['workforce.work', 'workforce.work.item', 'workforce.results', 'wo
 const leads = (page, to) => page.all('a').some((link) => [link.props.href, link.props.to].includes(to));
 const choices = { data: { department: [{ value: 3, name: 'Finance', name_ar: 'المالية' }] } };
 const refused = (status, message = 'Not here.') => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }] }), { status });
-/** What `docs/openapi.json` does not name yet; it is written out again when the pieces are joined. */
 const giving = { [`${HERE}/whom`]: whom(), [`${HERE}/choices`]: choices, [`${HERE}/methods`]: methods() };
 const open = (path, answers, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers },
+    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, [`${HERE}/academy/feedback`]: feedback([]), ...answers },
 });
 // The address is the server's: an open page stands for that of the approval and of the review.
 const one = (order, more = {}) => ({
@@ -178,6 +178,23 @@ test('work given another aim keeps the one it had, and somebody else meanwhile i
     assert.deepEqual([path, body.why, body.seen], ['/orders/4/redirect', 'سؤال أدق', 3]);
     assert.match(read(page), /It changed meanwhile/);
     assert.ok(askedOf(page, '/orders/4').length > 1, 'the work is read again');
+    page.close();
+});
+
+test('whoever reviews finds right what they read: over what was handed in since they are asked again', async () => {
+    let seen = 3;
+    const page = await open('/workforce/work/4', {
+        ...one(null), [`${HERE}/orders/4`]: () => orderIn('in_review', { seen, may: ['finish'] }),
+        [`POST ${HERE}/orders/4/finish`]: ({ body }) => { if (body.seen !== 3) return { data: {} }; seen = 5; return refused(409, 'It changed meanwhile.')(); },
+    });
+    await page.click('It is done');
+    await page.fill('What', 'صحيح');
+    await page.click('It is done');
+    assert.match(read(page), /It changed meanwhile/);
+    await page.click('It is done');
+    assert.equal(sent(page).length, 1, 'the page is read before it is said again');
+    await page.click('It is done');
+    assert.deepEqual(sent(page).map(([, , body]) => body), [{ done: 'صحيح', seen: 3 }, { done: 'صحيح', seen: 5 }]);
     page.close();
 });
 

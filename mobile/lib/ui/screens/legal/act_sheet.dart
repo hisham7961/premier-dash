@@ -979,6 +979,10 @@ class _FormSheetState extends State<FormSheet> with Acts {
   late final Json _answers = {...widget.held};
   bool _tried = false;
 
+  /// Every question that has stood on the sheet, and those the form itself answered since.
+  final _asked = <String>{};
+  final _settled = <String>{};
+
   /// Something was answered here that putting the sheet away would lose.
   bool _changed = false;
 
@@ -995,9 +999,12 @@ class _FormSheetState extends State<FormSheet> with Acts {
     return opened.any((one) => one._offers(answer)) ? null : answer;
   }
 
-  /// The answers as they travel: what stands in each box, and a figure in the form the server reads.
+  /// The answers as they travel: what stands in each box, and a figure in the form the server reads. The
+  /// answer to a question that is not asked any more is none, though it is there again when the question is.
+  /// One that the form gave because there was nothing to choose stays.
   Json get _sent => {
-    ..._answers,
+    for (final MapEntry(:key, :value) in _answers.entries)
+      if (!_asked.contains(key) || _settled.contains(key)) key: value,
     for (final ask in widget.asks(_answers))
       if (_answers.containsKey(ask.name))
         ask.name: switch (_standing(ask)) {
@@ -1025,34 +1032,43 @@ class _FormSheetState extends State<FormSheet> with Acts {
   void _answer(String name, Object? answer) => setState(() {
     _changed = _changed || _answers[name] != answer;
     _answers[name] = answer;
+    final before = {..._answers};
     widget.settle?.call(name, _answers);
+    _settled
+      ..remove(name)
+      ..addAll(_answers.keys.where((other) => _answers[other] != before[other]));
   });
 
   @override
-  Widget build(BuildContext context) => AsksBeforeLeaving(
-    changed: _changed && !busy,
-    child: ActSheet(
-      title: widget.title,
-      body: widget.body,
-      action: widget.action,
-      danger: widget.danger,
-      doing: widget.doing,
-      busy: busy,
-      refusals: refusals,
-      onDone: _send,
-      other: switch (refused) {
-        final cause? => widget.offer?.call(context, cause, _send),
-        null => null,
-      },
-      children: [
-        ...widget.head,
-        for (final ask in widget.asks(_answers))
-          ask.field(
-            _answers[ask.name],
-            (answer) => _answer(ask.name, answer),
-            error: _tried ? _error(ask) : null,
-          ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final asks = widget.asks(_answers);
+    _asked.addAll(asks.map((ask) => ask.name));
+
+    return AsksBeforeLeaving(
+      changed: _changed && !busy,
+      child: ActSheet(
+        title: widget.title,
+        body: widget.body,
+        action: widget.action,
+        danger: widget.danger,
+        doing: widget.doing,
+        busy: busy,
+        refusals: refusals,
+        onDone: _send,
+        other: switch (refused) {
+          final cause? => widget.offer?.call(context, cause, _send),
+          null => null,
+        },
+        children: [
+          ...widget.head,
+          for (final ask in asks)
+            ask.field(
+              _answers[ask.name],
+              (answer) => _answer(ask.name, answer),
+              error: _tried ? _error(ask) : null,
+            ),
+        ],
+      ),
+    );
+  }
 }

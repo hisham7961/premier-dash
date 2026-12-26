@@ -1,0 +1,1976 @@
+{
+ "/workforce/offices/21/layout": {
+  "data": {
+   "layout": {
+    "id": "o",
+    "version": 3,
+    "hand": false,
+    "character": {
+     "stone": "warm",
+     "wood": "walnut",
+     "accent": "brass"
+    },
+    "floors": [
+     {
+      "id": "f1",
+      "label": "Ground floor",
+      "width": 21.4,
+      "depth": 14.9,
+      "cut": 1.6,
+      "rooms": [
+       {
+        "id": "r1",
+        "label": "Finance",
+        "kind": "open",
+        "x": 0,
+        "z": 0,
+        "w": 9.45,
+        "d": 4.8,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "s",
+          "at": 8.7,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r1.k1",
+          "kind": "ledger_shelf",
+          "x": 2.55,
+          "z": 0.2
+         },
+         {
+          "id": "r1.h1",
+          "kind": "picture",
+          "x": 4.88,
+          "z": 0.09
+         },
+         {
+          "id": "r1.l1",
+          "kind": "wall_lamp",
+          "x": 3.52,
+          "z": 0.14
+         },
+         {
+          "id": "r1.l2",
+          "kind": "wall_lamp",
+          "x": 6.23,
+          "z": 0.14
+         },
+         {
+          "id": "r1.d1",
+          "kind": "desk",
+          "x": 3.02,
+          "z": 2.05
+         },
+         {
+          "id": "r1.d2",
+          "kind": "desk",
+          "x": 4.72,
+          "z": 2.05
+         },
+         {
+          "id": "r1.d3",
+          "kind": "desk",
+          "x": 6.43,
+          "z": 2.05
+         },
+         {
+          "id": "r1.p1",
+          "kind": "plant_tall",
+          "x": 8.85,
+          "z": 0.55
+         },
+         {
+          "id": "r1.p2",
+          "kind": "plant_tall",
+          "x": 0.6,
+          "z": 4.2
+         },
+         {
+          "id": "r1.g1",
+          "kind": "planter",
+          "x": 4.82,
+          "z": 4.5
+         }
+        ],
+        "finish": "oak",
+        "tint": "navy",
+        "label_ar": "المالية",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r1",
+        "hand": true
+       },
+       {
+        "id": "r2",
+        "label": "Commerce",
+        "kind": "open",
+        "x": 11.95,
+        "z": 0,
+        "w": 9.45,
+        "d": 4.8,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "s",
+          "at": 0.75,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r2.k1",
+          "kind": "product_shelf",
+          "x": 18.97,
+          "z": 0.2
+         },
+         {
+          "id": "r2.h1",
+          "kind": "relief",
+          "x": 16.52,
+          "z": 0.1
+         },
+         {
+          "id": "r2.l1",
+          "kind": "wall_lamp",
+          "x": 17.88,
+          "z": 0.14
+         },
+         {
+          "id": "r2.l2",
+          "kind": "wall_lamp",
+          "x": 15.18,
+          "z": 0.14
+         },
+         {
+          "id": "r2.d1",
+          "kind": "desk",
+          "x": 18.38,
+          "z": 2.05
+         },
+         {
+          "id": "r2.d2",
+          "kind": "desk",
+          "x": 16.67,
+          "z": 2.05
+         },
+         {
+          "id": "r2.d3",
+          "kind": "desk",
+          "x": 14.97,
+          "z": 2.05
+         },
+         {
+          "id": "r2.p1",
+          "kind": "plant_tall",
+          "x": 12.55,
+          "z": 0.55
+         },
+         {
+          "id": "r2.p2",
+          "kind": "plant_tall",
+          "x": 20.8,
+          "z": 4.2
+         },
+         {
+          "id": "r2.g1",
+          "kind": "planter",
+          "x": 16.58,
+          "z": 4.5
+         }
+        ],
+        "finish": "oak",
+        "tint": "teal",
+        "label_ar": "التجارة",
+        "named": false,
+        "hand": true
+       },
+       {
+        "id": "r3",
+        "label": "Law",
+        "kind": "open",
+        "x": 0,
+        "z": 4.8,
+        "w": 6.4,
+        "d": 4.8,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "e",
+          "at": 3.95,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r3.k1",
+          "kind": "law_shelf",
+          "x": 0.95,
+          "z": 5
+         },
+         {
+          "id": "r3.h1",
+          "kind": "picture",
+          "x": 3.75,
+          "z": 4.89
+         },
+         {
+          "id": "r3.d1",
+          "kind": "desk",
+          "x": 2.25,
+          "z": 6.85
+         },
+         {
+          "id": "r3.d2",
+          "kind": "desk",
+          "x": 4.15,
+          "z": 6.85
+         },
+         {
+          "id": "r3.p1",
+          "kind": "plant_tall",
+          "x": 5.8,
+          "z": 5.35
+         },
+         {
+          "id": "r3.p2",
+          "kind": "plant_tall",
+          "x": 0.6,
+          "z": 9
+         },
+         {
+          "id": "r3.g1",
+          "kind": "planter",
+          "x": 3.4,
+          "z": 9.3
+         }
+        ],
+        "finish": "oak",
+        "tint": "walnut",
+        "label_ar": "القانون",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r3"
+       },
+       {
+        "id": "r4",
+        "label": "Operations",
+        "kind": "open",
+        "x": 15,
+        "z": 4.8,
+        "w": 6.4,
+        "d": 4.8,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "w",
+          "at": 3.95,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r4.k1",
+          "kind": "binder_shelf",
+          "x": 20.45,
+          "z": 5
+         },
+         {
+          "id": "r4.h1",
+          "kind": "plan_board",
+          "x": 17.65,
+          "z": 4.9
+         },
+         {
+          "id": "r4.d1",
+          "kind": "desk",
+          "x": 19.15,
+          "z": 6.85
+         },
+         {
+          "id": "r4.d2",
+          "kind": "desk",
+          "x": 17.25,
+          "z": 6.85
+         },
+         {
+          "id": "r4.p1",
+          "kind": "plant_tall",
+          "x": 15.6,
+          "z": 5.35
+         },
+         {
+          "id": "r4.p2",
+          "kind": "plant_tall",
+          "x": 20.8,
+          "z": 9
+         },
+         {
+          "id": "r4.g1",
+          "kind": "planter",
+          "x": 18,
+          "z": 9.3
+         }
+        ],
+        "finish": "oak",
+        "tint": "stone",
+        "label_ar": "التشغيل",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r4"
+       },
+       {
+        "id": "r5",
+        "label": "Chief of Staff",
+        "kind": "executive",
+        "x": 0,
+        "z": 9.6,
+        "w": 6.4,
+        "d": 5.3,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "e",
+          "at": 4.45,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r5.b1",
+          "kind": "bookshelf",
+          "x": 1,
+          "z": 9.8
+         },
+         {
+          "id": "r5.b2",
+          "kind": "bookshelf",
+          "x": 2.62,
+          "z": 9.8
+         },
+         {
+          "id": "r5.l1",
+          "kind": "wall_lamp",
+          "x": 3.65,
+          "z": 9.74
+         },
+         {
+          "id": "r5.h1",
+          "kind": "picture",
+          "x": 4.7,
+          "z": 9.69
+         },
+         {
+          "id": "r5.p1",
+          "kind": "plant_tall",
+          "x": 5.75,
+          "z": 10.2
+         },
+         {
+          "id": "r5.g1",
+          "kind": "rug_large",
+          "x": 2.45,
+          "z": 12.6
+         },
+         {
+          "id": "r5.d1",
+          "kind": "executive_desk",
+          "x": 2.3,
+          "z": 11.95
+         },
+         {
+          "id": "r5.f1",
+          "kind": "floor_lamp",
+          "x": 0.5,
+          "z": 11.35
+         },
+         {
+          "id": "r5.f2",
+          "kind": "floor_lamp",
+          "x": 4.3,
+          "z": 12.6
+         },
+         {
+          "id": "r5.p2",
+          "kind": "plant_tall",
+          "x": 0.5,
+          "z": 12.55
+         },
+         {
+          "id": "r5.a1",
+          "kind": "armchair",
+          "x": 3.38,
+          "z": 13.45,
+          "turn": 75
+         },
+         {
+          "id": "r5.t1",
+          "kind": "low_table_round",
+          "x": 4.3,
+          "z": 13.6
+         },
+         {
+          "id": "r5.a2",
+          "kind": "armchair",
+          "x": 5.2,
+          "z": 13.45,
+          "turn": 285
+         }
+        ],
+        "finish": "walnut",
+        "tint": "sand",
+        "label_ar": "غرفة",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r5"
+       },
+       {
+        "id": "r6",
+        "label": "Reception",
+        "kind": "reception",
+        "x": 15,
+        "z": 9.6,
+        "w": 6.4,
+        "d": 5.3,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "open"
+        },
+        "doors": [],
+        "pieces": [
+         {
+          "id": "r6.w1",
+          "kind": "green_wall",
+          "x": 16.5,
+          "z": 9.76
+         },
+         {
+          "id": "r6.l1",
+          "kind": "wall_lamp",
+          "x": 17.95,
+          "z": 9.74
+         },
+         {
+          "id": "r6.h1",
+          "kind": "picture",
+          "x": 19,
+          "z": 9.69
+         },
+         {
+          "id": "r6.d1",
+          "kind": "reception_desk",
+          "x": 16,
+          "z": 12.1,
+          "turn": 270
+         },
+         {
+          "id": "r6.s1",
+          "kind": "sofa",
+          "x": 18.7,
+          "z": 10.22
+         },
+         {
+          "id": "r6.g1",
+          "kind": "rug_large",
+          "x": 18.9,
+          "z": 11.95
+         },
+         {
+          "id": "r6.t1",
+          "kind": "low_table_round",
+          "x": 18.7,
+          "z": 11.45
+         },
+         {
+          "id": "r6.a1",
+          "kind": "armchair",
+          "x": 19.4,
+          "z": 12.6,
+          "turn": 200
+         },
+         {
+          "id": "r6.a2",
+          "kind": "armchair",
+          "x": 17.8,
+          "z": 12.6,
+          "turn": 160
+         },
+         {
+          "id": "r6.f1",
+          "kind": "floor_lamp",
+          "x": 20.45,
+          "z": 10.05
+         },
+         {
+          "id": "r6.p1",
+          "kind": "plant_tall",
+          "x": 20.9,
+          "z": 11.3
+         },
+         {
+          "id": "r6.g2",
+          "kind": "planter",
+          "x": 16.6,
+          "z": 14.58
+         },
+         {
+          "id": "r6.g3",
+          "kind": "planter",
+          "x": 18.5,
+          "z": 14.58
+         }
+        ],
+        "finish": "stone",
+        "tint": "sand",
+        "label_ar": "غرفة",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r6"
+       },
+       {
+        "id": "f1.m",
+        "label": "Meeting room",
+        "kind": "meeting",
+        "x": 7.9,
+        "z": 6.3,
+        "w": 5.6,
+        "d": 5,
+        "cut": 1.45,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "s",
+          "at": 2.8,
+          "width": 1.2
+         }
+        ],
+        "pieces": [
+         {
+          "id": "f1.m.g1",
+          "kind": "rug_large",
+          "x": 10.7,
+          "z": 8.8
+         },
+         {
+          "id": "f1.m.t1",
+          "kind": "table_round_6",
+          "x": 10.7,
+          "z": 8.8
+         },
+         {
+          "id": "f1.m.s1",
+          "kind": "wall_screen",
+          "x": 10.7,
+          "z": 6.4
+         },
+         {
+          "id": "f1.m.l1",
+          "kind": "wall_lamp",
+          "x": 9.42,
+          "z": 6.44
+         },
+         {
+          "id": "f1.m.l2",
+          "kind": "wall_lamp",
+          "x": 11.98,
+          "z": 6.44
+         }
+        ],
+        "finish": "carpet_sand",
+        "tint": "sand",
+        "label_ar": "غرفة",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.f1.m"
+       }
+      ],
+      "pieces": [
+       {
+        "id": "f1.g11",
+        "kind": "plant_tall",
+        "x": 8.32,
+        "z": 6.72
+       },
+       {
+        "id": "f1.g13",
+        "kind": "plant_tall",
+        "x": 8.32,
+        "z": 10.88
+       },
+       {
+        "id": "f1.g31",
+        "kind": "plant_tall",
+        "x": 13.08,
+        "z": 6.72
+       },
+       {
+        "id": "f1.g33",
+        "kind": "plant_tall",
+        "x": 13.08,
+        "z": 10.88
+       },
+       {
+        "id": "f1.lift",
+        "kind": "lift",
+        "x": 10.7,
+        "z": 0.95
+       },
+       {
+        "id": "f1.in",
+        "kind": "entrance",
+        "x": 10.7,
+        "z": 14.8,
+        "turn": 180
+       },
+       {
+        "id": "f1.p1",
+        "kind": "plant_tall",
+        "x": 8.15,
+        "z": 14.3
+       },
+       {
+        "id": "f1.p3",
+        "kind": "plant_tall",
+        "x": 13.25,
+        "z": 14.3
+       }
+      ],
+      "named": false,
+      "label_ar": "الطابق الأرضي",
+      "number": 0
+     }
+    ]
+   },
+   "seats": [
+    {
+     "key": "d13",
+     "who": {
+      "kind": "employee",
+      "id": 13,
+      "name": "Majed",
+      "name_ar": "ماجد",
+      "title": "Accountant",
+      "title_ar": "محاسب",
+      "department": null
+     },
+     "look": {
+      "cast": "w03",
+      "cloth": "navy",
+      "accent": "white"
+     },
+     "floor": "f1",
+     "room": "r1",
+     "seat": "r1.d1:1",
+     "by_hand": true,
+     "since": "2026-12-01T00:00:00Z",
+     "lock_version": 1
+    },
+    {
+     "key": "d12",
+     "who": {
+      "kind": "employee",
+      "id": 12,
+      "name": "Layla",
+      "name_ar": "ليلى",
+      "title": "Accountant",
+      "title_ar": "محاسب",
+      "department": null
+     },
+     "look": {
+      "cast": "w03",
+      "cloth": "navy",
+      "accent": "white"
+     },
+     "floor": "f1",
+     "room": "r1",
+     "seat": "r1.d2:1",
+     "by_hand": false,
+     "since": "2026-12-01T00:00:00Z",
+     "lock_version": 1
+    },
+    {
+     "key": "u7",
+     "who": {
+      "kind": "person",
+      "id": 7,
+      "name": "Omar Saleh",
+      "name_ar": "عمر صالح",
+      "title": "Accountant",
+      "title_ar": "محاسب",
+      "department": null
+     },
+     "look": {
+      "cast": "w03",
+      "cloth": "navy",
+      "accent": "white"
+     },
+     "floor": null,
+     "room": null,
+     "seat": null,
+     "by_hand": false,
+     "since": "2026-12-01T00:00:00Z",
+     "lock_version": 1
+    }
+   ],
+   "version": {
+    "number": 3,
+    "holds": true,
+    "from": 2,
+    "why": "arranged",
+    "text": "Arranged by hand",
+    "text_ar": "رُتّب يدويًا",
+    "note": null,
+    "floors": 1,
+    "rooms": 6,
+    "desks": 12,
+    "made_by": {
+     "kind": "person",
+     "id": 7,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح",
+     "title": "Accountant",
+     "title_ar": "محاسب",
+     "department": null
+    },
+    "at": "2026-12-20T09:15:00Z"
+   },
+   "empty_rooms": [],
+   "told": [],
+   "draft": null,
+   "may": {
+    "arrange": true
+   }
+  }
+ },
+ "/workforce/offices/21/layout/choices": {
+  "data": {
+   "furniture": [
+    {
+     "key": "desk",
+     "label": "desk",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "executive_desk",
+     "label": "executive desk",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "reception_desk",
+     "label": "reception desk",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "table_round_4",
+     "label": "table round 4",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "table_8",
+     "label": "table 8",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "table_12",
+     "label": "table 12",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "sofa",
+     "label": "sofa",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "armchair",
+     "label": "armchair",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "coffee_table",
+     "label": "coffee table",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "review_wall",
+     "label": "review wall",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "display",
+     "label": "display",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "bookshelf",
+     "label": "bookshelf",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "cabinet",
+     "label": "cabinet",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "divider",
+     "label": "divider",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "coffee_bar",
+     "label": "coffee bar",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "printer",
+     "label": "printer",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "plant_tall",
+     "label": "plant tall",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "plant_low",
+     "label": "plant low",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "planter",
+     "label": "planter",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "floor_lamp",
+     "label": "floor lamp",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "rug",
+     "label": "rug",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "table_round_6",
+     "label": "table round 6",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "table_oval_10",
+     "label": "table oval 10",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "table_oval_14",
+     "label": "table oval 14",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "low_table_round",
+     "label": "low table round",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "side_table",
+     "label": "side table",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "credenza",
+     "label": "credenza",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "law_shelf",
+     "label": "law shelf",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "binder_shelf",
+     "label": "binder shelf",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "product_shelf",
+     "label": "product shelf",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "ledger_shelf",
+     "label": "ledger shelf",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "model_table",
+     "label": "model table",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "rug_large",
+     "label": "rug large",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "rug_wide",
+     "label": "rug wide",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "picture",
+     "label": "picture",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "relief",
+     "label": "relief",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "swatches",
+     "label": "swatches",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "plan_board",
+     "label": "plan board",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "dark_screens",
+     "label": "dark screens",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "green_wall",
+     "label": "green wall",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "wall_screen",
+     "label": "wall screen",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "wall_lamp",
+     "label": "wall lamp",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "curtain",
+     "label": "curtain",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "lift",
+     "label": "lift",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "entrance",
+     "label": "entrance",
+     "label_ar": "صنف"
+    }
+   ],
+   "rooms": [
+    {
+     "key": "open",
+     "label": "open",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "office",
+     "label": "office",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "executive",
+     "label": "executive",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "meeting",
+     "label": "meeting",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "boardroom",
+     "label": "boardroom",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "lounge",
+     "label": "lounge",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "reception",
+     "label": "reception",
+     "label_ar": "صنف"
+    }
+   ],
+   "walls": [
+    {
+     "key": "solid",
+     "label": "solid",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "glass",
+     "label": "glass",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "half",
+     "label": "half",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "open",
+     "label": "open",
+     "label_ar": "صنف"
+    }
+   ],
+   "finishes": [
+    {
+     "key": "oak",
+     "label": "oak",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "carpet",
+     "label": "carpet",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "stone",
+     "label": "stone",
+     "label_ar": "صنف"
+    }
+   ],
+   "tints": [
+    {
+     "key": "navy",
+     "label": "navy",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "teal",
+     "label": "teal",
+     "label_ar": "صنف"
+    },
+    {
+     "key": "sand",
+     "label": "sand",
+     "label_ar": "صنف"
+    }
+   ],
+   "character": {
+    "stone": [
+     {
+      "key": "stone_warm",
+      "label": "stone warm",
+      "label_ar": "صنف"
+     },
+     {
+      "key": "stone_cool",
+      "label": "stone cool",
+      "label_ar": "صنف"
+     }
+    ],
+    "wood": [
+     {
+      "key": "wood_walnut",
+      "label": "wood walnut",
+      "label_ar": "صنف"
+     },
+     {
+      "key": "wood_oak",
+      "label": "wood oak",
+      "label_ar": "صنف"
+     }
+    ],
+    "accent": [
+     {
+      "key": "accent_brass",
+      "label": "accent brass",
+      "label_ar": "صنف"
+     },
+     {
+      "key": "accent_steel",
+      "label": "accent steel",
+      "label_ar": "صنف"
+     }
+    ]
+   },
+   "looks": {
+    "cast": [],
+    "cloths": [],
+    "accents": []
+   },
+   "most": {
+    "floors": 12,
+    "metres": 40,
+    "cut": 4,
+    "places": 400,
+    "rooms_on_a_floor": 40,
+    "pieces_in_a_room": 60,
+    "room_sets": 60
+   }
+  }
+ },
+ "/workforce/offices/21/layout/draft": {
+  "data": {
+   "layout": {
+    "id": "o",
+    "version": 3,
+    "hand": false,
+    "character": {
+     "stone": "warm",
+     "wood": "walnut",
+     "accent": "brass"
+    },
+    "floors": [
+     {
+      "id": "f1",
+      "label": "Ground floor",
+      "width": 21.4,
+      "depth": 14.9,
+      "cut": 1.6,
+      "rooms": [
+       {
+        "id": "r1",
+        "label": "Finance",
+        "kind": "open",
+        "x": 0,
+        "z": 0,
+        "w": 9.45,
+        "d": 4.8,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "s",
+          "at": 8.7,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r1.k1",
+          "kind": "ledger_shelf",
+          "x": 2.55,
+          "z": 0.2
+         },
+         {
+          "id": "r1.h1",
+          "kind": "picture",
+          "x": 4.88,
+          "z": 0.09
+         },
+         {
+          "id": "r1.l1",
+          "kind": "wall_lamp",
+          "x": 3.52,
+          "z": 0.14
+         },
+         {
+          "id": "r1.l2",
+          "kind": "wall_lamp",
+          "x": 6.23,
+          "z": 0.14
+         },
+         {
+          "id": "r1.d1",
+          "kind": "desk",
+          "x": 3.02,
+          "z": 2.05
+         },
+         {
+          "id": "r1.d2",
+          "kind": "desk",
+          "x": 4.72,
+          "z": 2.05
+         },
+         {
+          "id": "r1.d3",
+          "kind": "desk",
+          "x": 6.43,
+          "z": 2.05
+         },
+         {
+          "id": "r1.p1",
+          "kind": "plant_tall",
+          "x": 8.85,
+          "z": 0.55
+         },
+         {
+          "id": "r1.p2",
+          "kind": "plant_tall",
+          "x": 0.6,
+          "z": 4.2
+         },
+         {
+          "id": "r1.g1",
+          "kind": "planter",
+          "x": 4.82,
+          "z": 4.5
+         }
+        ],
+        "finish": "oak",
+        "tint": "navy",
+        "label_ar": "المالية",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r1",
+        "hand": true
+       },
+       {
+        "id": "r2",
+        "label": "Commerce",
+        "kind": "open",
+        "x": 11.95,
+        "z": 0,
+        "w": 9.45,
+        "d": 4.8,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "s",
+          "at": 0.75,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r2.k1",
+          "kind": "product_shelf",
+          "x": 18.97,
+          "z": 0.2
+         },
+         {
+          "id": "r2.h1",
+          "kind": "relief",
+          "x": 16.52,
+          "z": 0.1
+         },
+         {
+          "id": "r2.l1",
+          "kind": "wall_lamp",
+          "x": 17.88,
+          "z": 0.14
+         },
+         {
+          "id": "r2.l2",
+          "kind": "wall_lamp",
+          "x": 15.18,
+          "z": 0.14
+         },
+         {
+          "id": "r2.d1",
+          "kind": "desk",
+          "x": 18.38,
+          "z": 2.05
+         },
+         {
+          "id": "r2.d2",
+          "kind": "desk",
+          "x": 16.67,
+          "z": 2.05
+         },
+         {
+          "id": "r2.d3",
+          "kind": "desk",
+          "x": 14.97,
+          "z": 2.05
+         },
+         {
+          "id": "r2.p1",
+          "kind": "plant_tall",
+          "x": 12.55,
+          "z": 0.55
+         },
+         {
+          "id": "r2.p2",
+          "kind": "plant_tall",
+          "x": 20.8,
+          "z": 4.2
+         },
+         {
+          "id": "r2.g1",
+          "kind": "planter",
+          "x": 16.58,
+          "z": 4.5
+         }
+        ],
+        "finish": "oak",
+        "tint": "teal",
+        "label_ar": "التجارة",
+        "named": false,
+        "hand": true
+       },
+       {
+        "id": "r3",
+        "label": "Law",
+        "kind": "open",
+        "x": 0,
+        "z": 4.8,
+        "w": 6.4,
+        "d": 4.8,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "e",
+          "at": 3.95,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r3.k1",
+          "kind": "law_shelf",
+          "x": 0.95,
+          "z": 5
+         },
+         {
+          "id": "r3.h1",
+          "kind": "picture",
+          "x": 3.75,
+          "z": 4.89
+         },
+         {
+          "id": "r3.d1",
+          "kind": "desk",
+          "x": 2.25,
+          "z": 6.85
+         },
+         {
+          "id": "r3.d2",
+          "kind": "desk",
+          "x": 4.15,
+          "z": 6.85
+         },
+         {
+          "id": "r3.p1",
+          "kind": "plant_tall",
+          "x": 5.8,
+          "z": 5.35
+         },
+         {
+          "id": "r3.p2",
+          "kind": "plant_tall",
+          "x": 0.6,
+          "z": 9
+         },
+         {
+          "id": "r3.g1",
+          "kind": "planter",
+          "x": 3.4,
+          "z": 9.3
+         }
+        ],
+        "finish": "oak",
+        "tint": "walnut",
+        "label_ar": "القانون",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r3"
+       },
+       {
+        "id": "r4",
+        "label": "Operations",
+        "kind": "open",
+        "x": 15,
+        "z": 4.8,
+        "w": 6.4,
+        "d": 4.8,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "w",
+          "at": 3.95,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r4.k1",
+          "kind": "binder_shelf",
+          "x": 20.45,
+          "z": 5
+         },
+         {
+          "id": "r4.h1",
+          "kind": "plan_board",
+          "x": 17.65,
+          "z": 4.9
+         },
+         {
+          "id": "r4.d1",
+          "kind": "desk",
+          "x": 19.15,
+          "z": 6.85
+         },
+         {
+          "id": "r4.d2",
+          "kind": "desk",
+          "x": 17.25,
+          "z": 6.85
+         },
+         {
+          "id": "r4.p1",
+          "kind": "plant_tall",
+          "x": 15.6,
+          "z": 5.35
+         },
+         {
+          "id": "r4.p2",
+          "kind": "plant_tall",
+          "x": 20.8,
+          "z": 9
+         },
+         {
+          "id": "r4.g1",
+          "kind": "planter",
+          "x": 18,
+          "z": 9.3
+         }
+        ],
+        "finish": "oak",
+        "tint": "stone",
+        "label_ar": "التشغيل",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r4"
+       },
+       {
+        "id": "r5",
+        "label": "Chief of Staff",
+        "kind": "executive",
+        "x": 0,
+        "z": 9.6,
+        "w": 6.4,
+        "d": 5.3,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "e",
+          "at": 4.45,
+          "width": 1
+         }
+        ],
+        "pieces": [
+         {
+          "id": "r5.b1",
+          "kind": "bookshelf",
+          "x": 1,
+          "z": 9.8
+         },
+         {
+          "id": "r5.b2",
+          "kind": "bookshelf",
+          "x": 2.62,
+          "z": 9.8
+         },
+         {
+          "id": "r5.l1",
+          "kind": "wall_lamp",
+          "x": 3.65,
+          "z": 9.74
+         },
+         {
+          "id": "r5.h1",
+          "kind": "picture",
+          "x": 4.7,
+          "z": 9.69
+         },
+         {
+          "id": "r5.p1",
+          "kind": "plant_tall",
+          "x": 5.75,
+          "z": 10.2
+         },
+         {
+          "id": "r5.g1",
+          "kind": "rug_large",
+          "x": 2.45,
+          "z": 12.6
+         },
+         {
+          "id": "r5.d1",
+          "kind": "executive_desk",
+          "x": 2.3,
+          "z": 11.95
+         },
+         {
+          "id": "r5.f1",
+          "kind": "floor_lamp",
+          "x": 0.5,
+          "z": 11.35
+         },
+         {
+          "id": "r5.f2",
+          "kind": "floor_lamp",
+          "x": 4.3,
+          "z": 12.6
+         },
+         {
+          "id": "r5.p2",
+          "kind": "plant_tall",
+          "x": 0.5,
+          "z": 12.55
+         },
+         {
+          "id": "r5.a1",
+          "kind": "armchair",
+          "x": 3.38,
+          "z": 13.45,
+          "turn": 75
+         },
+         {
+          "id": "r5.t1",
+          "kind": "low_table_round",
+          "x": 4.3,
+          "z": 13.6
+         },
+         {
+          "id": "r5.a2",
+          "kind": "armchair",
+          "x": 5.2,
+          "z": 13.45,
+          "turn": 285
+         }
+        ],
+        "finish": "walnut",
+        "tint": "sand",
+        "label_ar": "غرفة",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r5"
+       },
+       {
+        "id": "r6",
+        "label": "Reception",
+        "kind": "reception",
+        "x": 15,
+        "z": 9.6,
+        "w": 6.4,
+        "d": 5.3,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "open"
+        },
+        "doors": [],
+        "pieces": [
+         {
+          "id": "r6.w1",
+          "kind": "green_wall",
+          "x": 16.5,
+          "z": 9.76
+         },
+         {
+          "id": "r6.l1",
+          "kind": "wall_lamp",
+          "x": 17.95,
+          "z": 9.74
+         },
+         {
+          "id": "r6.h1",
+          "kind": "picture",
+          "x": 19,
+          "z": 9.69
+         },
+         {
+          "id": "r6.d1",
+          "kind": "reception_desk",
+          "x": 16,
+          "z": 12.1,
+          "turn": 270
+         },
+         {
+          "id": "r6.s1",
+          "kind": "sofa",
+          "x": 18.7,
+          "z": 10.22
+         },
+         {
+          "id": "r6.g1",
+          "kind": "rug_large",
+          "x": 18.9,
+          "z": 11.95
+         },
+         {
+          "id": "r6.t1",
+          "kind": "low_table_round",
+          "x": 18.7,
+          "z": 11.45
+         },
+         {
+          "id": "r6.a1",
+          "kind": "armchair",
+          "x": 19.4,
+          "z": 12.6,
+          "turn": 200
+         },
+         {
+          "id": "r6.a2",
+          "kind": "armchair",
+          "x": 17.8,
+          "z": 12.6,
+          "turn": 160
+         },
+         {
+          "id": "r6.f1",
+          "kind": "floor_lamp",
+          "x": 20.45,
+          "z": 10.05
+         },
+         {
+          "id": "r6.p1",
+          "kind": "plant_tall",
+          "x": 20.9,
+          "z": 11.3
+         },
+         {
+          "id": "r6.g2",
+          "kind": "planter",
+          "x": 16.6,
+          "z": 14.58
+         },
+         {
+          "id": "r6.g3",
+          "kind": "planter",
+          "x": 18.5,
+          "z": 14.58
+         }
+        ],
+        "finish": "stone",
+        "tint": "sand",
+        "label_ar": "غرفة",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.r6"
+       },
+       {
+        "id": "f1.m",
+        "label": "Meeting room",
+        "kind": "meeting",
+        "x": 7.9,
+        "z": 6.3,
+        "w": 5.6,
+        "d": 5,
+        "cut": 1.45,
+        "walls": {
+         "n": "solid",
+         "e": "glass",
+         "s": "glass",
+         "w": "glass"
+        },
+        "doors": [
+         {
+          "side": "s",
+          "at": 2.8,
+          "width": 1.2
+         }
+        ],
+        "pieces": [
+         {
+          "id": "f1.m.g1",
+          "kind": "rug_large",
+          "x": 10.7,
+          "z": 8.8
+         },
+         {
+          "id": "f1.m.t1",
+          "kind": "table_round_6",
+          "x": 10.7,
+          "z": 8.8
+         },
+         {
+          "id": "f1.m.s1",
+          "kind": "wall_screen",
+          "x": 10.7,
+          "z": 6.4
+         },
+         {
+          "id": "f1.m.l1",
+          "kind": "wall_lamp",
+          "x": 9.42,
+          "z": 6.44
+         },
+         {
+          "id": "f1.m.l2",
+          "kind": "wall_lamp",
+          "x": 11.98,
+          "z": 6.44
+         }
+        ],
+        "finish": "carpet_sand",
+        "tint": "sand",
+        "label_ar": "غرفة",
+        "named": false,
+        "set": "dept_3",
+        "slot": "f1.f1.m"
+       }
+      ],
+      "pieces": [
+       {
+        "id": "f1.g11",
+        "kind": "plant_tall",
+        "x": 8.32,
+        "z": 6.72
+       },
+       {
+        "id": "f1.g13",
+        "kind": "plant_tall",
+        "x": 8.32,
+        "z": 10.88
+       },
+       {
+        "id": "f1.g31",
+        "kind": "plant_tall",
+        "x": 13.08,
+        "z": 6.72
+       },
+       {
+        "id": "f1.g33",
+        "kind": "plant_tall",
+        "x": 13.08,
+        "z": 10.88
+       },
+       {
+        "id": "f1.lift",
+        "kind": "lift",
+        "x": 10.7,
+        "z": 0.95
+       },
+       {
+        "id": "f1.in",
+        "kind": "entrance",
+        "x": 10.7,
+        "z": 14.8,
+        "turn": 180
+       },
+       {
+        "id": "f1.p1",
+        "kind": "plant_tall",
+        "x": 8.15,
+        "z": 14.3
+       },
+       {
+        "id": "f1.p3",
+        "kind": "plant_tall",
+        "x": 13.25,
+        "z": 14.3
+       }
+      ],
+      "named": false,
+      "label_ar": "الطابق الأرضي",
+      "number": 0
+     }
+    ]
+   },
+   "lock_version": 4,
+   "from": 3,
+   "updated_at": "2026-12-25T08:00:00Z",
+   "problems": [],
+   "would": {
+    "move": [],
+    "without_a_desk": [],
+    "told": []
+   },
+   "published_since": null
+  }
+ },
+ "/workforce/offices/21/room-sets": {
+  "data": [
+   {
+    "id": 5,
+    "name": "Quiet room",
+    "name_ar": "غرفة هادئة",
+    "kind": "open",
+    "w": 5,
+    "d": 4,
+    "desks": 1,
+    "room": {
+     "kind": "open",
+     "w": 5,
+     "d": 4,
+     "walls": {
+      "n": "solid",
+      "e": "solid",
+      "s": "glass",
+      "w": "solid"
+     },
+     "doors": [
+      {
+       "side": "s",
+       "at": 2.5,
+       "width": 1
+      }
+     ],
+     "pieces": [
+      {
+       "key": "a",
+       "kind": "desk",
+       "x": 2.5,
+       "z": 1.6
+      }
+     ]
+    },
+    "made_by": {
+     "kind": "person",
+     "id": 7,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح",
+     "title": "Accountant",
+     "title_ar": "محاسب",
+     "department": null
+    },
+    "created_at": "2026-12-02T00:00:00Z"
+   }
+  ]
+ },
+ "/workforce/offices/21/departments": {
+  "data": {
+   "may": [],
+   "could_open": [],
+   "departments": [
+    {
+     "id": 3,
+     "name": "Finance",
+     "name_ar": "المالية",
+     "closed_at": null
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/layout/versions": {
+  "data": [
+   {
+    "number": 3,
+    "holds": true,
+    "from": 2,
+    "why": "arranged",
+    "text": "Arranged by hand",
+    "text_ar": "رُتّب يدويًا",
+    "note": null,
+    "floors": 1,
+    "rooms": 6,
+    "desks": 12,
+    "made_by": {
+     "kind": "person",
+     "id": 7,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح",
+     "title": "Accountant",
+     "title_ar": "محاسب",
+     "department": null
+    },
+    "at": "2026-12-20T09:15:00Z"
+   },
+   {
+    "number": 2,
+    "holds": false,
+    "from": 1,
+    "why": "arranged",
+    "text": "Arranged by hand",
+    "text_ar": "رُتّب يدويًا",
+    "note": "Law sits beside finance",
+    "floors": 1,
+    "rooms": 6,
+    "desks": 12,
+    "made_by": {
+     "kind": "person",
+     "id": 7,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح",
+     "title": "Accountant",
+     "title_ar": "محاسب",
+     "department": null
+    },
+    "at": "2026-12-20T09:15:00Z"
+   },
+   {
+    "number": 1,
+    "holds": false,
+    "from": null,
+    "why": "founded",
+    "text": "Laid out for the first time",
+    "text_ar": "رُتّب أول مرة",
+    "note": null,
+    "floors": 1,
+    "rooms": 6,
+    "desks": 12,
+    "made_by": null,
+    "at": "2026-12-20T09:15:00Z"
+   }
+  ],
+  "meta": {
+   "current_page": 1,
+   "last_page": 1,
+   "per_page": 25,
+   "total": 3
+  }
+ }
+}

@@ -29,7 +29,7 @@ return [
         'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'strategy.view_finance'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'sensitive',
     ],
     'report_reviewer' => [
-        'title' => ['Report Reviewer', 'مدقق التقارير'], 'her' => 'مدققة التقارير', 'name' => ['Asma', 'أسماء'], 'look' => 'w06',
+        'version' => 2, 'title' => ['Report Reviewer', 'مدقق التقارير'], 'her' => 'مدققة التقارير', 'name' => ['Asma', 'أسماء'], 'look' => 'w06',
         'about' => ['Reads a report as its reader would: whole, clear, dated and with its sources.', 'تقرأ التقرير بعين قارئه: مكتمل وواضح ومؤرخ وبمصادره.'],
         'duties' => [
             ['Check that every sentence rests on a figure or a source', 'التحقق من استناد كل جملة إلى رقم أو مصدر'],
@@ -37,8 +37,8 @@ return [
             ['Check that both languages say the same', 'التحقق من تطابق اللغتين'],
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy']],
-        'specialist' => 'report', 'skills' => ['review_work', 'find_evidence', 'report_file'],
-        'permissions' => ['dashboard.view', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'reports.export'], 'needs' => [], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'moderate',
+        'specialist' => 'report', 'skills' => ['review_work', 'find_evidence'],
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai'], 'needs' => [], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'moderate',
     ],
     'risk_reviewer' => [
         'title' => ['Risk Reviewer', 'مدقق المخاطر'], 'name' => ['Turki', 'تركي'], 'look' => 'm08',

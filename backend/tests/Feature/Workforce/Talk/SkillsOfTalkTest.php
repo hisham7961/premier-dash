@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Talk;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Gateway\AiSettings;
+use App\Domain\Workforce\Contracts\Capabilities;
+use App\Domain\Workforce\Governance\Resolver;
 use App\Domain\Workforce\Missing\EmptyPurse;
 use App\Domain\Workforce\Missing\NoPulse;
 use App\Domain\Workforce\Skills\SkillCall;
@@ -65,6 +68,19 @@ final class SkillsOfTalkTest extends TestCase
     }
 
     #[Test]
+    public function whoever_may_only_tell_its_person_something_writes_to_nobody_else(): void
+    {
+        $noura = $this->employ($this->oursOffice, ['level' => 2, 'permissions' => [P::WORKFORCE_VIEW]], ['name_en' => 'Noura', 'name_ar' => 'نورة']);
+        $work = $this->take($this->given($noura));
+        // Here the ceiling itself decides, and not the one that says yes to everything in the other tests.
+        $this->app->bind(Capabilities::class, Resolver::class);
+
+        self::assertTrue($this->use(NotifiesItsPerson::class, ['words' => 'The list is ready.'], $noura, $work)->isDone());
+        self::assertSame('level_too_low', $this->use(MessagesAColleague::class, ['to' => (int) $this->omar->id, 'words' => 'The list is ready.'], $noura, $work)->why);
+        self::assertSame(1, $this->pastTheDoors(static fn (): int => WorkforceMessage::query()->whateverItNeeds()->where('from_deployment_id', $noura->id)->count()));
+    }
+
+    #[Test]
     public function it_asks_its_person_for_a_meeting_and_invites_nobody(): void
     {
         $asked = $this->use(AsksForAMeeting::class, ['about' => 'Gloves', 'why' => 'To choose a supplier']);
@@ -110,8 +126,8 @@ final class SkillsOfTalkTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $input */
-    private function use(string $skill, array $input): SkillResult
+    private function use(string $skill, array $input, ?WorkforceDeployment $by = null, ?WorkforceOrder $for = null): SkillResult
     {
-        return $this->inOffice($this->oursOffice, $this->insider, fn (): SkillResult => app($skill)->run(new SkillCall($this->as($this->layla, $this->work), $input, new NoPulse, new EmptyPurse)));
+        return $this->inOffice($this->oursOffice, $this->insider, fn (): SkillResult => app($skill)->run(new SkillCall($this->as($by ?? $this->layla, $for ?? $this->work), $input, new NoPulse, new EmptyPurse)));
     }
 }

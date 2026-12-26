@@ -29,7 +29,7 @@ return [
         'permissions' => ['dashboard.view', 'admin.view_sync_health', 'workforce.view', 'workforce.use_ai'], 'needs' => ['sync'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
     ],
     'data_quality_monitor' => [
-        'title' => ['Data Quality Monitor', 'مراقب جودة البيانات'], 'her' => 'مراقبة جودة البيانات', 'name' => ['Samar', 'سمر'], 'look' => 'w03',
+        'version' => 2, 'title' => ['Data Quality Monitor', 'مراقب جودة البيانات'], 'her' => 'مراقبة جودة البيانات', 'name' => ['Samar', 'سمر'], 'look' => 'w03',
         'about' => ['Finds records that are double, incomplete or contradict each other.', 'تكتشف السجلات المكررة والناقصة والمتعارضة.'],
         'duties' => [
             ['List what is wrong, by how much it matters', 'حصر الأخطاء حسب أثرها'],
@@ -38,10 +38,10 @@ return [
         ],
         'goals' => [['What is reported is really wrong', 'صحة ما يُبلَّغ عنه من أخطاء', 'accuracy']],
         'specialist' => 'data_quality', 'skills' => ['data_quality', 'odoo_coverage', 'find_evidence', 'report_file', 'own_figures_check'],
-        'permissions' => ['dashboard.view', 'finance.view', 'products.view', 'sales.view', 'admin.view_sync_health', 'strategy.view', 'strategy.use_ai', 'reports.view', 'reports.export'], 'needs' => ['sync'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'finance.view', 'products.view', 'sales.view', 'admin.view_sync_health', 'strategy.view', 'strategy.use_ai', 'reports.view', 'reports.export', 'finance.view_expenses'], 'needs' => ['sync'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'model_manager' => [
-        'title' => ['Model Manager', 'مدير النماذج'], 'name' => ['Rashid', 'راشد'], 'look' => 'm05',
+        'version' => 2, 'title' => ['Model Manager', 'مدير النماذج'], 'name' => ['Rashid', 'راشد'], 'look' => 'm05',
         'about' => ['Compares models on questions with known answers and proposes which to use for what.', 'يقارن النماذج بأسئلة معروفة الإجابة ويقترح ما يناسب كل عمل.'],
         'duties' => [
             ['Read the results of the benchmark and say what changed', 'قراءة نتائج الاختبار وبيان ما تغير'],
@@ -49,11 +49,11 @@ return [
             ['Point at answers that got worse', 'الإشارة إلى الإجابات التي ساءت'],
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
-        'specialist' => 'statistics', 'skills' => ['model_benchmark', 'review_work', 'report_file'],
-        'permissions' => ['dashboard.view', 'ai.use', 'workforce.view_costs', 'reports.view', 'workforce.view', 'workforce.use_ai', 'reports.export'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
+        'specialist' => 'statistics', 'skills' => ['model_benchmark', 'review_work'],
+        'permissions' => ['dashboard.view', 'ai.use', 'workforce.view_costs', 'reports.view', 'workforce.view', 'workforce.use_ai', 'workforce.review'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
     ],
     'ai_cost_monitor' => [
-        'title' => ['AI Cost Monitor', 'مراقب تكاليف الذكاء الاصطناعي'], 'her' => 'مراقبة تكاليف الذكاء الاصطناعي', 'name' => ['Wafa', 'وفاء'], 'look' => 'w05',
+        'version' => 2, 'title' => ['AI Cost Monitor', 'مراقب تكاليف الذكاء الاصطناعي'], 'her' => 'مراقبة تكاليف الذكاء الاصطناعي', 'name' => ['Wafa', 'وفاء'], 'look' => 'w05',
         'about' => ['Follows what models and research cost, by employee and kind of work.', 'تتابع تكلفة النماذج والبحث حسب الموظف ونوع العمل.'],
         'duties' => [
             ['Say what was spent and what is left of each budget', 'بيان ما صُرف وما بقي من كل ميزانية'],
@@ -61,7 +61,7 @@ return [
             ['Propose what could be done without a model', 'اقتراح ما يمكن إنجازه دون نموذج'],
         ],
         'goals' => [['A budget is seen before it is used up', 'رؤية الميزانية قبل نفادها', 'found_early']],
-        'specialist' => 'statistics', 'skills' => ['model_benchmark', 'report_file', 'notify'],
-        'permissions' => ['dashboard.view', 'workforce.view_costs', 'reports.view', 'reports.export', 'workforce.view', 'workforce.use_ai'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'specialist' => 'statistics', 'skills' => ['model_benchmark', 'notify'],
+        'permissions' => ['dashboard.view', 'workforce.view_costs', 'reports.view', 'workforce.view', 'workforce.use_ai'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
 ];

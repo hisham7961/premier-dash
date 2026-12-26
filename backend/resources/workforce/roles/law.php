@@ -41,7 +41,7 @@ return [
         'permissions' => ['legal.view', 'finance.view', 'finance.view_tax', 'tax.view_registrations', 'tax.view_exposure', 'reports.view', 'workforce.view', 'workforce.use_ai'], 'needs' => ['law_register', 'books'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'sensitive',
     ],
     'license_monitor' => [
-        'title' => ['License and Registration Monitor', 'مراقب التراخيص والتسجيلات'], 'her' => 'مراقبة التراخيص والتسجيلات', 'name' => ['Abeer', 'عبير'], 'look' => 'w06',
+        'version' => 2, 'title' => ['License and Registration Monitor', 'مراقب التراخيص والتسجيلات'], 'her' => 'مراقبة التراخيص والتسجيلات', 'name' => ['Abeer', 'عبير'], 'look' => 'w06',
         'about' => ['Keeps an eye on licenses, registrations and certificates and on the day each runs out.', 'تتابع التراخيص والتسجيلات والشهادات وتاريخ انتهاء كل منها.'],
         'duties' => [
             ['List what runs out, early enough to renew it', 'حصر ما يقترب انتهاؤه قبل وقت كافٍ لتجديده'],
@@ -50,10 +50,10 @@ return [
         ],
         'goals' => [['No deadline is seen too late', 'ألا يُكتشف موعد بعد فواته', 'found_early']],
         'specialist' => 'legal', 'skills' => ['compliance_review', 'read_document', 'notify'],
-        'permissions' => ['legal.view', 'workforce.view', 'workforce.use_ai'], 'needs' => ['law_register', 'documents'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'moderate',
+        'permissions' => ['legal.view', 'workforce.view', 'workforce.use_ai', 'legal.view_sensitive_parties'], 'needs' => ['law_register', 'documents'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'moderate',
     ],
     'contract_reviewer' => [
-        'title' => ['Contract Reviewer', 'مراجع العقود'], 'name' => ['Ziad', 'زياد'], 'look' => 'm03',
+        'version' => 2, 'title' => ['Contract Reviewer', 'مراجع العقود'], 'name' => ['Ziad', 'زياد'], 'look' => 'm03',
         'about' => ['Reads a contract for its days, duties and clauses that ask for a second look.', 'يقرأ العقد لاستخراج مواعيده والتزاماته وبنوده التي تستدعي المراجعة.'],
         'duties' => [
             ['Take days, amounts and duties out of a contract, each with its place', 'استخراج المواعيد والمبالغ والالتزامات مع موضع كل منها'],
@@ -62,7 +62,7 @@ return [
         ],
         'goals' => [['What is read out is right', 'صحة ما يُستخرج', 'accuracy']],
         'specialist' => 'legal', 'skills' => ['read_document', 'legal_risks', 'read_scan', 'find_evidence', 'contract_review', 'contract_draft'],
-        'permissions' => ['legal.view', 'strategy.view', 'strategy.use_ai'], 'needs' => ['documents'], 'level' => 1, 'rhythm' => 'on_request', 'risk' => 'sensitive',
+        'permissions' => ['legal.view', 'strategy.view', 'strategy.use_ai', 'legal.view_sensitive_parties'], 'needs' => ['documents'], 'level' => 1, 'rhythm' => 'on_request', 'risk' => 'sensitive',
     ],
     'compliance_monitor' => [
         'title' => ['Compliance Monitor', 'مراقب الامتثال'], 'her' => 'مراقبة الامتثال', 'name' => ['Huda', 'هدى'], 'look' => 'w05',
@@ -77,7 +77,7 @@ return [
         'permissions' => ['legal.view', 'strategy.view', 'strategy.use_ai', 'workforce.view', 'workforce.use_ai'], 'needs' => ['law_register'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'sensitive',
     ],
     'product_regulation_reviewer' => [
-        'title' => ['Product Regulation Reviewer', 'مراجع أنظمة المنتجات'], 'her' => 'مراجعة أنظمة المنتجات', 'name' => ['Amal', 'أمل'], 'look' => 'w04',
+        'version' => 2, 'title' => ['Product Regulation Reviewer', 'مراجع أنظمة المنتجات'], 'her' => 'مراجعة أنظمة المنتجات', 'name' => ['Amal', 'أمل'], 'look' => 'w04',
         'about' => ['Checks what a product needs before it is sold in a country: registration, label, ingredients.', 'تتحقق مما يحتاجه المنتج قبل بيعه في بلد ما: التسجيل والملصق والمكونات.'],
         'duties' => [
             ['List what approved rules ask of a product', 'حصر ما تطلبه القواعد المعتمدة من المنتج'],
@@ -86,6 +86,6 @@ return [
         ],
         'goals' => [['Gaps are found before the day', 'اكتشاف النواقص قبل موعدها', 'found_early']],
         'specialist' => 'legal', 'skills' => ['product_rules', 'rule_lookup', 'read_document'],
-        'permissions' => ['legal.view', 'products.view'], 'needs' => ['law_register', 'products'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'sensitive',
+        'permissions' => ['legal.view', 'products.view', 'legal.view_sensitive_parties'], 'needs' => ['law_register', 'products'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'sensitive',
     ],
 ];

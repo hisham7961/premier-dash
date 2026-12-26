@@ -25,8 +25,9 @@ class RecordSection extends StatelessWidget {
     load: () async {
       try {
         return await load();
-      } on ApiException catch (cause) {
-        if (cause.status == 404) return null;
+      } catch (thrown) {
+        // Asked for together with what stands beside it, several can end at once.
+        if (refusalIn(thrown)?.status == 404) return null;
         rethrow;
       }
     },

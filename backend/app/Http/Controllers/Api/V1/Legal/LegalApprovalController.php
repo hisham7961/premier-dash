@@ -103,6 +103,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::WORKFORCE_VERSION_APPROVE => 'workforce_staff',
         ApprovalOperation::WORKFORCE_GRANT_GIVE => 'workforce_gov',
         ApprovalOperation::WORKFORCE_WORK_APPROVE => 'workforce_gov',
+        ApprovalOperation::WORKFORCE_LESSON_ADOPT => 'workforce_academy',
         ApprovalOperation::WORKFORCE_PLAN_START => 'workforce_chief',
         ApprovalOperation::WORKFORCE_DELIVERABLE_ACCEPT => 'workforce_chief',
     ];
@@ -461,6 +462,8 @@ class LegalApprovalController extends Controller
             'scope_kind' => $row->scope_kind,
             'company_id' => $row->company_id === null ? null : (int) $row->company_id,
             'legal_entity_id' => $row->legal_entity_id === null ? null : (int) $row->legal_entity_id,
+            // The office of a group is of no single company, so its request is found by the office.
+            'workforce_office_id' => $row->workforce_office_id === null ? null : (int) $row->workforce_office_id,
             'consolidation_group_id' => $row->consolidation_group_id === null ? null : (int) $row->consolidation_group_id,
             'status' => $row->status,
             'payload_digest' => $row->payload_digest,

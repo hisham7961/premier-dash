@@ -55,7 +55,9 @@ final readonly class Messages
         $key = $draft->key === null ? null : substr(hash('sha256', json_encode([$by->actor(), $draft->key], JSON_THROW_ON_ERROR)), 0, 64);
 
         if ($by->isAnEmployee()) {
-            $verdict = $this->capabilities->of($by, 'send_message');
+            // A word to the person it works for is a notice. Writing to anybody else is a message, and takes a level more.
+            $tells = $draft->kind === 'note' && $draft->mentions === [] && $draft->to?->person !== null && (int) $draft->to->person->id === (int) $by->user->id;
+            $verdict = $this->capabilities->of($by, $tells ? 'notify' : 'send_message');
 
             if (! $verdict->allowed) {
                 return [null, [(string) $verdict->why]];

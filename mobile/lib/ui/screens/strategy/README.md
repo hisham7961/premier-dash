@@ -73,7 +73,7 @@ begins with `/strategy/`, so notices, the assistant, tasks and reports open thes
 | `parts/listing.dart` | `CenterList`: a list that is searched, narrowed and read by page; `CenterTabs` |
 | `parts/record.dart` | `RecordSection`: one record, or that it is not here, in the words of its page where it has some |
 | `parts/told.dart` | `FiguresOf`: figures under one another and why one is missing; days, moments, counts and shares as text |
-| `parts/asked_acts.dart` | `pressAct` and `askAct`: a button that sends once, or asks in a sheet first; `doneOrReadAgain` reads the page again where the server refuses because something changed; `noteAsk` |
+| `parts/asked_acts.dart` | `pressAct` and `askAct`: a button that sends once, or asks in a sheet first; `doneOrReadAgain` reads the page again where the server refuses because something changed; `noteAsk`. A sheet over a record that changed (409) is put away, the bar says why, and what was typed is there when it is opened again over what stands now; `goesOn` keeps it open for words that hold either way, and `askedOver` does the same for a sheet of its own |
 | `parts/former.dart` | `FormerAnswers`: who answered a question before it was asked again (`answered_before`). It draws nothing where nobody did |
 | `parts/hangs.dart` | `HangsOnPlans`: the plans a record led to, which part of each, how far that work is and by when |
 | `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |

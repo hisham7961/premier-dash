@@ -33,14 +33,7 @@ const _acts = [
 const _paths = {'ask_back': 'ask-back', 'done_outside': 'done-outside', 'attach': 'evidence'};
 
 /// What is asked for beside one piece of work, the first of them first.
-/// [seen] says what was seen of it last.
-List<PageAct> mineActs(
-  Strings strings,
-  MyWorkRepository work,
-  AuthController auth,
-  Json order, {
-  required Object? Function() seen,
-}) {
+List<PageAct> mineActs(Strings strings, MyWorkRepository work, AuthController auth, Json order) {
   final may = listOfActs(order);
   final office = idOf(mapOf(order['office'])['id']);
   final id = idOf(order['id']);
@@ -48,7 +41,7 @@ List<PageAct> mineActs(
   String t(String key, [Map<String, Object?>? args]) => strings('workforce.people.act.$key', args);
 
   Future<void> send(String act, [Json body = const {}]) =>
-      work.act(office, id, _paths[act] ?? act, seen(), body);
+      work.act(office, id, _paths[act] ?? act, order['seen'], body);
 
   PageAct ask(
     String act, {

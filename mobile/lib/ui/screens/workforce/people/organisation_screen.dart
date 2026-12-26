@@ -323,6 +323,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
 
     return askAct(
       _t(strings, 'change'),
+      about: id,
       held: {
         'name': one['name'],
         'name_ar': one['name_ar'],

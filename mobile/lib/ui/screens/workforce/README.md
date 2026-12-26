@@ -27,7 +27,8 @@ Widget build(BuildContext context) => WorkforcePage(
 
 `office.desk` is what a repository is made with: it names the office in every address, and an answer that comes
 after the reader went on to another office is dropped. `office.isNarrowed` tells an empty list from a list
-nothing matches; `office.way` is the view the reader chose. No page writes `/workforce/offices/` itself.
+nothing matches; `office.way` is the view the reader chose. What a link narrowed the page to goes through
+`office.stillFor(…)`: another office takes along no department, role, work or chosen person. No page writes `/workforce/offices/` itself.
 
 ## The shared parts (`parts/`)
 
@@ -74,6 +75,32 @@ says in `may`; the phone works out no right, no state and no sum.
 - `TalkWith(12, office:, auth:, filters:)` (`talk_with.dart`) is the talk with one employee. It opens
   `ConversationScreen`, the one conversation of the app, about that employee; there is no second one. What an answer
   offers as work is given by `AnswerOffer` (`legal/answer_offer.dart`).
+
+## In time (`ops/`)
+
+- `OpsRepository` (`data/workforce/ops_repository.dart`) asks through `LastAnswers`. An answer that is not new carries the
+  moment it came: a page draws `OldNote(answer)` first and offers no act while `LastAnswers.heardAt(answer)` is not null.
+- `needsSomebody` and `howItRuns` (`ops_words.dart`) say which number stands under which question and in which order.
+  `CountLine` leads each to `listOfCount('work.stuck')`; a number the server did not give is said to be unknown.
+- A time is told by the clock of the place: `thereOf(context, there, at)` draws the hour the server wrote beside the
+  moment, for the app knows no time zones. `ageOf` measures between two moments of the server.
+- `rhythmSaid(strings, schedule)` is the one sentence of a rhythm. `NextTimes` asks `schedules/when`, which keeps nothing.
+- `setSchedule` (`set_schedule.dart`) are the questions for a new one, for one that would fit and for one that is changed.
+  Of one that is changed only what the reader touched is sent, so that a second press after a 409 undoes nobody's work.
+
+## The office (`office/`, `lib/ui/office/`, `lib/models/office/`)
+
+- The picture is made of small pictures the engine of the web takes of its own furniture and people
+  (`node tools/office/phone.mjs`, into `assets/office/`); walls, floors, glass and light are painted here. Whoever
+  changes furniture, people or the light of the web runs it again. The files are never touched by hand.
+- `HousePlan` (`models/office/plan.dart`) reads a layout, `WaysOfFloor` finds the ways over a floor. Both are held by
+  the cases of `backend/tests/fixtures/office-layouts.json`, which the server and the web read as well.
+- `OfficeWatch` (`state/office_watch.dart`) follows one office: what changed, as often as the server says, and nothing
+  while nobody looks. `OfficeSession` is what somebody has open of it, `OfficeLife` who stands where and who walks.
+  Nobody walks of themselves: only a figure whose place the server changed, or one that brings something.
+- `OfficeStage` draws a floor or the house, `OfficePlan` and `OfficeList` say the same without the picture. A state is a
+  sign with a shape and a word, never a colour alone. `handsOf` alone says when somebody has nothing in hand.
+- `FigureView(look, label:, height:)` is one figure as it looks, `HouseMark` a house as small as an icon.
 
 ## Links
 
