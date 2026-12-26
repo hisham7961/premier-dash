@@ -23,7 +23,7 @@ export default {
         fact: 'Fact', instruction: 'Instruction', observation: 'Observation', inference: 'Conclusion', draft: 'Draft', correction: 'Correction', lesson: 'Lesson',
         preference: 'Preference', law: 'Public law', concept: 'Concept', template: 'Template', work: 'Finished work',
     },
-    source: { profile: 'Company profile', decision: 'Decision', history: 'History of the company', lesson: 'Lesson of a decision', order: 'Finished work', plan: 'Plan', rule: 'Rule of law', person: 'A person', employee: 'An employee', public: 'Common knowledge', knowledge: 'Something remembered', figure: 'Figure of a report', page: 'Public page', other: 'A record' },
+    source: { profile: 'Company profile', decision: 'Decision', history: 'History of the company', lesson: 'Lesson of a decision', order: 'Finished work', plan: 'Plan', rule: 'Rule of law', person: 'A person', employee: 'An employee', public: 'Common knowledge', knowledge: 'Something remembered', material: 'Paper of the Academy', feedback: 'Remark on a result', workforce_lesson: 'Lesson of the office', figure: 'Figure of a report', page: 'Public page', other: 'A record' },
     authority: { source: 'From the record itself', reviewed: 'Reviewed by a person', person: 'Said by a person', employee: 'Concluded by an employee' },
     visibility: { office: 'Everybody in the office', department: 'The department', close: 'Those who answer for it' },
     confidence: { high: 'High', medium: 'Medium', low: 'Low' },

@@ -25,8 +25,8 @@ export default {
         fact: 'حقيقة', instruction: 'توجيه', observation: 'ملاحظة', inference: 'استنتاج', draft: 'مسودة', correction: 'تصحيح', lesson: 'درس',
         preference: 'تفضيل', law: 'قانون عام', concept: 'مفهوم', template: 'قالب', work: 'عمل منجز',
     },
-    source: { profile: 'ملف الشركة', decision: 'قرار', history: 'تاريخ الشركة', lesson: 'درس من قرار', order: 'عمل منجز', plan: 'خطة', rule: 'قاعدة قانونية', person: 'شخص', employee: 'موظف ذكي', public: 'المعرفة العامة', knowledge: 'عنصر من الذاكرة', figure: 'رقم من تقرير', page: 'صفحة عامة', other: 'سجل' },
-    authority: { source: 'من السجل نفسه', reviewed: 'راجعه شخص', person: 'قاله شخص', employee: 'استنتجه موظف ذكي' },
+    source: { profile: 'ملف الشركة', decision: 'قرار', history: 'تاريخ الشركة', lesson: 'درس من قرار', order: 'عمل منجز', plan: 'خطة', rule: 'قاعدة قانونية', person: 'شخص', employee: 'موظف ذكاء اصطناعي', public: 'المعرفة العامة', knowledge: 'عنصر من الذاكرة', material: 'ورقة من الأكاديمية', feedback: 'ملاحظة على نتيجة', workforce_lesson: 'درس من عمل المكتب', figure: 'رقم من تقرير', page: 'صفحة عامة', other: 'سجل' },
+    authority: { source: 'من السجل نفسه', reviewed: 'راجعه شخص', person: 'قاله شخص', employee: 'استنتجه موظف ذكاء اصطناعي' },
     visibility: { office: 'كل من في المكتب', department: 'القسم', close: 'المسؤولون عنه' },
     confidence: { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' },
     outOfDate: {
@@ -60,7 +60,7 @@ export default {
         gone: 'هذا العنصر غير موجود هنا', goneBody: 'ربما لم يوجد قط، أو يخص مكتباً آخر، أو يستند إلى ما ليس متاحاً لك.',
         about: 'ما يُعرف عنه', for: 'يخص', layer: 'الطبقة', kind: 'النوع', authority: 'الأساس', confidence: 'درجة الثقة', appliesTo: 'ينطبق على', knownAs: 'أسماء أخرى', visibility: 'من يقرؤه',
         observed: 'لوحظ في', validFrom: 'يسري من', validUntil: 'يسري حتى', noEnd: 'بلا يوم أخير', needs: 'يتطلب صلاحية', decided: 'القرار', byRule: 'بموجب قاعدة المكتب، {when}', decidedBy: '{name}، {when}', note: 'ملاحظة',
-        source: 'المصدر', noSource: 'لا يذكر أي سجل، ويستند إلى كلام من قاله.', sourceKind: 'السجل', sourceName: 'الاسم', sourceOn: 'بتاريخ', sourceMoved: 'السجل الآن في الإصدار {now}، وهذا مأخوذ من الإصدار {then}.', openSource: 'فتح السجل', order: 'العمل', decision: 'القرار',
+        source: 'المصدر', noSource: 'لا يذكر أي سجل، ويستند إلى كلام من قاله.', sourceKind: 'نوع المصدر', sourceName: 'الاسم', sourceOn: 'بتاريخ', sourceMoved: 'السجل الآن في الإصدار {now}، وهذا مأخوذ من الإصدار {then}.', openSource: 'فتح السجل', order: 'العمل', decision: 'القرار',
         history: 'الإصدارات', historyNote: 'الأقدم أولاً. يحل التصحيح محل ما قبله ولا يمحوه.', now: 'هذا العنصر', onlyOne: 'لم يُصحَّح من قبل.',
         made: 'ما بُني عليه', madeNone: 'لم يُبنَ عليه شيء.', madeClosed: 'أُزيل نصه',
         use: 'من اطّلع عليه', useNone: 'لم يُستخدم في أي عمل بعد.', times: { one: 'قيل مرة واحدة', two: 'قيل مرتين', few: 'قيل {n} مرات', many: 'قيل {n} مرة', other: 'قيل {n} مرة' }, through: '{name} لصالح {person}', allReads: 'فتح السجل كاملاً',
@@ -104,8 +104,8 @@ export default {
     },
 
     terms: {
-        subtitle: 'ما اتُّفق عليه في المكتب لكل نوع. يتقدم الحفظ القانوني على كل مدة.', kind: 'النوع', byRule: 'القبول دون شخص', stays: 'مدة السريان', forget: 'يُزال النص بعد', yes: 'نعم، من الموظف الذكي', no: 'لا', never: 'يعتمده شخص دائماً', noEnd: 'بلا يوم أخير', noForget: 'لا يُزال تلقائياً',
-        days, change: 'تغيير', title: 'الاتفاق على «{kind}»', body: 'يسري على ما يُضاف من الآن. والنص الذي انقضت مدته يُزال خلال ساعة نهائياً.', byRuleField: 'قبوله من الموظف الذكي دون شخص', byRuleHint: 'يسري عندئذ على ذلك الموظف وحده.', staysField: 'أيام السريان', staysHint: 'إن تُرك فارغاً سرى حتى ينهيه أحد.', forgetField: 'الأيام بين انتهائه وإزالة نصه', forgetHint: 'إن تُرك فارغاً بقي النص.', saved: 'تم الاتفاق',
+        subtitle: 'ما اتُّفق عليه في المكتب لكل نوع. يتقدم الحفظ القانوني على كل مدة.', kind: 'النوع', byRule: 'القبول دون شخص', stays: 'مدة السريان', forget: 'يُزال النص بعد', yes: 'نعم، من موظف الذكاء الاصطناعي', no: 'لا', never: 'يعتمده شخص دائماً', noEnd: 'بلا يوم أخير', noForget: 'لا يُزال تلقائياً',
+        days, change: 'تغيير', title: 'الاتفاق على «{kind}»', body: 'يسري على ما يُضاف من الآن. والنص الذي انقضت مدته يُزال خلال ساعة نهائياً.', byRuleField: 'قبوله من موظف الذكاء الاصطناعي دون شخص', byRuleHint: 'يسري عندئذ على ذلك الموظف وحده.', staysField: 'أيام السريان', staysHint: 'إن تُرك فارغاً سرى حتى ينهيه أحد.', forgetField: 'الأيام بين انتهائه وإزالة نصه', forgetHint: 'إن تُرك فارغاً بقي النص.', saved: 'تم الاتفاق',
     },
 
     preferences: {

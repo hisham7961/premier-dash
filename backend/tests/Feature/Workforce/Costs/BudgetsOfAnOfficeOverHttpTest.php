@@ -222,6 +222,22 @@ final class BudgetsOfAnOfficeOverHttpTest extends TestCase
         self::assertSame([[(int) $layla->id], ['invented', 'search_service']], [array_column($choices['deployments'], 'id'), array_values(array_intersect(array_column($choices['providers'], 'key'), ['invented', 'search_service']))]);
     }
 
+    #[Test]
+    public function what_waits_in_the_hands_of_a_colleague_names_them_and_is_due_on_the_day_that_was_set(): void
+    {
+        // The last moment of 17 March in Kuwait is 21:00 of that day by UTC, and the date a clock shows then is the next one.
+        $theirs = $this->order($this->oursOffice, null, ['stage' => 'queued', 'due_on' => '2027-03-17', 'due_at' => '2027-03-17T21:00:00Z', 'due_zone' => 'Asia/Kuwait']);
+        $this->pastTheDoors(fn () => $theirs->task()->withoutGlobalScopes()->first()->forceFill(['assigned_to' => $this->insider->id, 'assigned_by' => $this->owner->id, 'assigned_at' => now()])->save());
+        $this->order($this->oursOffice, null, ['stage' => 'queued', 'due_on' => null]);
+        $this->travelTo('2027-03-18T06:00:00Z');
+
+        $next = $this->at($this->insider, 'GET', 'load')->assertOk()->json('data.next');
+
+        self::assertSame([$this->insider->name, null], array_column($next, 'person'), 'nobody has the second one');
+        self::assertSame([null, null], array_column($next, 'employee'));
+        self::assertSame([['2027-03-17', true], [null, false]], array_map(static fn (array $one): array => [$one['due_on'], $one['is_overdue']], $next));
+    }
+
     /**
      * @param  array<string, mixed>  $body
      * @return TestResponse<JsonResponse>

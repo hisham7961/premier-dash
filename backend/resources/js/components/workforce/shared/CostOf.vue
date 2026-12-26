@@ -11,7 +11,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import PartsOfCost from '../cost/PartsOfCost.vue';
 import UsedLine from '../cost/UsedLine.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
-import { digitsFor, inDollars } from '../../../lib/workforce/cost.js';
+import { digitsOfSpent, inDollars } from '../../../lib/workforce/cost.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -35,7 +35,7 @@ const nothing = computed(() => Number(now.value?.spent.total) === 0);
 <template>
   <WorkforceRegion v-if="mayRead" :title="say('title')" :resource="cost">
     <div v-if="now" class="cost">
-      <LeadFigure :label="say('spent')" :metric="nothing ? null : inDollars(now.spent.total, digitsFor(now.spent.total))" :statement="nothing ? say('nothing') : null">
+      <LeadFigure :label="say('spent')" :metric="nothing ? null : inDollars(now.spent.total, digitsOfSpent(now.spent))" :statement="nothing ? say('nothing') : null">
         <template #answer>
           <p v-if="now.with_what_is_under_it && !nothing" class="note">{{ say(what === 'project' ? 'underProject' : 'under') }}</p>
           <OpenableLink v-if="!nothing" class="see" :to="{ path: '/workforce/costs/lines', query: { [`of_${what}`]: String(id) } }">{{ say('see') }}</OpenableLink>

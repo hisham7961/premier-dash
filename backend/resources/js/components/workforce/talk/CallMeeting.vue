@@ -57,6 +57,9 @@ const more = [
 ];
 const fields = [...first, ...more];
 const values = ref(openWith(fields));
+const untouched = JSON.stringify(values.value);
+/** Whether closing it would lose something. */
+const isBegun = computed(() => step.value === 'who' || JSON.stringify(values.value) !== untouched);
 const title = computed(() => (step.value === 'what' ? word('title') : word('titleWho', { subject: asWritten(values.value.subject) })));
 
 async function open() {
@@ -92,7 +95,7 @@ function back() {
 </script>
 
 <template>
-  <ActDialog open size="lg" holds :title="title" :action="word(step === 'what' ? 'next' : values.when === 'later' ? 'invite' : 'begin')" :busy="busy" :refusals="refusals" :disabled="state !== 'ready' || (step === 'who' && who.length === 0)" @close="$emit('close')" @done="onwards">
+  <ActDialog open size="lg" :holds="isBegun" :title="title" :action="word(step === 'what' ? 'next' : values.when === 'later' ? 'invite' : 'begin')" :busy="busy" :refusals="refusals" :disabled="state !== 'ready' || (step === 'who' && who.length === 0)" @close="$emit('close')" @done="onwards">
     <StateBlock v-if="state !== 'ready'" :state="state" :rows="4" @retry="open" />
     <template v-else-if="step === 'what'">
       <p v-if="about?.name" class="call__about">{{ word('isAbout', { name: asWritten(inLocale(about, 'name', locale)) }) }}</p>

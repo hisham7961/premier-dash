@@ -220,6 +220,7 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
 /* Never higher than it is wide: a high picture shows the house from its side, and left would be the back. */
 .shop__picture { height: min(var(--stage-height), 74cqi); }
 .shop__side { display: grid; align-content: start; gap: 14px; max-height: calc(var(--stage-height) + 56px); padding: 14px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.shop__note a { color: var(--brand-ink); font-weight: 600; }
 .shop__note { margin: 0; padding: 9px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-tint); font-size: 13.5px; line-height: 1.7; }
 @media (max-width: 999px) { .shop { --stage-height: 60vh; } .shop__work { grid-template-columns: minmax(0, 1fr); } }
 </style>

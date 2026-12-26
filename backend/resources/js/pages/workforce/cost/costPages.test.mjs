@@ -287,6 +287,7 @@ test('in Arabic every figure is kept where it stands, on each page', async () =>
 
 test('amounts are told in the digits they need, and what a form holds becomes what the server reads', () => {
     assert.deepEqual([digitsFor('20.433341', '0.000000'), digitsFor('0.004200'), digitsFor('1', '0.000001'), digitsFor('0'), digitsFor()], [2, 4, 6, 2, 2]);
+    assert.deepEqual([digitsFor('0.045', '0.0246', '0.0153'), digitsFor('0.055'), digitsFor('0.50'), digitsFor('1.2345')], [4, 3, 2, 2], 'what stands in rows comes to the sum beside it');
     assert.deepEqual(monthsOf({ first: '2026-11', now: '2027-02' }), ['2027-02', '2027-01', '2026-12', '2026-11']);
     const [office] = budgets().data.in_force;
     const boxes = inBoxes(office);

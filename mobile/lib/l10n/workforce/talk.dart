@@ -707,7 +707,7 @@ const Map<String, String> talkAr = {
   'workforce.talk.meeting.do.join.yes': 'نعم، يُحفظ',
   'workforce.talk.meeting.do.join.no': 'لا، يزول بانتهاء الاجتماع',
   'workforce.talk.meeting.do.agree.title': 'الموافقة على هذا الاجتماع',
-  'workforce.talk.meeting.do.agree.do': 'موافقة',
+  'workforce.talk.meeting.do.agree.do': 'اعتماد',
   'workforce.talk.meeting.do.agree.body': 'طلبه موظف ذكاء اصطناعي، وينعقد بموافقتك.',
   'workforce.talk.meeting.do.agree.hint': 'إن تُرك فارغاً يبدأ الآن.',
   'workforce.talk.meeting.do.decline.title': 'عدم الموافقة على هذا الاجتماع',

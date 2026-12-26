@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Support\CanonicalJson;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\Terms;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -97,6 +98,8 @@ final readonly class Comparison
         $said = static fn (mixed $one): mixed => match (true) {
             $term === 'review' => TermsInWords::word('review', $one),
             $term === 'model' && $part === 'policy' => TermsInWords::word('model', $one),
+            // What is taught goes by the role it is taught for.
+            $term === 'training' && $part === 'curriculum' && ($role = TemplateCatalogue::get($one)) !== null => ['key' => $one, 'name' => $role->title['en'], 'name_ar' => $role->title['ar']],
             default => $one,
         };
         $name = match ($term) {

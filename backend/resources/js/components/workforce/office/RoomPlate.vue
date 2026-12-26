@@ -21,7 +21,7 @@ const told = computed(() => (isCounted.value ? t('workforce.office.atWorkOf', { 
 </script>
 
 <template>
-  <button type="button" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="plate" :class="[`plate--${size}`, { 'plate--chosen': chosen, 'plate--quiet': quiet }]" :title="told" :aria-label="`${name}, ${told}`" :aria-pressed="size === 'room' ? chosen : undefined">
+  <button type="button" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="plate" :class="[`plate--${size}`, { 'plate--chosen': chosen, 'plate--quiet': quiet }]" :title="`${name}, ${told}`" :aria-label="`${name}, ${told}`" :aria-pressed="size === 'room' ? chosen : undefined">
     <bdi class="plate__name">{{ name }}</bdi>
     <span v-if="isCounted" class="plate__count" :class="{ 'plate__count--none': count.at_work === 0 }">{{ isolateFigures(t('workforce.office.of', { n: count.at_work, of: count.of })) }}</span>
   </button>

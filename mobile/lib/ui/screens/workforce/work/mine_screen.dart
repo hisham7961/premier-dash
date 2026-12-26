@@ -92,9 +92,7 @@ class _MineScreenState extends State<MineScreen> {
           key: ValueKey(group['what']),
           title: inLanguage(strings, group['label'], group['label_ar']) ?? '',
           empty: t('group.${group['what']}'),
-          rows: [
-            for (final order in orders) _row(context, work, order, isOwn: group['what'] == 'yours'),
-          ],
+          rows: [for (final order in orders) _row(context, work, order, what: '${group['what']}')],
           foot: [
             if (total > orders.length) ...[
               Padding(
@@ -113,21 +111,27 @@ class _MineScreenState extends State<MineScreen> {
     );
   }
 
-  Widget _row(BuildContext context, MyWorkRepository work, Json order, {required bool isOwn}) {
+  Widget _row(BuildContext context, MyWorkRepository work, Json order, {required String what}) {
     final strings = Strings.of(context);
     final office = mapOf(order['office']);
-    final acts = mineActs(strings, work, widget.auth, order);
+    final page = '${order['to']}?office=${office['id']}';
+    final open = order['to'] == null
+        ? null
+        : anywhere(context, page, auth: widget.auth, filters: widget.filters);
+    final acts = [
+      // A result is read before anything is done with it, so that comes first.
+      if (what == 'to_review' && open != null)
+        PageAct.asking(strings('workforce.work.yours.act.to_review'), (_) async => open()),
+      ...mineActs(strings, work, widget.auth, order),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OrderRow(
           // The page of the work names its office, whichever is in view.
-          {
-            ...lineOf(strings, order),
-            if (order['to'] != null) 'to': '${order['to']}?office=${office['id']}',
-          },
-          isOwn: isOwn,
+          {...lineOf(strings, order), if (order['to'] != null) 'to': page},
+          isOwn: what == 'yours',
           tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
           children: [
             if (order['note'] case final String note when note.isNotEmpty)

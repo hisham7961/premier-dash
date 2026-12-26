@@ -78,6 +78,7 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `StepsDone` | `done, known` | Progress. Never a percentage of one's own |
 | `SinceWhen` | `on, since, heard, as-of, zone, stale` | Moments, and whether they are too old. Every moment in the center is told by the clock of the office in view: its frame says so to `lib/format.js`. `zone` is for one of another place |
 | `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own, compact`, slot | A task in a `ul`. `own` leaves out who has it, `compact` stays in one column, the slot stands under it. For a row of `GET tasks`, which holds work of every center, use `work/WorkRow` |
+| `DueDay` | `on` (a day), `late, none, alone` | The day something is due on. One that is over says so in words; under a heading that names it the day stands `alone`. |
 | `ResultCard` | `result` `{ title, title_ar, summary, summary_ar, by, made_at, version, coverage, unknown, review, evidence, to }`; slot `acts` | A result with what it rests on and what stayed unknown |
 | `ReviewNote` | `review` `{ verdict, by, kind, at, said }` or null | `verdict`: `passed, changes, rejected, escalated`; `kind`: `checks, person, qualified` |
 | `GiveFeedback` | `order`, `result` (null for the last one), `step`, `compact` (the buttons alone); emits `done` | What its reader thinks of a result, an answer or a contribution, in two touches, and what came of it. `POST orders/{order}/feedback` |

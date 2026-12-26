@@ -46,6 +46,12 @@ test('a list with nothing in it, a choice that meets nothing and a refusal are t
     closed.close();
 });
 
+test('the print of the words that are asked about is no version to read', async () => {
+    const page = await open('/workforce/approvals/7', { '/approvals/7': versionRequest({ version: 'fa82518854872bd2' }) });
+    saysNot(page, /fa82518854872bd2/);
+    page.close();
+});
+
 test('a version is shown with what it changes, its test, its budget, who asks, who may decide and until when', async () => {
     const page = await open('/workforce/approvals/7');
     says(page, /What changes against version 2/, /From Level 2 to Level 3/, /Added: View reports/, /Taken away: View orders/, /40\.00\s*USD/, /Passed/, /Cash outlook/, /Sami Hadi/, /permissions “Appoint employees”, “Govern the workforce”/, /second person/, /Huda Nasser/, /Can be decided until/, /It waits for you/);

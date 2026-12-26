@@ -183,6 +183,53 @@ test('nothing yet, a house that is being built, a refusal and a failure are each
     }
 });
 
+test('in the management view the keyboard goes into what is opened, and back to the row it came from', async () => {
+    const page = await open('/workforce/office?office=21&view=management');
+    assert.equal(page.all('table')[0].props['aria-label'], 'Everybody in this office');
+    const row = page.all('button').find((piece) => /^Layla/.test(nameOf(piece)));
+    row.focus();
+    await page.fire(row, 'click');
+    const card = page.all('section').find((piece) => piece.contains(document.activeElement));
+    assert.match(clean(card?.text() ?? ''), /Now: ?Read the books/);
+    await page.fire(card.all('button').find((piece) => nameOf(piece) === 'Close'), 'click');
+    assert.match(nameOf(document.activeElement), /^Layla/);
+    page.close();
+});
+
+test('from the list beside the office the keyboard comes back to that list, whose row went with it', async () => {
+    const page = await open('/workforce/office?office=21&view=management');
+    const beside = () => page.all('section').find((piece) => piece.props['aria-label'] === 'Needs somebody');
+    // A browser puts the focus on the page itself when the row it was on is taken away with its list.
+    document.activeElement = document.body;
+    await page.fire(beside().all('button')[0], 'click');
+    assert.ok(!beside());
+    const card = page.all('section').find((piece) => piece.contains(document.activeElement));
+    await page.fire(card.all('button').find((piece) => nameOf(piece) === 'Close'), 'click');
+    assert.equal(document.activeElement?.tag, 'h2');
+    assert.equal(clean(document.activeElement.text()), 'Needs somebody');
+    page.close();
+});
+
+test('where a device cannot draw the model, or its files do not come, the plan stands there with everybody and says why', async () => {
+    const plain = await open();
+    assert.match(clean(plain.text()), /cannot draw the model, so here is the plan/);
+    assert.ok(buttons(plain).some((name) => /Layla/.test(name)));
+    plain.close();
+
+    // A device that says it can, and whose engine then does not come.
+    globalThis.WebGL2RenderingContext = class {};
+    try {
+        const page = await open(undefined, {}, { drawing: 'model' });
+        await press(page, /^Model$/);
+        await page.until(() => /so here is the plan/.test(clean(page.text())));
+        assert.match(clean(page.text()), /so here is the plan/);
+        assert.ok(buttons(page).some((name) => /Layla/.test(name)));
+        page.close();
+    } finally {
+        delete globalThis.WebGL2RenderingContext;
+    }
+});
+
 test('the houses of all offices are drawn without a model too, and are asked for once somebody looks at them', async () => {
     const page = await open();
     assert.equal(askedFor(page, '/workforce/mine/houses'), 0);
