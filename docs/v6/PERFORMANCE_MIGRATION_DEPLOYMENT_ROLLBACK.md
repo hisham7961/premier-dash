@@ -162,7 +162,7 @@ On 26 December 2026, on a database of V5 with 1,000,136 tasks, 288,600 requests 
 
 | What | Time |
 |---|---|
-| The 40 migrations | 19.2 seconds |
+| The 40 migrations there were then | 19.2 seconds |
 | Of these the longest: `2027_07_03_092000`, on the lines of spending | 12 seconds |
 | `2027_07_01_093000`, on the tasks | 2 seconds |
 | `2027_07_03_090000`, on the requests | 1 second |
@@ -170,6 +170,8 @@ On 26 December 2026, on a database of V5 with 1,000,136 tasks, 288,600 requests 
 | Working out again where 2,572 duties of the law stand, at the end of an upgrade | 49 seconds |
 | `premier:before-older-release --write` | 1.5 seconds, with nothing of the center in use |
 | `migrate:rollback` over all 40 | 4.8 seconds |
+
+The 41st came after this measuring. It builds four indexes on tables of the center, which are empty at the first upgrade, and touches no older table.
 
 Each migration is one transaction, and holds its table until it ends: nobody reads or writes `ai_spend`, `tasks` or `approvals` for as long as the line above says. No other older table is locked for reading.
 The platform is stopped meanwhile in any case, by the order of [../UPGRADE.md](../UPGRADE.md) §2.
@@ -183,7 +185,7 @@ records. "The same" means each record compared by a checksum over every column i
 |---|---|---|
 | The starting point | 68,696 records in 474 of 476 tables, and the answers of 224 addresses | 68,392 records in 336 of 340 tables, 201 addresses |
 | `premier:upgrade --dry-run` | Nothing changed | Nothing changed |
-| `premier:upgrade`, twice | 40 migrations in 4.2 seconds, every record the same. The second run found nothing to do | 114 migrations in 10 seconds, the same |
+| `premier:upgrade`, twice | 41 migrations in 3.6 seconds, every record the same. The second run found nothing to do | 115 migrations in 7.2 seconds, the same |
 | This release's own records, one for every table, for each new column of an older table and for each new word | 536 of 538 tables | 533 of 538 tables |
 | A, then the older release, its own `premier:upgrade` and every address | 224 of 224 answer as before, and none says a word of the center but the trail and the errors | 201 of 201, the same |
 | Forward out of A | Every record the same | The same |
