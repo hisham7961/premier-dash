@@ -64,6 +64,7 @@ class StudioRepository {
   Future<List<Json>> pool() async => rowsOf((await _desk.read('employees/pool'))['data']);
   Future<List<Json>> employees() async =>
       rowsOf((await _desk.read('employees', {'per_page': 100}))['data']);
+  Future<Json> employee(int id) => _data(_desk.read('deployments/$id'));
   Future<List<Json>> people() async => rowsOf((await _desk.read('people/candidates'))['data']);
 
   /// What somebody begun with [from] would be. Nobody is made by asking.

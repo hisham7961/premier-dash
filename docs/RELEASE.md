@@ -78,6 +78,8 @@ The rest of this document assumes the private routes.
         --dart-define=PREMIER_API_BASE=https://your-api-host \
         --dart-define=PREMIER_FLAVOUR=production
       ```
+- [ ] Bring the server first. The app shows a center where the server it talks to has it and the person holds its
+      permission, so an app that is newer than its server leaves the workforce center out.
 - [ ] Confirm `flutter analyze` is clean and `flutter test` passes.
 
 ---

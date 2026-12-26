@@ -10,6 +10,7 @@ import CostOf from '../../../components/workforce/shared/CostOf.vue';
 import DecidesPart from '../../../components/workforce/gov/DecidesPart.vue';
 import EvidencePart from '../../../components/workforce/gov/EvidencePart.vue';
 import FactList from '../../../components/legal/FactList.vue';
+import LessonTold from '../../../components/workforce/academy/LessonTold.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PageSection from '../../../components/PageSection.vue';
@@ -98,6 +99,7 @@ function act(what) {
             <p v-if="request.note" class="note"><bdi>{{ request.note }}</bdi></p>
           </PageSection>
           <VersionChanges v-if="about?.kind === 'version'" :version="about" />
+          <LessonTold v-if="about?.kind === 'lesson'" :lesson="about" />
           <EvidencePart :request="request" />
           <PageSection v-if="about?.kind !== 'version' && about?.kind !== 'work'" :title="word('cost')"><p class="quiet">{{ word(request.operation.key === 'workforce.budget.raise' ? 'costIsAsked' : 'costNone') }}</p></PageSection>
         </template>

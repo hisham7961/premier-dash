@@ -98,6 +98,8 @@ const Map<String, String> govEn = {
   'workforce.gov.evidence.limits': 'Limits',
   'workforce.gov.evidence.atMost': 'It may cost at most',
   'workforce.gov.evidence.missing': 'Still missing',
+  'workforce.gov.evidence.movedLesson':
+      'The lesson has changed since this was asked. An approval of it would not hold.',
   'workforce.gov.evidence.moved':
       'The work has changed since this was asked. An approval of it would not hold.',
   'workforce.gov.evidence.grant':
@@ -107,6 +109,7 @@ const Map<String, String> govEn = {
   'workforce.gov.evidence.givenTo': 'Who each part is given to',
   'workforce.gov.evidence.cameFrom': 'Who each part is from',
   'workforce.gov.evidence.nobody': 'Nobody yet',
+  'workforce.gov.evidence.toLesson': 'Open the lesson',
   'workforce.gov.evidence.toWork': 'Open the task with its sources and results',
   'workforce.gov.evidence.toEmployee': 'Open the employee',
   'workforce.gov.changes.title': 'What changes against version {n}',
@@ -470,6 +473,7 @@ const Map<String, String> govAr = {
   'workforce.gov.evidence.limits': 'الحدود',
   'workforce.gov.evidence.atMost': 'أقصى ما قد يكلّفه',
   'workforce.gov.evidence.missing': 'ما زال ناقصاً',
+  'workforce.gov.evidence.movedLesson': 'تغيّر الدرس منذ تقديم هذا الطلب، ولن يسري اعتماده.',
   'workforce.gov.evidence.moved': 'تغيّر العمل منذ تقديم هذا الطلب، ولن يسري اعتماده.',
   'workforce.gov.evidence.grant': 'الغرض والسبب مذكوران أعلاه بكلمات مقدّم الطلب.',
   'workforce.gov.evidence.grantItself':
@@ -478,6 +482,7 @@ const Map<String, String> govAr = {
   'workforce.gov.evidence.givenTo': 'إلى من تُسند أجزاؤه',
   'workforce.gov.evidence.cameFrom': 'ممّن جاء كل جزء',
   'workforce.gov.evidence.nobody': 'لا أحد بعد',
+  'workforce.gov.evidence.toLesson': 'فتح الدرس',
   'workforce.gov.evidence.toWork': 'فتح المهمة بمصادرها ونتائجها',
   'workforce.gov.evidence.toEmployee': 'فتح صفحة الموظف',
   'workforce.gov.changes.title': 'ما يتغيّر عن الإصدار {n}',

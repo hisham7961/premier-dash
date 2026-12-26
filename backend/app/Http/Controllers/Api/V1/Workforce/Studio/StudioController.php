@@ -54,7 +54,7 @@ final class StudioController extends Controller
     {
         $reader = $request->user();
         $rows = WorkforceDeployment::query()->where('state', '<>', WorkforceDeployment::RETIRED)->with(StaffAnswer::ROW)->orderByDesc('state_at')->orderBy('id')->get();
-        $latest = WorkforceDeploymentVersion::query()->whereIn('deployment_id', $rows->modelKeys())->selectRaw('DISTINCT ON (deployment_id) *')->with(['maker', 'approver', 'deployment.employee', 'deployment.department'])->orderBy('deployment_id')->orderByDesc('number')->get()->keyBy('deployment_id');
+        $latest = WorkforceDeploymentVersion::query()->whereIn('deployment_id', $rows->modelKeys())->selectRaw('DISTINCT ON (deployment_id) *')->with(['maker', 'approver', 'deployment.employee', 'deployment.department', 'deployment.version'])->orderBy('deployment_id')->orderByDesc('number')->get()->keyBy('deployment_id');
         $stages = [WorkforceDeploymentVersion::DRAFT => [], WorkforceDeploymentVersion::TESTING => [], WorkforceDeploymentVersion::IN_REVIEW => [], WorkforceDeploymentVersion::APPROVED => []];
 
         foreach ($rows as $row) {
@@ -112,7 +112,7 @@ final class StudioController extends Controller
 
         return response()->json(['data' => [
             'activities' => $here->activities,
-            'roles' => array_values(array_map(static fn (Template $one): array => Arr::except(StaffAnswer::template($one), ['needs', 'duties', 'goals', 'measures']) + ['here' => $here->of($one->key, $one->skills), 'employees' => ($held[$one->key] ?? collect())->map(StaffAnswer::employee(...))->values()->all()], TemplateCatalogue::all())),
+            'roles' => array_values(array_map(static fn (Template $one): array => Arr::except(StaffAnswer::template($one), ['needs', 'duties', 'goals', 'measures']) + ['here' => $here->of($one->key), 'employees' => ($held[$one->key] ?? collect())->map(StaffAnswer::employee(...))->values()->all()], TemplateCatalogue::all())),
         ]]);
     }
 

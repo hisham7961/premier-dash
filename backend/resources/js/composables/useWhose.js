@@ -10,19 +10,25 @@ export function useWhose() {
     const { t, locale } = useI18n();
     const office = useWorkforceApi();
     const word = (key) => t(`workforce.academy.whose.${key}`);
+    /** What there is to choose from now, and whom a record is for already, whether or not it is among them. */
+    const joined = (offered, own) => (own && !offered.some(({ value }) => value === own.value) ? [...offered, own] : offered);
     const named = (rows) => rows.map((one) => ({ value: one.id, label: inLocale(one, 'name', locale.value) }));
+    const roles = (rows) => rows.map(({ key, name }) => ({ value: key, label: name[locale.value] }));
 
-    /** @returns {Promise<{choices: object, fields: object[]}>} the lists of the server, and the boxes that ask for whom */
-    async function load() {
+    /**
+     * @param {{department?: object, role?: object, employee?: object}} [its] for whom the record is that is changed
+     * @returns {Promise<{choices: object, fields: object[]}>} the lists of the server, and the boxes that ask for whom
+     */
+    async function load(its = {}) {
         const [choices, staff, departments] = await Promise.all([
             office.get('/academy/choices'), office.get('/academy'),
-            // Whoever may not read the departments is offered none, and the others stay.
-            office.get('/departments').catch(() => ({ data: { departments: [] } })),
+            // Whoever may not read the departments is offered none, and the others stay. Where they could not be read just now, no form opens.
+            office.get('/departments').catch((error) => { if (![403, 404].includes(error.status)) throw error; return { data: { departments: [] } }; }),
         ]);
         const offers = {
-            department: named(departments.data.departments.filter(({ closed_at: closed }) => !closed)),
-            role: choices.data.roles.filter(Boolean).map(({ key, name }) => ({ value: key, label: name[locale.value] })),
-            employee: named(staff.data.map(({ employee }) => employee)),
+            department: joined(named(departments.data.departments.filter(({ closed_at: closed }) => !closed)), its.department && named([its.department])[0]),
+            role: joined(roles(choices.data.roles.filter(Boolean)), its.role && roles([its.role])[0]),
+            employee: joined(named(staff.data.map(({ employee }) => employee)), its.employee && named([its.employee])[0]),
         };
         const kinds = ['all', ...Object.keys(offers).filter((key) => offers[key].length > 0)];
 

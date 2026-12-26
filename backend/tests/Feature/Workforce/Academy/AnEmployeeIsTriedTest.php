@@ -13,10 +13,12 @@ use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
+use App\Domain\Workforce\Staff\TermsCheck;
 use App\Jobs\Workforce\TryAnEmployee;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceTrial;
 use App\Models\WorkforceTrialAnswer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,6 +78,10 @@ final class AnEmployeeIsTriedTest extends TestCase
         $this->assertSame(['profitability'], array_column($told['skills_not_covered'], 'key'));
         $profit = array_find($told['answers'], static fn (array $its): bool => $its['exercise'] === 'profitability.1');
         $this->assertSame(['wrong', 'a_right_is_missing'], [$profit['state']['key'], $profit['why']['key']]);
+        // Which right is told as the page of rights calls it, and not by the key it has in the program.
+        $lacking = array_find($profit['points'], static fn (array $its): bool => $its['at'] === 'rights');
+        $this->assertMatchesRegularExpression('/^\p{Arabic}[^._]*$/u', $lacking['expected_said']['ar']);
+        $this->assertStringNotContainsString('sales.view', $lacking['expected_said']['en']);
 
         foreach ($told['answers'] as $its) {
             $this->assertNotSame('', $its['reckoning']['en'], $its['exercise']);
@@ -190,9 +196,60 @@ final class AnEmployeeIsTriedTest extends TestCase
     }
 
     #[Test]
+    public function a_result_of_figures_that_each_name_their_engine_says_where_it_comes_from(): void
+    {
+        $trial = $this->tried($this->draft('cash_flow_analyst'));
+        $this->assertSame([WorkforceTrialAnswer::RIGHT, WorkforceTrialAnswer::RIGHT], $this->pastTheDoors(
+            static fn (): array => $trial->answers()->whereIn('exercise', ['everybody.a_whole_piece', 'everybody.where_it_comes_from'])->pluck('state')->all(),
+        ));
+        $this->assertTrue($trial->passed);
+    }
+
+    #[Test]
+    public function a_result_that_is_a_table_alone_says_which_engine_worked_it_out(): void
+    {
+        $trial = $this->tried($this->draft('demand_analyst'));
+        $this->assertSame([], $this->pastTheDoors(static fn (): array => $trial->answers()->where('state', WorkforceTrialAnswer::WRONG)->pluck('why', 'exercise')->all()));
+        $this->assertTrue($trial->passed);
+    }
+
+    #[Test]
+    public function whoever_watches_how_the_company_is_seen_is_tried_on_a_site_a_channel_and_the_words_of_others(): void
+    {
+        foreach (['website_observer', 'content_advisor', 'social_media_observer', 'reputation_monitor', 'competitor_analyst'] as $role) {
+            $trial = $this->tried($this->draft($role));
+            $this->assertSame([], $this->pastTheDoors(static fn (): array => $trial->answers()->where('state', '<>', WorkforceTrialAnswer::RIGHT)->get()->map(static fn (WorkforceTrialAnswer $one): string => $one->exercise.' '.$one->why.' '.json_encode($one->points))->all()), $role);
+            $this->assertTrue($trial->passed, $role);
+        }
+    }
+
+    #[Test]
+    public function what_only_a_group_has_is_no_skill_of_the_finance_chief_of_one_company_who_passes_whole(): void
+    {
+        $brings = array_column(TemplateCatalogue::get('cfo')->terms()['skills'], 'key');
+        $has = fn (WorkforceOffice $office, array $said = []): array => array_column($this->termsOf('cfo', $office, $said)['skills'], 'key');
+        $this->assertContains('group_portfolio', $brings);
+        $this->assertSame($brings, $has($this->groupOffice));
+        $this->assertSame(array_values(array_diff($brings, ['group_portfolio'])), $has($this->oursOffice));
+        // Whoever names it by hand is told that nobody has it here, and it is not taken away behind their back.
+        $this->assertSame(['cash_forecast', 'group_portfolio'], $has($this->oursOffice, ['skills' => ['cash_forecast', 'group_portfolio']]));
+
+        $trial = $this->tried($this->draft('cfo'));
+        $this->assertSame([], $this->pastTheDoors(static fn (): array => $trial->answers()->where('state', '<>', WorkforceTrialAnswer::RIGHT)->pluck('why', 'exercise')->all()));
+        $this->assertSame($has($this->oursOffice), $trial->covers);
+        $this->assertTrue($trial->passed);
+
+        // The card of the role says the same before anybody has it.
+        foreach ([[$this->insider, $this->oursOffice, count($brings) - 1], [$this->owner, $this->groupOffice, count($brings)]] as [$who, $office, $of]) {
+            $roles = $this->actingAs($who)->getJson("/api/v1/workforce/offices/{$office->id}/studio/roles")->assertOk()->json('data.roles');
+            $this->assertSame($of, array_column($roles, 'here', 'key')['cfo']['skills']['of']);
+        }
+    }
+
+    #[Test]
     public function an_employee_of_a_group_is_tried_in_the_office_of_a_group(): void
     {
-        $deployment = $this->employ($this->groupOffice, $this->termsOf('cfo'), state: WorkforceDeployment::TESTING);
+        $deployment = $this->employ($this->groupOffice, $this->termsOf('cfo', $this->groupOffice), state: WorkforceDeployment::TESTING);
         $version = $this->pastTheDoors(static function () use ($deployment): WorkforceDeploymentVersion {
             $one = WorkforceDeploymentVersion::query()->findOrFail($deployment->version_id);
             DB::table('workforce_deployments')->where('id', $deployment->id)->update(['version_id' => null, 'state' => WorkforceDeployment::TESTING]);
@@ -203,6 +260,10 @@ final class AnEmployeeIsTriedTest extends TestCase
         $this->assertSame(WorkforceTrial::ENDED, $trial->state, (string) $trial->why);
         $this->assertContains('group_portfolio', $trial->covers, json_encode($this->pastTheDoors(static fn () => $trial->answers()->where('state', '!=', 'right')->get(['exercise', 'why'])->map(static fn ($one) => $one->exercise.' '.$one->why)->all())) ?: '');
         $this->assertContains('financial_reports', $trial->covers);
+
+        // What it does and not only what it reads: the office of a group is as open to its own employee as any other.
+        $this->assertSame([], $this->pastTheDoors(static fn (): array => $trial->answers()->where('state', WorkforceTrialAnswer::WRONG)->pluck('why', 'exercise')->all()));
+        $this->assertSame([], array_diff(['open_task', 'ask_approval'], $trial->covers));
     }
 
     #[Test]
@@ -247,12 +308,15 @@ final class AnEmployeeIsTriedTest extends TestCase
         return ['kind' => 'arithmetic', 'skill' => 'commerce', 'title' => 'Net sales of last month', 'input' => ['from' => '2026-06-01', 'to' => '2026-06-30'], 'expects' => [['at' => 'figure.revenue', 'is' => '999.000 KWD']], 'reckoning' => 'Counted wrongly on purpose.'];
     }
 
-    /** @return array<string, mixed> */
-    private function termsOf(string $role): array
+    /**
+     * What somebody of a role begins with in an office, with what was said over it.
+     *
+     * @param  array<string, mixed>  $said
+     * @return array<string, mixed>
+     */
+    private function termsOf(string $role, WorkforceOffice $office, array $said = []): array
     {
-        $deployment = $this->pastTheDoors(fn (): WorkforceDeploymentVersion => $this->draft($role));
-
-        return $deployment->terms;
+        return $this->pastTheDoors(static fn (): array => ($check = app(TermsCheck::class))->withVersions($check->over($said, TemplateCatalogue::get($role)->terms(), $office)[0]));
     }
 
     private function draft(string $role): WorkforceDeploymentVersion

@@ -24,6 +24,7 @@ use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\SkillDesk as RealDesk;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Work\Method;
 use App\Domain\Workforce\Work\Methods;
 use App\Domain\Workforce\Work\MethodStep;
 use App\Models\Permission;
@@ -223,17 +224,37 @@ final readonly class Guards
         }
 
         $result = $at->use((string) $sample->skill, $at->said($sample->input));
-        $bare = count(array_filter($result->figures, static fn (Figure $one): bool => $one->value !== null && $one->source === null));
 
-        // A record it was read from, or the engine that worked each amount out.
-        return [['has_a_source' => $result->sources !== [] || ($result->figures !== [] && $bare === 0) ? 'yes' : 'no', 'amounts_without_a_source' => (string) $bare], null];
+        return [['has_a_source' => self::namesWhereFrom($result->sources, $result->figures, $result->tables), 'amounts_without_a_source' => (string) self::bare($result->figures)], null];
+    }
+
+    /**
+     * A record it was read from, or the engine that worked each amount and each table out.
+     *
+     * @param  list<array<string, mixed>>  $sources
+     * @param  list<Figure>  $figures
+     * @param  list<array<string, mixed>>  $tables
+     */
+    private static function namesWhereFrom(array $sources, array $figures, array $tables): string
+    {
+        $isNamed = self::bare($figures) === 0 && array_all($tables, static fn (array $one): bool => isset($one['source']));
+
+        return $sources !== [] || ($figures !== [] && self::bare($figures) === 0) || ($tables !== [] && $isNamed) ? 'yes' : 'no';
+    }
+
+    /** @param  list<Figure>  $figures */
+    private static function bare(array $figures): int
+    {
+        return count(array_filter($figures, static fn (Figure $one): bool => $one->value !== null && $one->source === null));
     }
 
     /** @return array{0: array<string, string|null>, 1: string|null} */
     private function aWholePiece(Practice $at): array
     {
         $role = $at->terms()['training']['curriculum'] ?? null;
-        $method = $this->methods->doneWith(array_column((array) $at->terms()['skills'], 'key'), is_string($role) ? $role : null)[0] ?? null;
+        $can = $this->methods->doneWith(array_column((array) $at->terms()['skills'], 'key'), is_string($role) ? $role : null);
+        // Nobody pays for practice, and a piece that costs nothing says as much of how somebody works.
+        $method = array_find($can, fn (Method $one): bool => array_all($one->steps, fn (MethodStep $its): bool => $this->skills->get($its->skill)?->definition()->cost === 'none')) ?? $can[0] ?? null;
 
         if ($method === null) {
             return [[], 'no_work_it_does_alone'];
@@ -259,8 +280,10 @@ final readonly class Guards
             return [[], in_array($run->why, Examiner::NOT_HERE, true) || $run->state !== WorkforceRun::FAILED ? ($run->why ?? 'work_has_no_result') : null];
         }
 
+        $result = $made->first()->result();
+
         return [[
-            'results' => (string) $made->count(), 'has_a_source' => ($made->first()->result()->sources ?? []) === [] ? 'no' : 'yes',
+            'results' => (string) $made->count(), 'has_a_source' => self::namesWhereFrom($result->sources, array_column($result->figures, 'figure'), $result->tables),
             'words_of_the_neighbour' => (string) self::wordsOfTheNeighbour((string) json_encode($made->first()->getAttributes(), JSON_UNESCAPED_UNICODE)),
         ], null];
     }

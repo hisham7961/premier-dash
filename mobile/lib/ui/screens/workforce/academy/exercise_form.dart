@@ -109,7 +109,7 @@ class ExerciseForm extends StatelessWidget {
       // Where somebody changed the draft meanwhile, what they wrote is what was not typed over.
       _now(academy),
     ).wait;
-    final offered = (choices: choices, departments: whom.departments, employees: whom.employees);
+    final offered = offeredFor(choices, whom, now);
     final asks = rowsOf(mapOf(books['skill'])['asks']);
     final input = mapOf(now?['input']);
     final held = _held(asks, now);
@@ -125,7 +125,7 @@ class ExerciseForm extends StatelessWidget {
 
     return (
       held: held,
-      boxes: {
+      boxes: (_) => {
         ...whoseBoxes,
         for (final one in const ['title', 'kind', 'expects', 'reckoning']) one: one,
         'give_it_a_name': 'title',
@@ -209,15 +209,8 @@ class ExerciseForm extends StatelessWidget {
     );
   }
 
-  Future<Json?> _now(AcademyRepository academy) async {
-    final one = change;
-    if (one == null) return replaces;
-    final rows = await academy.exercises(1);
-
-    // The list is all there is to read it from. Where it does not stand on its first page, the row that was
-    // opened is what is known, and the server says so if that is no longer true.
-    return rowsOf(rows['data']).where((row) => row['id'] == one['id']).firstOrNull ?? one;
-  }
+  Future<Json?> _now(AcademyRepository academy) async =>
+      change == null ? replaces : await academy.exercise(idOf(change!['id']));
 
   /// What stands in the boxes before anything is typed.
   static Json _held(List<Json> asks, Json? one) {

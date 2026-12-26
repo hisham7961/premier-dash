@@ -32,7 +32,7 @@ export function usePaperActs(after) {
 
     /** A new paper, or a newer version of `before`. */
     const add = (before = null) => dialog.ask(async () => {
-        const { choices, fields } = await whose.load();
+        const { choices, fields } = await whose.load(before?.for);
         const [hasFile, hasText] = [({ how }) => how === 'file', ({ how }) => how === 'text'];
 
         return {

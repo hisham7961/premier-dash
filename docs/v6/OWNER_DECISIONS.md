@@ -9,10 +9,16 @@ Open, none of them stops the work:
 |---|---|---|
 | 1 | Joining V6 into `main` and putting it on the production server | Neither is done. The branch is `claude/v6-ai-workforce` |
 | 2 | Turning the workforce on, for the installation and then office by office | It is off. V1 to V5 work as before |
-| 3 | A budget for words of a model and for paid research by employees | None is set: every employee works with the engines, and says where words of a model would have been added |
-| 4 | Whether the three approved pictures may lie in this public repository, for whoever goes on from another account | They do not; the direction says in words what is in them |
-| 5 | An installation with one single person: may the owner approve an employee they drafted themselves, where its terms are those of the catalogue, unchanged? §28.5 asks for no approval of one's own | No. Whoever wrote in a version does not approve it, the owner included; a second person with `workforce.appoint` does |
-| 6 | Whether many drafts of one opening (forty employees of a new company) may be approved in one act | No. Each version is approved by itself, with its digest; the password is asked for once and holds for the few minutes it always holds |
+| 3 | A budget for words of a model and for paid research by employees, for which office and how much in a month (`/workforce/costs/budgets`) | None is set: every employee works with the engines, and says where words of a model would have been added |
+| 4 | Which model an employee may use, and which provider may have data of which class (`/admin/ai`) | None beyond what the installation already uses. Without a budget no employee asks one |
+| 5 | Who beside the owner holds permissions of the center, above all who may approve employees and who may stop everything | Nobody |
+| 6 | Whether the three approved pictures may lie in this public repository, for whoever goes on from another account | They do not; the direction says in words what is in them |
+| 7 | An installation with one single person: may the owner approve an employee they drafted themselves, where its terms are those of the catalogue, unchanged? §28.5 asks for no approval of one's own | No. Whoever wrote in a version does not approve it, the owner included; a second person with `workforce.appoint` does |
+| 8 | Whether many drafts of one opening (forty employees of a new company) may be approved in one act | No. Each version is approved by itself, with its digest; the password is asked for once and holds for the few minutes it always holds |
+| 9 | Whether the AI reporting accountant may read salaries and the accounts of the owners, which a balance sheet and a full income statement show | No. It prepares what its terms open, and of the rest it says which right is missing. Whoever may appoint can add the right to its terms |
+
+On the day of the upgrade the owner decides nothing: the center comes in empty and off. Rows 2 to 5 are for the day it is turned on, in this order; how each is done stands in
+[OPERATORS_GUIDE.md](OPERATORS_GUIDE.md) §1 and §5, and how it is turned off or taken back again in §2 and §10 there.
 
 Settled by us within what is approved, and open to a word of the owner at any time:
 

@@ -24,6 +24,7 @@ use App\Jobs\Workforce\CarryARun;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
 use App\Models\AiSpend;
+use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePaidAnswer;
@@ -121,6 +122,21 @@ final class WordsOfAModelTest extends TestCase
         self::assertStringNotContainsString('Both stand well.', (string) json_encode($second));
         self::assertNotContains('assistant', array_column($second['messages'], 'role'));
         self::assertSame([], array_filter(array_keys($this->gateway->recorded()->last()[0]->headers()), static fn (string $one): bool => preg_match('/session|thread|conversation|user|office|company/i', $one) === 1 && strcasecmp($one, 'User-Agent') !== 0));
+    }
+
+    #[Test]
+    public function what_the_words_cost_is_paid_by_the_employee_their_department_and_the_work(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted']]);
+        $step = $this->words(new SkillResult(SkillResult::DONE, figures: [self::sales('Any', '10.000')]));
+        self::assertSame('done', $step->state, (string) $step->why);
+
+        $run = $step->run()->withoutGlobalScopes()->sole();
+        $paid = AiSpend::query()->where('workforce_run_id', $run->id)->sole();
+        self::assertSame(
+            [(int) $run->order_id, (int) $run->deployment_id, (int) WorkforceDeployment::query()->withoutGlobalScopes()->findOrFail($run->deployment_id)->department_id],
+            [(int) $paid->workforce_order_id, (int) $paid->workforce_deployment_id, (int) $paid->workforce_department_id],
+        );
     }
 
     #[Test]

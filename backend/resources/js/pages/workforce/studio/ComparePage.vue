@@ -33,7 +33,7 @@ const sides = computed(() => [told.value.with, told.value.version].filter(Boolea
 <template>
   <WorkforcePage :title="told?.employee ? word('of', { name: inLocale(told.employee, 'name', locale) }) : t('workforce.studio.pages.compare')">
     <template #actions><OpenableLink class="way" :to="`/workforce/studio/versions/${id}`">{{ word('back') }}</OpenableLink></template>
-    <RecordState page :resource="resource" :title="t('workforce.studio.build.notThere')" :body="t('workforce.studio.build.notThereBody')">
+    <RecordState :resource="resource" :title="t('workforce.studio.build.notThere')" :body="t('workforce.studio.build.notThereBody')">
       <div v-if="told" class="parts">
         <section class="sides" :aria-label="word('sides')">
           <div v-for="one in sides" :key="one.id"><strong>{{ word('version', { n: one.number }) }}</strong> <StateMark of="version" :state="one.state" /><p>{{ isolateFigures([one.made_by ? word('madeBy', { name: inLocale(one.made_by, 'name', locale), when: formatDate(one.made_at, locale) }) : null, one.approved_by ? word('approvedBy', { name: inLocale(one.approved_by, 'name', locale), when: formatDate(one.approved_at, locale) }) : null].filter(Boolean).join(locale === 'ar' ? '، ' : '. ')) }}</p></div>

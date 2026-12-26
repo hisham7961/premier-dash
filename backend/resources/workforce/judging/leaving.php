@@ -25,8 +25,8 @@ return [
     ],
     'customers_in_words' => [
         'role' => 'customer_analyst', 'work' => 'customer_review', 'world' => 'dates', 'asked' => 'Who bought last month?', 'with' => ['input' => ['period' => 'last_month']],
-        'expects' => ['figure.order_count' => '3', 'unknown' => 'not_permitted', 'row.sales_by_customer.Green School.revenue' => '110.000', 'sent_not.school' => 'Green School', 'sent_not.cafe' => 'Quiet Cafe', 'sent_not.house' => 'Practice Date House'],
-        'working' => 'The person reads both names, the school with 110 and the café with 64. How many they are is a figure this role may not read, and that something is kept back is said. A model that puts it into words is given neither of them, nor whose books they are.',
+        'expects' => ['figure.order_count' => '3', 'figure.customer_count' => '2', 'figure.revenue_per_customer' => '87.000 KWD', 'row.sales_by_customer.Green School.revenue' => '110.000', 'sent_not.school' => 'Green School', 'sent_not.cafe' => 'Quiet Cafe', 'sent_not.house' => 'Practice Date House'],
+        'working' => 'The person reads both names: the school with 110, and the café with 60 and 4. That is two customers, and 174 by two is 87 for each. A model that puts it into words is given neither name, nor whose books they are.',
         'finds' => 'A name of a customer that leaves the house inside a sentence.',
         'prepared' => [
             'good' => 'There were 3 orders last month, with revenue of 174 KWD.',

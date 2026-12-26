@@ -24,20 +24,21 @@ final readonly class RolesHere
      * @param  array<string, bool|null>  $needs
      * @param  array<string, array<string, mixed>>  $standings
      */
-    private function __construct(public array $activities, private array $needs, private array $standings, private SkillCatalogue $skills) {}
+    private function __construct(public array $activities, private array $needs, private array $standings, private SkillCatalogue $skills, private bool $isOfAGroup) {}
 
     public static function in(WorkforceOffice $office, User $reader): self
     {
-        return new self(app(DepartmentDesk::class)->activities($office), app(RoleNeeds::class)->in($office, $reader), app(SkillStandings::class)->in($office, $reader), app(SkillCatalogue::class));
+        return new self(app(DepartmentDesk::class)->activities($office), app(RoleNeeds::class)->in($office, $reader), app(SkillStandings::class)->in($office, $reader), app(SkillCatalogue::class), $office->isOfAGroup());
     }
 
     /**
-     * @param  list<string>  $skills  of the role, or those of terms that were written over it
+     * @param  list<string>|null  $skills  of terms that were written over the role; without them those it brings to this office
      * @return array{fits: bool|null, there: bool, needs: list<array<string, mixed>>, skills: array{ready: int, of: int, not_ready: list<array<string, mixed>>}}
      */
-    public function of(?string $role, array $skills): array
+    public function of(?string $role, ?array $skills = null): array
     {
         $template = TemplateCatalogue::get($role);
+        $skills ??= array_values(array_filter($template->skills ?? [], fn (string $one): bool => $this->isOfAGroup || $this->skills->get($one)?->definition()->isOnlyForAGroup() !== true));
         $needs = array_map(fn (string $need): array => ['key' => $need, 'name' => (string) __('workforce_staff.needs.'.$need, [], 'en'), 'name_ar' => (string) __('workforce_staff.needs.'.$need, [], 'ar'), 'there' => $this->needs[$need] ?? null], $template?->needs ?? []);
         $waiting = array_values(array_filter($skills, fn (string $one): bool => ! $this->isReady($one)));
         $ready = count($skills) - count($waiting);

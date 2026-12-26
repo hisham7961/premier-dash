@@ -22,6 +22,9 @@ class Advised {
   final QualityRepository _quality;
   final Json _told;
 
+  /// The office it was read in. It is about whoever works there.
+  int? get office => _quality.office;
+
   Json get filled => mapOf(_told['filled']);
 
   /// Opens [form] with the advice of this [key], or says that nothing speaks for it any more. An act is opened for
@@ -79,11 +82,13 @@ class Advised {
   );
 }
 
-/// A page an advice led to. The advice is asked for once, when the office is known, and [advice] is there for as long
-/// as something speaks for it.
+/// A page an advice led to. The advice is asked for once, when the office is known, and [adviceIn] has it for as long
+/// as something speaks for it and that office is the one in view.
 mixin TakesAdvice<T extends StatefulWidget> on State<T> {
-  Advised? advice;
+  Advised? _advice;
   var _isAsked = false;
+
+  Advised? adviceIn(WorkforceDesk desk) => _advice?.office == desk.office ? _advice : null;
 
   void askAdvice(BuildContext context, WorkforceDesk desk, String? key) {
     if (key == null || _isAsked) return;
@@ -91,7 +96,7 @@ mixin TakesAdvice<T extends StatefulWidget> on State<T> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
       Advised.open(context, desk, key, (told) async {
-        if (mounted) setState(() => advice = told);
+        if (mounted) setState(() => _advice = told);
       });
     });
   }

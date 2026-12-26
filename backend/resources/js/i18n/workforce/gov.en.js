@@ -28,9 +28,9 @@ export default {
     },
     evidence: {
         title: 'What it rests on', test: 'Test of this version', untested: 'Not tested yet', passed: 'Passed', failed: 'Not passed', testedAt: 'Tested', covers: 'Skills that passed',
-        risk: 'Risk', sources: 'What it may read', limits: 'Limits', atMost: 'It may cost at most', missing: 'Still missing', moved: 'The work has changed since this was asked. An approval of it would not hold.',
+        risk: 'Risk', sources: 'What it may read', limits: 'Limits', atMost: 'It may cost at most', missing: 'Still missing', movedLesson: 'The lesson has changed since this was asked. An approval of it would not hold.', moved: 'The work has changed since this was asked. An approval of it would not hold.',
         grant: 'What it is for and why stands above, in the words of whoever asked.', grantItself: 'The employee asked for this itself, out of its work. What it is for and why stands above, in its own words.',
-        toProject: 'Open the project', givenTo: 'Who each part is given to', cameFrom: 'Who each part is from', nobody: 'Nobody yet', toWork: 'Open the task with its sources and results', toEmployee: 'Open the employee',
+        toProject: 'Open the project', givenTo: 'Who each part is given to', cameFrom: 'Who each part is from', nobody: 'Nobody yet', toLesson: 'Open the lesson', toWork: 'Open the task with its sources and results', toEmployee: 'Open the employee',
     },
     changes: {
         title: 'What changes against version {n}', first: 'The first version', firstNote: 'Nothing is in force yet. Everything above is new.', nothing: 'Nothing that governs the employee changes. Its instructions or its tasks do.',

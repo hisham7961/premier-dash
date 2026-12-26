@@ -68,4 +68,10 @@ final readonly class SkillDefinition
             throw new InvalidArgumentException("The skill {$key} does not say its ".implode(', ', $wrong));
         }
     }
+
+    /** What is there in no office of one company, whatever is connected to it one day. */
+    public function isOnlyForAGroup(): bool
+    {
+        return in_array(OfficeNeeds::A_GROUP, $this->needs, true);
+    }
 }

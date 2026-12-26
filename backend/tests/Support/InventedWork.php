@@ -85,6 +85,11 @@ trait InventedWork
 
                 return [count($this->asked), []];
             }
+
+            public function withdraw(array $deliverables): int
+            {
+                return 0;
+            }
         });
     }
 

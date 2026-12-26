@@ -55,13 +55,15 @@ class CurriculumForm extends StatelessWidget {
   Future<Questions> _questions(Strings strings, AcademyRepository academy) async {
     String word(String key) => academySay(strings, 'exercises.act.$key');
     String step(String key) => strings('workforce.phone.academy.step.$key');
-    final (choices, whom, parts) = await (academy.choices(), academy.whom(), academy.parts()).wait;
-    final offered = (choices: choices, departments: whom.departments, employees: whom.employees);
-    final first = change ?? replaces;
-    // Where somebody changed the draft meanwhile, what they wrote is what was not typed over.
-    final one = change == null
-        ? first
-        : parts.curricula.where((row) => row['id'] == change!['id']).firstOrNull ?? first;
+    final (choices, whom, parts, one) = await (
+      academy.choices(),
+      academy.whom(),
+      academy.parts(),
+      // Where somebody changed the draft meanwhile, what they wrote is what was not typed over.
+      change == null ? Future<Json?>.value(replaces) : academy.curriculum(idOf(change!['id'])),
+    ).wait;
+    final offered = offeredFor(choices, whom, one);
+    final closed = (one?['papers_closed_to_you'] as num? ?? 0).toInt();
 
     return (
       held: {
@@ -77,7 +79,7 @@ class CurriculumForm extends StatelessWidget {
         },
         ...whoseOf(one),
       },
-      boxes: const {
+      boxes: (_) => const {
         ...whoseBoxes,
         'title_ar': 'title_en_ar',
         'give_it_a_name': 'title_en',
@@ -104,14 +106,24 @@ class CurriculumForm extends StatelessWidget {
               'title_en': strings('legal.frame.needed'),
           },
         ),
-        QuestionStep(step('rests'), [
-          pickAsk('materials', word('papers'), _open(strings, parts.papers)),
-          pickAsk('exercises', word('exercises'), _open(strings, parts.exercises)),
-          pickAsk('comes_first', word('first'), [
-            for (final its in _open(strings, parts.curricula))
-              if (its.$1 != '${first?['id']}') its,
-          ]),
-        ]),
+        QuestionStep(
+          step('rests'),
+          [
+            pickAsk('materials', word('papers'), _open(strings, parts.papers, one?['materials'])),
+            pickAsk(
+              'exercises',
+              word('exercises'),
+              _open(strings, parts.exercises, one?['exercises']),
+            ),
+            pickAsk('comes_first', word('first'), [
+              for (final its in _open(strings, parts.curricula, one?['comes_first']))
+                if (its.$1 != '${one?['id']}') its,
+            ]),
+          ],
+          note: closed == 0
+              ? null
+              : '${academyMany(strings, 'exercises.papersClosed', closed)} ${word('closedStay')}',
+        ),
         QuestionStep(step('holds'), [
           FormAsk.words('holds_days', word('holds'), hint: word('holdsHint'), number: true),
           ...whoseAsks(strings, offered, answers),
@@ -160,17 +172,24 @@ class CurriculumForm extends StatelessWidget {
         required: _isEmpty(answers[name]) && _isEmpty(answers['${name}_ar']),
       );
 
-  /// Those that are still in use or on their way to it.
-  static List<Choice> _open(Strings strings, List<Json> rows) => [
+  /// Those that are still in use or on their way to it, and what is [there] already with how it stands, so that
+  /// it can be told by its name and taken out.
+  static List<Choice> _open(Strings strings, List<Json> rows, Object? there) => [
+    for (final one in _oncePer(rowsOf(there), rows))
+      (
+        '${one['id']}',
+        switch (one['title']) {
+          final String title => title,
+          final both => wordOf(strings, both) ?? '',
+        },
+        mapOf(one['state'])['key'] == 'ended' ? wordOf(strings, one['state']) : null,
+      ),
+  ];
+
+  static List<Json> _oncePer(List<Json> there, List<Json> rows) => [
     for (final one in rows)
-      if (mapOf(one['state'])['key'] != 'ended')
-        (
-          '${one['id']}',
-          switch (one['title']) {
-            final String title => title,
-            final both => wordOf(strings, both) ?? '',
-          },
-          null,
-        ),
+      if (mapOf(one['state'])['key'] != 'ended') one,
+    for (final one in there)
+      if (!rows.any((row) => row['id'] == one['id'] && mapOf(row['state'])['key'] != 'ended')) one,
   ];
 }

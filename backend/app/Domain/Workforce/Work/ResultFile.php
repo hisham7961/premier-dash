@@ -195,7 +195,7 @@ final readonly class ResultFile
     private function sources(): Generator
     {
         foreach ($this->result->sources as $one) {
-            yield ['what' => $one['title'] ?? $one['kind'].' '.$one['id'], 'as_of' => $one['as_of'] ?? null];
+            yield ['what' => ($this->locale === 'ar' ? $one['title_ar'] ?? null : null) ?? $one['title'] ?? $one['kind'].' '.$one['id'], 'as_of' => $one['as_of'] ?? null];
         }
     }
 

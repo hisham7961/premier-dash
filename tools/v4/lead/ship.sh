@@ -16,6 +16,9 @@ if [ -n "$(git status --short)" ]; then
 fi
 git fetch -q origin $BRANCH
 base=$(git rev-parse origin/$BRANCH)
+# The pipeline stops at a file of the phone that is not laid out as its tool lays it out, a written one included.
+phone=$(git diff --name-only --diff-filter=d "$base"..HEAD -- 'mobile/*.dart')
+if [ -n "$phone" ] && ! /opt/flutter/bin/dart format --output=none --set-exit-if-changed $phone; then echo "Run dart format in mobile first"; exit 5; fi
 found=$(git diff "$base"..HEAD | grep '^+' | grep -v '^+++' | grep -niE \
  "$(paste -sd"|" "$S/private-words.txt" 2>/dev/null || echo no-private-words)|"'\.odoo\.com|BEGIN (RSA|OPENSSH|PRIVATE)|sk-[A-Za-z0-9]{20}|ghp_[A-Za-z0-9]{20}|AKIA[0-9A-Z]{16}|xox[bp]-|claude-(opus|sonnet|haiku|fable)-[0-9]' \
  | grep -viE '(second-account|example)\.odoo\.com|demo\.odoo\.com|your-?(company|instance)|noreply@anthropic' || true)

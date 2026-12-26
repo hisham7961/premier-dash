@@ -121,6 +121,9 @@ final class PlacesTest extends TestCase
         // Whoever does not reach the office it came from does not know of it.
         $this->assertFalse($this->pastTheDoors(fn (): bool => app(StaffDesk::class)->pool($this->stranger)->whereKey($here->employee_id)->exists()));
         $this->assertSame(['shared_employee_is_not_there'], $draft($this->theirsOffice, $this->stranger, (int) $here->employee_id)[1]);
+        // Where nobody said a role or a name, that is still all there is to say of somebody who is not there.
+        $this->assertSame(['shared_employee_is_not_there'], $this->inOffice($this->theirsOffice, $this->stranger, fn (): array => app(StaffDesk::class)
+            ->draft($this->theirsOffice, new EmployeeDraft(null, WorkforceEmployee::SHARED, shared: (int) $here->employee_id), $this->stranger))[1]);
 
         [$there, $problems] = $draft($this->twoBooksOffice, $this->insider, (int) $here->employee_id);
         $this->assertSame([], $problems);

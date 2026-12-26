@@ -1365,6 +1365,7 @@ final class RecordSource
                         'basis' => $basis,
                         'basis_ar' => $basisAr,
                         'reason' => $metric['detail'] ?? null,
+                        'reason_ar' => $metric['detail_ar'] ?? null,
                     ];
                 }
 

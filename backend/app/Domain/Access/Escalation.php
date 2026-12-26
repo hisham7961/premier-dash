@@ -55,7 +55,8 @@ final class Escalation
     {
         return $actor->actsAsOwner()
             ? array_keys(Permissions::catalogue())
-            : array_values(array_diff($actor->grantedPermissionKeys(), Permissions::givenByAnOwnerOnly()));
+            // In the order of the catalogue: the records are kept in no order, and a list that turns looks like another one.
+            : array_values(array_intersect(array_diff(array_keys(Permissions::catalogue()), Permissions::givenByAnOwnerOnly()), $actor->grantedPermissionKeys()));
     }
 
     /**

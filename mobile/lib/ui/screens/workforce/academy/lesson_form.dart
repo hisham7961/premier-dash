@@ -88,11 +88,15 @@ class LessonForm extends StatelessWidget {
           for (final key in const ['before', 'forecast', 'observed']) mapOf(one?[key])['unit'],
         ].nonNulls.firstOrNull,
       },
-      boxes: const {
+      boxes: (answers) => {
         'a_figure_needs_its_measure': 'measure',
         'name_the_currency': 'unit',
         'say_when_it_was_seen': 'observed_on',
-        'this_day_is_to_come': 'observed_on',
+        // It is said of either day, and the later one is still to come whichever it is about.
+        'this_day_is_to_come':
+            '${answers['decided_on'] ?? ''}'.compareTo('${answers['observed_on'] ?? ''}') > 0
+            ? 'decided_on'
+            : 'observed_on',
         'result_not_here': 'deliverable_id',
         'work_not_here': 'deliverable_id',
       },

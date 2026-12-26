@@ -24,7 +24,7 @@ import '../studio/studio_parts.dart' show factOr, linesCard;
 import '../workforce_page.dart';
 import 'academy_words.dart';
 import 'lesson_form.dart';
-import 'lessons_screen.dart' show WhatCame;
+import 'lesson_told.dart';
 
 class LessonScreen extends StatefulWidget {
   const LessonScreen(this.id, {super.key, required this.auth, required this.filters});
@@ -88,15 +88,12 @@ class _LessonScreenState extends State<LessonScreen> {
     String word(String key, [Map<String, Object?>? args]) =>
         academySay(strings, 'lessons.$key', args);
     final state = mapOf(one['state'])['key'];
-    final theme = Theme.of(context).textTheme;
     String? by(String who, String at) => one[who] == null
         ? null
         : together(strings, [
             isolated(ownWords(strings, mapOf(one[who])) ?? ''),
             if (one[at] != null) momentOf(context, one[at]),
           ]);
-    Widget said(Object? words, String none) =>
-        words is String ? ProseText(written(words)) : QuietLine(word(none));
 
     return [
       SectionCard(
@@ -116,37 +113,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ],
         ),
       ),
-      linesCard(word('advised'), [
-        ProseText(written('${one['recommended']}')),
-        Text(word('assumed'), style: theme.titleSmall),
-        if (listOf(one['assumed']) case final lines when lines.isNotEmpty)
-          for (final line in lines) ProseText('• ${written('$line')}')
-        else
-          QuietLine(word('assumedNone')),
-      ]),
-      linesCard(word('decided'), [
-        said(one['decided'], 'decidedNone'),
-        if (one['decided_on'] case final Object day)
-          QuietLine(word('decidedOn', {'day': dayOf(context, day)})),
-      ]),
-      linesCard(word('figures'), [
-        WhatCame(one),
-        if (one['observed_on'] case final Object day)
-          QuietLine(word('observedOn', {'day': dayOf(context, day)})),
-        if (one['measured_by_the_board'] == true) QuietLine(word('board')),
-        if (one['came_of_it'] case final String words) ...[
-          Text(word('cameOfIt'), style: theme.titleSmall),
-          ProseText(written(words)),
-        ],
-      ]),
-      linesCard(word('cause'), [
-        if (wordOf(strings, one['cause']) case final cause?)
-          ProseText(cause, style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w600))
-        else
-          QuietLine(word('causeNone')),
-        if (one['cause_note'] case final String note) ProseText(written(note)),
-      ]),
-      linesCard(word('better'), [said(one['better'], 'betterNone')]),
+      LessonTold(one),
       linesCard(word('about'), [
         ?factOr(word('by'), by('made_by', 'made_at')),
         ?factOr(word('reviewedBy'), by('reviewed_by', 'reviewed_at')),

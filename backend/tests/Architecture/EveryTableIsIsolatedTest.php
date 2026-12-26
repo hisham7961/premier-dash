@@ -145,6 +145,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'account_recoveries' => ['Who was let back into their account, and how it was made sure that it was them. Behind a permission of its own that no role holds as shipped.', 'tests/Feature/Access/AccountRecoveryTest.php::a_recovery_is_read_only_by_whoever_may_recover_accounts'],
         'audit_seals' => ['Numbers and digests over the trail above, for the check that reads it. No screen shows one.', 'tests/Feature/Access/AuditTrailTest.php::the_seals_answer_for_each_other'],
         'tasks_set_aside' => ['Work as it stood, put away while an older release runs, and gone from here when it is back in its own table. No route and no screen reads it.', 'tests/Feature/Platform/ThereAndBackTest.php::work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade'],
+        'set_aside_for_an_older_release' => ['Records of the workforce center as they stood in tables an older release reads, put away while it runs, and gone from here when they are back in their own. No route and no screen reads it.', 'tests/Feature/Platform/WhatTheOlderReleaseIsNotShownTest.php::nothing_of_the_center_stands_in_a_table_the_older_release_reads_and_all_of_it_comes_back'],
         'platform_error_events' => ['Faults of the platform, behind their own permission, and scrubbed before they are stored.', 'tests/Feature/Platform/PlatformApiTest.php::reading_faults_and_triaging_them_are_two_permissions'],
         'research_ceilings' => ['What several companies may take together. Read only by whoever holds every one of them, and one over all companies by an owner.', 'tests/Feature/Strategy/Spend/CeilingOverSeveralTest.php::who_does_not_hold_every_company_under_it_neither_sets_it_nor_learns_of_it'],
         'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person, or one that was approved for the research of a company and binds that company alone.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
@@ -411,7 +412,10 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Legal/Workspace/LegalSearch.php::legal_obligations' => 'What a filing is called, by the duty it answers, asked of filings the search already found through their model. It puts the nearest name first.',
         'app/Domain/Legal/Workspace/Search/GroupKinds.php::intercompany_arrangements' => 'The same for a pricing file, by the agreement it is about.',
         'app/Domain/Legal/Workspace/Search/LawKinds.php::legal_guardrail_policy_versions' => 'The same for a guardrail policy, by the title of its latest version.',
+        'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::approvals' => 'The conditions of the same command: which requests of any company are of the workforce center. Only how many come out.',
+        'app/Domain/Platform/Upgrade/WordsOfThisRelease.php::legal_guardrail_decisions' => 'The same conditions, for the guardrail decisions about those requests. Only how many come out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::tasks' => 'A command run on the server, putting away the work of every company that an older release cannot open, and back again whole. Only how many come out.',
+        'app/Domain/Platform/Upgrade/WorkSetAside.php::user_legal_entity_access' => 'The same command on the way forward, asking whether the person a right was given to is still let into its books. Nothing comes out but the right.',
         'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
 

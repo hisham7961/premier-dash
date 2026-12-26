@@ -11,8 +11,20 @@ export const FILTERS = ['entity', 'department', 'role', 'days'];
 /** Things of one office, which none of them takes along into the next. The days are those of the whole application. */
 export const OF_AN_OFFICE = ['entity', 'department', 'role'];
 
+/** What a link narrows a list to or opens a form with that one office has and no other. */
+const OF_THIS_OFFICE = [
+    'act', 'advice', 'change', 'deployment', 'deployment_id', 'employee', 'for', 'knowledge_id', 'made_by', 'order', 'person', 'project', 'proposal', 'result', 'reviewer', 'run', 'who',
+];
+const everywhere = ([name, value]) => (name === 'from' ? !/^(copy|template):/.test(value) : !OF_THIS_OFFICE.includes(name) || ['me', 'nobody'].includes(value));
+
+/** An address as another office may have it: what belongs to the one that is left stays there. */
+export const leavingAnOffice = (query) => Object.fromEntries(Object.entries(query).filter(everywhere));
+
 /** The two ways to read a page that can be drawn as an office. */
 export const VIEWS = ['office', 'management'];
+
+/** An address of a page of an office, which says whose it is. Some of what the server gives says so already. */
+export const inOffice = (to, id) => (!to || /[?&]office=/.test(to) ? to : `${to}${to.includes('?') ? '&' : '?'}office=${id}`);
 
 /** Which names each of them has in an address. */
 export const inAddress = (filter) => (filter === 'days' ? ['range', 'start', 'end'] : [filter]);
