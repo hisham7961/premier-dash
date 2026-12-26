@@ -139,13 +139,13 @@ trait SkillWorld
 
         return [
             'financial_analysis' => $days, 'financial_reports' => ['report' => 'financial_summary'] + $days, 'expense_analysis' => $days, 'tax_facts' => $days, 'profitability' => $days, 'receivables_review' => $days,
-            'what_if' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '5']], 'range' => 'last_year'], 'product_analysis' => $days, 'abc_classes' => ['range' => 'last_year'], 'demand_forecast' => ['metric' => 'revenue'],
+            'what_if' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '5']], 'range' => 'last_year'], 'product_analysis' => $days, 'abc_classes' => ['range' => 'last_month'], 'demand_forecast' => ['metric' => 'revenue'],
             'supplier_performance' => $days, 'commerce' => $days, 'customer_analysis' => $days, 'subscriptions' => ['view' => 'movement', 'range' => 'last_year'],
             'legal_research' => ['place' => 'KW', 'topic' => 'corporate_tax'], 'rule_lookup' => ['place' => 'KW', 'as_of' => '2026-05-31'], 'product_rules' => ['place' => 'KW', 'as_of' => '2026-05-31', 'about' => 'product_requirement'],
             'tax_position' => $days, 'contract_review' => ['document_id' => 1], 'filing_papers' => ['purpose' => 'audit'] + $days,
             'public_research' => ['kind' => 'market', 'words' => ['handmade soap']], 'product_and_price_research' => ['kind' => 'product', 'words' => ['handmade soap']],
             'opportunity_draft' => ['type' => 'product', 'title' => 'Soap for hotels', 'because' => 'Hotels asked for it'],
-            'plan_draft' => ['question' => 'Sell a tenth more', 'metric' => 'invoiced_revenue', 'over' => 'quarter', 'how' => 'percent', 'by' => '10', 'until' => '2027-03-31'],
+            'plan_draft' => ['question' => 'Sell a tenth more', 'metric' => 'invoiced_revenue', 'over' => 'quarter', 'how' => 'percent', 'by' => '10', 'until' => now()->addMonthsNoOverflow(6)->endOfQuarter()->toDateString()],
             'decision_draft' => ['question' => 'Should we open a shop?', 'kind' => 'investment', 'why' => 'It was asked for'],
             'find_evidence' => ['words' => 'soap'], 'read_scan' => ['document_id' => 1], 'report_file' => ['report' => 'sales_by_product'] + $days,
             'open_task' => ['title' => 'Count the soap'], 'schedule_work' => ['what' => 'Count the soap', 'every' => 'week'], 'message_a_colleague' => ['to' => 1, 'words' => 'Good morning'], 'notify' => ['words' => 'Good morning'],

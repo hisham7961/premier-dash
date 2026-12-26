@@ -187,7 +187,9 @@ final class ForecastAnswerTest extends TestCase
     {
         // Sixty days at a monthly grain is one whole month plus the part-elapsed one. The
         // stub at the start comes off, the unfinished month at the end comes off, and a single
-        // observation is left — below the two the cheapest method needs.
+        // observation is left — below the two the cheapest method needs. In the first days of March
+        // sixty days hold two whole months, so the question is asked in the middle of a month.
+        $this->travelTo(CarbonImmutable::now()->day(15)->setTime(12, 0));
         $this->order($this->alpha, 9500, $this->monthBack(1)->addDays(3), '400.000');
         $this->checkpoints($this->alpha);
 

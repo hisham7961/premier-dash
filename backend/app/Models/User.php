@@ -168,11 +168,11 @@ class User extends Authenticatable
 
         return once(function (): array {
             if ($this->is_owner) {
-                return Permission::query()->pluck('key')->all();
+                return Permission::query()->orderBy('key')->pluck('key')->all();
             }
 
             $fromRole = $this->role
-                ? ReadOnce::of('what the role opens '.$this->role->id, fn (): array => $this->role->permissions()->pluck('key')->all())
+                ? ReadOnce::of('what the role opens '.$this->role->id, fn (): array => $this->role->permissions()->orderBy('key')->pluck('key')->all())
                 : [];
 
             $keys = array_flip($fromRole);
