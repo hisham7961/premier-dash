@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
-use App\Domain\Access\CompanyAuthority;
 use App\Domain\Legal\Worded;
 use App\Models\Concerns\ReadWithItsNeeds;
 use App\Models\Concerns\ReadWithItsNeedsInAnOffice;
@@ -111,10 +110,10 @@ final class TaskSubjects
         return array_keys(array_filter($this->kinds, static fn (TaskKind $kind): bool => $reader?->hasPermission($kind->permission) !== true));
     }
 
-    /** @return list<string> the kinds about a company as one, which nobody has who holds a part of its books */
-    public function aboutTheWhole(): array
+    /** @return list<string> the kinds of a center about a company as one, which nobody has who holds a part of its books */
+    public function aboutTheWhole(string $center = 'strategy'): array
     {
-        return array_keys(array_filter($this->kinds, static fn (TaskKind $kind): bool => CompanyAuthority::isAboutTheWhole($kind->permission)));
+        return array_keys(array_filter($this->kinds, static fn (TaskKind $kind): bool => str_starts_with($kind->permission, $center.'.')));
     }
 
     /**

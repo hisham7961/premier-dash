@@ -6,6 +6,7 @@ namespace App\Domain\Navigation;
 
 use App\Domain\Navigation\Pages\AdminPages;
 use App\Domain\Navigation\Pages\ConsolidationPages;
+use App\Domain\Navigation\Pages\EnterprisePages;
 use App\Domain\Navigation\Pages\LegalPages;
 use App\Domain\Navigation\Pages\MainPages;
 use App\Domain\Navigation\Pages\StrategyPages;
@@ -31,7 +32,7 @@ final class PageRegistry
     public static function all(): array
     {
         return self::$pages ??= array_column(
-            [...MainPages::all(), ...ConsolidationPages::all(), ...LegalPages::all(), ...StrategyPages::all(), ...WorkforcePages::all(), ...AdminPages::all()],
+            [...MainPages::all(), ...ConsolidationPages::all(), ...LegalPages::all(), ...StrategyPages::all(), ...WorkforcePages::all(), ...EnterprisePages::all(), ...AdminPages::all()],
             null,
             'id',
         );
