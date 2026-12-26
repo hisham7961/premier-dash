@@ -127,7 +127,7 @@ final class WhatALiveInstallationKeepsTest extends TestCase
         return array_values(array_filter(Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false), static fn (string $table): bool => preg_match('/^(?:strategy|research)_/', $table) === 1));
     }
 
-    /** @return list<Migration> every migration of the center, whichever piece it came with, and those of the workforce and of the connectivity center, which stand on it and go before it */
+    /** @return list<Migration> every migration of the center, whichever piece it came with, and those of the two centers after it, which stand on it and go before it */
     private function migrations(): array
     {
         $files = [

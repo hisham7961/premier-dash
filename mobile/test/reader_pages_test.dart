@@ -221,6 +221,10 @@ void main() {
       'screens/workforce/workforce_page.dart',
       'screens/workforce/office_bar.dart',
       'screens/workforce/closed_office.dart',
+      'screens/enterprise/enterprise_modules.dart',
+      'screens/enterprise/enterprise_links.dart',
+      'screens/enterprise/enterprise_nav.dart',
+      'screens/enterprise/enterprise_page.dart',
     ]) {
       final asked = RegExp(r"\b(?:can|may|canAt|canSomewhere)\('([\w.]+)'")
           .allMatches(File('lib/ui/$file').readAsStringSync());
