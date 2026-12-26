@@ -120,13 +120,13 @@ export function askedIn(question, locale) {
  * @param {{who?: {id: string}|null}} order
  */
 export function handsOn(rows, order, { t, locale }) {
-    const word = (key) => t(`workforce.work.acts.${key}`);
+    const act = (key) => t(`workforce.work.acts.${key}`);
     const named = (some) => rows.filter((one) => !one.held && some(one))
         .map((one) => ({ value: one.id, label: [asWritten(inLocale(one, 'name', locale)), inLocale(one, 'title', locale) ?? t(`workforce.parts.being.${one.being}`)].join(locale === 'ar' ? '، ' : ', ') }));
 
     return [
-        { key: 'to', type: 'choice', label: word('to'), required: true, wide: true, options: named(({ id }) => id !== order.who?.id) },
-        { key: 'done', type: 'long', label: word('done'), required: true }, { key: 'open', type: 'long', label: word('openStill') },
-        { key: 'reviewer', type: 'choice', label: word('looksAt'), hint: word('looksAtHint'), wide: true, options: named((one) => one.may_review) },
+        { key: 'to', type: 'choice', label: act('to'), required: true, wide: true, options: named(({ id }) => id !== order.who?.id) },
+        { key: 'done', type: 'long', label: act('done'), required: true }, { key: 'open', type: 'long', label: act('openStill') },
+        { key: 'reviewer', type: 'choice', label: act('looksAt'), hint: act('looksAtHint'), wide: true, options: named((one) => one.may_review) },
     ];
 }

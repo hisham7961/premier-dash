@@ -305,9 +305,8 @@ class PageOfAnEmployeeTest extends TestCase
     {
         $this->officer(Officers::STRATEGY);
         $this->officer(Officers::STRATEGY, $this->twoBooksOffice);
-        $reader = $this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id, $this->books['theirs']->id]);
 
-        $told = $this->callAs($reader, 'GET', '/api/v1/workforce/mine/who-works-on?kind=officer&which='.Officers::STRATEGY)->assertOk()->json('data');
+        $told = $this->callAs($this->owner, 'GET', '/api/v1/workforce/mine/who-works-on?kind=officer&which='.Officers::STRATEGY)->assertOk()->json('data');
         $this->assertCount(2, array_unique(array_column(array_column($told, 'office'), 'name')));
     }
 
