@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 30248,
-    "web_count": 27825,
-    "handset_count": 19130,
+    "count": 30249,
+    "web_count": 27826,
+    "handset_count": 19131,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -17581,6 +17581,7 @@
         "settings.federated.title",
         "settings.language",
         "settings.lastUsed",
+        "settings.licences",
         "settings.locale",
         "settings.name",
         "settings.noEmail",

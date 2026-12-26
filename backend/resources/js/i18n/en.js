@@ -13124,6 +13124,7 @@ export default {
         about: 'About',
         aboutBody: 'A private dashboard for the owner. Not a product, and not for sale.',
         privacy: 'Privacy policy',
+        licences: 'Licences of what others made',
         title: 'My account',
         profile: 'Profile',
         name: 'Name',

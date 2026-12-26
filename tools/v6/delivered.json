@@ -2517,6 +2517,18 @@
   ],
   "remaining": "All files 11.9 MB; before the first picture at most 5 MB, whoever is in it. Shapes are quantised only. Time on a real line and a real screen is not measured: the graphics here are worked out by the processor."
  },
+ "S23E.14": {
+  "state": "tested",
+  "evidence": "backend/resources/office/NOTICES.md backend/resources/office/licences/microsoft-rocketbox.txt backend/resources/office/licences/cc0-1.0.txt backend/resources/office/licences/three.txt backend/resources/office/licences/yuka.txt mobile/assets/office/NOTICES.md docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md backend/vite.config.js backend/resources/js/pages/SettingsPage.vue mobile/lib/core/notices.dart",
+  "tests": [
+   "notices.test.mjs::every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
+   "notices.test.mjs::each source is named with its exact revision and its licence, whose whole text is there",
+   "notices.test.mjs::the build writes the notices of the office beside the licences of the code, on one page that goes with every copy",
+   "weigh less than four megabytes, each named with its source and licence",
+   "the licences of the app name where the pictures of the office come from"
+  ],
+  "remaining": ""
+ },
  "S24.1": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart mobile/test/workforce_work_test.dart",
