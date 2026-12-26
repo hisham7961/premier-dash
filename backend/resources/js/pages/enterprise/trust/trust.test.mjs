@@ -1,0 +1,90 @@
+/* What contradicts and what changed, one contradiction with its answer, and who is believed with what a change would do. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../../testing/openPage.mjs';
+import { enterpriseCenter } from '../../../testing/enterprise.mjs';
+import { plain } from '../../../testing/enterpriseViews.mjs';
+
+const said = (text, key = 'x') => ({ key, text, text_ar: `ع ${text}` });
+const kwd = (value) => ({ state: 'ok', value, currency: 'KWD', decimals: 3 });
+const at = '/enterprise/companies/7/trust';
+const open = (path, answers, rest = {}) => openPage(path, { answers: { '/enterprise/center': enterpriseCenter(), ...answers }, ...rest });
+const read = (page) => plain(page.text());
+
+const conflict = (over = {}) => ({
+    id: 5, kind: 'itself', kind_title: said('One source says two things'), state: 'open', state_title: said('Open'), dataset: 'orders', dataset_title: said('Orders of a store'), key: '1001', day: '2026-05-04',
+    is_material: true, weight: said('A figure rests on it'), source: 'Store of invention', other_source: null, found_at: '2026-05-21T08:00:00Z', ...over,
+});
+const whole = (over = {}) => conflict({
+    seen_at: '2026-05-04T08:00:00Z', other_key: null, other_seen_at: null, fields: [
+        { field: 'total', title: { en: 'Amount', ar: 'المبلغ' }, is_shown: true, counts: '12', other: '10' }, { field: 'customer', title: { en: 'Customer', ar: 'العميل' }, is_shown: false, counts: null, other: null },
+    ], believed: null, believed_title: null, why: null, decided_by: null, ended_at: null, lock: '2026-05-21T08:00:00+00:00',
+    ways: ['counts', 'other', 'neither'].map((key) => ({ key, title: said(`Way ${key}`), says: said(`What ${key} means`) })), touches: [{ en: 'Sales of the stores', ar: 'مبيعات المتاجر' }], ...over,
+});
+const drift = { id: 9, kind_title: said('A field is gone'), state: 'open', state_title: said('Waits for somebody'), dataset_title: said('Orders of a store'), source: 'Store of invention', day: '2026-05-20', says: said('Tax is no longer told.'), mend: said('Look at the source.'), touches: [{ en: 'Tax of the stores', ar: 'ضريبة المتاجر' }], why: null, looked_by: null, may_look: true };
+const list = (data, meta = {}) => ({ data, meta: { page: 1, last_page: 1, total: data.length, may_decide: true, datasets: [{ key: 'orders', title: said('Orders of a store') }], ...meta } });
+
+test('both lists say what they are about, which figures rest on it, and take what somebody found', async () => {
+    const sent = [];
+    const page = await open('/enterprise/questions?entity=7', { [`${at}/conflicts`]: list([conflict()]), [`${at}/drifts`]: list([drift]), [`POST ${at}/drifts/9/look`]: ({ body }) => { sent.push(body); return { data: drift }; } });
+    const text = read(page);
+    for (const words of ['Orders of a store 1001', 'Within Store of invention', 'A figure rests on it', 'Tax is no longer told.', 'Tax of the stores', 'Look at the source.']) assert.ok(text.includes(words), words);
+    await page.click('I have looked');
+    await page.fill('Why', 'The shop sells without tax since May');
+    await page.click('I have looked');
+    page.close();
+    assert.deepEqual(sent, [{ why: 'The shop sells without tax since May' }]);
+});
+
+test('whoever may not decide is offered no answer, and nothing found is said as that', async () => {
+    const page = await open('/enterprise/questions?entity=7', { [`${at}/conflicts`]: list([]), [`${at}/drifts`]: list([drift], { may_decide: false }) });
+    const text = read(page);
+    page.close();
+    assert.ok(text.includes('Nothing contradicts anything else.'));
+    assert.ok(!text.includes('I have looked'));
+});
+
+test('one contradiction shows both, hides what is of a person, and sends the answer to what was read', async () => {
+    const sent = [];
+    const page = await open('/enterprise/questions/conflicts/5?entity=7', { [`${at}/conflicts/5`]: { data: whole(), meta: { may_decide: true } }, [`POST ${at}/conflicts/5/decide`]: ({ body }) => { sent.push(body); return { data: whole() }; } });
+    const text = read(page);
+    for (const words of ['Amount', '12', '10', 'Differs, and is not shown here', 'Sales of the stores', 'What counts means']) assert.ok(text.includes(words), words);
+    await page.click('Answer');
+    await page.fill('Which one is right', 'other');
+    await page.fill('Why', 'The paper of the shop says 10');
+    await page.click('Keep the answer');
+    page.close();
+    assert.deepEqual(sent, [{ believed: 'other', why: 'The paper of the shop says 10', lock: '2026-05-21T08:00:00+00:00' }]);
+
+    const settled = await open('/enterprise/questions/conflicts/5?entity=7', { [`${at}/conflicts/5`]: { data: whole({ state: 'decided', state_title: said('Settled'), ways: [], believed_title: said('The other one'), why: 'Seen on paper', decided_by: 'Noor' }), meta: { may_decide: false } } });
+    const quiet = read(settled);
+    settled.close();
+    assert.ok(quiet.includes('Seen on paper') && quiet.includes('Noor') && !quiet.includes('Keep the answer'));
+});
+
+test('who is believed says that nobody approved the usual, and a change shows the month before anybody is asked', async () => {
+    const usual = { from: null, to: null, is_approved: false, version: null, origins: [{ value: 'source:1', title: 'Store of invention' }], standing: said('Usual, not approved') };
+    const facts = [
+        { fact: 'order_amount', title: said('Amount of an order'), is_told: true, now: usual, days: [usual], choices: [{ value: 'source:1', title: 'Store of invention' }, { value: 'odoo:2', title: said('Books: Invented') }], history: [], may_propose: true },
+        { fact: 'fees', title: said('Fees'), is_told: false, now: null, days: [], choices: [], history: [], may_propose: true },
+    ];
+    const asked = [];
+    const compared = { month: '2026-05', left_out: 1, rows: [{ figure: 'a', name: { en: 'Sales of the stores', ar: 'مبيعات' }, before: kwd('19.000'), after: kwd('7.000'), is_other: true }, { figure: 'b', name: { en: 'Orders', ar: 'طلبات' }, before: kwd('2.000'), after: kwd('2.000'), is_other: false }] };
+    const page = await open('/enterprise/authority?entity=7', {
+        [`${at}/authorities`]: { data: facts }, [`${at}/targets`]: { data: [], meta: { datasets: [{ value: 'orders', title: said('Orders of a store') }], may_propose: true } },
+        [`POST ${at}/authorities/preview`]: ({ body }) => { asked.push(body); return { data: compared }; }, [`POST ${at}/authorities`]: ({ body }) => { asked.push(body); return { data: {} }; },
+    });
+    const text = read(page);
+    for (const words of ['Usual, not approved', 'Store of invention', 'Not told by any source yet', 'Nothing is agreed yet']) assert.ok(text.includes(words), words);
+    await page.click('Change who is believed');
+    await page.fill('From day', '2026-05-15');
+    await page.click('Show what it changes');
+    const shown = read(page);
+    for (const words of ['Figures of 2026-05', '19.000', '7.000', '1 figure is not shown to you.']) assert.ok(shown.includes(words), words);
+    assert.ok(!shown.includes('2.000 KWD'));
+    await page.click('Ask for approval');
+    await page.fill('Why should it be so?', 'Only the store sends amounts with tax');
+    await page.click('Ask for approval');
+    page.close();
+    assert.deepEqual(asked, [{ origins: ['source:1'], from: '2026-05-15', fact: 'order_amount' }, { origins: ['source:1'], from: '2026-05-15', fact: 'order_amount', because: 'Only the store sends amounts with tax' }]);
+});

@@ -18,6 +18,7 @@ import 'pages/base.dart';
 import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/links.dart';
+import 'pages/trust.dart';
 
 export '../center/center.dart' show OpensAPage, numberIn;
 export '../strategy/strategy_modules.dart' show About;
@@ -89,7 +90,13 @@ List<EnterpriseModule> get enterprisePages => enterprisePagesOfATest ?? _pages;
 @visibleForTesting
 List<EnterpriseModule>? enterprisePagesOfATest;
 
-const _pages = <EnterpriseModule>[...basePages, ...filesPages, ...hubPages, ...linksPages];
+const _pages = <EnterpriseModule>[
+  ...basePages,
+  ...filesPages,
+  ...hubPages,
+  ...linksPages,
+  ...trustPages,
+];
 
 /// The pages of the center that stay on the web, by id, each with its reason: forms of administration
 /// and nothing else.
@@ -97,6 +104,10 @@ const enterpriseWebOnly = <String, String>{};
 
 EnterpriseModule? enterpriseModule(String page) =>
     enterprisePages.where((one) => one.page == page).firstOrNull;
+
+/// The pages of their own that belong to an area beside its views: no record, which needs a number to be opened.
+Iterable<EnterpriseModule> pagesWithin(String area) =>
+    enterprisePages.where((one) => one.behind == area && !one.address.contains(':'));
 
 /// The center its navigation, its frame and its search are made of.
 PagesCenter<EnterpriseGroup, EnterpriseModule> get enterpriseCenter => PagesCenter(

@@ -803,7 +803,7 @@ final class FactSource
             $its = "from {$table} as its where its.connect_source_id = twin.connect_source_id and its.legal_entity_id = twin.legal_entity_id and its.order_key = twin.key and its.gone_at is null and ".$heard->isBelieved('its', 'its.on_day');
 
             foreach (app(CountsASaleOnce::class)->before('ordered', 'twin', $heard) as $way) {
-                $query->whereRaw("not exists (select 1 from fabric_orders as ordered where ordered.connect_source_id = {$whole}.connect_source_id and ordered.key = {$whole}.order_key and exists (select 1 {$way} and exists (select 1 {$its})))");
+                $query->whereRaw("not exists (select 1 from fabric_orders as ordered where ordered.legal_entity_id = {$whole}.legal_entity_id and ordered.connect_source_id = {$whole}.connect_source_id and ordered.key = {$whole}.order_key and exists (select 1 {$way} and exists (select 1 {$its})))");
             }
         }
     }

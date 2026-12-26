@@ -72,7 +72,7 @@ return [
 
     'page' => [
         'title' => 'What the figures mean', 'about' => 'Every figure of the center: what it is called, how it is worked out and what it rests on.',
-        'name' => 'Figure', 'what' => 'What it is, and is not', 'formula' => 'How it is worked out', 'basis' => 'Counted by', 'group' => 'Of', 'version' => 'Version of the rule',
+        'name' => 'Figure', 'what' => 'What it is, and is not', 'formula' => 'How it is worked out', 'basis' => 'Counted by', 'group' => 'Of', 'by_rule' => ':formula (rule :version)',
         'method' => 'Read out of the rules the figures are worked out by. A version changes when a rule does.',
     ],
 

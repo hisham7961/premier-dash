@@ -13,6 +13,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\ProductUnit;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\Told\Overheard;
 use App\Domain\Intelligence\Told\Telling;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
@@ -64,6 +65,7 @@ final class QueryEngine
             );
         }
 
+        Overheard::note($query, $context);
         $display = $query->resolvedMetrics();
         $computed = $query->computedMetrics();
 
@@ -1374,13 +1376,15 @@ final class QueryEngine
      */
     private function marked(array $rows, string $source, MetricContext $context, ?string $grain): array
     {
-        return array_map(fn (ResultRow $row): ResultRow => $row->withMetrics(array_map(
-            fn (Metric $figure): Metric => $this->asFarAsItIsKnown($figure, $source, $context, $row, $grain),
-            $row->metrics,
-        )), $rows);
+        $each = fn (ResultRow $row): array => array_map(
+            fn (string $id, Metric $figure): Metric => $this->asFarAsItIsKnown($figure, $source, $context, $row, $grain, MetricRegistry::all()[$id] ?? null),
+            array_keys($row->metrics), $row->metrics,
+        );
+
+        return array_map(static fn (ResultRow $row): ResultRow => $row->withMetrics(array_combine(array_keys($row->metrics), $each($row))), $rows);
     }
 
-    private function asFarAsItIsKnown(Metric $figure, string $source, MetricContext $context, ?ResultRow $row, ?string $grain): Metric
+    private function asFarAsItIsKnown(Metric $figure, string $source, MetricContext $context, ?ResultRow $row, ?string $grain, ?MetricDefinition $of): Metric
     {
         $telling = Telling::of($source, $context);
 
@@ -1399,7 +1403,7 @@ final class QueryEngine
             $end = min($end, Grain::bucketEnd($grain, $row->bucket)->toDateString());
         }
 
-        return $telling->knowsNothingOf($start, $end) ? Metric::unavailable(Unavailable::BEFORE_COVERAGE) : $telling->marked($figure, $start, $end);
+        return $telling->knowsNothingOf($start, $end) ? Metric::unavailable(Unavailable::BEFORE_COVERAGE) : $telling->marked($figure, $start, $end, $of);
     }
 
     /** A metric with no row of its own: a nought where its records were read for it, and otherwise why there is none. */
@@ -1407,7 +1411,7 @@ final class QueryEngine
     {
         $zero = $this->zeroFor($definition, $context);
 
-        return FactSource::isTold($definition->source) ? $this->asFarAsItIsKnown($zero, $definition->source, $context, $row, $grain) : $zero;
+        return FactSource::isTold($definition->source) ? $this->asFarAsItIsKnown($zero, $definition->source, $context, $row, $grain, $definition) : $zero;
     }
 
     /**

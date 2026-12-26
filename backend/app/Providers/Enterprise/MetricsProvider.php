@@ -16,8 +16,6 @@ use App\Domain\Enterprise\Metrics\ThingsOfTheBooks;
 use App\Domain\Intelligence\Told\CountsASaleOnce;
 use App\Domain\Intelligence\Told\JoinsToThings;
 use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
-use App\Domain\Intelligence\Told\SaysWhoSpeaks;
-use App\Domain\Intelligence\Told\TheUsualVoices;
 use Illuminate\Support\ServiceProvider;
 
 /** Which companies a figure is about, and whom it asks. */
@@ -29,8 +27,6 @@ final class MetricsProvider extends ServiceProvider
         $this->app->bind(SaysHowFarItIsRead::class, ReadAsTheRunsSay::class);
         $this->app->bind(CountsASaleOnce::class, OneSaleIsLinked::class);
         $this->app->bind(JoinsToThings::class, ThingsOfTheBooks::class);
-        // Whoever keeps what was decided about the speakers binds their own, before this or after it.
-        $this->app->bindIf(SaysWhoSpeaks::class, TheUsualVoices::class);
         $this->app->tag(OfTheEngines::class, TellsItsFigures::TAG);
         $this->app->tag(FiguresPage::class, Areas::VIEWS);
     }

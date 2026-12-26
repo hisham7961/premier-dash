@@ -31,6 +31,9 @@ export const ENTERPRISE_PAGES = [
 
 const isRecord = ({ to }) => to.includes(':');
 
+/** The pages of their own that belong to an area beside its views, by the `id` of the area. */
+export const pagesWithin = (id) => EVERY_PAGE.filter((page) => page.within === id && !isRecord(page));
+
 export const ENTERPRISE_CENTER = {
     home: ENTERPRISE_HOME,
     groups: ENTERPRISE_GROUPS,
