@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\CombinedScopeNotPermitted;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Models\LegalEntity;
@@ -20,6 +21,25 @@ final class NamedEntities
         $asked = $request->input('entities');
 
         return array_values(array_unique(array_map(intval(...), is_array($asked) ? $asked : explode(',', (string) $asked))));
+    }
+
+    /**
+     * The same for an address that names its companies itself and never takes them from what was chosen elsewhere.
+     *
+     * @param  string  $under  what the address calls them
+     * @return list<int> without what is no number; every one the reader was given, where the word for all stands there
+     */
+    public static function numbers(Request $request, User $reader, string $under = 'entities'): array
+    {
+        $raw = $request->query($under);
+
+        if (is_string($raw) && strtolower(trim($raw)) === ScopeSelection::ALL) {
+            return LegalEntityContext::grantedTo($reader);
+        }
+
+        $numbers = array_map(static fn (mixed $one): int => is_scalar($one) ? (int) $one : 0, is_array($raw) ? $raw : explode(',', (string) $raw));
+
+        return array_values(array_unique(array_filter($numbers, static fn (int $one): bool => $one > 0)));
     }
 
     /** Whether the question is about every one the reader may open, in the one word for that. */

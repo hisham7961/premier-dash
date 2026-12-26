@@ -7,7 +7,7 @@ namespace App\Providers;
 use App\Domain\Access\OfficeDoors;
 use App\Domain\Legal\Work\EmployeesOnTheBoard;
 use App\Domain\Legal\Work\NoEmployees;
-use App\Domain\Notifications\CentersThatAreOff;
+use App\Domain\Notifications\AnyOfTheCenters;
 use App\Domain\Workforce\Contracts;
 use App\Domain\Workforce\Missing;
 use App\Domain\Workforce\Offices\DoorsOfOffices;
@@ -65,7 +65,7 @@ final class WorkforceServiceProvider extends ServiceProvider
     {
         $this->app->scoped(OfficeContext::class);
         $this->app->bind(OfficeDoors::class, DoorsOfOffices::class);
-        $this->app->bind(CentersThatAreOff::class, WorkforceSwitch::class);
+        $this->app->tag(WorkforceSwitch::class, AnyOfTheCenters::TAG);
 
         foreach (self::PARTS as $part) {
             $provider = __NAMESPACE__.'\\Workforce\\'.$part.'Provider';

@@ -15,7 +15,7 @@ use JsonSerializable;
  * correction. What a person or a model wrote is no such sentence: that is kept as it was written, with
  * its language.
  *
- * The key names a line of `lang/<locale>/strategy_<piece>.php`, or of `enterprise_<piece>.php`. A value may be `['en' => …, 'ar' => …]`
+ * The key names a line of `lang/<locale>/strategy_<piece>.php` or `enterprise_<piece>.php`. A value may be `['en' => …, 'ar' => …]`
  * where it reads differently in the two languages, or another sentence.
  */
 final readonly class Said implements JsonSerializable

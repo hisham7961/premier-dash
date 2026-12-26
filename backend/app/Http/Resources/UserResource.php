@@ -9,6 +9,7 @@ use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Access\TwoFactorPolicy;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Navigation\Page;
@@ -50,6 +51,7 @@ class UserResource extends JsonResource
         $offAsWell = [
             ...(app(StrategySwitch::class)->isOffFor($this->resource) ? [Page::STRATEGY] : []),
             ...(app(WorkforceSwitch::class)->isOffFor($this->resource) ? [Page::WORKFORCE] : []),
+            ...(app(EnterpriseSwitch::class)->isOffFor($this->resource) ? [Page::ENTERPRISE] : []),
         ];
         $resting = app(CapabilityStates::class)->offForReader($this->resource, resting: true);
 

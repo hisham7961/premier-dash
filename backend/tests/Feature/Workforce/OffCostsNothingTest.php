@@ -18,12 +18,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\CountsWhatIsAsked;
 use Tests\Support\WorkforceWorld;
 use Tests\TestCase;
 
 /** What the center costs whoever does not use it, counted in questions to the database, which no busy machine changes. */
 final class OffCostsNothingTest extends TestCase
 {
+    use CountsWhatIsAsked;
     use RefreshDatabase;
     use WorkforceWorld;
 
@@ -45,7 +47,7 @@ final class OffCostsNothingTest extends TestCase
         Cache::flush();
 
         foreach (self::ASKED as $address) {
-            self::assertSame([], $this->ofTheCenter($address), $address);
+            self::assertSame([], $this->ofTheCenter($address, 'workforce_', 'enterprise_', 'connect_', 'fabric_'), $address);
         }
     }
 
@@ -54,11 +56,11 @@ final class OffCostsNothingTest extends TestCase
     {
         $this->order($this->oursOffice, $this->employ($this->oursOffice), ['stage' => 'in_review']);
         $this->order($this->groupOffice, $this->employ($this->groupOffice), ['stage' => 'queued']);
-        self::assertNotSame([], $this->ofTheCenter('/api/v1/auth/me'), 'on, it is asked who may open what');
+        self::assertNotSame([], $this->ofTheCenter('/api/v1/auth/me', 'workforce_'), 'on, it is asked who may open what');
         $this->turnTheWorkforce(false);
 
         foreach (self::ASKED as $address) {
-            self::assertSame([], $this->ofTheCenter($address), $address);
+            self::assertSame([], $this->ofTheCenter($address, 'workforce_', 'enterprise_', 'connect_', 'fabric_'), $address);
         }
     }
 
@@ -140,27 +142,5 @@ final class OffCostsNothingTest extends TestCase
     private function asksEach(): array
     {
         return array_combine(self::ASKED, array_map(fn (string $address): int => count($this->statements($address)), self::ASKED));
-    }
-
-    /** @return list<string> the tables of the center that are read to answer it */
-    private function ofTheCenter(string $address): array
-    {
-        // A question about tasks may name one of these tables in a condition. What is counted is a question more.
-        $met = array_map(static fn (string $one): ?string => preg_match('/^\(?select .*? from "?(\w+)/', $one, $its) === 1 ? $its[1] : null, $this->statements($address));
-
-        return array_values(array_unique(array_filter($met, static fn (?string $table): bool => str_starts_with((string) $table, 'workforce_'))));
-    }
-
-    /** @return list<string> what the second reader asks: what is kept for some minutes is kept */
-    private function statements(string $address): array
-    {
-        $this->actingAs($this->owner)->getJson($address)->assertOk();
-        $this->app->forgetScopedInstances();
-        DB::flushQueryLog();
-        DB::enableQueryLog();
-        $this->actingAs($this->owner)->getJson($address)->assertOk();
-        DB::disableQueryLog();
-
-        return array_column(DB::getQueryLog(), 'query');
     }
 }

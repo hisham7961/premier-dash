@@ -15578,6 +15578,16 @@ export default {
                         changed: 'Rules for quality changed',
                     },
                 },
+                enterprise: {
+                    center: {
+                        turned_on: 'Connectivity center turned on',
+                        turned_off: 'Connectivity center turned off',
+                    },
+                    company: {
+                        turned_on: 'Connectivity center turned on for a company',
+                        turned_off: 'Connectivity center turned off for a company',
+                    },
+                },
                 strategy: {
                     decision: {
                         opened: 'Decision opened',

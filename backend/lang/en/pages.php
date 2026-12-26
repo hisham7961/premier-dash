@@ -57,6 +57,7 @@ return [
             'analyses' => ['prepare' => 'Writing plans and saying how they go'],
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
+        'enterprise' => ['settings' => ['turn' => 'Turning the center on and off']],
         'workforce' => [
             'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],
             'studio' => [
