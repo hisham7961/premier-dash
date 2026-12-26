@@ -6,17 +6,17 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 369 |
-| PARTIAL | 14 |
+| NOT_STARTED | 359 |
+| PARTIAL | 15 |
 | IMPLEMENTED | 0 |
-| TESTED | 66 |
+| TESTED | 75 |
 | VERIFIED | 0 |
 | EXTERNAL_BLOCKED | 5 |
 | **all** | **454** |
 
 | Tried on | Rows |
 |---|---:|
-| invented records (`fixture`) | 74 |
+| invented records (`fixture`) | 84 |
 | a trial system of a provider (`sandbox`) | 0 |
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
@@ -117,16 +117,16 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 |---|---|---|---|---|---|---|
 | K.odoo | Odoo: several accounts and versions, as they stand, beside the others in the integration center | NOT_STARTED |  |  |  |  |
 | K.accounts-feed | Accounts of a system of one's own, by file or contract, under the rules for figures and law | TESTED | fixture | backend/database/migrations/2027_08_10_091000_what_the_books_of_another_program_say.php backend/resources/connect/files.php backend/app/Models/FabricLedgerEntry.php<br>Tests: `the_books_of_another_program_come_in_as_balances_and_entries`, `every_template_is_understood_in_both_languages` |  | `e903c7a5` |
-| K.zid | Zid | NOT_STARTED |  |  |  |  |
-| K.shopify | Shopify | NOT_STARTED |  |  |  |  |
-| K.woocommerce | WooCommerce | NOT_STARTED |  |  |  |  |
-| K.salla | Salla | NOT_STARTED |  |  |  |  |
-| K.magento | Magento / Adobe Commerce | NOT_STARTED |  |  |  |  |
-| K.bigcommerce | BigCommerce | NOT_STARTED |  |  |  |  |
-| K.amazon | Amazon marketplace | NOT_STARTED |  |  |  |  |
-| K.noon | Noon marketplace | NOT_STARTED |  |  |  |  |
-| K.trendyol | Trendyol | NOT_STARTED |  |  |  |  |
-| K.own-shop | A shop or interface of one's own | NOT_STARTED |  |  |  |  |
+| K.zid | Zid | TESTED | fixture | backend/resources/connect/zid.php backend/app/Domain/Connect/Adapters/OneOfEach.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true` |  | `cd509e7c` |
+| K.shopify | Shopify | TESTED | fixture | backend/resources/connect/shopify.php backend/app/Domain/Connect/Adapters/OneOfEach.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true` |  | `cd509e7c` |
+| K.woocommerce | WooCommerce | TESTED | fixture | backend/resources/connect/woocommerce.php backend/app/Domain/Connect/Adapters/WooCommerceOrder.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true` |  | `cd509e7c` |
+| K.salla | Salla | TESTED | fixture | backend/resources/connect/salla.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true` |  | `cd509e7c` |
+| K.magento | Magento / Adobe Commerce | TESTED | fixture | backend/resources/connect/magento.php backend/app/Domain/Connect/Adapters/MagentoOrder.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true` |  | `cd509e7c` |
+| K.bigcommerce | BigCommerce | TESTED | fixture | backend/resources/connect/bigcommerce.php backend/app/Domain/Connect/Adapters/OneOfEach.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true`, `a_store_without_a_new_order_says_so_with_an_empty_answer` |  | `cd509e7c` |
+| K.amazon | Amazon marketplace | TESTED | fixture | backend/resources/connect/amazon_seller.php backend/app/Domain/Connect/Adapters/AmazonSeller.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true` |  | `cd509e7c` |
+| K.noon | Noon marketplace | PARTIAL | fixture | backend/resources/connect/noon.php backend/app/Domain/Connect/Adapters/NoonOrder.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true`, `an_order_at_noon_is_where_its_pieces_are`, `a_session_is_carried_by_its_cookies_and_by_nothing_else_that_was_set_with_them` | Only orders the seller sends from his own warehouse. noon's public documentation describes no returns, no payouts and no list of offers; its exports are named without their columns, so those come by file. | `cd509e7c` |
+| K.trendyol | Trendyol | TESTED | fixture | backend/resources/connect/trendyol.php backend/app/Domain/Connect/Adapters/TrendyolSeller.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true`, `a_payout_whose_currency_nobody_told_is_laid_aside`, `a_further_question_that_does_not_come_to_its_end_is_refused_and_not_cut`, `an_order_of_the_night_at_trendyol_stays_on_its_day` |  | `cd509e7c` |
+| K.own-shop | A shop or interface of one's own | TESTED | fixture | backend/resources/connect/own_shop.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart`, `what_is_written_of_its_proof_is_true`, `the_page_about_a_shop_of_ones_own_shows_what_is_read`, `the_example_of_a_shop_is_data_and_nothing_but_data` |  | `cd509e7c` |
 | K.meta-ads | Meta Ads | NOT_STARTED |  |  |  |  |
 | K.google-ads | Google Ads | NOT_STARTED |  |  |  |  |
 | K.snapchat-ads | Snapchat Ads | NOT_STARTED |  |  |  |  |

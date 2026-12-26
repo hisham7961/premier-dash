@@ -493,6 +493,155 @@
   ],
   "commit": "e903c7a5"
  },
+ "K.zid": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/zid.php backend/app/Domain/Connect/Adapters/OneOfEach.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true"
+  ],
+  "commit": "cd509e7c"
+ },
+ "K.shopify": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/shopify.php backend/app/Domain/Connect/Adapters/OneOfEach.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true"
+  ],
+  "commit": "cd509e7c"
+ },
+ "K.woocommerce": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/woocommerce.php backend/app/Domain/Connect/Adapters/WooCommerceOrder.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true"
+  ],
+  "commit": "cd509e7c"
+ },
+ "K.salla": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/salla.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true"
+  ],
+  "commit": "cd509e7c"
+ },
+ "K.magento": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/magento.php backend/app/Domain/Connect/Adapters/MagentoOrder.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true"
+  ],
+  "commit": "cd509e7c"
+ },
+ "K.bigcommerce": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/bigcommerce.php backend/app/Domain/Connect/Adapters/OneOfEach.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "a_store_without_a_new_order_says_so_with_an_empty_answer"
+  ],
+  "commit": "cd509e7c"
+ },
+ "K.amazon": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/amazon_seller.php backend/app/Domain/Connect/Adapters/AmazonSeller.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true"
+  ],
+  "commit": "cd509e7c"
+ },
+ "K.noon": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/noon.php backend/app/Domain/Connect/Adapters/NoonOrder.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "an_order_at_noon_is_where_its_pieces_are",
+   "a_session_is_carried_by_its_cookies_and_by_nothing_else_that_was_set_with_them"
+  ],
+  "remaining": "Only orders the seller sends from his own warehouse. noon's public documentation describes no returns, no payouts and no list of offers; its exports are named without their columns, so those come by file.",
+  "commit": "cd509e7c"
+ },
+ "K.trendyol": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/trendyol.php backend/app/Domain/Connect/Adapters/TrendyolSeller.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "a_payout_whose_currency_nobody_told_is_laid_aside",
+   "a_further_question_that_does_not_come_to_its_end_is_refused_and_not_cut",
+   "an_order_of_the_night_at_trendyol_stays_on_its_day"
+  ],
+  "commit": "cd509e7c"
+ },
+ "K.own-shop": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_shop.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "the_page_about_a_shop_of_ones_own_shows_what_is_read",
+   "the_example_of_a_shop_is_data_and_nothing_but_data"
+  ],
+  "commit": "cd509e7c"
+ },
  "K.mercury": {
   "state": "TESTED",
   "flags": [
