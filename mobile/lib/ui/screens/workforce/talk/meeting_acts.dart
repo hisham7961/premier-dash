@@ -210,6 +210,7 @@ PageAct layAct(Strings strings, TalkRepository talk, Json meeting) {
           strings,
           'meeting.${meeting['keeps_words'] == true ? 'writeKept' : 'writeGone'}',
         ),
+        head: [QuietLine(heardHere(strings))],
         action: t('send'),
         held: const {'kind': 'said', 'belongs_to': 'here'},
         asks: (said) => [
@@ -302,6 +303,7 @@ List<PageAct> pointActs(
             title: t('answer.title'),
             action: t('answer.do'),
             body: said,
+            head: [QuietLine(heardHere(strings))],
             asks: () async =>
                 (_) => [noteAsk('words', t('answer.label'))],
             send: (answers) => talk.act(meeting, 'items', {

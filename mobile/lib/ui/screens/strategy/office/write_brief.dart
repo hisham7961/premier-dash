@@ -12,6 +12,7 @@ import '../../../../models/papers.dart' hide valueText;
 import '../../../widgets/states.dart' show SectionedPage;
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../look/look_words.dart' show WhileUnderWay;
 import 'office_parts.dart';
 
 const rhythms = ['daily', 'weekly', 'monthly', 'quarterly', 'annual'];
@@ -36,7 +37,7 @@ class WriteBrief extends StatefulWidget {
 
 enum _Stage { waiting, ready, failed, long }
 
-class _WriteBriefState extends State<WriteBrief> {
+class _WriteBriefState extends State<WriteBrief> with WidgetsBindingObserver {
   /// Two minutes at the most.
   static const _most = 48;
 
@@ -47,8 +48,31 @@ class _WriteBriefState extends State<WriteBrief> {
   /// Which asking this is. What comes back for one before it is dropped.
   int _turn = 0;
 
+  /// What is asked next, kept while the app is away: nobody is looking, and it begins anew when somebody is back.
+  VoidCallback? _next;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _wait();
+
+  void _wait() {
+    _timer?.cancel();
+    if (_next case final next? when !WhileUnderWay.isAway) {
+      _timer = Timer(widget.every, () {
+        _next = null;
+        next();
+      });
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
   }
@@ -71,6 +95,7 @@ class _WriteBriefState extends State<WriteBrief> {
     );
     if (answer == null || !mounted) return;
     _timer?.cancel();
+    _next = null;
     setState(() {
       _turn += 1;
       _stage = _Stage.waiting;
@@ -101,7 +126,8 @@ class _WriteBriefState extends State<WriteBrief> {
     } else if (left <= 1) {
       setState(() => _stage = _Stage.long);
     } else {
-      _timer = Timer(widget.every, () => _look(asked, turn, left - 1));
+      _next = () => _look(asked, turn, left - 1);
+      _wait();
     }
   }
 

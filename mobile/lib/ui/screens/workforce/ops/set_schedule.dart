@@ -104,16 +104,14 @@ class _SetScheduleScreenState extends State<SetScheduleScreen> {
               final isNew = widget.schedule == null && widget.fit == null;
               final (all, people) = await (
                 ops.schedules(const {}, 1),
-                isNew ? ops.work.whom() : Future.value(const <Json>[]),
+                isNew ? ops.whom() : Future.value(const <String, Object?>{}),
               ).wait;
 
               return (
                 clock: mapOf(all['meta'])['clock'],
                 stands: rowsOf(all['data']),
-                staff: [
-                  for (final one in people)
-                    if (one['being'] == 'ai' && one['held'] == null) one,
-                ],
+                staff: rowsOf(people['data']),
+                mayGive: !isNew || listOf(mapOf(people['meta'])['may']).contains('give'),
               );
             },
             builder: (context, told) => _Questions(
@@ -137,7 +135,7 @@ class _SetScheduleScreenState extends State<SetScheduleScreen> {
 }
 
 /// By which clock the office lives, what comes again there already, and who can be given a schedule.
-typedef _Told = ({Object? clock, List<Json> stands, List<Json> staff});
+typedef _Told = ({Object? clock, List<Json> stands, List<Json> staff, bool mayGive});
 
 class _Questions extends StatefulWidget {
   const _Questions(
@@ -601,8 +599,8 @@ class _QuestionsState extends State<_Questions> {
       ),
   ];
 
-  Widget _people(Strings strings) => widget.told.staff.isEmpty
-      ? ProseText(opsSay(strings, 'form.nobodyYet'))
+  Widget _people(Strings strings) => widget.told.staff.isEmpty || !widget.told.mayGive
+      ? ProseText(opsSay(strings, widget.told.mayGive ? 'form.nobodyYet' : 'form.notToGive'))
       : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

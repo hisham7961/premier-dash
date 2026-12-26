@@ -10,6 +10,7 @@ import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/plan/plan_words.dart' show answerTo;
 import 'package:premier_dashboard/ui/screens/workforce/people/employee_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/person_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/workforce_modules.dart';
 import 'package:premier_dashboard/ui/screens/workforce/work/give_work.dart';
 import 'package:premier_dashboard/ui/screens/workforce/work/mine_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/work/order_screen.dart';
@@ -323,6 +324,43 @@ void main() {
       });
       expect(find.byType(OrderScreen), findsOneWidget);
     });
+
+    testWidgets(
+      'opened by an address, begins with whom it names, or with the work of another center',
+      (tester) async {
+        Opens at(Map<String, String> address) =>
+            (auth, filters) => workforceModule('workforce.work')!.opens(auth, filters, address);
+        final answers = {
+          'POST $_office/orders': (201, {'data': mapOf(kept('work')['$_office/orders/4'])['data']}),
+        };
+
+        var screen = await open(tester, at(const {'to': 'd12'}), answers: answers);
+        expect(find.byType(GiveWorkScreen), findsOneWidget);
+        expect(screen.says('Nour'), isTrue);
+        await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
+        await screen.tap('Continue');
+        await screen.tap('Give it');
+        expect(mapOf(sentTo(screen, 'POST', '$_office/orders').single), containsPair('to', 'd12'));
+
+        // It stays the same task there, under the name it has.
+        await tester.pumpWidget(const SizedBox());
+        screen = await open(tester, at(const {'task': '9'}), answers: answers);
+        // Nobody is named, so that is asked first.
+        await screen.tap('Nour');
+        await screen.tap('Continue');
+        expect(screen.says('It stays the same work in its own center.'), isTrue);
+        await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
+        await screen.tap('Continue');
+        await screen.tap('Give it');
+        final sent = mapOf(sentTo(screen, 'POST', '$_office/orders').single);
+        expect(sent, containsPair('task', 9));
+        expect(sent, isNot(contains('title')));
+
+        // Neither is offered to whoever may not give work, whatever the address says.
+        await open(tester, at(const {'to': 'd12'}), permissions: const ['workforce.view']);
+        expect(find.byType(GiveWorkScreen), findsNothing);
+      },
+    );
 
     testWidgets('a kind of work asks for what it needs before it begins', (tester) async {
       final screen = await open(

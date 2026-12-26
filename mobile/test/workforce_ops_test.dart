@@ -320,6 +320,15 @@ void main() {
   });
 
   group('the day', () {
+    testWidgets('keeps a failure that was put right later, with what was done and how it stands', (
+      tester,
+    ) async {
+      final screen = await open(tester, _day);
+
+      expect(screen.says('It went wrong three times.'), isTrue);
+      expect(screen.says('Taken up again by Sara.'), isTrue);
+    });
+
     testWidgets('is told by the clock of the office, with the day before and after', (
       tester,
     ) async {
@@ -380,6 +389,25 @@ void main() {
       expect(sentTo(screen, 'POST', '$office/schedules'), isEmpty);
       await screen.tap('Use this');
       expect(sentTo(screen, 'POST', '$office/schedules').single, containsPair('does', isNotNull));
+    });
+
+    testWidgets('are offered to whoever may set them, and one who may not give work is told so', (
+      tester,
+    ) async {
+      final screen = await open(
+        tester,
+        _adding,
+        answers: {
+          '$office/schedules/whom': {
+            ...(kept('ops')['$office/schedules/whom']! as Map).cast<String, Object>(),
+            'meta': const {'may': <String>[]},
+          },
+        },
+      );
+      await screen.tap('Continue');
+      expect(screen.says('you may not give work in this office'), isTrue);
+      expect(screen.says('Layla'), isFalse);
+      expect(screen.asked.where((one) => one.path == '$office/whom'), isEmpty);
     });
 
     testWidgets('are set a question at a time, the next times shown before one is kept', (

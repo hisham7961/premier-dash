@@ -9,6 +9,7 @@ const Map<String, String> talkPhoneEn = {
   'workforce.phone.talk.speak': 'Speak with {name}',
   'workforce.phone.talk.begin': 'Begin with a question',
   'workforce.phone.talk.records': 'No language model is ready. {name} answers out of records only, and offers the rest as work.',
+  'workforce.phone.talk.rests': '{name} answers out of the records of this office and its own work, as far as you may see them. Ask what an answer rests on before you act on it.',
   'workforce.phone.talk.ofMe': 'You proposed this. Somebody else approves it or turns it down.',
   'workforce.phone.talk.ownerDecided': 'The owner decided it, who had proposed it.',
   'workforce.phone.talk.who': 'Choose who takes part',
@@ -43,6 +44,7 @@ const Map<String, String> talkPhoneAr = {
   'workforce.phone.talk.begin': 'ابدأ بسؤال',
   'workforce.phone.talk.records':
       'لا يوجد نموذج لغوي جاهز. يجيب {name} من السجلات وحدها، ويعرض ما سواها عملاً.',
+  'workforce.phone.talk.rests': 'يجيب {name} من سجلات هذا المكتب ومن عمله، بقدر ما يحق لك الاطلاع عليه. اسأله علام استند قبل أن تتصرف بناءً على إجابته.',
   'workforce.phone.talk.ofMe': 'أنت من اقترح هذا. يعتمده غيرك أو يرفضه.',
   'workforce.phone.talk.ownerDecided': 'قرره المالك، وهو من اقترحه.',
   'workforce.phone.talk.who': 'اختيار المشاركين',

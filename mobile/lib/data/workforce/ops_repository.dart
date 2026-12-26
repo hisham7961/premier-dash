@@ -44,6 +44,9 @@ class OpsRepository {
   Future<Json> heard(Map<String, String> narrowed, int page) async =>
       byPages(await _told('heard', {...narrowed, if (page > 1) 'page': page}), page);
 
+  /// Who can be given a schedule, and in `meta.may` whether this reader may give them work at all.
+  Future<Json> whom() => _desk.read('schedules/whom');
+
   /// What would fit who is at work here, and which of it stands already.
   Future<List<Json>> fits() async => rowsOf((await _desk.read('schedules/fits'))['data']);
 

@@ -180,6 +180,7 @@ class ConversationAbout {
     this.body,
     this.placeholder,
     this.closed,
+    this.foot,
   });
 
   /// `{kind, id, range}`, sent with every question. The server holds it against this reader.
@@ -211,6 +212,10 @@ class ConversationAbout {
 
   /// Why nothing can be asked now. What was asked before is read all the same.
   final String? closed;
+
+  /// What stands under the box: what an answer rests on and what is heard of the reader, by whether a question can be
+  /// spoken here and answers read out. The assistant's own caution without it.
+  final String Function({required bool hears, required bool readsOut})? foot;
 }
 
 class ConversationScreen extends StatefulWidget {
@@ -1272,7 +1277,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Text(
-                strings('assistant.caution'),
+                widget.about?.foot?.call(hears: _hears, readsOut: _canSpeakAloud) ??
+                    strings('assistant.caution'),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
               ),
             ),

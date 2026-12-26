@@ -628,6 +628,27 @@ void main() {
       });
     });
 
+    testWidgets('says what its answers rest on, what is heard and that nothing is spoken aloud', (
+      tester,
+    ) async {
+      for (final (page, name) in [(_employee, 'Nour'), (_assistant, 'Hala')]) {
+        final screen = await _open(
+          tester,
+          page,
+          also: {'POST /ai/conversations/ask': _answered(const [])},
+        );
+        await screen.tap('Speak with $name');
+        expect(screen.says('$name answers out of the records of this office'), isTrue);
+        expect(screen.says('Nothing is recorded here. What you write is all'), isTrue);
+        expect(screen.says('The platform makes no voice, so nothing is spoken aloud.'), isTrue);
+        expect(screen.says('Answers come from your own synchronised data.'), isFalse);
+      }
+
+      final screen = await _open(tester, _meeting);
+      await screen.tap('Lay something before the meeting');
+      expect(screen.says('Nothing is recorded here. What you write is all'), isTrue);
+    });
+
     testWidgets('whoever may not use the assistant is told so', (tester) async {
       final screen = await _open(
         tester,

@@ -30,6 +30,11 @@ String talkSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 String talkPhone(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('workforce.phone.talk.$key', args);
 
+/// What is heard of whoever speaks with an employee, and that the platform has no voice to answer with.
+String heardHere(Strings strings, {bool hears = false, bool readsOut = false}) =>
+    '${talkSay(strings, hears ? 'heard.dictated' : 'heard.typed')} '
+    '${talkSay(strings, readsOut ? 'heard.readOut' : 'heard.silent')}';
+
 /// The kinds a person writes, and those of an answer.
 const messageKinds = [
   'note',
