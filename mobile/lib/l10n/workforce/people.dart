@@ -546,7 +546,7 @@ const Map<String, String> peopleAr = {
   'workforce.people.employee.limits': 'المستوى والحدود',
   'workforce.people.employee.version': 'الشروط',
   'workforce.people.employee.approvedBy': 'وافق عليها {name} في {day}',
-  'workforce.people.employee.openVersion': 'النسخة {n} قيد الإعداد',
+  'workforce.people.employee.openVersion': 'الإصدار {n} قيد الإعداد',
   'workforce.people.employee.noTerms': 'لا شروط سارية له بعد، لذلك لا يعمل.',
   'workforce.people.employee.model': 'النموذج الذي يعمل به',
   'workforce.people.employee.models.none': 'بلا نموذج، خطوات ثابتة فقط',

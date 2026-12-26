@@ -45,13 +45,15 @@ const against = computed(() => [whyNotOf(request.value, t, locale.value), ...req
 
 /** The print of what was read stands behind the request and is nothing to read. */
 const isNumber = (version) => /^\d+$/.test(String(version ?? ''));
+/** What is asked for says its own version, where it has one: once on a page is enough. */
+const isTold = ({ asked }) => (asked ?? []).some(({ label }) => label.en === 'Version');
 
 const facts = computed(() => {
     const one = request.value;
 
     return [
         { key: 'kind', label: word('kind'), value: nameOf(one.operation, locale.value), sentence: true },
-        { key: 'version', label: word('version'), value: isNumber(one.version) ? one.version : null },
+        { key: 'version', label: word('version'), value: isNumber(one.version) && !isTold(one) ? one.version : null },
         { key: 'asked', label: word('askedAt'), value: when(one.asked_at) },
         { key: 'until', label: word('until'), value: waits.value ? when(one.expires_at) ?? word('noEnd') : null, sentence: true },
         { key: 'decided', label: word('decidedBy'), value: one.decided_by && asWritten(one.decided_by.name), sentence: true, note: one.answer },

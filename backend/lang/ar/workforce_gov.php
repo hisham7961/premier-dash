@@ -140,7 +140,7 @@ return [
 
     'about' => [
         'kept' => 'بشأن سجل غير متاح لك',
-        'version' => ':name، النسخة :number',
+        'version' => ':name، الإصدار :number',
         'grant' => 'صلاحيات إضافية لمدة محددة: :name',
         'work' => 'عمل :name: :title',
         'work_of_nobody' => 'عمل: :title',

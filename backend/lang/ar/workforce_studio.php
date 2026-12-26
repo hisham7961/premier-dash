@@ -17,7 +17,7 @@ return [
         'enough_are_named' => 'يُعيَّن لكل مجال عشرة أشخاص كحد أقصى.',
         'is_not_named_any_more' => 'لم يعد هذا الشخص معيّناً.',
         'is_not_put_aside' => 'هذا الاقتراح ليس مؤجلاً.',
-        'nothing_to_compare_with' => 'لا توجد نسخة كهذه للمقارنة بها.',
+        'nothing_to_compare_with' => 'لا يوجد إصدار كهذا للمقارنة به.',
     ] + (require __DIR__.'/workforce_staff.php')['problems'],
 
     'steps' => [

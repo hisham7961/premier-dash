@@ -283,7 +283,7 @@ return [
     ],
     'compare_why' => [
         'another_role' => 'لهما دوران مختلفان.',
-        'the_same_twice' => 'هذه النسخة نفسها مرتين.',
+        'the_same_twice' => 'هذا الإصدار نفسه مرتين.',
         'no_work_in_common' => 'لم ينجزا عملاً من النوع نفسه في هذه المدة.',
     ],
     'fit_states' => [
@@ -309,7 +309,7 @@ return [
     ],
     'advice_did' => [
         'trial_begun' => 'بُدئ اختبار في الأكاديمية',
-        'version_begun' => 'بُدئت النسخة :count',
+        'version_begun' => 'بدأ الإصدار :count',
         'work_moved' => 'عدد الأعمال المنقولة: :count',
         'work_moved_one' => 'نُقل عمل واحد',
         'paused' => 'أُوقف مؤقتاً',
