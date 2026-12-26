@@ -16,7 +16,12 @@ interface MakesAReport
     /** @return Call|null the question whether it is ready, null where the first answer already holds it */
     public function look(string $dataset, Reply $ordered): ?Call;
 
-    /** @return Call|null where it is taken once it is ready, null while it is not */
+    /**
+     * Where the provider first tells the address of a finished report, that question goes out as `<dataset>.address`
+     * and its answer comes in here once more.
+     *
+     * @return Call|null where it is taken once it is ready, null while it is not
+     */
     public function take(string $dataset, Reply $looked): ?Call;
 
     /** @return iterable<array<string, mixed>> the rows as the manifest maps them */

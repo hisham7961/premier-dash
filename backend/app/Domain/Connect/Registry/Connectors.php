@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Connect\Registry;
+
+use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Manifest\Manifest;
+use App\Domain\Connect\Manifest\Manifests;
+use App\Domain\Connect\Manifest\ShippedManifests;
+use App\Models\ConnectAccount;
+use App\Models\ConnectEvidence;
+use Illuminate\Support\Collection;
+
+/**
+ * Every provider this platform knows of, and how far each is proven. The state is worked out each time from what
+ * there is: a manifest that passes its check, a proof that names exactly this manifest, what an account of the
+ * companies in scope read and a person confirmed. Nobody can type it, and another version begins anew.
+ *
+ * It says nothing of how a connection does: a connector can be proven and an account of it have lost its right.
+ */
+final readonly class Connectors
+{
+    public function __construct(private Manifests $manifests, private ShippedManifests $shipped) {}
+
+    /** @return array<string, Connector> by key; what is only known of comes after what is built */
+    public function all(?int $company = null): array
+    {
+        $evidence = ConnectEvidence::query()->get(['provider', 'manifest_digest', 'kind', 'dataset', 'confirmed_at'])->groupBy('provider');
+        $accounts = ConnectAccount::query()->where('state', ConnectAccount::ACTIVE)->get(['id', 'provider', 'answered_at', 'failing_since', 'failing_why'])->groupBy('provider');
+        $all = [];
+
+        foreach ($this->manifests->all($company) as ['origin' => $origin, 'manifest' => $manifest]) {
+            [$state, $why] = $this->stateOf($manifest, $evidence->get($manifest->key, collect()), $accounts->get($manifest->key, collect()));
+            $retired = $manifest->told['retired'] ?? null;
+            $all[$manifest->key] = new Connector($manifest->key, $manifest->names, $manifest->area, $origin, $state, $why, $manifest, is_array($retired) ? $retired : null);
+        }
+
+        foreach ($this->known() as $key => $one) {
+            $all[$key] ??= new Connector($key, $one['names'], $one['area'], ConnectAccount::SHIPPED, isset($one['blocked']) ? Connector::BLOCKED : Connector::CATALOGUED, [], null, $one['blocked'] ?? $one['why'], $one['by_file'] ?? []);
+        }
+
+        return $all;
+    }
+
+    /**
+     * @param  Collection<int, ConnectEvidence>  $evidence
+     * @param  Collection<int, ConnectAccount>  $accounts
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private function stateOf(Manifest $manifest, Collection $evidence, Collection $accounts): array
+    {
+        if ($manifest->whyRetired() !== null) {
+            return [Connector::RETIRED, []];
+        }
+
+        $digest = $manifest->digest();
+        $seen = $evidence->where('manifest_digest', $digest);
+        $live = $seen->where('kind', ConnectEvidence::LIVE);
+        $sandbox = $seen->where('kind', ConnectEvidence::SANDBOX);
+        $proof = is_file($at = self::proofOf($manifest->key)) ? json_decode((string) file_get_contents($at), true) : null;
+        $isTried = is_array($proof) && ($proof['manifest'] ?? null) === $digest;
+        // It once read, and now every account of it meets another answer than the manifest tells of: the provider has changed.
+        $broken = $accounts->filter(static fn (ConnectAccount $one): bool => $one->failing_since !== null && in_array($one->failing_why, [Refused::BAD_QUESTION, Refused::NOT_AN_ANSWER, Refused::ERROR_INSIDE], true));
+
+        return match (true) {
+            ($live->isNotEmpty() || $sandbox->isNotEmpty()) && $broken->isNotEmpty() && $broken->count() === $accounts->count() => [Connector::DEGRADED, ['accounts' => $broken->count(), 'since' => $broken->min('failing_since')?->toIso8601String()]],
+            $live->isNotEmpty() => [Connector::LIVE_VERIFIED, self::told($live)],
+            $sandbox->isNotEmpty() => [Connector::SANDBOX_VERIFIED, self::told($sandbox)],
+            $isTried => [Connector::FIXTURE_TESTED, ['answers' => $proof['answers'] ?? null]],
+            default => [Connector::IMPLEMENTED, []],
+        };
+    }
+
+    /**
+     * @param  Collection<int, ConnectEvidence>  $evidence
+     * @return array<string, mixed>
+     */
+    private static function told(Collection $evidence): array
+    {
+        return ['datasets' => $evidence->pluck('dataset')->unique()->sort()->values()->all(), 'confirmed_at' => $evidence->max('confirmed_at')?->toIso8601String()];
+    }
+
+    /** Where it is written that the invented answers of a manifest passed, by the test that plays them. */
+    public static function proofOf(string $key): string
+    {
+        return resource_path("connect/proof/{$key}.json");
+    }
+
+    /** @return array<string, array{names: array{en: string, ar: string}, area: string, why?: array{en: string, ar: string}, blocked?: array{en: string, ar: string}, by_file?: list<string>}> */
+    private function known(): array
+    {
+        $file = $this->shipped->folder.'/'.ShippedManifests::CATALOGUE.'.php';
+
+        return is_file($file) ? require $file : [];
+    }
+}

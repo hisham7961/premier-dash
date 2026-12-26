@@ -1,0 +1,8 @@
+{"parcels":[
+{"key":"P1","seen_at":null,"values":{"direction":"out","state":"delivered","said_state":"OK","made_at":"2026-12-22T06:00:00Z","currency":"KWD","cod_amount":"12.750","delivered_at":"2026-12-23T05:15:00Z"},"children":{"parcel_events":[{"key":"OK|2026-12-23 08:15","at":"2026-12-23T05:15:00Z","state":"delivered","code":"OK"},{"key":"OUT|2026-12-23 07:00","at":"2026-12-23T04:00:00Z","state":"out_for_delivery","code":"OUT"}]}},
+{"key":"P2","seen_at":null,"values":{"direction":"out","state":"out_for_delivery","said_state":"OUT","made_at":"2026-12-22T07:00:00Z","currency":"KWD","cod_amount":"0"},"children":[]},
+{"key":"P3","seen_at":null,"values":{"direction":"out","state":"unknown","said_state":"LOST?","made_at":"2026-12-22T08:00:00Z","currency":"KWD","cod_amount":null},"children":[]}],
+"balances":[
+{"key":"2026-12-21","seen_at":null,"values":{"at":"2026-12-20T21:00:00Z","kind":"pending","currency":"KWD","amount":"100.000"},"children":[]},
+{"key":"2026-12-22","seen_at":null,"values":{"at":"2026-12-21T21:00:00Z","kind":"pending","currency":"KWD","amount":"90.500"},"children":[]},
+{"key":"2026-12-23","seen_at":null,"values":{"at":"2026-12-22T21:00:00Z","kind":"pending","currency":"KWD","amount":"0"},"children":[]}]}
