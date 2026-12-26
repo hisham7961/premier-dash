@@ -2816,6 +2816,61 @@
   ],
   "remaining": "The part on speed, which the guide leads to, is not measured yet."
  },
+ "T6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Knowledge backend/app/Domain/Workforce/Academy backend/tests/Feature/Workforce/Knowledge/RecallTest.php backend/tests/Feature/Workforce/Talk/InTheOneConversationTest.php backend/tests/Feature/Workforce/Knowledge/KeeperTest.php backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php tools/v6/clusters/06.json",
+  "tests": [
+   "five_kinds_of_memory_stand_side_by_side_and_only_what_is_public_and_ones_own_wishes_go_into_another_company",
+   "one_persona_in_two_offices_tells_each_of_its_own_and_a_company_that_is_lost_takes_its_turns_with_it",
+   "whoever_lost_the_company_or_the_center_is_told_nothing_from_that_moment",
+   "hostile_words_stay_words_and_are_approved_only_by_somebody_who_read_them",
+   "the_record_comes_before_the_memory_the_reviewed_before_the_concluded_and_the_new_before_the_old",
+   "the_right_answer_passes_each_exercise_and_no_answer_with_one_point_wrong_does",
+   "what_an_office_taught_goes_into_no_file_and_to_nobody_who_could_train_with_it"
+  ],
+  "remaining": "No real model was asked, and no expert has looked at the expected answers."
+ },
+ "T7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality backend/app/Domain/Workforce/Rhythm/Triggers.php backend/tests/Support/JudgesEmployees.php backend/tests/Feature/Ai/WhatAModelMaySayOfTheLawTest.php backend/tests/Feature/Workforce/Quality/AuditingTest.php backend/tests/Feature/Workforce/Quality/IndependenceTest.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/tests/Feature/Workforce/Rhythm/TriggersTest.php tools/v6/clusters/07.json",
+  "tests": [
+   "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand",
+   "an_analysis_that_rests_on_an_approved_version_is_kept_as_a_draft_with_the_application_s_own_citations",
+   "two_results_that_contradict_are_laid_side_by_side_and_the_disagreement_is_kept",
+   "no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it",
+   "a_false_alert_counts_by_the_first_look_and_what_was_asked_for_is_no_alert",
+   "an_alert_that_was_called_false_while_it_waited_begins_no_work_and_one_that_comes_back_does",
+   "what_a_model_says_of_its_own_accuracy_counts_for_nothing"
+  ],
+  "remaining": "No real model was asked, no expert has looked at the expected answers, and work already begun when its alert is called false goes on until a person ends it."
+ },
+ "T8": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Ai/Budget/BudgetKeeper.php backend/app/Models/AiSpend.php backend/app/Domain/Workforce/Recovery backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php backend/tests/Feature/Workforce/Work/CarriedOutTest.php backend/tests/Feature/Workforce/Recovery/OneAdmissionTest.php backend/tests/Feature/Workforce/Costs/AnIdleOfficeCostsNothingTest.php tools/v6/clusters/08.json",
+  "tests": [
+   "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for",
+   "a_call_whose_worker_died_waiting_for_it_stays_as_an_estimate_beside_the_one_that_was_asked_again",
+   "a_limit_in_another_currency_holds_at_the_rate_of_the_day_and_gives_room_back_as_real_costs_come",
+   "a_provider_somebody_paused_is_asked_nothing_and_charged_nothing_while_the_figures_go_on",
+   "a_worker_that_dies_at_any_step_is_followed_by_one_that_goes_on_behind_it",
+   "an_office_that_asks_for_a_hundred_keeps_none_of_nine_others_from_a_turn",
+   "a_day_of_watching_while_nothing_happens_asks_no_model_and_takes_no_money"
+  ],
+  "remaining": "Provider failures are prepared, no process was killed and no server ran for a day; no real bill was laid beside the ledger."
+ },
+ "T9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff backend/app/Domain/Workforce/Talk backend/tests/Feature/Workforce/Talk/PersonalAssistantTest.php backend/tests/Feature/Workforce/Orders/GivingWorkTest.php backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php backend/tests/Feature/Workforce/Talk/MeetingsTest.php backend/tests/Feature/Workforce/Work/WorkOverTheWireTest.php tools/v6/clusters/09.json",
+  "tests": [
+   "nothing_is_allowed_until_the_person_allows_it_and_no_more_than_they_hold",
+   "nobody_gives_work_to_somebody_who_is_not_at_work_here",
+   "to_lead_an_employee_and_answer_for_it_opens_nothing_the_account_of_that_person_does_not",
+   "what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it",
+   "attendance_is_what_somebody_did_and_never_who_was_invited",
+   "what_was_said_is_kept_of_those_who_agreed_and_of_nobody_else"
+  ],
+  "remaining": "No real recogniser of voice was tried."
+ },
  "T15": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Academy/Judging/Cases.php backend/app/Domain/Workforce/Academy/Judging/Judge.php backend/app/Domain/Workforce/Academy/Judging/Tally.php backend/app/Domain/Workforce/Academy/Judging/AskedForReal.php backend/app/Console/Commands/JudgeEmployees.php backend/resources/workforce/judging/finance.php backend/resources/workforce/judging/hostile.php backend/resources/workforce/judging/leaving.php backend/tests/Support/JudgesEmployees.php backend/tests/Feature/Workforce/Judging/CasesOfEmployeesTest.php backend/tests/Feature/Workforce/Judging/TheCommandThatJudgesTest.php docs/v6/data/cases.md",
