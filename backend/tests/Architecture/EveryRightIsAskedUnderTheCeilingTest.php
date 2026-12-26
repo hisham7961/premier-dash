@@ -35,7 +35,7 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
     /** @var array<string, array<string, array{int, string}>> how often each file reads the account past the ceiling, and what for */
     private const PASSES_IT_BY = [
         'is_owner' => [
-            'Domain/Workforce/Academy/Place/PlaceOfPractice.php' => [1, 'writes down that the person of invention owns nothing'],
+            'Domain/Workforce/Academy/Place/PlaceOfPractice.php' => [1, 'writes down whether a person of invention owns the invented companies: only the one who holds work and gives a budget in a case does'],
             'Console/Commands/BringInExistingCompanies.php' => [1, self::ABOUT_THEM],
             'Console/Commands/CreateOwner.php' => [2, self::ABOUT_THEM],
             'Console/Commands/ResetPassword.php' => [1, self::ABOUT_THEM],
@@ -107,10 +107,11 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
             'Domain/Access/CompanyAuthority.php' => [2, self::THE_GATE],
         ],
         'ofTheirOwn' => [
+            'Domain/Workforce/Offices/OfficesInReach.php' => [1, 'whether a person stands in the office of a group where the employee has its place'],
             'Domain/Workforce/Governance/GrantsInForce.php' => [1, self::THEIR_WORD],
             'Domain/Access/WhoPays.php' => [1, self::THEIR_WORD],
             'Domain/Access/AuthorityCeiling.php' => [1, 'where it is worked out'],
-            'Domain/Approvals/ApprovalGate.php' => [1, self::THEIR_WORD],
+            'Domain/Approvals/ApprovalGate.php' => [2, self::THEIR_WORD],
             'Domain/Strategy/Board/Holder.php' => [1, self::THEIR_WORD],
             'Domain/Strategy/Center/WhoAsked.php' => [1, self::THEIR_WORD],
             'Domain/Strategy/Officer/MandateDesk.php' => [1, self::THEIR_WORD],

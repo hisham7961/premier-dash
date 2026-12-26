@@ -143,6 +143,32 @@ test('stopping takes a reason and goes with what was seen; work that waits for a
     page.close();
 });
 
+test('whoever looks at a result sends it back to be worked on again, and the button says so before anything is sent', async () => {
+    const page = await open('/workforce/work/4', { ...one(orderIn('in_review', { may: ['go_on', 'finish'] })), [`POST ${HERE}/orders/4/go-on`]: orderIn('planned') });
+    assert.equal(told(page).includes('Go on'), false);
+    await page.click('Send it back');
+    assert.match(read(page), /Send this work back\?.*goes back to whoever has it and is open again/);
+    assert.deepEqual(sent(page), []);
+    await page.click('Send it back');
+    assert.deepEqual(sent(page), [['POST', '/orders/4/go-on', { seen: 3 }]]);
+    page.close();
+});
+
+test('work that was held up goes on by one press, and closing says first what follows', async () => {
+    const held = await open('/workforce/work/4', { ...one(orderIn('paused', { may: ['go_on'] })), [`POST ${HERE}/orders/4/go-on`]: orderIn('queued') });
+    await held.click('Go on');
+    assert.deepEqual(sent(held), [['POST', '/orders/4/go-on', { seen: 3 }]]);
+    held.close();
+
+    const page = await open('/workforce/work/4', { ...one(orderIn('completed', { may: ['close'] })), [`POST ${HERE}/orders/4/close`]: orderIn('closed') });
+    await page.click('Close');
+    assert.match(read(page), /Close this work\?.*Nothing more is expected of it. What was done and its results stay/);
+    assert.deepEqual(sent(page), []);
+    await page.click('Close the work');
+    assert.deepEqual(sent(page), [['POST', '/orders/4/close', { seen: 3 }]]);
+    page.close();
+});
+
 test('work given another aim keeps the one it had, and somebody else meanwhile is told and nothing is lost', async () => {
     const page = await open('/workforce/work/4', { ...one(orderIn('running')), [`POST ${HERE}/orders/4/redirect`]: refused(409, 'It changed meanwhile.') });
     await page.click('Redirect');

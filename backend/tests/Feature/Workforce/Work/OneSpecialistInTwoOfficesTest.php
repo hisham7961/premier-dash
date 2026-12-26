@@ -6,8 +6,10 @@ namespace Tests\Feature\Workforce\Work;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Legal\Work\Assignee;
+use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Knowledge\ToKeep;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Talk\MessageDraft;
 use App\Domain\Workforce\Talk\Messages;
 use App\Models\Task;
@@ -43,7 +45,8 @@ final class OneSpecialistInTwoOfficesTest extends TestCase
         ];
 
         // Two workers, each at its own, let go together.
-        $this->atOnce(self::class, array_map(static fn (array $side): array => [(string) $side['order']->id, $side['value']], $sides));
+        $values = json_encode(array_combine(array_map(static fn (array $side): int => $side['office']->id, $sides), array_column($sides, 'value')), JSON_THROW_ON_ERROR);
+        $this->atOnce(self::class, array_map(static fn (array $side): array => [(string) $side['order']->id, $values], $sides));
         $runs = DB::table('workforce_runs')->orderBy('id')->get();
         $this->assertCount(2, $runs);
         $this->assertLessThan($runs->min('ended_at'), $runs->max('began_at'), 'One had ended before the other began, so this shows nothing.');
@@ -113,6 +116,7 @@ final class OneSpecialistInTwoOfficesTest extends TestCase
     /** @return array{run: int, did: int} */
     public static function work(string ...$with): array
     {
-        return WorkersAtOnceTest::does((int) $with[0], self::found($with[1]), 1_500_000);
+        // Either may be given the run of the other, and says what is earned where that one works.
+        return WorkersAtOnceTest::does((int) $with[0], static fn (ActingFor $acting): SkillResult => self::found(json_decode($with[1], true, 4, JSON_THROW_ON_ERROR)[$acting->office->id]), 1_500_000);
     }
 }

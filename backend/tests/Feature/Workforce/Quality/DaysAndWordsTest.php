@@ -41,6 +41,9 @@ final class DaysAndWordsTest extends TestCase
 
         // One month after the other is as recent as the last of them, and a period that is over stands on its last day.
         self::assertSame(Found::PASSED, $look([[self::figure('net_sales', '2027-05-31'), self::figure('net_sales', '2027-06-30'), $sales]])[0]);
+        // So is one beside the days before it: they are over, and a comparison is not old for that.
+        self::assertSame(Found::PASSED, $look([[self::figure('net_sales.before', '2027-05-31'), $sales]])[0]);
+        self::assertSame(Found::NOTED, $look([[self::figure('net_sales.before', '2027-05-31'), self::figure('net_sales', '2027-06-30')]])[0]);
         self::assertSame([Found::PASSED, Found::NOTED], [$look([[self::figure('net_sales', '2026-12-31')]], ['until' => '2026-12-31'])[0], $look([[self::figure('net_sales', '2026-12-31'), self::figure('cost', '2026-11-30')]], ['until' => '2026-12-31'])[0]]);
     }
 

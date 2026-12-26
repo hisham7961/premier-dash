@@ -148,6 +148,7 @@ return [
         'skills_are_not_there' => 'A skill it needs is not ready.',
         'not_yours_to_give' => 'The person it is done for may no longer give work here.',
         'level_too_low' => 'The level of the employee does not permit it.',
+        'only_when_asked' => 'An employee does this when a person asks for it, and at no level by itself.',
         'not_among_its_skills' => 'The employee does not have the skill for it.',
         'does_not_begin_this_itself' => 'The terms of the employee do not permit it to begin this itself.',
         'beyond_its_terms' => 'It goes beyond the terms of the employee.',

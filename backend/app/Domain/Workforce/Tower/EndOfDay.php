@@ -54,7 +54,7 @@ final readonly class EndOfDay
         $open = self::orders($office)->whereNotIn('stage', Stage::settled());
         $late = OrderList::overdue(self::orders($office));
         $due = self::orders($office)->whereNotIn('stage', Stage::settled())->where('due_at', '>', $to->utc())->where('due_at', '<=', $after->utc());
-        $schedules = $isOver ? new Collection : WorkforceSchedule::query()->where('office_id', $office->id)->with('deployment.employee')->inForce()->paused(false)->where('next_at', '<', $after->utc())->orderBy('next_at')->get();
+        $schedules = $isOver ? new Collection : WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department'])->inForce()->paused(false)->where('next_at', '<', $after->utc())->orderBy('next_at')->get();
         // One that comes again today and tomorrow is asked for tomorrow by its rhythm, not by its next time alone.
         $tomorrow = $schedules->map(function (WorkforceSchedule $one) use ($office, $hours, $to, $after): ?array {
             $next = $this->hours->cadence($one, $office, $hours)->after(max($to->subSecond(), now()->toImmutable()));
@@ -62,7 +62,7 @@ final readonly class EndOfDay
             return $next->greaterThanOrEqualTo($after) ? null : ['schedule' => (int) $one->id, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $next->toIso8601String(), 'there' => OfficeHours::there($next, $hours['zone'])];
         })->filter()->sortBy('at')->values()->all();
         $counts = ['finished' => (clone $finished)->count(), 'failed' => (clone $failed)->count(), 'open' => (clone $open)->count(), 'late' => (clone $late)->count(), 'due_tomorrow' => $isOver ? null : (clone $due)->count(), 'tomorrow' => $isOver ? null : count($tomorrow)];
-        $with = static fn (Builder $some): Builder => $some->with(['deployment.employee', 'task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')])->orderBy('stage_at')->orderBy('id')->limit(self::MOST);
+        $with = static fn (Builder $some): Builder => $some->with(['deployment.employee', 'deployment.department', 'task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')])->orderBy('stage_at')->orderBy('id')->limit(self::MOST);
 
         return [
             'day' => $from->toDateString(), 'today' => CarbonImmutable::now($hours['zone'])->toDateString(), 'zone' => $hours['zone'], 'is_over' => $isOver, 'as_of' => now()->toIso8601String(), 'counts' => $counts,

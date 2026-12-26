@@ -15,6 +15,8 @@ use App\Domain\Platform\SentryForwarder;
 use App\Domain\Platform\SentryVerifier;
 use App\Domain\Research\Search\SearchService;
 use App\Domain\Research\Way\BrowserService;
+use App\Domain\Workforce\Academy\Judging\AskedForReal;
+use App\Domain\Workforce\Academy\Judging\Doing;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -49,6 +51,8 @@ final class NothingOfTheCenterLeavesTest extends TestCase
     private const NOT_FOR_THE_CENTER = [
         OdooClient::class, 'App\Domain\Odoo\ProviderFactory', 'App\Providers\OdooServiceProvider',
         FederatedToken::class, GatewayProbe::class, SentryForwarder::class, SentryVerifier::class,
+        // Whoever judges the cases of the employees asks for these, from a command alone.
+        AskedForReal::class, Doing::class,
     ];
 
     /**

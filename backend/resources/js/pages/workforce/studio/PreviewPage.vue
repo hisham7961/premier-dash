@@ -59,7 +59,7 @@ const facts = computed(() => {
 <template>
   <WorkforcePage :title="told?.employee ? word('of', { name: own(told.employee) }) : t('workforce.studio.pages.preview')" :subtitle="told ? word('subtitle', { n: told.version.number }) : null">
     <template #actions><OpenableLink class="way" :to="`/workforce/studio/versions/${id}`">{{ word('back') }}</OpenableLink></template>
-    <RecordState page :resource="resource" :title="t('workforce.studio.build.notThere')" :body="t('workforce.studio.build.notThereBody')">
+    <RecordState :resource="resource" :title="t('workforce.studio.build.notThere')" :body="t('workforce.studio.build.notThereBody')">
       <div v-if="told" class="parts">
         <div class="lead"><SaysPart :says="told.says" /></div>
         <WorkforceRegion :title="word('acts')" :subtitle="word('actsNote')" :is-empty="() => rows.length === 0" :empty="word('nothing')">

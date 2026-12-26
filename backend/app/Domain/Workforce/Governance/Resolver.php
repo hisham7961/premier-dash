@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Governance;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Research\Limits\ResearchPauses;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -44,6 +45,12 @@ final readonly class Resolver implements Capabilities
     ) {}
 
     public function of(ActingFor $acting, string $act, ?SkillDefinition $skill = null): Verdict
+    {
+        // One question: who was given what is read once for all of its parts.
+        return ReadOnce::during(fn (): Verdict => $this->settled($acting, $act, $skill));
+    }
+
+    private function settled(ActingFor $acting, string $act, ?SkillDefinition $skill): Verdict
     {
         $office = WorkforceOffice::query()->whateverTheOffice()->with('members')->find($acting->office->id);
         $person = User::query()->find($acting->user->id);
@@ -159,7 +166,8 @@ final readonly class Resolver implements Capabilities
         $least = $least !== null && $kind === 'self_initiated' ? max(Terms::BEGINS_FROM, $least) : $least;
 
         return match (true) {
-            $least === null, $level < $least => 'level_too_low',
+            $least === null => 'only_when_asked',
+            $level < $least => 'level_too_low',
             // From the third level on it begins what its terms name, and nothing else.
             $alone && $least >= Terms::BEGINS_FROM && in_array($act, Terms::MAY_BEGIN, true) && ! in_array($act, $terms->mayBegin, true) => 'does_not_begin_this_itself',
             default => null,

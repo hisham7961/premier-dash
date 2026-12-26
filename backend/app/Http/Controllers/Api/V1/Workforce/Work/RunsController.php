@@ -31,7 +31,7 @@ final class RunsController extends Controller
     {
         $order = $this->order($office, $order);
         $isClosed = self::isClosed($order, $request);
-        $runs = WorkforceRun::query()->with(['deployment.employee', 'version'])->where('order_id', $order->id)->orderByDesc('number')->limit(self::MOST)->get();
+        $runs = WorkforceRun::query()->with(['deployment.employee', 'deployment.department', 'version'])->where('order_id', $order->id)->orderByDesc('number')->limit(self::MOST)->get();
 
         return response()->json(['data' => $runs->map(static fn (WorkforceRun $one): array => WorkforceWorkView::run($one, $office, $request->user(), isClosed: $isClosed))->all(), 'meta' => $this->asked($order, $office, $request, $isClosed)]);
     }
@@ -39,7 +39,7 @@ final class RunsController extends Controller
     public function show(Request $request, WorkforceOffice $office, int $order, int $run): JsonResponse
     {
         $order = $this->order($office, $order);
-        $run = WorkforceRun::query()->with(['deployment.employee', 'version', 'steps'])->where('order_id', $order->id)->find($run);
+        $run = WorkforceRun::query()->with(['deployment.employee', 'deployment.department', 'version', 'steps'])->where('order_id', $order->id)->find($run);
 
         return $run === null ? Refusal::notFound(self::WORDS, 'run_not_found') : response()->json(['data' => WorkforceWorkView::run($run, $office, $request->user(), withSteps: true, isClosed: self::isClosed($order, $request))]);
     }

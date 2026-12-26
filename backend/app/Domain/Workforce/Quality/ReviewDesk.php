@@ -252,6 +252,12 @@ final readonly class ReviewDesk implements Contract
         return $review->kind === WorkforceReview::DUE ? array_values(array_diff($faults, $review->set_aside)) : [];
     }
 
+    public function withdraw(array $deliverables): int
+    {
+        return $deliverables === [] ? 0 : WorkforceReview::query()->whateverItNeeds()->whereIn('deliverable_id', $deliverables)->where('state', WorkforceReview::WAITING)->where('kind', WorkforceReview::DUE)
+            ->update(['state' => WorkforceReview::WITHDRAWN, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
+    }
+
     /** What is waiting for a result that was replaced, called off or decided otherwise is taken back. */
     public function tidy(WorkforceOffice $office): int
     {

@@ -73,6 +73,7 @@ return [
         'not_among_what_it_passed' => 'The employee works with limits, and has not passed the test of this skill.',
         'beyond_its_terms' => 'The terms of the employee do not reach this.',
         'level_too_low' => 'The autonomy of the employee does not reach this.',
+        'only_when_asked' => 'An employee does this when a person asks for it, and at no level by itself.',
         'does_not_begin_this_itself' => 'The employee may not begin this by itself.',
         'money_is_stopped' => 'The money of the office is paused, and this step costs something.',
         'policy_forbids' => 'A rule of the office forbids this.',

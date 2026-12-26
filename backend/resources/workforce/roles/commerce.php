@@ -14,7 +14,7 @@ return [
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
         'specialist' => 'sales', 'skills' => ['commerce', 'customer_analysis', 'subscriptions', 'profitability', 'open_task', 'ask_approval', 'report_file'],
-        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'targets.view', 'reports.view', 'workforce.assign', 'sales.view_subscriptions', 'finance.view_profit', 'workforce.view', 'workforce.use_ai', 'reports.export'], 'needs' => ['sales'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
+        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'targets.view', 'reports.view', 'workforce.assign', 'sales.view_subscriptions', 'finance.view_profit', 'workforce.view', 'workforce.use_ai', 'reports.export', 'strategy.view_finance'], 'needs' => ['sales'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'sales_analyst' => [
         'title' => ['Sales Analyst', 'محلل المبيعات'], 'name' => ['Fahad', 'فهد'], 'look' => 'm02',
@@ -26,7 +26,7 @@ return [
         ],
         'goals' => [['Figures agree with the books', 'مطابقة الأرقام للدفاتر', 'accuracy']],
         'specialist' => 'sales', 'skills' => ['commerce', 'abc_classes', 'report_file'],
-        'permissions' => ['dashboard.view', 'sales.view', 'targets.view', 'reports.view', 'reports.export'], 'needs' => ['sales'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'sales.view', 'targets.view', 'reports.view', 'reports.export', 'strategy.view_finance'], 'needs' => ['sales'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'routine',
     ],
     'customer_analyst' => [
         'title' => ['Customer Analyst', 'محلل العملاء'], 'her' => 'محللة العملاء', 'name' => ['Rana', 'رنا'], 'look' => 'w04',
@@ -38,7 +38,7 @@ return [
         ],
         'goals' => [['Changes are found soon after they happen', 'اكتشاف التغيرات بعد حدوثها بقليل', 'found_early']],
         'specialist' => 'customer', 'skills' => ['customer_analysis', 'commerce', 'find_evidence', 'report_file'],
-        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'reports.view', 'strategy.view', 'strategy.use_ai', 'reports.export'], 'needs' => ['sales', 'customers'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'reports.view', 'strategy.view', 'strategy.use_ai', 'reports.export', 'strategy.view_finance'], 'needs' => ['sales', 'customers'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'retention_analyst' => [
         'title' => ['Retention Analyst', 'محلل الاحتفاظ بالعملاء'], 'name' => ['Anas', 'أنس'], 'look' => 'm03',
@@ -50,7 +50,7 @@ return [
         ],
         'goals' => [['Customers about to be lost are named in time', 'تسمية العملاء المهددين في الوقت المناسب', 'found_early']],
         'specialist' => 'customer', 'skills' => ['customer_analysis', 'subscriptions', 'report_file'],
-        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'reports.view', 'sales.view_subscriptions', 'reports.export'], 'needs' => ['sales', 'customers'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_customers', 'reports.view', 'sales.view_subscriptions', 'reports.export', 'strategy.view_finance'], 'needs' => ['sales', 'customers'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'routine',
     ],
     'subscription_analyst' => [
         'title' => ['Subscription Analyst', 'محلل الاشتراكات'], 'her' => 'محللة الاشتراكات', 'name' => ['Shahad', 'شهد'], 'look' => 'w02',
@@ -62,6 +62,6 @@ return [
         ],
         'goals' => [['Renewals are seen before their day', 'رؤية التجديدات قبل موعدها', 'found_early']],
         'specialist' => 'subscription', 'skills' => ['subscriptions', 'customer_analysis', 'report_file', 'notify'],
-        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_subscriptions', 'reports.view', 'sales.view_customers', 'reports.export', 'workforce.view', 'workforce.use_ai'], 'needs' => ['subscriptions'], 'fits' => ['saas', 'services', 'software'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'sales.view', 'sales.view_subscriptions', 'reports.view', 'sales.view_customers', 'reports.export', 'workforce.view', 'workforce.use_ai', 'strategy.view_finance'], 'needs' => ['subscriptions'], 'fits' => ['saas', 'services', 'software'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
 ];
