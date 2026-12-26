@@ -211,7 +211,7 @@ final class WhatSeveralQuestionsTellTest extends TestCase
     public function a_day_is_final_by_the_clock_of_the_account_and_not_before_its_days_are_over(): void
     {
         $map = (require base_path('tests/Fixtures/connect/_shape/shape_ads.php'))['datasets']['ad_days']['map'];
-        [$manifest, $source] = $this->told('ad_days', ['map' => $map + ['is_final' => ['day', 'older_than' => 28]]]);
+        [$manifest, $source] = $this->told('ad_days', ['by' => ['kind' => 'day', 'overlap_days' => 29], 'map' => $map + ['is_final' => ['day', 'older_than' => 28]]]);
         $final = function (string $now, string $zone) use ($manifest, $source): array {
             $this->travelTo(CarbonImmutable::parse($now));
             $source->update(['zone' => $zone]);
@@ -245,7 +245,10 @@ final class WhatSeveralQuestionsTellTest extends TestCase
         self::assertContains('datasets.ad_days.beside.claims.path path_changes', $why('ad_days', ['beside' => ['claims' => ['path' => '/v9/campaigns/delete', 'rows' => 'data', 'on' => ['day' => 'day']]]]));
         self::assertContains('datasets.ad_days.beside.claims.on not_a_place', $why('ad_days', ['beside' => ['claims' => ['path' => '/v9/claims', 'rows' => 'data']]]));
         self::assertContains('datasets.ad_days.map.is_final wrong_kind', $why('ad_days', ['map' => ['is_final' => ['day', 'older_than' => 0]]]));
+        // Read for the last time on its twenty-eighth day, it would never be told final.
+        self::assertContains('datasets.ad_days.map.is_final never_said', $why('ad_days', ['by' => ['overlap_days' => 28], 'map' => ['is_final' => ['day', 'older_than' => 28]]]));
         self::assertContains('datasets.ad_days.map.shown wrong_kind', $why('ad_days', ['map' => ['shown' => ['day', 'older_than' => 28]]]));
+        self::assertContains('datasets.campaigns.map.budget_day wrong_kind', $why('campaigns', ['map' => ['budget_day' => ['budget_cents', 'money:100', 'places' => ['BHD' => 2]]]]));
         self::assertContains('datasets.ad_days.with.ad_claims.rows unknown_word', $why('ad_days', ['with' => ['ad_claims' => ['each' => [['key' => ['nth'], 'action' => ['is' => 'lead']]]]]]));
     }
 }

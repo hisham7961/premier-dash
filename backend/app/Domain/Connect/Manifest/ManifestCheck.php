@@ -713,6 +713,13 @@ final class ManifestCheck
         $this->map("{$at}.map", $dataset, $told['map'] ?? null, isChild: false, currencies: []);
         $this->keepIf("{$at}.keep_if", $told['keep_if'] ?? []);
 
+        // A day is told final only when it is read once more after its last change, so the last days have to reach that far.
+        foreach ((array) ($told['map'] ?? []) as $field => $one) {
+            if (is_array($one) && isset($one['older_than']) && ($by['kind'] ?? null) === 'day' && ($by['overlap_days'] ?? 1) <= $one['older_than']) {
+                $this->no("{$at}.map.{$field}", 'never_said');
+            }
+        }
+
         foreach ((array) ($told['with'] ?? []) as $child => $one) {
             if (! isset($dataset->children[$child]) || ! is_array($one)) {
                 $this->no("{$at}.with.{$child}", 'unknown_dataset');

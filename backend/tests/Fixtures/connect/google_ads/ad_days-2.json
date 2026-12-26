@@ -1,0 +1,1 @@
+{"results":[{"campaign":{"resourceName":"customers/5550009999/campaigns/901","id":"901"},"customer":{"resourceName":"customers/5550009999","currencyCode":"KWD"},"segments":{"date":"2026-11-22"},"metrics":{"costMicros":"3000","impressions":"1","clicks":"1"}}],"fieldMask":"campaign.id"}

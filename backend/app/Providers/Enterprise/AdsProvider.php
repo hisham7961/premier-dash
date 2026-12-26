@@ -14,5 +14,6 @@ final class AdsProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Known::SHAPE.'meta_creative', Shapes\MetaCreative::class);
+        $this->app->bind(Known::SHAPE.'google_ads', Shapes\GoogleAds::class);
     }
 }

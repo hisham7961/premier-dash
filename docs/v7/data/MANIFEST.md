@@ -120,7 +120,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `first_of` | the first place that holds something |
 | `sum_of` | adds places of the same row; one that is empty makes the whole unknown. `['sum_of' => ['fees[*].total'], 'money']` adds every thing of a list; an empty list is a nought, a thing without its amount leaves it unknown. A place with `-` before it is taken off: `['sum_of' => ['row_total', '-discount'], 'money']` |
 | `places` | beside `money:minor`: how many places behind the point this provider counts in, by currency, where that is not what ISO 4217 says: `['daily_budget', 'money:minor', 'places' => ['BHD' => 2]]` |
-| `older_than` | for a flag, read from a day: `'is_final' => ['date', 'older_than' => 28]` says yes once so many days after it are over by the clock of the source |
+| `older_than` | for a flag, read from a day: `'is_final' => ['date', 'older_than' => 28]` says yes once so many days after it are over by the clock of the source. `overlap_days` has to be greater, or no day would ever be read as final |
 | `is` | a value that is the same for every row, with the reason in `gaps` or `says` |
 | `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
 | `nth` | for a child without a number of its own: `['nth']` |

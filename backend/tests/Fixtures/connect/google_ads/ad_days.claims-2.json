@@ -1,0 +1,1 @@
+{"results":[{"campaign":{"resourceName":"x","id":"901"},"segments":{"date":"2026-11-22","conversionActionCategory":"SUBMIT_LEAD_FORM"},"metrics":{"conversions":2,"conversionsValue":0}}],"fieldMask":"campaign.id"}

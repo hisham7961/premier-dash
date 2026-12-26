@@ -73,7 +73,7 @@ return [
             ], 'size' => 200],
             'pages' => ['kind' => 'cursor', 'param' => 'after', 'next' => 'paging.cursors.after'], 'rows' => 'data',
             // It counts anew for up to 28 days, and hands out 37 months.
-            'by' => ['kind' => 'day', 'overlap_days' => 28], 'days' => ['back' => 1_100, 'at_once' => 7], 'every_minutes' => ['least' => 60, 'usual' => 360],
+            'by' => ['kind' => 'day', 'overlap_days' => 29], 'days' => ['back' => 1_100, 'at_once' => 7], 'every_minutes' => ['least' => 60, 'usual' => 360],
             'map' => [
                 'key' => ['join' => ['date_start', 'ad_id']], 'on_day' => 'date_start', 'campaign_key' => 'campaign_id', 'set_key' => 'adset_id', 'ad_key' => 'ad_id', 'currency' => 'account_currency',
                 'spend' => ['spend', 'money'], 'shown' => 'impressions', 'clicks' => 'clicks', 'link_clicks' => 'inline_link_clicks', 'reached' => 'reach', 'views' => 'actions[action_type=video_view].value', 'is_final' => ['date_start', 'older_than' => 28],
