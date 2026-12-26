@@ -18,8 +18,10 @@ use App\Http\Requests\Workforce\Ops\ListOpsRequest;
 use App\Http\Requests\Workforce\Ops\QuietHoursRequest;
 use App\Http\Requests\Workforce\Ops\SeenScheduleRequest;
 use App\Http\Requests\Workforce\Ops\SetScheduleRequest;
+use App\Http\Requests\Workforce\Ops\WhenItComesRequest;
 use App\Http\Resources\Workforce\OpsAnswer;
 use App\Http\Support\Refusal;
+use App\Http\Support\Words;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceHold;
@@ -35,6 +37,9 @@ final class SchedulesController extends Controller
 {
     /** The times ahead are worked out one by one, and no more than these are told. */
     private const MOST_TIMES = 400;
+
+    /** So many are shown of a rhythm nobody has kept yet. */
+    private const TIMES_SHOWN = 3;
 
     public function __construct(private readonly ScheduleBook $book, private readonly OfficeHours $hours, private readonly HoldDesk $desk, private readonly HoldBook $holds, private readonly OpsAnswer $answer) {}
 
@@ -69,13 +74,36 @@ final class SchedulesController extends Controller
             $cadence = $this->hours->cadence($one, $office, $hours);
 
             for ($at = CarbonImmutable::instance($one->next_at); $at->lessThan($until) && count($told) < self::MOST_TIMES; $at = $cadence->after($at)) {
-                $told[] = ['schedule' => (int) $one->id, 'does' => $one->does, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $at->toIso8601String(), 'day' => $cadence->slot($at)];
+                $told[] = ['schedule' => (int) $one->id, 'does' => $one->does, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $at->toIso8601String(), 'there' => OfficeHours::there($at, $hours['zone']), 'day' => $cadence->slot($at)];
             }
         }
 
         usort($told, static fn (array $one, array $other): int => [$one['at'], $one['schedule']] <=> [$other['at'], $other['schedule']]);
 
-        return response()->json(['data' => $told, 'meta' => ['until' => $until->toIso8601String(), 'zone' => $hours['zone'], 'is_all' => count($told) < self::MOST_TIMES]]);
+        return response()->json(['data' => $told, 'meta' => ['until' => $until->toIso8601String(), 'zone' => $hours['zone'], 'clock' => Words::zone($hours['zone']), 'is_all' => count($told) < self::MOST_TIMES]]);
+    }
+
+    /**
+     * The next times a rhythm would have here, by the clock, the weekend and the quiet hours of the office. Nothing is
+     * kept: whoever sets one, moves one or turns one on sees them before.
+     */
+    public function when(WhenItComesRequest $request, WorkforceOffice $office): JsonResponse
+    {
+        $of = $request->validated('schedule');
+        $known = $of === null ? null : $this->found($office, (int) $of);
+        $one = new WorkforceSchedule($request->rhythm());
+        $hours = $this->hours->of($office);
+        $cadence = $this->hours->cadence($one, $office, $hours);
+        $times = [$cadence->after(now(), $known?->last_slot)];
+
+        while (count($times) < self::TIMES_SHOWN) {
+            $times[] = $cadence->after(end($times));
+        }
+
+        return response()->json([
+            'data' => array_map(static fn (CarbonImmutable $at): array => ['at' => $at->toIso8601String(), 'there' => OfficeHours::there($at, $hours['zone'])], $times),
+            'meta' => $this->hoursOf($office, $request->user()),
+        ]);
     }
 
     public function fits(Request $request, WorkforceOffice $office, DayThatFits $fits): JsonResponse
@@ -183,7 +211,7 @@ final class SchedulesController extends Controller
         $hours = $this->hours->of($office);
 
         return [
-            'zone' => $hours['zone'], 'quiet_hours' => $hours['quiet'] === null ? null : ['from' => $hours['quiet'][0], 'until' => $hours['quiet'][1]],
+            'zone' => $hours['zone'], 'clock' => Words::zone($hours['zone']), 'quiet_hours' => $hours['quiet'] === null ? null : ['from' => $hours['quiet'][0], 'until' => $hours['quiet'][1]],
             // Not known is not "none": what comes on every day of work then comes on every day.
             'off_days' => $hours['off_days'], 'may' => OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_SCHEDULE, $office) ? ['add', 'keep_quiet'] : [],
         ];

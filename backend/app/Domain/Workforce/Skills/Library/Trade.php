@@ -29,8 +29,8 @@ final class Trade extends Shelf
             ], opens: [Permissions::FINANCE_VIEW_PROFIT, Permissions::PRODUCTS_VIEW], needs: $odoo, instead: ['financial_analysis']),
 
             self::skill('abc_classes', 'read_figures', ['commercial', 'operations', 'products'], [Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [
-                self::tool('concentration_analysis', AsksATool::BOOKS, takes: ['metric' => Fields::oneOf(MetricRegistry::ids()), 'dimension'], overDays: true),
-            ], opens: [Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW, Permissions::SALES_VIEW_CUSTOMERS], needs: $odoo, instead: ['product_analysis']),
+                self::tool('concentration_analysis', AsksATool::BOOKS, ['dimension' => 'product'], ['metric' => Fields::oneOf(MetricRegistry::ids()), 'dimension'], overDays: true),
+            ], opens: [Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW, Permissions::SALES_VIEW_CUSTOMERS], needs: $odoo, instead: ['product_analysis'], version: 2),
 
             self::skill('demand_forecast', 'read_figures', ['commercial', 'operations'], [Permissions::DASHBOARD_VIEW_FORECASTS], [
                 self::tool('forecast', AsksATool::BOOKS, takes: ['metric' => Fields::oneOf(MetricRegistry::ids()), 'grain', 'horizon'], requires: ['metric'], overDays: true),

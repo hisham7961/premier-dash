@@ -135,6 +135,13 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                       talkSay(Strings.of(context), 'write.open'),
                       (_) async => write(),
                     ),
+                if (widget.auth.opensPage('workforce.employee.look'))
+                  if (_tap(context, subject)('/workforce/employees/${widget.id}/look')
+                      case final change?)
+                    PageAct.taking(
+                      Strings.of(context)('workforce.arrange.look.change'),
+                      (_) async => change(),
+                    ),
                 ...acts.of(context),
               ],
               child: _Record(
@@ -561,11 +568,11 @@ class _EmployeeActs {
   PageAct _sheet(
     Strings strings,
     String label, {
-    required Widget Function(BuildContext page) sheet,
+    required Widget Function(BuildContext page, Json typed) sheet,
     required String done,
     Advised? advice,
   }) => PageAct.asking(label, (page) async {
-    final isDone = await showSheet<bool>(page, sheet(page));
+    final isDone = await askedOver<bool>(page, label, (typed) => sheet(page, typed));
     if (isDone != true) return;
     await advice?.done();
     if (page.mounted) await settledOn(page, done);
@@ -596,8 +603,9 @@ class _EmployeeActs {
       t('act'),
       advice: advice,
       done: t('done'),
-      sheet: (page) => MoveSheet(
+      sheet: (page, typed) => MoveSheet(
         page: page,
+        typed: typed,
         title: t('title'),
         body: t('body'),
         action: t('act'),
@@ -622,8 +630,9 @@ class _EmployeeActs {
       strings,
       t('act'),
       done: t('done'),
-      sheet: (page) => MoveSheet(
+      sheet: (page, typed) => MoveSheet(
         page: page,
+        typed: typed,
         title: t('title'),
         body: t('body'),
         action: t('act'),
@@ -660,7 +669,7 @@ class _EmployeeActs {
         _staff.candidates(),
       ).wait;
       final held = _placeOf(_one);
-      Json? answers = held;
+      Json? answers = {...held, ...typedBefore(page, t('act'))};
       while (true) {
         if (!page.mounted) return;
         answers = await showSheet<Json>(
@@ -674,14 +683,18 @@ class _EmployeeActs {
             send: (answers) async => answers,
           ),
         );
-        if (answers == null || !page.mounted) return;
+        if (!page.mounted) return;
+        keepTyped(page, t('act'), answers == null ? const {} : newlyTyped(answers, held));
+        if (answers == null) return;
         final place = _changedIn(answers, held);
         // Nothing was changed, so there is nothing to read or to send.
         if (place.isEmpty) return;
-        final isDone = await showSheet<bool>(
+        final isDone = await askedOver<bool>(
           page,
-          MoveSheet(
+          '${t('act')}\n${t('title')}',
+          (typed) => MoveSheet(
             page: page,
+            typed: typed,
             title: t('title'),
             action: t('act'),
             ask: (_, _) => _staff.wouldPlace(_id, place),
@@ -689,7 +702,9 @@ class _EmployeeActs {
           ),
         );
         if (isDone == true) {
-          if (page.mounted) await settledOn(page, t('done'));
+          if (!page.mounted) return;
+          keepTyped(page, t('act'), const {});
+          await settledOn(page, t('done'));
 
           return;
         }
@@ -712,7 +727,7 @@ class _EmployeeActs {
     };
 
     return PageAct.asking(t('act'), (page) async {
-      Json? answers = held;
+      Json? answers = {...held, ...typedBefore(page, t('act'))};
       while (true) {
         if (!page.mounted) return;
         answers = await showSheet<Json>(
@@ -734,7 +749,9 @@ class _EmployeeActs {
             send: (answers) async => answers,
           ),
         );
-        if (answers == null || !page.mounted) return;
+        if (!page.mounted) return;
+        keepTyped(page, t('act'), answers == null ? const {} : newlyTyped(answers, held));
+        if (answers == null) return;
         bool isNew(String key) =>
             '${answers![key] ?? ''}'.isNotEmpty && '${answers[key]}' != '${held[key] ?? ''}';
         final to = {
@@ -744,10 +761,12 @@ class _EmployeeActs {
           if (isNew('level')) 'level': int.parse('${answers['level']}'),
         };
         if (to.isEmpty) return;
-        final isDone = await showSheet<bool>(
+        final isDone = await askedOver<bool>(
           page,
-          MoveSheet(
+          '${t('act')}\n${t('title')}',
+          (typed) => MoveSheet(
             page: page,
+            typed: typed,
             title: t('title'),
             action: t('act'),
             needsAReason: true,
@@ -756,7 +775,9 @@ class _EmployeeActs {
           ),
         );
         if (isDone == true) {
-          if (page.mounted) await settledOn(page, peopleSay(strings, 'move.place.done'));
+          if (!page.mounted) return;
+          keepTyped(page, t('act'), const {});
+          await settledOn(page, peopleSay(strings, 'move.place.done'));
 
           return;
         }

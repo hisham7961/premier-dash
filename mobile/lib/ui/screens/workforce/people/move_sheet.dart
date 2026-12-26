@@ -13,7 +13,8 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/form_asks.dart' show Choice;
-import '../parts/asking.dart' show doneOrReadAgain, QuietLine;
+import '../../../../core/api_client.dart' show ApiException;
+import '../parts/asking.dart' show PutAway, QuietLine, doneOrReadAgain;
 import 'hand_over.dart' show numberIn;
 import 'staff_words.dart';
 
@@ -41,6 +42,7 @@ class MoveSheet extends StatefulWidget {
     this.needsAReason = false,
     this.head,
     this.takesOver,
+    this.typed = const {},
   });
 
   /// The page the employee stands on, which is read again where the server refuses.
@@ -74,22 +76,35 @@ class MoveSheet extends StatefulWidget {
   final Widget? head;
   final String? takesOver;
 
+  /// What was put in before the employee turned out to have changed.
+  final Json typed;
+
   @override
   State<MoveSheet> createState() => _MoveSheetState();
 }
 
 class _MoveSheetState extends State<MoveSheet> with Acts {
-  int? _office;
+  late int? _office = widget.typed['office'] as int?;
 
   /// `d13`, whoever leads, manages and reviews in its place.
-  late String? _heir = widget.takesOver;
+  late String? _heir = widget.typed['heir'] as String? ?? widget.takesOver;
 
   /// `d13` or `u7`, whoever has its work from then on.
-  late String? _worker = widget.takesOver;
-  String _done = '';
-  String _reason = '';
+  late String? _worker = widget.typed['worker'] as String? ?? widget.takesOver;
+  late String _done = widget.typed['done'] as String? ?? '';
+  late String _reason = widget.typed['reason'] as String? ?? '';
   Json? _told;
-  ({List<Choice> employees, List<Choice> people})? _others;
+  late ({List<Choice> employees, List<Choice> people})? _others =
+      widget.typed['others'] as ({List<Choice> employees, List<Choice> people})?;
+
+  Json get _typed => {
+    'office': ?_office,
+    'heir': ?_heir,
+    'worker': ?_worker,
+    'others': ?_others,
+    'done': _done,
+    'reason': _reason,
+  };
 
   @override
   void initState() {
@@ -184,6 +199,7 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
       return;
     }
     var stayed = const <String>[];
+    PutAway? away;
     final isDone = await act(
       () => doneOrReadAgain(widget.page, () async {
         if ((leaves?.open ?? 0) > 0) {
@@ -191,16 +207,21 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
           // It keeps its place as long as something stays with it.
           if (stayed.isNotEmpty) return;
         }
-        await widget.send((
-          office: _office,
-          successor: _successor,
-          reason: reason.isEmpty ? null : reason,
-        ));
+        try {
+          await widget.send((
+            office: _office,
+            successor: _successor,
+            reason: reason.isEmpty ? null : reason,
+          ));
+        } on ApiException catch (cause) {
+          if (cause.status != 409) rethrow;
+          away = PutAway(cause, _typed);
+        }
       }),
     );
     if (!mounted) return;
     if (stayed.isNotEmpty) return setState(() => refusals = stayed);
-    if (isDone) Navigator.of(context).pop(true);
+    if (isDone) Navigator.of(context).pop(away ?? true);
   }
 
   bool get _asksWhy => widget.needsAReason || mapOf(_told?['needs'])['reason'] == true;
@@ -285,6 +306,7 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
             label: strings('workforce.parts.move.field.done'),
             hint: strings('workforce.parts.move.doneHint'),
             lines: 3,
+            value: _done,
             onChanged: (words) => _done = words,
           ),
         if (told != null)
@@ -294,6 +316,7 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
                 ? strings('workforce.parts.stop.reasonHint')
                 : strings('workforce.parts.move.reasonHint'),
             lines: 2,
+            value: _reason,
             onChanged: (words) => _reason = words,
           ),
       ],

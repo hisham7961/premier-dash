@@ -63,11 +63,12 @@ final class Everyday extends Shelf
             self::skill('open_task', 'open_task', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], opens: [Permissions::WORKFORCE_ASSIGN], instead: ['decision_draft'], data: 'internal', effect: 'task', piece: 'board',
                 takes: ['title' => Fields::words(200, 3), 'what' => Fields::words(4000), 'due_on' => Fields::day()], requires: ['title'], version: 2),
 
-            self::skill('schedule_work', 'plan_work', ['strategy', 'operations'], [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_SCHEDULE], [], instead: ['open_task'], data: 'internal', effect: 'draft', review: 'person', piece: 'ops',
-                takes: ['what' => Fields::words(1000, 3), 'every' => Fields::oneOf(['day', 'week', 'month']), 'from' => Fields::day()], requires: ['what', 'every']),
+            self::skill('schedule_work', 'draft_document', ['strategy', 'operations'], [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_SCHEDULE], [], instead: ['open_task'], data: 'internal', effect: 'draft', review: 'person', piece: 'ops',
+                takes: ['what' => Fields::words(1000, 3), 'every' => Fields::oneOf(['day', 'week', 'month']), 'from' => Fields::day()], requires: ['what', 'every'], version: 2),
 
-            self::skill('message_a_colleague', 'send_message', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['open_task'], data: 'internal', effect: 'notice', piece: 'talk',
-                takes: ['to' => Fields::number(), 'words' => Fields::words(4000, 2)], requires: ['to', 'words']),
+            // A question to a colleague is work for them, and giving work takes a right of its own.
+            self::skill('message_a_colleague', 'send_message', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], opens: [Permissions::WORKFORCE_ASSIGN], instead: ['open_task'], data: 'internal', effect: 'notice', piece: 'talk',
+                takes: ['to' => Fields::number(), 'words' => Fields::words(4000, 2)], requires: ['to', 'words'], version: 2),
 
             self::skill('notify', 'notify', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['message_a_colleague', 'open_task'], data: 'internal', effect: 'notice', piece: 'talk',
                 takes: ['words' => Fields::words(500, 2)], requires: ['words']),

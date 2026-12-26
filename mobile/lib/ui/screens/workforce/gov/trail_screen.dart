@@ -71,14 +71,14 @@ class _TrailScreenState extends State<TrailScreen> {
       return [
         CenterList(
           title: govSay(strings, 'pages.trail'),
-          start: widget.start,
+          start: office.stillFor(widget.start),
           filters: [
             FormAsk.choice('action', t('action'), actions),
             FormAsk.choice('person', t('person'), [
               for (final one in rowsOf(_choices['people']))
                 ('${one['id']}', '${one['name']}', null),
               // What a link named is a choice before the first answer has said whom it is about.
-              if (widget.start['person'] case final named? when _choices.isEmpty)
+              if (office.stillFor(widget.start)['person'] case final named? when _choices.isEmpty)
                 (named, '…', null),
             ]),
             FormAsk.day('from', t('from')),

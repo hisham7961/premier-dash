@@ -1,4 +1,4 @@
-# `phone1` to `phone7` — the workforce center on the phone
+# `phone1` to `phone8` — the workforce center on the phone
 
 Paragraphs: §20, §21, §23 (the part on Flutter), §23.1, §28.12, D07. Read `docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md`, `docs/v5/handoff/reuse/ux.md`, the design skill, and what the strategic center has on the phone (`mobile/lib/{data,l10n,ui/screens}/strategy`, `state/strategy_view.dart`): its frame, its loader and its parts are the ones to use. What makes a center out of its list takes the list as a parameter; the workforce is its third user and not a third copy.
 The server is finished before you: the addresses, their shapes and what may be done are in `docs/openapi.json` and in the web page of the same name. Where an answer lacks something a small screen needs, say so in your hand-in and go on; nothing is worked out on the phone that the server knows.
@@ -13,7 +13,10 @@ Shared parts: who it is (an AI employee and a person differ by shape and word), 
 
 **`phone6`, together**: what `talk` gives: messages, meetings with their minutes and what follows from them, talking to an employee (with voice where the phone has it already), my assistant.
 
-**`phone7`, in time and in training**: what `ops` and `academy` give: the tower with what needs somebody now and the list behind each of its numbers, the day, schedules with their next times and what was missed, health with what stands still, courses, runs, lessons and their sources, and training on the page of an employee.
+**`phone7`, in time**: what `ops` gives: the tower with what needs somebody now and the list behind each of its numbers, the day, schedules with their next times and what was missed, health with what stands still.
+
+**`phone8`, tested, taught and told**: what `academy` gives, its nine pages: who may use what because they passed and what waits; one employee's skills with the way its curriculum names, its tests, papers and lessons; one test, item by item, with the reckoning made by hand beside what came; papers, where a person reads the words before they hold; exercises of the office; remarks, answered with nothing, a correction, an exercise or a sentence more in the terms; lessons with what was recommended, assumed, decided, expected and measured, and who adopted them. Under a result a remark is given in two touches. On the page of an employee stands what it was tested on and taught.
+A test runs for minutes: the page says that it runs, how far it is and that it may be left. What was not tried is never told as passed, and why is said in the words of the server.
 
 **`phone3`, writing and knowing**: the studio (who is on the way, a new employee from a role, a template or another one, step by step with what it will do, see and cost, a version with its next act, what it may do, comparing, templates), skills with their way in and their reviews, memory with its records and proposals, one's own preferences, public knowledge.
 It also brings what `phone1` built for employees and colleagues to what the server answers since `people` was joined (`/tmp/premier-v4/reports6/people.md` and the web page of the same name): the history with its reasons, promotion, handing over in each respect (work, answering, reviews), who takes the place of whoever retires, what of a place changed, somebody who begins later or whose last day is over, the performance and the officer's own center on the page of an employee.

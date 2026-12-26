@@ -88,6 +88,8 @@ final class KeyRotationTest extends TestCase
         $byHand = [
             'app/Domain/Legal/Status/ObligationJudge.php' => ['legal_obligation_contributions', 'legal_obligation_evaluations'],
             'app/Domain/Platform/EncryptedAtRest.php' => [],
+            // Kept nowhere: the note of an advice goes to whoever opens its form and comes back within a day.
+            'app/Domain/Workforce/Quality/AdviceTaken.php' => [],
             'app/Domain/Support/SealedFile.php' => [EncryptedAtRest::MADE],
             'app/Models/AiAttachment.php' => [EncryptedAtRest::FILES],
             'app/Models/AppSetting.php' => [EncryptedAtRest::SETTINGS],

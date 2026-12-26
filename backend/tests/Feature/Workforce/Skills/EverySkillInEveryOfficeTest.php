@@ -196,35 +196,28 @@ final class EverySkillInEveryOfficeTest extends TestCase
     }
 
     #[Test]
-    public function what_belongs_to_another_part_says_that_it_waits_for_it(): void
+    public function what_belongs_to_another_part_is_answered_by_it(): void
     {
         $answered = array_map(static fn (AnswersASkill $one): string => $one->key(), [...app()->tagged(AnswersASkill::class)]);
-        $this->assertContains('open_task', $answered);
-        $this->assertContains('ask_approval', $answered);
 
         foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null) as $key => $skill) {
-            if (in_array($key, $answered, true)) {
-                $this->assertTrue($skill->standing($this->oursOffice)->ready, $key);
+            $this->assertContains($key, $answered);
+            // Nobody approved a model that hears or reads aloud, and that is what these two say.
+            $missing = in_array($key, ['listen', 'speak'], true) ? ['voice'] : [];
+            $standing = $skill->standing($this->oursOffice);
+            $this->assertSame([$key, $missing === [], $missing], [$key, $standing->ready, $standing->missing]);
 
-                continue;
+            // What each gives is held by the tests of its own part. Asked out of nowhere, these do nothing and say why.
+            $why = match (true) {
+                $missing !== [] => 'something_is_missing',
+                in_array($key, ['ask_approval', 'message_a_colleague', 'notify', 'ask_for_a_meeting'], true) => 'it_asks_out_of_a_piece_of_work',
+                default => null,
+            };
+
+            if ($why !== null) {
+                $result = $this->use($this->oursOffice, $key, self::somethingFor($key));
+                $this->assertSame([$key, SkillResult::REFUSED, $why], [$key, $result->state, $result->why]);
             }
-
-            $result = $this->use($this->oursOffice, $key, self::somethingFor($key));
-
-            // Those whose part has come. What each answers is held by the tests of that part.
-            if (in_array($key, ['listen', 'speak'], true)) {
-                $this->assertSame([SkillResult::REFUSED, 'something_is_missing'], [$result->state, $result->why], $key);
-
-                continue;
-            }
-
-            if (in_array($key, ['ask_approval', 'message_a_colleague', 'notify', 'ask_for_a_meeting'], true)) {
-                $this->assertSame([SkillResult::REFUSED, 'it_asks_out_of_a_piece_of_work'], [$result->state, $result->why], $key);
-
-                continue;
-            }
-
-            $this->assertSame([SkillResult::REFUSED, 'its_piece_is_not_there', ['missing:piece:'.$skill->piece]], [$result->state, $result->why, $result->unknown], $key);
         }
     }
 

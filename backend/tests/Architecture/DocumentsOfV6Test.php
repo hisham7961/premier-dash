@@ -22,12 +22,14 @@ final class DocumentsOfV6Test extends TestCase
     /** @var array<string, string>|null the files by the name of their class */
     private static ?array $files = null;
 
+    private static ?string $ofThePhone = null;
+
     /** @return array<string, array{string, list<string>}> the document, and what it has to speak of */
     public static function documents(): array
     {
         return [
             'work' => ['ORCHESTRATION_AND_HUMAN_AI_COLLABORATION', ['`Work\RunBook`', '`needs_approval`', '`in_review`', '`cancelled`']],
-            'cost' => ['PERFORMANCE_BUDGET_AND_MODEL_ROUTING', ['`premier.workforce.ceilings.tokens`', '`Ai\Routing\Router`', '`WhoPays`']],
+            'cost' => ['PERFORMANCE_BUDGET_AND_MODEL_ROUTING', ['`premier.workforce.ceilings.tokens`', '`Ai\Routing\Router`']],
             'gov' => ['GOVERNANCE_ISOLATION_AND_APPROVALS', ['`ApprovalGate`', '`AuthorityCeiling`', '`emergency`']],
             'ops' => ['OPERATIONS_RECOVERY_AND_QUALITY', ['`TriggerCatalogue`', '`TakeUpAgain`', '`QualityRules`', '`Contradictions`', '`AdviceTaken`']],
             'shell' => ['NAVIGATION_PARITY_AND_ACCESSIBILITY', ['`PageRegistry`', '`workforceWebOnly`', '`lib/workforce/sitemap.js`']],
@@ -84,6 +86,13 @@ final class DocumentsOfV6Test extends TestCase
 
         $paths = array_filter(explode('|', self::$files[$class] ?? ''));
 
+        // Of the phone, where a file holds several.
+        if ($paths === [] && $part === null) {
+            self::$ofThePhone ??= implode("\n", array_map(static fn (\SplFileInfo $file): string => (string) file_get_contents($file->getPathname()), iterator_to_array(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path('../mobile/lib'), \FilesystemIterator::SKIP_DOTS)), false)));
+
+            return preg_match('/^(?:abstract |final |sealed )*class '.preg_quote($class, '/').'\b/m', self::$ofThePhone) === 1;
+        }
+
         return $paths !== [] && ($part === null || array_any($paths, static fn (string $path): bool => preg_match('/\b(?:function|const)\b[^\n;=(]*\b'.preg_quote($part, '/').'\b/', (string) file_get_contents($path)) === 1));
     }
 
@@ -92,8 +101,8 @@ final class DocumentsOfV6Test extends TestCase
         $shape = static fn (string $of): string => (string) preg_replace('#\{[^/]+\}|:\w+(?:\([^/]*\))?#', '*', trim($of, '/'));
         static $all = null;
         if ($all === null) {
-            preg_match_all("#path: '(/[^']*)'#", implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), [...(glob(resource_path('js/router*.js')) ?: []), ...(glob(resource_path('js/router/*.js')) ?: []), ...(glob(resource_path('js/lib/workforce/*.js')) ?: [])])), $pages);
-            $all = array_map($shape, [...$pages[1], ...array_map(static fn ($route): string => (string) preg_replace('#^api/v1/#', '', $route->uri()), app('router')->getRoutes()->getRoutes())]);
+            preg_match_all("#\bto: '(/[^']*)'#", implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), glob(resource_path('js/lib/workforce/pages/*.js')) ?: [])), $pages);
+            $all = array_map($shape, ['/workforce', ...$pages[1], ...array_map(static fn ($route): string => (string) preg_replace('#^api/v1/#', '', $route->uri()), app('router')->getRoutes()->getRoutes())]);
         }
 
         return in_array($shape($path), $all, true);

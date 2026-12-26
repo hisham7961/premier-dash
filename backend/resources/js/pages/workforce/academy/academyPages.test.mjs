@@ -13,7 +13,8 @@ const PAGES = ['academy', 'academyEmployee', 'trial', 'materials', 'material', '
 const refused = (status, message = 'Not here.') => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }] }), { status });
 const SHARED = { [`${HERE}/academy/choices`]: its.choices(), [`${HERE}/departments`]: its.departments(), [`${HERE}/academy`]: its.overview() };
 const open = (path, answers = {}, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
-    locale, invented: its.NOT_LISTED_YET,
+    // Until the list of the server is written again and names them.
+    locale, invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
     answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...SHARED, ...answers },
 });
 const read = (page) => (page.all('main').map((piece) => piece.text()).join(' ') || page.text()).replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
@@ -99,6 +100,13 @@ test('a paper is a draft until a person read it beside what was understood, and 
     const page = await open('/workforce/academy/materials/33', { [`${HERE}/academy/materials/33`]: its.material(), [`PUT ${HERE}/academy/materials/33/read`]: its.material('read') });
     all(page, /تُعد الرفوف من اليمين/);
     page.close();
+
+    const mine = its.material('read', { waits_for_another: true });
+    mine.data.may = { ...mine.data.may, approve: false };
+    const own = await open('/workforce/academy/materials/33', { [`${HERE}/academy/materials/33`]: mine });
+    all(own, /You wrote it, so somebody else approves it/);
+    assert.equal(told(own).some((one) => /^Approve/.test(one)), false, 'whoever wrote it is offered no yes to it');
+    own.close();
 
     const newer = await open('/workforce/academy/materials/33', { [`${HERE}/academy/materials/33`]: its.material('approved', { replaces_id: 32, version: 2 }) });
     assert.equal(leads(newer, '/workforce/academy/materials/32'), true, 'the version before it can be read');

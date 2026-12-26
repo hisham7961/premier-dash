@@ -27,6 +27,8 @@ five minutes does the same.
   Eight o'clock stays eight o'clock when the clocks change (`Cadence`).
 - Those named by the approved terms of an employee begin and end with that version (`ScheduleBook::follow`). Their hour may be
   moved by hand and stays moved while the version says the same. Others are set by a person, for themselves.
+- `GET schedules/when` says the next three times a rhythm would have, by the clock, weekend and quiet hours of the office,
+  before anything is kept. Beside each time ahead stands `there`, the hour as the clock of the place shows it, for a client that knows no zones.
 - What an employee proposes with `schedule_work` waits for a person. `DayThatFits` proposes a day, a week, a month and a
   quarter from who works in the office, and writes nothing.
 - At each time everything is asked again: the office, the person it is done for, the employee, its level and terms, its
@@ -125,5 +127,7 @@ platform holds numbers alone.
 A number of nought that is good news is left out and the block says so in words. Numbers are read again each minute while
 the page is looked at.
 
-What has no counterpart here: a client that is offline shows the last answer it had, and every answer carries `as_of` so
-that it can say how old it is.
+A phone without a connection shows the last answer it had of the tower, a list behind a number, the day, the schedules
+and the health, with the time it came and how long ago that is by the clock of the phone (`LastAnswers`,
+`mobile/lib/data/workforce/last_answers.dart`). It is kept in memory only, forgotten when somebody else signs in or the
+server refuses it, and no act is offered on it. The web keeps no answer: it says that it could not read.

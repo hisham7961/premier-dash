@@ -50,7 +50,7 @@ class ProjectScreen extends StatefulWidget {
 class _ProjectScreenState extends State<ProjectScreen> {
   final _foot = FootActs();
 
-  /// What was seen of it last. A form that is still open goes on from there.
+  /// What was seen of it last: words that hold however it stands by now go on from there.
   Object? _seen;
 
   @override
@@ -125,7 +125,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     Future<void> settle(Json more) async {
       await doneOrReadAgain(
         context,
-        () => chief.act(widget.project, 'plans', _seen, {
+        () => chief.act(widget.project, 'plans', project['seen'], {
           'known': andKnown(mapOf(mapOf(latestPlan(project)['understood'])['known']), more),
         }),
       );

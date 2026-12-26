@@ -213,6 +213,83 @@ void main() {
     expect(screen.asked.map((one) => one.path), isNot(contains('/legal/approvals/7')));
   });
 
+  testWidgets('a request of the office of a group is opened in that office', (tester) async {
+    Json asked(int id, int? office) => {
+      'id': id,
+      'operation': 'workforce.work.approve',
+      'operation_label': 'Let work go on',
+      'subject_type': 'workforce_order',
+      'subject_id': 1,
+      'scope_kind': 'office',
+      'legal_entity_id': null,
+      'workforce_office_id': office,
+      'status': 'pending',
+      'may_decide': true,
+      'is_mine': false,
+      'requested_at': '2026-12-21T08:00:00Z',
+    };
+    final screen = await openWorkforce(
+      tester,
+      page: (auth, filters) => ApprovalsScreen(auth: auth, filters: filters),
+      pages: {...everyPage, 'legal.approvals': 'open'},
+      offices: workforceOffices(offices: const [{}, groupOffice]),
+      size: const Size(390, 7000),
+      answers: {
+        ...kept('gov'),
+        '/legal/approvals': {
+          'data': [asked(7, 30)],
+          'meta': {'pending': 1, 'waiting': 1},
+        },
+        '/workforce/offices/30/approvals/7': kept('gov')['$office/approvals/7']!,
+      },
+      otherwise: const {'data': <String, Object>{}},
+    );
+    await screen.tap('Open');
+
+    expect(find.byType(OfficeApprovalScreen), findsOneWidget);
+    expect(screen.asked.map((one) => one.path), contains('/workforce/offices/30/approvals/7'));
+  });
+
+  testWidgets('a permission is asked for with the work of the employee it is for', (tester) async {
+    final screen = await open(
+      tester,
+      _pages['governance']!,
+      answers: {
+        '$office/governance': withData(kept('gov')['$office/governance'], {
+          'may': ['ask_grant'],
+        }),
+        'POST $office/governance/employees/12/grants': const {'data': <String, Object>{}},
+      },
+    );
+    await screen.tap('Ask for permissions');
+    for (final one in const [
+      'Employee',
+      'Omar Adel',
+      'For one task',
+      'Compare the prices of three rivals',
+      'Employee',
+      'Nura Salem',
+      'Permissions',
+      'View reports',
+      'Apply',
+    ]) {
+      await screen.tap(one);
+    }
+    await screen.enter('What for', 'Figures');
+    await screen.enter('Reason', 'Needed');
+    await screen.enter('For how many days', '3');
+    await screen.tap('Send the request');
+
+    expect(sentTo(screen, 'POST', '$office/governance/employees/12/grants'), [
+      {
+        'permissions': ['reports.view'],
+        'purpose': 'Figures',
+        'because': 'Needed',
+        'days': 3,
+      },
+    ]);
+  });
+
   group('an emergency', () {
     Object hold(String state) => {
       'data': {

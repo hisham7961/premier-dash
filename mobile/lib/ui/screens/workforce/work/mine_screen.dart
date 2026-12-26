@@ -41,9 +41,6 @@ class _MineScreenState extends State<MineScreen> {
   /// Until the reader chooses, the first group that has something in it.
   String? _chosen;
 
-  /// What was seen last of each piece of work. A form that is still open goes on from there.
-  final _seen = <Object?, Object?>{};
-
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.mine',
@@ -119,8 +116,7 @@ class _MineScreenState extends State<MineScreen> {
   Widget _row(BuildContext context, MyWorkRepository work, Json order, {required bool isOwn}) {
     final strings = Strings.of(context);
     final office = mapOf(order['office']);
-    _seen[order['id']] = order['seen'];
-    final acts = mineActs(strings, work, widget.auth, order, seen: () => _seen[order['id']]);
+    final acts = mineActs(strings, work, widget.auth, order);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

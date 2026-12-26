@@ -120,6 +120,10 @@ final readonly class Materials
                 return ['read_it_first'];
             }
 
+            if (Shelf::waitsForAnother($row, $by)) {
+                return ['somebody_else_approves_it'];
+            }
+
             if ($until !== null && $until < $from) {
                 return ['ends_before_it_begins'];
             }

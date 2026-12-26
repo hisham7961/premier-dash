@@ -182,6 +182,38 @@ test('each part tells how it stands by its piece of work alone', async () => {
     page.close();
 });
 
+test('a yes counts for the result and the plan that were read: over another one it is asked again, with what was written', async () => {
+    let seen = 3;
+    const moves = ({ body }) => {
+        if (body.seen !== 3) return project('completed');
+        seen = 4;
+
+        return refused(409, 'It changed meanwhile.')();
+    };
+    const line = { ...resultLine(9, 'passed'), is_closed_to_you: false };
+    const done = { steps: { all: 3, done: 3, without: 0 }, plan: versionOf(1, 'accepted'), result: line, may: ['decide'] };
+    const ofResult = await open('/workforce/projects/4', { ...one(null), [`${HERE}/projects/4`]: () => project('to_decide', { ...done, seen }), [`${HERE}/results/9`]: result(), [`POST ${HERE}/projects/4/decide`]: moves });
+    await ofResult.click('Do not accept it');
+    await ofResult.fill('What is wrong with it', 'The costs are missing');
+    await ofResult.click('Do not accept it');
+    assert.match(read(ofResult), /It changed meanwhile/);
+    assert.doesNotMatch(read(ofResult), /What is wrong with it/, 'what is new is read first');
+    await ofResult.click('Do not accept it');
+    await ofResult.click('Do not accept it');
+    assert.deepEqual(sent(ofResult).map(([, body]) => body), [{ yes: false, note: 'The costs are missing', seen: 3 }, { yes: false, note: 'The costs are missing', seen: 4 }]);
+    ofResult.close();
+
+    seen = 3;
+    const ofPlan = await open('/workforce/projects/4', { ...one(null), [`${HERE}/projects/4`]: () => project('proposed', { seen, proposed: versionOf(seen === 3 ? 1 : 2, 'proposed'), may: ['accept'] }), [`POST ${HERE}/projects/4/accept`]: moves });
+    await ofPlan.click('Approve and begin');
+    await ofPlan.click('Approve and begin');
+    await ofPlan.click('Approve and begin');
+    assert.deepEqual(sent(ofPlan), [['/projects/4/accept', { number: 1, seen: 3 }]], 'the second plan is asked about before it is approved');
+    await ofPlan.click('Approve and begin');
+    assert.deepEqual(sent(ofPlan)[1], ['/projects/4/accept', { number: 2, seen: 4 }]);
+    ofPlan.close();
+});
+
 test('the result is decided with a note and what follows; where the board or an approval decides, the way there is shown', async () => {
     const line = { ...resultLine(9, 'passed'), is_closed_to_you: false };
     const done = { steps: { all: 3, done: 3, without: 0 }, plan: versionOf(1, 'accepted'), result: line };

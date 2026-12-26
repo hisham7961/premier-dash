@@ -1,6 +1,4 @@
 /* The academy of an invented office, as its addresses answer. Every word of a state comes with the answer, as it does there. */
-/** The addresses of the academy, until `docs/openapi.json` is written out again and names them; nothing else of the pages is excused. */
-export const NOT_LISTED_YET = /^\/workforce\/offices\/\d+\/(academy|orders\/\d+\/feedback|quality\/advice\/)/;
 
 const w = (key, en, ar) => ({ key, en, ar });
 const b = (en, ar) => ({ en, ar });
@@ -94,7 +92,7 @@ export const trials = (rows = [trialRow(), trialRow('passed', { id: 4, version: 
 const STATES = { draft: w('draft', 'Draft', 'مسودة'), read: w('read', 'Read', 'مقروء'), approved: w('approved', 'In use', 'مستخدم'), ended: w('ended', 'Ended', 'منتهٍ'), coming: w('coming', 'Holds from a later day', 'يسري لاحقا') };
 const made = (id, state, may, more = {}) => ({
     id, lock_version: 2, version: 1, replaces_id: null, state: STATES[state], for: { department: null, role: null, employee: null }, made_by: RANA, created_at: AT, approved_by: state === 'approved' ? RANA : null, approved_at: state === 'approved' ? AT : null,
-    by_one_person: state === 'approved', ended_at: null, ended_why: null, may: { change: false, approve: false, end: true, replace: false, ...may }, ...more,
+    by_one_person: state === 'approved', waits_for_another: false, ended_at: null, ended_why: null, may: { change: false, approve: false, end: true, replace: false, ...may }, ...more,
 });
 const paper = (id, state, title, more = {}) => ({
     standing: STATES[state], ...made(id, state, { read: ['draft', 'read'].includes(state), approve: state === 'read', replace: state === 'approved' }), title, kind: w('policy', 'Policy', 'سياسة'), language: 'ar', needs: [], needs_said: [], has_a_paper: true, attempts_to_give_orders: 0,

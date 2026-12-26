@@ -7,11 +7,9 @@ import { t } from '../../../i18n/index.js';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { LISTS, OPS_PAGES, SCHEDULES, coming, health, opsAnswers, quietTower, running, schedule, scheduleOf, schedules, tower, troubled } from '../../../testing/workforceOps.mjs';
 
-/** The addresses of this piece; the list of the server is written once for the whole center, and this goes with it. */
-const NEW = /^\/workforce\/(offices\/\d+\/(tower|day|heard|health|schedules)|center\/running)(\/.*)?$/;
 const BESIDE = ['workforce.work', 'workforce.work.item', 'workforce.results.item', 'workforce.employee', 'workforce.approvals.one', 'workforce.quality.review', 'workforce.projects.item', 'workforce.costs'];
 const open = (path, over = {}, { locale = 'en', beside = {}, pages = [...OPS_PAGES, ...BESIDE], ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf(pages, { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...opsAnswers(over), ...beside }, invented: NEW,
+    locale, answers: { '/auth/me': holderOf(pages, { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...opsAnswers(over), ...beside },
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path.replace('/workforce/offices/21', ''), body]);
 const buttons = (page) => page.all('button').map((piece) => piece.text());

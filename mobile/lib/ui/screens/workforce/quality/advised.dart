@@ -12,7 +12,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show NoteBox, sayDone;
+import '../../legal/act_sheet.dart' show NoteBox, refusalsOf, sayDone;
 import '../parts/asking.dart' show QuietLine;
 import 'quality_words.dart';
 
@@ -33,9 +33,9 @@ class Advised {
     Future<void> Function(Advised advice) form,
   ) async {
     final quality = QualityRepository(desk);
+    final Json told;
     try {
-      final told = await quality.adviceOf(key);
-      if (context.mounted) await form(Advised._(quality, told));
+      told = await quality.adviceOf(key);
     } on ApiException catch (cause) {
       if (!context.mounted) return;
       final strings = Strings.of(context);
@@ -43,6 +43,17 @@ class Advised {
         context,
         cause.status == 404 ? qualitySay(strings, 'advice.gone') : strings('legal.form.failed'),
       );
+
+      return;
+    }
+    if (!context.mounted) return;
+    // No button was pressed for it, so why it was not done is said here.
+    try {
+      await form(Advised._(quality, told));
+    } catch (thrown) {
+      final cause = refusalIn(thrown);
+      if (cause == null) rethrow;
+      if (context.mounted) sayDone(context, refusalsOf(Strings.of(context), cause).join(' '));
     }
   }
 

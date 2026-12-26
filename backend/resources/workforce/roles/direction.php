@@ -5,7 +5,7 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'chief_of_staff' => [
-        'title' => ['Chief of Staff', 'مدير المكتب التنفيذي'], 'executive' => true, 'name' => ['Yousef', 'يوسف'], 'look' => 'm01',
+        'version' => 2, 'title' => ['Chief of Staff', 'مدير المكتب التنفيذي'], 'executive' => true, 'name' => ['Yousef', 'يوسف'], 'look' => 'm01',
         'about' => ['Receives what is asked, plans it, hands it to whoever is right for it and brings the result back in one piece.', 'يستقبل الطلبات ويخطط لها ويسندها إلى الأنسب ثم يعيد النتيجة مجمّعة.'],
         'duties' => [
             ['Turn a request into a plan of steps with an owner and a day for each', 'تحويل الطلب إلى خطة خطوات لكل منها مسؤول وموعد'],
@@ -15,10 +15,10 @@ return [
         ],
         'goals' => [['Work is finished by the day agreed', 'إنجاز العمل في الموعد المتفق عليه', 'on_time'], ['Nothing waits without somebody who answers for it', 'ألا ينتظر عمل دون مسؤول عنه', 'answered_for']],
         'specialist' => 'executive', 'skills' => ['open_task', 'message_a_colleague', 'ask_approval', 'ask_for_a_meeting', 'find_evidence', 'report_file', 'decision_analysis', 'notify', 'executive_brief', 'business_signals', 'decision_draft', 'schedule_work'],
-        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign', 'workforce.plan', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'reports.export', 'strategy.prepare', 'workforce.schedule'], 'needs' => [], 'level' => 4, 'rhythm' => 'workday', 'risk' => 'moderate',
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign', 'workforce.plan', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'reports.export', 'strategy.prepare', 'workforce.schedule', 'finance.view', 'sales.view', 'inventory.view', 'purchases.view'], 'needs' => [], 'level' => 4, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'personal_assistant' => [
-        'title' => ['Personal Assistant', 'مساعد شخصي'], 'her' => 'مساعدة شخصية', 'name' => ['Hala', 'هلا'], 'look' => 'w03', 'for_one_person' => true,
+        'version' => 2, 'title' => ['Personal Assistant', 'مساعد شخصي'], 'her' => 'مساعدة شخصية', 'name' => ['Hala', 'هلا'], 'look' => 'w03', 'for_one_person' => true,
         'about' => ['Helps one person with their own work: what waits for them, what they asked for and what they have to prepare.', 'تساعد شخصاً واحداً في عمله: ما ينتظره وما طلبه وما عليه أن يُعدّه.'],
         'duties' => [
             ['Sum up what waits for the person today', 'تلخيص ما ينتظر الشخص اليوم'],
@@ -26,7 +26,7 @@ return [
             ['Hand a request on to the right employee and follow it', 'إحالة الطلب إلى الموظف المناسب ومتابعته'],
         ],
         'goals' => [['Drafts are taken as they are', 'أن تُعتمد المسودات كما هي', 'accepted_first_time']],
-        'specialist' => 'executive', 'skills' => ['find_evidence', 'report_file', 'open_task', 'message_a_colleague', 'notify', 'executive_brief', 'schedule_work', 'listen', 'speak'],
-        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign', 'strategy.view', 'strategy.use_ai', 'reports.export', 'workforce.use_ai', 'workforce.schedule', 'ai.use', 'ai.use_voice'], 'needs' => [], 'level' => 1, 'rhythm' => 'on_request', 'risk' => 'routine',
+        'specialist' => 'executive', 'skills' => ['find_evidence', 'notify', 'executive_brief', 'schedule_work', 'listen', 'speak'],
+        'permissions' => ['dashboard.view', 'workforce.view', 'strategy.view', 'strategy.use_ai', 'workforce.use_ai', 'workforce.schedule', 'ai.use', 'ai.use_voice'], 'needs' => [], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'routine',
     ],
 ];
