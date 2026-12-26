@@ -12,6 +12,7 @@ use App\Models\StrategyParty;
 use App\Models\StrategyProfileVersion;
 use App\Models\StrategyScoreModel;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -111,7 +112,8 @@ final class WhatALiveInstallationKeepsTest extends TestCase
             'user_entity_permissions', 'companies', 'odoo_connections', 'legal_entities', 'legal_entity_companies', 'invoices', 'app_settings',
             'personal_access_tokens', 'device_tokens', 'notification_rules', 'notifications', 'ai_conversations', 'report_schedules', 'report_exports', 'audit_logs',
         ] as $table) {
-            $rows = DB::table($table)->selectRaw("{$table}::text as said")->get()->pluck('said')->sort()->values();
+            // The names of the workforce's own rights go with its tables: no older release knows them. Whoever held one is in BackToTheReleaseBeforeTest.
+            $rows = DB::table($table)->when($table === 'permissions', static fn (Builder $all): Builder => $all->where('key', 'not like', 'workforce.%'))->selectRaw("{$table}::text as said")->get()->pluck('said')->sort()->values();
             $kept[$table] = [$rows->count(), hash('sha256', $rows->implode('
 '))];
         }
