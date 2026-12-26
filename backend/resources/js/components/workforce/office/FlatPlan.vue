@@ -9,7 +9,7 @@ import MarkSign from '../../office/MarkSign.vue';
 import PlanDrawing from '../../office/PlanDrawing.vue';
 import RoomPlate from './RoomPlate.vue';
 import WhoFace from '../shared/WhoFace.vue';
-import { floorOf, signOf, whoIs } from '../../../lib/workforce/office.js';
+import { floorOf, othersIn, signOf, whoIs } from '../../../lib/workforce/office.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { readPlan } from '../../../office/plan.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -86,7 +86,7 @@ onMounted(bring);
           <bdi v-if="!place.building && (names || one.id === picked)" class="one__name">{{ inLocale(one, 'name', locale) }}</bdi>
         </button>
         <template v-if="!place.building">
-          <span v-for="room in sheet.rooms" :key="room.id" class="sheet__plate" :style="room.style"><RoomPlate :name="nameOf.get(room.id)" :count="picture.counts.rooms[room.id]" :chosen="picked === room.id" :quiet="isQuiet(room.id)" @click="emit('pick', { kind: 'room', id: room.id })" /></span>
+          <span v-for="room in sheet.rooms" :key="room.id" class="sheet__plate" :style="room.style"><RoomPlate :name="nameOf.get(room.id)" :count="picture.counts.rooms[room.id]" :others="othersIn(picture.gatherings, room.id)" :chosen="picked === room.id" :quiet="isQuiet(room.id)" @click="emit('pick', { kind: 'room', id: room.id })" /></span>
         </template>
       </div>
     </section>

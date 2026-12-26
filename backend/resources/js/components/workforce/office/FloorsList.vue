@@ -9,6 +9,8 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     layout: { type: Object, required: true },
     counts: { type: Object, required: true },
+    /** The meetings that are held now, each in its room. */
+    gatherings: { type: Array, default: () => [] },
     /** `{ building, floor }`: what is in view. */
     place: { type: Object, required: true },
     /** Whether the house can be looked at from outside. */
@@ -21,6 +23,7 @@ defineEmits(['go']);
 const { t, locale } = useI18n();
 const floors = computed(() => [...props.layout.floors].reverse().map((floor) => ({
     id: floor.id, name: inLocale(floor, 'label', locale.value), count: props.counts.floors[floor.id] ?? null,
+    meets: props.gatherings.some(({ room }) => floor.rooms.some(({ id }) => id === room)),
     rooms: floor.rooms.filter(({ department }) => department).map((room) => inLocale(room, 'label', locale.value)),
 })));
 
@@ -44,7 +47,7 @@ const isHere = (id) => !props.place.building && props.place.floor === id;
     </button>
     <button v-for="floor in floors" :key="floor.id" type="button" class="floors__one" :class="{ 'floors__one--here': isHere(floor.id) }" :aria-current="isHere(floor.id) ? 'location' : undefined" @click="$emit('go', { floor: floor.id })">
       <UiIcon name="floors" :size="18" />
-      <span class="floors__name"><bdi>{{ floor.name }}</bdi><small v-if="!brief && floor.rooms.length > 0" :title="floor.rooms.join(locale === 'ar' ? '، ' : ', ')"><bdi v-for="(room, index) in floor.rooms" :key="room">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}{{ room }}</bdi></small></span>
+      <span class="floors__name"><bdi>{{ floor.name }}</bdi><small v-if="!brief && floor.rooms.length > 0" :title="floor.rooms.join(locale === 'ar' ? '، ' : ', ')"><bdi v-for="(room, index) in floor.rooms" :key="room">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}{{ room }}</bdi></small><small v-if="floor.meets" class="floors__meets"><UiIcon name="meeting" :size="14" />{{ t('workforce.office.floors.meets') }}</small></span>
       <span v-if="floor.count?.of" class="floors__count" :title="t('workforce.office.atWorkOf', { n: floor.count.at_work, of: floor.count.of })">{{ isolateFigures(t('workforce.office.of', { n: floor.count.at_work, of: floor.count.of })) }}</span>
     </button>
   </nav>
@@ -74,9 +77,11 @@ const isHere = (id) => !props.place.building && props.place.floor === id;
 .floors__one > :first-child { color: var(--hq-brass); }
 .floors__name { display: grid; min-width: 0; font-size: 14px; line-height: 1.45; font-weight: 600; }
 .floors__name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--hq-muted); }
+.floors__name .floors__meets { display: flex; align-items: center; gap: 4px; font-weight: 600; color: var(--hq-teal-ink); }
 .floors__count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--hq-teal-ink); }
 .floors__one--here, .floors__one--here:hover { color: var(--hq-on-teal); background: var(--hq-teal); }
 .floors__one--here > :first-child, .floors__one--here .floors__count, .floors__one--here small { color: inherit; }
+.floors__one--here .floors__name .floors__meets { color: inherit; opacity: 1; }
 .floors__one--here small { opacity: 0.86; }
 @media (max-width: 899px) {
     .floors { display: flex; gap: 8px; overflow-x: auto; padding-block-end: 2px; }

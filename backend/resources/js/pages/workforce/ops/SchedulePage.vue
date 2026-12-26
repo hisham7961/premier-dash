@@ -8,6 +8,7 @@ import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ScheduleForm from '../../../components/workforce/ops/ScheduleForm.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import WaysOut from '../../../components/workforce/shared/WaysOut.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
@@ -50,10 +51,11 @@ const times = computed(() => one.value.before.map((turn) => ({ ...turn, last: { 
         <section class="lead" :aria-label="word('what')">
           <p class="lead__says">{{ isolateFigures(rhythmOf(one, t, locale)) }}</p>
           <p><StateMark of="schedule" :state="stands" :why="whyOf(one, locale)" /></p>
+          <WaysOut :ways="one.ways" />
           <p v-if="one.paused?.since" class="note">{{ isolateFigures(t('workforce.ops.schedules.pausedSince', { when: when(one.paused.since) })) }}</p>
           <dl class="lead__times">
             <div><dt>{{ t('workforce.ops.schedules.next') }}</dt><dd>{{ one.next_at ? isolateFigures(when(one.next_at)) : t('workforce.ops.schedules.noTime', { state: t(`workforce.parts.states.schedule.${stands}`) }) }}</dd></div>
-            <div><dt>{{ t('workforce.ops.schedules.last') }}</dt><dd v-if="one.last">{{ isolateFigures(formatDate(one.last.slot, locale)) }} <LastTime :last="one.last" /></dd><dd v-else>{{ t('workforce.ops.schedules.never') }}</dd></div>
+            <div><dt>{{ t('workforce.ops.schedules.last') }}</dt><dd v-if="one.last">{{ isolateFigures(formatDate(one.last.slot, locale)) }} <LastTime :last="one.last" /><WaysOut :ways="one.last.ways" /></dd><dd v-else>{{ t('workforce.ops.schedules.never') }}</dd></div>
           </dl>
         </section>
 

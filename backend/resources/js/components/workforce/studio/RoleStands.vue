@@ -2,6 +2,7 @@
 /* What a role needs and how it stands here: what is there, what lacks, and what this reader may not look up. Nothing is hidden. */
 import { computed } from 'vue';
 import UiIcon from '../../UiIcon.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -14,14 +15,14 @@ const HOW = { true: ['check', 'there'], false: ['close', 'lacks'], null: ['unkno
 const lines = computed(() => [
     ...(props.role.fits === null ? [] : [{ key: 'fits', there: props.role.fits, says: word(props.role.fits ? 'fits' : 'doesNotFit') }]),
     ...props.role.needs.map((one) => ({ key: one.key, there: one.there, says: word(HOW[String(one.there)][1], { name: inLocale(one, 'name', locale.value) }) })),
-    ...props.role.skills.not_ready.map((one) => ({ key: `s-${one.key}`, there: false, says: word('skill', { name: inLocale(one, 'name', locale.value) ?? one.key, why: inLocale(one, 'said', locale.value) ?? '' }) })),
+    ...props.role.skills.not_ready.map((one) => ({ key: `s-${one.key}`, there: false, says: word('skill', { name: inLocale(one, 'name', locale.value) ?? one.key, why: inLocale(one, 'said', locale.value) ?? '' }), ways: (one.ways ?? []).map((way) => ({ ...way, text: null, text_ar: null })) })),
     ...(props.role.skills.of > 0 && props.role.skills.not_ready.length === 0 ? [{ key: 'skills', there: true, says: word('allReady') }] : []),
 ]);
 </script>
 
 <template>
   <ul class="stands">
-    <li v-for="one in lines" :key="one.key" :class="`stands__one--${one.there}`"><UiIcon :name="HOW[String(one.there)][0]" :size="16" /><span>{{ one.says }}</span></li>
+    <li v-for="one in lines" :key="one.key" :class="`stands__one--${one.there}`"><UiIcon :name="HOW[String(one.there)][0]" :size="16" /><span>{{ one.says }}<WaysOut :ways="one.ways" /></span></li>
   </ul>
 </template>
 

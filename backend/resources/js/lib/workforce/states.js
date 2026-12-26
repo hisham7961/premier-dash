@@ -42,7 +42,7 @@ export const STATES = {
     },
     /** One step of an attempt. */
     step: {
-        waiting: [quiet, 'free'], running: [busy, 'running'], done: [good, 'check'], kept: [good, 'check'], skipped: [quiet, 'close'], asks: [waits, 'definitions'], refused: [waits, 'blocked'], failed: [bad, 'alert'],
+        waiting: [quiet, 'free'], running: [busy, 'running'], done: [good, 'check'], kept: [good, 'check'], skipped: [quiet, 'close'], asks: [waits, 'definitions'], needs_approval: [waits, 'pending'], refused: [waits, 'blocked'], failed: [bad, 'alert'],
         stopped: [waits, 'pause'], unclear: [waits, 'alert'], unknown: [quiet, 'unknown'],
     },
     /** How far an employee may work here: the state of a deployment. */

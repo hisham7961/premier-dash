@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Strategy\Profile\Facts\CountryCodes;
+use App\Domain\Workforce\Governance\WaysOut;
 use App\Domain\Workforce\Plans\ChiefPlanner;
 use App\Domain\Workforce\Plans\PlanCheck;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Who;
+use App\Domain\Workforce\Work\Methods;
 use App\Domain\Workforce\Work\PlanDraft;
 use App\Domain\Workforce\Work\PlanStep;
 use App\Domain\Workforce\Work\Playbook;
@@ -79,6 +82,13 @@ final class WorkforcePlanView
         $who = static fn (?int $one): ?array => Who::employee($one === null ? null : $staff->get($one));
         $said = $draft->understood;
         $longest = PlanCheck::lengths($draft->steps) ?? [];
+        $steps = array_column($draft->steps, null, 'key');
+        // What a part lacks, by its name and with the way there, for whoever looks at the plan now.
+        $ways = static function (array $one) use ($steps, $office): array {
+            [$step, $reader] = [$steps[$one['step']] ?? null, app(LegalEntityContext::class)->user()];
+
+            return $step === null || $reader === null ? [] : app(WaysOut::class)->of($one['why'], $office, $reader, null, (int) $reader->id, Methods::all()[$step->method]?->needs() ?? array_filter([$step->skill]));
+        };
 
         return [
             'can_begin' => $draft->canBegin(), 'made_by' => ['key' => $draft->by, ...Words::text(self::WORDS.'made_by.'.$draft->by)], 'chief' => $who($draft->chief),
@@ -97,7 +107,7 @@ final class WorkforcePlanView
                 'after' => $one->after, 'at' => $longest[$one->key] ?? 1, 'risk' => $one->risk, 'risk_text' => Words::text(self::WORDS.'risks.'.$one->risk), 'may_be_missing' => $one->mayBeMissing, 'why_nobody' => $one->why === null ? null : WorkforceOrderView::why($one->why),
                 'instead' => array_values(array_filter(array_map($who, $one->instead))), 'became' => isset($done[$one->key]) ? self::became($done[$one->key], $of) : null,
             ], $draft->steps),
-            'missing' => array_map(static fn (array $one): array => ['step' => $one['step'], 'role' => self::role($one['role']), 'needed' => $one['needed'], 'why' => WorkforceOrderView::why($one['why']), 'instead' => array_values(array_filter(array_map($who, $one['instead'])))], $draft->missing),
+            'missing' => array_map(static fn (array $one): array => ['step' => $one['step'], 'role' => self::role($one['role']), 'needed' => $one['needed'], 'why' => WorkforceOrderView::why($one['why']), 'ways' => $ways($one), 'instead' => array_values(array_filter(array_map($who, $one['instead'])))], $draft->missing),
             'risk' => ChiefPlanner::risk($draft->steps), 'cost' => $draft->cost + self::cost($draft->cost), 'limits' => $draft->limits === [] ? null : $draft->limits, 'will_not' => array_map(self::willNot(...), $draft->willNot),
         ];
     }

@@ -19,6 +19,7 @@ import '../parts/states.dart';
 import '../parts/who.dart';
 import '../work/work_words.dart' show Tap, isBlank;
 import 'plan_words.dart';
+import '../parts/ways_out.dart';
 
 /// Settles something of a plan: what `known` takes with it. It throws where it is refused.
 typedef Settle = Future<void> Function(Json more);
@@ -350,6 +351,7 @@ class _Missing extends StatelessWidget {
                     case final role?)
                   QuietLine(isolated(role)),
                 if (saidOf(strings, one['why']) case final why?) ProseText(why),
+                if (rowsOf(one['ways']).isNotEmpty) WaysOut(one['ways'], tap: tap),
                 QuietLine(t(one['needed'] == true ? 'needed' : 'goesOn')),
                 if (rowsOf(one['instead']).isEmpty) QuietLine(t('nobody')),
                 if (settle != null)

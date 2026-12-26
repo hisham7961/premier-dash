@@ -80,15 +80,16 @@ final readonly class PapersOfInvention
         ))->id;
     }
 
+    /** A question is kept in one text, so this one is asked in both languages. */
     private function decision(LegalEntity $of, User $by): int
     {
-        return (int) self::well($this->decisions->open($this->knowledge->of($of), ['question' => 'Should Practice Soap House open a second shop?', 'kind' => 'investment', 'why' => 'The corner is small.', 'decide_by' => null, 'language' => 'en'], $by))->id;
+        return (int) self::well($this->decisions->open($this->knowledge->of($of), ['question' => 'هل تفتح دار الصابون التدريبية متجراً ثانياً؟ Should Practice Soap House open a second shop?', 'kind' => 'investment', 'why' => 'The corner is small.', 'decide_by' => null, 'language' => 'en'], $by))->id;
     }
 
     private function opportunity(LegalEntity $of, User $by): int
     {
         $made = $this->chances->begin($this->knowledge->of($of), [
-            'type' => ChanceType::ALL[0], 'scope' => 'company', 'title' => 'Practice soap for harbour hotels', 'title_ar' => null, 'country' => null, 'offer_keys' => [], 'because' => 'A hotel asked for it.', 'owner_id' => null,
+            'type' => ChanceType::ALL[0], 'scope' => 'company', 'title' => 'Practice soap for harbour hotels', 'title_ar' => 'صابون تدريبي لفنادق الميناء', 'country' => null, 'offer_keys' => [], 'because' => 'A hotel asked for it.', 'owner_id' => null,
         ], 'en', $by);
 
         return is_array($made) ? throw new LogicException(implode(', ', $made)) : (int) $made->id;

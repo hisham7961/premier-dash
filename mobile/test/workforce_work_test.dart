@@ -163,6 +163,66 @@ void main() {
       expect(screen.lines.where((line) => RegExp(r'\d+ of \d+|%$').hasMatch(line)), isEmpty);
     });
 
+    testWidgets('says who stopped it, when, why and where that is lifted, to whoever may read it', (
+      tester,
+    ) async {
+      final hold = {
+        'is_told': true,
+        'asked_at': '2026-12-20T08:00:00Z',
+        'to': '/workforce/emergency?office=21',
+        'scope': 'office',
+        'kind': 'pause',
+        'about': null,
+        'why': 'The figures are wrong',
+        'asked_by': {'id': 'u7', 'being': 'human', 'name': 'Rana Aziz', 'name_ar': 'رنا عزيز'},
+      };
+      final told = await open(
+        tester,
+        _order,
+        answers: _orderWith({'stage': 'blocked', 'run': null, 'hold': hold}),
+      );
+      for (final words in ['Rana Aziz', 'The figures are wrong']) {
+        expect(told.says(words), isTrue, reason: words);
+      }
+
+      final closed = await open(
+        tester,
+        _order,
+        answers: _orderWith({
+          'stage': 'blocked',
+          'run': null,
+          'hold': {'is_told': false, 'asked_at': '2026-12-20T08:00:00Z', 'to': null},
+        }),
+      );
+      expect(closed.says('Rana Aziz'), isFalse);
+      expect(closed.says('The figures are wrong'), isFalse);
+      expect(closed.lines.where((line) => line.contains('Dec 2026')), isNotEmpty);
+    });
+
+    testWidgets('names the right that is missing and leads to where it is given', (tester) async {
+      final screen = await open(
+        tester,
+        _order,
+        answers: _orderWith({
+          'stage': 'blocked',
+          'run': null,
+          'hold': null,
+          'ways': [
+            {
+              'key': 'right:sales.view',
+              'text': 'Rana Aziz has not got the right to see sales',
+              'text_ar': 'ليس لدى رنا عزيز صلاحية عرض المبيعات',
+              'open': 'To the budgets',
+              'open_ar': 'إلى الميزانيات',
+              'to': '/workforce/costs/budgets',
+            },
+          ],
+        }),
+      );
+      expect(screen.says('Rana Aziz has not got the right to see sales'), isTrue);
+      expect(find.textContaining('To the budgets'), findsOneWidget);
+    });
+
     testWidgets('a question is answered in its place, and a change meanwhile keeps the words', (
       tester,
     ) async {

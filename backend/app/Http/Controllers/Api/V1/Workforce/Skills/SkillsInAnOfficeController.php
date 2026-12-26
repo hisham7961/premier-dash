@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Workforce\Skills;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Contracts\Skill;
+use App\Domain\Workforce\Governance\WaysOut;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillShown;
@@ -71,8 +72,8 @@ final class SkillsInAnOfficeController extends Controller
     private function stands(array $standing): array
     {
         return [
-            'ready' => $standing['ready'], 'why' => $standing['why'], 'said' => $standing['why'] === null ? null : Told::why($standing['why']),
-            'missing' => array_map(static fn (string $one): array => ['key' => $one, 'said' => Told::missing($one)], $standing['missing']),
+            'ready' => $standing['ready'], 'why' => $standing['why'], 'said' => $standing['why'] === null ? null : Told::because($standing['why'], $standing['missing']),
+            'missing' => array_map(static fn (string $one): array => ['said' => Told::missing($one)] + WaysOut::need($one), $standing['missing']),
             'lacks' => array_map(SkillStandings::right(...), $standing['lacks']),
             'use_instead' => $this->shown->named($standing['instead']),
         ];

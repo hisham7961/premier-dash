@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import UiButton from '../../UiButton.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -35,6 +36,7 @@ const offered = computed(() => rows.value.filter(({ instead }) => instead.length
       <li v-for="one in rows" :key="one.step">
         <h3><bdi>{{ one.title }}</bdi></h3>
         <p :class="{ 'gaps__stops': one.needed }">{{ isolateFigures(inLocale(one.why, 'text', locale)) }} <bdi v-if="one.role">({{ inLocale(one.role, 'name', locale) }})</bdi></p>
+        <WaysOut :ways="one.ways" />
         <p :class="{ 'gaps__stops': one.needed }">{{ word(one.needed ? 'needed' : 'goesOn') }}<template v-if="one.instead.length === 0"> {{ word('nobody') }}</template></p>
         <div v-if="may" class="gaps__ways">
           <UiButton v-for="who in one.instead.slice(0, MOST)" :key="who.id" size="sm" :disabled="busy" @click="$emit('settle', { who: { [one.step]: who.id } })">{{ word('give', { name: name(who) }) }}</UiButton>

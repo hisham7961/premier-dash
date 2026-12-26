@@ -11,7 +11,9 @@ import SinceWhen from '../shared/SinceWhen.vue';
 import StateMark from '../shared/StateMark.vue';
 import StepsDone from '../shared/StepsDone.vue';
 import UiButton from '../../UiButton.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import WhoLine from '../shared/WhoLine.vue';
+import WorkIsHeld from './WorkIsHeld.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { noteOf } from '../../../lib/workforce/work.js';
@@ -71,6 +73,8 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
     </div>
     <StepsDone v-if="isCounted" :done="steps.done" :known="steps.known" />
     <p v-if="waits" class="now__waits">{{ isolateFigures(waits) }}<template v-if="order.waits_for.what === 'answer' && !mayAnswer">. {{ word('waits.another') }}</template></p>
+    <WorkIsHeld v-if="order.hold" :hold="order.hold" />
+    <WaysOut :ways="order.ways" />
     <p v-if="live" class="now__waits">{{ isolateFigures(live) }}</p>
     <p v-if="order.note && order.note !== order.waits_for?.asked" class="now__note" dir="auto">{{ noteOf(order, locale) }}</p>
     <OpenableLink v-if="order.decided_at" class="now__link" :to="order.decided_at.to">{{ word(`waits.open.${order.decided_at.what}`) }}</OpenableLink>

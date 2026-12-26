@@ -48,8 +48,8 @@ export default {
     role: { fits: 'Made for what the company does', doesNotFit: 'Made for other activities than those of the company', there: '{name}: there', lacks: '{name}: not there', notKnown: '{name}: not known, you may not look it up', skill: '{name}: {why}', allReady: 'All its skills are ready' },
     department: { notThere: 'The department is not in the list?', open: 'Open a department', title: 'Open a department', body: 'It gets a room in the office.', which: 'Department', isOpen: 'The department is open' },
     build: {
-        steps: 'Steps', of: 'Step {n} of {all}', all: 'All steps', change: 'Change', save: 'Save and go on', saveLast: 'Save', back: 'All steps', reset: 'As its role says',
-        asItBegan: 'As its role says', nothingSaid: 'Nothing was said', missing: { one: '{n} thing is missing', other: '{n} things are missing' },
+        steps: 'Steps', of: 'Step {n} of {all}', all: 'All steps', change: 'Change', save: 'Save and go on', saveLast: 'Save', back: 'All steps', reset: 'Back to how it began',
+        asItBegan: 'As it began, unchanged', asUsual: 'The usual for anybody new', nothingSaid: 'Nothing was said', missing: { one: '{n} thing is missing', other: '{n} things are missing' },
         theirs: 'Somebody else saved this meanwhile. It now says:', mineOver: 'What you wrote still stands above. Saving it takes the place of this.',
         employee: 'Open the employee', compare: 'What changes', wholePreview: 'Everything it may do', version: 'Version {n}', notThere: 'There is no such version', notThereBody: 'It was dropped, or it belongs to another office.',
         closed: { draft: 'Whoever may prepare employees can write in this draft.', other: 'It is written in no longer. What differs is written in a new version.' }, laterVersion: 'The present version stays in force until this one is approved. Name and place are changed on the page of the employee.',

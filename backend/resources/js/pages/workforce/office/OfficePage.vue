@@ -19,7 +19,7 @@ import ResourceState from '../../../components/ResourceState.vue';
 import RoomPanel from '../../../components/workforce/office/RoomPanel.vue';
 import SideCard from '../../../components/workforce/office/SideCard.vue';
 import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
-import { STANDINGS, among, needsSomebody, pickedIn } from '../../../lib/workforce/office.js';
+import { STANDINGS, among, needsSomebody, pickedIn, sitIn } from '../../../lib/workforce/office.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useHouses } from '../../../composables/useHouses.js';
@@ -99,14 +99,14 @@ function open(key) {
         </div>
         <aside class="hq__side">
           <HousesCard v-if="isDrawn && showsHouses && hasHouses" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
-          <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')"><FloorsList :layout="picture.layout" :counts="picture.counts" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
+          <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')"><FloorsList :layout="picture.layout" :counts="picture.counts" :gatherings="picture.gatherings" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
           <FigurePanel v-if="chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
           <RoomPanel v-else-if="chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
           <PeopleCard v-else-if="list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
           <PeopleCard v-else-if="!(isDrawn && showsHouses)" class="hq__panel hq__needs" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="6" @pick="choose">
             <section v-if="picture.gatherings.length > 0" class="hq__meetings">
               <h3>{{ word('needs.meetings') }}</h3>
-              <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', one.figures.length)) }}</small></button>
+              <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', sitIn(one))) }}</small></button>
             </section>
           </PeopleCard>
         </aside>

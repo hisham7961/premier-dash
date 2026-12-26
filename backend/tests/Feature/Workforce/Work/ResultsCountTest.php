@@ -179,19 +179,16 @@ final class ResultsCountTest extends TestCase
     }
 
     #[Test]
-    public function a_fault_of_what_was_made_by_hand_of_another_engine_moves_the_work_the_same_way(): void
+    public function what_another_engine_made_is_kept_and_counts_for_nothing_until_it_was_checked(): void
     {
         $this->skillsDo(['sales' => self::found()]);
         $order = $this->queued($this->oursOffice);
-        $by = $this->pastTheDoors(fn (): ActingFor => ActingFor::employee($order->deployment, $order->behalf, $this->oursOffice, [], $order));
         [$none, $why] = $this->pastTheDoors(static fn (): array => app(Deliverables::class)->make($order, [SkillResult::without(SkillResult::REFUSED, 'not_permitted')]));
         self::assertSame([null, ['nothing_came_out']], [$none, $why]);
         [$number, $problems] = $this->pastTheDoors(static fn (): array => app(Deliverables::class)->make($order, [self::found(), self::found('90.000')]));
         self::assertSame([], $problems);
         self::assertSame(WorkforceDeliverable::MADE, $this->results($order)->sole()->state);
-        $this->pastTheDoors(fn () => $this->boardOf()->move($order, Stage::Running, $by));
-        self::assertSame([], $this->pastTheDoors(static fn (): array => app(Results::class)->handOver($order, $number, $by)));
-        self::assertSame([Stage::Completed, $number], [$this->stageOf($order), $this->passed($order)]);
+        self::assertNull($this->passed($order));
     }
 
     private function looked(): WorkforceOrder

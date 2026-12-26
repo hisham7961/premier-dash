@@ -14,6 +14,7 @@ import ChooseWho from '../shared/ChooseWho.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import FormFields from '../../legal/FormFields.vue';
 import SaidLines from '../../strategy/SaidLines.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import StateBlock from '../../StateBlock.vue';
 import UiButton from '../../UiButton.vue';
 import WhoLine from '../shared/WhoLine.vue';
@@ -168,6 +169,7 @@ async function send() {
       <div v-if="method" class="give__kind">
         <p>{{ inLocale(method, 'for', locale) }}</p>
         <SaidLines v-if="!method.is_ready" :said="method.why" tone="danger" />
+        <WaysOut v-if="!method.is_ready" :ways="method.ways" />
         <FormFields v-if="asked.length > 0" v-model="values" :fields="asked" />
       </div>
       <FormFields v-model="values" :fields="when" />

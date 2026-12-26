@@ -61,6 +61,23 @@ final class ForecastEngine
     /** 1.96 standard errors — the usual 95% band for a symmetric error distribution. */
     private const Z = '1.96';
 
+    /** @return array{0: string, 1: string} so many days, weeks or months, as people count them. Fewer than eleven */
+    private static function spans(string $grain, int $many): array
+    {
+        [$one, $alone, $two, $few] = match ($grain) {
+            'day' => ['day', 'يوم واحد', 'يومان', 'أيام'],
+            'week' => ['week', 'أسبوع واحد', 'أسبوعان', 'أسابيع'],
+            'month' => ['month', 'شهر واحد', 'شهران', 'أشهر'],
+            'quarter' => ['quarter', 'ربع سنة واحد', 'ربعا سنة', 'أرباع سنة'],
+            'year' => ['year', 'سنة واحدة', 'سنتان', 'سنوات'],
+            default => ['period', 'فترة واحدة', 'فترتان', 'فترات'],
+        };
+
+        return [$many.' '.$one.($many === 1 ? '' : 's'), match ($many) {
+            1 => $alone, 2 => $two, default => $many.' '.$few,
+        }];
+    }
+
     /**
      * @param  int  $horizon  How many buckets to project.
      * @param  string|null  $force  A method to use instead of the best-scoring one.
@@ -74,9 +91,12 @@ final class ForecastEngine
         $count = $history->count();
 
         if ($count < self::FLOOR) {
+            [$takes, $takesAr] = self::spans($grain, self::FLOOR);
+            [$has, $hasAr] = self::spans($grain, $count);
+
             return Projection::insufficient(
-                'Not enough measured history to project from. At least '.self::FLOOR.' complete buckets are needed, and this question has '.$count.'.',
-                'لا يوجد تاريخ مقاس كافٍ للإسقاط. المطلوب '.self::FLOOR.' فترات كاملة على الأقل، وهذا السؤال لديه '.$count.'.',
+                'There is not enough recorded history for a forecast yet. It takes at least '.str_replace(' ', ' full ', $takes).', and '.($count === 0 ? 'none is' : $has.($count === 1 ? ' is' : ' are')).' recorded.',
+                'لا يكفي المسجَّل حتى الآن لإعطاء توقّع. يلزم ما لا يقل عن '.$takesAr.' مكتملة، والمسجَّل '.($count === 0 ? 'لا شيء بعد' : $hasAr).'.',
                 needs: self::FLOOR,
                 has: $count,
             );

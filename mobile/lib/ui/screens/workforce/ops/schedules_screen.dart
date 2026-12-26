@@ -27,6 +27,7 @@ import 'ops_parts.dart';
 import 'ops_words.dart';
 import 'schedule_acts.dart';
 import 'set_schedule.dart';
+import '../parts/ways_out.dart';
 
 class SchedulesScreen extends StatefulWidget {
   const SchedulesScreen({
@@ -345,6 +346,7 @@ class _HeardRow extends StatelessWidget {
           ]),
         ),
         atStart(StateMark(StateOf.heard, one['state'], why: saidIn(strings, one['why']))),
+        if (rowsOf(one['ways']).isNotEmpty) WaysOut(one['ways'], tap: tap),
         for (final order in rowsOf(one['orders']))
           if (order['title'] == null)
             QuietLine(opsSay(strings, 'list.closed'))

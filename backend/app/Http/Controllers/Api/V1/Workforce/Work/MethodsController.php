@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Workforce\Work;
 
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Governance\WaysOut;
 use App\Domain\Workforce\Staff\WorksToday;
 use App\Domain\Workforce\Work\Fields;
 use App\Domain\Workforce\Work\Method;
@@ -50,18 +51,19 @@ final class MethodsController extends Controller
     private static function line(Method $method, array $who, WorkforceOffice $office, Fields $fields, SkillCatalogue $skills): array
     {
         $why = null;
-        $of = [];
+        $of = $missing = [];
 
         foreach ($method->steps as $step) {
             $skill = $skills->get($step->skill);
             $standing = $skill?->standing($office);
             $of[] = ['key' => $step->skill, 'name' => $skill?->definition()->names['en'], 'name_ar' => $skill?->definition()->names['ar'], 'may_be_missing' => $step->mayBeMissing, 'is_ready' => $standing?->ready ?? false];
+            $step->mayBeMissing || $missing = [...$missing, ...($standing->missing ?? [])];
             $step->mayBeMissing || $why ??= $standing === null ? 'skill_not_known' : ($standing->ready ? null : (string) $standing->why);
         }
 
         return [
             'key' => $method->key, 'name' => $method->names['en'], 'name_ar' => $method->names['ar'], 'for' => $method->purpose['en'], 'for_ar' => $method->purpose['ar'], 'form' => $method->form,
-            'skills' => $of, 'fields' => $fields->of($method, $office), 'who' => $who, 'is_ready' => $why === null, 'why' => $why === null ? null : WorkforceOrderView::why($why),
+            'skills' => $of, 'fields' => $fields->of($method, $office), 'who' => $who, 'is_ready' => $why === null, 'why' => $why === null ? null : WorkforceOrderView::why($why), 'ways' => $why !== 'something_is_missing' ? [] : array_map(WaysOut::need(...), array_values(array_unique($missing))),
         ];
     }
 }

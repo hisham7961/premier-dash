@@ -211,9 +211,10 @@ const Map<String, String> peoplePhoneEn = {
   'workforce.phone.people.move.to.retired.body':
       'It works here no more. Its work, its results and what was decided about it are kept.',
   'workforce.phone.people.move.to.retired.done': 'It has retired.',
-  'workforce.phone.people.move.transfer.act': 'Move it to another office',
-  'workforce.phone.people.move.transfer.title': 'Move {name} to another office?',
-  'workforce.phone.people.move.transfer.body': 'It ends here and begins there as a draft. Its work, results and memory stay in this office, because they belong to its companies.',
+  'workforce.phone.people.move.transfer.act': 'End its work here and move it',
+  'workforce.phone.people.move.transfer.title':
+      'End the work of {name} here and move it to another office?',
+  'workforce.phone.people.move.transfer.body': 'Its work here ends, and it begins there as a draft. Its work, results and memory stay in this office, because they belong to its companies. If it is to work in both, take in a shared employee: that one works in both, with a memory and permissions of its own in each.',
   'workforce.phone.people.move.transfer.done': 'It ended here and is a draft in the other office.',
   'workforce.phone.people.move.place.act': 'Change its place',
   'workforce.phone.people.move.place.title': 'Change its place?',
@@ -447,10 +448,9 @@ const Map<String, String> peoplePhoneAr = {
   'workforce.phone.people.move.to.retired.body':
       'لا يعمل هنا بعد ذلك. ويُحفظ عمله ونتائجه وما تقرر عنه.',
   'workforce.phone.people.move.to.retired.done': 'أُحيل إلى التقاعد.',
-  'workforce.phone.people.move.transfer.act': 'نقله إلى مكتب آخر',
-  'workforce.phone.people.move.transfer.title': 'نقل {name} إلى مكتب آخر؟',
-  'workforce.phone.people.move.transfer.body':
-      'ينتهي هنا ويبدأ هناك مسودة. وتبقى أعماله ونتائجه وذاكرته في هذا المكتب، لأنها لشركاته.',
+  'workforce.phone.people.move.transfer.act': 'إنهاء عمله هنا ونقله',
+  'workforce.phone.people.move.transfer.title': 'إنهاء عمل {name} هنا ونقله إلى مكتب آخر؟',
+  'workforce.phone.people.move.transfer.body': 'ينتهي عمله هنا ويبدأ هناك مسودة. وتبقى أعماله ونتائجه وذاكرته في هذا المكتب، لأنها لشركاته. وإن أردته أن يعمل في المكتبين معاً فعيّن موظفاً مشتركاً: يعمل في كليهما، وله في كل منهما ذاكرته وصلاحياته.',
   'workforce.phone.people.move.transfer.done': 'انتهى هنا، وهو مسودة في المكتب الآخر.',
   'workforce.phone.people.move.place.act': 'تغيير مكانه',
   'workforce.phone.people.move.place.title': 'تغيير مكانه؟',

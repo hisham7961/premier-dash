@@ -26,6 +26,7 @@ import '../parts/states.dart';
 import '../parts/who.dart' show calledWho;
 import '../workforce_page.dart';
 import 'ops_words.dart';
+import '../parts/ways_out.dart';
 
 OpsRepository opsOf(OfficeSubject office, FiltersController filters) =>
     OpsRepository(office.desk, filters.workforce.lastAnswers);
@@ -308,6 +309,7 @@ class ScheduleRow extends StatelessWidget {
       children: [
         ProseText(rhythmSaid(strings, schedule), style: Theme.of(context).textTheme.bodyMedium),
         if (heldBy(strings, schedule) case final why?) WarnLine(why),
+        if (rowsOf(schedule['ways']).isNotEmpty) WaysOut(schedule['ways'], tap: tap),
         if (schedule['next_at'] != null)
           QuietLine(
             '${opsSay(strings, 'schedules.next')}: '
@@ -319,6 +321,7 @@ class ScheduleRow extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: StateMark(StateOf.turn, last['came_to'], why: saidIn(strings, last['why'])),
           ),
+          if (rowsOf(last['ways']).isNotEmpty) WaysOut(last['ways'], tap: tap),
         ] else if (stands == 'on')
           QuietLine(opsSay(strings, 'schedules.never')),
         if (missed > 1) WarnLine(strings.plural('workforce.ops.schedules.missedInARow', missed)),

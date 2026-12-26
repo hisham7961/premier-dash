@@ -15,6 +15,8 @@ use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\TermsCheck;
 use App\Jobs\Workforce\TryAnEmployee;
+use App\Models\StrategyDecisionVersion;
+use App\Models\StrategyOpportunity;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
@@ -108,7 +110,18 @@ final class AnEmployeeIsTriedTest extends TestCase
         Queue::fake();
         $before = self::rows();
         $files = Storage::disk('local')->allFiles();
+        // What the invented company is asked and offered is read in the language of its reader.
+        $titles = [];
+        StrategyOpportunity::created(static function (StrategyOpportunity $one) use (&$titles): void {
+            // What the employee writes during its trial is its own.
+            $one->title === 'Practice soap for harbour hotels' && $titles[] = $one->title_ar;
+        });
+        StrategyDecisionVersion::created(static function (StrategyDecisionVersion $one) use (&$titles): void {
+            $titles[] = $one->question;
+        });
         $trial = $this->tried($version);
+        $this->assertNotSame([], $titles);
+        $this->assertSame([], array_filter($titles, static fn (?string $one): bool => preg_match('/\p{Arabic}/u', (string) $one) !== 1));
 
         $this->assertSame(WorkforceTrial::ENDED, $trial->state, (string) $trial->why);
         $this->assertGreaterThan(10, $trial->right_count);

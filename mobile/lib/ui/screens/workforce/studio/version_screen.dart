@@ -29,6 +29,7 @@ import 'step_asks.dart';
 import 'steps.dart';
 import 'studio_parts.dart';
 import 'studio_screen.dart' show hasTerms, rightsOf;
+import '../memory/memory_words.dart' show anywhere;
 
 /// A version with what can be chosen in it. The name and the place of somebody at work are changed on their own
 /// page, so its later versions ask for neither.
@@ -348,7 +349,12 @@ class _VersionState extends State<_Version> {
             ]),
           ),
           if (listOf(role['needs']).isNotEmpty || (mapOf(role['skills'])['of'] as num? ?? 0) > 0)
-            linesCard(word('new.needs'), [RoleStands(role)]),
+            linesCard(word('new.needs'), [
+              RoleStands(
+                role,
+                tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
+              ),
+            ]),
         ],
       ),
     );

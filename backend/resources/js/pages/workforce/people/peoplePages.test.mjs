@@ -299,3 +299,13 @@ test('every page stands in Arabic too', async () => {
         page.close();
     }
 });
+
+test('taking an employee to another company says before it is pressed that its work here ends, and names the shared employee beside it', async () => {
+    for (const [locale, act, ends, both] of [['en', 'End its work here and move it to another company', /Its work in this office ends/, /a shared employee works in both/], ['ar', 'إنهاء عمله هنا ونقله إلى شركة أخرى', /ينتهي عمله في هذا المكتب/, /الموظف المشترك يعمل في كلتيهما/]]) {
+        const page = await open('/workforce/employees/13', { [`${O}/deployments/13`]: whole(13, { may: ['retired'], state: 'active' }) }, { locale });
+        await page.click(act);
+        assert.match(clean(page.text()), ends);
+        assert.match(clean(page.text()), both);
+        page.close();
+    }
+});

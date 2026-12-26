@@ -18,6 +18,7 @@ import '../parts/asking.dart' show QuietLine;
 import '../parts/who.dart' show WhoLine;
 import '../workforce_links.dart';
 import 'step_asks.dart';
+import '../parts/ways_out.dart';
 
 /// Opens a page from this one and reads this one again once the reader is back: what was done there shows.
 Future<void> thenAgain(BuildContext context, Future<Object?> Function() go) async {
@@ -87,7 +88,10 @@ class MarkedLine extends StatelessWidget {
 
 /// What a role needs and how it stands here: what is there, what lacks, and what this reader may not look up.
 class RoleStands extends StatelessWidget {
-  const RoleStands(this.role, {super.key});
+  const RoleStands(this.role, {super.key, this.tap});
+
+  /// The way to where something its skills need is given.
+  final VoidCallback? Function(String? link)? tap;
 
   /// `role` of a beginning or of a builder, `here` of a role.
   final Json role;
@@ -130,6 +134,8 @@ class RoleStands extends StatelessWidget {
               'why': ownWords(strings, one, 'said') ?? '',
             }),
           ),
+        if (tap case final tap?)
+          WaysOut([for (final one in notReady) ...rowsOf(one['ways'])], tap: tap, onlyTheWay: true),
         if ((skills['of'] as num? ?? 0) > 0 && notReady.isEmpty) line(true, word('allReady')),
       ],
     );

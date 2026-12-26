@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Studio;
 
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Governance\WaysOut;
 use App\Domain\Workforce\Skills\SkillStandings;
 use App\Domain\Workforce\Skills\Told;
 use App\Domain\Workforce\Staff\DepartmentDesk;
@@ -68,8 +69,8 @@ final readonly class RolesHere
     {
         $names = $this->skills->get($key)?->definition()->names;
         $why = (string) ($stands['why'] ?? 'skill_not_known');
-        $said = Told::why($why);
+        $said = Told::because($why, $stands['missing'] ?? []);
 
-        return ['key' => $key, 'name' => $names['en'] ?? null, 'name_ar' => $names['ar'] ?? null, 'why' => $why, 'said' => $said['en'] ?? null, 'said_ar' => $said['ar'] ?? null, 'missing' => array_map(Told::missing(...), $stands['missing'] ?? [])];
+        return ['key' => $key, 'name' => $names['en'] ?? null, 'name_ar' => $names['ar'] ?? null, 'why' => $why, 'said' => $said['en'] ?? null, 'said_ar' => $said['ar'] ?? null, 'missing' => array_map(Told::missing(...), $stands['missing'] ?? []), 'ways' => array_map(WaysOut::need(...), $stands['missing'] ?? [])];
     }
 }

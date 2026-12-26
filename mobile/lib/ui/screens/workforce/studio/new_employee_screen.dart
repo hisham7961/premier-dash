@@ -26,6 +26,7 @@ import 'begin_with.dart';
 import 'step_asks.dart';
 import 'studio_parts.dart';
 import 'version_screen.dart';
+import '../memory/memory_words.dart' show anywhere;
 
 /// What `?from=role:cfo` begins with, by the name the server has for it.
 const _sentAs = {
@@ -103,6 +104,7 @@ class _NewEmployeeScreenState extends State<NewEmployeeScreen> with TakesAdvice 
         _Questions(
           StudioRepository(subject.desk),
           foot: _foot,
+          tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
           from: isStill ? widget.from : null,
           proposal: subject.isAnother ? null : widget.proposal,
           onMade: (version) async {
@@ -127,10 +129,14 @@ class _Questions extends StatefulWidget {
   const _Questions(
     this.studio, {
     required this.foot,
+    required this.tap,
     required this.from,
     required this.proposal,
     required this.onMade,
   });
+
+  /// The way to where something that is missing is given.
+  final VoidCallback? Function(String? link) tap;
 
   final StudioRepository studio;
   final FootActs foot;
@@ -291,7 +297,7 @@ class _QuestionsState extends State<_Questions> {
               ],
             ),
           ),
-          _WhatItWillBe(told.beginning, who: _answered(told, 'who')),
+          _WhatItWillBe(told.beginning, who: _answered(told, 'who'), tap: widget.tap),
         ],
       ),
     );
@@ -301,7 +307,9 @@ class _QuestionsState extends State<_Questions> {
 /// Beneath the question: the face, the name as it stands, and in whole sentences what this employee will do,
 /// see and cost, what it needs here, and what is asked for later.
 class _WhatItWillBe extends StatelessWidget {
-  const _WhatItWillBe(this.told, {required this.who});
+  const _WhatItWillBe(this.told, {required this.who, required this.tap});
+
+  final VoidCallback? Function(String? link) tap;
 
   final Json told;
 
@@ -364,7 +372,7 @@ class _WhatItWillBe extends StatelessWidget {
             ],
           ),
           _Part(word('does'), SaysPart(told['says'])),
-          if (role.isNotEmpty) _Part(word('needs'), RoleStands(role)),
+          if (role.isNotEmpty) _Part(word('needs'), RoleStands(role, tap: tap)),
           if (later.isNotEmpty)
             _Part(
               word('later'),

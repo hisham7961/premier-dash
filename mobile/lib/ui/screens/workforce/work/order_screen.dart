@@ -24,6 +24,7 @@ import '../parts/asking.dart' show QuietLine;
 import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
+import '../parts/ways_out.dart';
 import '../parts/who.dart';
 import '../parts/work.dart';
 import '../talk/message_parts.dart' show MessagesAbout;
@@ -266,6 +267,10 @@ class _OrderScreenState extends State<OrderScreen> {
                   : waitsFor,
               style: Theme.of(context).textTheme.titleSmall,
             ),
+          if (mapOrNull(order['hold']) case final hold?)
+            WorkIsHeld(hold, tap: (link) => _tap(context, link)),
+          if (rowsOf(order['ways']).isNotEmpty)
+            WaysOut(order['ways'], tap: (link) => _tap(context, link)),
           if (live != null) ProseText(live),
           if (order['note'] case final String note when note.isNotEmpty && note != waits?['asked'])
             ProseText(isolated(note)),

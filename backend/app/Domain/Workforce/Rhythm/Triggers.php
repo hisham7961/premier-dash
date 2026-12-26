@@ -101,6 +101,16 @@ final readonly class Triggers implements Contract
     }
 
     /**
+     * Who hears of it here and the skills their work would take, for whoever asks what stood in the way of it.
+     *
+     * @return list<array{0: WorkforceDeployment, 1: list<string>}>
+     */
+    public function whoWouldDoIt(WorkforceOffice $office, string $trigger, bool $isCritical): array
+    {
+        return $this->listening($office, $trigger, $isCritical)->map(static fn (WorkforceDeployment $who): array => [$who, TriggerCatalogue::workFor($trigger, array_keys(Terms::read($who->version->terms)->skills))?->needs() ?? []])->values()->all();
+    }
+
+    /**
      * Those at work whose terms name it. A Chief of Staff who rests hears of what is critical all the same: its plan is
      * waited for, and that is told.
      *
