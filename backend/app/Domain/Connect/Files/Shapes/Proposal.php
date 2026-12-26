@@ -85,7 +85,7 @@ final class Proposal
         $key = null;
 
         if ($kind->number !== null) {
-            $heading = $this->named(Kinds::names($kind->number === 'line' ? 'key' : $kind->number), $used);
+            $heading = $this->named([...Kinds::numbers($kind->number === 'line'), ...Kinds::names($kind->number === 'line' ? 'key' : $kind->number)], $used);
             $key = match (true) {
                 $heading !== null => ['from' => [$heading]],
                 in_array('key', $kind->asks, true) => ['asked' => true],

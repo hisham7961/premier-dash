@@ -16,3 +16,6 @@ export const TAKEN_ALONG = ['companies', 'range', 'start', 'end', 'against', 'cu
 
 export const COMPARISONS = ['none', 'previous', 'last_year'];
 export const TAX = ['excluding_tax', 'including_tax'];
+
+/** Where a page of the center stands for these companies: behind its area, of which the tower is the center itself. */
+export const addressOfView = ({ key, area }, companies) => `/enterprise${area === 'tower' ? '' : `/${area}`}?${companies.length > 1 ? 'entities' : 'entity'}=${companies.join(',')}&view=${key}`;

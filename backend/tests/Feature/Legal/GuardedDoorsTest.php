@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Enterprise\Views\Own\SourcesToday;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
@@ -23,6 +24,7 @@ use App\Models\Company;
 use App\Models\ConsolidationGroup;
 use App\Models\ConsolidationRun;
 use App\Models\ConsolidationRunCompany;
+use App\Models\EnterpriseSwitchRow;
 use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -84,6 +86,7 @@ final class GuardedDoorsTest extends TestCase
             'the pack for an advisor' => [GuardedExport::ADVISOR_PACK, ['report' => 'advisor_pack', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'the report of a group' => [GuardedExport::CONSOLIDATION, ['report' => 'consolidation', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'a statement out of the books kept here' => [GuardedExport::OWN_BOOKS, ['report' => 'own_books', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
+            'a page of the connectivity center' => [GuardedExport::ENTERPRISE_VIEW, ['report' => 'enterprise_view', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'a feasibility paper' => [GuardedExport::FEASIBILITY_PAPER, ['report' => 'feasibility_paper', 'format' => 'xlsx']],
         ];
     }
@@ -320,7 +323,7 @@ final class GuardedDoorsTest extends TestCase
             Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::INVENTORY_VIEW_VALUATION, ...Permissions::overJournals(),
             Permissions::BOOKS_VIEW_STATEMENTS, Permissions::BOOKS_EXPORT,
             Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_EXPORT, Permissions::TAX_PREPARE_RETURNS,
-            Permissions::STRATEGY_VIEW, Permissions::STRATEGY_VIEW_FINANCE, Permissions::STRATEGY_EXPORT,
+            Permissions::STRATEGY_VIEW, Permissions::STRATEGY_VIEW_FINANCE, Permissions::STRATEGY_EXPORT, Permissions::ENTERPRISE_VIEW,
         ], [$this->company->id]);
     }
 
@@ -346,8 +349,18 @@ final class GuardedDoorsTest extends TestCase
             GuardedExport::ADVISOR_PACK => [$entity.'/advisor-packs', ['purpose' => 'audit', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             GuardedExport::CONSOLIDATION => [$this->reportOfAGroup($clerk), ['format' => 'csv']],
             GuardedExport::FEASIBILITY_PAPER => ['/api/v1/strategy/companies/'.$this->entity->id.'/opportunities/papers/'.$this->feasibilityPaper()->id.'/versions/1/export', ['format' => 'xlsx']],
+            GuardedExport::ENTERPRISE_VIEW => [$this->pageOfTheCenter(), ['format' => 'csv', 'start' => '2026-11-01', 'end' => '2026-11-30']],
             GuardedExport::OWN_BOOKS => [$entity.'/books/statements/profit_and_loss/export', ['format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         };
+    }
+
+    /** The center is on for the first legal person, and the page is one every reader of it has. */
+    private function pageOfTheCenter(): string
+    {
+        AppSetting::set('enterprise.center', ['on' => true, 'since' => now()->toIso8601String(), 'by' => $this->owner->id, 'reason' => null], 'enterprise');
+        EnterpriseSwitchRow::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $this->entity->id, 'is_on' => true, 'turned_at' => now(), 'turned_by' => $this->owner->id]);
+
+        return '/api/v1/enterprise/views/'.SourcesToday::KEY.'/file?companies='.$this->entity->id;
     }
 
     private function approvalOf(TestResponse $held): Approval

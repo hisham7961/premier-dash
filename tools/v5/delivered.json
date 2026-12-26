@@ -1461,7 +1461,7 @@
  },
  "S5.4": {
   "state": "tested",
-  "evidence": "backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/resources/js/components/strategy/ViewBar.vue, backend/resources/js/components/strategy/SeveralCompanies.vue",
+  "evidence": "backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/resources/js/components/center/ViewBar.vue, backend/resources/js/components/center/SeveralCompanies.vue",
   "tests": [
    "somebody_chooses_between_their_own_companies_and_is_told_which_are_closed_to_them_and_which_are_off",
    "somebody who may not compare is offered one company at a time",
@@ -1470,7 +1470,7 @@
  },
  "S5.5": {
   "state": "tested",
-  "evidence": "backend/resources/js/lib/strategy/filters.js, backend/resources/js/components/strategy/ViewSheet.vue, backend/app/Domain/Strategy/Center/WhatToNarrowBy.php",
+  "evidence": "backend/resources/js/lib/strategy/filters.js, backend/resources/js/components/center/ViewSheet.vue, backend/app/Domain/Strategy/Center/WhatToNarrowBy.php",
   "tests": [
    "what a page is narrowed to is taken up by the button, together, and stands in its address",
    "a_page_can_be_narrowed_to_what_the_approved_profile_names_and_this_reader_may_see"

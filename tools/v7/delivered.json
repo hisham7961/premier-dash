@@ -1,4 +1,43 @@
 {
+ "O4.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Way/Gate.php backend/app/Domain/Connect/Manifest/ManifestCheck.php backend/app/Domain/Connect/Way/Line.php",
+  "tests": [
+   "a_question_the_manifest_does_not_name_never_leaves",
+   "each_fault_is_told_at_its_place",
+   "what_changes_something_is_nowhere_in_the_words_of_the_connectors"
+  ],
+  "commit": "b393c609"
+ },
+ "S2.2.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Manifest/ManifestCheck.php backend/tests/Architecture/ReadingPostsTest.php",
+  "tests": [
+   "every_question_by_post_is_proven_to_read",
+   "each_fault_is_told_at_its_place",
+   "a_question_to_a_graph_that_reads_may_name_a_field_like_an_act"
+  ],
+  "commit": "b393c609"
+ },
+ "S2.2.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Way/Gate.php backend/app/Domain/Connect/Way/Line.php backend/tests/Architecture/ConnectReachesOnlyThroughTheGateTest.php",
+  "tests": [
+   "only_one_file_can_reach_out",
+   "nobody_at_an_address_a_tool_or_a_skill_holds_the_gate",
+   "a_question_the_manifest_does_not_name_never_leaves"
+  ],
+  "commit": "b393c609"
+ },
  "S2.2.5": {
   "state": "TESTED",
   "flags": [
@@ -15,6 +54,18 @@
   "remaining": "One company is never read under another and several only together by name with the right to see them combined; a source is one company's by a person's hand. What is mapped between records (products, orders) comes with the pieces that map.",
   "commit": "54402757"
  },
+ "S2.2.7": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Way/Judged.php backend/resources/connect/catalogue.php backend/app/Domain/Connect/Life/AccountDesk.php",
+  "tests": [
+   "what_is_no_answer_is_never_data",
+   "the_catalogue_names_what_is_not_built_and_why"
+  ],
+  "commit": "b393c609"
+ },
  "S2.2.9": {
   "state": "TESTED",
   "flags": [
@@ -28,6 +79,18 @@
    "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
   ],
   "commit": "54402757"
+ },
+ "S2.2.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Registry/Connectors.php backend/app/Models/ConnectEvidence.php",
+  "tests": [
+   "the_state_follows_the_evidence_and_begins_anew_with_another_manifest",
+   "what_is_written_of_its_proof_is_true"
+  ],
+  "commit": "b393c609"
  },
  "S3.1.1": {
   "state": "TESTED",
@@ -52,6 +115,18 @@
   ],
   "commit": "54402757"
  },
+ "S3.4.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Life/SourceDesk.php backend/app/Models/ConnectSource.php backend/routes/enterprise/wire.php",
+  "tests": [
+   "what_stands_in_the_account_is_found_and_a_person_says_whose_it_is",
+   "nobody_gives_a_source_to_a_company_they_may_not_give_one_to"
+  ],
+  "commit": "b393c609"
+ },
  "S3.4.2": {
   "state": "TESTED",
   "flags": [
@@ -64,6 +139,118 @@
    "the_database_takes_no_fact_and_no_part_of_another_company"
   ],
   "commit": "54402757"
+ },
+ "D01.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Registry/Connectors.php backend/app/Http/Controllers/Api/V1/Enterprise/Wire/ConnectorsController.php docs/v7/data/MANIFEST.md",
+  "tests": [
+   "the_catalogue_names_what_is_not_built_and_why",
+   "the_state_follows_the_evidence_and_begins_anew_with_another_manifest"
+  ],
+  "commit": "b393c609"
+ },
+ "D01.02": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "a_report_is_ordered_once_and_taken_when_it_is_ready"
+  ],
+  "remaining": "The common contracts and the reader stand and are tried on four invented providers; the connectors of real providers are the pieces shops, ads, pay, ship, tech.",
+  "commit": "b393c609"
+ },
+ "D01.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Life/AccountDesk.php backend/app/Domain/Connect/Life/SourceDesk.php",
+  "tests": [
+   "an_account_is_described_and_held_against_what_its_connector_asks",
+   "what_stands_in_the_account_is_found_and_a_person_says_whose_it_is"
+  ],
+  "commit": "b393c609"
+ },
+ "D01.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Way/Signing.php backend/app/Domain/Connect/Way/Consent.php backend/app/Domain/Connect/Life/AccountDesk.php backend/app/Models/ConnectSecret.php",
+  "tests": [
+   "a_lasting_right_is_exchanged_once_and_the_new_one_takes_its_place",
+   "a_right_given_on_the_page_of_the_provider",
+   "a_secret_goes_in_and_never_comes_out",
+   "a_right_that_ended_waits_for_a_person"
+  ],
+  "commit": "b393c609"
+ },
+ "S4.2.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Manifest/Manifest.php backend/app/Domain/Connect/Manifest/ManifestCheck.php docs/v7/data/MANIFEST.md",
+  "tests": [
+   "each_fault_is_told_at_its_place",
+   "it_is_a_manifest_and_what_must_come_out_comes_out"
+  ],
+  "commit": "b393c609"
+ },
+ "S4.2.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Registry/Connector.php backend/app/Domain/Connect/Registry/Connectors.php",
+  "tests": [
+   "the_state_follows_the_evidence_and_begins_anew_with_another_manifest"
+  ],
+  "commit": "b393c609"
+ },
+ "S4.2.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Way/Gate.php backend/app/Domain/Connect/Way/Destinations.php backend/app/Domain/Connect/Life/HostDesk.php",
+  "tests": [
+   "a_name_that_leads_inside_between_two_questions_is_not_followed",
+   "the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect",
+   "a_server_of_ones_own_is_asked_for_by_one_and_let_through_by_another"
+  ],
+  "commit": "b393c609"
+ },
+ "S4.2.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Way/Judged.php",
+  "tests": [
+   "what_is_no_answer_is_never_data",
+   "an_error_inside_a_success_is_an_error",
+   "a_page_in_place_of_an_answer_leads_to_a_rest_too"
+  ],
+  "commit": "b393c609"
+ },
+ "S4.2.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Way/Rights.php backend/app/Domain/Connect/Life/AccountDesk.php",
+  "tests": [
+   "a_right_that_reaches_too_far_stops_the_account",
+   "what_a_right_reaches_is_held_against_what_was_asked_for"
+  ],
+  "commit": "b393c609"
  },
  "D02.01": {
   "state": "TESTED",
@@ -145,6 +332,31 @@
   ],
   "remaining": "Asked again at every request and after a right was taken away; answers in the clients are named by company and view. The center keeps no answer, queues no work and writes no file or index of its own yet: the pieces that do (ground, wire, facts, files) take the scope and the version into their keys, and each has to show it.",
   "commit": "54402757"
+ },
+ "S15.1.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Models/ConnectSecret.php backend/app/Domain/Connect/Way/Signing.php backend/app/Domain/Platform/EncryptedAtRest.php",
+  "tests": [
+   "a_right_is_in_no_error_no_log_and_no_record",
+   "a_secret_goes_in_and_never_comes_out"
+  ],
+  "commit": "b393c609"
+ },
+ "S15.1.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Way/Line.php backend/app/Domain/Connect/Way/Gate.php",
+  "tests": [
+   "only_one_file_can_reach_out",
+   "an_answer_over_its_ceiling_is_no_answer",
+   "the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect"
+  ],
+  "commit": "b393c609"
  },
  "S15.1.7": {
   "state": "PARTIAL",

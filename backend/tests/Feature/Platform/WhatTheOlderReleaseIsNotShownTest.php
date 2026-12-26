@@ -45,7 +45,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
     private const STAYS = ['audit_logs', 'ai_spend', 'ai_budgets', 'app_settings', 'work_turns', 'users', 'legal_entities', 'companies'];
 
     /** Tables no piece of V7 has put a word in. A piece that brings the first takes its own out. The list is empty when the last one is there. */
-    private const NOTHING_NEW_YET = ['approvals', 'notifications', 'report_exports', 'tasks'];
+    private const NOTHING_NEW_YET = ['approvals', 'notifications', 'tasks'];
 
     private WorkforceDeployment $layla;
 
@@ -194,7 +194,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
             'permissions' => ['key', array_diff(array_keys(P::catalogue()), $before['permissions'])],
             'approvals' => ['operation', array_diff(ApprovalOperation::keys(), $before['approvals'])],
             'notifications' => ['type', array_diff(NotificationTypes::keys(), $before['notices'])],
-            'report_exports' => ['report_key', [...array_diff(ReportCatalogue::ids(), $before['reports']), ...($to === WorkSetAside::TO_V6 ? [] : ['workforce_result', 'workforce_costs'])]],
+            'report_exports' => ['report_key', [...array_diff(ReportCatalogue::ids(), $before['reports']), 'enterprise_view', ...($to === WorkSetAside::TO_V6 ? [] : ['workforce_result', 'workforce_costs'])]],
             'tasks' => ['kind', array_filter($kinds, static fn (string $kind): bool => str_contains($kind, '.') && ! Str::startsWith($kind, $older))],
         ];
 

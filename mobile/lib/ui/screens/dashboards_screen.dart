@@ -749,6 +749,8 @@ class WidgetCard extends StatelessWidget {
       final way? => _own(way.page, way.opens(auth, filters, const {})),
       _ => null,
     },
+    // The pages of the connectivity center are not on the phone yet, so it opens on the web.
+    'enterprise.view' => null,
     _ => null,
   };
 

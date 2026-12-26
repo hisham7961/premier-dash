@@ -50,7 +50,7 @@ final class EveryBlockIsWrittenDownTest extends TestCase
             }
         }
 
-        $this->assertCount(16, $kinds);
+        $this->assertEqualsCanonicalizing(Block::KINDS, $kinds);
         $this->assertSame([], array_diff($kinds, array_keys(InventedBlocks::all())));
     }
 }
