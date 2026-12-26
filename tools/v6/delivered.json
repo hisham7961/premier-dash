@@ -45,13 +45,13 @@
   "remaining": ""
  },
  "S1.1": {
-  "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/shell/settings_screen.dart",
+  "state": "tested",
+  "evidence": "backend/resources/js/pages/workforce/WorkforceCenter.vue backend/resources/js/lib/workforce/center.js mobile/lib/ui/screens/workforce/workforce_modules.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/lib/ui/screens/workforce/academy/learner_screen.dart mobile/test/workforce_frame_test.dart mobile/test/workforce_academy_test.dart",
   "tests": [
-   "pause and stop an office only with a reason",
-   "open an office for a company, and one for a group in both languages"
-  ],
-  "remaining": "The workspace, its settings and the staff stand on the phone; giving work, watching, reviewing, training and governing are the pages of the other pieces."
+   "the office and its filters are kept from page to page, and a company of a group is offered in a group alone",
+   "has the pages of the web, in its order, or says why one stays there",
+   "begins with the version that was read, and leads to itself"
+  ]
  },
  "S1.2": {
   "state": "partial",
@@ -140,8 +140,8 @@
   ]
  },
  "D04": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Academy/TrialDesk.php backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Domain/Workforce/Academy/LessonDesk.php backend/app/Domain/Workforce/Academy/Materials.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/resources/js/pages/workforce/academy/AcademyPage.vue backend/resources/js/components/workforce/shared/GiveFeedback.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Academy/TrialDesk.php backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Domain/Workforce/Academy/LessonDesk.php backend/app/Domain/Workforce/Academy/Materials.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/resources/js/pages/workforce/academy/AcademyPage.vue backend/resources/js/components/workforce/shared/GiveFeedback.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php mobile/lib/ui/screens/workforce/academy/academy_screen.dart mobile/lib/ui/screens/workforce/academy/learner_screen.dart mobile/lib/ui/screens/workforce/academy/trial_screen.dart mobile/lib/ui/screens/workforce/academy/papers_screen.dart mobile/lib/ui/screens/workforce/academy/paper_screen.dart mobile/lib/ui/screens/workforce/academy/exercises_screen.dart mobile/lib/ui/screens/workforce/academy/feedback_screen.dart mobile/lib/ui/screens/workforce/academy/lessons_screen.dart mobile/lib/ui/screens/workforce/academy/lesson_screen.dart mobile/test/workforce_academy_test.dart",
   "tests": [
    "from_a_role_to_an_employee_at_work_with_tests_that_were_run_and_no_model",
    "what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it",
@@ -153,9 +153,13 @@
    "a_lesson_about_a_decision_of_the_board_is_written_by_whom_the_board_is_open_to",
    "whoever_wrote_any_words_of_a_lesson_does_not_adopt_it",
    "a_lesson_that_was_ended_is_told_to_nobody",
-   "a_lesson_is_as_closed_as_the_work_it_came_of"
-  ],
-  "remaining": "The same on the phone."
+   "a_lesson_is_as_closed_as_the_work_it_came_of",
+   "is said as the server says it, whatever the last test came to",
+   "is not approved by whoever wrote it, and says for whom it waits",
+   "is added as its words, step by step; a refusal opens the step it is about",
+   "becomes a correction, sent with what was read",
+   "begins from a result and stays tied to it"
+  ]
  },
  "D05": {
   "state": "tested",
@@ -1728,9 +1732,10 @@
   ]
  },
  "S16.7": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/routes/workforce/gov.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue backend/tests/Feature/Workforce/Plans/ProjectsInTheOneApprovalCenterTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/app/Http/Resources/Workforce/GovAnswer.php backend/routes/workforce/gov.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php backend/tests/Feature/Workforce/Plans/ProjectsInTheOneApprovalCenterTest.php backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php",
   "tests": [
+   "every_kind_of_request_of_a_company_its_books_and_its_group_stands_there_by_its_name",
    "a_version_that_came_to_its_review_waits_for_somebody_who_did_not_write_it",
    "what_the_company_asks_elsewhere_is_told_here_and_answered_there",
    "what_a_group_asks_is_there_for_whoever_reaches_its_office_and_in_no_office_of_a_company",
@@ -1739,7 +1744,7 @@
    "a_plan_waits_there_with_whom_each_part_is_given_to_and_begins_as_it_was_read",
    "a_result_waits_there_with_whom_each_part_came_from_and_only_the_one_that_was_read_is_accepted"
   ],
-  "remaining": "Plans and results of projects stand in it. Lessons come with the piece academy"
+  "remaining": ""
  },
  "S16.8": {
   "state": "tested",
@@ -2780,7 +2785,7 @@
  },
  "M5": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/FeedbackPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php",
+  "evidence": "backend/app/Domain/Workforce/Academy/FeedbackDesk.php backend/app/Domain/Workforce/Academy/TrialDesk.php backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php backend/resources/js/pages/workforce/academy/FeedbackPage.vue backend/resources/js/pages/workforce/academy/academyPages.test.mjs backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php backend/tests/Feature/Workforce/Academy/WhatATestCountsForTest.php mobile/lib/ui/screens/workforce/academy/give_remark.dart mobile/lib/ui/screens/workforce/academy/feedback_screen.dart mobile/test/workforce_academy_test.dart",
   "tests": [
    "what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it",
    "other_terms_are_tried_anew_and_a_trial_wears_out",
@@ -2788,9 +2793,11 @@
    "a remark is answered with what becomes of it, and one of closed work says only that it was made",
    "a_correction_tells_nobody_of_a_record_that_is_closed_to_them",
    "the_same_remark_is_kept_once_and_counted_for_whom_it_is_told",
-   "a_test_is_not_carried_out_for_somebody_who_may_not_ask_for_it_any_more"
+   "a_test_is_not_carried_out_for_somebody_who_may_not_ask_for_it_any_more",
+   "is given in one touch where it was useful",
+   "becomes an exercise, which answers it"
   ],
-  "remaining": "The same on the phone. That rights taken away bind at once, and a specialist two companies share, is shown by the other pieces."
+  "remaining": "Stands on web and phone. That rights taken away bind at once, and a specialist two companies share, is shown by the other pieces."
  },
  "M6": {
   "state": "tested",
@@ -2813,11 +2820,12 @@
  },
  "M8": {
   "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/workforce_modules.dart",
+  "evidence": "backend/resources/js/lib/workforce/sitemap.js backend/resources/js/composables/useWorkforceView.js mobile/lib/ui/screens/workforce/workforce_modules.dart mobile/test/workforce_frame_test.dart mobile/test/workforce_still_to_come.dart",
   "tests": [
-   "awaits no page that is here, nor one that stays on the web"
+   "an answer is asked for behind the door of an office, and never by an address of its own",
+   "has the pages of the web, in its order, or says why one stays there"
   ],
-  "remaining": "No second navigation on web or phone; 21 pages named in mobile/test/workforce_still_to_come.dart are not on the phone yet."
+  "remaining": "No second navigation, and every page of the web stands on the phone. That every view reads real data of a running office is for the acceptance to see."
  },
  "M9": {
   "state": "tested",
@@ -2916,8 +2924,8 @@
   "remaining": ""
  },
  "A3.1": {
-  "state": "partial",
-  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue mobile/lib/ui/screens/workforce/work/work_of_somebody.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/test/workforce_work_test.dart mobile/lib/ui/screens/workforce/talk/talk_with.dart mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/test/workforce_talk_test.dart backend/resources/js/components/workforce/academy/TestedPart.vue",
+  "state": "tested",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue mobile/lib/ui/screens/workforce/work/work_of_somebody.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/test/workforce_work_test.dart mobile/lib/ui/screens/workforce/talk/talk_with.dart mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/test/workforce_talk_test.dart backend/resources/js/components/workforce/academy/TestedPart.vue mobile/lib/ui/screens/workforce/academy/tested_part.dart mobile/test/workforce_academy_test.dart",
   "tests": [
    "its_history_says_what_was_done_by_whom_and_why",
    "a part that fails, is closed or is not there yet never takes the page with it",
@@ -2925,9 +2933,9 @@
    "each_kind_of_promotion_and_a_return_keeps_its_own_reason_in_the_history",
    "an employee shows what it has in hand and lately made, with giving work first",
    "is the one conversation of the app about this employee",
-   "stands not where the reader may not use it, whatever the link says"
-  ],
-  "remaining": "What it was tested on and taught, on its page on the phone."
+   "stands not where the reader may not use it, whatever the link says",
+   "stands on the page of the employee, with what the office taught it"
+  ]
  },
  "A3.2": {
   "state": "tested",

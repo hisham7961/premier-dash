@@ -41,7 +41,7 @@ final class ApprovalsController extends Controller
         if (($asked['for'] ?? null) === 'me') {
             $mine = $this->center->waitingFor($reader, $office);
 
-            return response()->json(['data' => array_map(fn (Approval $one): array => $this->answer->request($one, $office, $reader), array_slice($mine, 0, $size)), 'meta' => ['total' => count($mine), 'current_page' => 1, 'per_page' => $size, 'last_page' => 1]]);
+            return response()->json(['data' => $this->answer->requests(array_slice($mine, 0, $size), $office, $reader), 'meta' => ['total' => count($mine), 'current_page' => 1, 'per_page' => $size, 'last_page' => 1]]);
         }
 
         $found = $this->center->of($office, $reader)->with(['requester', 'decider'])
@@ -50,12 +50,13 @@ final class ApprovalsController extends Controller
             ->when($asked['of'] ?? null, static fn (Builder $all, string $of): Builder => match ($of) {
                 'workforce' => $all->whereIn('operation', ApprovalOperation::OF_THE_WORKFORCE),
                 'strategy' => $all->whereIn('operation', ApprovalOperation::OF_STRATEGY),
-                default => $all->whereNotIn('operation', [...ApprovalOperation::OF_THE_WORKFORCE, ...ApprovalOperation::OF_STRATEGY]),
+                'business' => $all->whereIn('operation', ApprovalOperation::OF_THE_BUSINESS),
+                default => $all->whereNotIn('operation', [...ApprovalOperation::OF_THE_WORKFORCE, ...ApprovalOperation::OF_STRATEGY, ...ApprovalOperation::OF_THE_BUSINESS]),
             })
             ->orderByRaw("case when status = 'pending' then 0 else 1 end")->orderByDesc('requested_at')->orderByDesc('id')->paginate($size);
 
         return response()->json([
-            'data' => array_map(fn (Approval $one): array => $this->answer->request($one, $office, $reader), $found->items()),
+            'data' => $this->answer->requests($found->items(), $office, $reader),
             'meta' => ['total' => $found->total(), 'current_page' => $found->currentPage(), 'per_page' => $found->perPage(), 'last_page' => $found->lastPage()],
         ]);
     }
@@ -92,9 +93,7 @@ final class ApprovalsController extends Controller
             $waits = $this->center->waitingFor($reader, $office, ofTheWorkforceAlone: true);
             $total += count($waits);
 
-            foreach (array_slice($waits, 0, self::MINE - count($told)) as $one) {
-                $told[] = $this->answer->request($one, $office, $reader);
-            }
+            array_push($told, ...$this->answer->requests(array_slice($waits, 0, self::MINE - count($told)), $office, $reader));
         }
 
         return response()->json(['data' => $told, 'meta' => ['total' => $total]]);

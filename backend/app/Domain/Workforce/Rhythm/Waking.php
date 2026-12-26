@@ -51,6 +51,12 @@ final readonly class Waking
         return in_array($why, self::PASSES, true);
     }
 
+    /** For what was heard there is no next hour, so it waits for room among the projects as well. @return list<string> */
+    public static function whatWasHeardWaitsFor(): array
+    {
+        return [...self::PASSES, 'too_many_open_projects'];
+    }
+
     /**
      * Why it may not begin now, or null. Asked in no office yet.
      *

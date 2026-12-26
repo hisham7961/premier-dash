@@ -21,6 +21,7 @@ use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
+use App\Models\WorkforceProject;
 use App\Models\WorkforceReview;
 use App\Models\WorkforceRun;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,7 +37,7 @@ use Illuminate\Support\Collection;
 final class OfficeRecords
 {
     /** The least of an order and of its task that is needed to say how it stands. */
-    private const ORDER = ['id', 'office_id', 'task_id', 'parent_id', 'deployment_id', 'kind', 'stage', 'stage_reason', 'stage_at', 'came_from', 'came_from_id', 'priority', 'due_at'];
+    private const ORDER = ['id', 'office_id', 'task_id', 'parent_id', 'deployment_id', 'kind', 'stage', 'stage_reason', 'stage_at', 'came_from', 'came_from_id', 'project_id', 'priority', 'due_at'];
 
     /** @param  array<int, object>  $open  work whose words the reader may know, by its number */
     private function __construct(
@@ -296,11 +297,14 @@ final class OfficeRecords
             return [];
         }
 
-        $line = static fn (object $one): array => [$one->parent_id === null ? null : (int) $one->parent_id, $one->came_from, $one->came_from_id === null ? null : (int) $one->came_from_id];
+        $projects = $orders->pluck('project_id')->filter()->unique()->all();
+        // The parts of a project begun by a schedule go back to it as the work of a schedule does.
+        $begun = $projects === [] ? [] : WorkforceProject::query()->whereKey($projects)->where('came_from', 'schedule')->pluck('came_from_id', 'id')->all();
+        $line = static fn (object $one): array => isset($begun[$one->project_id]) ? [$one->parent_id === null ? null : (int) $one->parent_id, 'schedule', (int) $begun[$one->project_id]] : [$one->parent_id === null ? null : (int) $one->parent_id, $one->came_from, $one->came_from_id === null ? null : (int) $one->came_from_id];
         $chain = $orders->map($line)->all();
 
         while (($above = array_values(array_diff(array_filter(array_column($chain, 0)), array_keys($chain)))) !== []) {
-            $more = WorkforceOrder::query()->whateverItNeeds()->whereKey($above)->toBase()->get(['id', 'parent_id', 'came_from', 'came_from_id'])->keyBy('id')->map($line)->all();
+            $more = WorkforceOrder::query()->whateverItNeeds()->whereKey($above)->toBase()->get(['id', 'parent_id', 'came_from', 'came_from_id', 'project_id'])->keyBy('id')->map($line)->all();
             $chain += $more + array_fill_keys($above, [null, null, null]);
         }
 

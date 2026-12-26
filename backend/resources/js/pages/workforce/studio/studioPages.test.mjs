@@ -3,11 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { press } from '../../../testing/visit.mjs';
+import { adviceForm, adviceKey } from '../../../testing/workforceQuality.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { BILAL, DANA, HERE, LATER, REEM, STUDIO_PAGES, TEMPLATE, employed, proposalOf, studioAnswers, studioRecord } from '../../../testing/workforceStudio.mjs';
 
 const open = (path, more = {}, { pages = [...STUDIO_PAGES, 'workforce.skills', 'workforce.skill'], locale = 'en', ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf(pages, { locale, ...held }), '/workforce/center/offices': workforceOffices(), '/analytics/metrics': { data: [], meta: {} }, ...studioAnswers(), ...more },
+    // The list of the server is written once for the whole center, and this goes with it.
+    invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path.replace(HERE, ''), body]);
 const buttons = (page) => page.all('button').map((piece) => piece.text());
@@ -77,6 +80,25 @@ test('somebody at work is changed by a new version, which begins as the one in f
     await page.click('Write it');
     assert.deepEqual(sent(page), [['POST', '/deployments/12/versions', { lock_version: 4, terms: {} }]]);
     assert.match(page.text(), /Step|Name and look|Duties and goals/);
+    page.close();
+});
+
+test('an advice to specialise begins the version without the skill it is weak at, and leads back', async () => {
+    const terms = { skills: [{ key: 'sales', version: 1 }] };
+    const page = await open(`/workforce/studio?change=12&advice=${adviceKey('hold')}`, {
+        [`${HERE}/quality/advice/${adviceKey('hold')}`]: adviceForm('hold', { terms, without: 'stock' }, ['sales: 10 of 10 accepted the first time']),
+        [`POST ${HERE}/deployments/12/versions`]: { data: { id: REEM } }, [`POST ${HERE}/quality/advice/carried-out`]: { data: { id: 7 } },
+    });
+    says(page.text(), /sales: 10 of 10 accepted the first time/);
+    await page.click('Write it');
+    assert.deepEqual(sent(page), [['POST', '/deployments/12/versions', { lock_version: 4, terms }], ['POST', '/quality/advice/carried-out', { note: 'sealed-note' }]]);
+    page.close();
+});
+
+test('an advice to share begins a shared employee out of the role', async () => {
+    const page = await open(`/workforce/studio/new?from=role:chief_of_staff&kind=shared&advice=${adviceKey('share')}`, { [`${HERE}/quality/advice/${adviceKey('share')}`]: adviceForm('share', {}, ['The same role in 2 offices']) });
+    says(page.text(), /What speaks for it/, /The same role in 2 offices/);
+    assert.equal(page.asked.find(({ path }) => path.endsWith('/studio/beginning')).query.get('kind'), 'shared');
     page.close();
 });
 

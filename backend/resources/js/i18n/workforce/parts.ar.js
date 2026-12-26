@@ -77,6 +77,7 @@ export default {
     limit: { of: 'من', none: 'لا حد محدد', unknown: 'غير معروف', estimated: 'تقديري', over: 'استُنفد' },
     approval: { behalf: 'لصالح {name}', asked: 'طُلب في {when}', until: 'يمكن البت فيه حتى {when}', decide: 'اتخاذ القرار', read: 'قراءة', ownPage: 'فتح صفحته' },
     events: {
+        advised: 'بناءً على توصية: {advice}',
         none: 'لم يحدث شيء هنا بعد.', other: 'سُجّل حدث', step: 'الخطوة {n} من {of}',
         order_given: 'أُسند عمل', order_stage: 'تقدّم العمل', run_began: 'بدأ العمل', run_step: 'أُنجزت خطوة', run_ended: 'انتهى العمل',
         deliverable_made: 'صدرت نتيجة', check_failed: 'لم يُجتَز فحص', review_asked: 'طُلبت مراجعة', review_given: 'صدرت مراجعة',
@@ -91,7 +92,7 @@ export default {
         project_stage: 'تقدّم المشروع', hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
         schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
     },
-    worksOn: { title: 'موظفو الذكاء الاصطناعي المعنيون' },
+    worksOn: { title: 'موظفو الذكاء الاصطناعي المعنيون', inHand: 'لدى موظفي الذكاء الاصطناعي', openWork: 'فتح العمل', openResult: 'فتح النتيجة' },
     move: {
         title: {
             place: 'مكان آخر لـ{name}', promotion: 'ترقية {name}', transfer: 'نقل {name} إلى شركة أخرى', suspended: 'إيقاف {name} مؤقتاً', retired: 'إنهاء خدمة {name}',

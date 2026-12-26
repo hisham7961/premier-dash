@@ -219,6 +219,8 @@ const Map<String, String> opsEn = {
       '{days} at {at}, {clock}: “{work}”. Nobody does it at the moment.',
   'workforce.ops.sentence.day_end': '{days} at {at}, {clock}, {who} is told what the day came to.',
   'workforce.ops.sentence.whoever': 'whoever set it',
+  'workforce.ops.sentence.project':
+      '{days} at {at}, {clock}, {who} makes a plan of “{work}” and has several work on it.',
   'workforce.ops.schedules.subtitle': 'What comes again by itself, and what came of the last time.',
   'workforce.ops.schedules.tabs.list': 'Schedules',
   'workforce.ops.schedules.tabs.coming': 'The days ahead',
@@ -250,6 +252,7 @@ const Map<String, String> opsEn = {
   'workforce.ops.schedules.missedInARowOne': 'Missed once',
   'workforce.ops.schedules.missedInARow': 'Missed {n} times in a row',
   'workforce.ops.schedules.openWork': 'Open the work',
+  'workforce.ops.schedules.openProject': 'Open the project',
   'workforce.ops.schedules.proposedBy': 'Proposed by the employee',
   'workforce.ops.schedules.pausedSince': 'Paused since {when}',
   'workforce.ops.schedules.gives':
@@ -297,6 +300,12 @@ const Map<String, String> opsEn = {
       'What the employee has the skills for. Leave it empty to say it in your own words.',
   'workforce.ops.form.question': 'In your own words',
   'workforce.ops.form.questionHint': 'What it should find out or prepare each time.',
+  'workforce.ops.form.comesTo': 'What comes of it',
+  'workforce.ops.form.comesToHint': 'A project begins by itself only where every part of it is routine. Any other waits for your yes.',
+  'workforce.ops.form.comesToA.work': 'One piece of work',
+  'workforce.ops.form.comesToA.project': 'A project with a plan for several',
+  'workforce.ops.form.request': 'What is to be planned',
+  'workforce.ops.form.requestHint': 'Name what it is about, the country and the time, such as “assess the launch of hair care in Saudi Arabia”.',
   'workforce.ops.form.every': 'How often',
   'workforce.ops.form.rhythm.day': 'Every day',
   'workforce.ops.form.rhythm.workday': 'Every working day',
@@ -725,6 +734,8 @@ const Map<String, String> opsAr = {
   'workforce.ops.sentence.nobody': '{days} الساعة {at} ({clock}): «{work}». لا أحد يتولاه حالياً.',
   'workforce.ops.sentence.day_end': '{days} الساعة {at} ({clock}) تصل خلاصة اليوم إلى {who}.',
   'workforce.ops.sentence.whoever': 'من حدد الموعد',
+  'workforce.ops.sentence.project':
+      '{days} الساعة {at} ({clock}) يضع {who} خطة لطلب «{work}» ويوزع العمل على عدة موظفين.',
   'workforce.ops.schedules.subtitle': 'ما يتكرر من تلقاء نفسه، وما نتج عن المرة الأخيرة.',
   'workforce.ops.schedules.tabs.list': 'المواعيد الدورية',
   'workforce.ops.schedules.tabs.coming': 'الأيام القادمة',
@@ -760,6 +771,7 @@ const Map<String, String> opsAr = {
   'workforce.ops.schedules.missedInARowMany': 'فات {n} مرة متتالية',
   'workforce.ops.schedules.missedInARow': 'فات {n} مرة متتالية',
   'workforce.ops.schedules.openWork': 'فتح العمل',
+  'workforce.ops.schedules.openProject': 'فتح المشروع',
   'workforce.ops.schedules.proposedBy': 'اقترحه الموظف',
   'workforce.ops.schedules.pausedSince': 'موقوف مؤقتاً منذ {when}',
   'workforce.ops.schedules.gives':
@@ -804,6 +816,14 @@ const Map<String, String> opsAr = {
   'workforce.ops.form.whatHint': 'ما لدى الموظف مهاراته. اتركه فارغاً لتصفه بكلماتك.',
   'workforce.ops.form.question': 'بكلماتك',
   'workforce.ops.form.questionHint': 'ما الذي ينبغي أن يبحث عنه أو يعدّه في كل مرة.',
+  'workforce.ops.form.comesTo': 'ما ينتج عنه',
+  'workforce.ops.form.comesToHint':
+      'لا يبدأ المشروع من نفسه إلا إذا كانت كل أجزائه اعتيادية. وما سواه ينتظر موافقتك.',
+  'workforce.ops.form.comesToA.work': 'عمل واحد',
+  'workforce.ops.form.comesToA.project': 'مشروع بخطة يعمل عليها عدة موظفين',
+  'workforce.ops.form.request': 'ما المطلوب التخطيط له',
+  'workforce.ops.form.requestHint':
+      'اذكر الموضوع والبلد والفترة، مثل «تقييم إطلاق العناية بالشعر في السعودية».',
   'workforce.ops.form.every': 'التكرار',
   'workforce.ops.form.rhythm.day': 'كل يوم',
   'workforce.ops.form.rhythm.workday': 'كل يوم عمل',

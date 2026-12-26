@@ -31,7 +31,7 @@ export function useScheduleActs(after) {
 
     const add = (held = {}) => dialog.ask(async () => {
         const { data, meta } = await api.get('/schedules/whom');
-        const staff = data.map((one) => ({ value: one.id.slice(1), label: asWritten(inLocale(one, 'name', locale.value)) }));
+        const staff = data.map((one) => ({ value: one.id.slice(1), label: asWritten(inLocale(one, 'name', locale.value)), plans: one.plans === true }));
 
         return {
             title: say('form.addTitle'), body: [say('form.addBody'), !meta.may.includes('give') ? say('form.notToGive') : staff.length === 0 ? say('form.nobodyYet') : null].filter(Boolean).join(' '), action: say('form.add'), said: say('form.added'), size: 'lg',
@@ -49,7 +49,7 @@ export function useScheduleActs(after) {
     }, part.key);
 
     const change = (schedule) => dialog.ask(async () => {
-        if (!schedule.of_the_terms && schedule.who) await learn(schedule.who.id);
+        if (!schedule.of_the_terms && schedule.who && schedule.does !== 'project') await learn(schedule.who.id);
         const held = inBoxes(schedule);
 
         return {

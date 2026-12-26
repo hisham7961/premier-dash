@@ -27,6 +27,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../notice_pieces.dart';
 import '../notifications_screen.dart';
+import '../workforce/parts/behind_it.dart' show BehindIt;
 import 'act_sheet.dart';
 import 'duty_pieces.dart' show LoadedSheet;
 import 'everybodys_work_screen.dart';
@@ -241,13 +242,13 @@ class _InboxState extends State<_Inbox> {
             onDrop: (name) => _narrow({..._filters, name: ''}),
           ),
           if (_filters.isEmpty)
-            _list(context, strings, widget.answer)
+            _named(_list(context, strings, widget.answer), widget.answer)
           else
             AsyncSection<Json>(
               key: ValueKey('$_filters'),
               rows: 4,
               load: () => _work.inbox({...widget.view, ..._filters}),
-              builder: (context, answer) => _list(context, strings, answer),
+              builder: (context, answer) => _named(_list(context, strings, answer), answer),
             ),
         ],
         if (rowsOf(mapOf(_meta['alerts'])['latest']).isNotEmpty)
@@ -256,6 +257,18 @@ class _InboxState extends State<_Inbox> {
       ],
     );
   }
+
+  /// The list, and beneath it which of its tasks an AI employee has in hand.
+  Widget _named(Widget list, Json answer) => BehindIt.tasks(
+    [
+      for (final item in rowsOf(answer['data']))
+        if ('${item['key']}'.startsWith('task:'))
+          {'id': item['id'], 'title': saidOf(Strings.of(context), item['title'])},
+    ],
+    auth: widget.auth,
+    filters: widget.filters,
+    child: list,
+  );
 
   Widget _list(BuildContext context, Strings strings, Json answer) {
     final items = rowsOf(answer['data']);

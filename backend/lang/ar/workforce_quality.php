@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'not_saved' => 'لم يتغير شيء.',
     'problems' => [
+        'no_such_advice' => 'فُتحت هذه التوصية قبل وقت طويل، أو فتحها شخص آخر. افتحها من جديد.',
+        'nothing_was_carried_out' => 'لم يُنفذ شيء بشأن هذه التوصية بعد.',
         'review_not_found' => 'هذه المراجعة غير موجودة.',
         'result_not_found' => 'هذه النتيجة غير موجودة.',
         'nobody_can_look_at_it' => 'لا يوجد في هذا المكتب من يحق له مراجعتها الآن. يلزم شخص يملك صلاحية المراجعة ولم ينجز العمل ولا يرأس من أنجزه.',
@@ -305,6 +307,15 @@ return [
         'retire' => 'إنهاء الخدمة',
         'share' => 'مشاركة بين المكاتب',
     ],
+    'advice_did' => [
+        'trial_begun' => 'بُدئ اختبار في الأكاديمية',
+        'version_begun' => 'بُدئت النسخة :count',
+        'work_moved' => 'عدد الأعمال المنقولة: :count',
+        'work_moved_one' => 'نُقل عمل واحد',
+        'paused' => 'أُوقف مؤقتاً',
+        'retired' => 'أُنهيت خدمته وسُلّم عمله',
+        'shared_begun' => 'بُدئ إعداد موظف مشترك',
+    ],
     'advice_because' => [
         'critical_findings' => 'ملاحظات حرجة على :count من الأعمال خلال :days يوماً',
         'same_finding' => 'الملاحظة نفسها على :count من أصل :of مُراجعة: :issue',
@@ -316,6 +327,7 @@ return [
         'open_work' => ':count من الأعمال المفتوحة هنا',
         'open_work_there' => ':count مفتوحة لدى الآخر',
         'offices_with_little_work' => 'الدور نفسه في :of من المكاتب، ومجموع الأعمال :count خلال :days يوماً',
+        'little_work_here' => 'الأعمال المسندة إلى هذا الدور هنا خلال :days يوماً: :count',
     ],
     'notices' => [
         'due' => 'نتيجة بانتظار مراجعتك',

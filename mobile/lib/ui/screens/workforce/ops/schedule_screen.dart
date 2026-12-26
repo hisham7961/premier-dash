@@ -135,7 +135,10 @@ class _Schedule extends StatelessWidget {
           final said => saidIn(strings, said),
         },
       ),
-      ('priority', one['does'] == 'work' ? workSay(strings, 'priority.${one['priority']}') : null),
+      (
+        'priority',
+        one['does'] != 'day_end' ? workSay(strings, 'priority.${one['priority']}') : null,
+      ),
       ('from', one['from_on'] == null ? null : dayOf(context, one['from_on'])),
     ];
     // Whether it goes on is still asked of somebody. Then these are the times it would have.
@@ -160,7 +163,9 @@ class _Schedule extends StatelessWidget {
                 child: StateMark(StateOf.schedule, stands, why: against ? null : why),
               ),
               if (paused?['since'] != null)
-                QuietLine(all('pausedSince', {'when': momentOf(context, paused!['since'])})),
+                QuietLine(
+                  all('pausedSince', {'when': thereOf(context, paused!['there'], paused['since'])}),
+                ),
               if (one['of_the_terms'] == true) ...[
                 QuietLine(t('by_terms')),
                 if (tap(who?['to'] as String?) case final open?)

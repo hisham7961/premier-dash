@@ -6,6 +6,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import AdviceReasons from '../../../components/workforce/quality/AdviceReasons.vue';
 import BeginWith from '../../../components/workforce/studio/BeginWith.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RoleStands from '../../../components/workforce/studio/RoleStands.vue';
@@ -17,6 +18,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useAdvice } from '../../../composables/useAdvice.js';
 import { useStudioWords } from '../../../composables/useStudioWords.js';
 import { useUnsaved } from '../../../composables/useUnsaved.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -36,7 +38,10 @@ const from = computed(() => {
 
     return SENT_AS[what] && which ? { [SENT_AS[what]]: what === 'role' ? which : Number(which) } : null;
 });
-const asked = computed(() => ({ ...from.value, ...(route.query.for ? { for_user_id: Number(route.query.for) } : {}) }));
+const asked = computed(() => ({ ...from.value, ...(route.query.for ? { for_user_id: Number(route.query.for) } : {}), ...(route.query.kind === 'shared' ? { kind: 'shared' } : {}) }));
+/** Where an advice led here, what speaks for it stands beside the questions. */
+const advised = useAdvice();
+advised.begin(() => {});
 const beginning = useWorkforceResource((ask) => ask('/studio/beginning', asked.value), { also: () => asked.value, ready: () => from.value !== null });
 const { words, choices, office: here } = useStudioWords({ ready: () => from.value !== null });
 
@@ -76,10 +81,11 @@ async function answer(one) {
         ...said.value.words, place: said.value.place, terms: said.value.terms,
     });
     made.value = true;
+    await advised.done();
     router.push(`/workforce/studio/versions/${data.open_version.id}`);
 }
 const goOn = () => { if (at.value === 'who') at.value = 'where'; };
-const choose = (query) => router.push({ query: { ...route.query, from: undefined, for: undefined, proposal: undefined, ...query } });
+const choose = (query) => router.push({ query: { ...route.query, from: undefined, for: undefined, proposal: undefined, kind: undefined, advice: undefined, ...query } });
 </script>
 
 <template>
@@ -87,6 +93,7 @@ const choose = (query) => router.push({ query: { ...route.query, from: undefined
     <BeginWith v-if="from === null" @choose="choose" />
     <div v-else class="new">
       <section class="new__ask">
+        <AdviceReasons v-if="advised.advice.value" :reasons="advised.reasons()" />
         <ResourceState :resource="beginning" :rows="6">
           <ResourceState v-if="told" :resource="words" :rows="6">
             <p class="new__count">{{ word('new.of', { n: at === 'who' ? 2 : 3 }) }}</p>

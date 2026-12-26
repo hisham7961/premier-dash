@@ -19,6 +19,7 @@ import '../parts/asked_acts.dart';
 import '../parts/listing.dart' show CenterTabs;
 import '../parts/record.dart';
 import '../strategy_page.dart';
+import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'goals_part.dart';
 import 'plan_beside.dart';
 import 'plan_frame.dart';
@@ -151,7 +152,13 @@ class _Plan extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 14,
     children: [
-      _top(context),
+      BehindIt.of(
+        'plan',
+        idOf(plan['id']),
+        auth: desk.auth,
+        filters: desk.filters,
+        child: _top(context),
+      ),
       CenterTabs(
         tabs: [for (final one in _tabs) (one, say(context, 'tabs.$one'))],
         value: tab,

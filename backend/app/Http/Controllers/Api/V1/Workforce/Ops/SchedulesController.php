@@ -9,6 +9,7 @@ use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\HoldDesk;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\OrderBoard;
+use App\Domain\Workforce\Plans\Team;
 use App\Domain\Workforce\Rhythm\DayThatFits;
 use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
@@ -32,6 +33,7 @@ use App\Models\WorkforceSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** What comes again in an office: when, by whom, what came of it, and whoever may change it. */
 final class SchedulesController extends Controller
@@ -115,7 +117,7 @@ final class SchedulesController extends Controller
     {
         $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version', 'responsible.role', 'responsible.permissionOverrides'])->seenBy($request->user())->where('office_id', $office->id)
             ->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->orderBy('id')->get()
-            ->filter(static fn (WorkforceDeployment $one): bool => $works->whyNot($one, $office) === [])->map(static fn (WorkforceDeployment $one): array => (array) Who::employee($one));
+            ->filter(static fn (WorkforceDeployment $one): bool => $works->whyNot($one, $office) === [])->map(static fn (WorkforceDeployment $one): array => ['plans' => Team::isChief($one)] + (array) Who::employee($one));
 
         return response()->json(['data' => $staff->values(), 'meta' => ['may' => OrderBoard::mayBeGivenBy($request->user(), $office) ? ['give'] : []]]);
     }
@@ -131,6 +133,7 @@ final class SchedulesController extends Controller
     public function store(SetScheduleRequest $request, WorkforceOffice $office): JsonResponse
     {
         $isTheDay = $request->validated('does') === WorkforceSchedule::DAY_END;
+        $isAProject = $request->validated('does') === WorkforceSchedule::PROJECT;
         $who = $isTheDay ? null : WorkforceDeployment::query()->seenBy($request->user())->where('office_id', $office->id)->find((int) $request->validated('deployment'));
 
         if (! $isTheDay && $who === null) {
@@ -138,8 +141,8 @@ final class SchedulesController extends Controller
         }
 
         $says = $request->says();
-        $says += ['names' => $isTheDay ? ['en' => (string) __('workforce_ops.fits.end_of_the_day', [], 'en'), 'ar' => (string) __('workforce_ops.fits.end_of_the_day', [], 'ar')] : $this->book->called($says['skill_key'] ?? null, $says['method_key'] ?? null)];
-        [$one, $problems] = $this->book->add($office, $who, $says, $request->user());
+        $says += ['names' => $isTheDay ? ['en' => (string) __('workforce_ops.fits.end_of_the_day', [], 'en'), 'ar' => (string) __('workforce_ops.fits.end_of_the_day', [], 'ar')] : ($isAProject ? array_fill_keys(['en', 'ar'], Str::limit((string) $request->validated('question'), 117)) : $this->book->called($says['skill_key'] ?? null, $says['method_key'] ?? null))];
+        [$one, $problems] = $this->book->add($office, $who, $says, $request->user(), $isAProject);
 
         return $one === null ? self::refused($problems) : $this->told($request, $office, $this->found($office, (int) $one->id), 201);
     }

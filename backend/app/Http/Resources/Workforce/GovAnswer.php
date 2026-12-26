@@ -10,6 +10,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation as O;
 use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Strategy\Board\BoardPages;
 use App\Domain\Workforce\Academy\LessonDesk;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
@@ -42,6 +43,7 @@ use App\Models\WorkforceOrder;
 use App\Models\WorkforcePlan;
 use App\Models\WorkforcePolicy;
 use App\Models\WorkforceProject;
+use App\Providers\Legal\WaitingNotices;
 use Brick\Math\BigDecimal;
 
 /** How the governing of an office is told: every key with its words in both languages. */
@@ -93,8 +95,21 @@ final readonly class GovAnswer
         return $said;
     }
 
+    /**
+     * @param  iterable<Approval>  $all
+     * @return list<array<string, mixed>>
+     */
+    public function requests(iterable $all, WorkforceOffice $office, User $reader): array
+    {
+        $all = collect($all);
+        // What a page of the business decides is told with that page, to whoever opens it.
+        $pages = RequestedRecords::pagesOf($all->filter(static fn (Approval $one): bool => WaitingNotices::opensItsPage($reader, $one)));
+
+        return $all->map(fn (Approval $one): array => $this->request($one, $office, $reader, $pages[(int) $one->id] ?? null))->values()->all();
+    }
+
     /** @return array<string, mixed> a line of the list */
-    public function request(Approval $one, WorkforceOffice $office, User $reader): array
+    private function request(Approval $one, WorkforceOffice $office, User $reader, ?string $page): array
     {
         $here = ApprovalCenter::isAnsweredHere($one);
         // What somebody wrote beside work that is not open to this reader tells of it as well.
@@ -109,7 +124,7 @@ final readonly class GovAnswer
         return [
             'id' => (int) $one->id, 'office_id' => (int) $office->id,
             'operation' => ['key' => $one->operation, 'name' => (string) (__('legal.approval_operation', [], 'en')[$one->operation] ?? $one->operation), 'name_ar' => (string) (__('legal.approval_operation', [], 'ar')[$one->operation] ?? $one->operation)],
-            'of' => self::centerOf($one), 'answered_here' => $here, 'to' => self::pageOf($one, $office),
+            'of' => self::centerOf($one), 'answered_here' => $here, 'to' => $page ?? self::pageOf($one, $office),
             'status' => $one->status, 'title' => $title['en'] ?? null, 'title_ar' => $title['ar'] ?? null, 'version' => $one->subject_version, 'digest' => $here ? $one->payload_digest : null,
             'asked_by' => StaffAnswer::person($one->requester), 'asked_at' => $one->requested_at?->toIso8601String(), 'note' => $here && ! $isKept ? $one->request_note : null,
             'decided_by' => StaffAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'answer' => $here && ! $isKept ? $one->decision_note : null, 'expires_at' => $one->expires_at?->toIso8601String(),
@@ -124,7 +139,7 @@ final readonly class GovAnswer
     public function wholeRequest(Approval $one, WorkforceOffice $office, User $reader): array
     {
         $here = ApprovalCenter::isAnsweredHere($one);
-        $line = $this->request($one, $office, $reader);
+        $line = $this->requests([$one], $office, $reader)[0];
         $isKept = $here && WhatIsAsked::isKeptFrom($one, $reader);
         // What the button would be refused with is said where the button would stand.
         $against = $here && in_array('approve', $line['may'], true) ? $this->who->against($one, $reader) : [];
@@ -413,6 +428,7 @@ final readonly class GovAnswer
         return match (true) {
             ApprovalCenter::isAnsweredHere($one) => 'workforce',
             in_array($one->operation, O::OF_STRATEGY, true) => 'strategy',
+            in_array($one->operation, O::OF_THE_BUSINESS, true) => 'business',
             default => 'law',
         };
     }

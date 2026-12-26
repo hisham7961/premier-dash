@@ -507,6 +507,9 @@ final class ApprovalOperation
     /** What kind of expense an account is for, where Odoo does not say it. One person says it and another agrees. */
     public const EXPENSE_KIND_APPROVE = 'finance.expense_kind.approve';
 
+    /** @var list<string> what is decided on the pages of the business, and by their rules */
+    public const OF_THE_BUSINESS = [self::PLANNED_CASH_APPROVE, self::REORDER_APPROVE, self::EXPENSE_KIND_APPROVE, ...self::FOR_A_GROUP];
+
     /**
      * Say that something brought into the books a company keeps here counts: an entry, a file of them, a
      * reversal, or somebody's word that nothing was booked. Bound to the lines as they were handed in.

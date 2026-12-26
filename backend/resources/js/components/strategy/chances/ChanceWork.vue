@@ -4,6 +4,7 @@
  * difference. A figure that was not read yet is not known, and no nought.
  */
 import { computed } from 'vue';
+import WorkBehind from '../../workforce/shared/WorkBehind.vue';
 import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
@@ -69,6 +70,7 @@ const isTheEnd = computed(() => ['abandoned', 'outcome_review'].includes(props.o
     <template v-if="one.may.prepare && !one.is_settled" #actions><UiButton size="sm" @click="emit('ask', 'task')">{{ t('strategy.chances.form.task') }}</UiButton></template>
     <RowList v-if="tasks.length > 0" :rows="tasks" />
     <NothingYet v-else :text="word('noTasks')" />
+    <WorkBehind :tasks="one.tasks" />
   </CenterRegion>
 
   <CenterRegion :title="word('measures')" :subtitle="word('measuresNote')" :resource="follow" :withheld="(answer) => answer.data.withheld">

@@ -2,6 +2,7 @@
 /* One research: how far it is, what it took of what it was given, what it found, and each step with its words. */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactList from '../../../components/legal/FactList.vue';
@@ -83,6 +84,7 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
         <p v-if="one.reason">{{ said(one.reason, locale) }}</p>
         <p v-if="one.again_at">{{ word('againAt', { when: at(one.again_at) }) }}</p>
       </section>
+      <WhoWorksOn kind="study" :which="one.id" />
       <DecisionBar :acts="acts" :act="act" @done="run.load()" />
       <p v-if="one.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p>
       <GapsNote v-if="one.is_exploratory && one.gaps.length > 0" :gaps="one.gaps" />
