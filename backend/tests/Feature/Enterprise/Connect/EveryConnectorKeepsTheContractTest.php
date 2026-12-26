@@ -85,6 +85,9 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         self::assertEqualsCanonicalizing(array_keys($manifest->datasets), array_keys(array_filter($expected, static fn (string $of): bool => ! str_starts_with($of, '@'), ARRAY_FILTER_USE_KEY)), 'a dataset without an expected row');
 
         foreach ($manifest->datasets as $dataset => $reads) {
+            // Each is read at the moment the answers were given, however long the one before had to wait.
+            $this->travelTo(CarbonImmutable::parse($expected['@now'] ?? self::NOW));
+            Cache::flush();
             $this->provider($manifest);
             $read = $this->readOut($source, $dataset, $this->wanted($manifest, $dataset));
             self::assertNull($read['refused'], $dataset.' '.$read['refused']?->getMessage());
