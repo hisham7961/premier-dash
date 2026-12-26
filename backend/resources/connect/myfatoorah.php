@@ -28,6 +28,9 @@ return [
     'settings' => [[
         'key' => 'country', 'names' => ['en' => 'Where the account is', 'ar' => 'بلد الحساب'], 'one_of' => ['api', 'api-sa', 'api-ae', 'api-qa', 'api-eg'],
         'says' => ['en' => 'api for Kuwait, Bahrain, Jordan and Oman, api-sa for Saudi Arabia, api-ae for the Emirates, api-qa for Qatar, api-eg for Egypt. An account with several countries has a key for each: connect each by itself.', 'ar' => 'api للكويت والبحرين والأردن وعُمان، وapi-sa للسعودية، وapi-ae للإمارات، وapi-qa لقطر، وapi-eg لمصر. للحساب الذي يشمل عدة دول مفتاح لكل دولة: اربط كل واحدة على حدة.'],
+    ], [
+        'key' => 'name', 'names' => ['en' => 'Name of the account', 'ar' => 'اسم الحساب'], 'example' => 'invented-store-kw', 'pattern' => '/^[A-Za-z0-9_-]{1,60}$/',
+        'says' => ['en' => 'A short name of your own, such as the shop and its country: MyFatoorah tells none.', 'ar' => 'اسم قصير تختاره أنت، كاسم المتجر وبلده، لأن ماي فاتورة لا تذكر اسمًا.'],
     ]],
     'hosts' => ['{country}.myfatoorah.com'],
     'auth' => [
@@ -40,7 +43,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v3/reports/accountStatement', 'query' => ['page' => 1, 'pageSize' => 1], 'must' => ['Data.Pagination.PagesCount']],
-    'sources' => ['kind' => 'payment_account', 'one' => ['key' => ['setting' => 'country'], 'name' => ['setting' => 'country'], 'currency' => 'Data.Items[0].Amount.BaseCurrency']],
+    'sources' => ['kind' => 'payment_account', 'one' => ['key' => ['setting' => 'country'], 'name' => ['setting' => 'name'], 'currency' => 'Data.Items[0].Amount.BaseCurrency']],
     'limits' => ['every_ms' => 250, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [['when' => 'IsSuccess', 'in' => [false], 'is' => 'error_inside', 'says' => 'Message']]],
     'datasets' => [
@@ -90,8 +93,8 @@ return [
         ],
     ],
     'gaps' => [
-        'en' => ['Fees that are not charged for a single payment, such as a subscription or the fee of a deposit, are in the statement of the account and are not read.', 'How far a key reaches is not told by MyFatoorah. Give one that only reads reports.'],
-        'ar' => ['الرسوم غير المرتبطة بدفعة واحدة، كالاشتراك أو رسوم الإيداع، موجودة في كشف الحساب ولا تُقرأ.', 'لا تذكر ماي فاتورة مدى صلاحيات المفتاح، فأعطِ مفتاحًا يقرأ التقارير فقط.'],
+        'en' => ['Fees that are not charged for a single payment, such as a subscription or the fee of a deposit, are in the statement of the account and are not read.', 'How far a key reaches is not told by MyFatoorah. Give one that only reads reports.', 'MyFatoorah does not say whose a key is. After another key was given, nothing is read until a person gives the source to its company once more.'],
+        'ar' => ['الرسوم غير المرتبطة بدفعة واحدة، كالاشتراك أو رسوم الإيداع، موجودة في كشف الحساب ولا تُقرأ.', 'لا تذكر ماي فاتورة مدى صلاحيات المفتاح، فأعطِ مفتاحًا يقرأ التقارير فقط.', 'لا تذكر ماي فاتورة لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
     ],
     'costs' => null,
 ];

@@ -75,8 +75,8 @@ return [
         ],
     ],
     'gaps' => [
-        'en' => ['Payouts, fees and VAT are not in the interface of Tabby. They stand in the settlement report, which Tabby sends by e-mail and offers in the dashboard under Money: bring it in as a file.'],
-        'ar' => ['لا تتيح واجهة تابي الدفعات المحوّلة ولا الرسوم ولا الضريبة. تجدها في تقرير التسوية الذي ترسله تابي بالبريد وتتيحه في اللوحة ضمن Money: أدخله كملف.'],
+        'en' => ['Payouts, fees and VAT are not in the interface of Tabby. They stand in the settlement report, which Tabby sends by e-mail and offers in the dashboard under Money: bring it in as a file.', 'Tabby does not say whose a key is. After another key was given, nothing is read until a person gives the source to its company once more.'],
+        'ar' => ['لا تتيح واجهة تابي الدفعات المحوّلة ولا الرسوم ولا الضريبة. تجدها في تقرير التسوية الذي ترسله تابي بالبريد وتتيحه في اللوحة ضمن Money: أدخله كملف.', 'لا تذكر تابي لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
     ],
     'costs' => null,
 ];

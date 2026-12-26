@@ -30,7 +30,9 @@ return [
 
 **Hosts.** An exact name of the internet, or one label of it from a setting that lets no dot through, with two fixed labels to its right, or, for a provider with a whole name of its own in each region, `{region}` alone, where that setting is a `one_of` of those whole names. A name inside a network, a number and a port are refused, and so is a name that leads to a private address at the moment of asking, without any exception. A shop or a system on the owner's own server is written `{own:setting}` with a setting of `'is' => 'host'`: that name is asked only once a second person approved it (`connect_hosts`). Every host of a manifest that did not come with the platform waits for the same approval.
 
-**Settings.** Each says in exactly one way what may be typed: `pattern` (from `/^` to `$/`), `one_of`, or `is` (`host`, `zone`, `currency`).
+**Sources.** The key of a source is its number at the provider, read from the answer, or a setting that stands in the path of the probe, where the key of somebody else is refused. Where a provider tells neither, the key is a setting alone and any right answers under it: after another right was given such a source waits (`whose_not_told`) until a person gives it to its company once more, and `gaps` says so.
+
+**Settings.** Each says in exactly one way what may be typed: `pattern` (from `/^` to `$/`), `one_of`, or `is` (`host`, `zone`, `currency`). None may carry one of the words above, but one that can only be a currency may be called `currency`: it is that of the source.
 
 **Errors.** A rule of `body` is `['when' => place, 'in' => [values], 'is' => word, 'says' => place, 'words' => ['their_code' => word]]`: it holds when something stands at `when` (or one of `in`). `is` and the words are those of `Connect\Contracts\Refused` (`authority_ended`, `not_allowed`, `too_fast`, `gone`, `bad_question`, `their_fault`, `not_an_answer`, `error_inside`). `status` maps a number from 400 on. A word of the provider is passed on, shown and logged only where it stands in `words`; every other one is `other`, because some repeat the right they were asked with.
 

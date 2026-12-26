@@ -36,10 +36,13 @@ class ConnectSource extends Model
     /** the account was looked into and it was not there, */
     public const NOT_THERE = 'not_there';
 
-    /** or its amounts are in another currency than those that were read. */
+    /** its amounts are in another currency than those that were read. */
     public const IN_ANOTHER_CURRENCY = 'in_another_currency';
 
-    public const HELD_BACK = [self::NOT_SEEN_AGAIN, self::NOT_THERE, self::IN_ANOTHER_CURRENCY];
+    /** or the account answers again, but the provider never says whose it is: a person gives it to its company once more. */
+    public const WHOSE_NOT_TOLD = 'whose_not_told';
+
+    public const HELD_BACK = [self::NOT_SEEN_AGAIN, self::NOT_THERE, self::IN_ANOTHER_CURRENCY, self::WHOSE_NOT_TOLD];
 
     protected $guarded = ['id'];
 

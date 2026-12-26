@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
  * Whose a store, an ad account or a bank account is. Only a person says it, and for a company they may say it for.
  *
  * Once facts were read from a row its company never changes: given to another one, the row ends and a new one begins,
- * and what was read before stays with whom it was read for.
+ * and what was read before stays with whom it was read for. Given to the company it stands with, it is only said again
+ * that it is still the same: where a provider does not tell whose an account is, that is what a new right waits for.
  */
 final readonly class SourceDesk
 {
@@ -42,7 +43,20 @@ final readonly class SourceDesk
         return DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand): ConnectSource {
             $now = $this->held($source);
             $isGiven = $now->state === ConnectSource::GIVEN;
-            $isGiven && (int) $now->legal_entity_id === (int) $to->id && throw NotSo::because('same_company');
+            $isSaidAgain = $now->held_back_why === ConnectSource::WHOSE_NOT_TOLD;
+
+            if ($isSaidAgain) {
+                $now->update(['held_back_at' => null, 'held_back_why' => null]);
+            }
+
+            if ($isGiven && (int) $now->legal_entity_id === (int) $to->id) {
+                $isSaidAgain || throw NotSo::because('same_company');
+                $this->written($now, 'source_given', $by, ['source' => $now->id, 'again' => true]);
+                $this->told('enterprise.source.given', $now, [(int) $to->id, (int) $now->held_by], $by);
+
+                return $now;
+            }
+
             $given = ['zone' => $zone, 'currency' => $now->currency ?? $currency, 'state' => ConnectSource::GIVEN, 'given_at' => now(), 'given_by' => $by->id, 'strategy_brand_id' => $brand];
 
             if ($isGiven) {

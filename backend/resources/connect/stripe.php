@@ -132,8 +132,8 @@ return [
         'how' => ['en' => 'In the Stripe Dashboard open Developers, Webhooks, and add the address shown here for the events of charges, refunds, disputes and payouts. Copy the signing secret that begins with whsec_.', 'ar' => 'في لوحة Stripe افتح Developers ثم Webhooks وأضف العنوان الظاهر هنا لأحداث الدفع والاسترداد والاعتراض والتحويل، ثم انسخ سر التوقيع الذي يبدأ بـ whsec_.'],
     ],
     'gaps' => [
-        'en' => ['How far a key reaches is not told by Stripe. Give one that only reads.', 'The address and the full number of a card or of a bank account are never taken in.'],
-        'ar' => ['لا يذكر Stripe مدى صلاحيات المفتاح، فأعطِ مفتاحًا للقراءة فقط.', 'لا يؤخذ العنوان ولا الرقم الكامل للبطاقة أو الحساب البنكي أبدًا.'],
+        'en' => ['How far a key reaches is not told by Stripe. Give one that only reads.', 'The address and the full number of a card or of a bank account are never taken in.', 'Stripe does not say whose a key is. After another key was given, nothing is read until a person gives the source to its company once more.'],
+        'ar' => ['لا يذكر Stripe مدى صلاحيات المفتاح، فأعطِ مفتاحًا للقراءة فقط.', 'لا يؤخذ العنوان ولا الرقم الكامل للبطاقة أو الحساب البنكي أبدًا.', 'لا يذكر Stripe لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
     ],
     'costs' => null,
 ];

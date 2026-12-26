@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
 use Tests\Support\PlaysAProvider;
@@ -105,6 +106,70 @@ final class WhenAnAccountIsChangedTest extends TestCase
 
         $this->desk->findSources($this->now(), $this->owner);
         self::assertNull($this->readOut($given, 'orders')['refused']);
+    }
+
+    /**
+     * Where the number of an account is only what a person typed, every key of that provider answers under it. So it takes a
+     * person's word that it is still the same one, and that word is asked for again with each further key.
+     *
+     * @param  array<string, string>  $settings
+     * @param  array<string, mixed>  $answer
+     */
+    #[Test]
+    #[DataProvider('thoseWhoTellNoAccount')]
+    public function a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again(string $provider, array $settings, string $key, string $secret, array $answer): void
+    {
+        $manifest = Manifest::of(require resource_path("connect/{$provider}.php"));
+        self::assertFalse($manifest->tellsWhoseItIs());
+        $company = $this->ownBooks;
+        [$this->account, $this->source] = $this->connected($manifest, $this->ours, $settings, $company, $key);
+        $this->provider($manifest, ['probe' => [Http::response($answer)], 'balances' => [Http::response($answer)], 'charges' => [Http::response($answer)], 'refunds' => [Http::response($answer)], 'disputes' => [Http::response($answer)]], $settings);
+
+        // Looked into with the same key, nothing changes.
+        $this->desk->findSources($this->now(), $this->owner);
+        self::assertNull($this->standing()->held_back_at);
+
+        foreach (['invented-key-of-another-merchant', 'invented-key-of-a-third'] as $other) {
+            $this->desk->giveSecrets($this->now(), [$secret => $other], null, $this->now()->lock_version, $this->owner);
+
+            foreach ([1, 2] as $_) {
+                self::assertSame(1, $this->desk->findSources($this->now(), $this->owner)['elsewhere']);
+                self::assertSame([ConnectSource::GIVEN, ConnectSource::WHOSE_NOT_TOLD], [$this->standing()->state, $this->standing()->held_back_why]);
+                self::assertSame('source_held_back', $this->readOut($this->source, array_key_first($manifest->datasets))['refused']?->detail);
+            }
+
+            // It is the same row, so nothing that was read before is read a second time beside it.
+            $again = app(SourceDesk::class)->give($this->standing(), $company, 'UTC', null, $this->owner);
+            self::assertSame([$this->source->id, null, $this->source->zone], [$again->id, $again->held_back_at, $again->zone]);
+            $this->assertNotSo('same_company', fn () => app(SourceDesk::class)->give($this->standing(), $company, 'UTC', null, $this->owner));
+        }
+
+        // Taken back, because it was another account, it begins anew where it is given next.
+        $this->desk->giveSecrets($this->now(), [$secret => 'invented-key-of-a-fourth'], null, $this->now()->lock_version, $this->owner);
+        $this->desk->findSources($this->now(), $this->owner);
+        app(SourceDesk::class)->takeBack($this->standing(), $this->owner);
+        $free = ConnectSource::query()->withoutLegalEntityScope()->where('connect_account_id', $this->account->id)->where('state', ConnectSource::FOUND)->sole();
+        $anew = app(SourceDesk::class)->give($free, $this->ours, 'Asia/Kuwait', null, $this->owner);
+        self::assertSame([true, null, ConnectSource::ENDED], [$anew->id !== $this->source->id, $anew->held_back_at, $this->standing()->state]);
+    }
+
+    /** @return array<string, array{0: string, 1: array<string, string>, 2: string, 3: string, 4: array<string, mixed>}> */
+    public static function thoseWhoTellNoAccount(): array
+    {
+        return [
+            'myfatoorah' => ['myfatoorah', ['country' => 'api', 'name' => 'invented-store-kw'], 'api', 'token', ['IsSuccess' => true, 'Data' => ['Pagination' => ['PagesCount' => 1], 'Items' => [['Amount' => ['BaseCurrency' => 'KWD']]]]]],
+            'stripe' => ['stripe', ['account' => 'acct_1Invented0Account'], 'acct_1Invented0Account', 'key', ['object' => 'balance', 'livemode' => true, 'available' => [['amount' => 1, 'currency' => 'kwd']], 'pending' => []]],
+            'tabby' => ['tabby', ['country' => 'api.tabby.sa', 'store' => 'invented_store'], 'invented_store', 'key', ['payments' => [], 'pagination' => ['total_count' => 0]]],
+            'tamara' => ['tamara', ['name' => 'invented-store-sa'], 'invented-store-sa', 'token', ['total' => 0, 'data' => []]],
+        ];
+    }
+
+    #[Test]
+    public function a_number_that_stands_in_the_answer_or_in_the_question_says_whose_an_account_is(): void
+    {
+        foreach (['paypal', 'wise', 'mercury', 'shopify', 'trendyol'] as $provider) {
+            self::assertTrue(Manifest::of(require resource_path("connect/{$provider}.php"))->tellsWhoseItIs(), $provider);
+        }
     }
 
     /** The page was asked for with one right and came back with another in force: nobody knows whose it is. */
