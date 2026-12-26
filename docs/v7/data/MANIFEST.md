@@ -98,7 +98,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 
 ## 4. A field
 
-**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer. `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
+**Places.** `a.b`, `a[0].b`, `a[*].b`; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer. `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. A place the answer does not have leaves the field out, so what was known stays, also inside a child row, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
 
 `'placed_at' => 'created_at'` takes a value where it stands. Otherwise a list, the first the place, the rest what is done to it, in this order: `['total_price', 'money']`, `['customer.email', 'person:customer']`, `['financial_status', 'one_of' => ['paid' => 'paid', 'pending' => 'unpaid'], 'else' => 'unknown']`.
 

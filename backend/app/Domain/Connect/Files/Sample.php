@@ -39,7 +39,7 @@ final readonly class Sample
 
                 $values = [];
 
-                foreach ($found->row->values as $field => $value) {
+                foreach (array_filter($found->row->values, static fn (mixed $one): bool => $one !== null) as $field => $value) {
                     // A person is a digest already, and the words of a bank are for those who may read them.
                     $values[$field] = match (true) {
                         $fields[$field]->isAboutAPerson() || ($fields[$field]->type === 'private' && ! $withDetails) => null,

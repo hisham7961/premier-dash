@@ -27,7 +27,7 @@ final class Standing
      * @param  string  $at  the moment of the state that holds
      * @param  string  $confirmedAt  the last moment the source gave for the same state
      * @param  bool  $isOurs  the moment is the one it was read at, because the source gave none
-     * @param  array<string, mixed>  $body
+     * @param  array<string, mixed>  $body  of the state that holds; of something that is gone, what it was before
      * @param  ?int  $record  its number, once it is written
      */
     public function __construct(

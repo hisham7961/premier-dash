@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Fabric;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Connect\Manifest\FieldTold;
+use App\Domain\Connect\Reading\Words;
 use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Read;
@@ -178,5 +180,66 @@ final class NobodyIsKeptByNameTest extends TestCase
         }
 
         return $tables;
+    }
+
+    #[Test]
+    public function a_dash_a_nought_or_a_word_for_nobody_is_nobody(): void
+    {
+        $persons = $this->app->make(Persons::class);
+        $id = (int) $this->ours->id;
+
+        foreach (['phone' => ['n/a', '-', '0', '000', 'none', '12345', '0000000', '+965', 'لا يوجد'], 'email' => ['', '-', '@', 'none', 'a@b', 'n/a'], 'account' => ['', '-', '0000', 'n/a'], 'number' => ['0', '-', 'Guest', 'زائر'], 'customer' => ['0', 'N/A', '--', '@']] as $kind => $values) {
+            foreach ($values as $value) {
+                self::assertNull($persons->digest($id, $kind, $value), "{$kind} {$value}");
+            }
+        }
+
+        // In the way a source is read, an order of nobody has nobody.
+        $words = new Words($persons, $id, 'UTC');
+        $told = FieldTold::read(Datasets::get('orders')->fields['customer'], ['phone', 'person:phone']);
+        self::assertNull($words->read($told, 'n/a', null));
+        self::assertNotNull($words->read($told, '50007788', null));
+    }
+
+    #[Test]
+    public function a_telephone_number_is_the_same_with_the_nought_that_is_dialled_only_at_home(): void
+    {
+        $persons = $this->app->make(Persons::class);
+        $all = array_map(fn (string $value): ?string => $persons->digest((int) $this->ours->id, 'phone', $value), ['+966 0 55 123 4567', '+966 55 123 4567', '00966551234567', '٠٠٩٦٦٥٥١٢٣٤٥٦٧']);
+        self::assertCount(1, array_unique($all));
+        self::assertSame('t', $all[0][0]);
+    }
+
+    #[Test]
+    public function somebody_is_taken_out_however_the_address_or_the_number_is_written(): void
+    {
+        $account = 'KW81CBKU0000000000001234560101';
+        $this->takeIn($this->shop, 'search_days', new Row('q', null, ['on_day' => '2026-03-02', 'page' => '/thanks?email=zubaida%40mail.example&tel=%2B96550007788&n=zubaida＠mail.example&t=0096550007788&w=%2540x']));
+        $this->takeIn($this->shop, 'orders', $this->order('1', values: ['city' => '00965 5000 7788', 'came_campaign' => '%2B965%205000%207788', 'cancel_reason' => 'Return it to '.$account, 'refs' => ['call' => '00965 5000 7788', 'parcel' => '0096512345678X']]));
+        $this->takeIn($this->shop, 'payouts', new Row('p', null, ['state' => 'paid', 'made_on' => '2026-03-02', 'amount' => '5', 'account_hint' => $account, 'reference' => 'To '.$account]));
+        $this->takeIn($this->shop, 'payouts', new Row('q', null, ['state' => 'paid', 'made_on' => '2026-03-02', 'amount' => '5', 'account_hint' => '•••• 0101']));
+        $this->takeIn($this->shop, 'freights', new Row('f', null, ['mode' => 'sea', 'state' => 'planned', 'booked_on' => '2026-03-02', 'declaration' => '2026-1234567890']));
+
+        $all = json_encode(array_map(static fn (string $table): array => DB::select("select * from {$table}"), $this->tables()), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        foreach (['zubaida', '7788', 'CBKU', 'cbku', '1234567890'] as $trace) {
+            self::assertStringNotContainsString($trace, $all);
+        }
+
+        self::assertSame(['0101', '0101', '567890'], [$this->fact($this->shop, 'payouts', 'p')->account_hint, trim($this->fact($this->shop, 'payouts', 'q')->account_hint, '_'), $this->fact($this->shop, 'freights', 'f')->declaration]);
+        self::assertStringContainsString('0096512345678X', $all);
+    }
+
+    #[Test]
+    public function a_number_somebody_is_reached_by_is_no_number_of_a_thing(): void
+    {
+        $event = static fn (string $key, string $of): Row => new Row($key, null, ['process' => 'chat', 'case_key' => $of, 'activity' => 'asked', 'at' => '2026-03-02T09:00:00Z']);
+
+        foreach (['+96550007788', 'zubaida%40mail.example', '00965 5000 7788', 'chat|+965 5000 7788'] as $said) {
+            self::assertSame([['key' => null, 'why' => 'key_not_usable', 'field' => 'key']], $this->takeIn($this->shop, 'case_events', $event($said, '1'))->refused);
+            self::assertSame([['key' => '1', 'why' => 'key_not_usable', 'field' => 'case_key']], $this->takeIn($this->shop, 'case_events', $event('1', $said))->refused);
+        }
+
+        self::assertSame([], $this->takeIn($this->shop, 'case_events', $event('0096512345678', 'A+1'))->refused);
     }
 }
