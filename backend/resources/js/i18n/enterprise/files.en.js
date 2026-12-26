@@ -10,7 +10,7 @@ export default {
         first: 'Nothing has a place for files yet. Name the first one: an account at a bank, a carrier, a supplier.',
     },
     source: {
-        open: 'Name what files are about', name: 'Name', nameHint: 'As you know it, for example the bank and what the account is for. Not the whole number of the account.', kind: 'Kind', currency: 'Currency', currencyHint: 'Three letters, for example KWD. Leave it empty where files name their own.', zone: 'Time zone', act: 'Add it', done: 'It is added.',
+        open: 'Add a source for files', name: 'Name', nameHint: 'As you know it, for example the bank and what the account is for. Not the whole number of the account.', kind: 'Kind', currency: 'Currency', currencyHint: 'Three letters, for example KWD. Leave it empty where files name their own.', zone: 'Time zone', act: 'Add it', done: 'It is added.',
         covered: 'Taken in up to {day}', none: 'Nothing taken in yet',
     },
     sources: { title: 'What files are about' },

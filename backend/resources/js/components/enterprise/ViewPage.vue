@@ -15,6 +15,7 @@ import ViewBlock from './ViewBlock.vue';
 import ViewFile from './ViewFile.vue';
 import ViewFilters from './ViewFilters.vue';
 import { isolateFigures } from '../figureText.js';
+import { holdsNothing } from '../../lib/enterprise/blocks.js';
 import { sentenceOf, sentencesOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
 import { useRoomFor } from '../../composables/useRoomFor.js';
@@ -43,6 +44,8 @@ const isNotHere = computed(() => resource.error.value?.status === 404);
 /** Below this a page is read like a list: the figures first, what can be chosen behind one line, and the file of it at its end. */
 const host = ref(null);
 const isNarrow = useRoomFor(host, 34);
+/** Where the page as a whole says that there is nothing, a part with nothing in it would say so again. */
+const blocks = computed(() => (['empty', 'unavailable'].includes(told.value.state) ? told.value.blocks.filter((block) => !holdsNothing(block)) : told.value.blocks));
 const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavailable', 'withheld'].includes(told.value.state));
 </script>
 
@@ -64,7 +67,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
           <UiButton size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
         </StateBlock>
         <StateBlock v-else-if="told.state === 'unavailable'" state="unknown" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')" :retryable="false" />
-        <ViewBlock v-for="block in told.blocks" :key="block.key" :block="block" :companies="told.asked.companies" />
+        <ViewBlock v-for="block in blocks" :key="block.key" :block="block" :companies="told.asked.companies" />
         <p v-if="told.withheld.length > 0" class="view__withheld">{{ t('enterprise.ground.withheld') }} <span v-for="one in told.withheld" :key="one.text">{{ said(one) }}</span></p>
         <ViewFile v-if="hasFile && isNarrow" :told="told" :asked="question.asked.value" />
       </div>
