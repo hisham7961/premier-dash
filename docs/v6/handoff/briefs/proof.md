@@ -14,4 +14,7 @@ Paragraphs §25, §28, §31, Appendix A5. Each lane works in a tree of its own o
 
 **`proof6`, the picture and the pages** (S23.9, S23E.15, S23D.11, T11, T12, T14, L10). Offices from nobody to 300, opened, grown, shrunk, moved and arranged in any order; every state of the office read out of its record; every page of the center in both languages, both themes, wide and narrow, with invented records; the office beside the approved pictures by the ten questions of the direction, by day and in the evening, wide and on a phone; moments of real movement; weight and frames as measured here, and what only a real device can say named as such.
 
+**How a cluster is written down.** `python3 tools/v6/clusters.py --asked N` prints its words. `tools/v6/clusters/NN.json` holds them again, cut into parts that one or a few tests hold, each with its tests by file and name, and with what they do not show. `python3 tools/v6/clusters.py --check N` says which words nobody answers for and which test is not there; without `--check` it writes `docs/v6/TEST_CLUSTERS.md`, which the lead does. A test is named only by somebody who read it and saw that it would fail if the words were untrue.
+Who writes which: `proof2` 1 to 4 and the platform with V6 off, `proof2b` 6 to 9, the lead 5 and 10 out of `proof1`, `proof6` 11 and 14, `pages` 12 (every page of the web and the phone, looked at), `proof5` 13.
+
 The lead reads every row that is still partial against the joined tree, runs the whole regression (also by another clock) and writes the report.
