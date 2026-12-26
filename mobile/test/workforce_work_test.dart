@@ -585,7 +585,11 @@ void main() {
     final screen = await open(tester, (auth, its) {
       filters = its;
 
-      return ResultsScreen(auth: auth, filters: its, start: const {'order': '4', 'state': 'passed'});
+      return ResultsScreen(
+        auth: auth,
+        filters: its,
+        start: const {'order': '4', 'state': 'passed'},
+      );
     }, answers: {'/workforce/offices/22/results': results});
     filters.workforce.choose('22');
     await screen.settle();

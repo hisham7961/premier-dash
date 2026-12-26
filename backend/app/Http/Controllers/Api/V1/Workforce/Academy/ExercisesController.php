@@ -34,7 +34,7 @@ final class ExercisesController extends Controller
 
     public function show(Request $request, WorkforceOffice $office, WorkforceExercise $exercise): JsonResponse
     {
-        return self::told([], fn (): array => $this->answer->ownExercise($exercise->load(self::WITH), $office, $request->user()));
+        return self::one($this->answer->ownExercise($exercise->load(self::WITH), $office, $request->user()));
     }
 
     public function store(WriteExerciseRequest $request, WorkforceOffice $office): JsonResponse

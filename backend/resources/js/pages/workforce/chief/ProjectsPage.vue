@@ -44,7 +44,7 @@ const nothingAtAll = computed(() => meta.value !== null && many([...OPEN_STATES,
 const opens = useOpenable();
 const router = useRouter();
 const toAsk = computed(() => (meta.value?.may.includes('ask') ? opens('/workforce/ask') : null));
-useWhileUnderWay(() => rows.value.some(({ state }) => state === 'running'), () => resource.load(), 20000);
+useWhileUnderWay(() => rows.value.some(({ state }) => state === 'running'), () => resource.again(), 20000);
 </script>
 
 <template>

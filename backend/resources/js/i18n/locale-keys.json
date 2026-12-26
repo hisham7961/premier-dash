@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 30246,
-    "web_count": 27823,
+    "count": 30248,
+    "web_count": 27825,
     "handset_count": 19130,
     "keys": [
         "abc.bandCount",
@@ -17690,6 +17690,7 @@
         "states.offlineBody",
         "states.offlineFigures",
         "states.offlineTitle",
+        "states.oldAnswer",
         "states.partNeeds.one",
         "states.partNeeds.other",
         "states.start",
@@ -25090,6 +25091,7 @@
         "whatIf.title",
         "whatIf.undated",
         "whatIf.withTheLaw",
+        "workforce.academy.anotherApproves",
         "workforce.academy.anyKind",
         "workforce.academy.anyState",
         "workforce.academy.clear",

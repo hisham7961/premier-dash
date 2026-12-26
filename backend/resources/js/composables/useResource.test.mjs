@@ -113,3 +113,23 @@ test('the answer to the request that was not abandoned does land', async () => {
     assert.deepEqual(resource.data.value, { revenue: 'company B' });
     assert.equal(resource.state.value, 'ready');
 });
+
+test('a page that renews itself keeps the last that was known where nobody can be reached, and says that it is old', async () => {
+    const { ApiError } = await import('../api/client.js');
+    const answers = [{ stuck: 2 }, new ApiError(0), new ApiError(503), { stuck: 3 }, new ApiError(0), new ApiError(500)];
+    const resource = useResource(async () => { const next = answers.shift(); if (next instanceof Error) throw next; return next; });
+    const now = () => [resource.data.value?.stuck ?? null, resource.state.value, resource.isOld.value];
+
+    await resource.load();
+    assert.deepEqual(now(), [2, 'ready', false]);
+    await resource.again();
+    assert.deepEqual(now(), [2, 'ready', true], 'an answer that could not be renewed went, or stands there as if it were new');
+    await resource.load();
+    assert.deepEqual(now(), [2, 'ready', true], 'pressing for it anew takes away what was known');
+    await resource.again();
+    assert.deepEqual(now(), [3, 'ready', false]);
+    await resource.load();
+    assert.equal(resource.state.value, 'offline', 'whoever asks by hand is told that nobody could be reached');
+    await resource.again();
+    assert.equal(resource.state.value, 'error', 'a server that answers with a fault is no old answer');
+});

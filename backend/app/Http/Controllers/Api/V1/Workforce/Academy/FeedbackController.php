@@ -41,7 +41,7 @@ final class FeedbackController extends Controller
 
     public function show(Request $request, WorkforceOffice $office, WorkforceFeedback $feedback): JsonResponse
     {
-        return $this->teaches($request, $office) || (int) $feedback->said_by === (int) $request->user()->id ? self::told([], $this->whole($request, $office, $feedback)) : Refusal::notFound(self::WORDS);
+        return $this->teaches($request, $office) || (int) $feedback->said_by === (int) $request->user()->id ? self::one($this->whole($request, $office, $feedback)()) : Refusal::notFound(self::WORDS);
     }
 
     public function store(GiveFeedbackRequest $request, WorkforceOffice $office, int $order): JsonResponse

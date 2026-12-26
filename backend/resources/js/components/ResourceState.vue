@@ -5,10 +5,13 @@
  * An answer already on screen stays there while the same question is asked again, so saving a row
  * does not blank the page around it. Where only the page's own narrowing changed, it stands
  * dimmed until the new answer comes. A question about somebody else has been cleared, and draws the
- * skeleton. A closed page repeats what the server said is missing, where it said so.
+ * skeleton. A closed page repeats what the server said is missing, where it said so. An answer that could
+ * not be renewed because nobody could be reached stays, under a line that says it is old.
  */
 import { computed } from 'vue';
+import AlertBanner from './AlertBanner.vue';
 import StateBlock from './StateBlock.vue';
+import UiButton from './UiButton.vue';
 import { refusalsOf, whyClosed } from '../lib/refusals.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
@@ -40,6 +43,9 @@ const closed = computed(() => {
 
 <template>
     <div v-if="answered" class="answer" :aria-busy="resource.isEarlier?.value ? 'true' : null">
+        <AlertBanner v-if="resource.isOld?.value" :body="t('states.oldAnswer')">
+            <template #actions><UiButton variant="secondary" size="sm" @click="resource.load()">{{ t('app.retry') }}</UiButton></template>
+        </AlertBanner>
         <slot />
     </div>
     <StateBlock

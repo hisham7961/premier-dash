@@ -19,7 +19,7 @@ const office = useWorkforceResource((ask) => ask('/health'), { ready: () => whos
 const all = useWorkforceResource((ask) => ask('/running'), { of: 'center', ready: () => mayAll.value && whose.value === 'installation' });
 const read = computed(() => (whose.value === 'office' ? office : all));
 const now = computed(() => read.value.data.value?.data ?? null);
-useWhileUnderWay(() => now.value !== null, () => read.value.load(), 60000);
+useWhileUnderWay(() => now.value !== null, () => read.value.again(), 60000);
 </script>
 
 <template>

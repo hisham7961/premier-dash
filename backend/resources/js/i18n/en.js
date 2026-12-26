@@ -17482,6 +17482,7 @@ export default {
         offlineTitle: 'No connection',
         offlineBody: 'Your browser is offline. Try again once it is connected.',
         offlineFigures: 'Your browser is offline. Figures shown were loaded earlier.',
+        oldAnswer: 'The server cannot be reached just now. This is the last that was known.',
         notFound: 'That page does not exist.',
     },
     table: {

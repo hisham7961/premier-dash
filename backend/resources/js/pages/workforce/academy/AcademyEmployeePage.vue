@@ -33,7 +33,7 @@ const office = useWorkforceApi();
 const read = useWorkforceResource((ask) => ask(`/academy/employees/${id}`));
 const one = computed(() => read.data.value?.data ?? null);
 const { busy, refusals, run } = useAct();
-useWhileUnderWay(() => Boolean(one.value?.under_way), () => read.load(), 3000);
+useWhileUnderWay(() => Boolean(one.value?.under_way), () => read.again(), 3000);
 
 const isDraft = computed(() => one.value?.version.state === 'draft');
 const test = () => run(async () => {

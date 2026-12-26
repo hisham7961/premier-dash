@@ -38,7 +38,7 @@ const all = useWorkforceResource((ask) => ask('/emergency'), { of: 'center', rea
 const overAll = computed(() => all.data.value?.data ?? null);
 const standing = computed(() => now.value.standing.map((one) => (one.office_id === null ? overAll.value?.standing.find(({ id }) => id === one.id) ?? one : one)));
 const isUnderWay = () => now.value?.standing.some(({ state }) => state === 'stopping') ?? false;
-useWhileUnderWay(isUnderWay, () => read.load());
+useWhileUnderWay(isUnderWay, () => read.again());
 
 /** The frame says that an office is paused or stopped, so it reads the offices again. */
 const again = () => Promise.all([read.load(), now.value?.everywhere ? all.load() : null, store.reload()]);
