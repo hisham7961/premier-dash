@@ -365,7 +365,7 @@ $world = new LegalDemoWorld;
 $part = (string) getenv('DEMO_PART');
 $part === '' ? $world->build() : $world->again();
 
-foreach (glob(__DIR__.'/sections/'.$part.'*.php') ?: [] as $file) {
+foreach (array_unique(array_merge(...array_map(static fn (string $one): array => glob(__DIR__.'/sections/'.$one.'*.php') ?: [], explode(',', $part)))) as $file) {
     $world->section(basename($file, '.php'));
 }
 

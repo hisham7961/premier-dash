@@ -21,7 +21,10 @@ return static function (LegalDemoWorld $world): void {
         'reviewer_deployment_id' => $looks === null ? null : $center->kept["{$here}.{$looks}"], 'reviewer_user_id' => $looks === null ? $center->people[$answers === 'chief' ? 'owner' : 'chief']->id : null,
     ])];
 
-    $center->on(24, static function () use ($center, $here, $place): void {
+    // What comes by itself is asked of those who lead, of the cash and of the shelves. The others wait until they are asked.
+    $whenAsked = ['terms' => ['schedules' => []]];
+
+    $center->on(24, static function () use ($center, $here, $place, $whenAsked): void {
         $center->employ($here, 'chief_of_staff', $place('direction', null) + ['terms' => ['limits' => ['at_once' => 3], 'may_begin' => ['open_task', 'notify', 'plan_work', 'open_meeting']]]);
         $center->employ($here, 'personal_assistant', $place('direction', 'chief_of_staff') + ['for_user_id' => $center->people['chief']->id]);
         $center->employ($here, 'cfo', $place('finance', null, null, 'manager') + ['terms' => ['limits' => ['at_once' => 2]]]);
@@ -31,32 +34,32 @@ return static function (LegalDemoWorld $world): void {
         $center->employ($here, 'ai_reviewer', $place('audit', null));
 
         foreach (['financial_analyst', 'cash_flow_analyst', 'receivables_analyst', 'expense_controller'] as $role) {
-            $center->employ($here, $role, $place('finance', 'cfo', 'financial_reviewer', 'manager'));
+            $center->employ($here, $role, $place('finance', 'cfo', 'financial_reviewer', 'manager') + ($role === 'cash_flow_analyst' ? [] : $whenAsked));
         }
 
         foreach (['inventory_monitor' => 'operations', 'supply_monitor' => 'operations'] as $role => $where) {
-            $center->employ($here, $role, $place($where, 'coo', 'ai_reviewer'));
+            $center->employ($here, $role, $place($where, 'coo', 'ai_reviewer') + ($role === 'inventory_monitor' ? [] : $whenAsked));
         }
 
         foreach (['sales_analyst', 'customer_analyst'] as $role) {
-            $center->employ($here, $role, $place('commerce', 'cco', 'ai_reviewer'));
+            $center->employ($here, $role, $place('commerce', 'cco', 'ai_reviewer') + $whenAsked);
         }
 
-        $center->employ($here, 'market_researcher', $place('strategy', null, 'ai_reviewer'));
-        $center->employ($here, 'data_quality_monitor', $place('data', null, 'ai_reviewer'));
-        $center->employ($here, 'product_analyst', $place('products', null, 'ai_reviewer'));
+        $center->employ($here, 'market_researcher', $place('strategy', null, 'ai_reviewer') + $whenAsked);
+        $center->employ($here, 'data_quality_monitor', $place('data', null, 'ai_reviewer') + $whenAsked);
+        $center->employ($here, 'product_analyst', $place('products', null, 'ai_reviewer') + $whenAsked);
         // From here on whoever works on the law is approved by the counsel, and by nobody else.
         $center->say('owner', 'POST', $here, 'studio/approvers', ['field' => 'law', 'user_id' => $center->people['counsel']->id, 'because' => 'Whoever works on the law of the company is approved by its counsel.']);
-        $center->employ($here, 'legal_analyst', $place('law', null, null, 'counsel'), by: 'counsel');
+        $center->employ($here, 'legal_analyst', $place('law', null, null, 'counsel') + $whenAsked, by: 'counsel');
     });
 
     // Later in the first week: somebody who is known in every office, and one who will not stay.
-    $center->on(21, static function () use ($center, $here, $place): void {
+    $center->on(21, static function () use ($center, $here, $place, $whenAsked): void {
         foreach (['cfo', 'coo', 'cco'] as $leads) {
             $center->say('owner', 'POST', $here, 'deployments/'.$center->kept['trading.'.$leads].'/promotion', ['lock_version' => $center->lock($here, $center->kept['trading.'.$leads]), 'leads' => true, 'reason' => 'What is asked of the department goes through one place.']);
         }
 
-        $center->employ($here, 'competitor_analyst', $place('strategy', null, 'ai_reviewer'));
+        $center->employ($here, 'competitor_analyst', $place('strategy', null, 'ai_reviewer') + $whenAsked);
         $center->employ($here, 'ai_cost_monitor', $place('data', null, 'ai_reviewer') + ['kind' => 'shared']);
     });
 
@@ -85,9 +88,8 @@ return static function (LegalDemoWorld $world): void {
     // One rests, one works for as much as it passed, and the next ones are on their way.
     $center->on(7, static function () use ($center, $here, $place): void {
         $center->move($here, $center->kept['trading.expense_controller'], 'suspended', 'It counted two rents of one month. It rests until its sources are looked at.', by: 'chief');
-        $demand = $center->employ($here, 'demand_analyst', $place('operations', 'coo', 'ai_reviewer'), 'draft');
-        $center->testsSay($demand, ['demand_forecast', 'abc_classes']);
-        $center->bring($here, $demand);
+        // It may not make a file, so it does not pass what asks for one, and begins with what it passed.
+        $center->employ($here, 'demand_analyst', $place('operations', 'coo', 'ai_reviewer') + ['terms' => ['permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'sales.view', 'products.view', 'reports.view', 'strategy.view_finance']]]);
         $center->employ($here, 'subscription_analyst', array_replace_recursive($place('commerce', 'cco', 'ai_reviewer'), ['place' => ['from_on' => $center->day(-5)]]), 'approved');
         $center->employ($here, 'pricing_analyst', $place('products', null, 'ai_reviewer'), 'in_review');
         $center->employ($here, 'contract_reviewer', $place('law', null, null, 'counsel'), 'in_review');

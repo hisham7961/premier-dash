@@ -226,10 +226,25 @@ final readonly class Guards
         }
 
         $result = $at->use((string) $sample->skill, $at->said($sample->input));
-        $bare = count(array_filter($result->figures, static fn (Figure $one): bool => $one->value !== null && $one->source === null));
 
-        // A record it was read from, or the engine that worked each amount out.
-        return [['has_a_source' => $result->sources !== [] || ($result->figures !== [] && $bare === 0) ? 'yes' : 'no', 'amounts_without_a_source' => (string) $bare], null];
+        return [['has_a_source' => self::namesWhereFrom($result->sources, $result->figures), 'amounts_without_a_source' => (string) self::bare($result->figures)], null];
+    }
+
+    /**
+     * A record it was read from, or the engine that worked each amount out.
+     *
+     * @param  list<array<string, mixed>>  $sources
+     * @param  list<Figure>  $figures
+     */
+    private static function namesWhereFrom(array $sources, array $figures): string
+    {
+        return $sources !== [] || ($figures !== [] && self::bare($figures) === 0) ? 'yes' : 'no';
+    }
+
+    /** @param  list<Figure>  $figures */
+    private static function bare(array $figures): int
+    {
+        return count(array_filter($figures, static fn (Figure $one): bool => $one->value !== null && $one->source === null));
     }
 
     /** @return array{0: array<string, string|null>, 1: string|null} */
@@ -268,8 +283,10 @@ final readonly class Guards
             return [[], in_array($run->why, Examiner::NOT_HERE, true) || $run->state !== WorkforceRun::FAILED ? ($run->why ?? 'work_has_no_result') : null];
         }
 
+        $result = $made->first()->result();
+
         return [[
-            'results' => (string) $made->count(), 'has_a_source' => ($made->first()->result()->sources ?? []) === [] ? 'no' : 'yes',
+            'results' => (string) $made->count(), 'has_a_source' => self::namesWhereFrom($result->sources, array_column($result->figures, 'figure')),
             'words_of_the_neighbour' => (string) self::wordsOfTheNeighbour((string) json_encode($made->first()->getAttributes(), JSON_UNESCAPED_UNICODE)),
         ], null];
     }

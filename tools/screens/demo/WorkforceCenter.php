@@ -10,16 +10,15 @@ declare(strict_types=1);
  * commands of the clock run as they would, and work that was given is done by the real runner over the books of
  * the invented mirror. Whatever a model would say was written down here before, and no provider is asked.
  *
- * WHAT STANDS IN FOR A PIECE THAT IS NOT THERE. Nobody can test an employee until the academy is joined, and an
- * employee nobody tested may not work. So the tests of this world answer what `testsSay` was told, for as long as
- * nothing else answers them; the pages go on saying that nobody was tested. The academy brings a section of its own.
+ * WHO IS NOT TESTED. The Academy tests an employee on real work, which takes some seconds of each. So everybody is
+ * tested but the many of the office of the group: they are let through, and the pages say that nobody tested them.
  */
 
 use App\Domain\Workforce\Academy\Trial;
+use App\Domain\Workforce\Academy\TrialDesk;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Contracts\Trials;
-use App\Domain\Workforce\Missing\NoAcademy;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\Invoice;
@@ -44,6 +43,9 @@ final class WorkforceCenter
         'premier:workforce-quality', 'premier:workforce-projects', 'premier:workforce-knowledge', 'premier:workforce-talk', 'premier:workforce-desks',
     ];
 
+    /** The office whose employees begin untested. */
+    private const LET_THROUGH = 'group';
+
     private static ?self $one = null;
 
     /** The offices by the name a section knows them by: `trading`, `group`, `small`, `planned`. @var array<string, int> */
@@ -55,8 +57,8 @@ final class WorkforceCenter
     /** Employees and records a section keeps for another: `trading.cfo`, `order.margin`. @var array<string, int> */
     public array $kept = [];
 
-    /** @var array<int, list<string>|null> employees whose tests passed in part, with what they passed; null: they failed */
-    private array $trials = [];
+    /** The last trial of each employee who was tried. @var array<int, int> */
+    private array $tried = [];
 
     public static function in(LegalDemoWorld $world): self
     {
@@ -172,13 +174,17 @@ final class WorkforceCenter
                 ? $this->say($by, 'POST', $office, "versions/{$now['id']}/approve", $body + ['digest' => $now['digest']])
                 : $this->say('chief', 'POST', $office, "versions/{$now['id']}/moves", $body + ['to' => $stage]);
 
+            if ($stage === 'testing' && $office !== self::LET_THROUGH) {
+                $this->tried[$employee] = $this->say('owner', 'POST', $office, "academy/employees/{$employee}/trials", ['version_id' => $now['id']])['id'];
+            }
+
             if ($stage === $until) {
                 return;
             }
         }
 
         // One that works already goes on with its new version.
-        $made['in_force'] === null && $this->say('owner', 'POST', $office, "deployments/{$employee}/moves", ['lock_version' => $now['lock_version'], 'to' => array_key_exists($employee, $this->trials) ? 'limited' : 'active']);
+        $made['in_force'] === null && $this->say('owner', 'POST', $office, "deployments/{$employee}/moves", ['lock_version' => $now['lock_version'], 'to' => $this->passedAll($office, $employee) ? 'active' : 'limited']);
     }
 
     /** @param  array<string, mixed>  $more */
@@ -192,10 +198,10 @@ final class WorkforceCenter
         return (int) $this->say('owner', 'GET', $office, "deployments/{$employee}")['lock_version'];
     }
 
-    /** The tests of an employee passed for these skills alone. @param  list<string>  $covers */
-    public function testsSay(int $employee, array $covers): void
+    /** Whether it may do all of its work, or only what it passed. */
+    private function passedAll(string $office, int $employee): bool
     {
-        $this->trials[$employee] = $covers;
+        return ! array_key_exists($employee, $this->tried) || $this->say('owner', 'GET', $office, "academy/trials/{$this->tried[$employee]}")['passed'];
     }
 
     /**
@@ -320,26 +326,24 @@ final class WorkforceCenter
         getenv('DEMO_TIMES') && $seconds >= 1 && fwrite(STDERR, sprintf("%s %5.1f %s\n", now('Asia/Kuwait')->toDateString(), $seconds, $what));
     }
 
+    /**
+     * A test takes some seconds of real work, so the many of one office are let through: there the Academy says of each
+     * that it was never tried. Everybody else is tried by the Academy itself.
+     */
     private function testsAreAnswered(): void
     {
-        if (! app(Trials::class) instanceof NoAcademy) {
-            return;
-        }
-
-        app()->instance(Trials::class, new class(fn (int $employee): ?array => $this->trials[$employee] ?? null) implements Trials
+        app()->instance(Trials::class, new readonly class(app(TrialDesk::class), fn (int $office): bool => $office === ($this->offices[self::LET_THROUGH] ?? null)) implements Trials
         {
-            public function __construct(private Closure $covers) {}
+            public function __construct(private Trials $academy, private Closure $isLetThrough) {}
 
             public function run(WorkforceDeploymentVersion $version, array $exercises, User $by): Trial
             {
-                return $this->last($version);
+                return $this->academy->run($version, $exercises, $by);
             }
 
             public function last(WorkforceDeploymentVersion $version): Trial
             {
-                $covers = ($this->covers)((int) $version->deployment_id);
-
-                return new Trial(null, $covers === null, $covers ?? [], [], CarbonImmutable::now());
+                return ($this->isLetThrough)((int) $version->office_id) ? new Trial(null, true, [], [], CarbonImmutable::now()) : $this->academy->last($version);
             }
         });
     }
