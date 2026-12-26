@@ -36,7 +36,6 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | `people`: one tree of people and AI, the page of each, promotion, moving, leaving and handing over, colleagues, my work over all offices; the officers of V4 and V5 take their place as employees. Six pages | joined, read (twelve findings, two high) and mended with a test each |
 | 25 Dec 2026 | `chief`: one field to ask the Chief of Staff, the plan before anything is kept, projects in versions, their work carried out in the order of its needs, one joined result, the decision where it belongs. Three pages | joined, read (twelve findings, one critical, six high) and mended with a test each |
 | 25 Dec 2026 | A result is taken along as a document; whole pipeline 51831635692: three causes, settled | joined |
-| | At work: `academy` | begun |
 | 25 Dec 2026 | `phone3`: writing an employee, skills and memory on the phone, the history, promotion and handing over of an employee. Fourteen pages | joined |
 | 25 Dec 2026 | `phone5`: costs, quality, performance, approvals, governance, stopping and the trail on the phone; one list of approvals for all centers. Seventeen pages | joined |
 | 25 Dec 2026 | `phone2`: my work, the lists and one piece of work, giving work, results and their files, asking the Chief of Staff and projects on the phone. Eight pages | joined |
@@ -47,5 +46,12 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | `ops`: schedules by the clock and the weekend of the place, events that wake an employee, what is done after each failure, one admission for all offices, the control tower with the list behind each of its numbers, the day, health. Six pages | joined, read (twelve findings, one critical, two high) and mended with a test each |
 | 25 Dec 2026 | `phone6`: messages, meetings with their minutes, the talk with an employee and one's own assistant on the phone. Five pages | joined |
 | 25 Dec 2026 | `engine`: the joined picture read by somebody who built none of it, by day and in the evening, three sizes of house, from outside, near and on a phone (twelve findings, two high) | mended, ten with a test, two by looking; all files 11.9 MB, the first picture within 5 |
-| | Wave C: `seams1`, `seams3`, `world`, `phone4`, `phone7`, a reading of the phone (`phoneread`); then `seams2` | begun; the last after `academy` |
+| 25 Dec 2026 | `academy`: an employee is tried on its curriculum in an invented office that is taken back afterwards, and begins a version only with a test that counts; papers, exercises and curricula of an office, remarks on results, lessons from what came of decisions. Nine pages | joined, read (twelve findings, one critical, five high) and mended with a test each |
+| 25 Dec 2026 | Each of the 53 roles tried with its own rights and at its own level: 20 of them lacked something their own skills need, or carried a skill they could never use | mended, held by a test for every role |
+| 25 Dec 2026 | Whoever wrote a paper, an exercise or a curriculum does not approve it; the owner alone may do both, and it is said | done |
+| 26 Dec 2026 | `phone7`: the control tower, the lists behind its numbers, the day, schedules and health on the phone. Six pages, the last answer kept and called old without a connection | joined |
+| 26 Dec 2026 | `phoneread`: the first four parts of the phone read by somebody who built none of them (ten findings, one critical: a yes after a refusal took a version nobody had read) | mended, a test each |
+| 26 Dec 2026 | `phone4`: the Virtual Headquarters on the phone, painted there from small pictures our own engine takes; who sits where, versions, how somebody looks. Six pages | joined |
+| 26 Dec 2026 | A page that renews itself keeps the last that was known when the server cannot be reached, and says that it is old | done |
+| | Wave C: `seams1`, `seams3`, `world`, `seams2`, `phone8`, a second reading of the phone (`phoneread2`) | at work |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

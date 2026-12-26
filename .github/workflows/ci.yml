@@ -313,6 +313,13 @@ jobs:
       - name: Build the dashboard
         run: npm run build
 
+      - name: What others made is named in every copy, with its licence
+        run: |
+          grep -q 'Copyright (c) 2020 Microsoft' public/build/licences.txt
+          grep -q '^## three - ' public/build/licences.txt
+          grep -q '^## vue-router - ' public/build/licences.txt
+          grep -q 'The Apache Software Foundation' public/build/licences.txt
+
   mobile:
     name: Mobile — Flutter
     runs-on: ubuntu-latest

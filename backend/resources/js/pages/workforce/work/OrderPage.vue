@@ -54,7 +54,7 @@ const byHand = computed(() => order.value?.who?.being === 'human');
 const acts = useOrderActs(order, () => record.load());
 const { halting } = acts;
 const isGiving = ref(false);
-useWhileUnderWay(() => isMoving(order.value), () => record.load());
+useWhileUnderWay(() => isMoving(order.value), () => record.again());
 </script>
 
 <template>

@@ -472,6 +472,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label: strings('settings.privacy'),
                     value: _privacyUrl(widget.auth.serverBase),
                   ),
+                  TextButton(
+                    onPressed: () =>
+                        showLicensePage(context: context, applicationName: strings('app.name')),
+                    child: Text(strings('settings.licences')),
+                  ),
                 ],
               ),
             ),

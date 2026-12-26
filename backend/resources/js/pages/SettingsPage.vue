@@ -27,6 +27,8 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const router = useRouter();
 const { t, locale } = useI18n();
+/** Where the build puts its files, and the day. */
+const [built, today] = [import.meta.env?.BASE_URL ?? '/build/', new Date().toISOString().slice(0, 10)];
 
 const sessions = useResource(() => authApi.sessions());
 /** The one in use first, then the others from the latest used, and those never used at the end. */
@@ -208,6 +210,10 @@ if (!auth.isFromOutside) onMounted(identities.load);
             <a class="about__link" href="/legal/privacy" target="_blank" rel="noopener">
                 {{ t('settings.privacy') }}
             </a>
+            <!-- Written by the build beside the files it is about. The day keeps a browser from showing the one of an older release. -->
+            <a class="about__link" :href="`${built}licences.txt?${today}`" target="_blank" rel="noopener">
+                {{ t('settings.licences') }}
+            </a>
         </UiCard>
 
         <ActDialog
@@ -255,6 +261,9 @@ if (!auth.isFromOutside) onMounted(identities.load);
     margin: 0 0 10px;
 }
 .about__link {
+    display: block;
+    width: fit-content;
+    min-height: 32px;
     color: var(--brand-ink);
     text-underline-offset: 3px;
 }

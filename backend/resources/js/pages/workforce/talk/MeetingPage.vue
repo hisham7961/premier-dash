@@ -46,7 +46,7 @@ const points = (name) => onTheirOwn(minutes.value, name);
 const questions = computed(() => [...points('questions')].sort((one, other) => (one.state !== 'open') - (other.state !== 'open')));
 const there = computed(() => [...minutes.value.people, ...minutes.value.employees].map(({ who }) => who.id));
 // Employees give their part at their own pace, also after it ended; others write while it runs.
-useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) => did === 'works_on_it') ?? false), () => record.load(), 8000);
+useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) => did === 'works_on_it') ?? false), () => record.again(), 8000);
 </script>
 
 <template>
