@@ -25,6 +25,7 @@ final readonly class OneSpan
         public int $pages = 0,
         public int $rows = 0,
         public ?string $before = null,
+        public ?string $after = null,
     ) {}
 
     public function withNext(mixed $at, int $pages, int $rows, ?string $before): self
@@ -32,12 +33,18 @@ final readonly class OneSpan
         return new self($this->from, $this->to, $this->until, $this->words, $at, $pages, $rows, $before);
     }
 
+    /** Within the page that begins at `$at`: everything up to the row of this number is done. */
+    public function within(mixed $at, int $pages, int $rows, ?string $before, string $after): self
+    {
+        return new self($this->from, $this->to, $this->until, $this->words, $at, $pages, $rows, $before, $after);
+    }
+
     /** @return array<string, mixed> small enough to be kept with a run, and all that is needed to go on */
     public function cursor(): array
     {
         return array_filter([
             'from' => $this->from?->utc()->toIso8601ZuluString(), 'until' => $this->until?->utc()->toIso8601ZuluString(),
-            'at' => $this->at, 'pages' => $this->pages, 'rows' => $this->rows, 'before' => $this->before,
+            'at' => $this->at, 'pages' => $this->pages, 'rows' => $this->rows, 'before' => $this->before, 'after' => $this->after,
         ], static fn (mixed $one): bool => $one !== null);
     }
 

@@ -75,7 +75,7 @@ Further words of a dataset:
 | `rows_may_miss` | the place of the rows is left out when there are none; only with `must`, or another answer would read as "nothing" |
 | `one_row` | the answer, or what stands at `rows`, is the one row |
 | `one` | a question for one row by `{key}`: used for messages and when somebody looks at one record |
-| `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); at most `Reader::MOST_THEN` for each slice of rows. Where the answer has pages, `pages` (§3; `number`, `offset` or `cursor`) and a `size` of its own stand in it, and it is asked to its end: the pages stand there as one list, and a part is never told as all |
+| `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); after `Reader::THEN_A_PART` questions the rows that are finished are kept, and a reading that is left there goes on behind them; a row with more than `Reader::MOST_THEN_PAGES` pages is laid aside. Ask few rows a page where each has many. Where the answer has pages, `pages` (§3; `number`, `offset` or `cursor`) and a `size` of its own stand in it, and it is asked to its end: the pages stand there as one list, and a part is never told as all |
 | `report` | `['kind' => key of §7, 'asks' => ['order' => …, 'look' => …, 'address' => …, 'take' => …]]` in place of `ask` and `pages`; `look` and `address` only where the provider has them. Ordered once: where it stands is kept with the run |
 | `shape` | a class of §7 that makes rows out of a row |
 

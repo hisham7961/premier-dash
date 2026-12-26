@@ -12,6 +12,8 @@ $pages = ['kind' => 'number', 'from' => 1, 'of' => 'Data.Pagination.PagesCount',
 $span = ['fromDate' => '{since}', 'toDate' => '{until}'];
 // The span is that of the tries to pay, not of the invoice.
 $by = ['kind' => 'changed', 'as' => 'iso', 'overlap_minutes' => 4_320];
+// A payment that was only authorised is taken days later, without another day to ask for it by.
+$long = ['overlap_minutes' => 20_160] + $by;
 $often = ['least' => 30, 'usual' => 60];
 $entry = static fn (string $for, string $moment, array $map, array $gaps): array => [
     'ask' => $list('/v3/reports/accountStatement', ['entryFor' => $for] + $span, 500), 'pages' => $pages, 'rows' => 'Data.Items', 'must' => ['IsSuccess'],
@@ -49,7 +51,7 @@ return [
     'datasets' => [
         'charges' => [
             'ask' => $list('/v3/reports/invoices', ['status' => 'ALL'] + $span, 500), 'pages' => $pages, 'rows' => 'Data.Items', 'must' => ['IsSuccess'],
-            'by' => $by, 'days' => ['back' => 1_095, 'at_once' => 31], 'every_minutes' => $often, 'zone' => 'UTC', 'shape' => 'myfatoorah',
+            'by' => $long, 'days' => ['back' => 1_095, 'at_once' => 31], 'every_minutes' => $often, 'zone' => 'UTC', 'shape' => 'myfatoorah',
             'map' => [
                 'key' => 'Transaction.PaymentId', 'state' => ['Transaction.Status', 'one_of' => ['SUCCESS' => 'captured', 'AUTHORIZE' => 'authorised', 'FAILED' => 'failed', 'CANCELED' => 'voided', 'INPROGRESS' => 'unknown']], 'said_state' => 'Transaction.Status',
                 'way' => ['Transaction.PaymentMethod', 'one_of' => ['KNET' => 'card', 'VISA/MASTER' => 'card', 'AMEX' => 'card', 'mada' => 'card', 'Benefit' => 'card', 'NAPS' => 'card', 'UAE Debit Cards' => 'card', 'Meeza' => 'card', 'Apple Pay' => 'wallet', 'Apple Pay (mada)' => 'wallet', 'Google Pay' => 'wallet', 'STC Pay' => 'wallet', 'Tabby' => 'later', 'Tamara' => 'later'], 'else' => 'unknown'],
@@ -59,6 +61,7 @@ return [
                 'paid_currency' => '@paid_currency', 'paid_amount' => ['@paid_amount', 'money', 'of' => 'paid_currency'], 'is_test' => ['is' => false, 'says' => 'Invented payments of MyFatoorah stand at another address, which is not asked.'],
             ],
             'gaps' => [
+                'state' => 'What becomes of a payment more than two weeks after it was tried is seen when the past is read again.',
                 'order_number' => 'Read from the external identifier the shop sends with an invoice, where it sends one.',
                 'fee' => 'Where the customer paid in another currency than that of the account, the fee is told with the items of the deposit.',
                 'refunded' => 'What was given back is told by the refunds.', 'rate' => 'MyFatoorah tells both amounts and no rate.',
@@ -73,7 +76,7 @@ return [
             'charge_key' => 'The statement does not name the payment.', 'state' => 'Only that the money was taken back is known.',
         ]),
         'payouts' => [
-            'ask' => $list('/v3/reports/deposits', $span, 100), 'pages' => $pages, 'rows' => 'Data.Items', 'must' => ['IsSuccess'],
+            'ask' => $list('/v3/reports/deposits', $span, 10), 'pages' => $pages, 'rows' => 'Data.Items', 'must' => ['IsSuccess'],
             'by' => $by, 'days' => ['back' => 1_095, 'at_once' => 92], 'every_minutes' => ['least' => 60, 'usual' => 360], 'zone' => 'UTC', 'shape' => 'myfatoorah', 'keep_if' => ['Deposit.Type' => ['VENDOR']],
             'then' => ['items' => ['path' => '/v3/reports/depositedInvoices', 'query' => ['depositReference' => '{key}', 'page' => '{page}', 'pageSize' => '{size}'], 'size' => 500, 'pages' => $pages, 'rows' => 'Data.Items', 'must' => ['IsSuccess']]],
             'map' => [
@@ -83,7 +86,7 @@ return [
             'with' => ['payout_items' => ['rows' => '@items', 'map' => [
                 'key' => 'id', 'kind' => ['kind', 'one_of' => ['charge' => 'charge']], 'for_kind' => ['is' => 'charge'], 'for_key' => 'payment', 'currency' => 'currency', 'amount' => ['amount', 'money'], 'fee' => ['fee', 'money'], 'net' => ['net', 'money'], 'on_day' => ['on', 'moment'],
             ]]],
-            'gaps' => ['other' => 'What MyFatoorah kept from a deposit besides its charge for each payment, such as refunds or a subscription, is not among the items of the deposit.', 'arrived_on' => 'MyFatoorah tells when it transferred the money. That it arrived is said by the bank.'],
+            'gaps' => ['payout_items' => 'Where fewer payments are listed for a deposit than MyFatoorah counts in it, none of them is taken and its parts are not known.', 'other' => 'What MyFatoorah kept from a deposit besides its charge for each payment, such as refunds or a subscription, is not among the items of the deposit.', 'arrived_on' => 'MyFatoorah tells when it transferred the money. That it arrived is said by the bank.'],
         ],
         'balances' => [
             // The newest entry comes first and holds what the account came to after it.

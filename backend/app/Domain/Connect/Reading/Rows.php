@@ -114,6 +114,20 @@ final class Rows
         return is_string($key) && mb_strlen($key) <= 191 ? $key : null;
     }
 
+    /**
+     * The same, where one that cannot be read is as good as none.
+     *
+     * @param  list<mixed>  $around
+     */
+    public function keyOrNone(mixed $raw, array $around, mixed $whole, int $nth = 0): ?string
+    {
+        try {
+            return $this->key($raw, $around, $whole, $nth);
+        } catch (Unread) {
+            return null;
+        }
+    }
+
     /** @return array<string, int> */
     public function unknownWords(): array
     {

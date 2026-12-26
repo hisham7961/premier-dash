@@ -41,7 +41,7 @@ final class Spans
         $kept = $wanted->cursor !== null && ! isset($wanted->cursor['mark']) ? $wanted->cursor : [];
 
         if (! in_array($kind, ['changed', 'day'], true)) {
-            return [new OneSpan(null, null, null, [], $kept['at'] ?? null, (int) ($kept['pages'] ?? 0), (int) ($kept['rows'] ?? 0), $kept['before'] ?? null)];
+            return [new OneSpan(null, null, null, [], $kept['at'] ?? null, (int) ($kept['pages'] ?? 0), (int) ($kept['rows'] ?? 0), $kept['before'] ?? null, $kept['after'] ?? null)];
         }
 
         $isDays = $kind === 'day';
@@ -73,7 +73,7 @@ final class Spans
             $ends = $most === null ? $until : $begins->setTimezone($this->zone)->addDays($most)->subSecond();
             $ends = $ends->greaterThan($until) ? $until : $ends;
             $isFirst = $spans === [];
-            $spans[] = new OneSpan($begins, $ends, $until, $this->words($begins, $ends, $isDays), ...($isFirst ? [$kept['at'] ?? null, (int) ($kept['pages'] ?? 0), (int) ($kept['rows'] ?? 0), $kept['before'] ?? null] : []));
+            $spans[] = new OneSpan($begins, $ends, $until, $this->words($begins, $ends, $isDays), ...($isFirst ? [$kept['at'] ?? null, (int) ($kept['pages'] ?? 0), (int) ($kept['rows'] ?? 0), $kept['before'] ?? null, $kept['after'] ?? null] : []));
 
             if ($most === null) {
                 break;

@@ -561,5 +561,6 @@ return [
         'moment_ahead' => 'Its date lies in the future.',
         'past_keeping' => 'It is older than this company keeps such data.',
         'source_not_given' => 'Its source does not belong to a company now.',
+        'not_a_row' => 'It is not told in the form it has in the documentation of the provider.',
     ],
 ];

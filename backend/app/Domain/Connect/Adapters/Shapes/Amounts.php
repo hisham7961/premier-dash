@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Connect\Adapters\Shapes;
 
 use App\Domain\Connect\Reading\SmallestUnit;
+use App\Domain\Connect\Reading\Words;
 use Brick\Math\BigDecimal;
-use Brick\Math\Exception\MathException;
 
 /**
  * Amounts of one row that belong together, for a shape. Nothing is rounded, a sum with one part missing is no sum, and
@@ -76,11 +76,8 @@ final class Amounts
 
     private static function read(mixed $given): ?BigDecimal
     {
-        try {
-            return is_int($given) || (is_string($given) && $given !== '') ? BigDecimal::of($given) : null;
-        } catch (MathException) {
-            return null;
-        }
+        // The same bounds as everywhere: a dozen characters could else ask for a number that fills the memory.
+        return is_int($given) || (is_string($given) && preg_match(Words::NUMBER, $given) === 1) ? BigDecimal::of($given) : null;
     }
 
     private static function plain(BigDecimal $amount): string
