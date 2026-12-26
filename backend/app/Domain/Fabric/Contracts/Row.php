@@ -14,6 +14,7 @@ final readonly class Row
      * @param  ?CarbonImmutable  $seenAt  the moment the source gives for this state, where it gives one
      * @param  array<string, mixed>  $values  by field
      * @param  array<string, list<array<string, mixed>>>  $children  by child dataset, each row with its `key`
+     * @param  ?int  $workedOutFrom  the record it was read from again, where no source was asked: it holds only as long as that state does
      */
-    public function __construct(public string $key, public ?CarbonImmutable $seenAt, public array $values, public array $children = [], public bool $isGone = false) {}
+    public function __construct(public string $key, public ?CarbonImmutable $seenAt, public array $values, public array $children = [], public bool $isGone = false, public ?int $workedOutFrom = null) {}
 }

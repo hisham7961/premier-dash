@@ -14,6 +14,7 @@ use App\Models\ConnectAccount;
 use App\Models\ConnectRun;
 use App\Models\ConnectRunKeys;
 use App\Models\ConnectSource;
+use App\Models\FabricRecord;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,9 @@ final readonly class Gone
 
     /** One in so many. */
     private const OF = 5;
+
+    /** Of a source with little in it no more than so many, unless they are the smaller half of what stood here. */
+    private const VERY_FEW = 3;
 
     public function __construct(private Intake $intake) {}
 
@@ -80,11 +84,11 @@ final readonly class Gone
                 ->when(($reads->by['kind'] ?? null) === 'changed', static fn (Builder $its): Builder => $its->orWhereColumn('seen_at', 'taken_at')->orWhere('seen_at', '<', $days->from->utc())));
 
         try {
-            return [DB::transaction(function () use ($run, $source, $account, $reads, $there, $open, $days): Taken {
+            return [DB::transaction(function () use ($run, $source, $account, $reads, $there, $open, $days, $began): Taken {
                 $span = ($reads->by['kind'] ?? null) === 'day' ? $days : self::ever();
                 $gone = $this->intake->missing($source->asScope($account->provider), $reads->dataset, $span, [...$there, ...$open->pluck('key')->all()], new Taking($run->mode, $account->provider, (int) $run->manifest_version, (int) $run->id));
 
-                if (! $run->is_believed && $gone->gone > 0 && ($run->rows_seen === 0 || ($gone->gone > self::FEW && $gone->gone * self::OF > $run->rows_seen))) {
+                if (! $run->is_believed && $gone->gone > 0 && $this->isTooMuch($run, $reads, $there, $gone->gone, $began)) {
                     throw new RunRefused(self::NOT_BELIEVED);
                 }
 
@@ -94,6 +98,18 @@ final readonly class Gone
             // What was marked in there is taken back with it.
             return [$none, self::NOT_BELIEVED];
         }
+    }
+
+    /** @param  list<string>  $there */
+    private function isTooMuch(ConnectRun $run, Reads $reads, array $there, int $gone, CarbonImmutable $began): bool
+    {
+        if ($run->rows_seen === 0 || ($gone > self::FEW && $gone * self::OF > $run->rows_seen)) {
+            return true;
+        }
+
+        // Beside what stood here before and was named again, and not beside what came for the first time.
+        return $gone > self::VERY_FEW && $gone > FabricRecord::query()->where('connect_source_id', $run->connect_source_id)->where('dataset', $reads->dataset)
+            ->whereIn('key', $there)->where('taken_at', '<', $began)->distinct()->count('key');
     }
 
     /** The days the question was about, in the days of the source. */

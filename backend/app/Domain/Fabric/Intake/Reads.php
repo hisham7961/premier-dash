@@ -77,7 +77,7 @@ final readonly class Reads
             $body[$name] = array_map(static fn (string|int $its, array $one): array => ['key' => (string) $its] + $one, array_keys($read), $read);
         }
 
-        return new Told($key, $at, $body, $sealed);
+        return new Told($key, $at, $body, $sealed, workedOutFrom: $row->workedOutFrom);
     }
 
     /** A key as text. One that is somebody's address is none. */

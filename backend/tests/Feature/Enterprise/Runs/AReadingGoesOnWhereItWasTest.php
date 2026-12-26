@@ -53,7 +53,7 @@ final class AReadingGoesOnWhereItWasTest extends TestCase
 
         $run = $this->ask($stream);
         self::assertSame($run->id, $this->ask($stream)->id, 'asked for twice it is one');
-        Queue::assertPushedTimes(ReadASource::class, 2);
+        Queue::assertPushedTimes(ReadASource::class, 1);
         $run = $this->carry($run);
 
         self::assertSame([ConnectRun::WHOLE, 2, 3, 3, 0, null], [$run->state, $run->pages, $run->rows_seen, $run->rows_fresh, $run->rows_refused, $run->lease]);
@@ -129,7 +129,7 @@ final class AReadingGoesOnWhereItWasTest extends TestCase
 
         self::assertFalse($breaks);
         self::assertSame([0, 0, null], [FabricRecord::query()->withoutLegalEntityScope()->count(), $this->now($run)->pages, $this->now($run)->cursor]);
-        $seconds = app(Runner::class)->brokeOff((int) $run->legal_entity_id, (int) $run->id);
+        $seconds = app(Runner::class)->brokeOff((int) $run->legal_entity_id, (int) $run->id, (string) $this->now($run)->lease);
         self::assertGreaterThanOrEqual(60, $seconds);
         $this->travel($seconds + 1)->seconds();
         $run = $this->carry($run);
