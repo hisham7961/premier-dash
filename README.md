@@ -22,20 +22,20 @@ authoritative source of business data, and this platform **never writes to it**.
 
 | Document | What it covers |
 |---|---|
-| [docs/v5/FINAL_OWNER_REPORT_AR.md](docs/v5/FINAL_OWNER_REPORT_AR.md) | The state of this release, in Arabic: what is built, tested and open, and what the owner has to do and decide |
+| [docs/v6/FINAL_OWNER_REPORT_AR.md](docs/v6/FINAL_OWNER_REPORT_AR.md) | The state of this release, in Arabic: what is built, tested and open, and what the owner has to do and decide |
 | [docs/v6/REQUIREMENT_COMPLETION_MATRIX.md](docs/v6/REQUIREMENT_COMPLETION_MATRIX.md), [docs/v6/TEST_CLUSTERS.md](docs/v6/TEST_CLUSTERS.md) | Every requirement of V6 with its state, evidence and tests |
 | [docs/v6/OPERATORS_GUIDE.md](docs/v6/OPERATORS_GUIDE.md) | The AI Workforce Center day by day: turning it on, stopping it, its workers, its clock, models and money |
 | [docs/v6/UPGRADE.md](docs/v6/UPGRADE.md), [docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md](docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) | From the release before to V6, the ways back, and what it asks of the machine |
 | [docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md](docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md), [docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md](docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md), [docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md](docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md) | Who works in an office and how one is written, how work is planned, shared and handed on, and what is remembered, taught and tested |
 | [docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md](docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md), [docs/v6/ARCHITECTURE_AND_REUSE.md](docs/v6/ARCHITECTURE_AND_REUSE.md) | What an AI employee may do and who decides it, and what V6 reuses of the platform and added to it |
 | [docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md](docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md), [docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md](docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md) | The virtual office: which record is drawn as what, and where every file of it comes from, with its licence |
-| [docs/v5/REQUIREMENT_COMPLETION_MATRIX.md](docs/v5/REQUIREMENT_COMPLETION_MATRIX.md) | Every requirement of V5 with its state, evidence and tests |
+| [docs/v5/FINAL_OWNER_REPORT_AR.md](docs/v5/FINAL_OWNER_REPORT_AR.md), [docs/v5/REQUIREMENT_COMPLETION_MATRIX.md](docs/v5/REQUIREMENT_COMPLETION_MATRIX.md) | The release before, V5, and every requirement of it with its state, evidence and tests |
 | [docs/UPGRADE.md](docs/UPGRADE.md), [docs/v5/UPGRADE.md](docs/v5/UPGRADE.md), [docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) | From the release before to this one, turning the strategic center on, and the ways back |
 | [docs/v5/NAVIGATION_AND_PARITY.md](docs/v5/NAVIGATION_AND_PARITY.md) | The pages of the Strategic Intelligence Center on both clients |
 | [docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md](docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md), [docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md](docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md) | What is read on public pages and how, what leaves the platform, and what holds each threat |
 | [docs/v5/ARCHITECTURE_AND_REUSE.md](docs/v5/ARCHITECTURE_AND_REUSE.md) | What V5 reuses of the platform, and what it added |
 | [docs/pre-v5-review/READINESS_DECISION.md](docs/pre-v5-review/READINESS_DECISION.md) | The round before V5: what was found, corrected, decided and measured |
-| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md), [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | The release before, V4 |
+| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md), [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | The release before that, V4 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System shape, module boundaries, read-only guarantee, decisions |
 | [SECURITY.md](SECURITY.md) | Threat model, Odoo user setup, key rotation, hardening checklist |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | VPS deployment, Docker, backups, rollback |
@@ -115,11 +115,11 @@ a real sync fails: a failure is reported as a failure.
 
 ## Status
 
-The [final report](docs/v5/FINAL_OWNER_REPORT_AR.md) is the honest account of V5: what is built, what was run
-and with what result, and what nobody has tried. In short: the strategic center arrives off and empty, publishes,
-buys and contacts nothing, and pays for nothing without an approved budget. No law of any country is shipped as
-approved, no government service, paid search, real model or real phone was used, and nothing is deployed until the
-owner orders it. [PROJECT_STATUS.md](PROJECT_STATUS.md) is the state of the first release and is kept as it was.
+The [final report](docs/v6/FINAL_OWNER_REPORT_AR.md) is the honest account of V6: what is built, what was run
+and with what result, and what nobody has tried. In short: the workforce center arrives off and empty. Its digital
+employees publish, buy and contact nothing, write nothing to Odoo, and pay for nothing without an approved budget; what
+the office shows comes from records alone. No real model, provider, phone or graphics card was used, no accountant or
+lawyer has looked at the answers of the trials, and nothing is deployed until the owner orders it. [PROJECT_STATUS.md](PROJECT_STATUS.md) is the state of the first release and is kept as it was.
 
 ## Tests
 

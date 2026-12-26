@@ -46,6 +46,15 @@
   ],
   "remaining": ""
  },
+ "O7.1": {
+  "state": "tested",
+  "evidence": "docs/IMPLEMENTATION_TRACKER.md §12.2 and §12.3: the complete round ran on `8dfa403e`, run 51979839364 of ci.yml; what a release may take away is held against the one before by backend/tests/Fixtures/release_before.json",
+  "tests": [
+   "every_milestone_says_where_it_stands_and_what_proves_it",
+   "every_part_of_the_clusters_names_tests_that_are_there"
+  ],
+  "remaining": ""
+ },
  "O8.1": {
   "state": "tested",
   "evidence": "backend/app/Models/WorkforceEmployee.php backend/app/Domain/Workforce/Events/EventType.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/tests/Architecture/WorkforceBoundaryTest.php backend/tests/Feature/Workforce/Contracts/UntilAPieceStandsTest.php",
@@ -75,13 +84,14 @@
   "remaining": ""
  },
  "S0.1": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Offices/WorkforceSwitch.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Offices/WorkforceSwitch.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php tools/release/compare.py",
   "tests": [
    "the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone",
-   "off_the_center_has_no_page_but_its_settings_and_every_other_page_stays"
+   "off_the_center_has_no_page_but_its_settings_and_every_other_page_stays",
+   "where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it"
   ],
-  "remaining": "The full regression of V1 to V5 is run once at the end"
+  "remaining": ""
  },
  "S0.2": {
   "state": "tested",
@@ -2498,12 +2508,12 @@
   "remaining": "Rooms and furniture. Levels of detail of people belong to cast. Frame times on real devices are not measured: this container has no graphics card."
  },
  "S23.5": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "tools/office/measure.mjs tools/office/houses.php tools/bench/workforce.sh docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
   "tests": [
    "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
   ],
-  "remaining": "The script measures 10, 30, 60, 150 and 300 employees and that a lost graphics card comes back; it ran here on a busy machine only. The figures of a quiet machine are still to come. No real phone and no graphics card can be measured here."
+  "remaining": "Measured with the processor alone: no graphics card and no real phone is here."
  },
  "S23.6": {
   "state": "tested",
@@ -2683,7 +2693,7 @@
   ]
  },
  "S23E.13": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/index.js tools/office/space/shape.py backend/resources/js/office/engine.js backend/resources/js/office/cast/library.js",
   "tests": [
    "the files of the rooms stay within their weight: 2 MB before the first picture, 5 MB in all",
@@ -2692,7 +2702,7 @@
    "before the first picture stands nobody asks for what is only seen from near or comes after standing and sitting",
    "of every point of every shape it is told once how it answers light"
   ],
-  "remaining": "All files 11.9 MB; before the first picture at most 5 MB, whoever is in it. Shapes are quantised only. Time on a real line and a real screen is not measured: the graphics here are worked out by the processor."
+  "remaining": "Shapes are quantised only. Time on a real line, a real screen and a graphics card is not measured: the pictures here are worked out by the processor."
  },
  "S23E.14": {
   "state": "tested",
@@ -2947,12 +2957,12 @@
   "remaining": ""
  },
  "S27.4": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "docs/v6/OPERATORS_GUIDE.md docs/v6/UPGRADE.md backend/tests/Architecture/DocumentsOfV6Test.php",
   "tests": [
    "what_a_document_of_the_workforce_names_is_there"
   ],
-  "remaining": "The part on speed, which the guide leads to, is not measured yet."
+  "remaining": ""
  },
  "T1": {
   "state": "tested",
@@ -3227,14 +3237,16 @@
   "remaining": "A screen reader and a physical iOS or Android device were not here: names and focus were read from a real browser, and the app was run without a device."
  },
  "T13": {
-  "state": "partial",
-  "evidence": "tools/bench/workforce.sh tools/bench/beside-workforce.php tools/bench/asked-more.php tools/v6/clusters/13.json docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md",
+  "state": "tested",
+  "evidence": "tools/bench/workforce.sh tools/bench/beside-workforce.php tools/bench/asked-more.php tools/v6/clusters/13.json docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md backend/app/Domain/Access/LastOnTheTrail.php",
   "tests": [
    "where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it",
    "with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are",
-   "a_list_of_finished_tasks_names_whoever_finished_them_with_one_question_for_all"
+   "a_list_of_finished_tasks_names_whoever_finished_them_with_one_question_for_all",
+   "an_employee_at_work_throws_away_nothing_that_another_page_keeps",
+   "in_an_office_with_a_month_of_records_each_skill_answers_or_says_what_nobody_recorded"
   ],
-  "remaining": "What a question asks of the database is counted beside the release before and held by a test. The times, and what employees at work cost the business, are still to come from a quiet machine."
+  "remaining": "One machine of four processors, with prepared answers in place of a model."
  },
  "T14": {
   "state": "tested",
@@ -3420,6 +3432,17 @@
    "a picture that is no longer the reader’s to see is taken away at once, and one that cannot be followed is asked for whole"
   ]
  },
+ "M10": {
+  "state": "tested",
+  "evidence": "docs/IMPLEMENTATION_TRACKER.md §12.3 docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md docs/v6/OPERATORS_GUIDE.md docs/v6/TEST_CLUSTERS.md: runs 51979839364 (everything) and 51978791083 (from V5 and V4 and back, in containers, on `7731a8c5`) of ci.yml",
+  "tests": [
+   "every_milestone_says_where_it_stands_and_what_proves_it",
+   "what_a_document_of_the_workforce_names_is_there",
+   "the_report_to_the_owner_answers_everything_that_was_asked_of_it",
+   "the_report_to_the_owner_tells_the_figures_on_record"
+  ],
+  "remaining": "No iOS build: it needs a Mac and a developer account."
+ },
  "S30.1": {
   "state": "tested",
   "evidence": "docs/specifications/MASTER_V6.md docs/IMPLEMENTATION_TRACKER.md backend/tests/Architecture/DocumentsOfV6Test.php",
@@ -3512,12 +3535,30 @@
   ]
  },
  "S30.13": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md tools/upgrade/rehearse.sh backend/tests/Architecture/DocumentsOfV6Test.php",
   "tests": [
    "what_a_document_of_the_workforce_names_is_there"
   ],
-  "remaining": "Part 1, speed, is not measured yet and is another lane's. The containers are run by the pipeline."
+  "remaining": "The data and the server of the owner were not at hand."
+ },
+ "S30.14": {
+  "state": "tested",
+  "evidence": "docs/v6/FINAL_OWNER_REPORT_AR.md",
+  "tests": [
+   "the_report_to_the_owner_answers_everything_that_was_asked_of_it",
+   "the_report_to_the_owner_tells_the_figures_on_record"
+  ],
+  "remaining": ""
+ },
+ "S30.15": {
+  "state": "tested",
+  "evidence": "docs/v6/REQUIREMENT_COMPLETION_MATRIX.md docs/v6/TEST_CLUSTERS.md docs/IMPLEMENTATION_TRACKER.md §12.2 and §12.3",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it",
+   "the_report_to_the_owner_tells_the_figures_on_record"
+  ],
+  "remaining": ""
  },
  "S31.1": {
   "state": "tested",

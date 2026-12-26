@@ -7,7 +7,7 @@ Open, none of them stops the work:
 
 | # | What | Until it is decided |
 |---|---|---|
-| 1 | Joining V6 into `main` and putting it on the production server | Neither is done. The branch is `claude/v6-ai-workforce` |
+| 1 | Putting V6 on the production server | Not done. It is on `main` since 26 December 2026, on the owner's word, and joining deploys nothing |
 | 2 | Turning the workforce on, for the installation and then office by office | It is off. V1 to V5 work as before |
 | 3 | A budget for words of a model and for paid research by employees, for which office and how much in a month (`/workforce/costs/budgets`) | None is set: every employee works with the engines, and says where words of a model would have been added |
 | 4 | Which model an employee may use, and which provider may have data of which class (`/admin/ai`) | None beyond what the installation already uses. Without a budget no employee asks one |

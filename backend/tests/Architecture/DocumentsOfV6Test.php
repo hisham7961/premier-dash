@@ -16,6 +16,13 @@ final class DocumentsOfV6Test extends TestCase
     /** Fewer words than this are a heading and a promise. */
     private const LEAST_WORDS = 200;
 
+    /** What paragraph 30 asks the report to cover, in its words and order, and the parts that answer it. */
+    private const ASKED_OF_THE_REPORT = [
+        'what reused vs extended' => [3], 'all 10 decisions' => [4], 'organization/staff catalog and scope' => [5], 'orchestration' => [6], 'learning/benchmark/actual cost' => [7, 8],
+        'human collaboration' => [9], 'security/quality' => [10, 15], 'Office/Management views and real activity demonstration' => [11, 12, 13], 'web/mobile parity' => [13],
+        'known limits' => [20, 21], 'owner approvals' => [18, 19], 'evidence of all tests and commits' => [16],
+    ];
+
     /** As many clusters of tests has paragraph 28. */
     private const CLUSTERS = 14;
 
@@ -137,11 +144,65 @@ final class DocumentsOfV6Test extends TestCase
     }
 
     #[Test]
+    public function the_report_to_the_owner_answers_everything_that_was_asked_of_it(): void
+    {
+        self::assertSame(1, preg_match('/Final Arabic report covering (.+?)\\. This is final/', self::read('docs/specifications/MASTER_V6.md'), $asked));
+        self::assertSame(explode(', ', $asked[1]), array_keys(self::ASKED_OF_THE_REPORT));
+
+        // A place that waits to be filled in is marked so, and a draft says at its head that it is one.
+        $report = self::read('docs/v6/FINAL_OWNER_REPORT_AR.md');
+        self::assertDoesNotMatchRegularExpression('/[⟨⟩]/u', $report);
+        self::assertStringNotContainsString('مسودة', explode("\n## 1. ", $report)[0]);
+
+        // The last is what paragraph 30 recommends for the time after it.
+        foreach (array_unique([...array_merge(...array_values(self::ASKED_OF_THE_REPORT)), 14, 17, 22]) as $part) {
+            self::assertGreaterThan(30, count((array) preg_split('/\s+/', self::partOf($report, $part), flags: PREG_SPLIT_NO_EMPTY)), "part {$part}");
+        }
+
+        // Its tests are those of all fourteen clusters.
+        self::assertStringNotContainsString('Not written down yet', self::read('docs/v6/TEST_CLUSTERS.md'));
+
+        foreach (range(1, 10) as $decision) {
+            self::assertStringContainsString(sprintf('D%02d', $decision), self::partOf($report, 4));
+        }
+    }
+
+    /** A figure in the report is the one on record: how much is done, what is not, on which commit it was tried, and in which run. */
+    #[Test]
+    public function the_report_to_the_owner_tells_the_figures_on_record(): void
+    {
+        $report = self::read('docs/v6/FINAL_OWNER_REPORT_AR.md');
+        $delivered = json_decode(self::read('tools/v6/delivered.json'), true, 512, JSON_THROW_ON_ERROR);
+        $finished = array_filter($delivered, static fn (array $row): bool => in_array($row['state'], ['tested', 'verified'], true));
+
+        self::assertSame(1, preg_match('/(\d+) متطلبًا من (\d+) مكتمل ومختبَر/u', self::partOf($report, 1), $told));
+        self::assertSame([count($finished), preg_match_all('/^[A-Z][\w.]* \| /m', self::read('tools/v6/requirements.txt'))], [(int) $told[1], (int) $told[2]]);
+
+        foreach (array_keys(array_diff_key($delivered, $finished)) as $number) {
+            self::assertStringContainsString("`{$number}`", self::partOf($report, 20));
+        }
+
+        $results = explode('### 12.4', explode('### 12.3', self::read('docs/IMPLEMENTATION_TRACKER.md'))[1])[0];
+
+        foreach (['/`([0-9a-f]{8,40})`/', '/\b(\d{11})\b/'] as $pattern) {
+            self::assertSame(1, preg_match($pattern, explode("\n## 1. ", $report)[0], $named), $pattern);
+            self::assertStringContainsString($named[1], $results);
+        }
+    }
+
+    #[Test]
     public function what_is_not_there_is_found(): void
     {
         foreach (['NoSuchClass', 'Work\RunTurns::noSuchThing()', 'premier.workforce.no_such', 'premier:no-such', '/workforce/no-such', 'docs/no-such.md'] as $one) {
             self::assertFalse($this->isThere($one), $one);
         }
+    }
+
+    private static function partOf(string $report, int $part): string
+    {
+        self::assertSame(1, preg_match("/^## {$part}\\. [^\n]+\n(.*?)(?=^## |\\z)/msu", $report, $found), "there is no part {$part}");
+
+        return $found[1];
     }
 
     private static function read(string $path): string

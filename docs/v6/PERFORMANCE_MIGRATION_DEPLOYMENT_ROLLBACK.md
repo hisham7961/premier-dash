@@ -594,9 +594,9 @@ records. "The same" means each record compared by a checksum over every column i
 
 | Rehearsal | From V5 (`d52fdb57`) | From V4 (`fb44e9e6`) |
 |---|---|---|
-| The starting point | 68,696 records in 474 of 476 tables, and the answers of 224 addresses | 68,392 records in 336 of 340 tables, 201 addresses |
+| The starting point | 68,698 records in 474 of 476 tables, and the answers of 224 addresses | 68,392 records in 336 of 340 tables, 201 addresses |
 | `premier:upgrade --dry-run` | Nothing changed | Nothing changed |
-| `premier:upgrade`, twice | 41 migrations in 3.6 seconds, every record the same. The second run found nothing to do | 115 migrations in 7.2 seconds, the same |
+| `premier:upgrade`, twice | 42 migrations in 2.7 seconds, every record the same. The second run found nothing to do | 116 migrations in 5.4 seconds, the same |
 | This release's own records, one for every table, for each new column of an older table and for each new word | 536 of 538 tables | 533 of 538 tables |
 | A, then the older release, its own `premier:upgrade` and every address | 224 of 224 answer as before, and none says a word of the center but the trail and the errors | 201 of 201, the same |
 | Forward out of A | Every record the same | The same |
@@ -615,7 +615,7 @@ The tables without a record need what cannot be invented: a registration bound t
 
 Tests hold the core of it in every build: `EachStepThereAndBackTest`, `ThereAndBackTest`, `WhatTheOlderReleaseIsNotShownTest`, `BackToTheReleaseBeforeTest`, `OffAndOnAgainTest`, `AfterRestoreTest` and `WhatIsNeverRemovedTest`.
 
-**In containers** the pipeline went the same way from both releases with [`tools/upgrade/containers.sh`](../../tools/upgrade/containers.sh), after the last migration: run 51946083689 of `ci.yml`, every step as it should be.
+**In containers** the pipeline went the same way from both releases with [`tools/upgrade/containers.sh`](../../tools/upgrade/containers.sh), after the last migration: run 51978791083 of `ci.yml`, every step as it should be.
 
 **Could not be tried here:** your own data and your server, and people working meanwhile.
 

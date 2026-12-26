@@ -2,7 +2,7 @@
 
 Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed to go on from another account or machine is in the repository; nothing here depends on a conversation.
 
-**What is asked**: `docs/v6/OWNER_DIRECTIVE.md` (the owner's order and what was added to it, word for word) and `docs/specifications/MASTER_V6.md` (as handed over, with §23.2 added on the owner's order). Branch `claude/v6-ai-workforce`, begun from the verified `main` at `d52fdb57`. Not to be merged into `main` and not to be deployed without the owner's own word.
+**What is asked**: `docs/v6/OWNER_DIRECTIVE.md` (the owner's order and what was added to it, word for word) and `docs/specifications/MASTER_V6.md` (as handed over, with §23.2 added on the owner's order). Built on the branch `claude/v6-ai-workforce`, from the verified `main` at `d52fdb57`. On the owner's word of 26 December 2026 it is on `main`, moved there by a fast-forward. Not to be deployed without the owner's own word.
 
 **How it is built**
 
@@ -28,13 +28,15 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 3. Not more than eight engineers at a time, short briefs, little printed: token use was the owner's one complaint.
 4. Whatever is finished is joined, checked and pushed at once (`tools/v4/lead/ship.sh`), and the tracker and this page say so.
 
-**To be settled before the gate**
+**Where it stands**
 
-- `PermissionCatalogueTest::ITS_PIECE_COMES` is empty: every permission of the center is asked for by something.
-- `NOT_THERE_YET` in `backend/resources/js/testing/workforce.mjs` names only the pages of the tests.
-- `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` say the same of what the module uses (read on 26 December). Whoever adds a module adds it to all three.
-- The numbers a picture may cost are measured on a machine with a graphics card, or said not to be measured: the container here has none.
-- The command that measures everything, on a machine with nothing else to do; then the day, the commit and what is over its budget are written into part 1 by hand.
-- The way there and back was rehearsed after the last migration (`2515008c`), and the pipeline with `only=upgrade` was green after it. Only after another migration once more: `for c in d52fdb57 fb44e9e6; do bash tools/upgrade/rehearse.sh $c || break; done`.
+Finished. The full round ran on `8dfa403e` (run 51979839364 of `ci.yml`), and the way from V5 and V4 and back in containers on `7731a8c5`, after the last migration (run 51978791083). The report to the owner is `docs/v6/FINAL_OWNER_REPORT_AR.md`; what is limited stands in its
+section 20, and what only the owner or somebody outside can do in 18, 19 and 21. V7 is ordered, and begins on a branch of its own once its gate has passed.
+
+**What a later change has to keep to**
+
+- `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` say the same of what the module uses. Whoever adds a module adds it to all three.
+- The numbers a picture costs were measured here with the processor alone. On a machine with a graphics card: `node tools/office/measure.mjs`.
+- After another migration the way there and back is rehearsed again: `for c in d52fdb57 fb44e9e6; do bash tools/upgrade/rehearse.sh $c || break; done`, and the pipeline with `only=upgrade`.
 - After any change of furniture, people or light of the office: `node tools/office/phone.mjs` (the small pictures of the phone).
-- Every row that is `partial` read again against the joined tree: `python3 tools/v6/matrix.py --count`.
+- What an employee writes on the audit trail begins with `workforce.` or changes a record. Anything else throws away what other pages keep: `App\Domain\Access\LastOnTheTrail`, held by `EverySkillInEveryOfficeTest`.
