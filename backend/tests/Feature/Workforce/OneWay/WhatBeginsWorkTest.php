@@ -22,18 +22,12 @@ final class WhatBeginsWorkTest extends TestCase
     public function a_schedule_and_an_alert_begin_work_in_their_own_office_only(): void
     {
         $this->openTheWay();
-        $team = [];
-
-        foreach (['ours', 'theirs'] as $company) {
-            $team[$company] = $this->in($company, function (): array {
-                $this->does('writes', 'POST', 'departments', ['keys' => ['finance']]);
-
-                return $this->comesToWork('financial_analyst', terms: ['triggers' => ['alert_raised']]);
-            });
-        }
+        $ours = $this->isAtWorkAlready('financial_analyst', ['triggers' => ['alert_raised']]);
+        // The same one stands in the other office, by the same terms.
+        $this->in('theirs', fn (): array => $this->isAtWorkAlready('financial_analyst', ['triggers' => ['alert_raised']]));
 
         // Each morning at eight, written as a draft and turned on as it was read.
-        $schedule = $this->does('gives', 'POST', 'schedules', ['deployment' => $team['ours']['id'], 'name' => 'The month each morning', 'every' => 'day', 'at' => '08:00', 'method' => 'finance_picture', 'purpose' => 'To know what is earned']);
+        $schedule = $this->does('gives', 'POST', 'schedules', ['deployment' => $ours['id'], 'name' => 'The month each morning', 'every' => 'day', 'at' => '08:00', 'method' => 'finance_picture', 'purpose' => 'To know what is earned']);
         self::assertSame('on', $schedule['state']);
         $this->travelTo('2026-06-09 07:59:00 Asia/Kuwait');
         $this->theClockComesBy(0);
@@ -50,7 +44,7 @@ final class WhatBeginsWorkTest extends TestCase
         $heard = DB::table('workforce_heard')->sole();
         $woken = DB::table('workforce_orders')->where('id', '<>', $order->id)->sole();
         self::assertSame([$this->here()->id, 'given', [$woken->id]], [$heard->office_id, $heard->state, json_decode($heard->orders)]);
-        self::assertSame([$this->here()->id, $team['ours']['id'], 'in_review'], [$woken->office_id, $woken->deployment_id, $woken->stage]);
+        self::assertSame([$this->here()->id, $ours['id'], 'in_review'], [$woken->office_id, $woken->deployment_id, $woken->stage]);
         $this->theyAgree('it was woken', true);
         $this->in('theirs', function (): void {
             self::assertSame([], $this->does('gives', 'GET', 'orders'));

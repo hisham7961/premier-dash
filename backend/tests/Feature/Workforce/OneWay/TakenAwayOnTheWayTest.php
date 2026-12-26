@@ -67,7 +67,7 @@ final class TakenAwayOnTheWayTest extends TestCase
         self::assertSame(0, DB::table('workforce_deliverables')->whereIn('order_id', [$right, $here, $account])->count());
     }
 
-    /** Written by somebody of both companies, tried and approved in each, given work by one person of both. */
+    /** One specialist with a desk in each, given work by one person of both. */
     private function oneSpecialistForBoth(): User
     {
         $both = [$this->books['ours']->id, $this->books['theirs']->id];
@@ -77,17 +77,8 @@ final class TakenAwayOnTheWayTest extends TestCase
             [$this->people['ours'][$does], $this->people['theirs'][$does]] = [$one, $one];
         }
 
-        $shared = [];
-
-        foreach (['ours', 'theirs'] as $company) {
-            $this->analyst[$company] = $this->in($company, function () use (&$shared): array {
-                $this->does('writes', 'POST', 'departments', ['keys' => ['finance']]);
-                $one = $this->comesToWork('financial_analyst', as: $shared === [] ? ['kind' => 'shared'] : $shared);
-                $shared = ['role' => null, 'shared_employee_id' => (int) DB::table('workforce_deployments')->where('id', $one['id'])->value('employee_id')];
-
-                return $one;
-            });
-        }
+        $this->analyst['ours'] = $this->isAtWorkAlready('financial_analyst', isShared: true);
+        $this->analyst['theirs'] = $this->in('theirs', fn (): array => $this->isAtWorkAlready('financial_analyst', asIn: $this->analyst['ours']['id']));
 
         self::assertSame(1, DB::table('workforce_deployments')->whereIn('id', array_column($this->analyst, 'id'))->distinct()->count('employee_id'), 'one specialist, in two offices');
 

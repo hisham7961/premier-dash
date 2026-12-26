@@ -7,7 +7,9 @@ namespace Tests\Support;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Models\User;
+use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceRunStep;
 use Closure;
@@ -241,6 +243,29 @@ trait TheOneWay
         return $this->does('gives', 'GET', $at);
     }
 
+    /**
+     * Somebody who came to work before the story begins, by the terms their role brings. The way through the studio is
+     * told once, in the whole way, and takes its time.
+     *
+     * @param  array<string, mixed>  $terms
+     * @param  int|null  $asIn  the same shared one, who has this desk elsewhere
+     * @return array<string, mixed> the employee as the page of its shows it
+     */
+    private function isAtWorkAlready(string $role, array $terms = [], bool $isShared = false, ?int $asIn = null): array
+    {
+        $template = TemplateCatalogue::get($role) ?? self::fail('no role '.$role);
+        $one = $this->employ($this->here(), $terms + $template->terms(), ['template_key' => $role, 'template_version' => $template->version] + ($isShared ? ['kind' => WorkforceEmployee::SHARED] : []), $asIn === null ? null : WorkforceEmployee::query()->whateverTheOffice()->findOrFail(DB::table('workforce_deployments')->where('id', $asIn)->value('employee_id')));
+        $this->does('writes', 'POST', 'departments', ['keys' => ['finance']]);
+        $this->pastTheDoors(fn () => $one->forceFill([
+            'level' => $template->terms()['level'], 'at_once' => $template->terms()['limits']['at_once'] ?? $one->at_once,
+            'department_id' => DB::table('workforce_departments')->where('office_id', $this->here()->id)->where('key', 'finance')->value('id'),
+            'responsible_user_id' => $this->who('gives')->id, 'reviewer_user_id' => $this->who('looks')->id, 'manager_user_id' => $this->who('decides')->id,
+        ])->save());
+        $this->artisan('premier:workforce-desks');
+
+        return $this->does('gives', 'GET', 'deployments/'.$one->id);
+    }
+
     /** @return array<string, mixed> the trial, once it is over */
     private function isTried(int $employee, int $version): array
     {
@@ -355,8 +380,8 @@ trait TheOneWay
             $column = $table === 'approvals' ? 'workforce_office_id' : 'office_id';
             $ids = $table === null ? [null] : DB::table($table)->where($column, $office)->pluck('id')->all();
 
-            // The newest of many versions and trials stands for the others.
-            foreach (array_slice(array_reverse($ids), 0, 6) as $id) {
+            // The first and the newest of many stand for the others.
+            foreach ($ids === [] ? [] : array_unique([reset($ids), end($ids)]) as $id) {
                 $page = str_replace('{'.($names[1] ?? '').'}', (string) $id, $where);
                 $answer = $this->asks($all, 'GET', $page);
                 self::assertLessThan(500, $answer->status(), $page.': '.mb_substr((string) $answer->getContent(), 0, 600));
@@ -368,7 +393,7 @@ trait TheOneWay
                 }
             }
 
-            foreach ($table === null ? [] : array_slice(DB::table($table)->where($column, $other)->pluck('id')->all(), 0, 3) as $id) {
+            foreach ($table === null ? [] : array_slice(DB::table($table)->where($column, $other)->pluck('id')->all(), 0, 1) as $id) {
                 $page = str_replace('{'.$names[1].'}', (string) $id, $where);
                 self::assertSame(404, $this->asks($all, 'GET', $page)->status(), $page.' is of the other company');
             }

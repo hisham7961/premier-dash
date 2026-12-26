@@ -32,8 +32,7 @@ final class SeveralAtOnceTest extends TestCase
     public function each_meeting_of_two_ends_as_one(): void
     {
         $this->openTheWay();
-        $this->does('writes', 'POST', 'departments', ['keys' => ['finance']]);
-        $this->analyst = $this->comesToWork('financial_analyst')['id'];
+        $this->analyst = $this->isAtWorkAlready('financial_analyst')['id'];
 
         $this->twoWorkersAtOneRun();
         $this->aHoldAgainstAStepThatBegins('pause', 0);
