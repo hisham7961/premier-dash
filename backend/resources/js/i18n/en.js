@@ -15366,6 +15366,13 @@ export default {
                     cancelled: 'Report stopped',
                     held: 'Report kept past its end',
                 },
+                enterprise: {
+                    facts: {
+                        keeping_chosen: 'How long source data is kept was chosen',
+                        cleared: 'Source data past its time taken away',
+                        person_forgotten: 'Person forgotten in source data',
+                    },
+                },
                 workforce: {
                     center: {
                         turned_on: 'Workforce center turned on',
