@@ -51,7 +51,7 @@ final class WorkforceReviewView
         $made = WorkforceDeliverable::query()->findOrFail($review->deliverable_id);
         $order = WorkforceOrder::query()->findOrFail($review->order_id);
         // The other of the two may rest on something this reader does not hold, and then it is not shown.
-        $beside = $review->beside_id === null ? null : WorkforceDeliverable::query()->with('deployment.employee')->find($review->beside_id);
+        $beside = $review->beside_id === null ? null : WorkforceDeliverable::query()->with(['deployment.employee', 'deployment.department'])->find($review->beside_id);
         $result = WorkResult::read($made->content);
         $why = self::whyNot($review, $made, $order, $office, $reader);
         $faults = array_column(array_filter($made->checks, static fn (array $one): bool => ! $one['passed']), 'key');

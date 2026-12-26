@@ -82,7 +82,7 @@ final readonly class FigureAnswer
         $open = OfficeRecords::openAmong(array_column([...$doing, ...$heldUp, ...$done], 'id'), $reader);
         $told = static fn (array $lines): array => array_values(array_filter($lines, static fn (array $line): bool => isset($open[$line['id']])));
         $cost = $this->work->cost($one, $office, $reader);
-        $run = $figure['doing'] === null ? null : WorkforceRun::query()->with(['deployment.employee', 'version', 'steps'])->where('order_id', $figure['doing']['order'])->orderByDesc('number')->first();
+        $run = $figure['doing'] === null ? null : WorkforceRun::query()->with(['deployment.employee', 'deployment.department', 'version', 'steps'])->where('order_id', $figure['doing']['order'])->orderByDesc('number')->first();
         $events = WorkforceEvent::query()->where('office_id', $office->id)->where('deployment_id', $one->id)->orderByDesc('seq')->limit(self::EVENTS)->get()->all();
 
         return [
