@@ -16,7 +16,7 @@ use App\Models\ConnectAccount;
 /** One reading of one dataset of one source: what is the same for all its questions. */
 final class ReadingOfOne
 {
-    public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source) {}
+    public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source, private readonly ?string $currency = null) {}
 
     /**
      * @param  array<string, scalar|null>  $words
@@ -26,7 +26,7 @@ final class ReadingOfOne
      */
     public function ask(Asked $asked, array $words, ?array $turned = null, array $more = []): array
     {
-        $call = $this->asking->call($asked, ['source' => $this->source, ...$words], $turned, $more);
+        $call = $this->asking->call($asked, ['source' => $this->source, 'currency' => $this->currency, ...$words], $turned, $more);
 
         return [$call, $this->gate->ask($this->account, $call)];
     }
@@ -74,11 +74,53 @@ final class ReadingOfOne
                     continue;
                 }
 
-                [, $reply] = $this->ask($then['ask'], ['key' => $key, 'size' => $this->reads->size]);
-                $slice[$nth][0]['@'.$name] = is_array($reply->body) && $reply->body !== [] ? Place::read((string) $then['ask']->rows)->in($reply->body)[1] : [];
+                $slice[$nth][0]['@'.$name] = $this->toTheEnd($then, $key);
             }
         }
 
         return $slice;
+    }
+
+    /**
+     * What a further question brings, with all its pages where the manifest says that it has some. A part of them would
+     * pass for all: the items of a payout that has more than one page do not come to its amount.
+     *
+     * @param  array{ask: Asked, only_if: ?string, pages: ?array<string, mixed>, size: ?int}  $then
+     */
+    private function toTheEnd(array $then, string $key): mixed
+    {
+        $size = $then['size'] ?? $this->reads->size;
+        $place = Place::read((string) $then['ask']->rows);
+
+        if ($then['pages'] === null) {
+            [, $reply] = $this->ask($then['ask'], ['key' => $key, 'size' => $size]);
+
+            return is_array($reply->body) && $reply->body !== [] ? $place->in($reply->body)[1] : [];
+        }
+
+        $pages = new Pages($then['pages'], $size);
+        [$at, $all, $before] = [$pages->first(), [], []];
+
+        for ($number = 1; $number <= Reader::MOST_THEN_PAGES; $number++) {
+            $put = $pages->put($at);
+            [$call, $reply] = $this->ask($then['ask'], [...$put['words'], 'key' => $key, 'size' => $size], $put['turned'], $put['more']);
+            $rows = is_array($reply->body) && $reply->body !== [] ? array_column($place->rowsIn($reply->body) ?? throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape'), 0) : [];
+
+            if ($rows !== [] && $rows === $before) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'page_repeats');
+            }
+
+            $all = [...$all, ...$rows];
+            $at = $pages->next($call, $reply, $at, count($rows), count($all));
+
+            if ($at === null) {
+                // Fewer than were told: half of the parts would look like a smaller fee.
+                return count($all) < ($pages->toldRows($reply) ?? 0) ? throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit') : $all;
+            }
+
+            $before = $rows;
+        }
+
+        throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_questions');
     }
 }

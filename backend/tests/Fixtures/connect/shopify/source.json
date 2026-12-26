@@ -1,0 +1,1 @@
+{"data": {"shop": {"id": "gid://shopify/Shop/77", "name": "Invented Shopify Store", "currencyCode": "AED", "ianaTimezone": "Asia/Dubai", "taxesIncluded": true}}, "extensions": {"cost": {"requestedQueryCost": 40, "actualQueryCost": 12, "throttleStatus": {"maximumAvailable": 2000, "currentlyAvailable": 1960, "restoreRate": 100}}}}

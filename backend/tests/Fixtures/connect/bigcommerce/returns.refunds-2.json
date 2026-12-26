@@ -1,0 +1,1 @@
+{"data": [{"id": 8, "order_id": 120, "created": "2026-12-22T20:00:00Z", "reason": null, "total_amount": 5, "items": [{"item_type": "SHIPPING", "item_id": 3, "requested_amount": 5}], "payments": [{"id": 2, "amount": 5, "offline": false, "is_declined": true}]}], "meta": {}}

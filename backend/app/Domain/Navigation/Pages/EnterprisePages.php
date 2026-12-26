@@ -44,6 +44,11 @@ final class EnterprisePages
             new Page('enterprise.tolerances', '/enterprise/cases/tolerances', [P::ENTERPRISE_VIEW, P::ENTERPRISE_RECONCILE], ['enterprise.companies.cases.tolerances']),
             new Page('enterprise.money', '/enterprise/money', [P::ENTERPRISE_VIEW], ['enterprise.companies.money.agreed']),
             new Page('enterprise.money.way', '/enterprise/money/:kind/:origin/:key', [P::ENTERPRISE_VIEW], ['enterprise.companies.money.way']),
+            // What happened at the sources with its trace, what follows of each kind, and what providers told by themselves.
+            new Page('enterprise.events', '/enterprise/events', [P::ENTERPRISE_VIEW], ['enterprise.companies.events.index'], parts: ['again' => [P::ENTERPRISE_REPROCESS]]),
+            new Page('enterprise.event', '/enterprise/events/:event', [P::ENTERPRISE_VIEW], ['enterprise.companies.events.show']),
+            new Page('enterprise.follows', '/enterprise/events/follows', [P::ENTERPRISE_VIEW], ['enterprise.companies.event_follows.index'], parts: ['choose' => [P::ENTERPRISE_ADMINISTER]]),
+            new Page('enterprise.messages', '/enterprise/messages', [P::ENTERPRISE_VIEW], ['enterprise.companies.messages.index', 'enterprise.companies.hooks.index'], parts: ['connect' => [P::ENTERPRISE_CONNECT]]),
             // Where it is turned on, which is asked while it is off.
             new Page('enterprise.settings', '/enterprise/settings', [P::ENTERPRISE_VIEW], ['enterprise.center.show'], parts: ['turn' => [P::ENTERPRISE_ADMINISTER]]),
         ];

@@ -38,7 +38,13 @@ final class ReadingPostsTest extends TestCase
             }
         }
 
-        self::assertSame([], ManifestCheck::EXCHANGES, 'whoever names a path for a right shows here that it stands in a manifest, and why');
+        // Whoever names a path for a right by hand shows that it stands in a manifest, and why.
+        foreach (ManifestCheck::EXCHANGES as $provider => $paths) {
+            foreach ($paths as $path => $why) {
+                self::assertSame($path, (require resource_path("connect/{$provider}.php"))['auth']['ask']['path']);
+                self::assertMatchesRegularExpression('~https://[a-z0-9.-]+/~', $why, $path);
+            }
+        }
 
         // One that is named by hand and asked by nobody has no reason to stand there.
         self::assertNotSame([], $named, 'the invented ones ask by POST too');

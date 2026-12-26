@@ -121,9 +121,33 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 
 ## What belongs together and where it does not agree (`ties`)
 - `Fabric\Reconcile\Tying::work(company, Span)` alone writes `fabric_ties`; ask it, or dispatch `Jobs\Enterprise\TieWhatFollows`, and never write a tie yourself. A tie names its two ends as `kind`, `origin` (`source:4`, `odoo:1`) and `key`, and only one with `valid_to` null and state `tied` counts.
-- `Fabric\Reconcile\OneSale::of(company, order)` is one sale with five words (agreed, invoiced, paid, settled, claimed). They are names for the same money: show one, never add two. In SQL `SameSale::leaveOut` leaves out the orders that are another one's sale; `metrics` asks it already.
+- `Fabric\Reconcile\OneSale::of(company, order)` is one sale with five words (agreed, invoiced, paid, settled, claimed). They are names for the same money: show one, never add two. Of several orders that are one sale it counts the one the figures count (`OneSaleIsLinked`).
 - `Agreed::of(company, Span)` says how much of each kind is tied, and what cannot be with the reason. A figure over money that is not tied says so with it.
 - A case is one thing that does not agree (`fabric_cases`), with a reason: `timing` is told as explained and never as a fault. `CaseMoved` (`case.opened`, `case.settled`) is the event to listen to; it is told after the commit.
 - A page leads to a record by `wayOf(side)` (`lib/enterprise/money.js`, on the phone `money_parts.dart`), `/enterprise/money/<kind>/<origin>/<key>`, and to a case by `/enterprise/cases/<id>`.
 - A decision above the company's limit, or without one, is a request (`enterprise.case.accept`, `enterprise.tie.decide`, `enterprise.tolerance.change`) for a second person. Without an approved limit it is always two people.
 - Tests: `Tests\Support\MoneyOnItsWay` (`ordered`, `charged`, `paidOut`, `moved`, `reconciled`, `ties`, `cases`). Without `allWasRead()` nothing is missing, only not read yet.
+
+## Payment providers and banks (`pay`)
+- Built: `stripe`, `paypal`, `myfatoorah`, `tabby`, `tamara` (claims only), `wise`, `mercury`. Blocked with whom to ask: `relay`, `payoneer`, `mashreq`, `wio`, `local_banks`. Rules and gaps: `docs/v7/data/pay.md`.
+- A payout names its payments in `payout_items` (`for_kind` `charge`, `for_key`, same source). `charges.payout_key` is mostly empty: never take it alone for "settled".
+- From a settlement file `for_kind` is `order` and `for_key` the number of the order, in a source of its own.
+- For a new payment provider: `Connect\Adapters\Shapes\Amounts` (smallest unit, sums that refuse a missing part), `PayoutSums`, `Holdings` (kinds of balance side by side), bound in `PayProvider`.
+- A provider with a whole name in each region: host `{region}` and a setting with `one_of` of the names. `{currency}` in a question is that of the source. A question under `then` may have `pages`.
+- A key that could also write needs `wide` in both languages; the owner reads it before giving it.
+
+## Shops and marketplaces (shops)
+- Read today, by fixture: Zid, Salla, Shopify, WooCommerce, Magento, BigCommerce, Amazon (seller), noon (own store only), Trendyol, and `own_shop` for a shop that has none (`docs/v7/data/OWN_SHOP.md`). What each gives and leaves out: `docs/v7/data/shops.md`.
+- Words that came with them, all in `MANIFEST.md`: `list[name=word].x`, `sum_of` over a list and with `-place`, `decimal:share`, `moment:zoned`, `moment:ms_of_clock`, `then.<name>.pages`, `keep_if` with `{currency}`, `gives.token` = `cookies`, `{once}` in a claim. Look there before you write an adapter.
+- `Adapters\OneOfEach('@refunds')` makes a row of each thing a further question brought; the thing it came with stands under `of`.
+- A key of Trendyol is a package and not an order; `number` is the order. A return names the package.
+- The fixture player tells questions on one path apart by the fixed words of their query: give two questions one word that differs.
+
+## What happened (`hub`)
+- Tell of something with `Fabric\Events\Hub::tell(new EventDraft(…))` inside the transaction that writes it. The key is what makes it one: the same key from anywhere is the same event. Types stand in `EventType`; a new one needs its words in `lang/{en,ar}/enterprise_hub.php`.
+- What a dataset tells by itself is a line in `Fabric\Events\FromFacts`: it is called for every row that is new or changed, whichever way it came.
+- To act on an event implement `Fabric\Events\Hears` and tag it as in `Providers/Enterprise/HubProvider`. Everything you write goes with your turn, so throw where it did not work. Answer `Heard::nothing()` where there was nothing to do.
+- An event holds numbers, codes and days. A name or a text from outside is refused by `EventDraft`; keep the number of the record and read it where you need it.
+- A connector whose provider signs messages gets a `messages` block (`docs/v7/data/MANIFEST.md`, 6) and tests with `Tests\Support\KnocksWithMessages`. It never registers itself at the provider.
+- A message that is not the whole row needs `one` in its dataset, the question for one row by its key. `ManifestCheck` refuses `means` without it.
+- New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.

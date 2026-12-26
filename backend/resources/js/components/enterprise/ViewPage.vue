@@ -15,6 +15,7 @@ import ViewBlock from './ViewBlock.vue';
 import ViewFile from './ViewFile.vue';
 import ViewFilters from './ViewFilters.vue';
 import { isolateFigures } from '../figureText.js';
+import { holdsNothing } from '../../lib/enterprise/blocks.js';
 import { sentenceOf, sentencesOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
 import { useRoomFor } from '../../composables/useRoomFor.js';
@@ -43,18 +44,20 @@ const isNotHere = computed(() => resource.error.value?.status === 404);
 /** Below this a page is read like a list: the figures first, what can be chosen behind one line, and the file of it at its end. */
 const host = ref(null);
 const isNarrow = useRoomFor(host, 34);
+/** Where the page as a whole says that there is nothing, a part with nothing in it would say so again. */
+const blocks = computed(() => (['empty', 'unavailable'].includes(told.value.state) ? told.value.blocks.filter((block) => !holdsNothing(block)) : told.value.blocks));
 const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavailable', 'withheld'].includes(told.value.state));
 </script>
 
 <template>
   <div ref="host" class="view">
+    <div v-if="known" class="view__about">
+      <p>{{ said(known.view.about) }}</p>
+      <ViewFile v-if="told && hasFile && !isNarrow" :told="told" :asked="question.asked.value" />
+    </div>
     <ViewFilters v-if="known" :question="question" :view="known.view" :choices="known.choices" :folded="isNarrow" />
     <ResourceState v-if="!isRefused && !isNotHere" :resource="resource" :rows="6">
       <div v-if="told" class="view__answer">
-        <div class="view__about">
-          <p>{{ said(told.view.about) }}</p>
-          <ViewFile v-if="hasFile && !isNarrow" :told="told" :asked="question.asked.value" />
-        </div>
         <CoverageLine :told="told" />
         <StateBlock v-if="told.state === 'empty'" state="empty" :title="t(question.isNarrowed.value ? 'enterprise.ground.nothingFits' : 'enterprise.ground.nothingThere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.nothingFitsBody' : 'enterprise.ground.nothingThereBody')" :retryable="false">
           <UiButton v-if="question.isNarrowed.value" size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
@@ -64,7 +67,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
           <UiButton size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
         </StateBlock>
         <StateBlock v-else-if="told.state === 'unavailable'" state="unknown" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')" :retryable="false" />
-        <ViewBlock v-for="block in told.blocks" :key="block.key" :block="block" :companies="told.asked.companies" />
+        <ViewBlock v-for="block in blocks" :key="block.key" :block="block" :companies="told.asked.companies" />
         <p v-if="told.withheld.length > 0" class="view__withheld">{{ t('enterprise.ground.withheld') }} <span v-for="one in told.withheld" :key="one.text">{{ said(one) }}</span></p>
         <ViewFile v-if="hasFile && isNarrow" :told="told" :asked="question.asked.value" />
       </div>
@@ -82,7 +85,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
 <style scoped>
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .view__answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.view__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-block-end: -12px; }
+.view__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .view__about p { flex: 1 1 18rem; max-width: 68ch; margin: 0; font-size: 0.875rem; line-height: 1.7; color: var(--text-muted); }
 .view__withheld { margin: 0; font-size: 0.8125rem; line-height: 1.7; color: var(--text-muted); }
 .view__withheld span + span::before { content: ', '; }

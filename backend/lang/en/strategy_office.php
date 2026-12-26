@@ -16,6 +16,7 @@ return [
         'board' => 'Decisions',
         'chances' => 'Opportunities',
         'officer' => 'Strategy adviser',
+        'happened' => 'What the sources told',
         'rivals' => 'Competitors',
         'presence' => 'Sites, channels and reputation',
         'markets' => 'Markets',

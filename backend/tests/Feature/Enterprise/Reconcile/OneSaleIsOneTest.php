@@ -83,6 +83,11 @@ final class OneSaleIsOneTest extends TestCase
 
         $this->everythingIsReadSince('2026-01-01');
         $this->assertSame('300.000', self::inShort($this->told(['store_sales'], $this->ours)->totals['store_sales']));
+
+        // The one that was counted was cancelled, and the sale stands where it was not.
+        $this->ordered($this->at['storeTwo'], '1001', '300', '2026-05-10', ['refs' => ['marketplace' => 'M-9'], 'state' => 'cancelled', 'seen_at' => '2026-05-11T08:00:00Z']);
+        $this->assertSame('M-9', $this->sale($this->ours, $this->at['storeTwo'], '1001')->order->key);
+        $this->assertSame('300.000', self::inShort($this->told(['store_sales'], $this->ours)->totals['store_sales']));
     }
 
     #[Test]

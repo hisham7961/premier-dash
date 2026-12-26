@@ -115,6 +115,8 @@ final class Ofx implements ReadsAFile
             if ($one !== null) {
                 // The first of a name is that of the thing itself, and a later one of something inside it.
                 $one[1][$name] ??= $value;
+                // Under `CURRENCY` the amount is in it, under `ORIGCURRENCY` it was changed out of it.
+                $name === 'CURSYM' && $one[1]['CURSYM IN'] ??= (string) end($open);
 
                 continue;
             }
@@ -210,7 +212,12 @@ final class Ofx implements ReadsAFile
         $amount = Said::amount($values['TRNAMT'] ?? '', '.,');
         $booked = Said::day($values['DTPOSTED'] ?? $values['DTTRAN'] ?? '');
         $type = strtoupper($values['TRNTYPE'] ?? '');
-        $isElsewhere = isset($values['CURSYM']) && $currency !== null && strtoupper($values['CURSYM']) !== $currency;
+        $beside = strtoupper($values['CURSYM'] ?? '');
+        $isElsewhere = $beside !== '' && $currency !== null && $beside !== $currency;
+
+        if ($isElsewhere && ($values['CURSYM IN'] ?? '') === 'CURRENCY') {
+            [$currency, $isElsewhere] = [$beside, false];
+        }
 
         if ($amount === null || $booked === null) {
             return $amount === null ? Said::refused('amount', 'not_an_amount') : Said::refused('booked_on', 'not_a_day');
@@ -221,7 +228,7 @@ final class Ofx implements ReadsAFile
             'amount' => $amount, 'currency' => $currency, 'kind' => self::KINDS[$type] ?? ($type === 'CREDIT' || $type === 'DEBIT' || $type === '' ? 'unknown' : 'other'),
             'number' => ($values['FITID'] ?? '') ?: null, 'reference' => Said::reference($values['REFNUM'] ?? $values['CHECKNUM'] ?? null),
             'about' => Said::about([$values['NAME'] ?? null, $values['MEMO'] ?? null]), 'other_side' => ($values['NAME'] ?? '') ?: null,
-            'fee' => null, 'original_amount' => null, 'original_currency' => $isElsewhere ? strtoupper($values['CURSYM']) : null, 'rate' => $isElsewhere ? Said::amount($values['CURRATE'] ?? '', '.,') : null,
+            'fee' => null, 'original_amount' => null, 'original_currency' => $isElsewhere ? $beside : null, 'rate' => $isElsewhere ? Said::amount($values['CURRATE'] ?? '', '.,') : null,
             'is_reversal' => false, 'instead_of' => ($values['CORRECTFITID'] ?? '') ?: null, 'takes_back' => strtoupper($values['CORRECTACTION'] ?? '') === 'DELETE', 'parts' => [], 'parts_fit' => null,
         ];
     }

@@ -1,0 +1,3 @@
+{"count":2,"next":null,"previous":null,"total_products_count":2,"results":[
+{"id":"a1","parent_id":"a0","sku":"ABC","barcode":"6280000000017","name":{"ar":"شاي كبير","en":"Tea, large"},"price":115.0,"sale_price":99.0,"currency":"SAR","quantity":14,"is_infinite":false,"is_published":true,"is_draft":false,"brand":{"id":"5","name":"Invented Teas"},"categories":[{"id":"3","name":"Drinks"}],"weight":{"value":0.5,"unit":"kg"},"updated_at":"2026-12-21T07:00:00Z"},
+{"id":"b1","parent_id":null,"sku":null,"barcode":null,"name":{"ar":null,"en":"Cup"},"price":40,"sale_price":null,"currency":"SAR","quantity":null,"is_infinite":true,"is_published":false,"is_draft":false,"brand":null,"categories":[],"weight":null,"updated_at":"2026-12-20T07:00:00Z"}]}

@@ -20,10 +20,32 @@ final class Amounts
 
     public const ALL = [self::POINT, self::COMMA];
 
-    /** What may stand beside a figure without meaning anything more than the column does. */
-    private const SIGNS = '/^(?:[$€£¥₹]|د\.ك\.?|د\.إ\.?|ر\.س\.?|ج\.م\.?)\s*|\s*(?:[$€£¥₹]|د\.ك\.?|د\.إ\.?|ر\.س\.?|ج\.م\.?)$/u';
+    /** What stands beside a figure in place of the three letters of a currency. */
+    private const SIGN = '[$€£¥₹]|د\.ك|د\.إ|ر\.س|ج\.م';
 
-    /** @return array{0: ?string, 1: ?string} the amount as plain digits, null where it is none, and the currency written beside it */
+    private const SIGNS = '/^(?:('.self::SIGN.')\.?)\s*|\s*(?:('.self::SIGN.')\.?)$/u';
+
+    /** Each of them that means one currency. */
+    private const MEANS = ['€' => 'EUR', '£' => 'GBP', '₹' => 'INR', 'د.ك' => 'KWD', 'د.إ' => 'AED', 'ر.س' => 'SAR', 'ج.م' => 'EGP'];
+
+    /** Each that several use, and which. It says nothing by itself, and only goes with one of them. */
+    private const USED_BY = [
+        '$' => ['USD', 'AUD', 'CAD', 'NZD', 'SGD', 'HKD', 'TWD', 'MXN', 'ARS', 'CLP', 'COP', 'BRL', 'JMD', 'TTD', 'BSD', 'BBD', 'BMD', 'BZD', 'FJD', 'GYD', 'KYD', 'LRD', 'NAD', 'SRD', 'XCD', 'UYU', 'DOP'], '¥' => ['JPY', 'CNY'],
+    ];
+
+    /** Whether what stood beside an amount goes with a currency: its three letters, or a sign that it uses. */
+    public static function goesWith(string $beside, string $currency): bool
+    {
+        return $beside === $currency || in_array($currency, self::USED_BY[$beside] ?? [], true);
+    }
+
+    /** Whether it is a sign that several currencies use, and so names none. */
+    public static function isOpen(string $beside): bool
+    {
+        return isset(self::USED_BY[$beside]);
+    }
+
+    /** @return array{0: ?string, 1: ?string} the amount as plain digits, null where it is none, and the currency written beside it, or a sign that is {@see self::isOpen()} */
     public static function read(string $said, string $style): array
     {
         $said = Digits::of($said);
@@ -34,16 +56,26 @@ final class Amounts
             $said = trim(str_replace($currency, '', $said));
         }
 
-        $said = (string) preg_replace(self::SIGNS, '', $said);
+        $sign = null;
+        $without = static function (string $said) use (&$sign): string {
+            return trim((string) preg_replace_callback(self::SIGNS, static function (array $found) use (&$sign): string {
+                $sign ??= ($found[1] ?? '') ?: $found[2];
+
+                return '';
+            }, $said));
+        };
+        $said = $without($said);
         // `٫` stands before decimals and `٬` between thousands, whatever the other two mean here.
         $said = strtr($said, $style === self::POINT ? ['٫' => '.', '٬' => ','] : ['٫' => ',', '٬' => '.']);
         $isLess = false;
 
         if (preg_match('/^\((.+)\)$/', $said, $inside) === 1 || preg_match('/^-\s*(.+)$/', $said, $inside) === 1 || preg_match('/^(.+?)\s*(?:-|DR|Dr)$/', $said, $inside) === 1) {
-            [$said, $isLess] = [(string) preg_replace(self::SIGNS, '', trim($inside[1])), true];
+            [$said, $isLess] = [$without(trim($inside[1])), true];
         } elseif (preg_match('/^\+\s*(.+)$/', $said, $inside) === 1 || preg_match('/^(.+?)\s*(?:CR|Cr)$/', $said, $inside) === 1) {
-            $said = trim($inside[1]);
+            $said = $without(trim($inside[1]));
         }
+
+        $currency ??= $sign === null ? null : self::MEANS[$sign] ?? $sign;
 
         [$whole, $decimals] = $style === self::POINT
             ? ['/^(\d{1,3}(?:[, \']\d{3})+|\d{1,18})(?:\.(\d{0,10}))?$/D', '/^\.(\d{1,10})$/D']
@@ -71,12 +103,17 @@ final class Amounts
      */
     public static function waysOf(iterable $said): array
     {
-        $ways = new WaysOf(self::ALL, static fn (string $one, string $style): ?string => self::read($one, $style)[0]);
+        $ways = self::ways();
 
         foreach ($said as $one) {
             $ways->hear($one);
         }
 
         return $ways->told();
+    }
+
+    public static function ways(): WaysOf
+    {
+        return new WaysOf(self::ALL, static fn (string $one, string $style): ?string => self::read($one, $style)[0]);
     }
 }

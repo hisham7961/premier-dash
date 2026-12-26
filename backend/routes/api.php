@@ -58,6 +58,7 @@ use App\Http\Controllers\Api\V1\DashboardBuilderController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\ExportController;
+use App\Http\Controllers\Api\V1\Hooks\KnockController;
 use App\Http\Controllers\Api\V1\InsightController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
@@ -325,6 +326,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('documents/{document}', [GuestRoomController::class, 'read'])->name('read');
         Route::post('documents/{document}/copy', [GuestRoomController::class, 'take'])->name('take');
     });
+
+    /*
+    | What a provider sends by itself. The only address that takes something in from whoever is not signed in: the name in
+    | it is long and random and says whose the message is, the signature over the raw bytes says that it is one. It has
+    | neither a session nor a reader, so nothing of the group for readers stands before it.
+    */
+    Route::post('hooks/{door}', KnockController::class)
+        ->where('door', '[A-Za-z0-9]{1,64}')
+        ->withoutMiddleware('api')
+        ->middleware('throttle:hooks')
+        ->name('hooks.knock');
 
     /*
     | Authenticated.

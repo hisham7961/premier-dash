@@ -29,6 +29,8 @@ final class TriggerCatalogue
 
     public const DAY_DUE = 'day_due';
 
+    public const SOURCE_TOLD = 'source_told';
+
     /** @var array<string, array{version: int, facts: list<string>, methods: list<string>}> */
     private const ALL = [
         self::SYNC_DONE => ['version' => 1, 'facts' => ['read_at'], 'methods' => ['coverage_check', 'data_check', 'figures_examined', 'before_the_closing']],
@@ -39,6 +41,7 @@ final class TriggerCatalogue
         self::MILESTONE_DUE => ['version' => 1, 'facts' => ['on'], 'methods' => ['follow_up_of_plans', 'state_of_the_strategy', 'area_brief']],
         self::APPROVAL_GIVEN => ['version' => 1, 'facts' => ['operation'], 'methods' => ['follow_up_of_plans', 'state_of_the_strategy', 'area_brief']],
         self::DAY_DUE => ['version' => 1, 'facts' => ['on'], 'methods' => ['licences_and_papers', 'health_of_compliance', 'follow_up_of_plans', 'area_brief']],
+        self::SOURCE_TOLD => ['version' => 1, 'facts' => ['type', 'severity'], 'methods' => ['area_brief', 'data_check', 'operations_brief', 'finance_picture', 'cash_outlook', 'sales_review']],
     ];
 
     /** @return list<string> */

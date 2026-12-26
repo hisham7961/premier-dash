@@ -1,0 +1,1 @@
+{"totalElements": 1, "totalPages": 1, "page": 0, "size": 1000, "content": [{"id": "7", "transactionDate": 1797328800000, "barcode": null, "transactionType": "Platform Hizmet Bedeli", "receiptId": 1, "debt": 50.0, "credit": 0.0, "commissionRate": null, "commissionAmount": null, "sellerRevenue": null, "orderNumber": null, "paymentOrderId": 112360, "country": "Türkiye"}]}

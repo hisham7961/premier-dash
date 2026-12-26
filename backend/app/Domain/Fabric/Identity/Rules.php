@@ -20,7 +20,7 @@ final class Rules
     /** The version of each. A new one asks nobody again about what they decided. */
     public const VERSIONS = [
         'first_told' => 1, 'by_hand' => 1,
-        'own_sku' => 1, 'same_gtin' => 1, 'same_sku' => 1, 'like_name' => 1,
+        'own_article' => 1, 'own_sku' => 1, 'same_gtin' => 1, 'same_sku' => 1, 'like_name' => 1,
         'same_person' => 1, 'same_record' => 1,
         'named_order' => 1, 'marketplace_number' => 1,
         'named_campaign' => 1, 'campaign_words' => 1, 'same_campaign_name' => 1,
@@ -35,7 +35,7 @@ final class Rules
     private const DAYS_APART = 7;
 
     /** Two sides of which neither is the other: another origin, and what `b` is called already is not what `a` hangs on. */
-    private const TWO = 'a.origin <> b.origin and (a.entity_id is null or b.entity_id is null or a.entity_id <> b.entity_id) and (a.is_new or b.is_new)';
+    private const TWO = 'a.origin <> b.origin and (a.entity_id is null or b.entity_id is null or a.entity_id <> b.entity_id) and (a.is_new or b.is_new) and not a.waits and not b.waits';
 
     /** Writes what is alike into {@see self::TABLE}, the surest reason for each pair. */
     public function compare(int $company, string $kind): void
@@ -62,15 +62,28 @@ final class Rules
 
     private function products(): void
     {
+        // A line that says the number of an article means the one offer of it, or the one of its offers that carries the code.
+        $this->put(<<<'SQL'
+            select a.id, b.id, 'number', 'own_article', 'certain', jsonb_build_array(jsonb_build_object('code', 'names_the_number', 'ours', a.article, 'theirs', b.article)), '[]'::jsonb
+            from things_told a join lateral (
+                select o.*, count(*) over () as all_of_it, count(*) filter (where o.says_it) over () as that_say_it from (
+                    select t.id, t.article, t.entity_id, coalesce(t.code = a.code, false) or (a.code is null and coalesce(t.other_code = a.other_code, false)) as says_it
+                    from things_told t where t.origin = a.origin and t.article = a.article and not t.is_loose
+                ) o
+            ) b on b.all_of_it = 1 or (b.says_it and b.that_say_it = 1)
+            where a.is_loose and a.article is not null and (a.entity_id is null or b.entity_id is null or a.entity_id <> b.entity_id)
+            SQL);
         // The SKU on a line stands for the one article of the same source that carries it.
         $this->put(<<<'SQL'
             select a.id, b.id, 'code', 'own_sku', 'certain', jsonb_build_array(jsonb_build_object('code', 'same_sku', 'ours', a.code, 'theirs', b.code)), '[]'::jsonb
             from things_told a join things_told b on b.origin = a.origin and b.code = a.code and not b.is_loose and b.code_once
-            where a.is_loose and (a.entity_id is null or b.entity_id is null or a.entity_id <> b.entity_id)
+            where a.is_loose and a.article is null and (a.entity_id is null or b.entity_id is null or a.entity_id <> b.entity_id)
             SQL);
 
         $two = self::TWO;
         $often = self::TOO_OFTEN;
+        // Once an article of its source carries another code now, what only names the old one says nothing of it.
+        $isPast = static fn (string $one, string $code): string => "({$one}.is_loose and {$one}.entity_id is not null and exists (select 1 from things_told o where o.entity_id = {$one}.entity_id and o.origin = {$one}.origin and not o.is_loose and o.{$code} <> {$one}.{$code}))";
         $against = <<<'SQL'
             (case when not a.%1$s or not b.%1$s then jsonb_build_array(jsonb_build_object('code', 'stands_more_than_once')) else '[]' end)
                 || (case when a.other_code <> b.other_code then jsonb_build_array(jsonb_build_object('code', 'bar_code_differs', 'ours', a.other_code, 'theirs', b.other_code)) else '[]' end)
@@ -85,7 +98,7 @@ final class Rules
                 select a, b, 'code', '{$rule}', case when against = '[]'::jsonb then 'certain' else 'likely' end, evidence, against from (
                     select a.id as a, b.id as b, jsonb_build_array(jsonb_build_object('code', '{$evidence}', 'ours', a.{$code}, 'theirs', b.{$code})) as evidence, {$speaks} {$doubt} as against
                     from things_told a join things_told b on b.{$code} = a.{$code} and a.id < b.id
-                    where {$two} and not exists (select 1 from often o where o.{$code} = a.{$code})
+                    where {$two} and not exists (select 1 from often o where o.{$code} = a.{$code}) and not {$isPast('a', $code)} and not {$isPast('b', $code)}
                 ) alike
                 SQL);
         }
@@ -158,11 +171,18 @@ final class Rules
                 from things_told a join things_told b on b.code = a.code and b.source_id is null where a.source_id is not null and {$two}
             ) alike
             SQL);
+        // How often a number is named is counted over all of them, linked already or not.
         $this->put(<<<SQL
+            with goes_by as materialized (
+                select id, code as said from things_told where source_id is not null and code is not null union select id, lower(key) from things_told where source_id is not null
+            ), named as (
+                select a.id as a_id, b.id as b_id, count(*) over (partition by a.id) as of_a, count(*) over (partition by b.id) as of_b
+                from things_told a join goes_by g on g.said = a.other_code join things_told b on b.id = g.id where a.source_id is not null and a.origin <> b.origin
+            )
             select a, b, 'number', 'marketplace_number', case when against = '[]'::jsonb then 'certain' else 'likely' end, evidence, against from (
                 select a.id as a, b.id as b, jsonb_build_array(jsonb_build_object('code', 'names_the_number', 'ours', a.name, 'theirs', b.name)) as evidence,
-                    (case when count(*) over (partition by a.id) > 1 or count(*) over (partition by b.id) > 1 then jsonb_build_array(jsonb_build_object('code', 'stands_more_than_once')) else '[]' end) || {$against} as against
-                from things_told a join things_told b on (b.code = a.other_code or lower(b.key) = a.other_code) and b.source_id is not null where a.source_id is not null and {$two}
+                    (case when n.of_a > 1 or n.of_b > 1 then jsonb_build_array(jsonb_build_object('code', 'stands_more_than_once')) else '[]' end) || {$against} as against
+                from named n join things_told a on a.id = n.a_id join things_told b on b.id = n.b_id where {$two}
             ) alike
             SQL);
     }
@@ -172,7 +192,7 @@ final class Rules
         $two = self::TWO;
         $this->put(<<<SQL
             select a, b, 'number', 'named_campaign', case when often = 1 then 'certain' else 'likely' end, evidence, case when often = 1 then '[]'::jsonb else jsonb_build_array(jsonb_build_object('code', 'stands_more_than_once')) end from (
-                select a.id as a, b.id as b, jsonb_build_array(jsonb_build_object('code', 'names_the_number', 'ours', a.name, 'theirs', b.name)) as evidence, count(*) over (partition by a.id) as often
+                select a.id as a, b.id as b, jsonb_build_array(jsonb_build_object('code', 'names_the_number', 'ours', a.name, 'theirs', b.name)) as evidence, (select count(*) from things_told s where s.code = a.code and s.key like 'c:%' and s.origin <> a.origin) as often
                 from things_told a join things_told b on b.code = a.code and b.key like 'c:%' where a.key like 'u:%' and {$two}
             ) alike
             SQL);

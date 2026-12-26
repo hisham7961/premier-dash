@@ -9,12 +9,14 @@ use App\Domain\Connect\Files\Kinds\Kind;
 use App\Domain\Connect\Files\Kinds\Kinds;
 use App\Domain\Connect\Files\Shapes\Proposal;
 use App\Domain\Connect\Files\Shapes\Shape;
+use App\Domain\Connect\Files\Written\Heard;
 use App\Domain\Fabric\Intake\Reads;
 use App\Models\ConnectImport;
 use App\Models\ConnectMapping;
 use App\Models\ConnectSource;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * Looks a file through and says what it holds and what is odd about it. Nothing is taken in here.
@@ -35,7 +37,9 @@ final readonly class Looks
         'shape_needed' => self::STOPS, 'headings_changed' => self::STOPS, 'told_missing' => self::STOPS, 'several_accounts' => self::STOPS, 'another_account' => self::STOPS, 'brought_before' => self::STOPS,
         'nothing_can_be_taken' => self::STOPS,
         'does_not_fit' => self::ASKS, 'balances_break' => self::ASKS, 'does_not_go_on' => self::ASKS, 'lines_refused' => self::ASKS, 'account_of_another_source' => self::ASKS, 'account_written_otherwise' => self::ASKS, 'more_follows' => self::ASKS,
-        'not_checked' => self::SAYS, 'no_account_named' => self::SAYS, 'days_between' => self::SAYS, 'already_there' => self::SAYS, 'several_currencies' => self::SAYS, 'another_currency' => self::SAYS, 'cards_left_out' => self::SAYS,
+        'another_currency' => self::ASKS, 'number_used_again' => self::ASKS, 'statements_overlap' => self::ASKS, 'stand_under_another_number' => self::ASKS, 'changes_what_stands' => self::ASKS, 'other_sheets' => self::ASKS,
+        'days_another_way' => self::ASKS, 'days_either_way' => self::ASKS, 'amounts_another_way' => self::ASKS, 'amounts_either_way' => self::ASKS,
+        'not_checked' => self::SAYS, 'no_account_named' => self::SAYS, 'days_between' => self::SAYS, 'already_there' => self::SAYS, 'several_currencies' => self::SAYS, 'cards_left_out' => self::SAYS, 'columns_not_read' => self::SAYS,
         'parts_do_not_fit' => self::SAYS, 'older_than_what_stands' => self::SAYS,
     ];
 
@@ -76,7 +80,11 @@ final readonly class Looks
         $its = $sections[0] ?? null;
         $from = min(array_filter(array_map(static fn (Section $one): ?string => $one->from, $sections)) ?: [null]);
         $to = max(array_filter(array_map(static fn (Section $one): ?string => $one->to, $sections)) ?: [null]);
-        $findings = [...$this->ofTheAccount($its, $source), ...$this->ofTheBalances($sections), ...$this->ofItsNeighbours($sections, $source, $from, $to), ...$this->ofTheRows($seen->told(), $source)];
+        $fits = array_all($sections, static fn (Section $one): bool => $one->fits() === true);
+        $findings = [
+            ...$this->ofTheAccount($its, $source), ...$this->ofTheBalances($sections, $reading->repeated() > 0), ...$this->ofItsNeighbours($sections, $source, $from, $to), ...$this->ofTheRows($seen->told(), $source),
+            ...($reading->repeated() === 0 ? [] : [self::finding('statements_overlap', ['rows' => $reading->repeated()])]), ...$this->ofWhatStands($seen, $reading, $fits),
+        ];
 
         return [
             ...$this->told($import, 'movements', 'bank', null, ['accounts' => array_values($accounts), 'sections' => array_map(static fn (Section $one): array => $one->told(), $sections), 'seen' => $seen->told()], $findings),
@@ -107,7 +115,7 @@ final readonly class Looks
 
         $proposal = new Proposal($headings, $sample);
         $kind = Kinds::find($import->told['kind'] ?? null);
-        $mapping ??= $this->shapes->knownBy($company, $headings, $kind?->key);
+        $mapping ??= $this->shapes->knownBy($import, $headings, $kind?->key);
         $changed = null;
 
         if ($mapping === null && $kind === null) {
@@ -120,9 +128,10 @@ final readonly class Looks
         $about = ['headings' => $headings, 'headings_at' => $head['line'], 'sheet' => $head['sheet'], 'left_out' => $proposal->leftOut()];
 
         if ($mapping === null) {
-            $kind ??= Kinds::find($changed?->kind) ?? $proposal->likeliest();
+            $like = $changed === null ? $this->shapes->like($company, $headings, $kind?->key) : null;
+            $kind ??= Kinds::find($changed?->kind ?? $like?->kind) ?? $proposal->likeliest();
 
-            return $this->told($import, $kind?->dataset, $kind?->key, null, [...$about, ...$this->proposed($proposal, $kind, $changed, $told)], [$changed === null ? self::finding('shape_needed') : self::finding('headings_changed', self::changes($changed, $headings))]);
+            return $this->told($import, $kind?->dataset, $kind?->key, null, [...$about, ...$this->proposed($proposal, $kind, $changed ?? $like, $told, $source, $changed === null)], [$changed === null ? self::finding('shape_needed') : self::finding('headings_changed', self::changes($changed, $headings))]);
         }
 
         $shape = Shape::of($mapping->body);
@@ -132,23 +141,29 @@ final readonly class Looks
             return $this->told($import, $shape->dataset, $mapping->kind, $mapping, [...$about, 'asked' => $shape->asked()], [self::finding('told_missing', ['fields' => $missing])]);
         }
 
-        $seen = $this->seen($this->readings->of($import, $source, $path, $shape), $source);
+        $reading = $this->readings->of($import, $source, $path, $shape);
+        $heard = new Heard(Proposal::columnsOf($shape, true), Proposal::columnsOf($shape, false));
+        $seen = $this->seen($reading, $source, $heard->hear(...));
         $rows = $seen->told();
         $break = $seen->balancesBreak();
         $findings = [
             ...$this->ofTheRows($rows, $source),
             ...($break === null ? [] : [self::finding('balances_break', $break)]),
+            ...$this->ofTheWays($import, $source, $mapping, $shape, $proposal, $heard),
+            ...$this->ofWhatStands($seen, $reading, false),
+            ...(($others = Format::otherSheets($import->format, $path, $told, $head['sheet'])) === [] ? [] : [self::finding('other_sheets', ['sheets' => $others])]),
             ...($proposal->leftOut() === [] ? [] : [self::finding('cards_left_out', ['columns' => $proposal->leftOut()])]),
+            ...(($unread = array_values(array_diff($headings, $shape->used(), $proposal->leftOut()))) === [] ? [] : [self::finding('columns_not_read', ['columns' => $unread])]),
         ];
 
         return [...$this->told($import, $shape->dataset, $mapping->kind, $mapping, [...$about, 'asked' => $shape->asked(), 'seen' => $rows], $findings), 'covers_from' => $rows['from'], 'covers_to' => $rows['to']];
     }
 
-    private function seen(Reading $reading, ConnectSource $source): Seen
+    private function seen(Reading $reading, ConnectSource $source, ?Closure $hears = null): Seen
     {
         $seen = new Seen($source, $this->stands, $this->reads, CarbonImmutable::now('UTC'));
 
-        foreach ($reading->rows() as $found) {
+        foreach ($reading->rows($hears) as $found) {
             $seen->hear($found);
         }
 
@@ -156,12 +171,57 @@ final readonly class Looks
     }
 
     /**
-     * What the columns seem to mean. Where the table looked different before, what it was read by is the beginning.
+     * How the file goes with what came in before it, once all of its rows were seen.
+     *
+     * @param  bool  $fits  whether each statement of it comes to its closing balance, so that a number used again is a movement of its own
+     * @return list<array<string, mixed>>
+     */
+    private function ofWhatStands(Seen $seen, Reading $reading, bool $fits): array
+    {
+        $again = $reading->numberedAgain();
+        $others = $seen->underOtherNumbers();
+
+        return [
+            ...($fits || $again['rows'] === 0 ? [] : [self::finding('number_used_again', ['rows' => $again['rows'], 'at' => $again['line']])]),
+            ...($others === 0 ? [] : [self::finding('stand_under_another_number', ['rows' => $others])]),
+            ...($seen->changes() === 0 ? [] : [self::finding('changes_what_stands', ['rows' => $seen->changes()])]),
+        ];
+    }
+
+    /**
+     * Whether every day and amount of the file goes with the way they are read. One that can be read two ways is asked,
+     * unless somebody settled it for this very file, or an earlier one of this source was taken in by the same table and
+     * the days say nothing against it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function ofTheWays(ConnectImport $import, ConnectSource $source, ConnectMapping $mapping, Shape $shape, Proposal $proposal, Heard $heard): array
+    {
+        $findings = [];
+        $readBy = static fn () => ConnectImport::query()->where('connect_source_id', $source->id)->where('connect_mapping_id', $mapping->id);
+        // Whoever said what the columns of the first one mean was asked for what stood open then.
+        $isNew = $readBy()->where('id', '<', $import->id)->doesntExist();
+        $wasRead = $readBy()->whereKeyNot($import->id)->where('state', ConnectImport::TAKEN)->exists();
+
+        foreach (['days' => $heard->days($shape->days), 'amounts' => $heard->amounts($shape->amounts)] as $what => $is) {
+            $isSettled = $isNew ? count($proposal->possible($shape, $what === 'days')) > 1 : $wasRead && ! $is['is_odd'];
+
+            if ($is['state'] === 'other' || ($is['state'] === 'either' && ! $isSettled)) {
+                $findings[] = self::finding($what.($is['state'] === 'other' ? '_another_way' : '_either_way'), ['example' => $is['example']]);
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * What the columns seem to mean. Where the table looked different before, what it was read by is the beginning. What
+     * another source was read by says what the columns are, and not in which currency or how its days are written.
      *
      * @param  array{headings_at: ?int, sheet: ?int}  $told
      * @return array<string, mixed>
      */
-    private function proposed(Proposal $proposal, ?Kind $kind, ?ConnectMapping $changed, array $told): array
+    private function proposed(Proposal $proposal, ?Kind $kind, ?ConnectMapping $changed, array $told, ConnectSource $source, bool $isElsewhere): array
     {
         if ($kind === null) {
             return ['proposal' => null];
@@ -170,7 +230,12 @@ final readonly class Looks
         $shape = $proposal->for($kind, $told['headings_at'], $told['sheet']);
         $body = $shape->body();
 
-        if ($changed !== null) {
+        if ($changed !== null && $isElsewhere) {
+            $its = Shape::of([...Shape::of($changed->body)->body(), 'days' => null, 'amounts' => null, 'zone' => null, 'headings_at' => $told['headings_at'], 'sheet' => $told['sheet'], ...($source->currency === null ? [] : ['currency' => null])]);
+            [$days, $amounts] = [$proposal->possible($its, true), $proposal->possible($its, false)];
+            $shape = $its;
+            $body = [...$its->body(), 'days' => count($days) === 1 ? $days[0] : null, 'amounts' => count($amounts) === 1 ? $amounts[0] : null];
+        } elseif ($changed !== null) {
             $before = Shape::of($changed->body)->body();
             $there = static fn (array $one): bool => array_diff([...(array) ($one['from'] ?? []), ...array_filter([$one['in'] ?? null, $one['out'] ?? null])], $body['headings']) === [];
             $body = [...$body, 'columns' => [...$body['columns'], ...array_filter($before['columns'], $there)], 'currency' => $before['currency'], 'zone' => $before['zone'], 'days' => $body['days'] ?? $before['days'], 'amounts' => $body['amounts'] ?? $before['amounts']];
@@ -225,7 +290,7 @@ final readonly class Looks
      * @param  list<Section>  $sections
      * @return list<array<string, mixed>>
      */
-    private function ofTheBalances(array $sections): array
+    private function ofTheBalances(array $sections, bool $areRepeated): array
     {
         $findings = [];
 
@@ -241,7 +306,8 @@ final readonly class Looks
             $section->partsOff > 0 && $findings[] = self::finding('parts_do_not_fit', [...$which, 'lines' => $section->partsOff]);
             $next = $sections[$at + 1] ?? null;
 
-            if ($next !== null && $next->currency === $section->currency && $section->isFollowedBy($next->opening['amount'] ?? null) === false) {
+            // Of two that tell of the same days, neither goes on from the other.
+            if ($next !== null && ! ($areRepeated && $next->sharesDaysWith($section) && ! $next->goesOnFrom($section)) && $next->currency === $section->currency && $section->isFollowedBy($next->opening['amount'] ?? null) === false) {
                 $findings[] = self::finding('does_not_go_on', ['day' => $next->from]);
             }
         }
@@ -266,7 +332,8 @@ final readonly class Looks
         }
 
         $taken = static fn () => ConnectImport::query()->where('connect_source_id', $source->id)->where('state', ConnectImport::TAKEN)->whereNotNull('covers_to');
-        [$first, $last] = [$sections[0], $sections[count($sections) - 1]];
+        $first = array_reduce($sections, static fn (?Section $one, Section $other): Section => $one === null || $other->from < $one->from ? $other : $one);
+        $last = array_reduce($sections, static fn (?Section $one, Section $other): Section => $one === null || $other->to >= $one->to ? $other : $one);
         $before = $taken()->where('covers_to', '<', $from)->orderByDesc('covers_to')->first();
         $after = $taken()->where('covers_from', '>', $to)->orderBy('covers_from')->first();
         $findings = [];
@@ -288,7 +355,7 @@ final readonly class Looks
     private static function balance(?ConnectImport $import, string $which): ?array
     {
         $sections = $import?->found['sections'] ?? [];
-        $section = $which === 'closing' ? end($sections) : reset($sections);
+        $section = array_reduce($sections, static fn (?array $one, array $other): array => $one === null || ($which === 'closing' ? $other['to'] >= $one['to'] : $other['from'] < $one['from']) ? $other : $one);
 
         return is_array($section) && isset($section[$which]['amount']) ? ['amount' => $section[$which]['amount'], 'currency' => $section['currency']] : null;
     }
@@ -327,9 +394,18 @@ final readonly class Looks
         $before === null || array_unshift($findings, self::finding('brought_before', ['day' => $before->taken_at?->toDateString()]));
 
         return [
-            'dataset' => $dataset, 'kind' => $kind, 'connect_mapping_id' => $mapping?->id, 'found' => [...$about, 'findings' => $findings], 'state' => ConnectImport::LOOKED, 'state_why' => null,
+            'dataset' => $dataset, 'kind' => $kind, 'connect_mapping_id' => $mapping?->id, 'found' => [...$about, 'findings' => $findings, 'since' => $this->stands->markOf($import->connectSource, $import)], 'state' => ConnectImport::LOOKED, 'state_why' => null,
             'looked_digest' => array_any($findings, static fn (array $one): bool => $one['level'] === self::STOPS) ? null : hash('sha256', (string) json_encode([$import->connect_source_id, $import->file_sha256, $import->letters, $mapping?->body, $import->told], JSON_THROW_ON_ERROR)),
         ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $findings
+     * @return list<string> what somebody has to confirm
+     */
+    public static function asked(array $findings): array
+    {
+        return array_values(array_unique(array_column(array_filter($findings, static fn (array $one): bool => $one['level'] === self::ASKS), 'code')));
     }
 
     /**

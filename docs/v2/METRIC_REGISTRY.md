@@ -217,9 +217,9 @@ Can be cut by: `business`, `source`, `service`, `project`
 
 Can be cut by: `customer`, `currency`, `business`, `source`, `told_state`, `project`, `plan`
 
-**`stock_elsewhere`** — Stock on the last day each connected warehouse, carrier or marketplace told of. The days asked about do not narrow it.
+**`stock_elsewhere`** — Stock on the last day each connected warehouse, carrier or marketplace told of whole, or a store where none of them does. What it no longer names on that day is not there any more. The days asked about do not narrow it.
 
-> المخزون في آخر يوم ذكره كل مستودع أو شركة توصيل أو سوق متصل. لا تضيّقه الأيام المطلوبة.
+> المخزون في آخر يوم ذكره كاملاً كل مستودع أو شركة توصيل أو سوق متصل، أو المتجر حيث لا يذكره أي منها. وما لم يعد يذكره في ذلك اليوم لم يعد موجوداً. لا تضيّقه الأيام المطلوبة.
 
 Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `listing`, `told_kind`, `stock_place`
 
@@ -795,7 +795,7 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `service_cost` — Charged by services | ما تتقاضاه الخدمات | money | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
-| `service_use` — Used of a service | المستخدم من الخدمة | decimal | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `service_use` — Used of a service | المستخدم من الخدمة | decimal | `non_additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `service_seconds_watched` — Seconds services were watched | ثواني مراقبة الخدمات | count | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `service_seconds_up` — Seconds services answered | ثواني استجابة الخدمات | count | `additive` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `service_uptime` — Up while watched | نسبة العمل أثناء المراقبة | percent | `ratio` | day_told | `none` | `enterprise.view_technology`, `enterprise.view` |
@@ -805,7 +805,7 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 **`service_cost`** · What clouds, models, tools and platforms charge, credits taken off and tax with it where they tell it. A line they call an estimate makes it one.
 
-**`service_use`** · How much was used of one measure, in its own unit: calls, tokens, active people. Two measures are not added, so it is asked of one or divided by them.
+**`service_use`** · How much was used of one measure, in its own unit: calls, tokens, active people. Two measures are not added, so it is asked of one or divided by them. Calls, tokens, installs and removals are added up over the days; active people, a rating or a load is as it was told last, for one project and platform at a time.
 
 **`service_seconds_watched`** · How long somebody looked. What was not watched is neither up nor down.
 
@@ -842,7 +842,7 @@ Recomputed as `service_errors` ÷ `service_calls` × 100.
 | `store_customers` — Customers of the stores | عملاء المتاجر | count | `non_additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_new_customers` — New customers of the stores | عملاء المتاجر الجدد | count | `non_additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_items_sold` — Pieces sold in stores | القطع المباعة في المتاجر | quantity | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
-| `store_line_sales` — Sold by line in stores | قيمة بنود طلبات المتاجر | money | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_line_sales` — Sold by line in stores | قيمة بنود طلبات المتاجر | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_cost_of_goods` — Cost of the goods sold in stores | تكلفة البضاعة المباعة في المتاجر | money | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
 | `store_returns` — Returns in stores | مرتجعات المتاجر | count | `additive` | day_told | `none` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_return_rate` — Returns per hundred store orders | المرتجعات لكل مئة طلب | percent | `ratio` | day_told | `none` | `enterprise.view_commerce`, `enterprise.view` |
@@ -882,7 +882,7 @@ Recomputed as `store_sales` ÷ `store_order_count`.
 
 **`store_items_sold`** · Pieces on the lines of store orders, as the store counts them, gifts among them.
 
-**`store_line_sales`** · What the lines of the orders come to. Shipping, other charges and a reduction on a whole order stand on the order and not on a line, so this is not the total of the orders.
+**`store_line_sales`** · What the lines of the orders come to. Shipping, other charges and a reduction on a whole order stand on the order and not on a line, so this is not the total of the orders. The tax is taken out wherever the store says how much of it is inside.
 
 **`store_cost_of_goods`** · The cost of a piece as the store holds it, times the pieces sold. It is what the shop was told and no cost out of the books.
 
@@ -902,8 +902,8 @@ Recomputed as `store_returns` ÷ `store_order_count` × 100.
 | `subscribers_on_trial` — On trial | في الفترة التجريبية | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `subscribers_overdue` — Subscribers who are overdue | مشتركون متأخرون عن السداد | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `subscribers_leaving` — Subscribers who are leaving | مشتركون في طريق المغادرة | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
-| `subscriber_revenue_monthly` — Subscribed by month | قيمة الاشتراكات الشهرية | money | `semi_additive` | as_of_last_told | `net` | `enterprise.view_technology`, `enterprise.view` |
-| `average_subscriber_revenue` — Month of a subscriber | قيمة شهر المشترك | money | `ratio` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `subscriber_revenue_monthly` — Subscribed by month | قيمة الاشتراكات الشهرية | money | `semi_additive` | as_of_last_told | `as_told` | `enterprise.view_technology`, `enterprise.view` |
+| `average_subscriber_revenue` — Month of a subscriber | قيمة شهر المشترك | money | `ratio` | as_of_last_told | `as_told` | `enterprise.view_technology`, `enterprise.view` |
 | `subscriber_months` — Subscriber months | مجموع أشهر المشتركين | decimal | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `average_subscriber_months` — Months a subscriber has stayed | متوسط أشهر بقاء المشترك | decimal | `ratio` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 

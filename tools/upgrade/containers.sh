@@ -89,6 +89,13 @@ beside() {
 
 rows() { beside rows /state/rows.json; }
 ask() { compose exec -T postgres psql -U premier -d "$DB" -Atc "$1"; }
+# What stands in the centers nobody turned on: how many offices, runs, switches and accounts. A table the release does not have holds none.
+held() {
+    local one
+    for one in workforce_offices workforce_runs enterprise_switches connect_accounts; do
+        printf '%s %s, ' "$one" "$([ "$(ask "select to_regclass('$one') is not null")" = t ] && ask "select count(*) from $one" || echo 0)"
+    done
+}
 outside() { curl -sk --max-time 30 --connect-to "$HOST:443:127.0.0.1:$TLS" -H 'Accept: application/json' "$@"; }
 
 # Every container named, or what an installation runs, says that it is well, and the owner is known.
@@ -174,6 +181,7 @@ step '2, the first step: the door is closed, and nobody writes'
 must stop compose stop nginx scheduler worker
 beside fill
 rows
+HELD="$(held)"
 
 step '2, the second: the backup to go back to'
 must backup bash ../premier-next/scripts/backup.sh "$KEPT/day"
@@ -225,10 +233,9 @@ must scans compose exec -T php php artisan premier:read-scans --check
     || { echo '   the legal centre does not answer'; exit 1; }
 [ "$(outside -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/workforce/center/offices" | jq -c '.data.on')" = false ] \
     || { echo '   the workforce center does not say that it is off'; exit 1; }
-[ "$(ask 'select count(*) from workforce_offices')$(ask 'select count(*) from workforce_runs')" = 00 ] || { echo '   it began something by itself'; exit 1; }
 [ "$(outside -H "Authorization: Bearer $TOKEN" "https://$HOST/api/v1/enterprise/center" | jq -c '.data.on')" = false ] \
     || { echo '   the connectivity center does not say that it is off'; exit 1; }
-[ "$(ask 'select count(*) from enterprise_switches')$(ask 'select count(*) from connect_accounts')" = 00 ] || { echo '   it began something by itself'; exit 1; }
+[ "$(held)" = "$HELD" ] || { echo "   it began something by itself: before $HELD now $(held)"; exit 1; }
 # Named and not refused: its workers read invented records, which no installation holds.
 echo "   errors it wrote down since it started: $(ask "select count(*) from platform_error_events where id > $MET")"
 ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform_error_events e

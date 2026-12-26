@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\SwitchOfACenter;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Connect\Life\HookDesk;
 use App\Domain\Connect\Life\HostDesk;
 use App\Domain\Connect\Life\SourceDesk;
 use App\Domain\Connect\Runs\Stops;
@@ -90,6 +91,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         HostDesk::class => ['enterprise.host.approved', 'enterprise.host.refused', 'enterprise.host.taken_back'],
         // One act, on the trail of each company it touches.
         SourceDesk::class => ['enterprise.source.given', 'enterprise.source.given_back'],
+        // An address for the messages of a provider, by what was done with it.
+        HookDesk::class => ['enterprise.hub.door_made', 'enterprise.hub.door_secret_changed', 'enterprise.hub.door_paused', 'enterprise.hub.door_opened', 'enterprise.hub.door_closed'],
         // What was decided about things that may be one.
         Things::class => ['enterprise.identity.link', 'enterprise.identity.reject', 'enterprise.identity.split', 'enterprise.identity.join', 'enterprise.identity.undo'],
         // A stop of the reading for every company, and its end.

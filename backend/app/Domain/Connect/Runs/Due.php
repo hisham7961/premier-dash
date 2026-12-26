@@ -210,7 +210,11 @@ final readonly class Due
     private function lookedAt(string $when, \Closure $which): Collection
     {
         $these = $this->streams(static fn (Builder $its): Builder => $which($its)->orderByRaw("{$when} nulls first, id"));
-        $this->entities->runUnscoped(static fn (): int => ConnectStream::query()->whereKey($these->modelKeys())->toBase()->update([$when => now()]));
+
+        // Chosen over all companies, and noted in each one alone.
+        foreach ($these->groupBy('legal_entity_id') as $company => $its) {
+            $this->entities->runOnly((int) $company, static fn (): int => ConnectStream::query()->whereKey($its->modelKeys())->toBase()->update([$when => now()]));
+        }
 
         return $these;
     }

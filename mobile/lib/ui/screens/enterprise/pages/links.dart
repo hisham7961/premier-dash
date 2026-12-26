@@ -14,7 +14,7 @@ const linksPages = [
     'enterprise.matches',
     piece: 'links',
     name: 'matches',
-    group: EnterpriseGroup.inside,
+    behind: 'enterprise.data',
     about: About.company,
     opens: _matches,
   ),

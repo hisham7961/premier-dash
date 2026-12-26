@@ -46,11 +46,11 @@ final class FiguresPage implements View
     {
         return new Table('figures', self::say('title'), [
             new Column('name', self::say('name'), Column::WORDS, true, 'name'), new Column('about', self::say('what'), Column::WORDS, true), new Column('formula', self::say('formula')), new Column('basis', self::say('basis')),
-            new Column('group', self::say('group'), sort: 'group'), new Column('version', self::say('version')),
+            new Column('group', self::say('group'), sort: 'group'),
         ], array_map(static fn (Figure $one): array => ['key' => $one->id, 'link' => null, 'tone' => null, 'cells' => [
             'name' => Said::of('enterprise_metrics.as_told', ['words' => ['en' => $one->en, 'ar' => $one->ar]]), 'about' => Said::of('enterprise_metrics.as_told', ['words' => ['en' => $one->aboutEn, 'ar' => $one->aboutAr]]),
-            'formula' => Said::of('enterprise_metrics.as_told', ['words' => ['en' => $one->formulaEn, 'ar' => $one->formulaAr]]), 'basis' => Said::of('enterprise_metrics.as_told', ['words' => ['en' => $one->basisEn, 'ar' => $one->basisAr]]),
-            'group' => Said::of('enterprise_metrics.groups.'.$one->group), 'version' => $one->version,
+            'formula' => Said::of('enterprise_metrics.page.by_rule', ['formula' => ['en' => $one->formulaEn, 'ar' => $one->formulaAr], 'version' => $one->version]), 'basis' => Said::of('enterprise_metrics.as_told', ['words' => ['en' => $one->basisEn, 'ar' => $one->basisAr]]),
+            'group' => Said::of('enterprise_metrics.groups.'.$one->group),
         ]], array_slice($found, ($ask->page - 1) * $ask->size, $ask->size)), $ask->page, max(1, (int) ceil(count($found) / $ask->size)), count($found));
     }
 

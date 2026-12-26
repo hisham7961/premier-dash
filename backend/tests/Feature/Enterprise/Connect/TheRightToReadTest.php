@@ -274,4 +274,28 @@ final class TheRightToReadTest extends TestCase
             $detail === null || self::assertSame($detail, $refused->detail);
         }
     }
+
+    /** Some providers hand out no word but the cookies of a session, for a claim with a number that is taken once. */
+    #[Test]
+    public function a_session_is_carried_by_its_cookies_and_by_nothing_else_that_was_set_with_them(): void
+    {
+        $noon = Manifest::of(require resource_path('connect/noon.php'));
+        [$account] = $this->connected($noon, $this->ours, ['project' => 'PRJ12345']);
+        $this->provider($noon);
+        $ask = fn () => app(AsksAProvider::class)->ask($account, new Call('probe', 'GET', 'noon-api-gateway.noon.partners', '/identity/v1/whoami'));
+        $ask();
+        $ask();
+        self::assertSame(['POST /identity/public/v1/api/login', 'GET /identity/v1/whoami', 'GET /identity/v1/whoami'], $this->asked());
+        self::assertSame(['session=invented-1; seen=1'], $this->sent[1]->header('Cookie'));
+        self::assertSame([], $this->sent[1]->header('Authorization'));
+        self::assertSame('PRJ12345', $this->sent[0]->data()['default_project_code']);
+        $claims = json_decode((string) base64_decode(strtr(explode('.', $this->sent[0]->data()['token'])[1], '-_', '+/')), true);
+        self::assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $claims['jti']);
+        self::assertSame(now()->getTimestamp(), $claims['iat']);
+
+        // An answer that sets none is no right.
+        $this->travel(2)->hours();
+        $this->provider($noon, ['auth' => [Http::response([])]]);
+        $this->assertRefused(Refused::NOT_AN_ANSWER, 'exchange', $ask);
+    }
 }

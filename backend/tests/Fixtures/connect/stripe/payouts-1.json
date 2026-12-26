@@ -1,0 +1,1 @@
+{"object":"list","data":[{"id":"po_Auto1","object":"payout","amount":10900,"arrival_date":1798243200,"automatic":true,"created":1798157300,"currency":"kwd","livemode":true,"statement_descriptor":null,"status":"in_transit","trace_id":{"status":"supported","value":"TRACE0001"}}],"has_more":true,"url":"/v1/x"}

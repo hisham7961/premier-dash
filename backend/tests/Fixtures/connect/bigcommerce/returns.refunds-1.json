@@ -1,0 +1,1 @@
+{"data": [{"id": 7, "order_id": 119, "created": "2026-12-22T19:00:00Z", "reason": "Too small", "total_amount": 31.5, "total_tax": 1.5, "items": [{"item_type": "PRODUCT", "item_id": 26, "quantity": 1, "requested_amount": 31.5}], "payments": [{"id": 1, "provider_id": "cod", "amount": 31.5, "offline": true, "is_declined": false}]}], "meta": {}}
