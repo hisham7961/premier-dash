@@ -31,13 +31,13 @@ final readonly class TellsTheGuardians implements Hears
     public function hear(FabricEvent $event): Heard
     {
         if (! in_array(WhatFollows::FINDING, $this->follows->of($event), true)) {
-            return Heard::done('nothing_follows');
+            return Heard::nothing('nothing_follows');
         }
 
         $company = LegalEntity::query()->findOrFail($event->legal_entity_id);
 
         if (! $this->switch->worksFor($company)) {
-            return Heard::done('nobody_looks');
+            return Heard::nothing('nobody_looks');
         }
 
         $this->changes->tell($company, new Change(Change::SOURCE, $event->occurred_at, 'fabric_events', (int) $event->id, [$event->type]));

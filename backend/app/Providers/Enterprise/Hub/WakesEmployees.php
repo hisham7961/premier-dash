@@ -35,7 +35,7 @@ final readonly class WakesEmployees implements Hears
     public function hear(FabricEvent $event): Heard
     {
         if (! in_array(WhatFollows::WORK, $this->follows->of($event), true)) {
-            return Heard::done('nothing_follows');
+            return Heard::nothing('nothing_follows');
         }
 
         $offices = HearsForTheWorkforce::officesOf($this->offices, (int) $event->legal_entity_id);
@@ -48,6 +48,6 @@ final readonly class WakesEmployees implements Hears
             ));
         }
 
-        return $offices === [] ? Heard::done('no_office') : Heard::done('offices_heard', ['offices' => count($offices), 'work' => $work]);
+        return $offices === [] ? Heard::nothing('no_office') : Heard::done('offices_heard', ['offices' => count($offices), 'work' => $work]);
     }
 }

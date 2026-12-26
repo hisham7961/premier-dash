@@ -9,6 +9,9 @@ use InvalidArgumentException;
 /** What came of an event with one who heard it: codes and numbers, kept with its turn. */
 final readonly class Heard
 {
+    /** Marks a turn of which nothing came. */
+    public const NOTHING = 'nothing';
+
     /**
      * @param  string  $came  a code of `enterprise_hub.came`
      * @param  array<string, int>  $numbers
@@ -19,6 +22,12 @@ final readonly class Heard
     public static function done(string $came, array $numbers = []): self
     {
         return new self(self::code($came), $numbers, null);
+    }
+
+    /** It was heard, and there was nothing to do about it. Played again it is heard once more, where one that had an effect is not. */
+    public static function nothing(string $why): self
+    {
+        return new self(self::code($why), [self::NOTHING => 1], null);
     }
 
     /** It is not the time for it. It is heard again later, and that is no failure. */
