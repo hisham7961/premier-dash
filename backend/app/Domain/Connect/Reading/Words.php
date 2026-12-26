@@ -155,6 +155,13 @@ final class Words
 
     private function flag(FieldTold $told, mixed $given): bool
     {
+        if ($told->olderThan !== null) {
+            // A day with an hour behind it is the same day.
+            $day = $this->day(is_string($given) ? substr(trim($given), 0, 10) : $given, null);
+
+            return CarbonImmutable::parse($day, $this->zone)->addDays($told->olderThan)->lessThan(CarbonImmutable::now($this->zone)->startOfDay());
+        }
+
         if ($told->words !== null && is_scalar($given)) {
             $ours = $told->words[FieldTold::plain($given)] ?? $told->else;
 

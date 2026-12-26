@@ -76,6 +76,9 @@ Further words of a dataset:
 | `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); at most `Reader::MOST_THEN` for each slice of rows. Where the answer has pages, `pages` (§3; `number`, `offset` or `cursor`) and a `size` of its own stand in it, and it is asked to its end: the pages stand there as one list, and a part is never told as all |
 | `report` | `['kind' => key of §7, 'asks' => ['order' => …, 'look' => …, 'address' => …, 'take' => …]]` in place of `ask` and `pages`; `look` and `address` only where the provider has them. Ordered once: where it stands is kept with the run |
 | `shape` | a class of §7 that makes rows out of a row |
+| `parts` | further questions whose rows belong to the same list: `'parts' => ['sets' => ['ask' => …, 'map' => …]]`. What a part does not say (`pages`, `rows`, `must`) is as in the first question; `keep_if`, `with` and `shape` are its own. Only for what is read whole each time (`by.kind` `none`): the list ends with its last part, and only then is what is missing gone |
+| `beside` | another question that tells of the same rows: `'beside' => ['claims' => [question, 'pages', 'rows', 'on' => ['segments.date' => 'segments.date', 'campaign.id' => 'campaign.id']]]`. It knows `{since}` and `{until}`, is asked once for each span and to its end, and what it tells stands in the row at `@claims` as a list, empty where nothing was told. Refused, it stops the page: a row is not taken without it |
+| `with.<child>.each` | rows of a child told next to each other in the columns of the row: a list of maps in place of `rows` and `map`. One of which no place holds anything is no row; a nought is one |
 
 `by.as` is how a moment is written: `iso`, `unix`, `ms`, `day` or a form of PHP. `by.until` says whether `{until}` belongs to the span (`inside`, as usual, or `after`). For `day`, `overlap_days` reads the last days again. For `cursor`, `by.next` is where the mark for the next time stands. `days.at_once` cuts a long span into questions for any kind of page. A day before `days.back` is refused, not quietly cut.
 
@@ -116,6 +119,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `one_of`, `else` | our word for theirs; a word nobody described is `unknown`, and told as a change of the source |
 | `first_of` | the first place that holds something |
 | `sum_of` | adds places of the same row; one that is empty makes the whole unknown. `['sum_of' => ['fees[*].total'], 'money']` adds every thing of a list; an empty list is a nought, a thing without its amount leaves it unknown. A place with `-` before it is taken off: `['sum_of' => ['row_total', '-discount'], 'money']` |
+| `older_than` | for a flag, read from a day: `'is_final' => ['date', 'older_than' => 28]` says yes once so many days after it are over by the clock of the source |
 | `is` | a value that is the same for every row, with the reason in `gaps` or `says` |
 | `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
 | `nth` | for a child without a number of its own: `['nth']` |

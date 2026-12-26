@@ -31,6 +31,57 @@ final class ReadingOfOne
         return [$call, $this->gate->ask($this->account, $call)];
     }
 
+    /** @var array<string, array<string, list<mixed>>>|null what stands beside the rows of this span, by question and by what they have in common */
+    private ?array $beside = null;
+
+    /** Another span has other things beside it. */
+    public function anotherSpan(): void
+    {
+        $this->beside = null;
+    }
+
+    /**
+     * What another question tells of the same rows, put into each at `@name`: a list, and an empty one where nothing was
+     * told of it. Each question is asked once for a span and to its end.
+     *
+     * @param  list<array{0: mixed, 1: list<mixed>}>  $slice
+     * @param  array<string, scalar|null>  $words  those of the span
+     * @return list<array{0: mixed, 1: list<mixed>}>
+     */
+    public function beside(array $slice, mixed $whole, array $words): array
+    {
+        if ($this->beside === null) {
+            $this->beside = [];
+
+            foreach ($this->reads->beside as $name => $one) {
+                $this->beside[$name] = [];
+
+                foreach ($this->toTheEnd($one, $words) as $told) {
+                    $this->beside[$name][self::common(array_values($one['on']), $told, [], null) ?? throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape')][] = $told;
+                }
+            }
+        }
+
+        foreach ($slice as $nth => [$raw, $around]) {
+            foreach (is_array($raw) ? $this->reads->beside : [] as $name => $one) {
+                $slice[$nth][0]['@'.$name] = $this->beside[$name][self::common(array_keys($one['on']), $raw, $around, $whole) ?? ''] ?? [];
+            }
+        }
+
+        return $slice;
+    }
+
+    /**
+     * @param  list<string>  $places
+     * @param  list<mixed>  $around
+     */
+    private static function common(array $places, mixed $row, array $around, mixed $whole): ?string
+    {
+        $values = array_map(static fn (string $place): mixed => Place::read($place)->in($row, $around, $whole)[1], $places);
+
+        return array_all($values, static fn (mixed $one): bool => is_scalar($one)) ? (string) json_encode(array_map(strval(...), $values)) : null;
+    }
+
     /** What a class that makes a report wants to ask. The gate holds it to the manifest like any other. */
     public function say(Call $call): Reply
     {
@@ -74,7 +125,7 @@ final class ReadingOfOne
                     continue;
                 }
 
-                $slice[$nth][0]['@'.$name] = $this->toTheEnd($then, $key);
+                $slice[$nth][0]['@'.$name] = $this->toTheEnd($then, ['key' => $key]);
             }
         }
 
@@ -86,14 +137,15 @@ final class ReadingOfOne
      * pass for all: the items of a payout that has more than one page do not come to its amount.
      *
      * @param  array{ask: Asked, only_if: ?string, pages: ?array<string, mixed>, size: ?int}  $then
+     * @param  array<string, scalar|null>  $words  what it is asked with: the key of the row, or the span
      */
-    private function toTheEnd(array $then, string $key): mixed
+    private function toTheEnd(array $then, array $words): mixed
     {
         $size = $then['size'] ?? $this->reads->size;
         $place = Place::read((string) $then['ask']->rows);
 
         if ($then['pages'] === null) {
-            [, $reply] = $this->ask($then['ask'], ['key' => $key, 'size' => $size]);
+            [, $reply] = $this->ask($then['ask'], [...$words, 'size' => $size]);
 
             return is_array($reply->body) && $reply->body !== [] ? $place->in($reply->body)[1] : [];
         }
@@ -103,7 +155,7 @@ final class ReadingOfOne
 
         for ($number = 1; $number <= Reader::MOST_THEN_PAGES; $number++) {
             $put = $pages->put($at);
-            [$call, $reply] = $this->ask($then['ask'], [...$put['words'], 'key' => $key, 'size' => $size], $put['turned'], $put['more']);
+            [$call, $reply] = $this->ask($then['ask'], [...$words, ...$put['words'], 'size' => $size], $put['turned'], $put['more']);
             $rows = is_array($reply->body) && $reply->body !== [] ? array_column($place->rowsIn($reply->body) ?? throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape'), 0) : [];
 
             if ($rows !== [] && $rows === $before) {

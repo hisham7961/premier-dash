@@ -23,6 +23,7 @@ final readonly class FieldTold
      * @param  string  $as  the word it is read by
      * @param  ?string  $param  what stands behind the colon of it
      * @param  array<string, string>|null  $words  our words for theirs
+     * @param  ?int  $olderThan  days behind the one it is read from, from when on a flag says yes
      */
     private function __construct(
         public Field $field,
@@ -35,6 +36,7 @@ final readonly class FieldTold
         public ?int $last,
         public bool $isTurned,
         public string $currencyField,
+        public ?int $olderThan = null,
     ) {}
 
     public function needsACurrency(): bool
@@ -95,7 +97,7 @@ final readonly class FieldTold
         $words = array_values(array_diff_key($told, $named));
         $from = array_values(array_intersect(ManifestCheck::FROM, array_keys($named)));
 
-        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says']) !== [] || count($from) > 1) {
+        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says', 'older_than']) !== [] || count($from) > 1) {
             return 'unknown_word';
         }
 
@@ -129,6 +131,11 @@ final readonly class FieldTold
             }
         } elseif ($from[0] === 'list_of' ? ! Place::isOne($named['list_of']) : ! (Place::isOne($named['map_of']) || (is_array($named['map_of']) && count($named['map_of']) === 3 && array_all($named['map_of'], Place::isOne(...))))) {
             return 'not_a_place';
+        }
+
+        // The day something was told for says by itself whether the source still changes it.
+        if (isset($named['older_than']) && ($field->type !== 'flag' || $from !== [] || $words !== [] || isset($named['one_of']) || ! is_int($named['older_than']) || $named['older_than'] < 1 || $named['older_than'] > 400)) {
+            return 'wrong_kind';
         }
 
         $as = null;
@@ -208,7 +215,7 @@ final readonly class FieldTold
         return new self(
             $field, $from, $what, $as ?? ($field->type === 'map' ? 'decimal' : ManifestCheck::READ_AS[$field->type][0]), $param,
             isset($named['one_of']) ? array_combine(array_map(static fn (int|string $theirs): string => self::plain($theirs), array_keys($named['one_of'])), array_map(static fn (mixed $ours): string => is_bool($ours) ? ($ours ? '1' : '0') : (string) $ours, array_values($named['one_of']))) : null,
-            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'),
+            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'), $named['older_than'] ?? null,
         );
     }
 
