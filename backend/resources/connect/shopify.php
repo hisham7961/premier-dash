@@ -51,7 +51,7 @@ return [
             'ask' => $graph('query ($after: String, $q: String) { orders(first: 20, after: $after, sortKey: UPDATED_AT, query: $q) { pageInfo { hasNextPage endCursor } nodes { '.$order.' } } }', ['after' => '{cursor}', 'q' => "updated_at:>='{since}'"]),
             'pages' => $pages('data.orders'), 'rows' => 'data.orders.nodes',
             'by' => ['kind' => 'changed', 'overlap_minutes' => 10, 'as' => 'iso'], 'days' => ['back' => 3650], 'every_minutes' => ['least' => 15, 'usual' => 60],
-            'then' => ['lines' => $graph('query ($id: ID!) { order(id: $id) { lineItems(first: 60) { nodes { '.$line.' } } } }', ['id' => '{key}'], ['rows' => 'data.order.lineItems.nodes'])],
+            'then' => ['lines' => $graph('query ($id: ID!, $after: String) { order(id: $id) { lineItems(first: 60, after: $after) { pageInfo { hasNextPage endCursor } nodes { '.$line.' } } } }', ['id' => '{key}', 'after' => '{cursor}'], ['rows' => 'data.order.lineItems.nodes', 'pages' => $pages('data.order.lineItems')])],
             'map' => [
                 'key' => 'id', 'seen_at' => 'updatedAt', 'number' => 'name', 'placed_at' => 'processedAt',
                 // A reason stands there only where the order was cancelled.
@@ -73,7 +73,7 @@ return [
                 'total' => ['sum_of' => ['originalTotalSet.shopMoney.amount', '-discountAllocations[*].allocatedAmountSet.shopMoney.amount'], 'money'],
             ]]],
             'one' => $graph('query ($id: ID!) { order(id: $id) { '.$order.' } }', ['id' => '{key}'], ['rows' => 'data.order']),
-            'gaps' => ['order_lines' => 'The first 60 lines of an order.', 'pay_way' => 'Shopify tells the name of the way as the store wrote it. A name nobody knows is unknown.', 'shipped_at' => 'That of the first parcel.', 'other_charges' => 'Duties are not among them.', 'total' => 'Before returns and before lines taken off later.'],
+            'gaps' => ['pay_way' => 'Shopify tells the name of the way as the store wrote it. A name nobody knows is unknown.', 'shipped_at' => 'That of the first parcel.', 'other_charges' => 'Duties are not among them.', 'total' => 'Before returns and before lines taken off later.'],
         ],
         'returns' => [
             'ask' => $graph('query ($after: String, $q: String) { orders(first: 20, after: $after, sortKey: UPDATED_AT, query: $q) { pageInfo { hasNextPage endCursor } nodes { id currencyCode } } }', ['after' => '{cursor}', 'q' => "updated_at:>='{since}' AND (financial_status:refunded OR financial_status:partially_refunded)"]),
@@ -123,7 +123,7 @@ return [
             'pages' => $pages('data.shopifyPaymentsAccount.payouts'), 'rows' => 'data.shopifyPaymentsAccount.payouts.nodes', 'must' => ['data.shop.id'], 'rows_may_miss' => true,
             // A payout goes from planned to paid within days and carries no moment of its change.
             'by' => ['kind' => 'changed', 'overlap_minutes' => 20_160, 'as' => 'day'], 'days' => ['back' => 3650], 'every_minutes' => ['least' => 60, 'usual' => 720],
-            'then' => ['items' => $graph('query ($q: String) { shopifyPaymentsAccount { balanceTransactions(first: 150, hideTransfers: true, query: $q) { nodes { id type test transactionDate associatedOrder { id } amount { amount currencyCode } fee { amount } net { amount } } } } }', ['q' => 'payments_transfer_id:{key}'], ['rows' => 'data.shopifyPaymentsAccount.balanceTransactions.nodes'])],
+            'then' => ['items' => $graph('query ($q: String, $after: String) { shopifyPaymentsAccount { balanceTransactions(first: 100, after: $after, hideTransfers: true, query: $q) { pageInfo { hasNextPage endCursor } nodes { id type test transactionDate associatedOrder { id } amount { amount currencyCode } fee { amount } net { amount } } } } }', ['q' => 'payments_transfer_id:{key}', 'after' => '{cursor}'], ['rows' => 'data.shopifyPaymentsAccount.balanceTransactions.nodes', 'pages' => $pages('data.shopifyPaymentsAccount.balanceTransactions')])],
             'map' => [
                 'key' => 'legacyResourceId', 'state' => ['status', 'one_of' => ['SCHEDULED' => 'planned', 'IN_TRANSIT' => 'on_the_way', 'PAID' => 'paid', 'FAILED' => 'failed', 'CANCELED' => 'cancelled']], 'said_state' => 'status', 'made_on' => ['issuedAt', 'moment'],
                 'amount' => ['net.amount', 'money'], 'currency' => 'net.currencyCode', 'reference' => 'externalTraceId', 'gross' => ['summary.chargesGross.amount', 'money'], 'refunds' => ['summary.refundsFeeGross.amount', 'money'], 'held_back' => ['summary.reservedFundsGross.amount', 'money'],
@@ -133,7 +133,7 @@ return [
                 'key' => 'id', 'kind' => ['type', 'one_of' => ['CHARGE' => 'charge', 'REFUND' => 'refund', 'REFUND_FAILURE' => 'refund', 'DISPUTE_WITHDRAWAL' => 'dispute', 'DISPUTE_REVERSAL' => 'dispute', 'CHARGEBACK_FEE' => 'fee', 'RESERVED_FUNDS' => 'reserve', 'RESERVED_FUNDS_WITHDRAWAL' => 'release', 'RESERVED_FUNDS_REVERSAL' => 'release', 'SHIPPING_LABEL' => 'shipping', 'SHOP_CASH_CAMPAIGN_BILLING_DEBIT' => 'advertising', 'REFERRAL_FEE' => 'commission', 'IMPORT_TAX' => 'tax', 'ADJUSTMENT' => 'adjustment', 'CHARGE_ADJUSTMENT' => 'adjustment', 'REFUND_ADJUSTMENT' => 'adjustment'], 'else' => 'other'],
                 'for_kind' => ['is' => 'order'], 'for_key' => 'associatedOrder.id', 'amount' => ['amount.amount', 'money'], 'fee' => ['fee.amount', 'money'], 'net' => ['net.amount', 'money'], 'currency' => 'amount.currencyCode', 'on_day' => ['transactionDate', 'moment'],
             ]]],
-            'gaps' => ['payout_items' => 'The first 150 movements of a payout.', 'arrived_on' => 'Shopify tells that it was paid and not on which day.'],
+            'gaps' => ['arrived_on' => 'Shopify tells that it was paid and not on which day.'],
         ],
     ],
     'messages' => [

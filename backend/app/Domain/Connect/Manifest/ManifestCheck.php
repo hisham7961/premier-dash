@@ -672,7 +672,13 @@ final class ManifestCheck
         }
 
         foreach ((array) ($told['then'] ?? []) as $name => $one) {
-            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'size']);
+            $isPaged = is_array($one) && isset($one['pages']);
+            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'size', ...($isPaged ? ['page', 'offset', 'cursor'] : [])]);
+
+            if ($isPaged) {
+                $this->pages("{$at}.then.{$name}.pages", $one['pages'], $one);
+                $this->among("{$at}.then.{$name}.pages.kind", $one['pages']['kind'] ?? null, ['number', 'offset', 'cursor']);
+            }
 
             if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'address', 'take'], true)) {
                 $this->no("{$at}.then.{$name}", 'not_a_key');

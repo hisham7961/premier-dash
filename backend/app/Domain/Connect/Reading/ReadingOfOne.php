@@ -74,11 +74,53 @@ final class ReadingOfOne
                     continue;
                 }
 
-                [, $reply] = $this->ask($then['ask'], ['key' => $key, 'size' => $this->reads->size]);
-                $slice[$nth][0]['@'.$name] = is_array($reply->body) && $reply->body !== [] ? Place::read((string) $then['ask']->rows)->in($reply->body)[1] : [];
+                $slice[$nth][0]['@'.$name] = $then['pages'] === null
+                    ? self::found($then['ask'], $this->ask($then['ask'], ['key' => $key, 'size' => $then['size'] ?? $this->reads->size])[1])
+                    : $this->toTheEnd($then['ask'], $then['pages'], $key, $then['size'] ?? $this->reads->size);
             }
         }
 
         return $slice;
+    }
+
+    private static function found(Asked $asked, Reply $reply): mixed
+    {
+        return is_array($reply->body) && $reply->body !== [] ? Place::read((string) $asked->rows)->in($reply->body)[1] : [];
+    }
+
+    /**
+     * All pages of a further question together: a part of a list never stands there as if it were the whole.
+     *
+     * @param  array<string, mixed>  $told
+     * @return list<mixed>
+     */
+    private function toTheEnd(Asked $asked, array $told, string $key, int $size): array
+    {
+        $pages = new Pages($told, $size);
+        $at = $pages->first();
+        $all = $before = [];
+
+        for ($number = 1; ; $number++) {
+            if ($number > Reader::MOST_THEN_PAGES) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_questions');
+            }
+
+            $put = $pages->put($at);
+            [$call, $reply] = $this->ask($asked, ['key' => $key, 'size' => $size, ...$put['words']], $put['turned'], $put['more']);
+            $rows = array_values((array) self::found($asked, $reply));
+
+            if ($rows !== [] && $rows === $before) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'page_repeats');
+            }
+
+            $all = [...$all, ...$rows];
+            $at = $pages->next($call, $reply, $at, count($rows), count($all));
+
+            if ($at === null) {
+                return $all;
+            }
+
+            $before = $rows;
+        }
     }
 }
