@@ -92,7 +92,7 @@
    "the_database_takes_no_source_that_says_something_else_about_whose_it_is"
   ],
   "remaining": "One company is never read under another and several only together by name with the right to see them combined; a source is one company's by a person's hand. What is mapped between records (products, orders) comes with the pieces that map.",
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S2.2.7": {
   "state": "TESTED",
@@ -118,7 +118,7 @@
    "an_area_without_its_right_is_closed_and_says_which_and_one_without_a_view_is_empty",
    "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
   ],
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S2.2.10": {
   "state": "TESTED",
@@ -150,9 +150,10 @@
   ],
   "evidence": "backend/app/Domain/Navigation/Pages/EnterprisePages.php backend/resources/js/components/SideNav.vue backend/resources/js/lib/enterprise/pages/base.js mobile/lib/ui/screens/enterprise/enterprise_modules.dart",
   "tests": [
-   "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first"
+   "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first",
+   "while_it_is_off_the_page_of_the_switch_is_open_and_says_who_may_not_turn_it"
   ],
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S3.1.2": {
   "state": "TESTED",
@@ -162,9 +163,10 @@
   "evidence": "backend/app/Domain/Enterprise/Center/Areas.php backend/resources/js/pages/enterprise/AreaPage.vue backend/resources/js/pages/enterprise/SettingsPage.vue backend/resources/js/lib/enterprise/sitemap.js mobile/lib/ui/screens/enterprise/settings_screen.dart",
   "tests": [
    "the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first",
-   "each_company_says_whether_it_is_open_why_not_and_how_many_sources_it_was_given"
+   "each_company_says_whether_it_is_open_why_not_and_how_many_sources_it_was_given",
+   "of_the_sources_given_to_a_company_it_says_how_many_stand_behind_an_active_account"
   ],
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S3.3.1": {
   "state": "TESTED",
@@ -232,7 +234,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "D01.01": {
   "state": "TESTED",
@@ -285,7 +287,7 @@
    "two_hundred_thousand_lines_come_in_within_a_minute_and_little_memory",
    "a_file_belongs_to_its_company_and_what_it_holds_to_those_who_may_see_it"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "D01.08": {
   "state": "TESTED",
@@ -313,7 +315,7 @@
    "what_is_gone_is_marked_where_everything_was_read_and_far_too_much_of_it_is_not_believed",
    "a_corrected_reader_changes_what_was_read_before_once_and_asks_nobody"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "D01.10": {
   "state": "TESTED",
@@ -327,7 +329,7 @@
    "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
    "a_row_that_was_turned_down_is_told_in_words_asked_for_again_or_left_out_with_a_reason"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "D01.13": {
   "state": "TESTED",
@@ -340,7 +342,7 @@
    "what_a_source_tells_is_chosen_read_and_told_with_how_far_it_came",
    "every_reason_a_reading_can_have_is_told_in_both_languages"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "S4.2.1": {
   "state": "TESTED",
@@ -413,7 +415,7 @@
    "the_books_of_another_program_come_in_as_balances_and_entries",
    "every_template_is_understood_in_both_languages"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "F.csv": {
   "state": "TESTED",
@@ -426,7 +428,7 @@
    "days_that_can_be_read_two_ways_are_asked_and_never_guessed",
    "a_table_whose_columns_changed_is_not_read_by_the_old_shape"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "F.xlsx": {
   "state": "TESTED",
@@ -438,7 +440,7 @@
    "a_formula_is_never_worked_out_and_one_without_a_result_is_empty",
    "what_is_not_what_it_should_be_is_turned_down_whole"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "F.ofx": {
   "state": "TESTED",
@@ -449,7 +451,7 @@
   "tests": [
    "ofx_is_read_in_both_of_its_spellings_and_says_what_replaces_what"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "F.mt940": {
   "state": "TESTED",
@@ -462,7 +464,7 @@
    "numbered_parts_of_a_german_statement_are_put_together",
    "a_statement_is_looked_at_first_and_then_its_movements_and_its_balance_stand"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "F.camt": {
   "state": "TESTED",
@@ -474,7 +476,7 @@
    "a_statement_of_iso_20022_is_read_with_its_batch_its_other_currency_and_what_is_pending",
    "the_older_versions_the_report_of_a_day_and_the_notice_are_read_too"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "D02.01": {
   "state": "TESTED",
@@ -503,7 +505,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "D02.03": {
   "state": "PARTIAL",
@@ -545,7 +547,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "D02.12": {
   "state": "PARTIAL",
@@ -572,7 +574,7 @@
    "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets",
    "a_source_that_is_late_says_so_once_and_again_only_after_it_was_well"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "D02.14": {
   "state": "TESTED",
@@ -591,7 +593,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "X5.4": {
   "state": "PARTIAL",
@@ -604,7 +606,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "ca0e5f3a"
+  "commit": "f83c2df7"
  },
  "S8.1.2": {
   "state": "TESTED",
@@ -618,7 +620,7 @@
    "a_statement_of_swift_is_read_with_and_without_a_day_of_booking_and_with_what_is_taken_back",
    "taking_a_statement_back_leaves_what_another_one_says_too"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "S15.1.1": {
   "state": "TESTED",
@@ -629,9 +631,10 @@
   "tests": [
    "nobody_turns_it_without_the_right_without_the_password_or_for_a_company_that_is_not_theirs_whole",
    "what_waits_for_a_yes_is_seen_where_the_center_is_open_and_nowhere_else",
-   "first_the_installation_is_turned_on_and_then_a_company_and_each_leaves_its_line_on_the_trail"
+   "first_the_installation_is_turned_on_and_then_a_company_and_each_leaves_its_line_on_the_trail",
+   "a_company_that_was_never_turned_is_off_already_and_turning_it_off_leaves_nothing_behind"
   ],
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S15.1.3": {
   "state": "PARTIAL",
@@ -644,7 +647,7 @@
    "work_asks_again_whether_it_may_go_on_in_the_name_of_somebody"
   ],
   "remaining": "Asked again at every request and after a right was taken away; answers in the clients are named by company and view. The center keeps no answer, queues no work and writes no file or index of its own yet: the pieces that do (ground, wire, facts, files) take the scope and the version into their keys, and each has to show it.",
-  "commit": "54402757"
+  "commit": "f83c2df7"
  },
  "S15.1.4": {
   "state": "TESTED",
@@ -696,7 +699,7 @@
    "what_is_read_and_how_often_is_chosen_within_what_the_provider_lets"
   ],
   "remaining": "Every reading, stop, choice and refused row stands on the trail with who and when. Approvals, links, tools and costs are written there by their own pieces (links, trust, builder, tech).",
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "S15.1.10": {
   "state": "PARTIAL",
@@ -710,7 +713,7 @@
    "reading_is_stopped_for_a_company_by_whoever_connects_and_everywhere_by_whoever_administers"
   ],
   "remaining": "Reading stops by account, provider, company and everywhere, and goes on by a decision. A stop of one area, the setting aside of data already taken in and the look at the queue on a page belong to trust, life and center.",
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "S15.2.1": {
   "state": "TESTED",
@@ -723,7 +726,7 @@
    "what_breaks_off_is_partial_the_spans_before_it_count_and_its_hole_is_told_and_read_again",
    "an_account_is_asked_by_one_reading_at_a_time_and_what_is_new_goes_first"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "S15.2.2": {
   "state": "TESTED",
@@ -735,7 +738,7 @@
    "the_first_history_goes_back_into_the_line_after_each_slice_and_another_company_gets_on",
    "of_two_workers_the_one_that_was_taken_for_dead_writes_nothing_when_it_comes_back"
   ],
-  "commit": "9141bcdb"
+  "commit": "f83c2df7"
  },
  "S15.2.3": {
   "state": "PARTIAL",
