@@ -76,6 +76,8 @@ export default {
     refusedBody: 'It may have been shortened, or something in it is no longer there.',
     beginAgain: 'Show the page without it',
     file: 'Make a file',
+    plan: 'Make it regularly',
+    contents: { label: 'Pages of this area', unusual: 'Unusual for this kind of business' },
     fileKind: 'Kind of file',
     format: { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' },
 };

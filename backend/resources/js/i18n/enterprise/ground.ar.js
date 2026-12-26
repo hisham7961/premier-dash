@@ -82,6 +82,8 @@ export default {
     refusedBody: 'ربما اختُصر الرابط، أو أن شيئاً فيه لم يعد موجوداً.',
     beginAgain: 'عرض الصفحة من دونه',
     file: 'إنشاء ملف',
+    plan: 'إعداده دوريًا',
+    contents: { label: 'صفحات هذا المجال', unusual: 'غير معتادة لهذا النوع من الأعمال' },
     fileKind: 'نوع الملف',
     format: { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' },
 };
