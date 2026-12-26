@@ -8,10 +8,12 @@ use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\HoldDesk;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Rhythm\DayThatFits;
 use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
 use App\Domain\Workforce\Rhythm\ScheduleTurns;
+use App\Domain\Workforce\Staff\WorksToday;
 use App\Domain\Workforce\Who;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Ops\ListOpsRequest;
@@ -105,6 +107,19 @@ final class SchedulesController extends Controller
         ]);
     }
 
+    /**
+     * Whom of its AI employees work can come to by itself. It is asked with the right that sets schedules, and names
+     * nobody the list of the staff does not name to this reader. Whether they may give work is said with it.
+     */
+    public function whom(Request $request, WorkforceOffice $office, WorksToday $works): JsonResponse
+    {
+        $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version', 'responsible.role', 'responsible.permissionOverrides'])->seenBy($request->user())->where('office_id', $office->id)
+            ->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->orderBy('id')->get()
+            ->filter(static fn (WorkforceDeployment $one): bool => $works->whyNot($one, $office) === [])->map(static fn (WorkforceDeployment $one): array => (array) Who::employee($one));
+
+        return response()->json(['data' => $staff->values(), 'meta' => ['may' => OrderBoard::mayBeGivenBy($request->user(), $office) ? ['give'] : []]]);
+    }
+
     public function fits(Request $request, WorkforceOffice $office, DayThatFits $fits): JsonResponse
     {
         return response()->json([
@@ -116,7 +131,7 @@ final class SchedulesController extends Controller
     public function store(SetScheduleRequest $request, WorkforceOffice $office): JsonResponse
     {
         $isTheDay = $request->validated('does') === WorkforceSchedule::DAY_END;
-        $who = $isTheDay ? null : WorkforceDeployment::query()->where('office_id', $office->id)->find((int) $request->validated('deployment'));
+        $who = $isTheDay ? null : WorkforceDeployment::query()->seenBy($request->user())->where('office_id', $office->id)->find((int) $request->validated('deployment'));
 
         if (! $isTheDay && $who === null) {
             return Refusal::because(['employee_not_there'], OpsAnswer::WORDS);
@@ -154,17 +169,20 @@ final class SchedulesController extends Controller
     public function pause(SeenScheduleRequest $request, WorkforceOffice $office, int $schedule): JsonResponse
     {
         $one = $this->found($office, $schedule);
-        $problems = $one->state === WorkforceSchedule::ON ? $this->desk->place($office, WorkforceHold::SCHEDULE, (int) $one->id, (string) $request->validated('why'), $request->user())[1] : ['it_is_not_on'];
 
-        return $this->after($request, $office, $one, $problems);
+        return $this->after($request, $office, $one, $this->book->asSeen($one, (int) $request->validated('seen'), fn (WorkforceSchedule $now): array => $now->state === WorkforceSchedule::ON
+            ? $this->desk->place($office, WorkforceHold::SCHEDULE, (int) $now->id, (string) $request->validated('why'), $request->user())[1] : ['it_is_not_on']));
     }
 
     public function goOn(SeenScheduleRequest $request, WorkforceOffice $office, int $schedule): JsonResponse
     {
         $one = $this->found($office, $schedule);
-        $hold = $this->holds->standing($office, WorkforceHold::SCHEDULE, (int) $one->id);
 
-        return $this->after($request, $office, $one, $hold === null ? ['it_is_not_paused'] : $this->desk->lift($hold, $office, $request->user(), $request->validated('why')));
+        return $this->after($request, $office, $one, $this->book->asSeen($one, (int) $request->validated('seen'), function (WorkforceSchedule $now) use ($request, $office): array {
+            $hold = $this->holds->standing($office, WorkforceHold::SCHEDULE, (int) $now->id);
+
+            return $hold === null ? ['it_is_not_paused'] : $this->desk->lift($hold, $office, $request->user(), $request->validated('why'));
+        }));
     }
 
     public function quiet(QuietHoursRequest $request, WorkforceOffice $office): JsonResponse

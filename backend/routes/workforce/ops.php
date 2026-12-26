@@ -28,6 +28,7 @@ return [
             Route::get('{schedule}', 'show')->middleware($view)->name('show');
 
             Route::middleware($schedule)->group(static function (): void {
+                Route::get('whom', 'whom')->name('whom');
                 Route::get('fits', 'fits')->name('fits');
                 Route::get('when', 'when')->name('when');
                 Route::put('quiet-hours', 'quiet')->name('quiet');

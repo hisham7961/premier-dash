@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Rhythm;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
 use App\Models\Notification;
 use App\Models\User;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RhythmOfAnOffice;
@@ -195,5 +199,56 @@ final class HoursOfThePlaceTest extends TestCase
     private function days(): Collection
     {
         return Notification::query()->where('user_id', $this->insider->id)->where('type', NotificationTypes::WORKFORCE_DAY)->orderBy('id')->get()->toBase();
+    }
+
+    #[Test]
+    public function the_next_times_move_in_the_moment_the_clock_the_weekend_or_the_quiet_hours_of_the_place_are_recorded_anew(): void
+    {
+        $friday = $this->schedule($this->analyst, ['every' => 'workday']);
+        $this->told('2027-07-15 08:00');
+        self::assertSame('2027-07-16 08:00', $this->nextOf($friday));
+
+        // The weekend, the clock, the place of the company, and the hours of quiet. No command runs between them.
+        $this->isIn($this->ours, 'ZY', [5, 6]);
+        self::assertSame('2027-07-18 08:00', $this->nextOf($friday));
+        $this->isIn($this->ours, 'ZY', [5, 6], 'America/New_York');
+        self::assertSame(['America/New_York', '2027-07-18 08:00'], [$this->again($friday)->zone, $this->nextOf($friday, 'America/New_York')]);
+        $this->isIn($this->ours, 'ZX', [6, 7], 'Asia/Dubai');
+        self::assertSame(['Asia/Dubai', '2027-07-16 08:00'], [$this->again($friday)->zone, $this->nextOf($friday, 'Asia/Dubai')]);
+        $this->quiet('07:00', '09:00');
+        self::assertSame('2027-07-16 09:00', $this->nextOf($friday, 'Asia/Dubai'));
+    }
+
+    #[Test]
+    public function a_pause_and_its_end_are_refused_where_the_schedule_changed_since_it_was_read(): void
+    {
+        $one = $this->schedule($this->analyst);
+        $seen = $one->lock_version;
+        $this->pastTheDoors(fn (): int => DB::table('workforce_schedules')->where('id', $one->id)->update(['at' => '10:00', 'lock_version' => $seen + 1]));
+
+        $this->ask($this->insider, 'POST', "/schedules/{$one->id}/pause", ['seen' => $seen, 'why' => 'A holiday'])->assertStatus(409);
+        self::assertSame(0, $this->pastTheDoors(static fn (): int => WorkforceHold::query()->count()));
+
+        $this->ask($this->insider, 'POST', "/schedules/{$one->id}/pause", ['seen' => $seen + 1, 'why' => 'A holiday'])->assertOk();
+        $this->ask($this->insider, 'POST', "/schedules/{$one->id}/go-on", ['seen' => $seen])->assertStatus(409);
+        $this->ask($this->insider, 'POST', "/schedules/{$one->id}/go-on", ['seen' => $this->again($one)->lock_version])->assertOk();
+    }
+
+    #[Test]
+    public function whoever_may_set_schedules_and_not_give_work_reads_whom_a_schedule_can_be_given_to_and_no_more_than_the_list_of_the_staff_names(): void
+    {
+        $this->employ($this->oursOffice, state: WorkforceDeployment::SUSPENDED);
+        $clerk = $this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW, P::WORKFORCE_SCHEDULE], [$this->books['ours']->id]);
+        $reader = $this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW, P::WORKFORCE_ASSIGN], [$this->books['ours']->id]);
+
+        $told = $this->ask($clerk, 'GET', '/schedules/whom')->assertOk()->assertJsonPath('meta.may', []);
+        self::assertSame(['d'.$this->analyst->id], array_column($told->json('data'), 'id'));
+        $listed = $this->ask($clerk, 'GET', '/employees')->assertOk()->json('data');
+        self::assertSame([], array_diff(array_map(static fn (string $one): int => (int) substr($one, 1), array_column($told->json('data'), 'id')), array_column($listed, 'id')));
+
+        $this->ask($this->insider, 'GET', '/schedules/whom')->assertOk()->assertJsonPath('meta.may', ['give']);
+        $this->ask($clerk, 'GET', '/whom')->assertForbidden();
+        $this->ask($reader, 'GET', '/schedules/whom')->assertForbidden();
+        $this->ask($clerk, 'GET', '/schedules/whom', in: $this->theirsOffice)->assertNotFound();
     }
 }

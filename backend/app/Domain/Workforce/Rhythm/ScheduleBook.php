@@ -288,6 +288,21 @@ final readonly class ScheduleBook implements Schedules
         ]))];
     }
 
+    /**
+     * Something about it that is written elsewhere, such as a pause, when it still stands as it was seen.
+     *
+     * @param  Closure(WorkforceSchedule): list<string>  $act
+     * @return list<string>
+     */
+    public function asSeen(WorkforceSchedule $schedule, int $seen, Closure $act): array
+    {
+        return DB::transaction(static function () use ($schedule, $seen, $act): array {
+            $now = WorkforceSchedule::query()->whereKey($schedule->id)->lockForUpdate()->firstOrFail();
+
+            return $now->lock_version === $seen ? $act($now) : [self::CHANGED];
+        });
+    }
+
     /** @param  Closure(WorkforceSchedule): list<string>  $act  @return list<string> */
     private function act(WorkforceSchedule $schedule, WorkforceOffice $office, User $by, int $seen, Closure $act): array
     {

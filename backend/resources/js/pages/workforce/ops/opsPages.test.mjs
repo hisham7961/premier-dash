@@ -134,6 +134,20 @@ test('a schedule is set for an employee who can have one, with work that needs n
     page.close();
 });
 
+test('whoever may set schedules and not give work opens the form all the same, and is told what of it is theirs', async () => {
+    const page = await open('/workforce/schedules?office=21', { '/schedules/whom': { data: [], meta: { may: [] } } });
+    await page.click('Add a schedule');
+    says(page, /you may not give work in this office\. The summary of the day you can set/);
+    saysNot(page, /Nobody at work here can be given/);
+    page.close();
+});
+
+test('what failed on a day and was put right later says what was done since', async () => {
+    const page = await open('/workforce/day?office=21');
+    says(page, /Failed\s*It went wrong three times[\s\S]*Taken up again by Sara\.\s*Under way/);
+    page.close();
+});
+
 test('a part of the rhythm that fits is taken with its own words and hour', async () => {
     const page = await open('/workforce/schedules?office=21', { 'POST /schedules': { data: SCHEDULES.week } });
     await page.click('Use this');

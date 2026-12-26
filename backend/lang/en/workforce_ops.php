@@ -70,6 +70,7 @@ return [
         'nothing_open_now' => 'Nothing is open now.',
         'tomorrow' => 'Tomorrow: by schedule :tomorrow, due :due_tomorrow.',
         'nothing_tomorrow' => 'Nothing is set for tomorrow.',
+        'since' => ['taken_up' => 'Taken up again since.', 'taken_up_by' => 'Taken up again by :name.', 'called_off' => 'Called off since.', 'called_off_by' => 'Called off by :name.'],
     ],
     'notices' => [
         'missed' => 'Work did not begin at its time',
@@ -86,6 +87,7 @@ return [
         'alarm_waits' => 'Work waits and nobody takes it up',
         'alarm_models' => 'The AI models do not answer',
         'alarm_quality' => 'Results of an employee are sent back again and again',
+        'alarm_replayed' => 'An approval was used a second time',
     ],
     'alarm' => [
         'failures' => 'Work that did not succeed in the last day: :count. Look at the causes before trying it again.',
@@ -96,6 +98,10 @@ return [
         'waits' => 'Runs that have waited too long: :count. The server may be busy or its workers may not be running.',
         'models' => 'The models are left in peace for a while after :count failures. Results are worked out from records and say that no words were written.',
         'quality' => ':name: results of :count pieces of work were sent back in a week. A pause and a new test are proposed. Nothing was changed by itself.',
+        'replayed' => 'An approval that had its yes was sent again in the last day and refused each time: :tries.',
+        'replayed_by' => ':name for request :request, version :version, times: :count',
+        'replayed_by_nobody' => 'The platform',
+        'replayed_and' => '; ',
     ],
     'recovery' => [
         'model_does_not_answer' => [

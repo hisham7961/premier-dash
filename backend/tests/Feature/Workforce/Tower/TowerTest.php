@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Tower;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Costs\OfficeLedger;
+use App\Domain\Workforce\Events\EventType;
+use App\Domain\Workforce\Events\OfficeEvent;
+use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Governance\ApprovalCenter;
 use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Tower\Tower;
@@ -220,5 +224,25 @@ final class TowerTest extends TestCase
         self::assertSame('Finished: 1. Nothing is open now.', $told['sentence']['en']);
         $today = $this->ask6($this->insider, 'GET', '/day')->assertOk()->json('data');
         self::assertSame([false, null, 'Finished: 1. Nothing is open. Tomorrow: by schedule 1, due 0.'], [$today['is_over'], $today['why_no_tomorrow'], $today['sentence']['en']]);
+    }
+
+    #[Test]
+    public function a_failure_that_was_put_right_later_stays_among_the_failures_of_its_day_with_what_was_done(): void
+    {
+        CarbonImmutable::setTestNow('2027-07-14 09:00 UTC');
+        $order = $this->pastTheDoors(fn (): WorkforceOrder => $this->order($this->oursOffice, $this->employ($this->oursOffice), ['stage' => 'failed', 'stage_reason' => 'went_wrong', 'stage_at' => now()]));
+        $tell = fn (Actor $by, string $from, string $to, ?string $why = null): mixed => $this->pastTheDoors(fn () => app(OfficeEvents::class)->tell($this->oursOffice, new OfficeEvent(EventType::OrderStage, $by, order: (int) $order->id, facts: ['from' => $from, 'to' => $to, 'why' => $why])));
+        $tell(Actor::platform(), 'running', 'failed', 'went_wrong');
+        $day = fn (): array => $this->callAs($this->insider, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/day?on=2027-07-14")->assertOk()->json('data');
+        self::assertSame([1, null], [$day()['counts']['failed'], $day()['failed'][0]['since']]);
+
+        CarbonImmutable::setTestNow('2027-07-15 09:00 UTC');
+        $tell(Actor::person($this->insider), 'failed', 'queued');
+        $this->pastTheDoors(fn (): bool => $order->forceFill(['stage' => 'running', 'stage_reason' => null, 'stage_at' => now()])->save());
+
+        $told = $day();
+        self::assertSame([1, 'went_wrong', 'running', 'Taken up again by '.$this->insider->name.'.'], [$told['counts']['failed'], $told['failed'][0]['why']['key'], $told['failed'][0]['since']['stage'], $told['failed'][0]['since']['en']]);
+        self::assertStringContainsString('Did not succeed: 1', $told['sentence']['en']);
+        self::assertSame(0, $this->callAs($this->insider, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/day?on=2027-07-15")->json('data.counts.failed'), 'It is told on the day it failed.');
     }
 }

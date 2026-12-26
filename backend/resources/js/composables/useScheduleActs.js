@@ -30,11 +30,11 @@ export function useScheduleActs(after) {
     const typed = ({ deployment } = {}) => { if (deployment) learn(`d${deployment}`).catch(() => {}); };
 
     const add = (held = {}) => dialog.ask(async () => {
-        const { data } = await api.get('/whom');
-        const staff = data.filter(({ being, held: why }) => being === 'ai' && !why).map((one) => ({ value: one.id.slice(1), label: asWritten(inLocale(one, 'name', locale.value)) }));
+        const { data, meta } = await api.get('/schedules/whom');
+        const staff = data.map((one) => ({ value: one.id.slice(1), label: asWritten(inLocale(one, 'name', locale.value)) }));
 
         return {
-            title: say('form.addTitle'), body: [say('form.addBody'), staff.length === 0 ? say('form.nobodyYet') : null].filter(Boolean).join(' '), action: say('form.add'), said: say('form.added'), size: 'lg',
+            title: say('form.addTitle'), body: [say('form.addBody'), !meta.may.includes('give') ? say('form.notToGive') : staff.length === 0 ? say('form.nobodyYet') : null].filter(Boolean).join(' '), action: say('form.add'), said: say('form.added'), size: 'lg',
             fields: scheduleFields({ staff, kindsOf }, t, locale.value), held, send: (body) => api.post('/schedules', scheduleSays(body)),
         };
     }, 'add');
