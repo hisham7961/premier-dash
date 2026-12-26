@@ -71,7 +71,8 @@ class AiSpend extends Model
     /**
      * What counts against a budget: money spent, and money held for a call under way, which is going to be
      * gone. Counting only settled rows is how a burst of requests passes a limit none of them exceeded. A hold
-     * that was given up counts only where an answer had come in before.
+     * that was given up counts only where an answer had come in before, or where it was for the work of an employee:
+     * nobody waited for that answer, so nobody can say that it cost nothing.
      *
      * @param  Builder<self>  $rows
      */
@@ -79,7 +80,7 @@ class AiSpend extends Model
     {
         $rows->where(static fn (Builder $any) => $any->where('state', self::SETTLED)->orWhere(static fn (Builder $held) => $held->where('state', self::RESERVED)
             ->where(static fn (Builder $still) => $still->where('reserved_at', '>=', self::givenUpBefore())
-                ->orWhereNotNull('prompt_tokens')->orWhereNotNull('completion_tokens')->orWhereNotNull('call_id'))));
+                ->orWhereNotNull('prompt_tokens')->orWhereNotNull('completion_tokens')->orWhereNotNull('call_id')->orWhereNotNull('workforce_office_id'))));
     }
 
     /** @return BelongsTo<AiModel, $this> */

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Talk;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceEmployee;
 use App\Models\WorkforceMeetingItem;
 use App\Models\WorkforceOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -128,6 +130,39 @@ final class InTheOneConversationTest extends TestCase
         $url = "/api/v1/workforce/offices/{$this->oursOffice->id}/employees/{$this->layla->id}/talk";
         $this->callAs($this->insider, 'GET', $url)->assertOk()->assertJsonPath('data.context', ['kind' => 'workforce_employee', 'id' => (string) $this->layla->id])->assertJsonPath('data.doing.0.title', 'Bring the figures')->assertJsonPath('data.may', ['give_work']);
         $this->callAs($this->colleague([P::WORKFORCE_USE_AI]), 'GET', $url)->assertOk()->assertJsonPath('data.may', [])->assertJsonPath('data.cost', null)->assertJsonPath('data.why_not.code', 'not_yours_to_give');
+    }
+
+    #[Test]
+    public function one_persona_in_two_offices_tells_each_of_its_own_and_a_company_that_is_lost_takes_its_turns_with_it(): void
+    {
+        $persona = $this->pastTheDoors(fn (): WorkforceEmployee => WorkforceEmployee::query()->create(['kind' => WorkforceEmployee::SHARED, 'name_en' => 'Nora', 'name_ar' => 'نورة', 'title_en' => 'Analyst', 'title_ar' => 'محللة', 'look' => [], 'created_by' => $this->owner->id]));
+        $sides = [];
+        $behind = CompanyAuthority::companiesBehind($this->twoBooksOffice->companyIds()[0]);
+        $this->insider->companies()->attach($behind);
+
+        foreach ([['oursOffice', 'Alderbrook'], ['twoBooksOffice', 'Birchwood']] as [$office, $mark]) {
+            $who = $this->employ($this->{$office}, employee: $persona);
+            $done = $this->giveWork($who, ['title' => 'Margin of '.$mark], $this->owner, $this->{$office})->order;
+            $this->cameOut($done, $mark.' fell by 4 points.');
+            $this->pastTheDoors(static fn () => WorkforceOrder::query()->whereKey($done->id)->update(['stage' => 'completed', 'stage_at' => now()]));
+            $sides[$mark] = $who;
+        }
+
+        // One person of both offices asks the same of the same persona, in one conversation.
+        $first = $this->askAbout($this->insider, AskedAbout::EMPLOYEE, (int) $sides['Alderbrook']->id, 'What came out as a result?')->assertCreated();
+        $talk = (int) $first->json('data.conversation.id');
+        $second = $this->askAbout($this->insider, AskedAbout::EMPLOYEE, (int) $sides['Birchwood']->id, 'What came out as a result?', ['conversation_id' => $talk])->assertCreated();
+        self::assertSame($talk, (int) $second->json('data.conversation.id'));
+        self::assertSame([true, false], [str_contains(self::saidIn($first), 'Alderbrook fell'), str_contains(self::saidIn($first), 'Birchwood')]);
+        self::assertSame([false, true], [str_contains(self::saidIn($second), 'Alderbrook'), str_contains(self::saidIn($second), 'Birchwood fell')]);
+
+        // The second company is taken away. Its half of the talk goes with it, and the other half stays.
+        $this->insider->companies()->detach($behind);
+        $this->app->forgetScopedInstances();
+        $kept = (string) $this->callAs(User::query()->findOrFail($this->insider->id), 'GET', '/api/v1/ai/conversations/'.$talk)->assertOk()->getContent();
+        self::assertStringContainsString('Alderbrook fell', $kept);
+        self::assertStringNotContainsString('Birchwood', $kept);
+        $this->askAbout(User::query()->findOrFail($this->insider->id), AskedAbout::EMPLOYEE, (int) $sides['Birchwood']->id, 'What came out as a result?', ['conversation_id' => $talk])->assertUnprocessable();
     }
 
     private function ask(User $person, string $question): TestResponse

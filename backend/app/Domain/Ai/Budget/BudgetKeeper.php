@@ -841,7 +841,9 @@ final class BudgetKeeper
      *
      * A worker killed mid-request leaves a `reserved` row that holds money nobody spent, and
      * enough of them refuse calls the owner can afford. One that had an answer in hand before it died
-     * was charged for that, and is settled at what it came to instead. The window is generous — longer than
+     * was charged for that, and is settled at what it came to instead. So is one for the work of an employee, as an
+     * estimate that waits for its bill: its next worker asks again, and the ledger would know of one call where the
+     * provider may charge for two. The window is generous — longer than
      * any single completion should take — so a slow call in flight is never swept out from
      * under itself.
      */
@@ -851,7 +853,7 @@ final class BudgetKeeper
             ->where('state', AiSpend::RESERVED)
             ->where('reserved_at', '<', AiSpend::givenUpBefore());
 
-        $stale()->where(static fn ($row) => $row->whereNotNull('prompt_tokens')->orWhereNotNull('completion_tokens')->orWhereNotNull('call_id'))
+        $stale()->where(static fn ($row) => $row->whereNotNull('prompt_tokens')->orWhereNotNull('completion_tokens')->orWhereNotNull('call_id')->orWhereNotNull('workforce_office_id'))
             ->update(['state' => AiSpend::SETTLED, 'cost_known' => false, 'settled_at' => CarbonImmutable::now()]);
         $stale()->update(['state' => AiSpend::RELEASED, 'settled_at' => CarbonImmutable::now()]);
     }

@@ -271,6 +271,36 @@ final class TriggersTest extends TestCase
         self::assertSame([[false, null], [false, null], [false, true]], [$seen([]), $seen([P::STRATEGY_VIEW]), $seen([P::STRATEGY_VIEW, P::DASHBOARD_VIEW])]);
     }
 
+    #[Test]
+    public function an_alert_that_was_called_false_while_it_waited_begins_no_work_and_one_that_comes_back_does(): void
+    {
+        $this->listener(['alert_raised']);
+        $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office, User $by) => app(OfficeHours::class)->keepQuiet($office, '08:30', '12:00', $by));
+        $incident = $this->incident([P::DASHBOARD_VIEW]);
+        $raised = fn (string $key): int => $this->hear('alert_raised', $key, ['severity' => 'warning', 'guardian' => 'revenue'], of: 'strategy_incident', id: $incident);
+        $raised('first');
+        $this->theClockLooks();
+        self::assertSame(['waiting'], $this->all()->pluck('state')->all());
+
+        // In the quiet hours somebody looks at it and says that it was a holiday.
+        $becomes = fn (string $state, ?string $verdict) => $this->pastTheDoors(static fn () => StrategyIncident::query()->withoutGlobalScopes()->whereKey($incident)->update(['state' => $state, 'verdict' => $verdict]));
+        $becomes(StrategyIncident::CLOSED, StrategyIncident::FALSE_ALARM);
+        $this->travelTo(CarbonImmutable::parse('2027-07-14 12:30', 'Asia/Kuwait'));
+        $this->theClockLooks();
+        self::assertSame([['nothing', 'it_was_over_before_work_began']], $this->all()->map(static fn (WorkforceHeard $one): array => [$one->state, $one->why])->all());
+        self::assertCount(0, $this->woken());
+        // What was heard and why nothing came of it stays to be read.
+        $this->callAs($this->insider, 'GET', '/api/v1/workforce/offices/'.$this->oursOffice->id.'/heard')->assertOk()->assertJsonCount(1, 'data');
+
+        // It came back graver: that is another alert, and it is looked into.
+        $becomes(StrategyIncident::OPEN, null);
+        $raised('second');
+        $this->travel(11)->minutes();
+        $this->theClockLooks();
+        self::assertSame([['nothing', 'it_was_over_before_work_began'], ['given', null]], $this->all()->map(static fn (WorkforceHeard $one): array => [$one->state, $one->why])->all());
+        self::assertCount(1, $this->woken());
+    }
+
     /** @param  list<string>  $needs */
     private function incident(array $needs): int
     {
