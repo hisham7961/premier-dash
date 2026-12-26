@@ -26,8 +26,6 @@ final class WorkforceWorkView
         $seen = $run->seen();
         $costs = OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW_COSTS, $office);
 
-        $order = $withSteps && ! $isClosed ? $run->order()->withoutGlobalScopes()->first() : null;
-
         return [
             'id' => (int) $run->id, 'order_id' => $run->order_id, 'number' => $run->number, 'attempt' => $run->attempt, 'state' => $seen->state, 'state_text' => Words::text('workforce_work.run_states.'.$seen->state), 'outcome' => $run->outcome,
             'outcome_text' => $run->outcome === null ? null : Words::text('workforce_work.outcomes.'.$run->outcome), 'why' => $isClosed || $run->why === null ? null : WorkforceOrderView::why($run->why), 'plan_version' => $run->plan_version,
@@ -35,7 +33,11 @@ final class WorkforceWorkView
             'queued_at' => $run->queued_at->toIso8601String(), 'not_before' => $run->not_before?->toIso8601String(), 'began_at' => $run->began_at?->toIso8601String(), 'heard_at' => $run->heard_at?->toIso8601String(), 'ended_at' => $run->ended_at?->toIso8601String(),
             'seconds' => $run->seconds, 'taken_up' => $run->taken_up, 'step' => $isClosed ? null : $seen->step, 'steps_done' => $run->steps_done, 'steps_known' => $run->steps_known,
             'cost' => $costs ? ['amount' => $run->cost, 'currency' => $run->cost_currency, 'tokens' => $run->tokens, 'pages' => $run->pages] : null,
-        ] + ($withSteps ? ['steps' => $run->steps->map(static fn (WorkforceRunStep $one): array => self::step($one, $office, $reader, $costs, $isClosed) + ['ways' => $one->why === null ? [] : app(WaysOut::class)->of($one->why, $office, $reader, $run->deployment, $order?->on_behalf_of, array_filter([$one->skill_key]))])->all()] : []);
+        ] + ($withSteps ? ['steps' => $run->steps->map(static function (WorkforceRunStep $one) use ($run, $office, $reader, $costs, $isClosed): array {
+            $told = self::step($one, $office, $reader, $costs, $isClosed);
+
+            return $told + ['ways' => $isClosed || $told['why'] === null ? [] : app(WaysOut::class)->of($one->why, $office, $reader, $run->deployment, $run->on_behalf_of, array_filter([$one->skill_key]))];
+        })->all()] : []);
     }
 
     /** @return array<string, mixed> */
