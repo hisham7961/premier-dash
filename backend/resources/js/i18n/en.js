@@ -15371,10 +15371,27 @@ export default {
                     held: 'Report kept past its end',
                 },
                 enterprise: {
+                    files: {
+                        brought: 'A file was brought',
+                        read_anew: 'A file was read another way',
+                        source_opened: 'A source for files was opened',
+                        taken: 'A file was taken in',
+                        undone: 'A file was taken back',
+                        let_go: 'A file was let go',
+                        shape_confirmed: 'What the columns of a table mean was confirmed',
+                        shape_ended: 'What the columns of a table mean no longer holds',
+                    },
                     facts: {
                         keeping_chosen: 'How long source data is kept was chosen',
                         cleared: 'Source data past its time taken away',
                         person_forgotten: 'Person forgotten in source data',
+                    },
+                    identity: {
+                        link: 'Two records said to be one',
+                        reject: 'Two records said to be two',
+                        split: 'Records taken out of one',
+                        join: 'Two records made one by hand',
+                        undo: 'Decision about records taken back',
                     },
                     account: {
                         drafted: 'Account of a provider described',
@@ -15384,6 +15401,17 @@ export default {
                         looked_into: 'Account of a provider looked into',
                         right_ended: 'Right to read an account ended',
                         right_too_wide: 'Account stopped, its right could change things',
+                    },
+                    runs: {
+                        stream_chosen: 'Choice of what is read of a source changed',
+                        asked: 'Reading of a source asked for',
+                        halted: 'Reading of a source halted',
+                        went_on: 'Halted reading let go on',
+                        given_up: 'Refused row left out on purpose',
+                        stopped: 'Reading stopped for an account, a provider or a company',
+                        let_go_on: 'Stopped reading let go on',
+                        stopped_everywhere: 'Reading stopped for every company',
+                        let_go_on_everywhere: 'Reading let go on for every company',
                     },
                     source: {
                         given: 'Source given to a company',

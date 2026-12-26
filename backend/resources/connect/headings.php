@@ -11,7 +11,7 @@ return [
     'in' => ['credit', 'credit amount', 'deposit', 'deposits', 'paid in', 'money in', 'credits', 'دائن', 'إيداع', 'إيداعات', 'المبلغ الدائن', 'له'],
     'out' => ['debit', 'debit amount', 'withdrawal', 'withdrawals', 'paid out', 'money out', 'debits', 'مدين', 'سحب', 'سحوبات', 'المبلغ المدين', 'عليه'],
     'key' => ['id', 'transaction id', 'transaction number', 'transaction no', 'record id', 'uid', 'رقم العملية', 'رقم الحركة', 'المعرف'],
-    'booked_on' => ['date', 'booking date', 'posting date', 'posted date', 'transaction date', 'trans date', 'entry date', 'تاريخ العملية', 'تاريخ الحركة', 'تاريخ القيد', 'التاريخ'],
+    'booked_on' => ['date', 'booking date', 'booked', 'booked on', 'posted', 'posting date', 'posted date', 'transaction date', 'trans date', 'entry date', 'تاريخ العملية', 'تاريخ الحركة', 'تاريخ القيد', 'التاريخ'],
     'value_on' => ['value date', 'effective date', 'تاريخ القيمة', 'تاريخ الحق'],
     'about' => ['description', 'details', 'narrative', 'transaction details', 'particulars', 'memo', 'remarks', 'البيان', 'الوصف', 'التفاصيل', 'الشرح'],
     'balance_after' => ['balance', 'running balance', 'available balance', 'الرصيد'],

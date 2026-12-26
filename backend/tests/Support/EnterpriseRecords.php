@@ -86,6 +86,11 @@ final class EnterpriseRecords
         return match ($table) {
             'connect_secrets' => ['sealed' => 'invented'],
             'connect_import_rows' => ['was' => 'fresh', 'key' => 'invented'],
+            'connect_streams' => ['state' => 'never', 'covers' => '[]'],
+            'connect_runs' => ['state' => 'queued', 'told' => '{}'] + array_fill_keys(['lease', 'lease_until', 'ended_at', 'from_day', 'to_day'], null),
+            'connect_run_keys' => ['keys' => '[]'],
+            'connect_refused' => ['kind' => 'row', 'state' => 'open', 'dataset' => 'orders', 'ended_at' => null],
+            'connect_stops' => ['scope' => 'company'] + array_fill_keys(['connect_account_id', 'provider', 'lifted_at', 'lifted_by'], null),
             default => [],
         };
     }

@@ -90,6 +90,7 @@ x-app-settings: &app-settings {
     RESEARCH_TIMEOUT_SECONDS, RESEARCH_MAX_BYTES, RESEARCH_MAX_DOCUMENT_BYTES, RESEARCH_SECONDS_BETWEEN, RESEARCH_PAGES_A_DAY, RESEARCH_KEEP_DAYS,
     RESEARCH_RENDERER_URL, RESEARCH_RENDER_SECONDS,
     WORKFORCE_SKILL_USES_KEEP_DAYS, WORKFORCE_SCHEDULES_OF_AN_OFFICE, WORKFORCE_HEARD_A_DAY, WORKFORCE_HEARD_KEEP_DAYS,
+    CONNECT_READINGS_AT_ONCE, CONNECT_READINGS_OF_A_COMPANY,
   }
 
 x-app-env: &app-env
@@ -366,6 +367,9 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # A backup, and putting one company back, hold a lock on every table and index there is. The usual setting has
+    # room for 6,400 of them, and the centers bring them close to that. `premier:upgrade --dry-run` says when it is too few.
+    command: ['postgres', '-c', 'max_locks_per_transaction=256']
     environment:
       POSTGRES_DB: ${DB_DATABASE}
       POSTGRES_USER: ${DB_USERNAME}

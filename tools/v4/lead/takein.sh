@@ -16,6 +16,10 @@ for b in "$@"; do
   grep -q '^<<<<<<<' backend/resources/js/testing/pages.json && php tools/navigation/table.php > /dev/null && git add backend/resources/js/testing/pages.json
   # What the phone still lacks is written out of the two lists of pages.
   grep -q '^<<<<<<<' mobile/test/strategy_still_to_come.dart && python3 tools/v5/phone_waits.py > /dev/null && git add mobile/test/strategy_still_to_come.dart
+  # Every piece adds its words and its pages to the same two lines of the phone: both are written out of the files there are.
+  if grep -q '^<<<<<<<' mobile/lib/l10n/enterprise/words.dart mobile/lib/ui/screens/enterprise/enterprise_modules.dart; then
+    python3 tools/v7/lead/phone_lists.py && (cd mobile && /opt/flutter/bin/dart format lib/l10n/enterprise/words.dart lib/ui/screens/enterprise/enterprise_modules.dart > /dev/null 2>&1) && git add mobile/lib/l10n/enterprise/words.dart mobile/lib/ui/screens/enterprise/enterprise_modules.dart
+  fi
   # The words of the parts of a page: every piece adds its pages at the same place.
   for l in ar en; do grep -q '^<<<<<<<' backend/lang/$l/pages.php && php $S/tools/pagesunion.php backend/lang/$l/pages.php > /dev/null && php -l backend/lang/$l/pages.php > /dev/null && git add backend/lang/$l/pages.php; done
   left=$(git diff --name-only --diff-filter=U | while read f; do grep -l '^<<<<<<<' "$f"; done)

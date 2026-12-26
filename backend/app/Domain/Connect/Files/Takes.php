@@ -110,7 +110,7 @@ final readonly class Takes
     {
         $this->during($import, function () use ($import): void {
             $source = $import->connectSource;
-            $shape = $import->connect_mapping_id === null ? null : Shape::of($import->mapping->body);
+            $shape = $import->connect_mapping_id === null ? null : Shape::of($import->connectMapping->body);
             // It may have come so far before: what was turned down is told anew, and what came in is met again as the same.
             ConnectImportRow::query()->where('connect_import_id', $import->id)->where('was', ConnectImportRow::REFUSED)->delete();
             $import->update(['rows_read' => 0, 'rows_refused' => 0]);
@@ -153,13 +153,22 @@ final readonly class Takes
         $this->mayGoOn($source);
 
         DB::transaction(function () use ($import, $source, $dataset, $page): void {
+            // A page the machine loses with its power is read again: how far it came is written in the same breath.
+            DB::statement('SET LOCAL synchronous_commit = off');
             $refused = [];
             $rows = [];
             $lines = [];
             $keys = [];
 
             foreach ($page as $found) {
-                $found->row === null ? $refused[] = [null, $found->line, (string) $found->why, $found->field] : $keys = [...$keys, $found->row->key, ...array_filter([$found->otherwise])];
+                if ($found->row === null) {
+                    $refused[] = [null, $found->line, (string) $found->why, $found->field];
+
+                    continue;
+                }
+
+                $keys[] = $found->row->key;
+                $found->otherwise === null || $keys[] = $found->otherwise;
             }
 
             $stands = $this->stands->among($source, $dataset, array_values(array_unique($keys)));
@@ -199,16 +208,16 @@ final readonly class Takes
             foreach ($rows as $row) {
                 if (! isset($down[$row->key]) && ! $row->isGone) {
                     $isFresh = ! isset($stands[$row->key]) || isset($undone[$row->key]);
-                    $kept[] = $its + ['key' => $row->key, 'line' => $lines[$row->key], 'was' => $isFresh ? ConnectImportRow::FRESH : ConnectImportRow::KNOWN, 'why' => null, 'field' => null];
+                    $kept[] = ['key' => $row->key, 'line' => $lines[$row->key], 'was' => $isFresh ? ConnectImportRow::FRESH : ConnectImportRow::KNOWN, 'why' => null, 'field' => null];
                 }
             }
 
             foreach ($import->rows_refused >= self::REFUSED_KEPT ? [] : $refused as [$key, $line, $why, $field]) {
-                $kept[] = $its + ['key' => $key, 'line' => $line, 'was' => ConnectImportRow::REFUSED, 'why' => mb_substr($why, 0, 40), 'field' => $field === null ? null : mb_substr($field, 0, 80)];
+                $kept[] = ['key' => $key, 'line' => $line, 'was' => ConnectImportRow::REFUSED, 'why' => mb_substr($why, 0, 40), 'field' => $field === null ? null : mb_substr($field, 0, 80)];
             }
 
             // One that was written before this broke off keeps what it was then.
-            $kept === [] || DB::table('connect_import_rows')->insertOrIgnore($kept);
+            $kept === [] || self::keep($kept, $its);
             $import->update([
                 'rows_read' => $import->rows_read + count($page), 'rows_refused' => $import->rows_refused + count($refused), 'rows_changed' => $import->rows_changed + ($taken->changed ?? 0),
                 'rows_older' => $import->rows_older + ($taken->older ?? 0), 'rows_gone' => $import->rows_gone + ($taken->gone ?? 0),
@@ -295,5 +304,19 @@ final readonly class Takes
     private function datasetsOf(ConnectImport $import): array
     {
         return ConnectImportRow::query()->where('connect_import_id', $import->id)->where('was', ConnectImportRow::FRESH)->distinct()->orderBy('dataset')->pluck('dataset')->all();
+    }
+
+    /**
+     * One text for a whole page: as many separate values as a page has take the server longer to read than to write.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  array<string, mixed>  $its  what is the same for all of them
+     */
+    private static function keep(array $rows, array $its): void
+    {
+        DB::insert('insert into connect_import_rows (legal_entity_id, connect_import_id, connect_source_id, dataset, key, line, was, why, field)
+            select ?, ?, ?, ?, n.key, n.line, n.was, n.why, n.field from jsonb_to_recordset(?::jsonb) as n(key text, line int, was text, why text, field text) on conflict do nothing', [
+            $its['legal_entity_id'], $its['connect_import_id'], $its['connect_source_id'], $its['dataset'], json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+        ]);
     }
 }

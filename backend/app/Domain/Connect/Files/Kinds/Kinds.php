@@ -14,7 +14,7 @@ use App\Domain\Support\Tables\TableFile;
 final class Kinds
 {
     /** What a table of one kind of thing is told from, in an example that is invented. */
-    private const EXAMPLES = ['money' => '125.500', 'day' => '2027-01-31', 'moment' => '2027-01-31 14:30', 'currency' => 'KWD', 'country' => 'KW', 'quantity' => '3', 'integer' => '3', 'decimal' => '1.5', 'rate' => '0.05', 'flag' => 'yes', 'person' => 'customer-77', 'list' => 'one, two'];
+    private const EXAMPLES = ['money' => '125.50', 'day' => '2027-01-31', 'moment' => '2027-01-31 14:30', 'currency' => 'KWD', 'country' => 'KW', 'quantity' => '3', 'integer' => '3', 'decimal' => '1.5', 'rate' => '0.05', 'flag' => 'yes', 'person' => 'customer-77', 'list' => 'one, two'];
 
     /** @var array<string, Kind>|null */
     private static ?array $all = null;

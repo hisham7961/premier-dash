@@ -16,7 +16,7 @@ use Illuminate\Contracts\Container\Container;
 use LogicException;
 
 /** What a view can be narrowed by, for these companies and this reader. */
-final readonly class Choices
+final readonly class FilterChoices
 {
     public function __construct(private Container $container) {}
 
@@ -24,14 +24,17 @@ final readonly class Choices
      * By filter, for every one of the view, and the currencies its amounts can be shown in.
      *
      * @param  non-empty-list<int>  $companies
+     * @param  array<string, string|int>  $chosen  what was chosen, which stands among them even where there are too many to offer
      * @return array<string, list<array{value: int|string, title: Said|string}>>
      */
-    public function all(View $view, User $reader, array $companies): array
+    public function all(View $view, User $reader, array $companies, array $chosen = []): array
     {
         $all = [];
 
         foreach (array_diff($view->definition()->filters, [Filter::SEARCH]) as $filter) {
             $all[$filter] = $this->of($view, $filter, $reader, $companies);
+            $one = isset($chosen[$filter]) && ! in_array($chosen[$filter], array_column($all[$filter], 'value'), true) ? $this->find($view, $filter, $reader, $companies, (string) $chosen[$filter]) : null;
+            $all[$filter] = $one === null ? $all[$filter] : [$one, ...$all[$filter]];
         }
 
         return [...$all, 'currency' => $this->currencies($companies)];
@@ -44,7 +47,21 @@ final readonly class Choices
     public function of(View $view, string $filter, User $reader, array $companies): array
     {
         return self::own($view, $reader, $companies)[$filter] ?? $this->ofEvery($filter)?->choices($reader, $companies)
-            ?? throw new LogicException("Nobody says what '{$filter}' of '{$view->definition()->key}' can be: carry the tag `".OffersAChoice::TAG.'`, or let the view be an `OffersItsOwn`.');
+            ?? throw new LogicException("Nobody says what '{$filter}' of '{$view->definition()->key}' can be: carry the tag ".OffersAChoice::TAG.', or let the view offer its own.');
+    }
+
+    /**
+     * The one of this number, among those that are offered or, where there are too many of them, looked up.
+     *
+     * @param  non-empty-list<int>  $companies
+     * @return ?array{value: int|string, title: Said|string}
+     */
+    public function find(View $view, string $filter, User $reader, array $companies, string $value): ?array
+    {
+        $held = array_find($this->of($view, $filter, $reader, $companies), static fn (array $one): bool => (string) $one['value'] === $value);
+        $of = $held === null && $this->isOfRecords($view, $filter, $reader, $companies) ? $this->ofEvery($filter) : null;
+
+        return $held ?? ($of instanceof FindsAChoice ? $of->find($reader, $companies, $value) : null);
     }
 
     /**

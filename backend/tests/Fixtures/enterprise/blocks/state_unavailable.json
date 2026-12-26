@@ -54,10 +54,10 @@
                     "id": 4,
                     "name": "Example Retail",
                     "name_ar": "المثال للتجزئة",
-                    "why": {
-                        "key": "enterprise_example.is_off",
-                        "text": "The center is off for this company.",
-                        "text_ar": "المركز متوقف لهذه الشركة."
+                    "why": "off",
+                    "says": {
+                        "en": "The center is off for this company.",
+                        "ar": "المركز متوقف لهذه الشركة."
                     }
                 }
             ],

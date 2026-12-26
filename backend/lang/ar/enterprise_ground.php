@@ -82,7 +82,7 @@ return [
 
     'filters' => [
         'source' => 'المصدر', 'provider' => 'المزوّد', 'brand' => 'العلامة التجارية', 'project' => 'المشروع', 'channel' => 'القناة', 'country' => 'الدولة', 'product' => 'المنتج',
-        'campaign' => 'الحملة', 'carrier' => 'الناقل', 'place' => 'المكان', 'supplier' => 'المورّد', 'process' => 'الإجراء', 'state' => 'الحالة', 'search' => 'البحث',
+        'campaign' => 'الحملة', 'carrier' => 'الناقل', 'place' => 'المكان', 'supplier' => 'المورّد', 'process' => 'الإجراء', 'customer' => 'العميل', 'order' => 'الطلب', 'payment' => 'الدفعة', 'state' => 'الحالة', 'search' => 'البحث',
     ],
 
     'units' => [

@@ -295,3 +295,19 @@ test('a statement that needs another permission stands on the shelf of the state
         assert.equal(times(rail, 'Needs a permission'), 2);
     });
 });
+
+test('a planned page of the connectivity center has its own name, and another hour takes nothing of its question', async () => {
+    const definition = { report: 'enterprise_view', view: 'integrations.sources_today', companies: [7], question: { provider: 'invented_shop' }, title: { en: 'Sources today', ar: 'المصادر اليوم' } };
+    const row = { id: 4, name: 'Every Sunday', format: 'pdf', cadence: 'weekly', hour: 7, weekday: 0, day_of_month: null, enabled: true, definition, last_status: null };
+    await visit('/reports?report=profit_and_loss', { ...centre(PROFIT, PROFIT_ROWS), '/reports/schedules': { data: [row] }, 'PUT /reports/schedules/4': { data: row } }, { companies: ONE }, async (page) => {
+        assert.match(page.text(), /Every Sunday/);
+        assert.match(page.text(), /Sources today/);
+
+        await page.click('Edit');
+        await page.fill('At', 9);
+        await page.click('Save');
+        const { body } = page.asked.find(({ method }) => method === 'PUT');
+
+        assert.deepEqual([body.report, body.view, body.companies, body.question, body.hour, body.weekday], ['enterprise_view', definition.view, [7], definition.question, 9, 0]);
+    });
+});
