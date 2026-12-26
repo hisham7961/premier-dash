@@ -161,23 +161,28 @@ class OfficeLife extends ChangeNotifier {
         if (_isBegun && at != null) one.walk = _byTheDoor(one, isLeaving: false);
         continue;
       }
-      final (from, before) = (known.at, known.seat);
+      // From where they are seen at this moment, which is on the way for whoever walks.
+      final way = _placeOf(known);
+      final (from, floor) = (
+        way?.at ?? known.at,
+        way?.floor ?? known.seat?.floor ?? _floorOf(known.figure),
+      );
+      final (last, before, wasLeaving) = (known.at, known.seat, known.isLeaving);
       known
         ..figure = figure
         ..seat = seat
-        ..at = at;
-      if (from == null || at == null || (before?.id == seat?.id && from.to(at) < 0.3)) continue;
-      known.walk = _between(
-        before?.floor ?? _floorOf(figure),
-        from,
-        seat?.floor ?? _floorOf(figure),
-        at,
-      );
+        ..at = at
+        ..isLeaving = false;
+      if (from == null || at == null) {
+        known.walk = null;
+        continue;
+      }
+      // Whoever goes there already goes on, and whoever was on the way out turns round.
+      if (!wasLeaving && before?.id == seat?.id && last != null && last.to(at) < 0.3) continue;
+      known.walk = _between(floor, from, seat?.floor ?? _floorOf(figure), at);
     }
     for (final MapEntry(key: id, value: one) in _people.entries.toList()) {
-      if (here.contains(id)) {
-        one.isLeaving = false;
-      } else if (!one.isLeaving) {
+      if (!here.contains(id) && !one.isLeaving) {
         one.walk = one.at == null ? null : _byTheDoor(one, isLeaving: true);
         one.isLeaving = one.walk != null;
         if (!one.isLeaving) _people.remove(id);

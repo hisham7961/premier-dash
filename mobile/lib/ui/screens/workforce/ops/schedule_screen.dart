@@ -163,7 +163,9 @@ class _Schedule extends StatelessWidget {
                 child: StateMark(StateOf.schedule, stands, why: against ? null : why),
               ),
               if (paused?['since'] != null)
-                QuietLine(all('pausedSince', {'when': momentOf(context, paused!['since'])})),
+                QuietLine(
+                  all('pausedSince', {'when': thereOf(context, paused!['there'], paused['since'])}),
+                ),
               if (one['of_the_terms'] == true) ...[
                 QuietLine(t('by_terms')),
                 if (tap(who?['to'] as String?) case final open?)

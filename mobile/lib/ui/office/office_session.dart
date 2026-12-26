@@ -37,7 +37,9 @@ class OfficeSession extends ChangeNotifier {
   OfficeKit? _kit;
   HousePlan? house;
   OfficeLife? life;
-  String? _known;
+
+  /// The picture the house was built of, or the last one of the same house.
+  OfficePicture? _built;
 
   /// The pictures could not be read: the plan stands in their place and says so.
   bool isWithoutPictures = false;
@@ -190,10 +192,14 @@ class OfficeSession extends ChangeNotifier {
       stopRound();
     } else {
       final layout = now.layout;
-      if (layout != null && (house == null || _known != now.known)) {
-        _known = now.known;
-        house = HousePlan(layout, _furniture!);
-        _settleIn();
+      if (layout != null) {
+        // Another house alone is built anew: who walks in this one, and how near one looks, outlast every answer.
+        final isAnother = !(_built?.isOfOneHouseWith(now) ?? false);
+        _built = now;
+        if (isAnother) {
+          house = HousePlan(layout, _furniture!);
+          _settleIn();
+        }
       }
       life?.show(now);
       _step();

@@ -58,6 +58,18 @@ final class TriggersTest extends TestCase
         return app(Triggers::class)->heard(new Heard($this->pastTheDoors(fn () => WorkforceOffice::query()->with('members')->findOrFail(($office ?? $this->oursOffice)->id)), $trigger, $key, now()->toImmutable(), $of, $id, $facts));
     }
 
+    #[Test]
+    public function what_was_heard_is_told_by_the_clock_of_the_office(): void
+    {
+        $this->isIn($this->ours, 'ZY', null, 'Asia/Dubai');
+        $this->travelTo(CarbonImmutable::parse('2027-07-14 21:30', 'UTC'));
+        $this->listener(['law_changed']);
+        $this->hear('law_changed', 'at_night', ['kind' => 'law']);
+
+        $this->callAs($this->insider, 'GET', '/api/v1/workforce/offices/'.$this->oursOffice->id.'/heard')->assertOk()
+            ->assertJsonPath('meta.zone', 'Asia/Dubai')->assertJsonPath('data.0.happened_at', '2027-07-14T21:30:00+00:00')->assertJsonPath('data.0.happened_there', '2027-07-15T01:30');
+    }
+
     /** @return Collection<int, WorkforceHeard> */
     private function all(): Collection
     {

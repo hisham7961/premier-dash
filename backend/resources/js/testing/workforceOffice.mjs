@@ -18,7 +18,7 @@ export function layout() {
 export const figure = (id, name, over = {}) => ({
     id, being: id.startsWith('d') ? 'ai' : 'human', name, name_ar: `${name}-ع`, title: 'Accountant', title_ar: 'محاسب', role: 'accountant', department: DEPARTMENTS.finance, look: {}, to: null,
     state: 'available', mark: 'none', posture: 'sits', room: 'r1', seat: null, desk: { floor: 'f1', room: 'r1', seat: null }, is_at_work: false, said: both('Available', 'متاح'), why: null,
-    since: '2026-12-25T08:00:00Z', last_heard: null, is_withheld: false, doing: null, meeting: null, waiting: null, elsewhere: null, may: ['talk', 'give_work', 'pause'], ...over,
+    since: '2026-12-25T08:00:00Z', since_there: '2026-12-25T12:00', last_heard: null, last_heard_there: null, is_withheld: false, doing: null, meeting: null, waiting: null, elsewhere: null, may: ['talk', 'give_work', 'pause'], ...over,
 });
 
 export const FIGURES = [
@@ -36,8 +36,8 @@ export function now(over = {}, id = 21) {
     const figures = over.figures ?? FIGURES;
 
     return { data: {
-        seq: 40, office_id: id, as_of: '2026-12-25T08:24:00Z', poll_after: 5, known: 'k1', office: { id, kind: 'company', name: 'Rosalie Trading', name_ar: 'روزالي للتجارة', state: 'on', zone: 'Asia/Dubai', holds: [], may: ['talk', 'give_work', 'pause', 'arrange', 'meet'] },
-        layout: layout(), gatherings: [{ id: 'm5', meeting: 5, room: 'f1.m', figures: ['u7', 'd4'], speaking: null, since: '2026-12-25T08:10:00Z', subject: 'Margin of the quarter', to: null }],
+        seq: 40, office_id: id, as_of: '2026-12-25T08:24:00Z', as_of_there: '2026-12-25T12:24', poll_after: 5, known: 'k1', office: { id, kind: 'company', name: 'Rosalie Trading', name_ar: 'روزالي للتجارة', state: 'on', zone: 'Asia/Dubai', holds: [], may: ['talk', 'give_work', 'pause', 'arrange', 'meet'] },
+        layout: layout(), gatherings: [{ id: 'm5', meeting: 5, room: 'f1.m', figures: ['u7', 'd4'], speaking: null, since: '2026-12-25T08:10:00Z', since_there: '2026-12-25T12:10', subject: 'Margin of the quarter', to: null }],
         counts: { employees: 4, people: 1, at_work: 1, states: {}, rooms: { r1: { at_work: 1, of: 2 }, r2: { at_work: 0, of: 1 }, r8: { at_work: 0, of: 1 } }, floors: { f1: { at_work: 1, of: 3 }, f2: { at_work: 0, of: 1 } }, pieces: {}, reviews_waiting: 0 },
         why: null, ...over, figures,
     } };
@@ -49,7 +49,7 @@ export const panel = (id = 'd1', over = {}) => ({ data: {
     as_of: '2026-12-25T08:24:00Z', office_id: 21, figure: FIGURES.find((one) => one.id === id), work: id === 'd1' ? { order: 31, seen: 6, may: ['cancel'] } : null, gathering: null,
     manager: { being: 'human', name: 'Lina Haddad', name_ar: 'لينا حداد' }, reviewer: null, answers_for_it: null, level: 2, doing: [{ id: 32, title: 'Close the month', title_ar: null, stage: 'queued', stage_said: both('Queued', 'في الانتظار'), why: null, due_on: null, to: null }], held_up: [], done: [],
     steps: [{ position: 1, title: 'Open the books', title_ar: 'فتح الدفاتر', state: 'done', state_text: { text: 'Done', text_ar: 'تمت' } }, { position: 2, title: 'Read the books', title_ar: 'قراءة الدفاتر', state: 'running', state_text: { text: 'Running', text_ar: 'جارية' } }],
-    reviews: [], approvals: [{ id: 9, to: '/workforce/approvals/9?office=21' }], timeline: [{ seq: 39, type: 'run_began', at: '2026-12-25T08:01:00Z', by: null, figure: 'd1', order: 31, title: 'Week of the bank', said: both('Work began', 'بدأ العمل') }], cost: null, ...over,
+    reviews: [], approvals: [{ id: 9, to: '/workforce/approvals/9?office=21' }], timeline: [{ seq: 39, type: 'run_began', at: '2026-12-25T08:01:00Z', there: '2026-12-25T12:01', by: null, figure: 'd1', order: 31, title: 'Week of the bank', said: both('Work began', 'بدأ العمل') }], cost: null, ...over,
 } });
 
 export const houses = () => ({ data: [
