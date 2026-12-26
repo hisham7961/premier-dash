@@ -139,6 +139,7 @@ final readonly class StaffAnswer
             'approved_by' => self::person($one->approver), 'approved_at' => $one->approved_at?->toIso8601String(), 'effective_at' => $one->effective_at?->toIso8601String(),
             'may' => [
                 ...($one->state === WorkforceDeploymentVersion::DRAFT && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office) ? ['write'] : []),
+                ...($this->desk->mayGoOnFrom($one, $office, $reader) ? ['next_version'] : []),
                 ...array_values(array_filter(StaffMoves::OF_A_VERSION[$one->state], fn (string $to): bool => array_any(StaffMoves::takes($one->state, $to), static fn (string $permission): bool => OfficesInReach::holdsFor($reader, $permission, $office))
                     // Whoever wrote in it, or may not give its level or approve in its field, is not offered to approve it.
                     && ($to !== WorkforceDeploymentVersion::APPROVED || (! in_array((int) $reader->id, $one->writers(), true) && $this->desk->mayApproveSuch($one, $office, $reader))))),

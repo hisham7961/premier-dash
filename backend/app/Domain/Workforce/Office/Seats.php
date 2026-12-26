@@ -96,7 +96,9 @@ final readonly class Seats implements Contract
             foreach ($floor['rooms'] as $m => $room) {
                 $department = $departments[$room['department'] ?? 0] ?? null;
                 $names = $room['names'] ?? match (true) {
-                    ($room['for'] ?? null) === 'own' && $department !== null && $department->key !== 'direction' => ['en' => __('workforce_provision.rooms.own_of', ['department' => $department->name_en], 'en'), 'ar' => __('workforce_provision.rooms.own_of', ['department' => $department->name_ar], 'ar')],
+                    // The direction has the room of its leaders beside the one of its other desks, and two rooms of one name are none.
+                    ($room['for'] ?? null) === 'own' && $department?->key === 'direction' => self::words('rooms.own_of_direction'),
+                    ($room['for'] ?? null) === 'own' && $department !== null => ['en' => __('workforce_provision.rooms.own_of', ['department' => $department->name_en], 'en'), 'ar' => __('workforce_provision.rooms.own_of', ['department' => $department->name_ar], 'ar')],
                     $department !== null => ['en' => $department->name_en, 'ar' => $department->name_ar],
                     default => self::words('rooms.'.(in_array($room['kind'], ['meeting', 'board', 'reception', 'lounge', 'shared', 'audit', 'corridor', 'executive'], true) ? $room['kind'] : 'open')),
                 };

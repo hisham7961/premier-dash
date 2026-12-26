@@ -75,8 +75,8 @@ final readonly class Preview
                 // Whether it can be used here now, and whether this version would be let use it.
                 'ready' => $stands['ready'], 'why' => $stands['why'], 'said' => $why['en'] ?? null, 'said_ar' => $why['ar'] ?? null,
                 'missing' => array_map(Told::missing(...), $stands['missing']), 'lacks' => array_map(SkillStandings::right(...), $stands['lacks']), 'may' => self::verdict($may),
-                // Its ceiling is short of what the skill reads.
-                'beyond' => array_map(SkillStandings::right(...), array_values(array_diff($is->permissions ?? [], Terms::read($version->terms)->permissions))),
+                // Its ceiling is short of what the skill takes.
+                'beyond' => array_map(SkillStandings::right(...), array_values(array_diff($skill === null ? [] : SkillDesk::takes($skill), Terms::read($version->terms)->permissions))),
             ];
         }, array_keys($terms->skills));
     }

@@ -312,6 +312,7 @@ List<FormAsk> asksOf(
           chosen: picked(value),
           permissions: picked(answers['permissions']),
           asks: mapOf(choices['asks']),
+          moreWith: mapOf(choices['more_with']),
           rights: rowsOf(choices['permissions']),
           onChanged: onChanged,
           onPermissions: (rights) => change('permissions', rights),

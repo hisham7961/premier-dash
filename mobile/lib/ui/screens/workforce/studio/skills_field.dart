@@ -21,6 +21,7 @@ class SkillsField extends StatelessWidget {
     required this.chosen,
     required this.permissions,
     required this.asks,
+    this.moreWith = const {},
     required this.rights,
     required this.onChanged,
     required this.onPermissions,
@@ -32,6 +33,9 @@ class SkillsField extends StatelessWidget {
 
   /// Which rights each skill reads with, by its key.
   final Json asks;
+
+  /// With which rights each skill says more, and little or nothing without.
+  final Json moreWith;
   final List<Json> rights;
   final ValueChanged<List<String>> onChanged;
   final ValueChanged<List<String>> onPermissions;
@@ -44,6 +48,11 @@ class SkillsField extends StatelessWidget {
       for (final key in chosen)
         for (final right in picked(asks[key]))
           if (!permissions.contains(right)) right,
+    };
+    final more = {
+      for (final key in chosen)
+        for (final right in picked(moreWith[key]))
+          if (!permissions.contains(right) && !beyond.contains(right)) right,
     };
     final notReady = [
       for (final key in chosen)
@@ -80,25 +89,33 @@ class SkillsField extends StatelessWidget {
             ],
           ),
         if (beyond.isNotEmpty)
-          NoteBox(
-            tone: Urgency.warning,
-            lines: [
-              studioSay(strings, 'skills.beyond', {
-                'rights': formatsOf(context).list([
-                  for (final key in beyond)
-                    ownWords(strings, rights.where((one) => one['key'] == key).firstOrNull) ?? key,
-                ]),
-              }),
-            ],
-            action: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton(
-                onPressed: () => onPermissions([...permissions, ...beyond]),
-                child: Text(studioSay(strings, 'skills.allow')),
-              ),
-            ),
-          ),
+          _offer(context, 'skills.beyond', 'skills.allow', beyond, Urgency.warning),
+        if (more.isNotEmpty) _offer(context, 'skills.more', 'skills.allowMore', more, Urgency.info),
       ],
+    );
+  }
+
+  /// Rights that go with the skills, given in one press.
+  Widget _offer(BuildContext context, String says, String allow, Set<String> keys, Urgency tone) {
+    final strings = Strings.of(context);
+
+    return NoteBox(
+      tone: tone,
+      lines: [
+        studioSay(strings, says, {
+          'rights': formatsOf(context).list([
+            for (final key in keys)
+              ownWords(strings, rights.where((one) => one['key'] == key).firstOrNull) ?? key,
+          ]),
+        }),
+      ],
+      action: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton(
+          onPressed: () => onPermissions([...permissions, ...keys]),
+          child: Text(studioSay(strings, allow)),
+        ),
+      ),
     );
   }
 }

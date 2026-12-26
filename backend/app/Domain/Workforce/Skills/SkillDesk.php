@@ -21,6 +21,7 @@ use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk as Contract;
 use App\Domain\Workforce\Costs\AccountInView;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Governance\FieldsLent;
 use App\Domain\Workforce\Missing\NoPulse;
 use App\Domain\Workforce\Offices\OfficeContext;
@@ -401,6 +402,17 @@ final readonly class SkillDesk implements Contract
     public static function actOf(Skill $skill): string
     {
         return $skill instanceof Ability ? $skill->act : self::ACTS[$skill->definition()->effect];
+    }
+
+    /**
+     * Every right whoever uses it has to hold: what it reads, and what the act takes that it ends in. A ceiling that has
+     * the first and not the second lets it begin and has it refused at its last step.
+     *
+     * @return list<string>
+     */
+    public static function takes(Skill $skill): array
+    {
+        return array_values(array_unique(array_filter([...$skill->definition()->permissions, Acts::takes(self::actOf($skill))])));
     }
 
     /** The version of the skill its terms name, or false where they do not name it. */

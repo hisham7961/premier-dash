@@ -222,7 +222,11 @@ final readonly class TrialDesk implements Trials
 
             $still->fill([
                 'state' => WorkforceTrial::ENDED, 'passed' => $came->passed && $still->is_whole, 'covers' => $still->is_whole ? $came->covers : [], 'right_count' => $came->right, 'wrong_count' => $came->wrong, 'not_run_count' => $came->notRun,
-                'why' => $came->blockedBy === [] ? null : 'a_gate_did_not_hold', 'curriculum_version' => $curriculum->version(), 'ended_at' => now(), 'holds_until' => now()->addDays($curriculum->holdsDays)->toDateString(),
+                'why' => match (true) {
+                    $came->blockedBy === [] => null,
+                    $came->failedAGate => 'a_gate_did_not_hold',
+                    default => 'a_gate_was_not_tried',
+                }, 'curriculum_version' => $curriculum->version(), 'ended_at' => now(), 'holds_until' => now()->addDays($curriculum->holdsDays)->toDateString(),
             ])->save();
         });
     }

@@ -81,7 +81,7 @@ export default {
     },
     lines: { measure: 'Measured by', noMeasure: 'Not measured', target: 'Target', in_ar: 'In Arabic', in_en: 'In English', open_ar: 'Show the Arabic', open_en: 'Show the English', add_ar: 'Add the Arabic', add_en: 'Add the English', behindOpen: 'The other language still says what it did. Look at it', behind: 'This still says what it did before you changed the line.' },
     level: { losesSchedule: 'At this level nothing begins by itself, so its times are taken away when you save.', governed: 'From this level on it is approved by somebody who governs the office as well.', mayBegin: 'What it may begin by itself' },
-    skills: { add: 'Add a skill', choose: 'Choose a skill', notReady: '{name} (not ready here)', beyond: 'Its skills also read this, and are refused without it: {rights}.', allow: 'Allow it', ceiling: 'What it may see at most', rights: { one: '{n} permission', other: '{n} permissions' }, ceilingNote: 'It also takes the permission of whoever asks: what you may not see, it does not see for you.' },
+    skills: { add: 'Add a skill', choose: 'Choose a skill', notReady: '{name} (not ready here)', beyond: 'Its skills also read this, and are refused without it: {rights}.', allow: 'Allow it', more: 'With these they say more, and without them they may come back with no answer: {rights}.', allowMore: 'Allow these too', ceiling: 'What it may see at most', rights: { one: '{n} permission', other: '{n} permissions' }, ceilingNote: 'It also takes the permission of whoever asks: what you may not see, it does not see for you.' },
     told: {
         goal: 'Goal: {value}', department: 'Department: {value}', responsible: 'Answers for it: {value}', reviewer: 'Reviews its work: {value}', manager: 'Manager: {value}', activities: 'Activities: {value}', brands: 'Brands: {value}',
         permissions: 'May see at most: {value}', sources: 'Draws on: {value}', mayBegin: 'May begin: {value}', model: 'Model: {value}', noSchedule: 'Works when it is asked', language: 'Language: {value}', tone: 'Tone: {value}', review: '{what}: {how}', escalateTo: 'Difficulties go to: {value}',
@@ -90,7 +90,7 @@ export default {
     next: {
         title: 'What comes next', done: ': done', notDone: ': not yet', before: 'Before it {what}', ready: 'Next: it {what}',
         to: { testing: 'is tested', in_review: 'goes to the review', approved: 'is approved', active: 'begins to work', limited: 'begins to work with limits' },
-        mend: 'Settle it', whoMay: 'This is done by whoever has the permission: {rights}.', fieldNamed: 'A role of this field ({field}) is approved only by whoever was named for it:', fieldOpen: 'A role of this field ({field}) is approved by whoever governs the office, until somebody is named for it.',
+        mend: 'Settle it', tests: 'Open its tests', whoMay: 'This is done by whoever has the permission: {rights}.', fieldNamed: 'A role of this field ({field}) is approved only by whoever was named for it:', fieldOpen: 'A role of this field ({field}) is approved by whoever governs the office, until somebody is named for it.',
         over: { approved: 'This version was approved', replaced: 'A later version took its place', refused: 'This version was refused', other: 'Nothing is left to do here' },
     },
     acts: {
@@ -101,6 +101,7 @@ export default {
         active: { act: 'Let it begin', title: 'Let {name} begin to work?', body: 'From now on it takes work and keeps its times, within what was approved.', done: '{name} works now' },
         limited: { act: 'Let it begin with limits', title: 'Let {name} begin with limits?', body: 'It works only with what passed its tests.', done: '{name} works now, with limits' },
         refused: { act: 'Refuse', title: 'Refuse this version of {name}?', body: 'It goes no further. What is wrong is mended in a new version.', done: 'The version was refused' },
+        next_version: { act: 'Write a new version', title: 'Write a new version of {name}?', body: 'It begins with what version {n} says, so that what was wrong in it can be changed.', done: 'The new version was begun' },
         discard: { act: 'Drop this draft', title: 'Drop the draft of version {n}?', body: 'The version in force stays as it is.', done: 'The draft was dropped' },
     },
     preview: {

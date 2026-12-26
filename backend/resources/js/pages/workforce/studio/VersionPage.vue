@@ -52,7 +52,7 @@ const office = computed(() => {
 
 const board = ref(null);
 const again = () => record.load();
-const { dialog, move, discard } = useStudioActs(again);
+const { dialog, move, discard, goOnFrom } = useStudioActs(again);
 
 /** A step may be of the employee, of its place and of the version: each goes to its address, one after the other. */
 async function send({ words: named, place, terms }) {
@@ -81,6 +81,7 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
     <RecordState :resource="record" :title="word('build.notThere')" :body="word('build.notThereBody')">
       <div v-if="told" class="build" :class="{ 'build--writing': isWriting }">
         <NextStage v-if="!isWriting" class="build__next" :told="told" :opening="dialog.opening.value" :writes="writes" @move="(next) => move(next, told)" @step="(key) => board.open(key)">
+          <UiButton v-if="told.version.may.includes('next_version')" variant="primary" :loading="dialog.opening.value === 'next_version'" @click="goOnFrom(told, (answer) => router.push(`/workforce/studio/versions/${answer.data.id}`))">{{ word('acts.next_version.act') }}</UiButton>
           <OpenableLink v-if="told.version.number > 1" class="way" :to="`/workforce/studio/versions/${id}/compare`">{{ word('build.compare') }}</OpenableLink>
         </NextStage>
         <ResourceState :resource="words" :rows="8">

@@ -96,6 +96,7 @@ return [
         'person_left' => 'A colleague left',
     ],
     'rooms' => [
+        'own_of_direction' => 'Executive management',
         'own_of' => 'Office of :department',
         'open' => 'Work room',
         'executive' => 'Executive office',

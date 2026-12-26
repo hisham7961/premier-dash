@@ -290,6 +290,9 @@ const Map<String, String> studioEn = {
   'workforce.studio.skills.beyond':
       'Its skills also read this, and are refused without it: {rights}.',
   'workforce.studio.skills.allow': 'Allow it',
+  'workforce.studio.skills.more':
+      'With these they say more, and without them they may come back with no answer: {rights}.',
+  'workforce.studio.skills.allowMore': 'Allow these too',
   'workforce.studio.skills.ceiling': 'What it may see at most',
   'workforce.studio.skills.rightsOne': '{n} permission',
   'workforce.studio.skills.rights': '{n} permissions',
@@ -325,6 +328,7 @@ const Map<String, String> studioEn = {
   'workforce.studio.next.to.active': 'begins to work',
   'workforce.studio.next.to.limited': 'begins to work with limits',
   'workforce.studio.next.mend': 'Settle it',
+  'workforce.studio.next.tests': 'Open its tests',
   'workforce.studio.next.whoMay': 'This is done by whoever has the permission: {rights}.',
   'workforce.studio.next.fieldNamed':
       'A role of this field ({field}) is approved only by whoever was named for it:',
@@ -361,6 +365,11 @@ const Map<String, String> studioEn = {
   'workforce.studio.acts.refused.body':
       'It goes no further. What is wrong is mended in a new version.',
   'workforce.studio.acts.refused.done': 'The version was refused',
+  'workforce.studio.acts.next_version.act': 'Write a new version',
+  'workforce.studio.acts.next_version.title': 'Write a new version of {name}?',
+  'workforce.studio.acts.next_version.body':
+      'It begins with what version {n} says, so that what was wrong in it can be changed.',
+  'workforce.studio.acts.next_version.done': 'The new version was begun',
   'workforce.studio.acts.discard.act': 'Drop this draft',
   'workforce.studio.acts.discard.title': 'Drop the draft of version {n}?',
   'workforce.studio.acts.discard.body': 'The version in force stays as it is.',
@@ -775,6 +784,9 @@ const Map<String, String> studioAr = {
   'workforce.studio.skills.notReady': '{name} (غير جاهزة هنا)',
   'workforce.studio.skills.beyond': 'تقرأ مهاراته هذا أيضاً، وتُرفض من دونه: {rights}.',
   'workforce.studio.skills.allow': 'اسمح به',
+  'workforce.studio.skills.more':
+      'وتعطي أكثر بهذه الصلاحيات، وقد تعود بلا جواب من دونها: {rights}.',
+  'workforce.studio.skills.allowMore': 'اسمح بها أيضاً',
   'workforce.studio.skills.ceiling': 'أقصى ما يراه',
   'workforce.studio.skills.rightsZero': 'لا صلاحيات',
   'workforce.studio.skills.rightsOne': 'صلاحية واحدة',
@@ -815,6 +827,7 @@ const Map<String, String> studioAr = {
   'workforce.studio.next.to.active': 'يبدأ العمل',
   'workforce.studio.next.to.limited': 'يبدأ العمل بحدود',
   'workforce.studio.next.mend': 'عالجه',
+  'workforce.studio.next.tests': 'افتح اختباراته',
   'workforce.studio.next.whoMay': 'يقوم بذلك من يملك صلاحية: {rights}.',
   'workforce.studio.next.fieldNamed': 'لا يعتمد أدوار هذا المجال ({field}) إلا من سُمّي له:',
   'workforce.studio.next.fieldOpen':
@@ -850,6 +863,11 @@ const Map<String, String> studioAr = {
   'workforce.studio.acts.refused.title': 'رفض هذا الإصدار من {name}؟',
   'workforce.studio.acts.refused.body': 'لا يتقدم بعدها. وما فيه من خطأ يُصحَّح في إصدار جديد.',
   'workforce.studio.acts.refused.done': 'رُفض الإصدار',
+  'workforce.studio.acts.next_version.act': 'اكتب إصداراً جديداً',
+  'workforce.studio.acts.next_version.title': 'كتابة إصدار جديد من {name}؟',
+  'workforce.studio.acts.next_version.body':
+      'يبدأ بما كُتب في الإصدار {n}، فتغيّر ما كان فيه من خطأ.',
+  'workforce.studio.acts.next_version.done': 'بدأ الإصدار الجديد',
   'workforce.studio.acts.discard.act': 'احذف هذه المسودة',
   'workforce.studio.acts.discard.title': 'حذف مسودة الإصدار {n}؟',
   'workforce.studio.acts.discard.body': 'يبقى الإصدار الساري كما هو.',
