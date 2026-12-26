@@ -143,6 +143,11 @@ final readonly class EnterpriseSwitch implements CentersThatAreOff, SaysWhetherT
 
     private function turnCompany(LegalEntity $company, bool $on, User $by, ?string $reason): void
     {
+        // One that was never turned is off already, by nobody and at no moment.
+        if (! $on && EnterpriseSwitchRow::query()->where('legal_entity_id', $company->id)->doesntExist()) {
+            return;
+        }
+
         EnterpriseSwitchRow::query()->createOrFirst(['legal_entity_id' => $company->id], ['is_on' => false]);
         $row = EnterpriseSwitchRow::query()->where('legal_entity_id', $company->id)->lockForUpdate()->firstOrFail();
 
