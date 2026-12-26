@@ -168,7 +168,7 @@ final class NoticeAccess
         $opens = $meta['any_of'] ?? array_filter([$meta['permission']]);
 
         return $opens === []
-            || array_filter($opens, static fn (string $one): bool => CompanyAuthority::holdsSomewhere($user, $one)) !== [];
+            || array_filter($opens, static fn (string $one): bool => CompanyAuthority::holdsSomewhere($user, $one) && ! app(CentersThatAreOff::class)->isOff($one)) !== [];
     }
 
     /**

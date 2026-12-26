@@ -71,7 +71,7 @@ class LegalTaskController extends Controller
     /** The board: what is open, who holds it, and how it stands against the statute. */
     public function index(Request $request): JsonResponse
     {
-        $query = Task::query()->with(['assignee', 'subject', 'completionDocument:id,legal_entity_id']);
+        $query = Task::query()->with(['assignee', 'completer', 'subject', 'completionDocument:id,legal_entity_id']);
 
         if ($request->filled('state')) {
             $query->where('state', (string) $request->string('state'));

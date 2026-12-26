@@ -13,6 +13,7 @@ use App\Models\Scopes\NeedsScope;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Which offices are open to somebody: those of whose companies they hold every book, with the permission to view
@@ -67,6 +68,21 @@ final readonly class OfficesInReach
             app(AuthorityCeiling::class)->allows(Permissions::WORKFORCE_VIEW) => null,
             default => [],
         };
+    }
+
+    /**
+     * The companies whose own office may be read in what is being asked now, or null for whichever. What such an
+     * office asks somebody to decide is kept under its company, and is as closed as the office is.
+     *
+     * @return list<int>|null
+     */
+    public static function companiesWhereWorkIsRead(?User $reader): ?array
+    {
+        $offices = self::whereWorkIsRead($reader);
+
+        return $offices === null || $offices === [] ? $offices : ReadOnce::of('companies whose office is open to '.$reader?->id, static fn (): array => DB::table('workforce_office_members')
+            ->join('workforce_offices', 'workforce_offices.id', '=', 'workforce_office_members.office_id')->where('workforce_offices.kind', WorkforceOffice::COMPANY)
+            ->whereIn('office_id', $offices)->orderBy('workforce_office_members.legal_entity_id')->pluck('workforce_office_members.legal_entity_id')->map(intval(...))->all());
     }
 
     /**

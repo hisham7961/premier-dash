@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Offices;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
+use App\Domain\Notifications\CentersThatAreOff;
 use App\Models\AppSetting;
 use App\Models\User;
 use App\Models\WorkforceHold;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * Whether the workforce is on: for the installation, and then for each office by itself. It is off until somebody
  * turns it on. Off, every record is kept and everything outside the center goes on as before.
  */
-final readonly class WorkforceSwitch
+final readonly class WorkforceSwitch implements CentersThatAreOff
 {
     /** The code of every refusal because of it. */
     public const OFF = 'off';
@@ -28,6 +29,11 @@ final readonly class WorkforceSwitch
     public function isOn(): bool
     {
         return ($this->center()['on'] ?? false) === true;
+    }
+
+    public function isOff(string $permission): bool
+    {
+        return str_starts_with($permission, 'workforce.') && ! $this->isOn();
     }
 
     /** Whether it can be opened: a paused or stopped office is on, and what stands in it is read. */

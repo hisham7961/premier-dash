@@ -1,0 +1,48 @@
+{
+    "GET v1/auth/me": {
+        "body.user.pages": "The pages of the center are open",
+        "body.user.legal_waiting": "What the center asks somebody to decide stands beside every other request"
+    },
+    "GET v1/legal/tasks": {
+        "body": "Work of an employee is a task on the one board, and there while its office is open"
+    },
+    "GET v1/legal/inbox": {
+        "body": "What the center asks somebody to decide stands beside every other request"
+    },
+    "GET v1/legal/inbox/everybody": {
+        "body": "Work of an employee is a task on the one board, and there while its office is open"
+    },
+    "GET v1/legal/calendar": {
+        "body": "The day a piece of work is aimed for and the day a request lapses"
+    },
+    "GET v1/legal/control-tower": {
+        "body.data": "What the center asks somebody to decide stands beside every other request. Work of an employee is a task on the one board, and there while its office is open"
+    },
+    "GET v1/legal/control-tower/brief": {
+        "body.data": "What the center asks somebody to decide stands beside every other request. Work of an employee is a task on the one board, and there while its office is open"
+    },
+    "GET v1/legal/approvals": {
+        "body": "What the center asks somebody to decide stands beside every other request"
+    },
+    "GET v1/legal/settings": {
+        "body.data.decisions": "Which decisions of the center two persons take"
+    },
+    "GET v1/legal/entities/{entity}/memory": {
+        "body": "What was decided about its offices is part of what the company remembers"
+    },
+    "GET v1/legal/guardrails/versions/{version}/dry-run": {
+        "body.data.past": "A rule is tried on what was asked for in the center as well"
+    },
+    "GET v1/admin/legal-work": {
+        "body.data": "Work of an employee is a task on the one board, and there while its office is open"
+    },
+    "GET v1/notifications": {
+        "body": "What the center told somebody"
+    },
+    "GET v1/notifications/rules": {
+        "body.data": "What the center can tell somebody"
+    },
+    "GET v1/search": {
+        "body.data": "Work of an employee is a task on the one board, and there while its office is open"
+    }
+}
