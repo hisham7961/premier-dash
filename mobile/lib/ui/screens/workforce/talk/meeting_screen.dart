@@ -11,6 +11,7 @@ import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show LinkText;
@@ -70,7 +71,13 @@ class _MeetingScreenState extends State<MeetingScreen> {
 
             return SaysItsActs(
               _foot,
-              acts: meetingActs(Strings.of(context), talk, meeting, now: () => _now),
+              acts: meetingActs(
+                Strings.of(context),
+                talk,
+                meeting,
+                now: () => _now,
+                clock: OfficeTime.of(context),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,

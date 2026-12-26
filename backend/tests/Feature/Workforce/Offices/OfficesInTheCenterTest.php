@@ -6,11 +6,13 @@ namespace Tests\Feature\Workforce\Offices;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Navigation\PageRegistry;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\WorkforceOffice;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -198,6 +200,25 @@ final class OfficesInTheCenterTest extends TestCase
         $this->assertEqualsCanonicalizing(array_diff($ofTheCenter, ['workforce.settings']), array_values(array_diff($on, $pages($this->owner))));
         $this->callAs($this->half, 'PUT', '/api/v1/workforce/center/switch', ['on' => true])->assertOk();
         $this->callAs($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'PUT', '/api/v1/workforce/center/switch', ['on' => false])->assertForbidden();
+    }
+
+    #[Test]
+    public function an_office_says_by_which_clock_it_lives_and_one_that_is_closed_to_the_reader_does_not(): void
+    {
+        $now = CarbonImmutable::parse('2027-07-01 06:00:00', 'UTC');
+        $this->travelTo($now);
+        $clocks = collect($this->offices($this->owner)->assertOk()->json('data.offices'))->whereNotNull('id')->pluck('clock', 'id');
+        self::assertCount(6, $clocks);
+
+        foreach ($clocks as $id => $clock) {
+            $office = WorkforceOffice::query()->withoutGlobalScopes()->findOrFail($id);
+            self::assertSame(app(OfficeClock::class)->zone($office), $clock['zone']);
+            // What a phone reckons from it is what the clock on the wall says.
+            $ahead = collect($clock['ahead'])->last(static fn (array $one): bool => $now->gte($one['from']))['minutes'];
+            self::assertSame($now->setTimezone($clock['zone'])->format('H:i'), $now->addMinutes($ahead)->format('H:i'));
+        }
+        self::assertNull(collect($this->offices($this->half)->json('data.offices'))->firstWhere('id', $this->twoBooksOffice->id)['clock'] ?? null);
+        self::assertNotNull(collect($this->offices($this->half)->json('data.offices'))->firstWhere('id', $this->oursOffice->id)['clock']);
     }
 
     private function offices(User $reader): TestResponse

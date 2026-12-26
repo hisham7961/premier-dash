@@ -9,10 +9,52 @@ import 'package:intl/intl.dart';
 
 import 'money.dart';
 
+/// The clock of a place, as the server tells it: how far it is ahead of UTC, and since when. This app knows no
+/// time zones. Without one it is the clock of the business.
+class PlaceClock {
+  const PlaceClock([this._ahead = const []]);
+
+  /// `{zone, ahead: [{from, minutes}]}`, the oldest first.
+  factory PlaceClock.of(Object? clock) => PlaceClock([
+    if (clock case {'ahead': final List<dynamic> ahead})
+      for (final one in ahead)
+        if (one case {'from': final String from, 'minutes': final int minutes})
+          (from: DateTime.parse(from).toUtc(), by: Duration(minutes: minutes)),
+  ]);
+
+  final List<({DateTime from, Duration by})> _ahead;
+
+  @override
+  bool operator ==(Object other) => other is PlaceClock && '${other._ahead}' == '$_ahead';
+
+  @override
+  int get hashCode => '$_ahead'.hashCode;
+
+  Duration _aheadAt(DateTime utc) {
+    if (_ahead.isEmpty) return Formats.businessOffset;
+
+    return _ahead.lastWhere((one) => !one.from.isAfter(utc), orElse: () => _ahead.first).by;
+  }
+
+  /// The day and the hour on the wall there.
+  DateTime there(DateTime instant) => instant.toUtc().add(_aheadAt(instant.toUtc()));
+
+  /// What the wall there said, `2026-12-28T10:00`, as the instant it was.
+  DateTime instantOf(String wall) {
+    final said = DateTime.parse('$wall:00Z');
+
+    // Asked twice, because how far a place is ahead depends on the moment that is looked for.
+    return said.subtract(_aheadAt(said.subtract(_aheadAt(said))));
+  }
+}
+
 class Formats {
-  const Formats(this.locale);
+  const Formats(this.locale, {this.clock = const PlaceClock()});
 
   final String locale;
+
+  /// By which clock a moment is told: that of the business, and in an office that of the office.
+  final PlaceClock clock;
 
   /// Arabic needs the Arabic side of every bilingual label the server sends.
   bool get arabic => locale.startsWith('ar');
@@ -187,7 +229,7 @@ class Formats {
         fact.contains(firstStrongIsolate) ? fact : '$firstStrongIsolate$fact$popDirectionalIsolate',
   ].join(arabic ? '، ' : ', ');
 
-  static DateTime? _parse(String? iso) {
+  DateTime? _parse(String? iso) {
     if (iso == null || iso.isEmpty) return null;
     // A month arrives as `2027-03`, which `tryParse` does not take for a date.
     final parsed = DateTime.tryParse(iso.length == 7 ? '$iso-01' : iso);
@@ -208,7 +250,7 @@ class Formats {
      * both produce, was drawn three hours late. `toBusiness` calls `toUtc()` first, so it also
      * made the label depend on the handset's own timezone.
      */
-    return parsed.isUtc ? toBusiness(parsed) : parsed;
+    return parsed.isUtc ? clock.there(parsed) : parsed;
   }
 
   /// "50 minutes ago" from a number of seconds, for the freshness line.

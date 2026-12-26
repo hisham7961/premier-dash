@@ -82,7 +82,8 @@ says in `may`; the phone works out no right, no state and no sum.
   moment it came: a page draws `OldNote(answer)` first and offers no act while `LastAnswers.heardAt(answer)` is not null.
 - `needsSomebody` and `howItRuns` (`ops_words.dart`) say which number stands under which question and in which order.
   `CountLine` leads each to `listOfCount('work.stuck')`; a number the server did not give is said to be unknown.
-- A time is told by the clock of the place: `thereOf(context, there, at)` draws the hour the server wrote beside the
+- A moment is told by the clock of the office in view: the frame puts `OfficeTime` round every page and `momentOf`,
+  `hourOf` and `SinceWhen` read it, in a sheet too. `thereOf(context, there, at)` draws the hour the server wrote beside a
   moment, for the app knows no time zones. `ageOf` measures between two moments of the server.
 - `rhythmSaid(strings, schedule)` is the one sentence of a rhythm. `NextTimes` asks `schedules/when`, which keeps nothing.
 - `setSchedule` (`set_schedule.dart`) are the questions for a new one, for one that would fit and for one that is changed.

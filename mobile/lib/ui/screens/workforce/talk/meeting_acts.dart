@@ -2,6 +2,7 @@
 /// that was read. Whoever joins a meeting that keeps words is asked first, and a no goes out as a no.
 library;
 
+import '../../../../core/formats.dart';
 import '../../../../data/workforce/talk_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -67,12 +68,14 @@ const _inOrder = [
 ];
 
 /// The acts of a meeting that are its reader's now. [now] is the meeting as it was read last: after a refusal
-/// because it had changed, that is how it stands.
+/// because it had changed, that is how it stands. A time is typed
+/// by the [clock] of the office.
 List<PageAct> meetingActs(
   Strings strings,
   TalkRepository talk,
   Json meeting, {
   required Json Function() now,
+  required PlaceClock clock,
 }) {
   final may = listOfActs(meeting);
   final id = meeting['id'] as int;
@@ -80,7 +83,7 @@ List<PageAct> meetingActs(
   String t(String key) => talkSay(strings, 'meeting.do.$key');
   String done(String act) => talkPhone(strings, 'done.$act');
   Json seen([Json more = const {}]) => {'seen': now()['seen'], ...more};
-  Json starts(Json said) => {'starts_at': ?instantOf(said['starts_at'])};
+  Json starts(Json said) => {'starts_at': ?instantOf(clock, said['starts_at'])};
   final why = noteAsk('why', t('why'));
 
   PageAct press(String act, Json Function() body) => pressAct(
@@ -129,14 +132,14 @@ List<PageAct> meetingActs(
       [momentAsk('starts_at', t('startsAt'), hint: t('agree.hint'))],
       (said) => seen(starts(said)),
       says: t('agree.body'),
-      held: {'starts_at': momentHeld(meeting['starts_at'])},
+      held: {'starts_at': momentHeld(clock, meeting['starts_at'])},
     ),
     'decline' => asks(which, [why], (said) => seen({'why': said['why']})),
     'move' => asks(
       which,
       [momentAsk('starts_at', t('startsAt'), required: true)],
       (said) => seen(starts(said)),
-      held: {'starts_at': momentHeld(meeting['starts_at'])},
+      held: {'starts_at': momentHeld(clock, meeting['starts_at'])},
     ),
     'call_off' => asks(which, [why], (said) => seen({'why': said['why']}), danger: true),
     'end' => asks(which, const [], (_) => const {}, says: t(keeps ? 'end.bodyKeeps' : 'end.body')),

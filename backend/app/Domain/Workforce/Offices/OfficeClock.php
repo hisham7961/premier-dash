@@ -35,6 +35,22 @@ final readonly class OfficeClock
         return ReadOnce::of('zone of the office '.$office->id, fn (): string => $this->clock->zoneOf($this->company($office))['zone']);
     }
 
+    /**
+     * The clock for who has to tell time by it: its zone, and for a phone, which knows no zones, how many minutes it is
+     * ahead of UTC and since when, from two years back to a year ahead.
+     *
+     * @return array{zone: string, ahead: list<array{from: string, minutes: int}>}
+     */
+    public function told(WorkforceOffice $office): array
+    {
+        $zone = $this->zone($office);
+        $changes = (new \DateTimeZone($zone))->getTransitions(now()->subYears(2)->getTimestamp(), now()->addYear()->getTimestamp()) ?: [];
+
+        return ['zone' => $zone, 'ahead' => array_map(static fn (array $one): array => [
+            'from' => CarbonImmutable::createFromTimestampUTC($one['ts'])->toIso8601String(), 'minutes' => intdiv($one['offset'], 60),
+        ], array_values($changes))];
+    }
+
     private function company(WorkforceOffice $office): LegalEntity
     {
         return LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]);

@@ -415,7 +415,7 @@ class _AmountField extends StatelessWidget {
   );
 }
 
-/// A day and an hour, in the time the business keeps wherever this phone is.
+/// A day and an hour, in the time of the business or of the office in view, wherever this phone is.
 class MomentField extends StatelessWidget {
   const MomentField({
     super.key,
@@ -437,7 +437,7 @@ class MomentField extends StatelessWidget {
   final String? error;
 
   Future<void> _choose(BuildContext context) async {
-    final here = Formats.toBusiness(DateTime.now());
+    final here = formatsOf(context).clock.there(DateTime.now());
     final from = DateTime.tryParse('${value ?? ''}:00Z') ?? here;
     final day = await showDatePicker(
       context: context,
@@ -457,8 +457,8 @@ class MomentField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PressField(
     label: label,
-    // Written as an instant of the business, so that it is read back as the hour that was chosen.
-    value: value == null ? null : formatsOf(context).dateTime('$value:00+03:00'),
+    // Read back as the hour that was chosen.
+    value: value == null ? null : formatsOf(context).dateTimeThere('$value:00Z'),
     hint: hint,
     error: error,
     icon: Icons.schedule_rounded,

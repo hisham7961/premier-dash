@@ -11,7 +11,7 @@ const props = defineProps({
     asOf: { type: String, default: null },
     /** When something was made or said, and is over. */
     on: { type: String, default: null },
-    /** The clock it is told by. An office is told by its own. */
+    /** The clock it is told by, where that is another than the one of the office in view. */
     zone: { type: String, default: undefined },
     /** The server says it is older than it should be. */
     stale: { type: Boolean, default: false },

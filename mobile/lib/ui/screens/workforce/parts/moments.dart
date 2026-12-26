@@ -14,7 +14,7 @@ import '../../legal/paper_pieces.dart' show LinkText;
 import 'states.dart';
 import 'who.dart';
 
-/// A moment by the clock of the business, kept in one piece inside a sentence.
+/// A moment by the clock of the office in view (`OfficeTime`), kept in one piece inside a sentence.
 String momentOf(BuildContext context, Object? at) =>
     isolated(formatsOf(context).dateTime(at as String?));
 

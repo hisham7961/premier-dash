@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Workforce\Base;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
@@ -27,7 +28,7 @@ use Illuminate\Support\Collection;
 /** The offices somebody can choose between, those they could open, and the switch above all of them. */
 final class OfficesController extends Controller
 {
-    public function __construct(private readonly OfficeDesk $desk, private readonly WorkforceSwitch $switch, private readonly LegalEntityContext $entities, private readonly Officers $officers) {}
+    public function __construct(private readonly OfficeDesk $desk, private readonly WorkforceSwitch $switch, private readonly LegalEntityContext $entities, private readonly Officers $officers, private readonly OfficeClock $clock) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -134,6 +135,8 @@ final class OfficesController extends Controller
             'state_reason' => $knows ? $office->state_reason : null,
             'state_at' => $knows ? $office->state_at?->toIso8601String() : null,
             'why' => $why,
+            // By which every moment in it is told.
+            'clock' => $why === null ? $this->clock->told($office) : null,
             'may' => array_keys(array_filter([
                 'enter' => $why === null,
                 'turn' => $turns,

@@ -4,11 +4,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/workforce/workforce_desk.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/workforce_view.dart';
+import '../../widgets/office_time.dart';
 import '../../widgets/states.dart';
 import '../center/center_frame.dart';
 import 'closed_office.dart';
@@ -164,7 +166,12 @@ class _WorkforcePageState extends State<WorkforcePage> {
   }
 
   @override
-  Widget build(BuildContext context) => CenterFrame(
+  Widget build(BuildContext context) => OfficeTime(
+    clock: PlaceClock.of(_module.whose == Whose.office ? mapOf(_office)['clock'] : null),
+    child: _frame(context),
+  );
+
+  Widget _frame(BuildContext context) => CenterFrame(
     title: widget.title ?? Strings.of(context)(_module.label),
     auth: widget.auth,
     page: _module.page,

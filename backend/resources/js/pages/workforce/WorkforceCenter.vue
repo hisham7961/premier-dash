@@ -6,7 +6,7 @@
  * once and a page draws none of its own. A page opens only in an office that is open to its reader, and
  * is another page in another office. Where none stands, this says why and what can be done.
  */
-import { computed, onScopeDispose } from 'vue';
+import { computed, onScopeDispose, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import CenterFrame from '../../components/center/CenterFrame.vue';
 import ClosedOffice from '../../components/workforce/ClosedOffice.vue';
@@ -17,6 +17,7 @@ import StateBlock from '../../components/StateBlock.vue';
 import WorkforceNav from '../../components/workforce/WorkforceNav.vue';
 import { workforce as api } from '../../api/workforce.js';
 import { useWorkforceAddress } from '../../composables/useWorkforceView.js';
+import { tellBy } from '../../lib/format.js';
 import { whyClosed } from '../../lib/refusals.js';
 import { keyOf, useWorkforceStore } from '../../stores/workforce.js';
 import { useI18n } from '../../i18n/index.js';
@@ -37,6 +38,10 @@ const ask = computed(() => {
 });
 
 const of = computed(() => page.value?.of ?? 'center');
+
+// Every page of an office, and all that is drawn in it, tells time by the clock of that office.
+watch(() => (of.value === 'office' ? store.office?.clock?.zone : null), tellBy, { immediate: true, flush: 'sync' });
+onScopeDispose(() => tellBy(null));
 
 /** Why nothing stands here, or null where the page does. */
 const closed = computed(() => {

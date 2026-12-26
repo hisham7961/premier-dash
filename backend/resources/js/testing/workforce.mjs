@@ -15,6 +15,9 @@ export function workforceOffices({ on = true, off = [], paused = [], stopped = [
 
     const mayOf = (id) => [...(whyOf(id) === null && id !== null ? ['enter'] : []), ...(administers && [null, 'off'].includes(whyOf(id)) ? [id === null ? 'open' : 'turn'] : [])];
 
+    /** The harbour lives an hour ahead of the others. */
+    const clockOf = (id) => (id === null ? null : id === 22 ? { zone: 'Asia/Dubai', ahead: [{ from: '2025-01-01T00:00:00+00:00', minutes: 240 }] } : { zone: 'Asia/Kuwait', ahead: [{ from: '2025-01-01T00:00:00+00:00', minutes: 180 }] });
+
     return {
         on,
         may: administers ? ['turn'] : [],
@@ -23,7 +26,7 @@ export function workforceOffices({ on = true, off = [], paused = [], stopped = [
             { id: 22, kind: 'company', name: harbour.name, name_ar: harbour.name_ar, companies: [harbour] },
             { id: null, kind: 'company', name: dune.name, name_ar: dune.name_ar, companies: [dune] },
             { id: GROUP, kind: 'group', name: 'Northern Group', name_ar: 'المجموعة الشمالية', companies: [rosalie, harbour] },
-        ].map((one) => ({ ...one, state: stateOf(one.id), why: whyOf(one.id), may: mayOf(one.id) })),
+        ].map((one) => ({ ...one, clock: clockOf(one.id), state: stateOf(one.id), why: whyOf(one.id), may: mayOf(one.id) })),
     };
 }
 
