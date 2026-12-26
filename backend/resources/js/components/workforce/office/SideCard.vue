@@ -13,8 +13,8 @@ const emit = defineEmits(['close']);
 const { t } = useI18n();
 const heading = ref(null);
 const card = ref(null);
-/** Where whoever opened it was: they are given back to it, and not to the beginning of the page. */
-const cameFrom = props.closes ? document.activeElement : null;
+/** Where whoever opened it was: they are given back to it. The page itself is nowhere: the row went with its list. */
+const cameFrom = props.closes && document.activeElement !== document.body ? document.activeElement : null;
 
 onMounted(() => { if (props.closes) nextTick(() => heading.value?.focus?.({ preventScroll: true })); });
 onBeforeUnmount(() => {

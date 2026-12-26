@@ -147,6 +147,20 @@ test('in the management view the keyboard goes into what is opened, and back to 
     page.close();
 });
 
+test('from the list beside the office the keyboard comes back to that list, whose row went with it', async () => {
+    const page = await open('/workforce/office?office=21&view=management');
+    const beside = () => page.all('section').find((piece) => piece.props['aria-label'] === 'Needs somebody');
+    // A browser puts the focus on the page itself when the row it was on is taken away with its list.
+    document.activeElement = document.body;
+    await page.fire(beside().all('button')[0], 'click');
+    assert.ok(!beside());
+    const card = page.all('section').find((piece) => piece.contains(document.activeElement));
+    await page.fire(card.all('button').find((piece) => nameOf(piece) === 'Close'), 'click');
+    assert.equal(document.activeElement?.tag, 'h2');
+    assert.equal(clean(document.activeElement.text()), 'Needs somebody');
+    page.close();
+});
+
 test('where a device cannot draw the model, or its files do not come, the plan stands there with everybody and says why', async () => {
     const plain = await open();
     assert.match(clean(plain.text()), /cannot draw the model, so here is the plan/);
