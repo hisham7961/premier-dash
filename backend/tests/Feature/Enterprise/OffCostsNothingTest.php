@@ -50,9 +50,12 @@ final class OffCostsNothingTest extends TestCase
     #[Test]
     public function turned_off_for_all_or_for_every_company_of_the_reader_no_older_page_has_a_word_of_it(): void
     {
-        $reader = $this->userWith([P::ENTERPRISE_VIEW, P::DASHBOARD_VIEW, P::LEGAL_VIEW, P::REPORTS_VIEW, P::REPORTS_EXPORT, P::LEGAL_MANAGE_SETTINGS], [$this->books['ours']->id]);
+        $reader = $this->userWith([P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_COMMERCE, P::DASHBOARD_VIEW, P::LEGAL_VIEW, P::REPORTS_VIEW, P::REPORTS_EXPORT, P::LEGAL_MANAGE_SETTINGS], [$this->books['ours']->id]);
         $kinds = fn (): array => array_column($this->callAs($reader, 'GET', '/api/v1/dashboards/catalogue')->assertOk()->json('data.widgets'), 'key');
+        $figures = fn (): array => $this->callAs($reader, 'GET', '/api/v1/analytics/metrics')->assertOk()->json('meta');
         self::assertContains(WidgetKind::ENTERPRISE_VIEW, $kinds());
+        self::assertArrayHasKey('told_facts', $figures()['drilldowns']);
+        self::assertGreaterThan(0, $figures()['permitted']);
 
         foreach ([$this->ours, null] as $off) {
             $this->turnTheEnterprise(false, $off);
@@ -63,6 +66,7 @@ final class OffCostsNothingTest extends TestCase
             }
 
             self::assertSame(array_values(array_diff(WidgetKind::all(), [WidgetKind::ENTERPRISE_VIEW])), $kinds());
+            self::assertSame(0, $figures()['permitted']);
         }
     }
 

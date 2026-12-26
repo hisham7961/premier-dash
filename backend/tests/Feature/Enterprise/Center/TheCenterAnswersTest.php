@@ -41,7 +41,10 @@ final class TheCenterAnswersTest extends TestCase
     public function the_main_menu_has_one_line_of_it_and_the_nine_areas_stand_inside_with_the_tower_first(): void
     {
         $its = array_filter(PageRegistry::all(), static fn ($page): bool => str_starts_with($page->address, '/enterprise'));
-        self::assertSame(['enterprise', ...array_map(static fn (string $one): string => 'enterprise.'.$one, array_slice(self::AREAS, 1))], array_slice(array_keys($its), 0, 9));
+        // Pages that stand inside an area come after it. The nine themselves keep their order.
+        $areas = ['enterprise', ...array_map(static fn (string $one): string => 'enterprise.'.$one, array_slice(self::AREAS, 1))];
+        self::assertSame($areas, array_values(array_intersect(array_keys($its), $areas)));
+        self::assertSame('enterprise', array_key_first($its));
         self::assertSame(self::AREAS, array_column($this->told($this->insider)['areas'], 'key'));
         // What is led to is a page of the platform, and the workforce is one of them and no area.
         self::assertSame([], array_values(array_filter(Areas::LEADS_TO, static fn (string $id): bool => PageRegistry::find($id) === null)));
