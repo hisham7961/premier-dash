@@ -36,7 +36,7 @@ const _sentAs = {
 };
 
 /// Of these, what is the same in every office.
-const _ofEveryOffice = {'role', 'shared_employee_id'};
+const _ofEveryOffice = {'role', 'shared_employee_id', 'kind'};
 
 /// Whom an address begins with, or null where it names nobody. `own` begins from nothing.
 Json? beginsWith(String? from, {int? whose, String? kind}) {
