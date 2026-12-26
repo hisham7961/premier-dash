@@ -35,25 +35,34 @@ final readonly class Read
             ->whereIn($table.'.legal_entity_id', $companies)
             ->when($days !== null, static fn (Builder $query): Builder => $query->whereBetween($table.'.on_day', [$days->from->toDateString(), $days->to->toDateString()]))
             ->unless($withGone, static fn (Builder $query): Builder => $query->whereNull($table.'.gone_at'))
-            // Not told whether it was a test is not a test.
-            ->unless($withTests || ! isset($set->fields['is_test']), static fn (Builder $query): Builder => $query->whereRaw("({$table}.is_test is not true)"))
-            ->unless($withTests || isset($set->fields['is_test']), static fn (Builder $query): Builder => self::withoutWhatBelongsToATest($query, $set));
+            ->unless($withTests, static function (Builder $query) use ($dataset, $table): void {
+                foreach (self::noTest($dataset, $table) as $condition) {
+                    $query->whereRaw($condition);
+                }
+            });
     }
 
     /**
-     * What came back of a payment or an order that was a test is one too, although nothing in it says so.
+     * What leaves out what was only a test, for whoever asks for facts with a question of their own. What came back of a
+     * payment or an order that was one is one too, although nothing in it says so.
      *
-     * @param  Builder<covariant Model>  $query
-     * @return Builder<covariant Model>
+     * @param  string  $as  the name the table of the dataset has in the question
+     * @return list<string> conditions in SQL
      */
-    private static function withoutWhatBelongsToATest(Builder $query, Dataset $set): Builder
+    public static function noTest(string $dataset, string $as): array
     {
-        foreach (array_intersect_key(['charge_key' => 'charges', 'order_key' => 'orders'], $set->fields) as $field => $of) {
-            $its = Datasets::get($of)->table();
-            $query->whereRaw("not exists (select 1 from {$its} tried where tried.connect_source_id = {$set->table()}.connect_source_id and tried.key = {$set->table()}.{$field} and tried.is_test)");
+        $fields = Datasets::get($dataset)->fields;
+
+        // Not told whether it was a test is not a test.
+        if (isset($fields['is_test'])) {
+            return ["({$as}.is_test is not true)"];
         }
 
-        return $query;
+        return array_values(array_map(static function (string $field, string $of) use ($as): string {
+            $its = Datasets::get($of)->table();
+
+            return "not exists (select 1 from {$its} tried where tried.connect_source_id = {$as}.connect_source_id and tried.key = {$as}.{$field} and tried.is_test)";
+        }, array_keys($of = array_intersect_key(['charge_key' => 'charges', 'order_key' => 'orders'], $fields)), $of));
     }
 
     /**

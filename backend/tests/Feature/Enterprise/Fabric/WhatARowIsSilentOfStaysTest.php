@@ -8,6 +8,8 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Connect\Files\Shapes\Cells;
 use App\Domain\Connect\Files\Shapes\Shape;
 use App\Domain\Connect\Files\Shapes\Shaper;
+use App\Domain\Connect\Files\Written\Amounts;
+use App\Domain\Connect\Files\Written\WrittenDays;
 use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Connect\Reading\Rows;
 use App\Domain\Fabric\Contracts\Row;
@@ -141,10 +143,10 @@ final class WhatARowIsSilentOfStaysTest extends TestCase
     {
         $columns = ['placed_at' => ['from' => 'Day'], 'state' => ['is' => 'placed'], 'total' => ['from' => 'Total'], 'city' => ['from' => 'City'], 'number' => ['from' => 'Name']];
         $line = ['No' => '1', 'Day' => '2026-03-02 09:00', 'Total' => '5', 'City' => ''];
-        $cells = new Cells('Y-m-d', '.', 'UTC', static fn (): ?string => null);
+        $cells = new Cells(WrittenDays::YEAR_FIRST, Amounts::POINT, 'UTC', static fn (): ?string => null);
 
         foreach ([[], [['dataset' => 'order_lines', 'columns' => ['quantity' => ['from' => 'Pieces'], 'sku' => ['from' => 'Sku']]]]] as $children) {
-            $shape = Shape::of(['dataset' => 'orders', 'columns' => $columns, 'children' => $children, 'key' => ['from' => 'No'], 'days' => 'Y-m-d', 'amounts' => '.', 'currency' => 'KWD']);
+            $shape = Shape::of(['dataset' => 'orders', 'columns' => $columns, 'children' => $children, 'key' => ['from' => 'No'], 'days' => WrittenDays::YEAR_FIRST, 'amounts' => Amounts::POINT, 'currency' => 'KWD']);
             [$found] = iterator_to_array((new Shaper($shape, $cells))->rows([2 => $line + ($children === [] ? [] : ['Pieces' => '1', 'Sku' => ''])]), false);
             self::assertNotNull($found->row, (string) $found->why);
             self::assertTrue(array_key_exists('city', $found->row->values) && $found->row->values['city'] === null);
