@@ -26,7 +26,7 @@ export default {
             queued: 'ينتظر دوره', running: 'قيد التنفيذ', stopping: 'يتوقف الآن', left: 'انقطع خبره وسيُستأنف', completed: 'انتهى بنتيجة', in_review: 'انتهى ونتيجته بانتظار المراجعة', needs_answer: 'انتهى بسؤال',
             needs_approval: 'انتهى ويحتاج إلى اعتماد', retry: 'ستُعاد المحاولة', blocked: 'متعثر', failed: 'لم ينجح', cancelled: 'أُلغي', stopped: 'أُوقف', unknown: 'غير معروف',
         },
-        step: { waiting: 'لاحقاً', running: 'قيد التنفيذ', done: 'تمت', kept: 'أُنجزت سابقاً وما زالت صحيحة', skipped: 'تُركت', asks: 'تطلب معلومة', needs_approval: 'تنتظر موافقة', refused: 'رُفضت', failed: 'لم تنجح', stopped: 'أُوقفت', unclear: 'تحتاج إلى من يراجعها', unknown: 'غير معروف' },
+        step: { waiting: 'لاحقاً', running: 'قيد التنفيذ', done: 'تمت', kept: 'أُنجزت سابقاً وما زالت صحيحة', skipped: 'تُركت', asks: 'تطلب معلومة', needs_approval: 'تنتظر اعتماداً', refused: 'رُفضت', failed: 'لم تنجح', stopped: 'أُوقفت', unclear: 'تحتاج إلى من يراجعها', unknown: 'غير معروف' },
         deployment: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', active: 'نشط', limited: 'نشط بحدود', suspended: 'موقوف مؤقتاً', retired: 'متقاعد', unknown: 'غير معروف' },
         version: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', refused: 'مرفوض', replaced: 'حل محله إصدار أحدث', unknown: 'غير معروف' },
         office: { on: 'يعمل', off: 'متوقف', paused: 'موقوف مؤقتاً', stopped: 'أُوقف', none: 'لم يُفتح', unknown: 'غير معروف' },

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Governance;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Work\ResultOfASkill;
 use App\Models\Permission;
 use App\Models\User;
 use App\Models\WorkforceOrder;
@@ -109,13 +111,16 @@ final class WhatStandsInTheWayTest extends TestCase
         $run = $this->pastTheDoors(static fn (): WorkforceRun => WorkforceRun::query()->create(['office_id' => $order->office_id, 'order_id' => $order->id, 'deployment_id' => $order->deployment_id, 'version_id' => $order->version_id, 'on_behalf_of' => $order->on_behalf_of, 'number' => 1, 'queued_at' => now(), 'ended_at' => now(), 'state' => WorkforceRun::ENDED, 'outcome' => WorkforceRun::BLOCKED, 'why' => 'needs_approval']));
 
         foreach (['needs_approval', 'not_permitted'] as $n => $why) {
-            $this->pastTheDoors(static fn () => WorkforceRunStep::query()->create(['office_id' => $order->office_id, 'run_id' => $run->id, 'position' => $n + 1, 'key' => 's'.$n, 'kind' => 'skill', 'skill_key' => 'commerce', 'state' => 'refused', 'why' => $why, 'title' => ['en' => 'Sales', 'ar' => 'المبيعات']]));
+            $this->pastTheDoors(static fn () => WorkforceRunStep::query()->create(['office_id' => $order->office_id, 'run_id' => $run->id, 'position' => $n + 1, 'key' => 's'.$n, 'kind' => 'skill', 'skill_key' => 'commerce', 'state' => 'refused', 'why' => $why, 'title' => ['en' => 'Sales', 'ar' => 'المبيعات'],
+                'result' => ResultOfASkill::written(new SkillResult(SkillResult::REFUSED, $why, unknown: ['why:policy_wants_approval']))]));
         }
 
         $steps = $this->asks($this->governor, 'GET', "orders/{$order->id}/runs/{$run->id}")->assertOk()->json('data.steps');
         $this->assertSame(['needs_approval', 'refused'], array_column($steps, 'state'));
-        $this->assertSame(['Waits for an approval', 'تنتظر موافقة'], [$steps[0]['state_text']['text'], $steps[0]['state_text']['text_ar']]);
+        $this->assertSame(['Waits for an approval', 'تنتظر اعتماداً'], [$steps[0]['state_text']['text'], $steps[0]['state_text']['text_ar']]);
         $this->assertSame(['right:sales.view'], array_column($steps[1]['ways'], 'key'));
+        // Why it stands still is no result: nothing came of either, and nobody reads of a thing that is not known.
+        $this->assertSame([null, null], array_column($steps, 'gave'));
     }
 
     private function give(string ...$rights): void

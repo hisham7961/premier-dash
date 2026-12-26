@@ -580,7 +580,7 @@ const Map<String, String> partsAr = {
   'workforce.parts.states.step.kept': 'أُنجزت سابقاً وما زالت صحيحة',
   'workforce.parts.states.step.skipped': 'تُركت',
   'workforce.parts.states.step.asks': 'تطلب معلومة',
-  'workforce.parts.states.step.needs_approval': 'تنتظر موافقة',
+  'workforce.parts.states.step.needs_approval': 'تنتظر اعتماداً',
   'workforce.parts.states.step.refused': 'رُفضت',
   'workforce.parts.states.step.failed': 'لم تنجح',
   'workforce.parts.states.step.stopped': 'أُوقفت',

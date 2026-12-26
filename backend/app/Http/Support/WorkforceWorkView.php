@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Workforce\Governance\WaysOut;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Who;
 use App\Domain\Workforce\Work\MadeRecords;
 use App\Models\User;
@@ -45,6 +46,8 @@ final class WorkforceWorkView
     {
         $isClosed = $isAboutSomethingClosed || array_any($step->rests_on ?? [], static fn (string $one): bool => ! OfficesInReach::holdsFor($reader, $one, $office));
         $given = $isClosed || $step->kind !== 'skill' ? null : $step->given();
+        // A skill that was not let, asked or failed gave nothing. Why stands beside it, and is not a thing that is unknown.
+        $given = in_array($given?->state, [SkillResult::DONE, SkillResult::NOTHING_FOUND], true) ? $given : null;
 
         return [
             'position' => $step->position, 'key' => $isAboutSomethingClosed ? null : $step->key, 'kind' => $step->kind, 'title' => $isAboutSomethingClosed ? null : $step->title['en'], 'title_ar' => $isAboutSomethingClosed ? null : $step->title['ar'],
