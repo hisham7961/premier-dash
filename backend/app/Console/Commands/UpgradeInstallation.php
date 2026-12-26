@@ -15,6 +15,7 @@ use App\Domain\Platform\UnsealedFiles;
 use App\Domain\Platform\Upgrade\DatabaseNeeds;
 use App\Domain\Platform\Upgrade\Finding;
 use App\Domain\Platform\Upgrade\InstallationNeeds;
+use App\Domain\Platform\Upgrade\JobsSetAside;
 use App\Domain\Platform\Upgrade\ReleaseMigrations;
 use App\Domain\Platform\Upgrade\WorkSetAside;
 use App\Domain\Reconciliation\InvoiceLineRefresh;
@@ -66,6 +67,7 @@ final class UpgradeInstallation extends Command
         CapabilityStates $parts,
         AuditLogger $audit,
         WorkSetAside $work,
+        JobsSetAside $jobs,
     ): int {
         if (($unreachable = HealthServiceProvider::probe()) !== []) {
             $this->error('Cannot be reached: '.implode('; ', $unreachable).'. Nothing was changed.');
@@ -83,7 +85,7 @@ final class UpgradeInstallation extends Command
 
         $stopped = $this->checked([...$database->findings(), ...$installation->findings()]);
         $pending = $migrations->pending();
-        $this->told($migrations, $pending, $catalogue);
+        $this->told($migrations, $pending, $catalogue, $work);
 
         if ($stopped || ! $writes) {
             $this->left();
@@ -100,8 +102,10 @@ final class UpgradeInstallation extends Command
                 $this->call('migrate', ['--force' => true]);
             }
 
+            // First, so that a permission that waits is found again and not made a second time.
+            $returned = $work->bringBack();
+            $jobs->bringBack();
             $brought = $catalogue->bring();
-            $back = $work->bringBack();
         } catch (Throwable $e) {
             $this->newLine();
             $this->error('It stopped: '.class_basename($e).': '.Redactor::string($e->getMessage()));
@@ -118,8 +122,15 @@ final class UpgradeInstallation extends Command
             $this->info('Roles added, with the permissions they ship with: '.implode(', ', $brought['roles']).'.');
         }
 
-        if ($back > 0) {
-            $this->info("Pieces of work that were set aside for the older release and are back: {$back}.");
+        $back = $returned['records']['tasks'] ?? 0;
+        $all = array_sum($returned['records']);
+
+        if ($all > 0) {
+            $this->info("Pieces of work that were set aside for the older release and are back: {$back}. Records with them: ".($all - $back).'.');
+        }
+
+        if ($returned['left'] > 0) {
+            $this->warn("{$returned['left']} permissions of the workforce center are not given again, because the account they were given to was changed meanwhile. Give them anew where they are wanted.");
         }
 
         // Read again by every process, since what a part is called may have changed with the release.
@@ -133,8 +144,8 @@ final class UpgradeInstallation extends Command
         $this->callSilently('horizon:terminate');
         $this->info('The workers were told to finish what they are doing and start again.');
 
-        if ($pending !== [] || $brought['permissions'] !== [] || $brought['roles'] !== [] || $back > 0) {
-            $audit->log(self::DONE, context: ['migrations' => count($pending), 'permissions' => $brought['permissions'], 'roles' => $brought['roles'], 'tasks_brought_back' => $back]);
+        if ($pending !== [] || $brought['permissions'] !== [] || $brought['roles'] !== [] || $all > 0) {
+            $audit->log(self::DONE, context: ['migrations' => count($pending), 'permissions' => $brought['permissions'], 'roles' => $brought['roles'], 'tasks_brought_back' => $back, 'records_brought_back' => $all, 'rights_not_given_again' => $returned['left']]);
         }
 
         $this->left();
@@ -180,7 +191,7 @@ final class UpgradeInstallation extends Command
     }
 
     /** @param  list<string>  $pending */
-    private function told(ReleaseMigrations $migrations, array $pending, CatalogueOnRecord $catalogue): void
+    private function told(ReleaseMigrations $migrations, array $pending, CatalogueOnRecord $catalogue, WorkSetAside $work): void
     {
         $this->newLine();
         $this->line('To be done');
@@ -212,7 +223,7 @@ final class UpgradeInstallation extends Command
         if (! Schema::hasTable('permissions') || ! Schema::hasTable('roles')) {
             $this->line('  The permissions and the roles that ship with the platform.');
         } else {
-            $permissions = $catalogue->missingPermissions();
+            $permissions = array_values(array_diff($catalogue->missingPermissions(), $work->permissionsWaiting()));
             $roles = $catalogue->missingRoles();
 
             if ($permissions !== []) {
