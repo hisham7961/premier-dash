@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-/** What the documents of the workforce name is there: classes and what they do, files, settings, commands and pages. */
+/** What the documents of the workforce name is there, and what the sheets name on which it was built: classes and what they do, files, settings, commands and pages. */
 final class DocumentsOfV6Test extends TestCase
 {
     /** Fewer words than this are a heading and a promise. */
@@ -32,6 +32,14 @@ final class DocumentsOfV6Test extends TestCase
             'cost' => ['PERFORMANCE_BUDGET_AND_MODEL_ROUTING', ['`premier.workforce.ceilings.tokens`', '`Ai\Routing\Router`']],
             'gov' => ['GOVERNANCE_ISOLATION_AND_APPROVALS', ['`ApprovalGate`', '`AuthorityCeiling`', '`emergency`']],
             'ops' => ['OPERATIONS_RECOVERY_AND_QUALITY', ['`TriggerCatalogue`', '`TakeUpAgain`', '`QualityRules`', '`Contradictions`', '`AdviceTaken`']],
+            'design' => ['ARCHITECTURE_AND_REUSE', ['`Workforce\Offices\OfficeContext`', '`workforce_orders`', '`OfficesInReach`']],
+            'studio' => ['WORKFORCE_ORGANIZATION_AND_STUDIO', ['`Builder`', '`Comparison`']],
+            'skills' => ['SKILL_REGISTRY_AND_AGENT_LIFECYCLE', ['`SkillDesk::use`', '`AnswersASkill`']],
+            'memory' => ['MEMORY_ACADEMY_AND_EVALUATION', ['`Curricula`', '`TrialDesk`', '`PlaceOfPractice`']],
+            'office' => ['OFFICE_DESIGN_AND_STATE_MAPPING', ['`StateMapping`', '`HowSomebodyStandsTest`']],
+            'reuse' => ['handoff/reuse/README', ['`Domain/Approvals/{ApprovalGate,DecisionRules}`', '`Domain/Support/WorkTurns`']],
+            ...array_map(static fn (string $sheet): array => ["../v5/handoff/reuse/{$sheet}", []], ['ai' => 'ai', 'arch' => 'arch', 'fin' => 'fin', 'odoo' => 'odoo', 'perf' => 'perf', 'sec' => 'sec', 'tax' => 'tax', 'ux' => 'ux']),
+            'stands' => ['handoff/STANDS', ['`GovAnswer::requests`', '`TakesAdvice`']],
             'shell' => ['NAVIGATION_PARITY_AND_ACCESSIBILITY', ['`PageRegistry`', '`workforceWebOnly`', '`lib/workforce/sitemap.js`']],
         ];
     }
@@ -43,12 +51,26 @@ final class DocumentsOfV6Test extends TestCase
     {
         $text = (string) file_get_contents(base_path("../docs/v6/{$name}.md"));
         self::assertGreaterThan(self::LEAST_WORDS, count((array) preg_split('/\s+/', $text, flags: PREG_SPLIT_NO_EMPTY)));
-        foreach ($speaksOf as $word) {
-            self::assertStringContainsString($word, $text);
-        }
+        self::assertSame([], array_values(array_filter($speaksOf, static fn (string $word): bool => ! str_contains($text, $word))), $name);
 
         preg_match_all('/`([^`\n]+)`/', $text, $named);
         self::assertSame([], array_values(array_filter(array_unique($named[1]), fn (string $one): bool => ! $this->isThere($one))), $name);
+    }
+
+    #[Test]
+    public function every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it(): void
+    {
+        $read = static fn (string $path): string => (string) file_get_contents(base_path('../'.$path));
+        preg_match_all('/^([A-Z][A-Z0-9.]*) \| /m', $read('tools/v6/requirements.txt'), $asked);
+        preg_match_all('/^\| ([A-Z][A-Z0-9.]*) \| .* \| (?:planned|partial|implemented|tested|verified|externally blocked) \|/m', $read('docs/v6/REQUIREMENT_COMPLETION_MATRIX.md'), $rows);
+        self::assertGreaterThan(300, count($asked[1]));
+        self::assertEqualsCanonicalizing($asked[1], $rows[1]);
+
+        // The specification with all its paragraphs, the owner's words, and the tracker that leads to both.
+        preg_match_all('/^## (\d+)\. /m', $read('docs/specifications/MASTER_V6.md'), $paragraphs);
+        self::assertSame(range(0, 31), array_map(intval(...), array_values(array_unique($paragraphs[1]))));
+        self::assertStringContainsString('PREMIER DASH V6', $read('docs/v6/OWNER_DIRECTIVE.md'));
+        self::assertMatchesRegularExpression('/^## \d+\. V6, .*$[\s\S]*MASTER_V6\.md[\s\S]*OWNER_DIRECTIVE\.md/m', $read('docs/IMPLEMENTATION_TRACKER.md'));
     }
 
     #[Test]
@@ -61,16 +83,40 @@ final class DocumentsOfV6Test extends TestCase
 
     private function isThere(string $one): bool
     {
+        // What it takes and gives back stands behind the name of a call, and its parts behind the name of a class.
+        $one = (string) preg_replace('/(?<=\w)[({].*$/s', '', (string) preg_replace('/::query\(\).*$/', '', $one));
+
         return match (true) {
+            // One of the modules, an area of one or of the workforce, or a whole namespace.
+            preg_match('/^(?:App\\\\Domain\\\\)?([A-Z]\w*(?:\\\\[A-Z]\w*)*)$/', $one, $area) === 1 && array_any(['Domain/', 'Domain/Workforce/'], static fn (string $in): bool => is_dir(app_path($in.str_replace('\\', '/', $area[1])))) => true,
             str_starts_with($one, 'premier.') => Config::has($one),
-            str_starts_with($one, 'premier:') => array_key_exists($one, Artisan::all()),
+            str_starts_with($one, 'premier:') => array_key_exists((string) strtok($one, ' '), Artisan::all()),
             // A page of the web client, or an address of the server.
             str_starts_with($one, '/') => $this->isAPage((string) strtok($one, '?')),
-            preg_match('#^[\w./-]+/[\w./-]+\.\w+$#', $one) === 1 => array_any(['../', '', 'resources/js/'], static fn (string $from): bool => is_file(base_path($from.$one))),
+            preg_match('#^[\w./-]+/[\w./-]+\.\w+$#', $one) === 1 => $this->isAFile($one),
             preg_match('/^(?:\w+\\\\)*([A-Z][a-z]\w*)(?:::(\w+)(?:\(\))?)?$/', $one, $class) === 1 => $this->isAClass($class[1], $class[2] ?? null),
+            // Files by their folder, several of them in braces, and `…` for more of the kind.
+            preg_match('#^[A-Z]?[\w.]*/[\w./*{},…]+$#u', $one) === 1 => array_all($this->spelledOut($one), fn (string $path): bool => $this->isAFile($path)),
             // A word of a state, a table or a permission: those are held by the tests of what they name.
             default => true,
         };
+    }
+
+    /** @return list<string> */
+    private function spelledOut(string $path): array
+    {
+        if (preg_match('/^([^{]*)\{([^}]*)\}(.*)$/u', $path, $of) !== 1) {
+            return [$path];
+        }
+
+        return array_merge(...array_map(fn (string $one): array => $this->spelledOut($of[1].$one.$of[3]), array_filter(explode(',', $of[2]), static fn (string $one): bool => $one !== '…')));
+    }
+
+    private function isAFile(string $path): bool
+    {
+        $shape = str_replace('…', '*', $path);
+
+        return array_any(['', 'app/', 'app/Domain/', 'resources/js/', '../', '../docs/v6/handoff/', '../mobile/', '../mobile/lib/'], static fn (string $from): bool => array_any(['', '.php', '.vue', '.js'], static fn (string $end): bool => (glob(base_path($from.$shape.$end)) ?: []) !== []));
     }
 
     private function isAClass(string $class, ?string $part): bool
@@ -90,10 +136,10 @@ final class DocumentsOfV6Test extends TestCase
         if ($paths === [] && $part === null) {
             self::$ofThePhone ??= implode("\n", array_map(static fn (\SplFileInfo $file): string => (string) file_get_contents($file->getPathname()), iterator_to_array(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path('../mobile/lib'), \FilesystemIterator::SKIP_DOTS)), false)));
 
-            return preg_match('/^(?:abstract |final |sealed )*class '.preg_quote($class, '/').'\b/m', self::$ofThePhone) === 1;
+            return preg_match('/^(?:abstract |final |sealed )*(?:class|mixin|enum) '.preg_quote($class, '/').'\b/m', self::$ofThePhone) === 1;
         }
 
-        return $paths !== [] && ($part === null || array_any($paths, static fn (string $path): bool => preg_match('/\b(?:function|const)\b[^\n;=(]*\b'.preg_quote($part, '/').'\b/', (string) file_get_contents($path)) === 1));
+        return $paths !== [] && ($part === null || array_any($paths, static fn (string $path): bool => preg_match('/\b(?:function|const|case|public(?: readonly)? [\w?|]+) [^\n;=(]*\b'.preg_quote($part, '/').'\b/', (string) file_get_contents($path)) === 1));
     }
 
     private function isAPage(string $path): bool
@@ -102,7 +148,13 @@ final class DocumentsOfV6Test extends TestCase
         static $all = null;
         if ($all === null) {
             preg_match_all("#\bto: '(/[^']*)'#", implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), glob(resource_path('js/lib/workforce/pages/*.js')) ?: [])), $pages);
-            $all = array_map($shape, ['/workforce', ...$pages[1], ...array_map(static fn ($route): string => (string) preg_replace('#^api/v1/#', '', $route->uri()), app('router')->getRoutes()->getRoutes())]);
+            preg_match_all("#\bpath: '(/[^']*)'#", (string) file_get_contents(resource_path('js/router.js')), $older);
+            $all = array_map($shape, ['/workforce', ...$pages[1], ...$older[1], ...array_map(static fn ($route): string => (string) preg_replace('#^api/v1/#', '', $route->uri()), app('router')->getRoutes()->getRoutes())]);
+        }
+
+        // All that stand under it.
+        if (str_ends_with($path, '/…') || str_starts_with($path, '/api/v1/')) {
+            return array_any($all, static fn (string $one): bool => str_starts_with('api/v1/'.$one, $shape(str_replace('/…', '', $path))));
         }
 
         return in_array($shape($path), $all, true);

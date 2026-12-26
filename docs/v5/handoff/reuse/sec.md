@@ -3,7 +3,7 @@
 Paths are under `backend/`; AC is `app/Domain/Access`. "Demands" is the test that fails until the entry is made.
 
 ## 1. Permissions
-- `AC/Permissions.php`: a constant and a row in `catalogue()`: `[group, en, ar, sensitive, description, description_ar]`. A parent in `refinements()`: a key whose parent is not held is dropped by itself, so never test the parent. By company: `givenByCompany()`; by legal entity: `givenByEntity()`; by an owner only: `givenByAnOwnerOnly()`; opening it to a person takes two: `thatAdminister()`.
+- `Access/Permissions.php`: a constant and a row in `catalogue()`: `[group, en, ar, sensitive, description, description_ar]`. A parent in `refinements()`: a key whose parent is not held is dropped by itself, so never test the parent. By company: `givenByCompany()`; by legal entity: `givenByEntity()`; by an owner only: `givenByAnOwnerOnly()`; opening it to a person takes two: `thatAdminister()`.
 - A role is a line in `Roles::catalogue()`; a new sensitive key goes into none. Owners hold everything. A database that runs gets the key by a migration (copy `2027_03_10_090000_who_may_consolidate_a_group_is_three_grants.php`).
 - Ask: `$user->hasPermission($key)` (a key given by company: true only when held for every company of the request), `firstMissing([$keys])`, `mayReadFiguresOf($key)`, `missingForFiguresOf($key)`.
 - In a job, or for one company: `CompanyAuthority::holds($user, $key, $companyId)`, `holdsForAll`, `companyIdsHolding($user, $key)`, `holdsForEntity($user, $key, $entityId)`, `holdsAt($user, $key, Book)`, `peopleHoldingAt($key, Book)`, `reaches($user, Book)`.

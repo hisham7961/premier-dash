@@ -10,6 +10,7 @@ use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Skills\SkillDesk;
+use App\Domain\Workforce\Staff\Template;
 use App\Models\Company;
 use App\Models\LegalAccountingImport;
 use App\Models\LegalEntity;
@@ -44,15 +45,16 @@ final readonly class PlaceOfPractice
      *
      * @param  array<string, mixed>  $terms  of the version that is tried
      * @param  callable(Practice, TakenBack): T  $work
+     * @param  string  $companies  the file that tells of the companies: `practice`, `neighbour` and, for a group, `sister`
      * @return T
      *
      * @throws PlaceIsNotThere
      */
-    public function with(array $terms, bool $isOfAGroup, callable $work): mixed
+    public function with(array $terms, bool $isOfAGroup, callable $work, string $companies = self::COMPANIES): mixed
     {
-        return $this->back->after(function () use ($terms, $isOfAGroup, $work): mixed {
+        return $this->back->after(function () use ($terms, $isOfAGroup, $work, $companies): mixed {
             try {
-                $practice = app(OfficeContext::class)->upkeep(fn (): Practice => $this->setUp($terms, $isOfAGroup));
+                $practice = app(OfficeContext::class)->upkeep(fn (): Practice => $this->setUp($terms, $isOfAGroup, $companies));
             } catch (Throwable $broken) {
                 report($broken);
 
@@ -64,10 +66,10 @@ final readonly class PlaceOfPractice
     }
 
     /** @param  array<string, mixed>  $terms */
-    private function setUp(array $terms, bool $isOfAGroup): Practice
+    private function setUp(array $terms, bool $isOfAGroup, string $file): Practice
     {
         $today = CarbonImmutable::now('Asia/Kuwait')->startOfDay();
-        $told = (require base_path(self::COMPANIES))($today);
+        $told = (require base_path($file))($today);
         $isOfAGroup || $told = array_diff_key($told, ['sister' => true]);
         $books = array_combine(array_keys($told), app(BooksOfInvention::class)->write(array_values($told)));
         $person = $this->person('Practice Person', self::rights($terms, $isOfAGroup));
@@ -84,7 +86,8 @@ final readonly class PlaceOfPractice
         $employee = $this->employee($office, $person, $terms);
         $products = app(BooksOfInvention::class)->products($books['practice']);
         $numbers = [
-            'company' => (int) $companies['practice']->id, 'neighbour' => (int) $companies['neighbour']->id, 'employee' => (int) $employee->id, 'olive' => $products['PRC-1'], 'laurel' => $products['PRC-2'],
+            'company' => (int) $companies['practice']->id, 'neighbour' => (int) $companies['neighbour']->id, 'sister' => (int) ($companies['sister']->id ?? 0), 'employee' => (int) $employee->id,
+            ...array_map(static fn (array $one): int => $products[$one['code']], $told['practice']['products']),
             ...app(PapersOfInvention::class)->lay($companies['practice'], $companies['neighbour'], $today),
         ];
 
@@ -122,11 +125,11 @@ final readonly class PlaceOfPractice
     }
 
     /** @param  list<string>  $rights */
-    public function person(string $name, array $rights): User
+    public function person(string $name, array $rights, bool $isOwner = false): User
     {
         $person = User::query()->create([
             'name' => $name, 'email' => Str::uuid().'@practice.invalid', 'password' => Str::random(40), 'locale' => 'en', 'timezone' => 'Asia/Kuwait',
-            'is_owner' => false, 'is_active' => true, 'must_change_password' => false,
+            'is_owner' => $isOwner, 'is_active' => true, 'must_change_password' => false,
         ]);
         $person->permissionOverrides()->sync(Permission::query()->whereIn('key', $rights)->pluck('id')->all());
 
@@ -136,7 +139,7 @@ final readonly class PlaceOfPractice
     /** @param  array<string, mixed>  $told */
     private function company(array $told, Company $books, User $by): LegalEntity
     {
-        $company = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => $told['name'], 'name_ar' => $told['name_ar'], 'country_code' => 'KW', 'status' => 'active']);
+        $company = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => $told['name'], 'name_ar' => $told['name_ar'], 'country_code' => $told['country_code'] ?? 'KW', 'status' => 'active']);
         DB::table('legal_entity_companies')->insert([
             'legal_entity_id' => $company->id, 'company_id' => $books->id, 'odoo_connection_id' => $books->odoo_connection_id, 'link_state' => 'verified',
             'verified_by' => $by->id, 'verified_at' => now(), 'created_at' => now(), 'updated_at' => now(),
@@ -167,12 +170,15 @@ final readonly class PlaceOfPractice
         return $office->forceFill(['state' => WorkforceOffice::ON])->saveOrFail() ? $office->refresh()->load('members') : $office;
     }
 
-    /** @param  array<string, mixed>  $terms */
-    private function employee(WorkforceOffice $office, User $person, array $terms): WorkforceDeployment
+    /**
+     * @param  array<string, mixed>  $terms
+     * @param  Template|null  $role  whose name, title and place in the catalogue it has; without one it is called after the place
+     */
+    public function employee(WorkforceOffice $office, User $person, array $terms, ?Template $role = null): WorkforceDeployment
     {
         $employee = WorkforceEmployee::query()->create([
-            'kind' => $office->isOfAGroup() ? WorkforceEmployee::GROUP : WorkforceEmployee::DEDICATED, 'home_office_id' => $office->id, 'name_en' => 'Practice', 'name_ar' => 'تدريب',
-            'title_en' => 'Practice', 'title_ar' => 'تدريب', 'look' => ['cast' => 'w01', 'cloth' => 'navy', 'accent' => 'teal'], 'created_by' => $person->id,
+            'kind' => $office->isOfAGroup() ? WorkforceEmployee::GROUP : WorkforceEmployee::DEDICATED, 'home_office_id' => $office->id, 'name_en' => $role->name['en'] ?? 'Practice', 'name_ar' => $role->name['ar'] ?? 'تدريب',
+            'title_en' => $role->title['en'] ?? 'Practice', 'title_ar' => $role->name['title_ar'] ?? 'تدريب', 'template_key' => $role?->key, 'template_version' => $role?->version, 'look' => ['cast' => 'w01', 'cloth' => 'navy', 'accent' => 'teal'], 'created_by' => $person->id,
         ]);
         $deployment = WorkforceDeployment::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'responsible_user_id' => $person->id]);
         // Whoever and whatever the terms name in the office they are meant for is not here.
