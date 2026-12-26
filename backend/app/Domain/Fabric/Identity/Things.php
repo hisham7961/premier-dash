@@ -191,10 +191,10 @@ final readonly class Things
             Hands::end(array_map(static fn (object $row): int => (int) $row->id, array_filter($began, static fn (object $row): bool => $row->valid_to === null)), FabricEntityLink::UNDONE);
 
             if ($change->act === FabricEntityChange::SPLIT) {
-                DB::table('fabric_entities')->where('id', $change->other_entity_id)->update(['state' => FabricEntity::JOINED, 'joined_into_id' => $change->fabric_entity_id, 'updated_at' => now()]);
+                DB::table('fabric_entities')->where('legal_entity_id', $change->legal_entity_id)->where('id', $change->other_entity_id)->update(['state' => FabricEntity::JOINED, 'joined_into_id' => $change->fabric_entity_id, 'updated_at' => now()]);
             } elseif ($change->other_entity_id !== null) {
-                DB::table('fabric_entities')->where('id', $change->other_entity_id)->update(['state' => FabricEntity::STANDS, 'joined_into_id' => null, 'updated_at' => now()]);
-                self::comeAlong((int) $change->other_entity_id);
+                DB::table('fabric_entities')->where('legal_entity_id', $change->legal_entity_id)->where('id', $change->other_entity_id)->update(['state' => FabricEntity::STANDS, 'joined_into_id' => null, 'updated_at' => now()]);
+                self::comeAlong((int) $change->legal_entity_id, (int) $change->other_entity_id);
             }
 
             $isFirm = static fn (object $row): bool => $row->state !== FabricEntityLink::PROPOSED;
@@ -338,15 +338,15 @@ final readonly class Things
     }
 
     /** What had become part of a thing before it went into another one is part of it again. */
-    private static function comeAlong(int $thing): void
+    private static function comeAlong(int $company, int $thing): void
     {
         DB::update(<<<'SQL'
             with recursive its (id) as (
-                select c.other_entity_id from fabric_entity_changes c where c.fabric_entity_id = ? and c.other_entity_id is not null and ((c.act in ('join', 'link') and c.undone_by_id is null) or (c.act = 'split' and c.undone_by_id is not null))
+                select c.other_entity_id from fabric_entity_changes c where c.legal_entity_id = ? and c.fabric_entity_id = ? and c.other_entity_id is not null and ((c.act in ('join', 'link') and c.undone_by_id is null) or (c.act = 'split' and c.undone_by_id is not null))
                 union select c.other_entity_id from its join fabric_entity_changes c on c.fabric_entity_id = its.id and c.other_entity_id is not null and ((c.act in ('join', 'link') and c.undone_by_id is null) or (c.act = 'split' and c.undone_by_id is not null))
             )
-            update fabric_entities e set joined_into_id = ? from its where e.id = its.id and e.state = 'joined' and e.id <> ?
-            SQL, [$thing, $thing, $thing]);
+            update fabric_entities e set joined_into_id = ? from its where e.id = its.id and e.legal_entity_id = ? and e.state = 'joined' and e.id <> ?
+            SQL, [$company, $thing, $thing, $company, $thing]);
     }
 
     /**

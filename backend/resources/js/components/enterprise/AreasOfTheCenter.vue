@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import PageSection from '../PageSection.vue';
 import StatusChip from '../StatusChip.vue';
 import { EVERY_PAGE } from '../../lib/enterprise/center.js';
+import { sentenceOf } from '../../lib/strategy/words.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -21,7 +22,7 @@ const rows = computed(() => props.areas.filter(({ key }) => key !== 'tower').map
     const [tone, word] = STATES[one.state] ?? STATES.closed;
 
     return {
-        key: one.key, tone, state: t(`enterprise.base.tower.${word}`), name: one.title[locale.value] ?? one.title.en, about: one.about[locale.value] ?? one.about.en,
+        key: one.key, tone, state: t(`enterprise.base.tower.${word}`), name: sentenceOf(one.title, locale.value), about: sentenceOf(one.about, locale.value),
         to: page === undefined ? null : opens(page.to),
     };
 }));

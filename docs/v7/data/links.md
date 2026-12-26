@@ -57,8 +57,8 @@ A refusal holds as long as both sides say of themselves what they said then (`ma
 |---|---|
 | `GET matches` | open questions, most money first; `kind`, `sureness`, `currency` |
 | `GET matches/{id}` | both sides, for and against, and what a yes would move |
-| `POST matches/{id}/confirm`, `/reject`, `/another`; `POST matches/several` | the answer, with a reason and the state that was read |
+| `POST matches/{id}/confirm`, `POST matches/{id}/reject`, `POST matches/{id}/another`, `POST matches/several` | the answer, with a reason and the state that was read |
 | `POST matches/look` | let the rules look now |
-| `GET things`, `GET things/{id}`; `POST things/{id}/split`, `/join`; `POST things/changes/{id}/undo` | what a thing is made of, and changing it |
+| `GET things`, `GET things/{id}`; `POST things/{id}/split`, `POST things/{id}/join`, `POST things/changes/{id}/undo` | what a thing is made of, and changing it |
 
 Several are answered at once only where one rule asks for the same reasons and nothing speaks against any of them. Who may not read a side sees that there is one, not what it says, and cannot decide (`side_not_shown`). Money is a rank within its own currency: nothing is converted, and the page says so. Nothing here changes a record at a source or in Odoo.

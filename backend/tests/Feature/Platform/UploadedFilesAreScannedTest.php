@@ -11,6 +11,7 @@ use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\ScanVerdict;
 use App\Domain\Legal\Workspace\ContractReading;
 use App\Http\Controllers\Api\V1\AiChatController;
+use App\Http\Controllers\Api\V1\Enterprise\Files\FileController;
 use App\Http\Controllers\Api\V1\Legal\AdviserPortalController;
 use App\Http\Controllers\Api\V1\Legal\ClosingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
@@ -49,9 +50,10 @@ final class UploadedFilesAreScannedTest extends TestCase
 
     private const MARK = 'INVENTED-MARK-THIS-SCANNER-OBJECTS-TO';
 
-    /** Ways in that keep the file, which `Attachments` scans and holds. Every other one is scanned on its route. */
+    /** Ways in through `Attachments`, which scans the file and holds it, or hands it on scanned. Every other one is scanned on its route. */
     private const KEPT_BY = [
         AiChatController::class.'@attach',
+        FileController::class.'@store',
         AdviserPortalController::class.'@upload',
         ClosingDocumentController::class.'@store',
         LegalDocumentController::class.'@store',

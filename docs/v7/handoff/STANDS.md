@@ -109,3 +109,11 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A movement keeps the number of the bank where the file gives it once. An intake of a file finds it by either form, so ask for a movement by its record and not by building its key.
 - The books of another program are `ledger_balances`, `ledger_entries` and `ledger_lines`, with `enterprise.view_treasury`. They are never added to the books in Odoo.
 - A file as large as it may be has to be tested outside a transaction (`WorkersOfTheirOwn`): inside one, the row that counts its progress grows a version for every page and every key that points at it walks all of them.
+
+## Figures (metrics)
+- A figure over connected sources is one line in `Intelligence\Metrics\Of<Area>` (found by its name) over a source of `Told\ToldSources`. Then every older door has it. Words in `lang/{en,ar}/enterprise_metrics.php`; afterwards `premier:metrics-doc`, `premier:metrics-fixture` (also `--dimensions`) and the word of a new dimension or group in web and phone.
+- Ask through `QueryEngine` with a `MetricContext` that has `entityIds`; in a job over one company `CompanyFigures::metric($company, $id, $days)`. Never a sum of your own over `fabric_*` where a figure has that name.
+- How far a figure is known comes from the readings, one sale once and `product`/`customer` from the ties: all three are bound in `MetricsProvider`. `trust` binds `Told\SaysWhoSpeaks`; until then the usual ones speak.
+- A figure of your own beside the registry: implement `Enterprise\Metrics\TellsItsFigures`, tag it `TellsItsFigures::TAG`. Two figures with one name fail at once.
+- Engines (`Intelligence\Economics`) take figures and give figures. Do not work a contribution, a share or a difference out anywhere else.
+- Tests: `Tests\Support\AsksForFigures` (`told`, `said`, `everythingIsReadSince`). Without the last, figures of the first told day are estimated.
