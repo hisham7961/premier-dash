@@ -43,7 +43,7 @@ final class HistoricalCoverage
         // as the engine applies it, so coverage describes the same records the figures are drawn from.
         $wide = $context->withRange(DateRange::of('1970-01-01', '2100-01-01', 'all_time'));
 
-        foreach (FactSource::all() as $source) {
+        foreach ($context->hasEntities() ? FactSource::all() : FactSource::ofTheMirror() as $source) {
             if (FactSource::isSnapshot($source)) {
                 continue;
             }
@@ -188,7 +188,7 @@ final class HistoricalCoverage
     /** @return array{earliest: ?string, latest: ?string, records: int, days: ?int} */
     private static function bounds(string $source, MetricContext $context): array
     {
-        if (! $context->hasCompanies()) {
+        if (FactSource::isTold($source) ? ! $context->hasEntities() : ! $context->hasCompanies()) {
             return ['earliest' => null, 'latest' => null, 'records' => 0, 'days' => null];
         }
 

@@ -365,7 +365,7 @@ final class BudgetController extends Controller
                 'period' => $context->range->start->toDateString().'..'.$context->range->end->toDateString(),
                 'measures' => $measures,
                 // Asked again when the file is downloaded.
-                'relies_on' => array_values(array_unique(array_map(BudgetMeasure::permission(...), $measures))),
+                'relies_on' => array_values(array_unique(array_merge(...array_map(BudgetMeasure::permissions(...), $measures)))),
             ],
             [
                 'locale' => app()->getLocale(),
