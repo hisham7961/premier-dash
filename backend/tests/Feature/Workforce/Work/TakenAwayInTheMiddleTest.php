@@ -46,6 +46,7 @@ final class TakenAwayInTheMiddleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->itIsNoonInTheOffices();
         $this->openTheOffices();
         $this->checksSay(true);
         $this->reviewsAreKept();

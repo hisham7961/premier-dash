@@ -79,7 +79,7 @@ const questions = computed(() => thing.value.questions.map((one) => ({
 .parts li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--border); }
 .parts li:first-child { border-top: 0; }
 .parts__tick { display: grid; place-items: center; width: 40px; min-height: 40px; cursor: pointer; }
-.parts__tick input { width: 18px; height: 18px; accent-color: var(--brand); }
+.parts__tick input { width: 18px; height: 18px; accent-color: var(--brand-600); }
 .parts__who { flex: 2 1 240px; display: flex; flex-wrap: wrap; gap: 0 12px; min-width: 0; }
 .parts__who strong { flex-basis: 100%; overflow-wrap: anywhere; }
 .parts__who span, .parts__why { color: var(--text-muted); font-size: 13px; }

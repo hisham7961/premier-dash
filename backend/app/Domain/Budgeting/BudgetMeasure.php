@@ -95,14 +95,15 @@ final class BudgetMeasure
     }
 
     /**
-     * The permission a reader needs before a budget on this measure may be shown to them at all.
+     * What a reader needs before a budget on this measure may be shown to them at all.
      *
      * §37: "Enforce company and sensitive-financial permissions." The budget row is withheld and
      * not merely the actual beside it, which is the stricter reading and the right one: an expense
      * plan discloses what a business intends to spend on salaries as surely as the ledger
      * discloses what it did spend, and `targets.view` was never meant to open that.
+     *
+     * @return list<string> every permission the figure itself asks for
      */
-    /** @return list<string> every permission the figure itself asks for */
     public static function permissions(string $measure): array
     {
         return self::definition($measure)->needs();

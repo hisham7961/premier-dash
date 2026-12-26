@@ -47,10 +47,10 @@ const nameIn = (part) => (part === null || part.hidden ? null : nameOf(part, loc
 .match { display: grid; grid-template-columns: 40px minmax(0, 5fr) minmax(0, 4fr) minmax(120px, auto); gap: 4px 16px; align-items: start; padding: 14px 0; border-top: 1px solid var(--border); }
 .match:first-child { border-top: 0; }
 .match__tick { display: grid; place-items: center; width: 40px; min-height: 40px; cursor: pointer; }
-.match__tick input { width: 18px; height: 18px; accent-color: var(--brand); }
+.match__tick input { width: 18px; height: 18px; accent-color: var(--brand-600); }
 .match__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-height: 40px; color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
 .match__sides:hover .match__name { text-decoration: underline; text-underline-offset: 3px; }
-.match__sides:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+.match__sides:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 4px; }
 .match__side { display: grid; align-content: start; gap: 2px; min-width: 0; }
 .match__side + .match__side { border-inline-start: 1px solid var(--border); padding-inline-start: 16px; }
 .match__name { font-weight: 600; overflow-wrap: anywhere; }
