@@ -44,6 +44,8 @@ vec3 skyOf(vec3 d) {
     c += mix(vec3(0.05, 0.035, 0.01), vec3(0.17, 0.085, 0.035), uNight) * pow(side, 3.0) * exp(-h * 9.0);
     return c;
 }
+/** Where the street ends and the town begins: the light of its lamps lies in the haze. */
+vec3 farOff(float up) { return mix(uEdge, uTown, 0.72) + vec3(0.075, 0.042, 0.018) * uNight * exp(-max(0.0, up) * 26.0); }
 /** One side of the house as a mirror in the street shows it, its lit floors between dark bands. goes: the way along it, along: how much of it is met there. */
 vec4 sideIn(vec3 at, float t, vec2 goes, float along) {
     if (along < 0.005) return vec4(0.0);
@@ -219,6 +221,7 @@ void main() {
         vec2 off = vec2(-uFrom.x, -uFrom.z) / uFrom.y * min(14.0, uBox.w * 3.2);
         float shade_ = beyond(vAt.xz - off * 0.5) - length(off) * 0.5;
         sunny = smoothstep(0.0, 2.5, shade_);
+        glow += base * lamp * 1.1 * uModel * uNight; // on the table the lamp above it lights the models too
     } else if (kind == 13) { // the edge of the board a model stands on
         base = mix(vec3(0.07, 0.055, 0.045), vec3(0.5, 0.34, 0.17), uChosen);
         glow = uLampTone * uChosen * 0.35;
@@ -234,7 +237,7 @@ void main() {
             vec2 d = abs(vAt.xz - b.xy - vec2(3.0, -1.5)) - b.zw;
             shade_ *= mix(1.0, 0.42, 1.0 - smoothstep(0.0, 9.0, length(max(d, 0.0)) + 0.01));
             vec2 e = abs(vAt.xz - b.xy) - b.zw;
-            glow += b.z > 0.0 ? base * lamp * 0.32 * exp(-length(max(e, 0.0)) * 0.16) * uNight : vec3(0.0);
+            glow += b.z > 0.0 ? base * lamp * (0.5 * exp(-length(max(e, 0.0)) * 0.12) + 0.2 * exp(-length(max(e, 0.0)) * 0.035)) * uNight : vec3(0.0);
         }
         glow *= 0.8;
         vec3 r = reflect(look, n);
@@ -247,11 +250,12 @@ void main() {
         vec2 field = abs(fract(vAt.xz / vec2(4.0, 3.0)) - 0.5) * vec2(4.0, 3.0);
         float seam = 1.0 - smoothstep(0.03, 0.05 + fwidth(vAt.x) + fwidth(vAt.z), min(2.0 - field.x, 1.5 - field.y));
         base = uStone * (0.5 + 0.09 * fbm(vAt.xz * 0.5) + 0.05 * hash(floor(vAt.xz / vec2(4.0, 3.0)))) * (1.0 - 0.22 * seam);
+        glow = base * lamp * 0.3 * uModel * uNight;
     }
     vec3 around = mix(uBounce, uAmbient, n.y * 0.5 + 0.5) * open_;
     vec3 c = base * (around + uSun * max(0.0, dot(n, uFrom)) * sunny) + glow + shine;
     c = toned(c);
-    if (kind == 11 && uModel < 0.5) { float away = length(vAt.xz - uBox.xy * 0.5); c = mix(c, toned(mix(uEdge, uTown, 0.72)), smoothstep(35.0, 170.0, away)); }
+    if (kind == 11 && uModel < 0.5) { float away = length(vAt.xz - uBox.xy * 0.5); c = mix(c, toned(farOff(0.0)), smoothstep(35.0, 150.0, away)); }
     c = mix(c, toned(uEdge), c_);
     gl_FragColor = vec4(c, 1.0);
     #include <colorspace_fragment>
@@ -325,7 +329,7 @@ float town(vec2 p, float seed, float wide, float high, out float id) {
     id = floor(p.x / wide);
     float h = high * (0.25 + 0.75 * pow(hash(vec2(id, seed)), 1.6)) * (0.55 + 0.45 * sin(p.x * 1.7 + seed * 2.0) * sin(p.x * 0.6 + seed));
     float in_ = fract(p.x / wide);
-    return smoothstep(0.0035, -0.0035, p.y - h) * smoothstep(0.0, 0.09, in_) * smoothstep(1.0, 0.91, in_);
+    return smoothstep(0.006, -0.008, p.y - h) * smoothstep(-0.02, 0.16, in_) * smoothstep(1.02, 0.84, in_);
 }
 void main() {
     vec3 d = normalize(vDir);
@@ -336,17 +340,18 @@ void main() {
     if (p.y < 0.2) {
         float id;
         float back = town(p, 3.0, 0.052, 0.105, id);
-        c = mix(c, mix(uEdge, uTown, 0.45), back * 0.75);
+        c = mix(c, mix(uEdge, farOff(p.y), 0.62), back * 0.7);
         float front = town(p + vec2(0.4, 0.0), 8.0, 0.037, 0.062, id);
-        c = mix(c, mix(uEdge, uTown, 0.72), max(front * 0.85, smoothstep(0.012, 0.0, p.y)));
+        c = mix(c, farOff(p.y), max(front * 0.85, smoothstep(0.02, 0.0, p.y)));
         if (uNight > 0.5 && p.y > 0.0) for (int k = 0; k < 2; k++) {
             float size = k == 0 ? 0.0125 : 0.0085;
             vec2 q = p / size + float(k) * 7.3; vec2 cell = floor(q);
             vec2 off = vec2(hash(cell), hash(cell + 31.0)) * 0.5 - 0.25;
             float on = step(k == 0 ? 0.86 : 0.78, hash(cell + 7.0 + float(k)));
+            on *= step(0.55, (cell.y + 0.5 + off.y * 0.6 - float(k) * 7.3)); // a disc stands whole above the street, or not at all
             float low = smoothstep(k == 0 ? 0.045 : 0.075, 0.004, p.y);
             float disc = smoothstep(0.40, 0.27, length(fract(q) - 0.5 - off * 0.6));
-            c += mix(vec3(1.0, 0.62, 0.3), vec3(0.85, 0.86, 0.9), step(0.72, hash(cell + 3.0))) * disc * on * low * (0.05 + 0.2 * hash(cell + 11.0));
+            c += mix(vec3(1.0, 0.62, 0.3), vec3(0.85, 0.86, 0.9), step(0.72, hash(cell + 3.0))) * disc * on * low * (0.07 + 0.3 * hash(cell + 11.0));
         }
     }
     gl_FragColor = vec4(toned(c), 1.0);

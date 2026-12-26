@@ -44,7 +44,7 @@ float litHere() { vec4 q = planHere(); return uStack.x > 0.5 ? mix(texture2D(uRo
     float depth_ = smoothstep(9.0, 0.0, uDeep.x - vAt.z);
     float sky_ = mix(mix(0.08, 0.34, depth_) * (0.35 + 0.65 * uDeep.y), 1.0, open_);
     reflectedLight.indirectDiffuse *= sky_; reflectedLight.indirectSpecular *= mix(0.6, 1.0, open_);
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * (1.0 - metalnessFactor) * uRoomLight * litHere() * (1.0 - open_) * mix(0.75, 1.15, smoothstep(0.0, 2.6, up_));
+    reflectedLight.indirectDiffuse += diffuseColor.rgb * (1.0 - metalnessFactor) * uRoomLight * litHere() * (1.0 - open_) * mix(0.42, 1.25, pow(smoothstep(0.0, 2.8, up_), 1.6)); // it comes from the edge of the ceiling and falls off below it
 }
 vec3 totalDiffuse = `);
     return shader;

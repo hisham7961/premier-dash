@@ -1,6 +1,6 @@
 /** The engine by itself with the invented offices: `node tools/office/look.mjs`. Never part of the product. */
 import { openOffice } from '../engine.js';
-import { LAYOUTS, sampleFigures } from '../samples.js';
+import { LAYOUTS, houseFor, sampleFigures } from '../samples.js';
 
 const asked = new URLSearchParams(location.search);
 if (asked.has('steady')) { // time goes on only by tick(ms): a film shows every movement at its own pace, however slowly this machine draws
@@ -24,11 +24,13 @@ const light = asked.get('light') ?? 'light';
 document.body.classList.toggle('dark', light === 'dark');
 if (asked.has('table')) { // table=5: the houses of so many offices
     const [{ openTable }, { trialOffices }] = await Promise.all([import('../table.js'), import('../stage/tower/trial.js')]);
-    window.office = openTable(document.getElementById('office'), { offices: trialOffices(Number(asked.get('table'))), light, quality: asked.get('quality') ?? 'auto', motion: asked.get('motion') ?? 'full', onSpots(spots) { window.spots = spots; }, onReady() { window.isReady = true; }, onTrouble(what) { window.trouble = what; }, onPick(pick) { window.picked = pick; } });
+    window.office = openTable(document.getElementById('office'), { offices: trialOffices(Number(asked.get('table'))), light, quality: asked.get('quality') ?? 'middle', motion: asked.get('motion') ?? 'full', onSpots(spots) { window.spots = spots; }, onReady() { window.isReady = true; }, onTrouble(what) { window.trouble = what; }, onPick(pick) { window.picked = pick; } });
     await new Promise(() => {});
 }
+// crowd=300: a house with a desk for each of so many, two rooms of eight and four of four on a floor
+const crowd = (many) => Array.from({ length: Math.ceil(many / 32) * 6 }, (_, n) => ({ id: `t${n}`, trade: ['finance', 'law', 'strategy', 'commerce', 'marketing', 'operations', 'products', 'data', 'audit', 'people'][n % 10], many: n % 6 < 2 ? 8 : 4 }));
 // house=5: a trial house of so many floors, seen from outside (`stage/tower/trial.js`)
-const layout = asked.has('house') ? (await import('../stage/tower/trial.js')).trialLayout(Number(asked.get('house')), asked.get('id') ?? undefined, asked.has('stone') ? { stone: asked.get('stone'), wood: asked.get('wood'), accent: asked.get('accent') } : undefined) : LAYOUTS[asked.get('office') ?? 'small']();
+const layout = asked.has('crowd') ? houseFor(crowd(Number(asked.get('crowd')))) : asked.has('house') ? (await import('../stage/tower/trial.js')).trialLayout(Number(asked.get('house')), asked.get('id') ?? undefined, asked.has('stone') ? { stone: asked.get('stone'), wood: asked.get('wood'), accent: asked.get('accent') } : undefined) : LAYOUTS[asked.get('office') ?? 'small']();
 const people = sampleFigures(layout, Number(asked.get('people') ?? 8), { spread: asked.has('spread') });
 const tags = new Map();
 const tag = (key, text, kind) => {
@@ -37,7 +39,7 @@ const tag = (key, text, kind) => {
 };
 const names = new Map(layout.floors.flatMap((f) => f.rooms.map((r) => [r.id, r.label])));
 const office = openOffice(document.getElementById('office'), {
-    light, motion: asked.get('motion') ?? 'full', sign: { name: asked.get('sign') ?? 'Premier', font: asked.get('font') ?? undefined }, start: asked.has('house') || asked.has('outside') ? { building: true } : undefined, quality: asked.get('quality') ?? 'auto',
+    checks: true, light, motion: asked.get('motion') ?? 'full', sign: { name: asked.get('sign') ?? 'Premier', font: asked.get('font') ?? undefined }, start: asked.has('house') || asked.has('outside') ? { building: true } : undefined, quality: asked.get('quality') ?? 'middle',
     marks: { busy: '#0f8a7e', waits: '#c98a1b', review: '#4a6fd0', stopped: '#8b93a1', failed: '#c2413a', done: '#3d8b4f', old: '#a79f92', off: '#a0a6b0' },
     onSpots({ figures, rooms, floors }) {
         window.floors = floors;
@@ -56,7 +58,7 @@ const office = openOffice(document.getElementById('office'), {
 office.setLayout(layout);
 office.setFigures(people.figures);
 office.setGatherings(people.gatherings);
-Object.assign(window, { office, layout, people });
+Object.assign(window, { office, layout, people, engine: { openOffice, LAYOUTS, sampleFigures } });
 if (asked.has('arrange')) { // arrange=1: somebody arranges the office; `tools` stands in the page
     await new Promise((done) => { const wait = setInterval(() => { if (window.isReady) { clearInterval(wait); done(); } }, 20); });
     window.told = [];

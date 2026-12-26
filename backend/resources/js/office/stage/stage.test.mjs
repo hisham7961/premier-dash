@@ -4,13 +4,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
 import { FURNITURE, isFree, problemsOfLayout, readPlan, within } from '../plan.js';
 import { layHouse, LAYOUTS } from '../samples.js';
-import { createRig, NEAREST, onPicture, TILT, whole } from './camera.js';
+import { createRig, NEAREST, onPicture, overWalls, TILT, towards, whole } from './camera.js';
 import { BUILT, dressed, FULL } from './dress.js';
 import { lampsOf, planOf, reckon } from './lamps.js';
 import { sunAt } from './light.js';
-import { createWatch, firstStep, lastWish, SIGN, signSize } from './quality.js';
+import { createWatch, drawsByItself, firstStep, lastWish, SIGN, signSize } from './quality.js';
 import { joined } from './solid.js';
-import { accentSide, gaps, HIGH, LOW, openEdges, standing, wallBoxes, windowsOf } from './walls.js';
+import { accentSide, gaps, HIGH, LOW, openEdges, SHELF, standing, wallBoxes, windowsOf } from './walls.js';
 
 const worlds = Object.values(LAYOUTS).map((make) => readPlan(make()));
 const floors = worlds.flatMap((w) => w.floors);
@@ -152,6 +152,42 @@ test('to the right is to the right as it is seen, from every side', () => {
     }
 });
 
+test('whoever is chosen or followed is never behind the wall of a room: one looks over it, and as before once he has come out', () => {
+    for (const layout of Object.values(LAYOUTS)) {
+        const world = readPlan(layout());
+        let behind = 0;
+        for (const turn of [12, 0, -40, 90, 180]) for (const seat of world.seats.values()) {
+            const floor = world.floors.find((f) => f.id === seat.floor);
+            const tilt = Math.max(TILT.usual, overWalls(floor, seat, turn, SHELF));
+            assert.ok(tilt <= TILT.most);
+            if (tilt === TILT.usual) continue;
+            behind += 1;
+            // the line from his chest to the eye passes above every wall between two rooms, unless he stands right at it
+            const eye = towards(turn, tilt);
+            for (const w of floor.walls.filter((o) => o.kind === 'solid' && o.rooms.length > 1)) {
+                const s = w.axis === 'x' ? (w.z1 - seat.z) / eye.z : (w.x1 - seat.x) / eye.x;
+                const at = w.axis === 'x' ? seat.x + eye.x * s : seat.z + eye.z * s;
+                const [from, to] = w.axis === 'x' ? [w.x1, w.x2] : [w.z1, w.z2];
+                if (s > 0 && at > from && at < to && tilt < TILT.most) assert.ok(1 + eye.y * s >= SHELF, `${seat.id} from ${turn}`);
+            }
+        }
+        assert.ok(behind > 0, 'there was somebody to look over a wall for');
+    }
+    const rig = createRig();
+    rig.over({ width: 28, depth: 18 }, 1.6);
+    rig.near({ x: 5, z: 5 }, 11);
+    rig.over_(60); rig.jump();
+    assert.equal(rig.now.tilt, 60);
+    rig.over_(0); rig.jump();
+    assert.equal(rig.now.tilt, TILT.usual, 'as before');
+    rig.over_(60); rig.jump(); rig.turnBy(10); rig.jump();
+    assert.equal(rig.now.tilt, 60, 'a hand that turns the picture does not let it drop');
+    rig.over_(0); rig.jump();
+    assert.equal(rig.now.tilt, TILT.usual, 'turned to a side where no wall stands before him, it is as before');
+    rig.over_(60); rig.moveBy(1, 0); rig.jump();
+    assert.equal(rig.now.tilt, 60, 'whoever goes away from him takes the look over as it is');
+});
+
 test('the camera comes to rest, and is there at once when nothing may move', () => {
     const rig = createRig();
     rig.over(floors[0], 1.6); rig.jump();
@@ -177,6 +213,16 @@ test('the picture gets plainer when most pictures come late, and not for one tha
     for (let n = 0; n < 200; n++) watch.saw(90);
     for (let n = 0; n < 200; n++) watch.saw(5);
     assert.deepEqual(told, ['middle', 'low'], 'it stays where it is');
+    const slow = createWatch('middle', (s) => told.push(s)); // where the processor paints, a picture takes seconds, and nobody waits for forty-five of them
+    for (let n = 0; n < 5; n++) slow.saw(1800);
+    assert.equal(slow.step(), 'middle');
+    slow.saw(1800);
+    assert.equal(slow.step(), 'low');
+    const gl = (name) => ({ RENDERER: 1, getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 2 }), getParameter: (n) => (n === 2 ? name : 'WebKit WebGL') });
+    assert.equal(drawsByItself(gl('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)')), true);
+    assert.equal(drawsByItself(gl('ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)')), false);
+    assert.equal(drawsByItself(null), false);
+    assert.equal(firstStep({ cores: 12, memory: 16, processor: true }), 'low');
     assert.equal(firstStep({ small: true }), 'middle');
     assert.equal(firstStep({ cores: 12, memory: 16 }), 'high');
 });
