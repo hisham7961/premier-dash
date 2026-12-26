@@ -52,7 +52,7 @@ final class Signature
             return new Judged(Refusal::MOMENT_MISSING);
         }
 
-        $off = (int) round($now->diffInSeconds($at));
+        $off = (int) $now->diffInSeconds($at);
 
         return abs($off) > $told->within ? new Judged(Refusal::MOMENT_OFF, $at, max(-2_000_000_000, min(2_000_000_000, $off))) : new Judged(null, $at);
     }

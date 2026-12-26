@@ -18,6 +18,7 @@ final class WhoComesInTest extends TestCase
         'api.v1.auth.login', 'api.v1.auth.login.federated', 'api.v1.auth.login.two-factor',
         'api.v1.auth.invitation.look', 'api.v1.auth.invitation.accept',
         'api.v1.auth.recovery.look', 'api.v1.auth.recovery.begin', 'api.v1.auth.recovery.enrolment', 'api.v1.auth.recovery.finish', 'api.v1.auth.recovery.contest',
+        'api.v1.hooks.knock',
         'api.v1.outside.room.show', 'api.v1.outside.room.read', 'api.v1.outside.room.take',
         'outside.invitation', 'outside.recover', 'outside.stop', 'outside.room',
         'legal.privacy', 'sanctum.csrf-cookie', 'app', 'up',

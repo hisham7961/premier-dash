@@ -19,14 +19,19 @@ import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { listOver } from '../../../composables/centerList.js';
 import { useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
+import { enterprise } from '../../../api/enterprise.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { usePlayAgain } from '../../../composables/usePlayAgain.js';
+import { useResource } from '../../../composables/useResource.js';
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.hub.${key}`, values);
 const { scope } = useEnterpriseView();
 const list = listOver(useEnterpriseView, useEnterpriseResource)((ask, own) => ask('/events', own), ['type', 'severity', 'source', 'turn', 'from', 'to']);
 const { rows, meta, filters, set } = list;
+/** How all of it stands, for whoever runs the center. A line beside the list and never in its way. */
+const everywhere = useResource((signal) => enterprise.get({ kind: 'center' }, '/hub-health', {}, signal), { immediate: useAuthStore().can('enterprise.administer') });
 
 const choices = (all, every) => computed(() => [{ value: '', label: word(every) }, ...(meta.value?.[all] ?? []).map((one) => ({ value: String(one.code ?? one.id), label: one.name ?? say(one, locale.value) }))]);
 const [types, severities, sources, turns] = [choices('types', 'everyType'), choices('severities', 'anySeverity'), choices('sources', 'everySource'), choices('turns', 'anyTurn')];
@@ -50,6 +55,7 @@ const columns = computed(() => [
   <EnterprisePage :title="word('pages.events')" :subtitle="word('subtitle')">
     <template #actions><UiButton :to="{ path: '/enterprise/events/follows', query: { entity: scope?.id } }" variant="secondary">{{ word('follows') }}</UiButton></template>
     <HubHealth v-if="meta" :health="meta.health" />
+    <HubHealth v-if="everywhere.data.value" :health="everywhere.data.value.data" :of="word('health.everywhere')" />
     <FilterBar>
       <UiField :label="word('type')" for-id="events-type"><UiSelect id="events-type" :model-value="filters.type" :options="types" @update:model-value="set({ type: $event })" /></UiField>
       <UiField :label="word('severity')" for-id="events-severity"><UiSelect id="events-severity" :model-value="filters.severity" :options="severities" @update:model-value="set({ severity: $event })" /></UiField>

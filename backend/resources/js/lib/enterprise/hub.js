@@ -11,12 +11,10 @@ export const STATE = { waiting: 'neutral', working: 'info', done: 'positive', no
 export const DOOR = { waits: 'warning', open: 'positive', paused: 'neutral', closed: 'neutral' };
 export const HEALTH = { fine: 'positive', behind: 'danger', aside: 'warning' };
 
-const placesIn = (currency) => { try { return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits; } catch { return 2; } };
-
 /** A fact of an event as a person reads it. A code has its words from the server, and stands as it is where it has none. */
 export function factOf(fact, locale) {
     if (fact.words) return say(fact.words, locale);
-    if (fact.kind === 'amount' && fact.currency) return `${formatDecimal(fact.value, { decimals: Math.max(placesIn(fact.currency), decimalsOf(fact.value, 0)), locale })} ${fact.currency}`;
+    if (fact.kind === 'amount' && fact.currency) return `${formatDecimal(fact.value, { decimals: Math.max(fact.decimals, decimalsOf(String(fact.value).replace(/(\.\d*?)0+$/, '$1'), 0)), locale })} ${fact.currency}`;
     if (fact.kind === 'amount') return formatDecimal(fact.value, { decimals: quantityDecimals(fact.value), locale });
     if (fact.kind === 'count') return formatNumber(fact.value, { locale });
     if (fact.kind === 'day') return formatDate(fact.value, locale);

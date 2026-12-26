@@ -118,3 +118,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A figure of your own beside the registry: implement `Enterprise\Metrics\TellsItsFigures`, tag it `TellsItsFigures::TAG`. Two figures with one name fail at once.
 - Engines (`Intelligence\Economics`) take figures and give figures. Do not work a contribution, a share or a difference out anywhere else.
 - Tests: `Tests\Support\AsksForFigures` (`told`, `said`, `everythingIsReadSince`). Without the last, figures of the first told day are estimated.
+
+## What happened (`hub`)
+- Tell of something with `Fabric\Events\Hub::tell(new EventDraft(…))` inside the transaction that writes it. The key is what makes it one: the same key from anywhere is the same event. Types stand in `EventType`; a new one needs its words in `lang/{en,ar}/enterprise_hub.php`.
+- What a dataset tells by itself is a line in `Fabric\Events\FromFacts`: it is called for every row that is new or changed, whichever way it came.
+- To act on an event implement `Fabric\Events\Hears` and tag it as in `Providers/Enterprise/HubProvider`. Everything you write goes with your turn, so throw where it did not work. Answer `Heard::nothing()` where there was nothing to do.
+- An event holds numbers, codes and days. A name or a text from outside is refused by `EventDraft`; keep the number of the record and read it where you need it.
+- A connector whose provider signs messages gets a `messages` block (`docs/v7/data/MANIFEST.md`, 6) and tests with `Tests\Support\KnocksWithMessages`. It never registers itself at the provider.
+- A message that is not the whole row needs `one` in its dataset, the question for one row by its key. `ManifestCheck` refuses `means` without it.
+- New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.

@@ -14,7 +14,7 @@ return [
     'companies.messages.index' => 'What providers told by themselves, the newest first, and what became of each. What a message held is not kept and not shown.',
     'companies.messages.again' => ['says' => 'Work off a message once more that was set aside, and say why.', 'answers' => [202 => 'Envelope']],
     'companies.hooks.index' => 'The sources that can tell by themselves, each with its address for messages where it has one: whether it is open, when the last message came, and what was turned away there in the last seven days with the reason.',
-    'companies.hooks.store' => ['says' => 'Make the address at which a source leaves its messages, with a password. The answer holds the address, and the secret where it is made here, once and never again. A person enters both at the provider; nothing is registered there from here.', 'answers' => [201 => 'Envelope'], 'refuses' => [422]],
+    'companies.hooks.store' => ['says' => 'Make the address at which a source leaves its messages, with a password. The answer holds the address, and the secret where it is made here, once and never again. A person enters both at the provider; nothing is registered there from here.', 'answers' => [201 => 'Envelope'], 'refuses' => [409, 422]],
     'companies.hooks.secret' => ['says' => 'Change the secret by which messages are signed, with a password. The one before holds on for two days for messages under way, unless `is_known_to_others`, then it ends at once.', 'refuses' => [409, 422]],
     'companies.hooks.state' => ['says' => 'Pause an address, open it again or close it for good. Whoever knocks at one that is not open is told what an address that does not exist would tell.', 'refuses' => [409, 422]],
 ];
