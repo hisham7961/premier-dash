@@ -20,6 +20,7 @@ final class ExportNames
         'reorder' => ReorderView::TITLE,
         'audit_findings' => ['en' => 'Findings of the checks on the books', 'ar' => 'نتائج فحوص الدفاتر'],
         'workforce_result' => ['en' => 'Result of an AI employee', 'ar' => 'نتيجة موظف ذكي'],
+        'workforce_costs' => ['en' => 'Costs of an AI office', 'ar' => 'تكاليف مكتب الموظفين الأذكياء'],
         'strategy_brief' => ['en' => 'Brief of the strategic center', 'ar' => 'موجز المركز الاستراتيجي'],
         'strategy_research' => ['en' => 'Findings of the research', 'ar' => 'نتائج البحث'],
         'transfer_pricing_workpaper' => ['en' => 'Transfer pricing file', 'ar' => 'ملف تسعير المعاملات'],

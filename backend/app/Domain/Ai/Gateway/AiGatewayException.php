@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Gateway;
 
+use App\Domain\Ai\Budget\Bound;
 use App\Domain\Research\Limits\UsedUp;
+use App\Models\AiBudget;
 
 /**
  * An AI request that did not produce an answer, carrying which failure it was.
@@ -32,6 +34,8 @@ final class AiGatewayException extends \RuntimeException
         public readonly ?int $retryAfter = null,
         private readonly ?array $said = null,
         public readonly ?UsedUp $usedUp = null,
+        /** The limit over work of an office that had no room for it. */
+        public readonly AiBudget|Bound|null $full = null,
     ) {
         parent::__construct($message);
     }

@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Workforce\Work;
 
-use App\Domain\Access\CompanyAuthority;
-use App\Domain\Analytics\Support\BusinessTime;
-use App\Domain\Reporting\MissingPdfBrowser;
-use App\Domain\Reporting\ReportRunner;
-use App\Domain\Reporting\ReportWriter;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Work\ResultFile;
 use App\Domain\Workforce\Work\ResultList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Work\ResultFileRequest;
 use App\Http\Requests\Workforce\Work\ResultsRequest;
+use App\Http\Support\FileOfAnOffice;
 use App\Http\Support\Refusal;
 use App\Http\Support\WorkforceOrderView;
 use App\Http\Support\WorkforceWorkView;
@@ -22,7 +18,6 @@ use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -48,7 +43,7 @@ final class ResultsController extends Controller
         return $made === null ? Refusal::notFound(RunsController::WORDS) : response()->json(['data' => WorkforceWorkView::whole($made, $request->user())]);
     }
 
-    public function file(ResultFileRequest $request, WorkforceOffice $office, int $result, ReportRunner $runner): JsonResponse
+    public function file(ResultFileRequest $request, WorkforceOffice $office, int $result, FileOfAnOffice $file): JsonResponse
     {
         [$format, $table, $reader] = [$request->validated('format'), $request->validated('table'), $request->user()];
         $made = $this->found($office, $result, $reader);
@@ -57,24 +52,10 @@ final class ResultsController extends Controller
             return Refusal::notFound(RunsController::WORDS);
         }
 
-        if ($format === 'pdf' && ReportWriter::browser() === null) {
-            return response()->json([...MissingPdfBrowser::answer(), 'formats' => ['csv', 'xlsx']], 503);
-        }
-
-        $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds()))));
         $day = $made->created_at->setTimezone(app(OfficeClock::class)->zone($office))->toDateString();
-        $file = $runner->runView(
-            $reader, $format,
-            // `relies_on` is asked again when the file is fetched, for each of these companies.
-            ['view' => ResultFile::VIEW, 'companies' => $books, 'legal_entity_ids' => $office->companyIds(), 'from' => $day, 'to' => $day, 'result_id' => (int) $made->id, 'digest' => $made->digest, 'relies_on' => $made->needs],
-            ['locale' => app()->getLocale(), 'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'), 'companies' => $office->displayName(app()->getLocale())],
-            static fn (string $locale): array => ResultFile::build($made, $table, $locale, $format),
-        );
 
-        return response()->json(['data' => [
-            'id' => $file->id, 'format' => $file->format, 'status' => $file->status, 'row_count' => $file->row_count, 'file_size' => $file->file_size, 'expires_at' => $file->expires_at?->toIso8601String(),
-            'download_url' => $file->status === 'completed' ? url('/api/v1/exports/download/'.$file->download_token) : null,
-        ]], 201);
+        return $file->make($reader, $office, ResultFile::VIEW, $format, $day, $day, ['result_id' => (int) $made->id, 'digest' => $made->digest, 'relies_on' => $made->needs],
+            static fn (string $locale): array => ResultFile::build($made, $table, $locale, $format));
     }
 
     /** What is not there and what is not open to them are told in the same words. */

@@ -8,6 +8,7 @@ import AlertBanner from '../../../components/AlertBanner.vue';
 import CostTabs from '../../../components/workforce/cost/CostTabs.vue';
 import DivisionPart from '../../../components/workforce/cost/DivisionPart.vue';
 import LeadFigure from '../../../components/LeadFigure.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import LimitRows from '../../../components/workforce/cost/LimitRows.vue';
 import MonthPicker from '../../../components/workforce/cost/MonthPicker.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -17,16 +18,20 @@ import ResourceState from '../../../components/ResourceState.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import SavingsPart from '../../../components/workforce/cost/SavingsPart.vue';
 import UsedLine from '../../../components/workforce/cost/UsedLine.vue';
+import UiButton from '../../../components/UiButton.vue';
 import WaitingForMoney from '../../../components/workforce/cost/WaitingForMoney.vue';
 import WhereItWent from '../../../components/workforce/cost/WhereItWent.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { digitsFor, inDollars, written } from '../../../lib/workforce/cost.js';
+import { WAYS, digitsFor, inDollars, written } from '../../../lib/workforce/cost.js';
+import { exportsApi } from '../../../api/endpoints.js';
 import { formatBucket, formatDate } from '../../../lib/format.js';
 import { saidIn } from '../../../lib/bilingual.js';
+import { saveResponse, tokenOf } from '../../../lib/download.js';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
+import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
-import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
 const { t, tn, locale } = useI18n();
 const say = (key, words) => t(`workforce.cost.${key}`, words);
@@ -56,10 +61,30 @@ const notes = computed(() => [
     saidIn(now.value.watching, locale.value), say('notes.apart'), say('notes.late'), say('notes.ledger'),
     ...now.value.not_measured.map((key) => say(`notes.not_measured.${key}`)), say('notes.digits'),
 ]);
+
+const office = useWorkforceApi();
+const dialog = useDialog();
+const FORMATS = ['pdf', 'xlsx', 'csv'];
+/** The file holds what the page shows: its month, told apart in the way that is chosen on it. */
+const takeFile = () => {
+    const { period, division } = now.value;
+    const by = WAYS.includes(filters.value.by) ? filters.value.by : WAYS[0];
+
+    return dialog.ask({
+        title: say('file.title'), action: say('file.make'), said: say('file.saved'), held: { format: FORMATS[0] },
+        body: say(division ? 'file.bodyOfGroup' : 'file.body', { month: formatBucket(period.from, 'month', locale.value, { long: true }), way: say(`ways.${by}`) }),
+        fields: [{ key: 'format', type: 'choice', label: say('file.format'), required: true, options: FORMATS.map((value) => ({ value, label: say(`file.formats.${value}`) })) }],
+        send: async ({ format }) => {
+            const { data } = await office.post('/costs/files', { format, by, month: period.month });
+            await saveResponse(await exportsApi.download(tokenOf(data.download_url)), `costs-${period.month}.${format}`);
+        },
+    });
+};
 </script>
 
 <template>
   <WorkforcePage :title="say('pages.cost')" :subtitle="say('subtitle')">
+    <template v-if="now?.may.includes('file')" #actions><UiButton @click="takeFile">{{ say('file.title') }}</UiButton></template>
     <CostTabs />
     <ResourceState :resource="costs" :rows="6">
       <div v-if="now" class="parts">
@@ -93,6 +118,7 @@ const notes = computed(() => [
         <WorkforceRegion :title="say('notes.title')"><SaidLines :said="notes" /></WorkforceRegion>
       </div>
     </ResourceState>
+    <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
 

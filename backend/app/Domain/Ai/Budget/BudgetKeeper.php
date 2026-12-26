@@ -97,6 +97,12 @@ final class BudgetKeeper
         'ar' => 'المكتب متوقف، فلا يُطلب فيه شيء جديد.',
     ];
 
+    /** Said where the terms of the employee at work name other models than this one, or none. */
+    public const ANOTHER_THAN_ITS_TERMS_NAME = [
+        'en' => 'The terms of this employee do not let it use this model.',
+        'ar' => 'شروط هذا الموظف لا تسمح له باستخدام هذا النموذج.',
+    ];
+
     private readonly Ceilings $ceilings;
 
     private readonly ResearchPauses $pauses;
@@ -137,6 +143,7 @@ final class BudgetKeeper
 
         $account = self::account();
         self::mustNotRest($account);
+        self::mustBeOneOfIts($model);
 
         $row = [
             'ai_model_id' => $model->id, 'user_id' => $user->id, 'state' => AiSpend::RESERVED, 'purpose' => $purpose,
@@ -227,6 +234,7 @@ final class BudgetKeeper
         $account = self::accountOf($row);
         $this->mustNotStandStill($for, $model);
         self::mustNotRest($account);
+        self::mustBeOneOfIts($model);
         $estimate = $this->estimate($model, $promptTokens, $completionTokens, true, $webSearches);
         $wanted = BigDecimal::max($estimate, (string) $row->estimated_cost);
         self::mustStayUnder($ceiling, BigDecimal::of($estimate));
@@ -296,6 +304,19 @@ final class BudgetKeeper
         $now = $of === null ? null : self::account();
 
         return $now !== null && $of !== null && $now->isTheWorkOf($of) ? $now : $of;
+    }
+
+    /**
+     * Which models an employee may use is said once in its terms and asked here, where every call passes, whichever
+     * skill, writer or job it comes from. The router has passed over the others already.
+     */
+    private static function mustBeOneOfIts(AiModel $model): void
+    {
+        $may = app()->bound(NamesTheAccount::class) ? app(NamesTheAccount::class)->models() : null;
+
+        if ($may !== null && ! in_array($model->gateway_name, $may, true)) {
+            throw new AiGatewayException(AiFailure::NO_APPROVED_MODEL, 'The terms of the employee at work do not name '.$model->gateway_name.'.', said: self::ANOTHER_THAN_ITS_TERMS_NAME);
+        }
     }
 
     /** @throws AiGatewayException */
@@ -411,6 +432,7 @@ final class BudgetKeeper
     {
         $account = self::accountOf($reservation->row, $reservation->account);
         self::mustNotRest($account);
+        self::mustBeOneOfIts($model);
 
         if ($model->provider?->isMock() ?? false) {
             $reservation->goesOnWith('0');
@@ -521,8 +543,10 @@ final class BudgetKeeper
     {
         $full = $this->firstWithoutRoom($budgets, $wanted, $except, $tokens, $for?->runKey, $account, $calls);
 
-        if ($full?->scope === AiBudget::WORKFORCE || ($full === null && $account !== null && self::fullBound($account, $wanted, $except, $tokens, $calls) !== null)) {
-            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'A limit over this work leaves no room for '.self::held($wanted).' USD.', said: self::A_LIMIT_OF_THE_OFFICE);
+        $over = $full ?? ($account === null ? null : self::fullBound($account, $wanted, $except, $tokens, $calls));
+
+        if ($over instanceof Bound || $full?->scope === AiBudget::WORKFORCE) {
+            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'A limit over this work leaves no room for '.self::held($wanted).' USD.', said: self::A_LIMIT_OF_THE_OFFICE, full: $over);
         }
 
         if ($full === null) {

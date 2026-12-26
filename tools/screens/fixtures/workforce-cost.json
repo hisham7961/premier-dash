@@ -168,6 +168,13 @@
     "orders_done": 62,
     "orders_without_a_model": 38,
     "results_used_again": 11,
+    "not_paid_again": {
+     "currency": "USD",
+     "charged": "1.240000",
+     "estimated": "0.060000",
+     "of_uses": 10,
+     "not_known": 1
+    },
     "cheaper_models": [
      {
       "work": {

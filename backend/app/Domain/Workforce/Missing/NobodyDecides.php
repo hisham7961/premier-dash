@@ -29,4 +29,9 @@ final readonly class NobodyDecides implements Capabilities, Grants, Holds
     {
         return [];
     }
+
+    public function fields(ActingFor $acting, ?string $act = null): array
+    {
+        return [];
+    }
 }

@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Skills;
 
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Strategy\Center\InTurn;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Workforce\Skills\Ways\NotWithout;
@@ -89,8 +90,10 @@ final readonly class Parts
         } catch (NotWithout $first) {
             throw $first;
         } catch (Throwable $broken) {
-            report($broken);
-            $reading->without(SkillResult::FAILED, 'went_wrong');
+            // A limit or terms that do not let it ask a model are a reason, and no fault.
+            $refused = $broken instanceof AiGatewayException ? NoModelForIt::says($broken) : null;
+            $refused === null && report($broken);
+            $reading->without($refused->state ?? SkillResult::FAILED, $refused->why ?? 'went_wrong');
 
             return null;
         }
