@@ -75,12 +75,13 @@ export default {
     sentence: {
         work: '{days} at {at}, {clock}, {who} prepares “{work}” for {department}.', workOfNone: '{days} at {at}, {clock}, {who} prepares “{work}”.', nobody: '{days} at {at}, {clock}: “{work}”. Nobody does it at the moment.',
         day_end: '{days} at {at}, {clock}, {who} is told what the day came to.', whoever: 'whoever set it',
+        project: '{days} at {at}, {clock}, {who} makes a plan of “{work}” and has several work on it.',
     },
     schedules: {
         subtitle: 'What comes again by itself, and what came of the last time.', tabs: { list: 'Schedules', coming: 'The days ahead', heard: 'Events' }, which: 'What is shown', add: 'Add a schedule',
         clock: 'Times are by {clock}.', quiet: 'Quiet from {from} until {until}: nothing begins then but urgent events.', noQuiet: 'No quiet hours.', noWeekend: 'The weekend of this country is not on record, so “every working day” comes every day.', setQuiet: 'Change quiet hours',
         state: 'State', states: { all: 'All but the ended', proposed: 'Proposed', on: 'On', stopped: 'Stopped', ended: 'Ended' }, none: 'Nothing comes again by itself yet.', noneSays: 'A schedule has an AI employee do the same work each day, week, month or quarter.', noneOfThese: 'No schedule is in this state.', showAll: 'Show all',
-        next: 'Next', last: 'Last time', never: 'It has not come yet.', noTime: 'None while it is {state}', missedInARow: { one: 'Missed once', other: 'Missed {n} times in a row' }, openWork: 'Open the work', proposedBy: 'Proposed by the employee', pausedSince: 'Paused since {when}',
+        next: 'Next', last: 'Last time', never: 'It has not come yet.', noTime: 'None while it is {state}', missedInARow: { one: 'Missed once', other: 'Missed {n} times in a row' }, openWork: 'Open the work', openProject: 'Open the project', proposedBy: 'Proposed by the employee', pausedSince: 'Paused since {when}',
         gives: 'A schedule gives nobody a right. At each time what it needs is asked again.',
     },
     acts: {
@@ -91,6 +92,8 @@ export default {
     form: {
         addTitle: 'Add a schedule', addBody: 'It is done for you, with your rights at each time. Where you lose one, it stops and you are told.', added: 'The schedule is on.', add: 'Add', changeTitle: 'Change “{name}”', changeBody: 'Where you change what is done, it is done for you from then on.', termsBody: 'What it does stands in the terms of the employee. Only its time is changed here.', changed: 'Changed.', save: 'Save',
         does: 'What comes again', doing: { work: 'Work of an AI employee', day_end: 'A summary of the day for me, in the notices' }, who: 'AI employee', nobodyYet: 'Nobody at work here can be given a schedule.', what: 'Kind of work', whatHint: 'What the employee has the skills for. Leave it empty to say it in your own words.', question: 'In your own words', questionHint: 'What it should find out or prepare each time.',
+        comesTo: 'What comes of it', comesToHint: 'A project begins by itself only where every part of it is routine. Any other waits for your yes.', comesToA: { work: 'One piece of work', project: 'A project with a plan for several' },
+        request: 'What is to be planned', requestHint: 'Name what it is about, the country and the time, such as “assess the launch of hair care in Saudi Arabia”.',
         every: 'How often', rhythm: { day: 'Every day', workday: 'Every working day', week: 'Every week', month: 'Every month', quarter: 'Every quarter' }, at: 'At', atHint: 'By the clock of the office, such as 08:00.', onWeek: 'On', onMonth: 'On day', onMonthHint: '1 to 28. Of a quarter it is the day of its first month.', name: 'Name', nameHint: 'Leave it empty to call it as the kind of work.', priority: 'Priority', from: 'Not before',
         quietTitle: 'Quiet hours', quietBody: 'What falls into them begins when they are over. Leave both empty for none. Critical events come all the same.', quietFrom: 'From', quietUntil: 'Until', quietSaved: 'Saved. The next times moved with them.',
     },

@@ -6,6 +6,7 @@ namespace App\Http\Resources\Workforce;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\WhyItStands;
@@ -20,6 +21,7 @@ use App\Models\WorkforceHeard;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceProject;
 use App\Models\WorkforceSchedule;
 use Illuminate\Database\Eloquent\Collection as Rows;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -38,7 +40,7 @@ final readonly class OpsAnswer
      */
     public function schedules(iterable $some, WorkforceOffice $office, User $reader): array
     {
-        $all = (new Rows($some instanceof Collection ? $some->all() : [...$some]))->loadMissing(['deployment.employee', 'deployment.department', 'behalf:id,name', 'lastOrder.task' => self::anyTask(...)]);
+        $all = (new Rows($some instanceof Collection ? $some->all() : [...$some]))->loadMissing(['deployment.employee', 'deployment.department', 'behalf:id,name', 'lastOrder.task' => self::anyTask(...), 'lastProject']);
         $holds = WorkforceHold::query()->where('office_id', $office->id)->where('scope', WorkforceHold::SCHEDULE)->whereNull('lifted_at')->whereIn('schedule_id', $all->modelKeys())->get()->keyBy('schedule_id');
         $about = WorkIsAbout::to($reader);
 
@@ -61,7 +63,8 @@ final readonly class OpsAnswer
             'next_at' => $next?->toIso8601String(), 'next_there' => $next === null ? null : OfficeHours::there($next, $one->zone), 'waits' => self::why($one->waits_why),
             'last' => $one->last_slot === null ? null : [
                 'slot' => $one->last_slot, 'came_to' => $one->last_came_to, 'why' => self::why($one->last_why), 'at' => $one->last_at?->toIso8601String(),
-                'order' => $order === null ? null : self::orderOf($order, $about),
+                'order' => $order === null || $one->does === WorkforceSchedule::PROJECT ? null : self::orderOf($order, $about),
+                'project' => $one->lastProject === null ? null : self::projectOf($one->lastProject),
             ],
             'missed_in_a_row' => $one->missed_in_a_row, 'seen' => $one->lock_version, 'may' => $this->may($one, $office, $reader, $hold !== null),
         ];
@@ -72,23 +75,57 @@ final readonly class OpsAnswer
      * critical is told to whoever may read that record, and to others it is null.
      *
      * @param  list<WorkforceHeard>  $some
+     * @param  string  $zone  the clock of the office, by which it is told
      * @return list<array<string, mixed>>
      */
-    public function heard(array $some, User $reader): array
+    public function heard(array $some, User $reader, string $zone): array
     {
         $about = WorkIsAbout::to($reader);
         $numbers = array_values(array_unique(array_merge(...[[], ...array_map(static fn (WorkforceHeard $one): array => $one->orders ?? [], $some)])));
         $orders = $numbers === [] ? new Rows : WorkforceOrder::query()->whereKey($numbers)->with(['task' => self::anyTask(...)])->get();
 
+        $numbers = array_values(array_unique(array_merge(...[[], ...array_map(static fn (WorkforceHeard $one): array => $one->projects ?? [], $some)])));
+        $projects = $numbers === [] ? new Rows : WorkforceProject::query()->whereKey($numbers)->get();
+
         $alerts = array_values(array_unique(array_map(static fn (WorkforceHeard $one): int => (int) $one->subject_id, array_filter($some, static fn (WorkforceHeard $one): bool => $one->subject_type === 'strategy_incident'))));
-        $open = $alerts === [] || ! $reader->hasPermission(Permissions::STRATEGY_VIEW) ? [] : StrategyIncident::query()->whereKey($alerts)->get(['id', 'legal_entity_id', 'needs'])
-            ->filter(static fn (StrategyIncident $one): bool => CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_VIEW, (int) $one->legal_entity_id) && $one->mayBeReadBy($reader))->modelKeys();
+        $open = self::alertsOpenTo($reader, $alerts)->modelKeys();
 
         return array_map(static fn (WorkforceHeard $one): array => [
             'id' => (int) $one->id, 'trigger' => ['key' => $one->trigger, 'names' => TriggerCatalogue::isKnown($one->trigger) ? TriggerCatalogue::names($one->trigger) : null], 'is_critical' => $one->trigger !== TriggerCatalogue::ALERT_RAISED || in_array($one->subject_id, $open, true) ? $one->is_critical : null,
-            'happened_at' => $one->happened_at->toIso8601String(), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'of' => count($one->serves ?? []),
+            'happened_at' => $one->happened_at->toIso8601String(), 'happened_there' => OfficeHours::there($one->happened_at, $zone), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'of' => count($one->serves ?? []),
             'orders' => $orders->whereIn('id', $one->orders ?? [])->map(static fn (WorkforceOrder $order): array => self::orderOf($order, $about))->values()->all(),
+            'projects' => $projects->whereIn('id', $one->projects ?? [])->map(self::projectOf(...))->values()->all(),
         ], $some);
+    }
+
+    /**
+     * Where a project came from: the hour it was due at, or what was heard, with the way there. An alert is named to
+     * whoever may read it; anybody else is led to what was heard, which says only that there was one.
+     *
+     * @return array{kind: string, names: array<string, string>|null, at: string|null, to: string}|null
+     */
+    public static function originOf(WorkforceProject $project, User $reader): ?array
+    {
+        if ($project->came_from === 'schedule') {
+            $one = WorkforceSchedule::query()->find($project->came_from_id);
+
+            return $one === null ? null : ['kind' => 'schedule', 'names' => $one->names, 'at' => $project->created_at?->toIso8601String(), 'to' => '/workforce/schedules/'.$one->id];
+        }
+
+        $one = $project->came_from === 'heard' ? WorkforceHeard::query()->find($project->came_from_id) : null;
+        $alert = $one?->subject_type === 'strategy_incident' ? self::alertsOpenTo($reader, [(int) $one->subject_id])->first() : null;
+
+        return $one === null ? null : [
+            'kind' => 'heard', 'names' => TriggerCatalogue::isKnown($one->trigger) ? TriggerCatalogue::names($one->trigger) : null, 'at' => $one->happened_at->toIso8601String(),
+            'to' => $alert === null ? '/workforce/schedules?show=heard' : (string) RecordPage::about($alert),
+        ];
+    }
+
+    /** @param  list<int>  $alerts  @return Rows<int, StrategyIncident> those of them this reader may open */
+    private static function alertsOpenTo(User $reader, array $alerts): Rows
+    {
+        return $alerts === [] || ! $reader->hasPermission(Permissions::STRATEGY_VIEW) ? new Rows : StrategyIncident::query()->whereKey($alerts)->get(['id', 'legal_entity_id', 'needs'])
+            ->filter(static fn (StrategyIncident $one): bool => CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_VIEW, (int) $one->legal_entity_id) && $one->mayBeReadBy($reader));
     }
 
     /** Its title is told or kept back by {@see self::orderOf()}. */
@@ -107,6 +144,12 @@ final readonly class OpsAnswer
     private static function orderOf(WorkforceOrder $order, WorkIsAbout $about): array
     {
         return ['id' => (int) $order->id, 'title' => $order->task === null || $about->isClosed($order->task) ? null : (string) $order->task->title, 'stage' => $order->stage->value, 'to' => Who::pageOfOrder($order)];
+    }
+
+    /** @return array{id: int, title: string, state: string, to: string} */
+    public static function projectOf(WorkforceProject $one): array
+    {
+        return ['id' => (int) $one->id, 'title' => $one->title, 'state' => $one->state, 'to' => '/workforce/projects/'.$one->id];
     }
 
     /** @return list<string> */

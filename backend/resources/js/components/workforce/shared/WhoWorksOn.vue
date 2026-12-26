@@ -4,6 +4,7 @@
  * way to their page. Where nobody does, where the workforce is off or closed to this reader, there is nothing here.
  */
 import { computed } from 'vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import WhoLine from './WhoLine.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -11,7 +12,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
 const props = defineProps({
-    /** `specialist`, `officer`, `task` or `decision`. */
+    /** `specialist`, `officer`, `task`, or a record: `decision`, `plan`, `opportunity`, `study`, `law_search`. */
     kind: { type: String, required: true },
     /** Its key or number. */
     which: { type: [String, Number], default: null },
@@ -25,7 +26,7 @@ const isOpen = computed(() => auth.pageOf('workforce.employee') !== null && prop
 const query = () => ({ kind: props.kind, which: String(props.which), ...(props.entity ? { entity: props.entity } : {}) });
 const read = useWorkforceResource((ask) => ask('/who-works-on', query()), { of: 'mine', ready: () => isOpen.value, also: query });
 /** What cannot be told is left out: the page is about something else, and stands without it. */
-const found = computed(() => (isOpen.value ? read.data.value?.data ?? [] : []).map((one) => ({ ...one, to: `${one.to}?office=${one.office.id}` })));
+const found = computed(() => (isOpen.value ? read.data.value?.data ?? [] : []).map((one) => ({ ...one, to: `${one.to}?office=${one.office.id}`, work: one.work ? `${String(one.work.to).split('?')[0]}?office=${one.office.id}` : null })));
 const offices = computed(() => new Set(found.value.map(({ office }) => office.id)).size);
 </script>
 
@@ -33,7 +34,7 @@ const offices = computed(() => new Set(found.value.map(({ office }) => office.id
   <section v-if="found.length > 0" class="works" :aria-label="t('workforce.parts.worksOn.title')">
     <h2>{{ t('workforce.parts.worksOn.title') }}</h2>
     <ul>
-      <li v-for="one in found" :key="one.id"><WhoLine :who="one" :size="32" /><small v-if="offices > 1"><bdi>{{ inLocale(one.office, 'name', locale) }}</bdi></small></li>
+      <li v-for="one in found" :key="one.id"><WhoLine :who="one" :size="32" /><small v-if="offices > 1"><bdi>{{ inLocale(one.office, 'name', locale) }}</bdi></small><OpenableLink v-if="one.work" :to="one.work">{{ t('workforce.parts.worksOn.openWork') }}</OpenableLink></li>
     </ul>
   </section>
 </template>
@@ -43,5 +44,6 @@ const offices = computed(() => new Set(found.value.map(({ office }) => office.id
 .works h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .works ul { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; }
 .works li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 40px; }
+.works li a { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .works small { font-size: 12.5px; color: var(--text-muted); }
 </style>

@@ -54,6 +54,7 @@ const counts = computed(() => [['right', trial.value.counts.right], ['wrong', tr
         <div class="trial__top">
           <WhoLine :who="whoOf(trial.employee)" :size="40" />
           <OpenableLink :to="`/workforce/academy/employees/${trial.employee.id}`">{{ word('toEmployee') }}</OpenableLink>
+          <OpenableLink v-if="trial.advice" :to="trial.advice.to">{{ t('workforce.parts.events.advised', { advice: trial.advice.kind[locale] }) }}</OpenableLink>
         </div>
         <div v-if="runs" class="trial__runs" role="status"><StateMark :told="markOf('verdict', trial.verdict)" /><p>{{ word('runningBody') }}</p></div>
         <template v-else>

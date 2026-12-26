@@ -7,7 +7,7 @@ import FirstFew from '../../FirstFew.vue';
 import OpenableName from '../../OpenableName.vue';
 import StateMark from './StateMark.vue';
 import { isolateFigures } from '../../figureText.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -56,6 +56,7 @@ const movedTo = ({ type, facts }) => {
         <div class="line__what">
           <p><span v-if="one.who" class="line__who"><bdi>{{ inLocale(one.who, 'name', locale) }}</bdi></span> {{ saysOf(one) }} <StateMark v-if="movedTo(one)" :of="movedTo(one)[0]" :state="movedTo(one)[1]" :why="one.why ?? null" /></p>
           <p v-if="one.about" class="line__about"><OpenableName :to="one.about.to ?? null"><bdi>{{ inLocale(one.about, 'title', locale) }}</bdi></OpenableName></p>
+          <p v-if="one.advice"><OpenableName :to="one.advice.to">{{ t('workforce.parts.events.advised', { advice: saidIn(one.advice.kind, locale) }) }}</OpenableName></p>
           <p v-if="one.said" class="line__said"><bdi dir="auto">{{ one.said }}</bdi></p>
         </div>
       </li>

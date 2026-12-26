@@ -19,6 +19,7 @@ import 'package:premier_dashboard/ui/screens/workforce/quality/rules_screen.dart
 import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
 import 'legal_screen.dart';
+import 'workforce_answers.dart' show wholeEmployee;
 import 'workforce_kept.dart';
 import 'workforce_screen.dart';
 
@@ -47,12 +48,13 @@ void main() {
     Opens page, {
     Map<String, Object> answers = const {},
     String locale = 'en',
+    List<String> permissions = const ['workforce.view', 'workforce.view_costs'],
   }) => openWorkforce(
     tester,
     page: page,
     pages: everyPage,
     answers: {...kept('quality'), ...answers},
-    permissions: const ['workforce.view', 'workforce.view_costs'],
+    permissions: permissions,
     locale: locale,
     size: const Size(390, 9000),
   );
@@ -264,6 +266,146 @@ void main() {
       isNot(contains('/workforce/center/advice/sharing')),
     );
   });
+
+  testWidgets('the advice a history led to stands first, however old it is', (tester) async {
+    Map<String, Object?> done(int id, String said) => {
+      'id': id,
+      'kind': {'code': 'hold', 'en': 'Pause', 'ar': 'إيقاف'},
+      'because': const <Object>[],
+      'did': {'code': 'paused', 'en': said, 'ar': said},
+      'at': '2026-12-20T09:00:00+00:00',
+    };
+    final screen = await open(
+      tester,
+      (auth, filters) => AdviceScreen(auth: auth, filters: filters, done: 4),
+      permissions: const ['workforce.view'],
+      answers: {
+        '$office/quality/advice': const {
+          'data': <Object>[],
+          'meta': {'days': 90, 'may': <String>[]},
+        },
+        '$office/quality/advice/carried-out': {
+          'data': [for (var id = 14; id > 4; id--) done(id, 'Later'), done(4, 'The one meant')],
+        },
+      },
+    );
+    expect(
+      screen.asked.lastWhere((one) => one.path.endsWith('advice/carried-out')).query['done'],
+      '4',
+    );
+    expect(screen.says('The one meant'), isTrue);
+  });
+
+  testWidgets(
+    'an advice opens its form filled in, and what was done about it is told with its way',
+    (tester) async {
+      const key = 'aaaaaaaaaaaaaaaaaaaa';
+      final (layla, nour) = (
+        {
+          'id': 'd12',
+          'being': 'ai',
+          'name': 'Layla',
+          'name_ar': 'ليلى',
+          'to': '/workforce/employees/12',
+        },
+        {
+          'id': 'd13',
+          'being': 'ai',
+          'name': 'Nour',
+          'name_ar': 'نور',
+          'to': '/workforce/employees/13',
+        },
+      );
+      final kind = {'code': 'hold', 'en': 'Pause', 'ar': 'إيقاف'};
+      final why = {'en': 'Five reviews asked for changes.', 'ar': 'خمس مراجعات طلبت تعديلات.'};
+      final people = {
+        '$office/deployments/12': {'data': wholeEmployee},
+        '$office/orders': const {'data': <Object>[], 'meta': <String, Object>{}},
+        '$office/results': const {'data': <Object>[], 'meta': <String, Object>{}},
+      };
+      final screen = await open(
+        tester,
+        _pages['advice']!,
+        permissions: const ['workforce.view', 'workforce.staff', 'workforce.appoint'],
+        answers: {
+          ...people,
+          '$office/quality/advice': {
+            'data': [
+              {
+                'key': key,
+                'kind': kind,
+                'who': layla,
+                'with': null,
+                'because': [why],
+                'form': '/workforce/employees/12?act=suspended&advice=$key',
+              },
+            ],
+            'meta': {
+              'days': 90,
+              'may': <String>['change_staff'],
+            },
+          },
+          '$office/quality/advice/carried-out': {
+            'data': [
+              {
+                'id': 4,
+                'kind': {'code': 'move_work', 'en': 'Move work', 'ar': 'نقل عمل'},
+                'who': nour,
+                'with': layla,
+                'because': [why],
+                'did': {'code': 'work_moved', 'en': 'Two pieces of work moved', 'ar': 'نُقل عملان'},
+                'to': '/workforce/employees/13?part=history',
+                'by': {'id': 'u7', 'being': 'human', 'name': 'Sami', 'name_ar': 'سامي'},
+                'at': '2026-12-20T09:00:00+00:00',
+              },
+            ],
+          },
+          '/workforce/center/advice/sharing': {'data': <Object>[]},
+          '$office/quality/advice/$key': {
+            'data': {
+              'key': key,
+              'kind': kind,
+              'because': [why],
+              'filled': <String, Object>{},
+              'note': 'sealed',
+            },
+          },
+          '$office/deployments/12/moves': {
+            'data': {
+              'problems': <Object>[],
+              'details': <Object>[],
+              'open_orders': 0,
+              'changes': <Object>[],
+              'needs': {'reason': true, 'held': true, 'approval': false},
+            },
+          },
+          'POST $office/deployments/12/moves': {'data': <String, Object>{}},
+          'POST $office/quality/advice/carried-out': {'data': <String, Object>{}},
+        },
+      );
+      expect(screen.says('Two pieces of work moved'), isTrue);
+
+      await screen.tap('Open the pause');
+      await screen.settle();
+      expect(screen.says('What speaks for it'), isTrue);
+      expect(screen.says('Five reviews asked for changes.'), isTrue);
+      // Opening it changed nothing.
+      expect(
+        screen.asked.where((one) => one.method == 'POST' && !one.path.endsWith('moves')),
+        isEmpty,
+      );
+
+      await screen.enter('Reason', 'Until it was looked at');
+      await screen.tap('Suspend it');
+      await screen.settle();
+      expect(
+        screen.asked
+            .lastWhere((one) => one.path.endsWith('advice/carried-out') && one.method == 'POST')
+            .body,
+        {'note': 'sealed'},
+      );
+    },
+  );
 
   testWidgets('the figures of an office that was left do not come under the next one', (
     tester,

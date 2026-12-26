@@ -16,6 +16,7 @@ use App\Models\WorkforceDeployment;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceProject;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -115,7 +116,8 @@ final readonly class HoldBook
             WorkforceHold::EMPLOYEE => $orders->where('deployment_id', $hold->deployment_id),
             WorkforceHold::DEPARTMENT => $orders->whereIn('deployment_id', WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $hold->office_id)
                 ->whereIn('department_id', WorkChain::below((int) $hold->department_id, (int) $hold->office_id))->select('id')),
-            WorkforceHold::SCHEDULE => $orders->whereIn('id', self::withItsParts((int) $hold->office_id, static fn (Builder $first): Builder => $first->where(['came_from' => 'schedule', 'came_from_id' => $hold->schedule_id]))),
+            WorkforceHold::SCHEDULE => $orders->whereIn('id', self::withItsParts((int) $hold->office_id, static fn (Builder $first): Builder => $first->where(static fn (Builder $either): Builder => $either
+                ->where(['came_from' => 'schedule', 'came_from_id' => $hold->schedule_id])->orWhereIn('project_id', WorkforceProject::query()->whateverTheOffice()->where(['office_id' => $hold->office_id, 'came_from' => 'schedule', 'came_from_id' => $hold->schedule_id])->select('id'))))),
             WorkforceHold::RUN => $orders->whereIn('id', self::withItsParts((int) $hold->office_id, static fn (Builder $first): Builder => $first->whereKey($hold->order_id))),
             default => $orders->whereRaw('1 = 0'),
         };

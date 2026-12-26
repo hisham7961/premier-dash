@@ -8,7 +8,7 @@ export default {
         othersNone: 'Nothing else was asked in this office.', noneOfThese: 'No request matches this choice.', pageNone: 'What stands on this page waits for you, above.',
         takes: 'Deciding it takes the permission “{permission}”.', notYours: 'Somebody else decides this.',
         status: { label: 'State', all: 'Every state' },
-        of: { label: 'Center', all: 'Every center', workforce: 'AI workforce', law: 'Legal center', strategy: 'Strategy center' },
+        of: { label: 'Center', all: 'Every center', workforce: 'AI workforce', law: 'Legal center', strategy: 'Strategy center', business: 'Finance and stock' },
     },
     approval: {
         kind: 'Kind', version: 'Version', askedAt: 'Asked', until: 'Can be decided until', noEnd: 'No last day', decidedBy: 'Decided by', decidedAt: 'Decided',
@@ -18,8 +18,8 @@ export default {
         refuse: 'Turn down', refuseTitle: 'Turn this request down?', refuseBody: 'Whoever asked is told, and reads your reason.', refuseDone: 'Turned down.',
         withdraw: 'Withdraw', withdrawTitle: 'Withdraw this request?', withdrawBody: 'Nobody decides it any more. You can ask again later.', withdrawDone: 'Withdrawn.',
         note: 'Reason', why: 'Reason', noteHint: 'It stays with the request and is read by whoever asked.',
-        elsewhere: 'Where it is decided', elsewhereBody: { law: 'This belongs to the legal center and is decided there, by its own rules. Here you see that it waits.', strategy: 'This belongs to the strategy center and is decided there, by its own rules. Here you see that it waits.' },
-        elsewhereWay: { law: 'Open it in the legal center', strategy: 'Open it in the strategy center' },
+        elsewhere: 'Where it is decided', elsewhereBody: { law: 'This belongs to the legal center and is decided there, by its own rules. Here you see that it waits.', strategy: 'This belongs to the strategy center and is decided there, by its own rules. Here you see that it waits.', business: 'This is decided on its own page of finance or stock, by the rules there. Here you see that it waits.' },
+        elsewhereWay: { law: 'Open it in the legal center', strategy: 'Open it in the strategy center', business: 'Open the page it is decided on' },
         gone: 'There is no such request here', goneBody: 'It may belong to another office, or it is not yours to read.',
     },
     decides: {

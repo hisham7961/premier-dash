@@ -96,7 +96,8 @@ class PersonTile extends StatelessWidget {
                       if (doingOf(strings, figure) case final words?)
                         ProseText(isolated(words), style: theme.bodyMedium),
                       QuietWords(place ?? officeSay(strings, 'list.noPlace')),
-                      if (figure['since'] != null) SinceWhen(since: figure['since']),
+                      if (figure['since'] != null)
+                        SinceWhen(since: figure['since'], sinceThere: figure['since_there']),
                     ] else if (doing?['title'] ?? why case final String words)
                       QuietWords(isolated(words)),
                   ],
@@ -249,8 +250,8 @@ class MeetingsNow extends StatelessWidget {
             lines: [
               together(strings, [
                 if (picture.rooms[one['room']] case final room?) labelOf(strings, room),
-                strings.plural('workforce.office.needs.sit', listOf(one['who']).length, {
-                  'n': listOf(one['who']).length,
+                strings.plural('workforce.office.needs.sit', listOf(one['figures']).length, {
+                  'n': listOf(one['figures']).length,
                 }),
               ]),
             ],
@@ -306,7 +307,7 @@ class RoomCard extends StatelessWidget {
                   ),
                   onTap: opens(one['to'] as String?),
                 ),
-                SinceWhen(since: one['since']),
+                SinceWhen(since: one['since'], sinceThere: one['since_there']),
               ],
               if (people.isEmpty)
                 QuietWords(

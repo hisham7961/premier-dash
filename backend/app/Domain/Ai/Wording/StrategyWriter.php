@@ -102,7 +102,7 @@ final readonly class StrategyWriter
             $isDown === null || $down[] = $isDown;
         } while ($words === null && $isDown !== null && count($down) < self::MOST_IN_TURN && $this->isInARun());
 
-        // Nobody was left to ask after one that did not answer. That is what happened, and not that there is no model.
+        // Those that were asked did not answer, and there is no other: that is something else than having no model.
         $words === null && $down !== [] && $why === 'no_model' && $why = 'no_answer';
 
         return $words;

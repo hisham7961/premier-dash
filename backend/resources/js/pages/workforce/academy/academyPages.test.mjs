@@ -1,6 +1,7 @@
 /* The pages of the academy: who may do what because they showed it, a test item by item, papers, exercises, remarks and lessons, in both languages. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { adviceForm, adviceKey } from '../../../testing/workforceQuality.mjs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import * as its from '../../../testing/workforceAcademy.mjs';
@@ -12,7 +13,8 @@ const PAGES = ['academy', 'academyEmployee', 'trial', 'materials', 'material', '
 const refused = (status, message = 'Not here.') => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }] }), { status });
 const SHARED = { [`${HERE}/academy/choices`]: its.choices(), [`${HERE}/departments`]: its.departments(), [`${HERE}/academy`]: its.overview() };
 const open = (path, answers = {}, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
-    locale,
+    // Until the list of the server is written again and names them.
+    locale, invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
     answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...SHARED, ...answers },
 });
 const read = (page) => (page.all('main').map((piece) => piece.text()).join(' ') || page.text()).replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
@@ -57,6 +59,23 @@ test('an employee is tested on this version, or on chosen exercises only, and it
     const never = await open('/workforce/academy/employees/12', { [`${HERE}/academy/employees/12`]: its.neverTested(), [`${HERE}/academy/trials`]: its.trials([]) });
     all(never, /It has not been tested yet/);
     never.close();
+});
+
+test('an advice to train opens with what speaks for it, and the test that is begun leads back to it', async () => {
+    const advice = `${HERE}/quality/advice/${adviceKey('train')}`;
+    const page = await open(`/workforce/academy/employees/12?advice=${adviceKey('train')}`, {
+        '/auth/me': holderOf([...PAGES, 'workforce.performance.advice']),
+        [`${HERE}/academy/employees/12`]: its.employee(), [`${HERE}/academy/trials`]: its.trials(), [advice]: adviceForm('train', { issue: 'wrong_figure', work: 'finance' }, ['The same finding on 4 of 12 reviewed']),
+        [`POST ${HERE}/academy/employees/12/trials`]: { data: its.trialRow('running') }, [`POST ${HERE}/quality/advice/carried-out`]: { data: {} },
+        [`${HERE}/academy/trials/5`]: { data: { ...its.trial().data, advice: { kind: { code: 'train', en: 'Train', ar: 'تدريب' }, to: '/workforce/performance/advice?done=4' } } },
+    });
+    assert.match(page.text(), /What speaks for it/);
+    assert.deepEqual(sent(page), []);
+    await page.click('Test again');
+    await page.settle();
+    assert.deepEqual(sent(page).map(([method, path]) => [method, path]), [['POST', '/academy/employees/12/trials'], ['POST', '/quality/advice/carried-out']]);
+    assert.match(page.text(), /From an advice: Train/);
+    page.close();
 });
 
 test('a test reads as expected beside got, with the reckoning, and tells wrong from not run', async () => {

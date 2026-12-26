@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Governance;
 
 use App\Domain\Access\AuthorityCeiling;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation as O;
+use App\Domain\Approvals\OnItsOwnPage;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Pulse;
@@ -26,7 +29,9 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePolicy;
+use App\Providers\Legal\WaitingNotices;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
@@ -265,6 +270,53 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $this->asks($reader, 'POST', "approvals/{$asked}/approve", ['digest' => str_repeat('a', 64)])->assertUnprocessable()->assertJsonPath('problems', ['answered_on_its_own_page']);
         // Without the right of that center it is not told at all.
         $this->asks($this->chair, 'GET', 'approvals?of=strategy')->assertJsonPath('meta.total', 0);
+    }
+
+    /** Out of the list of everything that can be asked for, so that what is added to it later is there as well. */
+    #[Test]
+    public function every_kind_of_request_of_a_company_its_books_and_its_group_stands_there_by_its_name(): void
+    {
+        $group = (int) DB::table('consolidation_groups')->insertGetId(['company_id' => $this->books['ours']->id, 'name' => 'Harbour', 'name_ar' => 'الميناء', 'created_by' => $this->owner->id, 'created_at' => now(), 'updated_at' => now()]);
+        $joins = fn (int $book): bool => DB::table('consolidation_group_companies')->insert(['consolidation_group_id' => $group, 'company_id' => $book, 'added_by' => $this->owner->id, 'created_at' => now(), 'updated_at' => now()]);
+        array_map($joins, [...CompanyAuthority::companiesBehind($this->ours->id), ...CompanyAuthority::companiesBehind($this->twoBooks->id)]);
+        $asked = fn (string $operation, array $of): int => (int) DB::table('approvals')->insertGetId([
+            'operation' => $operation, ...$of, 'payload' => '{"invented":true}', 'payload_digest' => str_repeat('a', 64), 'status' => 'pending',
+            'requested_by' => $this->chair->id, 'requested_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $elsewhere = array_values(array_diff(O::keys(), O::OF_THE_WORKFORCE, app(OnItsOwnPage::class)->hidden()));
+
+        foreach ($elsewhere as $operation) {
+            $asked($operation, match (true) {
+                in_array($operation, O::FOR_A_GROUP, true) => ['scope_kind' => 'consolidation', 'consolidation_group_id' => $group],
+                isset(WaitingNotices::ON_ITS_PAGE[$operation]) => ['scope_kind' => 'company', 'company_id' => $this->books['ours']->id],
+                default => ['scope_kind' => 'legal_entity', 'legal_entity_id' => $this->ours->id],
+            });
+        }
+
+        $list = fn (User $who, WorkforceOffice $office): Collection => collect($this->callAs($who, 'GET', "/api/v1/workforce/offices/{$office->id}/approvals?per_page=100")->assertOk()->json('data'));
+        $ofTheCompany = array_values(array_diff($elsewhere, O::FOR_A_GROUP));
+        $this->assertEqualsCanonicalizing($ofTheCompany, $list($this->owner, $this->oursOffice)->pluck('operation.key')->all());
+        $this->assertEqualsCanonicalizing($elsewhere, ($whole = $list($this->owner, $this->groupOffice))->pluck('operation.key')->all());
+        $this->assertSame([], $list($this->stranger, $this->theirsOffice)->all());
+
+        foreach ($whole as $line) {
+            $this->assertNotContains($line['operation']['key'], [$line['operation']['name'], $line['operation']['name_ar']]);
+            $this->assertMatchesRegularExpression('/\p{Arabic}/u', $line['operation']['name_ar']);
+            $this->assertSame([false, []], [$line['answered_here'], $line['may']]);
+            $this->assertStringStartsWith('/', $line['to']);
+        }
+
+        // The centers it can be narrowed to part it among them, and what a page of the business decides is of that one.
+        $parted = array_map(fn (string $of): array => collect($this->callAs($this->owner, 'GET', "/api/v1/workforce/offices/{$this->groupOffice->id}/approvals?per_page=100&of={$of}")->assertOk()->json('data'))->each(fn (array $line) => $this->assertSame($of, $line['of']))->pluck('operation.key')->all(), ['law', 'strategy', 'business']);
+        $this->assertEqualsCanonicalizing($elsewhere, array_merge(...$parted));
+        $this->assertEqualsCanonicalizing(array_values(array_diff(array_keys(WaitingNotices::ON_ITS_PAGE), [O::TAX_SETTINGS_CHANGE])), $parted[2]);
+
+        // Each is told to whoever holds its own permission, here and nowhere without it.
+        $buys = $this->userWith([P::WORKFORCE_VIEW, P::INVENTORY_VIEW, P::DASHBOARD_VIEW, (string) O::permissionFor(O::REORDER_APPROVE)], [$this->books['ours']->id]);
+        $this->assertSame([O::REORDER_APPROVE], $list($buys, $this->oursOffice)->pluck('operation.key')->intersect([O::REORDER_APPROVE, O::PLANNED_CASH_APPROVE, ...O::FOR_A_GROUP])->values()->all());
+        // One about books of which the office holds only some is not told in it.
+        $joins($this->books['theirs']->id);
+        $this->assertEqualsCanonicalizing($ofTheCompany, $list($this->owner, $this->groupOffice)->pluck('operation.key')->all());
     }
 
     #[Test]

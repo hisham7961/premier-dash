@@ -5,6 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../data/workforce/academy_repository.dart';
 import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -14,6 +15,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
 import '../../strategy/parts/record.dart' show RecordSection;
+import '../academy/give_remark.dart';
 import '../closed_office.dart' show listOfActs;
 import '../cost/cost_parts.dart' show CostOf;
 import '../memory/memory_words.dart' show anywhere;
@@ -106,6 +108,16 @@ class _OrderScreenState extends State<OrderScreen> {
     },
   );
 
+  /// The number of the last result this reader may read: what is said here is about that one.
+  static int? _lastOf(List<Json> results) {
+    final open = [
+      for (final one in results)
+        if (one['is_closed_to_you'] != true) one,
+    ]..sort((a, b) => (b['number'] as num? ?? 0).compareTo(a['number'] as num? ?? 0));
+
+    return open.isEmpty ? null : idOf(open.first['id']);
+  }
+
   List<Widget> _parts(
     BuildContext context,
     OfficeSubject office,
@@ -155,6 +167,9 @@ class _OrderScreenState extends State<OrderScreen> {
               ),
           ],
         ),
+      if (!isClosed)
+        if (_lastOf(results) case final last?)
+          GiveRemark(AcademyRepository(office.desk), order: widget.order, result: last),
       if (results.isNotEmpty && !isClosed)
         WorkQuality(work, order: widget.order, auth: widget.auth, filters: widget.filters),
       if (run != null || !byHand)

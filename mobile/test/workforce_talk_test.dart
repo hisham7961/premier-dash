@@ -20,6 +20,7 @@ import 'package:premier_dashboard/ui/screens/workforce/talk/messages_screen.dart
 import 'package:premier_dashboard/ui/screens/workforce/talk/my_assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/talk/talk_words.dart';
 import 'package:premier_dashboard/ui/screens/workforce/work/order_screen.dart';
+import 'package:premier_dashboard/ui/widgets/states.dart';
 
 import 'legal_screen.dart';
 import 'workforce_kept.dart';
@@ -590,6 +591,44 @@ void main() {
         ]);
       },
     );
+
+    testWidgets('what was ticked and not saved outlasts the page being read again', (tester) async {
+      Object? told = kept('talk')['$office/assistant'];
+      final screen = await _open(
+        tester,
+        _assistant,
+        also: {'$office/assistant': (Asked _) async => told!},
+      );
+      List<bool?> ticks() => [
+        for (final one in tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile)))
+          one.value,
+      ];
+      Future<void> again() async {
+        SectionedPage.refresh(
+          tester.element(find.byWidgetPredicate((one) => one is AsyncSection).last),
+        ).ignore();
+        await screen.settle();
+      }
+
+      expect(ticks(), [true, false, false]);
+      await screen.tap('View reports');
+      expect(ticks(), [false, false, false]);
+      await again();
+      expect(ticks(), [false, false, false]);
+      expect(find.text('Save'), findsOneWidget);
+
+      // Something else was allowed meanwhile: it stands there now, and so does what the reader took away.
+      final mine = mapOf(mapOf(told)['data']);
+      final offered = listOf(mine['offered']).map(mapOf).toList();
+      offered[1] = {...offered[1], 'allowed': true};
+      told = {
+        'data': {...mine, 'offered': offered},
+      };
+      await again();
+      expect(ticks(), [false, true, false]);
+      await screen.tap('Undo');
+      expect(ticks(), [true, true, false]);
+    });
 
     testWidgets('one that is not at work yet says so and cannot be spoken with', (tester) async {
       final screen = await _open(

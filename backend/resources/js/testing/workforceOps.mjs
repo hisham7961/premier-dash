@@ -58,12 +58,12 @@ export const fits = () => ({ data: [
 export const when = () => ({ data: ['2026-12-27T05:00:00+00:00', '2027-01-03T05:00:00+00:00', '2027-01-10T05:00:00+00:00'].map((at) => ({ at, there: there(at) })), meta: CLOCK });
 export const heard = () => ({ query }) => {
     const all = [
-        { id: 9, trigger: { key: 'law_changed', names: say('A law changed', 'تغيّر قانون') }, is_critical: true, happened_at: '2026-12-22T06:00:00+00:00', heard_at: '2026-12-22T06:01:00+00:00', state: 'given', why: null, of: 2, orders: [orderIn(44, 'What the new rule means', 'running')] },
-        { id: 8, trigger: { key: 'sync_done', names: say('The books of the day are read', 'قُرئت دفاتر اليوم') }, is_critical: false, happened_at: '2026-12-22T03:00:00+00:00', heard_at: '2026-12-22T03:00:00+00:00', state: 'joined', why: null, of: 1, orders: [orderIn(45, null, 'queued')] },
-        { id: 7, trigger: { key: 'public_changed', names: say('A public source changed', 'تغيّر مصدر عام') }, is_critical: false, happened_at: '2026-12-21T03:00:00+00:00', heard_at: '2026-12-21T03:00:00+00:00', state: 'nothing', why: why('enough_for_today', 'There were too many of these in a day. No more work was made of them.', 'ورد الكثير منها في يوم واحد. لم يُنشأ منها عمل آخر.'), facts: { pages: 7731 }, of: 1, orders: [] },
+        { id: 9, trigger: { key: 'law_changed', names: say('A law changed', 'تغيّر قانون') }, is_critical: true, happened_at: '2026-12-22T06:00:00+00:00', happened_there: '2026-12-22T09:00', heard_at: '2026-12-22T06:01:00+00:00', state: 'given', why: null, of: 2, orders: [orderIn(44, 'What the new rule means', 'running')] },
+        { id: 8, trigger: { key: 'sync_done', names: say('The books of the day are read', 'قُرئت دفاتر اليوم') }, is_critical: false, happened_at: '2026-12-22T03:00:00+00:00', happened_there: '2026-12-22T06:00', heard_at: '2026-12-22T03:00:00+00:00', state: 'joined', why: null, of: 1, orders: [orderIn(45, null, 'queued')] },
+        { id: 7, trigger: { key: 'public_changed', names: say('A public source changed', 'تغيّر مصدر عام') }, is_critical: false, happened_at: '2026-12-21T03:00:00+00:00', happened_there: '2026-12-21T06:00', heard_at: '2026-12-21T03:00:00+00:00', state: 'nothing', why: why('enough_for_today', 'There were too many of these in a day. No more work was made of them.', 'ورد الكثير منها في يوم واحد. لم يُنشأ منها عمل آخر.'), facts: { pages: 7731 }, of: 1, orders: [] },
     ].filter(({ state }) => !query.get('state') || state === query.get('state'));
 
-    return { data: all, meta: { total: all.length, page: 1, pages: 1, triggers: [] } };
+    return { data: all, meta: { total: all.length, page: 1, pages: 1, zone: 'Asia/Kuwait', triggers: [] } };
 };
 
 /* ── The tower ────────────────────────────────────────────────────────────────────────── */
