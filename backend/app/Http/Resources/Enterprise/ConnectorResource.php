@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Enterprise;
 
+use App\Domain\Connect\Life\AccountDesk;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Connect\Registry\Connector;
-use App\Domain\Connect\Way\Consent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -81,7 +81,7 @@ final class ConnectorResource extends JsonResource
             'signs_in' => $auth['kind'],
             'has_consent' => isset($auth['consent']),
             // To be typed at the provider before its page can lead back here.
-            'way_back' => isset($auth['consent']) ? Consent::wayBack() : null,
+            'way_back' => isset($auth['consent']) ? AccountDesk::wayBack() : null,
             'reads' => $auth['reads'],
             'wide' => $auth['wide']['en'] ?? null,
             'wide_ar' => $auth['wide']['ar'] ?? null,

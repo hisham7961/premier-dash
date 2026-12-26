@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Enterprise;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Models\ConnectHost;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ final class ConnectHostResource extends JsonResource
     public function toArray(Request $request): array
     {
         $person = $request->user();
-        $mayDecide = $person?->hasPermission(Permissions::ENTERPRISE_ADMINISTER) ?? false;
+        $mayDecide = CompanyAuthority::holdsForEntity($person, Permissions::ENTERPRISE_ADMINISTER, (int) $this->legal_entity_id);
 
         return [
             'id' => $this->id,
@@ -32,7 +33,7 @@ final class ConnectHostResource extends JsonResource
             'decided_by' => $this->decider?->name,
             'decided_at' => $this->decided_at,
             'may' => array_keys(array_filter([
-                'approve' => $mayDecide && $this->state === ConnectHost::ASKED && $this->asked_by !== $person?->id,
+                'approve' => $mayDecide && $this->state === ConnectHost::ASKED && $this->asked_by !== $person->id,
                 'refuse' => $mayDecide && $this->state === ConnectHost::ASKED,
                 'take_back' => $mayDecide && in_array($this->state, [ConnectHost::ASKED, ConnectHost::APPROVED], true),
             ])),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Enterprise;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Life\NotSo;
@@ -23,7 +24,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ConnectAccountResource extends JsonResource
 {
-    public const WITH = ['sources', 'secrets.giver', 'changes.actor'];
+    public const WITH = ['sources.legalEntity', 'secrets.giver', 'changes.actor'];
 
     private bool $isWhole = false;
 
@@ -59,7 +60,7 @@ final class ConnectAccountResource extends JsonResource
                 'why' => $ails === null ? null : __('enterprise_wire.problems.'.NotSo::word($ails), [], 'en'),
                 'why_ar' => $ails === null ? null : __('enterprise_wire.problems.'.NotSo::word($ails), [], 'ar'),
             ],
-            'sources' => ConnectSourceResource::collection($this->sources->where('state', '<>', ConnectSource::ENDED)->values()),
+            'sources' => ConnectSourceResource::collection($this->sources->where('state', '<>', ConnectSource::ENDED)->each(fn (ConnectSource $one) => $one->setRelation('account', $this->resource))->values()),
             'lock_version' => $this->lock_version,
             'may' => $this->may($request, $manifest),
             ...($this->isWhole ? ['settings' => (object) $this->settings, 'secrets' => $this->toldSecrets($manifest), 'changes' => $this->toldChanges()] : []),
@@ -78,7 +79,7 @@ final class ConnectAccountResource extends JsonResource
     /** @return list<string> */
     private function may(Request $request, ?Manifest $manifest): array
     {
-        if ($manifest === null || in_array($this->state, [ConnectAccount::DISCONNECTED, ConnectAccount::RETIRED], true) || ! ($request->user()?->hasPermission(Permissions::ENTERPRISE_CONNECT) ?? false)) {
+        if ($manifest === null || in_array($this->state, [ConnectAccount::DISCONNECTED, ConnectAccount::RETIRED], true) || ! CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_CONNECT, (int) $this->legal_entity_id)) {
             return [];
         }
 
