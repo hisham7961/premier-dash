@@ -13,9 +13,10 @@ $notBuilt = ['en' => 'Its reader is not built yet.', 'ar' => 'قارئه لم ي
 
 return [
 
-    'tiktok_ads' => ['names' => ['en' => 'TikTok Ads', 'ar' => 'إعلانات تيك توك'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'ga4' => ['names' => ['en' => 'Google Analytics 4', 'ar' => 'تحليلات جوجل 4'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
-    'search_console' => ['names' => ['en' => 'Google Search Console', 'ar' => 'جوجل سيرش كونسول'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
+    'tiktok_ads' => ['names' => ['en' => 'TikTok Ads', 'ar' => 'إعلانات تيك توك'], 'area' => 'marketing', 'why' => [
+        'en' => 'Its reader is not built yet. TikTok shows the documentation of what it answers only inside its developer portal, so the reader would have been guessed. Bring in the report of the Ads Manager as a file until then.',
+        'ar' => 'قارئه لم يُبنَ بعد. لا تعرض تيك توك توثيق إجاباتها إلا داخل بوابة المطورين، ولا نبني على التخمين. استورد تقرير مدير الإعلانات ملفًا حتى ذلك الحين.',
+    ], 'by_file' => ['ad_days', 'campaigns']],
     'microsoft_ads' => ['names' => ['en' => 'Microsoft Advertising', 'ar' => 'إعلانات مايكروسوفت'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'apple_ads' => ['names' => ['en' => 'Apple Ads', 'ar' => 'إعلانات أبل'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'amazon_ads' => ['names' => ['en' => 'Amazon Ads', 'ar' => 'إعلانات أمازون'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
