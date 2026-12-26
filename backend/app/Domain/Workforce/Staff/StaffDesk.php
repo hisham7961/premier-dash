@@ -563,7 +563,7 @@ final readonly class StaffDesk
     /** Whether what was refused may be written anew: it is the last word on its employee, who is still wanted. */
     public function mayGoOnFrom(V $version, WorkforceOffice $office, User $by): bool
     {
-        $row = $version->state === V::REFUSED && OfficesInReach::holdsFor($by, Permissions::WORKFORCE_STAFF, $office) ? $version->deployment : null;
+        $row = $version->state === V::REFUSED && OfficesInReach::holdsFor($by, Permissions::WORKFORCE_STAFF, $office) ? $version->loadMissing('deployment')->deployment : null;
 
         return $row !== null && $row->state !== D::RETIRED && (int) $this->last($row)?->id === (int) $version->id;
     }

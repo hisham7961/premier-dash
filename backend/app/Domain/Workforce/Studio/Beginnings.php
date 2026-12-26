@@ -46,10 +46,12 @@ final readonly class Beginnings
             $office->isOfAGroup() => WorkforceEmployee::GROUP,
             default => WorkforceEmployee::DEDICATED,
         };
+        // Asked by an address its numbers are text.
+        $number = static fn (string $of): ?int => isset($asked[$of]) ? (int) $asked[$of] : null;
         $said = new EmployeeDraft(
-            template: $asked['role'] ?? null, kind: $asked['kind'] ?? $usual, shared: $asked['shared_employee_id'] ?? null,
+            template: $asked['role'] ?? null, kind: $asked['kind'] ?? $usual, shared: $number('shared_employee_id'),
             words: Arr::only($asked, ['name_en', 'name_ar', 'title_en', 'title_ar', 'about_en', 'about_ar']),
-            look: $asked['look'] ?? null, forUser: $asked['for_user_id'] ?? null, place: $asked['place'] ?? [], terms: $asked['terms'] ?? [],
+            look: $asked['look'] ?? null, forUser: $number('for_user_id'), place: $asked['place'] ?? [], terms: $asked['terms'] ?? [],
         );
 
         return match (true) {

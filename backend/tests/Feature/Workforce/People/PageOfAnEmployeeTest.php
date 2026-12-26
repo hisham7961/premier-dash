@@ -301,6 +301,17 @@ class PageOfAnEmployeeTest extends TestCase
     }
 
     #[Test]
+    public function an_officer_with_a_place_in_two_offices_is_named_with_both(): void
+    {
+        $this->officer(Officers::STRATEGY);
+        $this->officer(Officers::STRATEGY, $this->twoBooksOffice);
+        $reader = $this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id, $this->books['theirs']->id]);
+
+        $told = $this->callAs($reader, 'GET', '/api/v1/workforce/mine/who-works-on?kind=officer&which='.Officers::STRATEGY)->assertOk()->json('data');
+        $this->assertCount(2, array_unique(array_column(array_column($told, 'office'), 'name')));
+    }
+
+    #[Test]
     public function who_stands_behind_a_task_or_a_decision_is_told_to_whoever_may_open_it(): void
     {
         $company = $this->ours;
@@ -361,9 +372,9 @@ class PageOfAnEmployeeTest extends TestCase
         $this->assertSame([[], [(int) $task->id]], [$behind($reader), $behind($this->owner)]);
     }
 
-    private function officer(string $officer): WorkforceDeployment
+    private function officer(string $officer, ?WorkforceOffice $office = null): WorkforceDeployment
     {
-        return $this->pastTheDoors(fn (): WorkforceDeployment => tap($this->employ($this->oursOffice, as: ['name_en' => 'Officer', 'name_ar' => 'مسؤولة']), static fn (WorkforceDeployment $one) => $one->employee->update(['officer' => $officer])));
+        return $this->pastTheDoors(fn (): WorkforceDeployment => tap($this->employ($office ?? $this->oursOffice, as: ['name_en' => 'Officer', 'name_ar' => 'مسؤولة']), static fn (WorkforceDeployment $one) => $one->employee->update(['officer' => $officer])));
     }
 
     private function department(): WorkforceDepartment

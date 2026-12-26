@@ -71,12 +71,14 @@ final class WhatASkillTakesTest extends TestCase
     public function what_was_refused_may_be_written_anew_and_only_that(): void
     {
         $one = $this->toReview($this->made(['role' => 'financial_analyst', 'name_en' => 'Dana']));
-        $may = fn (): array => $this->asks($this->writes, 'GET', 'employees/'.$one->id.'/versions/'.$this->last($one)->id)->assertOk()->json('data.may');
+        $may = fn (): array => $this->asks($this->writes, 'GET', 'versions/'.$this->last($one)->id.'/builder')->assertOk()->json('data.version.may');
         self::assertNotContains('next_version', $may());
 
         $version = $this->last($one);
-        self::assertSame([], $this->inOffice($this->oursOffice, $this->owner, static fn (): array => app(StaffDesk::class)->moveVersion($version, WorkforceDeploymentVersion::REFUSED, $this->owner, $one->refresh(), 'It says too little')));
+        self::assertSame([], $this->inOffice($this->oursOffice, $this->owner, fn (): array => app(StaffDesk::class)->moveVersion($version, WorkforceDeploymentVersion::REFUSED, $this->owner, $one->refresh(), 'It says too little')));
         self::assertContains('next_version', $may());
+        $all = $this->asks($this->writes, 'GET', 'deployments/'.$one->id.'/versions')->assertOk()->json('data');
+        self::assertContains('next_version', $all[0]['may']);
     }
 
     /** @param  list<string>  $rights */
