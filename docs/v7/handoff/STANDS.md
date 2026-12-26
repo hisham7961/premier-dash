@@ -17,7 +17,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A person: `Fabric\Intake\Persons::digest($company, 'customer', $value)` finds out by itself what it was given. The first letter of a digest says how much it proves: only `e`, `t` and `a` join two sources.
 - `TellsWhatHappened` hears each change once in its transaction, `NotesAConflict` two states of one moment: bind yours, `NobodyHears` gives way. `$change->mode` tells news from history that was brought in.
 - Rests something of yours on facts: a class with the tag `fabric.holds`. Holds a table of yours a digest of a person: one with `fabric.forgets`. Another rule for keeping: `fabric.keeps`.
-- For how long is chosen by `Fabric\Keep\Retention::choose()`, shown by `limits()`; `Fabric\Keep\Forget::person()`. Neither has a page yet.
+- `GET companies/{entity}/keeping`, `PUT …/keeping/{dataset}`, `POST …/forget` with `enterprise.administer` answer for how long is kept and forget a person (`Fabric\Keep\Retention`, `Forget`). No page asks them yet.
 - In a test: `Tests\Support\FabricWorld` (`takeIn`, `order`, `gone`, `fact`, `states`). Surprise: facts cannot be made with a factory or saved, on purpose.
 
 ## The center, its doors and the invented world (`base`)
@@ -36,6 +36,10 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `pages/enterprise/AreaPage.vue` is the page of all nine areas and draws their views (next section).
 - Tests: `testing/enterprise.mjs` (`enterpriseCenter({ on, may, states, sources, areas })`) as the answer of `/enterprise/center`, then `openPage`. An address the lead has not yet written into `docs/openapi.json` fails there on purpose.
 
+## A page of the center on the phone (`base`)
+- `mobile/lib/ui/screens/enterprise/README.md` says it in four steps. Dart finds no files by itself: a piece adds one line to `_pages` in `enterprise_modules.dart` and one to each table of `l10n/enterprise/words.dart`; `enterprise_frame_test.dart` fails where one is missing. The words of the web come over with `node tools/v6/phone_words.mjs enterprise/<piece>`, those of the trail with `enterprise/acts`.
+- `EnterprisePage` hands its regions an `EnterpriseSubject` with the desk to ask through. `test/enterprise_screen.dart` opens one.
+
 ## A view: what a page of an area is made of (`ground`)
 - A page is a class: `Enterprise\Views\View`, tagged `Areas::VIEWS` in your provider. Written as `Enterprise\Views\Own\SourcesToday` is: `definition()` and `answer(Ask)`. Web, files, planned files, dashboards and the phone draw it without a line of yours. `Building::for($ask)->add($title, fn () => new Table(…), 'finance.view_profit')->answer($coverage, $gaps, $method)` lets a block that throws harm only itself and leaves out one its reader may not see, by name. The state follows from the coverage (`Standing`).
 - Ask it as `Views::ask(key, reader, companies, given)`, then `::of()` or `::told()`: every right and company is asked again there. `$ask->only['brand']`, `->days`, `->against`, `->currency`, `->withTax`, `->page`, `->size`, `->sort` (a bare key is the usual way of its column, `-key` the other).
@@ -46,6 +50,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - On the web `<ViewPage view="commerce.sales" companies="3,5" />` is the whole page, `<ViewBlock :block>` one part. Words of your own go into `lang/{en,ar}/enterprise_<piece>.php`, never into the client.
 - A file has every row up to 5,000, is made in the request, and is judged again when it is taken (`relies_on`). A planned one keeps the question and not the answer: `report_schedules.definition` with report `enterprise_view`.
 - `EveryViewKeepsTheContractTest` walks your view by itself. Put into its `everything()` the facts it needs to say something.
+
+## The way out and the desk of an account (`wire`, `../data/{MANIFEST,wire}.md`)
+- A connector is `resources/connect/<provider>.php` plus `tests/Fixtures/connect/<provider>/`. Copy one of the four of `_shape/`. `EveryConnectorKeepsTheContractTest` finds it by its file; `CONNECT_PROOF=write` with that test writes its proof. Its line in `resources/connect/catalogue.php` may go.
+- Read a source: `app(ReadsASource::class)->pages($source, $dataset, new Wanted('incremental', since:, cursor:, key:, mostRows:))`, pages with rows, what was laid aside, unknown words and the cursor to go on with. It throws `Refused` (`mayPass()`, `againAfter`). Never ask a provider inside a transaction: `Signing` throws.
+- What no manifest can say is a class bound in your own provider: `$this->app->bind(Known::REPORT.'amazon', …)` (`FORMAT`, `SHAPE`). Manifests from elsewhere (the builder): a `GivesManifests` with the tag `Manifests::TAG`.
+- What costs is asked only where `SaysWhetherItMayCost` answers; nobody does yet.
+- `Connect\Life\AccountDesk`: `draft, change, giveSecrets, consentPage, consented, takeBackSecrets, findSources, rightEnded`; `move($account, $seen, fn)` is for the moves of `life` and `runs` (row held, version compared). `SourceDesk::give/takeBack`, `HostDesk`. They throw `NotSo` (`problems`, sentences in `enterprise_wire.problems`; `NotSo::word($why, $detail)` finds the one for a `Refused`).
+- Addresses `enterprise/companies/{entity}/{connectors,accounts,sources,hosts}`. Every provider's consent page leads back to the page `/enterprise/connect/back` (`Consent::WAY_BACK`), which `center` builds: `state` begins with `<company>.<account>.`, and it puts `state` and `code` to `accounts/<account>/consent`.
+- `connect_evidence` is written by nobody yet: whoever lets a person confirm what an account read. `Support\Breaker` is a breaker for anything.
+- Tests: `use PlaysAProvider;` after `EnterpriseWorld`: `openTheWire()`, `connected($manifest, $company, to:)`, `provider($manifest, ['orders' => [Http::response(…)]])`, `readOut($source, 'orders')`, `$this->sent`.
 
 ## Rights
 - The 26 permissions `enterprise.*` stand, in no role, each in its half of `Workforce\Staff\RightsOfEmployees`. `PermissionCatalogueTest::ITS_PIECE_COMES` names the piece that asks for each first: ask for yours and take it out.
@@ -59,7 +73,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - What you put into `approvals`, `notifications`, `report_exports`, `tasks` or a talk begins with `enterprise.` (a key), `enterprise_` (a code) or `/enterprise` (a link). Then `premier:before-older-release` finds it by itself. Whoever puts the first such word into one of those tables takes it out of `WhatTheOlderReleaseIsNotShownTest::NOTHING_NEW_YET`.
 - No migration of V7 changes a table of V6 so that V6 could not write into it: a new column is nullable or has a value of its own.
 
+## The two bars above a page (the lead)
+- The frame (`base`) says for whom a page is: the companies. What a page told by the server is asked beside that, its days, currency, tax and filters, stands in the page itself (`ViewPage` of `ground`, `lib/enterprise/filters.js`). So a page that shows a `ViewPage` has `takes: []` in its list; one of its own that follows only the days has `takes: ['days']` and gets them from the frame (`lib/enterprise/inView.js`).
+
 ## Guards that a new thing meets
 - A table: its page in `docs/v7/data/<piece>.md` (`| What | Tables |`), a model with `LegalEntityScoped`, `EnterpriseBoundaryTest`, `EveryTableIsIsolatedTest`, a word in both languages for every state, every column named outside the migrations.
+- A model with `LegalEntityScoped` is read as another company by `LegalEntityIsolationTest` at once: `tests/Support/EnterpriseRecords.php` writes a row out of what the database says of its table. Where two columns go together it cannot guess, so say it in `says()` there. Run it with `--filter 'a row of <table>'`.
+- A relation has one name for one thing in the whole application: to a source it is `connectSource()`, never `source()`, to a company `legalEntity()`.
+- An address: a line in `backend/resources/openapi/<piece>.php`, by its name behind `api.v1.enterprise.`: a sentence, or `says` with `answers` (`[201 => 'Envelope']`, a file is `Binary`) and `refuses` (409, and 422 of a DELETE) where the record itself can refuse. Then `php artisan premier:openapi` in your tree, so that your tests of the web and of the document see it; the lead writes `docs/openapi.json` again when the pieces are joined.
 - A module used for the first time: `EnterpriseBoundaryTest::MAY_USE` says whether it may be; the lead writes it into the two maps.
 - A test of the release before that is renamed: `tools/release/tests_renamed.json`, with a reason.

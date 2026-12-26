@@ -23,6 +23,9 @@ final class Format
 
     public const JSON = 'json';
 
+    /** Written beside every state that came out of a file, so that it is known what read it. */
+    public const VERSION = 1;
+
     public const ALL = [self::CSV, self::XLSX, self::OFX, self::MT940, self::CAMT, self::JSON];
 
     /** Those that are a statement of a bank by themselves. The others are tables, and a person says what their columns mean. */
@@ -48,6 +51,19 @@ final class Format
     public static function isAStatement(string $format): bool
     {
         return in_array($format, self::STATEMENTS, true);
+    }
+
+    /**
+     * The names of the columns of a table, and where they stand in it.
+     *
+     * @param  array<string, mixed>  $told  as {@see self::reader()} takes it
+     * @return array{line: ?int, sheet: ?int, headings: list<string>}
+     */
+    public static function head(string $format, string $path, array $told = []): array
+    {
+        return $format === self::JSON
+            ? ['line' => null, 'sheet' => null, 'headings' => self::reader($format)->headings($path)]
+            : (new Table($format, isset($told['headings_at']) ? (int) $told['headings_at'] : null, isset($told['sheet']) ? (int) $told['sheet'] : null))->headings($path);
     }
 
     /** @param  array<string, mixed>  $told  what a person said of a table: `headings_at`, `sheet` */

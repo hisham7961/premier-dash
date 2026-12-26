@@ -59,6 +59,7 @@ final class SecurityTestMatrixTest extends TestCase
 
     /** Classes the folder or the name would take for one, and what they are about. */
     private const ABOUT_SOMETHING_ELSE = [
+        'TheReaderTest' => 'how the pages of a provider are read: to their end, once, and strictly',
         'HostileCasesTest' => 'what an employee makes of a text addressed to a machine: one field of docs/v6/data/cases.md, worked out by hand',
         'ApprovalsAtTheSameMomentTest' => 'two people at one request at the same moment, and one press being one request',
         'ApiContractTest' => 'which versions of the phone the server still answers',
@@ -143,7 +144,8 @@ final class SecurityTestMatrixTest extends TestCase
         $named = [];
 
         // And the page each part of the strategic center and of the two centers after it has about its records and who may open them.
-        $ofTheCenter = array_map(static fn (string $page): string => (string) strstr($page, 'docs/v'), glob(base_path('../docs/v[567]/data/*.md')) ?: []);
+        // One in capitals says how something is written down, and holds no record of its own.
+        $ofTheCenter = array_map(static fn (string $page): string => (string) strstr($page, 'docs/v'), glob(base_path('../docs/v[567]/data/[a-z]*.md')) ?: []);
 
         foreach ($ofTheCenter as $page) {
             $this->assertEveryTestIsThere($this->document($page), $page);

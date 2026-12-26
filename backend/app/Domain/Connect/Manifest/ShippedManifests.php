@@ -16,6 +16,9 @@ final readonly class ShippedManifests implements GivesManifests
     /** What is only known of a provider, and no manifest. */
     public const CATALOGUE = 'catalogue';
 
+    /** Files of this folder that are no connector: the catalogue, and what `Connect\Files` knows of files. */
+    public const NO_CONNECTOR = [self::CATALOGUE, 'files', 'headings'];
+
     public function __construct(public string $folder) {}
 
     public function origin(): string
@@ -30,7 +33,7 @@ final readonly class ShippedManifests implements GivesManifests
         foreach (glob($this->folder.'/*.php') ?: [] as $file) {
             $name = basename($file, '.php');
 
-            if ($name !== self::CATALOGUE && preg_match('/^[a-z][a-z0-9_]+$/D', $name) === 1) {
+            if (! in_array($name, self::NO_CONNECTOR, true) && preg_match('/^[a-z][a-z0-9_]+$/D', $name) === 1) {
                 $all[] = require $file;
             }
         }
@@ -40,7 +43,7 @@ final readonly class ShippedManifests implements GivesManifests
 
     public function find(string $provider, ?int $version, int $company): ?array
     {
-        if (preg_match('/^[a-z][a-z0-9_]{1,62}$/D', $provider) !== 1 || $provider === self::CATALOGUE) {
+        if (preg_match('/^[a-z][a-z0-9_]{1,62}$/D', $provider) !== 1 || in_array($provider, self::NO_CONNECTOR, true)) {
             return null;
         }
 

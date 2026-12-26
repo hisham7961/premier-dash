@@ -12,6 +12,7 @@ import '../../../state/strategy_view.dart';
 import '../../widgets/states.dart';
 import '../center/center_frame.dart';
 import 'closed_center.dart';
+import 'saved_views.dart';
 import 'several_companies.dart' show mayCompare;
 import 'strategy_modules.dart';
 import 'strategy_nav.dart';
@@ -155,11 +156,23 @@ class _StrategyPageState extends State<StrategyPage> {
       spacing: 14,
       children: [
         ViewBar(
-          module: _module,
+          about: _module.about,
+          takes: _module.takes,
+          view: _view,
+          compares: _mayCompare,
           auth: widget.auth,
           filters: widget.filters,
           company: company,
           group: group,
+          choices: (company) =>
+              StrategyViewRepository(StrategyDesk.ofCompany(widget.auth.api, company)).choices(),
+          saved: (company, {required several}) => SavedViews(
+            module: _module,
+            auth: widget.auth,
+            filters: widget.filters,
+            company: company,
+            several: several,
+          ),
         ),
         if (group.isNotEmpty)
           _of(context, (view) => StrategyDesk.ofGroup(widget.auth.api, _view.asked, view: view), [
@@ -189,7 +202,7 @@ class _StrategyPageState extends State<StrategyPage> {
     StrategyDesk Function(Map<String, String> view) deskOf,
     List<Map<String, dynamic>> companies,
   ) {
-    final takes = takenBy(_module, several: companies.length > 1);
+    final takes = takenBy(_module.takes, several: companies.length > 1);
 
     return _parts(
       context,

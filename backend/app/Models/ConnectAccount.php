@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -53,9 +54,22 @@ class ConnectAccount extends Model
     protected function casts(): array
     {
         return [
-            'manifest_version' => 'integer', 'settings' => 'array', 'lock_version' => 'integer',
+            'manifest_version' => 'integer', 'lock_version' => 'integer',
             'state_at' => 'immutable_datetime', 'asked_at' => 'immutable_datetime', 'answered_at' => 'immutable_datetime', 'failing_since' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * What was typed about it, by the key of the setting. One without any is still named and not a list.
+     *
+     * @return Attribute<array<string, mixed>, array<string, mixed>>
+     */
+    protected function settings(): Attribute
+    {
+        return Attribute::make(
+            get: static fn (?string $kept): array => (array) json_decode($kept ?? '{}', true),
+            set: static fn (?array $given): string => (string) json_encode((object) ($given ?? [])),
+        );
     }
 
     /** Why asking it does not work now. Null says that nothing failed, and `answered_at` alone that something worked. */
@@ -68,6 +82,18 @@ class ConnectAccount extends Model
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
+    }
+
+    /** @return HasMany<ConnectSecret, $this> with those that ended; none of them shows what it is */
+    public function secrets(): HasMany
+    {
+        return $this->hasMany(ConnectSecret::class);
+    }
+
+    /** @return HasMany<ConnectChange, $this> */
+    public function changes(): HasMany
+    {
+        return $this->hasMany(ConnectChange::class);
     }
 
     /** @return HasMany<ConnectSource, $this> those of the companies in scope; what it holds for others is not told here */

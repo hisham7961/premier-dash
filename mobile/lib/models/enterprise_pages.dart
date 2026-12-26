@@ -1,0 +1,16 @@
+/// The pages of the connectivity center by the id the server and both clients know them by, each with its
+/// address on the web. They join [pageAddresses], which is held to the server's own table.
+library;
+
+const enterpriseAddresses = <String, String>{
+  'enterprise': '/enterprise',
+  'enterprise.integrations': '/enterprise/integrations',
+  'enterprise.data': '/enterprise/data',
+  'enterprise.marketing': '/enterprise/marketing',
+  'enterprise.commerce': '/enterprise/commerce',
+  'enterprise.treasury': '/enterprise/treasury',
+  'enterprise.supply': '/enterprise/supply',
+  'enterprise.technology': '/enterprise/technology',
+  'enterprise.excellence': '/enterprise/excellence',
+  'enterprise.settings': '/enterprise/settings',
+};

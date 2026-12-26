@@ -14,11 +14,18 @@ final class Account
 {
     private const LAST = 4;
 
-    public static function digest(int $company, string $number, ?string $before = null): string
+    /** @param  list<string>  $before  those of the source, which an older key may have made */
+    public static function digest(int $company, string $number, array $before = []): string
     {
         $said = "account of a bank\x1f{$company}\x1f".self::plain($number);
 
-        return $before === null ? KeyedDigest::of($said) : KeyedDigest::again($said, $before);
+        foreach ($before as $one) {
+            if (hash_equals($one, KeyedDigest::again($said, $one))) {
+                return $one;
+            }
+        }
+
+        return KeyedDigest::of($said);
     }
 
     public static function hint(string $number): ?string

@@ -28,9 +28,20 @@ final class GenerateOpenApi extends Command
 
     protected $description = 'Generate the OpenAPI document from the live route table';
 
+    /**
+     * What each piece of the connectivity center says of its own addresses, in a file of its own:
+     * `resources/openapi/<piece>.php`, by the name of the address behind `api.v1.enterprise.`. It is a sentence,
+     * or `says` with it, `answers` (code => kind) where that is not 200 with an envelope, and `refuses` with the
+     * codes a refusal of the record itself has besides the usual ones.
+     *
+     * @var array<string, array{says: string, answers?: array<int, string>, refuses?: list<int>}>
+     */
+    private array $ofPieces = [];
+
     public function handle(): int
     {
         $paths = [];
+        $this->ofPieces = self::ofPieces();
         $undocumented = [];
 
         foreach ($this->apiRoutes() as $route) {
@@ -38,7 +49,7 @@ final class GenerateOpenApi extends Command
             $uri = '/'.ltrim($route->uri(), '/');
             $openApiPath = preg_replace('/\{(\w+)\??\}/', '{$1}', $uri) ?? $uri;
 
-            $description = self::DESCRIPTIONS[$name] ?? null;
+            $description = self::DESCRIPTIONS[$name] ?? $this->ofPieces[$name]['says'] ?? null;
 
             if ($description === null) {
                 $undocumented[] = $name;
@@ -51,6 +62,14 @@ final class GenerateOpenApi extends Command
 
                 $paths[$openApiPath][mb_strtolower($method)] = $this->operation($route, $name, $description);
             }
+        }
+
+        $gone = array_diff(array_keys($this->ofPieces), array_map(static fn (RoutingRoute $route): string => (string) $route->getName(), $this->apiRoutes()));
+
+        if ($gone !== []) {
+            $this->error('A file of resources/openapi speaks of an address that is not there: '.implode(', ', $gone));
+
+            return self::FAILURE;
         }
 
         ksort($paths);
@@ -503,8 +522,6 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.governance.grants.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.emergency.place' => ['201' => 'Envelope'],
         'api.v1.workforce.center.emergency.place' => ['201' => 'Envelope'],
-        'api.v1.enterprise.views.ground.show' => ['200' => 'EnterpriseView'],
-        'api.v1.enterprise.views.ground.file' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.departments.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.employees.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.studio.templates.store' => ['201' => 'Envelope'],
@@ -1187,6 +1204,20 @@ final class GenerateOpenApi extends Command
         };
     }
 
+    /** @return array<string, array{says: string, answers?: array<int, string>, refuses?: list<int>}> */
+    private static function ofPieces(): array
+    {
+        $all = [];
+
+        foreach (glob(resource_path('openapi/*.php')) ?: [] as $file) {
+            foreach (require $file as $name => $said) {
+                $all['api.v1.enterprise.'.$name] = is_string($said) ? ['says' => $said] : $said;
+            }
+        }
+
+        return $all;
+    }
+
     /**
      * @param  list<string>  $permissions
      * @return array<string, mixed>
@@ -1198,7 +1229,7 @@ final class GenerateOpenApi extends Command
 
         $responses = [];
 
-        foreach (self::SUCCESS_RESPONSES[$name] ?? ['200' => 'Envelope'] as $code => $kind) {
+        foreach (self::SUCCESS_RESPONSES[$name] ?? $this->ofPieces[$name]['answers'] ?? ['200' => 'Envelope'] as $code => $kind) {
             $responses[(string) $code] = [
                 'description' => self::SUCCESS_DESCRIPTIONS[(string) $code] ?? 'Success',
             ] + $this->successContent($kind);
@@ -1216,12 +1247,14 @@ final class GenerateOpenApi extends Command
             $responses['404'] = ['$ref' => '#/components/responses/NotFound'];
         }
 
-        if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
+        $refuses = $this->ofPieces[$name]['refuses'] ?? [];
+
+        if (in_array($method, ['POST', 'PUT', 'PATCH'], true) || in_array(422, $refuses, true)) {
             $responses['422'] = ['$ref' => '#/components/responses/ValidationFailed'];
         }
 
         // Whoever writes in an office of the workforce says what they read, and is told when somebody was quicker.
-        if (in_array($name, self::CONFLICTS, true) || ($method !== 'GET' && str_starts_with($name, 'api.v1.workforce.offices.'))) {
+        if (in_array($name, self::CONFLICTS, true) || in_array(409, $refuses, true) || ($method !== 'GET' && str_starts_with($name, 'api.v1.workforce.offices.'))) {
             $responses['409'] = ['$ref' => '#/components/responses/Conflict'];
         }
 
@@ -1628,9 +1661,6 @@ final class GenerateOpenApi extends Command
      * Hand-written prose, keyed by route name. The only part of this document a person writes.
      */
     private const DESCRIPTIONS = [
-        'api.v1.enterprise.views.ground.index' => 'The pages of the connectivity center this reader can open for the companies named in `companies`, of one `area` where it is given, those that fit the kind of business first. `left_out` names the companies that were asked for and are closed, and why.',
-        'api.v1.enterprise.views.ground.show' => 'One page of the connectivity center, worked out for the companies in `companies`: `range` or `start` and `end`, `against` (none, previous, last_year), `currency`, `tax_basis`, the filters the page itself names, `page`, `size` and `sort` (a leading `-` turns the usual order round). A filter that names another company\'s record and a page nobody has are not found alike. Several companies need the right to see them together.',
-        'api.v1.enterprise.views.ground.file' => 'A file of the answer to the same question, as `format` pdf, xlsx or csv, with every row of its tables up to 5,000. It stands among the exports of whoever made it, and is judged again when it is taken away: a right or a company lost since then closes it.',
         'api.v1.auth.login' => 'Sign in. Returns a token, or a two-factor challenge when one is enrolled.',
         'api.v1.auth.login.two-factor' => 'Complete a two-factor challenge with a TOTP code or a single-use recovery code.',
         'api.v1.auth.login.federated' => 'Sign in with a Google or Apple ID token. The token is verified against the provider\'s published keys and must have been issued for this installation. It signs in only an account that is already linked: no account is ever created, and an account holding a second factor still receives a challenge.',

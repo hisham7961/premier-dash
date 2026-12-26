@@ -21,15 +21,16 @@ final class ClearFabric extends Command
     public function handle(LegalEntityContext $entities, Retention $retention): int
     {
         $only = $this->option('company');
-        $companies = $entities->runUnscoped(static fn () => LegalEntity::query()
-            ->whereIn('id', FabricKeepRule::query()->select('legal_entity_id'))
-            ->when($only !== null, static fn ($query) => $query->whereKey((int) $only))->orderBy('id')->get());
+        // Only which companies chose a limit is read here. What goes is settled below, one company in view.
+        $companies = $entities->runUnscoped(static fn (): array => FabricKeepRule::query()
+            ->when($only !== null, static fn ($query) => $query->where('legal_entity_id', (int) $only))
+            ->distinct()->orderBy('legal_entity_id')->pluck('legal_entity_id')->all());
         [$facts, $records, $failed] = [0, 0, false];
 
         foreach ($companies as $company) {
             // What is wrong with one company keeps no other from its turn.
             try {
-                $went = $retention->clear($company);
+                $went = $this->clearOf($entities, $retention, (int) $company);
                 [$facts, $records] = [$facts + array_sum(array_column($went, 'facts')), $records + array_sum(array_column($went, 'records'))];
             } catch (Throwable $e) {
                 report($e);
@@ -40,5 +41,11 @@ final class ClearFabric extends Command
         $this->info($facts.' facts and '.$records.' states of them were taken away.');
 
         return $failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** @return array<string, array{facts: int, records: int, held: int}> */
+    private function clearOf(LegalEntityContext $entities, Retention $retention, int $company): array
+    {
+        return $entities->runOnly($company, static fn (): array => $retention->clear(LegalEntity::query()->findOrFail($company)));
     }
 }

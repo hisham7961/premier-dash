@@ -1,0 +1,13 @@
+/// What the pieces of the connectivity center say, each in a file of its own.
+///
+/// A key that stands in two of them does not compile. The tests of the dictionary read these files beside
+/// `strings.dart`, and `enterprise_frame_test.dart` fails for a file that is not joined here. Those with the
+/// words of the web are written by `tools/v6/phone_words.mjs enterprise/<piece>`.
+library;
+
+import 'acts.dart';
+import 'base.dart';
+
+const Map<String, String> enterpriseEn = {...actsEn, ...baseEn};
+
+const Map<String, String> enterpriseAr = {...actsAr, ...baseAr};

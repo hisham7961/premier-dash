@@ -44,6 +44,7 @@ import 'named_pages.dart';
 import 'purchase_orders_screen.dart';
 import 'record_detail_screens.dart';
 import 'shell_screen.dart';
+import 'enterprise/enterprise_nav.dart';
 import 'strategy/strategy_nav.dart';
 import 'workforce/workforce_nav.dart';
 import 'suppliers_screen.dart';
@@ -293,6 +294,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
         ...pagesOfTheCenter(context, widget.auth, widget.filters, inside: false),
         ...pagesOfStrategy(context, widget.auth, widget.filters, inside: false),
         ...pagesOfWorkforce(context, widget.auth, widget.filters, inside: false),
+        ...pagesOfEnterprise(context, widget.auth, widget.filters, inside: false),
       ],
     ], _term),
     if (!_busy)

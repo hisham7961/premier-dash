@@ -12,7 +12,7 @@ final class Table
 {
     public const MOST_ROWS = 200_000;
 
-    private const ENCODINGS = ['utf-8', 'windows-1256', 'windows-1252', 'iso-8859-1', 'utf-16'];
+    public const ENCODINGS = ['utf-8', 'windows-1256', 'windows-1252', 'iso-8859-1', 'utf-16'];
 
     /**
      * @param  array<string, mixed>  $how
@@ -39,7 +39,7 @@ final class Table
     private static function read(string $text, array $how, int $most): array
     {
         $encoding = strtolower((string) ($how['encoding'] ?? 'utf-8'));
-        $text = in_array($encoding, self::ENCODINGS, true) && $encoding !== 'utf-8' ? (string) mb_convert_encoding($text, 'UTF-8', $encoding) : $text;
+        $text = in_array($encoding, self::ENCODINGS, true) && $encoding !== 'utf-8' ? (string) @iconv($encoding, 'UTF-8', $text) : $text;
         $text = str_starts_with($text, "\xEF\xBB\xBF") ? substr($text, 3) : $text;
 
         if (! mb_check_encoding($text, 'UTF-8')) {

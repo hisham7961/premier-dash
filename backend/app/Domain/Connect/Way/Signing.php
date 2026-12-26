@@ -65,7 +65,7 @@ final class Signing
             'basic' => ['Authorization' => 'Basic '.base64_encode($first.':'.(string) (array_values($secrets)[1] ?? ''))],
             'query' => ['?'.$name => $first],
             'refresh', 'client' => [(string) ($auth['as']['name'] ?? 'Authorization') => ((string) ($auth['as']['before'] ?? 'Bearer ')).$short],
-            'signed' => Known::signer($auth['by'])->headers($call, $secrets, array_map(strval(...), (array) Blanks::fill((array) ($auth['with'] ?? []), $words)) + Destinations::settings($account, $manifest)),
+            'signed' => Known::signer($auth['by'])->headers($call, $secrets, array_map(strval(...), self::all((array) ($auth['with'] ?? []), $words + array_combine(Signers\Hmac::OVER, array_map(static fn (string $one): string => '{'.$one.'}', Signers\Hmac::OVER)))) + Destinations::settings($account, $manifest)),
             default => throw new Refused(Refused::NOT_ASKED, 'sign_in_unknown'),
         };
 
@@ -144,6 +144,16 @@ final class Signing
         ];
     }
 
+    /**
+     * What was typed and given for this account so far, for {@see Consent}: some secrets come first and one at the end.
+     *
+     * @return array<string, string>
+     */
+    public function words(ConnectAccount $account, Manifest $manifest): array
+    {
+        return self::wordsOf($account, $manifest, self::opened($this->kept($account, $manifest)->get()));
+    }
+
     private function short(ConnectAccount $account, Manifest $manifest, ?string $spent): string
     {
         // Inside somebody else's transaction a lasting right that was replaced would be lost with that transaction.
@@ -198,11 +208,17 @@ final class Signing
         return ConnectSecret::query()->where('connect_account_id', $account->id)->where('key', ConnectSecret::SHORT)->whereNull('ended_at')->first();
     }
 
+    /** @return Builder<ConnectSecret> */
+    private function kept(ConnectAccount $account, Manifest $manifest): Builder
+    {
+        return ConnectSecret::query()->where('connect_account_id', $account->id)->whereIn('key', $manifest->secrets())->whereNull('ended_at')->orderBy('id');
+    }
+
     /** @return Collection<int, ConnectSecret> in the order the manifest names them */
     private function held(ConnectAccount $account, Manifest $manifest, bool $isLocked = false): Collection
     {
         $names = $manifest->secrets();
-        $held = ConnectSecret::query()->where('connect_account_id', $account->id)->whereIn('key', $names)->whereNull('ended_at')->orderBy('id')
+        $held = $this->kept($account, $manifest)
             ->when($isLocked, static fn (Builder $query): Builder => $query->lockForUpdate())->get();
         $needed = array_column(array_filter($manifest->auth['secrets'], static fn (array $one): bool => ! ($one['optional'] ?? false)), 'key');
 

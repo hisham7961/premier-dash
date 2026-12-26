@@ -13,9 +13,21 @@ use App\Domain\Connect\Way\Signers;
 /**
  * The few classes for what no manifest can say as data, by the key a manifest names them with. A manifest can choose
  * among these and can name no class. None of them holds a way out.
+ *
+ * What signs stands here, because a right passes through it. The others are named by the piece that needs them, in its
+ * own service provider: `$this->app->bind(Known::REPORT.'amazon', AmazonReports::class)`.
  */
 final class Known
 {
+    /** Followed by the key: a class that {@see MakesAReport}. */
+    public const REPORT = 'connect.report.';
+
+    /** Followed by the key: a class that {@see ReadsAFile}. */
+    public const FORMAT = 'connect.format.';
+
+    /** Followed by the key: a class that {@see ShapesARow}. */
+    public const SHAPE = 'connect.shape.';
+
     /** @var array<string, class-string<SignsARequest>> */
     private const SIGNERS = [
         'sigv4' => Signers\SigV4::class,
@@ -24,37 +36,15 @@ final class Known
         'hmac' => Signers\Hmac::class,
     ];
 
-    /** @var array<string, class-string<MakesAReport>> */
-    private const REPORTS = [];
-
-    /** @var array<string, class-string<ReadsAFile>> */
-    private const FORMATS = [];
-
-    /** @var array<string, class-string<ShapesARow>> */
-    private const SHAPES = [];
-
-    /** @return list<string> */
-    public static function signers(): array
+    public static function signs(mixed $key): bool
     {
-        return array_keys(self::SIGNERS);
+        return is_string($key) && isset(self::SIGNERS[$key]);
     }
 
-    /** @return list<string> */
-    public static function reports(): array
+    /** Whether there is such a class, for a key out of a manifest. */
+    public static function has(string $of, mixed $key): bool
     {
-        return array_keys(self::REPORTS);
-    }
-
-    /** @return list<string> */
-    public static function formats(): array
-    {
-        return array_keys(self::FORMATS);
-    }
-
-    /** @return list<string> */
-    public static function shapes(): array
-    {
-        return array_keys(self::SHAPES);
+        return is_string($key) && preg_match('/^[a-z][a-z0-9_]{0,38}$/D', $key) === 1 && app()->bound($of.$key);
     }
 
     public static function signer(string $key): SignsARequest
@@ -64,16 +54,16 @@ final class Known
 
     public static function report(string $key): MakesAReport
     {
-        return app(self::REPORTS[$key]);
+        return app(self::REPORT.$key);
     }
 
     public static function format(string $key): ReadsAFile
     {
-        return app(self::FORMATS[$key]);
+        return app(self::FORMAT.$key);
     }
 
     public static function shape(string $key): ShapesARow
     {
-        return app(self::SHAPES[$key]);
+        return app(self::SHAPE.$key);
     }
 }

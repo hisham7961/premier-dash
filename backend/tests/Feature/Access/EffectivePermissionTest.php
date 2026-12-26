@@ -345,6 +345,28 @@ final class EffectivePermissionTest extends TestCase
         self::assertNotSame([], $response->json('meta.groups'));
     }
 
+    /**
+     * What was given by hand comes out of the database in whatever order it lies there, and an answer that is compared with
+     * the one before, or kept under what its reader may see, must not differ by that.
+     */
+    #[Test]
+    public function what_somebody_holds_is_told_in_one_order_however_it_was_given(): void
+    {
+        [$first, $second] = [$this->roleUser([Permissions::DASHBOARD_VIEW]), $this->roleUser([Permissions::DASHBOARD_VIEW])];
+        $given = [Permissions::SALES_VIEW, Permissions::PRODUCTS_VIEW, Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW];
+
+        foreach ($given as $at => $key) {
+            $this->override($first, $key, true);
+            $this->override($second, $given[count($given) - 1 - $at], true);
+        }
+
+        $held = $first->fresh()->grantedPermissionKeys();
+        self::assertCount(5, $held);
+        self::assertSame($held, $second->fresh()->grantedPermissionKeys());
+        self::assertSame($held, collect($held)->sort()->values()->all());
+        self::assertSame($first->fresh()->authorityOnRecord(), $second->fresh()->authorityOnRecord());
+    }
+
     #[Test]
     public function reading_the_preview_needs_the_permission_to_manage_users(): void
     {

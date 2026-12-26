@@ -47,6 +47,11 @@ final class Judged
         $body = $raw->body;
 
         if ($isGood && $asked->isPacked) {
+            // The last four bytes say how long it is once opened: a small file can be a huge one.
+            if ((unpack('V', str_pad(substr($body, -4), 4, "\0"))[1] ?? 0) > $asked->ceiling) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'too_large', $status);
+            }
+
             $body = @gzdecode($body, $asked->ceiling);
             $body = $body === false ? throw new Refused(Refused::NOT_AN_ANSWER, 'cut_off', $status) : $body;
         }
@@ -116,9 +121,11 @@ final class Judged
         }
 
         $place = Place::read($asked->rows);
-        $is = $asked->isOneRow
-            ? ($at = $place->in($told))[0] && is_array($at[1]) && ! array_is_list($at[1])
-            : $place->rowsIn($told) !== null || ($asked->mayMissRows && ! $place->in($told)[0]);
+        [$isThere, $at] = $place->in($told);
+        $isThing = $isThere && is_array($at) && ! array_is_list($at);
+        // Asked for by its key, some hand out the thing itself and some a list with the one thing in it.
+        $isByKey = str_ends_with($asked->of, '.one');
+        $is = $asked->isOneRow ? $isThing : ($isByKey && $isThing) || $place->rowsIn($told) !== null || ($asked->mayMissRows && ! $isThere);
 
         if (! $is) {
             throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape', $status);

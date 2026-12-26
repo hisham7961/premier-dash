@@ -30,7 +30,7 @@ trait AFact
     }
 
     /** @return BelongsTo<ConnectSource, $this> */
-    public function source(): BelongsTo
+    public function connectSource(): BelongsTo
     {
         return $this->belongsTo(ConnectSource::class, 'connect_source_id');
     }

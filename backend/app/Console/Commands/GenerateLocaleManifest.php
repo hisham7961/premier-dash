@@ -128,7 +128,7 @@ final class GenerateLocaleManifest extends Command
     {
         $keys = [];
 
-        foreach (['strategy', 'workforce'] as $center) {
+        foreach (['strategy', 'workforce', 'enterprise'] as $center) {
             foreach (glob(resource_path("js/i18n/{$center}/*.en.js")) ?: [] as $file) {
                 foreach ($this->keysIn((string) file_get_contents($file)) as $key) {
                     $keys[] = $center.'.'.basename($file, '.en.js').'.'.$key;
@@ -267,8 +267,8 @@ final class GenerateLocaleManifest extends Command
     }
 
     /**
-     * What each part of the strategic center says on the handset, in a file of its own that
-     * `strategy/words.dart` joins: a table named after the part for each language.
+     * What each part of these centers says on the handset, in a file of its own that `words.dart`
+     * beside it joins: a table named after the part for each language.
      *
      * @return list<string>
      */
@@ -276,7 +276,7 @@ final class GenerateLocaleManifest extends Command
     {
         $keys = [];
 
-        foreach (glob(base_path('../mobile/lib/l10n/strategy/*.dart')) ?: [] as $file) {
+        foreach (glob(base_path('../mobile/lib/l10n/{strategy,enterprise}/*.dart'), GLOB_BRACE) ?: [] as $file) {
             $source = (string) file_get_contents($file);
             $from = strpos($source, 'En = {');
 

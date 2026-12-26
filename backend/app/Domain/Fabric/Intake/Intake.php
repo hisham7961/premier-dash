@@ -244,7 +244,7 @@ final readonly class Intake implements TakesFactsIn
             }
         }
 
-        $ids = $this->tables->record($over, array_values($records));
+        $ids = $this->tables->record($source, $over, array_values($records));
         $this->write($source, $set, $standing, $ids, $now, $zone);
         $this->say($source, $set, $how, $standing, $ids, $changes, $clashes);
 
