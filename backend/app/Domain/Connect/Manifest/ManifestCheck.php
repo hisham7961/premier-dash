@@ -1,0 +1,961 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Connect\Manifest;
+
+use App\Domain\Connect\Adapters\Known;
+use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Fabric\Datasets\Dataset;
+use App\Domain\Fabric\Datasets\Datasets;
+use App\Domain\Fabric\Datasets\Field;
+use App\Models\ConnectSource;
+
+/**
+ * Holds a manifest to its contract, whoever wrote it: it came with the platform, a person built it or a model
+ * proposed it. Each fault is a word and the place it stands at. What finds nothing here can ask only for what it
+ * names, by GET or by a POST that is told to read, at hosts it names, and can put nothing into the address of a
+ * question but what is escaped for its place.
+ */
+final class ManifestCheck
+{
+    public const AREAS = ['commerce', 'marketing', 'payments', 'banking', 'logistics', 'technology', 'own'];
+
+    public const PAGES = ['none', 'number', 'offset', 'cursor', 'link', 'address', 'days'];
+
+    public const BY = ['changed', 'day', 'cursor', 'none'];
+
+    public const SIGNS_IN = ['none', 'header', 'bearer', 'basic', 'query', 'refresh', 'client', 'signed'];
+
+    public const ANSWERS = ['json', 'csv', 'text'];
+
+    /** The last word of a path that may be asked by POST. */
+    public const READING_WORDS = ['search', 'query', 'report', 'reports', 'list', 'graphql', 'searchstream', 'runreport', 'batchrunreports', 'get', 'details', 'status', 'token'];
+
+    /**
+     * A path that ends in another word and still only reads, by connector: the path and why. Whoever adds one shows it
+     * in `ReadingPostsTest` too.
+     *
+     * @var array<string, array<string, string>>
+     */
+    public const READING_POSTS = [];
+
+    /** A path or a word of a query that says it changes something, whatever the method is. */
+    private const CHANGES = '~(?:^|[/_.:=-])(?:create|update|delete|remove|cancel|void|send|pay|transfer|approve|activate|deactivate|archive|publish|upload|insert|import|mutate|write|destroy|set|add|edit)(?:$|[/_.:-])~i';
+
+    private const WIDE_RIGHT = '~(?:^|[^a-z])(?:write|manage|manager|admin|full_access|delete|edit|update|modify|publish|\*)(?:$|[^a-z])~i';
+
+    /** What a question may not say of itself. */
+    private const NOT_A_HEADER = ['authorization', 'cookie', 'host', 'content-length', 'content-type', 'transfer-encoding', 'connection', 'upgrade', 'x-http-method-override', 'x-http-method', 'x-method-override', 'x-forwarded-for', 'x-forwarded-host', 'x-original-url', 'x-rewrite-url'];
+
+    /** What a field of each kind can be read as. The first is taken where a manifest says nothing. */
+    public const READ_AS = [
+        'text' => ['text'], 'code' => ['code', 'text'], 'key' => ['text'], 'country' => ['country'], 'currency' => ['currency'], 'money' => ['money'], 'rate' => ['decimal'], 'quantity' => ['decimal'],
+        'decimal' => ['decimal', 'money'], 'integer' => ['integer'], 'flag' => ['flag'], 'moment' => ['moment'], 'day' => ['day', 'moment'], 'one_of' => ['one_of'], 'person' => ['person'], 'private' => ['text'],
+        'list' => ['list_of'], 'map' => ['map_of'],
+    ];
+
+    /** What says where a value comes from, in place of one place. */
+    public const FROM = ['first_of', 'sum_of', 'join', 'is', 'list_of', 'map_of'];
+
+    public const SHAPES = '/^(?:text|code|flag|integer|decimal|country|currency|minus|money(?::(?:minor|micro|100))?|moment(?::[^{}]{1,40})?|day(?::[^{}]{1,40})?|person:[a-z]{2,20}|last:[1-9])$/D';
+
+    /** Beside the fields of a dataset: its own number, the moment it gives for this state, and whether it is gone. */
+    public const OF_EVERY_ROW = ['key', 'seen_at', 'is_gone'];
+
+    /** @var list<array{at: string, why: string}> */
+    private array $found = [];
+
+    private function __construct() {}
+
+    /**
+     * @param  array<array-key, mixed>  $told
+     * @return list<array{at: string, why: string}>
+     */
+    public static function problems(array $told): array
+    {
+        $check = new self;
+        $check->all($told);
+
+        return $check->found;
+    }
+
+    private function no(string $at, string $why): void
+    {
+        $this->found[] = ['at' => $at, 'why' => $why];
+    }
+
+    /** @param  array<array-key, mixed>  $told */
+    private function all(array $told): void
+    {
+        $known = ['key', 'version', 'names', 'area', 'api', 'settings', 'hosts', 'auth', 'probe', 'sources', 'limits', 'errors', 'datasets', 'messages', 'gaps', 'costs', 'about', 'retired'];
+        $this->onlyThese('', $told, $known);
+        $key = $told['key'] ?? null;
+
+        if (! is_string($key) || preg_match('/^[a-z][a-z0-9_]{1,62}$/D', $key) !== 1) {
+            $this->no('key', 'not_a_key');
+            $key = '';
+        }
+
+        if (! is_int($told['version'] ?? null) || $told['version'] < 1) {
+            $this->no('version', 'not_a_number');
+        }
+
+        $this->words('names', $told['names'] ?? null);
+        $this->among('area', $told['area'] ?? null, self::AREAS);
+        $this->api((array) ($told['api'] ?? []));
+        $settings = $this->settings($told['settings'] ?? []);
+        $hosts = $this->hosts($told['hosts'] ?? null, $settings);
+        $this->auth($told['auth'] ?? null, $settings, $hosts, $key);
+        $this->probe($told['probe'] ?? null, $settings, $hosts, $key);
+        $this->sources($told['sources'] ?? null, $settings, $hosts, $key);
+        $this->limits($told['limits'] ?? []);
+        $this->errors($told['errors'] ?? []);
+
+        foreach (['gaps', 'costs'] as $said) {
+            if (($told[$said] ?? null) !== null) {
+                $this->words($said, $told[$said]);
+            }
+        }
+
+        if (! is_array($told['datasets'] ?? null) || $told['datasets'] === []) {
+            $this->no('datasets', 'missing');
+
+            return;
+        }
+
+        foreach ($told['datasets'] as $name => $one) {
+            if (! isset(Datasets::all()[$name]) || ! is_array($one)) {
+                $this->no("datasets.{$name}", 'unknown_dataset');
+
+                continue;
+            }
+
+            $this->dataset("datasets.{$name}", Datasets::get($name), $one, $settings, $hosts, $key);
+        }
+
+        $this->messages($told['messages'] ?? null, $told['datasets']);
+    }
+
+    /** @param  array<array-key, mixed>  $api */
+    private function api(array $api): void
+    {
+        if (preg_match('/^20\d\d-\d\d-\d\d$/D', (string) ($api['read_on'] ?? '')) !== 1) {
+            $this->no('api.read_on', 'missing');
+        }
+
+        if (! is_array($api['documents'] ?? null) || $api['documents'] === []) {
+            $this->no('api.documents', 'missing');
+
+            return;
+        }
+
+        foreach ($api['documents'] as $of => $address) {
+            if (! is_string($address) || ! str_starts_with($address, 'https://')) {
+                $this->no("api.documents.{$of}", 'not_an_address');
+            }
+        }
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private function settings(mixed $told): array
+    {
+        $settings = [];
+
+        foreach (is_array($told) ? $told : [] as $nth => $one) {
+            $at = "settings.{$nth}";
+            $key = is_array($one) ? ($one['key'] ?? null) : null;
+
+            if (! is_string($key) || preg_match('/^[a-z][a-z0-9_]{0,39}$/D', $key) !== 1 || in_array($key, Blanks::WORDS, true) || isset($settings[$key])) {
+                $this->no("{$at}.key", 'not_a_key');
+
+                continue;
+            }
+
+            if (preg_match('/secret|password|token|api_?key|private/', $key) === 1) {
+                $this->no("{$at}.key", 'secret_as_setting');
+            }
+
+            $this->words("{$at}.names", $one['names'] ?? null);
+            $ways = array_intersect_key($one, array_flip(['pattern', 'one_of', 'is']));
+
+            if (count($ways) !== 1) {
+                $this->no($at, 'setting_without_bounds');
+            } elseif (isset($one['pattern']) && (! is_string($one['pattern']) || ! str_starts_with($one['pattern'], '/^') || preg_match('~\$/[a-zA-Z]*$~', $one['pattern']) !== 1 || @preg_match($one['pattern'], '') === false)) {
+                $this->no("{$at}.pattern", 'pattern_open');
+            } elseif (isset($one['one_of']) && (! is_array($one['one_of']) || $one['one_of'] === [] || array_any($one['one_of'], static fn (mixed $value): bool => ! is_string($value)))) {
+                $this->no("{$at}.one_of", 'missing');
+            } elseif (isset($one['is']) && ! in_array($one['is'], ['host', 'zone', 'currency'], true)) {
+                $this->no("{$at}.is", 'unknown_word');
+            }
+
+            $settings[$key] = $one;
+        }
+
+        return $settings;
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $settings
+     * @return list<string>
+     */
+    private function hosts(mixed $told, array $settings): array
+    {
+        if (! is_array($told) || $told === []) {
+            $this->no('hosts', 'missing');
+
+            return [];
+        }
+
+        $hosts = [];
+
+        foreach (array_values($told) as $nth => $host) {
+            $why = is_string($host) ? self::whyNoHost($host, $settings) : 'not_a_host';
+            $why === null ? $hosts[] = $host : $this->no("hosts.{$nth}", $why);
+        }
+
+        return $hosts;
+    }
+
+    /** @param  array<string, array<string, mixed>>  $settings */
+    public static function whyNoHost(string $host, array $settings): ?string
+    {
+        $own = Manifest::ownHost($host);
+
+        if ($own !== null) {
+            return ($settings[$own]['is'] ?? null) === 'host' ? null : 'host_from_setting';
+        }
+
+        $blanks = Blanks::in($host);
+
+        if (count($blanks) > 1) {
+            return 'host_from_setting';
+        }
+
+        if ($blanks !== []) {
+            $setting = $settings[$blanks[0]] ?? null;
+            $labels = explode('.', $host);
+
+            // The name somebody registered stands in the manifest: a person fills in one label left of it and never the end.
+            if ($setting === null || ! str_contains($labels[0].'.'.($labels[1] ?? ''), $host === '' ? '-' : '{'.$blanks[0].'}') || count(array_filter($labels, static fn (string $label): bool => ! str_contains($label, '{'))) < 2 || str_contains((string) end($labels), '{')) {
+                return 'host_from_setting';
+            }
+
+            $fits = isset($setting['one_of'])
+                ? (array) $setting['one_of']
+                : array_filter(['a.b', 'a/b', 'a:1', 'a@b', 'a#b', 'a?b', "a\nb", '127.0.0.1', 'a%2eb'], static fn (string $one): bool => isset($setting['pattern']) && is_string($setting['pattern']) && @preg_match($setting['pattern'], $one) === 1);
+
+            if (isset($setting['is']) || array_any($fits, static fn (string $one): bool => isset($setting['pattern']) || preg_match('/^[a-z0-9-]{1,63}$/D', $one) !== 1)) {
+                return 'host_from_setting';
+            }
+
+            $host = str_replace('{'.$blanks[0].'}', 'x', $host);
+        }
+
+        return self::isAName($host) ? null : 'not_a_host';
+    }
+
+    /** A whole name of the open internet: no address, no port, no sign-in, no pattern. */
+    public static function isAName(string $host): bool
+    {
+        return strlen($host) <= 253
+            && preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/D', $host) === 1
+            && preg_match('/(?:^|\.)(?:localhost|local|internal|intranet|lan|home|corp|onion|arpa)$/D', $host) !== 1;
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     */
+    private function auth(mixed $told, array $settings, array $hosts, string $key): void
+    {
+        if (! is_array($told)) {
+            $this->no('auth', 'missing');
+
+            return;
+        }
+
+        $kind = $told['kind'] ?? null;
+        $this->among('auth.kind', $kind, self::SIGNS_IN);
+        $this->onlyThese('auth', $told, ['kind', 'name', 'before', 'secrets', 'reads', 'refuses', 'granted', 'ends', 'how', 'ask', 'gives', 'also', 'consent', 'by', 'with', 'assertion', 'wide', 'as', 'rotates']);
+        $secrets = [];
+
+        foreach ((array) ($told['secrets'] ?? []) as $nth => $secret) {
+            $name = is_array($secret) ? ($secret['key'] ?? null) : null;
+
+            if (! is_string($name) || preg_match('/^[a-z][a-z0-9_]{0,39}$/D', $name) !== 1) {
+                $this->no("auth.secrets.{$nth}.key", 'not_a_key');
+
+                continue;
+            }
+
+            if (array_key_exists('value', $secret) || array_key_exists('example', $secret)) {
+                $this->no("auth.secrets.{$nth}", 'secret_written_down');
+            }
+
+            $this->words("auth.secrets.{$nth}.names", $secret['names'] ?? null);
+            $secrets[] = $name;
+        }
+
+        if ($kind !== 'none' && $secrets === []) {
+            $this->no('auth.secrets', 'missing');
+        }
+
+        if (in_array($kind, ['header', 'query'], true) && (! is_string($told['name'] ?? null) || preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/D', $told['name']) !== 1 || in_array(strtolower($told['name']), ['host', 'cookie', 'content-length'], true))) {
+            $this->no('auth.name', 'missing');
+        }
+
+        if ($kind === 'signed' && ! in_array($told['by'] ?? null, Known::signers(), true)) {
+            $this->no('auth.by', 'unknown_adapter');
+        }
+
+        foreach ((array) ($told['also'] ?? []) as $name => $value) {
+            if (! is_string($name) || preg_match('/^[A-Za-z][A-Za-z0-9-]{0,63}$/D', $name) !== 1 || in_array(strtolower($name), self::NOT_A_HEADER, true) || ! is_string($value)) {
+                $this->no("auth.also.{$name}", 'header_unfit');
+            }
+
+            $this->blanks("auth.also.{$name}", $value, $settings, [], $secrets);
+        }
+
+        foreach ((array) ($told['with'] ?? []) as $name => $value) {
+            $this->blanks("auth.with.{$name}", $value, $settings, [], $secrets);
+        }
+
+        $this->rights($told);
+
+        if (in_array($kind, ['refresh', 'client'], true)) {
+            $this->exchange('auth.ask', $told['ask'] ?? null, $settings, $hosts, [...$secrets], ['assertion']);
+
+            if (! is_string($told['gives']['token'] ?? null)) {
+                $this->no('auth.gives.token', 'missing');
+            }
+        }
+
+        // A lasting right that is replaced with every exchange and not kept is lost with the first one.
+        if (isset($told['rotates']) !== isset($told['gives']['lasting']) || (isset($told['rotates']) && ! in_array($told['rotates'], $secrets, true))) {
+            $this->no('auth.rotates', 'missing');
+        }
+
+        if (isset($told['assertion']) && ! in_array($told['assertion']['kind'] ?? null, ['jwt_es256', 'jwt_rs256'], true)) {
+            $this->no('auth.assertion.kind', 'unknown_adapter');
+        }
+
+        if (isset($told['consent'])) {
+            $consent = (array) $told['consent'];
+            $address = is_string($consent['address'] ?? null) ? parse_url($consent['address']) : false;
+
+            // A person's own browser goes there, with nothing of ours but the number of the application.
+            if (! is_array($address) || ($address['scheme'] ?? '') !== 'https' || array_diff_key($address, ['scheme' => 1, 'host' => 1, 'path' => 1]) !== [] || ! self::isAName((string) ($address['host'] ?? ''))) {
+                $this->no('auth.consent.address', 'not_an_address');
+            }
+
+            if (! in_array($consent['client'] ?? null, $secrets, true)) {
+                $this->no('auth.consent.client', 'missing');
+            }
+
+            $this->exchange('auth.consent.ask', $consent['ask'] ?? null, $settings, $hosts, $secrets, ['code', 'back', 'verifier']);
+
+            if (! is_array($consent['gives'] ?? null) || $consent['gives'] === [] || array_diff(array_keys($consent['gives']), [...$secrets, 'token', 'lasts', 'scopes']) !== []) {
+                $this->no('auth.consent.gives', 'missing');
+            }
+        }
+
+        if (isset($told['granted'])) {
+            $this->question('auth.granted', $told['granted'], $settings, $hosts, $key, []);
+
+            if (! Place::isOne($told['granted']['field'] ?? null)) {
+                $this->no('auth.granted.field', 'not_a_place');
+            }
+        }
+    }
+
+    /**
+     * What is asked for only reads. Where a provider has no narrower right than one that could write, the manifest
+     * says so in words the person reads who gives it.
+     *
+     * @param  array<array-key, mixed>  $told
+     */
+    private function rights(array $told): void
+    {
+        if (! is_array($told['reads'] ?? null)) {
+            $this->no('auth.reads', 'missing');
+        } elseif (! isset($told['wide']) && array_any($told['reads'], static fn (mixed $right): bool => ! is_string($right) || preg_match(self::WIDE_RIGHT, $right) === 1)) {
+            $this->no('auth.reads', 'right_could_write');
+        }
+
+        if (isset($told['wide'])) {
+            $this->words('auth.wide', $told['wide']);
+        }
+
+        $this->words('auth.how', $told['how'] ?? null);
+    }
+
+    /**
+     * The exchange of a lasting right for a short one: the only question that carries a secret in its body.
+     *
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     * @param  list<string>  $secrets
+     * @param  list<string>  $words
+     */
+    private function exchange(string $at, mixed $ask, array $settings, array $hosts, array $secrets, array $words): void
+    {
+        if (! is_array($ask) || ! is_string($ask['path'] ?? null) || ! str_starts_with($ask['path'], '/') || str_contains($ask['path'], '?')) {
+            $this->no($at, 'missing');
+
+            return;
+        }
+
+        $this->onlyThese($at, $ask, ['host', 'path', 'method', 'body', 'body_as', 'query', 'basic', 'headers']);
+        $this->host($at, $ask, $hosts);
+        $this->among("{$at}.method", $ask['method'] ?? 'POST', ['POST', 'GET']);
+        $this->among("{$at}.body_as", $ask['body_as'] ?? 'form', ['form', 'json']);
+        $this->blanks("{$at}.path", $ask['path'], $settings, []);
+
+        foreach (['body', 'query'] as $part) {
+            foreach ((array) ($ask[$part] ?? []) as $name => $value) {
+                $this->blanks("{$at}.{$part}.{$name}", $value, $settings, $words, $secrets);
+            }
+        }
+
+        if (isset($ask['basic']) && (! is_array($ask['basic']) || array_diff($ask['basic'], $secrets) !== [] || count($ask['basic']) !== 2)) {
+            $this->no("{$at}.basic", 'missing');
+        }
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     */
+    private function probe(mixed $told, array $settings, array $hosts, string $key): void
+    {
+        $this->question('probe', $told, $settings, $hosts, $key, []);
+
+        // An answer nobody holds to anything is no proof that the right works.
+        if (is_array($told) && ($told['must'] ?? []) === []) {
+            $this->no('probe.must', 'missing');
+        }
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     */
+    private function sources(mixed $told, array $settings, array $hosts, string $key): void
+    {
+        if (! is_array($told) || (isset($told['one']) === isset($told['list']))) {
+            $this->no('sources', 'missing');
+
+            return;
+        }
+
+        $this->among('sources.kind', $told['kind'] ?? null, ConnectSource::KINDS);
+        $way = isset($told['one']) ? 'one' : 'list';
+        $one = (array) $told[$way];
+
+        foreach (['key', 'name'] as $must) {
+            if (! isset($one[$must])) {
+                $this->no("sources.{$way}.{$must}", 'missing');
+            }
+        }
+
+        foreach (['key', 'name', 'currency', 'zone', 'is_tax_inside'] as $field) {
+            $place = $one[$field] ?? null;
+
+            if ($place !== null && ! (is_array($place) ? array_key_exists('is', $place) || isset($settings[$place['setting'] ?? '']) : Place::isOne($place))) {
+                $this->no("sources.{$way}.{$field}", 'not_a_place');
+            }
+        }
+
+        if ($way === 'list') {
+            $this->question('sources.list', (array) ($one['ask'] ?? []), $settings, $hosts, $key, ['size', 'page', 'offset', 'cursor']);
+            $this->pages('sources.list.pages', $one['pages'] ?? ['kind' => 'none'], (array) ($one['ask'] ?? []));
+            $this->rows('sources.list', $one);
+        }
+    }
+
+    private function limits(mixed $told): void
+    {
+        $told = is_array($told) ? $told : [];
+        $this->onlyThese('limits', $told, ['every_ms', 'left', 'again_after', 'a_day']);
+
+        if (! is_int($told['every_ms'] ?? null) || $told['every_ms'] < 0 || $told['every_ms'] > 60_000) {
+            $this->no('limits.every_ms', 'not_a_number');
+        }
+
+        if (isset($told['a_day']) && (! is_int($told['a_day']) || $told['a_day'] < 1)) {
+            $this->no('limits.a_day', 'not_a_number');
+        }
+
+        if (isset($told['left']) && (! is_string($told['left']['header'] ?? null) || ! in_array($told['left']['as'] ?? null, ['used/of', 'left'], true))) {
+            $this->no('limits.left', 'missing');
+        }
+
+        if (isset($told['left']['resets_as'])) {
+            $this->among('limits.left.resets_as', $told['left']['resets_as'], ['seconds', 'unix']);
+        }
+    }
+
+    private function errors(mixed $told): void
+    {
+        $told = is_array($told) ? $told : [];
+        $words = [Refused::AUTHORITY_ENDED, Refused::NOT_ALLOWED, Refused::TOO_FAST, Refused::GONE, Refused::BAD_QUESTION, Refused::THEIR_FAULT, Refused::NOT_AN_ANSWER, Refused::ERROR_INSIDE];
+
+        foreach ((array) ($told['body'] ?? []) as $nth => $rule) {
+            if (! is_array($rule) || ! Place::isOne($rule['when'] ?? null)) {
+                $this->no("errors.body.{$nth}.when", 'not_a_place');
+
+                continue;
+            }
+
+            $this->among("errors.body.{$nth}.is", $rule['is'] ?? null, $words);
+
+            foreach ((array) ($rule['words'] ?? []) as $word => $is) {
+                $this->among("errors.body.{$nth}.words.{$word}", $is, $words);
+            }
+
+            if (isset($rule['says']) && ! Place::isOne($rule['says'])) {
+                $this->no("errors.body.{$nth}.says", 'not_a_place');
+            }
+        }
+
+        foreach ((array) ($told['status'] ?? []) as $status => $is) {
+            if (! is_int($status) || $status < 400 || $status > 599) {
+                $this->no("errors.status.{$status}", 'not_a_number');
+            }
+
+            $this->among("errors.status.{$status}", $is, $words);
+        }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $told
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     */
+    private function dataset(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
+    {
+        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says']);
+
+        if (isset($told['report'])) {
+            if (! in_array($told['report']['kind'] ?? null, Known::reports(), true)) {
+                $this->no("{$at}.report.kind", 'unknown_adapter');
+            }
+
+            foreach (['order', 'take'] as $must) {
+                if (! isset($told['report']['asks'][$must])) {
+                    $this->no("{$at}.report.asks.{$must}", 'missing');
+                }
+            }
+
+            foreach ((array) ($told['report']['asks'] ?? []) as $name => $ask) {
+                in_array($name, ['order', 'look', 'take'], true) || $this->no("{$at}.report.asks.{$name}", 'unknown_word');
+                $this->question("{$at}.report.asks.{$name}", $ask, $settings, $hosts, $key, Blanks::WORDS);
+            }
+        } else {
+            $this->question("{$at}.ask", $told['ask'] ?? null, $settings, $hosts, $key, Blanks::WORDS);
+            $this->pages("{$at}.pages", $told['pages'] ?? null, (array) ($told['ask'] ?? []));
+        }
+
+        $this->rows($at, $told);
+        $by = (array) ($told['by'] ?? []);
+        $this->among("{$at}.by.kind", $by['kind'] ?? null, self::BY);
+        $words = Blanks::in([$told['ask']['path'] ?? '', $told['ask']['query'] ?? [], $told['ask']['body'] ?? [], $told['report']['asks'] ?? []]);
+
+        // What says that only the new is asked for, and does not put the moment anywhere, would read everything each time and not say so.
+        if (in_array($by['kind'] ?? null, ['changed', 'day'], true) && ! isset($told['report']) && array_intersect(['since', 'day'], $words) === []) {
+            $this->no("{$at}.by", 'since_nowhere');
+        }
+
+        if (($by['kind'] ?? null) === 'cursor' && ! Place::isOne($by['next'] ?? null)) {
+            $this->no("{$at}.by.next", 'not_a_place');
+        }
+
+        if (($told['pages']['kind'] ?? null) === 'days' && ($by['kind'] ?? null) !== 'day') {
+            $this->no("{$at}.by.kind", 'days_without_days');
+        }
+
+        if (($told['whole'] ?? false) === true && ($by['kind'] ?? null) !== 'none') {
+            $this->no("{$at}.whole", 'not_whole');
+        }
+
+        $zone = $told['zone'] ?? 'source';
+
+        if ($zone !== 'source' && ! in_array($zone, timezone_identifiers_list(), true)) {
+            $this->no("{$at}.zone", 'not_a_zone');
+        }
+
+        foreach ((array) ($told['then'] ?? []) as $name => $one) {
+            $this->question("{$at}.then.{$name}", $one, $settings, $hosts, $key, ['key', 'source', 'size']);
+
+            if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'take'], true)) {
+                $this->no("{$at}.then.{$name}", 'not_a_key');
+            }
+        }
+
+        if (isset($told['one'])) {
+            $this->question("{$at}.one", $told['one'], $settings, $hosts, $key, ['key', 'source']);
+        }
+
+        if (isset($told['shape']) && ! in_array($told['shape'], Known::shapes(), true)) {
+            $this->no("{$at}.shape", 'unknown_adapter');
+        }
+
+        $this->map("{$at}.map", $dataset, $told['map'] ?? null, isChild: false, currencies: []);
+        $this->keepIf("{$at}.keep_if", $told['keep_if'] ?? []);
+
+        foreach ((array) ($told['with'] ?? []) as $child => $one) {
+            if (! isset($dataset->children[$child]) || ! is_array($one)) {
+                $this->no("{$at}.with.{$child}", 'unknown_dataset');
+
+                continue;
+            }
+
+            if (! Place::isOne($one['rows'] ?? null)) {
+                $this->no("{$at}.with.{$child}.rows", 'not_a_place');
+            }
+
+            $this->keepIf("{$at}.with.{$child}.keep_if", $one['keep_if'] ?? []);
+            $this->map("{$at}.with.{$child}.map", $dataset->children[$child], $one['map'] ?? null, isChild: true, currencies: array_keys(array_filter($dataset->fields, static fn (Field $field): bool => $field->type === 'currency')));
+        }
+
+        foreach (array_keys((array) ($told['gaps'] ?? [])) as $field) {
+            if (! isset($dataset->fields[$field]) && ! isset($dataset->children[$field]) && ! array_any($dataset->children, static fn (Dataset $child): bool => isset($child->fields[$field]))) {
+                $this->no("{$at}.gaps.{$field}", 'unknown_field');
+            }
+        }
+    }
+
+    /**
+     * One question: its host, its path, what is put into it, and that it reads.
+     *
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     * @param  list<string>  $words
+     */
+    private function question(string $at, mixed $ask, array $settings, array $hosts, string $key, array $words): void
+    {
+        if (! is_array($ask)) {
+            $this->no($at, 'missing');
+
+            return;
+        }
+
+        $path = $ask['path'] ?? null;
+        $isBare = ($ask['bare'] ?? false) === true;
+        $method = strtoupper(is_string($ask['method'] ?? 'GET') ? $ask['method'] ?? 'GET' : '');
+        $this->host($at, $ask, $hosts);
+
+        if (! is_string($path) || ! ($isBare && $path === '*' ? true : preg_match('~^/[^\s?#\\\\]*$~D', $path) === 1 && preg_match('~(?:^|/)\.{1,2}(?:/|$)~', $path) !== 1)) {
+            $this->no("{$at}.path", 'not_a_path');
+
+            return;
+        }
+
+        if ($isBare && $method !== 'GET') {
+            $this->no("{$at}.method", 'method_changes');
+        }
+
+        $last = strtolower((string) preg_replace('~\.json$~', '', (string) preg_replace('~^.*[/:]~', '', rtrim($path, '/'))));
+        $isGraph = $last === 'graphql';
+
+        if ($method === 'POST') {
+            if (! in_array($last, self::READING_WORDS, true) && ! isset(self::READING_POSTS[$key][$path])) {
+                $this->no("{$at}.path", 'post_not_known_to_read');
+            }
+
+            if (! is_string($ask['reading'] ?? null) || preg_match('~https://\S+~', $ask['reading']) !== 1) {
+                $this->no("{$at}.reading", 'post_without_proof');
+            }
+
+            if (! is_array($ask['body'] ?? null)) {
+                $this->no("{$at}.body", 'missing');
+            }
+        } elseif ($method !== 'GET') {
+            $this->no("{$at}.method", 'method_changes');
+        } elseif (isset($ask['body'])) {
+            $this->no("{$at}.body", 'body_with_get');
+        }
+
+        if (preg_match(self::CHANGES, $path) === 1 || array_any((array) ($ask['query'] ?? []), static fn (mixed $value, int|string $name): bool => in_array(strtolower((string) $name), ['_method', 'method', 'action', 'cmd', 'do'], true) && is_string($value) && preg_match('/^(?:get|list|read|search|query)/i', $value) !== 1)) {
+            $this->no("{$at}.path", 'path_changes');
+        }
+
+        if ($isGraph) {
+            $text = $ask['body']['query'] ?? null;
+
+            if (! is_string($text) || ! self::onlyReads($text)) {
+                $this->no("{$at}.body.query", 'graph_changes');
+            }
+        }
+
+        $this->blanks("{$at}.path", $path, $settings, $words);
+
+        foreach (['query', 'body'] as $part) {
+            foreach ((array) ($ask[$part] ?? []) as $name => $value) {
+                if (! ($isGraph && $part === 'body' && $name === 'query')) {
+                    $this->blanks("{$at}.{$part}.{$name}", $value, $settings, $words);
+                }
+            }
+        }
+
+        foreach ((array) ($ask['headers'] ?? []) as $name => $value) {
+            if (! is_string($name) || preg_match('/^[A-Za-z][A-Za-z0-9-]{0,63}$/D', $name) !== 1 || in_array(strtolower($name), self::NOT_A_HEADER, true) || ! is_string($value) || preg_match('/^[\x20-\x7e]{0,200}$/D', $value) !== 1) {
+                $this->no("{$at}.headers.{$name}", 'header_unfit');
+            }
+
+            $this->blanks("{$at}.headers.{$name}", $value, $settings, []);
+        }
+
+        $this->among("{$at}.answer", $ask['answer'] ?? 'json', self::ANSWERS);
+        $this->among("{$at}.body_as", $ask['body_as'] ?? 'json', ['json', 'form']);
+
+        if (isset($ask['content']) && (! is_string($ask['content']) || preg_match('~^application/[a-z0-9.+-]*json[a-z0-9.+-]*$~D', $ask['content']) !== 1)) {
+            $this->no("{$at}.content", 'unknown_word');
+        }
+
+        if (($ask['answer'] ?? 'json') === 'text' && ! in_array($ask['format'] ?? null, Known::formats(), true)) {
+            $this->no("{$at}.format", 'unknown_adapter');
+        }
+
+        foreach ((array) ($ask['told_as'] ?? []) as $kind) {
+            if (! is_string($kind) || str_contains(strtolower($kind), 'html')) {
+                $this->no("{$at}.told_as", 'page_as_answer');
+            }
+        }
+
+        foreach ((array) ($ask['must'] ?? []) as $place) {
+            Place::isOne($place) || $this->no("{$at}.must", 'not_a_place');
+        }
+    }
+
+    /** Text of a question to a graph: every part of it at the top is a query or a fragment. */
+    public static function onlyReads(string $text): bool
+    {
+        $bare = (string) preg_replace(['/"""[\s\S]*?"""/', '/"(?:[^"\\\\\n]|\\\\.)*"/', '/#[^\n]*/'], ' ', $text);
+
+        if (preg_match('/^\s*query\b/', $bare) !== 1 || str_contains($bare, '"')) {
+            return false;
+        }
+
+        [$depth, $top] = [0, ''];
+
+        foreach (str_split($bare) as $sign) {
+            $depth += match ($sign) {
+                '{', '(', '[' => 1, '}', ')', ']' => -1, default => 0
+            };
+            $top .= $depth === 0 ? $sign : '';
+
+            if ($depth < 0) {
+                return false;
+            }
+        }
+
+        return $depth === 0 && preg_match('/^(?:\s*(?:query(?:\s+\w+)?|fragment\s+\w+\s+on\s+\w+)\s*(?:@\w+\s*)*[)}\]]?\s*[)}\]]?)+$/', $top) === 1 && preg_match('/\b(?:mutation|subscription)\b/i', $top) !== 1;
+    }
+
+    /** @param  array<array-key, mixed>  $ask */
+    private function pages(string $at, mixed $told, array $ask): void
+    {
+        $told = is_array($told) ? $told : [];
+        $kind = $told['kind'] ?? null;
+        $this->among("{$at}.kind", $kind, self::PAGES);
+        $this->onlyThese($at, $told, ['kind', 'param', 'from', 'of', 'of_is', 'next', 'more', 'words', 'size']);
+        $filled = Blanks::in([$ask['path'] ?? '', $ask['query'] ?? [], $ask['body'] ?? []]);
+        $turned = ['number' => 'page', 'offset' => 'offset', 'cursor' => 'cursor'][$kind] ?? null;
+
+        if ($turned !== null && ! is_string($told['param'] ?? null) && ! in_array($turned, $filled, true)) {
+            $this->no("{$at}.param", 'missing');
+        }
+
+        foreach (match ($kind) {
+            'cursor', 'address' => ['next'], default => []
+        } as $must) {
+            Place::isOne($told[$must] ?? null) || $this->no("{$at}.{$must}", 'not_a_place');
+        }
+
+        foreach (['of', 'more'] as $may) {
+            if (isset($told[$may]) && ! Place::isOne($told[$may])) {
+                $this->no("{$at}.{$may}", 'not_a_place');
+            }
+        }
+
+        // Without them the next address could bring in a word nobody named.
+        if (in_array($kind, ['link', 'address'], true) && ((array) ($told['words'] ?? []) === [] || array_any((array) $told['words'], static fn (mixed $word): bool => ! is_string($word)))) {
+            $this->no("{$at}.words", 'missing');
+        }
+
+        if (in_array($kind, ['number', 'offset'], true) && ! isset($told['of']) && ! is_int($ask['size'] ?? null)) {
+            $this->no("{$at}.of", 'end_unknown');
+        }
+
+        if (isset($told['of_is'])) {
+            $this->among("{$at}.of_is", $told['of_is'], ['rows', 'pages']);
+        }
+    }
+
+    /** @param  array<array-key, mixed>  $told */
+    private function rows(string $at, array $told): void
+    {
+        if (! is_string($told['rows'] ?? null) || ($told['rows'] !== '' && ! Place::isOne($told['rows']))) {
+            $this->no("{$at}.rows", 'not_a_place');
+        }
+
+        foreach ((array) ($told['must'] ?? []) as $place) {
+            Place::isOne($place) || $this->no("{$at}.must", 'not_a_place');
+        }
+
+        // "No rows" and "another answer" would look the same.
+        if (($told['rows_may_miss'] ?? false) === true && (array) ($told['must'] ?? []) === []) {
+            $this->no("{$at}.must", 'missing');
+        }
+    }
+
+    private function keepIf(string $at, mixed $told): void
+    {
+        foreach (is_array($told) ? $told : [''] as $place => $values) {
+            if (! Place::isOne($place) || ! is_array($values) || $values === [] || array_any($values, static fn (mixed $one): bool => is_array($one))) {
+                $this->no("{$at}.{$place}", 'not_a_place');
+            }
+        }
+    }
+
+    /** @param  list<string>  $currencies  fields of what it belongs to that say a currency */
+    private function map(string $at, Dataset $dataset, mixed $map, bool $isChild, array $currencies): void
+    {
+        if (! is_array($map) || $map === []) {
+            $this->no($at, 'missing');
+
+            return;
+        }
+
+        foreach ($isChild ? ['key'] : ['key'] as $must) {
+            isset($map[$must]) || $this->no("{$at}.{$must}", 'missing');
+        }
+
+        foreach ($dataset->required() as $field) {
+            // An amount of a child may lean on the currency of its parent.
+            if (! isset($map[$field]) && ! ($field === 'currency' && $isChild && in_array('currency', $currencies, true))) {
+                $this->no("{$at}.{$field}", 'required_field');
+            }
+        }
+
+        foreach ($map as $field => $told) {
+            $type = in_array($field, self::OF_EVERY_ROW, true) && ! ($isChild && $field !== 'key')
+                ? Field::read($field, ['key' => 'key', 'seen_at' => 'moment', 'is_gone' => 'flag'][$field])
+                : $dataset->fields[$field] ?? null;
+
+            if ($type === null) {
+                $this->no("{$at}.{$field}", 'unknown_field');
+
+                continue;
+            }
+
+            $why = FieldTold::whyNot($type, $told);
+
+            if ($why !== null) {
+                $this->no("{$at}.{$field}", $why);
+
+                continue;
+            }
+
+            $read = FieldTold::read($type, $told);
+
+            if ($read->needsACurrency() && ! isset($map[$read->currencyField]) && ! in_array($read->currencyField, $currencies, true)) {
+                $this->no("{$at}.{$field}", 'currency_nowhere');
+            }
+        }
+
+        if (array_any($dataset->fields, static fn (Field $field): bool => $field->type === 'money' && isset($map[$field->key])) && isset($dataset->fields['currency']) && ! isset($map['currency']) && ! in_array('currency', $currencies, true)) {
+            $this->no("{$at}.currency", 'currency_nowhere');
+        }
+    }
+
+    /** @param  array<array-key, mixed>  $datasets */
+    private function messages(mixed $told, array $datasets): void
+    {
+        if ($told === null) {
+            return;
+        }
+
+        if (! is_array($told) || ! is_array($told['signed'] ?? null)) {
+            $this->no('messages.signed', 'missing');
+
+            return;
+        }
+
+        $this->onlyThese('messages', $told, ['signed', 'once', 'kind', 'means', 'takes', 'how', 'secrets']);
+        $this->among('messages.signed.kind', $told['signed']['kind'] ?? null, ['hmac_sha256', 'hmac_sha1', 'hmac_sha512', 'token']);
+        $this->among('messages.signed.over', $told['signed']['over'] ?? 'body', ['body', 't.body']);
+        $this->among('messages.signed.as', $told['signed']['as'] ?? 'hex', ['hex', 'base64']);
+
+        foreach (['once', 'kind'] as $must) {
+            is_string($told[$must] ?? null) || $this->no("messages.{$must}", 'missing');
+        }
+
+        foreach ((array) ($told['means'] ?? []) as $kind => $means) {
+            $dataset = is_array($means) ? ($means[0] ?? null) : null;
+
+            if (! is_string($dataset) || ! isset($datasets[$dataset]) || ! Place::isOne($means[1] ?? null)) {
+                $this->no("messages.means.{$kind}", 'unknown_dataset');
+            }
+        }
+
+        $this->words('messages.how', $told['how'] ?? null);
+    }
+
+    /**
+     * Every place that is filled has something to be filled with.
+     *
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $words
+     * @param  list<string>  $secrets  only where a right is made of them
+     */
+    private function blanks(string $at, mixed $template, array $settings, array $words, array $secrets = []): void
+    {
+        foreach (Blanks::in($template) as $blank) {
+            if (! isset($settings[$blank]) && ! in_array($blank, $words, true) && ! in_array($blank, array_map(static fn (string $one): string => 'secret:'.$one, $secrets), true)) {
+                $this->no($at, 'blank_unknown');
+            }
+        }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ask
+     * @param  list<string>  $hosts
+     */
+    private function host(string $at, array $ask, array $hosts): void
+    {
+        if (isset($ask['host']) && ! in_array($ask['host'], $hosts, true)) {
+            $this->no("{$at}.host", 'host_not_named');
+        }
+    }
+
+    private function words(string $at, mixed $told): void
+    {
+        if (! is_array($told) || trim((string) (is_string($told['en'] ?? null) ? $told['en'] : '')) === '' || trim((string) (is_string($told['ar'] ?? null) ? $told['ar'] : '')) === '') {
+            $this->no($at, 'words_missing');
+        }
+    }
+
+    /** @param  list<string>  $words */
+    private function among(string $at, mixed $given, array $words): void
+    {
+        if (! in_array($given, $words, true)) {
+            $this->no($at, $given === null ? 'missing' : 'unknown_word');
+        }
+    }
+
+    /**
+     * A word the contract does not know is a mistake or a wish, and either way nothing would come of it.
+     *
+     * @param  array<array-key, mixed>  $told
+     * @param  list<string>  $known
+     */
+    private function onlyThese(string $at, array $told, array $known): void
+    {
+        foreach (array_diff(array_map(strval(...), array_keys($told)), $known) as $unknown) {
+            $this->no(ltrim("{$at}.{$unknown}", '.'), 'unknown_word');
+        }
+    }
+}
