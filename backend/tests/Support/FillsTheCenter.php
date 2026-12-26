@@ -130,6 +130,72 @@ trait FillsTheCenter
         return '/'.preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => (string) ($numbers[$in[1]] ?? self::wordsIn($route)[$in[1]]), $route->uri());
     }
 
+    private const GROWS_BY_ITSELF = [
+        'api/v1/admin/audit-log' => 'every look adds a line',
+        'api/v1/legal/portal/entities/{entity}/activity' => 'a look of the adviser adds a line, and again after some minutes',
+    ];
+
+    /**
+     * Every page of the application that is not of one center: the search, the inbox, the approvals, the work, the
+     * reports, the trail and whatever is added to them.
+     *
+     * @param  string  $over  which companies are asked about
+     * @param  array<string, int>  $numbers  what stands in an address by its name; every other is 200001
+     * @return array<string, array{0: int, 1: mixed}>
+     */
+    private function everyPageBut(string $center, string $over, array $numbers): array
+    {
+        $answers = [];
+
+        foreach (Route::getRoutes() as $route) {
+            if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/') || str_starts_with($route->uri(), "api/v1/{$center}/") || isset(self::GROWS_BY_ITSELF[$route->uri()])) {
+                continue;
+            }
+
+            $given = [];
+
+            foreach ($route->parameterNames() as $name) {
+                $given[$name] = $numbers[$name] ?? array_values(preg_grep('/^(?:'.($route->wheres[$name] ?? '.+').')$/', ['200001', '2026', '2026-03', 'x', 'json']))[0] ?? null;
+            }
+
+            // An address that takes a word nobody here has is held by the tests of its own part.
+            if (in_array(null, $given, true)) {
+                continue;
+            }
+
+            $address = preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => (string) $given[$in[1]], $route->uri());
+
+            foreach (str_contains($route->uri(), 'search') ? ['&q=Invented', '&q=Harbour'] : [''] as $words) {
+                $answer = $this->ask('GET', '/'.$address.'?'.$over.'&from=2026-01-01&to=2027-06-30&currency=KWD'.$words);
+                $answers[$address.$words] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
+            }
+        }
+
+        return $answers;
+    }
+
+    /**
+     * @param  array<string, array{0: int, 1: mixed}>  $before
+     * @param  array<string, array{0: int, 1: mixed}>  $after
+     * @return array<string, list<string>> by page, where its answer is another one than before
+     */
+    private static function movedIn(array $before, array $after): array
+    {
+        $moved = [];
+
+        foreach ($before as $page => $was) {
+            [$was, $is] = [Arr::dot($was), Arr::dot($after[$page] ?? [])];
+
+            foreach ($was + $is as $place => $_) {
+                if (($was[$place] ?? null) !== ($is[$place] ?? null) && count($moved[$page] ?? []) < 3) {
+                    $moved[$page][] = $place.': '.mb_substr((string) json_encode([$was[$place] ?? null, $is[$place] ?? null], JSON_UNESCAPED_UNICODE), 0, 160);
+                }
+            }
+        }
+
+        return $moved;
+    }
+
     /** Somebody from outside whom the company of two sets of books engaged. */
     private function engaged(): User
     {

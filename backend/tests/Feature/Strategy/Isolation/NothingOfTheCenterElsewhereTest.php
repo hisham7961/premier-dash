@@ -17,10 +17,8 @@ use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\FillsTheCenter;
@@ -66,14 +64,7 @@ final class NothingOfTheCenterElsewhereTest extends TestCase
         $this->noticesOf($this->twoBooks);
 
         $after = $this->everythingElse($over);
-        $moved = array_filter(array_map(static function (array $was, array $is): array {
-            [$was, $is] = [Arr::dot($was), Arr::dot($is)];
-
-            return array_map(static fn (string $place): string => $place.': '.mb_substr(json_encode([$was[$place] ?? null, $is[$place] ?? null], JSON_UNESCAPED_UNICODE), 0, 160),
-                array_slice(array_keys(array_filter($was + $is, static fn (mixed $_, string|int $place): bool => ($was[$place] ?? null) !== ($is[$place] ?? null), ARRAY_FILTER_USE_BOTH)), 0, 3));
-        }, $before, $after));
-
-        $this->assertSame([], array_combine(array_intersect_key(array_keys($before), $moved), $moved));
+        $this->assertSame([], self::movedIn($before, $after));
         $this->assertGreaterThan($who === 'adviser' ? 15 : 200, count(array_filter($before, static fn (array $answer): bool => $answer[0] === 200)));
     }
 
@@ -136,38 +127,6 @@ final class NothingOfTheCenterElsewhereTest extends TestCase
     /** @return array<string, array{0: int, 1: mixed}> */
     private function everythingElse(string $over): array
     {
-        $numbers = ['entity' => $this->twoBooks->id, 'legalEntity' => $this->twoBooks->id, 'company' => $this->books['gulf']->id, 'user' => $this->insider->id];
-        $answers = [];
-
-        foreach (Route::getRoutes() as $route) {
-            if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/') || str_starts_with($route->uri(), 'api/v1/strategy/') || isset(self::GROWS_BY_ITSELF[$route->uri()])) {
-                continue;
-            }
-
-            $given = [];
-
-            foreach ($route->parameterNames() as $name) {
-                $given[$name] = $numbers[$name] ?? array_values(preg_grep('/^(?:'.($route->wheres[$name] ?? '.+').')$/', ['200001', '2026', '2026-03', 'x', 'json']))[0] ?? null;
-            }
-
-            // An address that takes a word nobody here has is held by the tests of its own part.
-            if (in_array(null, $given, true)) {
-                continue;
-            }
-
-            $address = preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => (string) $given[$in[1]], $route->uri());
-
-            foreach (str_contains($route->uri(), 'search') ? ['&q=Invented', '&q=Harbour'] : [''] as $words) {
-                $answer = $this->ask('GET', '/'.$address.'?'.$over.'&from=2026-01-01&to=2027-06-30&currency=KWD'.$words);
-                $answers[$address.$words] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
-            }
-        }
-
-        return $answers;
+        return $this->everyPageBut('strategy', $over, ['entity' => $this->twoBooks->id, 'legalEntity' => $this->twoBooks->id, 'company' => $this->books['gulf']->id, 'user' => $this->insider->id]);
     }
-
-    private const GROWS_BY_ITSELF = [
-        'api/v1/admin/audit-log' => 'every look adds a line',
-        'api/v1/legal/portal/entities/{entity}/activity' => 'a look of the adviser adds a line, and again after some minutes',
-    ];
 }

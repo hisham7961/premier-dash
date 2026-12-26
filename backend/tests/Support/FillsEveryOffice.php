@@ -6,20 +6,19 @@ namespace Tests\Support;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Notifications\Candidate;
-use App\Domain\Notifications\DetectionWindow;
-use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Office\Seats;
+use App\Domain\Workforce\Offices\OfficeNotice;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Work\WorkResult;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -52,9 +51,10 @@ trait FillsEveryOffice
 
     /**
      * @param  int  $from  the numbers of its records begin after this one, in every table
+     * @param  WorkforceEmployee|null  $shared  somebody who works in other offices as well and does all the work here
      * @param  User|null  $by  whoever asked for all of it; the owner of the installation answered
      */
-    private function fillOffice(WorkforceOffice $office, int $from, ?User $by = null, string $word = 'Invented'): void
+    private function fillOffice(WorkforceOffice $office, int $from, ?User $by = null, string $word = 'Invented', ?WorkforceEmployee $shared = null): void
     {
         $by ??= $this->insider;
 
@@ -64,7 +64,7 @@ trait FillsEveryOffice
 
         $this->rowOf[$office->id] = [];
         // A colleague first, who looks at what the first one makes.
-        $worker = $this->employ($office, ['skills' => [], 'permissions' => [], 'instructions' => $word], ['about_en' => $word, 'about_ar' => $word, 'template_key' => 'financial_analyst', 'template_version' => 1]);
+        $worker = $this->employ($office, ['skills' => [], 'permissions' => [], 'instructions' => $word], ['about_en' => $word, 'about_ar' => $word, 'template_key' => 'financial_analyst', 'template_version' => 1], $shared);
         $colleague = $this->employ($office, [], ['name_en' => 'Omar', 'name_ar' => 'عمر', 'title_en' => 'Reviewer', 'title_ar' => 'مراجع']);
         $draft = $this->employ($office, [], ['name_en' => 'Sara', 'name_ar' => 'سارة'], state: WorkforceDeployment::DRAFT);
         $order = $this->order($office, $worker, ['expected_outcome' => $word, 'purpose' => $word, 'stage' => 'in_review'], $by);
@@ -97,17 +97,16 @@ trait FillsEveryOffice
         }
     }
 
-    /** One notice of every kind the workforce gives, to whoever may have it. */
+    /** One notice of every kind the workforce gives, to everybody the office is open to. */
     private function tellOf(WorkforceOffice $office, string $word = 'Invented', string $mark = 'one'): void
     {
-        foreach (self::noticesOfTheWorkforce() as $type) {
-            foreach ($this->companiesOf($office) as $company) {
-                app(NotificationDispatcher::class)->dispatch(new Candidate(
-                    type: $type, companyId: null, dedupeKey: "filled:{$mark}:{$office->id}:{$type}", severity: 'warning', title: $word, titleAr: $word,
-                    ageExempt: true, announceOnFirstRun: true, legalEntityId: $company,
-                ), new DetectionWindow(null, now()->toImmutable()));
+        $this->pastTheDoors(static function () use ($office, $word, $mark): void {
+            foreach (OfficeNotice::whoHolds($office, [Permissions::WORKFORCE_VIEW]) as $person) {
+                foreach (self::noticesOfTheWorkforce() as $type) {
+                    app(OfficeNotice::class)->tell($office, $person, $type, "filled:{$mark}:{$office->id}:{$type}", ['en' => $word, 'ar' => $word], ['en' => $word, 'ar' => $word], '/workforce/work');
+                }
             }
-        }
+        });
     }
 
     /** @return list<string> */
@@ -183,7 +182,7 @@ trait FillsEveryOffice
         return match ($table) {
             'ai_spend' => [
                 'state' => 'settled', 'estimated_cost' => '0.400000', 'actual_cost' => '0.300000', 'cost_known' => true, 'reserved_at' => now(), 'settled_at' => now(), 'purpose' => 'workforce', 'provider' => 'invented', 'prompt_tokens' => 900, 'completion_tokens' => 90,
-                'user_id' => $me, 'legal_entity_id' => $company, 'workforce_deployment_id' => $its('deployments'), 'workforce_order_id' => $its('orders'), 'workforce_orders' => [$its('orders')], 'workforce_run_id' => $its('runs'), 'workforce_purse_id' => $its('purses'),
+                'user_id' => $me, 'legal_entity_id' => null, 'module' => 'workforce', 'workforce_deployment_id' => $its('deployments'), 'workforce_order_id' => $its('orders'), 'workforce_orders' => [$its('orders')], 'workforce_run_id' => $its('runs'), 'workforce_purse_id' => $its('purses'),
                 'workforce_skill' => 'profitability', 'workforce_role' => 'financial_analyst', 'workforce_department_id' => $its('departments'), 'workforce_project_id' => $its('projects'), 'workforce_projects' => [$its('projects')],
             ],
             'approvals' => ($office->isOfAGroup() ? ['scope_kind' => 'office', 'legal_entity_id' => null, 'workforce_office_id' => $office->id] : ['scope_kind' => 'legal_entity', 'legal_entity_id' => $company, 'workforce_office_id' => null]) + [
