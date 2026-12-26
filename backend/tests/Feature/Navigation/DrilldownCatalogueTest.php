@@ -6,8 +6,12 @@ namespace Tests\Feature\Navigation;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Navigation\DrilldownRegistry;
+use App\Models\AppSetting;
+use App\Models\Company;
+use App\Models\EnterpriseSwitchRow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\LinksALegalEntity;
 use Tests\TestCase;
 
 /**
@@ -22,6 +26,7 @@ use Tests\TestCase;
  */
 final class DrilldownCatalogueTest extends TestCase
 {
+    use LinksALegalEntity;
     use RefreshDatabase;
 
     private int $companyId;
@@ -38,11 +43,17 @@ final class DrilldownCatalogueTest extends TestCase
     #[Test]
     public function a_reader_with_everything_is_offered_every_target(): void
     {
+        // Its helper makes a person without rights, and everybody of a test has one role: first the company, then the reader.
+        $company = $this->legalEntity(Company::query()->withoutGlobalScopes()->findOrFail($this->companyId));
         $user = $this->userWithEverything([$this->companyId]);
+        $served = fn (): array => array_keys($this->actingAs($user)->getJson('/api/v1/analytics/metrics')->assertOk()->json('meta.drilldowns'));
 
-        $served = $this->actingAs($user)->getJson('/api/v1/analytics/metrics')->assertOk()->json('meta.drilldowns');
+        // What a center told is offered where that center is on for a company of theirs.
+        self::assertSame(array_values(array_diff(array_keys(DrilldownRegistry::all()), ['told_facts'])), $served());
 
-        self::assertSame(array_keys(DrilldownRegistry::all()), array_keys($served));
+        AppSetting::set('enterprise.center', ['on' => true, 'since' => now()->toIso8601String(), 'by' => null, 'reason' => null], 'enterprise');
+        EnterpriseSwitchRow::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $company->id, 'is_on' => true, 'turned_at' => now()]);
+        self::assertSame(array_keys(DrilldownRegistry::all()), $served());
     }
 
     #[Test]

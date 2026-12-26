@@ -352,6 +352,22 @@ final class CompanyAuthority
     }
 
     /**
+     * The same of several at once, in one question. Whoever asks for one of them afterwards finds it answered.
+     *
+     * @param  list<int>  $entities
+     * @return array<int, list<int>> by legal entity
+     */
+    public static function companiesBehindEach(array $entities): array
+    {
+        return ReadOnce::among('companies behind ', $entities, static function (array $new): array {
+            $links = DB::table('legal_entity_companies')->whereIn('legal_entity_id', $new)->where('link_state', LegalEntityCompany::VERIFIED)
+                ->distinct()->orderBy('company_id')->get(['legal_entity_id', 'company_id'])->groupBy('legal_entity_id');
+
+            return array_combine($new, array_map(static fn (int $one): array => $links->get($one)?->pluck('company_id')->map(intval(...))->all() ?? [], $new));
+        });
+    }
+
+    /**
      * Asks of all of these people at once what is asked of each of them afterwards: which companies and entities they
      * were given, and what they may do there. A page that names everybody who may do something begins with this.
      *

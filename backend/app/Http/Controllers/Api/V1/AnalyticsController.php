@@ -33,6 +33,7 @@ use App\Http\Requests\AnalyticsExportRequest;
 use App\Http\Requests\AnalyticsQueryRequest;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\ForecastRequest;
+use App\Http\Support\WordsOfTheCenters;
 use App\Models\Company;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
@@ -70,9 +71,14 @@ class AnalyticsController extends Controller
      * A company nobody has classified narrows nothing, which is what every install showed before
      * profiles existed.
      */
-    public function metrics(AnalyticsRequest $request): JsonResponse
+    public function metrics(AnalyticsRequest $request, WordsOfTheCenters $centers): JsonResponse
     {
-        $metrics = MetricRegistry::permitted($request->user());
+        // A figure of a center that is off is not offered either, and nor is what it would lead to.
+        $permitted = MetricRegistry::permitted($request->user());
+        $drilldowns = $this->drilldowns($request);
+        $asked = array_merge(array_column($drilldowns, 'permission'), ...array_values(array_map(static fn (MetricDefinition $metric): array => $metric->needs(), $permitted)));
+        $closed = array_diff($asked, $centers->in(array_values(array_unique($asked)), $request->user()));
+        $metrics = array_filter($permitted, static fn (MetricDefinition $metric): bool => array_intersect($metric->needs(), $closed) === []);
         $profile = BusinessProfile::forCompanies(app(CompanyContext::class)->ids());
 
         $relevant = $profile->metricIds(array_keys($metrics));
@@ -117,7 +123,7 @@ class AnalyticsController extends Controller
                  * plainly: the next person to change its shape should know that nothing will
                  * break, and the next person to build a drilldown should know it is here.
                  */
-                'drilldowns' => $this->drilldowns($request),
+                'drilldowns' => array_filter($drilldowns, static fn (array $target): bool => ! in_array($target['permission'], $closed, true)),
                 // Whether recurring revenue is even possible here. Published for the profiles
                 // that would otherwise show a subscription module: §17 forbids inferring
                 // subscriptions from repeated invoices, so a SaaS company whose Odoo records

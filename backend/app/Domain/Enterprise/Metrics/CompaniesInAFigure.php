@@ -50,7 +50,8 @@ final readonly class CompaniesInAFigure implements CompaniesOfTheCenter
     public function narrowedTo(array $entities, array $books): array
     {
         sort($entities);
+        $behind = CompanyAuthority::companiesBehindEach($entities);
 
-        return array_values(array_filter($entities, static fn (int $one): bool => array_diff(CompanyAuthority::companiesBehind($one), $books) === []));
+        return array_values(array_filter($entities, static fn (int $one): bool => array_diff($behind[$one], $books) === []));
     }
 }
