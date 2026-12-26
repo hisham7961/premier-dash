@@ -12,6 +12,7 @@ import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiIcon from '../../UiIcon.vue';
 import UiTextArea from '../../UiTextArea.vue';
+import WhatIsHeard from './WhatIsHeard.vue';
 import { canRecord } from '../../../lib/voice.js';
 import { capabilities, loadCapabilities } from '../../../lib/aiCapabilities.js';
 import { openWith, sendable } from '../../../lib/formFields.js';
@@ -55,7 +56,8 @@ function choose(next) {
 }
 
 loadCapabilities();
-const mayListen = computed(() => !busy.value && capabilities.value?.voice?.input === true && canRecord());
+const listens = computed(() => capabilities.value?.voice?.input === true && canRecord());
+const mayListen = computed(() => listens.value && !busy.value);
 const dictation = useDictation(words, { mayListen, maxSeconds: () => capabilities.value?.voice?.max_seconds });
 
 async function lay() {
@@ -78,6 +80,7 @@ async function lay() {
     <SegmentedTabs :model-value="kind" :options="kinds" :aria-label="word('kind')" @update:model-value="choose" />
     <UiField :label="word(`asks.${kind}`)" for-id="meeting-say"><UiTextArea id="meeting-say" v-model="words" :rows="2" /></UiField>
     <DictationNote :dictation="dictation" />
+    <WhatIsHeard :listens="listens" />
     <FormFields v-model="values" :fields="fields" />
     <p v-if="kind === 'action' && !mayGive" class="say__note">{{ word('actionNote') }}</p>
     <RefusalNote :reasons="refusals" />
