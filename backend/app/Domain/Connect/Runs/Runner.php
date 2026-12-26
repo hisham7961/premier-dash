@@ -10,7 +10,6 @@ use App\Domain\Connect\Contracts\ReadsASource;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\SourceNews;
 use App\Domain\Connect\Contracts\Wanted;
-use App\Domain\Connect\Life\AccountDesk;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Connect\Way\Pace;
@@ -52,7 +51,7 @@ final readonly class Runner
         private Refusals $refusals,
         private Ending $ending,
         private Again $again,
-        private AccountDesk $accounts,
+        private RightOver $right,
     ) {}
 
     /** One slice. @return ?int in how many seconds it goes on, or null where nobody has to come again */
@@ -247,7 +246,7 @@ final readonly class Runner
         }
 
         if ($run->from_day === null && $since !== null && ($run->since_at === null || ! $run->since_at->equalTo($since))) {
-            $run->update(['since_at' => $since]);
+            $run->update(['since_at' => $since->utc()]);
         }
 
         return new Wanted($run->mode, since: $since);
@@ -336,8 +335,7 @@ final readonly class Runner
         // An account whose right ended is stopped as a whole, once, before the reading lets go of its place.
         if ($refused->why === Refused::AUTHORITY_ENDED) {
             $this->entities->runOnly((int) $account->legal_entity_id, function () use ($account): void {
-                if (ConnectAccount::query()->findOrFail($account->id)->state !== ConnectAccount::NEEDS_AUTHORITY) {
-                    $this->accounts->rightEnded($account);
+                if ($this->right->of($account)) {
                     $this->ending->say(new SourceNews(SourceNews::AUTHORITY_ENDED, (int) $account->legal_entity_id, (int) $account->id));
                 }
             });
