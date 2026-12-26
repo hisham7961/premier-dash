@@ -25,10 +25,11 @@ A private address is never asked, whoever approves it: a system inside a network
 | What is held | Test |
 |---|---|
 | Nothing leaves that the manifest does not name; nothing goes inside a network, also when the name changes its mind between two questions; no redirect, no right in an error, a log or a table | `TheOneWayOutTest` |
-| An account of another company cannot be asked, and each breaker, wait and quota is one account's | `TheOneWayOutTest` |
+| An account of another company cannot be asked, and each breaker, wait and quota is one account's | `TheOneWayOutTest::an_account_is_read_inside_its_own_company_whoever_stands_in_scope`, `TheOneWayOutTest::an_account_that_keeps_failing_is_left_alone_and_the_other_of_the_same_provider_is_not` |
+| Nothing is asked for a company the center is off for | `TheOneWayOutTest::nothing_is_asked_for_a_company_that_is_off` |
 | What is no answer is never data and never health, for every manifest there is | `EveryConnectorKeepsTheContractTest` |
 | A lasting right is exchanged once, the new one takes its place in the same transaction, one too wide is not kept | `TheRightToReadTest` |
-| Each step at an address asks for its right; another company's account is not there; a secret goes in and never comes out | `TheDeskOfAnAccountTest` |
+| Each step at an address asks for its right; another company's account is not there; a secret goes in and never comes out | `TheDeskOfAnAccountTest::each_step_asks_for_its_right_and_another_company_is_not_there`, `TheDeskOfAnAccountTest::nobody_gives_a_source_to_a_company_they_may_not_give_one_to` |
 | One client of providers in the three modules, held by the gate and the exchange of rights and by nobody at an address, a tool or a skill | `ConnectReachesOnlyThroughTheGateTest` |
 | Every question by POST is proven to read | `ReadingPostsTest`, `WhatAManifestMaySayTest` |
 | Nobody can type how far a connector is proven | `HowFarAConnectorIsProvenTest` |

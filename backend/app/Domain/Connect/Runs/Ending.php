@@ -24,6 +24,9 @@ final readonly class Ending
     /** What does not come right by asking again: the question, the right or the manifest has to change first. */
     private const STANDS_FOR = [Refused::NOT_ALLOWED, Refused::BAD_QUESTION, Refused::GONE];
 
+    /** Everything is not read again for a new mark where that was done less than so long ago. */
+    private const FRESH_HOURS = 12;
+
     /** @param  iterable<HearsOfASource>  $hearers */
     public function __construct(private Its $its, private iterable $hearers) {}
 
@@ -47,7 +50,14 @@ final readonly class Ending
                 $stream->cursor = $mark ?? $stream->cursor;
             }
 
-            if ($isNews || $stream->state === ConnectStream::NEVER) {
+            // Where a mark says what is new, one that comes with everything takes the place of any before it.
+            $isAll = $run->mode === Taking::FULL && ($reads->by['kind'] ?? 'none') === 'cursor';
+
+            if ($isAll && $mark !== null) {
+                $stream->cursor = $mark;
+            }
+
+            if ($isNews || $isAll || $stream->state === ConnectStream::NEVER) {
                 [$stream->state, $stream->why] = [ConnectStream::WELL, null];
             }
 
@@ -81,6 +91,16 @@ final readonly class Ending
         }
 
         $stands = in_array($why, self::STANDS_FOR, true);
+
+        // It was asked at a place that was kept, and the provider does not know that place any more. The question may be right.
+        if (in_array($why, [Refused::GONE, Refused::BAD_QUESTION], true)) {
+            if ($run->goes_on_from !== null && ! $came) {
+                $stands = false;
+            } elseif ($run->mode === Taking::INCREMENTAL && isset($run->cursor_before['mark'])) {
+                $stands = $this->forgets($stream, $run);
+            }
+        }
+
         $wasStanding = $stream->state === ConnectStream::STANDS;
 
         if ($why !== 'replaced' && $run->mode !== Taking::REPLAY && ($run->lane === ConnectRun::NEWS || $stream->state === ConnectStream::NEVER || $stands)) {
@@ -99,6 +119,24 @@ final readonly class Ending
         if ($stands && ! $wasStanding) {
             $this->tell($run, $stream, SourceNews::STANDS, ['why' => $why]);
         }
+    }
+
+    /**
+     * A mark the provider does not take is of no use the next time either: everything is read once more, and brings a new
+     * one. Where that was done only just now, it is the question that somebody has to look at.
+     *
+     * @return bool whether it stands until somebody looked
+     */
+    private function forgets(ConnectStream $stream, ConnectRun $run): bool
+    {
+        // A whole reading beside this one may have brought another mark already.
+        if ($stream->cursor != $run->cursor_before) {
+            return false;
+        }
+
+        $stream->cursor = null;
+
+        return ConnectRun::query()->where('connect_stream_id', $stream->id)->where('mode', Taking::FULL)->where('state', ConnectRun::WHOLE)->where('ended_at', '>', CarbonImmutable::now()->subHours(self::FRESH_HOURS))->exists();
     }
 
     /** @param  array<string, scalar|list<string>|null>  $facts */

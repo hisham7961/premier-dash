@@ -534,10 +534,13 @@ return [
         'listings' => ['state' => ['ended' => 'No longer offered']],
         'subscriptions' => ['state' => ['ended' => 'Ended']],
     ],
+    'nobody_by_this' => 'This names nobody. Give the whole address, the telephone number with all its digits, or the number the shop knows them by.',
+
     'refused' => [
         'key_missing' => 'It carries no number of its own.',
         'key_not_usable' => 'Its number cannot be used as one.',
         'key_twice' => 'Two of its lines carry the same number.',
+        'name_twice' => 'Two of the names in it are one and the same.',
         'field_missing' => 'Something it cannot do without is not told.',
         'part_unknown' => 'It brings a part that does not belong to it.',
         'not_a_text' => 'What was told is not a text.',

@@ -22,6 +22,9 @@ final class Kinds
     /** @var array<string, list<string>>|null */
     private static ?array $names = null;
 
+    /** @var array<string, array<string, array<string, string>>>|null */
+    private static ?array $words = null;
+
     /** @return array<string, Kind> */
     public static function all(): array
     {
@@ -67,6 +70,22 @@ final class Kinds
         }
 
         return array_values(array_unique([...array_map(TableFile::plain(...), $own), ...self::$names[$field] ?? []]));
+    }
+
+    /** @return array<string, string> how others say the words of a field, as words are compared => ours */
+    public static function wordsOf(string $dataset, string $field): array
+    {
+        self::$words ??= array_map(static fn (array $fields): array => array_map(static function (array $ours): array {
+            $all = [];
+
+            foreach ($ours as $word => $theirs) {
+                $all += array_fill_keys(array_map(TableFile::plain(...), $theirs), $word);
+            }
+
+            return $all;
+        }, $fields), require resource_path('connect/words.php'));
+
+        return self::$words[$dataset][$field] ?? [];
     }
 
     /** @return list<string> what a template calls the number of a line, or of the whole a line belongs to */

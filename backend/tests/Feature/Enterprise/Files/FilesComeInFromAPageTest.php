@@ -119,6 +119,25 @@ final class FilesComeInFromAPageTest extends TestCase
     }
 
     #[Test]
+    public function whoever_may_not_see_the_treasury_sees_a_statement_without_its_account_its_days_and_its_currency(): void
+    {
+        $source = $this->fileSource($this->ours);
+        $import = $this->bring($source, 'march.sta', self::mt940('2026-03-01', '0.000', '2026-03-31', '5.000', [['2026-03-05', '5.000', 'A1']]));
+        $this->takeFile($source, $import);
+        $told = function (User $by) use ($import): array {
+            $list = $this->actingAs($by)->getJson($this->at())->assertOk()->json('data');
+            $one = $this->getJson($this->at("/{$import->id}"))->assertOk()->json('data');
+
+            return [...array_map(static fn (array $its): array => [$its['account'], $its['from'], $its['to']], [$list['files'][0], $one]), $list['sources'][0]['covered_to'], $list['sources'][0]['has_files'], $one['seen']['currencies']];
+        };
+
+        $itsOwn = ['0300', '2026-03-05', '2026-03-31'];
+        self::assertSame([$itsOwn, $itsOwn, '2026-03-31', true, ['KWD' => 2]], $told($this->insider));
+        $connects = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], [$this->books['ours']->id]);
+        self::assertSame([[null, null, null], [null, null, null], null, true, []], $told($connects));
+    }
+
+    #[Test]
     public function what_is_no_table_and_no_statement_is_refused_with_its_reason(): void
     {
         $source = $this->fileSource($this->ours);

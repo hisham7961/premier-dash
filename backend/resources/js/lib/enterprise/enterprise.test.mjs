@@ -5,7 +5,7 @@ import { layersOf } from './layers.js';
 import { stepOf } from './steps.js';
 
 globalThis.window = {};
-const { isWelcome, lengthOf, longestOf, placeOf, unitOf } = await import('./figures.js');
+const { isWelcome, lengthOf, longestOf, longestPiece, nameOfUnit, placeOf, unitOf } = await import('./figures.js');
 
 const ok = (value, over = {}) => ({ state: 'ok', value, ...over });
 
@@ -42,4 +42,16 @@ test('a way back moves nothing, and no activity is lost', () => {
     const { columns, forward, back } = layersOf([{ key: 'a' }, { key: 'b' }, { key: 'c' }, { key: 'd' }], [{ from: 'a', to: 'b' }, { from: 'a', to: 'c' }, { from: 'c', to: 'd' }, { from: 'c', to: 'a' }, { from: 'd', to: 'd' }]);
     assert.deepEqual(columns.map((column) => column.map(({ key }) => key)), [['a'], ['b', 'c'], ['d']]);
     assert.deepEqual([forward.length, back.length], [3, 2]);
+});
+
+test('the longest number of a figure is counted without its currency, and an axis says a unit where there is one', () => {
+    const reader = { t: (key, params) => (params ? `${params.low} to ${params.high}` : key), tn: (_key, _n, { n }) => `${n} hours`, locale: 'en' };
+    const kwd = { currency: 'KWD', decimals: 3 };
+    assert.equal(longestPiece(ok('-1234567890.125', kwd), reader), '-1,234,567,890.125'.length);
+    assert.equal(longestPiece({ state: 'range', value: null, low: '9.500', high: '171000.000', ...kwd }, reader), '171,000.000'.length);
+    assert.equal(longestPiece(ok('18', { meta: { unit: 'hours' } }), reader), 2);
+    assert.equal(longestPiece({ state: 'unavailable', value: null }, reader), 0);
+
+    const t = (key) => key;
+    assert.deepEqual([ok('1', kwd), ok('1', { meta: { unit: 'percent' } }), ok('1', { meta: { unit: 'days' } }), ok(4)].map((one) => nameOfUnit(one, t)), ['KWD', '%', 'enterprise.ground.axis.days', null]);
 });

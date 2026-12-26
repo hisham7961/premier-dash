@@ -54,7 +54,8 @@ final class InventedBlocks
         return [
             'state_partial' => self::told(new Answer([$figures], Answer::PARTIAL, [self::shop(Covered::PARTIAL), $bank, new Covered(3, 'ad_days', null, self::say('ads', 'Advertising', 'الإعلانات'), Covered::UNAVAILABLE, why: self::say('ads_why', 'No advertising account is connected.', 'لا يوجد حساب إعلاني مربوط.'))],
                 [self::say('gap_pos', 'Sales at the counter are not in these figures: no source tells of them.', 'مبيعات نقاط البيع ليست ضمن هذه الأرقام، فلا مصدر يذكرها.')],
-                [self::say('kept_back', 'Margin by product', 'هامش الربح حسب المنتج')], self::now())),
+                ['margin' => self::say('kept_back', 'Margin by product', 'هامش الربح حسب المنتج')], self::now())),
+            'state_withheld' => self::told(new Answer([], Answer::WITHHELD, [self::shop(Covered::COMPLETE)], withheld: ['margin' => self::say('kept_back', 'Margin by product', 'هامش الربح حسب المنتج')], asOf: self::now())),
             'state_stale' => self::told(new Answer([$figures], Answer::STALE, [$bank], asOf: CarbonImmutable::parse('2026-11-28 05:10:00', 'UTC'))),
             'state_empty' => self::told(new Answer([], Answer::EMPTY, [self::shop(Covered::COMPLETE)], asOf: self::now())),
             'state_unavailable' => self::told(new Answer([self::leads()], Answer::UNAVAILABLE, [new Covered(3, 'store_orders', null, self::say('orders', 'Orders of a shop', 'طلبات المتاجر'), Covered::UNAVAILABLE, why: self::say('orders_why', 'No shop is connected to this company yet.', 'لم يُربط أي متجر بهذه الشركة بعد.'))])),
@@ -136,6 +137,7 @@ final class InventedBlocks
             new Blocks\Timeline('happened', self::say('timeline', 'What happened', 'ما الذي حدث'), [
                 ['at' => '2026-12-21T06:40:00+00:00', 'title' => self::say('payout_short', 'A payout was 120.500 KWD short', 'دفعة ناقصة بمقدار 120.500 KWD'), 'says' => self::say('payout_says', 'A fee nobody expected.', 'رسم لم يكن متوقعاً.'), 'tone' => Block::ACT, 'source' => self::say('gateway', 'Example Pay', 'مدفوعات المثال'), 'link' => '/enterprise/treasury?view=treasury.payouts'],
                 ['at' => '2026-12-21T04:00:00+00:00', 'title' => self::say('read', 'The shop was read', 'قُرئ المتجر'), 'says' => null, 'tone' => Block::GOOD, 'source' => null, 'link' => null],
+                ['at' => '2026-12-20', 'title' => self::say('paper', 'The bank sent a paper', 'أرسل البنك ورقة'), 'says' => self::say('paper_says', 'Only its day is known.', 'لا يُعرف إلا يومها.'), 'tone' => null, 'source' => null, 'link' => null],
                 ['at' => '2026-12-19T11:15:00+00:00', 'title' => self::say('rate_changed', 'The carrier changed its rate', 'غيّر الناقل تسعيرته'), 'says' => null, 'tone' => null, 'source' => null, 'link' => null],
             ]),
             new Blocks\Found('open', self::say('found', 'Open findings', 'ملاحظات مفتوحة'), [

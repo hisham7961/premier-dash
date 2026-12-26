@@ -1,7 +1,8 @@
 <script setup>
 /*
  * What a view is asked: the days, what they are compared with, and what the view can be narrowed by. The everyday ones
- * stand in a row; the others behind a line that says how many of them are set.
+ * stand in a row; the others behind a line that says how many of them are set. Where there is little room all of them do,
+ * so that the first figure of the page is in sight.
  */
 import { computed, ref, useId, watch } from 'vue';
 import FilterBar from '../legal/FilterBar.vue';
@@ -11,8 +12,10 @@ import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
 import UiSelect from '../UiSelect.vue';
 import { COMPARISONS, FILTERS, TAX } from '../../lib/enterprise/filters.js';
-import { sentenceOf } from '../../lib/strategy/words.js';
+import { daysOf, sentenceOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
+import { formatNumber } from '../../lib/format.js';
+import { isolateFigures } from '../figureText.js';
 import { RANGE_PRESETS } from '../../stores/filters.js';
 
 const props = defineProps({
@@ -21,8 +24,9 @@ const props = defineProps({
     /** The view and the choices of its last answer. */
     view: { type: Object, required: true },
     choices: { type: Object, required: true },
+    folded: { type: Boolean, default: false },
 });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const id = useId();
 const asked = computed(() => props.question.asked.value);
 const word = (key) => t(`enterprise.ground.filter.${key}`);
@@ -62,10 +66,22 @@ const lists = computed(() => FILTERS.filter((name) => name !== 'search' && props
 const first = computed(() => lists.value.slice(0, AT_ONCE));
 const others = computed(() => lists.value.slice(AT_ONCE));
 const hidden = computed(() => others.value.filter(({ name }) => asked.value[name]).length + Number(Boolean(asked.value.currency)) + Number(asked.value.tax_basis === 'including_tax'));
+
+const isOpen = ref(false);
+/** Everything that is set besides the days, wherever it stands. */
+const set = computed(() => FILTERS.filter((name) => props.view.filters.includes(name) && asked.value[name]).length
+    + Number(props.view.is_of_days && Boolean(asked.value.against)) + Number(Boolean(asked.value.currency)) + Number(asked.value.tax_basis === 'including_tax'));
+const line = computed(() => [
+    props.view.is_of_days ? (asked.value.range === 'custom' ? daysOf({ start: asked.value.start, end: asked.value.end }, locale.value) : t(`range.${asked.value.range}`)) : null,
+    set.value > 0 || !props.view.is_of_days ? tn('enterprise.ground.filtersSet', set.value, { n: formatNumber(set.value, { locale: locale.value }) }) : null,
+].filter(Boolean).join(t('enterprise.ground.apart')));
 </script>
 
 <template>
-  <FilterBar :hidden="hidden">
+  <UiButton v-if="folded" variant="secondary" class="filters__line" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
+    <span class="filters__word">{{ t('enterprise.ground.filters') }}</span><span class="filters__is figures">{{ isolateFigures(line) }}</span>
+  </UiButton>
+  <FilterBar v-show="!folded || isOpen" :id="`${id}-all`" class="filters__all" :hidden="hidden">
     <template v-if="view.is_of_days">
       <UiField :label="word('days')" :for-id="`${id}-days`"><UiSelect :id="`${id}-days`" :model-value="isCustom ? 'custom' : asked.range" :options="ranges" @update:model-value="chooseRange" /></UiField>
       <template v-if="isCustom">
@@ -75,7 +91,7 @@ const hidden = computed(() => others.value.filter(({ name }) => asked.value[name
       <UiField :label="word('against')" :for-id="`${id}-against`"><UiSelect :id="`${id}-against`" :model-value="asked.against ?? 'none'" :options="comparisons" @update:model-value="question.narrow({ against: $event === 'none' ? null : $event })" /></UiField>
     </template>
     <UiField v-for="one in first" :key="one.name" :label="one.label" :for-id="`${id}-${one.name}`"><UiSelect :id="`${id}-${one.name}`" :model-value="asked[one.name] ?? ''" :options="one.options" @update:model-value="question.narrow({ [one.name]: $event || null })" /></UiField>
-    <SearchField v-if="view.filters.includes('search')" :id="`${id}-search`" :label="word('search')" :model-value="asked.search ?? ''" @update:model-value="question.narrow({ search: $event || null })" />
+    <SearchField v-if="view.filters.includes('search')" :id="`${id}-search`" :label="word('search')" :placeholder="word('searchFor')" :model-value="asked.search ?? ''" @update:model-value="question.narrow({ search: $event || null })" />
     <UiButton v-if="question.isNarrowed.value" variant="ghost" class="filters__clear" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
     <template #more>
       <UiField v-for="one in others" :key="one.name" :label="one.label" :for-id="`${id}-${one.name}`"><UiSelect :id="`${id}-${one.name}`" :model-value="asked[one.name] ?? ''" :options="one.options" @update:model-value="question.narrow({ [one.name]: $event || null })" /></UiField>
@@ -86,5 +102,10 @@ const hidden = computed(() => others.value.filter(({ name }) => asked.value[name
 </template>
 
 <style scoped>
+/* Few choices stand as wide as many: a list of three words is not half a page. */
+@media (min-width: 481px) { .filters__all :deep(.filters__row) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); } }
 .filters__clear { align-self: end; }
+.filters__line { justify-content: space-between; width: 100%; height: auto; min-height: 44px; padding-block: 8px; line-height: 1.5; white-space: normal; text-align: start; }
+.filters__word { color: var(--text-muted); font-weight: 500; }
+.filters__is { min-width: 0; text-align: end; }
 </style>

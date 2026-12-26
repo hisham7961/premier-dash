@@ -2,6 +2,7 @@
 /* How something went over time: the picture, whose each line is, what happened meanwhile, and every figure as a table. */
 import { computed } from 'vue';
 import AsTable from '../AsTable.vue';
+import AxisUnit from '../AxisUnit.vue';
 import CourseChart from '../CourseChart.vue';
 import OpenableName from '../../OpenableName.vue';
 import WhyMissing from '../WhyMissing.vue';
@@ -40,6 +41,7 @@ const figures = computed(() => lines.value.flatMap(({ values }) => values.map((m
       <li v-for="(line, at) in lines" :key="line.key"><span class="over__key" :class="`over__key--${at}`" :style="{ '--colour': seriesColour(at, ui.resolvedTheme === 'dark') }" aria-hidden="true" />{{ line.name }}</li>
       <li v-if="hasBand"><span class="over__key over__key--band" :style="{ '--colour': seriesColour(0, ui.resolvedTheme === 'dark') }" aria-hidden="true" />{{ t('enterprise.ground.expected') }}</li>
     </ul>
+    <AxisUnit v-if="isDrawn" :of="figures.find(({ metric }) => placeOf(metric) !== null).metric" />
     <CourseChart v-if="isDrawn" :steps="block.steps" :every="block.every" :lines="lines" :marks="marks.filter(({ at }) => at !== null)" :band="hasBand ? block.band : null" :label="t('enterprise.ground.pictureOf', { title: sentenceOf(block.title, locale) })" />
     <ol v-if="marks.length > 0" class="over__marks">
       <li v-for="mark in marks" :key="mark.number"><span class="over__number num">{{ mark.number }}</span>{{ ' ' }}<span class="figures">{{ formatDate(mark.day, locale) }}</span>{{ ' ' }}<OpenableName :to="mark.link">{{ isolateFigures(sentenceOf(mark.said, locale)) }}</OpenableName></li>

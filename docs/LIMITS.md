@@ -545,11 +545,15 @@ One account is asked by one reading at a time, and what is new goes before what 
 | Pages a reading takes in one turn | 40 | `premier.connect.slice_pages` | The same |
 | A reading nobody hears of | 240 seconds | `premier.connect.lease_seconds` | Another worker takes it up where it was, and the one before writes nothing more |
 | Tries at a provider that fails | 8 | `premier.connect.tries` | The reading ends as it is, partial or failed, and says why |
+| Tries where a page for people, nothing or half an answer came | 4 | `Runner::STUMBLES` | The same. The past goes on from that page six hours later |
 | First wait before the next try | 60 seconds | `premier.connect.pause_seconds` | Each wait is twice as long as the one before |
 | Longest wait between two tries | 3,600 seconds | `premier.connect.longest_pause_seconds` | The wait grows no more |
-| Waiting for a provider that says "too fast" | 36 hours | `premier.connect.wait_hours` | The reading ends as it is and says why |
+| Waiting for a provider that says "too fast", or for a report that is not ready | 36 hours | `premier.connect.wait_hours` | The reading ends as it is and says why |
 | What the reading of the past takes of a day's quota | 60 % | `premier.connect.past_of_a_day` | It waits for the next day. What is new goes on |
 | Days that are compared to find what is gone at the source | 35 days | `premier.connect.compare_days` | What is older is compared when somebody asks |
+| Rows that may be missing from a short list before it is doubted | 3 | `Gone::VERY_FEW` | Where they are more than half of what stood here, none is marked as gone until somebody confirms it |
+| Rows that may be missing from a long list before it is doubted | 25 | `Gone::FEW` | The same, where they are more than a fifth of what came |
+| Between two readings of everything that were made for a new mark | 12 hours | `Ending::FRESH_HOURS` | The stream stands until somebody looks |
 | Between two such comparisons | 7 days | `premier.connect.compare_every_days` | The next one is due |
 | Readings put into the line in one minute | 200 | `Due::AT_ONCE` | The rest is put there in the next, the longest waiting first |
 | Refused rows kept of one page | 200 | `Refusals::OF_A_PAGE` | The others are counted and not kept one by one |

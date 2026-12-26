@@ -43,7 +43,7 @@ final readonly class Customer360 implements View
         $thing = self::thing($ask, Filter::CUSTOMER);
 
         if ($thing === null) {
-            return Building::for($ask)->add(self::say('choose.customer'), static fn (): Table => self::choose($ask, 'customer', Filter::CUSTOMER, self::KEY))->answer(self::coverage($ask, 'orders', null, ['store', 'marketplace']));
+            return Building::for($ask)->block('things', self::say('choose.customer'), static fn (): Table => self::choose($ask, 'customer', Filter::CUSTOMER, self::KEY))->answer(self::coverage($ask, 'orders', null, ['store', 'marketplace']));
         }
 
         $links = self::links($thing);

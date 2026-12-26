@@ -30,6 +30,17 @@ final class MadeKey
         return 'f:'.substr(hash('sha256', implode("\x1f", $parts)), 0, 40);
     }
 
+    /**
+     * The number of a movement whose source gave its number to another one too: the amount and the day tell them apart,
+     * whichever comes first.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public static function apart(string $number, array $values): string
+    {
+        return mb_substr($number, 0, 150).':'.self::plain($values['amount'] ?? null, true).':'.($values['booked_on'] ?? '');
+    }
+
     public static function placed(string $made, int $place): string
     {
         return $place === 1 ? $made : $made.'#'.$place;

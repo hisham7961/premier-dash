@@ -41,7 +41,7 @@ final readonly class Product360 implements View
         $thing = self::thing($ask, Filter::PRODUCT);
 
         if ($thing === null) {
-            return Building::for($ask)->add(self::say('choose.product'), static fn (): Table => self::choose($ask, 'product', Filter::PRODUCT, self::KEY))->answer(self::coverage($ask, 'listings', null, ['store', 'marketplace']));
+            return Building::for($ask)->block('things', self::say('choose.product'), static fn (): Table => self::choose($ask, 'product', Filter::PRODUCT, self::KEY))->answer(self::coverage($ask, 'listings', null, ['store', 'marketplace']));
         }
 
         $links = self::links($thing);

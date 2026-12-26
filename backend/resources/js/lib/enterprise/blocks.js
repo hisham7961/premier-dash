@@ -9,5 +9,8 @@ export const KINDS = [...Object.keys(HOLDS), 'found'];
 /** Those that can stand on a dashboard of somebody's own. */
 export const ON_A_DASHBOARD = ['figures', 'course', 'bars', 'table'];
 
-/** Findings are not among them: that nothing is open is an answer, and the block says it itself. */
-export const holdsNothing = (block) => HOLDS[block.kind] !== undefined && (block[HOLDS[block.kind]] ?? []).length === 0;
+/**
+ * Findings are not among them: that nothing is open is an answer, and the block says it itself. A page of rows past the
+ * last one is no empty table.
+ */
+export const holdsNothing = (block) => !(block.all > 0) && HOLDS[block.kind] !== undefined && (block[HOLDS[block.kind]] ?? []).length === 0;

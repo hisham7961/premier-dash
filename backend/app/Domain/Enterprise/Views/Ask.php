@@ -44,4 +44,10 @@ final readonly class Ask
     {
         return $this->only[$filter] ?? null;
     }
+
+    /** The same question, about other rows of its answer. */
+    public function onPage(int $page): self
+    {
+        return new self($this->reader, $this->companies, $this->days, $this->against, $this->currency, $this->withTax, $this->only, $page, $this->size, $this->sort);
+    }
 }
