@@ -4,6 +4,7 @@
  */
 import { computed } from 'vue';
 import { navigationOf, pageAt } from '../lib/center.js';
+import { ENTERPRISE_CENTER } from '../lib/enterprise/center.js';
 import { LEGAL_CENTER } from '../lib/legalModules.js';
 import { STRATEGY_CENTER } from '../lib/strategy/center.js';
 import { WORKFORCE_CENTER } from '../lib/workforce/center.js';
@@ -66,7 +67,8 @@ export function useNamedPages() {
         ofTheCenter: computed(() => pagesOf(LEGAL_CENTER, 'group')),
         ofStrategy: computed(() => pagesOf(STRATEGY_CENTER, 'group')),
         ofWorkforce: computed(() => pagesOf(WORKFORCE_CENTER, 'group')),
+        ofEnterprise: computed(() => pagesOf(ENTERPRISE_CENTER, 'group')),
         /** Everything, for the box in the top bar. The reader's own account is on no menu but their own. */
-        everywhere: computed(() => [...menu(), { ...called('/settings', ['nav.settings'], [], 'nav.settings'), within: null }, ...pagesOf(LEGAL_CENTER), ...pagesOf(STRATEGY_CENTER), ...pagesOf(WORKFORCE_CENTER)]),
+        everywhere: computed(() => [...menu(), { ...called('/settings', ['nav.settings'], [], 'nav.settings'), within: null }, ...pagesOf(LEGAL_CENTER), ...pagesOf(STRATEGY_CENTER), ...pagesOf(WORKFORCE_CENTER), ...pagesOf({ ...ENTERPRISE_CENTER, pages: ENTERPRISE_CENTER.pages.filter(({ id }) => id !== undefined) })]),
     };
 }

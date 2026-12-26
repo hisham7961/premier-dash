@@ -4,32 +4,33 @@
  * to, and the views somebody saved. It offers only what the page being read follows.
  */
 import { computed, ref, useId, watch } from 'vue';
-import SavedViews from './SavedViews.vue';
 import SeveralCompanies from './SeveralCompanies.vue';
 import UiButton from '../UiButton.vue';
 import UiField from '../UiField.vue';
 import UiSelect from '../UiSelect.vue';
 import ViewSheet from './ViewSheet.vue';
-import { strategy as api } from '../../api/strategy.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { countryName } from '../../lib/countries.js';
 import { formatDate, formatList } from '../../lib/format.js';
-import { OF_A_COMPANY } from '../../lib/strategy/filters.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useResource } from '../../composables/useResource.js';
-import { useStrategyStore } from '../../stores/strategy.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
     /** The page being read, as its piece lists it. */
     page: { type: Object, required: true },
+    /** What is in view, a store of `centerInView.js`. */
+    store: { type: Object, required: true },
+    /** Which rights it takes to see several companies beside one another here. */
+    severalTakes: { type: Array, default: () => ['reports.view_combined'] },
+    /** `(company, signal)`: what the filters of a company can be narrowed to, or null where the page has none of those. */
+    askChoices: { type: Function, default: null },
 });
 
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 const filters = useFilterStore();
-const store = useStrategyStore();
 const [companyId, viewId] = [useId(), useId()];
 
 const SEVERAL = 'several';
@@ -37,9 +38,9 @@ const naming = ref(false);
 const narrowing = ref(false);
 
 const nameOf = (one) => inLocale(one, 'name', locale.value);
-const isSeveral = computed(() => props.page.of !== 'company' && store.group !== null);
-const mayCompare = computed(() => props.page.of !== 'company' && auth.can('strategy.view_portfolio') && auth.can('reports.view_combined')
-    && store.companies.filter(store.isOpenFor).length > 1);
+const isSeveral = computed(() => props.page.of !== 'company' && props.store.group !== null);
+const mayCompare = computed(() => props.page.of !== 'company' && props.severalTakes.every((right) => auth.can(right))
+    && props.store.companies.filter(props.store.isOpenFor).length > 1);
 
 const told = (one) => {
     const company = nameOf(one);
@@ -48,30 +49,30 @@ const told = (one) => {
     return one.is_on ? company : t('strategy.web.view.companyOff', { company });
 };
 const options = computed(() => [
-    ...(props.page.of === 'group' ? [] : store.companies.map((one) => ({ value: one.id, label: told(one) }))),
+    ...(props.page.of === 'group' ? [] : props.store.companies.map((one) => ({ value: one.id, label: told(one) }))),
     ...(isSeveral.value ? [{
         value: SEVERAL,
-        label: t('strategy.web.view.severalNow', { companies: formatList(store.group.map((id) => nameOf(store.companies.find((one) => one.id === id))), locale.value) }),
+        label: t('strategy.web.view.severalNow', { companies: formatList(props.store.group.map((id) => nameOf(props.store.companies.find((one) => one.id === id))), locale.value) }),
     }] : []),
 ]);
 
 function choose(chosen) {
     if (chosen === SEVERAL) return;
-    if (props.page.of === 'either') store.chooseSeveral(null);
-    store.choose(Number(chosen));
+    if (props.page.of === 'either') props.store.chooseSeveral(null);
+    props.store.choose(Number(chosen));
 }
 
-const hint = computed(() => (props.page.of === 'company' && store.group !== null ? t('strategy.web.view.oneHere') : null));
+const hint = computed(() => (props.page.of === 'company' && props.store.group !== null ? t('strategy.web.view.oneHere') : null));
 
 /** Several companies have no brand and no market in common to narrow them by. */
-const takes = computed(() => (isSeveral.value ? props.page.takes.filter((name) => !OF_A_COMPANY.includes(name)) : props.page.takes));
+const takes = computed(() => (isSeveral.value ? props.page.takes.filter((name) => !props.store.ofACompany.includes(name)) : props.page.takes));
 
 /* The names of what a company can be narrowed to, asked for once somebody looks at them or one is chosen. */
-const own = computed(() => takes.value.filter((name) => OF_A_COMPANY.includes(name)));
-const isAsked = computed(() => store.company !== null && store.isOpenFor(store.company) && own.value.length > 0 && (narrowing.value || own.value.some((name) => store.valueOf(name) !== null)));
-const choices = useResource((signal) => api.choices(store.company.id, signal), { ready: () => isAsked.value });
+const own = computed(() => takes.value.filter((name) => props.store.ofACompany.includes(name)));
+const isAsked = computed(() => props.askChoices !== null && props.store.company !== null && props.store.isOpenFor(props.store.company) && own.value.length > 0 && (narrowing.value || own.value.some((name) => props.store.valueOf(name) !== null)));
+const choices = useResource((signal) => props.askChoices(props.store.company.id, signal), { ready: () => isAsked.value });
 let askedOf = null;
-watch(() => [isAsked.value, store.company?.id], ([asked, id]) => {
+watch(() => [isAsked.value, props.store.company?.id], ([asked, id]) => {
     if (askedOf !== null && askedOf !== id) choices.clear();
     if (!asked || (askedOf === id && choices.state.value === 'ready')) return;
     askedOf = id;
@@ -91,7 +92,7 @@ const days = computed(() => (filters.isCustom
 /** Each choice in words. Where none is made, that nothing is left out. */
 const words = computed(() => {
     const said = takes.value.map((name) => {
-        const value = store.valueOf(name);
+        const value = props.store.valueOf(name);
         if (name === 'days') return days.value;
         if (value === null) return null;
         if (name === 'basis') return t(value === 'including_tax' ? 'filters.includingTax' : 'filters.excludingTax');
@@ -117,11 +118,11 @@ const words = computed(() => {
     </UiField>
     <div class="view__acts">
       <UiButton v-if="mayCompare" @click="naming = true">{{ t('strategy.web.several.choose') }}</UiButton>
-      <SavedViews :page="page" :several="isSeveral" />
+      <slot name="saved" :several="isSeveral" />
     </div>
 
-    <SeveralCompanies v-if="naming" @close="naming = false" />
-    <ViewSheet v-if="narrowing" :takes="takes" :choices="choices" @close="narrowing = false" />
+    <SeveralCompanies v-if="naming" :store="store" @close="naming = false" />
+    <ViewSheet v-if="narrowing" :store="store" :takes="takes" :choices="choices" @close="narrowing = false" />
   </section>
 </template>
 

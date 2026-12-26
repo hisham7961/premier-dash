@@ -43,6 +43,9 @@ return [
         'resources' => 'Rented resources',
         'work_items' => 'Project work',
         'case_events' => 'Steps of a process',
+        'ledger_balances' => 'Balances of accounts',
+        'ledger_entries' => 'Entries of a journal',
+        'ledger_lines' => 'Lines of an entry',
     ],
     'fields' => [
         'number' => 'Number',
@@ -316,6 +319,10 @@ return [
         'team' => 'Team',
         'outcome' => 'Outcome',
         'is_end' => 'Last step',
+        'account_code' => 'Account code',
+        'account_name' => 'Account name',
+        'account_kind' => 'Kind of account',
+        'debit' => 'Debit',
     ],
     'words' => [
         'placed' => 'Placed',
@@ -514,6 +521,12 @@ return [
         'merged' => 'Merged',
         'passed' => 'Passed',
         'published' => 'Published',
+        'asset' => 'Asset',
+        'liability' => 'Liability',
+        'equity' => 'Equity',
+        'income' => 'Income',
+        'expense' => 'Expense',
+        'posted' => 'Posted',
     ],
     'of' => [
         'payout_items' => ['kind' => ['release' => 'Reserve released']],

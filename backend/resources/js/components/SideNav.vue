@@ -1,6 +1,7 @@
 <script>
 import { wayIntoTheCenter } from '../lib/legalModules.js';
 import { wayIntoStrategy } from '../lib/strategy/center.js';
+import { wayIntoEnterprise } from '../lib/enterprise/center.js';
 import { wayIntoWorkforce } from '../lib/workforce/center.js';
 
 /*
@@ -55,6 +56,13 @@ export const menuOf = (t, terminology, waiting = null) => [
         key: 'groupWorkforce',
         items: [
             { to: '/workforce', label: t('nav.workforce'), icon: 'workforce' },
+        ],
+    },
+    {
+        // One entry for every system the companies work with, and what those tell together.
+        key: 'groupEnterprise',
+        items: [
+            { to: '/enterprise', label: t('nav.enterprise'), icon: 'enterprise' },
         ],
     },
     {
@@ -127,7 +135,7 @@ export const menuOf = (t, terminology, waiting = null) => [
 ];
 
 /** A centre is one entry for whoever may open any page of it, and leads to the first of those that is theirs. */
-const WAYS_IN = { '/legal': wayIntoTheCenter, '/strategy': wayIntoStrategy, '/workforce': wayIntoWorkforce };
+const WAYS_IN = { '/legal': wayIntoTheCenter, '/strategy': wayIntoStrategy, '/workforce': wayIntoWorkforce, '/enterprise': wayIntoEnterprise };
 
 /**
  * Where an entry leads for this reader, or null where it is not theirs. `opens` is `useOpenable`'s.

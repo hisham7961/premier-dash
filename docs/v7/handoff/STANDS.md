@@ -30,6 +30,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
   - rows by the contract: `takeIn($source, 'orders', [['key' => '1', 'seen_at' => '…Z', 'number' => self::SAME_ORDER, …, 'children' => […]]], ?Taking)` (asks for `TakesFactsIn`, which `facts` answers); be somebody: `inCompany($company, $user, fn () => …)`, be nobody: `unattended($company, fn)`.
   - Everybody made with `userWith()` shares one role: make whoever lacks a right last.
 
+## A page of the center on the web (`base`)
+- Pages: `resources/js/lib/enterprise/pages/<piece>.js`, a list by default (`id, to, key, within, of, takes, component`; how, stands in `lib/enterprise/center.js`). Words: `resources/js/i18n/enterprise/<piece>.en.js` and `.ar.js`, read as `enterprise.<piece>.…`; the name of a page is `enterprise.<piece>.pages.<key>`. Both are found by their names: there is no list to add to.
+- A page is an `EnterprisePage` (title, and that work was stopped). It reads with `useEnterpriseResource((ask) => ask('/views/<key>', {…}))`: companies and filters go with it. What belongs to one company, `ask('/sources')`, is asked at `/enterprise/companies/{entity}/…` and throws while several are in view: such a page is `of: 'company'`. It acts through `useEnterpriseApi()`.
+- `pages/enterprise/AreaPage.vue` is the page of all nine areas. Where the server gives an area views it only names them: `ground` draws them there.
+- Tests: `testing/enterprise.mjs` (`enterpriseCenter({ on, may, states, sources, areas })`) as the answer of `/enterprise/center`, then `openPage`. An address the lead has not yet written into `docs/openapi.json` fails there on purpose.
+
 ## Rights
 - The 26 permissions `enterprise.*` stand, in no role, each in its half of `Workforce\Staff\RightsOfEmployees`. `PermissionCatalogueTest::ITS_PIECE_COMES` names the piece that asks for each first: ask for yours and take it out.
 - A figure keeps the permission of what it rests on besides (`finance.view_profit`, `finance.view_bank_balances`, `sales.view_customers`).

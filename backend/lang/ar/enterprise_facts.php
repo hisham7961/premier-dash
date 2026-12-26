@@ -43,6 +43,9 @@ return [
         'resources' => 'الموارد المستأجرة',
         'work_items' => 'أعمال المشاريع',
         'case_events' => 'خطوات العمليات',
+        'ledger_balances' => 'أرصدة الحسابات',
+        'ledger_entries' => 'قيود اليومية',
+        'ledger_lines' => 'أسطر القيد',
     ],
     'fields' => [
         'number' => 'الرقم',
@@ -316,6 +319,10 @@ return [
         'team' => 'الفريق',
         'outcome' => 'النتيجة',
         'is_end' => 'آخر خطوة',
+        'account_code' => 'رمز الحساب',
+        'account_name' => 'اسم الحساب',
+        'account_kind' => 'نوع الحساب',
+        'debit' => 'مدين',
     ],
     'words' => [
         'placed' => 'جديد',
@@ -514,6 +521,12 @@ return [
         'merged' => 'مدمج',
         'passed' => 'ناجح',
         'published' => 'منشور',
+        'asset' => 'أصول',
+        'liability' => 'التزامات',
+        'equity' => 'حقوق ملكية',
+        'income' => 'إيرادات',
+        'expense' => 'مصروفات',
+        'posted' => 'مرحّل',
     ],
     'of' => [
         'payout_items' => ['kind' => ['release' => 'إفراج عن محتجز']],

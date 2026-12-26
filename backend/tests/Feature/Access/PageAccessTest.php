@@ -7,6 +7,7 @@ namespace Tests\Feature\Access;
 use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\AuthorityMark;
 use App\Domain\Access\Permissions;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Navigation\Page;
 use App\Domain\Navigation\PageRegistry;
 use App\Domain\Workforce\Offices\OfficeDesk;
@@ -119,15 +120,17 @@ final class PageAccessTest extends TestCase
     {
         $owner = $this->userWith([], [], isOwner: true);
         $own = array_filter(PageRegistry::all(), static fn ($page): bool => ! $page->forAdvisers);
-        // The strategic center and that of the workforce are off until the owner turns them on. What is off is said and not left out.
+        // The strategic center, that of the workforce and that of connectivity are off until the owner turns them on. What is off is said and not left out.
         $off = array_filter($this->pagesOf($owner), static fn (array $page): bool => $page['state'] === 'off');
-        self::assertSame(array_keys(array_filter($own, static fn ($page): bool => in_array($page->capability(), [Page::STRATEGY, Page::WORKFORCE], true))), array_keys($off));
+        self::assertSame(array_keys(array_filter($own, static fn ($page): bool => in_array($page->capability(), [Page::STRATEGY, Page::WORKFORCE, Page::ENTERPRISE], true))), array_keys($off));
 
         AppSetting::set('strategy.center', ['on' => true, 'since' => now()->toIso8601String(), 'by' => $owner->id, 'reason' => null], 'strategy');
         StrategyCompany::query()->create(['legal_entity_id' => $this->entityOf(null)->id, 'is_on' => true, 'turned_at' => now(), 'turned_by' => $owner->id]);
         app(WorkforceSwitch::class)->turn(true, $owner);
         $desk = app(OfficeDesk::class);
         $desk->turn($desk->forCompany(LegalEntity::query()->withoutGlobalScopes()->firstOrFail(), $owner), true, $owner);
+        app(EnterpriseSwitch::class)->turn(null, true, $owner, null);
+        app(EnterpriseSwitch::class)->turn(LegalEntity::query()->withoutGlobalScopes()->firstOrFail(), true, $owner, null);
         $pages = $this->pagesOf($owner);
 
         self::assertSame(array_keys($own), array_keys($pages));

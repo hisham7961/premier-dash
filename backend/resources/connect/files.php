@@ -70,7 +70,7 @@ return [
         ],
     ],
     'cloud_invoice' => [
-        'dataset' => 'cost_lines', 'source' => 'system', 'fixed' => ['category' => 'other', 'kind' => 'usage', 'is_estimate' => false],
+        'dataset' => 'cost_lines', 'source' => 'system', 'fixed' => ['category' => 'other', 'kind' => 'usage'],
         'columns' => ['on_day' => '2027-01-01', 'to_day' => '2027-01-31', 'service' => 'Invented servers', 'project_key' => 'shop', 'resource_key' => 'srv-1', 'region' => 'eu-1', 'category' => 'compute', 'used' => '744', 'unit' => 'hours', 'amount' => '58.20', 'currency' => 'EUR', 'bill' => 'R-2027-01'],
         'needs' => ['on_day', 'service', 'amount'],
     ],
