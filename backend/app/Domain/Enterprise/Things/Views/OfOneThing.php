@@ -8,8 +8,8 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Enterprise\Things\ByItsWords;
 use App\Domain\Enterprise\Things\Saying;
-use App\Domain\Enterprise\Things\Search;
 use App\Domain\Enterprise\Things\Sides;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Block;
@@ -66,7 +66,7 @@ trait OfOneThing
     {
         $company = $ask->companies[0];
         $search = $ask->only(Filter::SEARCH);
-        $found = Search::among($company, $kind, $search);
+        $found = ByItsWords::among($company, $kind, $search);
         $all = $found->count();
         $rows = $found->withCount('links')->when($ask->sort !== null && ltrim($ask->sort, '-') === 'name', static fn ($some) => $some->orderBy('name', str_starts_with((string) $ask->sort, '-') ? 'desc' : 'asc'))
             ->orderByDesc('id')->forPage($ask->page, $ask->size)->get();

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Enterprise\Links;
 
 use App\Domain\Enterprise\Center\EnterpriseScope;
+use App\Domain\Enterprise\Things\ByItsWords;
 use App\Domain\Enterprise\Things\ReviewDesk;
-use App\Domain\Enterprise\Things\Search;
 use App\Domain\Fabric\Identity\Things;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\Links\DecideRequest;
@@ -26,7 +26,7 @@ final class ThingsController extends Controller
     public function index(Request $request): JsonResponse
     {
         $asked = $request->validate(['kind' => ['required', 'string', Rule::in(FabricEntity::KINDS)], 'search' => ['sometimes', 'nullable', 'string', 'max:120'], 'page' => ['sometimes', 'integer', 'min:1', 'max:10000']]);
-        $found = Search::among((int) $this->scope->company()->id, $asked['kind'], $asked['search'] ?? null)->orderByDesc('id')->paginate(20);
+        $found = ByItsWords::among((int) $this->scope->company()->id, $asked['kind'], $asked['search'] ?? null)->orderByDesc('id')->paginate(20);
 
         return response()->json(['data' => $this->desk->toChoose($request->user(), $found->items()), 'meta' => ['page' => $found->currentPage(), 'last_page' => $found->lastPage(), 'total' => $found->total()]]);
     }
