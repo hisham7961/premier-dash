@@ -185,7 +185,7 @@ final class SeveralAtOnceTest extends TestCase
         }
 
         $queues = implode(',', DB::table('jobs')->distinct()->pluck('queue')->all()) ?: 'default';
-        $code = $does === 'works' ? Artisan::call('queue:work', ['connection' => 'database', '--stop-when-empty' => true, '--queue' => $queues]) : Artisan::call($does);
+        $code = $does === 'works' ? Artisan::call('queue:work', ['connection' => 'database', '--stop-when-empty' => true, '--memory' => PHP_INT_MAX, '--queue' => $queues]) : Artisan::call($does);
 
         return ['status' => $code, 'broke' => $code === 0 ? null : Artisan::output()];
     }
