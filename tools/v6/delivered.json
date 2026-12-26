@@ -2854,15 +2854,17 @@
   "remaining": ""
  },
  "S27.3": {
-  "state": "implemented",
-  "evidence": "backend/app/Domain/Workforce/Recovery/Alarm.php backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php backend/tests/Feature/Workforce/Recovery/WhatIsDoneTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Recovery/Alarm.php backend/app/Domain/Support/Faults/CleanLog.php backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php backend/tests/Feature/Workforce/Recovery/WhatIsDoneTest.php backend/tests/Feature/Workforce/Recovery/WhatIsWrittenToTheLogTest.php",
   "tests": [
-   "WhatIsDoneTest::an_employee_whose_results_come_back_is_told_of_and_not_changed",
-   "AlarmOfCostTest::how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs",
+   "an_employee_whose_results_come_back_is_told_of_and_not_changed",
+   "how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs",
    "an_approval_that_is_played_again_is_refused_and_the_health_of_the_office_says_who_tried_it_how_often_and_for_which_version",
-   "what_is_refused_again_and_again_goes_round_stands_with_nobody_or_does_not_answer_raises_an_alarm_of_its_own"
+   "what_is_refused_again_and_again_goes_round_stands_with_nobody_or_does_not_answer_raises_an_alarm_of_its_own",
+   "what_fails_while_an_employee_works_is_logged_without_the_words_of_the_work",
+   "a_worker_and_a_reviewer_that_were_lost_are_logged_by_their_number_and_the_kind_of_the_fault"
   ],
-  "remaining": "No test reads what the workforce writes to the log. Its own two lines name numbers and the kind of the fault only; a fault that is reported goes through the error center of the platform"
+  "remaining": ""
  },
  "S27.4": {
   "state": "partial",
