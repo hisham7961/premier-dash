@@ -101,7 +101,7 @@ final class Saying
             foreach (DB::select(<<<SQL
                 select l.id as link, f.* from fabric_entity_links l cross join lateral (
                     select f.name, f.sku, f.barcode, f.unit_price as price, o.currency, o.seen_at from fabric_order_lines f join fabric_orders o on o.id = f.parent_id
-                    where f.connect_source_id = l.connect_source_id and {$key} = l.key order by f.id desc limit 1
+                    where f.legal_entity_id = l.legal_entity_id and f.connect_source_id = l.connect_source_id and {$key} = l.key order by f.id desc limit 1
                 ) f where l.id = any(?::bigint[])
                 SQL, ['{'.implode(',', array_map(static fn (stdClass $one): int => (int) $one->id, $silent)).'}']) as $one) {
                 $said[(int) $one->link] = ['name' => $one->name, 'values' => self::values($one, ['name' => ['', 'text'], 'sku' => ['', 'code'], 'barcode' => ['', 'code'], 'price' => ['', 'money']], 'order_lines'), 'seen_at' => $one->seen_at, 'is_there' => true, 'link' => null];
