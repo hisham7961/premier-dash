@@ -366,6 +366,9 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # A backup, and putting one company back, hold a lock on every table and index there is. The usual setting has
+    # room for 6,400 of them, and the centers bring them close to that. `premier:upgrade --dry-run` says when it is too few.
+    command: ['postgres', '-c', 'max_locks_per_transaction=256']
     environment:
       POSTGRES_DB: ${DB_DATABASE}
       POSTGRES_USER: ${DB_USERNAME}
