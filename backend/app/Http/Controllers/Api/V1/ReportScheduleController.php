@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\MissingPermission;
+use App\Domain\Enterprise\Views\Files\PlannedView;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\SavedReport;
 use App\Http\Controllers\Controller;
@@ -47,15 +48,13 @@ class ReportScheduleController extends Controller
     public function store(ReportScheduleRequest $request): JsonResponse
     {
         $user = $request->user();
-        $definition = SavedReport::fromInput($request->definitionInput());
-
-        $this->assertRunnable($definition, $request);
+        $definition = $this->definitionOf($request);
 
         $schedule = ReportSchedule::query()->updateOrCreate(
             ['user_id' => $user->id, 'name' => $request->validated('name')],
             [
-                'definition' => $definition->toArray(),
-                'definition_version' => SavedReport::VERSION,
+                'definition' => $definition,
+                'definition_version' => PlannedView::isOne($definition) ? PlannedView::VERSION : SavedReport::VERSION,
                 'format' => $request->validated('format'),
                 'cadence' => $request->validated('cadence'),
                 'hour' => (int) $request->validated('hour'),
@@ -73,13 +72,12 @@ class ReportScheduleController extends Controller
     {
         $this->assertOwned($reportSchedule, $request);
 
-        $definition = SavedReport::fromInput($request->definitionInput());
-        $this->assertRunnable($definition, $request);
+        $definition = $this->definitionOf($request);
 
         $reportSchedule->update([
             'name' => $request->validated('name'),
-            'definition' => $definition->toArray(),
-            'definition_version' => SavedReport::VERSION,
+            'definition' => $definition,
+            'definition_version' => PlannedView::isOne($definition) ? PlannedView::VERSION : SavedReport::VERSION,
             'format' => $request->validated('format'),
             'cadence' => $request->validated('cadence'),
             'hour' => (int) $request->validated('hour'),
@@ -106,6 +104,25 @@ class ReportScheduleController extends Controller
     private function assertOwned(ReportSchedule $schedule, Request $request): void
     {
         abort_unless($schedule->user_id === $request->user()->id, 404);
+    }
+
+    /**
+     * What is to be made: one of the reports, or a page of the connectivity center with the question it was asked.
+     *
+     * @return array<string, mixed>
+     */
+    private function definitionOf(ReportScheduleRequest $request): array
+    {
+        if ($request->validated('report') === PlannedView::REPORT) {
+            return app(PlannedView::class)->plan(
+                $request->user(), (string) $request->validated('view'), array_map(intval(...), $request->validated('companies') ?? []), $request->validated('question') ?? [],
+            );
+        }
+
+        $definition = SavedReport::fromInput($request->definitionInput());
+        $this->assertRunnable($definition, $request);
+
+        return $definition->toArray();
     }
 
     private function assertRunnable(SavedReport $definition, Request $request): void

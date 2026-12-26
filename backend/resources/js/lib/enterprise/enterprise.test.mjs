@@ -1,9 +1,11 @@
 /* The figures, steps and places the blocks are drawn from. */
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
-import { isWelcome, lengthOf, longestOf, placeOf, unitOf } from './figures.js';
 import { layersOf } from './layers.js';
 import { stepOf } from './steps.js';
+
+globalThis.window = {};
+const { isWelcome, lengthOf, longestOf, placeOf, unitOf } = await import('./figures.js');
 
 const ok = (value, over = {}) => ({ state: 'ok', value, ...over });
 

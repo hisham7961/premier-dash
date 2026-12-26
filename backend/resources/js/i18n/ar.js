@@ -202,6 +202,7 @@ export default {
         legal: 'مركز الشؤون القانونية والامتثال',
         strategy: 'مركز الذكاء الاستراتيجي',
         workforce: 'مركز القوى العاملة الذكية',
+        enterprise: 'التكاملات والذكاء التشغيلي المؤسسي',
         waiting: { one: 'واحد بانتظارك', two: 'اثنان بانتظارك', few: '{n} بانتظارك', many: '{n} بانتظارك', other: '{n} بانتظارك' },
         groupAnalytics: 'نظرة عامة',
         groupRecords: 'السجلات',
@@ -209,6 +210,7 @@ export default {
         groupCompliance: 'الامتثال',
         groupStrategy: 'الاستراتيجية',
         groupWorkforce: 'القوى العاملة',
+        groupEnterprise: 'التكاملات',
         groupTools: 'أدوات',
     },
     legal: {

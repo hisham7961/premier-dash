@@ -9,16 +9,26 @@ import '../../../state/app_state.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../legal/legal_links.dart';
 import 'several_companies.dart';
-import 'strategy_links.dart';
 
-enum _Why { off, offFor, part, none, refused, choose }
+enum _Why { off, offFor, part, notPermitted, none, refused, choose }
+
+/// Where a center is turned on, and what it says otherwise than the strategic one, by the key that is
+/// replaced.
+class ClosedWords {
+  const ClosedWords({this.settings = '/strategy/settings', this.own = const {}});
+
+  final String settings;
+  final Map<String, String> own;
+}
 
 class ClosedCenter extends StatelessWidget {
   const ClosedCenter.off({
     super.key,
     required AuthController this.auth,
     required FiltersController this.filters,
+    this.words = const ClosedWords(),
   }) : _why = _Why.off,
        company = null;
 
@@ -27,15 +37,27 @@ class ClosedCenter extends StatelessWidget {
     super.key,
     required AuthController this.auth,
     required FiltersController this.filters,
+    this.words = const ClosedWords(),
   }) : _why = _Why.offFor;
 
   const ClosedCenter.part(Map<String, dynamic> this.company, {super.key})
     : _why = _Why.part,
+      words = const ClosedWords(),
       auth = null,
       filters = null;
 
+  /// The right to view it is not theirs for this company. Only a center with words of its own for it asks.
+  const ClosedCenter.notPermitted(
+    Map<String, dynamic> this.company, {
+    super.key,
+    required this.words,
+  }) : _why = _Why.notPermitted,
+       auth = null,
+       filters = null;
+
   const ClosedCenter.none({super.key})
     : _why = _Why.none,
+      words = const ClosedWords(),
       company = null,
       auth = null,
       filters = null;
@@ -43,6 +65,7 @@ class ClosedCenter extends StatelessWidget {
   /// The company a link named is not open to this reader, or never was.
   const ClosedCenter.refused({super.key})
     : _why = _Why.refused,
+      words = const ClosedWords(),
       company = null,
       auth = null,
       filters = null;
@@ -52,9 +75,11 @@ class ClosedCenter extends StatelessWidget {
     required AuthController this.auth,
     required FiltersController this.filters,
   }) : _why = _Why.choose,
+       words = const ClosedWords(),
        company = null;
 
   final _Why _why;
+  final ClosedWords words;
   final Map<String, dynamic>? company;
   final AuthController? auth;
   final FiltersController? filters;
@@ -62,15 +87,16 @@ class ClosedCenter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => strings('strategy.web.$key', args);
+    String t(String key, [Map<String, Object?>? args]) =>
+        strings(words.own[key] ?? 'strategy.web.$key', args);
     final called = switch (company) {
       final row? => {'company': isolated(legalEntityName(strings, row))},
       null => null,
     };
     final toSettings = switch ((auth, filters)) {
-      (final auth?, final filters?) when _why == _Why.off || _why == _Why.offFor => strategyLink(
+      (final auth?, final filters?) when _why == _Why.off || _why == _Why.offFor => legalLink(
         context,
-        '/strategy/settings',
+        words.settings,
         auth: auth,
         filters: filters,
       ),
@@ -85,6 +111,11 @@ class ClosedCenter extends StatelessWidget {
         t(toSettings == null ? 'closed.offForOneAskBody' : 'closed.offForOneBody'),
       ),
       _Why.part => (LoadState.forbidden, t('closed.partTitle', called), t('closed.partBody')),
+      _Why.notPermitted => (
+        LoadState.forbidden,
+        t('closed.notPermittedTitle', called),
+        t('closed.notPermittedBody'),
+      ),
       _Why.none => (LoadState.empty, t('closed.noneTitle'), t('closed.noneBody')),
       _Why.refused => (
         LoadState.forbidden,
@@ -104,7 +135,7 @@ class ClosedCenter extends StatelessWidget {
             OutlinedButton(onPressed: open, child: Text(t('closed.toSettings'))),
           if (_why == _Why.choose && mayCompare(auth!))
             FilledButton(
-              onPressed: () => chooseSeveral(context, filters!),
+              onPressed: () => chooseSeveral(context, filters!.strategy),
               child: Text(t('several.choose')),
             ),
         ],

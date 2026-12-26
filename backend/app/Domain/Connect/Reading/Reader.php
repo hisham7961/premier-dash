@@ -179,6 +179,11 @@ final class Reader implements ReadsASource
         $looked = $look === null ? $ordered : $one->say($look);
         $take = $adapter->take($reads->dataset, $looked);
 
+        // Some tell first where the finished report lies, and that is one question more.
+        if ($take !== null && $take->of === "{$reads->dataset}.address") {
+            $take = $adapter->take($reads->dataset, $one->say($take));
+        }
+
         if ($take === null) {
             yield [new Page([], [], $waits->cursor(), false), null];
 

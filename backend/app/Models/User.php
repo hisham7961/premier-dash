@@ -185,7 +185,11 @@ class User extends Authenticatable
                 }
             }
 
-            return array_keys($keys);
+            // In one order however the database reads what was given by hand: the same question has one answer.
+            $keys = array_keys($keys);
+            sort($keys);
+
+            return $keys;
         });
     }
 

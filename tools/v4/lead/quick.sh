@@ -17,9 +17,12 @@ build() { cd $W/backend; npm run build 2>&1 | grep -A6 'PARSE_ERROR\|MISSING_EXP
 fresh() { bash $S/tools/fresh.sh $W/backend | sed 's/^/fresh:  /'; }
 dart()  { cd $W/mobile; echo "dart:   $(python3 $S/tools/dartdup.py | tail -1)"; [ -f .dart_tool/package_config.json ] || /opt/flutter/bin/flutter pub get --offline >/dev/null 2>&1
           /opt/flutter/bin/dart analyze lib test 2>&1 | grep -v "root\|superuser\|📎\|^  /$\|^$" | head -30 | sed 's/^/dart:   /'; }
-rows()  { cd $W; { python3 tools/v4/record.py --all; python3 tools/v5/matrix.py --all; python3 tools/v6/matrix.py --all; } 2>&1 | grep -v 'nothing wrong' | cut -c1-220 | head -12 | sed 's/^/rows:   /'; }
+rows()  { cd $W; { python3 tools/v4/record.py --all; python3 tools/v5/matrix.py --all; python3 tools/v6/matrix.py --all; [ ! -f tools/v7/matrix.py ] || python3 tools/v7/matrix.py | grep -v '^454 rows'; } 2>&1 | grep -v 'nothing wrong' | cut -c1-220 | head -12 | sed 's/^/rows:   /'; }
 # What two pieces break in each other without a conflict: a name without a value, a relation, a module, an address.
-guards() { cd $W/backend; timeout 500 php vendor/bin/phpunit --no-progress --colors=never tests/Architecture/{EveryNameHasAValue,EagerLoadColumn,ModuleBoundary,WorkforceBoundary,OpenApiResponseContract,ReleaseBefore}Test.php 2>&1 | grep -E '^[0-9]+\) |^OK|^Tests:|^app/|answers [0-9]+' | cut -c1-260 | head -20 | sed 's/^/guards: /'; }
-for n in vue uses callsapp callsrest callstests pint api build fresh dart rows guards; do part $n $n & done
+guard() { cd $W/backend; TEST_SCHEMA_KEPT=1 timeout 500 php vendor/bin/phpunit --no-progress --colors=never "$@" 2>&1 | grep -E '^[0-9]+\) |^OK|^Tests:|^app/|answers [0-9]+|^\+    [0-9]+ =>' | cut -c1-260 | head -30 | sed 's/^/guards: /'; }
+guards()  { guard tests/Architecture/{EveryNameHasAValue,EagerLoadColumn,ModuleBoundary,WorkforceBoundary,EnterpriseBoundary,OpenApiResponseContract,ReleaseBefore}Test.php; }
+guards2() { guard tests/Architecture/{DesignDocuments,DocumentsOfV7,EveryTableIsIsolated,SecurityTestMatrix,SchemaColumnUse,PageRegistry,EveryStateHasWords,DeadClass,WireBoundary,LimitsTable,QueueName}Test.php; }
+guards3() { guard --filter 'every_scoped_model_is_in_this_data_set' tests/Feature/Legal/LegalEntityIsolationTest.php; }
+for n in vue uses callsapp callsrest callstests pint api build fresh dart rows guards guards2 guards3; do part $n $n & done
 wait
-cat "$O"/{vue,uses,callsapp,callsrest,callstests,pint,api,build,fresh,dart,rows,guards}
+cat "$O"/{vue,uses,callsapp,callsrest,callstests,pint,api,build,fresh,dart,rows,guards,guards2,guards3}

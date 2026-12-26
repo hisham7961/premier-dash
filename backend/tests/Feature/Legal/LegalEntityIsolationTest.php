@@ -259,6 +259,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EngagesAnAdviser;
+use Tests\Support\EnterpriseRecords;
 use Tests\Support\RestoresFromACopy;
 use Tests\Support\StrategyRecords;
 use Tests\TestCase;
@@ -455,6 +456,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'filing submission' => [LegalFilingSubmission::class, 'legal_entity_id'];
         // The strategic center reads by the same scope, and each part of it says what its own tables are.
         yield from StrategyRecords::models();
+        yield from EnterpriseRecords::models();
     }
 
     #[Test]
@@ -2345,6 +2347,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->partDecidedFor($entity);
         $this->lawLookedFor($entity);
         StrategyRecords::makeFor($entity, $this->linkVerifier());
+        EnterpriseRecords::makeFor($entity, $this->linkVerifier());
     }
 
     /** Where the law is looked for is nobody's own. That this company asked, and how it wants it, is its own. */

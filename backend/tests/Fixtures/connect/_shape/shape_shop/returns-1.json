@@ -1,0 +1,1 @@
+{"meta":{"total":2,"currency":"KWD"},"orders":[{"id":501,"returns":[{"id":71,"stage":"paid","at":1798000000,"amount":1250}]},{"id":502,"returns":[]},{"id":503,"returns":[{"id":72,"stage":"open","at":1798003600,"amount":500}]}]}

@@ -1,0 +1,4 @@
+{"@currency":"EUR",
+"listings":[
+{"key":"ABC","seen_at":null,"values":{"product_key":"ABC","sku":"ABC","name":"Tea; green","state":"live","price":"1234.50","currency":"EUR","stock":"12"},"children":[]},
+{"key":"DEF","seen_at":null,"values":{"product_key":"DEF","sku":"DEF","name":"=HYPERLINK(\"x\")","state":"hidden","price":"0.05","currency":"EUR","stock":"0"},"children":[]}]}

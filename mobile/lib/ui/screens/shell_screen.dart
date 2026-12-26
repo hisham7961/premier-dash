@@ -52,6 +52,7 @@ import 'odoo_accounts_screen.dart';
 import 'settings_screen.dart';
 import 'statistics_screen.dart';
 import 'targets_screen.dart';
+import 'enterprise/enterprise_modules.dart' show EnterpriseModule, wayIntoEnterprise;
 import 'strategy/strategy_modules.dart';
 import 'workforce/workforce_modules.dart';
 import 'subscriptions_screen.dart';
@@ -268,6 +269,10 @@ class _ShellScreenState extends State<ShellScreen> {
   WorkforceModule? get _workforce =>
       widget.auth.fromOutside ? null : wayIntoWorkforce(widget.auth.user);
 
+  /// The first page of the connectivity center that is theirs.
+  EnterpriseModule? get _enterprise =>
+      widget.auth.fromOutside ? null : wayIntoEnterprise(widget.auth.user);
+
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
   List<(String, List<_Entry>)> _menu() {
@@ -371,6 +376,19 @@ class _ShellScreenState extends State<ShellScreen> {
             (
               Icons.groups_3_outlined,
               'nav.workforce',
+              way.page,
+              () => way.screen(widget.auth, widget.filters),
+            ),
+        ],
+      ),
+      // One entry for every system the companies work with, and what those tell together.
+      (
+        'nav.groupEnterprise',
+        [
+          if (_enterprise case final way?)
+            (
+              Icons.hub_outlined,
+              'nav.enterprise',
               way.page,
               () => way.screen(widget.auth, widget.filters),
             ),

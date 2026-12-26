@@ -1,0 +1,1 @@
+{"data":[{"day":"2026-12-20","campaign":{"id":"c1"},"metrics":{"cost_micros":"1500000","shown":900,"clicks":12},"actions":[{"type":"purchase","number":3,"value":45.5},{"type":"like","number":80,"value":0}]}],"paging":{"after":"k2","has_more":true}}

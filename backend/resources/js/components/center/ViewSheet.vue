@@ -11,13 +11,13 @@ import UiModal from '../UiModal.vue';
 import UiSelect from '../UiSelect.vue';
 import { inLocale } from '../../lib/bilingual.js';
 import { countryOptions } from '../../lib/countries.js';
-import { OF_A_COMPANY } from '../../lib/strategy/filters.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { RANGE_PRESETS, useFilterStore } from '../../stores/filters.js';
-import { useStrategyStore } from '../../stores/strategy.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
+    /** What is in view, a store of `centerInView.js`. */
+    store: { type: Object, required: true },
     takes: { type: Array, required: true },
     /** What the profile of the company names, a `useResource`: `{ data: { brand: [{ value, name, name_ar }] } }`. */
     choices: { type: Object, required: true },
@@ -27,11 +27,10 @@ const emit = defineEmits(['close']);
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 const filters = useFilterStore();
-const store = useStrategyStore();
 const id = useId();
 
 const others = computed(() => props.takes.filter((name) => name !== 'days'));
-const chosen = reactive(Object.fromEntries(others.value.map((name) => [name, store.valueOf(name) ?? ''])));
+const chosen = reactive(Object.fromEntries(others.value.map((name) => [name, props.store.valueOf(name) ?? ''])));
 const days = reactive({ range: filters.range, start: filters.start ?? '', end: filters.end ?? '' });
 const refusal = ref(null);
 
@@ -59,7 +58,7 @@ function optionsOf(name) {
     return [every, ...named, ...(isGone ? [{ value: chosen[name], label: t('strategy.web.view.chosen') }] : [])];
 }
 
-const isOwn = (name) => OF_A_COMPANY.includes(name);
+const isOwn = (name) => props.store.ofACompany.includes(name);
 const hintOf = (name) => (isOwn(name) && isKnown.value && namedIn(name).length === 0 ? t('strategy.web.view.noneNamed') : null);
 
 function clear() {
@@ -71,7 +70,7 @@ function apply() {
     refusal.value = isWrong ? t('strategy.web.view.daysWrong') : null;
     if (isWrong) return;
 
-    store.narrow({
+    props.store.narrow({
         ...(props.takes.includes('days') ? { days: { ...days } } : {}),
         ...Object.fromEntries(others.value.map((name) => [name, chosen[name] === '' ? null : chosen[name]])),
     });

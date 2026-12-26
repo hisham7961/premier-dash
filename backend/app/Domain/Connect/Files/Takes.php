@@ -52,7 +52,7 @@ final readonly class Takes
     public function carryOn(int $company, int $import): void
     {
         $this->entities->runOnly($company, function () use ($import): void {
-            $import = ConnectImport::query()->with('source')->find($import);
+            $import = ConnectImport::query()->with('connectSource')->find($import);
 
             match ($import?->state) {
                 ConnectImport::LOOKING => $this->look($import),
@@ -91,7 +91,7 @@ final readonly class Takes
         $why = [];
 
         foreach ($this->datasetsOf($import) as $dataset) {
-            foreach ($this->stands->broughtBy($import->source, $import, $dataset) as $page) {
+            foreach ($this->stands->broughtBy($import->connectSource, $import, $dataset) as $page) {
                 foreach ($this->holders as $holder) {
                     $holder->among((int) $import->legal_entity_id, $dataset, $page) === [] || $why[] = $holder->why();
                 }
@@ -103,13 +103,13 @@ final readonly class Takes
 
     private function look(ConnectImport $import): void
     {
-        $this->during($import, fn () => $import->update($this->files->open($import, fn (string $path): array => $this->looks->at($import, $import->source, $path))));
+        $this->during($import, fn () => $import->update($this->files->open($import, fn (string $path): array => $this->looks->at($import, $import->connectSource, $path))));
     }
 
     private function take(ConnectImport $import): void
     {
         $this->during($import, function () use ($import): void {
-            $source = $import->source;
+            $source = $import->connectSource;
             $shape = $import->connect_mapping_id === null ? null : Shape::of($import->mapping->body);
             // It may have come so far before: what was turned down is told anew, and what came in is met again as the same.
             ConnectImportRow::query()->where('connect_import_id', $import->id)->where('was', ConnectImportRow::REFUSED)->delete();
@@ -236,7 +236,7 @@ final readonly class Takes
     private function undo(ConnectImport $import): void
     {
         $this->during($import, function () use ($import): void {
-            $source = $import->source;
+            $source = $import->connectSource;
 
             foreach ($this->datasetsOf($import) as $dataset) {
                 foreach ($this->stands->broughtBy($source, $import, $dataset) as $page) {
@@ -263,7 +263,7 @@ final readonly class Takes
     private function during(ConnectImport $import, callable $work): void
     {
         try {
-            $this->mayGoOn($import->source);
+            $this->mayGoOn($import->connectSource);
             $work();
         } catch (FileRefused $why) {
             $this->brokeOff((int) $import->legal_entity_id, (int) $import->id, $why->why);
