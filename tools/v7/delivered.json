@@ -293,6 +293,22 @@
   "remaining": "Says number and version, amount or none, currency, days, tax basis, filters, who speaks, freshness, coverage, limits, the original amounts with rate and day, and the records behind it. Beside a finished consolidation run it is not laid yet: nothing of the two is mixed.",
   "commit": "0e5a2c88"
  },
+ "S3.4.6": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Events/EventType.php backend/app/Domain/Fabric/Events/EventDraft.php backend/app/Domain/Fabric/Events/Hub.php backend/app/Domain/Fabric/Events/FromFacts.php backend/app/Models/FabricEvent.php docs/v7/data/hub.md",
+  "tests": [
+   "told_twice_it_is_one_and_it_cannot_be_changed_or_taken_away",
+   "undone_with_what_it_tells_of_it_never_was",
+   "only_numbers_codes_and_days_get_into_an_event_and_never_a_text_from_outside",
+   "the_trace_runs_from_the_message_to_the_fact_and_the_event",
+   "every_type_fact_and_state_has_its_words_in_both_languages"
+  ],
+  "remaining": "Types whose facts are of later pieces (payout short, value verified, service down and others) are named and told by nobody yet: those pieces tell them.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "4def2656"
+ },
  "D01.01": {
   "state": "TESTED",
   "flags": [
@@ -403,6 +419,23 @@
    "a_page_for_people_between_two_pages_is_asked_past_at_the_same_place"
   ],
   "commit": "06cf28d3"
+ },
+ "D01.11": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Connect/Hooks/Door.php backend/app/Domain/Connect/Hooks/Signature.php backend/app/Domain/Connect/Manifest/Messages.php backend/app/Domain/Connect/Life/HookDesk.php backend/app/Domain/Connect/Hooks/MessageWork.php backend/app/Http/Controllers/Api/V1/Hooks/KnockController.php",
+  "tests": [
+   "a_well_signed_message_comes_in_and_nothing_of_it_is_kept_but_its_number",
+   "whatever_is_wrong_is_answered_like_a_door_that_is_not_there",
+   "the_same_message_twice_is_one_and_a_new_number_on_the_same_words_brings_no_second_look",
+   "a_message_that_says_when_it_was_sent_is_good_for_minutes_and_a_clock_that_is_wrong_is_told_of",
+   "the_address_and_the_secret_are_shown_once_and_kept_nowhere_in_the_clear",
+   "a_door_that_went_quiet_while_readings_find_news_is_told_of_once"
+  ],
+  "remaining": "Proven with invented manifests signed as documented ways describe. No message of a real provider came in, and which connector has messages is of the pieces that bring the connectors. A provider that wants a question answered first, or signs a list of fields, is read by rhythm.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "4def2656"
  },
  "D01.13": {
   "state": "TESTED",
@@ -1095,6 +1128,57 @@
   ],
   "commit": "e903c7a5"
  },
+ "D11.04": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Events/EventType.php backend/app/Domain/Fabric/Events/EventDraft.php backend/app/Domain/Fabric/Events/Hub.php backend/app/Domain/Fabric/Events/FromFacts.php backend/app/Models/FabricEvent.php docs/v7/data/hub.md backend/app/Domain/Connect/Hooks/Door.php backend/app/Domain/Connect/Hooks/Signature.php backend/app/Domain/Fabric/Events/Turns.php backend/app/Domain/Fabric/Events/WhatFollows.php backend/app/Domain/Fabric/Events/Again.php backend/app/Providers/Enterprise/HubProvider.php backend/resources/js/pages/enterprise/hub/EventsPage.vue backend/resources/js/pages/enterprise/hub/EventPage.vue backend/resources/js/pages/enterprise/hub/MessagesPage.vue backend/resources/js/pages/enterprise/hub/FollowsPage.vue mobile/lib/ui/screens/enterprise/hub/events_screen.dart mobile/lib/ui/screens/enterprise/hub/messages_screen.dart",
+  "tests": [
+   "by_message_by_reading_and_by_replay_in_every_order_a_change_is_one_fact_and_one_event",
+   "the_trace_runs_from_the_message_to_the_fact_and_the_event",
+   "an_event_is_told_with_its_trace_and_what_it_says_only_to_those_who_may_read_it",
+   "an_event_goes_when_the_company_no_longer_keeps_what_it_is_about_and_not_before_it_was_heard"
+  ],
+  "remaining": "Live messages need an address entered at a provider by the owner.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "4def2656"
+ },
+ "D11.04.a": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Events/Turns.php backend/app/Domain/Fabric/Events/WhatFollows.php backend/app/Domain/Fabric/Events/Again.php backend/app/Providers/Enterprise/HubProvider.php backend/app/Domain/Connect/Hooks/HookClock.php",
+  "tests": [
+   "whole_rows_that_overtake_each_other_leave_the_newest",
+   "a_shop_that_is_down_is_asked_again_at_growing_distances_and_then_set_aside_until_somebody_says_so",
+   "one_that_always_fails_holds_up_neither_its_neighbours_nor_the_next_event_nor_another_company",
+   "what_follows_is_the_choice_of_the_company_by_type_and_severity",
+   "an_office_that_listens_learns_the_type_and_how_grave_it_is_and_nothing_a_provider_wrote",
+   "a_forged_text_in_a_message_changes_nothing_because_the_source_is_asked",
+   "a_thousand_of_one_company_do_not_keep_the_one_of_another_waiting"
+  ],
+  "remaining": "Cost is kept by the budgets of the guardians and of the employees themselves, which every wake-up goes through. The hub has no budget of its own.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "4def2656"
+ },
+ "D11.04.b": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Events/Turns.php backend/app/Domain/Fabric/Events/WhatFollows.php backend/app/Domain/Fabric/Events/Again.php backend/app/Providers/Enterprise/HubProvider.php backend/app/Domain/Connect/Hooks/MessageWork.php",
+  "tests": [
+   "the_same_messages_at_the_same_moment_are_one_each_and_each_is_heard_once",
+   "played_again_each_effect_is_there_once_and_everybody_was_told_before",
+   "what_a_failing_one_wrote_goes_with_it_and_what_is_done_is_not_done_again",
+   "one_that_breaks_the_worker_holds_up_no_other",
+   "a_source_that_is_taken_away_between_the_message_and_the_work_is_not_read",
+   "after_the_source_the_account_or_the_center_is_gone_the_door_is_gone",
+   "events_are_chosen_foreseen_and_played_again_and_what_came_of_it_is_told"
+  ],
+  "remaining": "None beyond what live messages would show.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "4def2656"
+ },
  "S15.1.1": {
   "state": "TESTED",
   "flags": [
@@ -1148,6 +1232,22 @@
    "the_request_is_tied_to_the_address_that_was_judged_and_follows_no_redirect"
   ],
   "commit": "269f1f9b"
+ },
+ "S15.1.6": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Connect/Hooks/Door.php backend/app/Domain/Connect/Hooks/Signature.php backend/app/Domain/Connect/Manifest/Messages.php backend/config/premier.php infrastructure/nginx/premier.conf backend/app/Domain/Connect/Files/Imports.php",
+  "tests": [
+   "one_that_is_too_large_or_of_another_kind_is_turned_away_whether_the_door_is_there_or_not",
+   "a_door_knows_only_its_own_secret_and_says_whose_the_message_is",
+   "whatever_is_wrong_is_answered_like_a_door_that_is_not_there",
+   "a_kind_nobody_asked_for_and_another_store_come_in_and_mean_nothing",
+   "a_flood_at_one_door_leaves_the_others_open_and_writes_a_handful_of_rows"
+  ],
+  "remaining": "The half about files is built and tested by the piece files.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "4def2656"
  },
  "S15.1.7": {
   "state": "PARTIAL",
