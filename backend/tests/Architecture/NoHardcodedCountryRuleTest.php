@@ -54,8 +54,8 @@ final class NoHardcodedCountryRuleTest extends TestCase
      */
     private const NAMES_A_PLACE = [
         'app/Domain/Connect/Files/Kinds/Kinds.php' => [
-            [self::NAMED],
-            'The example in the column for a country, in the table somebody fills in. Nothing asks for it.',
+            [self::NAMED, self::NUMBERED],
+            'The invented line of a table somebody fills in: a country in its column, beside an amount and a number in theirs. Nothing asks for it.',
         ],
         'app/Domain/Connect/Files/Shapes/KnownCodes.php' => [
             [self::NAMED],
