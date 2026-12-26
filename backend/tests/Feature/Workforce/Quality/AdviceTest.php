@@ -6,9 +6,9 @@ namespace Tests\Feature\Workforce\Quality;
 
 use App\Domain\Access\Permissions as P;
 use App\Models\WorkforceDeployment;
-use App\Models\WorkforceTrial;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceReview;
+use App\Models\WorkforceTrial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;

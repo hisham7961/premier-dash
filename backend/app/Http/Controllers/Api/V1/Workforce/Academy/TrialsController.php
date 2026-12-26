@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Workforce\Academy;
 
 use App\Domain\Workforce\Academy\TrialDesk;
+use App\Domain\Workforce\Quality\AdviceTaken;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Academy\AskTrialRequest;
 use App\Http\Resources\Workforce\AcademyAnswer;
 use App\Http\Support\Refusal;
+use App\Http\Support\WorkforceReviewView as View;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceTrial;
-use App\Domain\Workforce\Quality\AdviceTaken;
-use App\Http\Support\WorkforceReviewView as View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
