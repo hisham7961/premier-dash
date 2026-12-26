@@ -90,6 +90,10 @@ final class ResultFilesTest extends TestCase
                 }
             }
         }
+        // Why a figure is not known is read in Arabic too.
+        self::assertStringNotContainsString($read('No product cost is recorded'), $said);
+        self::assertStringNotContainsString($read('You do not have permission'), $said);
+
         foreach ($result->answer as $sentence) {
             $holds(trim(explode(' ', $sentence['ar'])[0], ':.'), $sentence['ar']);
         }
