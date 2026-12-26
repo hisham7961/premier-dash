@@ -7,7 +7,10 @@ namespace Tests\Feature\Enterprise\Metrics;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ResultRow;
+use App\Domain\Intelligence\Told\Reach;
+use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -291,6 +294,87 @@ final class FiguresAgainstATableTest extends TestCase
         ]);
 
         $this->assertSame(['100.000', '100.000', '35.000', '65.000', '5.000'], array_map(fn (string $one): string => $this->said($one, $this->ours), ['received', 'received_from_payouts', 'paid_from_bank', 'bank_net', 'bank_fees']));
+    }
+
+    /** 50 taken back whole, 20 of 80 taken back, and the bank leaves both as booked: 100 + 60 came, 160 are there. */
+    #[Test]
+    public function what_a_bank_took_back_is_not_received_although_the_first_stays_booked(): void
+    {
+        $this->everythingIsReadSince('2026-01-01');
+        $move = static fn (string $key, string $amount, array $as = []): array => $as + ['key' => $key, 'state' => 'booked', 'booked_on' => '2026-05-10', 'amount' => $amount, 'currency' => 'KWD', 'kind' => 'transfer'];
+        $this->takeIn($this->sources($this->ours)['bank'], 'movements', [
+            $move('m1', '100'), $move('m2', '50'), $move('m3', '-50', ['reverses_key' => 'm2']), $move('m4', '80', ['kind' => 'payout']), $move('m5', '-20', ['reverses_key' => 'm4']),
+            $move('m6', '-3', ['kind' => 'fee']), $move('m7', '3', ['reverses_key' => 'm6']),
+        ]);
+
+        $this->assertSame(['160.000', '60.000', '0.000', '160.000', '0.000'], array_map(fn (string $one): string => $this->said($one, $this->ours), ['received', 'received_from_payouts', 'paid_from_bank', 'bank_net', 'bank_fees']));
+    }
+
+    /** 105 with 5 inside and 100 with 5 on top are 200 without tax. A third of 50 does not say how much is inside. */
+    #[Test]
+    public function lines_are_added_up_without_tax(): void
+    {
+        $at = $this->sources($this->ours);
+        $this->everythingIsReadSince('2026-01-01');
+        $this->orders($at['store'], ['1' => ['total' => '105', 'tax' => '5', 'is_tax_inside' => true]], [['key' => 'l', 'sku' => 'x', 'quantity' => '1', 'total' => '105', 'tax' => '5']]);
+        $this->orders($at['store'], ['2' => ['total' => '105', 'tax' => '5', 'is_tax_inside' => false]], [['key' => 'l', 'sku' => 'x', 'quantity' => '1', 'total' => '100', 'tax' => '5']]);
+        $this->assertSame(['200.000', '200.000', 'net'], [$this->said('store_line_sales', $this->ours), $this->said('store_sales_net', $this->ours), MetricRegistry::get('store_line_sales')->taxBasis]);
+
+        $this->orders($at['store'], ['3' => ['total' => '50', 'is_tax_inside' => true]], [['key' => 'l', 'sku' => 'x', 'quantity' => '1', 'total' => '50']]);
+        $this->assertSame('estimated 250.000', $this->said('store_line_sales', $this->ours));
+    }
+
+    /** 115 a month with tax inside and 100 without. How much tax that is nobody says, so it is no 200 and not called one. */
+    #[Test]
+    public function a_price_with_tax_inside_is_not_told_as_one_without(): void
+    {
+        $plan = static fn (string $key, string $price, bool $inside): array => ['key' => $key, 'state' => 'active', 'started_at' => '2026-05-01T10:00:00Z', 'price' => $price, 'currency' => 'KWD', 'every' => 'month', 'is_tax_inside' => $inside];
+        $project = $this->sources($this->ours)['project'];
+        $this->takeIn($project, 'subscriptions', [$plan('b', '100', false)]);
+        $this->assertSame('100.000', $this->said('subscriber_revenue_monthly', $this->ours));
+
+        $this->takeIn($project, 'subscriptions', [$plan('a', '115', true)]);
+        $figure = $this->figure('subscriber_revenue_monthly', $this->ours);
+        $this->assertSame(['estimated 215.000', 'as_told', 'estimated 107.500'], [self::inShort($figure), MetricRegistry::get('subscriber_revenue_monthly')->taxBasis, $this->said('average_subscriber_revenue', $this->ours)]);
+        $this->assertStringContainsString('1 of 2', (string) $figure->basisIn('en'));
+    }
+
+    /** Calls are 5 and 6. A rating is 4 and then 4.5, and that is no 8.5; of two platforms it is none for both; what nobody knows is told for one day. */
+    #[Test]
+    public function only_what_adds_up_is_added_up_over_days_and_things(): void
+    {
+        $this->everythingIsReadSince('2026-01-01');
+        $project = $this->sources($this->ours)['project'];
+        $use = static fn (string $measure, int $day, string $value, array $as = []): array => $as + ['key' => $measure.$day.implode('', $as), 'on_day' => '2026-05-0'.$day, 'measure' => $measure, 'value' => $value];
+        $this->takeIn($project, 'usage_days', [$use('calls', 1, '5'), $use('calls', 2, '6'), $use('rating', 1, '4'), $use('rating', 2, '4.5'), $use('active_people', 1, '100', ['platform' => 'ios']), $use('active_people', 1, '80', ['platform' => 'android']), $use('feature:export', 1, '3'), $use('feature:export', 2, '4')]);
+
+        $this->assertSame(['active_people' => 'none: data_not_available', 'calls' => '11', 'feature:export' => 'none: data_not_available', 'rating' => '4.5'], $this->by('service_use', 'usage_measure', $this->ours));
+        $this->assertSame('3', $this->said('service_use', $this->ours, more: ['filters' => ['usage_measure' => ['feature:export']]], to: '2026-05-01'));
+    }
+
+    /** The last day is what stands. A row of it that was withdrawn does not make a day of its own. */
+    #[Test]
+    public function stock_stands_as_of_the_last_day_that_is_still_told(): void
+    {
+        $carrier = $this->sources($this->ours)['carrier'];
+        $row = static fn (string $key, string $day, string $hand): array => ['key' => $key, 'on_day' => $day, 'place_key' => 'w', 'sku' => $key, 'on_hand' => $hand];
+        $this->takeIn($carrier, 'stock', [$row('x', '2026-06-13', '100'), $row('y', '2026-06-14', '5')]);
+        $this->assertSame('5', $this->said('stock_with_others', $this->ours));
+        $this->takeIn($carrier, 'stock', [['key' => 'y', 'on_day' => '2026-06-14', 'place_key' => 'w', 'is_gone' => true]]);
+        $this->assertSame('100', $this->said('stock_with_others', $this->ours));
+
+        // The reading of the 15th broke off after one article. Until it comes to its end the 13th stands.
+        $this->app->bind(SaysHowFarItIsRead::class, fn (): SaysHowFarItIsRead => new readonly class(new Reach((int) $this->ours->id, (int) $carrier->id, 'Invented', '2026-01-01', '2026-06-13', '2026-06-14')) implements SaysHowFarItIsRead
+        {
+            public function __construct(private Reach $one) {}
+
+            public function of(array $companies, string $dataset): array
+            {
+                return [$this->one];
+            }
+        });
+        $this->takeIn($carrier, 'stock', [$row('z', '2026-06-15', '1')]);
+        $this->assertSame('100', $this->said('stock_with_others', $this->ours));
     }
 
     /**

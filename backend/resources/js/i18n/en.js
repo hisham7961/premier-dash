@@ -16857,6 +16857,7 @@ export default {
             gross: 'includes tax',
             tax: 'the tax itself',
             none: 'tax does not apply',
+            as_told: 'as the source gives it, with or without tax',
         },
         aggregation: {
             additive: 'across periods and companies alike',
