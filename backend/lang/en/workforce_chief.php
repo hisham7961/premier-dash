@@ -182,7 +182,7 @@ return [
         'plan_changed_since' => 'The plan has another version now. Look at it again.',
         'plan_is_not_whole' => 'Something is still missing in the plan. Answer its question or choose who does the step.',
         'plan_does_not_wait' => 'This version does not wait for approval.',
-        'the_asker_is_not_there_any_more' => 'Whoever asked for it may not give work here any more. Ask for it yourself.',
+        'the_asker_is_not_there_any_more' => 'Whoever asked for it may not give work here any more. Plan it anew, and it goes on in your name.',
         'step_not_found' => 'This step is not in the plan that is under way.',
         'nothing_to_do' => 'There is nothing to do.',
         'nothing_to_decide' => 'There is nothing to decide now.',

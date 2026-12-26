@@ -136,9 +136,16 @@ final readonly class ProjectDesk
             $draft = $this->planner->for($request, $by, self::over($known, $before));
             $title = $isAnother ? self::title($draft, $request) : ($was['title'] ?? $project->title);
 
-            if ($from->digest === self::named($draft, $request, $title)->digest()) {
+            // Work is given for whoever asked, and somebody answers for it. Where they are gone, whoever plans it anew takes their place.
+            $instead = array_keys(array_filter([
+                'asked_by' => ! self::isStillAskedFor($project, $office), 'responsible_user_id' => OfficesInReach::person($project->responsible_user_id, (int) $office->id) === null,
+            ]));
+
+            if ($instead === [] && $from->digest === self::named($draft, $request, $title)->digest()) {
                 return ['nothing_changed'];
             }
+
+            $project->fill(array_fill_keys($instead, $by->user->id));
 
             $this->propose($project, $office, $draft, $by->user, $because, $request, $title);
 

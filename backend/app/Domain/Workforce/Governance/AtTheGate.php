@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Governance;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
 use App\Models\Approval;
+use App\Models\Scopes\ApprovalScope;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class AtTheGate
 {
-    public function __construct(private ApprovalGate $gate, private OfficeEvents $events) {}
+    public function __construct(private ApprovalGate $gate, private OfficeEvents $events, private CompanyContext $companies) {}
 
     /**
      * The same thing asked for again, over the same words, is the request that waits already. Over other words the
@@ -39,7 +41,7 @@ final readonly class AtTheGate
                 return [$before, []];
             }
 
-            $this->gate->supersede((int) $before->id, $by);
+            $this->putAside($before, $by);
         }
 
         [$asked, $problems] = $this->gate->request($operation, $by, $payload,
@@ -64,14 +66,20 @@ final readonly class AtTheGate
     public function drop(string $operation, Model $subject, ?User $by, ?int $but = null): void
     {
         foreach ($this->waiting($operation, $subject) as $one) {
-            (int) $one->id === $but || $this->gate->supersede((int) $one->id, $by);
+            (int) $one->id === $but || $this->putAside($one, $by);
         }
     }
 
-    /** @return iterable<Approval> */
+    /** The clock settles things as well, with nobody before it whose companies would open the request. */
+    private function putAside(Approval $one, ?User $by): void
+    {
+        $this->companies->runUnscoped(fn (): array => $this->gate->supersede((int) $one->id, $by));
+    }
+
+    /** What waits about something, whoever has it settled. @return iterable<Approval> */
     public function waiting(string $operation, Model $subject): iterable
     {
-        return Approval::query()->pending()->forOperation($operation)->forSubject($subject->getMorphClass(), (int) $subject->getKey())->orderBy('id')->get();
+        return Approval::query()->withoutGlobalScope(ApprovalScope::class)->pending()->forOperation($operation)->forSubject($subject->getMorphClass(), (int) $subject->getKey())->orderBy('id')->get();
     }
 
     /** Whether a request is of this office. Another's is not there. */

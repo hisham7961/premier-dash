@@ -9,6 +9,7 @@ use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\OrderMoves;
+use App\Domain\Workforce\Staff\StillHere;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
@@ -35,7 +36,9 @@ final readonly class MeetingRights
     {
         $mine = WorkforceMeetingPerson::query()->where('meeting_id', $meeting->id)->where('user_id', $reader->id)->first();
         $holds = static fn (string $right): bool => OfficesInReach::holdsFor($reader, $right, $office);
-        $leads = $meeting->called_by === (int) $reader->id || ($mine !== null && $holds(Permissions::WORKFORCE_PLAN));
+        // Whoever called it may be gone. Then whoever governs the office leads it, so that it does not stand for ever.
+        $leads = $meeting->called_by === (int) $reader->id || ($mine !== null && $holds(Permissions::WORKFORCE_PLAN))
+            || ($holds(Permissions::WORKFORCE_GOVERN) && ! app(StillHere::class)->is(User::query()->find($meeting->called_by), $office));
         $isOpen = $meeting->state === M::OPEN;
         $isThere = $mine?->did() === 'joined';
         $isComing = in_array($meeting->state, [M::PLANNED, M::OPEN], true);
@@ -51,8 +54,12 @@ final readonly class MeetingRights
             'write' => [$mine !== null, $isOpen && $isThere],
             'invite' => [$leads, $isComing],
             'ask_an_employee' => [$leads && $assigns, $isOpen],
-            // A decision counts once somebody who may review said so, also after the meeting.
-            'decide' => [($mine !== null || $leads) && $holds(Permissions::WORKFORCE_REVIEW), in_array($meeting->state, [M::OPEN, M::ENDED], true)],
+            // A point nobody acted on is taken back by whoever laid it before the meeting, also after its end. Where they
+            // are gone, or an employee laid it, whoever leads the meeting does.
+            'take_back' => [$mine !== null || $leads, ($isOpen && ($isThere || $leads)) || $meeting->state === M::ENDED],
+            'take_back_for_another' => [$leads, $isOpen || $meeting->state === M::ENDED],
+            // A decision counts once somebody who may review said so, also after the meeting. The owner stands over all of it.
+            'decide' => [($mine !== null || $leads || $reader->actsAsOwner()) && $holds(Permissions::WORKFORCE_REVIEW), in_array($meeting->state, [M::OPEN, M::ENDED], true)],
             'give' => [($mine !== null || $leads) && $assigns, in_array($meeting->state, [M::OPEN, M::ENDED], true)],
             'end' => [$leads || $holds(Permissions::WORKFORCE_STOP), $isOpen],
             'call_off' => [$leads, $meeting->state === M::PLANNED],

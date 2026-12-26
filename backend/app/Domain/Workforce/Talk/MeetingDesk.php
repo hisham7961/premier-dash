@@ -333,17 +333,18 @@ final readonly class MeetingDesk
         return [$order, $problems];
     }
 
-    /** @return list<string> takes back what somebody laid before it themselves and nobody acted on */
+    /** @return list<string> takes back what somebody laid before it themselves and nobody acted on; what waits of somebody who is gone also by whoever leads it */
     public function takeBack(M $meeting, Item $item, User $by): array
     {
-        return $this->change($meeting, $by, 'write', null, static function (M $row) use ($item, $by): array {
+        return $this->change($meeting, $by, 'take_back', null, static function (M $row, WorkforceOffice $office) use ($item, $by): array {
             $held = Item::query()->where('meeting_id', $row->id)->lockForUpdate()->find($item->id);
+            $isTheirs = $held?->by_user_id === (int) $by->id;
 
-            if ($held === null || $held->by_user_id !== (int) $by->id) {
+            if ($held === null || (! $isTheirs && (MeetingRights::of($row, $by, $office)->whyNot('take_back_for_another') !== null || ! Minutes::isLeftBehind($held)))) {
                 return ['item_not_found'];
             }
 
-            if (! in_array($held->state, ['noted', 'open', 'proposed'], true)) {
+            if (! in_array($held->state, $isTheirs ? ['noted', 'open', 'proposed'] : ['open', 'proposed'], true)) {
                 return ['this_cannot_happen_now'];
             }
 
@@ -473,7 +474,7 @@ final readonly class MeetingDesk
                 // Whatever somebody does in it keeps it going, and whoever does it is there.
                 $row->update(['lock_version' => $row->lock_version + 1] + ($row->state === M::OPEN ? ['last_did_at' => now()] : []));
                 $row->state === M::OPEN && Part::query()->where(['meeting_id' => $row->id, 'user_id' => $by->id])->whereNotNull('joined_at')->whereNull('left_at')->update(['last_did_at' => now()]);
-                in_array($act, ['write', 'decide', 'give', 'join', 'leave'], true) || $this->wrote($act, $row, $office, $by);
+                in_array($act, ['write', 'take_back', 'decide', 'give', 'join', 'leave'], true) || $this->wrote($act, $row, $office, $by);
             }
 
             $problems === [] ? DB::commit() : DB::rollBack();
