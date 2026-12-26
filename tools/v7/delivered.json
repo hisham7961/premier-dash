@@ -44,6 +44,21 @@
   ],
   "commit": "269f1f9b"
  },
+ "O4.6": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Trust/Trust.php backend/app/Domain/Fabric/Trust/Measure.php backend/app/Domain/Fabric/Trust/TrustRead.php backend/app/Domain/Fabric/Trust/Targets.php backend/app/Domain/Enterprise/Trust/Views/TrustView.php backend/app/Models/FabricTrustTarget.php backend/app/Domain/Fabric/Trust/Drifts.php backend/app/Domain/Enterprise/Trust/ShapeOfReadings.php backend/app/Domain/Enterprise/Trust/DoubtsOfAFigure.php backend/app/Domain/Enterprise/Trust/UnusualDays.php backend/app/Models/FabricDrift.php backend/app/Domain/Intelligence/Told/SaysWhatIsDoubted.php docs/v7/data/trust.md",
+  "tests": [
+   "without_a_whole_no_share_is_told",
+   "every_state_is_reached_and_told",
+   "what_nobody_counted_is_not_known_and_never_clean",
+   "where_nothing_of_it_is_told_any_more_there_is_no_figure_and_never_a_nought"
+  ],
+  "remaining": "Seen with invented sources only; no provider was asked.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
  "S2.1": {
   "state": "TESTED",
   "flags": [],
@@ -117,7 +132,7 @@
    "only_what_adds_up_is_added_up_over_days_and_things"
   ],
   "remaining": "Held for every figure of the center that comes out of the registry or an engine. The areas that come later keep to it by using them; none of them exists yet.",
-  "commit": "60d3e07b"
+  "commit": "0b08424e"
  },
  "S2.2.7": {
   "state": "TESTED",
@@ -220,7 +235,7 @@
    "a_company_nobody_tells_of_is_named_beside_the_figure_of_the_others"
   ],
   "remaining": "Figures of the books, tax and compliance are answered with no_accounts_connected and a reason in words for a company outside of Odoo.",
-  "commit": "60d3e07b"
+  "commit": "0b08424e"
  },
  "S3.3.3": {
   "state": "TESTED",
@@ -298,7 +313,7 @@
    "nothing_of_another_company_is_told"
   ],
   "remaining": "Says number and version, amount or none, currency, days, tax basis, filters, who speaks, freshness, coverage, limits, the original amounts with rate and day, and the records behind it. Beside a finished consolidation run it is not laid yet: nothing of the two is mixed.",
-  "commit": "60d3e07b"
+  "commit": "0b08424e"
  },
  "S3.4.6": {
   "state": "TESTED",
@@ -977,6 +992,67 @@
   "remaining": "One record and one fact are held. One event is told for each change; that it stands once is for hub, that an order of a store and its invoice in Odoo are one sale for links and ties.",
   "commit": "06cf28d3"
  },
+ "D02.04": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Authority/Authorities.php backend/app/Domain/Fabric/Authority/Facts.php backend/app/Domain/Enterprise/Trust/Approving.php backend/app/Domain/Enterprise/Trust/ApprovedVoices.php backend/app/Domain/Enterprise/Trust/WhatItWouldChange.php backend/app/Models/FabricAuthority.php backend/app/Models/FabricAuthorityVoice.php backend/resources/js/pages/enterprise/trust/AuthorityPage.vue mobile/lib/ui/screens/enterprise/trust/authority_screen.dart docs/v7/data/trust.md",
+  "tests": [
+   "a_change_in_the_middle_of_a_month_counts_from_its_day_on",
+   "nobody_approves_what_they_proposed_themselves",
+   "a_closed_month_is_never_touched",
+   "two_facts_with_different_speakers",
+   "the_older_answer_stays_in_the_history_and_the_usual_can_be_asked_for_again"
+  ],
+  "remaining": "Seen with invented sources only; no provider was asked.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
+ "D02.06": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Lineage/Lineage.php backend/app/Domain/Fabric/Lineage/Trace.php backend/app/Domain/Enterprise/Trust/FiguresKnown.php backend/app/Domain/Enterprise/Trust/Views/FigureOriginView.php backend/app/Http/Controllers/Api/V1/Enterprise/Trust/FigureOriginController.php docs/v7/data/trust.md",
+  "tests": [
+   "a_figure_leads_to_its_rule_its_sources_and_its_records",
+   "whoever_may_not_read_the_figure_is_told_no_origin_and_no_company_reaches_another",
+   "the_same_stands_as_a_page_of_blocks"
+  ],
+  "remaining": "Figures of the books keep the way to their documents that they had; the trace is for figures over connected sources.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
+ "D02.07": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Trust/Conflicts.php backend/app/Domain/Enterprise/Trust/DoubtsOfAFigure.php backend/app/Models/FabricConflict.php backend/resources/js/pages/enterprise/trust/ConflictPage.vue mobile/lib/ui/screens/enterprise/trust/conflict_screen.dart docs/v7/data/trust.md",
+  "tests": [
+   "one_source_that_says_two_things_for_one_moment_is_kept_with_both",
+   "only_the_figures_that_use_it_are_lowered_and_only_for_its_day",
+   "two_shops_that_tell_one_order_otherwise_are_found_and_end_by_agreeing",
+   "found_wrong_the_figure_stays_marked_until_the_source_tells_it_right"
+  ],
+  "remaining": "Two sources are compared where links has tied their records: orders, payments and messages with a pair in common.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
+ "D02.08": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Trust/Trust.php backend/app/Domain/Fabric/Trust/Measure.php backend/app/Domain/Fabric/Trust/TrustRead.php backend/app/Domain/Fabric/Trust/Targets.php backend/app/Domain/Enterprise/Trust/Views/TrustView.php backend/app/Models/FabricTrustTarget.php docs/v7/data/trust.md",
+  "tests": [
+   "completeness_is_days_read_of_the_days_that_were_agreed",
+   "a_share_is_no_surer_than_its_count",
+   "without_a_whole_no_share_is_told",
+   "what_is_expected_is_proposed_and_approved",
+   "the_pages_answer_within_two_seconds"
+  ],
+  "remaining": "Seen with invented sources only; no provider was asked.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
  "D02.09": {
   "state": "PARTIAL",
   "flags": [
@@ -1076,7 +1152,35 @@
    "every_figure_is_told_in_both_languages_with_its_formula_and_its_basis"
   ],
   "remaining": "One registry and one contract for what is covered, asked by every older door with the same digits.",
-  "commit": "60d3e07b"
+  "commit": "0b08424e"
+ },
+ "D02.16": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Trust/Drifts.php backend/app/Domain/Enterprise/Trust/ShapeOfReadings.php backend/app/Domain/Enterprise/Trust/DoubtsOfAFigure.php backend/app/Domain/Enterprise/Trust/UnusualDays.php backend/app/Models/FabricDrift.php backend/app/Domain/Intelligence/Told/SaysWhatIsDoubted.php backend/app/Domain/Fabric/Lineage/Lineage.php backend/app/Domain/Fabric/Lineage/Trace.php backend/app/Domain/Enterprise/Trust/FiguresKnown.php backend/app/Domain/Enterprise/Trust/Views/FigureOriginView.php backend/app/Http/Controllers/Api/V1/Enterprise/Trust/FigureOriginController.php backend/app/Domain/Quality/Checks/ConnectedSources.php backend/app/Providers/Enterprise/Trust/WhatSourcesLack.php docs/v7/data/trust.md",
+  "tests": [
+   "each_lack_is_counted_with_whose_it_is_and_the_way_to_mend_it",
+   "a_report_stays_as_it_was_and_says_what_it_would_be_after_a_replay",
+   "a_changed_shape_is_told_once_to_whoever_may_see_it"
+  ],
+  "remaining": "Cases without evidence are told as not known until ties binds SaysWhatAgrees.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
+ "S5.1.1": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Authority/Authorities.php backend/app/Domain/Fabric/Authority/Facts.php backend/app/Domain/Enterprise/Trust/Approving.php backend/app/Domain/Enterprise/Trust/ApprovedVoices.php backend/app/Domain/Enterprise/Trust/WhatItWouldChange.php backend/app/Models/FabricAuthority.php backend/app/Models/FabricAuthorityVoice.php backend/resources/js/pages/enterprise/trust/AuthorityPage.vue mobile/lib/ui/screens/enterprise/trust/authority_screen.dart docs/v7/data/trust.md",
+  "tests": [
+   "until_somebody_decides_the_usual_ones_speak_and_are_told_as_such",
+   "only_a_source_of_this_company_that_tells_of_it_can_be_chosen",
+   "the_books_can_be_believed_and_not_together_with_a_source"
+  ],
+  "remaining": "Seen with invented sources only; no provider was asked.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
  },
  "S5.1.2": {
   "state": "TESTED",
@@ -1097,7 +1201,7 @@
    "what_reached_the_bank_is_neither_short_nor_right_while_a_fee_is_not_known"
   ],
   "remaining": "Ordered, invoiced, captured, claimed, settled and received are figures of their own; no figure adds two of them.",
-  "commit": "60d3e07b"
+  "commit": "0b08424e"
  },
  "S5.1.5": {
   "state": "TESTED",
@@ -1109,7 +1213,7 @@
    "EveryOlderFigureIsWhatItWasTest"
   ],
   "remaining": "Nothing of the lines of invoices was changed: every older figure, and those by product and unit among them, is compared to the digit with what it was before.",
-  "commit": "60d3e07b"
+  "commit": "0b08424e"
  },
  "X5.2": {
   "state": "TESTED",
@@ -1122,7 +1226,7 @@
    "a_cost_nobody_told_is_named_and_never_nought"
   ],
   "remaining": "Worked out by the engine to 149.000 and 49.666… percent, estimated with its reason.",
-  "commit": "60d3e07b"
+  "commit": "0b08424e"
  },
  "X5.4": {
   "state": "PARTIAL",
@@ -1138,6 +1242,20 @@
    "fixture"
   ],
   "commit": "60d3e07b"
+ },
+ "X5.5": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Trust/Drifts.php backend/app/Domain/Enterprise/Trust/ShapeOfReadings.php backend/app/Domain/Enterprise/Trust/DoubtsOfAFigure.php backend/app/Domain/Enterprise/Trust/UnusualDays.php backend/app/Models/FabricDrift.php backend/app/Domain/Intelligence/Told/SaysWhatIsDoubted.php docs/v7/data/trust.md",
+  "tests": [
+   "a_field_that_vanished_lowers_what_uses_it_and_nothing_else",
+   "where_nothing_of_it_is_told_any_more_there_is_no_figure_and_never_a_nought",
+   "looking_does_not_bring_a_field_back_and_telling_it_again_does"
+  ],
+  "remaining": "Seen with invented sources only; no provider was asked.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
  },
  "S8.1.2": {
   "state": "TESTED",
@@ -1203,6 +1321,49 @@
    "fixture"
   ],
   "commit": "4def2656"
+ },
+ "D11.05": {
+  "state": "PARTIAL",
+  "evidence": "backend/app/Domain/Fabric/Trust/Trust.php backend/app/Domain/Fabric/Trust/Measure.php backend/app/Domain/Fabric/Trust/TrustRead.php backend/app/Domain/Fabric/Trust/Targets.php backend/app/Domain/Enterprise/Trust/Views/TrustView.php backend/app/Models/FabricTrustTarget.php backend/app/Domain/Quality/Checks/ConnectedSources.php backend/app/Providers/Enterprise/Trust/WhatSourcesLack.php backend/app/Domain/Fabric/Lineage/Lineage.php backend/app/Domain/Fabric/Lineage/Trace.php backend/app/Domain/Enterprise/Trust/FiguresKnown.php backend/app/Domain/Enterprise/Trust/Views/FigureOriginView.php backend/app/Http/Controllers/Api/V1/Enterprise/Trust/FigureOriginController.php backend/app/Domain/Fabric/Trust/Drifts.php backend/app/Domain/Enterprise/Trust/ShapeOfReadings.php backend/app/Domain/Enterprise/Trust/DoubtsOfAFigure.php backend/app/Domain/Enterprise/Trust/UnusualDays.php backend/app/Models/FabricDrift.php backend/app/Domain/Intelligence/Told/SaysWhatIsDoubted.php backend/app/Domain/Fabric/Authority/Authorities.php backend/app/Domain/Fabric/Authority/Facts.php backend/app/Domain/Enterprise/Trust/Approving.php docs/v7/data/trust.md",
+  "tests": [
+   "each_lack_is_counted_with_whose_it_is_and_the_way_to_mend_it",
+   "the_page_says_what_waits_and_can_be_narrowed_and_a_reader_without_the_right_gets_none",
+   "nobody_is_told_of_the_company_of_another_nor_without_the_right"
+  ],
+  "remaining": "The share that could be reconciled and the cases without evidence come with ties; until then the center says that they are not known.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
+ "D11.05.a": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Trust/Trust.php backend/app/Domain/Fabric/Trust/Measure.php backend/app/Domain/Fabric/Trust/TrustRead.php backend/app/Domain/Fabric/Trust/Targets.php backend/app/Domain/Enterprise/Trust/Views/TrustView.php backend/app/Models/FabricTrustTarget.php docs/v7/data/trust.md",
+  "tests": [
+   "every_state_is_reached_and_told",
+   "without_a_whole_no_share_is_told",
+   "completeness_is_days_read_of_the_days_that_were_agreed"
+  ],
+  "remaining": "Seen with invented sources only; no provider was asked.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
+ "D11.05.b": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Trust/Drifts.php backend/app/Domain/Enterprise/Trust/ShapeOfReadings.php backend/app/Domain/Enterprise/Trust/DoubtsOfAFigure.php backend/app/Domain/Enterprise/Trust/UnusualDays.php backend/app/Models/FabricDrift.php backend/app/Domain/Intelligence/Told/SaysWhatIsDoubted.php backend/app/Domain/Enterprise/Trust/KeepsWhatWasReported.php backend/app/Domain/Enterprise/Trust/Restated.php backend/app/Domain/Enterprise/Trust/Views/ReportMadeView.php backend/app/Models/FabricToldFigure.php backend/app/Domain/Intelligence/Told/Overheard.php docs/v7/data/trust.md",
+  "tests": [
+   "a_field_that_vanished_lowers_what_uses_it_and_nothing_else",
+   "a_state_nobody_has_seen_is_asked_about_and_lifted_once_somebody_looked",
+   "a_report_stays_as_it_was_and_says_what_it_would_be_after_a_replay",
+   "what_came_late_and_who_is_believed_now_are_told_as_reasons"
+  ],
+  "remaining": "A report made before this piece kept no figures and says so.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
  },
  "S15.1.1": {
   "state": "TESTED",
@@ -1361,6 +1522,19 @@
   "remaining": "Held for records, facts and what is told of a change. Figures, cases, events, recommendations and outcomes belong to metrics, ties, hub, guard and assure.",
   "commit": "06cf28d3"
  },
+ "S15.2.4": {
+  "state": "TESTED",
+  "evidence": "backend/app/Domain/Fabric/Trust/Trust.php backend/app/Domain/Enterprise/Trust/Views/TrustView.php docs/v7/data/trust.md",
+  "tests": [
+   "the_last_attempt_the_last_success_and_the_newest_at_the_source_stand_apart",
+   "every_state_is_reached_and_told"
+  ],
+  "remaining": "Seen with invented sources only; no provider was asked.",
+  "flags": [
+   "fixture"
+  ],
+  "commit": "0b08424e"
+ },
  "S15.2.6": {
   "state": "PARTIAL",
   "flags": [
@@ -1391,7 +1565,7 @@
    "a_price_with_tax_inside_is_not_told_as_one_without"
   ],
   "remaining": "Held in the registry, the engines and the answer of a figure. The areas that show figures come later and are held to it by using them.",
-  "commit": "60d3e07b"
+  "commit": "0b08424e"
  },
  "S15.4.2": {
   "state": "PARTIAL",

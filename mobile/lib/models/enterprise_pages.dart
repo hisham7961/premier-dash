@@ -26,5 +26,8 @@ const enterpriseAddresses = <String, String>{
   'enterprise.tolerances': '/enterprise/cases/tolerances',
   'enterprise.money': '/enterprise/money',
   'enterprise.money.way': '/enterprise/money/:kind/:origin/:key',
+  'enterprise.questions': '/enterprise/questions',
+  'enterprise.conflict': '/enterprise/questions/conflicts/:conflict',
+  'enterprise.authority': '/enterprise/authority',
   'enterprise.settings': '/enterprise/settings',
 };

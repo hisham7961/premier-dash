@@ -19,6 +19,7 @@ import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/links.dart';
 import 'pages/ties.dart';
+import 'pages/trust.dart';
 
 export '../center/center.dart' show OpensAPage, numberIn;
 export '../strategy/strategy_modules.dart' show About;
@@ -96,6 +97,7 @@ const _pages = <EnterpriseModule>[
   ...hubPages,
   ...linksPages,
   ...tiesPages,
+  ...trustPages,
 ];
 
 /// The pages of the center that stay on the web, by id, each with its reason: forms of administration

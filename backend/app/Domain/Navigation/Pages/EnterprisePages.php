@@ -49,6 +49,10 @@ final class EnterprisePages
             new Page('enterprise.event', '/enterprise/events/:event', [P::ENTERPRISE_VIEW], ['enterprise.companies.events.show']),
             new Page('enterprise.follows', '/enterprise/events/follows', [P::ENTERPRISE_VIEW], ['enterprise.companies.event_follows.index'], parts: ['choose' => [P::ENTERPRISE_ADMINISTER]]),
             new Page('enterprise.messages', '/enterprise/messages', [P::ENTERPRISE_VIEW], ['enterprise.companies.messages.index', 'enterprise.companies.hooks.index'], parts: ['connect' => [P::ENTERPRISE_CONNECT]]),
+            // What contradicts or changed, one contradiction, and which source is believed.
+            new Page('enterprise.questions', '/enterprise/questions', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TRUST], ['enterprise.companies.trust.conflicts.index', 'enterprise.companies.trust.drifts.index']),
+            new Page('enterprise.conflict', '/enterprise/questions/conflicts/:conflict', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TRUST], ['enterprise.companies.trust.conflicts.show']),
+            new Page('enterprise.authority', '/enterprise/authority', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TRUST], ['enterprise.companies.trust.authorities.index', 'enterprise.companies.trust.targets.index']),
             // Where it is turned on, which is asked while it is off.
             new Page('enterprise.settings', '/enterprise/settings', [P::ENTERPRISE_VIEW], ['enterprise.center.show'], parts: ['turn' => [P::ENTERPRISE_ADMINISTER]]),
         ];
