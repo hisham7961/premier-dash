@@ -904,7 +904,7 @@ Recomputed as `store_returns` ÷ `store_order_count` × 100.
 | `subscribers_leaving` — Subscribers who are leaving | مشتركون في طريق المغادرة | count | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `subscriber_revenue_monthly` — Subscribed by month | قيمة الاشتراكات الشهرية | money | `semi_additive` | as_of_last_told | `net` | `enterprise.view_technology`, `enterprise.view` |
 | `average_subscriber_revenue` — Month of a subscriber | قيمة شهر المشترك | money | `ratio` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
-| `subscriber_months` — Months subscribers have stayed | مجموع أشهر المشتركين | decimal | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
+| `subscriber_months` — Subscriber months | مجموع أشهر المشتركين | decimal | `semi_additive` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 | `average_subscriber_months` — Months a subscriber has stayed | متوسط أشهر بقاء المشترك | decimal | `ratio` | as_of_last_told | `none` | `enterprise.view_technology`, `enterprise.view` |
 
 **`subscribers`** · Running subscriptions that are paid for: active, overdue and ending ones. Trials and paused ones are not among them.
