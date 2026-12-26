@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Fabric\Contracts\Covered;
 use App\Domain\Fabric\Contracts\Span;
+use App\Domain\Fabric\Contracts\TellsHowFarASourceGoes;
 use App\Domain\Fabric\Reconcile\Cases;
 use App\Domain\Fabric\Reconcile\Tied;
 use App\Domain\Fabric\Reconcile\Tying;
@@ -49,6 +51,26 @@ trait MoneyOnItsWay
     private function tied(LegalEntity $company, string $from, string $to): Tied
     {
         return $this->unattended($company, fn (): Tied => app(Tying::class)->work((int) $company->id, new Span(CarbonImmutable::parse($from), CarbonImmutable::parse($to))));
+    }
+
+    /** Every source was asked for everything up to this moment, or up to a day. */
+    private function allWasRead(?string $upTo = null, string $what = '*'): void
+    {
+        $until = $upTo === null ? CarbonImmutable::now() : CarbonImmutable::parse($upTo);
+        $this->app->instance(TellsHowFarASourceGoes::class, new readonly class($until, $what) implements TellsHowFarASourceGoes
+        {
+            public function __construct(private CarbonImmutable $until, private string $what) {}
+
+            public function of(int $source, string $dataset): Covered
+            {
+                return new Covered($source, $dataset, Covered::WHOLE, null, in_array($this->what, ['*', $dataset], true) ? $this->until : CarbonImmutable::now());
+            }
+
+            public function among(array $companies, ?string $dataset = null): array
+            {
+                return ConnectSource::query()->withoutLegalEntityScope()->whereIn('legal_entity_id', $companies)->pluck('id')->map(fn (int $id): Covered => $this->of($id, (string) $dataset))->all();
+            }
+        });
     }
 
     /** The ties are worked out and then what does not agree. */
