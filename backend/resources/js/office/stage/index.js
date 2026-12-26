@@ -133,7 +133,7 @@ export function createStage(canvas, options = {}) {
 
     const watch = createWatch(step, (lower) => { step = lower; fitQuality(); });
 
-    const invalidate = () => { wanted = true; if (!frame && !asleep && !lost && !closed) frame = requestAnimationFrame(draw); };
+    const invalidate = () => { wanted = true; if (!frame && !asleep && !lost && !closed && !document.hidden) frame = requestAnimationFrame(draw); };
     const recast = () => { stale = true; invalidate(); };
 
     function fitQuality() {
@@ -245,7 +245,7 @@ export function createStage(canvas, options = {}) {
         took = took ? took * 0.9 + (performance.now() - began) * 0.1 : performance.now() - began;
         const goesOn = busy.size || moving || veiled || opening || sinks || wanted;
         last = goesOn ? time : 0;
-        if (goesOn && !frame) frame = requestAnimationFrame(draw);
+        if (goesOn && !frame && !document.hidden) frame = requestAnimationFrame(draw);
     }
 
     /** The walls on their way down, or up again. */
