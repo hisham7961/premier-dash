@@ -573,13 +573,13 @@ void main() {
         },
       );
 
-      await screen.act('Move it to another office');
+      await screen.act('End its work here and move it');
       await screen.tap('Choose an office');
       await screen.tap('Second Retail');
       // Two pieces of work stand open with it here, and they stay here with somebody else.
       await screen.enter('What is done so far', 'Counted twice');
       await screen.enter('Reason', 'More work there');
-      await screen.tap('Move it to another office');
+      await screen.tap('End its work here and move it');
       expect(screen.asked.singleWhere((one) => one.path.endsWith('/transfer')).body, {
         'lock_version': 5,
         'office_id': 22,
@@ -588,7 +588,7 @@ void main() {
 
       final alone = await open(tester, 'employee', offices: workforceOffices(offices: const [{}]));
       await alone.tap('Actions');
-      expect(alone.says('Move it to another office'), isFalse);
+      expect(alone.says('End its work here and move it'), isFalse);
     });
   });
 

@@ -92,6 +92,30 @@ test('a room tells who sits there and which meeting is held in it', async () => 
     page.close();
 });
 
+test('whoever meets without a desk in the house is told on the plate of the room and in it, by name where the reader may know it', async () => {
+    const told = (others, figures = []) => now({ gatherings: now().data.gatherings.map((one) => ({ ...one, figures, others })) });
+    const page = await open(undefined, { [`${O}/now`]: told({ count: 2, names: ['Sara Noor', 'Adel Fares'] }) });
+    await press(page, /^Meeting room.*2 take part without a desk in this house/);
+    assert.match(clean(page.text()), /2 take part without a desk in this house: Sara Noor, Adel Fares/);
+    assert.doesNotMatch(clean(page.text()), /Nobody meets here now/);
+    page.close();
+
+    const closed = await open(undefined, { [`${O}/now`]: told({ count: 1, names: [] }) }, { locale: 'ar' });
+    await press(closed, /مشارك واحد لا مكتب له في هذا المقر/);
+    assert.match(clean(closed.text()), /مشارك واحد لا مكتب له في هذا المقر(?!:)/);
+    closed.close();
+});
+
+test('the floor where a meeting is held is marked in the list of floors, whatever floor is in view', async () => {
+    const page = await open('/workforce/office?office=21&at=f2');
+    const [met, ...others] = page.all('button').filter((one) => /Meeting now/.test(clean(one.text())));
+    assert.match(clean(met.text()), /^Ground floor.*Meeting now/);
+    assert.equal(others.length, 0);
+    await page.fire(met, 'click');
+    assert.ok(buttons(page).some((one) => one.startsWith('Meeting room')));
+    page.close();
+});
+
 test('a count opens the list of who it is, and the floors lead through the house', async () => {
     const page = await open();
     await press(page, /^Waiting for someone/);

@@ -9,6 +9,7 @@ import 'package:premier_dashboard/ui/screens/workforce/cost/cost_words.dart';
 import 'package:premier_dashboard/ui/screens/workforce/ops/health_words.dart' show soLong;
 import 'package:premier_dashboard/ui/screens/workforce/parts/amounts.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/moments.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show ProgressBar;
 import 'package:premier_dashboard/ui/screens/workforce/parts/states.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/who.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/work.dart';
@@ -209,6 +210,36 @@ void main() {
       expect(screen.times(_en('workforce.parts.limit.over')), 1);
       expect(screen.says(_en('workforce.parts.limit.estimated')), isTrue);
       expect(screen.says(_en('workforce.parts.when.unknown')), isTrue);
+    });
+
+    testWidgets('how far work is has an edge that can be seen, by day and at night', (
+      tester,
+    ) async {
+      double ratio(Color one, Color two) {
+        final (a, b) = (one.computeLuminance(), two.computeLuminance());
+        return (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
+      }
+
+      for (final brightness in Brightness.values) {
+        await draw(tester, const [StepsDone(done: 2, known: 5)], brightness: brightness);
+        final bar = find.descendant(
+          of: find.byType(ProgressBar),
+          matching: find.byType(DecoratedBox),
+        );
+        final edges = tester
+            .widgetList<DecoratedBox>(bar)
+            .map((one) => (one.decoration as BoxDecoration).border)
+            .whereType<Border>();
+        final theme = Theme.of(tester.element(find.byType(ProgressBar)));
+        expect(edges, isNotEmpty);
+        for (final ground in [theme.colorScheme.surface, theme.scaffoldBackgroundColor]) {
+          expect(
+            ratio(edges.first.top.color, ground),
+            greaterThanOrEqualTo(3),
+            reason: '$brightness',
+          );
+        }
+      }
     });
 
     testWidgets('leaves what was charged, estimated and held apart', (tester) async {
