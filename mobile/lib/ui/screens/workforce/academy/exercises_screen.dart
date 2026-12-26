@@ -168,13 +168,12 @@ class _ExerciseRow extends StatelessWidget {
       title: isolated('${one['title']}'),
       chips: [markFor(strings, 'state', one['state'])],
       lines: [
-        ...aboutOwn(strings, one, [
-          namedWord(strings, one['skill']),
-          wordOf(strings, one['kind']),
-        ]),
+        ...aboutOwn(strings, one, [namedWord(strings, one['skill']), wordOf(strings, one['kind'])]),
         if (one['feedback_id'] != null) word('fromRemark'),
         if (mapOf(one['state'])['key'] == 'draft') word('draftWaits'),
       ],
+      quiet: one['ended_at'] != null,
+      acts: acts,
       children: [
         RightAnswer(
           title: word('expects'),
@@ -183,8 +182,6 @@ class _ExerciseRow extends StatelessWidget {
           reckoning: '${one['reckoning'] ?? ''}',
         ),
       ],
-      quiet: one['ended_at'] != null,
-      acts: acts,
     );
   }
 }
@@ -220,13 +217,13 @@ class _CurriculumRow extends StatelessWidget {
         if (one['holds_days'] case final num days) academyMany(strings, 'exercises.holds', days),
         if (mapOf(one['state'])['key'] == 'draft') word('draftWaits'),
       ],
+      quiet: one['ended_at'] != null,
+      acts: acts,
       children: [
         for (final paper in rowsOf(one['materials']))
           if (tap('/workforce/academy/materials/${paper['id']}') case final open?)
             LinkLine(isolated('${paper['title']}'), open),
       ],
-      quiet: one['ended_at'] != null,
-      acts: acts,
     );
   }
 }

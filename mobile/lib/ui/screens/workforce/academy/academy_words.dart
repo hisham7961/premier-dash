@@ -176,8 +176,7 @@ List<Choice> choicesOf(Strings strings, Object? rows) => [
 
 /// The two languages something of the academy is written in.
 List<Choice> languages(Strings strings) => [
-  for (final one in const ['ar', 'en'])
-    (one, academySay(strings, 'papers.languages.$one'), null),
+  for (final one in const ['ar', 'en']) (one, academySay(strings, 'papers.languages.$one'), null),
 ];
 
 /// What somebody may do because they passed, and what is missing: the one thing whoever opens the academy asks.
@@ -362,9 +361,8 @@ class RightAnswer extends StatelessWidget {
 }
 
 /// `In use from 1 December 2026`, for a line of a list.
-String? dayLine(BuildContext context, String key, Object? on) => on == null
-    ? null
-    : '${academySay(Strings.of(context), 'papers.$key')} ${dayOf(context, on)}';
+String? dayLine(BuildContext context, String key, Object? on) =>
+    on == null ? null : '${academySay(Strings.of(context), 'papers.$key')} ${dayOf(context, on)}';
 
 /// How many of its sentences read like orders to an AI. They are told to nobody.
 Widget? ordersLine(Strings strings, Object? count) =>

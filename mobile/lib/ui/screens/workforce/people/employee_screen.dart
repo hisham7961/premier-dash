@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../data/workforce/academy_repository.dart';
 import '../../../../data/workforce/memory_repository.dart';
 import '../../../../data/workforce/staff_repository.dart';
 import '../../../../data/workforce/workforce_desk.dart';
@@ -21,6 +22,7 @@ import '../../legal/form_asks.dart' show Choice, bothAsks;
 import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/record.dart' show RecordSection;
 import '../../strategy/parts/words.dart' show countOf;
+import '../academy/tested_part.dart';
 import '../closed_office.dart' show listOfActs;
 import '../cost/cost_parts.dart' show CostOf;
 import '../parts/amounts.dart';
@@ -218,6 +220,7 @@ class _Record extends StatelessWidget {
           'talk' when talk != null => [talk!],
           'terms' => _terms(context, strings),
           'learned' => [
+            TestedPart(AcademyRepository(desk), deployment: idOf(one['id']), tap: tap),
             PerformancePart(staff, deployment: idOf(one['id']), tap: tap),
             LearnedPart(MemoryRepository(desk), deployment: idOf(one['id']), tap: tap),
           ],

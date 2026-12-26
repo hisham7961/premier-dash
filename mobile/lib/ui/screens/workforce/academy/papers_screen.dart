@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
@@ -81,7 +82,9 @@ class _PapersScreenState extends State<PapersScreen> {
             ],
             child: CenterList(
               title: academySay(strings, 'pages.materials'),
-              start: {for (final name in const ['state', 'kind']) name: ?widget.start[name]},
+              start: {
+                for (final name in const ['state', 'kind']) name: ?widget.start[name],
+              },
               filters: [
                 FormAsk.choice(
                   'state',
@@ -103,7 +106,7 @@ class _PapersScreenState extends State<PapersScreen> {
                 return answer;
               },
               none: (_, {required isNarrowed}) =>
-                  isNarrowed ? strings('workforce.phone.academy.noneFits') : word('none'),
+                  isNarrowed ? strings('workforce.academy.nothingFits') : word('none'),
               row: (row) => RowTile(
                 title: isolated('${row['title']}'),
                 chips: [markFor(strings, 'state', row['standing'])],
@@ -112,9 +115,9 @@ class _PapersScreenState extends State<PapersScreen> {
                   dayLine(context, 'from', row['effective_from']),
                   dayLine(context, 'until', row['until']),
                 ],
-                children: [?ordersLine(strings, row['attempts_to_give_orders'])],
                 quiet: row['ended_at'] != null,
                 onTap: _tap('/workforce/academy/materials/${row['id']}'),
+                children: [?ordersLine(strings, row['attempts_to_give_orders'])],
               ),
             ),
           ),

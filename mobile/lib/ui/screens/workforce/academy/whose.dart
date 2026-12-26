@@ -4,6 +4,7 @@ library;
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/form_asks.dart' show Choice;
 import 'academy_words.dart';

@@ -38,12 +38,7 @@ class AcademyScreen extends StatelessWidget {
 
       return [
         QuietLine(academySay(Strings.of(context), 'overview.subtitle')),
-        AsyncSection<Json>(
-          load: academy.overview,
-          rows: 7,
-          panel: true,
-          builder: _parts,
-        ),
+        AsyncSection<Json>(load: academy.overview, rows: 7, panel: true, builder: _parts),
         FurtherPages(
           const ['workforce.materials', 'workforce.exercises', 'workforce.feedback'],
           office: office,

@@ -2,8 +2,10 @@
 library;
 
 const Map<String, String> academyPhoneEn = {
-  'workforce.phone.academy.leave': 'You can leave this page. The test goes on, and its answers stay here.',
-  'workforce.phone.academy.changed': 'Somebody changed this while you were writing. What you typed is kept.',
+  'workforce.phone.academy.leave':
+      'You can leave this page. The test goes on, and its answers stay here.',
+  'workforce.phone.academy.changed':
+      'Somebody changed this while you were writing. What you typed is kept.',
   'workforce.phone.academy.step.n': 'Step {n} of {of}',
   'workforce.phone.academy.step.what': 'What you have',
   'workforce.phone.academy.step.called': 'What it is',
@@ -15,8 +17,7 @@ const Map<String, String> academyPhoneEn = {
   'workforce.phone.academy.step.advice': 'What was advised',
   'workforce.phone.academy.step.about': 'What it is about',
   'workforce.phone.academy.expects': 'Work it out by hand from the books below.',
-  'workforce.phone.academy.noneFits': 'Nothing fits what you chose.',
-  'workforce.phone.academy.onlyOne': 'Only what was said of one result is shown.',
+  'workforce.phone.academy.onlySome': 'Only a part of what was said is shown.',
   'workforce.phone.academy.all': 'Show everything',
 };
 
@@ -34,7 +35,6 @@ const Map<String, String> academyPhoneAr = {
   'workforce.phone.academy.step.advice': 'ما نُصح به',
   'workforce.phone.academy.step.about': 'عمّ يتحدث',
   'workforce.phone.academy.expects': 'احسبه يدويا من الدفاتر أدناه.',
-  'workforce.phone.academy.noneFits': 'لا شيء يطابق ما اخترته.',
-  'workforce.phone.academy.onlyOne': 'يُعرض ما قيل عن نتيجة واحدة فقط.',
+  'workforce.phone.academy.onlySome': 'يُعرض جزء مما قيل فقط.',
   'workforce.phone.academy.all': 'عرض الكل',
 };

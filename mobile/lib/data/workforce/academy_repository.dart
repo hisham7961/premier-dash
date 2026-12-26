@@ -92,10 +92,12 @@ class AcademyRepository {
   Future<({List<Json> departments, List<Json> employees})> whom() async {
     final (staff, departments) = await (
       overview(),
-      _desk.read('departments').then(
-        (answer) => rowsOf(mapOf(answer['data'])['departments']),
-        onError: (_) => const <Json>[],
-      ),
+      _desk
+          .read('departments')
+          .then(
+            (answer) => rowsOf(mapOf(answer['data'])['departments']),
+            onError: (_) => const <Json>[],
+          ),
     ).wait;
 
     return (
@@ -142,10 +144,7 @@ class AcademyRepository {
   Future<Json> writeLesson(Json said, {Json? one}) => _data(
     one == null
         ? _desk.post('academy/lessons', said)
-        : _desk.put('academy/lessons/${one['id']}', {
-            ...said,
-            'lock_version': one['lock_version'],
-          }),
+        : _desk.put('academy/lessons/${one['id']}', {...said, 'lock_version': one['lock_version']}),
   );
   Future<void> onLesson(Json one, String act, Json said) => _desk.post(
     'academy/lessons/${one['id']}/act',

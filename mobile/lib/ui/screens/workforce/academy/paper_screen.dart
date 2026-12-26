@@ -89,9 +89,8 @@ class _PaperScreenState extends State<PaperScreen> {
     final reading = mapOf(proposed?['state']);
     final words = '${one['text'] ?? proposed?['text'] ?? ''}'.trim();
     final orders = countIn(
-      one['text'] == null
-          ? proposed?['attempts_to_give_orders'] ?? one['attempts_to_give_orders']
-          : one['attempts_to_give_orders'],
+      (one['text'] == null ? mapOf(proposed)['attempts_to_give_orders'] : null) ??
+          one['attempts_to_give_orders'],
     );
     String? by(String who, String at) => one[who] == null
         ? null
@@ -119,8 +118,7 @@ class _PaperScreenState extends State<PaperScreen> {
               child: markFor(strings, 'state', one['standing']),
             ),
             if (state == 'draft' || state == 'read') ProseText(word('way.$state')),
-            if (one['waits_for_another'] == true)
-              ProseText(academySay(strings, 'anotherApproves')),
+            if (one['waits_for_another'] == true) ProseText(academySay(strings, 'anotherApproves')),
             if (one['by_one_person'] == true) QuietLine(academySay(strings, 'onePerson')),
             if (one['ended_why'] case final String why)
               QuietLine(
@@ -132,10 +130,7 @@ class _PaperScreenState extends State<PaperScreen> {
         ),
       ),
       if (orders > 0)
-        NoteBox(
-          tone: Urgency.warning,
-          lines: [academyMany(strings, 'papers.orders', orders)],
-        ),
+        NoteBox(tone: Urgency.warning, lines: [academyMany(strings, 'papers.orders', orders)]),
       linesCard(word('words'), subtitle: word(one['text'] == null ? 'wordsNote' : 'wordsKept'), [
         if (words.isEmpty)
           QuietLine(wordOf(strings, reading) ?? word('emptyWords'))
@@ -153,16 +148,17 @@ class _PaperScreenState extends State<PaperScreen> {
         ?factOr(word('act.kind'), wordOf(strings, one['kind'])),
         ?factOr(word('for'), forWhom(strings, one)),
         ?factOr(word('language'), word('languages.${one['language']}')),
-        if (one['effective_from'] case final Object day)
-          ?factOr(word('from'), dayOf(context, day)),
+        if (one['effective_from'] case final Object day) ?factOr(word('from'), dayOf(context, day)),
         if (one['effective_from'] != null)
           ?factOr(
             word('until'),
             one['until'] == null ? word('noEnd') : dayOf(context, one['until']),
           ),
-        ?factOr(word('needs'), [
-          for (final right in rowsOf(one['needs_said'])) namedWord(strings, right),
-        ].join(strings.isArabic ? '، ' : ', ')),
+        ?factOr(
+          word('needs'),
+          [for (final right in rowsOf(one['needs_said'])) namedWord(strings, right)]
+              .join(strings.isArabic ? '، ' : ', '),
+        ),
         ?factOr(academySay(strings, 'employee.version'), '${one['version']}'),
         ?factOr(word('addedBy'), by('made_by', 'created_at')),
         ?factOr(word('readBy'), by('read_by', 'read_at')),

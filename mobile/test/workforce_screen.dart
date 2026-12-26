@@ -93,6 +93,11 @@ Future<LegalScreen> openWorkforce(
       'data': <Object>[],
       'meta': {'total': 0, 'page': 1, 'pages': 1, 'inbox': 0, 'unread': 0, 'may': <Object>[]},
     },
+    // What was said of a result stands under it, and here nobody has said any.
+    '/workforce/offices/21/academy/feedback': {
+      'data': <Object>[],
+      'meta': {'total': 0, 'current_page': 1, 'per_page': 50, 'last_page': 1},
+    },
     ...answers,
   },
   otherwise: otherwise,

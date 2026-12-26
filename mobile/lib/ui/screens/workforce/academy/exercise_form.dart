@@ -7,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/workforce/academy_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show FormAsk, sayDone;
 import '../../legal/form_asks.dart' show Choice, rowsAsk;
-import '../parts/asking.dart' show askedIn, sayDone;
+import '../parts/asking.dart' show askedIn;
 import '../parts/questions.dart';
 import 'academy_words.dart';
 import 'practice_books.dart';
@@ -137,13 +139,7 @@ class ExerciseForm extends StatelessWidget {
       action: change == null ? add : word('change'),
       steps: (context, answers) => [
         QuestionStep(step('question'), [
-          FormAsk.words(
-            'title',
-            word('title'),
-            hint: word('titleHint'),
-            required: true,
-            lines: 3,
-          ),
+          FormAsk.words('title', word('title'), hint: word('titleHint'), required: true, lines: 3),
           FormAsk.choice('kind', word('kind'), [
             for (final one in rowsOf(choices['exercise_kinds']))
               if (one['may_be_set'] == true) ('${one['key']}', wordOf(strings, one) ?? '', null),
@@ -202,8 +198,11 @@ class ExerciseForm extends StatelessWidget {
           if (fromRemark == null) ...whoseIs(answers),
           'replaces': ?replaces?['id'],
         };
-        if (fromRemark case final answer?) return answer(academy, said);
-        await academy.write('exercises', said, id: change?['id'], seen: now?['lock_version']);
+        if (fromRemark case final answer?) {
+          await answer(academy, said);
+        } else {
+          await academy.write('exercises', said, id: change?['id'], seen: now?['lock_version']);
+        }
 
         return null;
       },
@@ -281,9 +280,7 @@ class ExerciseForm extends StatelessWidget {
         (_, null) => const <String, dynamic>{},
         ('month', 'asIs') => {'from': held['from'], 'to': held['to']},
         ('month', final Object month) => {'from': '@$month.from', 'to': '@$month.to'},
-        ('number', final Object typed) => {
-          '${ask['key']}': num.tryParse('$typed') ?? typed,
-        },
+        ('number', final Object typed) => {'${ask['key']}': num.tryParse('$typed') ?? typed},
         (_, final Object said) => {'${ask['key']}': said},
       },
   };

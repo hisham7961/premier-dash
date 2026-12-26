@@ -212,8 +212,7 @@ class _Answer extends StatelessWidget {
                 ),
                 FactRow(
                   word('got'),
-                  value:
-                      standsThere(strings, point['got'], point['got_said']) ?? word('nothing'),
+                  value: standsThere(strings, point['got'], point['got_said']) ?? word('nothing'),
                 ),
               ],
             ),

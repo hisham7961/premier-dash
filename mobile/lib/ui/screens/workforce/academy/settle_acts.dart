@@ -3,7 +3,9 @@ library;
 
 import '../../../../data/workforce/academy_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart' show PageAct;
 import '../parts/asking.dart';
 import 'academy_words.dart';
@@ -22,7 +24,7 @@ PageAct approveAct(Strings strings, AcademyRepository academy, String where, Jso
   body: _say(strings, 'approveBody'),
   about: '$where/${one['id']}',
   asks: () async =>
-      (_) => const [],
+      (_) => const <FormAsk>[],
   send: (_) => academy.settle(where, one, 'approve'),
   done: _say(strings, 'approved'),
 );

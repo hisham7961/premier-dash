@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/workforce/academy_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/act_sheet.dart' show FormAsk, sayDone;
 import '../../legal/form_asks.dart' show Choice, bothAsks, pickAsk, picked, rowsAsk;
-import '../parts/asking.dart' show sayDone;
 import '../parts/questions.dart';
 import 'academy_words.dart';
 import 'whose.dart';
@@ -55,11 +55,7 @@ class CurriculumForm extends StatelessWidget {
   Future<Questions> _questions(Strings strings, AcademyRepository academy) async {
     String word(String key) => academySay(strings, 'exercises.act.$key');
     String step(String key) => strings('workforce.phone.academy.step.$key');
-    final (choices, whom, parts) = await (
-      academy.choices(),
-      academy.whom(),
-      academy.parts(),
-    ).wait;
+    final (choices, whom, parts) = await (academy.choices(), academy.whom(), academy.parts()).wait;
     final offered = (choices: choices, departments: whom.departments, employees: whom.employees);
     final first = change ?? replaces;
     // Where somebody changed the draft meanwhile, what they wrote is what was not typed over.

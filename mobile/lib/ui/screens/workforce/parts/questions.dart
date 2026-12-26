@@ -223,8 +223,7 @@ class _InStepsState extends State<_InSteps> {
             isLast ? widget.questions.action : strings('workforce.academy.exercises.act.next'),
             (_) => _next(steps),
           ),
-          if (_at > 0)
-            PageAct.taking(strings('workforce.talk.call.back'), (_) => _goTo(_at - 1)),
+          if (_at > 0) PageAct.taking(strings('workforce.talk.call.back'), (_) => _goTo(_at - 1)),
         ],
         child: Column(
           key: _top,
@@ -232,10 +231,7 @@ class _InStepsState extends State<_InSteps> {
           spacing: 14,
           children: [
             if (_wasChanged)
-              NoteBox(
-                tone: Urgency.warning,
-                lines: [strings('workforce.phone.academy.changed')],
-              ),
+              NoteBox(tone: Urgency.warning, lines: [strings('workforce.phone.academy.changed')]),
             SectionCard(
               title: step.title,
               subtitle: steps.length == 1
