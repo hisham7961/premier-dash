@@ -116,7 +116,10 @@ class _Mine extends StatefulWidget {
 }
 
 class _MineState extends State<_Mine> {
-  late Set<String> _ticked = _held;
+  late Set<String> _ticked;
+
+  /// What was held when it was read last: what is ticked otherwise than this, the reader changed.
+  late Set<String> _read;
 
   List<Json> get _offered => rowsOf(widget.mine['offered']);
   Set<String> get _held => {
@@ -125,9 +128,23 @@ class _MineState extends State<_Mine> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    _ticked = _read = _held;
+  }
+
+  /// Read again, it stands as it stands now, with what the reader changed and did not save laid over it.
+  @override
   void didUpdateWidget(_Mine old) {
     super.didUpdateWidget(old);
-    if (old.mine != widget.mine) _ticked = _held;
+    final held = _held;
+    _ticked = {
+      for (final one in _offered)
+        if ('${one['permission']}' case final key
+            when (_ticked.contains(key) == _read.contains(key) ? held : _ticked).contains(key))
+          key,
+    };
+    _read = held;
   }
 
   @override

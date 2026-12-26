@@ -349,6 +349,57 @@ void main() {
       life.dispose();
     });
 
+    double far(OfficeLife life, SeatPlan from, Spot to) {
+      final one = life.on(from.floor).firstWhere((one) => one.id == 'd1');
+      return Spot(one.x, one.z).to(to);
+    }
+
+    testWidgets('whoever comes back while on the way out turns round to their desk', (
+      tester,
+    ) async {
+      final life = OfficeLife(house, kit, tester);
+      final [first, second, ...] = desks();
+      final both = [figureAt(0, first), figureAt(1, second)];
+      final desk = Spot(first.x, first.z);
+      life
+        ..show(told(both))
+        ..show(told([both.last]));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      final gone = far(life, first, desk);
+      expect(gone, greaterThan(1));
+      life.show(told(both));
+      expect(far(life, first, desk), closeTo(gone, 0.3), reason: 'nobody jumps');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(far(life, first, desk), lessThan(gone));
+      await tester.pump(const Duration(seconds: 17));
+      expect(life.on(first.floor).first.seat, first.id);
+      expect(life.works, contains(first.id));
+      life.dispose();
+    });
+
+    testWidgets('whoever is given another place on the way goes there from where they are', (
+      tester,
+    ) async {
+      final life = OfficeLife(house, kit, tester);
+      final [first, second, third, ...] = desks();
+      final last = desks().last;
+      final other = figureAt(1, second);
+      life
+        ..show(told([figureAt(0, first), other]))
+        ..show(told([figureAt(0, last), other]));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      final one = life.on(first.floor).firstWhere((one) => one.id == 'd1');
+      life.show(told([figureAt(0, third), other]));
+      expect(far(life, first, Spot(one.x, one.z)), lessThan(0.3));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 17));
+      expect(life.on(first.floor).firstWhere((one) => one.id == 'd1').seat, third.id);
+      life.dispose();
+    });
+
     testWidgets('whoever goes out leaves by the door and is gone', (tester) async {
       final life = OfficeLife(house, kit, tester);
       final [first, second, ...] = desks();

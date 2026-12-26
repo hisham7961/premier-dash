@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/workforce/last_answers.dart';
+import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/ops/count_screen.dart';
@@ -134,6 +135,25 @@ void main() {
       r'Compare the prices of three rivals|Cash of the next month|The week of sales|Call the landlord|Read the price lists|Renew the licence|A second shop|What the new rule means|Work of Omar Adel|Nura Salem, version 3|Huda Nasser|Omar Adel|Nura Salem|[A-Z][a-z]+ [A-Z][a-z]+|KWD|Not before the audit|\bHN\b',
     ),
   );
+
+  group('an open page', () {
+    for (final (name, path, page) in [
+      ('the tower', '$office/tower', _tower),
+      ('the day', '$office/day', _day),
+      ('the health', '$office/health', _health),
+    ]) {
+      testWidgets('of $name is read again each minute, for as long as it is open', (tester) async {
+        final screen = await open(tester, page);
+        int asked() => screen.asked.where((one) => one.path == path).length;
+        for (var minute = 1; minute <= 4; minute++) {
+          expect(asked(), minute);
+          await tester.pump(const Duration(seconds: 61));
+          await screen.settle();
+        }
+        expect(asked(), 5);
+      });
+    }
+  });
 
   group('the tower', () {
     testWidgets('begins with what needs somebody, each with its reason, its age and one act', (
@@ -509,6 +529,53 @@ void main() {
         {'every': 'day', 'seen': 3},
         {'every': 'day', 'seen': 4},
       ]);
+    });
+
+    testWidgets('that are paused say since when by the clock of the place', (tester) async {
+      final one = mapOf(mapOf(kept('ops')['$office/schedules/5'])['data']);
+      final screen = await open(
+        tester,
+        _schedule(5),
+        answers: {
+          '$office/schedules/5': {
+            'data': {
+              ...one,
+              'paused': {
+                ...mapOf(one['paused']),
+                'since': '2026-12-25T21:30:00Z',
+                'there': '2026-12-26T01:30',
+              },
+            },
+          },
+        },
+      );
+      expect(screen.says('Paused since 26 Dec 2026, 01:30'), isTrue);
+    });
+
+    testWidgets('are looked through to the last page before one is said to be new', (tester) async {
+      final all = mapOf(kept('ops')['$office/schedules']);
+      Map<String, Object?> page(int number, List<Object?> rows) => {
+        'data': rows,
+        'meta': {...mapOf(all['meta']), 'page': number, 'pages': 2},
+      };
+      final asked = <String?>[];
+      final screen = await open(
+        tester,
+        _adding,
+        answers: {
+          '$office/schedules': (Asked one) async {
+            asked.add(one.query['page']?.toString());
+            return one.query['page']?.toString() == '2'
+                ? page(2, listOf(all['data']))
+                : page(1, const []);
+          },
+        },
+      );
+      expect(asked, [null, '2']);
+      await screen.tap('Continue');
+      await screen.tap('Layla');
+      await screen.tap('Kind of work');
+      expect(screen.says('set already'), isTrue);
     });
 
     testWidgets('are paused with a reason', (tester) async {

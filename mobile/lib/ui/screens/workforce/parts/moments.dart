@@ -14,16 +14,29 @@ import '../../legal/paper_pieces.dart' show LinkText;
 import 'states.dart';
 import 'who.dart';
 
-/// A moment by the clock of the business, kept in one piece inside a sentence.
-String momentOf(BuildContext context, Object? at) =>
-    isolated(formatsOf(context).dateTime(at as String?));
+/// A moment, kept in one piece inside a sentence: by the clock of the place where the server wrote beside it what
+/// that clock shows ([there], `2026-12-26T01:30`), for this app knows no time zones, and else by that of the business.
+String momentOf(BuildContext context, Object? at, [Object? there]) => isolated(switch (there) {
+  final String wall when wall.isNotEmpty => formatsOf(context).dateTimeThere('$wall:00Z'),
+  _ => formatsOf(context).dateTime(at as String?),
+});
 
 /// A day as it was written down. It is a day of the office, whichever clock this phone keeps.
 String dayOf(BuildContext context, Object? on) => isolated(formatsOf(context).date(on as String?));
 
 /// Only the moments that are known, and in words when they are too old.
 class SinceWhen extends StatelessWidget {
-  const SinceWhen({super.key, this.on, this.since, this.heard, this.asOf, this.isStale = false});
+  const SinceWhen({
+    super.key,
+    this.on,
+    this.since,
+    this.sinceThere,
+    this.heard,
+    this.heardThere,
+    this.asOf,
+    this.asOfThere,
+    this.isStale = false,
+  });
 
   /// When something was made or said, and is over.
   final Object? on;
@@ -31,19 +44,26 @@ class SinceWhen extends StatelessWidget {
   final Object? heard;
   final Object? asOf;
 
+  /// The same moments as the clock of the office shows them, where the server says so.
+  final Object? sinceThere;
+  final Object? heardThere;
+  final Object? asOfThere;
+
   /// The server says it is older than it should be.
   final bool isStale;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key, [Object? at]) =>
-        strings('workforce.parts.when.$key', at == null ? null : {'when': momentOf(context, at)});
+    String t(String key, [Object? at, Object? there]) => strings(
+      'workforce.parts.when.$key',
+      at == null ? null : {'when': momentOf(context, at, there)},
+    );
     final said = [
       if (on != null) t('on', on),
-      if (since != null) t('since', since),
-      if (heard != null) t('heard', heard),
-      if (asOf != null) t('asOf', asOf),
+      if (since != null) t('since', since, sinceThere),
+      if (heard != null) t('heard', heard, heardThere),
+      if (asOf != null) t('asOf', asOf, asOfThere),
     ];
 
     return ProseText(

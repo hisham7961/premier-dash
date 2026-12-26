@@ -377,8 +377,15 @@ class _WhileUnderWayState extends State<WhileUnderWay> with WidgetsBindingObserv
     // An answer that takes longer than the wait is waited for, not asked for again.
     if (_isAsking || _isReadOn() || ModalRoute.of(context)?.isCurrent == false) return _wait();
     _isAsking = true;
-    await context.findAncestorStateOfType<AsyncSectionState<dynamic>>()?.refresh(unless: _isReadOn);
-    _isAsking = false;
+    try {
+      await context.findAncestorStateOfType<AsyncSectionState<dynamic>>()?.refresh(
+        unless: _isReadOn,
+      );
+    } finally {
+      _isAsking = false;
+      // Whether or not the answer builds this anew: one that is the same each time is met by no update.
+      if (mounted) _wait();
+    }
   }
 
   @override

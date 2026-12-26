@@ -72,9 +72,10 @@ final readonly class OpsAnswer
      * critical is told to whoever may read that record, and to others it is null.
      *
      * @param  list<WorkforceHeard>  $some
+     * @param  string  $zone  the clock of the office, by which it is told
      * @return list<array<string, mixed>>
      */
-    public function heard(array $some, User $reader): array
+    public function heard(array $some, User $reader, string $zone): array
     {
         $about = WorkIsAbout::to($reader);
         $numbers = array_values(array_unique(array_merge(...[[], ...array_map(static fn (WorkforceHeard $one): array => $one->orders ?? [], $some)])));
@@ -86,7 +87,7 @@ final readonly class OpsAnswer
 
         return array_map(static fn (WorkforceHeard $one): array => [
             'id' => (int) $one->id, 'trigger' => ['key' => $one->trigger, 'names' => TriggerCatalogue::isKnown($one->trigger) ? TriggerCatalogue::names($one->trigger) : null], 'is_critical' => $one->trigger !== TriggerCatalogue::ALERT_RAISED || in_array($one->subject_id, $open, true) ? $one->is_critical : null,
-            'happened_at' => $one->happened_at->toIso8601String(), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'of' => count($one->serves ?? []),
+            'happened_at' => $one->happened_at->toIso8601String(), 'happened_there' => OfficeHours::there($one->happened_at, $zone), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'of' => count($one->serves ?? []),
             'orders' => $orders->whereIn('id', $one->orders ?? [])->map(static fn (WorkforceOrder $order): array => self::orderOf($order, $about))->values()->all(),
         ], $some);
     }

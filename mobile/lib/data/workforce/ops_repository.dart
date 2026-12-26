@@ -1,6 +1,7 @@
 /// What goes on in an office, what comes again, what was heard of, and how the running of it stands.
 library;
 
+import '../../models/json.dart';
 import '../../models/papers.dart';
 import 'last_answers.dart';
 import 'orders_repository.dart' show OrdersRepository, byPages;
@@ -35,6 +36,22 @@ class OpsRepository {
 
   Future<Json> schedules(Map<String, String> narrowed, int page) async =>
       byPages(await _told('schedules', {...narrowed, if (page > 1) 'page': page}), page);
+
+  /// All that stand here, whatever page they are on: for whoever must know whether one of the same does.
+  Future<Json> everySchedule() async {
+    final first = await schedules(const {}, 1);
+    final pages = (mapOf(first['meta'])['pages'] as num? ?? 1).toInt();
+    final others = await Future.wait([
+      for (var page = 2; page <= pages; page++) schedules(const {}, page),
+    ]);
+
+    return {
+      ...first,
+      'data': [
+        for (final one in [first, ...others]) ...listOf(one['data']),
+      ],
+    };
+  }
 
   /// `{…, before: [its last times]}`.
   Future<Json> schedule(int id) async => LastAnswers.recordOf(await _told('schedules/$id'));

@@ -103,7 +103,7 @@ class _SetScheduleScreenState extends State<SetScheduleScreen> {
             load: () async {
               final isNew = widget.schedule == null && widget.fit == null;
               final (all, people) = await (
-                ops.schedules(const {}, 1),
+                ops.everySchedule(),
                 isNew ? ops.work.whom() : Future.value(const <Json>[]),
               ).wait;
 
