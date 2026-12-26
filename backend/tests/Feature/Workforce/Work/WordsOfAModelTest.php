@@ -157,6 +157,24 @@ final class WordsOfAModelTest extends TestCase
     }
 
     #[Test]
+    public function a_model_is_asked_for_an_answer_and_for_nothing_that_would_keep_or_train_on_the_question(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted']]);
+        self::assertSame('done', $this->words(new SkillResult(SkillResult::DONE, figures: [self::sales('Any', '10.000')]))->state);
+        $sent = $this->sentToTheModel();
+        self::assertNotSame([], $sent);
+
+        foreach ($sent as $one) {
+            // A closed list: `store`, `metadata`, a file or a job of training would each be a key beside these.
+            self::assertSame([], array_values(array_diff(array_keys($one), ['model', 'messages', 'stream', 'max_tokens', 'temperature', 'response_format', 'tools', 'tool_choice'])));
+        }
+
+        foreach ($this->gateway->recorded() as [$request]) {
+            self::assertStringEndsWith('/v1/chat/completions', $request->url());
+        }
+    }
+
+    #[Test]
     public function without_a_budget_the_step_names_the_budget(): void
     {
         $step = $this->words(new SkillResult(SkillResult::DONE, figures: [self::sales('Any', '10.000')]));
