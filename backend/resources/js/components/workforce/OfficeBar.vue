@@ -13,7 +13,7 @@ import UiSelect from '../UiSelect.vue';
 import { workforce as api } from '../../api/workforce.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
-import { VIEWS } from '../../lib/workforce/filters.js';
+import { VIEWS, leavingAnOffice } from '../../lib/workforce/filters.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
@@ -50,13 +50,18 @@ function told(one) {
 const options = computed(() => store.offices.map((one) => ({ value: keyOf(one), label: told(one) })));
 
 /** A record belongs to one office. In another one its list is opened, and not a record of the same number. */
-function choose(key) {
+async function choose(key) {
     if (key === keyOf(store.office)) return;
     const { id } = store.offices.find((one) => keyOf(one) === key);
     const list = id !== null && props.page.within && Object.keys(route.params).length > 0 ? opens({ name: props.page.within, query: { office: id } }) : null;
     // The address of the list chooses the office with it.
-    if (list === null) store.choose(key);
-    else router.push(list);
+    if (list !== null) return router.push(list);
+    // Whom a link narrowed the page to, or opened a form for, belongs to the office that is left.
+    const query = leavingAnOffice(route.query);
+    if (Object.keys(query).length < Object.keys(route.query).length) await router.replace({ query });
+    store.choose(key);
+
+    return null;
 }
 
 const takes = computed(() => props.page.takes.filter((name) => name !== 'entity' || isGroup.value));

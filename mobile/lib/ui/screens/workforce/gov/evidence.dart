@@ -26,7 +26,7 @@ class EvidenceCard extends StatelessWidget {
 
   final Json request;
 
-  /// Of a `version`, a `grant` or `work`.
+  /// Of a `version`, a `grant`, a `lesson`, `work`, or the `plan` or `project_result` of a project.
   final Json about;
   final VoidCallback? Function(String link) tap;
 
@@ -114,12 +114,15 @@ class EvidenceCard extends StatelessWidget {
                   ),
               ],
             ),
-          if ((kind == 'work' || ofAProject) &&
+          if ((kind == 'work' || kind == 'lesson' || ofAProject) &&
               request['status'] == 'pending' &&
               about['is_the_same'] == false)
-            ProseText(t('moved')),
+            ProseText(t(kind == 'lesson' ? 'movedLesson' : 'moved')),
           if (kind == 'grant')
             QuietLine(t(about['asked_by_itself'] == true ? 'grantItself' : 'grant')),
+          if (kind == 'lesson')
+            if (tap('/workforce/lessons/${about['id']}') case final open?)
+              LinkLine(t('toLesson'), open),
           if (ofAProject)
             if (tap('${about['to']}') case final open?) LinkLine(t('toProject'), open),
           if (order != null)

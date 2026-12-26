@@ -53,6 +53,7 @@ const facts = computed(() => {
 const missing = computed(() => (about.value?.kind === 'version' ? about.value.missing.map((one) => sentenceOf(one, locale.value)) : []));
 const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/work/${about.value.id}`, says: word('toWork') }
     : about.value?.kind === 'version' ? { to: `/workforce/employees/${about.value.employee?.id}`, says: word('toEmployee') }
+        : about.value?.kind === 'lesson' ? { to: `/workforce/lessons/${about.value.id}`, says: word('toLesson') }
         : ofAProject.value ? { to: about.value.to, says: word('toProject') }
         : about.value?.order_id ? { to: `/workforce/work/${about.value.order_id}`, says: word('toWork') } : null));
 </script>
@@ -64,7 +65,7 @@ const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/wor
       <p v-if="about.kind === 'work' && Number(about.limits?.money) > 0" class="rests__money"><span>{{ word('atMost') }}</span> <MoneyText :value="about.limits.money" :currency="about.limits.currency" /></p>
       <div v-if="missing.length > 0" class="rests__missing"><p>{{ word('missing') }}</p><ul><li v-for="one in missing" :key="one">{{ isolateFigures(one) }}</li></ul></div>
       <div v-if="parts.length > 0" class="rests__parts"><p>{{ word(about.kind === 'plan' ? 'givenTo' : 'cameFrom') }}</p><FactList :facts="parts" /></div>
-      <p v-if="(about.kind === 'work' || ofAProject) && request.status === 'pending' && !about.is_the_same" class="rests__missing">{{ word('moved') }}</p>
+      <p v-if="(['work', 'lesson'].includes(about.kind) || ofAProject) && request.status === 'pending' && !about.is_the_same" class="rests__missing">{{ word(about.kind === 'lesson' ? 'movedLesson' : 'moved') }}</p>
       <p v-if="about.kind === 'grant'" class="rests__quiet">{{ word(about.asked_by_itself ? 'grantItself' : 'grant') }}</p>
       <OpenableLink v-if="way" class="rests__way" :to="way.to">{{ way.says }}</OpenableLink>
     </div>

@@ -16,7 +16,7 @@ defineEmits(['act']);
 const { t, tn, locale } = useI18n();
 const word = (key) => t(`workforce.academy.exercises.${key}`);
 const acts = computed(() => ['approve', 'change', 'replace', 'end'].filter((act) => props.one.may[act]));
-const says = computed(() => (props.one.holds_days ? [tn('workforce.academy.exercises.holds', props.one.holds_days)] : []));
+const says = computed(() => [['holds', props.one.holds_days], ['papersClosed', props.one.papers_closed_to_you]].filter(([, n]) => n > 0).map(([key, n]) => tn(`workforce.academy.exercises.${key}`, n)));
 </script>
 
 <template>

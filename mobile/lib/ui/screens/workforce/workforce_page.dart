@@ -85,6 +85,7 @@ class WorkforcePage extends StatefulWidget {
     this.actions = const [],
     this.floatingAction,
     this.foot,
+    this.isAForm = false,
   });
 
   /// Its id. Whom it is about and what it takes stand in its row (`pages/<piece>.dart`).
@@ -102,6 +103,10 @@ class WorkforcePage extends StatefulWidget {
   final Widget? floatingAction;
   final Widget? foot;
 
+  /// Something is written on it. It stays with the office it was begun in as a record does, and neither the office
+  /// nor what the page is narrowed to can be changed under what was typed.
+  final bool isAForm;
+
   @override
   State<WorkforcePage> createState() => _WorkforcePageState();
 }
@@ -117,6 +122,9 @@ class _WorkforcePageState extends State<WorkforcePage> {
   bool _isAnother = false;
 
   WorkforceView get _view => widget.filters.workforce;
+
+  bool get _staysPut =>
+      (_module.isRecord || widget.isAForm) && _module.whose == Whose.office && !_view.wasRefused;
 
   Map<String, dynamic>? get _office => _own == null ? _view.office : _view.officeCalled(_own);
 
@@ -156,9 +164,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
   Future<Map<String, dynamic>> _offices() async {
     final answer = await WorkforceCenterRepository(widget.auth.api).offices();
     _view.remember(answer);
-    if (_module.isRecord && _module.whose == Whose.office && !_view.wasRefused) {
-      _own ??= keyOfOffice(_view.office);
-    }
+    if (_staysPut) _own ??= keyOfOffice(_view.office);
 
     return answer;
   }
@@ -192,14 +198,13 @@ class _WorkforcePageState extends State<WorkforcePage> {
   );
 
   Widget _within(BuildContext context) {
-    if (_module.isRecord && _module.whose == Whose.office && !_view.wasRefused) {
-      _own ??= keyOfOffice(_view.office);
-    }
+    if (_staysPut) _own ??= keyOfOffice(_view.office);
     final ofAnOffice = _module.whose == Whose.office;
     final office = _office;
     final why = whyClosed(_view, office, ofAnOffice: ofAnOffice);
     final isNamed = _view.isOn && office != null && !_view.wasRefused;
-    final query = _view.query(_module.takes);
+    final takes = widget.isAForm ? const <WorkforceFilter>{} : _module.takes;
+    final query = _view.query(takes);
     if (ofAnOffice && office?['id'] != null) {
       _isAnother = _isAnother || office!['id'] != (_opened ??= office['id']);
     }
@@ -214,6 +219,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
             auth: widget.auth,
             filters: widget.filters,
             office: ofAnOffice ? office : null,
+            isFixed: widget.isAForm,
           ),
         if (why != null)
           ClosedOffice(why, office: office, auth: widget.auth, filters: widget.filters)
@@ -227,7 +233,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
                   ? WorkforceDesk.ofOffice(widget.auth.api, idOf(office!['id']), view: query)
                   : WorkforceDesk.ofMine(widget.auth.api, view: query),
               ofAnOffice ? office : null,
-              isNarrowed: _module.takes.any((filter) => _view.chosen(filter) != null),
+              isNarrowed: takes.any((filter) => _view.chosen(filter) != null),
               way: _view.way,
               isAnother: _isAnother,
             ),

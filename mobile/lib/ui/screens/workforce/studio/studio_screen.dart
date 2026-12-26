@@ -19,6 +19,7 @@ import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/words.dart' show beside;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
+import '../parts/who.dart' show WhoLine;
 import '../parts/foot.dart';
 import '../parts/moments.dart' show dayOf;
 import '../parts/states.dart';
@@ -87,7 +88,8 @@ class _StudioScreenState extends State<StudioScreen> {
             foot: _foot,
             auth: widget.auth,
             filters: widget.filters,
-            change: widget.change,
+            // Whom a link names works in the office it led to.
+            change: subject.isAnother ? null : widget.change,
             advice: widget.advice,
           ),
         ),
@@ -243,6 +245,7 @@ class _StudioState extends State<_Studio> {
   }
 
   /// What somebody at work does is changed by a new version, which is tested and approved like the first.
+  /// With an [advice] it is that of whoever the advice was worked out for, [of], and nobody else is offered.
   PageAct _change(Strings strings, {int? of, Advised? advice}) {
     var here = const <Json>[];
     int? made;
@@ -255,24 +258,35 @@ class _StudioState extends State<_Studio> {
       head: [?advice?.reasons(strings)],
       held: {'who': of?.toString()},
       asks: () async {
-        here = [
-          for (final one in await widget.studio.employees())
-            if (hasTerms(one)) one,
-        ];
+        here = advice != null
+            ? [await widget.studio.employee(of!)]
+            : [
+                for (final one in await widget.studio.employees())
+                  if (hasTerms(one)) one,
+              ];
 
         return (_) => [
-          FormAsk.choice(
-            'who',
-            studioSay(strings, 'change.who'),
-            whoChoices(strings, [
-              for (final one in here) {...one, 'being': 'ai'},
-            ], valueOf: (one) => '${one['id']}'),
-            required: true,
-          ),
+          if (advice != null)
+            FormAsk.own(
+              'advised',
+              studioSay(strings, 'change.who'),
+              (_, _, _) => WhoLine({...here.single, 'being': 'ai'}),
+            )
+          else
+            FormAsk.choice(
+              'who',
+              studioSay(strings, 'change.who'),
+              whoChoices(strings, [
+                for (final one in here) {...one, 'being': 'ai'},
+              ], valueOf: (one) => '${one['id']}'),
+              required: true,
+            ),
         ];
       },
       send: (answers) async {
-        final one = here.firstWhere((one) => '${one['id']}' == answers['who']);
+        final one = advice != null
+            ? here.single
+            : here.firstWhere((one) => '${one['id']}' == answers['who']);
         made = await widget.studio.newVersion(
           idOf(one['id']),
           idOf(one['lock_version']),

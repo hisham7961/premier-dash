@@ -45,6 +45,9 @@ class _LessonsScreenState extends State<LessonsScreen> {
   final _foot = FootActs();
   bool _mayWrite = false;
 
+  /// Whose lessons a link narrowed them to, until the reader asks for all.
+  late Map<String, String> _whose = {'deployment_id': ?widget.start['deployment_id']};
+
   @override
   void dispose() {
     _foot.dispose();
@@ -66,10 +69,16 @@ class _LessonsScreenState extends State<LessonsScreen> {
         final academy = AcademyRepository(office.desk);
         final strings = Strings.of(context);
         String word(String key) => academySay(strings, 'lessons.$key');
-        final whose = {'deployment_id': ?widget.start['deployment_id']};
+        final whose = office.stillFor(_whose);
 
         return [
           QuietLine(word('subtitle')),
+          if (whose.isNotEmpty)
+            LinkLine(
+              strings('workforce.phone.academy.all'),
+              () => setState(() => _whose = const {}),
+              below: QuietLine(strings('workforce.phone.academy.onlyOne')),
+            ),
           AsyncSection<Json>(
             load: academy.choices,
             rows: 6,
@@ -85,6 +94,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
                   ),
               ],
               child: CenterList(
+                key: ValueKey(whose.length),
                 title: academySay(strings, 'pages.lessons'),
                 start: {'state': ?widget.start['state']},
                 filters: [

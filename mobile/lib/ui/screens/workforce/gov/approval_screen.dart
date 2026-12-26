@@ -27,6 +27,7 @@ import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
 import '../workforce_links.dart';
+import '../academy/lesson_told.dart';
 import '../workforce_page.dart';
 import 'evidence.dart';
 import 'gov_words.dart';
@@ -188,6 +189,7 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
           ),
         ),
       if (about?['kind'] == 'version') VersionChanges(about!),
+      if (about?['kind'] == 'lesson') LessonTold(about!),
       if (about?['kind'] == 'work' && about?['id'] != null)
         CostOf(
           'order',
@@ -242,6 +244,8 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ],
+          // What was written stays when the request turns out to be another one by now.
+          held: typedBefore(page, what),
           asks: (_) => [
             noteAsk('note', t('note'), hint: t('noteHint'), required: what == 'refuse'),
           ],
@@ -252,14 +256,17 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
               return true;
             } on ApiException catch (cause) {
               // It is not the one that was read: the page says what is new and asks again.
-              if (cause.status == 409 || cause.status == 404) return false;
-              rethrow;
+              if (cause.status != 409 && cause.status != 404) rethrow;
+              if (page.mounted) keepTyped(page, what, {'note': answers['note']});
+
+              return false;
             }
           },
         ),
       );
       if (done == null || !page.mounted) return;
       if (done == true) {
+        keepTyped(page, what, const {});
         setState(() => _read = null);
         await settledOn(page, t('${what}Done'));
       } else {

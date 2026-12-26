@@ -97,6 +97,7 @@ says in `may`; the phone works out no right, no state and no sum.
 - A form that is long goes step by step with `QuestionsScreen` (`parts/questions.dart`), opened by `askInSteps`: what was
   typed stays, `boxes` says which question each refusal of the server is about, and that step opens again. After a 409 it
   reads the record anew and keeps what was typed over it.
+  It stays in the office it was begun in (`WorkforcePage.isAForm`), and the bar above only names that office.
 - A sheet of `askAct` or `askedIn` takes `boxes` as well.
 - `GiveRemark(academy, order:, result:)` (`give_remark.dart`) stands under a result, in two touches. `TestedPart` is what
   an employee was tested on and taught, on its page. `/workforce/lessons?result=9&of=4` and `?decision=3` open the form of

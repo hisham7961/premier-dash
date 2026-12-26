@@ -9,6 +9,7 @@ use App\Models\WorkforceCurriculum;
 use App\Models\WorkforceExercise;
 use App\Models\WorkforceMaterial;
 use App\Models\WorkforceOffice;
+use Illuminate\Database\Eloquent\Builder;
 
 /** What an office asks to be known beside what a role asks for: what it is about, from which papers, tried by which exercises, and for how long. */
 final readonly class OwnCurricula
@@ -27,7 +28,7 @@ final readonly class OwnCurricula
         $problems = $this->shelf->may($by, $office) ? [...$problems, ...self::problems($says)] : ['not_permitted'];
 
         return $problems !== [] ? [null, $problems] : [$this->shelf->make($office, $by, 'workforce.curriculum.written', static fn (): WorkforceCurriculum => WorkforceCurriculum::query()->create([
-            ...$whose, ...self::content($says), 'office_id' => $office->id, 'version' => $before === null ? 1 : $before->version + 1, 'replaces_id' => $before?->id, 'made_by' => $by->id,
+            ...$whose, ...self::content($says, $before), 'office_id' => $office->id, 'version' => $before === null ? 1 : $before->version + 1, 'replaces_id' => $before?->id, 'made_by' => $by->id,
         ])), []];
     }
 
@@ -40,7 +41,7 @@ final readonly class OwnCurricula
         return $this->shelf->change($one, $seen, $by, 'workforce.curriculum.changed', function (WorkforceCurriculum $row) use ($says, $by): array {
             [$whose, $problems] = $this->shelf->whose($says);
             $problems = $row->state === WorkforceCurriculum::DRAFT ? [...$problems, ...self::problems($says, (int) $row->id)] : ['only_a_draft_is_changed'];
-            $problems === [] && $row->fill([...$whose, ...self::content($says), 'made_by' => $by->id]);
+            $problems === [] && $row->fill([...$whose, ...self::content($says, $row), 'made_by' => $by->id]);
 
             return $problems;
         });
@@ -97,11 +98,26 @@ final readonly class OwnCurricula
     }
 
     /**
+     * The papers of it that are closed to whoever asks, by their number: to count them, or to leave them where they are.
+     *
+     * @return list<int>
+     */
+    public static function closedPapers(WorkforceCurriculum $one): array
+    {
+        $there = static fn (Builder $papers): array => $papers->whereKey($one->materials)->orderBy('id')->pluck('id')->map(intval(...))->all();
+
+        return $one->materials === [] ? [] : array_values(array_diff($there(WorkforceMaterial::query()->whateverItNeeds()), $there(WorkforceMaterial::query())));
+    }
+
+    /**
+     * What is written, over what stood in `$before`. Whoever writes says nothing of a paper that is closed to them, so it stays.
+     *
      * @param  array<string, mixed>  $says
      * @return array<string, mixed>
      */
-    private static function content(array $says): array
+    private static function content(array $says, ?WorkforceCurriculum $before): array
     {
+        $says['materials'] = [...$says['materials'], ...($before === null ? [] : self::closedPapers($before))];
         $ids = static fn (string $of): array => array_values(array_unique(array_map(intval(...), $says[$of])));
 
         return [
