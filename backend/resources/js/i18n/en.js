@@ -15373,6 +15373,13 @@ export default {
                     office: {
                         opened: 'Office of the workforce opened',
                         state_changed: 'Office of the workforce turned on, off, paused or stopped',
+                        quiet_hours: 'Quiet hours of a workforce office changed',
+                    },
+                    schedule: {
+                        set: 'Schedule of an employee set',
+                        changed: 'Schedule of an employee changed',
+                        turned_on: 'Schedule of an employee turned on',
+                        ended: 'Schedule of an employee ended',
                     },
                     budget: {
                         ended: 'Budget of a workforce office ended',

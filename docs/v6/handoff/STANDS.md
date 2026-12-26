@@ -100,6 +100,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.
 - Skills another piece answers: implement `Skills\AnswersASkill` and tag the class; until then they say `its_piece_is_not_there`. `chief` answers `open_task` and `ask_approval`, `ops` `schedule_work`, `quality` `review_work`, `talk` the rest (`message_a_colleague`, `notify`, `listen`, `speak`).
 - A skill is on only after a review with a password, version by version.
+- What was lent for some kinds of data only (`GrantsInForce::fields`) is cut by `Governance\FieldsLent::only($result, $may)`, and the result says what was left out. A table whose text column holds a name under a new key adds it to `FieldsLent::OF_NAMES`.
 - A role names keys of `SkillCatalogue` alone, and asks for every right its skills take (`TemplateCatalogueTest`). A new skill goes into a role as well.
 
 ## What may be done (`Governance`, `../GOVERNANCE_ISOLATION_AND_APPROVALS.md`)
@@ -110,12 +111,16 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `Contracts\Grants::besideTheCeiling($acting, $act)`: what was lent for a time and for this act. Put it beside the ceiling. Without an act only what was lent for any.
 - One gate and one table for approvals (`ApprovalGate`); the approval center of an office (`ApprovalCenter`, `GET approvals`) is a view over it. Whoever asked, prepared it or is worked for never answers. Level 3 and 4 take `workforce.govern` beside `workforce.appoint`.
 - Research, provider and model have one switch each: `SwitchDesk`.
+- A rule is about one brand or one activity as well (`WhatItIsAbout`); of a plan the approval center shows each part with whom it goes to.
 
 ## Money (`Costs`)
 - `PursesOfRuns::ofRun($run, $acting, $estimate)`; before each step `allows(Amounts)`; on no, `why()` becomes the reason of the order and `again()` the time to look again; `close()` at the end.
 - Nothing is paid until a budget of the office that names the provider is in force. Without one, engines go on for nothing.
 - `Ledger::of($office, 'order'|'project'|'department'|'deployment'|'run', $id)`; charged, estimated and held stay apart. In a page only with `workforce.view_costs`.
 - Who is free and what waits: `Load`.
+- What a model was paid for is kept until its run is over (`Ai\Budget\KeepsPaidAnswers`): the next worker takes that answer, and nobody pays twice. Which models an employee may use is held where money is set aside (`WorkLimits::modelsOf`, `NoModelForIt`).
+- A file about an office leaves through `Http\Support\FileOfAnOffice::make(...)`: every company behind the office is on it, and its rights are asked again when it is fetched.
+- Before measures are shown to a person: `Quality\MeasureRecords::openToTheReader()`.
 
 ## What is known (`Knowledge`)
 - `Recall::for(ActingFor, string $about, RecallLimits)`: only what the person and the employee may read, with its source. Call it outside a ceiling of your own.
