@@ -5,14 +5,18 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.facts.keeping_chosen': 'How long source data is kept was chosen',
   'admin.audit.actions.enterprise.facts.cleared': 'Source data past its time taken away',
   'admin.audit.actions.enterprise.facts.person_forgotten': 'Person forgotten in source data',
+  'admin.audit.actions.enterprise.identity.link': 'Two records said to be one',
+  'admin.audit.actions.enterprise.identity.reject': 'Two records said to be two',
+  'admin.audit.actions.enterprise.identity.split': 'Records taken out of one',
+  'admin.audit.actions.enterprise.identity.join': 'Two records made one by hand',
+  'admin.audit.actions.enterprise.identity.undo': 'Decision about records taken back',
   'admin.audit.actions.enterprise.account.drafted': 'Account of a provider described',
   'admin.audit.actions.enterprise.account.changed': 'Account of a provider changed',
   'admin.audit.actions.enterprise.account.secret_given': 'Right to read an account given',
   'admin.audit.actions.enterprise.account.secret_taken_back': 'Right to read an account taken back',
   'admin.audit.actions.enterprise.account.looked_into': 'Account of a provider looked into',
   'admin.audit.actions.enterprise.account.right_ended': 'Right to read an account ended',
-  'admin.audit.actions.enterprise.account.right_too_wide':
-      'Account stopped, its right could change things',
+  'admin.audit.actions.enterprise.account.right_too_wide': 'Account stopped, its right could change things',
   'admin.audit.actions.enterprise.source.given': 'Source given to a company',
   'admin.audit.actions.enterprise.source.given_back': 'Source taken back from a company',
   'admin.audit.actions.enterprise.host.asked': 'Server of our own named',
@@ -22,14 +26,18 @@ const Map<String, String> actsEn = {
   'admin.audit.actions.enterprise.center.turned_on': 'Connectivity center turned on',
   'admin.audit.actions.enterprise.center.turned_off': 'Connectivity center turned off',
   'admin.audit.actions.enterprise.company.turned_on': 'Connectivity center turned on for a company',
-  'admin.audit.actions.enterprise.company.turned_off':
-      'Connectivity center turned off for a company',
+  'admin.audit.actions.enterprise.company.turned_off': 'Connectivity center turned off for a company',
 };
 
 const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.facts.keeping_chosen': 'تحديد مدة الاحتفاظ ببيانات المصادر',
   'admin.audit.actions.enterprise.facts.cleared': 'حذف بيانات مصادر انتهت مدتها',
   'admin.audit.actions.enterprise.facts.person_forgotten': 'محو أثر شخص من بيانات المصادر',
+  'admin.audit.actions.enterprise.identity.link': 'تقرّر أن سجلين هما واحد',
+  'admin.audit.actions.enterprise.identity.reject': 'تقرّر أن سجلين هما اثنان',
+  'admin.audit.actions.enterprise.identity.split': 'فُصلت سجلات عن سجل',
+  'admin.audit.actions.enterprise.identity.join': 'دُمج سجلان يدوياً',
+  'admin.audit.actions.enterprise.identity.undo': 'تراجع عن قرار بشأن سجلات',
   'admin.audit.actions.enterprise.account.drafted': 'وصف حساب لدى مزود',
   'admin.audit.actions.enterprise.account.changed': 'تعديل حساب لدى مزود',
   'admin.audit.actions.enterprise.account.secret_given': 'منح صلاحية قراءة حساب',
@@ -46,6 +54,5 @@ const Map<String, String> actsAr = {
   'admin.audit.actions.enterprise.center.turned_on': 'شُغّل مركز التكاملات والذكاء التشغيلي',
   'admin.audit.actions.enterprise.center.turned_off': 'أُوقف مركز التكاملات والذكاء التشغيلي',
   'admin.audit.actions.enterprise.company.turned_on': 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
-  'admin.audit.actions.enterprise.company.turned_off':
-      'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
+  'admin.audit.actions.enterprise.company.turned_off': 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
 };

@@ -2,6 +2,7 @@
 /* One question of the queue: both sides beside each other, why it is asked, and how much hangs on it. */
 import { computed } from 'vue';
 import EvidenceLines from './EvidenceLines.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import ViewFigure from '../ViewFigure.vue';
 import { nameOf, SURE } from '../../../lib/enterprise/things.js';
@@ -27,13 +28,13 @@ const nameIn = (part) => (part === null || part.hidden ? null : nameOf(part, loc
     <label class="match__tick" :title="fits ? undefined : t('enterprise.links.doesNotFit')">
       <input v-model="ticked" type="checkbox" :disabled="!fits && !ticked"><span class="sr-only">{{ t('enterprise.links.choose', { what: title }) }}</span>
     </label>
-    <router-link class="match__sides" :to="to" :aria-label="title">
+    <OpenableLink class="match__sides" :to="to" :aria-label="title">
       <span v-for="{ side, part } in sides" :key="side" class="match__side">
         <bdi v-if="nameIn(part)" class="match__name">{{ nameIn(part) }}</bdi>
         <span v-else class="match__name match__name--hidden">{{ part?.hidden ? t('enterprise.links.hidden') : say(match.name) }}</span>
         <span v-if="part" class="match__origin"><bdi>{{ say(part.origin) }}</bdi></span>
       </span>
-    </router-link>
+    </OpenableLink>
     <div class="match__why"><EvidenceLines :lines="match.for" /><EvidenceLines v-if="match.against.length > 0" :lines="match.against" against /></div>
     <div class="match__worth">
       <StatusChip :label="say(match.sureness.title)" :tone="SURE[match.sureness.key]" />

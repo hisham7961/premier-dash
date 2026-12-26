@@ -7,7 +7,8 @@ library;
 
 import 'acts.dart';
 import 'base.dart';
+import 'links.dart';
 
-const Map<String, String> enterpriseEn = {...actsEn, ...baseEn};
+const Map<String, String> enterpriseEn = {...actsEn, ...baseEn, ...linksEn};
 
-const Map<String, String> enterpriseAr = {...actsAr, ...baseAr};
+const Map<String, String> enterpriseAr = {...actsAr, ...baseAr, ...linksAr};

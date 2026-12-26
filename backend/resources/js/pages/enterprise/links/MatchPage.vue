@@ -6,6 +6,7 @@ import BothSides from '../../../components/enterprise/links/BothSides.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import EvidenceLines from '../../../components/enterprise/links/EvidenceLines.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PageSection from '../../../components/PageSection.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StatusChip from '../../../components/StatusChip.vue';
@@ -50,8 +51,8 @@ const entity = computed(() => (route.query.entity ? { entity: route.query.entity
         <PageSection v-if="match.touches" :title="word('moves.title')"><WhatMoves :touches="match.touches" /></PageSection>
       </div>
       <p class="ways">
-        <router-link :to="{ path: `/enterprise/things/${match.thing}`, query: entity }">{{ word('madeOf') }}</router-link>
-        <router-link v-if="match.other_thing && match.other_thing !== match.thing" :to="{ path: `/enterprise/things/${match.other_thing}`, query: entity }">{{ word('otherMadeOf') }}</router-link>
+        <OpenableLink :to="{ path: `/enterprise/things/${match.thing}`, query: entity }">{{ word('madeOf') }}</OpenableLink>
+        <OpenableLink v-if="match.other_thing && match.other_thing !== match.thing" :to="{ path: `/enterprise/things/${match.other_thing}`, query: entity }">{{ word('otherMadeOf') }}</OpenableLink>
       </p>
     </ResourceState>
     <LegalDialog :dialog="dialog" />

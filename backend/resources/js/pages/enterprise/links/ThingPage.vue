@@ -39,7 +39,7 @@ const questions = computed(() => thing.value.questions.map((one) => ({
   <EnterprisePage :title="thing ? say(thing.name) : t('enterprise.links.pages.thing')" :subtitle="thing ? word('number', { number: thing.id }) : null">
     <template v-if="thing && mayDecide" #actions><UiButton variant="secondary" @click="join(thing)">{{ word('joinWith') }}</UiButton></template>
     <ResourceState :resource="answer" :rows="8" page>
-      <p v-if="thing.joined_into" class="quiet">{{ word('joinedInto') }} <router-link :to="{ path: `/enterprise/things/${thing.joined_into}`, query: entity }">{{ word('openThat') }}</router-link></p>
+      <p v-if="thing.joined_into" class="quiet">{{ word('joinedInto') }} <OpenableLink :to="{ path: `/enterprise/things/${thing.joined_into}`, query: entity }">{{ word('openThat') }}</OpenableLink></p>
       <p v-else-if="!mayDecide" class="quiet">{{ word('mayNotDecide') }}</p>
       <PageSection :title="word('parts')" :subtitle="mayDecide && thing.parts.length > 1 ? word('partsHow') : null">
         <ul v-if="thing.parts.length > 0" class="parts">

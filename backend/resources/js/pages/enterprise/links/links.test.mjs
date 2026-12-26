@@ -39,14 +39,20 @@ test('both sides stand line by line, and capitals make no difference while anoth
 
 test('the queue names both sides and why, and sends one answer for all that were ticked', async () => {
     const sent = [];
-    const page = await open('/enterprise/matches?entity=7', { ...QUEUE, [`POST ${at}/matches/several`]: (body) => { sent.push(body); return { data: [] }; } });
+    const page = await open('/enterprise/matches?entity=7', { ...QUEUE, [`POST ${at}/matches/several`]: ({ body }) => { sent.push(body); return { data: [] }; } });
     const text = read(page);
     for (const words of ['Rose cream', 'ROSE CREAM', 'Second store', 'Similar name', 'Prices far apart', 'Likely', '120.000']) assert.ok(text.includes(words), words);
 
     const boxes = page.all('input').filter((one) => one.props.type === 'checkbox');
     assert.deepEqual(boxes.map((one) => Boolean(one.props.disabled)), [false, false, true]);
+    await page.fill('Choose: Is Rose cream', true, 0);
+    await page.fill('Choose: Is Rose cream', true, 1);
+    assert.match(read(page), /2 questions chosen/);
+    await page.click('Yes, they are one');
+    await page.fill('Why', 'The packs were laid side by side');
+    await page.click('Yes, they are one');
     page.close();
-    assert.equal(sent.length, 0);
+    assert.deepEqual(sent, [{ why: 'The packs were laid side by side', yes: true, matches: [{ id: 1, lock_version: 3 }, { id: 2, lock_version: 3 }] }]);
 });
 
 test('one question shows what differs and what a yes moves, and whoever is not shown a side is not asked', async () => {
