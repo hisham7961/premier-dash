@@ -112,8 +112,8 @@ final class WhatALiveInstallationKeepsTest extends TestCase
             'user_entity_permissions', 'companies', 'odoo_connections', 'legal_entities', 'legal_entity_companies', 'invoices', 'app_settings',
             'personal_access_tokens', 'device_tokens', 'notification_rules', 'notifications', 'ai_conversations', 'report_schedules', 'report_exports', 'audit_logs',
         ] as $table) {
-            // The names of the workforce's own rights go with its tables: no older release knows them. Whoever held one is in BackToTheReleaseBeforeTest.
-            $rows = DB::table($table)->when($table === 'permissions', static fn (Builder $all): Builder => $all->where('key', 'not like', 'workforce.%'))->selectRaw("{$table}::text as said")->get()->pluck('said')->sort()->values();
+            // The names of the rights of the workforce and of the connectivity center go with their tables: no older release knows them. Whoever held one is in BackToTheReleaseBeforeTest.
+            $rows = DB::table($table)->when($table === 'permissions', static fn (Builder $all): Builder => $all->where('key', 'not like', 'workforce.%')->where('key', 'not like', 'enterprise.%'))->selectRaw("{$table}::text as said")->get()->pluck('said')->sort()->values();
             $kept[$table] = [$rows->count(), hash('sha256', $rows->implode('
 '))];
         }
@@ -132,7 +132,8 @@ final class WhatALiveInstallationKeepsTest extends TestCase
     {
         $files = [
             ...array_filter(glob(database_path('migrations/2027_06_*.php')) ?: [], static fn (string $file): bool => preg_match('/(?:strategy|research)_/', (string) file_get_contents($file)) === 1),
-            ...(glob(database_path('migrations/2027_0[78]_*.php')) ?: []),
+            ...(glob(database_path('migrations/2027_07_*.php')) ?: []),
+            ...(glob(database_path('migrations/2027_08_*.php')) ?: []),
         ];
 
         return array_values(array_map(static fn (string $file): Migration => require $file, $files));
