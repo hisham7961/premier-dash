@@ -1,0 +1,400 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Connect\Files\Shapes;
+
+use App\Domain\Connect\Files\Found;
+use App\Domain\Connect\Files\Written\Digits;
+use App\Domain\Fabric\Contracts\Row;
+use App\Domain\Fabric\Datasets\Dataset;
+use App\Domain\Fabric\Datasets\Datasets;
+use App\Domain\Fabric\Datasets\Field;
+use App\Domain\Support\Tables\TableFile;
+use Brick\Math\BigDecimal;
+use Generator;
+
+/**
+ * The lines of a table turned into rows of a dataset, by its shape.
+ *
+ * A line that cannot be read is told with its reason and holds up none of the others. Where several lines belong to one
+ * thing (an order, a payout), they are put together by its number, and one of them that cannot be read holds back the
+ * whole of it: half of a settlement is not a settlement.
+ */
+final class Shaper
+{
+    /** So many lines are held at once where they belong together. */
+    public const MOST_TOGETHER = 50_000;
+
+    private readonly Dataset $dataset;
+
+    /** @var array<string, int|true> what was met already */
+    private array $met = [];
+
+    /** @var array<string, array<string, string>> by child and field, the words of a table as they are compared => ours */
+    private array $words = [];
+
+    /**
+     * @param  array<string, string>  $given  what a person said for this file, by field
+     * @param  ?string  $currency  that of the source, where neither a column nor the shape says one
+     */
+    public function __construct(private readonly Shape $shape, private readonly Cells $cells, private readonly array $given = [], private readonly ?string $currency = null)
+    {
+        $this->dataset = Datasets::get($shape->dataset);
+    }
+
+    /**
+     * @param  iterable<int, array<string, string>>  $lines
+     * @return Generator<int, Found>
+     */
+    public function rows(iterable $lines): Generator
+    {
+        if ($this->shape->children !== []) {
+            yield from $this->together($lines);
+
+            return;
+        }
+
+        foreach ($lines as $line => $cells) {
+            try {
+                $values = $this->values($this->dataset, $this->shape->columns, $cells, '');
+
+                yield Found::row($this->dataset->key, $line, new Row($this->keyOf($values, $cells), null, $values));
+            } catch (Unreadable $why) {
+                yield Found::unread($this->dataset->key, $line, $why->why, $why->field);
+            }
+        }
+    }
+
+    /**
+     * @param  iterable<int, array<string, string>>  $lines
+     * @return Generator<int, Found>
+     */
+    private function together(iterable $lines): Generator
+    {
+        /** @var array<string, array{line: int, values: array<string, mixed>, children: array<string, list<array<string, mixed>>>, broken: ?array{int, Unreadable}}> $whole */
+        $whole = [];
+        $held = 0;
+
+        foreach ($lines as $line => $cells) {
+            $key = null;
+
+            try {
+                $key = $this->numberOf($cells);
+                $whole[$key] ??= ['line' => $line, 'values' => [], 'children' => [], 'broken' => null];
+                $values = $this->values($this->dataset, array_filter($this->shape->columns, static fn (array $told): bool => ! isset($told['sum'])), $cells, '', mayMiss: true);
+
+                foreach ($values as $field => $value) {
+                    // What belongs to the whole stands on its first line, or on each of them the same.
+                    if (($whole[$key]['values'][$field] ?? $value) !== $value) {
+                        throw new Unreadable('lines_differ', $field);
+                    }
+
+                    $whole[$key]['values'][$field] = $value;
+                }
+
+                foreach ($this->shape->children as $at => $child) {
+                    $its = $this->childOf($child, $cells, $at);
+
+                    if ($its !== null) {
+                        $before = ($this->met["{$key}/{$at}/{$its['key']}"] = ($this->met["{$key}/{$at}/{$its['key']}"] ?? 0) + 1);
+                        $whole[$key]['children'][$child['dataset']][] = [...$its, 'key' => $before === 1 ? $its['key'] : "{$its['key']}#{$before}"];
+                        $held++;
+                    }
+                }
+            } catch (Unreadable $why) {
+                yield Found::unread($this->dataset->key, $line, $why->why, $why->field);
+
+                if ($key !== null) {
+                    $whole[$key]['broken'] ??= [$line, $why];
+                }
+            }
+
+            if ($held > self::MOST_TOGETHER) {
+                yield Found::unread($this->dataset->key, $line, 'too_much_belongs_together');
+
+                return;
+            }
+        }
+
+        foreach ($whole as $key => $one) {
+            try {
+                if ($one['broken'] !== null) {
+                    throw new Unreadable('a_line_of_it_is_unreadable');
+                }
+
+                $values = $this->sums($one['values'], $one['children']);
+
+                foreach ($this->dataset->required() as $field) {
+                    $values[$field] ?? throw new Unreadable('nothing_there', $field);
+                }
+
+                yield Found::row($this->dataset->key, $one['line'], new Row((string) $key, null, $values, $one['children']));
+            } catch (Unreadable $why) {
+                yield Found::unread($this->dataset->key, $one['line'], $why->why, $why->field);
+            }
+        }
+    }
+
+    /**
+     * @param  array{dataset: string, columns: array<string, array<string, mixed>>}  $child
+     * @param  array<string, string>  $cells
+     * @return ?array<string, mixed> null where this line has nothing of it
+     */
+    private function childOf(array $child, array $cells, int $at): ?array
+    {
+        $dataset = $this->dataset->children[$child['dataset']];
+        $says = false;
+
+        foreach ($child['columns'] as $told) {
+            $says = $says || (isset($told['from']) && $this->said($told, $cells) !== '' && ($told['names'] ?? false) !== true);
+        }
+
+        // A cost that a sheet has a column for and this line has not is none. A nought that is written there is one.
+        if (! $says || $this->isMissing($dataset, $child['columns'], $cells)) {
+            return null;
+        }
+
+        $values = $this->values($dataset, $child['columns'], $cells, $child['dataset'].'.');
+        $names = array_filter(array_intersect_key($values, array_flip(['kind', 'for_key', 'sku', 'product_key', 'action'])), static fn (mixed $one): bool => $one !== null);
+
+        return [...$values, 'key' => mb_substr($names === [] ? (string) $at : implode(':', $names), 0, 180)];
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $columns
+     * @param  array<string, string>  $cells
+     */
+    private function isMissing(Dataset $dataset, array $columns, array $cells): bool
+    {
+        return array_any(['amount', 'quantity'], fn (string $field): bool => ($dataset->fields[$field]->isRequired ?? false) && isset($columns[$field]['from']) && $this->said($columns[$field], $cells) === '');
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $columns
+     * @param  array<string, string>  $cells
+     * @return array<string, mixed>
+     */
+    private function values(Dataset $dataset, array $columns, array $cells, string $before, bool $mayMiss = false): array
+    {
+        $values = [];
+        $beside = null;
+
+        foreach ($columns as $key => $told) {
+            $field = $dataset->fields[$key];
+            [$value, $currency] = $this->value($field, $told, $cells, $before);
+
+            if ($value !== null) {
+                $values[$key] = $value;
+            }
+
+            if ($currency !== null) {
+                $beside = $beside === null || $beside === $currency ? $currency : throw new Unreadable('two_currencies', $before.$key);
+            }
+        }
+
+        if (isset($dataset->fields['currency'])) {
+            $said = $values['currency'] ?? null;
+
+            if ($said !== null && $beside !== null && $said !== $beside) {
+                throw new Unreadable('two_currencies', $before.'currency');
+            }
+
+            $currency = $said ?? $beside ?? $this->shape->currency ?? $this->currency;
+            $currency === null || $values['currency'] = $currency;
+
+            if ($currency === null && $dataset->fields['currency']->isRequired) {
+                throw new Unreadable('currency_unknown', $before.'currency');
+            }
+        }
+
+        if (! $mayMiss) {
+            foreach ($dataset->required() as $field) {
+                $values[$field] ?? throw new Unreadable('nothing_there', $before.$field);
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * @param  array<string, mixed>  $told
+     * @param  array<string, string>  $cells
+     * @return array{0: mixed, 1: ?string}
+     */
+    private function value(Field $field, array $told, array $cells, string $before): array
+    {
+        try {
+            if (array_key_exists('is', $told)) {
+                return $this->fixed($field, $told['is']);
+            }
+
+            if (($told['asked'] ?? false) === true) {
+                return $this->fixed($field, $this->given[$field->key] ?? throw new Unreadable('not_told', $field->key));
+            }
+
+            if (isset($told['in']) || isset($told['out'])) {
+                return $this->eitherWay($field, trim($cells[$told['in'] ?? ''] ?? ''), trim($cells[$told['out'] ?? ''] ?? ''));
+            }
+
+            $said = $this->said($told, $cells);
+
+            if ($field->type === 'one_of' && $said !== '') {
+                $ours = $this->ours($before.$field->key, $told)[TableFile::plain($said)] ?? null;
+
+                if ($ours === null && isset($told['else'])) {
+                    $ours = in_array(str_replace([' ', '-'], '_', mb_strtolower($said)), $field->words, true) ? null : $told['else'];
+                }
+
+                $said = $ours ?? $said;
+            }
+
+            if (isset($told['last'])) {
+                $said = mb_substr((string) preg_replace('/\D/', '', Digits::of($said)), -(int) $told['last']);
+            }
+
+            [$value, $currency] = $this->cells->read($field, $said);
+
+            return [($told['minus'] ?? false) === true && is_string($value) && is_numeric($value) ? (string) BigDecimal::of($value)->negated() : $value, $currency];
+        } catch (Unreadable $why) {
+            throw $before === '' ? $why : new Unreadable($why->why, $before.$why->field);
+        }
+    }
+
+    /** What somebody typed is written our way: days with the year first, amounts with a point. */
+    private function fixed(Field $field, mixed $is): array
+    {
+        return is_bool($is) ? [$is, null] : (new Cells('ymd', 'point', $this->shape->zone ?? 'UTC', static fn (string $said): string => throw new Unreadable('not_from_a_table')))->read($field, (string) $is);
+    }
+
+    /** Two columns, one for what came in and one for what went out. Both filled is no movement anybody can read. */
+    private function eitherWay(Field $field, string $in, string $out): array
+    {
+        [$came, $one] = $in === '' ? [null, null] : $this->cells->read($field, $in);
+        [$went, $other] = $out === '' ? [null, null] : $this->cells->read($field, $out);
+        $isNought = static fn (?string $amount): bool => $amount === null || BigDecimal::of($amount)->isZero();
+
+        return match (true) {
+            $came === null && $went === null => [null, null],
+            $isNought($went) => [$came ?? '0', $one ?? $other],
+            // Some banks write what went out with a minus in its own column, and mean the same.
+            $isNought($came) => [(string) BigDecimal::of((string) $went)->abs()->negated(), $other ?? $one],
+            default => throw new Unreadable('on_both_sides', $field->key),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $told
+     * @param  array<string, string>  $cells
+     */
+    private function said(array $told, array $cells): string
+    {
+        foreach ((array) ($told['from'] ?? []) as $heading) {
+            if (trim($cells[$heading] ?? '') !== '') {
+                return trim($cells[$heading]);
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * @param  array<string, mixed>  $told
+     * @return array<string, string>
+     */
+    private function ours(string $field, array $told): array
+    {
+        if (! isset($this->words[$field])) {
+            $this->words[$field] = [];
+
+            foreach (is_array($told['words'] ?? null) ? $told['words'] : [] as $theirs => $ours) {
+                $this->words[$field][TableFile::plain((string) $theirs)] = (string) $ours;
+            }
+        }
+
+        return $this->words[$field];
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     * @param  array<string, list<array<string, mixed>>>  $children
+     * @return array<string, mixed>
+     */
+    private function sums(array $values, array $children): array
+    {
+        foreach ($this->shape->columns as $key => $told) {
+            if (! isset($told['sum'])) {
+                continue;
+            }
+
+            [$child, $field] = explode('.', $told['sum'], 2);
+            $sum = BigDecimal::zero();
+
+            foreach ($children[$child] ?? [] as $line) {
+                if (! isset($line[$field]) || ($line['currency'] ?? $values['currency'] ?? null) !== ($values['currency'] ?? $line['currency'] ?? null)) {
+                    throw new Unreadable(isset($line[$field]) ? 'two_currencies' : 'nothing_there', $told['sum']);
+                }
+
+                $sum = $sum->plus((string) $line[$field]);
+            }
+
+            $values[$key] = (string) $sum;
+        }
+
+        return $values;
+    }
+
+    /** @param  array<string, string>  $cells */
+    private function numberOf(array $cells): string
+    {
+        if (($this->shape->key['asked'] ?? false) === true) {
+            return ($this->given['key'] ?? '') !== '' ? mb_substr(trim($this->given['key']), 0, 191) : throw new Unreadable('not_told', 'key');
+        }
+
+        $parts = array_map(static fn (string $heading): string => trim($cells[$heading] ?? ''), (array) ($this->shape->key['from'] ?? []));
+
+        if (implode('', $parts) === '') {
+            throw new Unreadable('nothing_there', 'key');
+        }
+
+        $key = implode('|', $parts);
+
+        return match (true) {
+            preg_match('/^\d(?:\.\d+)?[eE]\+?\d+$/', $key) === 1 => throw new Unreadable('number_lost_its_digits', 'key'),
+            mb_strlen($key) > 191 => throw new Unreadable('too_long', 'key'),
+            default => $key,
+        };
+    }
+
+    /**
+     * The number the table gives a row, or one made of what it says.
+     *
+     * @param  array<string, mixed>  $values
+     * @param  array<string, string>  $cells
+     */
+    private function keyOf(array $values, array $cells): string
+    {
+        if ($this->shape->key !== null) {
+            $key = $this->numberOf($cells);
+            $mark = hash('xxh128', $key, true);
+
+            if (isset($this->met[$mark])) {
+                throw new Unreadable('twice_in_the_file', 'key');
+            }
+
+            $this->met[$mark] = true;
+
+            return $key;
+        }
+
+        $made = MadeKey::of($this->dataset->key, $values);
+        $mark = hash('xxh128', $made, true);
+        $place = $this->met[$mark] = ($this->met[$mark] ?? 0) + 1;
+
+        if ($place > 1 && ! in_array($this->dataset->key, Shape::MAY_REPEAT, true)) {
+            throw new Unreadable('twice_in_the_file', 'key');
+        }
+
+        return MadeKey::placed($made, $place);
+    }
+}

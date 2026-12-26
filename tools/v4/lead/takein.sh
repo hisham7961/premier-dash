@@ -10,6 +10,8 @@ for b in "$@"; do
   grep -q '^<<<<<<<' backend/tests/TestCase.php && [ "$(sed -n '/^=======/,/^>>>>>>>/p' backend/tests/TestCase.php | sed '1d;$d' | tr -d ' \n')" = 'useKeepsTheSchema;' ] && git checkout -q --ours backend/tests/TestCase.php && git add backend/tests/TestCase.php
   python3 $S/tools/mergephp.py > $S/merge-$b-php.txt 2>&1
   python3 $S/tools/mergejs.py >> $S/merge-$b-php.txt 2>&1
+  # Two pieces that each wrote the first act of the center on the trail: one object, not two of one name.
+  grep -lq '^<<<<<<<' backend/resources/js/i18n/en.js backend/resources/js/i18n/ar.js || python3 $S/tools/oneblock.py backend/resources/js/i18n/en.js backend/resources/js/i18n/ar.js enterprise >> $S/merge-$b-php.txt 2>&1
   # The table of pages is written out of the registry: a piece that adds a page always meets another one there.
   grep -q '^<<<<<<<' backend/resources/js/testing/pages.json && php tools/navigation/table.php > /dev/null && git add backend/resources/js/testing/pages.json
   # What the phone still lacks is written out of the two lists of pages.

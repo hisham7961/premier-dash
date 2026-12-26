@@ -1,7 +1,7 @@
 /// A center: one entry of the app's menu with grouped pages behind it, made out of the list of its
 /// pages.
 ///
-/// The legal, the strategic and the workforce center are each a list handed to this. Whose a page is, the
+/// The legal, the strategic, the workforce and the connectivity center are each a list handed to this. Whose a page is, the
 /// server says by its id; nothing here asks for a permission.
 library;
 

@@ -190,8 +190,9 @@ final readonly class Intake implements TakesFactsIn
                 continue;
             }
 
-            // It was missing from a list and is read again: that it was gone was never told by the source itself.
-            $isBack = $stands->isGone && ! $row->isGone && $stands->isOurs && in_array($how->mode, self::READ_NOW, true);
+            // It was missing from a list and is read again: that it was gone was never told by the source itself. Where it was,
+            // only a reading that was made to compare says otherwise.
+            $isBack = $stands->isGone && ! $row->isGone && ($how->mode === Taking::RECONCILE || ($stands->isOurs && in_array($how->mode, self::READ_NOW, true)));
             $isOld = ! $isBack && $row->at !== null && $row->at < $stands->confirmedAt;
             $isClash = ! $isBack && $row->at === $stands->confirmedAt;
 

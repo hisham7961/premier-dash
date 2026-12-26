@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Guardrails;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Enterprise\Center\EnterpriseScope;
+use App\Domain\Enterprise\Views\Files\ViewFile;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Guardrails\GuardedOperation;
@@ -58,6 +61,9 @@ final class GuardedExport
     /** A brief of the strategic center. */
     public const STRATEGY_BRIEF = BriefFile::VIEW;
 
+    /** A page of the connectivity center. */
+    public const ENTERPRISE_VIEW = ViewFile::VIEW;
+
     public const WORKFORCE_RESULT = ResultFile::VIEW;
 
     public const WORKFORCE_COSTS = CostFile::VIEW;
@@ -97,6 +103,7 @@ final class GuardedExport
             self::COMPLIANCE_REPORT => $request->route('entity') === null ? $this->aboutEntities($request, $user) : $this->aboutAnEntity($request, $user, $subject),
             self::AUDIT_FINDINGS, self::WORKPAPER, self::STRATEGY_BRIEF, self::STRATEGY_RESEARCH => $this->aboutAnEntity($request, $user, $subject),
             self::WORKFORCE_RESULT, self::WORKFORCE_COSTS => $this->ofAnOffice($request, $user, $subject),
+            self::ENTERPRISE_VIEW => self::ofAView($request, $user),
             self::CUSTOM_REPORT => $this->custom($request, $user),
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
@@ -142,6 +149,18 @@ final class GuardedExport
     }
 
     /** A file about one legal person. The one that is about its books names the company they are of. */
+    /** A page of the center is about the companies its door let in, and what it cannot make is refused by the page itself. */
+    private static function ofAView(Request $request, User $user): ?GuardrailAttempt
+    {
+        $format = (string) $request->string('format');
+        $companies = app(EnterpriseScope::class)->ids();
+
+        return $companies === [] || ! in_array($format, ViewFile::FORMATS, true) ? null : self::file(
+            $user, self::ENTERPRISE_VIEW, $format, self::days($request), array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $companies)))), $companies,
+            [...self::asked($request), 'view' => (string) $request->route('view')],
+        );
+    }
+
     private function aboutAnEntity(Request $request, User $user, string $subject): ?GuardrailAttempt
     {
         $entity = $request->route('entity');

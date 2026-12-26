@@ -1,8 +1,10 @@
 import strategy from './strategy/ar.js';
+import enterprise from './enterprise/ar.js';
 import workforce from './workforce/ar.js';
 
 export default {
     strategy,
+    enterprise,
     workforce,
     search: {
         label: 'بحث',
@@ -200,6 +202,7 @@ export default {
         legal: 'مركز الشؤون القانونية والامتثال',
         strategy: 'مركز الذكاء الاستراتيجي',
         workforce: 'مركز القوى العاملة الذكية',
+        enterprise: 'التكاملات والذكاء التشغيلي المؤسسي',
         waiting: { one: 'واحد بانتظارك', two: 'اثنان بانتظارك', few: '{n} بانتظارك', many: '{n} بانتظارك', other: '{n} بانتظارك' },
         groupAnalytics: 'نظرة عامة',
         groupRecords: 'السجلات',
@@ -207,6 +210,7 @@ export default {
         groupCompliance: 'الامتثال',
         groupStrategy: 'الاستراتيجية',
         groupWorkforce: 'القوى العاملة',
+        groupEnterprise: 'التكاملات',
         groupTools: 'أدوات',
     },
     legal: {
@@ -16064,6 +16068,14 @@ export default {
                         cleared: 'حذف بيانات مصادر انتهت مدتها',
                         person_forgotten: 'محو أثر شخص من بيانات المصادر',
                     },
+                    center: {
+                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي',
+                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي',
+                    },
+                    company: {
+                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
+                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
+                    },
                 },
                 workforce: {
                     center: {
@@ -16273,16 +16285,6 @@ export default {
                     },
                     quality_rules: {
                         changed: 'تغيّرت قواعد الجودة',
-                    },
-                },
-                enterprise: {
-                    center: {
-                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي',
-                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي',
-                    },
-                    company: {
-                        turned_on: 'شُغّل مركز التكاملات والذكاء التشغيلي لشركة',
-                        turned_off: 'أُوقف مركز التكاملات والذكاء التشغيلي عن شركة',
                     },
                 },
                 strategy: {

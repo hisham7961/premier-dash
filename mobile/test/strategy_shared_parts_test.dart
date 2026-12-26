@@ -88,7 +88,6 @@ void main() {
       'saved_views.dart',
       'strategy_nav.dart',
       'strategy_page.dart',
-      'view_bar.dart',
     ]);
   });
 

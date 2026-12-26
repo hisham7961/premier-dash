@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Domain\Enterprise\Views\Files\PlannedView;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Models\ReportSchedule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -43,6 +44,13 @@ class ReportScheduleRequest extends FormRequest
             'saved_report_id' => ['sometimes', 'nullable', 'integer'],
 
             'report' => ['required', 'string', 'max:64'],
+            // For a page of the connectivity center: which, whose, and what it is asked, in the words of its address.
+            'view' => ['required_if:report,'.PlannedView::REPORT, 'nullable', 'string', 'max:96'],
+            'companies' => ['required_if:report,'.PlannedView::REPORT, 'nullable', 'array', 'min:1', 'max:50'],
+            'companies.*' => ['integer', 'distinct', 'min:1'],
+            'question' => ['sometimes', 'nullable', 'array', 'max:20'],
+            'question.*' => ['nullable', 'max:120'],
+
             'dimensions' => ['sometimes', 'array', 'max:3'],
             'dimensions.*' => ['string', 'max:64'],
             'grain' => ['sometimes', 'nullable', 'string', 'max:32'],

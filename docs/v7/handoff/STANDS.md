@@ -10,6 +10,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Facts, records and children point at the pair (`connect_source_id`, `legal_entity_id`) with one foreign key over both.
 - The words of their states are in `lang/{en,ar}/enterprise_connect.php`.
 
+## Facts (`../data/facts.md`)
+- In: `app(TakesFactsIn::class)->take($source->asScope($provider), 'orders', $rows, new Taking(...))`, inside your transaction or none; 500 rows are one transaction. `whole` in it means these rows are everything of the span. Whoever brings pages one by one collects the keys and calls `Fabric\Intake\Intake::missing()` once, at the true end.
+- Out: `Fabric\Datasets\Read::of('orders', $companies, $days)`; gone and test ones only when asked. The words of a bank: `Read::wordsOfTheBank()` with its right. Models are named after the dataset (`FabricOrder`, `->lines`), read only.
+- What a field was: `Fabric\History\Changes::of(Reference::toSource($source, 'campaigns', $key), 'budget_day', $days)`; `atStart` null is not known.
+- A person: `Fabric\Intake\Persons::digest($company, 'customer', $value)` finds out by itself what it was given. The first letter of a digest says how much it proves: only `e`, `t` and `a` join two sources.
+- `TellsWhatHappened` hears each change once in its transaction, `NotesAConflict` two states of one moment: bind yours, `NobodyHears` gives way. `$change->mode` tells news from history that was brought in.
+- Rests something of yours on facts: a class with the tag `fabric.holds`. Holds a table of yours a digest of a person: one with `fabric.forgets`. Another rule for keeping: `fabric.keeps`.
+- `GET companies/{entity}/keeping`, `PUT …/keeping/{dataset}`, `POST …/forget` with `enterprise.administer` answer for how long is kept and forget a person (`Fabric\Keep\Retention`, `Forget`). No page asks them yet.
+- In a test: `Tests\Support\FabricWorld` (`takeIn`, `order`, `gone`, `fact`, `states`). Surprise: facts cannot be made with a factory or saved, on purpose.
+
 ## The center, its doors and the invented world (`base`)
 - `Enterprise\Center\EnterpriseSwitch`: `isOnFor` (may be opened), `worksFor` and `whyNot(company)`: `off|stopped|null` (may work; bound as `SaysWhetherToRead`). `OpenCompanies::whyNot(User, company, permission)` and `::of(User, permission)` are what a job, a file, a kept answer and a tool ask again before they hand anything over.
 - Doors: a file `routes/enterprise/<piece>.php` with `company` (`EnterpriseScope::company()`), `views` (`?companies=3,5|all`; `EnterpriseScope::$companies`, `ids()`, `told()` names who was left out) and `center`. The answer behind `views` carries `told()`. `Isolation\TheDoorOfEveryCompanyTest` knocks on every address by itself.
@@ -19,6 +29,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
   - open or close: `turnTheEnterprise(bool, ?LegalEntity)`; accounts and sources: `sources($company)` (nine with the same keys in each: `store, storeTwo, ads, adsTwo, gateway, bank, carrier, project, table`), `accountOf($company, 'invented_shop', [...])`, `giveSource($account, $company, 'store', 'store-1', [...])`.
   - rows by the contract: `takeIn($source, 'orders', [['key' => '1', 'seen_at' => '…Z', 'number' => self::SAME_ORDER, …, 'children' => […]]], ?Taking)` (asks for `TakesFactsIn`, which `facts` answers); be somebody: `inCompany($company, $user, fn () => …)`, be nobody: `unattended($company, fn)`.
   - Everybody made with `userWith()` shares one role: make whoever lacks a right last.
+
+## A page of the center on the web (`base`)
+- Pages: `resources/js/lib/enterprise/pages/<piece>.js`, a list by default (`id, to, key, within, of, takes, component`; how, stands in `lib/enterprise/center.js`). Words: `resources/js/i18n/enterprise/<piece>.en.js` and `.ar.js`, read as `enterprise.<piece>.…`; the name of a page is `enterprise.<piece>.pages.<key>`. Both are found by their names: there is no list to add to.
+- A page is an `EnterprisePage` (title, and that work was stopped). It reads with `useEnterpriseResource((ask) => ask('/views/<key>', {…}))`: companies and filters go with it. What belongs to one company, `ask('/sources')`, is asked at `/enterprise/companies/{entity}/…` and throws while several are in view: such a page is `of: 'company'`. It acts through `useEnterpriseApi()`.
+- `pages/enterprise/AreaPage.vue` is the page of all nine areas. Where the server gives an area views it only names them: `ground` draws them there.
+- Tests: `testing/enterprise.mjs` (`enterpriseCenter({ on, may, states, sources, areas })`) as the answer of `/enterprise/center`, then `openPage`. An address the lead has not yet written into `docs/openapi.json` fails there on purpose.
+
+## A page of the center on the phone (`base`)
+- `mobile/lib/ui/screens/enterprise/README.md` says it in four steps. Dart finds no files by itself: a piece adds one line to `_pages` in `enterprise_modules.dart` and one to each table of `l10n/enterprise/words.dart`; `enterprise_frame_test.dart` fails where one is missing. The words of the web come over with `node tools/v6/phone_words.mjs enterprise/<piece>`, those of the trail with `enterprise/acts`.
+- `EnterprisePage` hands its regions an `EnterpriseSubject` with the desk to ask through. `test/enterprise_screen.dart` opens one.
 
 ## Rights
 - The 26 permissions `enterprise.*` stand, in no role, each in its half of `Workforce\Staff\RightsOfEmployees`. `PermissionCatalogueTest::ITS_PIECE_COMES` names the piece that asks for each first: ask for yours and take it out.
@@ -32,7 +52,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - What you put into `approvals`, `notifications`, `report_exports`, `tasks` or a talk begins with `enterprise.` (a key), `enterprise_` (a code) or `/enterprise` (a link). Then `premier:before-older-release` finds it by itself. Whoever puts the first such word into one of those tables takes it out of `WhatTheOlderReleaseIsNotShownTest::NOTHING_NEW_YET`.
 - No migration of V7 changes a table of V6 so that V6 could not write into it: a new column is nullable or has a value of its own.
 
+## The two bars above a page (the lead)
+- The frame (`base`) says for whom a page is: the companies. What a page told by the server is asked beside that, its days, currency, tax and filters, stands in the page itself (`ViewPage` of `ground`, `lib/enterprise/filters.js`). So a page that shows a `ViewPage` has `takes: []` in its list; one of its own that follows only the days has `takes: ['days']` and gets them from the frame (`lib/enterprise/inView.js`).
+
 ## Guards that a new thing meets
 - A table: its page in `docs/v7/data/<piece>.md` (`| What | Tables |`), a model with `LegalEntityScoped`, `EnterpriseBoundaryTest`, `EveryTableIsIsolatedTest`, a word in both languages for every state, every column named outside the migrations.
+- A model with `LegalEntityScoped` is read as another company by `LegalEntityIsolationTest` at once: `tests/Support/EnterpriseRecords.php` writes a row out of what the database says of its table. Where two columns go together it cannot guess, so say it in `says()` there. Run it with `--filter 'a row of <table>'`.
+- A relation has one name for one thing in the whole application: to a source it is `connectSource()`, never `source()`, to a company `legalEntity()`.
 - A module used for the first time: `EnterpriseBoundaryTest::MAY_USE` says whether it may be; the lead writes it into the two maps.
 - A test of the release before that is renamed: `tools/release/tests_renamed.json`, with a reason.

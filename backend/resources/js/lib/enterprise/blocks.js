@@ -1,0 +1,10 @@
+/* What a block holds, by its kind: the list that is empty where there is nothing in it. */
+const HOLDS = {
+    figures: 'tiles', bars: 'bars', shares: 'parts', funnel: 'stages', table: 'rows', cohorts: 'rows', points: 'points', paths: 'activities',
+    beside: 'things', timeline: 'entries', said: 'sentences', trust: 'sources', leads: 'leads', course: 'steps', steps: 'steps',
+};
+
+export const KINDS = [...Object.keys(HOLDS), 'found'];
+
+/** Findings are not among them: that nothing is open is an answer, and the block says it itself. */
+export const holdsNothing = (block) => HOLDS[block.kind] !== undefined && (block[HOLDS[block.kind]] ?? []).length === 0;

@@ -65,6 +65,15 @@ final class AcceptedTypes
         'bmp' => Kinds::IMAGE,
     ];
 
+    /**
+     * What a page that takes tables and statements of a bank reads, and nothing else does: it has a reader for each, and
+     * what comes out are rows and never a text anybody is shown.
+     */
+    public const STATEMENTS = [
+        'csv' => Kinds::DELIMITED, 'tsv' => Kinds::DELIMITED, 'txt' => Kinds::TEXT, 'xlsx' => Kinds::WORKBOOK, 'json' => Kinds::TEXT, 'jsonl' => Kinds::TEXT, 'ndjson' => Kinds::TEXT,
+        'ofx' => Kinds::TEXT, 'qfx' => Kinds::TEXT, 'sta' => Kinds::TEXT, 'mt940' => Kinds::TEXT, '940' => Kinds::TEXT, 'swi' => Kinds::TEXT, 'fin' => Kinds::TEXT, 'xml' => Kinds::TEXT, 'camt' => Kinds::TEXT,
+    ];
+
     /** Among them the kinds text recognition cannot open. */
     private const NOT_RECOGNISED = ['heic'];
 

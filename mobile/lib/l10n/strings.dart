@@ -8,6 +8,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../core/formats.dart';
+import 'enterprise/words.dart';
 import 'strategy/words.dart';
 import 'workforce/words.dart';
 
@@ -203,6 +204,7 @@ class _StringsDelegate extends LocalizationsDelegate<Strings> {
 const Map<String, String> _en = {
   ...strategyEn,
   ...workforceEn,
+  ...enterpriseEn,
   'notifications.severity.danger': 'Critical',
   'notifications.severity.warning': 'Warning',
   'notifications.severity.info': 'For information',
@@ -247,6 +249,8 @@ const Map<String, String> _en = {
   'nav.groupStrategy': 'Strategy',
   'nav.strategy': 'Strategic Intelligence Center',
   'nav.groupWorkforce': 'Workforce',
+  'nav.groupEnterprise': 'Connectivity',
+  'nav.enterprise': 'Enterprise Connectivity & Operational Intelligence',
   'nav.workforce': 'AI Workforce Center',
   'nav.waiting': '{n} wait for you',
   'nav.waitingOne': '1 waits for you',
@@ -15018,6 +15022,7 @@ const Map<String, String> _en = {
 const Map<String, String> _ar = {
   ...strategyAr,
   ...workforceAr,
+  ...enterpriseAr,
   'notifications.severity.danger': 'حرج',
   'notifications.severity.warning': 'تحذير',
   'notifications.severity.info': 'للعلم',
@@ -15056,6 +15061,8 @@ const Map<String, String> _ar = {
   'nav.groupStrategy': 'الاستراتيجية',
   'nav.strategy': 'مركز الذكاء الاستراتيجي',
   'nav.groupWorkforce': 'القوى العاملة',
+  'nav.groupEnterprise': 'التكاملات',
+  'nav.enterprise': 'التكاملات والذكاء التشغيلي المؤسسي',
   'nav.workforce': 'مركز القوى العاملة الذكية',
   'nav.waiting': '{n} بانتظارك',
   'nav.waitingOne': 'واحد بانتظارك',

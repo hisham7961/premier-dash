@@ -1,0 +1,192 @@
+{
+    "data": {
+        "view": {
+            "key": "example.sales",
+            "area": "example",
+            "title": {
+                "key": "enterprise_example.view",
+                "text": "Sales of the shops",
+                "text_ar": "مبيعات المتاجر"
+            },
+            "about": {
+                "key": "enterprise_example.view_about",
+                "text": "How do the shops do, and what became of what they sold?",
+                "text_ar": "كيف أداء المتاجر، وما مصير ما باعته؟"
+            },
+            "filters": [
+                "source",
+                "channel",
+                "search"
+            ],
+            "sorts": [
+                {
+                    "key": "placed_on",
+                    "title": {
+                        "key": "enterprise_example.placed_on",
+                        "text": "Placed on",
+                        "text_ar": "تاريخ الطلب"
+                    }
+                },
+                {
+                    "key": "amount",
+                    "title": {
+                        "key": "enterprise_example.amount",
+                        "text": "Amount",
+                        "text_ar": "المبلغ"
+                    }
+                }
+            ],
+            "is_of_days": true,
+            "takes_several": true,
+            "is_exported": true,
+            "version": 1
+        },
+        "asked": {
+            "companies": [
+                {
+                    "id": 3,
+                    "name": "Example Trading Co.",
+                    "name_ar": "شركة المثال للتجارة"
+                }
+            ],
+            "left_out": [
+                {
+                    "id": 4,
+                    "name": "Example Retail",
+                    "name_ar": "المثال للتجزئة",
+                    "why": {
+                        "key": "enterprise_example.is_off",
+                        "text": "The center is off for this company.",
+                        "text_ar": "المركز متوقف لهذه الشركة."
+                    }
+                }
+            ],
+            "days": {
+                "preset": "last_30_days",
+                "start": "2026-11-22",
+                "end": "2026-12-21",
+                "days": 30
+            },
+            "against": {
+                "preset": "custom",
+                "start": "2026-10-23",
+                "end": "2026-11-21",
+                "days": 30
+            },
+            "against_is": "previous",
+            "currency": null,
+            "tax_basis": "excluding_tax",
+            "only": {
+                "source": 5
+            },
+            "page": 1,
+            "size": 25,
+            "sort": null
+        },
+        "choices": {
+            "source": [
+                {
+                    "value": 5,
+                    "title": "Example Shop"
+                },
+                {
+                    "value": 6,
+                    "title": "متجر المثال الثاني"
+                }
+            ],
+            "channel": [
+                {
+                    "value": "web",
+                    "title": {
+                        "key": "enterprise_example.web",
+                        "text": "Website",
+                        "text_ar": "الموقع"
+                    }
+                }
+            ],
+            "currency": [
+                {
+                    "value": "KWD",
+                    "title": "KWD"
+                },
+                {
+                    "value": "USD",
+                    "title": "USD"
+                }
+            ]
+        },
+        "state": "ready",
+        "blocks": [
+            {
+                "kind": "found",
+                "key": "open",
+                "title": {
+                    "key": "enterprise_example.found",
+                    "text": "Open findings",
+                    "text_ar": "ملاحظات مفتوحة"
+                },
+                "says": null,
+                "found": [
+                    {
+                        "id": 41,
+                        "title": {
+                            "key": "enterprise_example.found_payout",
+                            "text": "Three payouts are short",
+                            "text_ar": "ثلاث دفعات ناقصة"
+                        },
+                        "severity": "critical",
+                        "state": "open",
+                        "since": "2026-12-18",
+                        "value": {
+                            "state": "ok",
+                            "value": "361.500",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "link": "/strategy/incidents/41"
+                    },
+                    {
+                        "id": 39,
+                        "title": {
+                            "key": "enterprise_example.found_stock",
+                            "text": "A product will run out in 6 days",
+                            "text_ar": "منتج سينفد خلال 6 أيام"
+                        },
+                        "severity": "medium",
+                        "state": "taken",
+                        "since": "2026-12-15",
+                        "value": null,
+                        "link": "/strategy/incidents/39"
+                    }
+                ],
+                "all": 5
+            }
+        ],
+        "coverage": [
+            {
+                "company": 3,
+                "dataset": "store_orders",
+                "source": 5,
+                "name": {
+                    "key": "enterprise_example.shop",
+                    "text": "Example Shop",
+                    "text_ar": "متجر المثال"
+                },
+                "state": "complete",
+                "from": "2026-01-01",
+                "to": "2026-12-21",
+                "seen_at": "2026-12-21T08:30:00+00:00",
+                "share": null,
+                "why": null
+            }
+        ],
+        "gaps": [],
+        "withheld": [],
+        "as_of": "2026-12-21T08:30:00+00:00",
+        "method": {
+            "key": "enterprise_example.method",
+            "text": "Orders as each shop told them, returns on the day they were sent back.",
+            "text_ar": "الطلبات كما أبلغ عنها كل متجر، والمرتجعات في يوم إعادتها."
+        }
+    }
+}

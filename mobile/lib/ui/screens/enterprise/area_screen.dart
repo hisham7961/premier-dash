@@ -1,0 +1,162 @@
+/// One of the nine areas of the center. The server says whether it is open to this reader and what stands in
+/// it; while nothing does, the page says why and where the first step is. The tower shows the other areas and
+/// the companies as well.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal, together;
+import '../../../models/json.dart';
+import '../../../models/papers.dart' show inLanguage;
+import '../../../state/app_state.dart';
+import '../../widgets/choice_menu.dart' show legalEntityName;
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import '../legal/compliance_pieces.dart';
+import 'enterprise_links.dart';
+import 'enterprise_modules.dart';
+import 'enterprise_page.dart';
+
+/// A number of the answer, and none where it says none.
+int countOf(Object? said) => said is num ? said.toInt() : 0;
+
+class AreaScreen extends StatelessWidget {
+  const AreaScreen(this.area, {super.key, required this.auth, required this.filters});
+
+  /// One of [enterpriseAreas].
+  final String area;
+  final AuthController auth;
+  final FiltersController filters;
+
+  static String? _said(Strings strings, Object? words) =>
+      inLanguage(strings, mapOf(words)['en'], mapOf(words)['ar']);
+
+  static String _pageOf(String area) =>
+      area == enterpriseAreas.first ? 'enterprise' : 'enterprise.$area';
+
+  @override
+  Widget build(BuildContext context) => EnterprisePage(
+    page: _pageOf(area),
+    auth: auth,
+    filters: filters,
+    regions: (context, subject) {
+      final strings = Strings.of(context);
+      final areas = listOf(subject.center['areas']).map(mapOf).toList();
+      final own = areas.where((one) => one['key'] == area).firstOrNull;
+
+      return [
+        if (_said(strings, own?['about']) case final about?) ProseText(about),
+        _state(context, strings, subject, own),
+        if (area == enterpriseAreas.first) ...[
+          _areas(context, strings, areas),
+          _companies(strings, listOf(subject.center['companies']).map(mapOf)),
+        ],
+      ];
+    },
+  );
+
+  Widget _state(
+    BuildContext context,
+    Strings strings,
+    EnterpriseSubject subject,
+    Map<String, dynamic>? own,
+  ) {
+    String t(String key, [Map<String, Object?>? args]) =>
+        strings('enterprise.base.area.$key', args);
+    if (own == null) return StateBlock(state: LoadState.empty, title: t('missing'));
+    if (own['state'] == 'closed') {
+      return StateBlock(
+        state: LoadState.forbidden,
+        title: t('closed'),
+        body: _said(strings, own['needs']),
+      );
+    }
+    if (own['state'] == 'ready') {
+      return RowsCard(
+        title: strings('enterprise.base.pages.$area'),
+        rows: [
+          for (final view in listOf(own['views']).map(mapOf))
+            RowTile(
+              title: _said(strings, view['title']) ?? '',
+              lines: [?_said(strings, view['about'])],
+            ),
+        ],
+      );
+    }
+
+    final hasSource = subject.companies.any((row) => countOf(row['sources']) > 0);
+    final toIntegrations = hasSource || area == 'integrations'
+        ? null
+        : enterpriseLink(context, '/enterprise/integrations', auth: auth, filters: filters);
+
+    return Column(
+      spacing: 12,
+      children: [
+        StateBlock(
+          state: LoadState.empty,
+          title: t('emptyTitle'),
+          body: t(hasSource ? 'noView' : 'noSource', {
+            'companies': together(strings, [
+              for (final row in subject.companies) isolated(legalEntityName(strings, row)),
+            ]),
+          }),
+        ),
+        if (toIntegrations != null)
+          OutlinedButton(onPressed: toIntegrations, child: Text(t('toIntegrations'))),
+      ],
+    );
+  }
+
+  Widget _areas(BuildContext context, Strings strings, List<Map<String, dynamic>> areas) {
+    StateChip chip(Object? state) => switch (state) {
+      'ready' => StateChip(strings('enterprise.base.tower.ready'), Signal.positive),
+      'empty' => StateChip(strings('enterprise.base.tower.empty'), Signal.none),
+      _ => StateChip(strings('enterprise.base.tower.locked'), Signal.none),
+    };
+
+    return RowsCard(
+      title: strings('enterprise.base.tower.areas'),
+      rows: [
+        for (final row in areas)
+          if (row['key'] != area)
+            RowTile(
+              title: _said(strings, row['title']) ?? '',
+              chips: [chip(row['state'])],
+              lines: [?_said(strings, row['about'])],
+              onTap: switch (enterpriseModule(_pageOf('${row['key']}'))) {
+                final page? => enterpriseLink(context, page.address, auth: auth, filters: filters),
+                null => null,
+              },
+            ),
+      ],
+    );
+  }
+
+  Widget _companies(Strings strings, Iterable<Map<String, dynamic>> companies) {
+    StateChip chip(Object? state) => switch (state) {
+      'on' => StateChip(strings('enterprise.base.tower.on'), Signal.positive),
+      'stopped' => StateChip(strings('enterprise.base.tower.stopped'), Signal.warning),
+      'off' => StateChip(strings('enterprise.base.tower.off'), Signal.none),
+      _ => StateChip(strings('enterprise.base.tower.locked'), Signal.none),
+    };
+
+    return RowsCard(
+      title: strings('enterprise.base.tower.companies'),
+      rows: [
+        for (final row in companies)
+          RowTile(
+            title: isolated(legalEntityName(strings, row)),
+            chips: [chip(row['state'])],
+            lines: [
+              // What is closed to this reader says nothing of its systems, which is not the same as none.
+              if (row['sources'] != null)
+                countOf(row['sources']) == 0
+                    ? strings('enterprise.base.tower.noSource')
+                    : strings.plural('enterprise.base.tower.sources', countOf(row['sources'])),
+            ],
+          ),
+      ],
+    );
+  }
+}

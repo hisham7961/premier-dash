@@ -18,6 +18,12 @@ trait ReadAsItsDatasetSays
         static::deleting($refuse);
     }
 
+    /** Without making one: making one asks for its dataset. */
+    private static function tableOfIt(): string
+    {
+        return (string) get_class_vars(static::class)['table'];
+    }
+
     public function initializeReadAsItsDatasetSays(): void
     {
         static $casts = [];

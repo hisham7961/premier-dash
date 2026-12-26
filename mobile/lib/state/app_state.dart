@@ -1051,15 +1051,17 @@ class FiltersController extends ChangeNotifier {
 
   /// What the strategic center is looking at. The days, the tax basis and the currency it is read in
   /// are the ones above.
-  late final StrategyView strategy = StrategyView(
-    legal,
-    (filter) => switch (filter) {
-      StrategyFilter.days => _daysAsked(),
-      StrategyFilter.basis => {'tax_basis': taxBasis},
-      StrategyFilter.currency => {'currency': ?currency},
-      _ => const {},
-    },
-  );
+  late final StrategyView strategy = StrategyView(legal, _readIn);
+
+  /// The same for the connectivity center, which shows a company or several in the same way.
+  late final StrategyView enterprise = StrategyView(legal, _readIn);
+
+  Map<String, String> _readIn(StrategyFilter filter) => switch (filter) {
+    StrategyFilter.days => _daysAsked(),
+    StrategyFilter.basis => {'tax_basis': taxBasis},
+    StrategyFilter.currency => {'currency': ?currency},
+    _ => const {},
+  };
 
   /// Which office the workforce center is looking at. Its days are the ones above.
   late final WorkforceView workforce = WorkforceView(legal, _daysAsked);
@@ -1243,6 +1245,7 @@ class FiltersController extends ChangeNotifier {
     drafted.clear();
     legal.reset();
     strategy.reset();
+    enterprise.reset();
     workforce.reset();
     notifyListeners();
   }

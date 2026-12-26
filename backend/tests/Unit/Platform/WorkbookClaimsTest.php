@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Platform;
 
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
-use App\Domain\Legal\Intake\NotATable;
-use App\Domain\Legal\Intake\TableFile;
+use App\Domain\Support\Tables\NotATable;
+use App\Domain\Support\Tables\TableFile;
 use App\Domain\Support\WorkbookClaims;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\ODS\Writer as OdsWriter;

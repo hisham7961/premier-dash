@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
+import '../../../state/strategy_view.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
@@ -30,20 +31,21 @@ String companyTold(Strings strings, Map<String, dynamic> row) {
   };
 }
 
-Future<void> chooseSeveral(BuildContext context, FiltersController filters) =>
-    showSheet<void>(context, _Several(filters));
+/// Asked on any center that shows several: [view] is what that one has in view.
+Future<void> chooseSeveral(BuildContext context, StrategyView view) =>
+    showSheet<void>(context, _Several(view));
 
 class _Several extends StatefulWidget {
-  const _Several(this.filters);
+  const _Several(this.view);
 
-  final FiltersController filters;
+  final StrategyView view;
 
   @override
   State<_Several> createState() => _SeveralState();
 }
 
 class _SeveralState extends State<_Several> {
-  late final _view = widget.filters.strategy;
+  late final _view = widget.view;
   late final _chosen = {..._view.group};
   bool _isTooFew = false;
 

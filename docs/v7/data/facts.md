@@ -1,0 +1,51 @@
+# What the sources said, and what stands of it
+
+Every source tells its things in the fields of `Fabric\Datasets\Datasets` (in words: `DATASETS.md`). Each state it tells is kept once in `fabric_records`; what holds now stands in a table of its own for each dataset, and what belongs to it (a line, a cost, an event) in a table below that. Every row names its company and its source together with one key, a part its parent as well, so the database refuses a row that mixes two.
+Only `Fabric\Intake\Intake` writes here. A model of a fact and of a record cannot be saved, and the database refuses to change or to delete a record.
+
+| What | Tables |
+|---|---|
+| Each state of each thing as it was told: its key, the moment of the source and ours, its digest, the declared fields, who read it in which version and in which run, and whether it holds now. The body of one that is gone is empty | `fabric_records` |
+| Selling | `fabric_orders`, `fabric_order_lines`, `fabric_returns`, `fabric_return_lines`, `fabric_listings`, `fabric_promotions` |
+| Being paid | `fabric_charges`, `fabric_refunds`, `fabric_disputes`, `fabric_payouts`, `fabric_payout_items` |
+| At the bank. The text of a movement is sealed and read with a right of its own | `fabric_balances`, `fabric_movements` |
+| On the way and in store | `fabric_parcels`, `fabric_parcel_events`, `fabric_stock`, `fabric_supplies`, `fabric_supply_lines`, `fabric_freights`, `fabric_freight_lines`, `fabric_freight_costs`, `fabric_defects` |
+| Being found | `fabric_campaigns`, `fabric_creatives`, `fabric_ad_days`, `fabric_ad_claims`, `fabric_web_days`, `fabric_search_days` |
+| Subscribers, systems and work | `fabric_subscriptions`, `fabric_plans`, `fabric_bills`, `fabric_cost_lines`, `fabric_usage_days`, `fabric_service_checks`, `fabric_incidents`, `fabric_resources`, `fabric_work_items`, `fabric_case_events` |
+| What the digests of a company's persons are made with, sealed. It outlives a new key of the platform, so a customer stays the same one | `fabric_person_keys` |
+| For how long a company keeps what a dataset told, each choice with its reason and who made it | `fabric_keep_rules` |
+
+## Which state holds
+
+| It comes | Then |
+|---|---|
+| with a later moment of the source | it holds |
+| with an earlier one | it is kept as a record and changes nothing that stands |
+| with the same moment and other fields | the one that came later holds, and `Fabric\Contracts\NotesAConflict` is told. The same two again are nothing new; only a reading made to compare says again which holds |
+| without a moment | the one that came later holds; one that is played again does not |
+| with the same fields | nothing is written, except that the source stood by it later |
+| missing from everything the source has of a span | it is gone, counted by the days of the source's own clock. Read again, it is back |
+| silent of its lines | its lines stay. One that says there are none takes them away |
+
+An amount is kept as told in the record and with six places in the fact. A row without a currency takes that of its source, one without both is turned down. A fact of a thing that stands (an offer, a campaign, a plan) has the day it was last told; a promotion without a beginning has that day too.
+
+## Persons
+
+A person is a letter and 64 signs: `e` an e-mail address, `t` a telephone number, `a` a bank account, `s` a number of one shop, `x` nobody any more. A number of a shop is made one of its source by the intake, because `1001` is somebody else in every shop. What is not such a digest is turned down (`person_in_clear`); an address or a telephone number inside a text is taken out of it. A name inside a sentence cannot be seen by a machine: a manifest takes no field of free words that it does not need.
+
+## Keeping and forgetting
+
+Nothing goes before a person with `enterprise.administer` chose for how long. The longest rule holds (`Fabric\Contracts\SaysHowLongToKeep`), and what something rests on stays (`Fabric\Contracts\HoldsFacts`; a closed and approved period answers already). `premier:fabric-clear` runs each night, takes a dated fact away with all its states, a standing one only once it is gone, and writes on the trail what went, by whose rule and what was held. What is older than a company keeps is not taken in again.
+`Fabric\Keep\Forget::person()` puts one digest made of nothing in place of a person in every fact and state of a company; the trail holds how many rows and not who.
+
+## What holds it
+
+| What is held | Test |
+|---|---|
+| Definition, table, model and words agree, field by field | `EveryDatasetHasItsTableTest` |
+| Twice, late, in any order, by a poll and a message: one fact, one record of each state | `TheSameIsTakenInOnceTest`, `TwoAtOnceTakeTheSameInOnceTest` |
+| What is not an amount is turned down and never a nought | `ARowIsReadStrictlyTest` |
+| A page that puts a person everywhere leaves no trace of one | `NobodyIsKeptByNameTest` |
+| What stood on a day, and only for the company in scope | `WhatStoodThenAndWhoseItIsTest` |
+| Keeping, holding and forgetting, and who may ask for it | `KeepingAndForgettingTest`, `WhoChoosesHowLongTest` |
+| The tables go and come back with rows in them | `TheTablesGoAndComeBackTest` |

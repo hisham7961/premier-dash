@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Enterprise\Base;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
@@ -17,7 +18,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\TurnEnterpriseRequest;
 use App\Http\Support\Refusal;
 use App\Models\ConnectSource;
+use App\Models\EnterpriseSwitchRow;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityCompany;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,11 +58,14 @@ final class CenterController extends Controller
     private function told(User $reader): JsonResponse
     {
         $center = $this->switch->center();
+        $mayTurn = $reader->hasPermission(Permissions::ENTERPRISE_ADMINISTER);
 
         return response()->json(['data' => [
             'on' => $center['on'],
             'since' => $center['since'],
-            'may' => $reader->hasPermission(Permissions::ENTERPRISE_ADMINISTER) ? ['turn'] : [],
+            'by' => $mayTurn && $center['by'] !== null ? User::query()->whereKey($center['by'])->value('name') : null,
+            'reason' => $mayTurn ? $center['reason'] : null,
+            'may' => $mayTurn ? ['turn'] : [],
             'companies' => $reader->isFromOutside() ? [] : $this->companies($reader),
             'areas' => array_map(static fn (array $one): array => [
                 'key' => $one['area']->key,
@@ -83,13 +89,16 @@ final class CenterController extends Controller
             static fn (int $one): bool => CompanyAuthority::holdsForEntity($reader, Permissions::ENTERPRISE_ADMINISTER, $one),
         )));
 
-        [$named, $sources] = $this->entities->runOverGranted($reader, static fn (): array => [
+        [$named, $books, $sources, $turned] = $this->entities->runOverGranted($reader, static fn (): array => [
             LegalEntity::query()->orderBy('id')->get(),
+            LegalEntityCompany::query()->where('link_state', LegalEntityCompany::VERIFIED)->orderBy('company_id')->get(['legal_entity_id', 'company_id'])->groupBy('legal_entity_id'),
             $open === [] ? [] : ConnectSource::query()->whereIn('legal_entity_id', $open)->where('state', ConnectSource::GIVEN)
                 ->groupBy('legal_entity_id')->selectRaw('legal_entity_id, count(*) as many')->pluck('many', 'legal_entity_id')->all(),
+            // Who turned it and why is for whoever may turn it.
+            $turns === [] ? collect() : EnterpriseSwitchRow::query()->with('turnedBy:id,name')->whereIn('legal_entity_id', $turns)->get()->keyBy('legal_entity_id'),
         ]);
 
-        return $named->map(static function (LegalEntity $company) use ($reader, $open, $stopped, $turns, $sources): array {
+        return $named->map(static function (LegalEntity $company) use ($reader, $open, $stopped, $turns, $books, $sources, $turned): array {
             $id = (int) $company->id;
             $isOpen = in_array($id, $open, true);
             $state = match (true) {
@@ -102,12 +111,17 @@ final class CenterController extends Controller
                 'id' => $id,
                 'name' => $company->displayName('en'),
                 'name_ar' => $company->displayName('ar'),
+                // Those of its books this reader holds: choosing the company brings them into view.
+                'books' => CompanyContext::heldBy($reader, $books->get($id, collect())->pluck('company_id')->map(intval(...))->unique()->values()->all()),
                 // Closed to them for another reason than the switch, whether it is on is not told.
                 'on' => $isOpen ? true : ($state === EnterpriseSwitch::OFF ? false : null),
                 'state' => $state,
                 // How many sources somebody gave to it. Not asked where it is closed, which is not none.
                 'sources' => $isOpen ? (int) ($sources[$id] ?? 0) : null,
                 'may' => in_array($id, $turns, true) ? ['turn'] : [],
+                'since' => $turned->get($id)?->turned_at->toIso8601String(),
+                'by' => $turned->get($id)?->turnedBy?->name,
+                'reason' => $turned->get($id)?->turned_because,
             ];
         })->values()->all();
     }

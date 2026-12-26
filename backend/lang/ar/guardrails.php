@@ -117,6 +117,7 @@ return [
         'audit_findings' => 'نتائج تدقيق الدفاتر',
         'workforce_costs' => 'تكاليف الموظفين الأذكياء في شهر',
         'workforce_result' => 'نتيجة موظف ذكاء اصطناعي',
+        'enterprise_view' => 'صفحة من مركز التكاملات والذكاء التشغيلي',
         'strategy_brief' => 'موجز المركز الاستراتيجي',
         'strategy_research' => 'نتائج البحث',
         'transfer_pricing_workpaper' => 'ملف تسعير المعاملات',

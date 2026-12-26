@@ -26,11 +26,11 @@ trait AFact
 
     public static function dataset(): Dataset
     {
-        return Datasets::get(substr((new static)->getTable(), 7));
+        return Datasets::get(substr(self::tableOfIt(), 7));
     }
 
     /** @return BelongsTo<ConnectSource, $this> */
-    public function source(): BelongsTo
+    public function connectSource(): BelongsTo
     {
         return $this->belongsTo(ConnectSource::class, 'connect_source_id');
     }
