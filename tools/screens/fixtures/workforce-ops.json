@@ -113,6 +113,290 @@
    }
   }
  },
+ "/workforce/mine/tower": {
+  "data": {
+   "clock": {
+    "late": false,
+    "last": null
+   },
+   "offices": [
+    {
+     "id": 30,
+     "kind": "group",
+     "name": "Northern Group",
+     "name_ar": "المجموعة الشمالية",
+     "state": "on",
+     "zone": "Asia/Kuwait",
+     "clock": {
+      "name": "Kuwait Time",
+      "name_ar": "توقيت الكويت"
+     },
+     "held": null,
+     "counts": {
+      "employees": {
+       "at_work": 0,
+       "busy": 0,
+       "free": 0,
+       "suspended": 0,
+       "being_prepared": 0
+      },
+      "work": {
+       "open": 0,
+       "running": 0,
+       "queued": 0,
+       "waiting": 0,
+       "needs_answer": 0,
+       "needs_approval": 0,
+       "in_review": 0,
+       "stuck": 0,
+       "late": 0,
+       "at_risk": 0,
+       "critical": 0,
+       "high": 0,
+       "done_today": 0,
+       "done_with_a_result": 0,
+       "failed_today": 0
+      },
+      "schedules": {
+       "today": 0,
+       "missed": 0,
+       "due_and_waiting": 0,
+       "paused": 0,
+       "proposed": 0,
+       "stopped": 0
+      },
+      "approvals": {
+       "for_you": 0
+      },
+      "projects": {
+       "open": 0,
+       "stuck": 0,
+       "to_decide": 0,
+       "late": 0,
+       "finished_today": 0
+      },
+      "quality": {
+       "waiting": 0,
+       "for_you": 0,
+       "waiting_long": 0,
+       "given_today": 0,
+       "sent_back_today": 0
+      }
+     },
+     "why": null,
+     "cost_today": {
+      "day": "2026-12-22",
+      "currency": "USD",
+      "actual": "0",
+      "estimated": "0",
+      "held": "0",
+      "total": "0",
+      "unmeasured": 0
+     },
+     "cost_why": null
+    },
+    {
+     "id": 21,
+     "kind": "company",
+     "name": "Rosalie Trading",
+     "name_ar": "روزالي للتجارة",
+     "state": "on",
+     "zone": "Asia/Kuwait",
+     "clock": {
+      "name": "Kuwait Time",
+      "name_ar": "توقيت الكويت"
+     },
+     "held": null,
+     "counts": {
+      "employees": {
+       "at_work": 6,
+       "busy": 2,
+       "free": 4,
+       "suspended": 1,
+       "being_prepared": 0
+      },
+      "work": {
+       "open": 14,
+       "running": 2,
+       "queued": 3,
+       "waiting": 4,
+       "needs_answer": 2,
+       "needs_approval": 1,
+       "in_review": 2,
+       "stuck": 3,
+       "late": 1,
+       "at_risk": 2,
+       "critical": 1,
+       "high": 0,
+       "done_today": 5,
+       "done_with_a_result": 4,
+       "failed_today": 0
+      },
+      "schedules": {
+       "today": 1,
+       "missed": 1,
+       "due_and_waiting": 0,
+       "paused": 1,
+       "proposed": 1,
+       "stopped": 1
+      },
+      "approvals": {
+       "for_you": 2
+      },
+      "projects": {
+       "open": 3,
+       "stuck": 0,
+       "to_decide": 1,
+       "late": 0,
+       "finished_today": 0
+      },
+      "quality": {
+       "waiting": 2,
+       "for_you": 1,
+       "waiting_long": 0,
+       "given_today": 3,
+       "sent_back_today": 1
+      }
+     },
+     "why": null,
+     "cost_today": {
+      "day": "2026-12-22",
+      "currency": "USD",
+      "actual": "0.41",
+      "estimated": "0.10",
+      "held": "0.05",
+      "total": "0.56",
+      "unmeasured": 1
+     },
+     "cost_why": null
+    },
+    {
+     "id": 22,
+     "kind": "company",
+     "name": "Gulf Harbour",
+     "name_ar": "ميناء الخليج",
+     "state": "stopped",
+     "zone": "Asia/Dubai",
+     "clock": {
+      "name": "United Arab Emirates Time",
+      "name_ar": "توقيت الإمارات العربية المتحدة"
+     },
+     "held": {
+      "scope": "office",
+      "kind": "stop",
+      "since": "2026-12-22T06:00:00+00:00"
+     },
+     "counts": {
+      "employees": {
+       "at_work": 6,
+       "busy": 2,
+       "free": 4,
+       "suspended": 1,
+       "being_prepared": 0
+      },
+      "work": {
+       "open": 14,
+       "running": 2,
+       "queued": 3,
+       "waiting": 4,
+       "needs_answer": 2,
+       "needs_approval": 1,
+       "in_review": 2,
+       "stuck": 3,
+       "late": 1,
+       "at_risk": 2,
+       "critical": 1,
+       "high": 0,
+       "done_today": 5,
+       "done_with_a_result": 4,
+       "failed_today": 0
+      },
+      "schedules": {
+       "today": 1,
+       "missed": 1,
+       "due_and_waiting": 0,
+       "paused": 1,
+       "proposed": 1,
+       "stopped": 1
+      },
+      "approvals": {
+       "for_you": 2
+      },
+      "projects": {
+       "open": 3,
+       "stuck": 0,
+       "to_decide": 1,
+       "late": 0,
+       "finished_today": 0
+      },
+      "quality": {
+       "waiting": 2,
+       "for_you": 1,
+       "waiting_long": 0,
+       "given_today": 3,
+       "sent_back_today": 1
+      }
+     },
+     "why": null,
+     "cost_today": null,
+     "cost_why": {
+      "key": "its_costs_are_not_open_to_you",
+      "en": "You may not see what this office costs.",
+      "ar": "لا تملك الاطلاع على تكلفة هذا المكتب."
+     }
+    },
+    {
+     "id": 23,
+     "kind": "company",
+     "name": "Dune Studio",
+     "name_ar": "استوديو الكثيب",
+     "state": "off",
+     "zone": "Asia/Kuwait",
+     "clock": {
+      "name": "Kuwait Time",
+      "name_ar": "توقيت الكويت"
+     },
+     "held": null,
+     "counts": null,
+     "why": {
+      "key": "the_office_is_off",
+      "en": "The office is turned off.",
+      "ar": "المكتب متوقف عن التشغيل."
+     },
+     "cost_today": null,
+     "cost_why": null
+    },
+    {
+     "id": 24,
+     "kind": "company",
+     "name": "Palm Bakery",
+     "name_ar": "مخبز النخلة",
+     "state": "on",
+     "zone": "Asia/Kuwait",
+     "clock": {
+      "name": "Kuwait Time",
+      "name_ar": "توقيت الكويت"
+     },
+     "held": null,
+     "counts": null,
+     "why": {
+      "key": "it_could_not_be_counted",
+      "en": "It could not be counted now. The other offices are not touched by it.",
+      "ar": "تعذّر عدّ ما فيه الآن، ولا يمسّ ذلك المكاتب الأخرى."
+     },
+     "cost_today": null,
+     "cost_why": null
+    }
+   ]
+  },
+  "meta": {
+   "current_page": 1,
+   "last_page": 1,
+   "per_page": 12,
+   "total": 5,
+   "as_of": "2026-12-22T09:00:00+00:00"
+  }
+ },
  "/workforce/offices/21/tower": {
   "data": {
    "counts": {

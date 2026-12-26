@@ -104,4 +104,12 @@ useWhileUnderWay(() => now.value !== null, () => list.resource.again(), 60000);
 .beside strong { font-size: 15px; color: var(--text); }
 .beside .beside--nought strong { font-weight: 400; color: var(--text-muted); }
 .cost { display: grid; gap: 2px; font-size: 14px; }
+/* The questions are read across, so what answers them begins at one height. */
+.towers :deep(.table td) { vertical-align: top; }
+/* On a card the numbers stand under their question from one edge, however many there are. */
+@media (max-width: 640px) {
+  .towers :deep(.table td:not(.td--primary)) { display: block; padding-block: 6px; text-align: start; }
+  .towers :deep(.table td:not(.td--primary)::before) { display: block; max-width: none; }
+  .towers :deep(.table td:not(.td--primary) > div) { justify-items: start; text-align: start; }
+}
 </style>

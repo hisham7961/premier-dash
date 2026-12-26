@@ -35,7 +35,7 @@ const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stu
 .counts { display: grid; margin: 0; padding: 0; list-style: none; }
 .counts__one { display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding: 4px 0; color: var(--text); text-decoration: none; }
 .counts__one:hover .counts__words, .counts__one:focus-visible .counts__words { text-decoration: underline; text-underline-offset: 3px; }
-.counts__number { min-width: 1em; font-size: 32px; line-height: 40px; font-weight: 700; }
+.counts__number { flex: none; min-width: 1em; font-size: 32px; line-height: 40px; font-weight: 700; }
 .counts__number--bad { color: var(--danger-text); }
 .counts__number--waits { color: var(--warning-text); }
 .counts__number--good { color: var(--positive-text); }
