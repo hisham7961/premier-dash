@@ -231,7 +231,9 @@ final class AReadingGoesOnWhereItWasTest extends TestCase
         self::assertSame(1, app(Due::class)->work()['mended']);
         $mends = ConnectRun::query()->withoutLegalEntityScope()->where('mode', Taking::BACKFILL)->sole();
         self::assertSame(['2026-12-15', '2026-12-22'], [$mends->from_day?->toDateString(), $mends->to_day?->toDateString()]);
-        $this->carry($mends);
+        // What is new was due as well, and goes first.
+        $this->carry(ConnectRun::query()->withoutLegalEntityScope()->where('mode', Taking::INCREMENTAL)->where('state', ConnectRun::QUEUED)->sole());
+        self::assertSame(ConnectRun::WHOLE, $this->carry($mends)->state);
         self::assertSame([], $this->covered($this->ours, $source->id, 'ad_days')->holes);
     }
 
