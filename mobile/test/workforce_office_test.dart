@@ -384,15 +384,15 @@ void main() {
           findsOneWidget,
         );
         await tester.ensureVisible(marked);
-      await tester.pump();
-      await tester.tap(marked);
+        await tester.pump();
+        await tester.tap(marked);
         await screen.settle();
         expect(tester.widget<ChoiceChip>(marked).selected, isTrue);
 
         await _untilDrawn(tester);
         await tester.ensureVisible(find.textContaining('Margin of the quarter').last);
-      await tester.pump();
-      await tester.tap(find.textContaining('Margin of the quarter').last);
+        await tester.pump();
+        await tester.tap(find.textContaining('Margin of the quarter').last);
         await screen.settle();
         expect(screen.says('1 takes part without a desk in this house: Sara Noor'), isTrue);
         expect(screen.says('Nobody meets here now'), isFalse);

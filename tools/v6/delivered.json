@@ -2243,7 +2243,7 @@
  },
  "S20.5": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Domain/Workforce/Tower/QualityInTheTower.php backend/app/Domain/Workforce/Tower/ProjectsInTheTower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/components/workforce/ops/CountLinks.vue backend/resources/js/components/workforce/ops/RestsOn.vue mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/lib/ui/screens/workforce/ops/ops_words.dart mobile/test/workforce_ops_test.dart",
+  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Domain/Workforce/Tower/QualityInTheTower.php backend/app/Domain/Workforce/Tower/ProjectsInTheTower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/components/workforce/ops/CountLinks.vue backend/resources/js/components/workforce/ops/RestsOn.vue mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/lib/ui/screens/workforce/ops/ops_words.dart mobile/test/workforce_ops_test.dart backend/app/Domain/Workforce/Tower/OfficesBesideEachOther.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/components/workforce/ops/ThisTower.vue backend/resources/js/components/workforce/ops/TowersBeside.vue mobile/lib/ui/screens/workforce/ops/towers_beside.dart mobile/test/workforce_towers_test.dart",
   "tests": [
    "ProjectsInTheTowerTest::projects_are_counted_with_the_list_behind_each_number_and_by_the_day_of_the_company",
    "QualityInTheTowerTest::what_waits_for_a_look_is_counted_for_whoever_may_read_it",
@@ -2251,13 +2251,19 @@
    "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
    "opsPages.test.mjs::a quiet office says so in words and shows no row of noughts",
    "begins with what needs somebody, each with its reason, its age and one act",
-   "says first that the clock of the server stands"
+   "says first that the clock of the server stands",
+   "OfficesBesideEachOtherTest::every_number_is_that_of_the_tower_of_its_office_for_every_reader",
+   "OfficesBesideEachOtherTest::what_today_cost_is_told_of_each_office_alone_and_said_as_withheld_to_whoever_may_not_see_it",
+   "OfficesBesideEachOtherTest::an_office_that_is_off_or_rests_says_so_and_one_that_is_off_has_no_numbers",
+   "WhatTheCenterAsksOfTheDatabaseTest::an_office_more_beside_the_others_asks_a_few_questions_and_not_the_whole_tower_again",
+   "towersBeside.test.mjs::nought is quiet, and what is withheld, off or not known is a word and never a nought",
+   "has a card for each office in the order of the server, and says what it does not know"
   ],
   "remaining": ""
  },
  "S20.6": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/TowerPage.vue mobile/lib/ui/screens/workforce/ops/count_screen.dart mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/test/workforce_ops_test.dart",
+  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/TowerPage.vue mobile/lib/ui/screens/workforce/ops/count_screen.dart mobile/lib/ui/screens/workforce/ops/tower_screen.dart mobile/test/workforce_ops_test.dart backend/app/Domain/Workforce/Tower/OfficesBesideEachOther.php backend/resources/js/components/workforce/ops/TowersBeside.vue backend/resources/js/lib/workforce/ops.js mobile/lib/ui/screens/workforce/ops/towers_beside.dart mobile/test/workforce_towers_test.dart",
   "tests": [
    "TowerTest::every_number_is_the_length_of_its_list_for_every_reader",
    "TowerTest::what_is_not_known_is_said_and_never_told_as_nought",
@@ -2267,7 +2273,13 @@
    "TowerTest::a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader",
    "leads each number to the list it counts, asked for by the same query",
    "says what nobody counted, and never as nought",
-   "reads on through a long list until all of it is here"
+   "reads on through a long list until all of it is here",
+   "OfficesBesideEachOtherTest::an_office_that_is_closed_to_the_reader_is_not_told_of_not_even_as_a_number",
+   "OfficesBesideEachOtherTest::each_office_ends_its_day_by_its_own_clock_and_nothing_is_added_up",
+   "OfficesBesideEachOtherTest::one_that_cannot_be_counted_says_so_and_the_others_are_told",
+   "towersBeside.test.mjs::each number leads to its list in its own office, and the name to its own tower",
+   "leads a number to its list in the office it was counted in",
+   "says once that the clock stands, and calls nothing well meanwhile"
   ],
   "remaining": ""
  },

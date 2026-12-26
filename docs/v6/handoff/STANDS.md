@@ -58,6 +58,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - What a run made counts only when it passed its checks and the look it needs. What an emergency stop met waits for a person; what was called off is kept back (`Deliverables::calledOff`).
 - Before an earlier answer is given out again: `SkillDesk::whyNot(acting, skill, input, restsOn)`.
 - An order that asks, waits for a yes or for the budget of the next day uses up no attempt.
+- What stands in the way of work, whose it is and where it is given: `Governance\WaysOut::of(reason, office, reader, who, person, skills)`, and `WaysOut::need($need)` for a thing an office has not got. Answers carry it as `ways`; a right is named only to whoever governs, appoints or lacks it. Pages draw it with `WaysOut.vue`, the phone with `ways_out.dart`.
 - `WorkResult::read($deliverable->content)` is the one reading of a result; how something was worked out carries `is_an_aside` and stands last.
 - What to know for plans, meetings, schedules and reviews: `docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md`.
 - A result as a file is `ResultFile::build($made, $table, $locale, $format)`: a document, a workbook with a sheet for each table, or lines. Any report may give whole tables to a PDF or a workbook: `is_of_tables` with `BundledTable`s as rows.

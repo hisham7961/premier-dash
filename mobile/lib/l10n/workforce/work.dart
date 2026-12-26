@@ -6,7 +6,8 @@ const Map<String, String> workEn = {
   'workforce.work.pages.order': 'One piece of work',
   'workforce.work.pages.results': 'Results',
   'workforce.work.pages.result': 'One result',
-  'workforce.work.subtitle': 'What was given here, and what the law and the strategy of the company ask for.',
+  'workforce.work.subtitle':
+      'What was given here, and what the law and the strategy of the company ask for.',
   'workforce.work.from.all': 'Every center',
   'workforce.work.from.workforce': 'Given here',
   'workforce.work.from.law': 'Legal center',
@@ -31,17 +32,20 @@ const Map<String, String> workEn = {
   'workforce.work.give.kind': 'Kind of work',
   'workforce.work.give.byWords': 'Let the words decide',
   'workforce.work.give.kindHint': 'Each kind asks for what it needs before it begins.',
-  'workforce.work.give.nothingFits': 'This employee has no skill for a kind of work yet. Skills are given in the Studio.',
+  'workforce.work.give.nothingFits':
+      'This employee has no skill for a kind of work yet. Skills are given in the Studio.',
   'workforce.work.give.notReady': '{name} (not possible now)',
   'workforce.work.give.due': 'Until',
   'workforce.work.give.priority': 'Priority',
   'workforce.work.give.more': 'More about it',
-  'workforce.work.give.moreSays': 'Title, expected result, period, who answers for it and who looks at it',
+  'workforce.work.give.moreSays':
+      'Title, expected result, period, who answers for it and who looks at it',
   'workforce.work.give.name': 'Title',
   'workforce.work.give.nameHint': 'Without one, the beginning of what you wrote.',
   'workforce.work.give.result': 'What you expect to get',
   'workforce.work.give.resultHint': 'Without one, an answer in a few lines with what it rests on.',
-  'workforce.work.give.resultMeant': 'An answer in a few lines, with what it rests on and what is not known',
+  'workforce.work.give.resultMeant':
+      'An answer in a few lines, with what it rests on and what is not known',
   'workforce.work.give.from': 'Figures from',
   'workforce.work.give.to': 'Figures to',
   'workforce.work.give.companies': 'Only about these companies',
@@ -171,12 +175,15 @@ const Map<String, String> workEn = {
   'workforce.work.acts.sentBack': 'It was sent back.',
   'workforce.work.acts.send_back': 'Send it back',
   'workforce.work.acts.sendBackTitle': 'Send this work back?',
-  'workforce.work.acts.sendBackBody': 'It goes back to whoever has it and is open again. It is not finished.',
+  'workforce.work.acts.sendBackBody':
+      'It goes back to whoever has it and is open again. It is not finished.',
   'workforce.work.acts.closeTitle': 'Close this work?',
   'workforce.work.acts.closeIt': 'Close the work',
-  'workforce.work.acts.closeBody': 'Nothing more is expected of it. What was done and its results stay.',
+  'workforce.work.acts.closeBody':
+      'Nothing more is expected of it. What was done and its results stay.',
   'workforce.work.acts.redirectTitle': 'Redirect this work',
-  'workforce.work.acts.redirectBody': 'What was found so far and still fits is kept. The rest is worked out again.',
+  'workforce.work.acts.redirectBody':
+      'What was found so far and still fits is kept. The rest is worked out again.',
   'workforce.work.acts.redirectPurpose': 'What is to be done now',
   'workforce.work.acts.redirectWhy': 'Why it changes',
   'workforce.work.acts.redirectDue': 'Until',
@@ -188,7 +195,8 @@ const Map<String, String> workEn = {
   'workforce.work.acts.done': 'What was done',
   'workforce.work.acts.openStill': 'What is still open',
   'workforce.work.acts.looksAt': 'Who looks at the result',
-  'workforce.work.acts.looksAtHint': 'Name a person where the work is sensitive, or where an AI employee was to look at it.',
+  'workforce.work.acts.looksAtHint':
+      'Name a person where the work is sensitive, or where an AI employee was to look at it.',
   'workforce.work.acts.reassigned': 'The work was handed on.',
   'workforce.work.acts.reviewer': 'Who looks at the result',
   'workforce.work.acts.finishTitle': 'Say that it is done',
@@ -295,7 +303,8 @@ const Map<String, String> workEn = {
   'workforce.work.said.other': 'Said',
   'workforce.work.said.none': 'Nothing was asked or handed on.',
   'workforce.work.results.title': 'What came of the work',
-  'workforce.work.results.subtitle': 'Only a final result has passed its checks. Everything else is a draft.',
+  'workforce.work.results.subtitle':
+      'Only a final result has passed its checks. Everything else is a draft.',
   'workforce.work.results.all': 'All',
   'workforce.work.results.find': 'Find a result',
   'workforce.work.results.who': 'Made by',
@@ -303,11 +312,14 @@ const Map<String, String> workEn = {
   'workforce.work.results.anyForm': 'Every kind',
   'workforce.work.results.from': 'Made from',
   'workforce.work.results.to': 'Made until',
-  'workforce.work.results.none': 'No result yet. They stand here once an employee has finished something.',
+  'workforce.work.results.none':
+      'No result yet. They stand here once an employee has finished something.',
   'workforce.work.results.noneFits': 'No result fits what is chosen here.',
   'workforce.work.results.showAll': 'Show all results',
-  'workforce.work.results.withheldOne': '{n} result rests on something you do not have access to and is left out.',
-  'workforce.work.results.withheld': '{n} results rest on something you do not have access to and are left out.',
+  'workforce.work.results.withheldOne':
+      '{n} result rests on something you do not have access to and is left out.',
+  'workforce.work.results.withheld':
+      '{n} results rest on something you do not have access to and are left out.',
   'workforce.work.results.number': 'Result {n}',
   'workforce.work.results.former': 'Of an earlier aim',
   'workforce.work.results.closed': 'A result about a record that is not open to you',
@@ -319,7 +331,8 @@ const Map<String, String> workEn = {
   'workforce.work.form.list': 'List',
   'workforce.work.form.decision_paper': 'Paper for a decision',
   'workforce.work.result.notThere': 'This result is not here',
-  'workforce.work.result.notThereBody': 'It belongs to another office, or it rests on something you do not have access to.',
+  'workforce.work.result.notThereBody':
+      'It belongs to another office, or it rests on something you do not have access to.',
   'workforce.work.result.answer': 'In short',
   'workforce.work.result.draft': 'This is a draft. It counts once it has passed.',
   'workforce.work.result.former': 'It was made for an earlier aim of the work.',
@@ -332,7 +345,8 @@ const Map<String, String> workEn = {
   'workforce.work.result.advice': 'What is advised',
   'workforce.work.result.adviceSays': 'Worked out by the skill, and yours to decide.',
   'workforce.work.result.words': 'In the words of a model',
-  'workforce.work.result.wordsBy': 'Written by {model}, {when}. The figures of the result are the ones that count.',
+  'workforce.work.result.wordsBy':
+      'Written by {model}, {when}. The figures of the result are the ones that count.',
   'workforce.work.result.basis': 'What it rests on',
   'workforce.work.result.sources': 'Sources',
   'workforce.work.result.noSources': 'No source is named.',
@@ -380,7 +394,8 @@ const Map<String, String> workEn = {
   'workforce.work.result.file.formats.pdf': 'PDF',
   'workforce.work.result.file.formats.xlsx': 'Excel',
   'workforce.work.result.file.formats.csv': 'CSV',
-  'workforce.work.result.file.body': 'Your rights are asked again when it is made and when it is fetched.',
+  'workforce.work.result.file.body':
+      'Your rights are asked again when it is made and when it is fetched.',
 };
 
 const Map<String, String> workAr = {
@@ -413,7 +428,8 @@ const Map<String, String> workAr = {
   'workforce.work.give.kind': 'نوع العمل',
   'workforce.work.give.byWords': 'يُحدد من الوصف',
   'workforce.work.give.kindHint': 'كل نوع يطلب ما يحتاج إليه قبل أن يبدأ.',
-  'workforce.work.give.nothingFits': 'ليست لدى هذا الموظف مهارة لأي نوع من العمل بعد. تُمنح المهارات في الاستوديو.',
+  'workforce.work.give.nothingFits':
+      'ليست لدى هذا الموظف مهارة لأي نوع من العمل بعد. تُمنح المهارات في الاستوديو.',
   'workforce.work.give.notReady': '{name} (غير ممكن الآن)',
   'workforce.work.give.due': 'الموعد',
   'workforce.work.give.priority': 'الأولوية',
@@ -477,7 +493,8 @@ const Map<String, String> workAr = {
   'workforce.work.board.none.done': 'لم يُنجز شيء بعد.',
   'workforce.work.board.all': 'الكل ({n})',
   'workforce.work.board.nothing': 'لا يوجد عمل بعد',
-  'workforce.work.board.nothingSays': 'يظهر هنا ما يُسند إلى موظف أو زميل، مع ما يتطلبه القانون والاستراتيجية.',
+  'workforce.work.board.nothingSays':
+      'يظهر هنا ما يُسند إلى موظف أو زميل، مع ما يتطلبه القانون والاستراتيجية.',
   'workforce.work.board.asOf': 'حتى {when}',
   'workforce.work.list.title': 'كل العمل',
   'workforce.work.list.find': 'البحث عن عمل',
@@ -724,11 +741,16 @@ const Map<String, String> workAr = {
   'workforce.work.results.none': 'لا توجد نتائج بعد. تظهر هنا حين يُنجز موظف عملاً.',
   'workforce.work.results.noneFits': 'لا نتيجة تطابق ما اخترته هنا.',
   'workforce.work.results.showAll': 'عرض كل النتائج',
-  'workforce.work.results.withheldOne': 'نتيجة واحدة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.',
-  'workforce.work.results.withheldTwo': 'نتيجتان تستندان إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرضا.',
-  'workforce.work.results.withheldFew': '{n} نتائج تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.',
-  'workforce.work.results.withheldMany': '{n} نتيجة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.',
-  'workforce.work.results.withheld': '{n} نتيجة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.',
+  'workforce.work.results.withheldOne':
+      'نتيجة واحدة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.',
+  'workforce.work.results.withheldTwo':
+      'نتيجتان تستندان إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرضا.',
+  'workforce.work.results.withheldFew':
+      '{n} نتائج تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.',
+  'workforce.work.results.withheldMany':
+      '{n} نتيجة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.',
+  'workforce.work.results.withheld':
+      '{n} نتيجة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.',
   'workforce.work.results.number': 'النتيجة {n}',
   'workforce.work.results.former': 'لهدف سابق',
   'workforce.work.results.closed': 'نتيجة تخص سجلاً غير متاح لك',
@@ -740,7 +762,8 @@ const Map<String, String> workAr = {
   'workforce.work.form.list': 'قائمة',
   'workforce.work.form.decision_paper': 'ورقة قرار',
   'workforce.work.result.notThere': 'هذه النتيجة غير موجودة هنا',
-  'workforce.work.result.notThereBody': 'تخص مكتباً آخر أو تستند إلى ما لا تملك صلاحية الاطلاع عليه.',
+  'workforce.work.result.notThereBody':
+      'تخص مكتباً آخر أو تستند إلى ما لا تملك صلاحية الاطلاع عليه.',
   'workforce.work.result.answer': 'باختصار',
   'workforce.work.result.draft': 'هذه مسودة، ولا يُعتمد عليها قبل اجتياز الفحوص.',
   'workforce.work.result.former': 'أُعدت لهدف سابق من هذا العمل.',

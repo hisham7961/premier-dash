@@ -12,8 +12,10 @@ const Map<String, String> officeEn = {
   'workforce.office.old': 'The connection was lost, so this may have moved on.',
   'workforce.office.again': 'Ask again',
   'workforce.office.withheld': 'Some of the work you see people at is not yours to read. Their state is shown, and what it is about is not.',
-  'workforce.office.beingBuilt': 'The house of this office is being built. It stands here within a few minutes.',
-  'workforce.office.nobodyYet': 'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.',
+  'workforce.office.beingBuilt':
+      'The house of this office is being built. It stands here within a few minutes.',
+  'workforce.office.nobodyYet':
+      'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.',
   'workforce.office.toStudio': 'Take in an AI employee',
   'workforce.office.may.arrange': 'Arrange the rooms',
   'workforce.office.may.meet': 'Meetings',
@@ -36,7 +38,8 @@ const Map<String, String> officeEn = {
   'workforce.office.legend.close': 'Close',
   'workforce.office.legend.working': 'A step of a task is being done now.',
   'workforce.office.legend.meeting': 'Sits with others in a meeting that is being held.',
-  'workforce.office.legend.reviewing': 'Reads somebody else’s result and will say whether it passes.',
+  'workforce.office.legend.reviewing':
+      'Reads somebody else’s result and will say whether it passes.',
   'workforce.office.legend.waiting': 'Cannot go on until somebody answers or approves.',
   'workforce.office.legend.queued': 'Has been given work that has not begun.',
   'workforce.office.legend.available': 'Has nothing in hand. Work can be given.',
@@ -46,21 +49,28 @@ const Map<String, String> officeEn = {
   'workforce.office.legend.unknown': 'Was not heard of for longer than it should take.',
   'workforce.office.legend.away': 'Is not at work: switched off, or a colleague who is away.',
   'workforce.office.legend.seen.lamp': 'A lit lamp stands at a desk where somebody works now.',
-  'workforce.office.legend.seen.folders': 'A folder on a desk is a task that waits there. Nine are drawn at most.',
+  'workforce.office.legend.seen.folders':
+      'A folder on a desk is a task that waits there. Nine are drawn at most.',
   'workforce.office.legend.seen.cards': 'A card on the wall of the review room is a result that waits for a review. Nine are drawn at most.',
-  'workforce.office.legend.seen.carries': 'Whoever carries something through the house hands over a real result.',
-  'workforce.office.legend.seen.lantern': 'A bright meeting room is one where a meeting is being held.',
-  'workforce.office.legend.seen.breath': 'Breathing and small movements mean nothing. They are there so that the house is not still.',
+  'workforce.office.legend.seen.carries':
+      'Whoever carries something through the house hands over a real result.',
+  'workforce.office.legend.seen.lantern':
+      'A bright meeting room is one where a meeting is being held.',
+  'workforce.office.legend.seen.breath':
+      'Breathing and small movements mean nothing. They are there so that the house is not still.',
   'workforce.office.model.label': 'Model of the office. The list view says the same in words.',
   'workforce.office.model.keys': 'Arrow keys move the view, with Shift they turn it, plus and minus bring it nearer and further, and Home shows the whole floor and then the house. The plates over the rooms and the list view are chosen with Tab and Enter.',
   'workforce.office.model.opening': 'The house is being set up',
   'workforce.office.plan.nobody': 'Nobody is in the house now.',
   'workforce.office.stage.label': 'The office',
   'workforce.office.stage.understood': 'Got it',
-  'workforce.office.stage.trouble.no_graphics': 'This device cannot draw the model, so here is the plan. It can do everything the model can.',
+  'workforce.office.stage.trouble.no_graphics':
+      'This device cannot draw the model, so here is the plan. It can do everything the model can.',
   'workforce.office.stage.trouble.lost': 'The graphics of this device stopped, so here is the plan. It can do everything the model can.',
-  'workforce.office.stage.trouble.files_missing': 'The model could not be loaded, so here is the plan. It can do everything the model can.',
-  'workforce.office.stage.trouble.slow': 'The model is slow on this device. The plan can do everything it can.',
+  'workforce.office.stage.trouble.files_missing':
+      'The model could not be loaded, so here is the plan. It can do everything the model can.',
+  'workforce.office.stage.trouble.slow':
+      'The model is slow on this device. The plan can do everything it can.',
   'workforce.office.tools.label': 'Look at the office',
   'workforce.office.tools.nearer': 'Nearer',
   'workforce.office.tools.further': 'Further',
@@ -95,7 +105,8 @@ const Map<String, String> officeEn = {
   'workforce.office.panel.pause': 'Pause',
   'workforce.office.panel.pauseWork': 'Pause this work',
   'workforce.office.panel.stop': 'Stop this work',
-  'workforce.office.panel.movedOn': 'This is no longer what {name} is at. It may be finished already.',
+  'workforce.office.panel.movedOn':
+      'This is no longer what {name} is at. It may be finished already.',
   'workforce.office.panel.decide': 'Decide on the approval',
   'workforce.office.panel.reviewYours': 'Review the result',
   'workforce.office.panel.reviewGives': 'See what is being reviewed',
@@ -150,9 +161,11 @@ const Map<String, String> officeAr = {
   'workforce.office.close': 'إغلاق',
   'workforce.office.old': 'انقطع الاتصال، وقد يكون الوضع تغيّر منذ ذلك الحين.',
   'workforce.office.again': 'المحاولة من جديد',
-  'workforce.office.withheld': 'بعض ما يعمل عليه الظاهرون هنا ليس من صلاحيتك قراءته. تظهر حالتهم ولا يظهر موضوع العمل.',
+  'workforce.office.withheld':
+      'بعض ما يعمل عليه الظاهرون هنا ليس من صلاحيتك قراءته. تظهر حالتهم ولا يظهر موضوع العمل.',
   'workforce.office.beingBuilt': 'يجري بناء مقر هذا المكتب، وسيظهر هنا خلال دقائق.',
-  'workforce.office.nobodyYet': 'لا أحد يعمل في هذا المكتب بعد. أول موظف ذكاء اصطناعي يحصل على مكتبه، ومعه يُبنى المقر.',
+  'workforce.office.nobodyYet':
+      'لا أحد يعمل في هذا المكتب بعد. أول موظف ذكاء اصطناعي يحصل على مكتبه، ومعه يُبنى المقر.',
   'workforce.office.toStudio': 'تعيين موظف ذكاء اصطناعي',
   'workforce.office.may.arrange': 'ترتيب الغرف',
   'workforce.office.may.meet': 'الاجتماعات',
@@ -185,20 +198,26 @@ const Map<String, String> officeAr = {
   'workforce.office.legend.unknown': 'لم يصل منه خبر مدة أطول مما ينبغي.',
   'workforce.office.legend.away': 'ليس في العمل: موقوف عن التشغيل، أو زميل غائب.',
   'workforce.office.legend.seen.lamp': 'المصباح المضاء على مكتب يعني أن أحداً يعمل عليه الآن.',
-  'workforce.office.legend.seen.folders': 'الملف على المكتب مهمة تنتظر عنده، ويُرسم منها تسعة على الأكثر.',
-  'workforce.office.legend.seen.cards': 'البطاقة على جدار غرفة المراجعة نتيجة تنتظر المراجعة، ويُرسم منها تسع على الأكثر.',
+  'workforce.office.legend.seen.folders':
+      'الملف على المكتب مهمة تنتظر عنده، ويُرسم منها تسعة على الأكثر.',
+  'workforce.office.legend.seen.cards':
+      'البطاقة على جدار غرفة المراجعة نتيجة تنتظر المراجعة، ويُرسم منها تسع على الأكثر.',
   'workforce.office.legend.seen.carries': 'من يحمل شيئاً عبر المقر يسلّم نتيجة حقيقية.',
   'workforce.office.legend.seen.lantern': 'غرفة الاجتماع المضيئة ينعقد فيها اجتماع الآن.',
-  'workforce.office.legend.seen.breath': 'التنفس والحركات الصغيرة لا معنى لها، وهي هناك كي لا يبدو المقر جامداً.',
+  'workforce.office.legend.seen.breath':
+      'التنفس والحركات الصغيرة لا معنى لها، وهي هناك كي لا يبدو المقر جامداً.',
   'workforce.office.model.label': 'مجسم المكتب. عرض الإدارة يقول الشيء نفسه بالكلمات.',
   'workforce.office.model.keys': 'مفاتيح الأسهم تحرّك المنظر، ومع مفتاح Shift تديره، وعلامتا الزائد والناقص تقرّبانه وتبعدانه، ومفتاح Home يعرض الطابق كاملاً ثم المقر كله. أما لوحات الغرف وعرض الإدارة فتُختار بمفتاحي Tab وEnter.',
   'workforce.office.model.opening': 'يجري تجهيز المقر',
   'workforce.office.plan.nobody': 'لا أحد في المقر الآن.',
   'workforce.office.stage.label': 'المكتب',
   'workforce.office.stage.understood': 'فهمت',
-  'workforce.office.stage.trouble.no_graphics': 'لا يستطيع هذا الجهاز رسم المجسم، فهذا هو المخطط، وفيه كل ما في المجسم.',
-  'workforce.office.stage.trouble.lost': 'توقفت رسوميات هذا الجهاز، فهذا هو المخطط، وفيه كل ما في المجسم.',
-  'workforce.office.stage.trouble.files_missing': 'تعذّر تحميل المجسم، فهذا هو المخطط، وفيه كل ما في المجسم.',
+  'workforce.office.stage.trouble.no_graphics':
+      'لا يستطيع هذا الجهاز رسم المجسم، فهذا هو المخطط، وفيه كل ما في المجسم.',
+  'workforce.office.stage.trouble.lost':
+      'توقفت رسوميات هذا الجهاز، فهذا هو المخطط، وفيه كل ما في المجسم.',
+  'workforce.office.stage.trouble.files_missing':
+      'تعذّر تحميل المجسم، فهذا هو المخطط، وفيه كل ما في المجسم.',
   'workforce.office.stage.trouble.slow': 'المجسم بطيء على هذا الجهاز. وفي المخطط كل ما في المجسم.',
   'workforce.office.tools.label': 'النظر إلى المكتب',
   'workforce.office.tools.nearer': 'تقريب',

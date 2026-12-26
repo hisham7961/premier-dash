@@ -4,7 +4,8 @@ library;
 const Map<String, String> partsEn = {
   'workforce.parts.region.empty': 'Nothing is on record here yet.',
   'workforce.parts.region.narrowed': 'Nothing here fits what is chosen above.',
-  'workforce.parts.region.withheld': 'Part of this rests on something you do not have access to and is left out.',
+  'workforce.parts.region.withheld':
+      'Part of this rests on something you do not have access to and is left out.',
   'workforce.parts.region.stale': 'Part of this is older than it should be.',
   'workforce.parts.being.ai': 'AI employee',
   'workforce.parts.being.human': 'Colleague',
@@ -265,7 +266,8 @@ const Map<String, String> partsEn = {
   'workforce.parts.look.colours.silver': 'Silver',
   'workforce.parts.changes.unsaid': 'not said',
   'workforce.parts.changes.material': 'Needs new tests and an approval',
-  'workforce.parts.changes.kept': 'It changed. Only whoever writes, approves or governs reads the instructions.',
+  'workforce.parts.changes.kept':
+      'It changed. Only whoever writes, approves or governs reads the instructions.',
   'workforce.parts.changes.from': 'from',
   'workforce.parts.changes.to': 'to',
   'workforce.parts.changes.added': 'Added',
@@ -335,8 +337,10 @@ const Map<String, String> partsEn = {
   'workforce.parts.events.leads_no_more': 'no longer leads {name}',
   'workforce.parts.events.because.person_left': 'because a colleague left the office',
   'workforce.parts.events.because.employee_retired': 'because another employee retired',
-  'workforce.parts.events.because.its_person_left': 'because the person it worked for left the office',
-  'workforce.parts.events.because.its_person_is_not_here': 'because the person it worked for is no longer in the office',
+  'workforce.parts.events.because.its_person_left':
+      'because the person it worked for left the office',
+  'workforce.parts.events.because.its_person_is_not_here':
+      'because the person it worked for is no longer in the office',
   'workforce.parts.events.because.nobody_answers_for_it': 'because nobody answers for it any more',
   'workforce.parts.events.because.its_time_is_over': 'because its last day is over',
   'workforce.parts.events.because.budget_spent': 'because its budget is spent',
@@ -352,7 +356,8 @@ const Map<String, String> partsEn = {
   'workforce.parts.worksOn.openResult': 'Open the result',
   'workforce.parts.move.title.place': 'Another place for {name}',
   'workforce.parts.move.title.promotion': 'Promote {name}',
-  'workforce.parts.move.title.transfer': 'End the work of {name} here and move it to another company',
+  'workforce.parts.move.title.transfer':
+      'End the work of {name} here and move it to another company',
   'workforce.parts.move.title.suspended': 'Pause {name}',
   'workforce.parts.move.title.retired': 'Retire {name}',
   'workforce.parts.move.title.back': 'Bring {name} back to work',
@@ -361,8 +366,10 @@ const Map<String, String> partsEn = {
   'workforce.parts.move.body.place': 'Department, manager, reviewer and whoever answers for it. What stays as it is keeps its place.',
   'workforce.parts.move.body.promotion': 'Title and lead hold at once. Another level is written as a draft of new terms, and holds once it was tested and approved.',
   'workforce.parts.move.body.transfer': 'Its work in this office ends, and it begins there as a draft with terms of its own. What it learned here stays here.',
-  'workforce.parts.move.body.suspended': 'It takes nothing on until somebody brings it back. Its work stays with it.',
-  'workforce.parts.move.body.retired': 'It works here no more. Its history, its work and its results stay.',
+  'workforce.parts.move.body.suspended':
+      'It takes nothing on until somebody brings it back. Its work stays with it.',
+  'workforce.parts.move.body.retired':
+      'It works here no more. Its history, its work and its results stay.',
   'workforce.parts.move.body.back': 'It goes on with the terms it had.',
   'workforce.parts.move.body.draft': 'It is tested and approved again before it works.',
   'workforce.parts.move.body.other': 'Its standing changes as shown below.',
@@ -391,7 +398,8 @@ const Map<String, String> partsEn = {
   'workforce.parts.move.reasonHint': 'It stands in the history with your name.',
   'workforce.parts.move.levelHint': 'How far it may go by itself.',
   'workforce.parts.move.successorHint': 'An employee or a colleague.',
-  'workforce.parts.move.heirHint': 'The employee who reviews, manages and leads from now on what this one did.',
+  'workforce.parts.move.heirHint':
+      'The employee who reviews, manages and leads from now on what this one did.',
   'workforce.parts.move.doneHint': 'Whoever takes over reads this first.',
   'workforce.parts.move.changes': 'What this changes',
   'workforce.parts.move.was': 'was',
@@ -400,8 +408,10 @@ const Map<String, String> partsEn = {
   'workforce.parts.move.aDesk': 'A desk',
   'workforce.parts.move.nothing': 'Nothing else changes.',
   'workforce.parts.move.closedWork': 'Work that is not open to you',
-  'workforce.parts.move.inHandOne': '{n} piece of work is in hand or to be reviewed and goes to whoever you name.',
-  'workforce.parts.move.inHand': '{n} pieces of work are in hand or to be reviewed and go to whoever you name.',
+  'workforce.parts.move.inHandOne':
+      '{n} piece of work is in hand or to be reviewed and goes to whoever you name.',
+  'workforce.parts.move.inHand':
+      '{n} pieces of work are in hand or to be reviewed and go to whoever you name.',
   'workforce.parts.move.approval': 'It takes an approval before it holds.',
   'workforce.parts.move.notYours': 'You can look, and somebody with the permission does it.',
   'workforce.parts.move.what.title': 'Title',
@@ -449,7 +459,8 @@ const Map<String, String> partsEn = {
   'workforce.parts.rest.stop': 'Stop',
   'workforce.parts.rest.title.pause': 'Pause {name}?',
   'workforce.parts.rest.title.stop': 'Stop {name}?',
-  'workforce.parts.rest.body.pause': 'What runs ends its present step and waits. Nothing new begins until somebody lets it go on.',
+  'workforce.parts.rest.body.pause':
+      'What runs ends its present step and waits. Nothing new begins until somebody lets it go on.',
   'workforce.parts.rest.body.stop': 'What runs ends its present step, and a result that comes later is held back for a person. Only somebody who governs lets it go on.',
   'workforce.parts.stop.stop': 'Stop',
   'workforce.parts.stop.pause': 'Pause',
@@ -465,11 +476,14 @@ const Map<String, String> partsEn = {
   'workforce.parts.stop.pauseTitle.department': 'Pause the department {name}?',
   'workforce.parts.stop.pauseTitle.office': 'Pause the office {name}?',
   'workforce.parts.stop.stopBody.work': 'It ends after the step it is at. What was done so far is kept, and it does not go on by itself.',
-  'workforce.parts.stop.stopBody.employee': 'Its work ends after the step it is at and it takes no more. What was done so far is kept.',
+  'workforce.parts.stop.stopBody.employee':
+      'Its work ends after the step it is at and it takes no more. What was done so far is kept.',
   'workforce.parts.stop.stopBody.department': 'The work of its employees ends after the step it is at and they take no more. Other departments go on.',
   'workforce.parts.stop.stopBody.office': 'The work of every employee of this office ends after the step it is at. Other offices and the rest of the application go on.',
-  'workforce.parts.stop.pauseBody.work': 'It waits after the step it is at, and goes on from there.',
-  'workforce.parts.stop.pauseBody.employee': 'Its work waits after the step it is at and it begins nothing. It goes on from there.',
+  'workforce.parts.stop.pauseBody.work':
+      'It waits after the step it is at, and goes on from there.',
+  'workforce.parts.stop.pauseBody.employee':
+      'Its work waits after the step it is at and it begins nothing. It goes on from there.',
   'workforce.parts.stop.pauseBody.department': 'The work of its employees waits and nothing begins. It goes on from there. Other departments go on.',
   'workforce.parts.stop.pauseBody.office': 'All work of this office waits and nothing begins. It goes on from there. Other offices and the rest of the application go on.',
 };
@@ -818,7 +832,8 @@ const Map<String, String> partsAr = {
   'workforce.parts.events.because.person_left': 'لأن زميلاً غادر المكتب',
   'workforce.parts.events.because.employee_retired': 'لأن موظفاً آخر أُنهي عمله',
   'workforce.parts.events.because.its_person_left': 'لأن الشخص الذي يعمل له غادر المكتب',
-  'workforce.parts.events.because.its_person_is_not_here': 'لأن الشخص الذي يعمل له لم يعد في المكتب',
+  'workforce.parts.events.because.its_person_is_not_here':
+      'لأن الشخص الذي يعمل له لم يعد في المكتب',
   'workforce.parts.events.because.nobody_answers_for_it': 'لأنه لم يعد له مسؤول',
   'workforce.parts.events.because.its_time_is_over': 'لأن آخر يوم عمل له انتهى',
   'workforce.parts.events.because.budget_spent': 'لأن ميزانيته نفدت',
@@ -840,9 +855,11 @@ const Map<String, String> partsAr = {
   'workforce.parts.move.title.back': 'إعادة {name} إلى العمل',
   'workforce.parts.move.title.draft': 'إعادة {name} كمسودة',
   'workforce.parts.move.title.other': 'تغيير وضع {name}',
-  'workforce.parts.move.body.place': 'القسم والمدير والمراجع والمسؤول عنه. وما لا تغيّره يبقى كما هو.',
+  'workforce.parts.move.body.place':
+      'القسم والمدير والمراجع والمسؤول عنه. وما لا تغيّره يبقى كما هو.',
   'workforce.parts.move.body.promotion': 'المسمى وقيادة القسم يسريان فوراً. أما المستوى فيُكتب في مسودة شروط جديدة ويسري بعد اختبارها والموافقة عليها.',
-  'workforce.parts.move.body.transfer': 'ينتهي عمله في هذا المكتب ويبدأ هناك كمسودة بشروط خاصة به. وما تعلّمه هنا يبقى هنا.',
+  'workforce.parts.move.body.transfer':
+      'ينتهي عمله في هذا المكتب ويبدأ هناك كمسودة بشروط خاصة به. وما تعلّمه هنا يبقى هنا.',
   'workforce.parts.move.body.suspended': 'لا يستلم عملاً حتى يعيده أحد. ويبقى عمله معه.',
   'workforce.parts.move.body.retired': 'لا يعمل هنا بعد ذلك. ويبقى سجله وعمله ونتائجه.',
   'workforce.parts.move.body.back': 'يتابع بالشروط التي كانت له.',
@@ -947,7 +964,8 @@ const Map<String, String> partsAr = {
   'workforce.parts.rest.stop': 'إيقاف',
   'workforce.parts.rest.title.pause': 'هل تريد الإيقاف المؤقت: {name}؟',
   'workforce.parts.rest.title.stop': 'هل تريد الإيقاف: {name}؟',
-  'workforce.parts.rest.body.pause': 'يُنهي العمل الجاري خطوته الحالية ثم ينتظر. ولا يبدأ شيء جديد حتى يأذن أحدهم بالاستئناف.',
+  'workforce.parts.rest.body.pause':
+      'يُنهي العمل الجاري خطوته الحالية ثم ينتظر. ولا يبدأ شيء جديد حتى يأذن أحدهم بالاستئناف.',
   'workforce.parts.rest.body.stop': 'يُنهي العمل الجاري خطوته الحالية، وتُحجز أي نتيجة تصل بعد ذلك ليراجعها شخص. ولا يأذن بالاستئناف إلا من يتولى الحوكمة.',
   'workforce.parts.stop.stop': 'إيقاف',
   'workforce.parts.stop.pause': 'إيقاف مؤقت',
@@ -962,12 +980,18 @@ const Map<String, String> partsAr = {
   'workforce.parts.stop.pauseTitle.employee': 'هل تريد إيقاف {name} مؤقتاً؟',
   'workforce.parts.stop.pauseTitle.department': 'هل تريد إيقاف قسم {name} مؤقتاً؟',
   'workforce.parts.stop.pauseTitle.office': 'هل تريد إيقاف مكتب {name} مؤقتاً؟',
-  'workforce.parts.stop.stopBody.work': 'ينتهي بعد الخطوة الجارية. ويُحفظ ما أُنجز، ولا يُستأنف من تلقاء نفسه.',
-  'workforce.parts.stop.stopBody.employee': 'ينتهي عمله بعد الخطوة الجارية ولا يتسلّم غيره. ويُحفظ ما أُنجز.',
-  'workforce.parts.stop.stopBody.department': 'ينتهي عمل موظفيه بعد الخطوة الجارية ولا يتسلّمون غيره. وتستمر الأقسام الأخرى.',
-  'workforce.parts.stop.stopBody.office': 'ينتهي عمل كل موظفي هذا المكتب بعد الخطوة الجارية. وتستمر المكاتب الأخرى وبقية التطبيق.',
+  'workforce.parts.stop.stopBody.work':
+      'ينتهي بعد الخطوة الجارية. ويُحفظ ما أُنجز، ولا يُستأنف من تلقاء نفسه.',
+  'workforce.parts.stop.stopBody.employee':
+      'ينتهي عمله بعد الخطوة الجارية ولا يتسلّم غيره. ويُحفظ ما أُنجز.',
+  'workforce.parts.stop.stopBody.department':
+      'ينتهي عمل موظفيه بعد الخطوة الجارية ولا يتسلّمون غيره. وتستمر الأقسام الأخرى.',
+  'workforce.parts.stop.stopBody.office':
+      'ينتهي عمل كل موظفي هذا المكتب بعد الخطوة الجارية. وتستمر المكاتب الأخرى وبقية التطبيق.',
   'workforce.parts.stop.pauseBody.work': 'ينتظر بعد الخطوة الجارية، ثم يُستأنف منها.',
-  'workforce.parts.stop.pauseBody.employee': 'ينتظر عمله بعد الخطوة الجارية ولا يبدأ شيئاً. ثم يُستأنف منها.',
-  'workforce.parts.stop.pauseBody.department': 'ينتظر عمل موظفيه ولا يبدأ شيء، ثم يُستأنف من حيث توقف. وتستمر الأقسام الأخرى.',
+  'workforce.parts.stop.pauseBody.employee':
+      'ينتظر عمله بعد الخطوة الجارية ولا يبدأ شيئاً. ثم يُستأنف منها.',
+  'workforce.parts.stop.pauseBody.department':
+      'ينتظر عمل موظفيه ولا يبدأ شيء، ثم يُستأنف من حيث توقف. وتستمر الأقسام الأخرى.',
   'workforce.parts.stop.pauseBody.office': 'ينتظر كل عمل في هذا المكتب ولا يبدأ شيء، ثم يُستأنف من حيث توقف. وتستمر المكاتب الأخرى وبقية التطبيق.',
 };
