@@ -1,4 +1,4 @@
-/* What the pieces of the enterprise center say, each in a file of its own: `enterprise.<piece>.…`. */
-import ground from './ground.en.js';
+/* What the pieces of the connectivity center say in one language. A piece adds two files beside this one and changes nothing here. */
+import { wordsIn } from './words.js';
 
-export default { ground };
+export default wordsIn('en');
