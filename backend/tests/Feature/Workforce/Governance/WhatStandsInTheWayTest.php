@@ -71,6 +71,18 @@ final class WhatStandsInTheWayTest extends TestCase
     }
 
     #[Test]
+    public function what_an_office_has_not_got_is_told_by_its_name_with_the_page_that_gives_it(): void
+    {
+        $told = $this->read($this->colleague, $this->stands('something_is_missing', ['skill_key' => 'group_portfolio']))['ways'];
+
+        $this->assertContains('a_group', array_column($told, 'key'));
+        $of = $told[array_search('a_group', array_column($told, 'key'), true)];
+        $this->assertSame('/workforce/settings', $of['to']);
+        $this->assertNotSame($of['text'], $of['text_ar']);
+        $this->assertStringNotContainsString('a_group', $of['text'].$of['text_ar']);
+    }
+
+    #[Test]
     public function work_that_wants_a_budget_a_model_or_a_source_leads_to_where_it_is_given(): void
     {
         foreach (['no_budget' => '/workforce/costs/budgets', 'no_model_is_there' => '/admin/ai', 'research_is_paused' => '/strategy/sources'] as $why => $to) {
