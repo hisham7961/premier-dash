@@ -151,7 +151,6 @@ final class PermissionCatalogueTest extends TestCase
         Permissions::ENTERPRISE_SIMULATE => 'whatif',
         Permissions::ENTERPRISE_BUILD_CONNECTORS => 'builder',
         Permissions::ENTERPRISE_APPROVE_CONNECTORS => 'builder',
-        Permissions::ENTERPRISE_RECONCILE => 'ties',
         Permissions::ENTERPRISE_SET_AUTHORITY => 'trust',
         Permissions::ENTERPRISE_IMPROVE => 'assure',
         Permissions::ENTERPRISE_VERIFY_VALUE => 'assure',

@@ -158,6 +158,7 @@ return [
     ],
     'rests' => [
         'closed_period' => 'A period was closed over it.',
+        'reconciled' => 'A person decided on it, or a case about it is not settled.',
     ],
     'whole' => [
         'number' => 'Number of the whole',
