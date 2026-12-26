@@ -493,6 +493,180 @@
   ],
   "commit": "e903c7a5"
  },
+ "K.mercury": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/mercury.php backend/app/Domain/Connect/Adapters/Shapes/Holdings.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "the_balance_of_yesterday_stays_when_that_of_today_is_read"
+  ],
+  "commit": "52e1530a"
+ },
+ "K.relay": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
+  "tests": [],
+  "remaining": "Relay offers no public interface (its help page of 11 August 2026): the owner exports the transactions and can ask Relay for access. Until then by file.",
+  "commit": "52e1530a"
+ },
+ "K.payoneer": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
+  "tests": [],
+  "remaining": "Payoneer gives an application only to those it accepts and its documentation refuses to be read: the owner asks the account manager for one that reads balances and transactions. Until then by file.",
+  "commit": "52e1530a"
+ },
+ "K.wise": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/wise.php backend/app/Domain/Connect/Adapters/Shapes/Holdings.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "the_statement_of_a_balance_is_asked_for_in_its_own_currency",
+   "a_balance_that_is_not_told_is_no_nought"
+  ],
+  "commit": "52e1530a"
+ },
+ "K.mashreq": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
+  "tests": [],
+  "remaining": "The bank gives client ID, secret and address by contract: the owner asks for Account Statement and Account Balance without payments. Until then by file, best MT940.",
+  "commit": "52e1530a"
+ },
+ "K.wio": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
+  "tests": [],
+  "remaining": "Wio publishes no documentation of an interface for businesses: the owner asks its support. Until then by file.",
+  "commit": "52e1530a"
+ },
+ "K.local-banks": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
+  "tests": [],
+  "remaining": "Each bank gives an interface by its own contract: the owner asks the bank for a daily statement as MT940, CAMT.053, OFX, Excel or CSV, or for the documents of a reading interface.",
+  "commit": "52e1530a"
+ },
+ "K.myfatoorah": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/myfatoorah.php backend/app/Domain/Connect/Adapters/Shapes/MyFatoorah.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "a_customer_of_whom_only_the_code_of_the_country_is_told_is_nobody"
+  ],
+  "commit": "52e1530a"
+ },
+ "K.tabby": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/tabby.php backend/app/Domain/Connect/Adapters/Shapes/Tabby.php backend/resources/connect/files.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "an_order_that_was_only_authorised_is_no_money",
+   "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it"
+  ],
+  "commit": "52e1530a"
+ },
+ "K.tamara": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/tamara.php backend/app/Domain/Connect/Adapters/Shapes/Tamara.php backend/resources/connect/files.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "a_claim_that_was_settled_in_part_goes_on",
+   "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it"
+  ],
+  "remaining": "Tamara lists claims alone: payments, refunds and settlements come by its settlement report, whose columns are not published, so the names of its columns are confirmed by a person with the first file.",
+  "commit": "52e1530a"
+ },
+ "K.stripe": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/stripe.php backend/app/Domain/Connect/Adapters/Shapes/Stripe.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "what_went_into_a_payout_is_read_to_its_end_or_the_payout_is_not_taken_at_all",
+   "an_application_that_may_also_send_money_is_too_wide"
+  ],
+  "commit": "52e1530a"
+ },
+ "K.paypal": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/paypal.php backend/app/Domain/Connect/Adapters/Shapes/PayPal.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "an_application_that_may_also_send_money_is_too_wide"
+  ],
+  "commit": "52e1530a"
+ },
+ "K.settlements": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/files.php",
+  "tests": [
+   "the_settlement_of_a_marketplace_is_taken_apart_into_what_each_order_brought_and_cost",
+   "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it",
+   "a_settlement_whose_total_does_not_fit_its_lines_is_not_taken"
+  ],
+  "commit": "52e1530a"
+ },
+ "K.cod": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/files.php",
+  "tests": [
+   "what_a_carrier_paid_out_is_one_payout_whose_amount_is_the_sum_of_its_lines"
+  ],
+  "commit": "52e1530a"
+ },
  "F.csv": {
   "state": "TESTED",
   "flags": [

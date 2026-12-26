@@ -6,17 +6,17 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 383 |
-| PARTIAL | 13 |
+| NOT_STARTED | 369 |
+| PARTIAL | 14 |
 | IMPLEMENTED | 0 |
-| TESTED | 58 |
+| TESTED | 66 |
 | VERIFIED | 0 |
-| EXTERNAL_BLOCKED | 0 |
+| EXTERNAL_BLOCKED | 5 |
 | **all** | **454** |
 
 | Tried on | Rows |
 |---|---:|
-| invented records (`fixture`) | 65 |
+| invented records (`fixture`) | 74 |
 | a trial system of a provider (`sandbox`) | 0 |
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
@@ -139,20 +139,20 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 | K.affiliate | Affiliate programmes, totals only | NOT_STARTED |  |  |  |  |
 | K.email | E-mail programmes, totals only | NOT_STARTED |  |  |  |  |
 | K.own-marketing | Marketing figures of one's own | NOT_STARTED |  |  |  |  |
-| K.mercury | Mercury | NOT_STARTED |  |  |  |  |
-| K.relay | Relay | NOT_STARTED |  |  |  |  |
-| K.payoneer | Payoneer | NOT_STARTED |  |  |  |  |
-| K.wise | Wise | NOT_STARTED |  |  |  |  |
-| K.mashreq | Mashreq | NOT_STARTED |  |  |  |  |
-| K.wio | Wio | NOT_STARTED |  |  |  |  |
-| K.local-banks | Local banks | NOT_STARTED |  |  |  |  |
-| K.myfatoorah | MyFatoorah | NOT_STARTED |  |  |  |  |
-| K.tabby | Tabby | NOT_STARTED |  |  |  |  |
-| K.tamara | Tamara | NOT_STARTED |  |  |  |  |
-| K.stripe | Stripe | NOT_STARTED |  |  |  |  |
-| K.paypal | PayPal | NOT_STARTED |  |  |  |  |
-| K.settlements | Settlement reports of marketplaces | NOT_STARTED |  |  |  |  |
-| K.cod | Cash on delivery of carriers | NOT_STARTED |  |  |  |  |
+| K.mercury | Mercury | TESTED | fixture | backend/resources/connect/mercury.php backend/app/Domain/Connect/Adapters/Shapes/Holdings.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `what_is_written_of_its_proof_is_true`, `a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before`, `the_balance_of_yesterday_stays_when_that_of_today_is_read` |  | `52e1530a` |
+| K.relay | Relay | EXTERNAL_BLOCKED |  | backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php | Relay offers no public interface (its help page of 11 August 2026): the owner exports the transactions and can ask Relay for access. Until then by file. | `52e1530a` |
+| K.payoneer | Payoneer | EXTERNAL_BLOCKED |  | backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php | Payoneer gives an application only to those it accepts and its documentation refuses to be read: the owner asks the account manager for one that reads balances and transactions. Until then by file. | `52e1530a` |
+| K.wise | Wise | TESTED | fixture | backend/resources/connect/wise.php backend/app/Domain/Connect/Adapters/Shapes/Holdings.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `what_is_written_of_its_proof_is_true`, `a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before`, `the_statement_of_a_balance_is_asked_for_in_its_own_currency`, `a_balance_that_is_not_told_is_no_nought` |  | `52e1530a` |
+| K.mashreq | Mashreq | EXTERNAL_BLOCKED |  | backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php | The bank gives client ID, secret and address by contract: the owner asks for Account Statement and Account Balance without payments. Until then by file, best MT940. | `52e1530a` |
+| K.wio | Wio | EXTERNAL_BLOCKED |  | backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php | Wio publishes no documentation of an interface for businesses: the owner asks its support. Until then by file. | `52e1530a` |
+| K.local-banks | Local banks | EXTERNAL_BLOCKED |  | backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php | Each bank gives an interface by its own contract: the owner asks the bank for a daily statement as MT940, CAMT.053, OFX, Excel or CSV, or for the documents of a reading interface. | `52e1530a` |
+| K.myfatoorah | MyFatoorah | TESTED | fixture | backend/resources/connect/myfatoorah.php backend/app/Domain/Connect/Adapters/Shapes/MyFatoorah.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `what_is_written_of_its_proof_is_true`, `a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before`, `a_customer_of_whom_only_the_code_of_the_country_is_told_is_nobody` |  | `52e1530a` |
+| K.tabby | Tabby | TESTED | fixture | backend/resources/connect/tabby.php backend/app/Domain/Connect/Adapters/Shapes/Tabby.php backend/resources/connect/files.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `what_is_written_of_its_proof_is_true`, `a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before`, `an_order_that_was_only_authorised_is_no_money`, `what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it` |  | `52e1530a` |
+| K.tamara | Tamara | PARTIAL | fixture | backend/resources/connect/tamara.php backend/app/Domain/Connect/Adapters/Shapes/Tamara.php backend/resources/connect/files.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `what_is_written_of_its_proof_is_true`, `a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before`, `a_claim_that_was_settled_in_part_goes_on`, `what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it` | Tamara lists claims alone: payments, refunds and settlements come by its settlement report, whose columns are not published, so the names of its columns are confirmed by a person with the first file. | `52e1530a` |
+| K.stripe | Stripe | TESTED | fixture | backend/resources/connect/stripe.php backend/app/Domain/Connect/Adapters/Shapes/Stripe.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `what_is_written_of_its_proof_is_true`, `a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before`, `what_went_into_a_payout_is_read_to_its_end_or_the_payout_is_not_taken_at_all`, `an_application_that_may_also_send_money_is_too_wide` |  | `52e1530a` |
+| K.paypal | PayPal | TESTED | fixture | backend/resources/connect/paypal.php backend/app/Domain/Connect/Adapters/Shapes/PayPal.php<br>Tests: `it_is_a_manifest_and_what_must_come_out_comes_out`, `what_is_no_answer_is_never_data`, `what_is_written_of_its_proof_is_true`, `a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before`, `an_application_that_may_also_send_money_is_too_wide` |  | `52e1530a` |
+| K.settlements | Settlement reports of marketplaces | TESTED | fixture | backend/resources/connect/files.php<br>Tests: `the_settlement_of_a_marketplace_is_taken_apart_into_what_each_order_brought_and_cost`, `what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it`, `a_settlement_whose_total_does_not_fit_its_lines_is_not_taken` |  | `52e1530a` |
+| K.cod | Cash on delivery of carriers | TESTED | fixture | backend/resources/connect/files.php<br>Tests: `what_a_carrier_paid_out_is_one_payout_whose_amount_is_the_sum_of_its_lines` |  | `52e1530a` |
 | F.csv | Statements and tables as CSV | TESTED | fixture | backend/app/Domain/Connect/Files/Csv.php backend/app/Domain/Connect/Files/LettersOfAFile.php backend/app/Domain/Connect/Files/Shapes/Shaper.php<br>Tests: `a_table_is_found_under_what_stands_above_it_in_the_letters_of_the_region`, `days_that_can_be_read_two_ways_are_asked_and_never_guessed`, `a_table_whose_columns_changed_is_not_read_by_the_old_shape`, `a_line_that_was_cut_in_the_wrong_places_is_told_and_not_taken_in`, `a_day_or_an_amount_that_can_be_read_two_ways_is_asked_wherever_in_the_table_it_stands`, `a_sign_beside_an_amount_says_its_currency_or_has_to_go_with_it`, `what_a_table_calls_pending_is_not_booked_and_columns_nobody_reads_are_named` |  | `e903c7a5` |
 | F.xlsx | Statements and tables as XLSX | TESTED | fixture | backend/app/Domain/Connect/Files/Xlsx.php backend/app/Domain/Support/Tables/TableFile.php<br>Tests: `a_formula_is_never_worked_out_and_one_without_a_result_is_empty`, `what_is_not_what_it_should_be_is_turned_down_whole`, `the_other_sheets_of_a_workbook_are_named_and_change_nothing_of_the_one_that_is_read` |  | `e903c7a5` |
 | F.ofx | OFX | TESTED | fixture | backend/app/Domain/Connect/Files/Ofx.php<br>Tests: `ofx_is_read_in_both_of_its_spellings_and_says_what_replaces_what`, `an_amount_in_another_currency_is_kept_in_that_one` |  | `e903c7a5` |
