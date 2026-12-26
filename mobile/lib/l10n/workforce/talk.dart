@@ -339,6 +339,11 @@ const Map<String, String> talkEn = {
   'workforce.talk.meeting.notThere': 'This meeting is not here',
   'workforce.talk.meeting.notThereBody':
       'It may belong to another office, or you do not take part in it.',
+  'workforce.talk.heard.dictated': 'What you dictate is recorded until you stop, turned into words you can still correct, and not kept.',
+  'workforce.talk.heard.typed': 'Nothing is recorded here. What you write is all that is read.',
+  'workforce.talk.heard.silent':
+      'Answers come in writing. The platform makes no voice, so nothing is spoken aloud.',
+  'workforce.talk.heard.readOut': 'Answers come in writing. The platform makes no voice: “Read aloud” is the voice of your device.',
   'workforce.talk.with.placeholder': 'Ask {name} about their work',
   'workforce.talk.with.begin': 'I am {name}, an AI employee. I answer out of my records. Anything new I can take as work, once you say so.',
   'workforce.talk.with.beginMine':
@@ -755,6 +760,12 @@ const Map<String, String> talkAr = {
   'workforce.talk.meeting.say.actionNote': 'تصبح عملاً حين يسندها من يحق له إسناد العمل.',
   'workforce.talk.meeting.notThere': 'هذا الاجتماع ليس هنا',
   'workforce.talk.meeting.notThereBody': 'قد يكون لمكتب آخر، أو لست من المشاركين فيه.',
+  'workforce.talk.heard.dictated':
+      'ما تمليه يُسجَّل حتى تتوقف، ثم يتحول إلى كلمات يمكنك تصحيحها، ولا يُحفظ التسجيل.',
+  'workforce.talk.heard.typed': 'لا يُسجَّل شيء هنا. ما تكتبه هو كل ما يُقرأ.',
+  'workforce.talk.heard.silent': 'تصل الإجابات مكتوبة. المنصة لا تُنتج صوتاً، فلا شيء يُنطق.',
+  'workforce.talk.heard.readOut':
+      'تصل الإجابات مكتوبة. المنصة لا تُنتج صوتاً، و«اقرأ بصوت مسموع» هي صوت جهازك.',
   'workforce.talk.with.placeholder': 'اسأل {name} عن العمل',
   'workforce.talk.with.begin':
       'أنا {name}، موظف ذكاء اصطناعي. أجيب من سجلاتي، وأي شيء جديد آخذه عملاً حين تطلب ذلك.',

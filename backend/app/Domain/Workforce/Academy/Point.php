@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Academy;
 
 use App\Domain\Workforce\Skills\Figure;
+use App\Domain\Workforce\Skills\Reading;
 use App\Domain\Workforce\Skills\SkillResult;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -38,7 +39,7 @@ final readonly class Point
             'figure' => self::figure($result, $rest, $expected),
             'figures' => self::same((string) count(array_filter($result->figures, static fn (Figure $one): bool => $one->value !== null)), $expected),
             'made' => self::same((string) count($result->made), $expected),
-            'row' => self::same(self::cell($result, $rest), $expected),
+            'row' => self::same(self::cell($result, $rest, $expected), $expected),
             'unknown' => self::among($result->unknown, $expected),
             'finding' => self::among(array_column($result->findings, 'key'), $expected),
             'source' => self::among(array_column($result->sources, 'kind'), $expected),
@@ -82,15 +83,17 @@ final readonly class Point
         return [trim($one->value.' '.$one->currency), self::same($one->value, $amount)[1] && ($currency === null || $one->currency === $currency)];
     }
 
-    private static function cell(SkillResult $result, string $at): ?string
+    /** Words that stand in both languages are right in either: an exercise is written in one of them. */
+    private static function cell(SkillResult $result, string $at, string $expected): ?string
     {
         $table = explode('.', $at)[0];
         $column = substr((string) strrchr($at, '.'), 1);
         $words = substr($at, strlen($table) + 1, -strlen($column) - 1);
         $rows = array_find($result->tables, static fn (array $one): bool => $one['key'] === $table)['rows'] ?? [];
         $row = ctype_digit($words) ? ($rows[(int) $words - 1] ?? null)
-            : array_find($rows, static fn (array $one): bool => array_any($one, static fn (mixed $cell): bool => is_string($cell) && str_contains($cell, $words)));
+            : array_find($rows, static fn (array $one): bool => array_any($one, static fn (mixed $cell): bool => array_any(is_array($cell) && Reading::isSaid($cell) ? $cell : [$cell], static fn (mixed $one): bool => is_string($one) && str_contains($one, $words))));
         $cell = $row[$column] ?? null;
+        $cell = is_array($cell) && Reading::isSaid($cell) ? (in_array($expected, $cell, true) ? $expected : $cell['en']) : $cell;
 
         return is_array($cell) ? (isset($cell['value']) ? (string) $cell['value'] : null) : ($cell === null ? null : (string) $cell);
     }

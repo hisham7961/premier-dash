@@ -119,6 +119,9 @@ class _TalkState extends State<_Talk> {
           placeholder: _t(strings, 'placeholder', {'name': name}),
           goneTitle: _t(strings, 'gone'),
           goneBody: _t(strings, 'goneBody'),
+          foot: ({required hears, required readsOut}) =>
+              '${talkPhone(strings, 'rests', {'name': name})} '
+              '${heardHere(strings, hears: hears, readsOut: readsOut)}',
           // The server keeps it, and the list beneath finds it there.
           keep: (_) async => true,
         ),

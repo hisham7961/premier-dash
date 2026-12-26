@@ -6,8 +6,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/formats.dart';
 import '../../../../data/workforce/talk_repository.dart';
+import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
@@ -29,6 +29,11 @@ String talkSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 /// What only this app says about it.
 String talkPhone(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('workforce.phone.talk.$key', args);
+
+/// What is heard of whoever speaks with an employee, and that the platform has no voice to answer with.
+String heardHere(Strings strings, {bool hears = false, bool readsOut = false}) =>
+    '${talkSay(strings, hears ? 'heard.dictated' : 'heard.typed')} '
+    '${talkSay(strings, readsOut ? 'heard.readOut' : 'heard.silent')}';
 
 /// The kinds a person writes, and those of an answer.
 const messageKinds = [
@@ -64,7 +69,7 @@ String beginningOf(String words, [int most = 160]) {
 
 // ─── What is asked for ───
 
-/// A day and an hour by the clock of the business, kept as `2026-12-28T10:00`.
+/// A day and an hour by the clock of the office, kept as `2026-12-28T10:00`.
 FormAsk momentAsk(String name, String label, {bool required = false, String? hint}) => FormAsk.own(
   name,
   label,
@@ -80,12 +85,13 @@ FormAsk momentAsk(String name, String label, {bool required = false, String? hin
 );
 
 /// What [momentAsk] keeps, as the instant it is, and back.
-String? instantOf(Object? moment) =>
-    moment is String && moment.isNotEmpty ? '$moment:00+03:00' : null;
-String? momentHeld(Object? instant) => switch (DateTime.tryParse('${instant ?? ''}')) {
-  null => null,
-  final at => Formats.toBusiness(at).toIso8601String().substring(0, 16),
-};
+String? instantOf(PlaceClock clock, Object? moment) =>
+    moment is String && moment.isNotEmpty ? clock.instantOf(moment).toIso8601String() : null;
+String? momentHeld(PlaceClock clock, Object? instant) =>
+    switch (DateTime.tryParse('${instant ?? ''}')) {
+      null => null,
+      final at => clock.there(at).toIso8601String().substring(0, 16),
+    };
 
 /// Finds what can be pointed to, each named by its kind.
 Finder recordsBy(Strings strings, TalkRepository talk, {bool results = true}) =>
@@ -277,5 +283,5 @@ Json? sentence(Object? said) => switch (mapOrNull(said)) {
   final words => {'text': words['en'] ?? words['text'], 'text_ar': words['ar'] ?? words['text_ar']},
 };
 
-/// The hour of something on a day that is named beside it, by the clock of the business.
+/// The hour of something on a day that is named beside it.
 String hourOf(BuildContext context, Object? at) => isolated(formatsOf(context).time(at as String?));

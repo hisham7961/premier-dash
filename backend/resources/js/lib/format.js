@@ -6,9 +6,24 @@
  * shows the same "today" the backend used to compute the figures.
  */
 
+import { shallowRef } from 'vue';
+
 const TZ = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
 
-function dtf(locale, options, zone = TZ) {
+/**
+ * The clock moments are told by: that of the business, and inside the AI Workforce Center that of the office in view,
+ * for every page, part and dialog in it. Only its frame says so, and takes it back when it is left. A figure is
+ * still counted by the days of the business, so `toApiDate` keeps to those.
+ */
+const toldBy = shallowRef(TZ);
+
+/** @param {string|null|undefined} zone the zone of the office somebody stands in, or nothing outside of one */
+export const tellBy = (zone) => { toldBy.value = zone || TZ; };
+
+/** By which clock a moment is told, and typed, just now. */
+export const clockInView = () => toldBy.value;
+
+function dtf(locale, options, zone = toldBy.value) {
     return new Intl.DateTimeFormat(locale, { timeZone: zone, ...options });
 }
 
@@ -29,7 +44,7 @@ function dtf(locale, options, zone = TZ) {
 function wallClock(value) {
     const text = String(value).trim();
 
-    if (/([Zz]|[+-]\d{2}:?\d{2})$/.test(text)) return { at: new Date(text), zone: TZ };
+    if (/([Zz]|[+-]\d{2}:?\d{2})$/.test(text)) return { at: new Date(text), zone: toldBy.value };
 
     return { at: new Date(`${text.replace(' ', 'T')}Z`), zone: 'UTC' };
 }
@@ -52,7 +67,7 @@ export function formatDate(value, locale = 'en') {
 
     const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value).trim());
 
-    return dtf(locale, { day: 'numeric', month: 'short', year: 'numeric' }, dateOnly ? 'UTC' : TZ)
+    return dtf(locale, { day: 'numeric', month: 'short', year: 'numeric' }, dateOnly ? 'UTC' : toldBy.value)
         .format(new Date(value));
 }
 
@@ -100,7 +115,7 @@ export function formatBucket(value, grain, locale = 'en', { long = false } = {})
 }
 
 /** 13 Dec 2026, 15:04 */
-export function formatDateTime(value, locale = 'en', zone = TZ) {
+export function formatDateTime(value, locale = 'en', zone = toldBy.value) {
     if (!value) return '—';
     return dtf(locale, {
         day: 'numeric',

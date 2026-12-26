@@ -201,11 +201,30 @@ class CenterTabs extends StatelessWidget {
     children: [
       for (final (key, name) in tabs)
         ChoiceChip(
-          label: ProseText(name),
+          label: _TabName(name),
+          padding: EdgeInsets.zero,
+          labelPadding: EdgeInsets.zero,
           selected: key == value,
           showCheckmark: false,
           onSelected: (_) => onChanged(key),
         ),
     ],
+  );
+}
+
+/// A chip gives its words one line and lets the rest fade away. The name of a part goes on in the next
+/// line instead. The room around it is its own, for a chip measures the lines before it takes that room away.
+class _TabName extends StatelessWidget {
+  const _TabName(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => DefaultTextStyle(
+    style: DefaultTextStyle.of(context).style,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: ProseText(name),
+    ),
   );
 }

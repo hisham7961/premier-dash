@@ -13,9 +13,11 @@ import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
+import '../../widgets/office_time.dart';
 import '../../widgets/primitives.dart';
 
-Formats formatsOf(BuildContext context) => Formats(Localizations.localeOf(context).languageCode);
+Formats formatsOf(BuildContext context) =>
+    Formats(Localizations.localeOf(context).languageCode, clock: OfficeTime.of(context));
 
 /// What tells one linked record from another: its number, or the day it falls on.
 String? besides(BuildContext context, Object? detail) => switch (detail) {

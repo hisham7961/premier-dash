@@ -28,6 +28,12 @@ final readonly class AsksATool implements Way
     /** One set of books in Odoo after the other. */
     public const BOOKS = 'books';
 
+    /** Tools that word their lines in the language they are asked in. A result is read in either, so they are asked in both. */
+    public const SAYS_IT_IN_ONE_LANGUAGE = [
+        'forecast', 'legal_contract_draft', 'legal_contract_review', 'legal_documents', 'legal_law', 'legal_missing_documents', 'legal_obligations',
+        'legal_remediation_proposals', 'legal_risks', 'legal_standing', 'legal_tax_due', 'legal_workpaper_pack', 'strategy_find', 'strategy_portfolio',
+    ];
+
     /** One company after the other, with or without books. */
     public const COMPANY = 'company';
 
@@ -110,7 +116,7 @@ final readonly class AsksATool implements Way
 
         try {
             $answer = $registry->invoke($this->tool, $arguments, $in($reading->language));
-            $again = $this->twice ? self::speaking($other, fn () => $registry->invoke($this->tool, $arguments, $in($other))) : null;
+            $again = $this->twice || in_array($this->tool, self::SAYS_IT_IN_ONE_LANGUAGE, true) ? self::speaking($other, fn () => $registry->invoke($this->tool, $arguments, $in($other))) : null;
         } catch (ToolRefused $refused) {
             [$state, $why] = match ($refused->reason) {
                 // What it was asked for by the skill itself is nothing the asker could put right.

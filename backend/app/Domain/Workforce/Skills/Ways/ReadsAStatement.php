@@ -90,20 +90,25 @@ final readonly class ReadsAStatement implements Way
                 return;
             }
 
-            $this->tell($report, $file, $part, $reading, $far->until);
+            $other = $reading->language === 'ar' ? 'en' : 'ar';
+            $this->tell($report, $file, app(ReportFile::class)->build($report, $filters, $call->for->user, $other), $part, $reading, $far->until);
         };
 
         return app(Parts::class)->eachBook($call, $reading, $read);
     }
 
-    /** @param  array<string, mixed>  $file */
-    private function tell(ReportDefinition $report, array $file, Part $part, Reading $reading, string $asOf): void
+    /**
+     * @param  array<string, mixed>  $file
+     * @param  array<string, mixed>  $again  the same in the other language, for the words in its lines
+     */
+    private function tell(ReportDefinition $report, array $file, array $again, Part $part, Reading $reading, string $asOf): void
     {
         $known = array_column($report->columns, null, 'id');
         $kinds = array_combine($file['columns'], array_map(static fn (string $type): string => match ($type) {
             'text', 'status', 'boolean' => 'text', 'date', 'datetime' => 'day', default => 'figure'
         }, $file['types']));
         $rows = [];
+        $others = (static fn (): \Generator => yield from $again['rows'] ?? [])();
 
         foreach ($file['rows'] as $line) {
             if (count($rows) === Reading::MOST_ROWS) {
@@ -112,10 +117,15 @@ final readonly class ReadsAStatement implements Way
             }
 
             $cells = array_combine($file['columns'], $line);
+            $other = $others->valid() ? array_combine($again['columns'], $others->current()) : [];
+            $others->next();
+            // The same line only where everything but its words is the same.
+            $other = array_all($cells, static fn (string $value, string $key): bool => $kinds[$key] === 'text' || ($other[$key] ?? null) === $value) ? $other : [];
             $currency = $cells['currency'] ?? $part->book['currency'] ?? null;
             $rows[] = array_combine($file['columns'], array_map(static fn (string $key, string $value): mixed => match (true) {
                 // An empty place stays empty. It is no nought, and why it is empty stands beside it where the report says so.
                 $value === '' => null,
+                $kinds[$key] === 'text' => $reading->language === 'ar' ? Reading::said($other[$key] ?? $value, $value) : Reading::said($value, $other[$key] ?? null),
                 $kinds[$key] !== 'figure' => $value,
                 ! is_numeric($value) => $value,
                 default => Reading::cell($known[$key]->type === 'money' ? ['value' => $value, 'currency' => $currency] : $value, $known[$key]->unit ?? $known[$key]->type),

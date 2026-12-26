@@ -144,7 +144,14 @@ class _Day extends StatelessWidget {
             empty: t('noFailed'),
             all: listOf('work.failed_today'),
             tap: tap,
-            says: (row) => [StateMark(StateOf.order, 'failed', why: saidIn(strings, row['why']))],
+            says: (row) => [
+              StateMark(StateOf.order, 'failed', why: saidIn(strings, row['why'])),
+              // What was done about it, which stays beside the failure of its day.
+              if (mapOrNull(row['since']) case final since?) ...[
+                QuietLine(isolated(saidIn(strings, since) ?? '')),
+                StateMark(StateOf.order, since['stage']),
+              ],
+            ],
           ),
         _DayPart(
           t('open'),
