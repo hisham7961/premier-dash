@@ -131,6 +131,7 @@ final class TheWordsOfAFigureTest extends TestCase
         // The source of another company, asked for by its number, has nothing to tell here.
         $other = (int) $this->sources($this->theirs)['store']->id;
         $this->assertSame([], $this->ask('facts', ['figure' => 'store_sales', 'source' => $other], $this->ofOne)->assertOk()->json('data.rows'));
+        $this->assertSame('1.000', $this->ask('figures/store_sales', ['companies' => 'all'], $this->ofOne)->assertOk()->json('data.result.value'));
         $this->assertStringNotContainsString('7654321', (string) $this->ask('figures/store_sales', ['companies' => 'all'], $this->ofOne)->assertOk()->getContent());
         $refused = $this->ask('figures/store_sales', ['companies' => $this->theirs->id], $this->ofOne);
         $this->assertContains($refused->status(), [403, 404]);

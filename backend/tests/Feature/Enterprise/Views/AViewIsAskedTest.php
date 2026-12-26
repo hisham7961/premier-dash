@@ -126,7 +126,7 @@ final class AViewIsAskedTest extends TestCase
             }, P::FINANCE_VIEW_PROFIT)->answer());
 
         $told = $this->look('tower.withheld')->assertOk()->json('data');
-        $this->assertSame([1, 0, 'The sources'], [count($told['blocks']), $asked, $told['withheld'][0]['text']]);
+        $this->assertSame([1, 0, 'The sources', 'table'], [count($told['blocks']), $asked, $told['withheld'][0]['text'], $told['withheld'][0]['block']]);
         $this->assertCount(2, $this->look('tower.withheld', as: $this->owner)->json('data.blocks'));
         $this->look('integrations.sources_today', as: $this->stranger)->assertNotFound();
 

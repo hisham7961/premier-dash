@@ -130149,8 +130149,10 @@
                                     "partial",
                                     "stale",
                                     "empty",
+                                    "withheld",
                                     "unavailable"
-                                ]
+                                ],
+                                "description": "`withheld` where nothing of the page is open to this reader."
                             },
                             "blocks": {
                                 "type": "array",
@@ -130210,14 +130212,14 @@
                                 "items": {
                                     "type": "object"
                                 },
-                                "description": "What is missing, each a sentence."
+                                "description": "What is missing, each a sentence, with the `block` that failed or null."
                             },
                             "withheld": {
                                 "type": "array",
                                 "items": {
                                     "type": "object"
                                 },
-                                "description": "What was left out because the reader may not see it."
+                                "description": "What was left out because the reader may not see it, each with the key of its `block`."
                             },
                             "as_of": {
                                 "type": [

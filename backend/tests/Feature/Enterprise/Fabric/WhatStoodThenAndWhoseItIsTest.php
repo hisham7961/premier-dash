@@ -146,4 +146,35 @@ final class WhatStoodThenAndWhoseItIsTest extends TestCase
 
         self::assertSame(6, $refused);
     }
+
+    #[Test]
+    public function what_has_no_day_of_its_own_counts_for_the_one_it_was_last_told_on(): void
+    {
+        $offer = static fn (string $seen): Row => new Row('l', CarbonImmutable::parse($seen), ['product_key' => 'x', 'state' => 'live', 'price' => '5']);
+        $this->takeIn($this->shop, 'listings', $offer('2026-03-01T10:00:00Z'));
+        $this->assertTaken(['same' => 1], $this->takeIn($this->shop, 'listings', $offer('2026-03-09T10:00:00Z')));
+        self::assertSame('2026-03-09', $this->fact($this->shop, 'listings', 'l')->on_day);
+
+        // Gone, it counts for the last day it was there; and what happened on a day stays on it.
+        $this->takeIn($this->shop, 'listings', $this->gone('l', '2026-03-10T08:00:00Z'));
+        $this->takeIn($this->shop, 'orders', [$this->order('1', '2026-03-02T10:00:00Z'), $this->order('1', '2026-03-09T10:00:00Z')]);
+        self::assertSame(['2026-03-09', '2026-03-02'], [$this->fact($this->shop, 'listings', 'l')->on_day, $this->fact($this->shop, 'orders', '1')->on_day]);
+    }
+
+    #[Test]
+    public function what_came_back_of_a_trial_is_no_money_either(): void
+    {
+        $this->takeIn($this->shop, 'charges', new Row('c', null, ['state' => 'captured', 'amount' => '100', 'made_at' => '2026-03-02T09:00:00Z', 'is_test' => true]));
+        $this->takeIn($this->shop, 'orders', $this->order('o', values: ['is_test' => true]));
+        $back = static fn (string $key, array $of): Row => new Row($key, null, ['state' => 'done', 'amount' => '100', 'made_at' => '2026-03-02T09:00:00Z', ...$of]);
+        $this->takeIn($this->shop, 'refunds', [$back('a', ['charge_key' => 'c']), $back('b', ['order_key' => 'o']), $back('d', ['charge_key' => 'not known']), $back('e', [])]);
+        // The same number in another shop is another payment.
+        $this->takeIn($this->other, 'refunds', $back('f', ['charge_key' => 'c']));
+
+        $this->unattended($this->ours, function (): void {
+            $id = (int) $this->ours->id;
+            self::assertSame(['d', 'e', 'f'], Read::of('refunds', [$id])->orderBy('key')->pluck('key')->all());
+            self::assertSame(5, Read::of('refunds', [$id], withTests: true)->count());
+        });
+    }
 }

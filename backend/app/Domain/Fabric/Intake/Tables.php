@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Tables
 {
-    private const RECORD = ['legal_entity_id', 'connect_source_id', 'dataset', 'key', 'revision', 'seen_at', 'taken_at', 'digest', 'body', 'is_gone', 'is_last', 'person', 'read_by', 'version', 'run', 'mode', 'taken_by'];
+    private const RECORD = ['legal_entity_id', 'connect_source_id', 'dataset', 'key', 'revision', 'seen_at', 'taken_at', 'digest', 'body', 'is_gone', 'is_ours', 'is_last', 'person', 'read_by', 'version', 'run', 'mode', 'taken_by'];
 
     private const COMMON = ['legal_entity_id', 'connect_source_id', 'key', 'revision', 'fabric_record_id', 'seen_at', 'taken_at', 'gone_at', 'on_day'];
 
@@ -42,10 +42,11 @@ final readonly class Tables
     public function standing(Dataset $set, SourceScope $source, array $keys): array
     {
         $rows = DB::select(<<<SQL
-            select r.id, r.key, r.revision, r.digest, r.body, r.is_gone, r.person, f.id as fact, r.seen_at = r.taken_at as is_ours,
+            select r.id, r.key, r.revision, r.digest, r.is_gone, r.person, f.id as fact, r.is_ours,
+                case when r.is_gone then coalesce((select b.body from fabric_records b where b.connect_source_id = r.connect_source_id and b.legal_entity_id = r.legal_entity_id and b.dataset = r.dataset and b.key = r.key and not b.is_gone order by b.seen_at desc, b.revision desc limit 1), r.body) else r.body end as body,
                 to_char(r.seen_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as at,
                 to_char(greatest(r.seen_at, f.seen_at) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as confirmed_at,
-                (select max(m.revision) from fabric_records m where m.connect_source_id = r.connect_source_id and m.dataset = r.dataset and m.key = r.key) as top
+                (select max(m.revision) from fabric_records m where m.connect_source_id = r.connect_source_id and m.legal_entity_id = r.legal_entity_id and m.dataset = r.dataset and m.key = r.key) as top
             from fabric_records r
             left join {$set->table()} f on f.connect_source_id = r.connect_source_id and f.key = r.key
             where r.connect_source_id = ? and r.legal_entity_id = ? and r.dataset = ? and r.is_last and r.key = any (?::text[])
@@ -60,12 +61,12 @@ final readonly class Tables
         return $standing;
     }
 
-    /** @return list<array{digest: string, body: array<string, mixed>, is_gone: bool}> the states of one thing, all of them or those told for a moment */
+    /** @return list<array{digest: string, body: array<string, mixed>, is_gone: bool, person: ?string, seen_at: string}> the states of one thing in the order they were told, all of them or those of a moment */
     public function states(SourceScope $source, string $dataset, string $key, ?string $at): array
     {
         return array_map(
-            static fn (object $row): array => ['digest' => $row->digest, 'body' => (array) json_decode($row->body, true), 'is_gone' => (bool) $row->is_gone],
-            DB::select('select digest, body, is_gone from fabric_records where connect_source_id = ? and legal_entity_id = ? and dataset = ? and key = ? and seen_at = coalesce(?::timestamptz, seen_at)',
+            static fn (object $row): array => ['digest' => $row->digest, 'body' => (array) json_decode($row->body, true), 'is_gone' => (bool) $row->is_gone, 'person' => $row->person, 'seen_at' => $row->at],
+            DB::select("select digest, body, is_gone, person, to_char(seen_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') as at from fabric_records where connect_source_id = ? and legal_entity_id = ? and dataset = ? and key = ? and seen_at = coalesce(?::timestamptz, seen_at) order by revision",
                 [$source->source, $source->company, $dataset, $key, $at]),
         );
     }
@@ -88,6 +89,32 @@ final readonly class Tables
         }
 
         return $ids;
+    }
+
+    /**
+     * The texts that stand closed in these facts, as they are, by key.
+     *
+     * @param  list<string>  $keys
+     * @param  list<string>  $fields
+     * @return array<array-key, array<string, ?string>>
+     */
+    public function closed(Dataset $set, SourceScope $source, array $keys, array $fields): array
+    {
+        $rows = DB::select('select key, "'.implode('", "', $fields)."\" from {$set->table()} where connect_source_id = ? and legal_entity_id = ? and key = any (?::text[])", [$source->source, $source->company, self::array($keys)]);
+
+        return array_map(static fn (object $row): array => array_diff_key((array) $row, ['key' => true]), array_column($rows, null, 'key'));
+    }
+
+    /** @param  list<string>  $keys @return list<string> those of them that stand here, gone or not */
+    public function among(Dataset $set, SourceScope $source, array $keys): array
+    {
+        return array_column(DB::select("select key from {$set->table()} where connect_source_id = ? and legal_entity_id = ? and key = any (?::text[])", [$source->source, $source->company, self::array($keys)]), 'key');
+    }
+
+    /** The last state that was written, whosever it is. What comes later has a higher number. */
+    public function last(): int
+    {
+        return (int) DB::scalar('select coalesce(max(id), 0) from fabric_records');
     }
 
     /**
@@ -118,8 +145,8 @@ final readonly class Tables
     {
         if ($facts !== []) {
             DB::update(<<<SQL
-                update {$set->table()} f set revision = n.revision, fabric_record_id = n.fabric_record_id, seen_at = n.seen_at, taken_at = coalesce(n.taken_at, f.taken_at), gone_at = n.gone_at
-                from jsonb_to_recordset(?::jsonb) as n(key text, revision int, fabric_record_id bigint, seen_at timestamptz, taken_at timestamptz, gone_at timestamptz)
+                update {$set->table()} f set revision = n.revision, fabric_record_id = n.fabric_record_id, seen_at = n.seen_at, taken_at = coalesce(n.taken_at, f.taken_at), gone_at = n.gone_at, on_day = coalesce(n.on_day, f.on_day)
+                from jsonb_to_recordset(?::jsonb) as n(key text, revision int, fabric_record_id bigint, seen_at timestamptz, taken_at timestamptz, gone_at timestamptz, on_day date)
                 where f.connect_source_id = ? and f.legal_entity_id = ? and f.key = n.key
                 SQL, [self::json($facts), $source->source, $source->company]);
         }
@@ -127,12 +154,14 @@ final readonly class Tables
 
     /**
      * What stands in these days of the source and is not among the keys. Its days are those of its own clock, because it
-     * was asked by them.
+     * was asked by them. What came in after the asking began could not be named, and nothing is said of it.
      *
      * @param  list<string>  $there
+     * @param  ?string  $since  the moment the asking began
+     * @param  ?int  $after  the last state there was then
      * @return list<string>
      */
-    public function missing(Dataset $set, SourceScope $source, string $from, string $to, array $there): array
+    public function missing(Dataset $set, SourceScope $source, string $from, string $to, array $there, ?string $since, ?int $after): array
     {
         $field = $set->fields[$set->moment] ?? null;
         $moment = $field === null ? 'seen_at' : ($field->isRequired ? '"'.$field->key.'"' : 'coalesce("'.$field->key.'", seen_at)');
@@ -140,8 +169,8 @@ final readonly class Tables
         $day = $field?->type === 'day' ? $moment : "({$moment} at time zone ?)::date";
 
         return array_column(DB::select(
-            "select key from {$set->table()} where connect_source_id = ? and legal_entity_id = ? and gone_at is null and {$day} between ?::date and ?::date and key <> all (?::text[]) order by key",
-            [$source->source, $source->company, ...($field?->type === 'day' ? [] : [$source->zone]), $from, $to, self::array($there)],
+            "select key from {$set->table()} where connect_source_id = ? and legal_entity_id = ? and gone_at is null and {$day} between ?::date and ?::date and key <> all (?::text[]) and (?::timestamptz is null or taken_at < ?::timestamptz) and (?::bigint is null or fabric_record_id <= ?::bigint) order by key",
+            [$source->source, $source->company, ...($field?->type === 'day' ? [] : [$source->zone]), $from, $to, self::array($there), $since, $since, $after, $after],
         ), 'key');
     }
 

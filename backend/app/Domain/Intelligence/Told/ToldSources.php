@@ -68,6 +68,12 @@ final class ToldSources
         return self::all()[$id] ?? null;
     }
 
+    /** What came back of a payment or an order that was only a test is no money either, although nothing in it says so. */
+    private static function notOfATest(string $field, string $of): string
+    {
+        return "not exists (select 1 from fabric_{$of} as tried where tried.connect_source_id = f.connect_source_id and tried.key = f.{$field} and tried.is_test)";
+    }
+
     /** @return array<string, ToldSource> */
     private static function build(): array
     {
@@ -88,6 +94,7 @@ final class ToldSources
                 self::STORE_RETURNS, 'returns', 'order_state',
                 'Returns, refunds, cancellations and exchanges as the stores tell them, measured on the day each was made.',
                 'المرتجعات والمبالغ المعادة والإلغاءات والاستبدالات كما تذكرها المتاجر، مقيسة على يوم كل منها.',
+                where: [self::notOfATest('order_key', 'orders')],
             ),
             new ToldSource(
                 self::CHARGES, 'charges', 'capture',
@@ -99,11 +106,13 @@ final class ToldSources
                 self::CHARGE_REFUNDS, 'refunds', 'capture',
                 'Refunds of payments as whoever paid them back tells them, measured on the day of the refund.',
                 'المبالغ المعادة من المدفوعات كما يذكرها من أعادها، مقيسة على يوم الإعادة.',
+                where: [self::notOfATest('charge_key', 'charges'), self::notOfATest('order_key', 'orders')],
             ),
             new ToldSource(
                 self::DISPUTES, 'disputes', 'capture',
                 'Payments a customer disputed with their bank, measured on the day the dispute was opened.',
                 'المدفوعات التي اعترض عليها العملاء لدى بنوكهم، مقيسة على يوم فتح الاعتراض.',
+                where: [self::notOfATest('charge_key', 'charges'), self::notOfATest('order_key', 'orders')],
             ),
             new ToldSource(
                 self::PAYOUTS, 'payouts', 'settlement',
@@ -120,7 +129,7 @@ final class ToldSources
                 self::MOVEMENTS, 'movements', 'bank_movement',
                 'Booked movements of the connected bank accounts, measured on the day they were booked. What is pending is not among them, and a movement that was reversed is there with the one that reversed it or not at all.',
                 'الحركات المقيّدة في الحسابات البنكية المتصلة، مقيسة على يوم قيدها. لا يدخل فيها ما هو معلّق، والحركة التي عُكست تظهر مع عكسها أو لا تظهر.',
-                where: ["(f.state = 'booked' or (f.state = 'reversed' and exists (select 1 from fabric_movements as back where back.connect_source_id = f.connect_source_id and back.reverses_key = f.key and back.state = 'booked' and back.gone_at is null)))"],
+                where: ["(f.state = 'booked' or (f.state = 'reversed' and exists (select 1 from fabric_movements as back where back.connect_source_id = f.connect_source_id and back.legal_entity_id = f.legal_entity_id and back.reverses_key = f.key and back.state = 'booked' and back.gone_at is null)))"],
             ),
             new ToldSource(
                 self::PARCELS, 'parcels', 'delivery_state',
@@ -145,7 +154,7 @@ final class ToldSources
                 'ما تنسبه منصات الإعلان إلى نفسها. وقد تنسب منصتان الطلب نفسه إلى نفسيهما، فهو مؤشر وليس مبيعات.',
                 day: 'h.on_day', currency: 'coalesce(f.currency, h.currency)', part: 'fabric_ad_claims',
                 // A platform tells the same purchases once for each window it knows. The first it names is read, and the others are the same again.
-                where: ["(coalesce(f.\"window\", ''), coalesce(f.model, '')) = (select coalesce(first.\"window\", ''), coalesce(first.model, '') from fabric_ad_claims as first where first.parent_id = f.parent_id and first.action = f.action order by first.id limit 1)"],
+                where: ["(coalesce(f.\"window\", ''), coalesce(f.model, '')) = (select coalesce(first.\"window\", ''), coalesce(first.model, '') from fabric_ad_claims as first where first.parent_id = f.parent_id and first.legal_entity_id = f.legal_entity_id and first.action = f.action order by first.id limit 1)"],
             ),
             new ToldSource(
                 self::COST_LINES, 'cost_lines', 'service_cost',
@@ -174,7 +183,7 @@ final class ToldSources
                 self::STOCK, 'stock', 'stock',
                 'Stock on the last day each connected warehouse, carrier or marketplace told of. The days asked about do not narrow it.',
                 'المخزون في آخر يوم ذكره كل مستودع أو شركة توصيل أو سوق متصل. لا تضيّقه الأيام المطلوبة.',
-                where: ['f.on_day = (select max(last.on_day) from fabric_stock as last where last.connect_source_id = f.connect_source_id)'], isStanding: true, dateBasis: 'as_of_last_told',
+                where: ['f.on_day = (select max(last.on_day) from fabric_stock as last where last.connect_source_id = f.connect_source_id and last.legal_entity_id = f.legal_entity_id)'], isStanding: true, dateBasis: 'as_of_last_told',
             ),
         ];
 

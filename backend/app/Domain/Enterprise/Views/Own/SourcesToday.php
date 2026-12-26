@@ -82,9 +82,22 @@ final class SourcesToday implements OffersItsOwn, View
 
         return Building::for($ask)
             ->add(self::say('at_a_glance'), static fn (): Figures => self::figures($found))
-            ->add(self::say('table'), fn (): ?Table => $sources === [] ? null : $this->table($found, $ask))
+            ->block('sources', self::say('table'), fn (): ?Table => $sources === [] ? null : $this->table($found, $ask))
             ->add(self::say('rests_on'), static fn (): ?Trust => $found === [] ? null : new Trust('rests_on', self::say('rests_on'), array_column($found, 'covered')))
-            ->answer($coverage, method: self::say('method', ['hours' => self::FRESH_HOURS]));
+            ->answer($coverage, method: self::say('method', ['hours' => self::FRESH_HOURS]), state: self::standing($sources, $found));
+    }
+
+    /**
+     * Null is as the coverage says. Asked for the silent ones alone it is about sources that are there, and beside others that answer.
+     *
+     * @param  list<array<string, mixed>>  $sources
+     * @param  list<array<string, mixed>>  $found
+     */
+    private static function standing(array $sources, array $found): ?string
+    {
+        $isHeard = static fn (array $one): bool => $one['stands'] !== self::NEVER;
+
+        return $found !== [] && ! array_any($found, $isHeard) && array_any($sources, $isHeard) ? Answer::PARTIAL : null;
     }
 
     /**

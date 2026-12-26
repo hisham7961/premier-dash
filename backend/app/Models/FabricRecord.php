@@ -36,7 +36,7 @@ class FabricRecord extends Model
     {
         return [
             'legal_entity_id' => 'integer', 'connect_source_id' => 'integer', 'revision' => 'integer', 'version' => 'integer', 'run' => 'integer',
-            'seen_at' => 'immutable_datetime', 'taken_at' => 'immutable_datetime', 'body' => 'array', 'is_gone' => 'boolean', 'is_last' => 'boolean',
+            'seen_at' => 'immutable_datetime', 'taken_at' => 'immutable_datetime', 'body' => 'array', 'is_gone' => 'boolean', 'is_ours' => 'boolean', 'is_last' => 'boolean',
         ];
     }
 

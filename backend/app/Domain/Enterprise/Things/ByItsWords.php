@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /** The things of a company by what people write of them: a part of the name, the number here, what a source calls them, a code on the offer. */
-final class Search
+final class ByItsWords
 {
     /** @return Builder<FabricEntity> those that stand */
     public static function among(int $company, string $kind, ?string $search): Builder

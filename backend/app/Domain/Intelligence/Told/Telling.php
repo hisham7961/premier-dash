@@ -55,7 +55,7 @@ final readonly class Telling
         }
 
         $sources = array_map(static fn (Reach $one): int => $one->source, $reaches);
-        $tell = DB::table('connect_sources as s')->whereIn('s.id', $sources)->whereExists(static fn (Builder $any): Builder => $any->from($told->part.' as p')->whereColumn('p.connect_source_id', 's.id'))->pluck('s.id')->all();
+        $tell = DB::table('connect_sources as s')->whereIn('s.id', $sources)->whereIn('s.legal_entity_id', array_map(static fn (Reach $one): int => $one->company, $reaches))->whereExists(static fn (Builder $any): Builder => $any->from($told->part.' as p')->whereColumn('p.connect_source_id', 's.id'))->pluck('s.id')->all();
         $doIt = static fn (Voice|Reach $one): bool => in_array($one->source, $tell, true);
 
         return [array_values(array_filter($voices, $doIt)), array_values(array_filter($reaches, $doIt))];

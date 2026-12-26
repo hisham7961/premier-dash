@@ -24,7 +24,8 @@ use InvalidArgumentException;
  *
  * Nothing is taken away before somebody with the right chose for how long. A rule of somebody else that is longer holds
  * instead. A dated fact goes with every state it had. A thing that stands, as an offer, goes only once the source no
- * longer has it; until then only states nobody can ask about any more go. What an open case, an improvement or a closed
+ * longer has it; until then only states nobody can ask about any more go. One that lasts, as a subscription or a dispute,
+ * stays while it goes on and is as old as its end. What an open case, an improvement or a closed
  * period rests on stays, whatever the rule says.
  */
 final readonly class Retention
@@ -130,7 +131,7 @@ final readonly class Retention
         $went = ['facts' => 0, 'records' => 0, 'held' => 0];
         [$heldBy, $after] = [[], 0];
         // The day of the company, for a thing that stands and only now is gone.
-        $past = $set->isStanding() ? 'gone_at is not null and gone_at < ?::timestamptz' : 'on_day < ?::date';
+        $past = $set->isStanding() ? 'gone_at is not null and gone_at < ?::timestamptz' : 'on_day < ?::date'.$this->isOver($company, $set, $before);
         $until = $set->isStanding() ? $this->clock->today($company)->subDays($limit->days)->utc()->format('c') : $before;
 
         do {
@@ -165,6 +166,23 @@ final readonly class Retention
         }
 
         return $went;
+    }
+
+    /** Where a thing lasts: that it is over, or no longer at its source, since before that day. Without a word of when, since it was last told. */
+    private function isOver(LegalEntity $company, Dataset $set, string $before): string
+    {
+        if ($set->goesOn === null) {
+            return '';
+        }
+
+        // Every word in it is one of ours: the fields and states of a dataset, a day and the zone of the company.
+        $zone = DB::escape($this->clock->zoneOf($company)['zone']);
+        $day = static fn (string $field, string $type): string => $type === 'day' ? $field : "({$field} at time zone {$zone})::date";
+        $ends = implode(', ', array_map(static fn (string $field): string => $day($field, $set->fields[$field]->type), $set->goesOn->ends));
+        $on = implode(', ', array_map(DB::escape(...), $set->goesOn->states));
+
+        // Null is not over: it goes on and is still there.
+        return " and (case when {$set->goesOn->field} in ({$on}) then {$day('gone_at', 'moment')} else coalesce({$ends}, {$day('seen_at', 'moment')}) end) < ".DB::escape($before).'::date';
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Domain\Fabric\Contracts\HoldsFacts;
 use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Contracts\SaysHowLongToKeep;
 use App\Domain\Fabric\Contracts\Taking;
+use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Keep\Forget;
 use App\Domain\Fabric\Keep\Retention;
 use App\Models\AuditLog;
@@ -259,5 +260,79 @@ final class KeepingAndForgettingTest extends TestCase
         $this->takeIn($this->other, 'orders', $row);
         self::assertSame(4, $this->readingAs($this->insider, fn (): int => $this->app->make(Forget::class)->person($this->ours, 'number', 'c-77', $this->insider)));
         self::assertStringStartsWith('x', $this->fact($this->other, 'orders', 'n')->customer);
+    }
+
+    #[Test]
+    public function what_goes_on_stays_and_is_as_old_as_its_end(): void
+    {
+        $lasts = static fn (string $key, string $state, string $seen, array $more = []): Row => new Row($key, CarbonImmutable::parse($seen), ['state' => $state, 'price' => '9', 'started_at' => '2024-01-20T09:00:00Z', 'every' => 'month', ...$more]);
+        $this->takeIn($this->shop, 'subscriptions', [
+            $lasts('runs', 'active', '2024-02-01T10:00:00Z'),
+            $lasts('ended lately', 'ended', '2026-01-20T10:00:00Z', ['ended_at' => '2026-01-20T10:00:00Z']),
+            $lasts('ended long ago', 'ended', '2024-06-01T10:00:00Z', ['ended_at' => '2024-06-01T10:00:00Z']),
+            $lasts('taken away', 'active', '2024-02-01T10:00:00Z'),
+        ]);
+        $this->takeIn($this->shop, 'subscriptions', $this->gone('taken away', '2024-03-01T10:00:00Z'));
+        $this->choose('subscriptions', 365);
+        self::assertSame(2, $this->app->make(Retention::class)->clear($this->ours)['subscriptions']['facts']);
+        self::assertSame(['ended lately', 'runs'], DB::table('fabric_subscriptions')->where('legal_entity_id', $this->ours->id)->orderBy('key')->pluck('key')->all());
+
+        // What went does not come back, and what goes on comes in however long ago it began.
+        $taken = $this->takeIn($this->shop, 'subscriptions', [$lasts('ended long ago', 'ended', '2024-06-01T10:00:00Z', ['ended_at' => '2024-06-01T10:00:00Z']), $lasts('new here', 'active', '2026-03-01T10:00:00Z')]);
+        self::assertSame([1, [['key' => 'ended long ago', 'why' => 'past_keeping', 'field' => 'started_at']]], [$taken->fresh, $taken->refused]);
+    }
+
+    #[Test]
+    public function what_stands_goes_on_hearing_how_it_went(): void
+    {
+        $dispute = static fn (string $state, string $seen): Row => new Row('d', CarbonImmutable::parse($seen), ['state' => $state, 'amount' => '50', 'opened_at' => '2025-06-01T09:00:00Z']);
+        $this->takeIn($this->shop, 'disputes', $dispute('open', '2025-06-01T10:00:00Z'));
+        $this->takeIn($this->shop, 'orders', $this->orderOf('old', '2025-06-01'));
+        $this->choose('disputes', 40);
+        $this->choose('orders', 40);
+
+        self::assertSame([], $this->takeIn($this->shop, 'disputes', $dispute('lost', now()->toIso8601String()))->refused);
+        self::assertSame('lost', $this->fact($this->shop, 'disputes', 'd')->state);
+        self::assertSame([], $this->takeIn($this->shop, 'orders', $this->orderOf('old', '2025-06-01', 'delivered'))->refused);
+        self::assertSame('past_keeping', $this->takeIn($this->shop, 'orders', $this->orderOf('older', '2025-06-01'))->refused[0]['why']);
+    }
+
+    #[Test]
+    public function every_state_and_end_of_what_goes_on_is_one_of_its_dataset(): void
+    {
+        foreach (Datasets::all() as $set) {
+            foreach ($set->goesOn === null ? [] : [$set->goesOn] as $its) {
+                self::assertSame([], array_diff($its->states, $set->fields[$its->field]->words), $set->key);
+
+                foreach ($its->ends as $field) {
+                    self::assertContains($set->fields[$field]->type, ['moment', 'day']);
+                }
+
+                $this->choose($set->key, 365);
+            }
+        }
+
+        self::assertSame([], $this->app->make(Retention::class)->clear($this->ours));
+    }
+
+    #[Test]
+    public function a_late_state_does_not_bring_back_whoever_was_forgotten_when_somebody_else_stands_there(): void
+    {
+        [$first, $second] = [$this->customer('ali@mail.example'), $this->customer('b@mail.example')];
+        $this->takeIn($this->shop, 'orders', $this->order('1', '2026-03-02T10:00:00Z', ['customer' => $first]));
+        $this->takeIn($this->shop, 'orders', $this->order('1', '2026-03-03T10:00:00Z', ['customer' => $second]));
+        $this->unattended($this->ours, fn (): int => $this->app->make(Forget::class)->person($this->ours, 'email', 'ali@mail.example', $this->owner));
+
+        $this->assertTaken(['same' => 1], $this->takeIn($this->shop, 'orders', $this->order('1', '2026-03-02T10:00:00Z', ['customer' => $first])));
+        $this->assertTaken(['older' => 1], $this->takeIn($this->shop, 'orders', $this->order('1', '2026-03-02T11:00:00Z', ['customer' => $first, 'state' => 'confirmed'])));
+        self::assertSame(0, DB::table('fabric_records')->where('legal_entity_id', $this->ours->id)->where(static fn ($its) => $its->where('person', $first)->orWhereRaw('body::text like ?', ["%{$first}%"]))->count());
+        self::assertSame($second, $this->fact($this->shop, 'orders', '1')->customer);
+    }
+
+    #[Test]
+    public function nobody_is_forgotten_by_a_dash(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->unattended($this->ours, fn (): int => $this->app->make(Forget::class)->person($this->ours, 'phone', '--', $this->owner));
     }
 }

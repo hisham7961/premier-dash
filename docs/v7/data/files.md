@@ -8,7 +8,7 @@ What the columns of a table mean is told once by a person and held as a version,
 | What the columns of a table mean: the kind of table, the headings it was told for, and for each field the column it comes from. A version that was changed ends and the next one begins; none is written over | `connect_mappings` |
 | A file: whom it was brought for, its format, size and digest, what was found while it was looked through, who took it in on which digest, and how many of its rows were new, changed, there already, older or left out. The file stands sealed in the store for an hour, or a day while it is being taken in, and `file_path` is empty afterwards. An account is known by a digest of its number and its last four digits | `connect_imports` |
 | Which rows a file brought: the key of the thing, its line, and whether this file was the first to bring it, met it there, or was turned down with it and why. It is what a file is taken back by. It holds no value of a row | `connect_import_rows` |
-| What the books of another program say: the balance of an account in a period, an entry, and its lines. They are facts of the intake like any other, in the shape [`DATASETS.md`](DATASETS.md) gives them, and are never added to the books in Odoo | `fabric_ledger_balances`, `fabric_ledger_entries`, `fabric_ledger_lines` |
+| What the books of another program say: the balance of an account in a period, an entry, and its lines. They are facts of the intake like any other, in the shape [`DATASETS.md`](DATASETS.md) gives them, and are never added to the books in Odoo | those of the facts, in [`facts.md`](facts.md) |
 
 ## What is held, and the tests that hold it
 

@@ -45,7 +45,7 @@ final class Payment360 implements View
             ->where('c.legal_entity_id', $ask->companies[0])->where('c.id', (int) $id)->first(['c.*', 's.name as source_name', 'a.answered_at', 'a.state as account_state', 'a.failing_since']);
 
         if ($charge === null) {
-            return Building::for($ask)->add(self::say('choose.payment'), static fn (): Table => self::some($ask))->answer(self::coverage($ask, 'charges', null, ['payment_account']));
+            return Building::for($ask)->block('payments', self::say('choose.payment'), static fn (): Table => self::some($ask))->answer(self::coverage($ask, 'charges', null, ['payment_account']));
         }
 
         $payout = $charge->payout_key === null ? null : DB::table('fabric_payouts')->where('legal_entity_id', $charge->legal_entity_id)->where('connect_source_id', $charge->connect_source_id)->where('key', $charge->payout_key)->whereNull('gone_at')->first();
@@ -56,7 +56,7 @@ final class Payment360 implements View
             )))
             ->add(self::say('blocks.stands'), static fn (): Sentences => self::stands($charge, $payout))
             ->add(self::say('blocks.back'), static fn (): Table => self::back($charge))
-            ->add(self::say('blocks.of_order'), static fn (): Table => self::order($ask, $charge), P::ENTERPRISE_VIEW_COMMERCE)
+            ->block('order', self::say('blocks.of_order'), static fn (): Table => self::order($ask, $charge), P::ENTERPRISE_VIEW_COMMERCE)
             ->answer(self::coverage($ask, 'charges', [$charge], []), array_values(array_filter([
                 $charge->fee === null ? self::say('missing.fee') : null, $charge->order_key === null && $charge->order_number === null ? self::say('missing.names_no_order') : null,
             ])), self::say('payment_360.method', ['source' => (string) $charge->source_name]));

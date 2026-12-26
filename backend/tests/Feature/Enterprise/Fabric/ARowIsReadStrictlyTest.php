@@ -148,4 +148,96 @@ final class ARowIsReadStrictlyTest extends TestCase
         self::assertSame([0, 'source_not_given'], [$taken->fresh, $taken->refused[0]['why']]);
         self::assertSame(0, DB::table('fabric_records')->where('legal_entity_id', $this->ours->id)->count());
     }
+
+    /** @return array<string, array{array<string, mixed>, array<string, mixed>, string, string}> */
+    public static function atTheEdge(): array
+    {
+        return [
+            'an amount that is rounded up to a digit more' => [['total' => '99999999999999.9999999'], [], 'too_large', 'total'],
+            'a quantity that is' => [[], ['order_lines' => [['key' => 'a', 'quantity' => '99999999999999.99999']]], 'too_large', 'order_lines.quantity'],
+            'parts that are no list' => [[], ['order_lines' => null], 'not_a_list', 'order_lines'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     * @param  array<string, mixed>  $children
+     */
+    #[Test]
+    #[DataProvider('atTheEdge')]
+    public function what_no_column_holds_is_turned_down_alone(array $values, array $children, string $why, string $field): void
+    {
+        $taken = $this->takeIn($this->shop, 'orders', [$this->order('1'), $this->order('2', values: $values, children: $children), $this->order('3')]);
+        self::assertSame([2, [['key' => '2', 'why' => $why, 'field' => $field]]], [$taken->fresh, $taken->refused]);
+    }
+
+    #[Test]
+    public function the_largest_amount_a_column_holds_goes_in(): void
+    {
+        $this->takeIn($this->shop, 'orders', $this->order('1', values: ['total' => '-99999999999999.999999']));
+        self::assertSame('-99999999999999.999999', $this->fact($this->shop, 'orders', '1')->total);
+    }
+
+    #[Test]
+    public function a_state_from_no_year_of_ours_is_turned_down_alone(): void
+    {
+        foreach ([CarbonImmutable::create(0, 1, 1), CarbonImmutable::create(-5, 1, 1), CarbonImmutable::create(1899, 12, 31)] as $nth => $at) {
+            $taken = $this->takeIn($this->shop, 'orders', [$this->order("a{$nth}"), new Row("b{$nth}", $at, $this->order()->values)]);
+            self::assertSame([1, 'not_a_moment', 'seen_at'], [$taken->fresh, $taken->refused[0]['why'], $taken->refused[0]['field']]);
+        }
+    }
+
+    #[Test]
+    public function a_number_that_cannot_be_one_does_not_hold_up_a_whole_reading(): void
+    {
+        $whole = $this->days('2026-03-01', '2026-03-09');
+        $this->takeIn($this->shop, 'orders', [$this->order('1'), $this->order('2')]);
+        $taken = $this->takeIn($this->shop, 'orders', [$this->order('1'), new Row("\xff\xfe", null, $this->order()->values), new Row("a\0b", null, $this->order()->values)], Taking::FULL, $whole);
+        self::assertSame([1, 1, ['key_not_usable', 'key_not_usable']], [$taken->same, $taken->gone, array_column($taken->refused, 'why')]);
+        self::assertNotNull($this->fact($this->shop, 'orders', '2')->gone_at);
+    }
+
+    #[Test]
+    public function a_day_no_month_has_is_no_moment_either(): void
+    {
+        foreach (['2026-02-31T10:00:00Z', '2026-06-31 10:00', '2025-02-29T10:00:00+03:00'] as $said) {
+            self::assertSame([['key' => '1', 'why' => 'not_a_moment', 'field' => 'placed_at']], $this->takeIn($this->shop, 'orders', $this->order('1', values: ['placed_at' => $said]))->refused);
+        }
+
+        self::assertSame([], $this->takeIn($this->shop, 'orders', $this->order('1', values: ['placed_at' => '2028-02-29T10:00:00Z']))->refused);
+    }
+
+    #[Test]
+    public function what_was_paid_out_or_is_to_be_collected_is_not_given_a_currency_by_guess(): void
+    {
+        $parcel = static fn (array $values): Row => new Row('p', null, ['direction' => 'out', 'state' => 'made', 'made_at' => '2026-03-02T09:00:00Z', 'cod_amount' => '100', ...$values]);
+        self::assertSame([['key' => 'p', 'why' => 'currency_unknown', 'field' => 'cod_currency']], $this->takeIn($this->shop, 'parcels', $parcel(['price' => '20', 'currency' => 'SAR']))->refused);
+        self::assertSame([], $this->takeIn($this->shop, 'parcels', $parcel(['price' => '2', 'currency' => 'KWD']))->refused);
+        self::assertSame('KWD', $this->fact($this->shop, 'parcels', 'p')->cod_currency);
+
+        $charge = new Row('c', null, ['state' => 'captured', 'amount' => '100', 'currency' => 'SAR', 'made_at' => '2026-03-02T09:00:00Z', 'paid_amount' => '97']);
+        self::assertSame('paid_currency', $this->takeIn($this->shop, 'charges', $charge)->refused[0]['field']);
+        self::assertSame([], $this->takeIn($this->shop, 'charges', new Row('c', null, [...$charge->values, 'paid_currency' => 'SAR']))->refused);
+    }
+
+    #[Test]
+    public function the_parts_of_a_price_are_amounts_and_none_takes_the_place_of_another(): void
+    {
+        $parcel = fn (array $parts): array => $this->takeIn($this->shop, 'parcels', new Row('p', null, ['direction' => 'out', 'state' => 'made', 'made_at' => '2026-03-02T09:00:00Z', 'price' => '4', 'price_parts' => $parts]))->refused;
+        self::assertSame(['not_an_amount', 'not_an_amount', 'name_twice'], [$parcel(['way' => 'free'])[0]['why'], $parcel(['tax' => '1,250.00'])[0]['why'], $parcel(['Fuel surcharge' => '1.5', 'fuel_surcharge' => '1.5'])[0]['why']]);
+        self::assertSame([], $parcel(['Fuel surcharge' => '1.50', 'way' => 2.5]));
+        self::assertEquals(['fuel_surcharge' => '1.5', 'way' => '2.5'], json_decode($this->fact($this->shop, 'parcels', 'p')->price_parts, true));
+
+        // Of names that are not of amounts, the same said twice is one.
+        self::assertSame('name_twice', $this->takeIn($this->shop, 'orders', $this->order('1', values: ['refs' => ['Invoice' => 'A1', 'invoice' => 'A2']]))->refused[0]['why']);
+        self::assertSame([], $this->takeIn($this->shop, 'orders', $this->order('1', values: ['refs' => ['Invoice' => 'A1', 'invoice' => 'A1']]))->refused);
+    }
+
+    #[Test]
+    public function one_number_is_one_thing_whatever_space_stands_around_it(): void
+    {
+        $taken = $this->takeIn($this->shop, 'orders', [$this->order('1001'), $this->order("1001\u{A0}"), $this->order("\u{200F} 1001 "), $this->order('A 7'), $this->order("A\u{A0}7")]);
+        self::assertSame([2, 3], [$taken->fresh, $taken->same]);
+        $this->assertTaken(['same' => 1, 'gone' => 1], $this->takeIn($this->shop, 'orders', [$this->order("1001\u{A0}")], Taking::FULL, $this->days('2026-03-01', '2026-03-09')));
+    }
 }

@@ -24,7 +24,7 @@ final class Amounts
         }
 
         // There is nothing smaller than the smallest unit: whoever tells it means another one.
-        if ($amount->stripTrailingZeros()->getScale() > 0) {
+        if ($amount->strippedOfTrailingZeros()->getScale() > 0) {
             return null;
         }
 

@@ -110,6 +110,18 @@ final class FiguresAgainstATableTest extends TestCase
         $this->assertSame(['130.000', '100.000'], [$this->said('store_refunded', $this->ours), $this->said('store_sales', $this->ours)]);
     }
 
+    /** Two orders of 100, one of them a trial. Of each 60 went back: 60 is what was given back, and not 120. */
+    #[Test]
+    public function what_goes_back_of_a_trial_is_not_given_back(): void
+    {
+        $at = $this->sources($this->ours);
+        $this->everythingIsReadSince('2026-01-01');
+        $this->orders($at['store'], ['1' => ['total' => '100'], '2' => ['total' => '100', 'is_test' => true]]);
+        $this->takeIn($at['store'], 'returns', array_map(static fn (string $key, string $of): array => ['key' => $key, 'order_key' => $of, 'kind' => 'refund', 'stage' => 'refunded', 'amount' => '60', 'currency' => 'KWD', 'made_at' => '2026-05-12T10:00:00Z'], ['r1', 'r2'], ['1', '2']));
+
+        $this->assertSame(['60.000', '100.000'], [$this->said('store_refunded', $this->ours), $this->said('store_sales', $this->ours)]);
+    }
+
     #[Test]
     public function an_unknown_on_one_side_leaves_no_share_and_no_nought(): void
     {
