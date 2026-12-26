@@ -6,7 +6,6 @@ namespace App\Domain\Fabric\Intake;
 
 use App\Domain\Fabric\Contracts\SourceScope;
 use App\Domain\Fabric\Datasets\Dataset;
-use App\Domain\Fabric\Datasets\Field;
 use Illuminate\Support\Facades\DB;
 
 /**
