@@ -26,6 +26,10 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `pages/enterprise/AreaPage.vue` is the page of all nine areas. Where the server gives an area views it only names them: `ground` draws them there.
 - Tests: `testing/enterprise.mjs` (`enterpriseCenter({ on, may, states, sources, areas })`) as the answer of `/enterprise/center`, then `openPage`. An address the lead has not yet written into `docs/openapi.json` fails there on purpose.
 
+## A page of the center on the phone (`base`)
+- `mobile/lib/ui/screens/enterprise/README.md` says it in four steps. Dart finds no files by itself: a piece adds one line to `_pages` in `enterprise_modules.dart` and one to each table of `l10n/enterprise/words.dart`; `enterprise_frame_test.dart` fails where one is missing. The words of the web come over with `node tools/v6/phone_words.mjs enterprise/<piece>`, those of the trail with `enterprise/acts`.
+- `EnterprisePage` hands its regions an `EnterpriseSubject` with the desk to ask through. `test/enterprise_screen.dart` opens one.
+
 ## Rights
 - The 26 permissions `enterprise.*` stand, in no role, each in its half of `Workforce\Staff\RightsOfEmployees`. `PermissionCatalogueTest::ITS_PIECE_COMES` names the piece that asks for each first: ask for yours and take it out.
 - A figure keeps the permission of what it rests on besides (`finance.view_profit`, `finance.view_bank_balances`, `sales.view_customers`).

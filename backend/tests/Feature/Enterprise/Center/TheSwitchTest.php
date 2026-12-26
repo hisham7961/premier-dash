@@ -84,6 +84,8 @@ final class TheSwitchTest extends TestCase
     #[Test]
     public function who_turned_it_and_why_is_told_to_whoever_may_turn_it_and_to_nobody_else(): void
     {
+        $this->turnTheEnterprise(false);
+        EnterpriseSwitchRow::query()->withoutLegalEntityScope()->delete();
         $this->callAs($this->insider, 'PUT', '/api/v1/enterprise/center/switch', ['on' => true, 'reason' => 'We begin'])->assertOk();
         $this->callAs($this->insider, 'PUT', "/api/v1/enterprise/companies/{$this->ours->id}/switch", ['on' => true, 'reason' => 'First of all'])->assertOk();
         $told = fn (User $who): array => $this->callAs($who, 'GET', '/api/v1/enterprise/center')->assertOk()->json('data');

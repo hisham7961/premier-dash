@@ -71,6 +71,18 @@ test('a piece adds a file of pages and two of words, and stands in no list', () 
     EVERY_PAGE.forEach(({ name }) => assert.equal(typeof name.split('.').reduce((at, key) => at?.[key], en), 'string', name));
 });
 
+test('what the center does on the trail is called the same on the phone', () => {
+    const phone = readFileSync(new URL('../../../../../mobile/lib/l10n/enterprise/acts.dart', import.meta.url), 'utf8');
+    const flat = (words, under) => Object.entries(words).flatMap(([name, said]) => (typeof said === 'string' ? [[`${under}.${name}`, said]] : flat(said, `${under}.${name}`)));
+
+    // Written by `node tools/v6/phone_words.mjs enterprise/acts`.
+    for (const words of [en, ar]) {
+        for (const [key, said] of flat(words.admin.audit.actions.enterprise, 'admin.audit.actions.enterprise')) {
+            assert.ok(phone.includes(`'${key}'`) && phone.includes(said.replaceAll("'", "\\'")), key);
+        }
+    }
+});
+
 test('a question names its companies, one or several, with the filters the page takes and no other', async () => {
     const page = await open('/enterprise/probe?entity=8&country=OM&brand=brand:1&basis=including_tax&range=this_year');
     const [asked] = probes(page);
