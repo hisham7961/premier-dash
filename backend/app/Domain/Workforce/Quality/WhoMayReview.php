@@ -300,6 +300,7 @@ final readonly class WhoMayReview
     private static function whoeverHoldsTheRight(WorkforceOffice $office): array
     {
         return ReadOnce::of('who may review in the office '.$office->id, static fn (): array => User::query()->with(['role.permissions', 'permissionOverrides'])->where('is_active', true)->orderBy('id')->get()
+            ->tap(OfficesInReach::ahead(...))
             ->filter(static fn (User $one): bool => ($one->actsAsOwner() || $one->hasPermission(Permissions::WORKFORCE_REVIEW)) && OfficesInReach::holdsFor($one, Permissions::WORKFORCE_REVIEW, $office))
             ->sortBy(static fn (User $one): bool => $one->actsAsOwner())->modelKeys());
     }

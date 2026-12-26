@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Quality;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
@@ -30,6 +31,9 @@ final readonly class Measures
         'kept_in_bounds' => ['is_of_this_office', 'may_be_read_by_its_readers', 'carries_no_instruction', 'claims_no_act'],
     ];
 
+    /** So many rows are written in one statement. */
+    private const AT_ONCE = 500;
+
     public function __construct(private OfficeClock $clock, private QualityRules $rules) {}
 
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} the moments some days begin and end where the office is */
@@ -41,15 +45,15 @@ final readonly class Measures
     }
 
     /** @param  list<int>  $employees */
-    public function records(WorkforceOffice $office, array $employees, string $from, string $until): MeasureRecords
+    public function records(WorkforceOffice $office, array $employees, string $from, string $until, bool $eachCheck = true): MeasureRecords
     {
-        return MeasureRecords::of($office, $employees, ...$this->moments($office, $from, $until));
+        return MeasureRecords::of($office, $employees, ...[...$this->moments($office, $from, $until), $eachCheck]);
     }
 
     /** @return list<Measured> */
     public function of(WorkforceDeployment $employee, WorkforceOffice $office, MeasureRecords $all, ?int $version = null, ?array $works = null): array
     {
-        $terms = ($version === null ? $employee->version : WorkforceDeploymentVersion::query()->find($version))->terms ?? [];
+        $terms = ($version === null ? $employee->version : ReadOnce::among('terms of version ', [$version], static fn (array $of): array => WorkforceDeploymentVersion::query()->whereKey($of)->get()->keyBy('id')->all())[$version])->terms ?? [];
         $goals = collect($terms['goals'] ?? [])->filter(static fn (mixed $one): bool => is_array($one) && isset($one['measure']))->keyBy('measure');
         $least = $this->rules->for($office, department: $employee->department?->key)->leastSample;
         $its = $all->only((int) $employee->id, $version, $works);
@@ -63,26 +67,26 @@ final readonly class Measures
 
     public static function one(string $key, MeasureRecords $of, int $least, ?string $target = null): Measured
     {
-        $had = $of->checks->pluck('order_id')->unique();
-        $alerts = $had->filter(static fn (mixed $one): bool => self::isAnAlert($of, $one));
+        $had = $of->withAResult();
+        $alerts = static fn (): Collection => $had->filter(static fn (int $one): bool => self::isAnAlert($of, $one));
         $results = $had->count();
         $made = static fn (string $state, ?int $numerator, ?int $denominator, int $sample, int $all, ?string $why = null, array $extra = []): Measured => new Measured($key, $state, $numerator, $denominator, $sample, max($sample, $all), $least, $why, $target, $extra);
         $none = static fn (string $why): Measured => $made(Measured::UNAVAILABLE, null, null, 0, 0, $why);
 
         if (isset(self::OF_CHECKS[$key])) {
-            $of = $of->checks->whereIn('key', self::OF_CHECKS[$key])->where('state', '<>', Found::NOT_APPLICABLE)->groupBy('order_id');
+            $of = $of->checked(self::OF_CHECKS[$key])->groupBy(static fn (object $check): int => (int) $check->order_id);
             $holds = $of->filter(static fn (Collection $one): bool => $one->every(static fn (object $check): bool => $check->state === Found::PASSED || ($check->state === Found::NOTED && $check->key !== 'is_fresh_enough')))->count();
 
             return $of->isEmpty() ? $none($results === 0 ? 'no_results_yet' : 'nothing_of_this_kind') : $made(Measured::VERIFIED, $holds, $of->count(), $of->count(), $results);
         }
 
         return match ($key) {
-            'accuracy' => self::sums($of->checks->where('key', 'agrees_with_the_engine')->where('state', '<>', Found::NOT_APPLICABLE), 'agreed', 'compared', $made, $none, $results),
-            'coverage' => self::sums($of->checks->where('key', 'says_what_is_missing')->where('state', '<>', Found::NOT_APPLICABLE), 'covered', 'of', $made, $none, $results),
+            'accuracy' => self::sums($of->checked([MeasureRecords::COUNTED[0]]), 'agreed', 'compared', $made, $none, $results),
+            'coverage' => self::sums($of->checked([MeasureRecords::COUNTED[1]]), 'covered', 'of', $made, $none, $results),
             'accepted_first_time' => self::reviewed($of->reviews, $had, $results, $made, $none, static fn (object $one): bool => $one->verdict === 'accepted'),
-            'false_alerts' => self::reviewed($of->reviews->filter(static fn (object $one): bool => self::isAnAlert($of, $one->order_id)), $alerts, $results, $made, $none, static fn (object $one): bool => in_array(Issues::FALSE_ALERT, $one->issues, true)),
-            'found_early' => self::reviewed($of->reviews->filter(static fn (object $one): bool => self::isAnAlert($of, $one->order_id)), $alerts, $results, $made, $none, static fn (object $one): bool => ! in_array(Issues::FOUND_TOO_LATE, $one->issues, true)),
-            'rework' => $results === 0 ? $none('no_results_yet') : $made(Measured::VERIFIED, count(array_intersect_key($of->sentBack, $of->checks->pluck('order_id')->flip()->all())), $results, $results, $results),
+            'false_alerts' => self::reviewed($of->reviews->filter(static fn (object $one): bool => self::isAnAlert($of, $one->order_id)), $alerts(), $results, $made, $none, static fn (object $one): bool => in_array(Issues::FALSE_ALERT, $one->issues, true)),
+            'found_early' => self::reviewed($of->reviews->filter(static fn (object $one): bool => self::isAnAlert($of, $one->order_id)), $alerts(), $results, $made, $none, static fn (object $one): bool => ! in_array(Issues::FOUND_TOO_LATE, $one->issues, true)),
+            'rework' => $results === 0 ? $none('no_results_yet') : $made(Measured::VERIFIED, count(array_intersect_key($of->sentBack, $had->flip()->all())), $results, $results, $results),
             'on_time' => self::onTime($of, $made, $none),
             'came_true' => self::cameTrue($of, $made, $none),
             'forecast_error' => self::forecast($of, $made, $none),
@@ -126,23 +130,39 @@ final readonly class Measures
         [$from, $until] = [$over->toDateString(), $over->endOfMonth()->toDateString()];
         $employees = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('office_id', $office->id)->get();
         $all = $employees->isEmpty() ? null : $this->records($office, $employees->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $from, $until);
-        $kept = 0;
+        $rows = $all === null ? [] : ReadOnce::during(fn (): array => $this->rowsOfTheMonth($office, $employees, $all, $from, $until));
+
+        return (int) array_sum(array_map(static fn (array $some): int => WorkforceMeasure::query()->insertOrIgnore($some), array_chunk($rows, self::AT_ONCE)));
+    }
+
+    /**
+     * @param  Collection<int, WorkforceDeployment>  $employees
+     * @return list<array<string, mixed>>
+     */
+    private function rowsOfTheMonth(WorkforceOffice $office, Collection $employees, MeasureRecords $all, string $from, string $until): array
+    {
+        $versions = $employees->mapWithKeys(static function (WorkforceDeployment $one) use ($all): array {
+            $its = $all->only((int) $one->id);
+
+            return [(int) $one->id => $its->checks->pluck('version_id')->merge($its->runs->pluck('version_id'))->filter()->map(intval(...))->unique()->values()->all()];
+        });
+        // All of the terms they worked under are read in one go.
+        ReadOnce::among('terms of version ', $versions->flatten()->all(), static fn (array $of): array => WorkforceDeploymentVersion::query()->whereKey($of)->get()->keyBy('id')->all());
+        $rows = [];
 
         foreach ($employees as $employee) {
-            $versions = $all->checks->where('deployment_id', $employee->id)->pluck('version_id')->merge($all->runs->where('deployment_id', $employee->id)->pluck('version_id'))->filter()->unique();
-
-            foreach ($versions as $version) {
-                foreach ($this->of($employee, $office, $all, (int) $version) as $one) {
-                    $kept += WorkforceMeasure::query()->insertOrIgnore([
+            foreach ($versions[(int) $employee->id] as $version) {
+                foreach ($this->of($employee, $office, $all, $version) as $one) {
+                    $rows[] = [
                         'office_id' => $office->id, 'deployment_id' => $employee->id, 'version_id' => $version, 'measure' => $one->key, 'from_on' => $from, 'until_on' => $until, 'state' => $one->state, 'why' => $one->why, 'numerator' => $one->numerator,
                         'denominator' => $one->denominator, 'sample' => $one->sample, 'of_all' => $one->ofAll, 'least_sample' => $one->leastSample, 'target' => $one->target === null ? null : mb_substr($one->target, 0, 40), 'method_version' => MeasureCatalogue::METHOD,
                         'extra' => json_encode((object) $one->extra, JSON_THROW_ON_ERROR), 'created_at' => now()->utc()->toDateTimeString(),
-                    ]);
+                    ];
                 }
             }
         }
 
-        return $kept;
+        return $rows;
     }
 
     private static function isAnAlert(MeasureRecords $of, int|string $order): bool

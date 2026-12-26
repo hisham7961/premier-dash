@@ -14,6 +14,7 @@ use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
+use App\Domain\Workforce\Governance\GrantDesk;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Offices\OfficeContext;
@@ -68,6 +69,7 @@ final readonly class StaffDesk
         private HoldBook $holds,
         private VersionRequests $requests,
         private Approvers $approvers,
+        private GrantDesk $grants,
     ) {}
 
     /**
@@ -756,7 +758,13 @@ final readonly class StaffDesk
         $led = WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id);
         $told = [...$told, ...($successor === null ? [] : (clone $led)->orderBy('id')->pluck('id')->map(static fn (int $one): OfficeEvent => StaffEvents::leads((int) $successor->id, $one, true, $by, 'employee_retired'))->all())];
         $led->update(['lead_deployment_id' => $successor?->id, 'lock_version' => DB::raw('lock_version + 1')]);
-        V::query()->where('office_id', $office->id)->where('deployment_id', $row->id)->whereIn('state', [V::TESTING, V::IN_REVIEW])->update(['state' => V::REFUSED, 'updated_at' => now()]);
+        // With each goes the yes it waited for: nobody could give it any more.
+        V::query()->where('office_id', $office->id)->where('deployment_id', $row->id)->whereIn('state', [V::TESTING, V::IN_REVIEW])->get()->each(function (V $one) use ($office, $row, $by): void {
+            $one->fill(['state' => V::REFUSED])->save();
+            $this->requests->follow($office, $row, $one, $by);
+        });
+        $this->grants->leaves($office, $row, $by, $reason);
+        $this->schedules->leaves($row);
 
         if (! D::query()->withoutGlobalScopes()->where('employee_id', $row->employee_id)->where('state', '<>', D::RETIRED)->exists()) {
             $employee->forceFill(['retired_at' => now()])->save();

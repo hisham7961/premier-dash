@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Governance;
 
+use App\Domain\Access\TwoPeople;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\DecisionRules;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\Approval;
 use App\Models\User;
@@ -28,7 +30,8 @@ final readonly class WhoDecides
     /** @return list<User> in the order of their names */
     public function mayApprove(Approval $request, WorkforceOffice $office): array
     {
-        return User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides', 'companyAccess'])->orderBy('name')->orderBy('id')->get()
-            ->filter(fn (User $one): bool => OfficesInReach::reaches($one, $office) && $this->gate->mayAnswer($one, $request) && $this->against($request, $one) === [])->values()->all();
+        return ReadOnce::during(fn (): array => User::query()->where('is_active', true)->orderBy('name')->orderBy('id')->get()
+            ->tap(OfficesInReach::ahead(...))->tap(TwoPeople::ahead(...))
+            ->filter(fn (User $one): bool => OfficesInReach::reaches($one, $office) && $this->gate->mayAnswer($one, $request) && $this->against($request, $one) === [])->values()->all());
     }
 }

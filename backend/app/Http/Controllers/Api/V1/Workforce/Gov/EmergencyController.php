@@ -23,6 +23,7 @@ use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /** Pauses and stops, of one office or, with none, of everything. */
 final class EmergencyController extends Controller
@@ -40,11 +41,11 @@ final class EmergencyController extends Controller
         $scopes = $office === null ? [WorkforceHold::EVERYTHING] : array_values(array_diff(WorkforceHold::SCOPES, [WorkforceHold::EVERYTHING]));
         $holds = static fn () => WorkforceHold::query()->whateverTheOffice()->with(['asker', 'lifter'])
             ->where(static fn ($either) => $either->whereNull('office_id')->when($office !== null, static fn ($or) => $or->orWhere('office_id', $office->id)));
-        $told = fn (WorkforceHold $one): array => $this->answer->hold($one, $office, $reader);
+        $told = fn (Collection $some): array => $this->answer->holds($some, $office, $reader);
 
         return response()->json(['data' => [
-            'standing' => $holds()->standing()->orderBy('id')->get()->map($told)->all(),
-            'before' => $holds()->whereNotNull('lifted_at')->orderByDesc('lifted_at')->orderByDesc('id')->limit(self::BEFORE)->get()->map($told)->all(),
+            'standing' => $told($holds()->standing()->orderBy('id')->get()),
+            'before' => $told($holds()->whereNotNull('lifted_at')->orderByDesc('lifted_at')->orderByDesc('id')->limit(self::BEFORE)->get()),
             'may' => array_values(array_filter($scopes, fn (string $scope): bool => $this->desk->mayPlace($office, $scope, $reader))),
             // Whether this reader can stop everything, which is asked and lifted for the whole installation.
             'everywhere' => $this->desk->mayPlace(null, WorkforceHold::EVERYTHING, $reader),

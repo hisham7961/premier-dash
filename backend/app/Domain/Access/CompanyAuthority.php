@@ -295,7 +295,7 @@ final class CompanyAuthority
      */
     public static function holdsForAnOffice(User $user, string $permission, int $officeId): bool
     {
-        $companies = DB::table('workforce_office_members')->where('office_id', $officeId)->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all();
+        $companies = ReadOnce::of('companies of the office '.$officeId, static fn (): array => DB::table('workforce_office_members')->where('office_id', $officeId)->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all());
 
         return $companies !== [] && ! $user->isFromOutside() && self::withAllTheirBooks($user, $companies) === $companies
             && array_all([Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED, $permission],
@@ -325,8 +325,8 @@ final class CompanyAuthority
      */
     public static function withAllTheirBooks(User $user, array $entities): array
     {
-        $behind = $entities === [] ? collect() : DB::table('legal_entity_companies')->whereIn('legal_entity_id', $entities)
-            ->where('link_state', LegalEntityCompany::VERIFIED)->distinct()->get(['legal_entity_id', 'company_id']);
+        $behind = $entities === [] ? collect() : ReadOnce::of('books of '.implode(',', $entities), static fn (): Collection => DB::table('legal_entity_companies')->whereIn('legal_entity_id', $entities)
+            ->where('link_state', LegalEntityCompany::VERIFIED)->distinct()->get(['legal_entity_id', 'company_id']));
         $held = CompanyContext::heldBy($user, $behind->pluck('company_id')->map(intval(...))->unique()->values()->all());
         $inPart = $behind->reject(static fn (object $link): bool => in_array((int) $link->company_id, $held, true))->pluck('legal_entity_id')->map(intval(...))->all();
 
@@ -351,6 +351,63 @@ final class CompanyAuthority
     }
 
     /**
+     * Asks of all of these people at once what is asked of each of them afterwards: which companies and entities they
+     * were given, and what they may do there. A page that names everybody who may do something begins with this.
+     *
+     * @param  iterable<User|null>  $people
+     */
+    public static function ahead(iterable $people): void
+    {
+        if (! ReadOnce::isGoingOn()) {
+            return;
+        }
+
+        $all = array_filter([...$people], static fn (?User $one): bool => $one !== null && ! $one->isFromOutside());
+        $all = array_values(array_unique(array_map(static fn (User $one): int => (int) $one->id, $all)));
+
+        CompanyContext::namedFor($all);
+        LegalEntityContext::ahead($all);
+        self::grantsAtCompanies($all);
+        self::grantsAtEntities($all);
+    }
+
+    /**
+     * @param  list<int>  $people
+     * @return array<int, list<object>|null>
+     */
+    private static function grantsAtCompanies(array $people): array
+    {
+        return ReadOnce::among('granted for companies ', $people, static fn (array $of): array => StandingGrant::only(DB::table(self::TABLE), self::TABLE)
+            ->join('permissions as p', 'p.id', '=', self::TABLE.'.permission_id')
+            // Once the company is taken from its holder there is nothing left to hold it for.
+            ->join('user_company_access as a', static fn ($join) => $join
+                ->on('a.user_id', '=', self::TABLE.'.user_id')
+                ->on('a.company_id', '=', self::TABLE.'.company_id'))
+            ->whereIn(self::TABLE.'.user_id', $of)
+            ->whereIn('p.key', Permissions::givenByCompany())
+            ->orderBy('p.key')
+            ->orderBy(self::TABLE.'.company_id')
+            ->get([self::TABLE.'.user_id', 'p.key', self::TABLE.'.company_id'])
+            ->groupBy('user_id')->map(static fn (Collection $its): array => $its->all())->all());
+    }
+
+    /**
+     * @param  list<int>  $people
+     * @return array<int, list<object>|null>
+     */
+    private static function grantsAtEntities(array $people): array
+    {
+        return ReadOnce::among('granted at entities ', $people, static fn (array $of): array => StandingGrant::only(DB::table(UserEntityPermission::TABLE), UserEntityPermission::TABLE)
+            ->join('permissions as p', 'p.id', '=', UserEntityPermission::TABLE.'.permission_id')
+            ->whereIn(UserEntityPermission::TABLE.'.user_id', $of)
+            ->whereIn('p.key', Permissions::givenByEntity())
+            ->orderBy('p.key')
+            ->orderBy(UserEntityPermission::TABLE.'.legal_entity_id')
+            ->get([UserEntityPermission::TABLE.'.user_id', 'p.key', UserEntityPermission::TABLE.'.legal_entity_id'])
+            ->groupBy('user_id')->map(static fn (Collection $its): array => $its->all())->all());
+    }
+
+    /**
      * What one person was given for named companies and what of it opens something now.
      *
      * Asked through {@see User::companyPermissions()}, which keeps the answer for as long as the
@@ -360,17 +417,7 @@ final class CompanyAuthority
      */
     public static function standing(User $user): array
     {
-        $rows = StandingGrant::only(DB::table(self::TABLE), self::TABLE)
-            ->join('permissions as p', 'p.id', '=', self::TABLE.'.permission_id')
-            // Once the company is taken from its holder there is nothing left to hold it for.
-            ->join('user_company_access as a', static fn ($join) => $join
-                ->on('a.user_id', '=', self::TABLE.'.user_id')
-                ->on('a.company_id', '=', self::TABLE.'.company_id'))
-            ->where(self::TABLE.'.user_id', $user->id)
-            ->whereIn('p.key', Permissions::givenByCompany())
-            ->orderBy('p.key')
-            ->orderBy(self::TABLE.'.company_id')
-            ->get(['p.key', self::TABLE.'.company_id']);
+        $rows = self::grantsAtCompanies([(int) $user->id])[(int) $user->id] ?? [];
 
         $given = [];
 
@@ -403,15 +450,9 @@ final class CompanyAuthority
      */
     public static function standingAtEntities(User $user): array
     {
-        $rows = StandingGrant::only(DB::table(UserEntityPermission::TABLE), UserEntityPermission::TABLE)
-            ->join('permissions as p', 'p.id', '=', UserEntityPermission::TABLE.'.permission_id')
-            ->where(UserEntityPermission::TABLE.'.user_id', $user->id)
-            ->whereIn('p.key', Permissions::givenByEntity())
-            ->orderBy('p.key')
-            ->orderBy(UserEntityPermission::TABLE.'.legal_entity_id')
-            ->get(['p.key', UserEntityPermission::TABLE.'.legal_entity_id']);
+        $rows = self::grantsAtEntities([(int) $user->id])[(int) $user->id] ?? [];
 
-        if ($rows->isEmpty()) {
+        if ($rows === []) {
             return [];
         }
 

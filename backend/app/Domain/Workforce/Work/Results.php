@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Work;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Deliverables;
@@ -23,6 +24,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
 use Closure;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -186,7 +188,7 @@ final readonly class Results implements Deliverables
     /** What its run made is settled with the run. This is for what waits for somebody's look, or was made by hand. */
     public function calledOff(WorkforceOrder $order): void
     {
-        self::keepBack('order_id', (int) $order->id, [WorkforceDeliverable::MADE, WorkforceDeliverable::IN_REVIEW]);
+        self::keepBack('order_id', (int) $order->id, [WorkforceDeliverable::MADE, WorkforceDeliverable::IN_REVIEW], $order->stage === Stage::Cancelled ? self::TOO_LATE : 'the_aim_is_another_by_now');
     }
 
     /**
@@ -264,7 +266,8 @@ final readonly class Results implements Deliverables
         $problems = array_keys(array_filter([
             'result_not_found' => $made === null || $order === null,
             'verdict_not_known' => ! in_array($verdict, [WorkforceDeliverable::PASSED, WorkforceDeliverable::SENT_BACK, WorkforceDeliverable::REFUSED], true),
-            'nobody_waits_for_a_review' => $made !== null && $made->state !== WorkforceDeliverable::IN_REVIEW,
+            // Of what was made for another aim that is the reason, and it says more than that nobody waits.
+            'nobody_waits_for_a_review' => $made !== null && $made->state !== WorkforceDeliverable::IN_REVIEW && $made->plan_version === $order?->plan_version,
             'the_aim_is_another_by_now' => $made !== null && $order !== null && $made->plan_version !== $order->plan_version,
             'ones_own_work' => $made !== null && $by->deployment !== null && (int) $by->deployment->id === $made->deployment_id,
             'say_why' => $verdict !== WorkforceDeliverable::PASSED && trim((string) $note) === '',
@@ -283,8 +286,9 @@ final readonly class Results implements Deliverables
         $again = $order->attempts < (int) ($order->limits['attempts'] ?? config('premier.workforce.ceilings.attempts'));
 
         return match (true) {
-            // Somebody took the work elsewhere meanwhile. The verdict stands with the result.
-            $order->stage !== Stage::InReview => [],
+            // Somebody took the work elsewhere meanwhile, or whoever has it now made another. The verdict stands with the
+            // result it was given to, and says nothing of the one that waits beside it.
+            $order->stage !== Stage::InReview || WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->where('number', '>', $made->number)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)->exists() => [],
             $verdict === WorkforceDeliverable::PASSED => $board->move($order, Stage::Completed, $by, null, ['deliverable' => (int) $made->id]),
             $verdict === WorkforceDeliverable::SENT_BACK && $again => $board->move($order, Stage::Queued, Actor::platform(), 'sent_back_by_a_review'),
             default => $board->move($order, Stage::Failed, Actor::platform(), $verdict === WorkforceDeliverable::REFUSED ? 'refused_by_a_review' : 'sent_back_too_often', ['note' => $note]),
@@ -294,10 +298,30 @@ final readonly class Results implements Deliverables
     public function passed(WorkforceOrder $order): ?int
     {
         return $this->offices->upkeep(static function () use ($order): ?int {
-            $last = WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)->orderByDesc('number')->first();
+            $last = self::last([(int) $order->id])[(int) $order->id];
 
             return $last?->state === WorkforceDeliverable::PASSED && $last->plan_version === $order->plan_version ? (int) $last->id : null;
-        }, WorkforceOffice::query()->whateverTheOffice()->findOrFail($order->office_id));
+        }, WorkforceOffice::asItIs((int) $order->office_id) ?? throw (new ModelNotFoundException)->setModel(WorkforceOffice::class, [$order->office_id]));
+    }
+
+    /**
+     * Asks of all of this work at once what {@see passed()} asks of each piece afterwards.
+     *
+     * @param  iterable<WorkforceOrder>  $orders
+     */
+    public function ahead(iterable $orders, WorkforceOffice $office): void
+    {
+        ReadOnce::isGoingOn() && $this->offices->upkeep(static fn (): array => self::last(array_map(static fn (WorkforceOrder $one): int => (int) $one->id, array_values([...$orders]))), $office);
+    }
+
+    /**
+     * @param  list<int>  $orders
+     * @return array<int, WorkforceDeliverable|null> the last result of each, those that were kept back aside
+     */
+    private static function last(array $orders): array
+    {
+        return ReadOnce::among('last result of ', $orders, static fn (array $of): array => WorkforceDeliverable::query()->whateverItNeeds()->whereIn('order_id', $of)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)
+            ->selectRaw('distinct on (order_id) *')->orderBy('order_id')->orderByDesc('number')->get()->keyBy('order_id')->all());
     }
 
     /** @return array<string, mixed> the head of a result: what was asked for, as it stood when it was begun */

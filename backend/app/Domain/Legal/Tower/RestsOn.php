@@ -137,6 +137,12 @@ final readonly class RestsOn
     /** What signing in writes on the row of a person, which says nothing about a company. */
     private const OF_SIGNING_IN = ['last_login_at', 'last_login_ip', 'failed_login_count', 'locked_until', 'remember_token', 'updated_at'];
 
+    /**
+     * What these begin with is the work of an AI office, which changes many times a minute while employees work. No kept
+     * answer tells of it: the board of tasks and the requests are read anew each time.
+     */
+    private const OF_AN_OFFICE = 'workforce.%';
+
     /** @var list<string> what joins two records of these, and has no record of its own */
     public const LINKS = ['tax_treaty_parties'];
 
@@ -306,7 +312,7 @@ final readonly class RestsOn
     {
         // How far the notices have got is written every few minutes and says nothing about a company.
         $moved = self::together(array_map(static fn (string $class): Builder => is_subclass_of($class, Model::class) ? self::state(
-            $class::query()->when($class === AppSetting::class, static fn (Records $all): Records => $all->where('group', '!=', 'notifications')),
+            self::ours($class::query())->when($class === AppSetting::class, static fn (Records $all): Records => $all->where('group', '!=', 'notifications')),
         ) : self::inWords(DB::table($class), $class), [...array_diff(self::OF_EVERYBODY, [User::class]), ...self::LINKS, ...$besides]))->pluck('state', 'held_in')->all();
         // Who recorded something is told by name.
         $moved['users'] = (string) User::query()->withTrashed()->toBase()->selectRaw(
@@ -328,7 +334,7 @@ final readonly class RestsOn
         $asked = [];
 
         foreach ($classes as $class) {
-            $records = $class::query();
+            $records = self::ours($class::query());
             $column = $records->qualifyColumn($by);
             $asked[] = self::state(($narrowed ?? static fn (Records $all): Records => $all)($records->whereIn($column, $ids))->groupBy($column), $column);
         }
@@ -346,6 +352,20 @@ final readonly class RestsOn
 
             return $tables;
         }, $moved);
+    }
+
+    /**
+     * @param  Records<covariant Model>  $records
+     * @return Records<covariant Model> without the work of an AI office
+     */
+    private static function ours(Records $records): Records
+    {
+        return match ($records->getModel()::class) {
+            Task::class => $records->whereNotLike('kind', self::OF_AN_OFFICE),
+            Approval::class => $records->whereNotLike('operation', self::OF_AN_OFFICE),
+            ApprovalEvent::class => $records->whereNotIn('approval_id', Approval::query()->withoutGlobalScopes()->whereLike('operation', self::OF_AN_OFFICE)->select('id')),
+            default => $records,
+        };
     }
 
     /** @param  Records<covariant Model>  $records */

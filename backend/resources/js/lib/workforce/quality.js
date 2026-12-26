@@ -44,6 +44,9 @@ export const countsOf = ({ numerator, denominator }, t, locale) => (numerator ==
     ? null
     : t('workforce.quality.of', { n: formatNumber(numerator, { locale }), all: formatNumber(denominator, { locale }) }));
 
+/** Below how many results no share is given, where that is so for one of these measures. It is said once above them all. */
+export const tooFewFor = (measures) => measures.find(({ share, denominator, least_sample: least }) => share === null && denominator > 0 && least > 0)?.least_sample ?? null;
+
 /** Whether a check stands in the way or has something to say, and is read before those that hold. */
 export const speaksUp = ({ state }) => ['failed', 'noted'].includes(state.code);
 

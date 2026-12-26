@@ -51,7 +51,7 @@ useWhileUnderWay(() => isOpen.value || (minutes.value?.employees.some(({ did }) 
 
 <template>
   <WorkforcePage :title="meeting?.subject ?? t('workforce.talk.pages.meeting')">
-    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="minutes">
         <div class="minutes__main">
           <MeetingStands :meeting="meeting" :acts="acts" />

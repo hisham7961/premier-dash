@@ -28,20 +28,20 @@ export default {
 
     employees: {
         subtitle: 'من يعمل هنا من تلقاء نفسه، ولصالح من، وإلى أي مدى.', find: 'الاسم أو المسمى', state: 'الوضع', anyState: 'كل الأوضاع', none: 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
-        name: 'الموظف', department: 'القسم', manager: 'المدير', level: 'المستوى', stands: 'الوضع', since: 'منذ', studio: 'إنشاء موظف', organisation: 'الهيكل التنظيمي', held: 'لا يعمل اليوم',
+        name: 'الموظف', department: 'القسم', manager: 'المدير', level: 'المستوى', stands: 'الوضع', since: 'منذ', studio: 'تعيين موظف', organisation: 'الهيكل التنظيمي', held: 'لا يعمل اليوم',
     },
     employee: {
         gone: 'هذا الموظف ليس هنا', goneBody: 'لا يعمل في هذا المكتب، أو أن رقمه مختلف.',
         give: 'إسناد عمل', more: 'تغييرات أخرى', rename: 'تغيير الاسم أو المسمى', look: 'مظهره',
-        act: { place: 'نقل', promotion: 'ترقية', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', active: 'إعادة إلى العمل', limited: 'إعادة بحدود', draft: 'إعادة كمسودة', transfer: 'إلى شركة أخرى', testing: 'تقديم للاختبار', in_review: 'تقديم للموافقة' },
+        act: { place: 'نقل', promotion: 'ترقية', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', active: 'إعادة إلى العمل', limited: 'إعادة بحدود', draft: 'إعادة كمسودة', transfer: 'إلى شركة أخرى', testing: 'تقديم للاختبار', in_review: 'تقديم للاعتماد' },
         renameTitle: 'تغيير الاسم أو المسمى', renameBody: 'يظهر بهذا الاسم في كل صفحات المكتب.', nameField: 'الاسم', title: 'المسمى', reason: 'السبب', save: 'حفظ', saved: 'تم الحفظ',
         about: 'نبذة', department: 'القسم', manager: 'المدير', reviewer: 'المراجع', responsible: 'المسؤول عنه', role: 'الدور', days: 'مدة العمل', from: 'من {day}', until: 'حتى {day}', nextTurn: 'يعمل من تلقاء نفسه في', leads: 'يقود', manages: 'يدير', reviews: 'يراجع',
         shared: 'يعمل في عدة مكاتب، ولكل مكتب مكانه وعمله وذاكرته الخاصة به.', assistantOf: 'مساعد', heldBack: 'لا يعمل اليوم',
         duties: 'ما يقوم به', goals: 'ما يُقاس به',
         work: 'العمل الذي بين يديه', workNone: 'لا عمل بين يديه.', workAll: 'كل أعماله', results: 'النتائج', resultsNone: 'لا نتائج بعد.', resultsAll: 'كل نتائجه', closedWork: 'غير متاح لك',
         skills: 'المهارات', skillsNone: 'لا مهارات له بعد.', ready: 'جاهزة', notReady: 'غير جاهزة',
-        limits: 'المستوى والحدود', version: 'الشروط', approvedBy: 'وافق عليها {name} في {day}', openVersion: 'النسخة {n} قيد الإعداد', noTerms: 'لا شروط سارية له بعد، لذلك لا يعمل.', model: 'النموذج الذي يعمل به', models: { none: 'بلا نموذج، خطوات ثابتة فقط', thrifty: 'أقلها كلفة مما يكفي', balanced: 'بحسب ما تحتاجه كل خطوة', careful: 'أدقها' }, escalate: 'يرجع إلى',
-        limit: { at_once: 'أعمال في وقت واحد', depth: 'مستويات الإسناد', children: 'أجزاء العمل الواحد', attempts: 'المحاولات', seconds: 'دقائق لكل تشغيل', pages: 'صفحات عامة لكل عمل', tokens: 'رموز لكل عمل' },
+        limits: 'المستوى والحدود', version: 'الشروط', approvedBy: 'وافق عليها {name} في {day}', openVersion: 'الإصدار {n} قيد الإعداد', noTerms: 'لا شروط سارية له بعد، لذلك لا يعمل.', model: 'النموذج الذي يعمل به', models: { none: 'بلا نموذج، خطوات ثابتة فقط', thrifty: 'أقلها كلفة مما يكفي', balanced: 'بحسب ما تحتاجه كل خطوة', careful: 'أدقها' }, escalate: 'يرجع إلى',
+        limit: { at_once: 'أعمال في وقت واحد', depth: 'مستويات الإسناد', children: 'أجزاء العمل الواحد', attempts: 'المحاولات', seconds: 'دقائق لكل تشغيل', pages: 'صفحات عامة لكل عمل', tokens: 'وحدات النماذج للعمل الواحد' },
         budget: { run: 'المبلغ لكل تشغيل', day: 'المبلغ في اليوم', month: 'المبلغ في الشهر' }, noMoney: 'لا يحق له إنفاق أي مبلغ.',
         toManager: 'مديره', toResponsible: 'المسؤول عنه', toReviewer: 'مراجعه', governance: 'ما يحق له يُحدد في الحوكمة',
         memory: 'ما تعلّمه هنا', memoryNone: 'لم يتعلّم شيئاً هنا بعد.', memoryAll: 'كل ما يتذكره',
@@ -50,9 +50,9 @@ export default {
         parts: 'أجزاء الصفحة', part: { now: 'الآن', terms: 'المهارات والحدود', talk: 'محادثة', learned: 'الذاكرة والأداء', history: 'السجل' },
     },
     officer: {
-        title: 'بصفته مسؤولاً', body: 'تفويضه وإيقافه والموافقات عليه في المركز الخاص به، وهذا ما يقوله ذلك المركز.',
+        title: 'بصفته مسؤولاً', body: 'تفويضه وإيقافه وطلبات اعتماده في المركز الخاص به، وهذا ما يقوله ذلك المركز.',
         closed: 'هذا المركز غير متاح لك.', open: 'فتح في مركزه', state: 'الآن', mandate: 'التفويض', given: 'منحه {name}', since: 'منذ {day}', until: 'حتى {day}', none: 'لا تفويض سارياً', pause: 'موقوف حتى {day}', pausedOpen: 'موقوف مؤقتاً',
-        next: 'الدور القادم', waiting: 'ينتظر الموافقة', waitingNone: 'لا شيء ينتظر', runs: 'آخر مرات العمل', runsNone: 'لم يعمل بعد.', run: 'عمل يوم {day}',
+        next: 'الدور القادم', waiting: 'ينتظر الاعتماد', waitingNone: 'لا شيء ينتظر', runs: 'آخر مرات العمل', runsNone: 'لم يعمل بعد.', run: 'عمل يوم {day}',
         states: {
             no_leave: 'ليس له تفويض', mandate_ended: 'انتهى تفويضه', at_work: 'يعمل', never_worked: 'لم يعمل بعد', rests_until_due: 'ينتظر دوره القادم',
             paused: 'موقوف مؤقتاً', stopped: 'أُوقف', unknown: 'غير معروف',
@@ -84,7 +84,7 @@ export default {
     },
 
     mine: {
-        subtitle: 'كل ما أُسند إليك وما ينتظر كلمتك في جميع مكاتبك.', none: 'لا شيء ينتظرك.', group: { asks_you: 'لا أحد يسألك عن شيء.', to_review: 'لا شيء للمراجعة.', yours: 'لا عمل بين يديك.', declined: 'لم يُعتذر عن أي عمل.', stands_still: 'لا شيء متوقف.' },
+        subtitle: 'ما أُسند إليك في مكاتبك وما ينتظر كلمتك. مهام القانون والاستراتيجية في صفحة العمل.', none: 'لا شيء ينتظرك.', group: { asks_you: 'لا أحد يسألك عن شيء.', to_review: 'لا شيء للمراجعة.', yours: 'لا عمل بين يديك.', declined: 'لم يُعتذر عن أي عمل.', stands_still: 'لا شيء متوقف.' },
         accepted: 'قُبل {when}', office: 'المكتب', more: 'عرض الكل ({n})', of: '{n} من {of}', open: 'فتح',
     },
     act: {

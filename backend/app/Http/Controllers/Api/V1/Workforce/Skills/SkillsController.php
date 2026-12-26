@@ -53,15 +53,21 @@ final class SkillsController extends Controller
     {
         $problems = $this->register->review($request->versions(), (string) $request->validated('note'), $request->user(), $request->seen());
 
-        return $problems === [] ? $this->index($request) : Refusal::because($problems, 'workforce_skills');
+        return $problems === [] ? $this->index($request) : self::refused($problems);
     }
 
     public function turnOff(TurnSkillOffRequest $request, string $skill, ContractCheck $check): JsonResponse
     {
         $known = $this->known($skill);
-        $this->register->turnOff($known, (string) $request->validated('reason'), $request->user());
+        $problems = $this->register->turnOff($known, (string) $request->validated('reason'), $request->user());
 
-        return $this->told($known, $request->user(), $check);
+        return $problems === [] ? $this->told($known, $request->user(), $check) : self::refused($problems);
+    }
+
+    /** @param  list<string>  $problems */
+    private static function refused(array $problems): JsonResponse
+    {
+        return $problems === [SkillRegister::OF_EVERY_OFFICE] ? Refusal::because($problems, 'workforce_skills', 403) : Refusal::because($problems, 'workforce_skills');
     }
 
     /** @return list<array<string, mixed>> */
@@ -105,6 +111,6 @@ final class SkillsController extends Controller
     /** @return list<string> */
     private static function may(User $reader): array
     {
-        return $reader->hasPermission(Permissions::WORKFORCE_GOVERN) ? ['review', 'turn_off'] : [];
+        return SkillRegister::isDecidedBy($reader) ? ['review', 'turn_off'] : [];
     }
 }

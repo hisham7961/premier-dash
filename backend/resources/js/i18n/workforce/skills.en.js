@@ -50,6 +50,7 @@ export default {
     review: {
         subtitle: 'A skill that prepares something, costs something or reads sensitive data waits here until somebody has read what it may do.',
         waiting: 'Waiting', off: 'Turned off', none: 'Nothing waits for a review.', read: 'Read it', close: 'Close', tick: 'I have read it',
+        notYours: 'Whoever administers the center, or governs every office, puts it on.',
         chosen: { one: '{n} skill read', other: '{n} skills read' },
     },
     acts: {

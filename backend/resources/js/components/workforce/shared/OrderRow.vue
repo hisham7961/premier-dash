@@ -26,6 +26,8 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const isMarked = computed(() => ['high', 'urgent'].includes(props.order.priority));
 const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(props.order.stage) || props.order.noSteps === true);
+/** In a line only what was counted is told, and for work under way that nobody has counted it. Its own page says it always. */
+const hasSteps = computed(() => !isOver.value && (props.order.steps_known > 0 || props.order.steps_done > 0 || ['running', 'stopping'].includes(props.order.stage)));
 </script>
 
 <template>
@@ -41,7 +43,7 @@ const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(prop
       <slot />
     </div>
     <WhoLine v-if="!own" :who="order.who" :size="32" />
-    <StepsDone v-if="!isOver" :done="order.steps_done ?? null" :known="order.steps_known ?? null" />
+    <StepsDone v-if="hasSteps" :done="order.steps_done ?? null" :known="order.steps_known ?? null" />
   </li>
 </template>
 

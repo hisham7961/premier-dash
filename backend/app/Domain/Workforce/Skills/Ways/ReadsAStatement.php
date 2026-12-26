@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\ReportFile;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Skills\HowFarRead;
 use App\Domain\Workforce\Skills\Part;
 use App\Domain\Workforce\Skills\Parts;
@@ -94,7 +95,8 @@ final readonly class ReadsAStatement implements Way
             $this->tell($report, $file, app(ReportFile::class)->build($report, $filters, $call->for->user, $other), $part, $reading, $far->until);
         };
 
-        return app(Parts::class)->eachBook($call, $reading, $read);
+        // One report over one set of books is one step.
+        return app(Parts::class)->eachBook($call, $reading, static fn (Part $part) => ReadOnce::during(static fn () => $read($part)));
     }
 
     /**

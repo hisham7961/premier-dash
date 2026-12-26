@@ -24,7 +24,7 @@
  * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
  * plain text.
  */
-import { computed } from 'vue';
+import { computed, inject, unref } from 'vue';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 import MoreRows from './MoreRows.vue';
@@ -76,6 +76,8 @@ const props = defineProps({
 const emit = defineEmits(['sort', 'retry']);
 
 const { t } = useI18n();
+/** What a screen reader calls the table by: the heading of its section, or else the page. */
+const named = inject('table.named', null);
 const opens = useOpenable();
 /** Where a row leads its reader, or null: a record whose page is not theirs is a line of text. */
 const leads = (row) => (props.rowTo ? opens(props.rowTo(row)) : null);
@@ -131,7 +133,7 @@ function ariaSort(column) {
         <StateBlock v-else-if="refusal" :state="refusal" @retry="$emit('retry')" />
         <StateBlock v-else-if="!rows.length" state="empty" :body="emptyText ?? t('table.noResults')" :retryable="false" />
 
-        <table v-else class="table">
+        <table v-else class="table" v-bind="unref(named)">
             <thead>
                 <tr>
                     <th

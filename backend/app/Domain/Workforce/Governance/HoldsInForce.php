@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Governance;
 
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Holds;
 use App\Models\WorkforceDeployment;
@@ -65,7 +66,7 @@ final readonly class HoldsInForce implements Holds
         $chain = WorkChain::of($order);
         $orders = array_map(static fn (WorkforceOrder $one): int => (int) $one->id, $chain);
         $schedules = WorkChain::schedules($chain);
-        $at = $deployment === null ? null : WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $office)->whereKey($deployment)->value('department_id');
+        $at = $deployment === null ? null : ReadOnce::of('department of '.$deployment.' in the office '.$office, static fn (): mixed => WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $office)->whereKey($deployment)->value('department_id'));
         $departments = WorkChain::departments($at === null ? null : (int) $at, $office);
 
         return WorkforceHold::query()->whateverTheOffice()->where(static fn (Builder $either): Builder => $either

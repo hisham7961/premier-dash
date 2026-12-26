@@ -131,7 +131,7 @@ final readonly class HoldDesk
     public function mayPlace(?WorkforceOffice $office, string $scope, User $by): bool
     {
         return match ($scope) {
-            WorkforceHold::EVERYTHING => $by->hasPermission(P::WORKFORCE_ADMINISTER) || $this->holdsItInEveryOffice($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN]),
+            WorkforceHold::EVERYTHING => $by->hasPermission(P::WORKFORCE_ADMINISTER) || OfficesInReach::holdsInEveryOffice($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN]),
             // The desk of the offices keeps their state, so it is its right that is asked and offered here.
             WorkforceHold::OFFICE => $this->holdsOne($by, OfficeDesk::takes(WorkforceOffice::ON, WorkforceOffice::PAUSED), $office),
             WorkforceHold::EMPLOYEE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_APPOINT], $office),
@@ -145,7 +145,7 @@ final readonly class HoldDesk
     public function mayLift(WorkforceHold $hold, ?WorkforceOffice $office, User $by): bool
     {
         return match (true) {
-            $hold->scope === WorkforceHold::EVERYTHING => $by->hasPermission(P::WORKFORCE_ADMINISTER) || $this->holdsItInEveryOffice($by, [P::WORKFORCE_GOVERN]),
+            $hold->scope === WorkforceHold::EVERYTHING => $by->hasPermission(P::WORKFORCE_ADMINISTER) || OfficesInReach::holdsInEveryOffice($by, [P::WORKFORCE_GOVERN]),
             $hold->kind === WorkforceHold::STOP => $this->holdsOne($by, [P::WORKFORCE_GOVERN, P::WORKFORCE_ADMINISTER], $office),
             default => $this->mayPlace($office, $hold->scope, $by),
         };
@@ -253,13 +253,5 @@ final readonly class HoldDesk
     private function holdsOne(User $by, array $permissions, ?WorkforceOffice $office): bool
     {
         return $office !== null && array_any($permissions, static fn (string $one): bool => OfficesInReach::holdsFor($by, $one, $office));
-    }
-
-    /** @param  list<string>  $permissions */
-    private function holdsItInEveryOffice(User $by, array $permissions): bool
-    {
-        $all = WorkforceOffice::query()->whateverTheOffice()->with('members')->where('state', '<>', WorkforceOffice::OFF)->get();
-
-        return $all->isNotEmpty() && $all->every(fn (WorkforceOffice $one): bool => in_array(OfficesInReach::whyNot($by, (int) $one->id), [null, OfficesInReach::OFF], true) && $this->holdsOne($by, $permissions, $one));
     }
 }

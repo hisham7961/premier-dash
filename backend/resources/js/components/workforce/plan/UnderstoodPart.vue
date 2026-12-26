@@ -19,7 +19,7 @@ const facts = computed(() => {
     const between = (one) => word('between', { from: day(one.from), to: day(one.to) });
     const span = period ? (period.range ? t(`range.${period.range}`, {}, '') || null : between(period)) : null;
     // Which days a named time is, and where it is known from.
-    const beside = [period?.range && days ? between(days) : null, props.plan.understood.period_from ? text(props.plan.understood.period_from) : null].filter(Boolean).join(' · ');
+    const beside = [period?.range && days ? between(days) : null, props.plan.understood.period_from ? text(props.plan.understood.period_from) : null].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
 
     return [
         { key: 'purpose', label: word('purpose'), value: text(purpose) },

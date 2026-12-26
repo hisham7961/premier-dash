@@ -53,7 +53,7 @@ final readonly class Resolver implements Capabilities
 
     private function settled(ActingFor $acting, string $act, ?SkillDefinition $skill): Verdict
     {
-        $office = WorkforceOffice::query()->whateverTheOffice()->with('members')->find($acting->office->id);
+        $office = WorkforceOffice::asItIs((int) $acting->office->id);
         $person = User::query()->find($acting->user->id);
 
         $no = match (true) {

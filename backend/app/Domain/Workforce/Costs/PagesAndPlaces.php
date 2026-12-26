@@ -8,11 +8,13 @@ use App\Domain\Ai\Budget\ChargedTo;
 use App\Domain\Research\Allowance;
 use App\Domain\Research\Limits\CountsPagesToo;
 use App\Domain\Research\Limits\UsedUp;
+use App\Domain\Support\ReadOnce;
 use App\Models\ResearchBudget;
 use App\Models\WorkforceBudget;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePurse;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -99,7 +101,13 @@ final readonly class PagesAndPlaces implements CountsPagesToo
     /** @return list<WorkforceBudget> in force over this work today, whatever the provider */
     public function over(ChargedTo $account): array
     {
-        $today = $this->days->now(WorkforceOffice::query()->whateverTheOffice()->findOrFail($account->office))->toDateString();
+        return ReadOnce::of('budgets over '.json_encode([$account->office, $account->department, $account->deployment, $account->role, $account->projects]), fn (): array => $this->budgetsOver($account));
+    }
+
+    /** @return list<WorkforceBudget> */
+    private function budgetsOver(ChargedTo $account): array
+    {
+        $today = $this->days->now(WorkforceOffice::asItIs($account->office) ?? throw (new ModelNotFoundException)->setModel(WorkforceOffice::class, [$account->office]))->toDateString();
         $budgets = WorkforceBudget::query()->whateverTheOffice()->where('office_id', $account->office)->where('state', WorkforceBudget::IN_FORCE)
             ->where(static fn (Builder $any): Builder => $any->whereNull('until')->orWhere('until', '>=', $today));
 

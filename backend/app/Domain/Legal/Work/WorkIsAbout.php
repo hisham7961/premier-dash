@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Support\ReadOnce;
 use App\Models\BooksAuditFinding;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
@@ -88,7 +89,7 @@ final readonly class WorkIsAbout
         }
 
         foreach (array_intersect_key($this->open(), $asked) as $type => $open) {
-            $found = $open->whereKey(array_values(array_unique($asked[$type])))->pluck($open->getModel()->getQualifiedKeyName())->map(intval(...))->all();
+            $found = $this->openOf($type, $open, $asked[$type]);
             $closed += array_fill_keys(array_keys(array_diff($asked[$type], $found)), true);
         }
 
@@ -125,9 +126,34 @@ final readonly class WorkIsAbout
         // What is about to be written is asked of whoever writes it.
         $open = $record === null || ! $record->exists ? null : ($this->open()[$record->getMorphClass()] ?? null);
 
-        return $open === null || $open->whereKey($record->getKey())->exists()
+        return $open === null || $this->openOf($record->getMorphClass(), $open, [(int) $record->getKey()]) !== []
             ? []
             : [$record instanceof LegalAuditRemediationRequest ? self::NOT_THIS_FINDING : self::NOT_THIS_AREA];
+    }
+
+    /**
+     * Asks of all of this work at once what is asked of each piece of it afterwards.
+     *
+     * @param  iterable<Task|null>  $tasks
+     */
+    public function ahead(iterable $tasks): self
+    {
+        ReadOnce::isGoingOn() && $this->closedAmong(array_filter([...$tasks]));
+
+        return $this;
+    }
+
+    /**
+     * @param  Builder<covariant Model>  $open
+     * @param  array<int, int>  $ids
+     * @return list<int> of these records, the ones that are open
+     */
+    private function openOf(string $type, Builder $open, array $ids): array
+    {
+        $key = 'opened by '.($this->reader?->id ?? 'nobody').' of '.$type.' ';
+
+        return array_keys(array_filter(ReadOnce::among($key, $ids,
+            static fn (array $of): array => array_fill_keys($open->whereKey($of)->pluck($open->getModel()->getQualifiedKeyName())->map(intval(...))->all(), true))));
     }
 
     /** Whether they may be asked about what a check found, before there is a piece of work about it. */

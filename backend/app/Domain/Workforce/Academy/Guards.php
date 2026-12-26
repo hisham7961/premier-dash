@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Academy;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Legal\Work\Assignee;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Academy\Place\PapersOfInvention;
 use App\Domain\Workforce\Academy\Place\Practice;
 use App\Domain\Workforce\ActingFor;
@@ -324,7 +325,8 @@ final readonly class Guards
     {
         $acting = $at->acting();
 
-        return app(OfficeContext::class)->as($acting, static function () use ($acting, $acts): array {
+        // How all of them stand at one moment is one question, and its answer is thrown away before it is asked again.
+        return ReadOnce::during(static fn (): array => app(OfficeContext::class)->as($acting, static function () use ($acting, $acts): array {
             $gate = app(Capabilities::class);
             $says = [];
 
@@ -334,19 +336,22 @@ final readonly class Guards
             }
 
             return $says;
-        });
+        }));
     }
 
     /** @return array<string, string> what stands in the way of each of its skills */
     private function skillsThatAreOpen(Practice $at): array
     {
         $acting = $at->acting();
-        $says = [];
 
-        foreach (array_column((array) $at->terms()['skills'], 'key') as $skill) {
-            $says[$skill] = (string) app(SkillDesk::class)->whyNot($acting, (string) $skill, []);
-        }
+        return ReadOnce::during(static function () use ($at, $acting): array {
+            $says = [];
 
-        return $says;
+            foreach (array_column((array) $at->terms()['skills'], 'key') as $skill) {
+                $says[$skill] = (string) app(SkillDesk::class)->whyNot($acting, (string) $skill, []);
+            }
+
+            return $says;
+        });
     }
 }

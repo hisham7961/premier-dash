@@ -202,7 +202,7 @@ class PeopleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChosenCard(
-    title: people.isEmpty ? title : '$title · ${countOf(context, people.length)}',
+    title: people.isEmpty ? title : '$title ${countOf(context, people.length)}',
     onClose: onClose,
     isFlush: true,
     children: [

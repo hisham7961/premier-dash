@@ -149,6 +149,22 @@ class WhatCame extends StatelessWidget {
   /// In a line of a list: without what was before, and nothing where nothing was measured.
   final bool isShort;
 
+  /// Between two shares lie points: from 55 % to 61 % is no growth by 6 %.
+  String? _told(Strings strings, String key) {
+    final amount = mapOrNull(lesson[key]);
+    if (key != 'difference' || amount?['unit'] != '%') {
+      return amountTold(amount, isDifference: key == 'difference');
+    }
+
+    return strings.plural(
+      'workforce.academy.lessons.points',
+      (num.tryParse('${amount!['value']}') ?? 0).abs().round(),
+      {
+        'n': amountTold({...amount, 'unit': null}, isDifference: true),
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -163,7 +179,7 @@ class WhatCame extends StatelessWidget {
           if (key != 'before' || (!isShort && lesson[key] != null))
             FactRow(
               word(key),
-              value: amountTold(lesson[key], isDifference: key == 'difference') ?? word('notYet'),
+              value: _told(strings, key) ?? word('notYet'),
               quiet: lesson[key] == null,
             ),
       ],

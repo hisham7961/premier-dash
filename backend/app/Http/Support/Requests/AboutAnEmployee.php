@@ -35,7 +35,8 @@ final class AboutAnEmployee implements SaysWhatIsAsked
             default => $said->typed('purpose', $asked['purpose'] ?? null),
         };
 
-        $said->typed('version', $request->subject_version);
+        // What was read is known by its number, or by the print of its words, and a print is nothing to read.
+        $said->typed('version', ctype_digit((string) $request->subject_version) ? $request->subject_version : null);
     }
 
     /**

@@ -6,10 +6,12 @@ namespace App\Domain\Legal\Work;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\DecisionRules;
+use App\Domain\Approvals\LooksAhead;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Outward\OutwardRequests;
 use App\Domain\Legal\Products\ProductRequests;
 use App\Models\Approval;
+use Illuminate\Support\Collection;
 
 /**
  * Which requests are about what a company keeps that this reader does not reach, or are told only to
@@ -37,6 +39,10 @@ final class RequestsOutOfReach
     {
         $all = collect($requests);
         $reader = $this->companies->user();
+        $all->groupBy('operation')->each(function (Collection $of, string $operation): void {
+            $rule = $this->rules->for($operation);
+            $rule instanceof LooksAhead && $rule->lookAhead($of);
+        });
         $kept = $reader === null ? collect() : $all->filter(fn (Approval $one): bool => $this->rules->toldOnlyToSome((string) $one->operation)?->isKeptFrom($one, $reader) === true);
 
         return array_values(array_unique([

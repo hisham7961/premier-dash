@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Workforce\Work;
 
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Staff\WorksToday;
 use App\Domain\Workforce\Work\Fields;
 use App\Domain\Workforce\Work\Method;
 use App\Domain\Workforce\Work\Methods;
@@ -22,7 +23,7 @@ final class MethodsController extends Controller
     {
         $to = $request->validated('to');
         $employees = WorkforceDeployment::query()->with(['employee', 'version', 'responsible.role', 'responsible.permissionOverrides'])->seenBy($request->user())->where('office_id', $office->id)->when($to !== null, static fn ($query) => $query->whereKey((int) substr((string) $to, 1)))
-            ->get()->filter(static fn (WorkforceDeployment $one): bool => $one->isAtWork())->values();
+            ->get()->tap(WorksToday::ahead(...))->filter(static fn (WorkforceDeployment $one): bool => $one->isAtWork())->values();
         $can = [];
 
         foreach ($employees as $one) {

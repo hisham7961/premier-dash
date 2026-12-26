@@ -163,7 +163,10 @@ class StandingRow extends StatelessWidget {
     final why = ofTheLast ?? (trial == null ? null : wordOf(strings, holds['why']));
     final (was, now) = (mapOrNull(holds['version']), mapOrNull(row['version']));
     final about = together(strings, [
-      namedWord(strings, row['role']),
+      // The role is told where the office calls the employee something else.
+      if (mapOf(row['role'])['name'] case {'en': final name}
+          when name != mapOf(row['employee'])['title'])
+        namedWord(strings, row['role']),
       if (ownWords(strings, mapOrNull(row['department'])) case final String name) isolated(name),
     ]);
 

@@ -112,7 +112,7 @@ final class WorkforceOrderView
             'stage' => $order->stage->value, 'task_state' => $task?->state,
             'why' => $order->stage_reason === null ? null : self::why($order->stage_reason), 'note' => $isClosed ? null : $order->stage_note, 'since' => $order->stage_at?->toIso8601String(),
             'steps_done' => $parts === null ? null : (int) $parts->over, 'steps_known' => $parts === null ? null : (int) $parts->every,
-            'due' => $order->due_on?->toDateString(), 'due_zone' => $order->due_zone, 'is_overdue' => ! $settled && $order->due_at !== null && $order->due_at->isPast(),
+            'due' => $order->due_on?->toDateString(), 'due_zone' => $order->due_zone, 'due_clock' => $order->due_zone === null ? null : Words::zone($order->due_zone), 'is_overdue' => ! $settled && $order->due_at !== null && $order->due_at->isPast(),
             'priority' => $order->priority, 'risk' => $order->risk, 'project_id' => $order->project_id, 'parent_id' => $order->parent_id,
             'at' => $order->created_at?->toIso8601String(), 'seen' => $order->lock_version, 'plan_version' => $order->plan_version, 'to' => Who::pageOfOrder($order),
         ];

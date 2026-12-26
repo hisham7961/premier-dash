@@ -223,6 +223,22 @@ void main() {
       expect(find.byType(CheckboxListTile), findsNothing);
     });
 
+    testWidgets('is read and not ticked where somebody else decides about it', (tester) async {
+      final known = mapOf(librarySkills['decision_draft']!['data']);
+      final screen = await reviews(
+        tester,
+        answers: {
+          '/workforce/center/skills/decision_draft': (Asked _) => {
+            'data': {...known, 'may': <Object>[]},
+          },
+        },
+      );
+      await tester.tap(find.text('Read it').first);
+      await screen.settle();
+      expect(find.byType(CheckboxListTile), findsNothing);
+      expect(screen.says('or governs every office, puts it on.'), isTrue);
+    });
+
     testWidgets('nothing to review is said', (tester) async {
       final screen = await reviews(
         tester,

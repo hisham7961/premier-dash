@@ -113,7 +113,7 @@ export default {
         places: { one: 'One run at a time has room here.', other: '{n} runs at a time have room here.' }, givesWay: 'The application is busy, so the workforce makes room and works one by one.',
         work: 'Work', open: 'Open', overdue: 'Late', money: 'Waits for a budget', oldest: 'Has stood longest', offices: 'Offices', jobs: 'Jobs in the queue', notKnown: 'Not known',
         rhythm: 'Schedules and events', on: 'Schedules on', due: 'Due and not begun', missedShort: 'Missed', heard: 'Events heard of', heardWaiting: 'Events that wait', clock: 'Clock of the server and AI models', neverLooked: 'Never', models: 'AI models',
-        tools: 'Skills', tool: 'Skill', used: 'Used', refused: 'Refused', took: 'Takes', lastUsed: 'Last used', noTools: 'No skill was used in this time.', otherTool: 'Another skill', ms: '{n} ms', seconds: { one: '{n} second', other: '{n} seconds' }, minutes: { one: '{n} minute', other: '{n} minutes' },
+        tools: 'Skills', tool: 'Skill', used: 'Used', refused: 'Refused', took: 'Takes', lastUsed: 'Last used', noTools: 'No skill was used in this time.', otherTool: 'Another skill', ms: '{n} ms', underASecond: 'less than a second', seconds: { one: '{n} second', other: '{n} seconds' }, minutes: { one: '{n} minute', other: '{n} minutes' },
         done: 'What happens when something goes wrong', doneSays: 'The rules that hold here', what: 'What happens', does: 'What is done', byItself: 'By itself', asked: 'Who is asked', whom: { nobody: 'nobody', responsible: 'whoever answers for the work', reviewer: 'the reviewer', manager: 'the manager', whoever_sets_budgets: 'whoever sets budgets', whoever_may_stop: 'whoever may stop the employee' },
     },
 };

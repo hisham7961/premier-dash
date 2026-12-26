@@ -1,7 +1,7 @@
 <script setup>
 /*
  * One skill that waits for a review, and why where it is more than that: its name and what it may leave behind, and behind a press everything a
- * reviewer has to know. It can be ticked once that was opened, and not where it breaks its contract.
+ * reviewer has to know. It can be ticked once that was opened, and not where it breaks its contract or somebody else decides about it.
  */
 import { computed, ref } from 'vue';
 import SkillTerms from './SkillTerms.vue';
@@ -50,7 +50,8 @@ function toggle() {
     <div v-if="isOpen" class="skill__whole">
       <ResourceState :resource="whole" :rows="4"><template v-if="known"><SkillTerms :skill="known" /><SkillVersions :skill="known" /></template></ResourceState>
     </div>
-    <label v-if="isRead && known.check.passed" class="skill__tick"><input type="checkbox" :checked="ticked" @change="$emit('tick', $event.target.checked)" />{{ word('tick') }}</label>
+    <p v-if="isRead && !known.may.includes('review')" class="skill__tick">{{ word('notYours') }}</p>
+    <label v-else-if="isRead && known.check.passed" class="skill__tick"><input type="checkbox" :checked="ticked" @change="$emit('tick', $event.target.checked)" />{{ word('tick') }}</label>
   </li>
 </template>
 

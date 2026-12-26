@@ -15,8 +15,8 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.quality.measures.${key}`, values);
 const rows = computed(() => props.measures.map((one) => ({ ...one, id: one.key })));
 const columns = computed(() => [
-    { key: 'name', label: word('measure') }, { key: 'value', label: word('value'), numeric: true, sentence: true, align: 'end' }, { key: 'target', label: word('goal'), sentence: true },
-    { key: 'from', label: word('from'), sentence: true, nothing: (row) => from(row).length === 0 }, { key: 'state', label: word('state') },
+    { key: 'name', label: word('measure') }, { key: 'value', label: word('value'), numeric: true, sentence: true, align: 'end' }, ...(props.measures.some(({ target }) => target !== null) ? [{ key: 'target', label: word('goal'), sentence: true }] : []),
+    ...(props.measures.some((one) => from(one).length > 0) ? [{ key: 'from', label: word('from'), sentence: true, nothing: (row) => from(row).length === 0 }] : []), { key: 'state', label: word('state') },
 ]);
 const n = (value) => formatNumber(value, { locale: locale.value });
 const goal = (one) => (one.target === null ? word('noGoal') : word(one.more_is_better ? 'atLeast' : 'atMost', { goal: `${Number(one.target)}%` }));
@@ -26,7 +26,8 @@ const from = (one) => [
     one.extra.by_people === undefined ? null : word('byWhom', { people: n(one.extra.by_people), ai: n(one.extra.by_ai) }),
     one.extra.came_to_nought > 0 ? tn('workforce.quality.measures.toNought', one.extra.came_to_nought) : null,
 ].filter(Boolean);
-const why = (one) => (one.why === null ? null : { text: one.why.en, text_ar: one.why.ar });
+/** That the counts are too few for a share stands once above the table. */
+const why = (one) => (one.why === null || one.why.code === 'too_few_to_say' ? null : { text: one.why.en, text_ar: one.why.ar });
 </script>
 
 <template>

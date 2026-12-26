@@ -27,7 +27,7 @@ export default {
 
     employees: {
         subtitle: 'Who works here by itself, for whom, and how far it may go.', find: 'Name or title', state: 'Standing', anyState: 'Any standing', none: 'No AI employee works here yet.',
-        name: 'Employee', department: 'Department', manager: 'Manager', level: 'Level', stands: 'Standing', since: 'Since', studio: 'Create an employee', organisation: 'Organisation', held: 'Not at work today',
+        name: 'Employee', department: 'Department', manager: 'Manager', level: 'Level', stands: 'Standing', since: 'Since', studio: 'Take in an employee', organisation: 'Organisation', held: 'Not at work today',
     },
     employee: {
         gone: 'This employee is not here', goneBody: 'It does not work in this office, or its number is another one.',
@@ -83,7 +83,7 @@ export default {
     },
 
     mine: {
-        subtitle: 'Everything given to you and everything that waits for your word, over all your offices.', none: 'Nothing waits for you.', group: { asks_you: 'Nobody asks you anything.', to_review: 'Nothing is there to be reviewed.', yours: 'Nothing is in your hands.', declined: 'Nothing was declined.', stands_still: 'Nothing stands still.' },
+        subtitle: 'What was given to you in your offices and what waits for your word. Tasks of law and strategy stand on the page of work.', none: 'Nothing waits for you.', group: { asks_you: 'Nobody asks you anything.', to_review: 'Nothing is there to be reviewed.', yours: 'Nothing is in your hands.', declined: 'Nothing was declined.', stands_still: 'Nothing stands still.' },
         accepted: 'Accepted {when}', office: 'Office', more: 'Show {n}', of: '{n} of {of}', open: 'Open it',
     },
     act: {

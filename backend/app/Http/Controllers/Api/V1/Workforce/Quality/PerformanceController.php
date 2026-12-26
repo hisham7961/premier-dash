@@ -64,7 +64,7 @@ final class PerformanceController extends Controller
         $all = $this->measures->records($office, array_values(array_unique([(int) $one->id, (int) $with->id])), $from, $until)->openToTheReader();
         $its = $all->only((int) $one->id, $version);
         $versions = WorkforceDeploymentVersion::query()->where('deployment_id', $one->id)->orderByDesc('number')->limit(20)->get();
-        $costs = $this->costs($request->user(), $office, $from, $until);
+        $costs = $this->costs($request->user(), $office, $from, $until, (int) $one->id);
         [$months, $shut] = $this->months($one, $request->validated('version') === null ? null : $version, $office);
 
         return response()->json(['data' => [
@@ -155,9 +155,9 @@ final class PerformanceController extends Controller
         return ['open' => (int) ($its->open ?? 0), 'late' => (int) ($its->late ?? 0), 'in_review' => (int) ($its->in_review ?? 0), 'stuck' => (int) ($its->stuck ?? 0)];
     }
 
-    private function costs(User $reader, WorkforceOffice $office, string $from, string $until): ?CostOfResults
+    private function costs(User $reader, WorkforceOffice $office, string $from, string $until, ?int $deployment = null): ?CostOfResults
     {
-        return OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW_COSTS, $office) ? CostOfResults::in($office, ...$this->measures->moments($office, $from, $until)) : null;
+        return OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW_COSTS, $office) ? CostOfResults::in($office, ...[...$this->measures->moments($office, $from, $until), $deployment]) : null;
     }
 
     private static function median(MeasureRecords $of): ?int

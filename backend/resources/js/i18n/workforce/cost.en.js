@@ -22,7 +22,7 @@ export default {
         see: 'See the budgets',
     },
     waits: {
-        title: 'Waits for a budget', none: 'No task waits for money.', task: 'Task', who: 'AI employee', why: 'Why it waits', since: 'Waits since', due: 'Due',
+        title: 'Waits for a budget', none: 'No task waits for money.', task: 'Task', who: 'Who does it', why: 'Why it waits', since: 'Waits since', due: 'Due',
         some: 'The first {shown} of {all} are shown.', nobody: 'Not given to anybody', noTime: 'Not known', noDue: 'No date',
     },
     limits: {
@@ -36,8 +36,9 @@ export default {
     outlook: {
         title: 'What this month may come to',
         about: 'If work goes on as before', range: 'Between {low} and {high}, by the quieter and the busier week.', soFar: 'So far', days: 'Days left',
-        basis: 'It rests on {calls} calls over {days} whole days, from {from} to {to}.',
-        needs: 'It takes at least {days} whole days with {calls} calls.', had: 'So far there are {days} days with {calls} calls.',
+        nDays: { one: '{n} whole day', other: '{n} whole days' }, nCalls: { one: '{n} call', other: '{n} calls' },
+        basis: 'It rests on {calls} over {days}, from {from} to {to}.',
+        needs: 'It takes at least {days} with {calls}.', had: 'So far there are {days} with {calls}.',
         assumes: { work_goes_on_as_before: 'Work goes on as it did in these days.', prices_stay: 'Prices stay as they are.', part_of_it_is_estimated: 'Part of what was spent is itself an estimate, because its bill has not come.' },
     },
     by: {
@@ -94,7 +95,7 @@ export default {
         done: { approve: 'The budget is in force.', refuse: 'The budget was turned down.', withdraw: 'The request was withdrawn.', end: 'The budget was ended.' },
         note: 'Note', moved: 'If a budget was changed since you read it, nothing is approved and the page shows what it says now.',
     },
-    units: { tokens: 'Words of models (tokens)', calls: 'Calls', pages: 'Pages read', seconds: 'Time', at_once: 'At work at the same time' },
+    units: { tokens: 'Tokens', calls: 'Calls', pages: 'Pages read', seconds: 'Time', at_once: 'At work at the same time' },
     whenNear: { go_on: 'Work goes on until the budget is used up.', urgent_only: 'The last fifth is kept for urgent work.' },
     ask: {
         scope: 'For', scopes: { office: 'The whole office', department: 'A department', role: 'A kind of work', deployment: 'An AI employee', project: 'A project' }, target: 'Which one',

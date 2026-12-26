@@ -116,7 +116,7 @@ return [
         'compliance_report' => 'تقرير الامتثال',
         'audit_findings' => 'نتائج تدقيق الدفاتر',
         'workforce_costs' => 'تكاليف الموظفين الأذكياء في شهر',
-        'workforce_result' => 'نتيجة موظف ذكي',
+        'workforce_result' => 'نتيجة موظف ذكاء اصطناعي',
         'strategy_brief' => 'موجز المركز الاستراتيجي',
         'strategy_research' => 'نتائج البحث',
         'transfer_pricing_workpaper' => 'ملف تسعير المعاملات',

@@ -77,7 +77,7 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
 <template>
   <WorkforcePage :title="title" :whose="one ? t('workforce.academy.pages.academyEmployee') : null">
     <template v-if="one?.may.try && !isDraft" #actions><UiButton variant="primary" :loading="busy" @click="test">{{ word(one.trial ? 'testAgain' : 'test') }}</UiButton></template>
-    <RecordState page :resource="read" :title="word('gone')" :body="word('goneBody')">
+    <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="one" class="learns">
         <div class="learns__main">
           <RefusalNote :reasons="refusals" />

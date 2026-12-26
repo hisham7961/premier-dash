@@ -158,6 +158,7 @@ return [
     ],
 
     'problems' => [
+        'it_is_used_in_every_office' => 'This skill is used in every office. Whoever administers the center, or governs every office, decides about it.',
         'skill_not_known' => 'One of these skills does not exist.',
         'another_version' => 'One of these skills has another version now. Read it before you review it.',
         'another_state' => 'Somebody decided about one of these skills in the meantime. Read what was decided before you review it.',

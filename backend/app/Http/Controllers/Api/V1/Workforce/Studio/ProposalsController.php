@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Workforce\Studio;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Studio\ProposalAnswers;
@@ -50,6 +51,8 @@ final class ProposalsController extends Controller
         $may = OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_STAFF, $office);
         $aside = $this->answers->aside($office);
         $open = array_values(array_filter($this->proposals->in($office, $reader), static fn (array $one): bool => ! ProposalAnswers::isAside($one, $aside->get($one['key']))));
+
+        ReadOnce::isGoingOn() && StudioAnswer::staff(array_merge(...array_map(static fn (array $one): array => [...$one['deployments'], ...$one['instead']['here']], array_slice($open, 0, Proposals::MOST))));
 
         return response()->json(['data' => [
             'as_of' => $this->clock->today($office)->toDateString(),

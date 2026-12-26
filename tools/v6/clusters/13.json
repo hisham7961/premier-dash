@@ -1,0 +1,124 @@
+{
+  "cluster": 13,
+  "held": [
+    {
+      "says": "compare V2.1/V3/V4/V5 existing test/benchmark baseline",
+      "tests": {
+        "backend/tests/Feature/Workforce/OffCostsNothingTest.php": [
+          "where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it",
+          "turned_off_with_work_in_it_no_page_asks_for_anything_of_it_either"
+        ]
+      },
+      "not_shown": "These count the questions to the database. The same questions of V2.1 to V5 beside the release before, one after another, are asked by `tools/bench/workforce.sh` (`WHAT=asked,business`); its times are written down once it ran on a quiet machine."
+    },
+    {
+      "says": "realistic multi-company and multi-employee workloads",
+      "tests": {
+        "backend/tests/Feature/Workforce/OffCostsNothingTest.php": [
+          "with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are"
+        ],
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+        ]
+      },
+      "not_shown": "The year of work in offices of 10 to 300 is laid down for measuring and is not part of these tests."
+    },
+    {
+      "says": "task throughput/latency",
+      "tests": {
+        "backend/tests/Feature/Workforce/Recovery/OneAdmissionTest.php": [
+          "an_office_that_asks_for_a_hundred_keeps_none_of_nine_others_from_a_turn"
+        ],
+        "backend/tests/Feature/Workforce/Work/WorkersAtOnceTest.php": [
+          "one_of_them_does_it_and_it_is_done_once"
+        ]
+      },
+      "not_shown": "How many pieces a minute and how long each waits is measured by `tools/bench/beside-workforce.php --what=queue`, not held by a test."
+    },
+    {
+      "says": "dashboard and search",
+      "tests": {
+        "backend/tests/Feature/Workforce/OffCostsNothingTest.php": [
+          "with_the_center_on_a_page_asks_no_more_the_more_offices_and_employees_there_are",
+          "a_list_of_finished_tasks_names_whoever_finished_them_with_one_question_for_all"
+        ]
+      }
+    },
+    {
+      "says": "event subscription",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "only_what_is_different_is_sent_and_a_moment_that_passes_is_a_difference",
+          "what_cannot_be_followed_is_asked_for_anew"
+        ]
+      }
+    },
+    {
+      "says": "office and inspector rendering",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing",
+          "the_panel_tells_who_answers_for_it_its_steps_and_what_the_reader_may_do"
+        ]
+      },
+      "not_shown": "What the browser draws, and that it draws nothing while hidden or at rest, is measured by `tools/office/measure.mjs`, on a processor and without a graphics card."
+    },
+    {
+      "says": "memory retrieval with authorization",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+          "an_item_that_rests_on_two_rights_is_told_to_nobody_who_lacks_one_of_them"
+        ]
+      },
+      "not_shown": "How long it takes among many memories is asked by `tools/bench/workforce-pages.php`."
+    },
+    {
+      "says": "export",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/ResultFilesTest.php": [
+          "in_a_workbook_every_table_has_a_sheet_with_its_own_columns_and_a_program_is_given_all_of_it_in_lines"
+        ]
+      },
+      "not_shown": "The test holds what is in a file and not how long it takes."
+    },
+    {
+      "says": "provider-cost metrics",
+      "tests": {
+        "backend/tests/Feature/Workforce/Costs/WhatTheCostsAskOfTheDatabaseTest.php": [
+          "a_page_costs_the_same_with_three_lines_and_with_sixty",
+          "to_be_let_and_to_be_asked_for_costs_little_also_three_pieces_deep"
+        ]
+      }
+    },
+    {
+      "says": "scheduling impact on normal business.",
+      "tests": {
+        "backend/tests/Feature/Workforce/OffCostsNothingTest.php": [
+          "where_nobody_ever_turned_it_on_no_page_asks_for_anything_of_it"
+        ]
+      },
+      "not_shown": "What employees at work cost the business questions is measured by `tools/bench/beside-workforce.php`: alone, beside the lane at full, alone again."
+    },
+    {
+      "says": "Don't trade financial correctness/security for speed.",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "a_right_that_was_taken_away_or_another_house_begins_it_anew",
+          "work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told"
+        ],
+        "backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php": [
+          "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for"
+        ]
+      }
+    },
+    {
+      "says": "Measure representative desktop and mobile with actual available tools and disclose scale/out-of-scope.",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+        ]
+      },
+      "not_shown": "The measuring itself is `tools/office/measure.mjs` in the browser of one machine. No phone, no graphics card, no network and no real model was measured; part 1 of PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md says so."
+    }
+  ]
+}
