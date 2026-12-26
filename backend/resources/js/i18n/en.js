@@ -15371,6 +15371,16 @@ export default {
                     held: 'Report kept past its end',
                 },
                 enterprise: {
+                    files: {
+                        brought: 'A file was brought',
+                        read_anew: 'A file was read another way',
+                        source_opened: 'A source for files was opened',
+                        taken: 'A file was taken in',
+                        undone: 'A file was taken back',
+                        let_go: 'A file was let go',
+                        shape_confirmed: 'What the columns of a table mean was confirmed',
+                        shape_ended: 'What the columns of a table mean no longer holds',
+                    },
                     facts: {
                         keeping_chosen: 'How long source data is kept was chosen',
                         cleared: 'Source data past its time taken away',

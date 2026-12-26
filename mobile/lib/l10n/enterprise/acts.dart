@@ -2,6 +2,16 @@
 library;
 
 const Map<String, String> actsEn = {
+  'admin.audit.actions.enterprise.files.brought': 'A file was brought',
+  'admin.audit.actions.enterprise.files.read_anew': 'A file was read another way',
+  'admin.audit.actions.enterprise.files.source_opened': 'A source for files was opened',
+  'admin.audit.actions.enterprise.files.taken': 'A file was taken in',
+  'admin.audit.actions.enterprise.files.undone': 'A file was taken back',
+  'admin.audit.actions.enterprise.files.let_go': 'A file was let go',
+  'admin.audit.actions.enterprise.files.shape_confirmed':
+      'What the columns of a table mean was confirmed',
+  'admin.audit.actions.enterprise.files.shape_ended':
+      'What the columns of a table mean no longer holds',
   'admin.audit.actions.enterprise.facts.keeping_chosen': 'How long source data is kept was chosen',
   'admin.audit.actions.enterprise.facts.cleared': 'Source data past its time taken away',
   'admin.audit.actions.enterprise.facts.person_forgotten': 'Person forgotten in source data',
@@ -27,6 +37,14 @@ const Map<String, String> actsEn = {
 };
 
 const Map<String, String> actsAr = {
+  'admin.audit.actions.enterprise.files.brought': 'إحضار ملف',
+  'admin.audit.actions.enterprise.files.read_anew': 'قراءة ملف بطريقة أخرى',
+  'admin.audit.actions.enterprise.files.source_opened': 'فتح مصدر للملفات',
+  'admin.audit.actions.enterprise.files.taken': 'إدخال ملف',
+  'admin.audit.actions.enterprise.files.undone': 'التراجع عن ملف',
+  'admin.audit.actions.enterprise.files.let_go': 'التخلي عن ملف',
+  'admin.audit.actions.enterprise.files.shape_confirmed': 'تأكيد معنى أعمدة جدول',
+  'admin.audit.actions.enterprise.files.shape_ended': 'إنهاء العمل بمعنى أعمدة جدول',
   'admin.audit.actions.enterprise.facts.keeping_chosen': 'تحديد مدة الاحتفاظ ببيانات المصادر',
   'admin.audit.actions.enterprise.facts.cleared': 'حذف بيانات مصادر انتهت مدتها',
   'admin.audit.actions.enterprise.facts.person_forgotten': 'محو أثر شخص من بيانات المصادر',

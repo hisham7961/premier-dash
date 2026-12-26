@@ -16063,6 +16063,16 @@ export default {
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
                 enterprise: {
+                    files: {
+                        brought: 'إحضار ملف',
+                        read_anew: 'قراءة ملف بطريقة أخرى',
+                        source_opened: 'فتح مصدر للملفات',
+                        taken: 'إدخال ملف',
+                        undone: 'التراجع عن ملف',
+                        let_go: 'التخلي عن ملف',
+                        shape_confirmed: 'تأكيد معنى أعمدة جدول',
+                        shape_ended: 'إنهاء العمل بمعنى أعمدة جدول',
+                    },
                     facts: {
                         keeping_chosen: 'تحديد مدة الاحتفاظ ببيانات المصادر',
                         cleared: 'حذف بيانات مصادر انتهت مدتها',

@@ -24,6 +24,9 @@ final class EnterprisePages
         return [
             new Page('enterprise', '/enterprise', [P::ENTERPRISE_VIEW], ['enterprise.center.show']),
             $area('integrations'),
+            // Statements and tables brought by hand, and one of them.
+            new Page('enterprise.files', '/enterprise/integrations/files', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.files.index']),
+            new Page('enterprise.file', '/enterprise/integrations/files/:id', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.files.show']),
             $area('data'),
             $area('marketing'),
             $area('commerce'),

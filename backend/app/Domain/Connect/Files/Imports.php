@@ -61,11 +61,16 @@ final readonly class Imports
         $path = $this->files->put($company, $file['path']);
 
         try {
-            return ConnectImport::query()->create([
-                'legal_entity_id' => $company, 'connect_source_id' => $source->id, 'file_name' => mb_substr(Unwelcome::without($file['name']), 0, 255), 'file_sha256' => $file['sha256'], 'file_bytes' => $file['bytes'], 'format' => $format,
-                'letters' => $format === Format::XLSX ? null : $letters, 'file_path' => $path, 'kept_until' => now()->addMinutes(ForAWhile::MINUTES), 'told' => $this->said($told), 'state' => ConnectImport::LOOKING,
-                'looked_by' => $by->id, 'looked_at' => now(),
-            ])->refresh();
+            return DB::transaction(function () use ($source, $by, $file, $told, $company, $format, $letters, $path): ConnectImport {
+                $import = ConnectImport::query()->create([
+                    'legal_entity_id' => $company, 'connect_source_id' => $source->id, 'file_name' => mb_substr(Unwelcome::without($file['name']), 0, 255), 'file_sha256' => $file['sha256'], 'file_bytes' => $file['bytes'], 'format' => $format,
+                    'letters' => $format === Format::XLSX ? null : $letters, 'file_path' => $path, 'kept_until' => now()->addMinutes(ForAWhile::MINUTES), 'told' => $this->said($told), 'state' => ConnectImport::LOOKING,
+                    'looked_by' => $by->id, 'looked_at' => now(),
+                ])->refresh();
+                $this->audit->log('enterprise.files.brought', $import, context: ['legal_entity_id' => $company, 'format' => $format], actor: $by);
+
+                return $import;
+            });
         } catch (\Throwable $why) {
             $this->files->drop($path);
 
@@ -85,6 +90,8 @@ final readonly class Imports
                 'told' => [...$import->told, ...$this->said($told)], 'connect_mapping_id' => $mapping?->id ?? (isset($told['kind']) || isset($told['headings_at']) || isset($told['sheet']) ? null : $import->connect_mapping_id), 'looked_digest' => null,
                 'state' => ConnectImport::LOOKING, 'looked_by' => $by->id, 'looked_at' => now(), 'kept_until' => now()->addMinutes(ForAWhile::MINUTES),
             ]);
+            // A shape that was confirmed has its own line on the trail.
+            $mapping !== null || $this->audit->log('enterprise.files.read_anew', $import, context: ['legal_entity_id' => (int) $import->legal_entity_id, 'told' => array_values(array_diff(array_keys($told), ['given']))], actor: $by);
         });
     }
 
