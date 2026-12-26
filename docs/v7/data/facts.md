@@ -36,16 +36,16 @@ A person is a letter and 64 signs: `e` an e-mail address, `t` a telephone number
 ## Keeping and forgetting
 
 Nothing goes before a person with `enterprise.administer` chose for how long. The longest rule holds (`Fabric\Contracts\SaysHowLongToKeep`), and what something rests on stays (`Fabric\Contracts\HoldsFacts`; a closed and approved period answers already). `premier:fabric-clear` runs each night, takes a dated fact away with all its states, a standing one only once it is gone, and writes on the trail what went, by whose rule and what was held. What is older than a company keeps is not taken in again.
-`Fabric\Keep\Forget::person()` puts one digest made of nothing in place of a person in every fact and state of a company; the trail holds how many rows and not who.
+`Fabric\Keep\Forget` puts one digest made of nothing in place of a person in every fact and state of a company; the trail holds how many rows and not who.
 
 ## What holds it
 
 | What is held | Test |
 |---|---|
-| Definition, table, model and words agree, field by field | `EveryDatasetHasItsTableTest` |
-| Twice, late, in any order, by a poll and a message: one fact, one record of each state | `TheSameIsTakenInOnceTest`, `TwoAtOnceTakeTheSameInOnceTest` |
-| What is not an amount is turned down and never a nought | `ARowIsReadStrictlyTest` |
-| A page that puts a person everywhere leaves no trace of one | `NobodyIsKeptByNameTest` |
-| What stood on a day, and only for the company in scope | `WhatStoodThenAndWhoseItIsTest` |
-| Keeping, holding and forgetting, and who may ask for it | `KeepingAndForgettingTest`, `WhoChoosesHowLongTest` |
-| The tables go and come back with rows in them | `TheTablesGoAndComeBackTest` |
+| Definition, table, model and words agree, field by field | `EveryDatasetHasItsTableTest::every_field_is_a_column_of_its_kind_and_every_column_a_field` |
+| Twice, late, in any order, by a poll and a message: one fact, one record of each state | `TheSameIsTakenInOnceTest::in_whatever_order_the_pages_come_the_newest_state_stands_and_each_state_is_kept_once`, `TheSameIsTakenInOnceTest::one_number_in_two_shops_and_two_companies_is_three_things`, `TwoAtOnceTakeTheSameInOnceTest::two_workers_with_the_same_orders_and_one_newer_state_leave_one_fact_and_one_state_of_each` |
+| What is not an amount is turned down and never a nought | `ARowIsReadStrictlyTest::what_was_not_told_is_not_a_nought` |
+| A page that puts a person everywhere leaves no trace of one | `NobodyIsKeptByNameTest::a_hostile_page_leaves_no_trace_of_a_person`, `NobodyIsKeptByNameTest::the_text_of_a_bank_is_sealed_left_out_and_opened_with_a_right_of_its_own` |
+| What stood on a day, and only for the company in scope | `WhatStoodThenAndWhoseItIsTest::facts_and_states_are_read_inside_the_company_in_scope_whatever_is_asked_for`, `WhatStoodThenAndWhoseItIsTest::the_database_takes_no_fact_and_no_part_of_another_company` |
+| Keeping, holding and forgetting, and who may ask for it | `KeepingAndForgettingTest::the_longest_rule_holds_and_what_something_rests_on_stays`, `WhoChoosesHowLongTest::whoever_runs_the_center_of_a_company_chooses_for_it_and_for_no_other` |
+| The tables go and come back with rows in them | `TheTablesGoAndComeBackTest::with_rows_in_them_the_tables_go_and_come_back_as_they_were_and_the_sources_stay` |
