@@ -347,6 +347,12 @@ void main() {
 
     expect(Directionality.of(tester.element(find.byType(EnterprisePage))), TextDirection.rtl);
     expect(screen.says('ما يغطيه المركز'), isTrue);
+    for (final one in areasAsSent.skip(1)) {
+      expect(screen.says('${mapOf(one['title'])['text_ar']}'), isTrue, reason: '${one['key']}');
+    }
+    for (final one in areasAsSent) {
+      expect(screen.says('${mapOf(one['about'])['text_ar']}'), isTrue, reason: '${one['key']}');
+    }
     expect(screen.says('مصادر مُسندة إليها'), isTrue);
     expect(screen.says('بحساب فعّال'), isTrue);
     expect(screen.lines.where((line) => RegExp('[A-Za-z]').hasMatch(line)), isEmpty);
