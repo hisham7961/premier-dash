@@ -39,10 +39,6 @@ return [
     'mashreq' => ['names' => ['en' => 'Mashreq', 'ar' => 'بنك المشرق'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
     'wio' => ['names' => ['en' => 'Wio Bank', 'ar' => 'بنك ويو'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
 
-    'myfatoorah' => ['names' => ['en' => 'MyFatoorah', 'ar' => 'ماي فاتورة'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
-    'tabby' => ['names' => ['en' => 'Tabby', 'ar' => 'تابي'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
-    'tamara' => ['names' => ['en' => 'Tamara', 'ar' => 'تمارا'], 'area' => 'payments', 'why' => $notBuilt, 'by_file' => ['charges', 'payouts']],
-
     'm5azn' => ['names' => ['en' => 'M5AZN', 'ar' => 'مخازن'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
     'logestechs' => ['names' => ['en' => 'LogesTechs', 'ar' => 'لوجستكس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
     'torod' => ['names' => ['en' => 'Torod', 'ar' => 'طرود'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
