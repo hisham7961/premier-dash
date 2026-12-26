@@ -91,7 +91,8 @@ An interface stands in the module that asks. The class that answers is bound in 
 | | `AdvisorPackOffer` | `AdvisorPacks` | A package for an adviser |
 | Notices | `LegalNotices` | `CentreNotices` | What the center has to tell |
 | | `PartsAtRest` | `CentrePartsAtRest` | Which parts are switched off, so that nothing is told of them |
-| | `CentersThatAreOff` | `WorkforceSwitch` | Which center is turned off for everybody, so that no notice of it is offered or kept in view |
+| | `CentersThatAreOff` | `AnyOfTheCenters` | Which center is turned off for everybody, so that no notice of it is offered or kept in view. Each center joins by its tag |
+| Connectivity | `SaysWhetherToRead` | `EnterpriseSwitch` | Whether anything of a company may be asked at a provider now, or why not |
 | Checks of the books | `RelatedParties` | `RecordedRelatedParties` | Who is related |
 | | `LinkedCompanies` | `ApprovedCompanyLinks` | Which companies belong to one entity |
 | | `DeductionRules` | `ApprovedDeductionRules` | Which costs a rule lets off |

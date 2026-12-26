@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\SwitchOfACenter;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
@@ -81,6 +82,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        // One switch for every center that is turned on and off for the installation.
+        SwitchOfACenter::class => [
+            'strategy.center.turned_on', 'strategy.center.turned_off', 'workforce.center.turned_on', 'workforce.center.turned_off', 'enterprise.center.turned_on', 'enterprise.center.turned_off',
+        ],
         OrderBoard::class => [
             'workforce.order.given', 'workforce.order.moved', 'workforce.order.waits_for_another', 'workforce.order.answered',
             'workforce.order.redirected', 'workforce.order.handed_on', 'workforce.order.goes_without', 'workforce.order.accepted', 'workforce.order.evidence_added',

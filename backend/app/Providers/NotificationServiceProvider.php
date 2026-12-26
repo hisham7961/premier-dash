@@ -92,7 +92,8 @@ class NotificationServiceProvider extends ServiceProvider
         ));
 
         $this->app->bindIf(LegalNotices::class, NoLegalNotices::class);
-        $this->app->bind(CentersThatAreOff::class, static fn ($app): AnyOfTheCenters => new AnyOfTheCenters($app->tagged(AnyOfTheCenters::TAG)));
+        $this->app->bind(CentersThatAreOff::class, AnyOfTheCenters::class);
+        $this->app->when(AnyOfTheCenters::class)->needs('$centers')->giveTagged(AnyOfTheCenters::TAG);
 
         // The order is the order the owner reads them in when several fire at once:
         // the platform's own health first, then money, then stock, then the digest.

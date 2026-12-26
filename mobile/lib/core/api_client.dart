@@ -60,7 +60,7 @@ class ApiException implements Exception {
   /// account would change the answer, so it is not said as a refusal.
   bool get isTurnedOff =>
       status == 403 &&
-      const {'not_turned_on', 'strategy_is_off', 'workforce_is_off'}.contains(code);
+      const {'not_turned_on', 'strategy_is_off', 'workforce_is_off', 'enterprise_is_off'}.contains(code);
   bool get isValidation => status == 422;
 
   /// What the door for people from outside turns a request away with.

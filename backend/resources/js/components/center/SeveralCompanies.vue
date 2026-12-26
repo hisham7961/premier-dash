@@ -6,16 +6,18 @@ import RefusalNote from '../legal/RefusalNote.vue';
 import UiButton from '../UiButton.vue';
 import UiModal from '../UiModal.vue';
 import { inLocale } from '../../lib/bilingual.js';
-import { useStrategyStore } from '../../stores/strategy.js';
 import { useI18n } from '../../i18n/index.js';
 
+const props = defineProps({
+    /** What is in view, a store of `centerInView.js`. */
+    store: { type: Object, required: true },
+});
 const emit = defineEmits(['close']);
 
 const { t, locale } = useI18n();
-const store = useStrategyStore();
-const chosen = ref([...store.group ?? []]);
+const chosen = ref([...props.store.group ?? []]);
 
-const options = computed(() => store.companies.map((one) => {
+const options = computed(() => props.store.companies.map((one) => {
     const company = inLocale(one, 'name', locale.value);
     if (one.closed !== null) return { value: one.id, label: t('strategy.web.view.companyClosed', { company }), disabled: true };
 
@@ -26,7 +28,7 @@ const refusals = ref([]);
 function show() {
     refusals.value = chosen.value.length < 2 ? [t('strategy.web.several.least')] : [];
     if (refusals.value.length > 0) return;
-    store.chooseSeveral(chosen.value);
+    props.store.chooseSeveral(chosen.value);
     emit('close');
 }
 </script>

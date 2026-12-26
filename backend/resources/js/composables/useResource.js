@@ -115,7 +115,7 @@ export function useResource(loader, { immediate = false, ready = () => true, als
             error.value = cause;
             isOld.value = false;
 
-            if (cause instanceof ApiError && ['not_turned_on', 'strategy_is_off', 'workforce_is_off'].includes(cause.error)) {
+            if (cause instanceof ApiError && ['not_turned_on', 'strategy_is_off', 'workforce_is_off', 'enterprise_is_off'].includes(cause.error)) {
                 // Somebody may open it, and the part of the center it is in is turned off.
                 state.value = 'off';
             } else if (cause instanceof ApiError && cause.isForbidden) {

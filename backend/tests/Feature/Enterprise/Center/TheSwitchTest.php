@@ -82,6 +82,25 @@ final class TheSwitchTest extends TestCase
     }
 
     #[Test]
+    public function who_turned_it_and_why_is_told_to_whoever_may_turn_it_and_to_nobody_else(): void
+    {
+        $this->callAs($this->insider, 'PUT', '/api/v1/enterprise/center/switch', ['on' => true, 'reason' => 'We begin'])->assertOk();
+        $this->callAs($this->insider, 'PUT', "/api/v1/enterprise/companies/{$this->ours->id}/switch", ['on' => true, 'reason' => 'First of all'])->assertOk();
+        $told = fn (User $who): array => $this->callAs($who, 'GET', '/api/v1/enterprise/center')->assertOk()->json('data');
+        $ours = fn (array $data): array => collect($data['companies'])->firstWhere('id', $this->ours->id);
+
+        $turns = $told($this->insider);
+        self::assertSame([$this->insider->name, 'We begin'], [$turns['by'], $turns['reason']]);
+        self::assertSame([$this->insider->name, 'First of all'], [$ours($turns)['by'], $ours($turns)['reason']]);
+        self::assertSame(['turn'], $ours($turns)['may']);
+
+        // The one role of these people loses the right.
+        $reads = $told($this->userWith([P::ENTERPRISE_VIEW], [$this->books['ours']->id]));
+        self::assertSame([null, null, []], [$reads['by'], $reads['reason'], $reads['may']]);
+        self::assertSame([true, null, null, null, []], [$ours($reads)['on'], $ours($reads)['since'], $ours($reads)['by'], $ours($reads)['reason'], $ours($reads)['may']]);
+    }
+
+    #[Test]
     public function nobody_turns_it_without_the_right_without_the_password_or_for_a_company_that_is_not_theirs_whole(): void
     {
         $may = $this->userWith([P::ENTERPRISE_VIEW], [$this->books['ours']->id]);
