@@ -136,8 +136,8 @@ TASKS="$(ask 'select count(*) from tasks')"
 rows filled
 
 step "The release at $OLD on the new schema, once the work it cannot open is set aside"
-# Only the release with the strategy opens the work of the strategy.
-must aside new premier:before-older-release --write --to="$(git -C "$ROOT" cat-file -e "$OLD:backend/app/Domain/Strategy" 2>/dev/null && echo v5 || echo v4)"
+# Each release opens the work of the centers it has.
+must aside new premier:before-older-release --write --to="$(older_is "$OLD")"
 grep -E '^Set aside|^  ' "$WORK/aside.log"
 # With containers the older release brings itself up before it starts, and that may bring nothing of this back.
 must its-own-upgrade old premier:upgrade

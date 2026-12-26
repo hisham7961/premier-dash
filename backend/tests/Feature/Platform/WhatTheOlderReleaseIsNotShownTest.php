@@ -21,12 +21,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Laravel\Horizon\Contracts\MasterSupervisorRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\WorkInAnOffice;
 use Tests\TestCase;
 
 /**
- * While the release before runs on this schema it finds nothing of the workforce center in a table it reads, and when
+ * While V5 runs on this schema it finds nothing of the workforce center in a table it reads, and when
  * this one returns everything is there as it was: with its office, its companies and its state, and no right that went.
  */
 final class WhatTheOlderReleaseIsNotShownTest extends TestCase
@@ -42,6 +43,9 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
      * money that was spent and its limits, which count and are not listed; the switch; and times that were taken.
      */
     private const STAYS = ['audit_logs', 'ai_spend', 'ai_budgets', 'app_settings', 'work_turns', 'users', 'legal_entities', 'companies'];
+
+    /** Tables no piece of V7 has put a word in. A piece that brings the first takes its own out. The list is empty when the last one is there. */
+    private const NOTHING_NEW_YET = ['approvals', 'notifications', 'report_exports', 'tasks'];
 
     private WorkforceDeployment $layla;
 
@@ -62,15 +66,15 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
         $before = $this->records();
         $this->assertNotSame([], $this->saidIn($before));
 
-        $this->artisan('premier:before-older-release')->expectsOutputToContain('Nothing was changed')->assertSuccessful();
+        $this->artisan('premier:before-older-release --to=v5')->expectsOutputToContain('Nothing was changed')->assertSuccessful();
         $this->assertSame($before, $this->records());
 
-        $this->artisan('premier:before-older-release --write')->assertSuccessful();
+        $this->artisan('premier:before-older-release --to=v5 --write')->assertSuccessful();
         $this->assertSame([], $this->saidIn($this->records()));
         // The release before has a table for its own way back, and empties it into its lists when it is brought up.
         $this->assertSame(0, DB::table('tasks_set_aside')->count());
 
-        $this->artisan('premier:before-older-release --write')->expectsOutputToContain('Set aside: 0')->assertSuccessful();
+        $this->artisan('premier:before-older-release --to=v5 --write')->expectsOutputToContain('Set aside: 0')->assertSuccessful();
         $this->artisan('premier:upgrade')->doesntExpectOutputToContain('Permissions added')->assertSuccessful();
 
         foreach ($this->records() as $table => $rows) {
@@ -79,14 +83,14 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
 
         // The keys that were lifted hold again.
         $this->assertSame(5, DB::table('pg_constraint')->where('contype', 'f')->whereRaw("confrelid = 'approvals'::regclass and conrelid::regclass::text like 'workforce\\_%'")->count());
-        $this->assertSame(0, DB::table('set_aside_for_an_older_release')->count());
+        $this->assertSame(0, DB::table(WorkSetAside::TABLE)->count());
         $this->artisan('premier:upgrade')->assertSuccessful();
     }
 
     #[Test]
     public function older_work_an_employee_closed_is_closed_by_a_person_there_and_by_the_employee_here(): void
     {
-        $this->artisan('premier:before-older-release --write')->assertSuccessful();
+        $this->artisan('premier:before-older-release --to=v5 --write')->assertSuccessful();
         $there = DB::table('tasks')->where('title', 'Closed by an employee')->first();
         $this->assertSame([(int) $this->owner->id, null, 'schedule'], [(int) $there->completed_by, $there->completed_by_deployment_id, $there->origin]);
         // Somebody opens the other one again meanwhile, and that holds.
@@ -113,7 +117,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
             DB::table('user_company_permissions')->insert(['user_id' => $person->id, 'permission_id' => $permission, 'company_id' => $company, 'granted_by' => $this->owner->id, 'purpose' => 'For the month', 'starts_at' => now()]);
         }
 
-        $this->artisan('premier:before-older-release --write')->assertSuccessful();
+        $this->artisan('premier:before-older-release --to=v5 --write')->assertSuccessful();
         $this->assertSame([], $of($this->insider, 'permission_user'));
 
         // While the older release runs, one of the two is shut out.
@@ -131,7 +135,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
     public function what_hung_on_a_record_that_went_meanwhile_does_not_come_back(): void
     {
         $mixed = (int) DB::table('ai_conversations')->where('title', 'Both')->value('id');
-        $this->artisan('premier:before-older-release --write')->assertSuccessful();
+        $this->artisan('premier:before-older-release --to=v5 --write')->assertSuccessful();
         $this->assertSame(['And our sales?', 'They rose.'], DB::table('ai_messages')->where('ai_conversation_id', $mixed)->orderBy('id')->pluck('content')->all());
         $this->assertSame(0, DB::table('ai_conversations')->where('title', 'With Layla')->count());
         $this->assertNull(DB::table('strategy_decisions')->where('question', 'About the talk')->value('ai_conversation_id'));
@@ -155,7 +159,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
             $queue->laterOn(self::LANE, 600, new FollowAProject(8));
             $queue->pushRaw('{"uuid":"a","id":"a","displayName":"App\\\\Jobs\\\\RunReportExport","data":{"commandName":"App\\\\Jobs\\\\RunReportExport"}}', self::LANE);
 
-            $this->artisan('premier:before-older-release --write')->assertSuccessful();
+            $this->artisan('premier:before-older-release --to=v5 --write')->assertSuccessful();
             $this->assertSame(1, $queue->size(self::LANE));
 
             $this->artisan('premier:upgrade')->assertSuccessful();
@@ -165,24 +169,37 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
         }
     }
 
-    /** What this release calls by a word the one before did not know, whatever the word is. */
-    #[Test]
-    public function every_word_that_is_new_is_among_those_that_wait(): void
+    /** @return array<string, array{string, list<string>}> an older release, and where nothing new has a word yet */
+    public static function olderReleases(): array
     {
-        $before = json_decode((string) file_get_contents(base_path('tests/Fixtures/release_before.json')), true, flags: JSON_THROW_ON_ERROR)['server'];
-        $rules = WordsOfThisRelease::in(WorkSetAside::TO_V5);
+        return ['V6' => [WorkSetAside::TO_V6, self::NOTHING_NEW_YET], 'V5' => [WorkSetAside::TO_V5, []]];
+    }
+
+    /**
+     * What this release calls by a word an older one did not know, whatever the word is.
+     *
+     * @param  list<string>  $nothingNew
+     */
+    #[Test]
+    #[DataProvider('olderReleases')]
+    public function every_word_that_is_new_is_among_those_that_wait(string $to, array $nothingNew): void
+    {
+        $read = static fn (string $file): array => json_decode((string) file_get_contents(base_path("tests/Fixtures/{$file}.json")), true, flags: JSON_THROW_ON_ERROR);
+        $before = $to === WorkSetAside::TO_V6 ? array_map(array_keys(...), array_intersect_key($read('release_before')['server'], ['permissions' => 1, 'approvals' => 1, 'notices' => 1, 'reports' => 1])) : $read('words_of_v5');
+        $older = $to === WorkSetAside::TO_V6 ? ['strategy.', 'workforce.'] : ['strategy.'];
+        $rules = WordsOfThisRelease::in($to);
         $subjects = app(TaskSubjects::class);
         $kinds = array_keys((new \ReflectionProperty(TaskSubjects::class, 'about'))->getValue($subjects));
         $new = [
-            'permissions' => ['key', array_diff(array_keys(P::catalogue()), array_keys($before['permissions']))],
-            'approvals' => ['operation', array_diff(ApprovalOperation::keys(), array_keys($before['approvals']))],
-            'notifications' => ['type', array_diff(NotificationTypes::keys(), array_keys($before['notices']))],
-            'report_exports' => ['report_key', [...array_diff(ReportCatalogue::ids(), array_keys($before['reports'])), 'workforce_result', 'workforce_costs']],
-            'tasks' => ['kind', array_filter($kinds, static fn (string $kind): bool => ! str_starts_with($kind, 'strategy.') && str_contains($kind, '.'))],
+            'permissions' => ['key', array_diff(array_keys(P::catalogue()), $before['permissions'])],
+            'approvals' => ['operation', array_diff(ApprovalOperation::keys(), $before['approvals'])],
+            'notifications' => ['type', array_diff(NotificationTypes::keys(), $before['notices'])],
+            'report_exports' => ['report_key', [...array_diff(ReportCatalogue::ids(), $before['reports']), ...($to === WorkSetAside::TO_V6 ? [] : ['workforce_result', 'workforce_costs'])]],
+            'tasks' => ['kind', array_filter($kinds, static fn (string $kind): bool => str_contains($kind, '.') && ! Str::startsWith($kind, $older))],
         ];
 
         foreach ($new as $table => [$column, $words]) {
-            $this->assertNotSame([], $words, $table);
+            $this->assertSame(in_array($table, $nothingNew, true), $words === [], $table);
             // Asked of the condition itself, over a row that says nothing but that word.
             $names = ['key' => null, 'operation' => null, 'type' => null, 'report_key' => null, 'kind' => null, 'scope_kind' => 'legal_entity', 'deep_link' => null];
 
@@ -260,7 +277,7 @@ final class WhatTheOlderReleaseIsNotShownTest extends TestCase
         $records = [];
 
         foreach (DB::table('information_schema.tables')->whereRaw("table_schema = current_schema() and table_type = 'BASE TABLE'")->orderBy('table_name')->pluck('table_name') as $table) {
-            if (! in_array($table, ['migrations', 'audit_logs', 'audit_seals', 'set_aside_for_an_older_release'], true)) {
+            if (! in_array($table, ['migrations', 'audit_logs', 'audit_seals', WorkSetAside::TABLE, WorkSetAside::OF_V6], true)) {
                 $records[$table] = DB::table($table)->selectRaw("to_jsonb(\"{$table}\") as said")->pluck('said')->sort()->values()->all();
             }
         }

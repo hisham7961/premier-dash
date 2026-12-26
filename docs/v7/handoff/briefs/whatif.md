@@ -1,0 +1,14 @@
+# `whatif` — forecasts and what-if for the new areas (migrations `2027_08_25`)
+
+Paragraphs: D03.06, D03.12, D04.13, D04.15, D05.07, D05.13, D06.14, D06.15, D07.17, D07.18, D08.15, D08.16, D09.11, D09.15, §3.4 (forecast, scenario), §15.3, T17, examples of §6.1, §8.1, §10.1. Look first at `Intelligence\{WhatIf, Forecast, CashFlow, Reorder}`, its pages, `Strategy\Group\{OptionInFigures, TiesOfOptions}` and `Ai\Executives\Offers`.
+
+**Builds**
+- `ScenarioLibrary` learns models: `ScenarioModel{key, version, levers, ground, run}`: `marketing_budget, commerce, treasury, supply, saas, operations, group`; the V3 ones stay `margins` and `cash` unchanged. A lever has unit, least, most, its present value *from the facts with day and coverage*, or "assumed" with who said so. Three cases (careful, middle, hopeful) with what differs between them; sensitivity: which lever moves the result most.
+- A saved scenario is fixed: ground, assumptions, versions of model and figures, result, limits; another try is another one that names the first; it can be run again to the digit. It changes no figure, budget, price, order or plan; a decision may name it as evidence.
+- `Intelligence\Response`: sales against spend by campaign or channel with saturation, by week, only with enough weeks, enough change in the spend and a better fit than "no effect"; otherwise it says that a fixed return is an assumption. `ScalingAdvice` on it: where another amount would bring most within limits a person set (least, most, stock, cash), as a range and with what speaks against it.
+- `Intelligence\Forecast` for new series (spend, acquisition cost, orders by channel, subscribers, cost of a cloud, use, days of delivery, time of a process): the methods that exist, least history, validation by going back in time without a look ahead, error beside that of the simple method, range; a forecast that is not better than the simple one is not offered. Seasons of the Hijri year only with two years of it.
+- `group`: the scenarios of the areas together with their ties (more advertising → more orders → more stock, parcels, fees, returns, cash later): one chain, each amount once; what does not fit together is told.
+- Outcome: what was forecast and what came, by model and version, in the calibration that exists.
+- Pages: the what-if page of V3 learns the models (choose a question, move levers, three cases beside each other, save, compare, lay before the board), web and phone; a view "what may come" for each area and for the tower.
+
+**Hold by tests**: 200,000 / 40,000 / 2.222…; 35k; 78.8235…; 29,000 / 17,000 / 191; look-ahead caught by a series that knows its future; eight weeks of history; a spend that never changed; a lever outside its bounds; a saved one after its figures were restated; the group with two areas that touch the same cost; a reader without the right to one part of the ground.

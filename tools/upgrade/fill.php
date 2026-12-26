@@ -49,7 +49,7 @@ const TIED_TO = [
  * that is made up reads as a trail that somebody has touched. And what waits for an older release to be gone is
  * a record as it stood, which `premier:before-older-release` puts there.
  */
-const NOT_INVENTED = ['audit_seals', 'tasks_set_aside', 'set_aside_for_an_older_release'];
+const NOT_INVENTED = ['audit_seals', 'tasks_set_aside', 'set_aside_for_an_older_release', 'set_aside_by_v7'];
 
 mt_srand((int) ($argv[2] ?? 20261223));
 

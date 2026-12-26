@@ -22,7 +22,7 @@ final class SetWorkAside extends Command
 {
     public const DONE = 'platform_installation.work_set_aside';
 
-    protected $signature = 'premier:before-older-release {--to=v5 : Which release comes back: v5 or v4} {--write : Set it aside. Without this nothing is changed}';
+    protected $signature = 'premier:before-older-release {--to=v6 : Which release comes back: v6, v5 or v4} {--write : Set it aside. Without this nothing is changed}';
 
     protected $description = 'Set aside what an older release has no word for, until this one comes back';
 
@@ -30,8 +30,8 @@ final class SetWorkAside extends Command
     {
         $to = (string) $this->option('to');
 
-        if (! in_array($to, [WorkSetAside::TO_V5, WorkSetAside::TO_V4], true)) {
-            $this->error('Say which release comes back: --to=v5 or --to=v4. Nothing was changed.');
+        if (! in_array($to, [WorkSetAside::TO_V6, WorkSetAside::TO_V5, WorkSetAside::TO_V4], true)) {
+            $this->error('Say which release comes back: --to=v6, --to=v5 or --to=v4. Nothing was changed.');
 
             return self::INVALID;
         }
@@ -39,7 +39,7 @@ final class SetWorkAside extends Command
         if ($this->option('write') !== true) {
             $this->line("Pieces of work about something the older release does not have: {$work->found($to)}.");
             $this->line("Pieces of its own work an AI employee has, which go to the person who answers for them: {$work->handedOver($to)}.");
-            $this->told($work->counts($to), $jobs->found());
+            $this->told($work->counts($to), $jobs->found($to));
             $this->info('Nothing was changed. Run it again with --write to set them aside.');
 
             return self::SUCCESS;
@@ -53,7 +53,7 @@ final class SetWorkAside extends Command
 
         $handed = $work->handedOver($to);
         $moved = $work->setAside($to);
-        $waited = $jobs->setAside();
+        $waited = $jobs->setAside($to);
         $count = $moved['tasks'];
 
         if (array_sum($moved) + $handed + $waited > 0) {

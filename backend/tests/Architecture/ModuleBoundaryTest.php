@@ -82,11 +82,17 @@ final class ModuleBoundaryTest extends TestCase
         'Approvals' => ['Access'],
         'Budgeting' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Money'],
         'Business' => ['Access', 'Analytics', 'Intelligence', 'Money'],
+        // V7: how a source outside is reached and read, and read only. What each of the three may ever use is in `EnterpriseBoundaryTest`.
+        'Connect' => ['Fabric'],
         // The one place where figures of several Odoo accounts are added together. It reads ledgers
         // through `Reporting\Statements`, and asks what the registers of legal entities know through
         // ports answered in `app/Providers/Consolidation`: neither `Legal` nor `Odoo` is imported here.
         'Consolidation' => ['Access', 'Approvals', 'Money', 'Reporting'],
         'Dashboards' => ['Access', 'Analytics', 'Business', 'Intelligence'],
+        // V7: what it means for a company. Only this one uses `Connect`; none of the older modules knows any of the three.
+        'Enterprise' => ['Strategy'],
+        // V7: what the sources said, what of it is one thing, and who is believed.
+        'Fabric' => ['Access'],
         'Intelligence' => ['Access', 'Analytics', 'Budgeting', 'Business', 'Money', 'Quality', 'Reporting', 'Tax'],
         // Legal depends on Approvals, never the reverse. §8 requires that a source version be
         // accepted on an approval, and §2 forbids a legal-only workflow engine beside the shared

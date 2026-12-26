@@ -47,9 +47,9 @@ final class ThereAndBackTest extends TestCase
         $this->assertSame(0, app(WorkSetAside::class)->waiting());
     }
 
-    /** The release before this one has the strategy, and nothing of the workforce. */
+    /** V6 knows the work of its own center. V5 has the strategy, and nothing of the workforce. */
     #[Test]
-    public function for_the_release_before_only_the_work_of_the_workforce_waits_and_it_is_the_one_meant_by_itself(): void
+    public function for_v5_only_the_work_of_the_workforce_waits_and_for_the_release_before_none_of_either(): void
     {
         $this->inUse();
         $this->mock(MasterSupervisorRepository::class)->shouldReceive('all')->andReturn([]);
@@ -58,7 +58,10 @@ final class ThereAndBackTest extends TestCase
         $this->assertSame(1, $theirs);
 
         $this->artisan('premier:before-older-release --to=v3 --write')->assertFailed();
-        $this->artisan('premier:before-older-release --write')->expectsOutputToContain('Set aside: 1')->assertSuccessful();
+        // The release before is the one meant by itself.
+        $this->artisan('premier:before-older-release --write')->expectsOutputToContain('Set aside: 0')->assertSuccessful();
+        $this->assertSame($before, $this->records()['tasks']);
+        $this->artisan('premier:before-older-release --to=v5 --write')->expectsOutputToContain('Set aside: 1')->assertSuccessful();
         $this->assertSame([0, count($before) - 1], [DB::table('tasks')->where('kind', 'like', 'workforce.%')->count(), DB::table('tasks')->count()]);
         // Whoever goes back further says so, also after the first step.
         $this->artisan('premier:before-older-release --to=v4 --write')->assertSuccessful();

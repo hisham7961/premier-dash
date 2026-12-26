@@ -7459,6 +7459,7 @@ const Map<String, String> _en = {
   'permissions.group.tax': 'Tax',
   'permissions.group.strategy': 'Strategic Intelligence Center',
   'permissions.group.workforce': 'AI Workforce Center',
+  'permissions.group.enterprise': 'Connectivity and Operational Intelligence Center',
   'permissions.tally.of': 'Out of {n}',
   'permissions.decision': 'For this person',
 
@@ -22913,6 +22914,7 @@ const Map<String, String> _ar = {
   'permissions.group.tax': 'الضرائب',
   'permissions.group.strategy': 'مركز الذكاء الاستراتيجي',
   'permissions.group.workforce': 'مركز القوى العاملة الذكية',
+  'permissions.group.enterprise': 'مركز التكاملات والذكاء التشغيلي المؤسسي',
   'permissions.tally.of': 'من أصل {n}',
   'permissions.decision': 'لهذا الشخص',
 

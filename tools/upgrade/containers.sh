@@ -56,6 +56,9 @@ tidy() {
 }
 trap tidy EXIT
 
+# shellcheck source=tools/upgrade/older-release.sh
+source "$ROOT/tools/upgrade/older-release.sh"
+
 step() { printf '\n%s\n' "$1"; }
 
 # Runs one command, says how long it took, and ends everything where it does not answer 0.
@@ -233,17 +236,17 @@ ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform
 step '7, A: the old release on the new schema'
 must stop-for-a compose stop nginx worker scheduler
 must aside compose run --rm -T --no-deps php php artisan premier:before-older-release --write \
-  --to="$(git -C "$ROOT" cat-file -e "$OLD:backend/app/Domain/Strategy" 2>/dev/null && echo v5 || echo v4)"
+  --to="$(older_is "$OLD")"
 code "$OLD" "$WAS"
 must old-on-new compose up -d --no-build
 well
-[ "$(ask "select count(*) from permissions where key like 'workforce.%'")" = 0 ] || { echo '   the older release was left words it does not know'; exit 1; }
+[ "$(ask "select count(*) from permissions where key ~ '^($(new_to "$OLD"))[.]'")" = 0 ] || { echo '   the older release was left words it does not know'; exit 1; }
 
 step 'And this release again, which finds nothing to do'
 must stop-old compose stop nginx worker scheduler
 code "$NEW" "$IS"
 must nothing-to-do compose run --rm -T --no-deps migrate php artisan premier:upgrade
-[ "$(ask "select count(*) from permissions where key like 'workforce.%'")" != 0 ] && [ "$(ask 'select count(*) from set_aside_for_an_older_release')" = 0 ] \
+[ "$(ask "select count(*) from permissions where key ~ '^($(new_to "$OLD"))[.]'")" != 0 ] && [ "$(ask 'select count(*) from set_aside_by_v7')" = 0 ] \
     || { echo '   not everything that was set aside is back'; exit 1; }
 [ "$(ask 'select max(batch) from migrations')" -gt "$BATCH" ] && { echo '   it ran migrations a second time'; exit 1; }
 must up-again compose up -d --no-build

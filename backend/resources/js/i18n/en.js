@@ -17376,6 +17376,7 @@ export default {
             tax: 'Tax',
             strategy: 'Strategic Intelligence Center',
             workforce: 'AI Workforce Center',
+            enterprise: 'Connectivity and Operational Intelligence Center',
         },
     },
 

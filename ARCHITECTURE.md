@@ -79,8 +79,11 @@ and held by `ModuleBoundaryTest`.
 | `Approvals` | The shared approval primitive: payload digests, dual control, expiry, single use | `Access` |
 | `Budgeting` | Targets and plans the owner enters themselves | `Access`, `Analytics`, `Business`, `Intelligence`, `Money` |
 | `Business` | Business profiles, global search, company semantics | `Access`, `Analytics`, `Intelligence`, `Money` |
+| `Connect` | V7: how a source outside is reached and read: accounts and their secrets, the manifest of a connector, the one way out, runs, files and messages. It only ever reads | `Fabric` |
 | `Consolidation` | Adding the books of a group's companies together across Odoo accounts: who belongs and how, the policy, the group's accounts, verified dealings, the group's own entries, and each report with every part it is made of | `Access`, `Approvals`, `Money`, `Reporting` |
 | `Dashboards` | Dashboards the owner composes, and their widgets | `Access`, `Analytics`, `Business`, `Intelligence` |
+| `Enterprise` | V7's Enterprise Connectivity & Operational Intelligence Center: what those facts mean for a company, in views the server tells and both clients draw | `Strategy` |
+| `Fabric` | V7: what the sources said, kept as records and as facts, what of it is one thing, what settles what, who is believed, and what happened | `Access` |
 | `Intelligence` | The analytics engine: dimensions, metrics, queries, insights, forecasts, reorder, ABC | `Access`, `Analytics`, `Budgeting`, `Business`, `Money`, `Quality`, `Reporting`, `Tax` |
 | `Legal` | V4's Legal & Compliance Center: legal entity onboarding, jurisdictions, authorities, dated legal facts, country packs and the rules in them, obligations, M4's tax position, and §18's governance acts — what a body decided here, kept in a separate table from the proof an authority registered it | `Access`, `Approvals`, `Money`, `Research` |
 | `Money` | Decimal arithmetic, currency precision, FX conversion, the rate calendar | — |
@@ -126,6 +129,11 @@ stands behind it. `Research` knows of neither officer, and no row of it says who
 something to tell it, that is an event or an interface of the older one, answered in `app/Providers/Workforce`.
 Its pieces meet in `Workforce\Contracts`, each with an empty answer in `Workforce\Missing` while nobody stands
 behind it.
+
+`Connect`, `Fabric` and `Enterprise` are V7. A credential, a fact and a conclusion have different guards, so they are three: `Connect` is the
+only way to a source outside and can only ask, `Fabric` keeps what was said with where it came from, `Enterprise` reads it through the engines
+and never adds money itself. `Workforce` stands above them, the older modules know none of them, and what they may ever use is held by
+`EnterpriseBoundaryTest`.
 
 **This table was wrong in both directions until the pre-V4 review.** It had nine rows for a tree
 with seventeen directories — silent about `Intelligence` and `Ai`, the two largest — and the

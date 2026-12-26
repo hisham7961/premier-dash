@@ -7,6 +7,8 @@
 #                                       something else uses. DIRECTORY is where nobody keeps a configuration
 #   works_on DIRECTORY DATABASE         whether the platform in DIRECTORY/backend would work on that database
 #   older_release COMMIT DIRECTORY      leaves DIRECTORY/backend and DIRECTORY/tools as they were at COMMIT
+#   older_is COMMIT                     which release that is, as premier:before-older-release calls it
+#   new_to COMMIT                       the modules it has no word for, as PostgreSQL reads them in a pattern
 
 # A copy of a business has its people, their telephones and its keys in it, and to the platform it is one.
 nothing_leaves() {
@@ -42,4 +44,19 @@ older_release() {
             *) ln -s "$(readlink -f "$one")" "$2/backend/vendor/" ;;
         esac
     done
+}
+
+older_is() {
+    local here one
+    here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+    for one in v6:Workforce v5:Strategy; do
+        git -C "$here" cat-file -e "$1:backend/app/Domain/${one#*:}" 2>/dev/null && { echo "${one%%:*}"; return; }
+    done
+
+    echo v4
+}
+
+new_to() {
+    [ "$(older_is "$1")" = v6 ] && echo enterprise || echo 'workforce|enterprise'
 }

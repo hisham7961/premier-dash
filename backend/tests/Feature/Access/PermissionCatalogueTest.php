@@ -135,10 +135,37 @@ final class PermissionCatalogueTest extends TestCase
      * A permission nothing asks for is a promise: somebody withholds it and believes a thing is closed.
      */
     /**
-     * Of the workforce center, whose pieces are built one after the other: declared with its ground, and asked for by
-     * the piece named. A piece takes out its own. The list is empty when the last one is there.
+     * Of a center whose pieces are built one after the other: declared with its ground, and asked for by the piece
+     * named. A piece takes out its own. The list is empty when the last one is there.
      */
-    private const ITS_PIECE_COMES = [];
+    private const ITS_PIECE_COMES = [
+        Permissions::ENTERPRISE_VIEW => 'base',
+        Permissions::ENTERPRISE_VIEW_MARKETING => 'marketing',
+        Permissions::ENTERPRISE_VIEW_COMMERCE => 'commerce',
+        Permissions::ENTERPRISE_VIEW_CUSTOMERS => 'commerce',
+        Permissions::ENTERPRISE_VIEW_TREASURY => 'treasury',
+        Permissions::ENTERPRISE_VIEW_BANK_DETAILS => 'treasury',
+        Permissions::ENTERPRISE_VIEW_SUPPLY => 'supply',
+        Permissions::ENTERPRISE_VIEW_TECHNOLOGY => 'tech',
+        Permissions::ENTERPRISE_VIEW_OPERATIONS => 'ops',
+        Permissions::ENTERPRISE_VIEW_TRUST => 'trust',
+        Permissions::ENTERPRISE_SIMULATE => 'whatif',
+        Permissions::ENTERPRISE_CONNECT => 'wire',
+        Permissions::ENTERPRISE_ASSIGN_SOURCES => 'wire',
+        Permissions::ENTERPRISE_BUILD_CONNECTORS => 'builder',
+        Permissions::ENTERPRISE_APPROVE_CONNECTORS => 'builder',
+        Permissions::ENTERPRISE_REPROCESS => 'runs',
+        Permissions::ENTERPRISE_MATCH => 'links',
+        Permissions::ENTERPRISE_RECONCILE => 'ties',
+        Permissions::ENTERPRISE_SET_AUTHORITY => 'trust',
+        Permissions::ENTERPRISE_IMPROVE => 'assure',
+        Permissions::ENTERPRISE_VERIFY_VALUE => 'assure',
+        Permissions::ENTERPRISE_PLAN_BUDGETS => 'plan',
+        Permissions::ENTERPRISE_KEEP_TERMS => 'terms',
+        Permissions::ENTERPRISE_KEEP_PROCEDURES => 'keep',
+        Permissions::ENTERPRISE_KEEP_CONTINUITY => 'keep',
+        Permissions::ENTERPRISE_ADMINISTER => 'base',
+    ];
 
     #[Test]
     public function every_permission_is_asked_for_by_an_address_or_in_the_code_behind_one(): void

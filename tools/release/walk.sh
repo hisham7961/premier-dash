@@ -2,7 +2,7 @@
 #
 # Whether everybody can still do in this release what they could in the one before.
 #
-#   bash tools/release/walk.sh                 from main before this release, d52fdb57 (V5)
+#   bash tools/release/walk.sh                 from main before this release, f657d983 (V6)
 #   bash tools/release/walk.sh COMMIT
 #   FROM=DATABASE bash tools/release/walk.sh [COMMIT]
 #
@@ -27,7 +27,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 HERE="$ROOT/tools/release"
-OLD="${1:-d52fdb57}"
+OLD="${1:-f657d983}"
 DB=premier_rehearsal_walk
 WORK="$(mktemp -d)"
 

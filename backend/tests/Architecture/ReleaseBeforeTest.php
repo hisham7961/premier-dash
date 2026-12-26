@@ -29,12 +29,7 @@ final class ReleaseBeforeTest extends TestCase
      *
      * @var array<string, list<string>>
      */
-    private const ON_PURPOSE = [
-        // NumbersNoRecordHasTest asks every address. Before, the database refused such a number and the answer was an error of the server.
-        'An address with a number that no record can have is answered as one that is not there.' => [
-            'before_every_address: App\Http\Middleware\NumbersARecordCanHave as well',
-        ],
-    ];
+    private const ON_PURPOSE = [];
 
     /**
      * What came to stand before many addresses at once, and why that takes nothing from anybody.

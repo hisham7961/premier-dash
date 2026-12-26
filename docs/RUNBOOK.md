@@ -76,7 +76,7 @@ cd /var/www/premier
 
 # 0. Still with the newer code: stop what writes, and set aside what the older one has no word for.
 #    premier:upgrade brings it back when this release returns. As written it is for the release before this one;
-#    for one without the strategic center put --to=v4 behind it.
+#    for one without the workforce center put --to=v5 behind it, for one without the strategic center --to=v4.
 docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod stop nginx worker scheduler
 docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod run --rm --no-deps php \
   php artisan premier:before-older-release --write

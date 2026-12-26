@@ -714,6 +714,58 @@ final class Permissions
 
     public const WORKFORCE_ADMINISTER = 'workforce.administer';
 
+    public const ENTERPRISE_VIEW = 'enterprise.view';
+
+    public const ENTERPRISE_VIEW_MARKETING = 'enterprise.view_marketing';
+
+    public const ENTERPRISE_VIEW_COMMERCE = 'enterprise.view_commerce';
+
+    public const ENTERPRISE_VIEW_CUSTOMERS = 'enterprise.view_customers';
+
+    public const ENTERPRISE_VIEW_TREASURY = 'enterprise.view_treasury';
+
+    public const ENTERPRISE_VIEW_BANK_DETAILS = 'enterprise.view_bank_details';
+
+    public const ENTERPRISE_VIEW_SUPPLY = 'enterprise.view_supply';
+
+    public const ENTERPRISE_VIEW_TECHNOLOGY = 'enterprise.view_technology';
+
+    public const ENTERPRISE_VIEW_OPERATIONS = 'enterprise.view_operations';
+
+    public const ENTERPRISE_VIEW_TRUST = 'enterprise.view_trust';
+
+    public const ENTERPRISE_SIMULATE = 'enterprise.simulate';
+
+    public const ENTERPRISE_CONNECT = 'enterprise.connect';
+
+    public const ENTERPRISE_ASSIGN_SOURCES = 'enterprise.assign_sources';
+
+    public const ENTERPRISE_BUILD_CONNECTORS = 'enterprise.build_connectors';
+
+    public const ENTERPRISE_APPROVE_CONNECTORS = 'enterprise.approve_connectors';
+
+    public const ENTERPRISE_REPROCESS = 'enterprise.reprocess';
+
+    public const ENTERPRISE_MATCH = 'enterprise.match';
+
+    public const ENTERPRISE_RECONCILE = 'enterprise.reconcile';
+
+    public const ENTERPRISE_SET_AUTHORITY = 'enterprise.set_authority';
+
+    public const ENTERPRISE_IMPROVE = 'enterprise.improve';
+
+    public const ENTERPRISE_VERIFY_VALUE = 'enterprise.verify_value';
+
+    public const ENTERPRISE_PLAN_BUDGETS = 'enterprise.plan_budgets';
+
+    public const ENTERPRISE_KEEP_TERMS = 'enterprise.keep_terms';
+
+    public const ENTERPRISE_KEEP_PROCEDURES = 'enterprise.keep_procedures';
+
+    public const ENTERPRISE_KEEP_CONTINUITY = 'enterprise.keep_continuity';
+
+    public const ENTERPRISE_ADMINISTER = 'enterprise.administer';
+
     /**
      * key => [group, name, name_ar, sensitive, description, description_ar]
      *
@@ -803,6 +855,31 @@ final class Permissions
             self::WORKFORCE_STOP => self::WORKFORCE_VIEW,
             self::WORKFORCE_GOVERN => self::WORKFORCE_VIEW,
             self::WORKFORCE_ADMINISTER => self::WORKFORCE_VIEW,
+            self::ENTERPRISE_VIEW_MARKETING => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_VIEW_COMMERCE => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_VIEW_CUSTOMERS => self::ENTERPRISE_VIEW_COMMERCE,
+            self::ENTERPRISE_VIEW_TREASURY => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_VIEW_BANK_DETAILS => self::ENTERPRISE_VIEW_TREASURY,
+            self::ENTERPRISE_VIEW_SUPPLY => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_VIEW_TECHNOLOGY => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_VIEW_OPERATIONS => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_VIEW_TRUST => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_SIMULATE => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_CONNECT => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_ASSIGN_SOURCES => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_BUILD_CONNECTORS => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_APPROVE_CONNECTORS => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_REPROCESS => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_MATCH => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_RECONCILE => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_SET_AUTHORITY => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_IMPROVE => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_VERIFY_VALUE => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_PLAN_BUDGETS => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_KEEP_TERMS => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_KEEP_PROCEDURES => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_KEEP_CONTINUITY => self::ENTERPRISE_VIEW,
+            self::ENTERPRISE_ADMINISTER => self::ENTERPRISE_VIEW,
         ];
     }
 
@@ -994,6 +1071,9 @@ final class Permissions
             self::TAX_APPROVE_RETURNS,
             self::TAX_APPROVE_SETTINGS,
             self::BOOKS_APPROVE,
+            self::ENTERPRISE_APPROVE_CONNECTORS,
+            self::ENTERPRISE_SET_AUTHORITY,
+            self::ENTERPRISE_VERIFY_VALUE,
             self::ADMIN_RECOVER_ACCOUNTS,
             self::ADMIN_APPROVE_PRIVATE_ODOO,
         ];
@@ -1182,6 +1262,33 @@ final class Permissions
             self::WORKFORCE_STOP => ['workforce', 'Stop work', 'إيقاف العمل', false, 'Stop a piece of work, an employee, a department or the whole office at once, and let it go on again.', 'إيقاف عمل أو موظف أو قسم أو المكتب كله فوراً، والسماح بمواصلته.'],
             self::WORKFORCE_GOVERN => ['workforce', 'Govern the workforce', 'حوكمة القوى العاملة', true, 'How much an employee may do by itself, what an office forbids or wants approved, and permissions given for a time.', 'مقدار ما يجوز للموظف من تلقاء نفسه، وما يمنعه المكتب أو يشترط اعتماده، والصلاحيات المؤقتة.'],
             self::WORKFORCE_ADMINISTER => ['workforce', 'Administer the workforce center', 'إدارة مركز القوى العاملة', true, 'Turn the center on or off, for everybody and for each office, and open an office for a company or a group.', 'تشغيل المركز أو إيقافه للجميع ولكل مكتب، وفتح مكتب لشركة أو لمجموعة.'],
+
+            self::ENTERPRISE_VIEW => ['enterprise', 'View connectivity and operational intelligence', 'عرض التكاملات والذكاء التشغيلي', false, 'Open the center for the companies this person holds whole: what is connected, how fresh it is and what was found. Each area and every figure inside it asks for its own permission.', 'فتح المركز للشركات التي بيد هذا الشخص كاملة: ما هو موصول ومدى حداثته وما عُثر عليه. ولكل مجال ورقم داخله صلاحيته.'],
+            self::ENTERPRISE_VIEW_MARKETING => ['enterprise', 'View marketing and growth', 'عرض التسويق والنمو', false, 'Campaigns, what they cost and what the platforms claim for themselves, beside what was really sold.', 'الحملات وكلفتها وما تنسبه المنصات إلى نفسها، إلى جانب ما بيع فعلاً.'],
+            self::ENTERPRISE_VIEW_COMMERCE => ['enterprise', 'View commerce', 'عرض التجارة', false, 'Orders of the stores, returns, listings and what is left of a sale. Cost and profit ask for their own permissions as well.', 'طلبات المتاجر والمرتجعات والمعروض وما يتبقى من كل بيع. وللتكلفة والربح صلاحياتهما أيضاً.'],
+            self::ENTERPRISE_VIEW_CUSTOMERS => ['enterprise', 'View how customers of the stores buy', 'عرض سلوك عملاء المتاجر', false, 'Who comes back, when and what for, as groups. It names nobody: the center keeps no name, address or number of a customer.', 'من يعود ومتى ولأي شيء، في مجموعات. ولا يسمّي أحداً: فالمركز لا يحفظ اسم عميل ولا عنوانه ولا رقمه.'],
+            self::ENTERPRISE_VIEW_TREASURY => ['enterprise', 'View payments and treasury', 'عرض المدفوعات والخزينة', false, 'What was collected, what the gateways and carriers still owe and what reached the bank. Balances ask for the permission to view them as well.', 'ما حُصّل وما بقي لدى بوابات الدفع وشركات التوصيل وما وصل إلى البنك. وللأرصدة صلاحية عرضها أيضاً.'],
+            self::ENTERPRISE_VIEW_BANK_DETAILS => ['enterprise', 'View the lines of bank statements', 'عرض تفاصيل كشوف البنك', true, 'The text and reference the bank wrote beside each movement. It can name people, so it is given apart.', 'النص والمرجع اللذان كتبهما البنك بجانب كل حركة. وقد يذكران أشخاصاً، ولذلك تُمنح منفصلة.'],
+            self::ENTERPRISE_VIEW_SUPPLY => ['enterprise', 'View supply and logistics', 'عرض التوريد والخدمات اللوجستية', false, 'Consignments, parcels, stock in every place, lots with their expiry and what bringing goods in cost.', 'الشحنات والطرود والمخزون في كل مكان والتشغيلات وتواريخ صلاحيتها وكلفة إيصال البضاعة.'],
+            self::ENTERPRISE_VIEW_TECHNOLOGY => ['enterprise', 'View technology and subscriptions', 'عرض التقنية والاشتراكات', false, 'Services and whether they were seen running, projects, what clouds, models and tools cost, and the subscribers of a product.', 'الخدمات وهل شوهدت تعمل، والمشاريع، وكلفة السحابة والنماذج والأدوات، ومشتركو المنتج.'],
+            self::ENTERPRISE_VIEW_OPERATIONS => ['enterprise', 'View how work runs', 'عرض سير العمل', false, 'The ways work really takes, where it waits, what it costs and what could be saved. It ranks no person.', 'المسارات التي يسلكها العمل فعلاً وأين ينتظر وكم يكلّف وما يمكن توفيره. ولا يرتّب الأشخاص.'],
+            self::ENTERPRISE_VIEW_TRUST => ['enterprise', 'View how far the data can be trusted', 'عرض موثوقية البيانات', false, 'Where a figure comes from, how complete and fresh its sources are and where they contradict each other.', 'من أين يأتي الرقم ومدى اكتمال مصادره وحداثتها وأين تتعارض.'],
+            self::ENTERPRISE_SIMULATE => ['enterprise', 'Try out changes', 'تجربة السيناريوهات', false, 'Work out what would follow if something were different. It changes no record and nothing outside.', 'حساب ما سيترتب لو تغيّر أمر ما. ولا يغيّر سجلاً ولا شيئاً في الخارج.'],
+            self::ENTERPRISE_CONNECT => ['enterprise', 'Connect accounts of providers', 'ربط حسابات المزوّدين', true, 'Enter, renew and take back the right to read an account, bring in files, and pause, stop and disconnect. Everything is only ever read.', 'إدخال حق قراءة حساب وتجديده وسحبه، وإدخال الملفات، والإيقاف المؤقت والإيقاف والفصل. وكل شيء للقراءة فقط.'],
+            self::ENTERPRISE_ASSIGN_SOURCES => ['enterprise', 'Say whose a source is', 'إسناد المصادر إلى الشركات', true, 'Give a store, an ad account or a bank account that was found to one company. Everything read from it belongs to that company.', 'إسناد متجر أو حساب إعلاني أو حساب بنكي عُثر عليه إلى شركة واحدة. وكل ما يُقرأ منه يخص تلك الشركة.'],
+            self::ENTERPRISE_BUILD_CONNECTORS => ['enterprise', 'Write connectors', 'إعداد الموصلات', true, 'Describe how a system is read and how its fields are understood, and try it out. Nothing written is in force before somebody else approves it.', 'وصف طريقة قراءة نظام وفهم حقوله وتجربتها. ولا يسري ما كُتب قبل أن يعتمده شخص آخر.'],
+            self::ENTERPRISE_APPROVE_CONNECTORS => ['enterprise', 'Approve connectors', 'اعتماد الموصلات', true, 'Approve a connector or a change to one that somebody else wrote: where it asks, what it may read and what its fields mean.', 'اعتماد موصل كتبه شخص آخر أو تعديل عليه: أين يسأل وما يجوز له قراءته وما تعنيه حقوله.'],
+            self::ENTERPRISE_REPROCESS => ['enterprise', 'Read and play again', 'إعادة القراءة والمعالجة', true, 'Read a span of days again or run what was read through a newer mapping. No fact is doubled by it, and the trail says what changed.', 'إعادة قراءة فترة أو تمرير ما قُرئ على ربط أحدث للحقول. ولا تتكرر به واقعة، ويبيّن السجل ما تغيّر.'],
+            self::ENTERPRISE_MATCH => ['enterprise', 'Link what belongs together', 'ربط السجلات المتطابقة', false, 'Say that a product, a customer, a supplier or an order in two sources is the same one, or that it is not, and take that back.', 'تقرير أن منتجاً أو عميلاً أو مورداً أو طلباً في مصدرين واحدٌ أو ليس كذلك، والتراجع عن ذلك.'],
+            self::ENTERPRISE_RECONCILE => ['enterprise', 'Settle differences', 'معالجة الفروق', false, 'Explain, accept and reopen what does not agree between orders, payments, payouts, the bank, stock and carriers. No entry is booked by it.', 'تفسير ما لا يتطابق بين الطلبات والمدفوعات والتحويلات والبنك والمخزون وشركات التوصيل، وقبوله وإعادة فتحه. ولا يُقيَّد به قيد.'],
+            self::ENTERPRISE_SET_AUTHORITY => ['enterprise', 'Decide which source is believed', 'تحديد المصدر المعتمد', true, 'Propose and approve which source speaks for a kind of figure and since when. Whoever proposed it does not approve it.', 'اقتراح المصدر الذي يُعتمد عليه لنوع من الأرقام ومنذ متى، واعتماده. ومن اقترحه لا يعتمده.'],
+            self::ENTERPRISE_IMPROVE => ['enterprise', 'Work on savings and missing revenue', 'متابعة التوفير والإيراد المفقود', false, 'Open what could be saved or was not collected, say what it rests on and see it through. An amount counts as realised only once somebody else verified it.', 'فتح ما يمكن توفيره أو ما لم يُحصَّل، وبيان ما يستند إليه ومتابعته حتى نهايته. ولا يُعدّ المبلغ متحققاً إلا بعد أن يتحقق منه شخص آخر.'],
+            self::ENTERPRISE_VERIFY_VALUE => ['enterprise', 'Verify what was really won', 'التحقق من القيمة المحققة', true, 'Confirm what a saving or a recovery that somebody else worked on really brought, after what it cost. A negative result is kept as well.', 'تأكيد ما جلبه فعلاً توفير أو استرداد عمل عليه شخص آخر، بعد خصم كلفته. وتُحفظ النتيجة السلبية أيضاً.'],
+            self::ENTERPRISE_PLAN_BUDGETS => ['enterprise', 'Plan budgets and outlooks', 'إعداد الموازنات والتوقعات', false, 'Prepare versions of a budget with its drivers, revisions and commitments. A version counts once somebody else approved it.', 'إعداد نسخ الموازنة بعواملها ومراجعاتها والتزاماتها. ولا يُعتدّ بنسخة حتى يعتمدها شخص آخر.'],
+            self::ENTERPRISE_KEEP_TERMS => ['enterprise', 'Keep the terms of contracts', 'متابعة شروط العقود', false, 'Take prices, rebates, service levels and dates out of contracts, confirm them and follow what they oblige both sides to.', 'استخراج الأسعار والخصومات ومستويات الخدمة والمواعيد من العقود وتأكيدها ومتابعة ما تُلزم به الطرفين.'],
+            self::ENTERPRISE_KEEP_PROCEDURES => ['enterprise', 'Keep procedures', 'إدارة إجراءات العمل', false, 'Write and review the procedures people and employees of the center follow, and end those that are out of date.', 'كتابة الإجراءات التي يتبعها الأشخاص وموظفو المركز ومراجعتها، وإنهاء ما لم يعد صالحاً.'],
+            self::ENTERPRISE_KEEP_CONTINUITY => ['enterprise', 'Plan for when something fails', 'التخطيط لاستمرارية العمل', false, 'Say what the business depends on, how long it may be gone, how it is brought back and what an exercise showed.', 'بيان ما يعتمد عليه العمل وكم يجوز أن يغيب وكيف يُستعاد وما أظهره التمرين.'],
+            self::ENTERPRISE_ADMINISTER => ['enterprise', 'Administer the connectivity center', 'إدارة مركز التكاملات', true, 'Turn the center on or off, for everybody and for each company, stop all reading at once and set what is kept how long.', 'تشغيل المركز أو إيقافه للجميع ولكل شركة، وإيقاف كل قراءة فوراً، وتحديد مدة حفظ البيانات.'],
         ];
     }
 
