@@ -19,7 +19,7 @@ trait APartOfAFact
 
     public static function dataset(): Dataset
     {
-        return Datasets::part(substr((new static)->getTable(), 7));
+        return Datasets::part(substr(self::tableOfIt(), 7));
     }
 
     /** @return array<string, string> */

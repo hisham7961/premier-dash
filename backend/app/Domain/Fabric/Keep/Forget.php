@@ -36,7 +36,7 @@ final readonly class Forget
      */
     public function person(LegalEntity $company, string $kind, string $value, User $by): int
     {
-        if ($by->cannot(P::ENTERPRISE_ADMINISTER) || ! $this->entities->allows((int) $company->id)) {
+        if (! $by->hasPermission(P::ENTERPRISE_ADMINISTER) || ! $this->entities->allows((int) $company->id)) {
             throw new AuthorizationException;
         }
 

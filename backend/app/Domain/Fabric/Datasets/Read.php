@@ -48,7 +48,7 @@ final readonly class Read
      */
     public static function wordsOfTheBank(array $companies, array $movements, User $reader): array
     {
-        if ($reader->cannot(P::ENTERPRISE_VIEW_BANK_DETAILS)) {
+        if (! $reader->hasPermission(P::ENTERPRISE_VIEW_BANK_DETAILS)) {
             throw new AuthorizationException;
         }
 

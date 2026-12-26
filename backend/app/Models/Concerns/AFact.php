@@ -26,7 +26,7 @@ trait AFact
 
     public static function dataset(): Dataset
     {
-        return Datasets::get(substr((new static)->getTable(), 7));
+        return Datasets::get(substr(self::tableOfIt(), 7));
     }
 
     /** @return BelongsTo<ConnectSource, $this> */

@@ -45,7 +45,7 @@ final readonly class Retention
     {
         $set = Datasets::get($dataset);
 
-        if ($by->cannot(P::ENTERPRISE_ADMINISTER) || ! $this->entities->allows((int) $company->id)) {
+        if (! $by->hasPermission(P::ENTERPRISE_ADMINISTER) || ! $this->entities->allows((int) $company->id)) {
             throw new AuthorizationException;
         }
 
