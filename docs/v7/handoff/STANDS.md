@@ -142,3 +142,10 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A connector whose provider signs messages gets a `messages` block (`docs/v7/data/MANIFEST.md`, 6) and tests with `Tests\Support\KnocksWithMessages`. It never registers itself at the provider.
 - A message that is not the whole row needs `one` in its dataset, the question for one row by its key. `ManifestCheck` refuses `means` without it.
 - New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.
+
+## The invented business (world)
+- `php tools/v7/world/Make.php small|usual|large` makes it over a copy of a world of `legal.php`; how, and how to add a part of your own, stands in `tools/screens/README.md`. Your part is `tools/screens/demo/sections/e_<piece>.php`: nobody else writes into that file.
+- `tools/v7/world/STORIES.md` is the list of what a page or a guardian has to find in it, with days, keys and figures. `$center->business['trading']->stories->all()` gives the same to a section, and the file of tokens to a tour under `stories`.
+- The business is pure: `(new Business(new Plan(…)))->told()` gives `[source, dataset, key, seen at, fields, parts]` to a unit test too. A story of yours that is missing belongs into it, with its sentence in `Stories::ALL` and `php tools/v7/world/Book.php > tools/v7/world/STORIES.md`; a test holds that each happens once.
+- An invented provider is a line in `InventedProviders::ALL`. A dataset the business tells and no manifest reads is found by a test.
+- `large` goes round the intake by COPY. Never take the time of it for the time of an intake.

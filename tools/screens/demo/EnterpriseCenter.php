@@ -120,6 +120,14 @@ final class EnterpriseCenter
         $first = ConnectStream::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->companies['trading']->id)->where('dataset', 'stock')->first(['from_day', 'created_at']);
         $this->stands = $first !== null;
         $this->madeAs = $first === null ? [getenv('DEMO_SIZE') ?: 'small', self::yesterday(CarbonImmutable::now())] : $this->howItWasMade($first);
+
+        foreach (User::query()->where('email', 'like', 'enterprise.%@example.test')->orderBy('id')->pluck('id') as $id) {
+            // One at a time, as whoever signs in is found.
+            $person = User::query()->findOrFail($id);
+            $this->people[$key = substr(strstr($person->email, '@', true), strlen('enterprise.'))] = $person;
+            $world->tokens['enterprise_'.$key] = $world->token($person);
+        }
+
         $this->folder = sys_get_temp_dir().'/premier-world-'.getmypid();
         $world->afterwards[] = fn () => $this->live();
     }
@@ -169,11 +177,10 @@ final class EnterpriseCenter
     /** @param  list<string>  $permissions  @param  list<string>  $companies */
     public function person(string $key, string $name, array $permissions, array $companies): User
     {
-        $email = "enterprise.{$key}@example.test";
-        $person = $this->stands ? User::query()->where('email', $email)->first() : null;
+        $person = $this->people[$key] ?? null;
 
         if ($person === null) {
-            $person = $this->world->person($name, $email, $permissions);
+            $person = $this->world->person($name, "enterprise.{$key}@example.test", $permissions);
             $person->legalEntities()->sync(array_map(fn (string $one): int => (int) $this->companies[$one]->id, $companies));
         }
 
@@ -358,6 +365,7 @@ final class EnterpriseCenter
         }
 
         $this->silent[$this->sources['trading']['market']->id] = true;
+        $this->theBooksSayTheNumbersOfTheShop();
     }
 
     /** Both companies are lived through, and what they tell is written into a file for each source and dataset. */

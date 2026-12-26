@@ -7,8 +7,13 @@ require_once dirname(__DIR__).'/EnterpriseCenter.php';
 
 return static function (LegalDemoWorld $world): void {
     $center = EnterpriseCenter::in($world);
+
+    if ($center->stands) {
+        return;
+    }
+
     $center->on(0, static function () use ($center): void {
-        $center->stands || $center->bringTheTable('trading', 'table', 'orders');
+        $center->bringTheTable('trading', 'table', 'orders');
         $center->theBooksSayTheNumbersOfTheShop();
     });
 };
