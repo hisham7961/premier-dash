@@ -35,7 +35,7 @@ final class WorkforcePages
             new Page('workforce.rooms.arrange', '/workforce/rooms/arrange', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], ['workforce.offices.layout.show', 'workforce.offices.layout.choices', 'workforce.offices.room_sets.index']),
             new Page('workforce.rooms.versions', '/workforce/rooms/versions', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], ['workforce.offices.layout.versions.index']),
             // Operations Center: what goes on at this moment, what a day came to, what comes again.
-            new Page('workforce.tower', '/workforce/tower', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.show'], parts: ['costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.tower', '/workforce/tower', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.show', 'workforce.mine.tower'], parts: ['costs' => [P::WORKFORCE_VIEW_COSTS]]),
             new Page('workforce.tower.count', '/workforce/tower/:count', [P::WORKFORCE_VIEW], ['workforce.offices.tower.count']),
             new Page('workforce.day', '/workforce/day', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.day']),
             new Page('workforce.schedules', '/workforce/schedules', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.schedules.index', 'workforce.offices.schedules.coming', 'workforce.offices.tower.heard'], parts: ['set' => [P::WORKFORCE_SCHEDULE]]),

@@ -11,6 +11,15 @@ export default {
         model: { closed: 'تستجيب.', failing: { zero: 'تستجيب.', one: 'فشل آخر نداء. ما زالت تُسأل.', two: 'فشل آخر نداءين. ما زالت تُسأل.', few: 'فشلت آخر {n} نداءات. ما زالت تُسأل.', many: 'فشل آخر {n} نداءً. ما زالت تُسأل.', other: 'فشل آخر {n} نداء. ما زالت تُسأل.' }, open: 'لا تستجيب، وتُترك مدة قبل سؤالها من جديد. تُستخرج النتائج من السجلات.', off: 'لا نموذج متصل. تُستخرج النتائج من السجلات.', unknown: 'غير معروف' },
         researchOn: 'يعمل', researchOff: 'موقوف: {names}', group: { projects: 'المشاريع', quality: 'الجودة' },
     },
+    /* The towers of all offices of a reader beside each other. */
+    beside: {
+        which: 'أي المكاتب', one: 'هذا المكتب', all: 'كل مكاتبي',
+        subtitle: 'أبراج مكاتبك جنباً إلى جنب، كلٌّ كما هو الآن.',
+        counted: 'عُدّت في {when}. كل رقم يفتح قائمته في مكتبه. يبدأ اليوم وينتهي بساعة كل مكتب، فلا يُجمع رقم من مكتبين.',
+        office: 'المكتب', wrong: 'هل من خلل؟', yours: 'ما ينتظر', now: 'الآن واليوم', cost: 'تكلفة اليوم', group: 'مكتب مجموعة',
+        nothingWrong: 'لا خلل', nothingYours: 'لا شيء', notKnown: 'غير معروف', none: 'لا مكتب مفتوح لك الآن.',
+        held: { office: { pause: 'موقوف مؤقتاً', stop: 'متوقف' }, everything: { pause: 'كل المكاتب موقوفة مؤقتاً', stop: 'كل المكاتب متوقفة' } },
+    },
     counts: {
         groups: { employees: 'موظفو الذكاء الاصطناعي', work: 'العمل', projects: 'المشاريع', schedules: 'المواعيد الدورية', quality: 'المراجعات', approvals: 'الاعتمادات' },
         employees: { at_work: 'على رأس العمل', busy: 'مشغول', free: 'متاح', suspended: 'موقوف مؤقتاً', being_prepared: 'قيد الإعداد' },

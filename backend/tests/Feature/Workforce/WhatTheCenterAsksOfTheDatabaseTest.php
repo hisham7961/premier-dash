@@ -6,14 +6,17 @@ namespace Tests\Feature\Workforce;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Governance\ApprovalNotices;
+use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Domain\Workforce\Quality\Measures;
 use App\Models\Approval;
+use App\Models\Jurisdiction;
 use App\Models\User;
 use App\Models\WorkforceCurriculum;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceExercise;
 use App\Models\WorkforceHold;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
 use App\Models\WorkforceQualityRule;
@@ -56,7 +59,7 @@ final class WhatTheCenterAsksOfTheDatabaseTest extends TestCase
         $pages = [
             'academy', 'academy/curricula', 'approvals', 'approvals?for=me', 'costs/budgets/choices', 'day', 'emergency', 'emergency/targets', 'employees', 'governance/choices',
             'health', 'layout', 'methods', 'now', 'orders', 'organisation', 'people', 'people/candidates', 'performance', 'quality/advice', 'schedules', 'studio/approvers/candidates', 'studio/proposals',
-            'tasks', 'tasks/board', 'tower', 'tower/work.in_review', 'whom', '/api/v1/workforce/mine/approvals', '/api/v1/workforce/mine/houses', '/api/v1/auth/me',
+            'tasks', 'tasks/board', 'tower', 'tower/work.in_review', 'whom', '/api/v1/workforce/mine/approvals', '/api/v1/workforce/mine/houses', '/api/v1/workforce/mine/tower', '/api/v1/auth/me',
         ];
         $this->fill(self::FEW);
         // What an office lays out once, at its first opening, is not counted.
@@ -72,6 +75,33 @@ final class WhatTheCenterAsksOfTheDatabaseTest extends TestCase
         }
 
         self::assertSame([], $grew);
+    }
+
+    #[Test]
+    public function an_office_more_beside_the_others_asks_a_few_questions_and_not_the_whole_tower_again(): void
+    {
+        $place = Jurisdiction::query()->create(['code' => 'ZY', 'country_code' => 'ZY', 'level' => 'country', 'name' => 'Country ZY', 'name_ar' => 'بلد', 'timezone' => 'Asia/Kuwait']);
+        $asks = [];
+
+        foreach ([1, 4, 12] as $many) {
+            $reader = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS], []);
+
+            foreach (range(1, $many) as $n) {
+                $company = $this->legalEntity(null, ['name' => "Number {$n} of {$many}", 'jurisdiction_id' => $place->id]);
+                $this->letInto($reader, $company);
+                $office = $this->putOffice(app(OfficeDesk::class)->forCompany($company, $this->owner), WorkforceOffice::ON);
+                $this->order($office, $this->employ($office), ['stage' => 'failed', 'stage_reason' => 'went_wrong', 'stage_at' => now()]);
+            }
+
+            $read = fn () => $this->callAs($reader, 'GET', '/api/v1/workforce/mine/tower')->assertOk()->assertJsonCount($many, 'data.offices')->assertJsonPath('data.offices.0.counts.work.stuck', 1);
+            $read();
+            $asks[$many] = $this->queries($read);
+        }
+
+        // Beside what one office asks, each more asks its company and books, its approvals, its counts and its cost: 46, 64 and 112 when it was written.
+        self::assertLessThanOrEqual(6, ($asks[4] - $asks[1]) / 3);
+        self::assertLessThanOrEqual(6, ($asks[12] - $asks[4]) / 8);
+        self::assertLessThanOrEqual(46 + self::AT_THE_MOST, $asks[1]);
     }
 
     #[Test]

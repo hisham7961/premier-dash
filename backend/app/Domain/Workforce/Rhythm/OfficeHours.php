@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Rhythm;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -24,14 +25,20 @@ final readonly class OfficeHours
     /** @return array{zone: string, zone_from: string, off_days: list<int>|null, quiet: array{0: string, 1: string}|null} `off_days` null: nobody recorded them */
     public function of(WorkforceOffice $office): array
     {
-        $company = LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]);
-        $zone = $this->clock->zoneOf($company);
-        $offDays = array_find(array_map(static fn ($place): ?array => $place->newQuery()->withoutGlobalScopes()->find($place->id)?->weekend_days, $company->jurisdiction?->lineage() ?? []), static fn (?array $one): bool => $one !== null);
+        return $this->place($office->companyIds()[0]) + ['quiet' => $office->quiet_from === null ? null : [$office->quiet_from, $office->quiet_until]];
+    }
 
-        return [
-            'zone' => $zone['zone'], 'zone_from' => $zone['from'], 'off_days' => $offDays === null ? null : array_map(intval(...), $offDays),
-            'quiet' => $office->quiet_from === null ? null : [$office->quiet_from, $office->quiet_until],
-        ];
+    /** What the place of a company says of its days. Companies of one country find it read. @return array{zone: string, zone_from: string, off_days: list<int>|null} */
+    private function place(int $company): array
+    {
+        $company = ReadOnce::of('company and where it is '.$company, static fn (): LegalEntity => LegalEntity::query()->withoutGlobalScopes()->findOrFail($company));
+
+        return ReadOnce::of('clock and days off in the place '.($company->jurisdiction_id ?? 'of nobody'), function () use ($company): array {
+            $zone = $this->clock->zoneOf($company);
+            $offDays = array_find(array_map(static fn ($place): ?array => $place->newQuery()->withoutGlobalScopes()->find($place->id)?->weekend_days, $company->jurisdiction?->lineage() ?? []), static fn (?array $one): bool => $one !== null);
+
+            return ['zone' => $zone['zone'], 'zone_from' => $zone['from'], 'off_days' => $offDays === null ? null : array_map(intval(...), $offDays)];
+        });
     }
 
     /** @param  array<string, mixed>|null  $hours  of {@see self::of()}, where several are asked for */

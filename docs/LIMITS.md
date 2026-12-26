@@ -496,7 +496,7 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | How long whoever handed in work is shown so | 10 minutes | `premier.workforce.picture.handed_in_minutes` | They are shown as available |
 | How long what a page was given last is remembered | 10 minutes | `premier.workforce.picture.known_minutes` | The page is told to ask for the office anew |
 | Events told at one asking | 200 | `premier.workforce.picture.events` | The same |
-| Offices side by side on the table of the group | 12 to a page | `premier.workforce.picture.houses` | The next page is asked for |
+| Offices side by side on the table of the group, and in the control tower | 12 to a page | `premier.workforce.picture.houses` | The next page is asked for |
 | A form that an advice opened leads back to it for | 24 hours | `AdviceTaken::NOTE_HOURS` | What is done later stands by itself and is not said to come of the advice |
 | Tasks of one list asked about at once: who of the workforce has them | 100 | `WhoWorksOn::MOST_TASKS` | The server refuses more; the pages ask for the first hundred |
 | Floors of the house of an office | 12 | `LayoutPlanner::FLOORS` | Whoever finds no desk stands in the lists, and whoever arranges is told |

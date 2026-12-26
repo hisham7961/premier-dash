@@ -97,12 +97,14 @@ final readonly class OfficesInReach
             return [];
         }
 
-        $offices = ReadOnce::of('every office there is', static fn (): Rows => self::rows()->orderBy('id')->get());
         // One question for all of them: this is asked with every list of tasks, however many offices there are.
-        $whole = CompanyAuthority::withAllTheirBooks($reader, $offices->flatMap(static fn (WorkforceOffice $office): array => $office->companyIds())->unique()->values()->all());
+        return ReadOnce::during(static function () use ($reader): array {
+            $offices = ReadOnce::of('every office there is', static fn (): Rows => self::rows()->orderBy('id')->get());
+            $whole = CompanyAuthority::withAllTheirBooks($reader, $offices->flatMap(static fn (WorkforceOffice $office): array => $office->companyIds())->unique()->values()->all());
 
-        return $offices->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office, $whole)])
-            ->reject(static fn (array $one): bool => $one[1] === self::NOT_THERE)->values()->all();
+            return $offices->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office, $whole)])
+                ->reject(static fn (array $one): bool => $one[1] === self::NOT_THERE)->values()->all();
+        });
     }
 
     /** What an office asks of whoever reads it, for every company in it. @return list<string> */

@@ -19,6 +19,7 @@ use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Domain\Workforce\Tower\EndOfDay;
 use App\Domain\Workforce\Tower\HealthOfRunning;
+use App\Domain\Workforce\Tower\OfficesBesideEachOther;
 use App\Domain\Workforce\Tower\Tower;
 use App\Domain\Workforce\Who;
 use App\Http\Controllers\Controller;
@@ -39,6 +40,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as Rows;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 
 /** What goes on in an office at this moment, what a day came to, and how the running of it stands. */
@@ -48,19 +50,12 @@ final class TowerController extends Controller
 
     public function show(Request $request, WorkforceOffice $office, SwitchDesk $switches, SourcesStand $sources, HealthOfRunning $health): JsonResponse
     {
-        $counts = [];
-
-        foreach ($this->tower->counts($office, $request->user()) as $key => $one) {
-            [$group, $name] = explode('.', $key, 2);
-            $counts[$group][$name] = $one['list']?->count() ?? $one['query']->count();
-        }
-
         $zone = $this->hours->of($office)['zone'];
         $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds()))));
         $reads = array_filter(array_map(static fn (SourceStanding $one): ?CarbonImmutable => $one->lastRead, $books === [] ? [] : $sources->of(FactSource::all(), $books)));
 
         return response()->json(['data' => [
-            'counts' => $counts,
+            'counts' => Tower::numbers($this->tower->counts($office, $request->user())),
             // While nobody looks, nothing is found stuck or missed: that comes before every count.
             'clock' => $health->clock(),
             // Of these nobody counts yet, and that is said: it is not nought.
@@ -73,11 +68,23 @@ final class TowerController extends Controller
         ], 'meta' => ['as_of' => now()->toIso8601String(), 'zone' => $zone, 'clock' => Words::zone($zone)]]);
     }
 
+    /** The offices this reader may open beside each other, each as its own tower tells it. Nothing is added up over two of them. */
+    public function beside(Request $request, OfficesBesideEachOther $offices, HealthOfRunning $health): JsonResponse
+    {
+        $page = $offices->page($request->user(), Paginator::resolveCurrentPage());
+        $told = array_map(static fn (array $one): array => ['why' => OpsAnswer::why($one['why']), 'cost_why' => OpsAnswer::why($one['cost_why']), 'clock' => Words::zone($one['zone'])] + $one, $page->items());
+
+        return response()->json([
+            'data' => ['clock' => $health->clock(), 'offices' => $told],
+            'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'as_of' => now()->toIso8601String()],
+        ]);
+    }
+
     /** The rows a number was counted from, by the same query. */
     public function count(ListOpsRequest $request, WorkforceOffice $office, string $count, StaffAnswer $staff, GovAnswer $gov): JsonResponse
     {
         $reader = $request->user();
-        $one = $this->tower->counts($office, $reader)[$count] ?? null;
+        $one = $this->tower->counts($office, $reader, [$count])[$count] ?? null;
 
         if ($one === null) {
             return Refusal::notFound(OpsAnswer::WORDS, 'no_such_count');
