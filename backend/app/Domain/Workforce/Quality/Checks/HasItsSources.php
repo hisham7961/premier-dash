@@ -39,7 +39,8 @@ final readonly class HasItsSources implements Check
                 $counted['without_day'] += $figure->asOf === null && ! $dated ? 1 : 0;
             }
 
-            foreach ($piece->result->findings as $finding) {
+            // How something was worked out is no claim, and stands or falls with what it is about.
+            foreach (array_filter($piece->result->findings, static fn (array $one): bool => ! ($one['is_an_aside'] ?? false)) as $finding) {
                 $counted['said']++;
                 $counted['without_source'] += ($finding['rests_on'] ?? []) === [] && ! $anywhere && $piece->result->figures === [] ? 1 : 0;
             }

@@ -27,4 +27,9 @@ final readonly class NoGates implements Gates, ReviewDesk
     {
         return [null, ['reviews_are_not_there']];
     }
+
+    public function withdraw(array $deliverables): int
+    {
+        return 0;
+    }
 }

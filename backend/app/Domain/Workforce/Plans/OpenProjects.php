@@ -20,6 +20,11 @@ final readonly class OpenProjects implements Projects
         return WorkforceProject::query()->where('office_id', $office->id)->whereKey($project)->whereIn('state', WorkforceProject::OPEN)->exists();
     }
 
+    public function isThere(int $project, WorkforceOffice $office): bool
+    {
+        return WorkforceProject::query()->where('office_id', $office->id)->whereKey($project)->exists();
+    }
+
     public function leftOut(WorkforceOrder $whole): array
     {
         // The version it goes by, or the one that is just being begun.

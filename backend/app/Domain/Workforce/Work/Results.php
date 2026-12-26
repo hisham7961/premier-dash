@@ -196,7 +196,10 @@ final readonly class Results implements Deliverables
      */
     public static function keepBack(string $of, int $id, array $where = [WorkforceDeliverable::MADE, WorkforceDeliverable::PASSED, WorkforceDeliverable::IN_REVIEW], string $why = self::TOO_LATE): void
     {
-        WorkforceDeliverable::query()->whateverItNeeds()->where($of, $id)->whereIn('state', $where)->update(['state' => WorkforceDeliverable::KEPT_BACK, 'why' => $why, 'updated_at' => now()]);
+        $these = WorkforceDeliverable::query()->whateverItNeeds()->where($of, $id)->whereIn('state', $where)->pluck('id')->all();
+        WorkforceDeliverable::query()->whateverItNeeds()->whereKey($these)->update(['state' => WorkforceDeliverable::KEPT_BACK, 'why' => $why, 'updated_at' => now()]);
+        // Nobody reads it any more to say whether it may count.
+        app(ReviewDesk::class)->withdraw($these);
     }
 
     /**
