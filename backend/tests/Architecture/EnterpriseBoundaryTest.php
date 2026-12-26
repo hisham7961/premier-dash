@@ -125,6 +125,7 @@ final class EnterpriseBoundaryTest extends TestCase
             'connect_accounts_state_known' => ConnectAccount::STATES,
             'connect_sources_kind_known' => ConnectSource::KINDS,
             'connect_sources_state_known' => ConnectSource::STATES,
+            'connect_sources_held_back_known' => ConnectSource::HELD_BACK,
             'connect_streams_state_known' => ConnectStream::STATES,
             'connect_runs_lane_known' => ConnectRun::LANES,
             'connect_runs_mode_known' => ConnectRun::MODES,

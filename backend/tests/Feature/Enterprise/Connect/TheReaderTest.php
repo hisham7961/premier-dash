@@ -6,6 +6,7 @@ namespace Tests\Feature\Enterprise\Connect;
 
 use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\Call;
+use App\Domain\Connect\Contracts\GivesManifests;
 use App\Domain\Connect\Contracts\MakesAReport;
 use App\Domain\Connect\Contracts\Page;
 use App\Domain\Connect\Contracts\ReadsASource;
@@ -27,6 +28,7 @@ use Carbon\CarbonImmutable;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use JsonException;
 use PHPUnit\Framework\Attributes\Test;
@@ -118,6 +120,118 @@ final class TheReaderTest extends TestCase
         self::assertNull($read['refused']);
         self::assertSame(['1', '2', '3'], $this->keys($read['pages']));
         self::assertSame(3, array_last($read['pages'])->toldTotal);
+    }
+
+    /** The provider says that there is nothing more, or it is not known. What is silent about it is another answer. */
+    #[Test]
+    public function an_end_nobody_told_is_no_end(): void
+    {
+        $page = static fn (array $meta, int ...$ids): PromiseInterface => Http::response(['meta' => $meta + ['currency' => 'KWD'], 'orders' => [['id' => 1, 'returns' => array_map(static fn (int $id): array => ['id' => $id, 'stage' => 'open', 'at' => 1_798_000_000, 'amount' => 1], $ids)]]]);
+        $pages = ['kind' => 'number', 'from' => 1, 'of' => 'meta.pages', 'of_is' => 'pages'];
+
+        foreach ([
+            'an empty page before the last' => [$pages, [$page(['pages' => 5], 1, 2), $page(['pages' => 5])], 'total_does_not_fit', 1],
+            'the number of pages under another name' => [$pages, [$page(['page_count' => 9], 1, 2)], 'other_shape', 0],
+            'the number of rows under another name' => [['of' => 'meta.total', 'of_is' => 'rows'] + $pages, [$page(['count' => 9], 1)], 'other_shape', 0],
+            'the last of three' => [$pages, [$page(['pages' => 3], 1, 2), $page(['pages' => 3], 3, 4), $page(['pages' => 3], 5)], null, 3],
+            'nothing at all' => [$pages, [$page(['pages' => 0])], null, 1],
+        ] as $what => [$told, $answers, $why, $came]) {
+            $source = $this->told('shape_shop', ['datasets.returns.pages' => $told], ['returns' => $answers]);
+            $read = $this->readOut($source, 'returns');
+            self::assertSame([$why, $came], [$read['refused']?->detail, count($read['pages'])], $what);
+            self::assertSame($why === null, array_last($read['pages'])?->isLast ?? false, $what);
+        }
+
+        foreach ([
+            'more, and not from where' => [['has_more' => true], 'other_shape'],
+            'from where, and not whether' => [['after' => 'c2'], 'other_shape'],
+            'neither yes nor no' => [['after' => 'c2', 'has_more' => null], 'other_shape'],
+            'no more, though a mark stands there' => [['after' => 'c2', 'has_more' => false], null],
+        ] as $what => [$paging, $why]) {
+            $source = $this->told('shape_ads', [], ['ad_days' => [Http::response(['data' => [], 'paging' => $paging])]]);
+            $read = $this->readOut($source, 'ad_days');
+            self::assertSame([$why, $why === null ? 1 : 0], [$read['refused']?->detail, count($read['pages'])], $what);
+        }
+    }
+
+    /** Whoever looks for sources sits in front of it, and a part of a list would say of the rest that it is not there. */
+    #[Test]
+    public function looking_for_sources_ends_with_all_of_them_or_says_why_not(): void
+    {
+        $one = static fn (int $id): array => ['id' => "act-{$id}", 'name' => "Account {$id}", 'currency' => 'KWD', 'zone' => 'Asia/Kuwait'];
+        $list = ['sources.list.pages' => ['kind' => 'cursor', 'next' => 'paging.after', 'of' => 'paging.total']];
+        $turn = 0;
+
+        foreach ([
+            'empty pages without an end' => [[], [static function () use (&$turn): PromiseInterface {
+                $turn++;
+
+                return Http::response(['data' => [], 'paging' => ['after' => "c{$turn}"]]);
+            }], 'too_many_pages', 50],
+            'more than can be shown' => [[], [Http::response(['data' => array_map($one, range(1, 1_001)), 'paging' => ['after' => 'c1']])], 'too_many_sources', 1],
+            'fewer than were told' => [$list, [Http::response(['data' => array_map($one, [1, 2]), 'paging' => ['total' => 3]])], 'total_does_not_fit', 1],
+        ] as $what => [$changes, $answers, $why, $asked]) {
+            $source = $this->told('shape_ads', $changes, ['sources' => $answers]);
+
+            try {
+                app(FirstLook::class)->sources($source->account()->withoutGlobalScopes()->sole());
+                self::fail($what);
+            } catch (Refused $refused) {
+                self::assertSame($why, $refused->detail, $what);
+                self::assertCount($asked, array_filter($this->sent, static fn (Request $sent): bool => str_contains($sent->url(), '/v9/accounts')), $what);
+            }
+        }
+
+        $source = $this->told('shape_ads', $list, ['sources' => [Http::response(['data' => array_map($one, [1, 2]), 'paging' => ['total' => 3, 'after' => 'c1']]), Http::response(['data' => [$one(3)], 'paging' => ['total' => 3]])]]);
+        self::assertSame(['act-1', 'act-2', 'act-3'], array_column(app(FirstLook::class)->sources($source->account()->withoutGlobalScopes()->sole()), 'key'));
+    }
+
+    /** The currency of the source is that of a row only where the manifest says so. */
+    #[Test]
+    public function an_amount_whose_currency_nobody_told_is_laid_aside(): void
+    {
+        $orders = [self::order(['id' => 1, 'currency' => 'USD']), self::order(['id' => 2, 'currency' => null]), array_diff_key(self::order(['id' => 3]), ['currency' => 1]), self::order(['id' => 4, 'currency' => ''])];
+        $this->provider($this->shop, ['orders' => [Http::response(['orders' => $orders])]]);
+        $page = $this->readOut($this->source, 'orders')['pages'][0];
+        self::assertSame([['1', 'USD', '9.00']], array_map(static fn ($row): array => [$row->key, $row->values['currency'], $row->children['order_lines'][0]['unit_price']], $page->rows));
+        self::assertSame([['2', 'currency_unknown', 'currency'], ['3', 'currency_unknown', 'currency'], ['4', 'currency_unknown', 'currency']], array_map(static fn (array $one): array => [$one['key'], $one['why'], $one['field']], $page->refused));
+
+        // One that is gone says nothing but that, and is not kept from saying it.
+        $source = $this->told('shape_shop', ['datasets.orders.map.is_gone' => 'deleted'], ['orders' => [Http::response(['orders' => [self::order(['currency' => null, 'deleted' => true])]])]]);
+        $page = $this->readOut($source, 'orders')['pages'][0];
+        self::assertSame([[], true], [$page->refused, $page->rows[0]->isGone]);
+
+        // Where the manifest says that it is that of the source, it is.
+        $source = $this->told('shape_shop', ['datasets.orders.map.currency' => ['source']], ['orders' => [Http::response(['orders' => [self::order(['currency' => null])]])]]);
+        $page = $this->readOut($source, 'orders')['pages'][0];
+        self::assertSame(['KWD', '0.900'], [$page->rows[0]->values['currency'], $page->rows[0]->children['order_lines'][0]['unit_price']]);
+    }
+
+    /** A place the answer does not have says nothing about its field, also where the field is made of several. There and empty, it is told to be unknown. */
+    #[Test]
+    public function what_is_no_longer_told_is_left_out_and_named(): void
+    {
+        $gone = ['goods', 'refs', 'order_lines'];
+        $before = array_diff_key(self::order(), ['goods' => 1, 'lines' => 1, 'refs' => 1]);
+
+        foreach ([
+            'all of it told' => [self::order(), ['goods' => '9', 'refs' => ['till' => 'A1']], []],
+            'nothing of it told' => [$before, [], $gone],
+            'a part of a sum' => [self::order(['goods' => ['food' => '7']]), ['refs' => ['till' => 'A1']], ['goods']],
+            'told and empty' => [self::order(['goods' => ['food' => '7', 'other' => null], 'refs' => null]), ['goods' => null, 'refs' => null], []],
+        ] as $what => [$order, $told, $missing]) {
+            $this->provider($this->shop, ['orders' => [Http::response(['orders' => [$order]])]]);
+            $page = $this->readOut($this->source, 'orders')['pages'][0];
+            self::assertEquals($told, array_intersect_key($page->rows[0]->values, ['goods' => 1, 'refs' => 1]), $what);
+            self::assertEqualsCanonicalizing($missing, array_values(array_intersect($gone, $page->missing)), $what);
+            self::assertSame(isset($order['lines']), isset($page->rows[0]->children['order_lines']), $what);
+        }
+
+        // Lines that are not spoken of are not gone.
+        $this->takeIn($this->source, 'orders', $page->rows);
+        $this->provider($this->shop, ['orders' => [Http::response(['orders' => [['updated_at' => '2026-12-22T10:05:00Z'] + $before]])]]);
+        $this->takeIn($this->source, 'orders', $this->readOut($this->source, 'orders')['pages'][0]->rows);
+        self::assertSame(1, DB::table('fabric_order_lines')->count());
     }
 
     #[Test]
@@ -328,5 +442,56 @@ final class TheReaderTest extends TestCase
     private function keys(array $pages): array
     {
         return array_merge(...array_map(static fn (Page $page): array => array_map(static fn (Row $row): string => $row->key, $page->rows), $pages));
+    }
+
+    /**
+     * A source of an invented provider that differs from the one of its folder in some places.
+     *
+     * @param  array<string, mixed>  $changes
+     * @param  array<string, list<mixed>>  $answers
+     */
+    private function told(string $shape, array $changes, array $answers): ConnectSource
+    {
+        static $nth = 0;
+        $told = require base_path("tests/Fixtures/connect/_shape/{$shape}.php");
+
+        foreach (['key' => 'changed_'.(++$nth)] + $changes as $place => $value) {
+            data_set($told, $place, $value);
+        }
+
+        $manifest = Manifest::of($told);
+        $this->app->instance(Manifests::class, new Manifests([new class($told) implements GivesManifests
+        {
+            /** @param  array<string, mixed>  $told */
+            public function __construct(private readonly array $told) {}
+
+            public function origin(): string
+            {
+                return ConnectAccount::SHIPPED;
+            }
+
+            public function all(?int $company = null): array
+            {
+                return [$this->told];
+            }
+
+            public function find(string $provider, ?int $version, int $company): ?array
+            {
+                return $provider === $this->told['key'] ? $this->told : null;
+            }
+        }]));
+        [, $source] = $this->connected($manifest, $this->ours);
+        $this->provider($manifest, $answers, folder: base_path("tests/Fixtures/connect/_shape/{$shape}"));
+
+        return $source;
+    }
+
+    /**
+     * @param  array<string, mixed>  $more
+     * @return array<string, mixed>
+     */
+    private static function order(array $more = []): array
+    {
+        return $more + ['id' => 9, 'name' => '9', 'created_at' => '2026-12-22T09:00:00Z', 'updated_at' => '2026-12-22T09:05:00Z', 'state' => 'open', 'paid' => 'paid', 'currency' => 'KWD', 'total' => '9.000', 'goods' => ['food' => '4', 'other' => '5'], 'refs' => ['till' => 'A1'], 'test' => false, 'lines' => [['id' => 1, 'sku' => 'A', 'quantity' => 1, 'price_minor' => 900, 'total' => '9']]];
     }
 }

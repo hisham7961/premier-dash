@@ -65,7 +65,7 @@ final class Signing
             'basic' => ['Authorization' => 'Basic '.base64_encode($first.':'.(string) (array_values($secrets)[1] ?? ''))],
             'query' => ['?'.$name => $first],
             'refresh', 'client' => [(string) ($auth['as']['name'] ?? 'Authorization') => ((string) ($auth['as']['before'] ?? 'Bearer ')).$short],
-            'signed' => Known::signer($auth['by'])->headers($call, $secrets, array_map(strval(...), self::all((array) ($auth['with'] ?? []), $words + array_combine(Signers\Hmac::OVER, array_map(static fn (string $one): string => '{'.$one.'}', Signers\Hmac::OVER)))) + Destinations::settings($account, $manifest)),
+            'signed' => Known::signer($auth['by'])->headers(new Call($call->of, $call->method, $call->host, $call->path, $call->query, $call->body, $call->ceiling, $asked->bodyAs), $secrets, array_map(strval(...), self::all((array) ($auth['with'] ?? []), $words + array_combine(Signers\Hmac::OVER, array_map(static fn (string $one): string => '{'.$one.'}', Signers\Hmac::OVER)))) + Destinations::settings($account, $manifest)),
             default => throw new Refused(Refused::NOT_ASKED, 'sign_in_unknown'),
         };
 
@@ -109,8 +109,29 @@ final class Signing
             $headers['Authorization'] = 'Basic '.base64_encode(implode(':', array_map(static fn (string $key): string => (string) ($words['secret:'.$key] ?? ''), $ask['basic'])));
         }
 
-        $raw = $this->line->ask($method, Written::address($call), $headers, $method === 'POST' ? Written::body(self::all((array) ($ask['body'] ?? []), $words), $as) : null, self::CEILING);
+        $body = $method === 'POST' ? Written::body(self::all((array) ($ask['body'] ?? []), $words), $as) : null;
+        $raw = null;
 
+        try {
+            $raw = $this->line->ask($method, Written::address($call), $headers, $body, self::CEILING);
+            $got = self::got($manifest, $raw, $gives);
+        } catch (Refused $refused) {
+            Gate::line($account, $call, $raw, $refused->why, $refused->detail);
+
+            throw $refused;
+        }
+
+        Gate::line($account, $call, $raw, 'answered');
+
+        return $got;
+    }
+
+    /**
+     * @param  array<string, string>  $gives
+     * @return array{told: array<string, string>, scopes: list<string>|null, lasts: ?int}
+     */
+    private static function got(Manifest $manifest, Raw $raw, array $gives): array
+    {
         try {
             $told = $raw->body === null ? null : Exact::json($raw->body);
         } catch (JsonException) {

@@ -39,6 +39,21 @@ final class ConnectReachesOnlyThroughTheGateTest extends TestCase
         self::assertSame(['Domain/Connect/Way/Gate.php', 'Domain/Connect/Way/Signing.php'], $holds);
     }
 
+    /** A right is got from a provider inside a question, and otherwise only by the gate. */
+    #[Test]
+    public function a_right_is_exchanged_by_the_gate_alone(): void
+    {
+        $asks = [];
+
+        foreach (self::files(['Domain/Connect']) as $path => $code) {
+            if (preg_match('/signing->(?:exchange|on)\(/', $code) === 1) {
+                $asks[] = $path;
+            }
+        }
+
+        self::assertSame(['Domain/Connect/Way/Gate.php'], $asks);
+    }
+
     /** What asks a provider runs in the queue or from the desk of an account, never out of an answer, a skill or a page. */
     #[Test]
     public function nobody_at_an_address_a_tool_or_a_skill_holds_the_gate(): void

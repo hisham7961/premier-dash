@@ -79,7 +79,7 @@ final class ConnectAccountResource extends JsonResource
     /** @return list<string> */
     private function may(Request $request, ?Manifest $manifest): array
     {
-        if ($manifest === null || in_array($this->state, [ConnectAccount::DISCONNECTED, ConnectAccount::RETIRED], true) || ! CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_CONNECT, (int) $this->legal_entity_id)) {
+        if ($manifest === null || $this->resource->isOver() || ! CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_CONNECT, (int) $this->legal_entity_id)) {
             return [];
         }
 

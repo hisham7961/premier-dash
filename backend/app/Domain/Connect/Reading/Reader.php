@@ -62,7 +62,9 @@ final class Reader implements ReadsASource
         $one = new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key);
 
         if ($wanted->key !== null) {
-            yield $this->oneThing($one, $source, $reads, $wanted->key);
+            $page = $this->oneThing($one, $source, $reads, $wanted->key);
+            $this->standing($source);
+            yield $page;
 
             return;
         }
@@ -75,6 +77,8 @@ final class Reader implements ReadsASource
             $pages = $reads->report === null ? $this->span($one, $source, $reads, $span, $wanted, $spans->mark) : $this->report($one, $source, $reads, $span);
 
             foreach ($pages as [$page, $mark]) {
+                // While it was on its way the account may have been pointed elsewhere. Then nobody knows whose page this is.
+                $this->standing($source);
                 $isLast = $page->isLast && $isLastSpan;
                 $after = $page->isLast ? ($spans->all()[$nth + 1] ?? null)?->cursor() : $page->cursor;
                 $page = new Page($page->rows, $page->refused, $isLast ? ($mark === null ? null : ['mark' => $mark]) : $after, $isLast, $page->toldTotal, $page->unknownWords, $page->missing);
@@ -94,7 +98,7 @@ final class Reader implements ReadsASource
 
     /**
      * The source and its account as they stand now, each looked up in its own company. Between two pages a right can
-     * be taken back, a source given to another company and the center turned off.
+     * be taken back or replaced, a source given to another company and the center turned off.
      *
      * @return array{0: ConnectSource, 1: ConnectAccount}
      */
@@ -104,6 +108,10 @@ final class Reader implements ReadsASource
 
         if ($now === null || $now->state !== ConnectSource::GIVEN) {
             throw new Refused(Refused::NOT_ASKED, 'source_of_no_company');
+        }
+
+        if ($now->held_back_at !== null) {
+            throw new Refused(Refused::NOT_ASKED, 'source_held_back');
         }
 
         $off = $this->switch->whyNot((int) $now->legal_entity_id);

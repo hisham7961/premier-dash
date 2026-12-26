@@ -17,7 +17,10 @@ use DateTimeZone;
 /** What is asked of an account before anything is read from it: whether the right works, how far it reaches, and what stands in the account. */
 final readonly class FirstLook
 {
+    /** How many sources one account may hold, and how many questions may be asked to find them. */
     private const MOST = 1_000;
+
+    private const MOST_PAGES = 50;
 
     public function __construct(private AsksAProvider $gate, private Manifests $manifests) {}
 
@@ -65,9 +68,14 @@ final readonly class FirstLook
 
         [$asked, $size, $found, $before] = [$manifest->ask('sources'), (int) ($told['list']['ask']['size'] ?? 100), [], null];
         $pages = new Pages((array) ($told['list']['pages'] ?? ['kind' => 'none']), $size);
-        [$at, $soFar] = [$pages->first(), 0];
+        [$at, $soFar, $asks] = [$pages->first(), 0, 0];
 
         do {
+            // Somebody sits in front of it. A list that goes on and on is told as such and not followed.
+            if (++$asks > self::MOST_PAGES) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_pages');
+            }
+
             $put = $pages->put($at);
             $call = $asking->call($asked, [...$put['words'], 'size' => $size], $put['turned'], $put['more']);
             $reply = $this->gate->ask($account, $call);
@@ -88,7 +96,17 @@ final readonly class FirstLook
             $soFar += count($raws);
             $before = $these ?? null;
             $at = $pages->next($call, $reply, $at, count($raws), $soFar);
-        } while ($at !== null && count($found) < self::MOST);
+            $all = $pages->toldRows($reply);
+
+            // A part of them is none: what is not in the list counts as not there.
+            if (count($found) > self::MOST) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_sources');
+            }
+
+            if ($at === null && $all !== null && $soFar < $all) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit');
+            }
+        } while ($at !== null);
 
         return array_values($found);
     }
