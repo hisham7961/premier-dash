@@ -236,8 +236,8 @@ final class Words
         try {
             $at = match (true) {
                 $how === 'zoned' => $this->zoned($given),
-                in_array($how, ['unix', 'ms'], true) && (is_int($given) || is_string($given)) && preg_match('/^\d{9,14}(?:\.\d{1,9})?$/D', (string) $given) === 1 => $this->counted((string) $given, $how),
-                in_array($how, ['unix', 'ms'], true) => null,
+                in_array($how, ['unix', 'ms', 'ms_of_clock'], true) && (is_int($given) || is_string($given)) && preg_match('/^\d{9,14}(?:\.\d{1,9})?$/D', (string) $given) === 1 => $this->counted((string) $given, $how),
+                in_array($how, ['unix', 'ms', 'ms_of_clock'], true) => null,
                 $how !== null => is_scalar($given) ? CarbonImmutable::createFromFormat('!'.$how, trim((string) $given), $this->zone) : null,
                 // Without a zone it is told by the clock of the source. A bare day is not a moment.
                 is_string($given) && preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?\s?(?:Z|UTC|[+-]\d{2}:?\d{2})?$/D', trim($given)) === 1 => CarbonImmutable::parse(trim($given), $this->zone),
@@ -247,7 +247,7 @@ final class Words
             $at = null;
         }
 
-        if (! $at instanceof CarbonImmutable || $at->year < 1990 || $at->year > 2200 || ($how !== null && ! in_array($how, ['unix', 'ms', 'zoned'], true) && (CarbonImmutable::getLastErrors()['warning_count'] ?? 0) > 0)) {
+        if (! $at instanceof CarbonImmutable || $at->year < 1990 || $at->year > 2200 || ($how !== null && ! in_array($how, ['unix', 'ms', 'ms_of_clock', 'zoned'], true) && (CarbonImmutable::getLastErrors()['warning_count'] ?? 0) > 0)) {
             throw new Unread('not_a_moment');
         }
 
@@ -264,6 +264,11 @@ final class Words
 
     private function counted(string $given, string $how): CarbonImmutable
     {
+        // Counted from what the clock of the provider showed as if that had been UTC.
+        if ($how === 'ms_of_clock') {
+            return CarbonImmutable::parse($this->counted($given, 'ms')->format('Y-m-d H:i:s.u'), $this->zone);
+        }
+
         return CarbonImmutable::createFromFormat('U.u', $how === 'ms'
             ? (string) BigDecimal::of($given)->withPointMovedLeft(3)->toScale(6, RoundingMode::Down)
             : (string) BigDecimal::of($given)->toScale(6, RoundingMode::Down));

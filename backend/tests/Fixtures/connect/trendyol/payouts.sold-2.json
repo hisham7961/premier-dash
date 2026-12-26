@@ -1,0 +1,1 @@
+{"totalElements": 2, "totalPages": 2, "page": 1, "size": 1000, "content": [{"id": "2", "transactionDate": 1797328800000, "barcode": null, "transactionType": "Satış", "receiptId": 1, "debt": 0.0, "credit": 100.0, "commissionRate": null, "commissionAmount": 13.0, "sellerRevenue": 87.0, "orderNumber": "10654009", "paymentOrderId": 112360, "country": "Türkiye"}]}
