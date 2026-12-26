@@ -1,5 +1,5 @@
 <script setup>
-/* One rule of an office: what it is about, whether it forbids or asks for a yes, for which part of the office and which data, and whose word it is. */
+/* One rule of an office: what it is about, whether it forbids or asks for a yes, for which part of the office, brand, activity and data, and whose word it is. */
 import { computed } from 'vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
@@ -18,6 +18,8 @@ const day = (value) => formatDate(value, locale.value);
 const by = (who) => asWritten(who?.name ?? word('nobody'));
 const where = computed(() => [
     props.policy.department ? word('department', { name: asWritten(nameOf(props.policy.department, locale.value)) }) : word('everywhere'),
+    props.policy.brand ? (nameOf(props.policy.brand, locale.value) ? word('brand', { name: asWritten(nameOf(props.policy.brand, locale.value)) }) : word('aBrand')) : null,
+    props.policy.activity ? word('activity', { name: nameOf(props.policy.activity, locale.value) }) : null,
     props.policy.data ? word('data', { data: t(`workforce.gov.classes.${props.policy.data}`) }) : null,
 ].filter(Boolean));
 </script>

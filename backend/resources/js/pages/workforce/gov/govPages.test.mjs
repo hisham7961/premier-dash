@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { byLevel, whyNotOf } from '../../../lib/workforce/gov.js';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, holdOf, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
+import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, policyOf, holdOf, planRequest, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
 
 const open = (path, over = {}, { locale = 'en', ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf([...GOV_PAGES, 'workforce.work.item', 'legal.approvals'], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...govAnswers(over) },
@@ -89,6 +89,16 @@ test('whoever may not decide is told why where the button would be, and what fai
     failed.close();
 });
 
+test('the plan of a project says whom each part is given to and when it changed', async () => {
+    const page = await open('/workforce/approvals/8', { '/approvals/8': planRequest({}, { is_the_same: false }) });
+    says(page, /Who each part is given to\s+Results of the month\s+Omar Adel\s+What is owed\s+Nobody yet/, /The work has changed since this was asked/);
+    page.close();
+
+    const result = await open('/workforce/approvals/8', { '/approvals/8': planRequest({}, { kind: 'project_result' }) });
+    says(result, /Who each part is from\s+Results of the month\s+Omar/);
+    result.close();
+});
+
 test('work shows its limits, its risk, what it may read and what it cost, and says when it moved', async () => {
     const page = await open('/workforce/approvals/8', { '/approvals/8': workRequest({}, { is_the_same: false }) });
     says(page, /Open a task/, /Public pages/, /2\.50\s*USD/, /The work has changed since this was asked/, /Open the task with its sources/);
@@ -130,6 +140,24 @@ test('a rule is set with what the server offers, and ended with a reason', async
     await page.fill('Reason', 'It is over.');
     await page.click('End the rule');
     assert.deepEqual(sent(page)[1], ['POST', 'offices/21/governance/policies/1/end', { why: 'It is over.' }]);
+    page.close();
+});
+
+test('a rule and a loan say for which brand, activity and data they hold, and a brand that is not open is not named', async () => {
+    const about = governance({
+        policies: [policyOf(1, 'open_task', 'forbid', { brand: { id: 6, name: 'Invented Care', name_ar: null }, activity: { key: 'retail', name: 'Retail', name_ar: 'التجزئة' } }), policyOf(2, 'make_report', 'forbid', { brand: { id: 7, name: null, name_ar: null } })],
+        grants: [grantOf(2, 'in_force', { fields: [{ key: 'numbers', name: 'Quantities and shares', name_ar: 'الكميات والنسب' }] })],
+    });
+    const page = await open('/workforce/governance', { '/governance': about, 'POST /governance/policies': { data: {} } });
+    says(page, /Brand: .?Invented Care/, /Activity: Retail/, /A brand that is not open to you/, /Only this data: Quantities and shares/);
+    await page.click('Add a rule');
+    await page.fill('What it is about', 'open_task');
+    await page.fill('What holds', 'approve');
+    await page.fill('Brand', '6');
+    await page.fill('Reason', 'A yes comes first.');
+    await page.click('Add the rule');
+    const [[, , { brand, activity }]] = sent(page);
+    assert.deepEqual([brand, activity], [6, undefined]);
     page.close();
 });
 

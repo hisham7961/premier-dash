@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show ActBar;
 import 'package:premier_dashboard/ui/screens/workforce/academy/academy_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/academy/curriculum_form.dart';
 import 'package:premier_dashboard/ui/screens/workforce/academy/exercise_form.dart';
@@ -788,19 +789,20 @@ void main() {
     });
 
     testWidgets('has nothing to press where nothing may be done', (tester) async {
-      final screen = await open(
-        tester,
-        _lesson(61),
-        answers: {
-          '$office/academy/lessons/61': _with('academy/lessons/61', {
-            'may': {
-              for (final act in ['change', 'review', 'propose', 'end', 'offer_to_all']) act: false,
-            },
-          }),
-        },
-      );
-      for (final act in ['Propose it', 'Actions', 'Change', 'End it']) {
-        expect(find.text(act), findsNothing, reason: act);
+      for (final (may, buttons) in [(true, findsOneWidget), (false, findsNothing)]) {
+        await open(
+          tester,
+          _lesson(61),
+          answers: {
+            '$office/academy/lessons/61': _with('academy/lessons/61', {
+              'may': {
+                for (final act in ['change', 'review', 'propose', 'end']) act: may,
+              },
+            }),
+          },
+        );
+        expect(find.text('Propose it'), buttons);
+        expect(find.byType(ActBar), buttons);
       }
     });
   });

@@ -78,8 +78,16 @@ export const workRequest = (over = {}, about = {}) => whole(LINES.work, {
     },
     ...over,
 });
+export const planRequest = (over = {}, about = {}) => whole(LINES.work, {
+    asked: [text(say('About', 'الموضوع'), say('Monthly review of finance', 'مراجعة المالية الشهرية'))],
+    about: {
+        kind: 'plan', id: 12, number: 2, title: 'Monthly review of finance', state: 'proposed', risk: 'moderate', employee: OMAR, steps: 2, cost: null, to: '/workforce/projects/12', is_the_same: true,
+        parts: [{ title: 'Results of the month', title_ar: 'نتائج الشهر', employee: OMAR }, { title: 'What is owed', title_ar: 'المستحقات', employee: null }], ...about,
+    },
+    ...over,
+});
 export const grantOf = (id, state, over = {}) => ({
-    id, employee: OMAR, order_id: 39, permissions: [PERMISSION.reports, PERMISSION.orders], acts: [act('make_report')], purpose: 'The comparison of the three rivals', because: 'It cannot see our own prices without it.', state: said(state, state, state), ends_at: '2026-12-28T21:00:00Z',
+    id, employee: OMAR, order_id: 39, permissions: [PERMISSION.reports, PERMISSION.orders], acts: [act('make_report')], fields: [], purpose: 'The comparison of the three rivals', because: 'It cannot see our own prices without it.', state: said(state, state, state), ends_at: '2026-12-28T21:00:00Z',
     asked_by: SAMI, asked_by_itself: false, asked_at: '2026-12-21T08:00:00Z', given_by: state === 'asked' ? null : HUDA, given_at: state === 'asked' ? null : '2026-12-21T09:00:00Z', ended_by: null, ended_at: null, ended_because: null, approval_id: 9, may: [], ...over,
 });
 export const grantRequest = () => whole(LINES.grant, {
@@ -90,7 +98,7 @@ export const lawRequest = () => whole(LINES.law, { asked: [], decides: { permiss
 const LEVELS = [['Answers', 'يجيب', 'Reads, thinks and drafts when somebody asks.', 'يقرأ ويفكر ويكتب المسودات حين يُطلب منه.'], ['Prepares', 'يُعدّ', 'Prepares reports and findings by itself and tells of them.', 'يُعدّ التقارير والنتائج من نفسه ويخبر بها.'],
     ['Takes part', 'يشارك', 'Opens tasks and asks colleagues, within what its terms name.', 'يفتح المهام ويسأل الزملاء ضمن ما تذكره شروط عمله.'], ['Leads', 'يقود', 'Plans work and hands it on to others, within what its terms name.', 'يخطط العمل ويوزعه على غيره ضمن ما تذكره شروط عمله.']];
 export const policyOf = (id, key, rule, over = {}) => ({
-    id, act: act(key), rule: rule === 'forbid' ? said('forbid', 'Forbidden', 'ممنوع') : said('approve', 'Only with an approval', 'باعتماد فقط'), data: null, department: null, because: 'Tasks for colleagues are looked at first.', set_by: HUDA, set_at: '2026-12-10T08:00:00Z',
+    id, act: act(key), rule: rule === 'forbid' ? said('forbid', 'Forbidden', 'ممنوع') : said('approve', 'Only with an approval', 'باعتماد فقط'), data: null, department: null, brand: null, activity: null, because: 'Tasks for colleagues are looked at first.', set_by: HUDA, set_at: '2026-12-10T08:00:00Z',
     ended_by: null, ended_at: null, ended_because: null, may: ['end'], ...over,
 });
 export const governance = (over = {}) => ({ data: {
@@ -102,6 +110,7 @@ export const governance = (over = {}) => ({ data: {
 } });
 export const governanceChoices = () => ({ data: {
     acts: [...ACTS.map(({ key }) => act(key)), said('spend', 'Spend money', 'إنفاق المال')], rules: [said('forbid', 'Forbidden', 'ممنوع'), said('approve', 'Only with an approval', 'باعتماد فقط')], departments: [{ id: 4, name: 'Marketing', name_ar: 'التسويق' }],
+    brands: [{ id: 6, name: 'Invented Care', name_ar: 'عناية مبتكرة' }], activities: [{ key: 'retail', name: 'Retail', name_ar: 'التجزئة' }], fields: [said('money', 'Amounts of money', 'المبالغ المالية'), said('names', 'Names and descriptions', 'الأسماء والأوصاف')],
     permissions: Object.values(PERMISSION), most_days: 30, employees: [NURA, OMAR], work: [{ id: 39, title: 'Compare the prices of three rivals', stage: 'running', employee: 14 }],
 } });
 

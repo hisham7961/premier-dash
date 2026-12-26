@@ -4,6 +4,9 @@
  *
  *     node tools/v6/phone_words.mjs parts shell          and then `dart format` over what it names
  *
+ * `acts` is no piece: it takes the names of what the workforce does on the trail, which the web keeps with those of
+ * every other act (`admin.audit.actions` in `resources/js/i18n/{en,ar}.js`).
+ *
  * What only the phone says stands in a file of its own, `<piece>_phone.dart`, which nothing writes over.
  */
 import { writeFileSync } from 'node:fs';
@@ -26,9 +29,14 @@ const written = (text) => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'
 const table = (name, rows) => `const Map<String, String> ${name} = {\n${rows.map(([key, said]) => `  '${key}': ${written(said)},\n`).join('')}};\n`;
 
 for (const piece of process.argv.slice(2)) {
-    const [en, ar] = await Promise.all(['en', 'ar'].map(async (language) => (await import(join(root, 'backend/resources/js/i18n/workforce', `${piece}.${language}.js`))).default));
+    const isActs = piece === 'acts';
+    const [en, ar] = await Promise.all(['en', 'ar'].map(async (language) => {
+        const { default: words } = await import(join(root, 'backend/resources/js/i18n', isActs ? `${language}.js` : `workforce/${piece}.${language}.js`));
+
+        return isActs ? words.admin.audit.actions.workforce : words;
+    }));
     const to = join(root, 'mobile/lib/l10n/workforce', `${piece}.dart`);
-    const [english, arabic] = [en, ar].map((words) => flat(words, `workforce.${piece}`));
-    writeFileSync(to, `/// What the web says in the same places (\`i18n/workforce/${piece}.{en,ar}.js\`). Written by \`tools/v6/phone_words.mjs\`.\nlibrary;\n\n${table(`${piece}En`, english)}\n${table(`${piece}Ar`, arabic)}`);
+    const [english, arabic] = [en, ar].map((words) => flat(words, isActs ? 'admin.audit.actions.workforce' : `workforce.${piece}`));
+    writeFileSync(to, `/// What the web says in the same places (\`${isActs ? 'admin.audit.actions.workforce` in `i18n/{en,ar}.js' : `i18n/workforce/${piece}.{en,ar}.js`}\`). Written by \`tools/v6/phone_words.mjs\`.\nlibrary;\n\n${table(`${piece}En`, english)}\n${table(`${piece}Ar`, arabic)}`);
     console.log(`${to}: ${english.length} and ${arabic.length}`);
 }

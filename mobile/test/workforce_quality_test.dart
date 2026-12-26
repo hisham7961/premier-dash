@@ -174,6 +174,7 @@ void main() {
         ),
         isTrue,
       );
+      expect(screen.says('2 pieces of work are left out, because you may not open them'), isTrue);
       for (final word in const ['best', 'worst', 'rank', 'score']) {
         expect(screen.lines.where((line) => line.toLowerCase().contains(word)), isEmpty);
       }
@@ -191,6 +192,7 @@ void main() {
     expect(chart.points.length, months.where((one) => one['method_version'] == last).length);
     expect(chart.points.length, lessThan(months.length));
     expect(screen.says('Earlier months were counted in another way'), isTrue);
+    expect(screen.says('1 month is not shown, because it counts work you may not open'), isTrue);
   });
 
   testWidgets('what cannot be compared says why instead of figures', (tester) async {
