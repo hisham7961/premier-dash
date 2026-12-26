@@ -18,8 +18,7 @@ final readonly class Breakers
     /** Until when nothing should be asked of what this skill rests on, or null. */
     public function closedUntil(?string $skill): ?CarbonImmutable
     {
-        $model = Breaker::opensIn();
-        $ends = array_filter([$model === null ? null : now()->addSeconds($model)->toImmutable(), $skill === null ? null : $this->ofASkill($skill)]);
+        $ends = array_filter([Breaker::closesAt(), $skill === null ? null : $this->ofASkill($skill)]);
 
         return $ends === [] ? null : max($ends);
     }

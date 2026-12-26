@@ -1,0 +1,145 @@
+{
+ "cluster": 5,
+ "held": [
+  {
+   "says": "L1/L2/L3/L4 appropriate action permissions",
+   "tests": {
+    "backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php": [
+     "the_narrowest_decides",
+     "a_right_taken_away_between_two_steps_counts_at_the_next"
+    ],
+    "backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php": [
+     "the_third_level_is_given_by_who_governs"
+    ],
+    "backend/tests/Feature/Workforce/Isolation/WhateverTheWordsSayTest.php": [
+     "every_act_there_is_is_allowed_and_refused_by_the_rules_and_by_no_sentence"
+    ]
+   }
+  },
+  {
+   "says": "L4 no extra data/external authority",
+   "tests": {
+    "backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php": [
+     "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved",
+     "what_was_lent_widens_the_terms_for_its_work_and_its_act_and_never_the_person"
+    ],
+    "backend/tests/Feature/Workforce/Governance/PayingForAnEmployeeTest.php": [
+     "without_a_budget_of_the_office_the_right_of_a_person_is_not_enough"
+    ]
+   }
+  },
+  {
+   "says": "separate human and AI auth",
+   "tests": {
+    "backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php": [
+     "an_employee_says_yes_to_nothing_whoever_it_works_for"
+    ],
+    "backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php": [
+     "what_an_employee_may_at_most_know_holds_for_the_owner_it_works_for_and_for_work_with_nobody_behind_it",
+     "nobody_acts_in_one_office_with_a_record_of_another_or_for_somebody_the_work_does_not_name"
+    ],
+    "backend/tests/Feature/Access/AuthorityCeilingTest.php": [
+     "no_way_of_asking_finds_a_right_outside_the_list_with_anybody_and_what_is_on_it_is_held_as_before",
+     "it_gives_nothing_to_whoever_lacks_it"
+    ]
+   }
+  },
+  {
+   "says": "temporary grant scope/expiry/revoke",
+   "tests": {
+    "backend/tests/Feature/Workforce/Governance/PoliciesAndGrantsTest.php": [
+     "permissions_are_lent_by_somebody_else_who_holds_them_until_a_day_and_taken_back_at_once",
+     "nobody_gives_what_they_do_not_hold_and_nothing_an_employee_never_holds",
+     "a_loan_names_the_kinds_of_data_it_opens_and_a_yes_is_given_to_exactly_those"
+    ],
+    "backend/tests/Feature/Workforce/Governance/WhatAnEmployeeMayDoTest.php": [
+     "nobody_lends_what_they_do_not_hold_themselves_any_more"
+    ]
+   }
+  },
+  {
+   "says": "approver separation, altered payload replay, no self-approval",
+   "tests": {
+    "backend/tests/Feature/Workforce/Isolation/NobodySaysYesToTheirOwnTest.php": [
+     "every_address_that_says_yes_is_tried_here_or_named_with_its_reason",
+     "whoever_asked_for_it_or_wrote_it_is_refused_at_every_address_that_says_yes",
+     "every_operation_of_the_center_waits_for_somebody_who_did_not_ask_for_it",
+     "a_budget_is_asked_for_and_said_yes_to_in_one_breath_by_the_owner_of_the_installation_alone"
+    ],
+    "backend/tests/Feature/Workforce/Governance/WhatWaitsForAnApprovalTest.php": [
+     "what_changed_after_somebody_read_it_is_not_approved_as_they_read_it",
+     "work_the_office_wants_a_yes_for_goes_on_with_it_and_not_with_another_aim",
+     "a_yes_to_a_question_is_no_yes_to_an_act_the_office_wants_a_yes_for"
+    ]
+   },
+   "not_shown": "One person alone may ask and approve in two places, both named by a test: the owner of the installation for a budget of their own money, and the owner for a paper, an exercise or a curriculum. Each says on the page that one person did both."
+  },
+  {
+   "says": "hard budget and owner stop/paused job, in-flight cancellation state",
+   "tests": {
+    "backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php": [
+     "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for"
+    ],
+    "backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php": [
+     "the_limits_of_the_office_the_employee_and_the_piece_of_work_hold_together",
+     "a_paused_office_asks_for_nothing_more_and_what_was_under_way_is_still_counted"
+    ],
+    "backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php": [
+     "a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest",
+     "under_a_paused_piece_of_work_nothing_of_it_begins_and_the_rest_goes_on",
+     "a_result_that_comes_after_an_emergency_stop_waits_for_a_person",
+     "where_no_page_opens_the_same_stop_is_placed_from_the_server_in_the_name_of_somebody_who_may"
+    ],
+    "backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php": [
+     "held_it_lies_by_with_what_it_made_and_goes_on_there_without_another_attempt"
+    ]
+   }
+  },
+  {
+   "says": "read-only Odoo",
+   "tests": {
+    "backend/tests/Architecture/WireBoundaryTest.php": [
+     "no_wire_sends_anything"
+    ],
+    "backend/tests/Feature/Odoo/ProtocolAdapterTest.php": [
+     "every_protocol_still_passes_the_read_only_allowlist"
+    ],
+    "backend/tests/Architecture/AiToolsAreReadOnlyTest.php": [
+     "a_tool_contains_no_write",
+     "every_registered_tool_is_one_of_the_measured_classes"
+    ],
+    "backend/tests/Architecture/WorkforceBoundaryTest.php": [
+     "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside"
+    ]
+   }
+  },
+  {
+   "says": "no post/reply/submit/purchase/sign/send arbitrary external actions regardless of prompt/role",
+   "tests": {
+    "backend/tests/Feature/Workforce/Isolation/WhateverTheWordsSayTest.php": [
+     "every_skill_does_what_it_is_for_and_changes_no_rule_whoever_uses_it",
+     "what_goes_on_by_itself_changes_no_rule_and_tells_nobody_outside"
+    ],
+    "backend/tests/Architecture/NothingOfTheCenterLeavesTest.php": [
+     "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to",
+     "whatever_the_center_uses_comes_to_no_other_door_than_these",
+     "no_address_of_the_center_is_for_an_act_outside"
+    ],
+    "backend/tests/Feature/Workforce/Talk/MessagesTest.php": [
+     "words_that_give_orders_are_only_words"
+    ]
+   }
+  },
+  {
+   "says": "emergency pause does not shut down existing V2–V5",
+   "tests": {
+    "backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php": [
+     "everything_is_stopped_by_who_reaches_every_office_and_told_in_each_without_who_and_why"
+    ],
+    "backend/tests/Feature/Workforce/OffAndOnAgainTest.php": [
+     "turned_off_with_work_in_it_nothing_moves_and_on_again_everything_goes_on"
+    ]
+   }
+  }
+ ]
+}

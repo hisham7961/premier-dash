@@ -29,6 +29,7 @@ use App\Http\Support\Requests\RequestInWords;
 use App\Http\Support\RequestsInAList;
 use App\Http\Support\RoomView;
 use App\Http\Support\WhoAsked;
+use App\Http\Support\WordsOfTheWorkforce;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\LegalDataRoom;
@@ -140,7 +141,7 @@ class LegalApprovalController extends Controller
      * who wants every company's queue changes the company selector — which is what §3's "cancel
      * or segregate stale requests after scope switches" means when applied to a list.
      */
-    public function index(Request $request, Inbox $inbox, RequestsInAList $list): JsonResponse
+    public function index(Request $request, Inbox $inbox, RequestsInAList $list, WordsOfTheWorkforce $workforce): JsonResponse
     {
         $filters = $request->validate([
             'status' => ['sometimes', Rule::in(Approval::STATUSES)],
@@ -173,7 +174,7 @@ class LegalApprovalController extends Controller
                 'operations' => array_map(
                     static fn (string $key): array => ['key' => $key] + (ApprovalOperation::describe($key) ?? []),
                     // One that is answered on a page of its own never stands in this list.
-                    array_values(array_diff(ApprovalOperation::keys(), ApprovalOperation::ON_THEIR_OWN_PAGE)),
+                    array_values(array_diff($user === null ? [] : $workforce->in(ApprovalOperation::keys(), $user), ApprovalOperation::ON_THEIR_OWN_PAGE)),
                 ),
                 'pending' => $rows->where('status', Approval::PENDING)->count(),
                 // There are more than one answer holds, so a client can say that this is not all of them.
@@ -183,7 +184,7 @@ class LegalApprovalController extends Controller
                 // What this reader may decide at all, so a client can tell "nothing is waiting"
                 // from "things are waiting and none of them are yours".
                 'may_decide' => array_values(array_filter(
-                    ApprovalOperation::keys(),
+                    $user === null ? [] : $workforce->in(ApprovalOperation::keys(), $user),
                     fn (string $key): bool => $user !== null && $this->gate->mayDecide($user, $key),
                 )),
                 'note' => __('legal.approval_is_necessary_but_not_sufficient'),

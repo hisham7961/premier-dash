@@ -3,6 +3,7 @@
 What the release before gave somebody, and this one does not.
 
     python3 tools/release/compare.py BEFORE.json NOW.json [--values]
+    python3 tools/release/compare.py BEFORE.json NOW.json --exact [REASONS.json …]
 
 Both files are written by `ask.php`, over one installation: by the release before, and by this one after
 it was brought here. Five things are named, each with whom it was seen by:
@@ -19,6 +20,12 @@ language.
 
 `--values` adds what the owner was told and is told otherwise now. Some of that is right: a time, a
 figure that was wrong before. It is for a person to read, and changes nothing about how this ends.
+
+`--exact` is for what `ask.php --as=…` wrote down: each answer whole, held against the other word by word.
+What came besides under a name of its own is no difference, and is counted. Everything else is named, but for what
+stands in a REASONS.json, written as `on_purpose.json` is, and ends this with 1. Beside the workforce center those are
+`workforce_off.json`, for the release before against this one with the center off, and `workforce_on.json` besides,
+for the center off against its offices at work.
 
 A reader who holds only what an address asked for is written `only …`; `ask.php` says who the others are.
 """
@@ -66,7 +73,57 @@ def why(address, what, on_purpose):
                  for begins, reason in changes.items() if what.startswith(begins)), None)
 
 
+def apart(was, has, at=''):
+    """Where two answers say something else, by the way that leads there: gone, more, or other words."""
+    if isinstance(was, dict) and isinstance(has, dict):
+        for key in was:
+            way = f'{at}.{key}'.lstrip('.')
+            yield from apart(was[key], has[key], way) if key in has else [(way, 'gone', was[key], None)]
+        yield from ((f'{at}.{key}'.lstrip('.'), 'more', None, has[key]) for key in has if key not in was)
+    elif isinstance(was, list) and isinstance(has, list):
+        if len(was) != len(has):
+            yield at, 'lines', len(was), len(has)
+        for one, other in zip(was, has):
+            yield from apart(one, other, at + '[]')
+    elif was != has:
+        yield at, 'said', was, has
+
+
+def exact(before, now, reasons):
+    """Whether every answer is word by word what it was."""
+    found, more, asked, alike = {}, {}, 0, 0
+    for address, readers in before.items():
+        for reader, had in readers.items():
+            has = now.get(address, {}).get(reader, {'status': 'not asked', 'body': None})
+            asked += 1
+            all_of_it = list(apart({'status': had['status'], 'body': had['body']}, {'status': has['status'], 'body': has['body']}))
+            others = [one for one in all_of_it if one[1] != 'more']
+            alike += not others
+            for way, _, _, _ in (one for one in all_of_it if one[1] == 'more'):
+                more.setdefault((address, way), set()).add(reader)
+            for way, kind, said, says in others:
+                found.setdefault((address, way, kind), (said, says, set()))[2].add(reader)
+    left = {one: seen for one, seen in found.items() if not why(one[0], one[1], reasons)}
+    answered = sum(had['status'] == 200 for readers in before.values() for had in readers.values())
+    print(f'{asked} answers of {len(before)} addresses, {answered} of them with something in it; {alike} are the same word by word')
+    for (address, way, kind), (said, says, readers) in left.items():
+        print(f'  {address}  {way} {kind}: {json.dumps(said, ensure_ascii=False)[:110]} is now {json.dumps(says, ensure_ascii=False)[:110]}  [{of_whom(readers, before[address])}]')
+    print(f'\ncame besides, under a name of its own: {len(more)}')
+    print('\n'.join(f'  {address}  {way}' for address, way in more))
+    meant = {one: why(one[0], one[1], reasons) for one in found if one not in left}
+    print(f'\nwith a reason: {len(meant)}')
+    print('\n'.join(f'  {address}  {way}\n      {reason}' for (address, way, _), reason in meant.items()))
+    return 1 if left else 0
+
+
 def main():
+    if '--exact' in sys.argv:
+        named = sys.argv[sys.argv.index('--exact') + 1:]
+        meant = {}
+        for path in named:
+            for address, ways in json.load(open(path)).items():
+                meant.setdefault(address, {}).update(ways)
+        return exact(*(json.load(open(path)) for path in sys.argv[1:3]), meant)
     before, now = (json.load(open(path)) for path in sys.argv[1:3])
     on_purpose = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'on_purpose.json')))
     shut, refused, missing, withheld, english, values = {}, {}, {}, {}, {}, []

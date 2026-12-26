@@ -70,6 +70,20 @@ final readonly class OfficesInReach
     }
 
     /**
+     * The companies whose own office may be read in what is being asked now, or null for whichever. What such an
+     * office asks somebody to decide is kept under its company, and is as closed as the office is.
+     *
+     * @return list<int>|null
+     */
+    public static function companiesWhereWorkIsRead(?User $reader): ?array
+    {
+        $offices = self::whereWorkIsRead($reader);
+
+        return $offices === null || $offices === [] ? $offices : ReadOnce::of('companies whose office is open to '.$reader?->id, static fn (): array => self::rows()->whereKey($offices)
+            ->where('kind', WorkforceOffice::COMPANY)->orderBy('id')->get()->flatMap(static fn (WorkforceOffice $one): array => $one->companyIds())->values()->all());
+    }
+
+    /**
      * The offices they may know of, each with why it is closed to them.
      *
      * @return list<array{0: WorkforceOffice, 1: string|null}>

@@ -39,6 +39,9 @@ trait FillsTheCenter
     /** Where the numbers of nobody are. */
     private const NEVER = 990_000;
 
+    /** The words, not numbers, in the addresses of an office of the workforce. */
+    private const WORDS_OF_AN_OFFICE = ['role' => 'financial_analyst', 'count' => 'work.running', 'skill' => 'profitability', 'template' => 'financial_analyst', 'who' => 'd1', 'advice' => 'aaaaaaaaaaaaaaaaaaaa'];
+
     /** @param  int  $from  the numbers of its records begin after this one, in every table */
     private function fill(LegalEntity $company, int $from): void
     {
@@ -82,12 +85,12 @@ trait FillsTheCenter
     }
 
     /** @return list<array{0: string, 1: string, 2: RoutingRoute, 3: list<string>}> verb, address without its beginning, route, and the names of its numbers beside the company */
-    private static function addressesOf(string $part): array
+    private static function addressesOf(string $part, string $center = 'strategy'): array
     {
         $found = [];
 
         foreach (Route::getRoutes() as $route) {
-            if (str_starts_with($route->uri(), 'api/v1/strategy/'.$part)) {
+            if (str_starts_with($route->uri(), "api/v1/{$center}/{$part}")) {
                 foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
                     $found[] = [$verb, '/'.$route->uri(), $route, array_values(array_diff($route->parameterNames(), ['entity'], array_keys(self::wordsIn($route))))];
                 }
@@ -101,14 +104,19 @@ trait FillsTheCenter
     private static function wordsIn(RoutingRoute $route): array
     {
         $words = [];
+        $ofAnOffice = str_starts_with($route->uri(), 'api/v1/workforce/');
 
         foreach ((new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2)))->getParameters() as $parameter) {
             if (in_array($parameter->getName(), $route->parameterNames(), true) && (string) $parameter->getType() === 'string') {
                 // Where the router names the words it takes, it is the first of them.
                 $named = $route->wheres[$parameter->getName()] ?? '';
-                $words[$parameter->getName()] = preg_match('/^\(?\??:?([a-z_]+)\|/', $named, $first) === 1 ? $first[1] : match ($parameter->getName()) {
-                    'guardian' => 'revenue', 'point' => 'quality', 'field' => 'problem', 'model' => 'invented.score', 'kind' => 'selection', 'adapter' => 'model_search',
-                    default => self::fail($route->uri().' takes a word, '.$parameter->getName().', that this test does not know. Add one that means something.'),
+                $words[$parameter->getName()] = match (true) {
+                    $ofAnOffice && isset(self::WORDS_OF_AN_OFFICE[$parameter->getName()]) => self::WORDS_OF_AN_OFFICE[$parameter->getName()],
+                    preg_match('/^\(?\??:?([a-z_]+)\|/', $named, $first) === 1 => $first[1],
+                    default => match ($parameter->getName()) {
+                        'guardian' => 'revenue', 'point' => 'quality', 'field' => 'problem', 'model' => 'invented.score', 'kind' => 'selection', 'adapter' => 'model_search',
+                        default => self::fail($route->uri().' takes a word, '.$parameter->getName().', that this test does not know. Add one that means something.'),
+                    },
                 };
             }
         }
@@ -120,6 +128,72 @@ trait FillsTheCenter
     private static function at(RoutingRoute $route, array $numbers): string
     {
         return '/'.preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => (string) ($numbers[$in[1]] ?? self::wordsIn($route)[$in[1]]), $route->uri());
+    }
+
+    private const GROWS_BY_ITSELF = [
+        'api/v1/admin/audit-log' => 'every look adds a line',
+        'api/v1/legal/portal/entities/{entity}/activity' => 'a look of the adviser adds a line, and again after some minutes',
+    ];
+
+    /**
+     * Every page of the application that is not of one center: the search, the inbox, the approvals, the work, the
+     * reports, the trail and whatever is added to them.
+     *
+     * @param  string  $over  which companies are asked about
+     * @param  array<string, int>  $numbers  what stands in an address by its name; every other is 200001
+     * @return array<string, array{0: int, 1: mixed}>
+     */
+    private function everyPageBut(string $center, string $over, array $numbers): array
+    {
+        $answers = [];
+
+        foreach (Route::getRoutes() as $route) {
+            if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/') || str_starts_with($route->uri(), "api/v1/{$center}/") || isset(self::GROWS_BY_ITSELF[$route->uri()])) {
+                continue;
+            }
+
+            $given = [];
+
+            foreach ($route->parameterNames() as $name) {
+                $given[$name] = $numbers[$name] ?? array_values(preg_grep('/^(?:'.($route->wheres[$name] ?? '.+').')$/', ['200001', '2026', '2026-03', 'x', 'json']))[0] ?? null;
+            }
+
+            // An address that takes a word nobody here has is held by the tests of its own part.
+            if (in_array(null, $given, true)) {
+                continue;
+            }
+
+            $address = preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => (string) $given[$in[1]], $route->uri());
+
+            foreach (str_contains($route->uri(), 'search') ? ['&q=Invented', '&q=Harbour'] : [''] as $words) {
+                $answer = $this->ask('GET', '/'.$address.'?'.$over.'&from=2026-01-01&to=2027-06-30&currency=KWD'.$words);
+                $answers[$address.$words] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
+            }
+        }
+
+        return $answers;
+    }
+
+    /**
+     * @param  array<string, array{0: int, 1: mixed}>  $before
+     * @param  array<string, array{0: int, 1: mixed}>  $after
+     * @return array<string, list<string>> by page, where its answer is another one than before
+     */
+    private static function movedIn(array $before, array $after): array
+    {
+        $moved = [];
+
+        foreach ($before as $page => $was) {
+            [$was, $is] = [Arr::dot($was), Arr::dot($after[$page] ?? [])];
+
+            foreach ($was + $is as $place => $_) {
+                if (($was[$place] ?? null) !== ($is[$place] ?? null) && count($moved[$page] ?? []) < 3) {
+                    $moved[$page][] = $place.': '.mb_substr((string) json_encode([$was[$place] ?? null, $is[$place] ?? null], JSON_UNESCAPED_UNICODE), 0, 160);
+                }
+            }
+        }
+
+        return $moved;
     }
 
     /** Somebody from outside whom the company of two sets of books engaged. */

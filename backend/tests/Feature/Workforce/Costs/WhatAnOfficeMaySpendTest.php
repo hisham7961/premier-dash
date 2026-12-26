@@ -9,6 +9,7 @@ use App\Domain\Workforce\Contracts\Ledger;
 use App\Domain\Workforce\Contracts\PursesOfRuns;
 use App\Domain\Workforce\Costs\Amounts;
 use App\Domain\Workforce\Costs\BudgetDesk;
+use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Costs\WhyNot;
 use App\Models\AiBudget;
 use App\Models\AiSpend;
@@ -184,6 +185,63 @@ final class WhatAnOfficeMaySpendTest extends TestCase
         self::assertSame(['2.500000', '2.500000', true, 'Bill 7, line 3', (int) $this->owner->id], [(string) $row->actual_cost, $row->charge(), $row->cost_known, $row->receipt, (int) $row->billed_by]);
         self::assertSame('1.000000', (string) $row->estimated_cost, 'What had been held for it stays readable.');
         $this->refused(fn () => $this->held($acting));
+    }
+
+    #[Test]
+    public function a_call_whose_worker_died_waiting_for_it_stays_as_an_estimate_beside_the_one_that_was_asked_again(): void
+    {
+        $this->budget($this->oursOffice, '2.5');
+        $acting = $this->employeeFor($this->oursOffice, $this->employ($this->oursOffice));
+        // The question had gone out, and the process was killed: nobody closes what was held for it.
+        $lost = $this->held($acting)->row;
+        $this->travel(16)->minutes();
+        $this->paid($acting, '0.7');
+
+        $lost->refresh();
+        self::assertSame([AiSpend::SETTLED, false, '1.000000'], [$lost->state, $lost->cost_known, $lost->charge()]);
+        $told = fn (): array => $this->inOffice($this->oursOffice, $this->insider, fn (): array => array_intersect_key(app(OfficeLedger::class)->sum(app(OfficeLedger::class)->rows($this->oursOffice)), array_flip(['actual', 'estimated', 'held', 'total'])));
+        self::assertEquals(['actual' => '0.700000', 'estimated' => '1.000000', 'held' => '0.000000', 'total' => '1.700000'], $told());
+        // 1.7 and one more dollar are above the limit.
+        $this->refused(fn () => $this->held($acting));
+
+        // The provider had not begun with it after all, and says so.
+        self::assertTrue(app(BudgetKeeper::class)->billed((int) $lost->id, '0', 'Bill 9, not charged', $this->owner));
+        self::assertEquals(['actual' => '0.700000', 'estimated' => '0.000000', 'held' => '0.000000', 'total' => '0.700000'], $told());
+        $this->held($acting);
+    }
+
+    #[Test]
+    public function a_limit_in_another_currency_holds_at_the_rate_of_the_day_and_gives_room_back_as_real_costs_come(): void
+    {
+        $this->budget($this->oursOffice, '50');
+        $rate = fn (string $day, string $dollars): bool => DB::table('currency_rates')->insert([
+            'odoo_connection_id' => $this->books['ours']->odoo_connection_id, 'odoo_id' => (int) str_replace('-', '', $day), 'company_id' => $this->books['ours']->id, 'currency_code' => 'USD', 'base_currency_code' => 'KWD',
+            'rate' => $dollars, 'inverse_rate' => '0.3', 'rate_date' => $day, 'source' => 'odoo', 'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->travelTo('2027-03-10 09:00:00');
+        $acting = $this->employeeFor($this->oursOffice, $this->employ($this->oursOffice, ['budget' => ['day' => '1', 'currency' => 'KWD']]));
+        // Without a rate nobody knows how far a dinar goes, so nothing is paid.
+        $this->refused(fn () => $this->held($acting));
+
+        // One dinar is 3.25 dollars today: three calls of a dollar have room, and a fourth has none.
+        $rate('2027-03-10', '3.25');
+        $this->app->forgetScopedInstances();
+        $under = [$this->held($acting), $this->held($acting), $this->held($acting)];
+        $this->refused(fn () => $this->held($acting));
+        // Two of them came to a quarter: 0.25, 0.25 and 1 are 1.5, one more makes 2.5, and another would make 3.5.
+        app(BudgetKeeper::class)->settle($under[0], '0.25', 1, 0);
+        app(BudgetKeeper::class)->settle($under[1], '0.25', 1, 0);
+        $this->held($acting);
+        $this->refused(fn () => $this->held($acting));
+
+        // On the next day a dinar is 1.5 dollars, and what the day before took is not counted in it.
+        $this->travelTo('2027-03-11 09:00:00');
+        $rate('2027-03-11', '1.5');
+        $this->app->forgetScopedInstances();
+        $this->held($acting);
+        $this->refused(fn () => $this->held($acting));
+        // What was charged is told in the currency it was charged in, whatever the limit was set in.
+        self::assertSame(['0.250000', '0.250000'], AiSpend::query()->where('cost_known', true)->pluck('actual_cost')->all());
     }
 
     #[Test]

@@ -65,7 +65,7 @@ const noTomorrow = computed(() => day.value.tomorrow === null || day.value.tomor
           <template #default="{ row }"><OpenableLink v-if="row.result" :to="`/workforce/results/${row.result}`">{{ word('result') }}</OpenableLink><span v-else class="note">{{ word('noResult') }}</span></template>
         </DayPart>
         <DayPart v-if="day.counts.failed > 0" :title="word('failed')" :rows="day.failed" :count="day.counts.failed" :empty="word('noFailed')" :all="all('work.failed_today')">
-          <template #default="{ row }"><StateMark of="order" state="failed" :why="saidIn(row.why, locale)" /></template>
+          <template #default="{ row }"><StateMark of="order" state="failed" :why="saidIn(row.why, locale)" /><span v-if="row.since" class="note"><bdi>{{ saidIn(row.since, locale) }}</bdi> <StateMark of="order" :state="row.since.stage" /></span></template>
         </DayPart>
         <DayPart :title="word('open')" :subtitle="day.is_over ? word('openNote') : null" :rows="day.open" :count="day.counts.open" :empty="word('noOpen')" :all="listOf('work.open')">
           <template #default="{ row }"><span class="note"><DueDay :on="row.due_on" :late="row.is_overdue" /></span> <StateMark of="order" :state="row.stage" /></template>

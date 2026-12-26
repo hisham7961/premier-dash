@@ -79,6 +79,12 @@ final readonly class StaffDesk
     {
         return $this->made($office, function () use ($office, $draft, $by): array {
             $shared = $draft->shared === null ? null : $this->pool($by)->whereKey($draft->shared)->lockForUpdate()->first();
+
+            // Nothing else is wrong with somebody who is not there: no name is missing, and no place.
+            if ($draft->shared !== null && $shared === null) {
+                return [null, [OfficesInReach::holdsFor($by, Permissions::WORKFORCE_STAFF, $office) ? 'shared_employee_is_not_there' : 'not_permitted']];
+            }
+
             $template = TemplateCatalogue::get($shared === null ? $draft->template : $shared->template_key);
             $words = $shared?->only(array_keys(self::WORDS)) ?? $this->words($draft->words, $template);
             $place = $this->firstPlace($office, $template, $by, $draft);
@@ -88,7 +94,6 @@ final readonly class StaffDesk
                 ...array_keys(array_filter([
                     'not_permitted' => ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_STAFF, $office) && ! self::isTheirOwnAssistant($draft, $by, $office),
                     'role_not_known' => $draft->template !== null && $shared === null && $template === null,
-                    'shared_employee_is_not_there' => $draft->shared !== null && $shared === null,
                     'is_here_already' => $shared !== null && D::query()->where('office_id', $office->id)->where('employee_id', $shared->id)->where('state', '<>', D::RETIRED)->exists(),
                 ])),
                 ...($shared === null ? $this->whyNoSuchEmployee($office, $draft, $template) : []),

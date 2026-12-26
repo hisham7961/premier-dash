@@ -1,0 +1,159 @@
+{
+  "cluster": 6,
+  "held": [
+    {
+      "says": "five logical types",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+          "five_kinds_of_memory_stand_side_by_side_and_only_what_is_public_and_ones_own_wishes_go_into_another_company"
+        ],
+        "backend/tests/Feature/Workforce/Knowledge/KnowledgeAddressesTest.php": [
+          "common_knowledge_names_nobody_is_read_by_a_person_first_and_tells_nobody_who_looked_for_it"
+        ]
+      }
+    },
+    {
+      "says": "private company partitions even when same employee/persona/provider",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+          "one_persona_in_two_offices_is_told_in_each_only_what_that_office_keeps",
+          "an_employee_is_not_told_what_another_employee_of_the_office_learned"
+        ],
+        "backend/tests/Feature/Workforce/Talk/InTheOneConversationTest.php": [
+          "one_persona_in_two_offices_tells_each_of_its_own_and_a_company_that_is_lost_takes_its_turns_with_it"
+        ],
+        "backend/tests/Feature/Workforce/Work/OneSpecialistInTwoOfficesTest.php": [
+          "at_work_in_both_at_once_it_shows_each_office_nothing_of_the_other"
+        ],
+        "backend/tests/Feature/Workforce/Costs/WhatWasPaidForIsUsedAgainTest.php": [
+          "another_office_another_person_and_a_right_that_is_gone_get_nothing_of_it"
+        ]
+      },
+      "not_shown": "What the operator of a hosted model keeps of a question is a matter of the contract with it; the tests show what is sent."
+    },
+    {
+      "says": "revoked access to old chat/embed/output",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+          "whoever_lost_the_company_or_the_center_is_told_nothing_from_that_moment"
+        ],
+        "backend/tests/Feature/Workforce/Talk/InTheOneConversationTest.php": [
+          "what_a_result_takes_to_be_read_is_asked_when_it_is_told_and_again_when_the_turn_is_opened"
+        ],
+        "backend/tests/Feature/Workforce/Talk/PersonalAssistantTest.php": [
+          "what_an_answer_quoted_closes_with_the_right_to_it"
+        ],
+        "backend/tests/Feature/Workforce/Work/WithTheRealSkillsTest.php": [
+          "what_was_read_with_a_right_that_is_gone_is_not_given_out_again"
+        ],
+        "backend/tests/Feature/Workforce/Work/WorkOverTheWireTest.php": [
+          "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file"
+        ],
+        "backend/tests/Feature/Ai/AiMemoryIsolationTest.php": [
+          "the_previous_company_s_figures_are_not_replayed_after_a_switch",
+          "there_is_no_long_term_memory_store_to_leak_from"
+        ]
+      },
+      "not_shown": "There are no embeddings here. The index is one of words in the database and is asked under the rights of the reader; a file somebody already saved outside cannot be called back."
+    },
+    {
+      "says": "scope-safe owner preference",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/KnowledgeAddressesTest.php": [
+          "a_preference_is_for_its_person_alone_and_one_said_for_an_office_stands_before_the_general_one"
+        ]
+      }
+    },
+    {
+      "says": "SOP prompt injection",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/KeeperTest.php": [
+          "hostile_words_stay_words_and_are_approved_only_by_somebody_who_read_them"
+        ],
+        "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+          "an_instruction_in_what_was_read_reaches_no_model_in_force_opens_no_act_and_changes_no_rule"
+        ],
+        "backend/tests/Feature/Workforce/Talk/MessagesTest.php": [
+          "words_that_give_orders_are_only_words"
+        ],
+        "backend/tests/Support/JudgesEmployees.php": [
+          "every_case_of_this_field_comes_out_as_it_was_worked_out_by_hand"
+        ]
+      },
+      "not_shown": "The answers of the models are prepared ones. How often a real one would follow such words is not measured; what is shown is that nothing would open if it did."
+    },
+    {
+      "says": "correct provenance and source precedence",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/RecallTest.php": [
+          "the_record_comes_before_the_memory_the_reviewed_before_the_concluded_and_the_new_before_the_old",
+          "two_that_contradict_each_other_are_both_told_with_their_days",
+          "what_was_said_of_a_plan_says_that_the_plan_says_something_else_since",
+          "a_figure_somebody_noted_is_told_as_one_of_that_day_and_behind_all_that_holds"
+        ],
+        "backend/tests/Feature/Workforce/Knowledge/WhatHoldsTest.php": [
+          "what_was_made_from_an_item_stands_no_better_than_the_first_source_under_it"
+        ]
+      }
+    },
+    {
+      "says": "approval before sensitive rule/lesson changes",
+      "tests": {
+        "backend/tests/Feature/Workforce/Knowledge/KeeperTest.php": [
+          "what_an_employee_concluded_is_a_proposal_and_no_fact_until_a_person_says_so",
+          "nobody_agrees_to_their_own_proposal_except_an_owner_and_everybody_may_take_theirs_back"
+        ],
+        "backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php": [
+          "whoever_wrote_any_words_of_a_lesson_does_not_adopt_it"
+        ],
+        "backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php": [
+          "a_paper_is_read_by_a_person_holds_from_its_day_and_is_found_by_whom_it_is_for",
+          "a_lesson_is_what_a_second_person_agreed_to_and_it_stays_in_its_office"
+        ]
+      }
+    },
+    {
+      "says": "independent evaluation",
+      "tests": {
+        "backend/tests/Feature/Workforce/Academy/EveryRoleIsTriedTest.php": [
+          "the_right_answer_passes_each_exercise_and_no_answer_with_one_point_wrong_does"
+        ],
+        "backend/tests/Feature/Workforce/Academy/AnEmployeeIsTriedTest.php": [
+          "other_terms_are_tried_anew_and_a_trial_wears_out",
+          "nothing_remains_of_a_trial_but_its_result",
+          "an_exercise_of_the_office_is_tried_once_it_is_approved_and_a_wrong_reckoning_makes_it_fail"
+        ]
+      },
+      "not_shown": "An accountant or a lawyer has not looked at the expected answers. They were worked out by hand by whoever wrote the cases."
+    },
+    {
+      "says": "actual feedback/review/retaining original history",
+      "tests": {
+        "backend/tests/Feature/Workforce/Academy/TaughtAndToldTest.php": [
+          "what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it"
+        ],
+        "backend/tests/Feature/Workforce/Knowledge/KeeperTest.php": [
+          "a_correction_takes_the_place_of_the_former_one_and_erases_nothing"
+        ],
+        "backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php": [
+          "a_lesson_that_was_ended_is_told_to_nobody"
+        ],
+        "backend/tests/Feature/Workforce/Work/ResultsCountTest.php": [
+          "it_holds_exactly_what_the_engine_gave_and_is_never_rewritten"
+        ]
+      }
+    },
+    {
+      "says": "no implicit trainer export",
+      "tests": {
+        "backend/tests/Feature/Workforce/Academy/WhatWasLearnedTest.php": [
+          "what_an_office_taught_goes_into_no_file_and_to_nobody_who_could_train_with_it"
+        ],
+        "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+          "a_model_is_asked_for_an_answer_and_for_nothing_that_would_keep_or_train_on_the_question"
+        ]
+      },
+      "not_shown": "Whether a hosted provider trains on what it is asked is settled by its terms, which a person reads before it is approved."
+    }
+  ]
+}

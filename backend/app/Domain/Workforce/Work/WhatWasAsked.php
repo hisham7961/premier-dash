@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Work;
 
+use App\Domain\Support\Redactor;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Orders\OrderBoard;
@@ -37,6 +38,7 @@ final readonly class WhatWasAsked
         return $this->offices->upkeep(fn (): array => DB::transaction(function () use ($order, $by, $given, $seen): array {
             OrderBoard::holdTheWorkOf((int) $order->office_id);
             $run = self::open($order->refresh());
+            $given = Redactor::array($given);
 
             if ($run === null) {
                 return [['no_question_is_open'], []];

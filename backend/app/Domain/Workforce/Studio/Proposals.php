@@ -159,7 +159,7 @@ final readonly class Proposals
         foreach (TemplateCatalogue::all() as $role) {
             $for = array_intersect($role->fits, $here->activities);
 
-            if ($for !== [] && ! $role->executive && ! $role->forOnePerson && $here->of($role->key, $role->skills)['there']) {
+            if ($for !== [] && ! $role->executive && ! $role->forOnePerson && $here->of($role->key)['there']) {
                 $appoint($role, 'fits_what_the_company_does', count($for));
             }
         }

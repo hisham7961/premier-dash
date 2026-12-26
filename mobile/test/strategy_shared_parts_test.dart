@@ -5,7 +5,10 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart' show CenterTabs;
 
 /// The files of the center, by their path in it.
 final Map<String, String> sources = {
@@ -22,6 +25,52 @@ List<String> holding(String pattern) => [
 ]..sort();
 
 void main() {
+  testWidgets(
+    'the parts of a page keep every word of their names on a narrow screen with doubled text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const names = [
+        'What was asked of the office and has not been answered yet',
+        'ما طُلب من المكتب ولم يُجب عنه حتى الآن من أي من الموظفين',
+      ];
+
+      for (final (i, name) in names.indexed) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: Directionality(
+                textDirection: i == 0 ? TextDirection.ltr : TextDirection.rtl,
+                child: Scaffold(
+                  body: CenterTabs(tabs: [('a', name), ('b', 'B')], value: 'a', onChanged: (_) {}),
+                ),
+              ),
+            ),
+          ),
+        );
+        final words = tester.renderObject<RenderParagraph>(find.text(name));
+        expect(words.didExceedMaxLines, isFalse);
+        expect(words.size.width, lessThanOrEqualTo(320));
+        // Every word has room of its own.
+        final said = [
+          for (final word in RegExp(r'\S+').allMatches(name))
+            ...words.getBoxesForSelection(
+              TextSelection(baseOffset: word.start, extentOffset: word.end),
+            ),
+        ];
+        expect(said.every((one) => one.left >= 0 && one.right <= words.size.width), isTrue);
+        expect(said.every((one) => one.bottom <= words.size.height), isTrue);
+        expect(words.size.height, greaterThan(2 * 28));
+        expect(
+          tester.getBottomLeft(find.byType(ChoiceChip).first).dy,
+          greaterThanOrEqualTo(tester.getBottomLeft(find.text(name)).dy),
+        );
+      }
+    },
+  );
+
   test('what a reader narrowed the center to is kept in one place', () {
     expect(
       holding(r'\bChangeNotifier\b'),

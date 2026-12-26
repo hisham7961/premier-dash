@@ -24,6 +24,7 @@ Proved by:
 `TriggersTest::the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work`,
 `TriggersTest::one_office_hears_nothing_of_another_and_a_change_reaches_the_group_as_well`,
 `TriggersTest::a_flood_ends_at_the_number_of_a_day_and_says_so`,
+`TriggersTest::an_alert_that_was_called_false_while_it_waited_begins_no_work_and_one_that_comes_back_does`,
 `TowerTest::every_number_is_the_length_of_its_list_for_every_reader`.
 
 A schedule of the Chief of Staff may ask for a project (`does` = `project`): it keeps the request in the reader's words

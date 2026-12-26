@@ -190,7 +190,7 @@
      "still: at once and without a step; calm: he walks, and nothing is drawn when all are at rest"
     ],
     "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
-     "while the page is hidden nothing is asked about the office, and once it is seen again at once"
+     "a page nobody looks at asks nothing, and asks at once when somebody looks again"
     ],
     "mobile/test/workforce_office_test.dart": [
      "asks and draws nothing while the app is away, and looks at once when it is back"

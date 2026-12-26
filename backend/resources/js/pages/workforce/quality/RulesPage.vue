@@ -20,6 +20,7 @@ import { markOf, ruleFields, rulesInBoxes, rulesOutOfBoxes } from '../../../lib/
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
+import { useWhatWasRead } from '../../../composables/useWhatWasRead.js';
 
 const RISKS = ['routine', 'moderate', 'sensitive'];
 const { t, tn, locale } = useI18n();
@@ -49,18 +50,12 @@ const departments = computed(() => Object.entries(now.value.rules.departments).m
 }));
 
 const dialog = useDialog(() => rules.load());
-const change = () => dialog.ask({
+const read = useWhatWasRead(() => now.value?.number, () => rules.load());
+const change = () => dialog.ask(read.asked({
     title: word('changeTitle'), body: word('changeBody'), action: word('changeAct'), said: word('changed'), size: 'lg',
     fields: ruleFields(now.value, t, locale.value), held: rulesInBoxes(now.value.rules),
-    send: async ({ why, ...said }) => {
-        try {
-            return await api.put('/quality/rules', { rules: rulesOutOfBoxes(said), why, seen: now.value.number });
-        } catch (error) {
-            if (error.status === 409) rules.load();
-            throw error;
-        }
-    },
-});
+    send: ({ why, ...said }) => read.send((seen) => api.put('/quality/rules', { rules: rulesOutOfBoxes(said), why, seen })),
+}));
 </script>
 
 <template>

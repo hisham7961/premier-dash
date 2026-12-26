@@ -499,22 +499,58 @@ The merge waited for that word as well. The owner gave it on 25 December 2026, a
 
 ## 12. V6, the AI Workforce Center
 
-The specification is [`docs/specifications/MASTER_V6.md`](specifications/MASTER_V6.md), the owner's order for it [`docs/v6/OWNER_DIRECTIVE.md`](v6/OWNER_DIRECTIVE.md). It is built on the branch `claude/v6-ai-workforce`, from `main` at `d52fdb57`.
-Whoever goes on begins with [`docs/v6/RESUME_HERE.md`](v6/RESUME_HERE.md). The course of the work is in [`docs/v6/IMPLEMENTATION_TRACKER.md`](v6/IMPLEMENTATION_TRACKER.md), the state of each requirement in
-[`docs/v6/REQUIREMENT_COMPLETION_MATRIX.md`](v6/REQUIREMENT_COMPLETION_MATRIX.md) (`python3 tools/v6/matrix.py --count`).
+The specification is [`docs/specifications/MASTER_V6.md`](specifications/MASTER_V6.md), the owner's order for it, with what was added to it later, [`docs/v6/OWNER_DIRECTIVE.md`](v6/OWNER_DIRECTIVE.md).
+It is built on the branch `claude/v6-ai-workforce`, from `main` at `d52fdb57`. Counts and the state of single requirements are in [`docs/v6/REQUIREMENT_COMPLETION_MATRIX.md`](v6/REQUIREMENT_COMPLETION_MATRIX.md)
+(`python3 tools/v6/matrix.py --count`), the course of the work in [`docs/v6/IMPLEMENTATION_TRACKER.md`](v6/IMPLEMENTATION_TRACKER.md). Whoever goes on begins with [`docs/v6/RESUME_HERE.md`](v6/RESUME_HERE.md).
 
-| Milestone | Pieces | State |
+### 12.1 The milestones
+
+| Milestone | Brought | Joined with | State | Open, and what blocks it |
+|---|---|---|---|---|
+| M0, baseline | `main` verified and what V5 had left open read, every requirement as a row, what is reused by name, design, contracts, threats | `docs/v6/READINESS_BEFORE_V6.md`, `docs/v6/ARCHITECTURE_AND_REUSE.md`, `tools/v6/` | Finished | Nothing |
+| M1, organisation, access, identity | Offices of companies and groups, departments, 53 roles, employees with an identity and a deployment for each office, people beside them | `021ad708`, `cdb534ec` | Finished: built, read by somebody else, repaired and joined | Nothing |
+| M2, Studio and skills | An employee written, looked at beforehand, tried, approved by somebody else; 59 skills over the engines of V1 to V5 | `92373368`, `9fc55928` | Finished: the same | Nothing |
+| M3, orchestration | Orders on the one task board, runs with leases, results with their evidence, projects of several employees, the Chief of Staff | `674ed9c5`, `67eb608c`, `cfff55ad`, `3a9e4d65` | Finished: the same | Words by a model need a key and a budget |
+| M4, governance and budget | A ceiling over every right, four levels, permissions for a time, approvals of one version, budgets, stopping | `fceac077`, `3e8bd60e`, `9012cc21` | Finished: the same | Nothing |
+| M5, memory and Academy | Five layers of what is known, papers, curricula, trials in an invented office, remarks and lessons | `e606fe29`, `0a99a2b7` | Finished: the same | Nobody of the profession has looked at the cases |
+| M6, people and AI, meetings | Messages that are about something, meetings with their minutes, one's own assistant, one tree | `ef4dd7c1`, `cdb534ec` | Finished: the same | Nothing |
+| M7, performance, quality, reliability | Checks before a result counts, reviews by others, performance with its sample, schedules, events, what is done after each failure | `d6efb852`, `c430bd94` | Finished: the same | No bill of a real provider was laid beside the ledger |
+| M8, one practical workspace | One entry, the control tower, 72 pages on the web and on the phone, both languages and both themes | `6fa34d52`, `40cf3fe1`, and on the phone `0c7a1a07`, `4b93ac79`, `a022cc36`, `151bc41a`, `f68668aa`, `60904607`, `c9ca8641`, `aeb9bfe1` | Built, read by somebody else, repaired and joined; the last look at every page in a running office is at work | A reader of screens and a real device |
+| M9, the headquarters | Our own engine: people, rooms, houses, movement; one answer from the record of the work to picture, plan and list; offices that grow with the registry and are arranged by hand | `a493096a`, `8d0b8cc7`, `bcce9c6b`, `6d5a041c`, `91021d16`, `feeb7bdd`, `e79e32bb`, `137aaacb` | Finished: the same | A machine with a graphics card, to measure frames |
+| M10, release verification | Isolation over every address, V6 off beside V5, 93 cases by hand, there and back, the seams between the pieces, the clusters of §28 | `db239e71`, `3ebf41d3`, `da33545b`, `f3530837`, `59b69102`, `9fbde1e9`, `c95ba384`, `57c31d46`, `0f0c147f` | At work: speed, the one full round | A quiet machine |
+
+### 12.2 The gate of each milestone
+
+From `backend`, with an empty test database. `gate` takes folders and classes below `tests`:
+
+```bash
+gate() { vendor/bin/phpunit "${@/#/tests/}"; }
+```
+
+| Milestone | The command | What §29 asks to be accepted |
 |---|---|---|
-| M0, baseline | `lead` | Design, contracts, rows and briefs stand |
-| M1, identity and organisation | `base`, `people` | Begun |
-| M2, Studio and skills | `studio`, `skills` | |
-| M3, orchestration | `work`, `chief` | |
-| M4, governance, budgets, stopping | `gov`, `cost` | Begun |
-| M5, memory and Academy | `memory`, `academy` | |
-| M6, people and AI, meetings | `people`, `talk` | |
-| M7, performance, quality, reliability | `quality`, `ops` | |
-| M8, the center and its tower | `shell`, `ops`, `phone1` … `phone3` | Begun |
-| M9, the Virtual Office Engine | `cast`, `space`, `move`, `office`, `phone4` | Begun |
-| M10, final proof | `proof`, `lead` | |
+| M0 | `python3 ../tools/v6/matrix.py --count && gate Architecture/ReleaseBeforeTest.php Architecture/ModuleBoundaryTest.php Architecture/WorkforceBoundaryTest.php Architecture/TheWorkforceRestsOnWhatStoodTest.php Architecture/DocumentsOfV6Test.php` | Nothing of V1 to V5 is gone, what is reused is there under its name, the center can be off |
+| M1 | `gate Feature/Workforce/Offices Feature/Workforce/People Feature/Workforce/Staff Architecture/EveryTableIsIsolatedTest.php` | A specialist of V4 or V5 is the same one here; each office its own; no copy of a person or a company |
+| M2 | `gate Feature/Workforce/Studio Feature/Workforce/Skills` | An employee carries out tools of a known shape within its approved terms; a failed test keeps it from work; a text makes no tool |
+| M3 | `gate Feature/Workforce/Orders Feature/Workforce/Work Feature/Workforce/Plans Feature/Workforce/OneWay` | Work of several employees finished with checked results, on the one task board |
+| M4 | `gate Feature/Workforce/Governance Feature/Workforce/Costs Architecture/EveryRightIsAskedUnderTheCeilingTest.php` | Rules hold in a race, after a right was taken away and at the end of a budget; nobody raises themselves |
+| M5 | `gate Feature/Workforce/Knowledge Feature/Workforce/Academy Feature/Workforce/Judging` | A correction shows in the next trial; what is no longer allowed is not recalled; a shared specialist brings nothing along |
+| M6 | `gate Feature/Workforce/Talk Feature/Workforce/People` | Somebody speaks with an employee, both have a part in one piece of work, the decision is a person's; nobody is told to have been there who was not |
+| M7 | `gate Feature/Workforce/Quality Feature/Workforce/Recovery Feature/Workforce/Rhythm Feature/Workforce/Tower Feature/Workforce/Events` | Results and costs checked by somebody else; a failure, a restart and an empty budget end as the table says |
+| M8 | `gate Architecture/PageRegistryTest.php Architecture/OneAssistantTest.php && npm test && npm run build`, and in `mobile`: `flutter analyze && flutter test` | One entry, no second navigation, every page on real records on both clients |
+| M9 | `gate Feature/Workforce/Office && node --test "resources/js/office/**/*.test.mjs"` | The picture is drawn from records, asks no model, and has a list beside it that says the same |
+| Isolation | `gate Feature/Workforce/Isolation Architecture/NothingOfTheCenterLeavesTest.php` | No address, form, job, notice, file or sentence reaches another office, and nothing leaves |
+| There and back | `gate Feature/Workforce/BackToTheReleaseBeforeTest.php Feature/Workforce/OffAndOnAgainTest.php Feature/Workforce/OlderPagesTest.php Feature/Platform/EachStepThereAndBackTest.php`, `bash ../tools/upgrade/rehearse.sh d52fdb57` | Up from V5 and V4 and back without losing a record |
+| M10 | The workflow `ci.yml`, started by hand on the last commit: the server in eight parts, web, phone, the Android bundle, secrets, published advisories, image and compose, and from V5 and V4 there and back in containers | Everything together, on one commit. Each gate above is a part of it, because CI leaves no test out |
 
-Nobody without the owner's word: joins V6 into `main`, deploys, turns the workforce on, sets a budget for words of a model or paid research, begins V7.
+### 12.3 The results
+
+A line is written only when the command was run on that commit and its output was read. A red one stays here until it is green.
+
+| Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
+|---|---|---|---|---|---|---|
+| From V5 and V4 and back, in containers | `1e48731b` | 2026-12-26 | Both releases, all steps | 0 | 0 | run 51896515411 of `ci.yml`, with `only` set to `upgrade` |
+
+### 12.4 What nobody does without the owner's word
+
+Join V6 into `main`, deploy, turn the workforce on, set a budget for words of a model or paid research, begin V7.

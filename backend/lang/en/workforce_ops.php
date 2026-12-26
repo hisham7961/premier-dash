@@ -74,6 +74,7 @@ return [
         'nothing_open_now' => 'Nothing is open now.',
         'tomorrow' => 'Tomorrow: by schedule :tomorrow, due :due_tomorrow.',
         'nothing_tomorrow' => 'Nothing is set for tomorrow.',
+        'since' => ['taken_up' => 'Taken up again since.', 'taken_up_by' => 'Taken up again by :name.', 'called_off' => 'Called off since.', 'called_off_by' => 'Called off by :name.'],
     ],
     'notices' => [
         'missed' => 'Work did not begin at its time',
@@ -92,6 +93,7 @@ return [
         'alarm_waits' => 'Work waits and nobody takes it up',
         'alarm_models' => 'The AI models do not answer',
         'alarm_quality' => 'Results of an employee are sent back again and again',
+        'alarm_replayed' => 'An approval was used a second time',
     ],
     'alarm' => [
         'failures' => 'Work that did not succeed in the last day: :count. Look at the causes before trying it again.',
@@ -102,6 +104,10 @@ return [
         'waits' => 'Runs that have waited too long: :count. The server may be busy or its workers may not be running.',
         'models' => 'The models are left in peace for a while after :count failures. Results are worked out from records and say that no words were written.',
         'quality' => ':name: results of :count pieces of work were sent back in a week. A pause and a new test are proposed. Nothing was changed by itself.',
+        'replayed' => 'An approval that had its yes was sent again in the last day and refused each time: :tries.',
+        'replayed_by' => ':name for request :request, version :version, times: :count',
+        'replayed_by_nobody' => 'The platform',
+        'replayed_and' => '; ',
     ],
     'recovery' => [
         'model_does_not_answer' => [
@@ -157,6 +163,7 @@ return [
         'not_among_what_it_passed' => 'The employee was not tested for this.',
         'enough_for_today' => 'There were too many of these in a day. No more work was made of them.',
         'it_was_no_news_any_more' => 'It had waited so long that it was no news any more.',
+        'it_was_over_before_work_began' => 'It had been settled or called a false alert before work began.',
         'what_was_set_is_not_kept' => 'What was set for the day after is not kept. What comes next is on the page of schedules.',
         'nobody_is_set_to_hear_of_it' => 'Nobody here is set to hear of it any more.',
         'has_no_way_to_do_it' => 'Whoever hears of it has no skill for it.',

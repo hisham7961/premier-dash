@@ -106,7 +106,7 @@ export const day = ({ query } = { query: new URLSearchParams() }) => {
     return { data: {
         day: on, today: '2026-12-22', zone: 'Asia/Kuwait', clock: KUWAIT_TIME, is_over: isOver, as_of: NOW, counts: { finished: 3, failed: 1, open: 60, late: 1, due_tomorrow: isOver ? null : 1, tomorrow: isOver ? null : 2 },
         finished: [dayLine(39, 'The week of sales', { result: 71 }), dayLine(40, 'Call the landlord', { who: HUDA, result: null }), dayLine(43, null, { result: 72 })],
-        failed: [dayLine(46, 'Read the price lists', { who: OMAR, why: why('went_wrong', 'It went wrong three times.', 'تعذر إنجازه ثلاث مرات.') })],
+        failed: [dayLine(46, 'Read the price lists', { who: OMAR, why: why('went_wrong', 'It went wrong three times.', 'تعذر إنجازه ثلاث مرات.'), since: { at: NOW, stage: 'running', ...say('Taken up again by Sara.', 'أعادت سارة العمل عليه.') } })],
         open: [dayLine(41, 'Compare the prices of three rivals', { stage: 'blocked', due_on: '2026-12-21' }), dayLine(42, 'Cash of the next month', { stage: 'needs_answer', due_on: null })],
         why_no_tomorrow: isOver ? why('what_was_set_is_not_kept', 'What was set for the day after is not kept. What comes next is on the page of schedules.', 'ما كان محددًا لليوم التالي لا يُحفظ. وما هو قادم يظهر في صفحة المواعيد الدورية.') : null,
         tomorrow: isOver ? null : { schedules: [SCHEDULES.missed, SCHEDULES.dayEnd].map(({ id, names, who }, at) => ({ schedule: id, names, who, at: ['2026-12-23T04:30:00+00:00', '2026-12-23T15:00:00+00:00'][at], there: ['2026-12-23T07:30', '2026-12-23T18:00'][at] })), due: [dayLine(47, 'Renew the licence', { due_on: '2026-12-23' })] },
@@ -146,7 +146,7 @@ export const opsAnswers = (over = {}) => ({
     ...Object.fromEntries(Object.entries({
         '/tower': tower(), ...Object.fromEntries(Object.entries(LISTS).map(([count, rows]) => [`/tower/${count}`, { data: rows, meta: listMeta(count, rows) }])), '/day': day, '/heard': heard(), '/health': health(),
         '/schedules': schedules(), '/schedules/coming': coming(), '/schedules/fits': fits(), '/schedules/when': when(), ...Object.fromEntries(Object.values(SCHEDULES).map((one) => [`/schedules/${one.id}`, schedule(one)])),
-        '/whom': { data: [{ ...LAYLA, held: null }, { ...OMAR, held: { text: 'Paused', text_ar: 'موقوف' } }, { ...HUDA, held: null }], meta: { may: ['give'] } },
+        '/schedules/whom': { data: [LAYLA], meta: { may: ['give'] } },
         '/methods': { data: [{ key: 'sales_review', name: 'Review of sales', name_ar: 'مراجعة المبيعات', is_ready: true, fields: [] }, { key: 'compare_two', name: 'Compare two offers', name_ar: 'مقارنة عرضين', is_ready: true, fields: [{ name: 'first', type: 'text', is_needed: true, label: say('First', 'الأول') }] }] }, ...over,
     }).map(([path, answer]) => { const [method, at] = path.includes(' ') ? path.split(' ') : [null, path]; return [`${method ? `${method} ` : ''}/workforce/offices/21${at}`, answer]; })),
 });

@@ -1,0 +1,226 @@
+{
+  "cluster": 14,
+  "held": [
+    {
+      "says": "verify the ten-reference evaluation",
+      "tests": {
+        "backend/resources/js/office/notices.test.mjs": [
+          "every reference of the specification was examined at an exact revision, with its licence and what became of it"
+        ]
+      }
+    },
+    {
+      "says": "compatible licenses and individual asset provenance",
+      "tests": {
+        "backend/resources/js/office/notices.test.mjs": [
+          "every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to",
+          "each source is named with its exact revision and its licence, whose whole text is there",
+          "the build writes the notices of the office beside the licences of the code, on one page that goes with every copy"
+        ]
+      }
+    },
+    {
+      "says": "original corporate visual identity",
+      "tests": {
+        "backend/resources/js/office/stage/tower/tower.test.mjs": [
+          "a building keeps its face: said, or from its name, and offices differ",
+          "the name on the wall is whole and within it, in Arabic and in English, however long"
+        ]
+      },
+      "not_shown": "That it is beautiful is no matter of a test: the answers to the ten questions of the direction stand in docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md, section 7."
+    },
+    {
+      "says": "natural skeletal animation transitions",
+      "tests": {
+        "backend/resources/js/office/cast/cast.test.mjs": [
+          "going over from anything into anything, even interrupted, no hand and no head leaps",
+          "every action has its movement for women and for men, and what lasts comes round without a jump"
+        ]
+      },
+      "not_shown": "Whether it looks natural was judged by films taken with tools/office/look.mjs, not by a test."
+    },
+    {
+      "says": "walking/turning/sitting/typing",
+      "tests": {
+        "backend/resources/js/office/motion/bearing.test.mjs": [
+          "with real bodies: from the desk to the table and back again, one foot always stands still on the floor"
+        ],
+        "backend/resources/js/office/cast/cast.test.mjs": [
+          "a foot that stands does not slide when one goes as fast as the steps say",
+          "seated at any desk the hands lie on it and never in it, and the feet stay on the floor"
+        ]
+      }
+    },
+    {
+      "says": "head/hand/facial movement",
+      "tests": {
+        "backend/resources/js/office/cast/cast.test.mjs": [
+          "head and eyes go to a point as far as a neck goes, and not to what is behind",
+          "lips follow the sound, close without it, and the eyes blink now and then",
+          "whoever listens at a table changes his posture within half a minute, softly, and his hands stay on the table or go to his chin"
+        ]
+      }
+    },
+    {
+      "says": "collision and obstacle avoidance",
+      "tests": {
+        "backend/resources/js/office/motion/motion.test.mjs": [
+          "every way keeps its distance from walls and furniture at each point, and is not much longer than it must be",
+          "in offices nobody has seen before, everybody who changes his place arrives, on foot"
+        ],
+        "backend/resources/js/office/lives.test.mjs": [
+          "twenty-four lives walked through: into no wall, into nobody, and whoever was let go is gone"
+        ]
+      }
+    },
+    {
+      "says": "furniture/door interaction",
+      "tests": {
+        "backend/resources/js/office/motion/motion.test.mjs": [
+          "a way goes through the middle of a door",
+          "from the desk to a meeting: up, the chair back, out, over there, down, and only then he listens"
+        ],
+        "backend/resources/js/office/motion/bearing.test.mjs": [
+          "two who go to the same meeting at the same time go beside each other where there is room, and through the door one after the other"
+        ]
+      }
+    },
+    {
+      "says": "meeting placement",
+      "tests": {
+        "backend/resources/js/office/plan.test.mjs": [
+          "a table is filled from its head, then on both sides in turn: never six on one side and nobody opposite"
+        ],
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "who_sits_in_a_meeting_is_drawn_at_its_table_and_who_was_only_asked_is_not"
+        ]
+      }
+    },
+    {
+      "says": "camera controls",
+      "tests": {
+        "backend/resources/js/office/stage/stage.test.mjs": [
+          "nobody loses the building, whatever is pressed",
+          "what lies under the pointer stays there while one goes nearer",
+          "the camera comes to rest, and is there at once when nothing may move"
+        ]
+      }
+    },
+    {
+      "says": "customization",
+      "tests": {
+        "backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs": [
+          "a room is changed by its fields without the picture, and the draft keeps itself",
+          "an employee is dressed with the state it was read in, and a person dresses themselves for every office"
+        ],
+        "backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php": [
+          "after_every_step_everybody_has_one_place_that_can_be_reached_and_what_was_put_by_hand_stands"
+        ]
+      }
+    },
+    {
+      "says": "multiple floors",
+      "tests": {
+        "backend/resources/js/office/motion/motion.test.mjs": [
+          "to another floor by the lift: in through its door, out on the other floor, never seen on two"
+        ],
+        "backend/resources/js/office/stage/tower/tower.test.mjs": [
+          "houses of one to twelve floors stand as high as their floors, whole in the picture on a wide screen, and near on a phone"
+        ]
+      }
+    },
+    {
+      "says": "Confirm actual task-backed state",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php": [
+          "nobody_is_drawn_at_work_without_a_run_that_is_heard_of",
+          "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it"
+        ]
+      }
+    },
+    {
+      "says": "no extra paid model calls",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+        ]
+      }
+    },
+    {
+      "says": "validated optional voice/lip-sync or clear unsupported fallback",
+      "tests": {
+        "backend/resources/js/office/motion/motion.test.mjs": [
+          "a voice goes to the mouth it belongs to, also when the figure comes later"
+        ],
+        "backend/resources/js/office/cast/cast.test.mjs": [
+          "lips follow the sound, close without it, and the eyes blink now and then"
+        ]
+      },
+      "not_shown": "No page gives a figure a voice: the engine moves the lips to a sound that a page plays, and none plays one. Nobody records who speaks in a meeting, so nobody is drawn speaking."
+    },
+    {
+      "says": "event isolation",
+      "tests": {
+        "backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php": [
+          "an_event_of_closed_work_is_not_told_either",
+          "a_right_that_was_taken_away_or_another_house_begins_it_anew"
+        ],
+        "backend/tests/Feature/Workforce/Office/OfficeHouseTest.php": [
+          "a_shared_employee_has_a_desk_in_each_office_and_neither_tells_of_the_other"
+        ]
+      }
+    },
+    {
+      "says": "render performance budgets",
+      "tests": {
+        "backend/resources/js/office/stage/stage.test.mjs": [
+          "all files of the office stay within 12 MB, and what is asked for before the first picture within 5"
+        ],
+        "backend/resources/js/office/stage/tower/tower.test.mjs": [
+          "a house of any height stays within its measure of triangles, and every number in it is one"
+        ],
+        "backend/resources/js/office/motion/motion.test.mjs": [
+          "sixty people of whom twenty walk cost less than two thousandths of a second a picture"
+        ]
+      },
+      "not_shown": "Drawn here by the processor. How it feels on a real phone, and how many pictures a second a real graphics card gives, only a real device can say."
+    },
+    {
+      "says": "low-device fallback",
+      "tests": {
+        "backend/resources/js/office/stage/stage.test.mjs": [
+          "the picture gets plainer when most pictures come late, and not for one that does"
+        ],
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used"
+        ]
+      },
+      "not_shown": "Drawn here by the processor. How it feels on a real phone, and how many pictures a second a real graphics card gives, only a real device can say."
+    },
+    {
+      "says": "graceful recovery",
+      "tests": {
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "a picture that has to be asked for whole and does not come is old, and is taken away where it is refused",
+          "a page nobody looks at asks nothing, and asks at once when somebody looks again"
+        ],
+        "backend/resources/js/office/cast/cast.test.mjs": [
+          "where a file is missing a plain figure stands in, with every door of a real one, and it is said once"
+        ]
+      },
+      "not_shown": "A graphics card that is lost and comes back, a hidden page that draws nothing and twenty openings one after the other are tried in a browser by tools/office/holds.js, by hand and not in the pipeline."
+    },
+    {
+      "says": "A borrowed standalone demo or static image is not acceptance",
+      "tests": {
+        "backend/resources/js/pages/workforce/office/officePage.test.mjs": [
+          "the engine is loaded by the model and by the table alone, and never by the page",
+          "what happens in the office arrives by itself, and changes only whom it is about"
+        ],
+        "backend/resources/js/office/stage/stage.test.mjs": [
+          "the engine stands by itself: it takes in three.js and its own files, and nothing of the product"
+        ]
+      }
+    }
+  ]
+}

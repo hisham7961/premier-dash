@@ -4,8 +4,8 @@ On 25 December 2026 the owner approved three pictures as the visual direction of
 interactive offices, departments and multiple floors. Improve upon these concepts rather than treating them as static illustrations. All employee activities must reflect actual system tasks and events."
 The same day the owner added: "هذا شكل تصوري انت ابدع فيه، مو الزامي الشكل 100%" (this is how I imagine it; be creative with it, the shape is not binding to the letter).
 So **what is fixed** is the character: luxury without show, warmth, people who look and move like people, a house one would like to walk into, and that everything seen in it is so. **What is free** is the shape: the plan, the architecture, the composition, the details. A picture of ours is not measured by how like the approved one it is, but by whether the owner would rather have it.
-Where this page and §21 of `docs/specifications/MASTER_V6.md` differ (greenery "used sparingly", for one), the pictures are the newer word. The pictures themselves are not in this repository, because it is public and nobody has asked for them to be put there; this page says in words and numbers what is in them.
-Whoever works on the look in the container finds them as `/tmp/premier-v4/look/approved-{floor,building,near}.png`; from another account, ask the owner for them.
+Where this page and §21 of `docs/specifications/MASTER_V6.md` differ (greenery "used sparingly", for one), the pictures are the newer word. The pictures themselves are not in this repository, which is public: whether they may be is a question to the owner (`OWNER_DECISIONS.md`). This page says in words and numbers what is in them;
+whoever goes on from another account asks the owner for them.
 
 ## 1. The three pictures
 

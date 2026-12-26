@@ -289,15 +289,6 @@ final class CompanyAuthority
         });
     }
 
-    /** @return list<int> the legal entities whose office of the workforce this person may enter, asked once for a page */
-    public static function whereTheWorkforceIsOpen(User $user): array
-    {
-        return ReadOnce::of('entities whose office is open to '.$user->id, static fn (): array => self::withAllTheirBooks($user, $user->isFromOutside() ? [] : array_values(array_filter(
-            LegalEntityContext::grantedTo($user),
-            static fn (int $id): bool => self::holdsForEntity($user, Permissions::WORKFORCE_VIEW, $id),
-        ))));
-    }
-
     /**
      * Whether somebody holds a permission for the office of a group: for each of its companies, with every book of
      * each, and with the right to see several of them together.
@@ -322,20 +313,6 @@ final class CompanyAuthority
         return match (true) {
             $reader !== null => self::whereStrategyIsOpen($reader),
             app(AuthorityCeiling::class)->allows(Permissions::STRATEGY_VIEW) => null,
-            default => [],
-        };
-    }
-
-    /**
-     * The same for an office of the workforce.
-     *
-     * @return list<int>|null
-     */
-    public static function whereTheWorkforceIsRead(?User $reader): ?array
-    {
-        return match (true) {
-            $reader !== null => self::whereTheWorkforceIsOpen($reader),
-            app(AuthorityCeiling::class)->allows(Permissions::WORKFORCE_VIEW) => null,
             default => [],
         };
     }

@@ -6,7 +6,7 @@ declare(strict_types=1);
 /**
  * Ask every address of the release before, as every kind of reader, and write down what each was given.
  *
- *   php tools/release/ask.php --backend=DIRECTORY --database=NAME --offers=FILE --out=FILE [--readers | --same=FILE] [--only=PIECE]
+ *   php tools/release/ask.php --backend=DIRECTORY --database=NAME --offers=FILE --out=FILE [--readers | --as=ACCOUNTS] [--same=FILE] [--only=PIECE] [--at=MOMENT]
  *
  * It is run twice over one installation: by the release before, and by this one once the installation
  * has been brought to it. `compare.py` then names what the first gave and the second does not: an address
@@ -27,12 +27,18 @@ declare(strict_types=1);
  * of them was mended for instance. The first answers are given whole then too: an address they do not
  * name is asked for another record, which may well answer otherwise.
  *
+ * `--as=1,12,16` asks only what reads, as these accounts of the installation, and keeps each answer whole:
+ * `compare.py --exact` holds two of those against each other word by word. `--at=2026-12-26T06:00:00Z` lets
+ * the clock stand still, so that the second run is asked at the moment of the first.
+ *
  * Not for an installation somebody uses: it makes accounts that open everything.
  */
 
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Roles;
 use App\Models\User;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -46,7 +52,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
-$options = getopt('', ['backend:', 'database:', 'offers:', 'out:', 'only:', 'same:', 'readers']);
+$options = getopt('', ['backend:', 'database:', 'offers:', 'out:', 'only:', 'same:', 'readers', 'as:', 'at:']);
 
 foreach (['backend', 'database', 'offers', 'out'] as $needed) {
     isset($options[$needed]) || exit("Missing --{$needed}. The head of this file says how it is asked.\n");
@@ -54,7 +60,7 @@ foreach (['backend', 'database', 'offers', 'out'] as $needed) {
 
 $offers = json_decode((string) file_get_contents($options['offers']), true, flags: JSON_THROW_ON_ERROR);
 // What is under no version is the browser's own: the page itself, the desk of the queues, a health check.
-$offers['addresses'] = array_filter($offers['addresses'], static fn (string $address): bool => str_contains($address, ' v1/'), ARRAY_FILTER_USE_KEY);
+$offers['addresses'] = array_filter($offers['addresses'], static fn (string $address): bool => str_contains($address, ' v1/') && (! isset($options['as']) || str_starts_with($address, 'GET ')), ARRAY_FILTER_USE_KEY);
 $same = isset($options['same']) ? json_decode((string) file_get_contents($options['same']), true, flags: JSON_THROW_ON_ERROR) : [];
 $backend = (string) realpath($options['backend']);
 
@@ -75,6 +81,11 @@ $app->make(Kernel::class)->bootstrap();
 restore_exception_handler();
 config(['queue.connections.null' => ['driver' => 'null']]);
 Http::preventStrayRequests();
+
+if (isset($options['at'])) {
+    Carbon::setTestNow($options['at']);
+    CarbonImmutable::setTestNow($options['at']);
+}
 
 foreach (['api', 'analytics', 'search', 'exports', 'ai', 'sync', 'login', 'password-verify', 'two-factor'] as $limiter) {
     RateLimiter::for($limiter, static fn (): Limit => Limit::none());
@@ -232,6 +243,18 @@ if (isset($options['readers'])) {
 
 $people = DB::table('users')->where('username', 'like', 'ask-%')->orderBy('id')->pluck('id', 'name')->all();
 
+if (isset($options['as'])) {
+    $people = [];
+
+    foreach (array_map(intval(...), explode(',', $options['as'])) as $id) {
+        $people[$name = "account {$id}"] = $id;
+        DB::table('personal_access_tokens')->updateOrInsert(['token' => hash('sha256', $token($name))], [
+            'tokenable_type' => (new User)->getMorphClass(), 'tokenable_id' => $id, 'name' => 'ask',
+            'abilities' => '["*"]', 'reauth_confirmed_at' => '2037-01-01', 'created_at' => '2026-01-01', 'updated_at' => '2026-01-01',
+        ]);
+    }
+}
+
 /* Which record stands in an address. */
 
 /** The table of a name that the action takes as a number or a word. */
@@ -377,6 +400,7 @@ foreach ($offers['addresses'] as $address => ['asks' => $asks]) {
         $at = $same[$address][$reader]['at'] ?? $filled($path, $of, $id);
         [$status, $body] = $ask($verb, $at, $reader, $says);
         $answers[$address][$reader] = ['at' => $at, 'status' => $status] + match (true) {
+            isset($options['as']) => ['body' => $body],
             $status >= 400 => array_filter(['error' => $body['error'] ?? null, 'said' => $body['debug'] ?? $body['message'] ?? null]),
             $verb !== 'GET' && ! isset($words[$address]) => [],
             default => $given($read($body), $reader === 'the owner'),

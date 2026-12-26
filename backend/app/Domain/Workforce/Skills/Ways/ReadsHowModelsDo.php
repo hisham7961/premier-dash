@@ -56,14 +56,14 @@ final readonly class ReadsHowModelsDo implements Way
     {
         $office = $call->for->office;
         $seesCosts = OfficesInReach::holdsFor($call->for->user, Permissions::WORKFORCE_VIEW_COSTS, $office);
-        $says = static fn (string $key): string => (string) __('workforce_quality.'.$key, [], $reading->language);
+        $says = static fn (string $key): string|array => Reading::said((string) __('workforce_quality.'.$key, [], 'en'), (string) __('workforce_quality.'.$key, [], 'ar'));
         $rows = [];
 
         foreach (app(ModelFit::class)->table($office) as $kind) {
             foreach ($kind['models'] as $one) {
                 $rows[] = [
                     'work' => $says('work_kinds.'.$kind['kind']),
-                    'model' => (string) ($reading->language === 'ar' ? ($one['name_ar'] ?? $one['name']) : $one['name']),
+                    'model' => Reading::said((string) $one['name'], $one['name_ar'] ?? null),
                     'fit' => $says('fit_states.'.$one['state']),
                     'why' => $one['why'] === null ? null : $says('fit_why.'.$one['why']),
                     'share' => Reading::cell($one['share'] ?? ['reason' => Unavailable::NOT_YET_MEASURED], 'percent'),

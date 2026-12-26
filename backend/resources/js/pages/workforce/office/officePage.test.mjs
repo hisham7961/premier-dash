@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
+import { MARKS, POSTURES } from '../../../office/contract.js';
+import { asDrawn } from '../../../lib/workforce/office.js';
 import { FIGURES, OFFICE_PAGES, after, figure, houses, now, panel } from '../../../testing/workforceOffice.mjs';
 
 const O = '/workforce/offices/21';
@@ -108,6 +110,53 @@ test('the management view tells the same people with the same words and opens th
     await press(page, /^Layla/);
     assert.match(clean(page.text()), /Now: ?Read the books/);
     page.close();
+});
+
+/*
+ * Every row of the one table (docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md; `HowSomebodyStandsTest` holds it against the
+ * records), with its own words, so that nothing is said here that the answer did not say.
+ */
+const ROWS = [...readFileSync(new URL('../../../../../../docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md', import.meta.url), 'utf8')
+    .matchAll(/^\| `([a-z_]+)` \|[^|]+\| `([a-z_]+)` \| `([a-z_]+)` \| `([a-z_]+)` \| ([a-z]+) \|$/gm)].map(([, row, state, posture, mark, place], n) => {
+    const said = `Row ${row.replaceAll('_', ' ')}`;
+
+    return figure(`${row.startsWith('person') ? 'u' : 'd'}${100 + n}`, `Nr${n}`, { state, posture, mark, room: place === 'none' ? null : 'r1', is_at_work: false, said: { en: said, ar: said } });
+});
+
+test('whatever state somebody is in: the model, the plan, the list and the management view have the same words and the same sign for it', async () => {
+    assert.ok(ROWS.length > 25);
+    const signs = (piece) => piece.all('svg').map((one) => String(one.props.class)).filter((name) => name.startsWith('sign ')).map((name) => name.match(/sign--(\w+)/)[1]);
+    const tells = (piece, one) => new RegExp(`${one.name}(?!\\d).*${one.said.en}(?! (without|at its))`).test(nameOf(piece));
+
+    // Fourteen at a time: a list shows no more before it is asked for them.
+    for (const some of [ROWS.slice(0, 14), ROWS.slice(14)]) {
+        const given = new Map(asDrawn(some).map((one) => [one.id, one]));
+        const plan = await open(undefined, { [`${O}/now`]: now({ figures: some }) });
+        const inPlan = new Map(some.map((one) => [one.id, plan.all('button').find((piece) => nameOf(piece).startsWith(`${one.name},`))]));
+        const signsInPlan = new Map([...inPlan].map(([id, piece]) => [id, piece && [tells(piece, some.find((one) => one.id === id)), ...signs(piece)]]));
+        const listed = new Map();
+        for (const count of plan.all('button').filter((piece) => piece.props['aria-expanded'] !== undefined && /[1-9]$/.test(clean(piece.text()))).map((piece) => clean(piece.text()))) {
+            await plan.fire(plan.all('button').find((piece) => clean(piece.text()) === count), 'click');
+            for (const row of plan.all('li')) for (const one of some) if (tells(row, one)) listed.set(one.id, [...(listed.get(one.id) ?? []), ...signs(row)]);
+        }
+        // Nobody's steps were told, so nobody's are shown.
+        assert.doesNotMatch(clean(plan.text()), /\d ?%|of \d+ steps/);
+        plan.close();
+
+        const management = await open('/workforce/office?office=21&view=management', { [`${O}/now`]: now({ figures: some }) });
+        const rows = management.all('tr').map((row) => [row, signs(row)]);
+        for (const one of some) {
+            const model = given.get(one.id);
+            assert.ok(model.posture in POSTURES && MARKS.includes(model.mark), one.said.en);
+            const [, [sign] = []] = rows.find(([row]) => tells(row, one)) ?? [];
+            assert.ok(sign, `${one.said.en}: not in the management view`);
+            assert.equal(sign === 'free' ? 'off' : sign, model.mark, one.said.en); // the engine has the grey ring under the name `off`
+            assert.equal(sign === 'free', ['available', 'queued'].includes(one.state), one.said.en);
+            assert.deepEqual(listed.get(one.id), [sign], `${one.said.en}: not in the list, or otherwise`);
+            assert.deepEqual(signsInPlan.get(one.id), model.room === null ? undefined : [true, sign], `${one.said.en}: not in the plan, or otherwise`);
+        }
+        management.close();
+    }
 });
 
 test('it is narrowed as the bar says, and the house stays whole', async () => {
@@ -224,6 +273,29 @@ const nextAnswer = () => new Promise((done) => { setTimeout(done, 2300); });
 /** An office whose next answer is due at once, so that a test need not wait for it long. */
 const soon = (over = {}) => now({ poll_after: 1, ...over });
 
+test('where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used', async () => {
+    const before = { WebGL2RenderingContext: globalThis.WebGL2RenderingContext, matchMedia: globalThis.matchMedia };
+    const stands = async (says) => {
+        const page = await open();
+        await new Promise((done) => { setTimeout(done, 400); });
+        const said = clean(page.text());
+        if (says) assert.match(said, says);
+        assert.equal(page.all('canvas').length, 0, 'no empty picture');
+        await press(page, /^Layla, Working/);
+        assert.match(clean(page.text()), /Now: ?Read the books/);
+        page.close();
+    };
+    try {
+        // a browser that knows the graphics and has none to give, as with a lost or forbidden card
+        globalThis.WebGL2RenderingContext = class {};
+        await stands(/cannot draw the model, so here is the plan/);
+        globalThis.matchMedia = (query) => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} });
+        await stands(null);
+    } finally {
+        for (const [name, was] of Object.entries(before)) if (was === undefined) delete globalThis[name]; else globalThis[name] = was;
+    }
+});
+
 test('what happens in the office arrives by itself, and changes only whom it is about', async () => {
     const counts = { ...now().data.counts, at_work: 2 };
     const page = await open(undefined, { [`${O}/now`]: soon(), [`${O}/events`]: after({ seq: 41, known: 'k2', poll_after: 60, counts, figures: [figure('d2', 'Omar', { state: 'working', mark: 'busy', is_at_work: true, said: { en: 'Working', ar: 'يعمل' } })] }) });
@@ -236,26 +308,23 @@ test('what happens in the office arrives by itself, and changes only whom it is 
     page.close();
 });
 
-test('while the page is hidden nothing is asked about the office, and once it is seen again at once', async () => {
-    const heard = new Set();
-    const { addEventListener: adds, removeEventListener: takes } = document;
-    document.addEventListener = (name, act) => name === 'visibilitychange' && heard.add(act);
-    document.removeEventListener = (name, act) => heard.delete(act);
-    const page = await open(undefined, { [`${O}/now`]: soon() });
+test('a page nobody looks at asks nothing, and asks at once when somebody looks again', async () => {
+    const { addEventListener, visibilityState } = globalThis.document;
+    const heard = [];
+    globalThis.document.addEventListener = (name, run) => { if (name === 'visibilitychange') heard.push(run); };
     try {
-        document.visibilityState = 'hidden';
-        const before = askedFor(page, `${O}/events`);
+        const page = await open(undefined, { [`${O}/now`]: soon() });
+        globalThis.document.visibilityState = 'hidden';
+        for (const run of heard) run();
         await nextAnswer();
-        await nextAnswer();
-        assert.equal(askedFor(page, `${O}/events`), before);
-        document.visibilityState = 'visible';
-        for (const seen of heard) seen();
-        await page.settle();
-        assert.equal(askedFor(page, `${O}/events`), before + 1);
-    } finally {
-        delete document.visibilityState;
+        assert.equal(askedFor(page, `${O}/events`), 0);
+        globalThis.document.visibilityState = 'visible';
+        for (const run of heard) run();
+        await new Promise((done) => { setTimeout(done, 20); });
+        assert.equal(askedFor(page, `${O}/events`), 1);
         page.close();
-        Object.assign(document, { addEventListener: adds, removeEventListener: takes });
+    } finally {
+        Object.assign(globalThis.document, { addEventListener, visibilityState });
     }
 });
 

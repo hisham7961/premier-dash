@@ -11,6 +11,7 @@ use App\Domain\Workforce\Academy\Judging\Field;
 use App\Domain\Workforce\Academy\Judging\Judged;
 use App\Domain\Workforce\Academy\Judging\JudgedCase;
 use App\Domain\Workforce\Academy\Judging\Tally;
+use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiSpend;
@@ -50,6 +51,14 @@ final class TheCommandThatJudgesTest extends TestCase
         // A line for what a model wrote is there only where one was asked.
         $this->assertStringNotContainsString('| model: ', $page);
         $this->assertSame([0, 0, 0], [LegalEntity::query()->withoutGlobalScopes()->where('name', 'like', 'Practice%')->count(), WorkforceOffice::query()->withoutGlobalScopes()->count(), WorkforceOrder::query()->withoutGlobalScopes()->count()]);
+    }
+
+    #[Test]
+    public function with_the_center_off_it_says_so_and_counts_nothing_as_wrong(): void
+    {
+        app(WorkforceSwitch::class)->turn(false, $this->owner);
+        $this->assertSame(2, Artisan::call('premier:workforce-cases', ['--role' => 'expense_controller']));
+        $this->assertStringContainsString('The center is off here', Artisan::output());
     }
 
     #[Test]

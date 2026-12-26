@@ -1,0 +1,54 @@
+{
+    "GET v1/admin/audit-log": {
+        "": "The trail holds the upgrade, and what was done in the center"
+    },
+    "GET v1/admin/locales": {
+        "body.data[].coverage": "The words of the center are counted among all"
+    },
+    "GET v1/admin/reconciliation/export": {
+        "body.guardrail": "The number of the next record, counted on by whoever asked before"
+    },
+    "GET v1/admin/roles": {
+        "body.meta": "The rights for the workforce center are given before anybody can work in it"
+    },
+    "GET v1/admin/users": {
+        "body.data[].permission_overrides": "The rights for the workforce center are given before anybody can work in it"
+    },
+    "GET v1/admin/users/{user}/permissions": {
+        "body": "The rights for the workforce center are given before anybody can work in it"
+    },
+    "GET v1/auth/me": {
+        "body.user.permissions": "The rights for the workforce center are given before anybody can work in it",
+        "body.user.authority": "The mark of those rights"
+    },
+    "GET v1/auth/sessions": {
+        "body.data": "Whoever asks has signed in once more"
+    },
+    "GET v1/legal/discovery": {
+        "body.data.companies[].pass": "The upgrade works the duties out again, at its own moment"
+    },
+    "GET v1/legal/discovery/{legalEntity}": {
+        "body.data.pass": "The upgrade works the duties out again, at its own moment"
+    },
+    "GET v1/legal/monitoring/runs": {
+        "body.data": "The upgrade works the duties out again, at its own moment"
+    },
+    "GET v1/legal/simulations/{scenario}/outcome": {
+        "body.meta.run.id": "The number of the next record, counted on by whoever asked before"
+    },
+    "GET v1/reports": {
+        "body.data[].reports[].columns[]": "The state of a figure of the financial summary has its word in both languages"
+    },
+    "GET v1/legal/entities/{entity}/guardrails": {
+        "body.data.operations": "What the guardrails decided stays counted, for the center as for every other"
+    },
+    "GET v1/legal/guardrails/decisions": {
+        "body": "What the guardrails decided stays on their trail"
+    },
+    "GET v1/legal/guardrails/decisions/{decision}": {
+        "": "What the guardrails decided stays on their trail"
+    },
+    "GET v1/legal/entities/{entity}/memory": {
+        "body": "That something was decided is said, and what it was is withheld while the center is off"
+    }
+}

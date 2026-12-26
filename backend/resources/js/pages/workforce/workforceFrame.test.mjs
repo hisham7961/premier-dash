@@ -14,6 +14,8 @@ import { GROUP, NOT_THERE_YET, holderOf, workforceOffices } from '../../testing/
 const { h, defineComponent, ref } = await import('vue');
 const { useWorkforceApi, useWorkforceResource, useWorkforceView } = await import('../../composables/useWorkforceView.js');
 const { useWorkforceList } = await import('../../composables/useWorkforceList.js');
+const { default: SinceWhen } = await import('../../components/workforce/shared/SinceWhen.vue');
+const { formatDateTime } = await import('../../lib/format.js');
 const { default: ResourceState } = await import('../../components/ResourceState.vue');
 
 /* Pages of no piece, so that the frame is held to its contract whichever pages are built. */
@@ -27,7 +29,7 @@ const probe = (title) => defineComponent({
         const typed = ref('nothing typed');
 
         return () => h('div', [
-            title, h(ResourceState, { resource: rows }, () => h('p', rows.data.value.data.said)), h('p', `Read as ${view.value}, picked ${picked.value}, ${typed.value}, state ${list.filters.value.state || 'any'}`),
+            title, h(ResourceState, { resource: rows }, () => h('p', rows.data.value.data.said)), h('p', `Read as ${view.value}, picked ${picked.value}, ${typed.value}, state ${list.filters.value.state || 'any'}`), h(SinceWhen, { on: '2027-01-05T20:30:00+00:00' }),
             h('button', { onClick: () => { typed.value = 'a half filled form'; } }, 'Type'),
             h('button', { onClick: () => pick('d12') }, 'Pick'),
             h('button', { onClick: () => { finish = () => office.post('/probe-act', { done: true }); } }, 'Begin'),
@@ -237,4 +239,15 @@ test('a view is saved with its page, the way it is read and what it is narrowed 
     await page.click('Save this view');
     assert.deepEqual(page.asked.find(({ method }) => method === 'POST').body.view, { department: 'finance', range: 'last_30_days', view: 'management' });
     page.close();
+});
+
+test('a moment is told by the clock of the office in view, without a page handing it over, and by that of the business once the center is left', async () => {
+    const page = await open('/workforce/probe-plain?office=21');
+    const told = () => page.text().replace(/[\u2066-\u2069]/g, '');
+    assert.match(told(), /5 Jan 2027, 23:30|Jan 5, 2027, 23:30/);
+    await page.fill('Office', '22');
+    assert.match(told(), /6 Jan 2027, 00:30|Jan 6, 2027, 00:30/);
+    assert.match(formatDateTime('2027-01-05T20:30:00+00:00', 'en'), /00:30/);
+    page.close();
+    assert.match(formatDateTime('2027-01-05T20:30:00+00:00', 'en'), /23:30/);
 });

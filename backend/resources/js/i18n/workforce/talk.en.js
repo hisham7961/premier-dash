@@ -85,6 +85,10 @@ export default {
         },
         notThere: 'This meeting is not here', notThereBody: 'It may belong to another office, or you do not take part in it.',
     },
+    heard: {
+        dictated: 'What you dictate is recorded until you stop, turned into words you can still correct, and not kept.', typed: 'Nothing is recorded here. What you write is all that is read.',
+        silent: 'Answers come in writing. The platform makes no voice, so nothing is spoken aloud.', readOut: 'Answers come in writing. The platform makes no voice: “Read aloud” is the voice of your device.',
+    },
     with: {
         placeholder: 'Ask {name} about their work', begin: 'I am {name}, an AI employee. I answer out of my records. Anything new I can take as work, once you say so.', beginMine: 'I am {name}, your assistant. I am an AI employee and answer to you alone.',
         ask: { doing: 'What are you working on?', held: 'What holds you up?', results: 'What are your latest results?', evidence: 'What do your results rest on?', cost: 'What did your work cost?', waits: 'What waits for me?', messages: 'Do I have messages?', meetings: 'Which meetings do I have?' },

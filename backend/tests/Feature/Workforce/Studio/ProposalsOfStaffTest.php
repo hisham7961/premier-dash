@@ -6,6 +6,7 @@ namespace Tests\Feature\Workforce\Studio;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Business\Profiles\BusinessProfile;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Studio\Proposals;
 use App\Models\StrategyPlan;
@@ -84,6 +85,24 @@ final class ProposalsOfStaffTest extends TestCase
         $books = array_values(array_filter($this->whole($this->writes), static fn (array $one): bool => isset(array_column($one['reasons'], 'count', 'key')['books_nobody_reads'])))[0];
         $this->assertSame(['financial_analyst', [(int) $shared->id], 'routine', 'asks_no_provider'], [$books['role'], $books['instead']['shared'], $books['risk'], $books['cost']['state']]);
         $this->assertSame(0, $this->pastTheDoors(static fn (): int => D::query()->count()));
+    }
+
+    /** A role made for one trade is offered where that trade is, by the activities the company is said to have, and nowhere else. */
+    #[Test]
+    public function a_role_for_one_trade_is_proposed_only_where_the_company_is_of_that_trade(): void
+    {
+        $offered = function (string ...$activities): array {
+            BusinessProfile::set($this->books['ours'], $activities, null);
+
+            return array_keys(array_filter($this->all($this->writes), static fn (array $why): bool => isset($why['fits_what_the_company_does'])));
+        };
+        $forGoods = ['appoint:demand_analyst', 'appoint:inventory_monitor', 'appoint:product_regulation_reviewer', 'appoint:purchase_planner', 'appoint:supply_monitor'];
+
+        // Where nobody said what the company does, nothing is guessed from its books.
+        $this->assertSame([], $offered());
+        $this->assertSame(['appoint:subscription_analyst'], $offered('saas'));
+        $this->assertEqualsCanonicalizing($forGoods, $offered('ecommerce'));
+        $this->assertEqualsCanonicalizing([...$forGoods, 'appoint:subscription_analyst'], $offered('trading', 'services'));
     }
 
     #[Test]

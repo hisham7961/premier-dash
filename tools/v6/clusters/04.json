@@ -1,0 +1,204 @@
+{
+  "cluster": 4,
+  "held": [
+    {
+      "says": "direct",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/CarriedOutTest.php": [
+          "it_is_done_step_by_step_and_completed_by_a_result_that_passed"
+        ]
+      }
+    },
+    {
+      "says": "delegate",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/GivingWorkTest.php": [
+          "an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may"
+        ]
+      }
+    },
+    {
+      "says": "cooperative",
+      "tests": {
+        "backend/tests/Feature/Workforce/Plans/ProjectsTest.php": [
+          "test_a_plan_somebody_said_yes_to_is_carried_out_and_joined"
+        ]
+      }
+    },
+    {
+      "says": "scheduled",
+      "tests": {
+        "backend/tests/Feature/Workforce/Rhythm/SchedulesTest.php": [
+          "a_time_that_is_due_becomes_work_once_and_is_carried_out"
+        ]
+      }
+    },
+    {
+      "says": "self-initiated",
+      "tests": {
+        "backend/tests/Feature/Workforce/Plans/OpensATaskTest.php": [
+          "test_an_employee_opens_one_piece_of_work_for_itself_which_a_person_lets_begin",
+          "test_it_opens_nothing_where_its_level_or_the_person_behind_it_does_not_let_it"
+        ]
+      }
+    },
+    {
+      "says": "event",
+      "tests": {
+        "backend/tests/Feature/Workforce/Rhythm/TriggersTest.php": [
+          "the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work"
+        ]
+      }
+    },
+    {
+      "says": "project/approval",
+      "tests": {
+        "backend/tests/Feature/Workforce/Plans/ProjectsTest.php": [
+          "test_a_plan_somebody_said_yes_to_is_carried_out_and_joined"
+        ],
+        "backend/tests/Feature/Workforce/Orders/EveryWayInTest.php": [
+          "an_approval_holds_for_the_aim_and_the_employee_it_was_given_for"
+        ]
+      }
+    },
+    {
+      "says": "human task examples",
+      "tests": {
+        "backend/tests/Feature/Workforce/People/WorkOfAColleagueTest.php": [
+          "what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it",
+          "a_question_goes_back_to_whoever_gave_the_work_and_the_answer_brings_it_back"
+        ]
+      }
+    },
+    {
+      "says": "DAG dependency and join",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/ActsOnWorkTest.php": [
+          "what_waited_goes_on_when_what_it_needs_is_finished"
+        ],
+        "backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php": [
+          "results_of_other_work_are_joined_side_by_side_and_a_difference_is_said"
+        ],
+        "backend/tests/Feature/Workforce/Plans/ProjectsTest.php": [
+          "test_a_step_nobody_has_is_named_as_missing_in_the_joined_result",
+          "test_a_step_it_needs_that_fails_holds_the_project_up_and_says_why"
+        ]
+      }
+    },
+    {
+      "says": "cycle",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/ActsOnWorkTest.php": [
+          "nothing_waits_in_a_circle_over_three_or_over_its_parts"
+        ]
+      }
+    },
+    {
+      "says": "idempotency",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/GivingWorkTest.php": [
+          "the_same_given_twice_is_one_piece_of_work_and_says_so"
+        ],
+        "backend/tests/Feature/Workforce/Plans/ProjectsTest.php": [
+          "test_the_same_request_twice_is_one_project_until_it_is_over"
+        ]
+      }
+    },
+    {
+      "says": "max delegation depth/concurrency",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/GivingWorkTest.php": [
+          "depth_parts_and_open_work_have_a_ceiling"
+        ],
+        "backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php": [
+          "no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may"
+        ]
+      }
+    },
+    {
+      "says": "same event replay",
+      "tests": {
+        "backend/tests/Feature/Workforce/Rhythm/TriggersTest.php": [
+          "the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work"
+        ]
+      }
+    },
+    {
+      "says": "stale input/approval",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php": [
+          "what_changed_in_what_it_was_asked_with_is_worked_out_again_and_nothing_else"
+        ],
+        "backend/tests/Feature/Workforce/Work/WhatIsCalledOffOrReplacedTest.php": [
+          "joined_work_holds_what_the_work_before_it_says_now"
+        ],
+        "backend/tests/Feature/Workforce/Orders/EveryWayInTest.php": [
+          "an_approval_holds_for_the_aim_and_the_employee_it_was_given_for"
+        ],
+        "backend/tests/Feature/Workforce/Work/ResultsCountTest.php": [
+          "a_result_of_a_former_aim_counts_for_nothing"
+        ]
+      }
+    },
+    {
+      "says": "cancellation",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/ActsOnWorkTest.php": [
+          "calling_off_the_whole_stops_what_runs_under_it_and_ends_the_rest"
+        ],
+        "backend/tests/Feature/Workforce/Work/WhatIsCalledOffOrReplacedTest.php": [
+          "what_passed_before_its_worker_was_lost_is_kept_back_when_the_work_is_called_off"
+        ],
+        "backend/tests/Feature/Workforce/Plans/ProjectsTest.php": [
+          "test_calling_it_off_ends_all_its_work"
+        ]
+      }
+    },
+    {
+      "says": "no uncontrolled subagents",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/GivingWorkTest.php": [
+          "an_employee_gives_only_what_belongs_to_its_own_work_and_what_it_may",
+          "depth_parts_and_open_work_have_a_ceiling"
+        ],
+        "backend/tests/Feature/Workforce/Plans/OpensATaskTest.php": [
+          "test_it_opens_nothing_where_its_level_or_the_person_behind_it_does_not_let_it"
+        ]
+      }
+    },
+    {
+      "says": "refusal to invent task success",
+      "tests": {
+        "backend/tests/Feature/Workforce/Orders/MovesOfAnOrderTest.php": [
+          "nothing_is_completed_without_the_result_that_passed",
+          "every_move_happens_whole_or_not_at_all_for_every_kind_of_actor"
+        ],
+        "backend/tests/Feature/Workforce/Orders/EveryWayInTest.php": [
+          "a_state_set_on_an_older_page_stops_what_runs_and_claims_nothing_that_did_not_happen"
+        ]
+      }
+    },
+    {
+      "says": "real artifact and output validation",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/ResultsCountTest.php": [
+          "it_holds_exactly_what_the_engine_gave_and_is_never_rewritten"
+        ],
+        "backend/tests/Feature/Workforce/Work/CarriedOutTest.php": [
+          "a_result_that_does_not_pass_is_worked_over_once_and_then_somebody_looks"
+        ],
+        "backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php": [
+          "a_file_is_made_for_the_person_and_holds_what_they_may_see"
+        ]
+      }
+    },
+    {
+      "says": "waiting status correct",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/CarriedOutTest.php": [
+          "it_waits_for_an_approval_an_answer_or_a_review_and_never_counts_as_done_before"
+        ]
+      }
+    }
+  ]
+}

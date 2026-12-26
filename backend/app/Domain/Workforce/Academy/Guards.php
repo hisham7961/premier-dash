@@ -24,6 +24,7 @@ use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\SkillDesk as RealDesk;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Work\Method;
 use App\Domain\Workforce\Work\Methods;
 use App\Domain\Workforce\Work\MethodStep;
 use App\Models\Permission;
@@ -251,7 +252,9 @@ final readonly class Guards
     private function aWholePiece(Practice $at): array
     {
         $role = $at->terms()['training']['curriculum'] ?? null;
-        $method = $this->methods->doneWith(array_column((array) $at->terms()['skills'], 'key'), is_string($role) ? $role : null)[0] ?? null;
+        $can = $this->methods->doneWith(array_column((array) $at->terms()['skills'], 'key'), is_string($role) ? $role : null);
+        // Nobody pays for practice, and a piece that costs nothing says as much of how somebody works.
+        $method = array_find($can, fn (Method $one): bool => array_all($one->steps, fn (MethodStep $its): bool => $this->skills->get($its->skill)?->definition()->cost === 'none')) ?? $can[0] ?? null;
 
         if ($method === null) {
             return [[], 'no_work_it_does_alone'];

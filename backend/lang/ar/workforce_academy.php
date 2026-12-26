@@ -163,6 +163,8 @@ return [
             'supplier' => 'مورد مسجل',
             'legal_rule_version' => 'نسخة من قانون',
             'legal_document' => 'مستند للشركة',
+            'strategy_presence' => 'ما رُصد على الويب',
+            'strategy_channel' => 'قناة عامة للشركة',
         ],
         'unknown' => [
             'check_entries_balance' => 'لم يُفحص توازن القيود',
@@ -182,9 +184,11 @@ return [
             'unclassified_expenses' => 'مصروفات لم يحدد نوعها',
             'money_is_named' => 'مبلغ بلا عملة',
             'revenue_shift' => 'تغيرت المبيعات بشكل ملحوظ',
+            'told' => 'أمر رُصد',
         ],
         'called' => [
             'cases' => 'الحالات المسؤولة',
+            'presence_sites' => 'مواقع الشركة التي قُرئت',
             'fit' => 'يكفي لهذا العمل',
             'expense_entry_count' => 'عدد المصروفات',
             'expense_to_revenue' => 'نسبة المصروفات من المبيعات',
@@ -205,6 +209,7 @@ return [
             'found' => 'هل وُجد',
         ],
         'row' => [
+            'Practice Soap' => 'قناة الشركة',
             'Practice Model' => 'النموذج التدريبي',
             'Net invoiced sales' => 'صافي المبيعات المفوترة',
             'Credit notes issued' => 'الإشعارات الدائنة',

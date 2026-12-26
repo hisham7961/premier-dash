@@ -192,6 +192,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
                 if (at || !one.person.puppet || motion === 'still' || !crowd.people.includes(one.person)) remove(id);
                 else { one.leaves = true; crowd.send(one.person, { ...one.figure, room: null, seat: null, posture: 'away', mark: 'none' }); } // a state is only of whom is given
             }
+            if (motion === 'still') crowd.vacate(here.map((figure) => [people.get(figure.id), figure]).filter(([one, figure]) => one?.person.puppet && one.figure.seat !== figure.seat).map(([one]) => one.person));
             const loads = [];
             for (const figure of here) {
                 let one = people.get(figure.id);

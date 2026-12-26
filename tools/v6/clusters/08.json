@@ -1,0 +1,214 @@
+{
+  "cluster": 8,
+  "held": [
+    {
+      "says": "reservation/concurrency",
+      "tests": {
+        "backend/tests/Feature/Workforce/Costs/ManyAtOnceAgainstOneLimitTest.php": [
+          "of_many_who_ask_at_the_same_moment_only_as_many_are_let_through_as_there_is_money_for"
+        ],
+        "backend/tests/Feature/Workforce/Work/WorkersAtOnceTest.php": [
+          "one_of_them_does_it_and_it_is_done_once"
+        ]
+      }
+    },
+    {
+      "says": "actual reconciliation",
+      "tests": {
+        "backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php": [
+          "a_late_bill_is_told_counted_once_and_can_use_a_limit_up",
+          "a_limit_in_another_currency_holds_at_the_rate_of_the_day_and_gives_room_back_as_real_costs_come"
+        ],
+        "backend/tests/Feature/Workforce/Costs/ThePagesOfCostSayWhatHoldsTest.php": [
+          "only_an_owner_enters_a_bill_that_gives_room_back_and_a_wrong_one_is_put_right_with_both_on_record"
+        ]
+      },
+      "not_shown": "No bill of a real provider was laid beside the ledger."
+    },
+    {
+      "says": "shared cost allocation",
+      "tests": {
+        "backend/tests/Feature/Workforce/Costs/WhatItCameToTest.php": [
+          "a_group_divides_by_the_rule_of_the_day_and_the_parts_come_to_the_whole",
+          "every_way_of_telling_it_apart_comes_to_the_same_sum_as_the_ledger"
+        ]
+      }
+    },
+    {
+      "says": "cancellation/retry charging",
+      "tests": {
+        "backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php": [
+          "a_repeated_a_cancelled_and_a_half_call_each_count_for_what_they_were",
+          "a_call_whose_worker_died_waiting_for_it_stays_as_an_estimate_beside_the_one_that_was_asked_again"
+        ],
+        "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+          "a_run_told_to_end_asks_no_further_model_and_one_that_has_ended_keeps_no_answer"
+        ]
+      }
+    },
+    {
+      "says": "budget exceeded",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php": [
+          "work_that_finds_no_room_today_waits_until_tomorrow_says_why_and_is_paid_once"
+        ],
+        "backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php": [
+          "a_run_has_a_purse_that_says_why_it_has_to_stop_and_outlives_a_restart"
+        ]
+      }
+    },
+    {
+      "says": "pause paid provider",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+          "a_provider_somebody_paused_is_asked_nothing_and_charged_nothing_while_the_figures_go_on"
+        ],
+        "backend/tests/Feature/Workforce/Governance/PausesAndStopsTest.php": [
+          "research_a_provider_and_a_model_have_one_switch_seen_from_two_pages"
+        ],
+        "backend/tests/Feature/Workforce/Costs/WhatAnOfficeMaySpendTest.php": [
+          "a_paused_office_asks_for_nothing_more_and_what_was_under_way_is_still_counted"
+        ]
+      }
+    },
+    {
+      "says": "approved safe fallback",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+          "a_model_that_is_down_is_followed_by_the_next_its_terms_name_and_by_no_other"
+        ],
+        "backend/tests/Feature/Workforce/Costs/WhichModelsAnEmployeeMayUseTest.php": [
+          "a_provider_that_is_down_is_followed_by_the_next_model_its_terms_name_and_by_no_other"
+        ]
+      }
+    },
+    {
+      "says": "provider failure with no unauthorized use",
+      "tests": {
+        "backend/tests/Feature/Workforce/Recovery/WhatIsDoneTest.php": [
+          "a_model_that_is_down_costs_the_words_and_not_the_result",
+          "what_did_not_answer_five_times_is_left_in_peace_by_every_office"
+        ],
+        "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+          "a_model_that_is_down_is_followed_by_the_next_its_terms_name_and_by_no_other"
+        ]
+      },
+      "not_shown": "The failures are prepared: refused connections, a 503 and an answer cut off. No real provider was seen failing."
+    },
+    {
+      "says": "timeout/crash/restart/checkpoint and requeue",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/CarriedOutTest.php": [
+          "a_worker_that_dies_at_any_step_is_followed_by_one_that_goes_on_behind_it"
+        ],
+        "backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php": [
+          "work_that_took_all_its_time_ends_and_says_so"
+        ],
+        "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+          "a_worker_that_dies_after_the_model_was_paid_is_followed_by_one_that_does_not_pay_again",
+          "whichever_model_was_paid_before_a_worker_died_the_next_worker_has_its_answer"
+        ],
+        "backend/tests/Feature/Workforce/Recovery/WhatIsDoneTest.php": [
+          "a_worker_that_dies_is_followed_by_one_that_goes_on"
+        ]
+      },
+      "not_shown": "A worker dies here by leaving its work in the middle of a step; no process is killed and no machine started again."
+    },
+    {
+      "says": "lease",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/ResultsCountTest.php": [
+          "a_worker_that_comes_back_after_its_lease_writes_nothing"
+        ],
+        "backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php": [
+          "while_a_model_is_waited_for_no_second_worker_takes_the_run_up"
+        ]
+      }
+    },
+    {
+      "says": "dead-letter and retry cap",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/ARunFromItsOrderToItsEndTest.php": [
+          "what_breaks_each_time_ends_after_its_attempts_and_leaves_nothing_running"
+        ],
+        "backend/tests/Feature/Workforce/Work/CarriedOutTest.php": [
+          "what_goes_wrong_is_tried_again_after_a_growing_pause_and_then_it_failed"
+        ],
+        "backend/tests/Feature/Workforce/Work/ResultsCountTest.php": [
+          "a_run_that_is_cut_off_again_and_again_ends_as_failed"
+        ],
+        "backend/tests/Feature/Workforce/Recovery/WhatIsDoneTest.php": [
+          "what_fails_is_tried_so_often_and_then_a_person_decides"
+        ]
+      }
+    },
+    {
+      "says": "no duplicate child or artifact",
+      "tests": {
+        "backend/tests/Feature/Workforce/Work/CarriedOutTest.php": [
+          "what_leaves_something_behind_is_not_done_twice_when_it_was_cut_off"
+        ],
+        "backend/tests/Feature/Workforce/Work/WorkersAtOnceTest.php": [
+          "one_of_them_does_it_and_it_is_done_once"
+        ]
+      }
+    },
+    {
+      "says": "dependency failure",
+      "tests": {
+        "backend/tests/Feature/Workforce/Plans/ProjectsTest.php": [
+          "test_a_step_it_needs_that_fails_holds_the_project_up_and_says_why"
+        ],
+        "backend/tests/Feature/Workforce/Orders/ActsOnWorkTest.php": [
+          "what_waited_is_told_what_failed_before_it_and_goes_on_once_that_is_mended"
+        ]
+      }
+    },
+    {
+      "says": "backlog scheduling and fairness",
+      "tests": {
+        "backend/tests/Feature/Workforce/Recovery/OneAdmissionTest.php": [
+          "an_office_that_asks_for_a_hundred_keeps_none_of_nine_others_from_a_turn",
+          "critical_work_comes_first_then_what_is_due_and_then_priority"
+        ],
+        "backend/tests/Feature/Workforce/Work/TakenAwayInTheMiddleTest.php": [
+          "no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may"
+        ]
+      }
+    },
+    {
+      "says": "event debounce",
+      "tests": {
+        "backend/tests/Feature/Workforce/Rhythm/TriggersTest.php": [
+          "the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work",
+          "a_flood_ends_at_the_number_of_a_day_and_says_so"
+        ]
+      }
+    },
+    {
+      "says": "24h cadence simulated clocks/timezone",
+      "tests": {
+        "backend/tests/Feature/Workforce/Rhythm/SchedulesTest.php": [
+          "a_time_that_is_due_becomes_work_once_and_is_carried_out",
+          "each_office_has_its_own_clock_and_a_group_that_of_its_first_company",
+          "what_was_missed_while_the_server_was_down_is_made_up_once_and_only_while_it_makes_sense"
+        ],
+        "backend/tests/Feature/Workforce/Rhythm/CadenceTest.php": [
+          "the_hour_of_the_wall_stays_when_the_clocks_change"
+        ]
+      },
+      "not_shown": "The clock is set by the test. No server ran for a day."
+    },
+    {
+      "says": "idle renderer no AI calls",
+      "tests": {
+        "backend/tests/Feature/Workforce/Costs/AnIdleOfficeCostsNothingTest.php": [
+          "a_day_of_watching_while_nothing_happens_asks_no_model_and_takes_no_money"
+        ],
+        "backend/resources/js/office/stage/stage.test.mjs": [
+          "the engine stands by itself: it takes in three.js and its own files, and nothing of the product"
+        ]
+      }
+    }
+  ]
+}

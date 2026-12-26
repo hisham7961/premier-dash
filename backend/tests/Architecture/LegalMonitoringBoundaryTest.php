@@ -119,6 +119,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
      */
     private const HOLDS_ITSELF = [
         'Domain/Workforce/Knowledge/OfficeDay.php' => 'Which day it is for the companies of an office somebody was already let into. Only the day comes out.',
+        'Domain/Workforce/Academy/Place/PresenceOfInvention.php' => 'The site, the channel and the mentions of two invented companies, laid out before an employee is tried and taken back after it. Nothing comes out.',
         'Domain/Legal/Discovery/CompanyLawResearch.php' => 'What one company wants looked for, and what it asked for. A page names the company its reader was let into, and a job the one that asked.',
         'Providers/Strategy/LawIsToldToTheCenter.php' => 'Notes for the center of each company a change of the law concerns that there is one. It gives nothing back.',
         'Domain/Legal/Officer/OnBehalfOf.php' => 'Looks the person up again inside it, and does nothing where they no longer reach the entity.',
