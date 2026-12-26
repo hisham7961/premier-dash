@@ -1,0 +1,119 @@
+[
+    {
+        "key": "tower",
+        "title": {
+            "key": "enterprise_base.areas.tower.title",
+            "text": "Enterprise Control Tower",
+            "text_ar": "برج المراقبة المؤسسي"
+        },
+        "about": {
+            "key": "enterprise_base.areas.tower.about",
+            "text": "What needs to be looked at now, and how well it is known.",
+            "text_ar": "ما يحتاج إلى نظرك الآن، ومدى التأكد منه."
+        }
+    },
+    {
+        "key": "integrations",
+        "title": {
+            "key": "enterprise_base.areas.integrations.title",
+            "text": "Enterprise Integration Center",
+            "text_ar": "مركز التكاملات"
+        },
+        "about": {
+            "key": "enterprise_base.areas.integrations.about",
+            "text": "Which systems are read, for which company, and how each of them is doing.",
+            "text_ar": "الأنظمة التي نقرأ منها، لأي شركة، وحالة كل منها."
+        }
+    },
+    {
+        "key": "data",
+        "title": {
+            "key": "enterprise_base.areas.data.title",
+            "text": "Data Intelligence and Trust",
+            "text_ar": "ذكاء البيانات والثقة بها"
+        },
+        "about": {
+            "key": "enterprise_base.areas.data.about",
+            "text": "Which source is believed, where two disagree, and where a figure comes from.",
+            "text_ar": "أي مصدر نعتمد، وأين يختلف مصدران، ومن أين جاء كل رقم."
+        }
+    },
+    {
+        "key": "marketing",
+        "title": {
+            "key": "enterprise_base.areas.marketing.title",
+            "text": "Marketing Intelligence",
+            "text_ar": "ذكاء التسويق"
+        },
+        "about": {
+            "key": "enterprise_base.areas.marketing.about",
+            "text": "What was spent on advertising and what came of it.",
+            "text_ar": "ما أُنفق على الإعلان وما نتج عنه."
+        }
+    },
+    {
+        "key": "commerce",
+        "title": {
+            "key": "enterprise_base.areas.commerce.title",
+            "text": "Commerce Intelligence",
+            "text_ar": "ذكاء التجارة"
+        },
+        "about": {
+            "key": "enterprise_base.areas.commerce.about",
+            "text": "What the stores sell and what is left of it.",
+            "text_ar": "ما تبيعه المتاجر وما يبقى منه."
+        }
+    },
+    {
+        "key": "treasury",
+        "title": {
+            "key": "enterprise_base.areas.treasury.title",
+            "text": "Payment and Treasury Intelligence",
+            "text_ar": "ذكاء المدفوعات والخزينة"
+        },
+        "about": {
+            "key": "enterprise_base.areas.treasury.about",
+            "text": "What was captured, what was paid out and what reached the bank.",
+            "text_ar": "ما حُصّل وما حُوّل إلينا وما وصل إلى البنك."
+        }
+    },
+    {
+        "key": "supply",
+        "title": {
+            "key": "enterprise_base.areas.supply.title",
+            "text": "Supply Chain and Logistics Intelligence",
+            "text_ar": "ذكاء سلاسل الإمداد والخدمات اللوجستية"
+        },
+        "about": {
+            "key": "enterprise_base.areas.supply.about",
+            "text": "What is on its way, what it cost to bring in and what will run out.",
+            "text_ar": "ما هو في الطريق، وتكلفة وصوله، وما سينفد."
+        }
+    },
+    {
+        "key": "technology",
+        "title": {
+            "key": "enterprise_base.areas.technology.title",
+            "text": "SaaS and Technology Intelligence",
+            "text_ar": "ذكاء البرمجيات والتقنية"
+        },
+        "about": {
+            "key": "enterprise_base.areas.technology.about",
+            "text": "Which services are used, whether they work and what they cost.",
+            "text_ar": "الخدمات المستخدمة، وهل تعمل، وكم تكلّف."
+        }
+    },
+    {
+        "key": "excellence",
+        "title": {
+            "key": "enterprise_base.areas.excellence.title",
+            "text": "Operational Excellence",
+            "text_ar": "التميّز التشغيلي"
+        },
+        "about": {
+            "key": "enterprise_base.areas.excellence.about",
+            "text": "How work goes from step to step, and where it waits.",
+            "text_ar": "كيف ينتقل العمل من خطوة إلى أخرى، وأين ينتظر."
+        }
+    }
+]

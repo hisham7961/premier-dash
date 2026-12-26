@@ -12,6 +12,7 @@ use App\Domain\Fabric\Identity\Things;
 use App\Domain\Strategy\Said;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\Links\DecideRequest;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Models\FabricEntity;
 use App\Models\FabricEntityLink;
@@ -30,7 +31,7 @@ final class MatchesController extends Controller
     {
         $asked = $request->validate([
             'kind' => ['sometimes', 'string', Rule::in(FabricEntity::KINDS)], 'rule' => ['sometimes', 'string', Rule::in(array_keys(Rules::VERSIONS))], 'sureness' => ['sometimes', 'string', Rule::in(FabricEntityLink::SURENESS)],
-            'currency' => ['sometimes', 'string', 'size:3'], 'page' => ['sometimes', 'integer', 'min:1', 'max:10000'], 'size' => ['sometimes', 'integer', 'min:1', 'max:50'],
+            'currency' => ['sometimes', 'string', new CurrencyInUse], 'page' => ['sometimes', 'integer', 'min:1', 'max:10000'], 'size' => ['sometimes', 'integer', 'min:1', 'max:50'],
         ]);
         $company = (int) $this->scope->company()->id;
         $counts = $this->desk->counts($company);

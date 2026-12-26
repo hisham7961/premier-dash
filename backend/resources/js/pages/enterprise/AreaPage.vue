@@ -17,6 +17,7 @@ import ViewContents from '../../components/enterprise/ViewContents.vue';
 import ViewPage from '../../components/enterprise/ViewPage.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatList } from '../../lib/format.js';
+import { sentenceOf } from '../../lib/strategy/words.js';
 import { useCompaniesInView, useEnterpriseResource, useEnterpriseView } from '../../composables/useEnterpriseView.js';
 import { useEnterpriseStore } from '../../stores/enterprise.js';
 import { useEnterpriseViewsStore } from '../../stores/enterpriseViews.js';
@@ -59,7 +60,7 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 </script>
 
 <template>
-  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="said(area?.about)">
+  <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="sentenceOf(area?.about, locale)">
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
     <StateBlock v-else-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
     <StateBlock

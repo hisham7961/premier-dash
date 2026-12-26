@@ -416,6 +416,18 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Platform/Upgrade/WorkSetAside.php::tasks' => 'A command run on the server, putting away the work of every company that an older release cannot open, and back again whole. Only how many come out.',
         'app/Domain/Platform/Upgrade/WorkSetAside.php::user_legal_entity_access' => 'The same command on the way forward, asking whether the person a right was given to is still let into its books. Nothing comes out but the right.',
         'app/Domain/Connect/Runs/Refusals.php::connect_refused' => 'Rows of one page that could not be taken in, each written with the company of the reading, which was itself found within its scope.',
+        'app/Domain/Fabric/Identity/Hands.php::fabric_entities' => 'Writes to things by their numbers, which the caller has read and locked within one company: `Things` through the scope, `Matcher` for the company it was given.',
+        'app/Domain/Fabric/Identity/Hands.php::fabric_entity_links' => 'The links of those same things. The database refuses a link of another company than its thing.',
+        'app/Domain/Fabric/Identity/Matcher.php::fabric_entities' => 'Names and counts the things its own passing table holds, which `Told` fills for one company and which goes with the transaction.',
+        'app/Domain/Fabric/Identity/Matcher.php::fabric_entity_links' => 'The links of the things in that same table.',
+        'app/Domain/Fabric/Identity/WhatItTouches.php::fabric_entity_links' => 'Which links hang on a thing whose question or change the caller has read through the scope. Only their numbers come out.',
+        'app/Domain/Fabric/Identity/Worth.php::fabric_orders' => 'Not a statement. It is the part two statements are put together from, and each of them names the company.',
+        'app/Domain/Fabric/Identity/Worth.php::fabric_stock' => 'The same.',
+        'app/Domain/Enterprise/Things/ReviewDesk.php::fabric_entity_links' => 'The two sides of questions and things that were read through the scope, by their numbers. Each side is then shown to whoever may read it and to nobody else.',
+        'app/Domain/Enterprise/Things/ReviewDesk.php::connect_sources' => 'The names of the sources those links hang on.',
+        'app/Domain/Enterprise/Things/Saying.php::fabric_entity_links' => 'What the mirror says of links the caller has read within one company, by their numbers. Whether the reader may see that side was asked before.',
+        'app/Domain/Enterprise/Things/ThingsMoved.php::fabric_entity_links' => 'The highest number of each company a kept answer is about, bound as a list. A mark comes out that nobody reads.',
+        'app/Domain/Enterprise/Things/ThingsMoved.php::fabric_entity_changes' => 'The same.',
         'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
 
@@ -472,8 +484,8 @@ final class EveryTableIsIsolatedTest extends TestCase
                         continue;
                     }
 
-                    // One that is written out names it by a value bound to it, or by that row. Of several in one list each says its own.
-                    if (isset($one[2]) && preg_match('/\b(?:'.$owner.') = (?:any\s?\()?\?|\b\w+\.('.$owner.') = \w+\.\1\b/', self::oneOf($statement, $at)) === 1) {
+                    // One that is written out names it by a value bound to it, by place or by name, or by that row. Of several in one list each says its own.
+                    if (isset($one[2]) && preg_match('/\b(?:'.$owner.') = (?:any\s?\()?(?:\?|:\w)|\b\w+\.('.$owner.') = \w+\.\1\b/', self::oneOf($statement, $at)) === 1) {
                         continue;
                     }
 
