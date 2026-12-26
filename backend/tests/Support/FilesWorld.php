@@ -12,6 +12,7 @@ use App\Models\ConnectImport;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 
 /** Statements and tables of invented banks and suppliers, brought to invented sources. */
 trait FilesWorld
@@ -59,6 +60,7 @@ trait FilesWorld
     private function carried(ConnectSource $source, callable $ask): ConnectImport
     {
         return $this->inCompany($this->wholeOf($source), $this->owner, static function () use ($source, $ask): ConnectImport {
+            Exceptions::fake()->throwOnReport();
             $import = $ask();
             app(Takes::class)->carryOn((int) $source->legal_entity_id, (int) $import->id);
 

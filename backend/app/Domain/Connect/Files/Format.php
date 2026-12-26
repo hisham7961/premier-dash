@@ -53,6 +53,19 @@ final class Format
         return in_array($format, self::STATEMENTS, true);
     }
 
+    /**
+     * The names of the columns of a table, and where they stand in it.
+     *
+     * @param  array<string, mixed>  $told  as {@see self::reader()} takes it
+     * @return array{line: ?int, sheet: ?int, headings: list<string>}
+     */
+    public static function head(string $format, string $path, array $told = []): array
+    {
+        return $format === self::JSON
+            ? ['line' => null, 'sheet' => null, 'headings' => self::reader($format)->headings($path)]
+            : (new Table($format, isset($told['headings_at']) ? (int) $told['headings_at'] : null, isset($told['sheet']) ? (int) $told['sheet'] : null))->headings($path);
+    }
+
     /** @param  array<string, mixed>  $told  what a person said of a table: `headings_at`, `sheet` */
     public static function reader(string $format, array $told = []): ReadsAFile
     {

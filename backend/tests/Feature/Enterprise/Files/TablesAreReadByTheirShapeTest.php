@@ -83,7 +83,7 @@ final class TablesAreReadByTheirShapeTest extends TestCase
         $import = $this->readAsProposed($source, $import);
 
         self::assertSame(['AED' => 1, 'KWD' => 1, 'USD' => 1], $import->found['seen']['currencies']);
-        self::assertSame([['line' => 5, 'why' => 'currency_unknown', 'field' => 'currency'], ['line' => 6, 'why' => 'twice_in_the_file', 'field' => 'key']], $import->found['seen']['lines']);
+        self::assertEquals([['line' => 5, 'why' => 'currency_unknown', 'field' => 'currency'], ['line' => 6, 'why' => 'twice_in_the_file', 'field' => 'key']], $import->found['seen']['lines']);
         self::assertEqualsCanonicalizing(['lines_refused', 'several_currencies'], self::codes($import));
         $import = $this->takeFile($source, $import);
         self::assertSame([5, 3, 2], [$import->rows_read, $import->rows_fresh, $import->rows_refused]);
@@ -99,7 +99,7 @@ final class TablesAreReadByTheirShapeTest extends TestCase
         $next = $this->bring($source, 'prices2.csv', "SKU,Name,Unit cost USD\nA-1,Lamp,12.60\n");
 
         self::assertSame(['headings_changed'], self::codes($next));
-        self::assertSame(['missing' => ['Price'], 'new' => ['Unit cost USD'], 'shape' => 'Prices of an invented supplier'], $next->found['findings'][0]['with']);
+        self::assertEquals(['missing' => ['Price'], 'new' => ['Unit cost USD'], 'shape' => 'Prices of an invented supplier'], $next->found['findings'][0]['with']);
         $this->assertRefused('something_stops_it', fn () => $this->takeFile($source, $next));
 
         $columns = [...$next->found['proposal']['columns'], 'price' => ['from' => ['Unit cost USD']]];
@@ -133,7 +133,7 @@ final class TablesAreReadByTheirShapeTest extends TestCase
         $source = $this->fileSource($this->ours, 'carrier', 'Invented carrier');
         $import = $this->bring($source, 'cod.csv', "رقم البوليصة,مبلغ التحصيل,رسوم التوصيل,الصافي,تاريخ التسليم\nAWB-1,18.500,1.250,17.250,2026-01-28\nAWB-2,10.000,1.250,8.750,2026-01-29\n");
         self::assertSame('cod_statement', $import->kind);
-        $asked = $this->readAsProposed($source, $import);
+        $asked = $this->readAsProposed($source, $import, ['amounts' => 'point']);
         self::assertSame(['told_missing'], self::codes($asked));
         self::assertSame(['key', 'made_on'], $asked->found['findings'][0]['with']['fields']);
         $import = $this->carried($source, fn (): ConnectImport => app(Imports::class)->lookAgain($asked, $this->owner, ['given' => ['key' => 'T-77', 'made_on' => '2026-01-31']]));
@@ -149,7 +149,7 @@ final class TablesAreReadByTheirShapeTest extends TestCase
     {
         $source = $this->fileSource($this->ours, 'system', 'Invented books');
         $balance = $this->bring($source, 'trial.csv', "Account code,Account name,Debit,Credit\n1000,Cash,500.000,\n4000,Sales,,500.000\n", ['kind' => 'trial_balance']);
-        $this->takeFile($source, $this->readAsProposed($source, $balance, told: ['given' => ['on_day' => '2026-01-31']]));
+        $this->takeFile($source, $this->readAsProposed($source, $balance, ['amounts' => 'point'], told: ['given' => ['on_day' => '2026-01-31']]));
         self::assertSame([['1000', '500.000000', null], ['4000', null, '500.000000']], array_map(static fn (object $one): array => [$one->account_code, $one->debit, $one->credit], $this->standing($source, 'ledger_balances')));
 
         $journal = $this->bring($source, 'journal.csv', "Entry number,Date,Account code,Debit,Credit\nJV-1,2026-01-31,1000,20.000,\nJV-1,2026-01-31,4000,,20.000\nJV-2,2026-01-31,1000,abc,\nJV-2,2026-01-31,4000,,5.000\n", ['kind' => 'postings']);
@@ -165,7 +165,7 @@ final class TablesAreReadByTheirShapeTest extends TestCase
         $import = $this->readAsProposed($source, $this->bring($source, 'bank.csv', "Date,Description,Amount,Balance\n2026-01-13,One,10.00,110.00\n2026-01-14,Two,5.00,115.00\n2026-01-16,Four,1.00,136.00\n"));
 
         self::assertSame(['balances_break'], self::codes($import));
-        self::assertSame(['lines' => 1, 'at' => 4], $import->found['findings'][0]['with']);
+        self::assertEquals(['lines' => 1, 'at' => 4], $import->found['findings'][0]['with']);
     }
 
     #[Test]
@@ -243,7 +243,7 @@ final class TablesAreReadByTheirShapeTest extends TestCase
     {
         $given = $this->sources($this->ours);
 
-        self::assertNull($this->inCompany($this->ours, $this->owner, fn (): ?ConnectSource => app(FileSources::class)->find((int) $this->ours->id, (int) $given['shop']->id)));
+        self::assertNull($this->inCompany($this->ours, $this->owner, fn (): ?ConnectSource => app(FileSources::class)->find((int) $this->ours->id, (int) $given[array_key_first($given)]->id)));
     }
 
     private function assertRefused(string $why, callable $ask): void

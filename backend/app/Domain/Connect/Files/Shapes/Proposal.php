@@ -56,11 +56,18 @@ final class Proposal
         $most = 0;
 
         foreach (Kinds::all() as $kind) {
-            if (! $kind->isPrepared || $this->for($kind)->problems() !== []) {
+            if (! $kind->isPrepared) {
                 continue;
             }
 
-            $fits = count($this->for($kind)->used());
+            $shape = $this->for($kind);
+
+            // How its days and amounts are written may still be open. What it cannot do without may not.
+            if (array_diff($shape->problems(), ['days_not_settled', 'amounts_not_settled']) !== [] || array_diff($kind->needs, array_keys($shape->columns)) !== []) {
+                continue;
+            }
+
+            $fits = count($shape->used());
 
             if ($fits > $most && $fits >= 3) {
                 [$best, $most] = [$kind, $fits];
