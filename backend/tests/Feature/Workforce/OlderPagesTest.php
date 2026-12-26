@@ -10,6 +10,7 @@ use App\Models\Approval;
 use App\Models\AppSetting;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\WorkforceOffice;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -110,6 +111,30 @@ final class OlderPagesTest extends TestCase
             $changed = array_filter($off, static fn (array $one, string $way): bool => $one !== $on[$who][$way], ARRAY_FILTER_USE_BOTH);
             self::assertSame([], array_keys(array_diff_key($changed, self::TELLS_OF_ITS_WORK)), $who.' is answered something else for the center');
         }
+    }
+
+    /** With the center or with its office alone: whoever could decide it does not find it, and it waits as it was. */
+    #[Test]
+    public function what_an_office_asks_somebody_to_decide_goes_and_comes_with_the_office(): void
+    {
+        $this->openTheWork();
+        $order = $this->given($this->employ($this->oursOffice));
+        $asked = $this->approval($order, ['operation' => ApprovalOperation::WORKFORCE_WORK_APPROVE, 'status' => Approval::PENDING, 'decided_by' => null, 'decided_at' => null]);
+        $found = fn (): array => [
+            in_array($asked, array_column($this->callAs($this->owner, 'GET', '/api/v1/legal/approvals')->assertOk()->json('data'), 'id'), true),
+            in_array('decision:'.$asked, array_column($this->callAs($this->owner, 'GET', '/api/v1/legal/inbox')->assertOk()->json('data'), 'key'), true),
+            $this->callAs($this->owner, 'GET', '/api/v1/legal/approvals/'.$asked)->status(),
+        ];
+
+        $this->assertSame([true, true, 200], $found());
+        $this->putOffice($this->oursOffice, WorkforceOffice::OFF);
+        $this->assertSame([false, false, 404], $found());
+        $this->putOffice($this->oursOffice, WorkforceOffice::ON);
+        $this->turnTheWorkforce(false);
+        $this->assertSame([false, false, 404], $found());
+        $this->turnTheWorkforce(true);
+        $this->assertSame([true, true, 200], $found());
+        $this->assertSame(Approval::PENDING, DB::table('approvals')->where('id', $asked)->value('status'));
     }
 
     /** Whoever saves how the law is run sees no decision of the center while it is off, and so changes none. */
