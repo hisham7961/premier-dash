@@ -2521,6 +2521,17 @@
   ],
   "remaining": "The comparison with the code of the release before is asked by hand with tools/release, since it takes that release beside this one."
  },
+ "S23.9": {
+  "state": "tested",
+  "evidence": "tools/screens/tour.mjs tools/screens/tour-phone.mjs tools/screens/keys.mjs mobile/test/live_tour.dart backend/resources/js/pages/workforce/academy/academyPages.test.mjs mobile/test/workforce_parts_test.dart mobile/test/workforce_frame_test.dart backend/resources/js/pages/workforce/shell/settingsPage.test.mjs",
+  "tests": [
+   "every page stands in Arabic without a word of English of ours, and none of them keeps score",
+   "in Arabic nothing of the page is left in English",
+   "stand in Arabic, dark, narrow and in large text",
+   "in Arabic, dark and in large text everything is said and nothing runs over"
+  ],
+  "remaining": "Every page of the center was opened by the tours in a real browser and in the app, Arabic and English, light and dark, wide and at a phone's width, over an invented company that says so on every page, and then looked at by eye once in Arabic by day and once in English at night. No real phone was here."
+ },
  "S23E.1": {
   "state": "tested",
   "evidence": "docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md backend/resources/js/office/notices.test.mjs",
@@ -3178,6 +3189,22 @@
    "the_house_of_a_group_and_those_of_its_companies_live_beside_each_other"
   ]
  },
+ "T12": {
+  "state": "tested",
+  "evidence": "tools/v6/clusters/12.json tools/screens/keys.mjs backend/resources/js/pages/workforce/workforceFrame.test.mjs backend/resources/js/pages/workforce/office/officePage.test.mjs backend/resources/js/components/workforce/shared/shared.test.mjs backend/resources/js/components/uiModal.test.mjs backend/resources/js/pages/workforce/talk/talkPages.test.mjs backend/resources/js/stores/theme.test.mjs mobile/test/workforce_frame_test.dart mobile/test/workforce_shared_parts_test.dart mobile/test/workforce_people_test.dart mobile/test/theme_of_the_device_test.dart",
+  "tests": [
+   "the main menu has one entry for the center, and five groups stand behind it",
+   "is one entry of the app, and where somebody starts who has nothing else",
+   "in the management view the keyboard goes into what is opened, and back to the row it came from",
+   "from the list beside the office the keyboard comes back to that list, whose row went with it",
+   "a table is called by the heading it stands under",
+   "a row that leads to somebody is one button, and is called by the name",
+   "who chose nothing sees the app go dark with the device, and back",
+   "waiting, refused, offline and empty are drawn by the shared states",
+   "nothing yet, a house that is being built, a refusal and a failure are each said as they are"
+  ],
+  "remaining": "A screen reader and a physical iOS or Android device were not here: names and focus were read from a real browser, and the app was run without a device."
+ },
  "T14": {
   "state": "tested",
   "evidence": "tools/v6/clusters/14.json tools/office/holds.js backend/resources/js/office/notices.test.mjs backend/resources/js/office/stage/tower/tower.test.mjs backend/resources/js/office/cast/cast.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/lives.test.mjs backend/resources/js/office/plan.test.mjs backend/tests/Feature/Workforce/Office/WhatIsToldOfAnOfficeTest.php backend/resources/js/office/stage/stage.test.mjs backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs backend/tests/Feature/Workforce/Office/AnyOfficeInAnyOrderTest.php backend/tests/Feature/Workforce/Office/HowSomebodyStandsTest.php backend/tests/Feature/Workforce/Office/OfficeHouseTest.php backend/resources/js/pages/workforce/office/officePage.test.mjs",
@@ -3341,13 +3368,15 @@
   ]
  },
  "M8": {
-  "state": "partial",
-  "evidence": "backend/resources/js/lib/workforce/sitemap.js backend/resources/js/composables/useWorkforceView.js mobile/lib/ui/screens/workforce/workforce_modules.dart mobile/test/workforce_frame_test.dart mobile/test/workforce_still_to_come.dart",
+  "state": "tested",
+  "evidence": "backend/resources/js/lib/workforce/sitemap.js backend/resources/js/composables/useWorkforceView.js backend/resources/js/composables/useOfficePicture.js mobile/lib/ui/screens/workforce/workforce_modules.dart mobile/test/workforce_frame_test.dart tools/screens/tour.mjs tools/screens/tour-phone.mjs backend/resources/js/pages/workforce/office/officePage.test.mjs backend/resources/js/pages/workforce/workforceFrame.test.mjs backend/resources/js/pages/workforce/workforceParts.test.mjs",
   "tests": [
    "an answer is asked for behind the door of an office, and never by an address of its own",
-   "has the pages of the web, in its order, or says why one stays there"
+   "has the pages of the web, in its order, or says why one stays there",
+   "the management view tells the same people with the same words and opens the same panel",
+   "a page nobody looks at asks nothing, and asks at once when somebody looks again"
   ],
-  "remaining": "No second navigation, and every page of the web stands on the phone. That every view reads real data of a running office is for the acceptance to see."
+  "remaining": "No second navigation, and every page of the web stands on the phone. Every page was opened over the answers of a running application, and states, sums, counts and hours were held against the records behind them for a page of each group. That was an invented company: the books of a real one are read only where the owner turns the center on."
  },
  "M9": {
   "state": "tested",

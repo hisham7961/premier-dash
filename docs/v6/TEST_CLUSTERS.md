@@ -367,7 +367,47 @@ Paragraph 28 of `docs/specifications/MASTER_V6.md`, in its own words, with the t
 
 ## 12. UX/platform parity
 
-Not written down yet.
+| What is asked | Held by | What this does not show |
+|---|---|---|
+| one strategic V5, one legal V4, one Workforce V6 menu destination | `the main menu has one entry for the law and one for strategy, and every page of either stands behind it` (3)<br>`the main menu has one entry for the center, and five groups stand behind it` (17)<br>`is one entry of the app, and where somebody starts who has nothing else` (23) |  |
+| navigation deep links work | `a link that names a company leads to the office of that company` (17)<br>`from a record of one office the other opens at its list, and not at a record of the same number` (17)<br>`an office that is not in the list is not opened, whatever the address says, and the way back is offered` (17)<br>`what waits for my review leads to the page of the work before anything else is offered` (14)<br>`opens the record on the office it names` (23)<br>`takes what the page is narrowed to and how it is read` (23) |  |
+| web and Flutter AR/EN and RTL/LTR, light/dark/system, desktop/mobile/touch | `it is Arabic from the plate to the panel` (13)<br>`every page stands in Arabic without a word of English of ours, and none of them keeps score` (10)<br>`in Arabic nothing of the page is left in English` (15)<br>`a page that follows the device is drawn again when the device goes dark, and back` (19)<br>`whoever chose a theme keeps it whatever the device does` (19)<br>`the signs have the colours the model gives them, and the words of the page are read on every ground of it` (4)<br>`in a narrow window the plan is looked at, and neither a hand nor a key changes anything in it` (11)<br>`a finger moves the picture until it has chosen; then it moves the piece` (5)<br>`in Arabic, dark and in large text everything is said and nothing runs over` (23)<br>`has the pages of the web, in its order, or says why one stays there` (23)<br>`stand in Arabic, dark, narrow and in large text` (25)<br>`who chose nothing sees the app go dark with the device, and back` (22)<br>`a theme somebody chose stays whatever the device does, and is remembered` (22) | These tests read what is said and how it is laid out, not how a letter is drawn. That every page is whole in both languages, both themes and both widths was looked at by the tour in a real browser and by eye. |
+| accessible non-color statuses | `every state has a mark that is declared and a word of its own` (2)<br>`a state this client does not know is said to be not known, and never as another` (2)<br>`a sign of its own for every standing, never told by colour alone` (21)<br>`differs by shape and by word` (25) |  |
+| keyboard and screen-reader-friendly management view | `the management view tells the same people with the same words and opens the same panel` (13)<br>`in the management view the keyboard goes into what is opened, and back to the row it came from` (13)<br>`from the list beside the office the keyboard comes back to that list, whose row went with it` (13)<br>`the keyboard goes into a dialog that opens, and back to the button when it closes` (1)<br>`Tab goes round inside, in both directions` (1)<br>`a table is called by the heading it stands under` (2)<br>`a meeting nobody began to write is left with one key, and one that was begun asks first` (16)<br>`a row that leads to somebody is one button, and is called by the name` (26)<br>`a page has one heading of the first level, also while it waits and where it cannot be shown` (18) | No screen reader was used: there is none here. What one is given, a name for everything that can be reached, was read from the browser by tools/screens/keys.mjs, which also goes through the main acts, the switch of the office and the management view by keys alone. It needs a running application and is no part of the pipeline. |
+| loading/error/empty/unknown/blocked states | `waiting, refused and empty are drawn by the one state block` (18)<br>`off, off here, no office yet, held in part, not permitted and nobody’s are told apart, and nothing is asked for` (17)<br>`while the second office is still thinking its page is waiting, under its own name` (17)<br>`a list of offices that could not be read is said, and asked for again` (17)<br>`nothing yet, a house that is being built, a refusal and a failure are each said as they are` (13)<br>`a list with nothing in it, a choice that meets nothing and a refusal are three different sentences` (12)<br>`a limit tells what is not known from nought, and no limit from one that is used up` (2)<br>`waiting, refused, offline and empty are drawn by the shared states` (27)<br>`without a connection it says so and asks again` (23)<br>`says that part of the books is missing, or a permission` (23) |  |
+| check actual visual layouts |  | No test looks. tools/screens/tour.mjs opened every page of the center in a real browser as its owner in Arabic and English, light and dark, wide and at a phone's width, and once as each other reader, and faults what is cut, overlaps or runs over; tools/screens/tour-phone.mjs does the same for the app. Every page was then looked at by eye. |
+| Validate asset licenses/security | `every shape, movement and picture of the office stands in the notices, by its name or by the figure it belongs to` (8)<br>`each source is named with its exact revision and its licence, whose whole text is there` (8)<br>`the build writes the notices of the office beside the licences of the code, on one page that goes with every copy` (8)<br>`weigh less than four megabytes, each named with its source and licence` (21)<br>`the_dashboard_page_carries_its_security_headers` (20) |  |
+| rendering fallback | `where a device cannot draw the model, or its files do not come, the plan stands there with everybody and says why` (13)<br>`the engine is loaded by the model and by the table alone, and never by the page` (13)<br>`where a file is missing a plain figure stands in, with every door of a real one, and it is said once` (6) |  |
+| graphics resource bounds and disabled/offscreen state | `all files of the office stay within 12 MB, and what is asked for before the first picture within 5` (9)<br>`the picture gets plainer when most pictures come late, and not for one that does` (9)<br>`all people and movements stay within 8 MB, and what the first picture needs within 3 MB` (6)<br>`nothing is worked out for somebody who is not seen, nor for one who rests while movement is not wanted` (6)<br>`still: at once and without a step; calm: he walks, and nothing is drawn when all are at rest` (7)<br>`a page nobody looks at asks nothing, and asks at once when somebody looks again` (13)<br>`asks and draws nothing while the app is away, and looks at once when it is back` (24) | That the model itself stops drawing in a hidden tab stands in its code and was not measured in a test, because it needs graphics. |
+| Record actual backend, frontend, Flutter tests; physical iOS/Android builds/device verification externally blocked if unavailable. |  | The numbers of the last whole run stand in docs/v6 where the release is recorded. There is no Mac, no signing account and no telephone here: builds for a device and a look at one are blocked from outside. |
+
+1. `backend/resources/js/components/uiModal.test.mjs`
+2. `backend/resources/js/components/workforce/shared/shared.test.mjs`
+3. `backend/resources/js/lib/strategy/center.test.mjs`
+4. `backend/resources/js/lib/workforce/office.test.mjs`
+5. `backend/resources/js/office/arrange/index.test.mjs`
+6. `backend/resources/js/office/cast/cast.test.mjs`
+7. `backend/resources/js/office/motion/motion.test.mjs`
+8. `backend/resources/js/office/notices.test.mjs`
+9. `backend/resources/js/office/stage/stage.test.mjs`
+10. `backend/resources/js/pages/workforce/academy/academyPages.test.mjs`
+11. `backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs`
+12. `backend/resources/js/pages/workforce/gov/govPages.test.mjs`
+13. `backend/resources/js/pages/workforce/office/officePage.test.mjs`
+14. `backend/resources/js/pages/workforce/people/peoplePages.test.mjs`
+15. `backend/resources/js/pages/workforce/shell/settingsPage.test.mjs`
+16. `backend/resources/js/pages/workforce/talk/talkPages.test.mjs`
+17. `backend/resources/js/pages/workforce/workforceFrame.test.mjs`
+18. `backend/resources/js/pages/workforce/workforceParts.test.mjs`
+19. `backend/resources/js/stores/theme.test.mjs`
+20. `backend/tests/Feature/Access/HardeningTest.php`
+21. `mobile/test/office_state_test.dart`
+22. `mobile/test/theme_of_the_device_test.dart`
+23. `mobile/test/workforce_frame_test.dart`
+24. `mobile/test/workforce_office_test.dart`
+25. `mobile/test/workforce_parts_test.dart`
+26. `mobile/test/workforce_people_test.dart`
+27. `mobile/test/workforce_shared_parts_test.dart`
 
 ## 13. Performance/compatibility
 
