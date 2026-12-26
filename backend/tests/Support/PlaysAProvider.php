@@ -41,6 +41,8 @@ trait PlaysAProvider
     /** @var array<string, int> */
     private array $played = [];
 
+    private ?string $reading = null;
+
     /** @param  list<string>  $folders  of manifests beside those of the platform */
     private function openTheWire(array $folders = []): void
     {
@@ -149,18 +151,9 @@ trait PlaysAProvider
     }
 
     /**
-     * Two datasets can stand at one path and differ by a word of the query alone.
-     *
-     * @param  array<string, mixed>  $query
+     * Which question of the manifest a request is: the first whose method, path and body fit. Two datasets can stand at
+     * one path, and then it is the one that is being read.
      */
-    private static function asksTheSame(array $query, Request $request): bool
-    {
-        parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $given);
-
-        return array_all($query, static fn (mixed $value, string $name): bool => ! is_scalar($value) || is_bool($value) || str_contains((string) $value, '{') || preg_match('/[.\[]/', $name) === 1 || ! isset($given[$name]) || $given[$name] === (string) $value);
-    }
-
-    /** Which question of the manifest a request is: the first whose method, path, query and body fit. */
     private function questionOf(Manifest $manifest, Request $request): string
     {
         $path = (string) parse_url($request->url(), PHP_URL_PATH);
@@ -171,12 +164,11 @@ trait PlaysAProvider
             }
         }
 
-        // Where the balance itself is what an account is tried with, its answer is that of the dataset.
-        foreach (array_diff_key($manifest->asks, ['probe' => 1]) + $manifest->asks as $of => $asked) {
+        // The balance can also be what an account is tried with.
+        foreach (array_filter($manifest->asks, fn (string $of): bool => explode('.', $of)[0] === $this->reading, ARRAY_FILTER_USE_KEY) + $manifest->asks as $of => $asked) {
             $body = $request->method() === 'POST' ? (array) json_decode($request->body(), true) : [];
 
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
-                && self::asksTheSame($asked->query, $request)
                 && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value])) {
                 return $of;
             }
@@ -193,6 +185,7 @@ trait PlaysAProvider
     private function readOut(ConnectSource $source, string $dataset, ?Wanted $wanted = null): array
     {
         $pages = [];
+        $this->reading = $dataset;
 
         try {
             foreach (app(ReadsASource::class)->pages($source, $dataset, $wanted ?? new Wanted('incremental', since: now()->subDay()->toImmutable())) as $page) {
