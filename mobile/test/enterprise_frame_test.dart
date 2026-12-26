@@ -208,6 +208,23 @@ void main() {
     expect(closed.says('You need to view the treasury.'), isTrue);
   });
 
+  testWidgets('pages of their own that belong to an area stand on it, for whoever may open them', (
+    tester,
+  ) async {
+    Future<bool> shows(Map<String, String> pages) async {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => enterpriseModule('enterprise.integrations')!.screen(auth, filters),
+        pages: pages,
+      );
+
+      return screen.says('Statements and tables');
+    }
+
+    expect(await shows(allOfTheCenter), isTrue);
+    expect(await shows({...allOfTheCenter}..remove('enterprise.files')), isFalse);
+  });
+
   testWidgets('each company in view is told of its own first step, and the way to it is there', (
     tester,
   ) async {

@@ -2,7 +2,7 @@
 library;
 
 const Map<String, String> linksEn = {
-  'enterprise.links.pages.matches': 'Is it the same?',
+  'enterprise.links.pages.matches': 'Matching review',
   'enterprise.links.pages.match': 'Is it the same?',
   'enterprise.links.pages.thing': 'What it is made of',
   'enterprise.links.subtitle': 'Records of different systems that may be one product, customer, order or supplier. A figure over all channels is only as good as the answers here.',
@@ -95,7 +95,7 @@ const Map<String, String> linksEn = {
 };
 
 const Map<String, String> linksAr = {
-  'enterprise.links.pages.matches': 'هل هو نفسه؟',
+  'enterprise.links.pages.matches': 'مراجعة التطابق',
   'enterprise.links.pages.match': 'هل هو نفسه؟',
   'enterprise.links.pages.thing': 'مما يتكوّن',
   'enterprise.links.subtitle': 'سجلات من أنظمة مختلفة قد تكون منتجاً واحداً أو عميلاً واحداً أو طلباً واحداً أو مورّداً واحداً. لا يصحّ رقم يجمع كل القنوات إلا بقدر صحة الأجوبة هنا.',

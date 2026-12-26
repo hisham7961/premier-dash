@@ -20,7 +20,7 @@ const Map<String, String> filesEn = {
   'enterprise.files.bring.letterKinds.iso_8859_6': 'Arabic (ISO)',
   'enterprise.files.bring.letterKinds.windows_1252': 'Western (Windows)',
   'enterprise.files.bring.first': 'Nothing has a place for files yet. Name the first one: an account at a bank, a carrier, a supplier.',
-  'enterprise.files.source.open': 'Name what files are about',
+  'enterprise.files.source.open': 'Add a source for files',
   'enterprise.files.source.name': 'Name',
   'enterprise.files.source.nameHint': 'As you know it, for example the bank and what the account is for. Not the whole number of the account.',
   'enterprise.files.source.kind': 'Kind',
@@ -177,7 +177,7 @@ const Map<String, String> filesAr = {
   'enterprise.files.bring.letterKinds.windows_1252': 'لاتيني (ويندوز)',
   'enterprise.files.bring.first':
       'لا يوجد مصدر للملفات بعد. سمِّ أول مصدر: حساب بنكي، شركة شحن، مورّد.',
-  'enterprise.files.source.open': 'تسمية ما تخصه الملفات',
+  'enterprise.files.source.open': 'إضافة مصدر للملفات',
   'enterprise.files.source.name': 'الاسم',
   'enterprise.files.source.nameHint':
       'كما تعرفه، مثل اسم البنك والغرض من الحساب. لا تكتب رقم الحساب كاملًا.',

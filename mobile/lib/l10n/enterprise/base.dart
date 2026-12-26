@@ -22,6 +22,7 @@ const Map<String, String> baseEn = {
   'enterprise.base.area.noView':
       'Sources were given to {companies}, and nothing in this area is worked out from them yet.',
   'enterprise.base.area.toIntegrations': 'Open the integrations',
+  'enterprise.base.area.besides': 'Also in this area',
   'enterprise.base.area.stoppedOne': 'Work for this company is stopped: {companies}. What was recorded can still be read, and nothing new is fetched.',
   'enterprise.base.area.stopped': 'Work for these companies is stopped: {companies}. What was recorded can still be read, and nothing new is fetched.',
   'enterprise.base.area.missing': 'This version of the application does not know this area.',
@@ -78,6 +79,7 @@ const Map<String, String> baseAr = {
   'enterprise.base.area.noView':
       'أُسندت مصادر إلى {companies}، ولم يُستخرج منها شيء لهذا المجال بعد.',
   'enterprise.base.area.toIntegrations': 'فتح مركز التكاملات',
+  'enterprise.base.area.besides': 'ضمن هذا المجال أيضاً',
   'enterprise.base.area.stoppedOne':
       'العمل متوقف لهذه الشركة: {companies}. ما سُجّل يبقى متاحًا للقراءة، ولا يُجلب جديد.',
   'enterprise.base.area.stoppedTwo':

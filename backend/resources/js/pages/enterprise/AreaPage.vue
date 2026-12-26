@@ -17,17 +17,20 @@ import ViewContents from '../../components/enterprise/ViewContents.vue';
 import ViewPage from '../../components/enterprise/ViewPage.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatList } from '../../lib/format.js';
+import { pagesWithin } from '../../lib/enterprise/center.js';
 import { sentenceOf } from '../../lib/strategy/words.js';
 import { useCompaniesInView, useEnterpriseResource, useEnterpriseView } from '../../composables/useEnterpriseView.js';
 import { useEnterpriseStore } from '../../stores/enterprise.js';
 import { useEnterpriseViewsStore } from '../../stores/enterpriseViews.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 
 const { t, locale } = useI18n();
+const opens = useOpenable();
 const store = useEnterpriseStore();
 const read = useEnterpriseViewsStore();
 const route = useRoute();
-const { key } = route.meta.page;
+const { id, key } = route.meta.page;
 const here = route.path;
 const inView = useCompaniesInView();
 const { scope } = useEnterpriseView();
@@ -47,6 +50,10 @@ const said = (words) => words?.[locale.value] ?? words?.en ?? null;
 
 const offered = useEnterpriseResource((ask) => ask('/views', { area: key }), { ready: () => isReady.value });
 const views = computed(() => offered.data.value?.data?.views ?? []);
+/** Pages of their own that belong here too, each where this reader may open it. */
+const besides = computed(() => pagesWithin(id).filter(({ to }) => opens(to) !== null).map(({ to, name }) => ({ to, name: t(name) })));
+/** Not before the views are known, or the list would grow under the eyes of whoever reads it. */
+const isListed = computed(() => (!isReady.value || offered.data.value !== null) && (besides.value.length > 0 || views.value.length > 1));
 const whose = computed(() => (scope.value === null ? null : scope.value.kind === 'group' ? scope.value.ids.join(',') : String(scope.value.id)));
 
 /** The one the address names, even where the contents do not: whether it is theirs is the server's to say. Else the last one read, else the first. */
@@ -62,19 +69,19 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
 <template>
   <EnterprisePage :title="t(`enterprise.base.pages.${key}`)" :subtitle="sentenceOf(area?.about, locale)">
     <StateBlock v-if="area === null" state="missing" :title="t('enterprise.base.area.missing')" />
-    <StateBlock v-else-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
-    <StateBlock
-      v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')"
-      :body="waits.map(({ said: sentence }) => sentence).join(' ')"
-    >
-      <OpenableLink v-if="hasFirstStep" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
-    </StateBlock>
-    <ResourceState v-else :resource="offered" :rows="6">
-      <div v-if="open !== null && whose !== null" class="area" :class="{ 'area--listed': views.length > 1 }">
-        <ViewContents v-if="views.length > 1" :views="views" :open="open" />
-        <ViewPage :key="open" class="area__view" :view="open" :companies="whose" />
-      </div>
-    </ResourceState>
+    <div v-else class="area" :class="{ 'area--listed': isListed }">
+      <ViewContents v-if="isListed" :views="views" :besides="besides" :open="open" />
+      <StateBlock v-if="area.state === 'closed'" state="forbidden" :title="t('enterprise.base.area.closed')" :body="said(area.needs)" />
+      <StateBlock
+        v-else-if="area.state === 'empty'" state="empty" :title="t('enterprise.base.area.emptyTitle')"
+        :body="waits.map(({ said: sentence }) => sentence).join(' ')"
+      >
+        <OpenableLink v-if="hasFirstStep" class="area__way" to="/enterprise/integrations">{{ t('enterprise.base.area.toIntegrations') }}</OpenableLink>
+      </StateBlock>
+      <ResourceState v-else :resource="offered" :rows="6">
+        <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" />
+      </ResourceState>
+    </div>
 
     <template v-if="isTower && store.told">
       <AreasOfTheCenter :areas="store.told.data.areas" />

@@ -48,6 +48,7 @@ class AreaScreen extends StatelessWidget {
       return [
         if (_said(strings, own?['about']) case final about?) ProseText(about),
         _state(context, strings, subject, own),
+        ?_besides(context, strings),
         if (area == enterpriseAreas.first) ...[
           _areas(context, strings, areas),
           _companies(strings, listOf(subject.center['companies']).map(mapOf)),
@@ -112,6 +113,19 @@ class AreaScreen extends StatelessWidget {
           OutlinedButton(onPressed: toIntegrations, child: Text(t('toIntegrations'))),
       ],
     );
+  }
+
+  /// The pages of their own that belong here too, each where this reader may open it.
+  Widget? _besides(BuildContext context, Strings strings) {
+    final rows = [
+      for (final page in pagesWithin(_pageOf(area)))
+        if (enterpriseLink(context, page.address, auth: auth, filters: filters) case final open?)
+          RowTile(title: strings(page.label), onTap: open),
+    ];
+
+    return rows.isEmpty
+        ? null
+        : RowsCard(title: strings('enterprise.base.area.besides'), rows: rows);
   }
 
   /// The first thing that is missing before something of this company can stand here.
