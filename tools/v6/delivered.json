@@ -1,20 +1,29 @@
 {
  "O1.1": {
-  "state": "implemented",
-  "evidence": "docs/v6/READINESS_BEFORE_V6.md",
-  "tests": [],
+  "state": "tested",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md backend/tests/Architecture/DocumentsOfV6Test.php",
+  "tests": [
+   "what_a_document_of_the_workforce_names_is_there"
+  ],
   "remaining": ""
  },
  "O1.2": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "docs/v6/READINESS_BEFORE_V6.md docs/v4/OWNER_DECISIONS.md docs/pre-v5-review/OWNER_DECISIONS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/ReleaseBeforeTest.php",
-  "tests": [],
+  "tests": [
+   "what_it_offered_is_offered_still",
+   "every_role_opens_what_it_opened",
+   "whoever_may_give_permissions_hands_on_what_they_could"
+  ],
   "remaining": ""
  },
  "O2.1": {
-  "state": "implemented",
-  "evidence": "docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md",
-  "tests": [],
+  "state": "tested",
+  "evidence": "docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md backend/tests/Architecture/DocumentsOfV6Test.php",
+  "tests": [
+   "every_requirement_has_one_row_and_what_was_asked_for_stands_beside_it",
+   "what_a_document_of_the_workforce_names_is_there"
+  ],
   "remaining": ""
  },
  "O3.1": {
@@ -2974,9 +2983,12 @@
   ]
  },
  "S30.6": {
-  "state": "implemented",
-  "evidence": "docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md",
-  "tests": []
+  "state": "tested",
+  "evidence": "docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md backend/tests/Architecture/DocumentsOfV6Test.php",
+  "tests": [
+   "what_a_document_of_the_workforce_names_is_there"
+  ],
+  "remaining": ""
  },
  "S30.7": {
   "state": "tested",
