@@ -32,7 +32,6 @@ return [
     'apple_ads' => ['names' => ['en' => 'Apple Ads', 'ar' => 'إعلانات أبل'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
     'amazon_ads' => ['names' => ['en' => 'Amazon Ads', 'ar' => 'إعلانات أمازون'], 'area' => 'marketing', 'why' => $notBuilt, 'by_file' => ['ad_days', 'campaigns']],
 
-    'mercury' => ['names' => ['en' => 'Mercury', 'ar' => 'ميركوري'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
     'relay' => ['names' => ['en' => 'Relay', 'ar' => 'ريلاي'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
     'payoneer' => ['names' => ['en' => 'Payoneer', 'ar' => 'بايونير'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],
     'mashreq' => ['names' => ['en' => 'Mashreq', 'ar' => 'بنك المشرق'], 'area' => 'banking', 'why' => $notBuilt, 'by_file' => ['movements', 'balances']],

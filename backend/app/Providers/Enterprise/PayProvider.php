@@ -16,7 +16,10 @@ final class PayProvider extends ServiceProvider
     ];
 
     /** Where an account tells its kinds of balance side by side. */
-    private const HOLDINGS = ['wise' => ['available' => 'amount', 'booked' => 'cashAmount', 'reserved' => 'reservedAmount']];
+    private const HOLDINGS = [
+        'wise' => ['available' => 'amount', 'booked' => 'cashAmount', 'reserved' => 'reservedAmount'],
+        'mercury' => ['available' => 'availableBalance', 'booked' => 'currentBalance'],
+    ];
 
     public function register(): void
     {
