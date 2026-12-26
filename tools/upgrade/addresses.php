@@ -10,8 +10,8 @@ declare(strict_types=1);
  *
  * BACKEND is the folder of the older release: its code is asked, not that of this checkout. Every address
  * that reads and names no record is asked as the owner, and what each answered is taken back again. It ends
- * with 1 where one answers with another status than before, or, from the second time on, where one says a word of the
- * workforce center, which no older release has.
+ * with 1 where one answers with another status than before, or, from the second time on, where one says a word of a
+ * center that release does not have.
  */
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel as Console;
@@ -27,6 +27,9 @@ const KEEPS_WHAT_WAS = ['api/v1/admin/audit-log', 'api/v1/admin/errors'];
 
 /** A name an older release has itself: a record of the law on working hours, and what somebody is called. */
 const ITS_OWN = '/workforce_document|[\w.+-]*workforce[\w.+-]*@[\w.-]+/i';
+
+/** The connectivity center. Alone, the word is also what Odoo calls an edition of itself. */
+const CONNECTIVITY = '"group":"enterprise"|enterprise[._\/]\w';
 
 [, $backend, $database, $file] = $argv + [1 => '', 2 => '', 3 => ''];
 
@@ -51,6 +54,8 @@ $token = $owner->createToken('rehearsal')->plainTextToken;
 $company = DB::table('companies')->min('id');
 $kernel = $app->make(Kernel::class);
 $answers = $says = [];
+// V6 has the workforce. The ones before it have neither.
+$new = is_dir($backend.'/app/Domain/Workforce') ? CONNECTIVITY : 'workforce|'.CONNECTIVITY;
 
 foreach (Route::getRoutes()->getRoutes() as $route) {
     if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1') || str_contains($route->uri(), '{')) {
@@ -69,7 +74,7 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
         $status = $answer->getStatusCode();
         $said = (string) preg_replace(ITS_OWN, '', (string) $answer->getContent());
 
-        if (! in_array($route->uri(), KEEPS_WHAT_WAS, true) && preg_match('/.{0,50}workforce.{0,50}/i', $said, $found) === 1) {
+        if (! in_array($route->uri(), KEEPS_WHAT_WAS, true) && preg_match("/.{0,50}(?:{$new}).{0,50}/i", $said, $found) === 1) {
             $says[$route->uri()] = $found[0];
         }
 

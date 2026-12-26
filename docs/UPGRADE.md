@@ -644,12 +644,12 @@ where that matters.
 
 **Before any older release runs on this schema** stop the workers and run `php artisan premier:before-older-release --write`,
 with this release's code. It sets aside what the older release has no word for: pieces of work about something it does
-not have, and the requests, notices, conversations, permissions and waiting jobs of the workforce center. An older release
+not have, and the requests, notices, conversations, permissions and waiting jobs of a center it does not have. An older release
 opens the record behind each piece of work it lists: with one of them there, its lists of work and its control tower answer
-with an error. `--to` says which release comes back. `--to=v5` is the one meant by itself, and sets aside the work of the
-workforce center alone. `--to=v4` sets aside the work of the strategic center as well.
+with an error. `--to` says which release comes back. `--to=v6` is the one meant by itself, and sets aside what is of the
+connectivity center alone. `--to=v5` sets aside what is of the workforce center as well, and `--to=v4` the work of the strategic center too.
 
-A duty, an action or a plan that an AI employee has goes to the person who answers for it, because neither older release
+For V5 and V4 a duty, an action or a plan that an AI employee has goes to the person who answers for it, because neither
 knows an employee and would list it as nobody's. `premier:upgrade` brings the rest back under the numbers it had when this
 release returns, permissions only to accounts that are still what they were. Every order of the workforce center keeps its number and finds its task again, and one whose task was
 finished or handed on meanwhile follows it at the next look, within five minutes.
@@ -790,7 +790,7 @@ Between 22 and 24 December 2026, on PostgreSQL 16, on one development machine wh
 | From `d61d8c7` with trading of six years in two Odoo accounts: 8.0 million records, 3.4 GB | `rehearse.sh` with `FROM` | 28 seconds, 9 of them for the migrations and the rest for the first evaluation of 24 legal entities, which a server leaves to its workers. Back in 3, forward again in 29. Two migrations build an index over ledger lines and lines of orders, in 1 or 2 seconds each. No other works through the lines of trade |
 | From `fb44e9e6` with the same trading and its legal centre in use: 8.3 million records, 3.4 GB | `php artisan migrate --force` on a copy, as `tools/bench/against.sh` does it | All 18 migrations in 2 seconds. The figures that are worked out beforehand come with the first reading after it |
 | A backup of that database, at an earlier state of this release | `scripts/backup.sh`, `scripts/restore.sh` | 2 minutes 39 seconds and 254 MB, and the drill 1 minute 46 seconds |
-| What everybody could do before, asked again afterwards: each of the 370 addresses of `main` at `d61d8c7`, by the owner, by one person of each role, by one who holds every permission, by one who holds none and by one who holds only what the address asks | `tools/release/walk.sh` | Nobody is shut out of an address or refused what they were given before, and nothing they were told is gone, but for 43 differences that were decided. Each stands in `tools/release/on_purpose.json` with its reason. One table of the older release held no record to ask for: what an authority registered of a decision |
+| What everybody could do before, asked again afterwards: each of the 370 addresses of `main` at `d61d8c7`, by the owner, by one person of each role, by one who holds every permission, by one who holds none and by one who holds only what the address asks | `tools/release/walk.sh` | Nobody is shut out of an address or refused what they were given before, and nothing they were told is gone, but for 43 differences that were decided. Each stood in `tools/release/on_purpose.json` with its reason, which is about the release before the present one and begins anew with each (`git show d52fdb57:tools/release/on_purpose.json`). One table of the older release held no record to ask for: what an authority registered of a decision |
 
 The way to the strategic center, back and forward again has its own table: [v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) §4.
 So has the way to the workforce center, from both releases before it: [v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md](v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md) §5 and §6.

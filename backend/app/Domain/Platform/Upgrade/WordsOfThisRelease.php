@@ -7,9 +7,10 @@ namespace App\Domain\Platform\Upgrade;
 /**
  * Which records in tables that an older release reads say something it has no word for.
  *
- * Everything of the workforce center in an older table carries the name of its module: `workforce.` before a kind, an
- * operation or a permission, `workforce_` before a notice, a report or what a talk is about. A word that does not is
- * found by WordsOfThisReleaseTest, against what the release before knew.
+ * Everything of a center in an older table carries the name of its module: `workforce.` or `enterprise.` before a kind,
+ * an operation or a permission, `workforce_` or `enterprise_` before a notice, a report or what a talk is about. A word
+ * that does not is found by WhatTheOlderReleaseIsNotShownTest, against what the release before knew. V6 has every word of
+ * the workforce, V5 and V4 have none.
  *
  * Not among them, on purpose: the lines of what was spent, which count against the limit of the whole installation
  * whoever spent them and are shown nowhere by a word; limits of the center, which the release before asks for by scopes
@@ -17,21 +18,8 @@ namespace App\Domain\Platform\Upgrade;
  */
 final class WordsOfThisRelease
 {
-    private const OPERATION = "(operation like 'workforce.%' or scope_kind = 'office')";
-
-    private const DECISION = "(operation like 'workforce.%' or request_summary ->> 'approved_operation' like 'workforce.%')";
-
-    private const NOTICE = "(type like 'workforce\\_%' or deep_link like '/workforce%')";
-
-    private const PERMISSION = "permission_id in (select id from permissions where key like 'workforce.%')";
-
-    /** A question about the workforce, and what was answered to it. */
-    private const SAID = "(coalesce(asked_about ->> 'kind', '') like 'workforce\\_%' or (role <> 'user' and coalesce((select before.asked_about ->> 'kind' from ai_messages before
-        where before.ai_conversation_id = ai_messages.ai_conversation_id and before.role = 'user' and before.id < ai_messages.id order by before.id desc limit 1), '') like 'workforce\\_%'))";
-
-    /** A talk that was about nothing else. */
-    private const TALK = "(exists (select 1 from ai_messages asked where asked.ai_conversation_id = ai_conversations.id and coalesce(asked.asked_about ->> 'kind', '') like 'workforce\\_%')
-        and not exists (select 1 from ai_messages asked where asked.ai_conversation_id = ai_conversations.id and asked.role = 'user' and coalesce(asked.asked_about ->> 'kind', '') not like 'workforce\\_%'))";
+    /** The modules whose words an older release lacks. */
+    private const NEW_TO = [WorkSetAside::TO_V6 => 'enterprise', WorkSetAside::TO_V5 => 'workforce|enterprise', WorkSetAside::TO_V4 => 'workforce|enterprise'];
 
     /** History that nobody may edit. The door is opened for the move, inside its transaction. */
     public const HISTORY = ['legal_guardrail_decisions' => 'legal_guardrail_decisions_are_history'];
@@ -50,43 +38,66 @@ final class WordsOfThisRelease
      */
     public static function in(string $to): array
     {
-        $talks = 'ai_conversation_id in (select id from ai_conversations where '.self::TALK.')';
-        $messages = "ai_message_id in (select id from ai_messages where {$talks} or ".self::SAID.')';
+        $key = "~ '^(".self::NEW_TO[$to].")[.]'";
+        $code = "~ '^(".self::NEW_TO[$to].")_'";
+        // An office is something V6 knows.
+        $office = $to === WorkSetAside::TO_V6 ? '' : " or scope_kind = 'office'";
+
+        $operation = "(operation {$key}{$office})";
+        $decision = "(operation {$key} or request_summary ->> 'approved_operation' {$key})";
+        $notice = "(type {$code} or deep_link ~ '^/(".self::NEW_TO[$to].")')";
+        $permission = "permission_id in (select id from permissions where key {$key})";
+
+        // A question about one of the centers, and what was answered to it. A talk goes whole where it was about nothing else.
+        $said = "(coalesce(asked_about ->> 'kind', '') {$code} or (role <> 'user' and coalesce((select before.asked_about ->> 'kind' from ai_messages before
+            where before.ai_conversation_id = ai_messages.ai_conversation_id and before.role = 'user' and before.id < ai_messages.id order by before.id desc limit 1), '') {$code}))";
+        $talk = "(exists (select 1 from ai_messages asked where asked.ai_conversation_id = ai_conversations.id and coalesce(asked.asked_about ->> 'kind', '') {$code})
+            and not exists (select 1 from ai_messages asked where asked.ai_conversation_id = ai_conversations.id and asked.role = 'user' and not coalesce(asked.asked_about ->> 'kind', '') {$code}))";
+        $talks = "ai_conversation_id in (select id from ai_conversations where {$talk})";
+        $messages = "ai_message_id in (select id from ai_messages where {$talks} or {$said})";
 
         return [
-            'permissions' => "key like 'workforce.%'",
-            'permission_role' => self::PERMISSION,
-            'permission_user' => self::PERMISSION,
-            'user_company_permissions' => self::PERMISSION,
-            'user_entity_permissions' => self::PERMISSION,
+            'permissions' => "key {$key}",
+            'permission_role' => $permission,
+            'permission_user' => $permission,
+            'user_company_permissions' => $permission,
+            'user_entity_permissions' => $permission,
             // The kinds that came after the legal ones carry the name of their module before a dot.
-            'tasks' => $to === WorkSetAside::TO_V4 ? "(kind like '%.%' or scope_kind = 'office')" : "(kind like 'workforce.%' or scope_kind = 'office')",
-            'approvals' => self::OPERATION,
-            'approval_events' => 'approval_id in (select id from approvals where '.self::OPERATION.')',
-            'legal_guardrail_decisions' => self::DECISION,
-            'legal_guardrail_releases' => 'legal_guardrail_decision_id in (select id from legal_guardrail_decisions where '.self::DECISION.')',
-            'notifications' => self::NOTICE,
-            'notification_deliveries' => 'notification_id in (select id from notifications where '.self::NOTICE.')',
-            'notification_rules' => "type like 'workforce\\_%'",
-            'report_exports' => "report_key like 'workforce\\_%'",
-            'ai_conversations' => self::TALK,
+            'tasks' => $to === WorkSetAside::TO_V4 ? "(kind like '%.%'{$office})" : "(kind {$key}{$office})",
+            'approvals' => $operation,
+            'approval_events' => "approval_id in (select id from approvals where {$operation})",
+            'legal_guardrail_decisions' => $decision,
+            'legal_guardrail_releases' => "legal_guardrail_decision_id in (select id from legal_guardrail_decisions where {$decision})",
+            'notifications' => $notice,
+            'notification_deliveries' => "notification_id in (select id from notifications where {$notice})",
+            'notification_rules' => "type {$code}",
+            'report_exports' => "report_key {$code}",
+            'ai_conversations' => $talk,
             'ai_attachments' => $talks,
-            'ai_messages' => "({$talks} or ".self::SAID.')',
+            'ai_messages' => "({$talks} or {$said})",
             'ai_message_sources' => $messages,
             'ai_message_attachments' => $messages,
         ];
+    }
+
+    /** What a job, an event or a record of those modules looks like in the payload of a lane. */
+    public static function inAPayload(string $to): string
+    {
+        $modules = ['enterprise' => 'Connect|Enterprise|Fabric', 'workforce' => 'Workforce'];
+
+        return '/App\\\\+(?:[A-Za-z]+\\\\+)*(?:'.implode('|', array_intersect_key($modules, array_flip(explode('|', self::NEW_TO[$to])))).')/';
     }
 
     /** @return array<string, string> what each is called to whoever runs the command */
     public static function called(): array
     {
         return [
-            'permissions' => 'permissions of the center', 'permission_role' => 'given to a role', 'permission_user' => 'given to a person',
+            'permissions' => 'permissions of the centers', 'permission_role' => 'given to a role', 'permission_user' => 'given to a person',
             'user_company_permissions' => 'given to a person for one company', 'user_entity_permissions' => 'given to a person for one set of books',
             'tasks' => 'pieces of work', 'approvals' => 'requests for approval', 'approval_events' => 'what happened to them',
             'legal_guardrail_decisions' => 'guardrail decisions about them', 'legal_guardrail_releases' => 'releases of those',
-            'notifications' => 'notices', 'notification_deliveries' => 'ways they were sent', 'notification_rules' => 'rules for them', 'report_exports' => 'files of a result or of costs',
-            'ai_conversations' => 'talks with an employee', 'ai_attachments' => 'files in them', 'ai_messages' => 'messages', 'ai_message_sources' => 'what those rest on',
+            'notifications' => 'notices', 'notification_deliveries' => 'ways they were sent', 'notification_rules' => 'rules for them', 'report_exports' => 'files that were made of them',
+            'ai_conversations' => 'talks about them', 'ai_attachments' => 'files in them', 'ai_messages' => 'messages', 'ai_message_sources' => 'what those rest on',
             'ai_message_attachments' => 'files on a message',
         ];
     }

@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 30411,
-    "web_count": 27988,
-    "handset_count": 19128,
+    "count": 30412,
+    "web_count": 27989,
+    "handset_count": 19129,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -16512,6 +16512,7 @@
         "permissions.group.admin",
         "permissions.group.ai",
         "permissions.group.dashboard",
+        "permissions.group.enterprise",
         "permissions.group.finance",
         "permissions.group.inventory",
         "permissions.group.legal",

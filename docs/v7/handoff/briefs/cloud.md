@@ -1,0 +1,7 @@
+# `cloud` — code, clouds, AI, apps, watching
+
+Paragraphs: §4.1 (Technology), §4.2, §10.1, T04, T12, scenario D. First `connectors.md`. Datasets: `cost_lines`, `resources`, `usage_days`, `service_checks`, `incidents`, `work_items`, `subscriptions`, `plans`, `bills`.
+
+In this order: GitHub, AWS (Cost Explorer and what is running), Cloudflare, Hetzner, DigitalOcean, Google Cloud, Azure, OpenAI, Anthropic, LiteLLM, Google Play, App Store Connect, Sentry, Grafana, GitLab, Stripe subscriptions, Uptime Kuma, telemetry of one's own (Prometheus).
+
+**Where it goes wrong**: Cost Explorer costs money for every question: `costs` is told and it stays off without an approved budget; a bill is an estimate until the month is closed, credits and taxes stand apart, amortised is not unblended; one server in two lists; a price list is no bill; usage of an AI provider by day and model needs an administrator's right: which one only reads is said, otherwise `blocked_external`; subscriptions with several items, a trial, a discount that ends, a yearly plan by month, a pause, an invoice that failed: the revisions carry the movement; app stores report days late, in their own zone and currency, with their commission; reviews and names of buyers are not taken in; from GitHub only counts, milestones, runs and releases of repositories a person chose: no code, no names of people, no figure about a person; Uptime Kuma, Grafana and Prometheus stand on the owner's own hosts (`connect_hosts`), a private address only by the approved list; time that nobody watched is neither up nor down.

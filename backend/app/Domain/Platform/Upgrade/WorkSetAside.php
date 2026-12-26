@@ -18,16 +18,25 @@ use Illuminate\Support\Facades\Schema;
  */
 final class WorkSetAside
 {
-    private const TABLE = 'set_aside_for_an_older_release';
+    /** Of this release alone. An older one brings back what lies in a table it knows, and would show it. */
+    public const TABLE = 'set_aside_by_v7';
 
-    /** Where the release before put its own work away for the one before it. Its upgrade empties it. */
-    private const OF_THE_RELEASE_BEFORE = 'tasks_set_aside';
+    /** Where V6 put its work away for the ones before it, in the same form. */
+    public const OF_V6 = 'set_aside_for_an_older_release';
+
+    /** Where V5 did. Its upgrade empties it, and so does this one. */
+    private const OF_V5 = 'tasks_set_aside';
+
+    /** The tables of the centers. While an older release runs, their keys into its lists are lifted. */
+    private const OF_THE_CENTERS = '^(workforce|connect|fabric|enterprise)_';
+
+    public const TO_V6 = 'v6';
 
     public const TO_V5 = 'v5';
 
     public const TO_V4 = 'v4';
 
-    /** Older work an AI employee has. Neither release before knows of one, and lists it as nobody's. */
+    /** Older work an AI employee has. V5 and V4 know of no employee, and list it as nobody's. */
     private const WITH_AN_EMPLOYEE = 'assigned_deployment_id is not null and assigned_to is null and not %s';
 
     /** The person whose rights it is done with. */
@@ -41,8 +50,11 @@ final class WorkSetAside
 
     private const WHY_ENDED = 'The account changed while an older release ran.';
 
+    /** The table that is read just now. */
+    private string $kept = self::TABLE;
+
     /** @return array<string, int> how many records there are to be set aside, by table */
-    public function counts(string $to = self::TO_V5): array
+    public function counts(string $to = self::TO_V6): array
     {
         $counts = [];
 
@@ -54,41 +66,42 @@ final class WorkSetAside
     }
 
     /** How many pieces of work are to be set aside. */
-    public function found(string $to = self::TO_V5): int
+    public function found(string $to = self::TO_V6): int
     {
         return DB::table('tasks')->whereRaw(WordsOfThisRelease::in($to)['tasks'])->count();
     }
 
     /** How much older work goes to the person who answers for it, because an employee has it. */
-    public function handedOver(string $to = self::TO_V5): int
+    public function handedOver(string $to = self::TO_V6): int
     {
-        return DB::table('tasks')->whereRaw(sprintf(self::WITH_AN_EMPLOYEE, WordsOfThisRelease::in($to)['tasks']))->count();
+        return $to === self::TO_V6 ? 0 : DB::table('tasks')->whereRaw(sprintf(self::WITH_AN_EMPLOYEE, WordsOfThisRelease::in($to)['tasks']))->count();
     }
 
     /** How many records wait to be brought back. */
     public function waiting(): int
     {
-        return array_sum(array_map(static fn (string $table): int => Schema::hasTable($table) ? DB::table($table)->when($table === self::TABLE, static fn ($rows) => $rows->where('what', 'record'))->count() : 0,
-            [self::TABLE, self::OF_THE_RELEASE_BEFORE]));
+        return array_sum(array_map(static fn (string $table): int => Schema::hasTable($table) ? DB::table($table)->when($table !== self::OF_V5, static fn ($rows) => $rows->where('what', 'record'))->count() : 0,
+            [self::TABLE, self::OF_V6, self::OF_V5]));
     }
 
     /** @return list<string> the permissions that wait, which are therefore not missing */
     public function permissionsWaiting(): array
     {
-        return Schema::hasTable(self::TABLE) ? DB::table(self::TABLE)->where('what', 'record')->where('kept_in', 'permissions')->selectRaw("record ->> 'key' as key")->pluck('key')->all() : [];
+        return array_merge(...array_map(static fn (string $table): array => Schema::hasTable($table)
+            ? DB::table($table)->where('what', 'record')->where('kept_in', 'permissions')->selectRaw("record ->> 'key' as key")->pluck('key')->all() : [], [self::TABLE, self::OF_V6]));
     }
 
     /** @return array<string, int> how many records were set aside, by table */
-    public function setAside(string $to = self::TO_V5): array
+    public function setAside(string $to = self::TO_V6): array
     {
         return DB::transaction(function () use ($to): array {
             $rules = WordsOfThisRelease::in($to);
-            $this->saysItInOlderWords($rules['tasks']);
+            $to === self::TO_V6 || $this->saysItInOlderWords($rules['tasks']);
             $moved = [];
 
             foreach ($rules as $table => $which) {
                 $number = in_array($table, WordsOfThisRelease::BETWEEN, true) ? 'null' : "{$table}.id";
-                $moved[$table] = DB::affectingStatement('insert into '.self::TABLE." (what, kept_in, record_id, record, set_aside_at)
+                $moved[$table] = DB::affectingStatement('insert into '.$this->kept." (what, kept_in, record_id, record, set_aside_at)
                     select 'record', '{$table}', {$number}, to_jsonb({$table}), now() from {$table} where {$which}");
             }
 
@@ -98,7 +111,7 @@ final class WorkSetAside
             foreach (array_diff(array_reverse($tables), WordsOfThisRelease::BETWEEN) as $table) {
                 $this->rememberWhatPointsAt($table);
                 in_array($table, WordsOfThisRelease::OF_A_PERSON, true) && $this->rememberTheAccount($table);
-                $this->pastHistory($table, static fn (): int => DB::delete('delete from '.$table.' where id in (select record_id from '.self::TABLE." where what = 'record' and kept_in = ?)", [$table]));
+                $this->pastHistory($table, fn (): int => DB::delete('delete from '.$table.' where id in (select record_id from '.$this->kept." where what = 'record' and kept_in = ?)", [$table]));
             }
 
             return $moved;
@@ -106,16 +119,16 @@ final class WorkSetAside
     }
 
     /**
-     * Takes away for good what an older schema has no word for. The way back of the first migration calls it, when the
-     * tables of the center are gone and nothing points at these records any more.
+     * Takes away for good what an older schema has no word for. The way back of the first migration of a release calls
+     * it, when the tables of its center are gone and nothing points at these records any more. V6 did so without a word.
      */
-    public static function letGo(): void
+    public static function letGo(string $to = self::TO_V5): void
     {
         $work = new self;
         $ids = [];
 
         // All of them are named before the first goes, because what is behind a record is found by it.
-        foreach (array_diff_key(WordsOfThisRelease::in(self::TO_V5), array_flip(WordsOfThisRelease::BETWEEN)) as $table => $which) {
+        foreach (array_diff_key(WordsOfThisRelease::in($to), array_flip(WordsOfThisRelease::BETWEEN)) as $table => $which) {
             $ids[$table] = DB::table($table)->whereRaw($which)->pluck('id')->all();
         }
 
@@ -130,33 +143,33 @@ final class WorkSetAside
     public function bringBack(): array
     {
         return DB::transaction(function (): array {
-            $back = Schema::hasTable(self::OF_THE_RELEASE_BEFORE) ? DB::affectingStatement('with back as (delete from '.self::OF_THE_RELEASE_BEFORE.' returning task)
-                insert into tasks select it.* from back, jsonb_populate_record(null::tasks, back.task) it') : 0;
-
-            if (! Schema::hasTable(self::TABLE) || DB::table(self::TABLE)->doesntExist()) {
-                return ['records' => array_filter(['tasks' => $back]), 'left' => 0];
-            }
-
-            $records = [];
+            $records = ['tasks' => Schema::hasTable(self::OF_V5) ? DB::affectingStatement('with back as (delete from '.self::OF_V5.' returning task)
+                insert into tasks select it.* from back, jsonb_populate_record(null::tasks, back.task) it') : 0];
             $left = 0;
 
-            foreach (array_keys(WordsOfThisRelease::in(self::TO_V4)) as $table) {
-                $this->withoutWhatIsGone($table);
-                $left += in_array($table, WordsOfThisRelease::OF_A_PERSON, true) ? $this->withoutRightsOfAnotherAccount($table) : 0;
-                $records[$table] = DB::affectingStatement("insert into {$table} select it.* from (select record from ".self::TABLE." where what = 'record' and kept_in = ? order by record_id) one,
-                    jsonb_populate_record(null::{$table}, one.record) it", [$table]);
-                $this->pointAgainAt($table);
+            // What went last comes back first.
+            foreach ([self::OF_V6, self::TABLE] as $this->kept) {
+                if (! Schema::hasTable($this->kept) || DB::table($this->kept)->doesntExist()) {
+                    continue;
+                }
+
+                foreach (array_keys(WordsOfThisRelease::in(self::TO_V4)) as $table) {
+                    $this->withoutWhatIsGone($table);
+                    $left += in_array($table, WordsOfThisRelease::OF_A_PERSON, true) ? $this->withoutRightsOfAnotherAccount($table) : 0;
+                    $records[$table] = ($records[$table] ?? 0) + DB::affectingStatement("insert into {$table} select it.* from (select record from {$this->kept} where what = 'record' and kept_in = ? order by record_id) one,
+                        jsonb_populate_record(null::{$table}, one.record) it", [$table]);
+                    $this->pointAgainAt($table);
+                }
+
+                $this->saysItAsBefore();
+
+                foreach (DB::table($this->kept)->where('what', 'key')->orderBy('id')->pluck('record') as $key) {
+                    $key = json_decode((string) $key, true, flags: JSON_THROW_ON_ERROR);
+                    DB::statement("alter table {$key['of']} add constraint {$key['name']} {$key['says']}");
+                }
+
+                DB::table($this->kept)->where('what', '<>', 'job')->delete();
             }
-
-            $this->saysItAsBefore();
-            $records['tasks'] += $back;
-
-            foreach (DB::table(self::TABLE)->where('what', 'key')->orderBy('id')->pluck('record') as $key) {
-                $key = json_decode((string) $key, true, flags: JSON_THROW_ON_ERROR);
-                DB::statement("alter table {$key['of']} add constraint {$key['name']} {$key['says']}");
-            }
-
-            DB::table(self::TABLE)->where('what', '<>', 'job')->delete();
 
             return ['records' => array_filter($records), 'left' => $left];
         });
@@ -178,27 +191,27 @@ final class WorkSetAside
 
         $closed = 'coalesce(tasks.completed_by, '.self::ITS_PERSON.', tasks.assigned_by, (select d.responsible_user_id from workforce_deployments d where d.id = tasks.completed_by_deployment_id),
             tasks.created_by, (select u.id from users u order by u.is_owner desc, u.id limit 1))';
-        DB::statement('insert into '.self::TABLE." (what, kept_in, record_id, record, set_aside_at) select 'words', 'tasks', id, jsonb_build_object(
+        DB::statement('insert into '.$this->kept." (what, kept_in, record_id, record, set_aside_at) select 'words', 'tasks', id, jsonb_build_object(
             'was', jsonb_build_object('origin', origin, 'completed_by', completed_by, 'completed_by_deployment_id', completed_by_deployment_id),
             'became', jsonb_build_object('origin', case origin when 'workforce' then 'schedule' else origin end, 'completed_by', case when completed_by_deployment_id is null then completed_by else {$closed} end, 'state', state)), now()
             from tasks where ".sprintf(self::SAYS_IT, $gone).' on conflict do nothing');
         DB::statement("update tasks set origin = said.record -> 'became' ->> 'origin', completed_by = (said.record -> 'became' ->> 'completed_by')::bigint, completed_by_deployment_id = null
-            from ".self::TABLE." said where said.what = 'words' and said.kept_in = 'tasks' and said.record_id = tasks.id and ".sprintf(self::SAYS_IT, $gone));
+            from ".$this->kept." said where said.what = 'words' and said.kept_in = 'tasks' and said.record_id = tasks.id and ".sprintf(self::SAYS_IT, $gone));
     }
 
     /** What somebody closed or opened again meanwhile stays as they left it. */
     private function saysItAsBefore(): void
     {
-        DB::statement("update tasks set origin = said.record -> 'was' ->> 'origin' from ".self::TABLE." said
+        DB::statement("update tasks set origin = said.record -> 'was' ->> 'origin' from ".$this->kept." said
             where said.what = 'words' and said.kept_in = 'tasks' and said.record_id = tasks.id and tasks.origin = said.record -> 'became' ->> 'origin'");
-        DB::statement("update tasks set completed_by = (said.record -> 'was' ->> 'completed_by')::bigint, completed_by_deployment_id = (said.record -> 'was' ->> 'completed_by_deployment_id')::bigint from ".self::TABLE." said
+        DB::statement("update tasks set completed_by = (said.record -> 'was' ->> 'completed_by')::bigint, completed_by_deployment_id = (said.record -> 'was' ->> 'completed_by_deployment_id')::bigint from ".$this->kept." said
             where said.what = 'words' and said.kept_in = 'tasks' and said.record_id = tasks.id and said.record -> 'was' ->> 'completed_by_deployment_id' is not null
               and tasks.state = said.record -> 'became' ->> 'state' and tasks.completed_by = (said.record -> 'became' ->> 'completed_by')::bigint");
     }
 
     /**
-     * A table of the center holds the number of a request, and the database would not let the request go. No older release
-     * writes in those tables, so the key is lifted while it runs, and set again over the same records.
+     * A table of a center holds the number of a request, and the database would not let the request go. An older release
+     * takes away nothing those tables point at, so the key is lifted while it runs, and set again over the same records.
      *
      * @param  list<string>  $tables
      */
@@ -206,8 +219,8 @@ final class WorkSetAside
     {
         foreach ($tables as $table) {
             foreach (DB::select("select conrelid::regclass::text as of, quote_ident(conname) as name, pg_get_constraintdef(oid) as says from pg_constraint
-                where contype = 'f' and confrelid = ?::regclass and conrelid::regclass::text like 'workforce\\_%'", [$table]) as $key) {
-                DB::table(self::TABLE)->insert(['what' => 'key', 'kept_in' => $key->of, 'record' => json_encode($key, JSON_THROW_ON_ERROR), 'set_aside_at' => now()]);
+                where contype = 'f' and confrelid = ?::regclass and conrelid::regclass::text ~ ?", [$table, self::OF_THE_CENTERS]) as $key) {
+                DB::table($this->kept)->insert(['what' => 'key', 'kept_in' => $key->of, 'record' => json_encode($key, JSON_THROW_ON_ERROR), 'set_aside_at' => now()]);
                 DB::statement("alter table {$key->of} drop constraint {$key->name}");
             }
         }
@@ -217,7 +230,7 @@ final class WorkSetAside
     private function rememberWhatPointsAt(string $table): void
     {
         foreach ($this->keys('confrelid', $table, ['n']) as $key) {
-            DB::statement('update '.self::TABLE." aside set links = links || jsonb_build_array(jsonb_build_object('table', '{$key->of}', 'column', '{$key->by}', 'ids', points.ids))
+            DB::statement('update '.$this->kept." aside set links = links || jsonb_build_array(jsonb_build_object('table', '{$key->of}', 'column', '{$key->by}', 'ids', points.ids))
                 from (select {$key->by} as at, jsonb_agg(id) as ids from {$key->of} where {$key->by} is not null group by 1) points
                 where aside.what = 'record' and aside.kept_in = ? and aside.record_id = points.at", [$table]);
         }
@@ -225,7 +238,7 @@ final class WorkSetAside
 
     private function pointAgainAt(string $table): void
     {
-        $links = DB::table(self::TABLE)->where('what', 'record')->where('kept_in', $table)->whereRaw("links <> '[]'")->get(['record_id', 'links']);
+        $links = DB::table($this->kept)->where('what', 'record')->where('kept_in', $table)->whereRaw("links <> '[]'")->get(['record_id', 'links']);
 
         foreach ($links as $one) {
             foreach (json_decode((string) $one->links, true, flags: JSON_THROW_ON_ERROR) as $link) {
@@ -239,14 +252,14 @@ final class WorkSetAside
     {
         foreach ($this->keys('conrelid', $table, ['n', 'c']) as $key) {
             $gone = "what = 'record' and kept_in = ? and record ->> '{$key->by}' is not null and not exists (select 1 from {$key->to} there where there.id = (record ->> '{$key->by}')::bigint)"
-                .($key->to === $table ? ' and not exists (select 1 from '.self::TABLE." too where too.what = 'record' and too.kept_in = '{$table}' and too.record_id = (".self::TABLE.".record ->> '{$key->by}')::bigint)" : '');
-            DB::statement($key->does === 'c' ? 'delete from '.self::TABLE." where {$gone}" : 'update '.self::TABLE." set record = jsonb_set(record, '{{$key->by}}', 'null') where {$gone}", [$table]);
+                .($key->to === $table ? ' and not exists (select 1 from '.$this->kept." too where too.what = 'record' and too.kept_in = '{$table}' and too.record_id = (".$this->kept.".record ->> '{$key->by}')::bigint)" : '');
+            DB::statement($key->does === 'c' ? 'delete from '.$this->kept." where {$gone}" : 'update '.$this->kept." set record = jsonb_set(record, '{{$key->by}}', 'null') where {$gone}", [$table]);
         }
     }
 
     private function rememberTheAccount(string $table): void
     {
-        DB::statement('update '.self::TABLE.' aside set stood = ('.sprintf(self::STANDS, "(record ->> 'user_id')::bigint").') || jsonb_build_object(\'enters\', '.$this->enters($table).")
+        DB::statement('update '.$this->kept.' aside set stood = ('.sprintf(self::STANDS, "(record ->> 'user_id')::bigint").') || jsonb_build_object(\'enters\', '.$this->enters($table).")
             where what = 'record' and kept_in = ?", [$table]);
     }
 
@@ -257,8 +270,8 @@ final class WorkSetAside
             or ((stood ->> 'enters')::boolean and not ".$this->enters($table).'))';
 
         return $table === 'permission_user'
-            ? DB::delete('delete from '.self::TABLE." aside where {$changed}", [$table])
-            : DB::update('update '.self::TABLE." aside set record = record || jsonb_build_object('revoked_at', now()::timestamp(0), 'revoked_by', null, 'revoked_reason', ?::text)
+            ? DB::delete('delete from '.$this->kept." aside where {$changed}", [$table])
+            : DB::update('update '.$this->kept." aside set record = record || jsonb_build_object('revoked_at', now()::timestamp(0), 'revoked_by', null, 'revoked_reason', ?::text)
                 where {$changed} and record ->> 'revoked_at' is null", [self::WHY_ENDED, $table]);
     }
 
@@ -273,7 +286,7 @@ final class WorkSetAside
     }
 
     /**
-     * The keys of one column from or into a table, but for those of the center, which wait lifted.
+     * The keys of one column from or into a table, but for those of the centers, which wait lifted.
      *
      * @param  list<string>  $does
      * @return list<object{of: string, to: string, by: string, does: string}>
@@ -282,7 +295,7 @@ final class WorkSetAside
     {
         return DB::select("select conrelid::regclass::text as of, confrelid::regclass::text as to, a.attname as by, confdeltype::text as does from pg_constraint c
             join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
-            where contype = 'f' and {$side} = ?::regclass and array_length(conkey, 1) = 1 and confdeltype::text = any (?) and conrelid::regclass::text not like 'workforce\\_%'", [$table, '{'.implode(',', $does).'}']);
+            where contype = 'f' and {$side} = ?::regclass and array_length(conkey, 1) = 1 and confdeltype::text = any (?) and conrelid::regclass::text !~ ?", [$table, '{'.implode(',', $does).'}', self::OF_THE_CENTERS]);
     }
 
     /** @param  Closure(): int  $move */
