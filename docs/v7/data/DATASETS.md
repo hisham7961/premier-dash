@@ -14,9 +14,9 @@ A connector fills the fields its provider really tells. What it does not tell st
 | `seen_at` | the moment the source gives for this state (its "updated at"), otherwise the moment it was read |
 | `taken_at` | when it came in |
 | `gone_at` | the source no longer has it; the fact stays |
-| `on_day` | the day it counts for: a moment is turned into the day of the company, a day told by the source is taken as told |
+| `on_day` | the day it counts for: a moment is turned into the day of the company, a day told by the source is taken as told. What stands without a day of its own has the day of `seen_at` |
 
-Money is `numeric(20,6)` in the currency beside it and never converted here. `is_tax_inside` says whether tax is in the amounts: yes, no or not known. Quantities are `numeric(18,4)`. A code is lower case, `[a-z0-9_.:-]`. What the source calls a state is kept as `said_state` beside ours. A person is a digest made for this company; no name, address, number or message is taken in.
+Money is `numeric(20,6)` in the currency beside it and never converted here; what has more places stands to its last digit in the record. `is_tax_inside` says whether tax is in the amounts: yes, no or not known. Quantities are `numeric(18,4)`. A code is lower case, `[a-z0-9_.:-]`. What the source calls a state is kept as `said_state` beside ours. A person is a digest made for this company; no name, address, number or message is taken in.
 A child row (`↳`) belongs to its parent and goes in, changes and leaves with it.
 
 ## 2. Selling

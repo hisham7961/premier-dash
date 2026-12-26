@@ -229,6 +229,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'How many pages the companies under one ceiling read this month, to know whether one of them may read '
                 .'another. One number comes out, and the run is told yes or no.',
         ],
+        'Domain/Enterprise/Center/EnterpriseSwitch.php::among' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The door of the connectivity center, a job and a kept answer ask for which of the companies that were '
+                .'already found to be somebody\'s it is on. It is given the ids, answers with those of them, and says nothing else.',
+        ],
         'Domain/Strategy/Center/StrategySwitch.php::among' => [
             'kinds' => ['enumerates'],
             'why' => 'The door of the strategic center asks for which of the companies somebody named, and was '
@@ -735,6 +740,8 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'Domain/Workforce/Academy/Place/LawOfInvention.php',
             // Whether a text for everybody names one of the companies or brands its writer may open. No figure is read.
             'Domain/Workforce/Knowledge/CommonKnowledge.php',
+            // For which of their companies the connectivity center is on, and how many sources each was given. No figure is on that page.
+            'Http/Controllers/Api/V1/Enterprise/Base/CenterController.php',
             'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',
             // For which of their companies the strategic center is on, by name. No figure is on that page.
             'Http/Controllers/Api/V1/Strategy/Center/SwitchController.php',

@@ -13,6 +13,7 @@ use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\Profile\FactRegister;
 use App\Domain\Legal\Profile\Statement;
 use App\Domain\Legal\Status\EvidenceRegister;
+use App\Domain\Support\Tables\TableFile;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;

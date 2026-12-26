@@ -18,6 +18,12 @@ final class KeyedDigest
         return hash_hmac('sha256', $text, (string) config('app.key'));
     }
 
+    /** One made with a key of its own, for what has to be recognised however often `APP_KEY` is replaced. The key is sealed where it is kept. */
+    public static function under(string $key, string $text): string
+    {
+        return hash_hmac('sha256', $text, $key);
+    }
+
     /** `$before` where it is a digest of this text, whichever of the keys it was made with, and otherwise a new one. */
     public static function again(string $text, mixed $before): string
     {
