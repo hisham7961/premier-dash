@@ -69,7 +69,10 @@ for (const [mark, { ...of }] of rounds) for (const { name, path } of pages) {
         const [where, question] = one.split('?');
         const route = routes.find(({ fits }) => fits.test(where));
 
-        return (route ? `/${route.uri}` : where) + (question ? `?${decodeURIComponent(question)}` : '');
+        // What the window knew of the office when it asked is of that moment: whoever asks again puts in its own.
+        const asks = question && decodeURIComponent(question).replace(/\bafter=\d+&known=\w+/, 'after={after}&known={known}');
+
+        return (route ? `/${route.uri}` : where) + (asks ? `?${asks}` : '');
     }).filter((one, at, all) => all.indexOf(one) === at).sort();
     console.log(`${name}${mark}\t${told[name + mark].length}${failed.length ? `\t${failed.join(' | ').slice(0, 200)}` : ''}`);
     await window.close();

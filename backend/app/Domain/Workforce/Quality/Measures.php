@@ -45,9 +45,9 @@ final readonly class Measures
     }
 
     /** @param  list<int>  $employees */
-    public function records(WorkforceOffice $office, array $employees, string $from, string $until): MeasureRecords
+    public function records(WorkforceOffice $office, array $employees, string $from, string $until, bool $eachCheck = true): MeasureRecords
     {
-        return MeasureRecords::of($office, $employees, ...$this->moments($office, $from, $until));
+        return MeasureRecords::of($office, $employees, ...[...$this->moments($office, $from, $until), $eachCheck]);
     }
 
     /** @return list<Measured> */

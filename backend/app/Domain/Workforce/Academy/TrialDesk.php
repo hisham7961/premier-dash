@@ -249,7 +249,8 @@ final readonly class TrialDesk implements Trials
         return ReadOnce::among('last whole trial of version ', $versions, static function (array $of): array {
             $all = static fn (): Builder => WorkforceTrial::query()->whereIn('version_id', $of)->where(['state' => WorkforceTrial::ENDED, 'is_whole' => true]);
 
-            return $all()->with('answers')->whereIn('id', $all()->groupBy('version_id', 'digest')->selectRaw('max(id)'))->get()
+            // Of an answer it is told whether it was right and why not, and not every figure of it.
+            return $all()->with(['answers' => static fn ($its) => $its->select(['id', 'trial_id', 'position', 'exercise', 'state', 'why'])])->whereIn('id', $all()->groupBy('version_id', 'digest')->selectRaw('max(id)'))->get()
                 ->groupBy('version_id')->map(static fn (Collection $its): array => $its->keyBy('digest')->all())->all();
         });
     }

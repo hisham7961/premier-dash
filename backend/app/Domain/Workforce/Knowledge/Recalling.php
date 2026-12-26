@@ -171,9 +171,16 @@ final readonly class Recalling implements Recall
         $stand = $this->restsOn->of($items, $ask, $sight);
         $items = array_values(array_filter($items, static fn (WorkforceKnowledge $one): bool => ! $stand[(int) $one->id]->isGone));
 
-        return array_map(static function (WorkforceKnowledge $one) use ($items, $stand, $ask): array {
+        // Only what is said about the same thing can disagree, and how a thing is spelled is worked out once.
+        $about = [];
+
+        foreach ($items as $one) {
+            $about[Words::spelled((string) $one->about)][] = $one;
+        }
+
+        return array_map(static function (WorkforceKnowledge $one) use ($about, $stand, $ask): array {
             $late = $stand[(int) $one->id]->outOfDate;
-            $other = array_map(static fn (WorkforceKnowledge $its): string => self::key($its), array_values(array_filter($items, static fn (WorkforceKnowledge $its): bool => self::disagree($one, $its))));
+            $other = array_map(static fn (WorkforceKnowledge $its): string => self::key($its), array_values(array_filter($about[Words::spelled((string) $one->about)], static fn (WorkforceKnowledge $its): bool => self::disagree($one, $its))));
 
             return [
                 $late !== null ? 5 : match ($one->authority) {
@@ -228,12 +235,12 @@ final readonly class Recalling implements Recall
         };
     }
 
+    /** Of two that are said about the same thing. */
     private static function disagree(WorkforceKnowledge $a, WorkforceKnowledge $b): bool
     {
         return $a->id !== $b->id && $a->digest !== $b->digest
             && in_array($a->kind, self::MAY_DISAGREE, true) && in_array($b->kind, self::MAY_DISAGREE, true)
             && (in_array($a->kind, self::STATES_SOMETHING, true) || in_array($b->kind, self::STATES_SOMETHING, true))
-            && Words::spelled((string) $a->about) === Words::spelled((string) $b->about)
             && ($a->applies_to === null || $b->applies_to === null || Words::spelled($a->applies_to) === Words::spelled($b->applies_to));
     }
 

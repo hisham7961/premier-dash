@@ -54,8 +54,11 @@ final readonly class MeasureRecords
         private ArrayObject $counted = new ArrayObject,
     ) {}
 
-    /** @param  list<int>  $employees */
-    public static function of(WorkforceOffice $office, array $employees, CarbonImmutable $from, CarbonImmutable $until): self
+    /**
+     * @param  list<int>  $employees
+     * @param  bool  $eachCheck  false where it is enough to know which work had a result that was looked at, and no check is asked for by its aim
+     */
+    public static function of(WorkforceOffice $office, array $employees, CarbonImmutable $from, CarbonImmutable $until, bool $eachCheck = true): self
     {
         [$first, $last] = [$from->toDateString(), $until->subDay()->toDateString()];
         [$office, $from, $until] = [(int) $office->id, $from->utc()->toDateTimeString(), $until->utc()->toDateTimeString()];
@@ -64,7 +67,8 @@ final readonly class MeasureRecords
         $firsts = DB::table('workforce_checks')->selectRaw('distinct on (order_id, plan_version, key) *')->where('moment', 'after')->whereRaw("order_id = any(array({$worked->toSql()}))", $worked->getBindings())
             ->orderBy('order_id')->orderBy('plan_version')->orderBy('key')->orderBy('id');
         $checks = DB::query()->fromSub($firsts, 'c')->where('c.office_id', $office)->whereIn('c.deployment_id', $employees)->where('c.created_at', '>=', $from)->where('c.created_at', '<', $until)
-            ->get(['c.order_id', 'c.deployment_id', 'c.version_id', 'c.key', 'c.state', DB::raw("case when c.key in ('".implode("', '", self::COUNTED)."') then c.saw end as saw")])
+            ->when(! $eachCheck, static fn ($which) => $which->distinct())
+            ->get(! $eachCheck ? ['c.order_id', 'c.deployment_id', 'c.version_id', DB::raw("'any' as key"), DB::raw("'not_told' as state"), DB::raw('null as saw')] : ['c.order_id', 'c.deployment_id', 'c.version_id', 'c.key', 'c.state', DB::raw("case when c.key in ('".implode("', '", self::COUNTED)."') then c.saw end as saw")])
             ->each(static fn (object $one) => $one->saw = $one->saw === null ? [] : json_decode($one->saw, true));
         $looks = [WorkforceReview::DUE, WorkforceReview::SAMPLE];
         $reviews = DB::table('workforce_reviews as v')->where('office_id', $office)->where('state', 'given')->whereIn('worker_id', $employees)->where('given_at', '>=', $from)->where('given_at', '<', $until)->where('verdict', '<>', 'cannot_say')

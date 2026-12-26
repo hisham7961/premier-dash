@@ -467,7 +467,7 @@
   "/api/v1/analytics/metrics?companies[]=1",
   "/api/v1/auth/me",
   "/api/v1/workforce/center/offices?companies[]=1",
-  "/api/v1/workforce/offices/{office}/events?after=1242&known=927d0a016ecb91de1a37bef057d085e9&companies[]=1",
+  "/api/v1/workforce/offices/{office}/events?after={after}&known={known}&companies[]=1",
   "/api/v1/workforce/offices/{office}/now?companies[]=1"
  ],
  "workforce.studio.preview (group)": [

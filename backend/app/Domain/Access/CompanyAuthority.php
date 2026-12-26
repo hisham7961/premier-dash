@@ -362,7 +362,7 @@ final class CompanyAuthority
             return;
         }
 
-        $all = array_filter([...$people], static fn (?User $one): bool => $one !== null && ! $one->is_owner && ! $one->isFromOutside());
+        $all = array_filter([...$people], static fn (?User $one): bool => $one !== null && ! $one->isFromOutside());
         $all = array_values(array_unique(array_map(static fn (User $one): int => (int) $one->id, $all)));
 
         CompanyContext::namedFor($all);
