@@ -20,6 +20,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `GET companies/{entity}/keeping`, `PUT …/keeping/{dataset}`, `POST …/forget` with `enterprise.administer` answer for how long is kept and forget a person (`Fabric\Keep\Retention`, `Forget`). No page asks them yet.
 - In a test: `Tests\Support\FabricWorld` (`takeIn`, `order`, `gone`, `fact`, `states`). Surprise: facts cannot be made with a factory or saved, on purpose.
 
+## Which things are one (`links`, `../data/links.md`)
+- `Fabric\Identity\Things::linkedTo(new Reference('order', 'source:12', $key))` gives the `FabricEntity` a key means, for the companies in scope; `Things::of(kind, company)` those that stand; `$thing->links` what hangs on it. What a row calls its thing is `Keys::sql(kind, dataset, row)`: an article is `v:`, `p:`, `s:` or `b:` and its number, a campaign `c:`, a project `k:`; an order and a customer go by the key and the digest alone, the mirror by the Odoo number.
+- Figures by thing: `Joined::to($query, 'product', 'order_lines', 'f')` puts `of_thing.fabric_entity_id` beside each row, `Joined::covered(companies, kind, dataset, amount, days)` says how much of the money has none.
+- Everything a source tells has a thing once `Matcher::propose(company, kind)` ran (each night, new orders and customers each hour). An article that stands in the mirror only has none.
+- Two orders of two stores with one number are two things and are never even asked about.
+- `IdentityChanged` (`identity.changed`) is told after every change. Whoever keeps something by thing answers `RestsOnAThing` (tag `RestsOnAThing::TAG`), and is told of before a decision is confirmed.
+- Views `commerce.product_360`, `commerce.customer_360`, `commerce.order_360` (filter: the number of the thing) and `treasury.payment_360` (filter: the id of the `FabricCharge`). `/enterprise/things/:thing` and `/enterprise/matches?kind=order` can be led to on web and phone. A filter whose choices are too many to list implements `FindsAChoice`.
+- In a test: `Tests\Support\ThingsOfTheWorld` over `EnterpriseWorld` (`offers`, `sells`, `look`, `thingOf`, `questions`).
+
 ## The center, its doors and the invented world (`base`)
 - `Enterprise\Center\EnterpriseSwitch`: `isOnFor` (may be opened), `worksFor` and `whyNot(company)`: `off|stopped|null` (may work; bound as `SaysWhetherToRead`). `OpenCompanies::whyNot(User, company, permission)` and `::of(User, permission)` are what a job, a file, a kept answer and a tool ask again before they hand anything over.
 - Doors: a file `routes/enterprise/<piece>.php` with `company` (`EnterpriseScope::company()`), `views` (`?companies=3,5|all`; `EnterpriseScope::$companies`, `ids()`, `told()` names who was left out) and `center`. The answer behind `views` carries `told()`. `Isolation\TheDoorOfEveryCompanyTest` knocks on every address by itself.

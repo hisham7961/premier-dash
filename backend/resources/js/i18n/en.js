@@ -15386,6 +15386,13 @@ export default {
                         cleared: 'Source data past its time taken away',
                         person_forgotten: 'Person forgotten in source data',
                     },
+                    identity: {
+                        link: 'Two records said to be one',
+                        reject: 'Two records said to be two',
+                        split: 'Records taken out of one',
+                        join: 'Two records made one by hand',
+                        undo: 'Decision about records taken back',
+                    },
                     account: {
                         drafted: 'Account of a provider described',
                         changed: 'Account of a provider changed',

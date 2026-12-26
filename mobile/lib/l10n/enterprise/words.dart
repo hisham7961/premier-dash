@@ -9,7 +9,20 @@ import 'acts.dart';
 import 'base.dart';
 import 'files.dart';
 import 'files_phone.dart';
+import 'links.dart';
 
-const Map<String, String> enterpriseEn = {...actsEn, ...baseEn, ...filesEn, ...filesPhoneEn};
+const Map<String, String> enterpriseEn = {
+  ...actsEn,
+  ...baseEn,
+  ...filesEn,
+  ...filesPhoneEn,
+  ...linksEn,
+};
 
-const Map<String, String> enterpriseAr = {...actsAr, ...baseAr, ...filesAr, ...filesPhoneAr};
+const Map<String, String> enterpriseAr = {
+  ...actsAr,
+  ...baseAr,
+  ...filesAr,
+  ...filesPhoneAr,
+  ...linksAr,
+};

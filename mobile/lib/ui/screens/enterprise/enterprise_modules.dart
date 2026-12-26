@@ -16,6 +16,7 @@ import '../center/center.dart';
 import '../strategy/strategy_modules.dart' show About;
 import 'pages/base.dart';
 import 'pages/files.dart';
+import 'pages/links.dart';
 
 export '../center/center.dart' show OpensAPage, numberIn;
 export '../strategy/strategy_modules.dart' show About;
@@ -87,7 +88,7 @@ List<EnterpriseModule> get enterprisePages => enterprisePagesOfATest ?? _pages;
 @visibleForTesting
 List<EnterpriseModule>? enterprisePagesOfATest;
 
-const _pages = <EnterpriseModule>[...basePages, ...filesPages];
+const _pages = <EnterpriseModule>[...basePages, ...filesPages, ...linksPages];
 
 /// The pages of the center that stay on the web, by id, each with its reason: forms of administration
 /// and nothing else.

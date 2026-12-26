@@ -2,7 +2,7 @@
 
 /** Those a view names for itself, in the order they stand on a page. */
 export const FILTERS = [
-    'search', 'source', 'provider', 'brand', 'project', 'channel', 'country', 'product', 'campaign', 'carrier', 'place', 'supplier', 'process', 'state',
+    'search', 'source', 'provider', 'brand', 'project', 'channel', 'country', 'product', 'campaign', 'carrier', 'place', 'supplier', 'process', 'customer', 'order', 'payment', 'state',
 ];
 
 /** Those that belong to every view. */
