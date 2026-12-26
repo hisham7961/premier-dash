@@ -21,6 +21,7 @@ final class ExportNames
         'audit_findings' => ['en' => 'Findings of the checks on the books', 'ar' => 'نتائج فحوص الدفاتر'],
         'workforce_result' => ['en' => 'Result of an AI employee', 'ar' => 'نتيجة موظف ذكي'],
         'workforce_costs' => ['en' => 'Costs of an AI office', 'ar' => 'تكاليف مكتب الموظفين الأذكياء'],
+        'enterprise_view' => ['en' => 'Page of the connectivity center', 'ar' => 'صفحة من مركز التكاملات والذكاء التشغيلي'],
         'strategy_brief' => ['en' => 'Brief of the strategic center', 'ar' => 'موجز المركز الاستراتيجي'],
         'strategy_research' => ['en' => 'Findings of the research', 'ar' => 'نتائج البحث'],
         'transfer_pricing_workpaper' => ['en' => 'Transfer pricing file', 'ar' => 'ملف تسعير المعاملات'],
@@ -50,6 +51,12 @@ final class ExportNames
         }
 
         $given = $export->filters['report_name'] ?? null;
+        $title = $export->filters['title'] ?? null;
+
+        // A page that was taken away has the title it had, in both languages.
+        if (is_array($title) && is_string($title['en'] ?? null) && is_string($title['ar'] ?? null)) {
+            return ['en' => $title['en'], 'ar' => $title['ar']];
+        }
 
         // A report somebody put together has the one name they gave it.
         return is_string($given) && $given !== ''
