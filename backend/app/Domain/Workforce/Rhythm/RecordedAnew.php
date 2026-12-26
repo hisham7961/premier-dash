@@ -42,9 +42,12 @@ final class RecordedAnew
     /** @return Collection<int, int> the companies in the place and in the places within it */
     private static function within(Jurisdiction $place): Collection
     {
-        return collect(DB::select('
+        $places = array_map(static fn (object $one): int => (int) $one->id, DB::select('
             with recursive within(id) as (
                 select ?::bigint union select one.id from jurisdictions one join within on one.parent_id = within.id
-            ) select id from legal_entities where jurisdiction_id in (select id from within)', [$place->id]))->map(static fn (object $one): int => (int) $one->id);
+            ) select id from within', [$place->id]));
+
+        // Whoever records a place anew does it for every company there. Nothing of a company is told to them.
+        return LegalEntity::query()->withoutGlobalScopes()->whereIn('jurisdiction_id', $places)->pluck('id')->map(intval(...))->toBase();
     }
 }
