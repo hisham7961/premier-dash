@@ -64,6 +64,8 @@ final class WhatAManifestMaySayTest extends TestCase
             'this very machine' => ['hosts.0', $host('localhost'), 'not_a_host'],
             'a setting that is the end of a name' => ['hosts.0', $host('api.{shop}'), 'host_from_setting'],
             'a setting that is the name somebody registered' => ['hosts.0', $host('{shop}.example'), 'host_from_setting'],
+            'a whole name somebody types' => ['hosts.0', $host('{shop}'), 'host_from_setting'],
+            'a region that is no whole name' => ['hosts.0', $host('{shop}') + ['settings.0.pattern' => null, 'settings.0.one_of' => ['api.example.com', 'localhost']], 'host_from_setting'],
             'a setting that may hold a dot' => ['hosts.0', ['settings.0.pattern' => '/^[a-z0-9.-]{1,60}$/'], 'host_from_setting'],
             'a setting without an end' => ['settings.0.pattern', ['settings.0.pattern' => '/^[a-z]+/'], 'pattern_open'],
             'a setting without bounds' => ['settings.0', ['settings.0.pattern' => null], 'setting_without_bounds'],
@@ -219,5 +221,18 @@ final class WhatAManifestMaySayTest extends TestCase
         } catch (Refused $refused) {
             self::assertSame($detail, $refused->detail);
         }
+    }
+
+    #[Test]
+    public function a_provider_with_a_name_in_each_region_is_asked_at_one_of_those_the_manifest_holds(): void
+    {
+        $told = require resource_path('connect/tabby.php');
+        $this->assertSame([], ManifestCheck::problems($told));
+
+        $manifest = Manifest::of($told);
+        $this->assertSame(['{country}' => 'api.tabby.sa'], $manifest->hostsFor(['country' => 'api.tabby.sa', 'store' => 'a']));
+
+        $this->expectException(Refused::class);
+        $manifest->hostsFor(['country' => 'elsewhere.example', 'store' => 'a']);
     }
 }

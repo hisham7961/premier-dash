@@ -256,6 +256,14 @@ final class ManifestCheck
             return ($settings[$own]['is'] ?? null) === 'host' ? null : 'host_from_setting';
         }
 
+        // A provider with an address of its own in each region: every one of them stands in the manifest and one is chosen.
+        if (($region = Manifest::regionOf($host)) !== null) {
+            $setting = $settings[$region] ?? [];
+            $names = $setting['one_of'] ?? null;
+
+            return is_array($names) && $names !== [] && ! isset($setting['pattern']) && ! isset($setting['is']) && array_all($names, static fn (mixed $one): bool => is_string($one) && self::isAName($one)) ? null : 'host_from_setting';
+        }
+
         $blanks = Blanks::in($host);
 
         if (count($blanks) > 1) {
