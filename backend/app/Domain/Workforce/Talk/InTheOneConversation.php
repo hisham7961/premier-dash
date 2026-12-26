@@ -50,6 +50,7 @@ final readonly class InTheOneConversation implements Colleagues
         $reply = $this->inItsOffice($about->kind, (int) $about->id, $reader, function (WorkforceOffice $office, WorkforceDeployment|WorkforceMeeting $one) use ($reader, $question, $locale, &$isTold): ?Reply {
             $isTold = true;
             $reply = new Reply($locale === 'ar');
+            $reply->restsOn = $one instanceof WorkforceMeeting ? MeetingRights::behindMeetings([(int) $one->id], $reader) : [];
 
             return match (true) {
                 $one instanceof WorkforceMeeting => $this->meetings->say($one, $office, $reader, $question, $reply),

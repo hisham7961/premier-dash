@@ -77,7 +77,8 @@ final readonly class WithTheirAssistant
 
         $some = $unread->with(['fromPerson:id,name', 'fromEmployee.employee'])->orderByDesc('id')->limit(WithAnEmployee::TOLD)->get();
         // Their words stand in this answer from now on. Whoever reads it again has to hold what they ask for.
-        $reply->restsOn = [...$reply->restsOn, ...$some->pluck('needs')->flatten()->all()];
+        $reply->restsOn = [...$reply->restsOn, ...$some->pluck('needs')->flatten()->all(),
+            ...MeetingRights::behindWork($some->pluck('order_id')->filter()->unique()->values()->all(), $person), ...MeetingRights::behindMeetings($some->pluck('meeting_id')->filter()->unique()->values()->all(), $person)];
         $reply->say('messages', ['number' => $all])->list($some->map(static function (WorkforceMessage $one) use ($reply): string {
             $from = $one->fromEmployee?->employee;
 

@@ -16,7 +16,9 @@ use App\Models\WorkforceMeeting as M;
 use App\Models\WorkforceMeetingPerson;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder as Query;
 
 /**
@@ -73,6 +75,50 @@ final readonly class MeetingRights
         };
     }
 
+    /** Rights that open work and meetings to somebody who has no part in them: whoever approves, and whoever reads the trail. */
+    private const array THAT_OPEN = [Permissions::WORKFORCE_GOVERN, Permissions::WORKFORCE_VIEW_AUDIT];
+
+    /**
+     * Which of these rights a reader needed to be told of this work, so that an answer that names it closes with them.
+     *
+     * @param  Collection<int, WorkforceOrder>|list<int>  $orders
+     * @return list<string>
+     */
+    public static function behindWork(Collection|array $orders, User $reader): array
+    {
+        $ids = $orders instanceof Collection ? $orders->modelKeys() : $orders;
+
+        return self::behind($ids, static fn (array $rights): int => WorkforceOrder::query()->whateverItNeeds()->whereKey($ids)->where(static fn (Builder $any): Builder => self::amongWork($any, $reader, $rights))->count());
+    }
+
+    /**
+     * @param  list<int>  $meetings
+     * @return list<string>
+     */
+    public static function behindMeetings(array $meetings, User $reader): array
+    {
+        return self::behind($meetings, static fn (array $rights): int => self::among(M::query()->whereKey($meetings), $reader, $rights)->count());
+    }
+
+    /**
+     * @param  array<int, int>  $ids
+     * @param  Closure(list<string>): int  $open  how many of them are open with these rights alone
+     * @return list<string>
+     */
+    private static function behind(array $ids, Closure $open): array
+    {
+        $all = count($ids);
+
+        if ($all === 0 || $open([]) === $all) {
+            return [];
+        }
+
+        $needed = array_values(array_filter(self::THAT_OPEN, static fn (string $right): bool => $open(array_values(array_diff(self::THAT_OPEN, [$right]))) < $all));
+
+        // Each would do without the other: nobody can say later which of them it was, so both are kept.
+        return $needed === [] ? self::THAT_OPEN : $needed;
+    }
+
     /** @return Builder<M> the meetings this reader may open, in the offices in scope */
     public static function openTo(User $reader): Builder
     {
@@ -85,9 +131,10 @@ final readonly class MeetingRights
      * it, does it, answers for it, looks at it or has to approve it now.
      *
      * @param  Builder<WorkforceOrder>  $any  a condition of its own on orders
+     * @param  list<string>  $rights  of whoever has no part in it, as far as they are asked about
      * @return Builder<WorkforceOrder>
      */
-    public static function amongWork(Builder $any, User $reader): Builder
+    public static function amongWork(Builder $any, User $reader, array $rights = self::THAT_OPEN): Builder
     {
         $of = $any->qualifyColumn(...);
         $any->whereNull($of('meeting_id'));
@@ -99,19 +146,20 @@ final readonly class MeetingRights
         return $any
             ->orWhereIn($of('task_id'), Task::query()->withoutGlobalScopes()->where('assigned_to', $reader->id)->select('id'))
             ->orWhereExists(static fn (Query $its): Query => $its->selectRaw('1')->from('workforce_reviews as look')->whereColumn('look.order_id', $of('id'))->where('look.reviewer_user_id', $reader->id))
-            ->orWhere(static fn (Builder $asked): Builder => $asked->where($of('awaits'), OrderMoves::APPROVAL)->whereIn($of('office_id'), self::officesWith(Permissions::WORKFORCE_GOVERN, $reader)))
-            ->orWhereIn($of('meeting_id'), self::among(M::query()->withoutGlobalScopes(), $reader)->select('id'));
+            ->when(in_array(Permissions::WORKFORCE_GOVERN, $rights, true), static fn (Builder $its): Builder => $its->orWhere(static fn (Builder $asked): Builder => $asked->where($of('awaits'), OrderMoves::APPROVAL)->whereIn($of('office_id'), self::officesWith(Permissions::WORKFORCE_GOVERN, $reader))))
+            ->orWhereIn($of('meeting_id'), self::among(M::query()->withoutGlobalScopes(), $reader, $rights)->select('id'));
     }
 
     /**
      * @param  Builder<M>  $meetings
+     * @param  list<string>  $rights
      * @return Builder<M>
      */
-    private static function among(Builder $meetings, User $reader): Builder
+    private static function among(Builder $meetings, User $reader, array $rights = self::THAT_OPEN): Builder
     {
         return $meetings->where(static fn (Builder $any): Builder => $any->where('called_by', $reader->id)
             ->orWhereIn('id', WorkforceMeetingPerson::query()->withoutGlobalScopes()->where('user_id', $reader->id)->select('meeting_id'))
-            ->orWhereIn('office_id', self::officesWith(Permissions::WORKFORCE_VIEW_AUDIT, $reader)));
+            ->when(in_array(Permissions::WORKFORCE_VIEW_AUDIT, $rights, true), static fn (Builder $its): Builder => $its->orWhereIn('office_id', self::officesWith(Permissions::WORKFORCE_VIEW_AUDIT, $reader))));
     }
 
     /** @return list<int> of the office in scope, or of all that are open to them where none is */

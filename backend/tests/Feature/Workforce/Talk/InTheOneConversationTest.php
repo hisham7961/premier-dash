@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
+use App\Models\Permission;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceMeetingItem;
@@ -86,6 +87,39 @@ final class InTheOneConversationTest extends TestCase
         self::assertEqualsCanonicalizing([P::WORKFORCE_VIEW, P::WORKFORCE_USE_AI, P::LEGAL_VIEW, P::WORKFORCE_VIEW_COSTS], $turn->required_permissions);
         self::assertSame([(int) $this->ours->id], $turn->legal_entity_ids);
         self::assertStringContainsString('do not have the permission to see costs', self::saidIn($this->ask($reader, 'What did your work cost?')));
+    }
+
+    #[Test]
+    public function an_answer_that_names_what_its_reader_saw_as_an_approver_or_out_of_the_trail_closes_with_that_right(): void
+    {
+        $meeting = $this->meet(['people' => [(int) $this->owner->id]]);
+        $order = $this->take($this->given($this->layla, ['title' => 'Terms of the harbour']));
+        $this->pastTheDoors(static fn () => WorkforceOrder::query()->whereKey($order->id)->update(['meeting_id' => $meeting->id]));
+
+        $stranger = $this->colleague([P::WORKFORCE_USE_AI, P::AI_USE]);
+        self::assertStringNotContainsString('Terms of the harbour', self::saidIn($this->ask($stranger, 'What are you working on?')));
+        // Whoever called the meeting has a part in it, and rests on no right of others.
+        $own = AiMessage::query()->findOrFail($this->ask($this->insider, 'What are you working on?')->json('data.message.id'));
+        self::assertSame([], array_intersect([P::WORKFORCE_VIEW_AUDIT, P::WORKFORCE_GOVERN], $own->required_permissions));
+
+        foreach ([P::WORKFORCE_VIEW_AUDIT, P::WORKFORCE_GOVERN] as $right) {
+            $this->pastTheDoors(static fn () => WorkforceOrder::query()->whereKey($order->id)->update($right === P::WORKFORCE_GOVERN ? ['stage' => 'needs_approval', 'awaits' => 'approval', 'stage_reason' => 'needs_an_approval'] : []));
+            $reader = $this->colleague([P::WORKFORCE_USE_AI, P::AI_USE, $right]);
+            $answer = $this->ask($reader, $right === P::WORKFORCE_GOVERN ? 'What is holding you up?' : 'What are you working on?');
+            self::assertStringContainsString('Terms of the harbour', self::saidIn($answer));
+            $turn = AiMessage::query()->findOrFail($answer->json('data.message.id'));
+            self::assertContains($right, $turn->required_permissions);
+            $read = fn (): string => (string) json_encode($this->callAs(User::query()->findOrFail($reader->id), 'GET', '/api/v1/ai/conversations/'.$turn->ai_conversation_id)->assertOk()->json('data'));
+            self::assertStringContainsString('Terms of the harbour', $read());
+
+            $reader->permissionOverrides()->detach(Permission::query()->where('key', $right)->value('id'));
+            self::assertStringNotContainsString('Terms of the harbour', $read(), $right);
+        }
+
+        // A talk about a meeting somebody opened out of the trail alone.
+        $auditor = $this->colleague([P::WORKFORCE_USE_AI, P::AI_USE, P::WORKFORCE_VIEW_AUDIT]);
+        $told = $this->askAbout($auditor, AskedAbout::MEETING, (int) $meeting->id, 'Who pays the freight?')->assertCreated();
+        self::assertContains(P::WORKFORCE_VIEW_AUDIT, AiMessage::query()->findOrFail($told->json('data.message.id'))->required_permissions);
     }
 
     #[Test]
