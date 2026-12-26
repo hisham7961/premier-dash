@@ -19,6 +19,8 @@ final readonly class NoRhythm implements Recovery, Schedules, Triggers
 {
     public function follow(WorkforceDeploymentVersion $version): void {}
 
+    public function leaves(WorkforceDeployment $deployment): void {}
+
     public function next(WorkforceDeployment $deployment): ?DateTimeImmutable
     {
         return null;

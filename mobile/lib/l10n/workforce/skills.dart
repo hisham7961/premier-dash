@@ -127,6 +127,8 @@ const Map<String, String> skillsEn = {
   'workforce.skills.review.read': 'Read it',
   'workforce.skills.review.close': 'Close',
   'workforce.skills.review.tick': 'I have read it',
+  'workforce.skills.review.notYours':
+      'Whoever administers the center, or governs every office, puts it on.',
   'workforce.skills.review.chosenOne': '{n} skill read',
   'workforce.skills.review.chosen': '{n} skills read',
   'workforce.skills.acts.putOn': 'Put on',
@@ -290,6 +292,8 @@ const Map<String, String> skillsAr = {
   'workforce.skills.review.read': 'اقرأها',
   'workforce.skills.review.close': 'أغلق',
   'workforce.skills.review.tick': 'قرأتها',
+  'workforce.skills.review.notYours':
+      'يفعّلها من يدير المركز أو له حوكمة القوى العاملة في المكاتب كلها.',
   'workforce.skills.review.chosenZero': 'لم تُقرأ أي مهارة',
   'workforce.skills.review.chosenOne': 'قُرئت مهارة واحدة',
   'workforce.skills.review.chosenTwo': 'قُرئت مهارتان',

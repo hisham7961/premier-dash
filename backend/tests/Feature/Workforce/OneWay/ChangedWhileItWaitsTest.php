@@ -119,6 +119,18 @@ final class ChangedWhileItWaitsTest extends TestCase
     }
 
     #[Test]
+    public function an_hour_set_for_somebody_who_is_let_go_ends_with_the_next_look_of_the_clock(): void
+    {
+        $at = 'deployments/'.$this->analyst['id'];
+        $set = $this->does('gives', 'POST', 'schedules', ['deployment' => $this->analyst['id'], 'name' => 'The month each morning', 'every' => 'day', 'at' => '08:00', 'method' => 'finance_picture', 'purpose' => 'To know what is earned']);
+        self::assertSame('on', $set['state']);
+        $this->does('governs', 'POST', $at.'/moves', ['to' => 'retired', 'reason' => 'Nobody needs it', 'lock_version' => $this->does('governs', 'GET', $at)['lock_version']]);
+        $this->artisan('premier:workforce-turns')->assertSuccessful();
+        self::assertSame([['ended', 'the_employee_has_left', null]], DB::table('workforce_schedules')->get()->map(static fn (object $one): array => [$one->state, $one->state_why, $one->next_at])->all());
+        self::assertSame(0, DB::table('workforce_orders')->count());
+    }
+
+    #[Test]
     public function what_was_lent_to_somebody_does_not_come_back_with_them(): void
     {
         $at = 'deployments/'.$this->analyst['id'];

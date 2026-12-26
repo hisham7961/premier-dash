@@ -17,6 +17,9 @@ interface Schedules
     /** Takes over the schedules a version names when it takes effect, and ends those of the one before. */
     public function follow(WorkforceDeploymentVersion $version): void;
 
+    /** Somebody was let go: nothing more begins for them, and whoever set an hour for them is told so. */
+    public function leaves(WorkforceDeployment $deployment): void;
+
     /** Its next turn, or null where it has none. */
     public function next(WorkforceDeployment $deployment): ?DateTimeImmutable;
 }
