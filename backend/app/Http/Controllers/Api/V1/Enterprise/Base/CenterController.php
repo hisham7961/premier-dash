@@ -119,7 +119,7 @@ final class CenterController extends Controller
                 // How many sources somebody gave to it. Not asked where it is closed, which is not none.
                 'sources' => $isOpen ? (int) ($sources[$id] ?? 0) : null,
                 'may' => in_array($id, $turns, true) ? ['turn'] : [],
-                'since' => $turned->get($id)?->turned_at->toIso8601String(),
+                'since' => $turned->get($id)?->turned_at?->toIso8601String(),
                 'by' => $turned->get($id)?->turnedBy?->name,
                 'reason' => $turned->get($id)?->turned_because,
             ];
