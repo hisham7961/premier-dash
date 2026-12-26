@@ -26,6 +26,7 @@ use App\Domain\Fabric\Lineage\Lineage;
 use App\Domain\Fabric\Lineage\Trace;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -68,7 +69,7 @@ final class FigureOriginView implements OffersItsOwn, View
             ->block('rule', self::say('rule'), static fn (): Sentences => new Sentences('rule', self::say('rule'), [['said' => self::told($its->figure->formula['en'], $its->figure->formula['ar']), 'tone' => null, 'link' => null], ['said' => self::say('version', ['version' => $its->figure->version]), 'tone' => null, 'link' => null]]))
             ->block('sources', self::say('sources'), static fn (): ?Table => $its->sources === [] ? null : self::sources($its))
             ->block('records', self::say('records'), static fn (): ?Table => $its->records === [] ? null : self::records($its))
-            ->answer(state: $its->figure->result->isAvailable() ? null : Answer::PARTIAL);
+            ->answer(state: $its->figure->result->isAvailable() && ! $its->figure->result->isEstimated() ? null : Answer::PARTIAL);
     }
 
     private static function result(Trace $its): Figures
@@ -87,8 +88,8 @@ final class FigureOriginView implements OffersItsOwn, View
         ], array_map(static fn (array $one, int $at): array => ['key' => 'source-'.$one['source'].'-'.$at, 'link' => null, 'tone' => $one['counts'] ? null : Block::UNKNOWN, 'cells' => [
             'source' => $one['name'], 'dataset' => Said::of('enterprise_facts.datasets.'.$one['dataset']),
             'believed' => Column::state(Said::of($one['counts'] ? ($one['version'] === null ? 'enterprise_trust.usual' : 'enterprise_trust.approved') : 'enterprise_trust.origin.beside'), $one['version'] === null ? null : Block::GOOD),
-            'days' => Said::of('enterprise_trust.days', ['from' => $one['from'] ?? Said::of('enterprise_trust.since_ever'), 'to' => $one['to'] ?? Said::of('enterprise_trust.open_end')]), 'facts' => (string) $one['facts'],
-            'known' => $one['read_to'] === null ? null : Said::of('enterprise_trust.days', ['from' => $one['read_from']?->toDateString() ?? Said::of('enterprise_trust.since_ever'), 'to' => $one['read_to']->toDateString()]),
+            'days' => self::days($one['from'], $one['to']), 'facts' => (string) $one['facts'],
+            'known' => $one['read_to'] === null ? null : self::days($one['read_from']?->toDateString(), $one['read_to']->toDateString()),
         ]], $its->sources, array_keys($its->sources)));
     }
 
@@ -100,9 +101,28 @@ final class FigureOriginView implements OffersItsOwn, View
             new Column('key', self::column('key'), isMain: true), new Column('source', self::column('source')), new Column('day', self::column('day'), Column::DAY, true), new Column('counts', self::column('counts'), isMain: true), new Column('seen', self::column('seen'), Column::MOMENT), new Column('taken', self::column('taken'), Column::MOMENT),
             new Column('read_by', self::column('read_by')), new Column('states', self::column('states')), new Column('mode', self::column('mode')),
         ], array_map(static fn (array $one, int $at): array => ['key' => 'record-'.$at, 'link' => null, 'tone' => null, 'cells' => [
-            'key' => $one['key'], 'source' => $names[$one['source']] ?? null, 'day' => $one['day'], 'counts' => trim($one['counts'].' '.$one['currency']), 'seen' => $one['seen_at']?->toIso8601String(), 'taken' => $one['taken_at']?->toIso8601String(),
+            'key' => $one['key'], 'source' => $names[$one['source']] ?? null, 'day' => $one['day'], 'counts' => self::amount($one['counts'], $one['currency']), 'seen' => $one['seen_at']?->toIso8601String(), 'taken' => $one['taken_at']?->toIso8601String(),
             'read_by' => $one['read_by'] === null ? null : Said::of('enterprise_trust.read_by', ['connector' => $one['read_by'], 'version' => (int) $one['mapping']]), 'states' => (string) $one['states'], 'mode' => $one['mode'] === null ? null : self::say('modes.'.$one['mode']),
         ]], $its->records, array_keys($its->records)), $its->page, max(1, $its->pages), $its->all, says: self::say('records_how'));
+    }
+
+    private static function days(?string $from, ?string $to): Said
+    {
+        return match (true) {
+            $from !== null && $to !== null => Said::of('enterprise_trust.days', ['from' => $from, 'to' => $to]),
+            $from !== null => Said::of('enterprise_trust.days_from', ['from' => $from]),
+            $to !== null => Said::of('enterprise_trust.days_to', ['to' => $to]),
+            default => Said::of('enterprise_trust.days_all'),
+        };
+    }
+
+    /** With every digit the source told, and at least as many as its currency has. */
+    private static function amount(string $kept, ?string $currency): string
+    {
+        [$whole, $rest] = [...explode('.', $kept, 2), ''];
+        $rest = str_pad(rtrim($rest, '0'), $currency === null ? 0 : CurrencyPrecision::for($currency), '0');
+
+        return trim($whole.($rest === '' ? '' : '.'.$rest).' '.$currency);
     }
 
     private static function told(string $en, string $ar): Said

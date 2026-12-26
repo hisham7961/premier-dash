@@ -190,7 +190,9 @@ final readonly class Authorities
     private static function telling(int $company, string $dataset): array
     {
         return DB::table('connect_sources as s')->where('s.legal_entity_id', $company)
-            ->where(static fn ($its) => $its->whereExists(static fn ($told) => $told->from('fabric_'.$dataset.' as t')->whereColumn('t.connect_source_id', 's.id')->where('t.legal_entity_id', $company))
+            ->where(static fn ($its) => $its
+                // The first one is enough: asked whether there is any, the database would read every row of all of them.
+                ->where(static fn ($told) => $told->from('fabric_'.$dataset.' as t')->select('t.id')->whereColumn('t.connect_source_id', 's.id')->where('t.legal_entity_id', $company)->limit(1), '>', 0)
                 ->orWhereExists(static fn ($read) => $read->from('connect_streams as r')->whereColumn('r.connect_source_id', 's.id')->where('r.legal_entity_id', $company)->where('r.dataset', $dataset)->where('r.is_on', true)))
             ->orderBy('s.id')->pluck('s.kind', 's.id')->all();
     }
