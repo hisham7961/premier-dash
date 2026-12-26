@@ -1,0 +1,301 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Connect\Reading;
+
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Connect\Adapters\Known;
+use App\Domain\Connect\Contracts\AsksAProvider;
+use App\Domain\Connect\Contracts\Page;
+use App\Domain\Connect\Contracts\ReadsASource;
+use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Contracts\Reply;
+use App\Domain\Connect\Contracts\SaysWhetherToRead;
+use App\Domain\Connect\Contracts\Wanted;
+use App\Domain\Connect\Manifest\Asked;
+use App\Domain\Connect\Manifest\Manifests;
+use App\Domain\Connect\Manifest\Place;
+use App\Domain\Connect\Manifest\Reads;
+use App\Domain\Fabric\Intake\Persons;
+use App\Models\ConnectAccount;
+use App\Models\ConnectSource;
+use Carbon\CarbonImmutable;
+use Generator;
+
+/**
+ * Reads any dataset of any source by its manifest. It knows no provider: what differs between them stands in the
+ * manifest, and what no manifest can say in one of the four small classes it may name.
+ *
+ * It ends well only where the provider said that there is nothing more and what it told fits what came. Every other
+ * end is a `Refused` after the pages that came, so whoever runs it knows that a part is missing.
+ */
+final class Reader implements ReadsASource
+{
+    public const MOST_PAGES = 10_000;
+
+    /** How many further questions the rows of one page may bring. */
+    public const MOST_THEN = 250;
+
+    /** Rows of one page where a provider hands out everything at once. */
+    private const SLICE = 1_000;
+
+    /** How long a report that is not ready is left alone. */
+    private const REPORT_WAIT = 60;
+
+    public function __construct(
+        private readonly AsksAProvider $gate,
+        private readonly Manifests $manifests,
+        private readonly SaysWhetherToRead $switch,
+        private readonly LegalEntityContext $entities,
+        private readonly Persons $persons,
+    ) {}
+
+    public function pages(ConnectSource $source, string $dataset, Wanted $wanted): Generator
+    {
+        [$source, $account] = $this->standing($source);
+        $manifest = $this->manifests->of($account);
+        $reads = $manifest->dataset($dataset);
+        $asking = Asking::for($account, $manifest);
+        $zone = $reads->zone === 'source' ? $source->zone : $reads->zone;
+        $one = new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key);
+
+        if ($wanted->key !== null) {
+            yield $this->oneThing($one, $source, $reads, $wanted->key);
+
+            return;
+        }
+
+        $spans = new Spans($reads, $wanted, $zone);
+        $taken = 0;
+
+        foreach ($spans->all() as $nth => $span) {
+            $isLastSpan = $nth === array_key_last($spans->all());
+            $pages = $reads->report === null ? $this->span($one, $source, $reads, $span, $wanted, $spans->mark) : $this->report($one, $source, $reads, $span);
+
+            foreach ($pages as [$page, $mark]) {
+                $isLast = $page->isLast && $isLastSpan;
+                $after = $page->isLast ? ($spans->all()[$nth + 1] ?? null)?->cursor() : $page->cursor;
+                $page = new Page($page->rows, $page->refused, $isLast ? ($mark === null ? null : ['mark' => $mark]) : $after, $isLast, $page->toldTotal, $page->unknownWords, $page->missing);
+                $taken += count($page->rows);
+
+                if ($wanted->mostRows !== null && $taken >= $wanted->mostRows) {
+                    yield new Page(array_slice($page->rows, 0, count($page->rows) - ($taken - $wanted->mostRows)), $page->refused, $page->cursor, false, $page->toldTotal, $page->unknownWords, $page->missing);
+
+                    return;
+                }
+
+                yield $page;
+                $this->standing($source);
+            }
+        }
+    }
+
+    /**
+     * The source and its account as they stand now, each looked up in its own company. Between two pages a right can
+     * be taken back, a source given to another company and the center turned off.
+     *
+     * @return array{0: ConnectSource, 1: ConnectAccount}
+     */
+    private function standing(ConnectSource $source): array
+    {
+        $now = $this->entities->runOnly((int) $source->legal_entity_id, static fn (): ?ConnectSource => ConnectSource::query()->find($source->id));
+
+        if ($now === null || $now->state !== ConnectSource::GIVEN) {
+            throw new Refused(Refused::NOT_ASKED, 'source_of_no_company');
+        }
+
+        $off = $this->switch->whyNot((int) $now->legal_entity_id);
+
+        if ($off !== null) {
+            throw new Refused(Refused::NOT_ASKED, $off);
+        }
+
+        $account = $this->entities->runOnly((int) $now->held_by, static fn (): ?ConnectAccount => ConnectAccount::query()->find($now->connect_account_id));
+
+        return [$now, $account ?? throw new Refused(Refused::NOT_ASKED, 'account_gone')];
+    }
+
+    /** @return Generator<int, array{0: Page, 1: mixed}> each page, and the mark to begin at next time where the provider gives one */
+    private function span(ReadingOfOne $one, ConnectSource $source, Reads $reads, OneSpan $span, Wanted $wanted, string|int|null $mark): Generator
+    {
+        $pages = new Pages($reads->pages, $reads->size);
+        [$at, $number, $soFar, $before] = [$span->at ?? $pages->first(), $span->pages, $span->rows, $span->before];
+
+        while (true) {
+            if (++$number > self::MOST_PAGES) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_pages');
+            }
+
+            $put = $pages->put($at);
+
+            if (($reads->by['kind'] ?? null) === 'cursor' && ($put['words']['cursor'] ?? null) === null) {
+                $put['words']['cursor'] = $mark;
+            }
+
+            [$call, $reply] = $one->ask($reads->ask, [...$span->words, ...$put['words'], 'size' => $reads->size], $put['turned'], $put['more']);
+            $raws = self::raws($reads->ask, $reply);
+            $these = $raws === [] ? null : hash('sha256', serialize($raws));
+
+            if ($these !== null && $these === $before) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'page_repeats');
+            }
+
+            $soFar += count($raws);
+            $next = $pages->next($call, $reply, $at, count($raws), $soFar);
+            $told = $pages->toldRows($reply);
+            $isShort = $next === null && $told !== null && $soFar < $told;
+            $goesOn = $next === null ? null : $span->withNext($next, $number, $soFar, $these)->cursor();
+            $newMark = ($reads->by['kind'] ?? null) === 'cursor' && is_array($reply->body) ? Place::read($reads->by['next'])->in($reply->body, [], $reply->body)[1] : null;
+
+            foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, $next === null && ! $isShort, $goesOn ?? $span->cursor(), $told) as $page) {
+                yield [$page, is_scalar($newMark) ? $newMark : null];
+            }
+
+            if ($isShort) {
+                throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit');
+            }
+
+            if ($next === null) {
+                return;
+            }
+
+            [$at, $before] = [$next, $these];
+        }
+    }
+
+    /**
+     * A provider that writes a report first. Where it stands is kept with the cursor, so a report that was ordered is
+     * asked for again and not ordered twice.
+     *
+     * @return Generator<int, array{0: Page, 1: null}>
+     */
+    private function report(ReadingOfOne $one, ConnectSource $source, Reads $reads, OneSpan $span): Generator
+    {
+        $adapter = Known::report((string) $reads->report);
+        $ordered = is_array($span->at) && isset($span->at['report']) ? new Reply(200, [], $span->at['report'], 0, 0) : $one->say($adapter->order($reads->dataset, $span->wanted(), $one->settings()));
+        $waits = $span->withNext(['report' => $ordered->body], $span->pages, 0, null);
+        $look = $adapter->look($reads->dataset, $ordered);
+        $looked = $look === null ? $ordered : $one->say($look);
+        $take = $adapter->take($reads->dataset, $looked);
+
+        if ($take === null) {
+            yield [new Page([], [], $waits->cursor(), false), null];
+
+            throw new Refused(Refused::TOO_FAST, 'report_not_ready', againAfter: self::REPORT_WAIT);
+        }
+
+        $taken = $one->say($take);
+        $raws = [];
+
+        foreach ($adapter->rows($reads->dataset, $taken) as $row) {
+            $raws[] = [$row, []];
+        }
+
+        foreach ($this->sliced($one, $source, $reads, $raws, null, true, $waits->cursor(), null) as $page) {
+            yield [$page, null];
+        }
+    }
+
+    private function oneThing(ReadingOfOne $one, ConnectSource $source, Reads $reads, string $key): Page
+    {
+        $asked = $reads->one ?? throw new Refused(Refused::NOT_ASKED, 'question_not_named');
+        [, $reply] = $one->ask($asked, ['key' => $key]);
+        $place = Place::read((string) $asked->rows);
+        $at = is_array($reply->body) ? $place->in($reply->body)[1] : null;
+        $raws = is_array($at) && ! array_is_list($at) ? [[$at, []]] : self::raws($asked, $reply);
+
+        foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, true, [], null) as $page) {
+            return $page;
+        }
+
+        return new Page([], [], null, true);
+    }
+
+    /**
+     * @param  list<array{0: mixed, 1: list<mixed>}>  $raws
+     * @param  array<string, mixed>  $cursor  where to go on after this page; within it, the page is taken again
+     * @return Generator<int, Page>
+     */
+    private function sliced(ReadingOfOne $one, ConnectSource $source, Reads $reads, array $raws, mixed $whole, bool $isLast, array $cursor, ?int $told): Generator
+    {
+        $slices = $raws === [] ? [[]] : array_chunk($raws, max(self::SLICE, $reads->size));
+
+        foreach ($slices as $nth => $slice) {
+            $rows = new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone);
+            $slice = array_values(array_filter($slice, static fn (array $raw): bool => $rows->isWanted($raw[0], $raw[1], $whole)));
+            $slice = $reads->then === [] ? $slice : $one->further($rows, $slice, $whole);
+            $slice = $reads->shape === null ? $slice : self::shaped($reads, $slice);
+            $read = $rows->of($slice, $whole);
+            $isEnd = $nth === array_key_last($slices);
+
+            yield new Page($read['rows'], $read['refused'], $isEnd && $isLast ? null : ($isEnd ? $cursor : null), $isEnd && $isLast, $told, $rows->unknownWords(), $rows->missing());
+        }
+    }
+
+    /**
+     * @param  list<array{0: mixed, 1: list<mixed>}>  $slice
+     * @return list<array{0: mixed, 1: list<mixed>}>
+     */
+    private static function shaped(Reads $reads, array $slice): array
+    {
+        $shape = Known::shape((string) $reads->shape);
+        $all = [];
+
+        foreach ($slice as [$raw, $around]) {
+            foreach (is_array($raw) ? $shape->shape($reads->dataset, $raw) : [$raw] as $row) {
+                $all[] = [$row, $around];
+            }
+        }
+
+        return $all;
+    }
+
+    /** @return list<array{0: mixed, 1: list<mixed>}> */
+    public static function raws(Asked $asked, Reply $reply): array
+    {
+        if (is_string($reply->body)) {
+            $rows = $asked->answer === 'csv' ? Table::rows($reply->body, $asked->table) : self::ofAFormat($asked, $reply->body);
+
+            return array_map(static fn (array $row): array => [$row, []], $rows);
+        }
+
+        if ($reply->body === []) {
+            return [];
+        }
+
+        $place = Place::read((string) $asked->rows);
+
+        return $asked->isOneRow ? [[$place->in($reply->body)[1], []]] : $place->rowsIn($reply->body) ?? [];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function ofAFormat(Asked $asked, string $text): array
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'connect');
+
+        try {
+            file_put_contents($path, $text);
+            $rows = [];
+
+            foreach (Known::format((string) $asked->format)->rows($path) as $row) {
+                $rows[] = $row;
+            }
+
+            return $rows;
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public static function moment(CarbonImmutable $at, string $as, string $zone): string|int
+    {
+        return match ($as) {
+            'iso' => $at->utc()->format('Y-m-d\TH:i:s\Z'),
+            'unix' => $at->getTimestamp(),
+            'ms' => $at->getTimestampMs(),
+            'day' => $at->setTimezone($zone)->format('Y-m-d'),
+            default => $at->setTimezone($zone)->format($as),
+        };
+    }
+}

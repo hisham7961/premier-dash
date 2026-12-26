@@ -15366,6 +15366,21 @@ export default {
                     cancelled: 'Report stopped',
                     held: 'Report kept past its end',
                 },
+                enterprise: {
+                    facts: {
+                        keeping_chosen: 'How long source data is kept was chosen',
+                        cleared: 'Source data past its time taken away',
+                        person_forgotten: 'Person forgotten in source data',
+                    },
+                    center: {
+                        turned_on: 'Connectivity center turned on',
+                        turned_off: 'Connectivity center turned off',
+                    },
+                    company: {
+                        turned_on: 'Connectivity center turned on for a company',
+                        turned_off: 'Connectivity center turned off for a company',
+                    },
+                },
                 workforce: {
                     center: {
                         turned_on: 'Workforce center turned on',
@@ -15574,16 +15589,6 @@ export default {
                     },
                     quality_rules: {
                         changed: 'Rules for quality changed',
-                    },
-                },
-                enterprise: {
-                    center: {
-                        turned_on: 'Connectivity center turned on',
-                        turned_off: 'Connectivity center turned off',
-                    },
-                    company: {
-                        turned_on: 'Connectivity center turned on for a company',
-                        turned_off: 'Connectivity center turned off for a company',
                     },
                 },
                 strategy: {
