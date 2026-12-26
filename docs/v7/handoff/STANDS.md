@@ -52,7 +52,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - What you put into `approvals`, `notifications`, `report_exports`, `tasks` or a talk begins with `enterprise.` (a key), `enterprise_` (a code) or `/enterprise` (a link). Then `premier:before-older-release` finds it by itself. Whoever puts the first such word into one of those tables takes it out of `WhatTheOlderReleaseIsNotShownTest::NOTHING_NEW_YET`.
 - No migration of V7 changes a table of V6 so that V6 could not write into it: a new column is nullable or has a value of its own.
 
+## The two bars above a page (the lead)
+- The frame (`base`) says for whom a page is: the companies. What a page told by the server is asked beside that, its days, currency, tax and filters, stands in the page itself (`ViewPage` of `ground`, `lib/enterprise/filters.js`). So a page that shows a `ViewPage` has `takes: []` in its list; one of its own that follows only the days has `takes: ['days']` and gets them from the frame (`lib/enterprise/inView.js`).
+
 ## Guards that a new thing meets
 - A table: its page in `docs/v7/data/<piece>.md` (`| What | Tables |`), a model with `LegalEntityScoped`, `EnterpriseBoundaryTest`, `EveryTableIsIsolatedTest`, a word in both languages for every state, every column named outside the migrations.
+- A model with `LegalEntityScoped` is read as another company by `LegalEntityIsolationTest` at once: `tests/Support/EnterpriseRecords.php` writes a row out of what the database says of its table. Where two columns go together it cannot guess, so say it in `says()` there. Run it with `--filter 'a row of <table>'`.
+- A relation has one name for one thing in the whole application: to a source it is `connectSource()`, never `source()`, to a company `legalEntity()`.
 - A module used for the first time: `EnterpriseBoundaryTest::MAY_USE` says whether it may be; the lead writes it into the two maps.
 - A test of the release before that is renamed: `tools/release/tests_renamed.json`, with a reason.
