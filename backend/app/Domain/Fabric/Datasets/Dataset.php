@@ -19,6 +19,9 @@ use App\Models\FabricFreight;
 use App\Models\FabricFreightCost;
 use App\Models\FabricFreightLine;
 use App\Models\FabricIncident;
+use App\Models\FabricLedgerBalance;
+use App\Models\FabricLedgerEntry;
+use App\Models\FabricLedgerLine;
 use App\Models\FabricListing;
 use App\Models\FabricMovement;
 use App\Models\FabricOrder;
@@ -62,6 +65,9 @@ final readonly class Dataset
         'payout_items' => FabricPayoutItem::class,
         'balances' => FabricBalance::class,
         'movements' => FabricMovement::class,
+        'ledger_balances' => FabricLedgerBalance::class,
+        'ledger_entries' => FabricLedgerEntry::class,
+        'ledger_lines' => FabricLedgerLine::class,
         'parcels' => FabricParcel::class,
         'parcel_events' => FabricParcelEvent::class,
         'stock' => FabricStock::class,

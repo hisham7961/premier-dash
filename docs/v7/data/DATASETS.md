@@ -44,6 +44,12 @@ A bank account or wallet is a source of kind `bank_account`; its number is kept 
 **`balances`** (`fabric_balances`, `at`): `at`, `kind` booked · available · pending · reserved · restricted · credit_line, `amount`, `currency`.
 **`movements`** (`fabric_movements`, `booked_on`): `state` pending · booked · reversed, `booked_on`, `value_on`, `amount` (signed), `currency`, `kind` transfer · payout · card · fee · interest · exchange · cash · tax · other · unknown, `reference`, `about` (the text of the bank; read only with `enterprise.view_bank_details`), `other_side` (digest), `other_side_kind` company · person · bank · authority · unknown, `original_amount`, `original_currency`, `rate`, `fee`, `balance_after`, `reverses_key`.
 
+### In the books of another program
+
+What a bookkeeper's program says, brought as a table or read from it. Figures to manage by: no return and no law-grade book is made of them.
+**`ledger_balances`** (`fabric_ledger_balances`, `on_day`): `on_day`, `account_code`, `account_name`, `account_kind` asset · liability · equity · income · expense · unknown, `debit`, `credit`, `currency`. Without a number of its own a balance goes by its day, account and currency.
+**`ledger_entries`** (`fabric_ledger_entries`, `on_day`): `on_day`, `number`, `about` (read as the text of a bank is), `state` posted · draft · void, `currency`. **`ledger_lines`** (`fabric_ledger_lines`): `account_code`, `account_name`, `account_kind`, `debit`, `credit`, `currency`.
+
 ## 5. On the way and in store
 
 **`parcels`** (`fabric_parcels`, `made_at`): `order_key`, `order_number`, `carrier`, `service`, `direction` out · back, `state` made · picked_up · in_transit · out_for_delivery · delivered · failed · returning · returned · lost · cancelled · unknown, `said_state`, `made_at`, `picked_at`, `promised_on`, `first_try_at`, `delivered_at`, `closed_at`, `tries`, `failure`, `from_country`, `from_city`, `country`, `city`, `zone`, `weight_grams`, `charged_grams`, `pieces`, `price`, `currency`, `price_parts` (code → amount), `cod_amount`, `cod_currency`, `cod_collected_at`, `cod_payout_key`, `return_of`. ↳ **`parcel_events`**: `at`, `state`, `code`, `country`, `city`.

@@ -35,6 +35,7 @@ final class Statements
      * @param  Closure(): iterable<int, array<string, mixed>>  $read  the file from its beginning, as {@see Said} has it
      * @param  Closure(string): string  $person  what is kept of whoever stands on the other side
      * @param  Closure(string, string): list<string>  $earlier  the keys of movements that came in before, by reference and amount
+     * @param  list<string>  $knownAs  how the account of the source is written in what was taken before
      */
     public function __construct(
         private readonly Closure $read,
@@ -43,6 +44,7 @@ final class Statements
         private readonly ?string $currency,
         private readonly Closure $person,
         private readonly Closure $earlier,
+        private readonly array $knownAs = [],
     ) {}
 
     /** @return list<Section> */
@@ -58,7 +60,7 @@ final class Statements
             if ($said['what'] === Said::ACCOUNT) {
                 $number = $said['number'];
                 // The number of a card is not kept in any form: its last digits have to do.
-                $digest = $number === null || $said['is_card'] ? null : Account::digest($this->company, $number);
+                $digest = $number === null || $said['is_card'] ? null : Account::digest($this->company, $number, $this->knownAs);
                 $this->sections[] = new Section($digest, $number === null ? null : Account::hint($number), $said['currency'] ?? $this->currency, $said['statement'], $said['made_at'], $said['is_whole'], $said['from'], $said['to']);
 
                 continue;

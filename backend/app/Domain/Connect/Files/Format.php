@@ -23,6 +23,9 @@ final class Format
 
     public const JSON = 'json';
 
+    /** Written beside every state that came out of a file, so that it is known what read it. */
+    public const VERSION = 1;
+
     public const ALL = [self::CSV, self::XLSX, self::OFX, self::MT940, self::CAMT, self::JSON];
 
     /** Those that are a statement of a bank by themselves. The others are tables, and a person says what their columns mean. */

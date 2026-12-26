@@ -63,7 +63,7 @@ final class EveryDatasetHasItsTableTest extends TestCase
         $kept = array_filter(Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false), static fn (string $table): bool => str_starts_with($table, 'fabric_') && Schema::hasColumn($table, 'connect_source_id'));
         // What other pieces keep of the fabric points at a source as well, and has no key of it.
         self::assertSame([], array_values(array_diff($tables, $kept)));
-        self::assertCount(38, $tables);
+        self::assertCount(41, $tables);
     }
 
     #[Test]
