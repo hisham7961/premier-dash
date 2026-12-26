@@ -60,7 +60,7 @@ final readonly class MeasureRecords
         [$first, $last] = [$from->toDateString(), $until->subDay()->toDateString()];
         [$office, $from, $until] = [(int) $office->id, $from->utc()->toDateTimeString(), $until->utc()->toDateTimeString()];
         // What was looked at in the month is told by its first look, in whichever month that was: only the work of this month is gone through for it, not every check there is.
-        $worked = DB::table('workforce_checks')->select('order_id')->distinct()->where('office_id', $office)->where('moment', 'after')->where('created_at', '>=', $from)->where('created_at', '<', $until);
+        $worked = DB::table('workforce_checks')->select('order_id')->distinct()->where('office_id', $office)->where('moment', 'after')->whereIn('deployment_id', $employees)->where('created_at', '>=', $from)->where('created_at', '<', $until);
         $firsts = DB::table('workforce_checks')->selectRaw('distinct on (order_id, plan_version, key) *')->where('moment', 'after')->whereRaw("order_id = any(array({$worked->toSql()}))", $worked->getBindings())
             ->orderBy('order_id')->orderBy('plan_version')->orderBy('key')->orderBy('id');
         $checks = DB::query()->fromSub($firsts, 'c')->where('c.office_id', $office)->whereIn('c.deployment_id', $employees)->where('c.created_at', '>=', $from)->where('c.created_at', '<', $until)

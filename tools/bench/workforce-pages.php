@@ -127,6 +127,15 @@ $asking = static function (string $address, string $where, array $records) use (
         });
     }
 
+    if (str_contains($address, 'known={known}')) {
+        // The window has looked at the office before, and that look is kept for it: it is taken again and not counted.
+        return static function () use ($asked, $where): array {
+            $now = json_decode($asked->ask(explode('/events?', $where)[0].'/now?companies[]=1')['said'], true)['data'] ?? [];
+
+            return $asked->ask((string) preg_replace('/known=[^&]*/', 'known='.($now['known'] ?? ''), $where));
+        };
+    }
+
     return str_starts_with($address, 'POST ') ? static fn (): array => $asked->ask(substr($where, 5), ['format' => 'xlsx']) : null;
 };
 

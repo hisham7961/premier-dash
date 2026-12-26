@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Knowledge;
 
 use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Strategy\Standing;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Grants;
@@ -73,7 +74,7 @@ final readonly class Recalling implements Recall
     {
         try {
             return $this->offices->as($acting, function (WorkforceOffice $office, User $reader) use ($acting, $about, $limits, $purpose): array {
-                $now = $this->asOfNow($acting, $office, $reader);
+                $now = ReadOnce::during(fn (): ?ActingFor => $this->asOfNow($acting, $office, $reader));
 
                 if ($now === null) {
                     return [];
@@ -132,7 +133,7 @@ final readonly class Recalling implements Recall
                 $found[] = [$one->kind === Known::WORK ? 4 : 0, $this->meets($ask, $one), $one];
             }
 
-            $found = [...$found, ...(in_array('knowledge', $draws, true) ? $this->kept($ask, $sight, $layers) : []), ...(in_array('public', $layers, true) && in_array('public', $draws, true) ? $this->common($ask) : [])];
+            $found = [...$found, ...(in_array('knowledge', $draws, true) ? ReadOnce::during(fn (): array => $this->kept($ask, $sight, $layers)) : []), ...(in_array('public', $layers, true) && in_array('public', $draws, true) ? $this->common($ask) : [])];
         }
 
         $found = array_values(array_filter($found, static fn (array $its): bool => in_array($its[2]->layer, $layers, true) && ($limits->notBefore === null || $its[2]->asOf === null || $its[2]->asOf >= $limits->notBefore)));
