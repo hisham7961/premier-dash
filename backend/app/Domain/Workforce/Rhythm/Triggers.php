@@ -11,10 +11,12 @@ use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Plans\Team;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Work\Methods;
+use App\Models\StrategyIncident;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceHeard;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +30,8 @@ use Illuminate\Support\Facades\DB;
  * What is critical waits for nothing but the rights of whoever acts: work that has not begun becomes urgent with it, and
  * beside work that has begun it is a piece of work of its own. The Chief of Staff makes a plan of it, for
  * several to do. While the plan cannot be made it is waited for, also where somebody else has begun with a single piece
- * of work. What waited until it was old is no reason for any. Where nothing comes of what is critical, a person is told.
+ * of work. What waited until it was old is no reason for any, and neither is an alert somebody has called false by then.
+ * Where nothing comes of what is critical, a person is told.
  */
 final readonly class Triggers implements Contract
 {
@@ -36,6 +39,8 @@ final readonly class Triggers implements Contract
     public const ENOUGH = 'enough_for_today';
 
     private const OLD = 'it_was_no_news_any_more';
+
+    private const OVER = 'it_was_over_before_work_began';
 
     private const NOBODY = 'nobody_is_set_to_hear_of_it';
 
@@ -116,6 +121,7 @@ final readonly class Triggers implements Contract
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['workforce.heard.'.$office->id]);
             $given = $this->planFor($office, $trigger);
             [$old, $news] = self::byAge(WorkforceHeard::query()->where(['office_id' => $office->id, 'trigger' => $trigger, 'state' => WorkforceHeard::WAITING])->orderBy('id')->lockForUpdate()->get());
+            $news = $this->stillSo($news, fn (Collection $over): int => $this->put($over, WorkforceHeard::NOTHING, self::OVER, [], []));
             $isCritical = $news->contains('is_critical', true);
             $hasSettled = $isCritical || $news->contains(static fn (WorkforceHeard $one): bool => $one->heard_at->lessThanOrEqualTo(now()->subMinutes((int) config('premier.workforce.heard.settle_minutes'))));
 
@@ -139,6 +145,24 @@ final readonly class Triggers implements Contract
         return $all->partition(static fn (WorkforceHeard $one): bool => $one->heard_at->lessThan(now()->subDays((int) config('premier.workforce.heard.old_after_days'))))->all();
     }
 
+    /**
+     * Without the alerts that somebody closed, or that went away, while they waited here. One that comes back is raised
+     * again by its own center. Nobody is told of it: whoever closed it knows.
+     *
+     * @param  Collection<int, WorkforceHeard>  $news
+     * @param  Closure(Collection<int, WorkforceHeard>): int  $set  what becomes of those that are over
+     * @return Collection<int, WorkforceHeard>
+     */
+    private function stillSo(Collection $news, Closure $set): Collection
+    {
+        $alerts = $news->where('subject_type', 'strategy_incident')->pluck('subject_id')->all();
+        $over = $alerts === [] ? [] : StrategyIncident::query()->withoutGlobalScopes()->whereKey($alerts)->whereIn('state', [StrategyIncident::CLOSED, StrategyIncident::SETTLED])->pluck('id')->map(intval(...))->all();
+        [$gone, $still] = $news->partition(static fn (WorkforceHeard $one): bool => $one->subject_type === 'strategy_incident' && in_array((int) $one->subject_id, $over, true))->all();
+        $gone->isEmpty() || $set($gone);
+
+        return $still;
+    }
+
     /** The plan that could not be made when the single work was given. */
     private function planFor(WorkforceOffice $office, string $trigger): int
     {
@@ -150,6 +174,7 @@ final readonly class Triggers implements Contract
 
         $listening = $this->listening($office, $trigger, true);
         $this->hasNoPlan($office, $listening, $old, self::OLD);
+        $news = $this->stillSo($news, static fn (Collection $over): int => WorkforceHeard::query()->whereKey($over->pluck('id')->all())->update(['why' => self::OVER, 'updated_at' => now()]));
 
         if ($news->isEmpty()) {
             return 0;

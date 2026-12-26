@@ -157,6 +157,7 @@ return [
         'not_among_what_it_passed' => 'The employee was not tested for this.',
         'enough_for_today' => 'There were too many of these in a day. No more work was made of them.',
         'it_was_no_news_any_more' => 'It had waited so long that it was no news any more.',
+        'it_was_over_before_work_began' => 'It had been settled or called a false alert before work began.',
         'what_was_set_is_not_kept' => 'What was set for the day after is not kept. What comes next is on the page of schedules.',
         'nobody_is_set_to_hear_of_it' => 'Nobody here is set to hear of it any more.',
         'has_no_way_to_do_it' => 'Whoever hears of it has no skill for it.',
