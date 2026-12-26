@@ -154,7 +154,7 @@ A right is given by a person who pastes what the provider's own page shows, or b
 | `signed.over` | `body`, or `t.body`: the moment of sending is signed with it |
 | `signed.moment` or `signed.parts` | the header with the moment, or the names in one header that is a list (`['moment' => 't', 'mark' => 'v1']`). Needed for `t.body` |
 | `signed.within_minutes` | how old it may be, 5 where nothing is said |
-| `once`, `kind`, `source` | where its own number, the kind of event and the number of the store stand: `header:X-…` or a place in the body. `source` is compared with the source the address belongs to |
+| `once`, `kind`, `source` | where its own number, the kind of event and the number of the store stand: the name of a header (one with a stroke in it, `X-Shop-Topic`) or a place in the body. `source` is compared with the source the address belongs to: with its number, or, as `['X-…-Domain', '{shop}.example.com']`, with the one of `hosts` it is read at |
 | `means` | by the provider's word: `['orders/updated' => ['orders', 'id']]`, the dataset that is asked again and the place of the key. A third place names the row in the body where the message brings it |
 | `takes` | true only where the message is the whole row in the shape of the dataset, signed with its moment. Without it the row is read again at the source, which is always the safer way |
 | `secrets` | `ours`: made here and entered at the provider. `theirs`: shown there and entered here, and the address waits until it is |

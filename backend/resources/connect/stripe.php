@@ -121,8 +121,8 @@ return [
         ],
     ],
     'messages' => [
-        'signed' => ['kind' => 'hmac_sha256', 'header' => 'Stripe-Signature', 'over' => 't.body', 'as' => 'hex', 'moment' => 'Stripe-Signature', 'within_minutes' => 5],
-        'once' => 'id', 'kind' => 'type', 'takes' => false,
+        'signed' => ['kind' => 'hmac_sha256', 'header' => 'Stripe-Signature', 'parts' => ['moment' => 't', 'mark' => 'v1'], 'over' => 't.body', 'as' => 'hex', 'within_minutes' => 5],
+        'once' => 'id', 'kind' => 'type', 'takes' => false, 'secrets' => 'theirs',
         'means' => [
             'charge.succeeded' => ['charges', 'data.object.id'], 'charge.captured' => ['charges', 'data.object.id'], 'charge.failed' => ['charges', 'data.object.id'], 'charge.refunded' => ['charges', 'data.object.id'],
             'refund.created' => ['refunds', 'data.object.id'], 'refund.updated' => ['refunds', 'data.object.id'], 'refund.failed' => ['refunds', 'data.object.id'],

@@ -167,7 +167,7 @@ final class ManifestCheck
             $this->dataset("datasets.{$name}", Datasets::get($name), $one, $settings, $hosts, $key);
         }
 
-        $this->messages($told['messages'] ?? null, $told['datasets']);
+        $this->messages($told['messages'] ?? null, $told['datasets'], (array) ($told['hosts'] ?? []));
     }
 
     /** @param  array<array-key, mixed>  $api */
@@ -1021,8 +1021,11 @@ final class ManifestCheck
         }
     }
 
-    /** @param  array<array-key, mixed>  $datasets */
-    private function messages(mixed $told, array $datasets): void
+    /**
+     * @param  array<array-key, mixed>  $datasets
+     * @param  array<array-key, mixed>  $hosts
+     */
+    private function messages(mixed $told, array $datasets, array $hosts): void
     {
         if ($told === null) {
             return;
@@ -1063,6 +1066,12 @@ final class ManifestCheck
 
         foreach (['once', 'kind', 'source'] as $place) {
             $given = $told[$place] ?? null;
+
+            // Some name the store by the address it is read at and not by its number.
+            if ($place === 'source' && is_array($given)) {
+                array_keys($given) === [0, 1] && in_array($given[1], $hosts, true) || $this->no('messages.source', 'host_not_named');
+                $given = $given[0] ?? '';
+            }
 
             if (($given !== null || $place !== 'source') && ! (is_string($given) && $given !== '' && (Messages::isAHeader($given) || Place::isOne($given)))) {
                 $this->no("messages.{$place}", 'missing');
