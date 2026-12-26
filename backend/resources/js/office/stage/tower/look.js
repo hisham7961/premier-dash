@@ -221,6 +221,7 @@ void main() {
         vec2 off = vec2(-uFrom.x, -uFrom.z) / uFrom.y * min(14.0, uBox.w * 3.2);
         float shade_ = beyond(vAt.xz - off * 0.5) - length(off) * 0.5;
         sunny = smoothstep(0.0, 2.5, shade_);
+        glow += base * lamp * 0.4 * uModel * uNight; // on the table the lamp above it lights the models too
     } else if (kind == 13) { // the edge of the board a model stands on
         base = mix(vec3(0.07, 0.055, 0.045), vec3(0.5, 0.34, 0.17), uChosen);
         glow = uLampTone * uChosen * 0.35;
@@ -249,6 +250,7 @@ void main() {
         vec2 field = abs(fract(vAt.xz / vec2(4.0, 3.0)) - 0.5) * vec2(4.0, 3.0);
         float seam = 1.0 - smoothstep(0.03, 0.05 + fwidth(vAt.x) + fwidth(vAt.z), min(2.0 - field.x, 1.5 - field.y));
         base = uStone * (0.5 + 0.09 * fbm(vAt.xz * 0.5) + 0.05 * hash(floor(vAt.xz / vec2(4.0, 3.0)))) * (1.0 - 0.22 * seam);
+        glow = base * lamp * 0.3 * uModel * uNight;
     }
     vec3 around = mix(uBounce, uAmbient, n.y * 0.5 + 0.5) * open_;
     vec3 c = base * (around + uSun * max(0.0, dot(n, uFrom)) * sunny) + glow + shine;

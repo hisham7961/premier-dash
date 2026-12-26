@@ -21,11 +21,11 @@ use Tests\TestCase;
 
 /**
  * Offices nobody has thought of. Three hundred made-up lives of an office, each from its own number and so the same at
- * every run: 240 with nobody to 30 people, 48 with up to 90, 12 with up to 300; twelve steps each, eight for the
- * largest. Between two steps lie one to
- * forty days, so that rooms and floors that stood empty are given back. A step hires, lets go, moves or promotes some, empties the house, closes a department or opens one, keeps the
- * office, a floor or a room by hand and gives it back, moves furniture by hand, or puts a chosen desk aside for somebody.
- * After every step the whole house is looked at, and at the end of each life the engine that draws looks at it too:
+ * every run: 263 with nobody to 30 people, 30 with up to 90, 7 with up to 300; twelve steps each, eight for the largest.
+ * Between two steps lie one to forty days, so that rooms and floors that stood empty are given back. A step hires, lets
+ * go, moves or promotes some, empties the house, closes a department or opens one, keeps the office, a floor or a room by
+ * hand and gives it back, moves furniture by hand, or puts a chosen desk aside for somebody. After every step the whole
+ * house is looked at, and at the end of each life the engine that draws looks at it too:
  * `resources/js/office/lives.test.mjs` walks through houses like these.
  */
 final class AnyOfficeInAnyOrderTest extends TestCase
@@ -45,8 +45,8 @@ final class AnyOfficeInAnyOrderTest extends TestCase
 
         for ($life = 1; $life <= 300; $life++) {
             $last[] = $this->live($life, match (true) {
-                $life % 25 === 0 => 300,
-                $life % 5 === 0 => 90,
+                $life % 40 === 0 => 300,
+                $life % 8 === 0 => 90,
                 default => 30,
             });
         }

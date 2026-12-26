@@ -82,3 +82,18 @@ The server says when to ask again (`poll_after`: 5 seconds while somebody works,
 ## 6. The same without a third dimension
 
 The light plan (`plan.js`) and the list of rooms with their people are drawn from the same answer. Every act stands in the panel and works by keyboard. Each state has its word (`said`), its reason where there is one (`why`) and a ring of its own form; colour never stands alone. Whoever has nothing in hand (`available`, `queued`) bears the mark `none` in the records; the page draws a thin grey ring for them, in the model as well, so that they are told from somebody whose state nobody gave.
+
+## 7. The ten questions, answered
+
+`OFFICE_VISUAL_DIRECTION.md` §5 asks ten things of a picture. Asked on 26 December 2026 of our own pictures beside the three approved ones: a whole floor, the house from the street, a room from near, by day and in the evening, 1600 by 900 and 390 by 844.
+
+1. **Would the owner rather have ours?** For the floor by day and in the evening and for the house in the evening it can be laid beside the approved picture. In a single still picture theirs is finer in cloth, skin and leaves; ours is true, moves, and can be gone into.
+2. **As full and as warm?** Yes for a floor with thirty people or more. A floor of a large office where few work looks emptier than the approved one, and stays so: nobody is put there who does not work there.
+3. **Light from lamps that falls off?** Yes: pools of light at walls, desks and sofas, darker floor between them, brighter rooms where somebody works. There is no light thrown back from one coloured wall to another.
+4. **Do wood, stone, glass, leather and metal differ at a glance?** Wood, stone and glass do. Leather and cloth of the chairs are told apart only from near.
+5. **Anything like a box, a toy or a sample room?** Not on a floor and not from the street. The houses of a group on their table are models, are meant as models, and are the plainest picture we have.
+6. **People told at once from the furniture, and seen to do something?** Yes at every place of a floor at 1600 by 900. On a phone the whole floor shows signs more than people; one goes nearer to see them. From very near hair and hands are simpler than in the approved picture.
+7. **Does anything float, cut through, flicker or stand empty?** Nothing floats, and no way leads through furniture (tested). A sleeve may touch the edge of a table for a moment while somebody turns to a neighbour.
+8. **Are the states read without colour?** Yes: each has a drawing of its own, in the model, the plan, the lists and the counts, and its word beside it (tested for every row of §2).
+9. **Does one know where to click?** People, rooms and floors answer the pointer, and plates name them. That a figure can be pressed is said by the pointer alone, not by the still picture.
+10. **The office of this company, nothing invented?** The name on the wall, the departments, the desks and the people are those of the records. Pictures on walls, books and plants are decoration and carry no words or numbers.

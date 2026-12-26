@@ -56,7 +56,7 @@ const office = openOffice(document.getElementById('office'), {
 office.setLayout(layout);
 office.setFigures(people.figures);
 office.setGatherings(people.gatherings);
-Object.assign(window, { office, layout, people });
+Object.assign(window, { office, layout, people, engine: { openOffice, LAYOUTS, sampleFigures } });
 if (asked.has('arrange')) { // arrange=1: somebody arranges the office; `tools` stands in the page
     await new Promise((done) => { const wait = setInterval(() => { if (window.isReady) { clearInterval(wait); done(); } }, 20); });
     window.told = [];

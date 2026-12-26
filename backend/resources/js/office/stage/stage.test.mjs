@@ -182,6 +182,10 @@ test('whoever is chosen or followed is never behind the wall of a room: one look
     assert.equal(rig.now.tilt, TILT.usual, 'as before');
     rig.over_(60); rig.jump(); rig.turnBy(10); rig.jump();
     assert.equal(rig.now.tilt, 60, 'a hand that turns the picture does not let it drop');
+    rig.over_(0); rig.jump();
+    assert.equal(rig.now.tilt, TILT.usual, 'turned to a side where no wall stands before him, it is as before');
+    rig.over_(60); rig.moveBy(1, 0); rig.jump();
+    assert.equal(rig.now.tilt, 60, 'whoever goes away from him takes the look over as it is');
 });
 
 test('the camera comes to rest, and is there at once when nothing may move', () => {

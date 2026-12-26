@@ -96,7 +96,7 @@ export function createRig() {
     let atHome = true;
     let pace = 1;
     let least = 0; // so steeply one looks at least, for as long as somebody is looked at behind a wall
-    const keep = () => { if (least > want.tilt) want.tilt = least; least = 0; }; // a hand takes the look over as it is
+    const keep = () => { if (least > want.tilt) want.tilt = least; least = 0; }; // a hand takes the look over as it is; turned about somebody, the stage says anew how steeply
     let lean = null; // the usual side and slope for as long as somebody arranges
     const usual = () => whole(floor, aspect, lean ? (aspect < 0.9 && floor.width > floor.depth * 1.1 ? lean.turn - 90 : lean.turn) : null, lean?.tilt ?? null); // on a phone a wide house lies along the picture
 
@@ -140,7 +140,7 @@ export function createRig() {
         },
         /** At least so steeply, over what stands before whoever is looked at; 0: as one wants. */
         over_(tilt) { least = tilt; },
-        turnBy(turn, tilt = 0) { keep(); move({ turn: want.turn + turn, tilt: want.tilt + tilt }); },
+        turnBy(turn, tilt = 0) { if (tilt) keep(); move({ turn: want.turn + turn, tilt: want.tilt + tilt }); },
         /** As it is seen: x to the right, z towards the one who looks, in metres. */
         moveBy(x, z) { keep(); const t = rad(want.turn); move({ x: want.x + x * Math.cos(t) + z * Math.sin(t), z: want.z - x * Math.sin(t) + z * Math.cos(t) }); },
         goTo(box, tilt = null) {

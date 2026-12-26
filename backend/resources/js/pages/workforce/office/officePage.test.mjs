@@ -226,6 +226,29 @@ const nextAnswer = () => new Promise((done) => { setTimeout(done, 2300); });
 /** An office whose next answer is due at once, so that a test need not wait for it long. */
 const soon = (over = {}) => now({ poll_after: 1, ...over });
 
+test('where the model cannot be drawn, or less motion is wished for, the plan stands in its place at once, whole and to be used', async () => {
+    const before = { WebGL2RenderingContext: globalThis.WebGL2RenderingContext, matchMedia: globalThis.matchMedia };
+    const stands = async (says) => {
+        const page = await open();
+        await new Promise((done) => { setTimeout(done, 400); });
+        const said = clean(page.text());
+        if (says) assert.match(said, says);
+        assert.equal(page.all('canvas').length, 0, 'no empty picture');
+        await press(page, /^Layla, Working/);
+        assert.match(clean(page.text()), /Now: ?Read the books/);
+        page.close();
+    };
+    try {
+        // a browser that knows the graphics and has none to give, as with a lost or forbidden card
+        globalThis.WebGL2RenderingContext = class {};
+        await stands(/cannot draw the model, so here is the plan/);
+        globalThis.matchMedia = (query) => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} });
+        await stands(null);
+    } finally {
+        for (const [name, was] of Object.entries(before)) if (was === undefined) delete globalThis[name]; else globalThis[name] = was;
+    }
+});
+
 test('what happens in the office arrives by itself, and changes only whom it is about', async () => {
     const counts = { ...now().data.counts, at_work: 2 };
     const page = await open(undefined, { [`${O}/now`]: soon(), [`${O}/events`]: after({ seq: 41, known: 'k2', poll_after: 60, counts, figures: [figure('d2', 'Omar', { state: 'working', mark: 'busy', is_at_work: true, said: { en: 'Working', ar: 'يعمل' } })] }) });
@@ -236,6 +259,26 @@ test('what happens in the office arrives by itself, and changes only whom it is 
     assert.ok(buttons(page).some((one) => one.startsWith('Omar, Working')) && buttons(page).some((one) => one.startsWith('Layla, Working')));
     assert.equal(askedFor(page, `${O}/now`), 1);
     page.close();
+});
+
+test('a page nobody looks at asks nothing, and asks at once when somebody looks again', async () => {
+    const { addEventListener, visibilityState } = globalThis.document;
+    const heard = [];
+    globalThis.document.addEventListener = (name, run) => { if (name === 'visibilitychange') heard.push(run); };
+    try {
+        const page = await open(undefined, { [`${O}/now`]: soon() });
+        globalThis.document.visibilityState = 'hidden';
+        for (const run of heard) run();
+        await nextAnswer();
+        assert.equal(askedFor(page, `${O}/events`), 0);
+        globalThis.document.visibilityState = 'visible';
+        for (const run of heard) run();
+        await new Promise((done) => { setTimeout(done, 20); });
+        assert.equal(askedFor(page, `${O}/events`), 1);
+        page.close();
+    } finally {
+        Object.assign(globalThis.document, { addEventListener, visibilityState });
+    }
 });
 
 test('an answer about another office is not drawn, and a lost connection is said with the hour of what still stands', async () => {
