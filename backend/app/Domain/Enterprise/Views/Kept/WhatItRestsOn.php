@@ -21,7 +21,7 @@ use Illuminate\Contracts\Container\Container;
 final readonly class WhatItRestsOn
 {
     /** Another one as soon as an answer is kept in another shape. */
-    private const SHAPE = 1;
+    private const SHAPE = 2;
 
     public function __construct(private Container $container) {}
 

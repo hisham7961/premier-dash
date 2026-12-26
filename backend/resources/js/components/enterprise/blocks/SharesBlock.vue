@@ -49,8 +49,8 @@ const parts = computed(() => props.block.parts.map((part, at) => ({
 </template>
 
 <style scoped>
-.shares { display: grid; gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.shares__whole { margin: 0; font-size: 0.875rem; color: var(--text-muted); }
+.shares { container-type: inline-size; display: grid; gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.shares__whole { margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); }
 .shares__whole strong { font-weight: 650; color: var(--text); }
 .shares__bar { display: flex; gap: 2px; height: 18px; overflow: hidden; border-radius: 4px; }
 .shares__part { flex: 0 1 0; min-width: 3px; background: var(--colour); }
@@ -62,7 +62,7 @@ const parts = computed(() => props.block.parts.map((part, at) => ({
 .share__name { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .share__value { font-weight: 600; color: var(--text); text-align: end; }
 .share__share { color: var(--text-muted); text-align: end; }
-@media (max-width: 480px) {
+@container (max-width: 26rem) {
     .share { grid-template-columns: 12px minmax(0, 1fr) auto; }
     .share__name { grid-column: 2 / -1; }
     .share__value { grid-column: 2; text-align: start; }

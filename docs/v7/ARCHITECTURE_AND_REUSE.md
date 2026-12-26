@@ -104,7 +104,7 @@ Tables: `connect_accounts` (an account at a provider: company, provider, name, s
 interface View { public function definition(): ViewDefinition; public function answer(Ask $ask): Answer; }
 ViewDefinition{key, area, names, about, permissions, filters, datasets, fits (activities), blocks, opens (where a row leads), is_exported, version}
 Ask{reader, companies, days, against: none|previous|last_year, currency, tax: net|gross, sources, brand, project, channel, country, page, more: map}
-Answer{blocks: list<Block>, state: ready|partial|stale|empty|unavailable, coverage: list<Coverage>, gaps: list<Said>, as_of, method}
+Answer{blocks: list<Block>, state: ready|partial|stale|empty|withheld|unavailable, coverage: list<Coverage>, gaps: list<Said>, as_of, method}
 ```
 
 `Enterprise\Views\Views::of(Ask, key): Answer` is the one way to a view: permission, the company is on, filters read, answer kept for as long as nothing it rests on changed, told with its coverage. `GET enterprise/views`, `GET enterprise/views/{view}`, `POST enterprise/views/{view}/file`.
@@ -130,7 +130,7 @@ Blocks, a closed list (`Enterprise\Views\Blocks\*`), each with `key`, `title`, `
 | `trust` | sources with state, span, delay and what is missing |
 | `leads` | acts and pages from here |
 
-A block without its figure carries the reason (`Unavailable`), a block a reader may not see is not in the answer but named in `withheld`. A nought is only a nought where something was read.
+A block without its figure carries the reason (`Unavailable`), a block a reader may not see is not in the answer but named in `withheld` with its key, as one that failed is in `gaps`: `Building::add` takes the key from the end of its title, `Building::block` where it is another one. A page of which nothing is open is `withheld`, and one with a block of which no figure is known is `partial`. Rows past the last page are answered with the last page, and `asked.page` says so. A nought is only a nought where something was read.
 
 ## 8. What happened (piece `hub`)
 

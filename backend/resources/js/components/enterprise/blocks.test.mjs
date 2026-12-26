@@ -168,3 +168,138 @@ test('a block of a newer server is named and not left out', async () => {
     const text = await shown('leads').then(() => open(answer).then((page) => { const read = page.read(); page.close(); return read; }));
     assert.match(text, /From here[\s\S]*needs a newer version/);
 });
+
+const failing = (status, message = 'x') => new Response(JSON.stringify({ error: 'x', message }), { status });
+/** Those of the question: the kind of a file belongs to the answer. */
+const selects = (page) => page.all('select').filter((one) => one.props['aria-label'] !== 'Kind of file').length;
+
+test('what there is to choose stays while another period is read and where it fails, and goes with its companies and with the right', async () => {
+    let answer = answerOf('figures');
+    const page = await open(() => answer);
+    const before = selects(page);
+    assert.ok(before >= 3);
+
+    answer = NOT_YET;
+    await page.fill('Days', 'this_year');
+    assert.equal(selects(page), before);
+    assert.doesNotMatch(page.read(), /184,250\.750/, 'no figure of the days before stands under these');
+
+    answer = failing(500);
+    await page.fill('Days', 'last_year');
+    assert.match(page.read(), /Try again/);
+    answer = answerOf('figures');
+    await page.fill('Days', 'last_7_days');
+    assert.match(page.read(), /184,250\.750/);
+
+    answer = failing(403);
+    await page.fill('Days', 'last_14_days');
+    assert.doesNotMatch(page.read(), /Compare/);
+    page.close();
+});
+
+test('the address says everything that was asked, also what was chosen on another page', async () => {
+    const page = await open(answerOf('figures'));
+    assert.deepEqual({ ...page.where().query }, { view: 'example.sales', range: 'last_30_days', currency: 'own', tax_basis: 'excluding_tax' });
+    assert.equal(page.views().length, 1, 'saying it asks nothing again');
+    assert.equal(page.views()[0].query.get('currency'), null, 'the server is not asked for a currency of that name');
+
+    await page.fill('Days', 'this_year');
+    await page.fill('Tax', 'including_tax');
+    await page.fill('Currency', 'KWD');
+    const { range, currency, tax_basis: tax } = page.where().query;
+    assert.deepEqual([range, currency, tax], ['this_year', 'KWD', 'including_tax']);
+    await page.fill('Tax', 'excluding_tax');
+    assert.equal(page.where().query.tax_basis, 'excluding_tax');
+    page.close();
+});
+
+test('an address outweighs what its reader chose before, each amount in its own currency and without tax among it', async () => {
+    const page = await open(answerOf('figures'));
+    await page.fill('Tax', 'including_tax');
+    await page.fill('Currency', 'KWD');
+    assert.equal(page.views().at(-1).query.get('currency'), 'KWD');
+
+    await page.go('/strategy/probe-view?range=last_7_days&currency=own&tax_basis=excluding_tax');
+    const asked = page.views().at(-1).query;
+    page.close();
+    assert.deepEqual([asked.get('range'), asked.get('currency'), asked.get('tax_basis')], ['last_7_days', null, 'excluding_tax']);
+});
+
+test('a choice that is not there for its reader is told as that and taken back at once, and so is a page', async () => {
+    const page = await open((request) => (request?.query?.get('brand') ? failing(404) : answerOf('figures')), { at: '?brand=9' });
+    assert.match(page.read(), /What this link chose is not here for you/);
+    assert.doesNotMatch(page.read(), /Try again|Something went wrong/);
+    await page.click('Clear what is chosen');
+    assert.match(page.read(), /184,250\.750/);
+    page.close();
+
+    const none = await open(() => failing(404), { at: '?view=example.sales' });
+    assert.match(none.read(), /This page is not here for you[\s\S]*Open the first page here/);
+    none.close();
+});
+
+test('rows that end before the page that is asked are no empty table, and the last page there is stays in reach', async () => {
+    const answer = answerOf('table');
+    answer.data.blocks[0] = { ...answer.data.blocks[0], rows: [], page: 9, pages: 3 };
+    const page = await open(answer, { at: '?page=9' });
+    assert.match(page.read(), /These rows end before this page/);
+    assert.doesNotMatch(page.read(), /There is nothing to show here/);
+
+    await page.click('Previous');
+    assert.equal(page.views().at(-1).query.get('page'), '3');
+    page.close();
+});
+
+test('a page of which nothing is open to its reader names the further right, and what was chosen in vain can be cleared', async () => {
+    const closed = await shown('state_withheld');
+    assert.match(closed, /Not open to you[\s\S]*This page needs further access[\s\S]*Margin by product/);
+    assert.doesNotMatch(closed, /CompleteRests|Nothing happened|Make a file/);
+    assert.match(await shown('state_unavailable', { at: '?source=5' }), /Nothing has come in yet from what you chose[\s\S]*Clear what is chosen/);
+});
+
+test('of what is known by its day alone no hour is told', async () => {
+    const text = await shown('timeline');
+    assert.match(text, /December 20, 2026\s*The bank sent a paper|Dec 20, 2026\s*The bank sent a paper/);
+    assert.match(text, /2026\s*\d{1,2}:\d{2}[^\n]*\s*(?:Act|Needs|A payout)/);
+});
+
+test('an axis says what it is counted in, and a second measure that is missing says why', async () => {
+    const units = async (name) => { const page = await open(answerOf(name), { locale: 'ar' }); const said = page.all('p').filter((one) => one.props.class?.includes('unit')).map((one) => plain(one.text()).trim()); page.close(); return said; };
+    assert.deepEqual([await units('course'), await units('steps')], [['KWD'], ['KWD']]);
+    assert.match(await shown('points'), /Spent, KWD/);
+
+    const answer = answerOf('bars');
+    answer.data.blocks[0].bars[0].beside = { state: 'unavailable', value: null, reason: 'data_not_available', detail: 'Nobody told the net sales of it.', detail_ar: 'لم تُذكر مبيعاته الصافية.' };
+    const page = await open(answer);
+    assert.match(page.read(), /Of net sales:?\s*Nobody told the net sales of it/);
+    page.close();
+});
+
+test('where there is little room the choices stand behind one line that says what is set, and the file at the end', async () => {
+    const first = await open(answerOf('figures'));
+    const piece = Object.getPrototypeOf(first.all('div')[0]);
+    first.close();
+    Object.defineProperty(piece, 'clientWidth', { configurable: true, get: () => 343 });
+    try {
+        const page = await open(answerOf('figures'), { at: '?range=this_year&against=previous&tax_basis=including_tax' });
+        const line = page.all('button').find((one) => one.props['aria-expanded'] !== undefined && /Filters/.test(one.text()));
+        assert.match(plain(line.text()), /This year, 2 filters set/);
+        assert.equal(line.props['aria-expanded'], 'false');
+        await page.fire(line, 'click');
+        assert.equal(line.props['aria-expanded'], 'true');
+        const text = page.read();
+        assert.ok(text.indexOf('Make a file') > text.indexOf('184,250.750'));
+        page.close();
+    } finally {
+        delete piece.clientWidth;
+    }
+});
+
+test('a sentence of the page with the names of others in it runs the way the page does', async () => {
+    const answer = answerOf('trust');
+    answer.data.blocks[0].sources[0].name = { key: 'x', text: 'Odoo, Example Retail', text_ar: 'Odoo، شركة المثال' };
+    const page = await open(answer, { locale: 'ar' });
+    assert.match(page.read(), /Odoo، شركة المثال/);
+    assert.ok(!page.all('bdi').some((one) => plain(one.text()).includes('Odoo،')), 'a fence of its own would take its way from its first letter');
+    page.close();
+});

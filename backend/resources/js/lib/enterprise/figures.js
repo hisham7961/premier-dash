@@ -48,6 +48,21 @@ export function written(metric, reader, options = {}) {
     return reader.t('metric.rangeSpan', { low: valueIn(low, metric, reader, options), high: valueIn(high, metric, reader, options) });
 }
 
+/** What a figure is counted in, as an axis and the head of a column say it, or null where it is a number of things. */
+export function nameOfUnit(metric, t) {
+    const unit = unitOf(metric);
+    if (unit === 'money') return metric.currency;
+    if (unit === 'percent') return '%';
+    if (unit === 'percentage_points') return t('metric.pointsUnit');
+
+    return IN_WORDS.includes(unit) ? t(`enterprise.ground.axis.${unit}`) : null;
+}
+
+/** How many signs the longest number in it has: a line may end before a currency or a word, and never inside a number. */
+export const longestPiece = (metric, reader) => (isAvailable(metric) || isRange(metric)
+    ? Math.max(0, ...written(metric, reader).split(/\s+/).map((piece) => piece.replace(/[\u2060\u2066-\u2069]/g, '')).filter((piece) => /\d/.test(piece)).map(({ length }) => length))
+    : 0);
+
 /** Where a figure stands in a picture. One that is not known stands nowhere, and least of all at nought. */
 export function placeOf(metric) {
     if (!isAvailable(metric)) return null;

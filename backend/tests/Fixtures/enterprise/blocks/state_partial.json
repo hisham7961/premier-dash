@@ -375,14 +375,16 @@
             {
                 "key": "enterprise_example.gap_pos",
                 "text": "Sales at the counter are not in these figures: no source tells of them.",
-                "text_ar": "مبيعات نقاط البيع ليست ضمن هذه الأرقام، فلا مصدر يذكرها."
+                "text_ar": "مبيعات نقاط البيع ليست ضمن هذه الأرقام، فلا مصدر يذكرها.",
+                "block": null
             }
         ],
         "withheld": [
             {
                 "key": "enterprise_example.kept_back",
                 "text": "Margin by product",
-                "text_ar": "هامش الربح حسب المنتج"
+                "text_ar": "هامش الربح حسب المنتج",
+                "block": "margin"
             }
         ],
         "as_of": "2026-12-21T08:30:00+00:00",

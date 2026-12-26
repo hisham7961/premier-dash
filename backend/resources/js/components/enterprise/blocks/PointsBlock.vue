@@ -3,7 +3,7 @@
 import { computed } from 'vue';
 import ScatterPlot from '../../strategy/ScatterPlot.vue';
 import WhyMissing from '../WhyMissing.vue';
-import { placeOf, valueIn, written } from '../../../lib/enterprise/figures.js';
+import { nameOfUnit, placeOf, valueIn, written } from '../../../lib/enterprise/figures.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -27,9 +27,9 @@ const groups = computed(() => {
 function axisOf(measure, side) {
     const unit = props.block.points.map((point) => point[side]).find(isAvailable) ?? null;
 
-    return { label: sentenceOf(measure, locale.value), kind: unit?.meta?.unit === 'percent' ? 'percent' : 'number', write: unit && ((value) => valueIn(value, unit, { t, tn, locale: locale.value })) };
+    return { label: [sentenceOf(measure, locale.value), unit && nameOfUnit(unit, t)].filter(Boolean).join(', '), kind: unit?.meta?.unit === 'percent' ? 'percent' : 'number', write: unit && ((value) => valueIn(value, unit, { t, tn, locale: locale.value })) };
 }
-const figures = computed(() => props.block.points.flatMap((point) => [point.across, point.up].map((metric) => ({ label: sentenceOf(point.title, locale.value), metric }))));
+const figures = computed(() => props.block.points.flatMap((point) => [point.across, point.up, ...(props.block.size && point.size ? [point.size] : [])].map((metric) => ({ label: sentenceOf(point.title, locale.value), metric }))));
 </script>
 
 <template>

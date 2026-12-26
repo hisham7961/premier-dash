@@ -48,7 +48,7 @@ final readonly class Order360 implements View
         $thing = self::thing($ask, Filter::ORDER);
 
         if ($thing === null) {
-            return Building::for($ask)->add(self::say('choose.order'), static fn (): Table => self::choose($ask, 'order', Filter::ORDER, self::KEY))->answer(self::coverage($ask, 'orders', null, ['store', 'marketplace']));
+            return Building::for($ask)->block('things', self::say('choose.order'), static fn (): Table => self::choose($ask, 'order', Filter::ORDER, self::KEY))->answer(self::coverage($ask, 'orders', null, ['store', 'marketplace']));
         }
 
         $links = self::links($thing);
