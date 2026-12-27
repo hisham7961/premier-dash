@@ -134,8 +134,11 @@ final readonly class Health
      */
     private function forAPerson(Collection $streams): array
     {
+        // As in {@see Due}, which lets it go on by this.
+        $yes = ConnectStorage::query()->whereColumn('connect_storages.connect_account_id', 'connect_runs.connect_account_id')->where('connect_storages.state', ConnectStorage::APPROVED)->whereColumn('connect_storages.decided_at', '>=', 'connect_runs.updated_at');
+
         return ConnectRun::query()->whereIn('connect_stream_id', $streams->modelKeys())->where('state', ConnectRun::STOPPED)->whereIn('why', array_keys(self::FOR_A_PERSON))
-            ->where(static fn (Builder $either): Builder => $either->where('why', '<>', 'storage_not_approved')->orWhereNotExists(ConnectStorage::approvedSince(...)))
+            ->where(static fn (Builder $either): Builder => $either->where('why', '<>', 'storage_not_approved')->orWhereNotExists($yes))
             ->orderByDesc('id')->toBase()->pluck('why', 'connect_account_id')->all();
     }
 
