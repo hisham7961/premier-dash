@@ -79,14 +79,18 @@ final readonly class LotsAndDays implements OffersItsOwn, View
         $some = array_values(array_filter($all, static fn (array $one): bool => self::isAsked($ask, $one)));
         $lot = $ask->only(Filter::SEARCH) === null ? null : array_values(array_filter($some, static fn (array $one): bool => mb_strtolower((string) $one['lying']->lot) === mb_strtolower((string) $ask->only(Filter::SEARCH))));
 
-        return Building::for($ask)
+        $page = Building::for($ask)
             ->block('glance', self::say('lots.glance'), fn (): Figures => $this->glance($ask, $some))
             ->block('look', self::say('lots.look'), static fn (): ?Sentences => self::look($some))
-            ->block('went', self::say('lots.went'), static fn (): ?Sentences => self::went($lot ?? []), P::ENTERPRISE_VIEW_COMMERCE)
             ->block('days', self::say('lots.days'), static fn (): Bars => self::whenTheyEnd($some))
-            ->block('lots', self::say('lots.lots'), static fn (): Table => self::table($ask, $some))
-            ->block('recall', self::say('lots.recall'), static fn (): ?Leads => self::recall($lot ?? []), P::LEGAL_VIEW, P::LEGAL_MANAGE_OBLIGATIONS)
-            ->answer($coverage, self::gaps($some, $withBooks), self::say('lots.method', ['weeks' => intdiv(Pace::DAYS, 7)]));
+            ->block('lots', self::say('lots.lots'), static fn (): Table => self::table($ask, $some));
+
+        // Where one of them went, and what to do if it is bad, belongs to a lot that was named.
+        if (($lot ?? []) !== []) {
+            $page->block('went', self::say('lots.went'), static fn (): ?Sentences => self::went($lot), P::ENTERPRISE_VIEW_COMMERCE)->block('recall', self::say('lots.recall'), static fn (): ?Leads => self::recall($lot), P::LEGAL_VIEW, P::LEGAL_MANAGE_OBLIGATIONS);
+        }
+
+        return $page->answer($coverage, self::gaps($some, $withBooks), self::say('lots.method', ['weeks' => intdiv(Pace::DAYS, 7)]));
     }
 
     /** @param  array{lying: Lying, outlook: LotOutlook, state: string, by: ?string}  $one */

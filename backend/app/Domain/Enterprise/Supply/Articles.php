@@ -40,6 +40,6 @@ final class Articles
         $at = $source.':s:'.mb_strtolower(trim((string) $sku));
         $its = self::linked($companies)[$at] ?? null;
 
-        return ['at' => $its === null ? $at : 'thing:'.$its['thing'], 'thing' => $its['thing'] ?? null, 'name' => $its['name'] ?? $name ?? (string) $sku, 'book' => $its['book'] ?? null];
+        return ['at' => $its === null ? $at : 'thing:'.$its['thing'], 'thing' => $its['thing'] ?? null, 'name' => array_find([$its['name'] ?? null, $name, $sku], static fn (?string $one): bool => trim((string) $one) !== '') ?? '-', 'book' => $its['book'] ?? null];
     }
 }

@@ -158,18 +158,32 @@ final readonly class SupplyRules implements DecisionRule, HearsWhenDropped, Name
     }
 
     /** @return ?list<string> its articles by their key; null where the company has no such consignment */
-    public static function linesOf(int $company, string $one): ?array
+    private static function linesOf(int $company, string $one): ?array
+    {
+        $names = self::articlesOf($company, $one);
+
+        return $names === null ? null : array_map(strval(...), array_keys($names));
+    }
+
+    /** @return ?array<string, string> what each article of it is called, by the key of its line; null where the company has no such consignment */
+    public static function articlesOf(int $company, string $one): ?array
     {
         [$source, $key] = explode('/', $one, 2) + [1 => ''];
         $id = ctype_digit($source) && strlen($source) < 18 ? DB::table('fabric_freights')->where('legal_entity_id', $company)->where('connect_source_id', (int) $source)->where('key', $key)->whereNull('gone_at')->value('id') : null;
 
-        return $id === null ? null : DB::table('fabric_freight_lines')->where('legal_entity_id', $company)->where('parent_id', $id)->orderBy('id')->pluck('key')->map(static fn (string $line): string => 'k'.$line)->all();
+        return $id === null ? null : DB::table('fabric_freight_lines')->where('legal_entity_id', $company)->where('parent_id', $id)->orderBy('id')->get(['key', 'sku'])->mapWithKeys(static fn (object $line): array => ['k'.$line->key => (string) ($line->sku ?? $line->key)])->all();
     }
 
-    /** @return array<string, mixed> everything that was proposed and counts for anything */
+    /** @return array<string, mixed> everything that was proposed and counts for anything, and by which names a person knows it */
     public static function asked(EnterpriseSupplyRule $rule): array
     {
-        return ['kind' => $rule->kind, 'rule' => (int) $rule->id, 'version' => $rule->version, 'about' => $rule->about, 'says' => $rule->says, 'why' => $rule->why];
+        [$bill, $one] = explode('@', $rule->about, 2) + [1 => null];
+        $names = $one === null ? [] : self::articlesOf((int) $rule->legal_entity_id, $one) ?? [];
+
+        return [
+            'kind' => $rule->kind, 'rule' => (int) $rule->id, 'version' => $rule->version, 'about' => $rule->about, 'says' => $rule->says, 'why' => $rule->why, 'bill' => $rule->kind === EnterpriseSupplyRule::DIVIDING ? $bill : null,
+            'consignment' => $one === null ? null : explode('/', $one, 2)[1] ?? $one, 'shares' => array_map(static fn (string $line, mixed $part): array => ['article' => $names[$line] ?? $line, 'part' => (string) $part], array_map(strval(...), array_keys($rule->says['shares'] ?? [])), $rule->says['shares'] ?? []),
+        ];
     }
 
     public function entrusts(Approval $request, User $by): bool
