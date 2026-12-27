@@ -444,7 +444,6 @@ return [
         'look' => [
             'bill_is_more' => ':provider charged :amount more than the ledger has for the month from :day. Something else may use the account.',
             'bill_is_less' => ':provider charged :amount less than the ledger has for the month from :day.',
-            'told_twice' => 'A gateway and a provider both tell what models cost. It is one sum: choose who is believed.',
             'unpriced' => 'Requests at :company that came back without a price: :n.',
         ],
     ],

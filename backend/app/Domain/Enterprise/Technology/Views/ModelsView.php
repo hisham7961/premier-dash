@@ -134,7 +134,6 @@ final class ModelsView implements OffersItsOwn, View
                 in_array($told->state, [BillAgainstLedger::BILL_IS_MORE, BillAgainstLedger::BILL_IS_LESS], true) && $said[] = ['said' => self::say('models.look.'.$told->state, ['provider' => $provider, 'day' => $month, 'amount' => self::inWords(Metric::ok($told->difference->money()->abs()))]), 'tone' => Block::ACT, 'link' => null];
             }
 
-            $this->costs->isModelCostToldTwice($company, $ask->days, $this->currency($ask)) && $said[] = ['said' => self::say('models.look.told_twice'), 'tone' => Block::WATCH, 'link' => '/enterprise/authority?entity='.$id];
             $unpriced = array_sum(array_map(static fn (AiCost $one): int => $one->unpriced, $this->ledger->of($company, $ask->days)));
             $unpriced > 0 && $said[] = ['said' => self::say('models.look.unpriced', ['n' => $unpriced, 'company' => self::whose($company)]), 'tone' => Block::UNKNOWN, 'link' => null];
         }

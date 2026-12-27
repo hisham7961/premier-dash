@@ -11,6 +11,7 @@ use App\Domain\Enterprise\Contracts\Promised;
 use App\Domain\Enterprise\Contracts\SaysWhatWasPromised;
 use App\Domain\Enterprise\Contracts\TellsWhatAiCost;
 use App\Domain\Enterprise\Technology\Views\ServicesView;
+use App\Domain\Enterprise\Trust\FigureNow;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -153,7 +154,7 @@ final class WhatServicesCostAndHowTheyHoldTest extends TestCase
     {
         $account = $this->accountOf($this->ownBooks, 'openai', ['name' => 'Invented account of models']);
         $source = $this->giveSource($account, $this->ownBooks, 'system', 'invented-models');
-        $this->tells($source, 'cost_lines', [self::cost('m', '2026-04-10', '5', ['service' => 'invented-large-1', 'category' => 'ai'])]);
+        $this->tells($source, 'cost_lines', [self::cost('m', '2026-04-10', '5', ['project_key' => null, 'service' => 'invented-large-1', 'category' => 'ai'])]);
         $this->app->bind(TellsWhatAiCost::class, static fn (): TellsWhatAiCost => new class implements TellsWhatAiCost
         {
             public function isOpenTo(User $reader): bool
@@ -170,12 +171,12 @@ final class WhatServicesCostAndHowTheyHoldTest extends TestCase
         $told = $this->look('models', $this->ownBooks, self::OF_IT + ['start' => '2026-04-01', 'end' => '2026-04-30']);
         $this->assertSame([['4 USD', '5 USD', '1 USD']], array_values(self::rows($told, 'against_bills', 'ledger', 'bill', 'difference')));
 
-        $this->assertArrayNotHasKey('look_at', $this->look('clouds', $this->ownBooks, self::OF_IT + ['start' => '2026-04-01', 'end' => '2026-04-30'])['blocks']);
-
-        // A gateway that counts the same calls doubles the sum, and that is said until a person says whose word counts.
+        // A gateway that counts the same calls by its own prices tells the same money: the bill counts. Its other month has no bill, and there it speaks.
         $gateway = $this->giveSource($this->accountOf($this->ownBooks, 'litellm', ['name' => 'Invented gateway']), $this->ownBooks, 'system', 'invented-gateway');
-        $this->tells($gateway, 'cost_lines', [self::cost('m', '2026-04-10', '5', ['service' => 'invented-large-1', 'category' => 'ai'])]);
-        $this->assertStringContainsString('It is one sum', implode(' ', self::sentences($this->look('clouds', $this->ownBooks, self::OF_IT + ['start' => '2026-04-01', 'end' => '2026-04-30']), 'look_at')));
+        $this->tells($gateway, 'cost_lines', [self::cost('m', '2026-04-12', '6', ['project_key' => null, 'service' => 'invented-large-1', 'category' => 'ai', 'is_estimate' => true]), self::cost('n', '2026-05-12', '3', ['project_key' => null, 'service' => 'invented-large-1', 'category' => 'ai', 'is_estimate' => true])]);
+        $cost = fn (string $start, string $end): array => array_values(self::rows($this->look('clouds', $this->ownBooks, self::OF_IT + ['start' => $start, 'end' => $end]), 'by_service', 'cost'));
+        $this->assertSame([[['5 USD']], [['~3 USD']]], [$cost('2026-04-01', '2026-04-30'), $cost('2026-05-01', '2026-05-15')]);
+        $this->assertSame('5', self::plain((string) app(FigureNow::class)->of((int) $this->ownBooks->id, ['service_cost'], '2026-04-01', '2026-04-30', 'USD')['service_cost']->money()?->toDecimalString()), 'the registry counts it once too');
 
         $closed = $this->look('models', $this->ours, by: $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, self::VIEW], [$this->books['ours']->id]));
         $this->assertSame([['at_a_glance'], []], [array_column($closed['withheld'], 'block'), $closed['blocks']]);

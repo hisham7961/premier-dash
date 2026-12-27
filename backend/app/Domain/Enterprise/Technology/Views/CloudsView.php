@@ -262,7 +262,6 @@ final class CloudsView implements OffersItsOwn, View
                 $said[] = ['said' => self::say('clouds.look.jump', ['day' => $one->bucket, 'amount' => self::inWords(Metric::ok(Money::of($one->observed, $currency))), 'usual' => self::inWords(Metric::ok(Money::of($one->expected, $currency)))]), 'tone' => Block::WATCH, 'link' => null];
             }
 
-            $this->costs->isModelCostToldTwice($company, $ask->days, $currency) && $said[] = ['said' => self::say('models.look.told_twice'), 'tone' => Block::WATCH, 'link' => '/enterprise/authority?entity='.$id];
             $unwatched = count($this->idleOf($company, $ask->days)['not_watched']);
             $unwatched > 0 && $said[] = ['said' => self::say('clouds.look.not_watched', ['n' => $unwatched, 'days' => IdleResources::LEAST_DAYS]), 'tone' => Block::UNKNOWN, 'link' => null];
 

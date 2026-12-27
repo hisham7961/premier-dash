@@ -12,10 +12,25 @@ use Carbon\CarbonImmutable;
  */
 final readonly class Heard
 {
+    /** Connectors of gateways that count by their own prices what the provider of a model bills: the same money, told a second time. */
+    private const array GATEWAYS = ['litellm'];
+
     /**
      * @param  list<Voice>  $voices  of the companies asked about, and of those that had one of their sources before or after them
      */
     public function __construct(private array $voices, private Lives $lives) {}
+
+    /**
+     * What a gateway counted of the calls of models, in a month in which a provider that is believed told what its models
+     * cost. The bill is what is charged, so it is the one that counts.
+     */
+    private function isBilledByItsProvider(string $row): string
+    {
+        $gateways = "select via.id from connect_sources via join connect_accounts of_it on of_it.id = via.connect_account_id where of_it.provider in ('".implode("','", self::GATEWAYS)."')";
+
+        return "({$row}.category = 'ai' and {$row}.connect_source_id in ({$gateways}) and exists (select 1 from fabric_cost_lines as billed where billed.legal_entity_id = {$row}.legal_entity_id and billed.category = 'ai' and billed.gone_at is null
+            and billed.on_day >= date_trunc('month', {$row}.on_day)::date and billed.on_day < (date_trunc('month', {$row}.on_day) + interval '1 month')::date and billed.connect_source_id not in ({$gateways}) and ".$this->isBelieved('billed', 'billed.on_day').'))';
+    }
 
     /** Whether the source of this row is believed for this day. */
     public function isBelieved(string $row, string $day): string
@@ -65,7 +80,10 @@ final readonly class Heard
             }
         }
 
-        return $ways === [] ? null : "exists (select 1 from {$table} as {$again} where {$again}.key = {$row}.key and (".implode(' or ', $ways).') and '.$this->isBelieved($again, $again.'.on_day').')';
+        $isAgain = $ways === [] ? null : "exists (select 1 from {$table} as {$again} where {$again}.key = {$row}.key and (".implode(' or ', $ways).') and '.$this->isBelieved($again, $again.'.on_day').')';
+        $isBilled = $table === 'fabric_cost_lines' && count($sources) > 1 ? $this->isBilledByItsProvider($row) : null;
+
+        return $isAgain === null || $isBilled === null ? $isAgain ?? $isBilled : "({$isAgain} or {$isBilled})";
     }
 
     /** Whether an order is there to stand for another: believed, not gone, no trial, and not told again by the row that counts. */

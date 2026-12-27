@@ -24,17 +24,18 @@ final class Recurring
      */
     public static function between(iterable $all, CarbonImmutable $opens, CarbonImmutable $closes, array $rates, int|string|null $project = null): Moved
     {
-        $amounts = array_fill_keys([...Moved::UP, ...Moved::DOWN], BigDecimal::zero());
-        $counts = array_fill_keys(['opening', 'closing', 'trials', ...array_keys($amounts)], 0);
+        // How often each amount comes, by what it is part of: thousands of subscriptions have a handful of prices.
+        $often = array_fill_keys(['opening', 'closing', ...Moved::UP, ...Moved::DOWN], []);
+        $counts = array_fill_keys(['trials', ...array_keys($often)], 0);
+        $isIn = static fn (?Terms $terms): bool => $terms !== null && ($project === null || $terms->project === $project);
         $unknown = ['unpriced' => 0, 'unturned' => 0, 'inferred' => 0, 'nameless' => 0];
-        [$opening, $closing] = [BigDecimal::zero(), BigDecimal::zero()];
         [$there, $here, $still] = [[], [], []];
         $all = is_array($all) ? $all : iterator_to_array($all, false);
-        $before = self::whoPaidBefore($all, $opens);
+        // Asked for only where somebody begins: looking through everybody is not free.
+        $before = null;
 
         foreach ($all as $one) {
             [$was, $is] = [$one->at($opens), $one->at($closes)];
-            $isIn = static fn (?Terms $terms): bool => $terms !== null && ($project === null || $terms->project === $project);
             $counts['trials'] += $isIn($is) && $is->state === 'trial' ? 1 : 0;
             [$paid, $pays] = [$was?->isPaying() ?? false, $is?->isPaying() ?? false];
             // Whoever holds nothing under a name is one for each subscription.
@@ -59,26 +60,26 @@ final class Recurring
             }
 
             $part = match (true) {
-                $paid && $pays && $isIn($was) && $isIn($is) => ['less', null, 'more'][1 + $new->compareTo($old)],
+                $paid && $pays && $isIn($was) && $isIn($is) => $old === $new ? null : ['less', null, 'more'][1 + $new->compareTo($old)],
                 $paid && $pays => $isIn($is) ? 'moved_in' : 'moved_out',
                 $paid => match ($is?->state) {
                     'ended' => 'lost', 'paused' => 'paused', default => 'unclear'
                 },
-                default => $one->hadPaidBefore($opens) || ($one->customer !== null && isset($before[$one->customer])) ? 'back' : 'new',
+                default => $one->hadPaidBefore($opens) || ($one->customer !== null && isset(($before ??= self::whoPaidBefore($all, $opens))[$one->customer])) ? 'back' : 'new',
             };
 
             if ($paid && $isIn($was)) {
-                $opening = $opening->plus($old);
+                self::tally($often['opening'], $old);
                 $counts['opening']++;
             }
 
             if ($pays && $isIn($is)) {
-                $closing = $closing->plus($new);
+                self::tally($often['closing'], $new);
                 $counts['closing']++;
             }
 
             if ($part !== null) {
-                $amounts[$part] = $amounts[$part]->plus(match ($part) {
+                self::tally($often[$part], match ($part) {
                     'more', 'less' => $new->minus($old)->abs(), 'new', 'back', 'moved_in' => $new, default => $old
                 });
                 $counts[$part]++;
@@ -87,7 +88,17 @@ final class Recurring
 
         $gone = array_diff_key($there, $here);
 
-        return new Moved($opening, $closing, $amounts, $counts, ['opening' => count($there), 'closing' => count($here), 'lost' => count(array_diff_key($gone, $still)), 'paused' => count(array_intersect_key($gone, $still))], $unknown);
+        $sums = array_map(static fn (array $its): BigDecimal => array_reduce($its, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus($one[1]->multipliedBy($one[0])), BigDecimal::zero()), $often);
+
+        return new Moved($sums['opening'], $sums['closing'], array_diff_key($sums, ['opening' => 0, 'closing' => 0]), $counts, ['opening' => count($there), 'closing' => count($here), 'lost' => count(array_diff_key($gone, $still)), 'paused' => count(array_intersect_key($gone, $still))], $unknown);
+    }
+
+    /** @param  array<int, array{0: int, 1: BigDecimal}>  $often  how often each amount came */
+    private static function tally(array &$often, BigDecimal $amount): void
+    {
+        $which = spl_object_id($amount);
+        $often[$which] ??= [0, $amount];
+        $often[$which][0]++;
     }
 
     /**
@@ -172,12 +183,16 @@ final class Recurring
     /** @param  array<string, string|null>  $rates */
     private static function worth(Terms $terms, CarbonImmutable $at, array $rates): BigDecimal|string
     {
-        $amount = $terms->monthly($at);
+        static $known = [];
+        $rate = $rates[$terms->currency] ?? null;
+        // A company has thousands of subscriptions and a handful of prices.
+        $price = $terms->price.'|'.$terms->currency.'|'.$terms->every.'|'.$terms->everyCount.'|'.($terms->isReduced($at) ? $terms->reduction : '').'|'.$rate;
 
-        return match (true) {
-            $amount === null => 'unpriced',
-            ($rates[$terms->currency] ?? null) === null => 'unturned',
-            default => $amount->multipliedBy($rates[$terms->currency]),
-        };
+        if (! isset($known[$price])) {
+            $amount = $terms->monthly($at);
+            $known = [...(count($known) > 1_000 ? [] : $known), $price => $amount === null ? 'unpriced' : ($rate === null ? 'unturned' : $amount->multipliedBy($rate))];
+        }
+
+        return $known[$price];
     }
 }

@@ -45,9 +45,12 @@ final readonly class Terms
     /** What one whole period of it costs at a moment. */
     public function due(CarbonImmutable $at): ?BigDecimal
     {
-        $hasReduction = $this->reduction !== null && ($this->reductionEnds === null || $this->reductionEnds > $at);
+        return $this->price === null ? null : BigDecimal::of($this->price)->minus($this->isReduced($at) ? $this->reduction : 0);
+    }
 
-        return $this->price === null ? null : BigDecimal::of($this->price)->minus($hasReduction ? $this->reduction : 0);
+    public function isReduced(CarbonImmutable $at): bool
+    {
+        return $this->reduction !== null && ($this->reductionEnds === null || $this->reductionEnds > $at);
     }
 
     public function during(CarbonImmutable $from, string $state): self

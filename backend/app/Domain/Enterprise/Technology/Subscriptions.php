@@ -99,6 +99,13 @@ final readonly class Subscriptions
     /** @return ($moment is null ? null : CarbonImmutable) */
     private static function moment(?string $moment): ?CarbonImmutable
     {
-        return $moment === null ? null : CarbonImmutable::parse($moment)->utc();
+        static $read = [];
+
+        // Thousands are read of one moment, and reading one out of its words is what costs.
+        if (count($read) > 10_000) {
+            $read = [];
+        }
+
+        return $moment === null ? null : $read[$moment] ??= CarbonImmutable::parse($moment)->utc();
     }
 }

@@ -7,7 +7,6 @@ namespace App\Domain\Enterprise\Technology;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Support\ReadOnce;
-use App\Models\ConnectSource;
 use App\Models\EnterpriseCostRule;
 use App\Models\LegalEntity;
 use Illuminate\Support\Facades\DB;
@@ -18,9 +17,6 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Costs
 {
-    /** The connector of a gateway through which the own programs call models. */
-    private const string GATEWAY = 'litellm';
-
     public function __construct(private Exchange $exchange) {}
 
     /** @return list<CostPart>|null null where no source tells of costs */
@@ -33,23 +29,6 @@ final readonly class Costs
     public static function currencies(int $company, DateRange $days): ?array
     {
         return Told::rows(ToldSources::COST_LINES, $company, $days)?->distinct()->orderBy('f.currency')->pluck('f.currency')->map(trim(...))->all();
-    }
-
-    /** Whether a gateway of the own house and a provider both told what models cost: it is one sum, and a person says whose word counts. */
-    public function isModelCostToldTwice(LegalEntity $company, DateRange $days, string $currency): bool
-    {
-        $of = array_unique(array_map(static fn (CostPart $one): int => $one->source, array_filter($this->of($company, $days, $currency) ?? [], static fn (CostPart $one): bool => $one->category === 'ai')));
-
-        return count($of) > 1 && in_array(self::GATEWAY, $providers = self::providers($company, $of), true) && array_diff($providers, [self::GATEWAY]) !== [];
-    }
-
-    /**
-     * @param  list<int>  $sources
-     * @return list<string>
-     */
-    private static function providers(LegalEntity $company, array $sources): array
-    {
-        return ConnectSource::query()->withoutGlobalScopes()->join('connect_accounts as a', 'a.id', '=', 'connect_sources.connect_account_id')->where('connect_sources.legal_entity_id', $company->id)->whereIn('connect_sources.id', $sources)->distinct()->pluck('a.provider')->all();
     }
 
     /** @return list<CostPart>|null */
