@@ -138,7 +138,7 @@ return [
     ],
     'messages' => [
         'signed' => ['kind' => 'hmac_sha256', 'header' => 'X-Shopify-Hmac-Sha256', 'over' => 'body', 'as' => 'base64', 'moment' => null, 'within_minutes' => 5],
-        'once' => 'X-Shopify-Event-Id', 'kind' => 'X-Shopify-Topic', 'means' => ['orders/create' => ['orders', 'admin_graphql_api_id'], 'orders/updated' => ['orders', 'admin_graphql_api_id'], 'orders/cancelled' => ['orders', 'admin_graphql_api_id']], 'takes' => false, 'secrets' => 'theirs',
+        'once' => 'X-Shopify-Webhook-Id', 'kind' => 'X-Shopify-Topic', 'means' => ['orders/create' => ['orders', 'admin_graphql_api_id'], 'orders/updated' => ['orders', 'admin_graphql_api_id'], 'orders/cancelled' => ['orders', 'admin_graphql_api_id']], 'takes' => false, 'secrets' => 'theirs',
         // One app can stand in several stores, and all of them send to the one address it knows.
         'source' => ['X-Shopify-Shop-Domain', '{shop}.myshopify.com'],
         'how' => ['en' => 'In the app\'s version in the Dev Dashboard add webhook subscriptions for orders/create, orders/updated and orders/cancelled with the address shown here. The secret of the messages is the Client secret of the app.', 'ar' => 'في نسخة التطبيق داخل Dev Dashboard أضف اشتراكات webhook للأحداث orders/create وorders/updated وorders/cancelled على العنوان الظاهر هنا. المفتاح السري للرسائل هو نفسه Client secret للتطبيق.'],

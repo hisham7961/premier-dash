@@ -53,7 +53,7 @@ const about = (row) => aboutOf({ about: row.dataset, about_key: row.key }, local
         <NothingYet v-if="rows.length === 0" :text="list.isNarrowed.value ? t('enterprise.hub.noneFits') : word('none')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ t('enterprise.hub.showAll') }}</UiButton></NothingYet>
         <template v-else>
           <DataTable :columns="columns" :rows="rows" framed>
-            <template #cell-about="{ row }"><span class="name">{{ about(row) ?? row.kind }}</span></template>
+            <template #cell-about="{ row }"><span class="name">{{ about(row) ?? row.kind }}</span><span v-if="row.is_withheld" class="line quiet">{{ t('enterprise.hub.withheld') }}</span></template>
             <template #cell-state="{ row }"><StatusChip :tone="STATE[row.state.code]" :label="say(row.state, locale)" /></template>
             <template #cell-came="{ row }"><span v-for="line in came(row)" :key="line" class="line">{{ isolateFigures(line) }}</span><span v-if="row.next_at && row.tries > 0" class="line quiet">{{ isolateFigures(t('enterprise.hub.trace.next', { at: formatDateTime(row.next_at, locale) })) }}</span></template>
             <template #cell-source="{ row }"><bdi>{{ row.source.name }}</bdi></template>

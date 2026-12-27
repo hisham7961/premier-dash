@@ -232,7 +232,7 @@ final readonly class Intake implements TakesFactsIn
                 // Something that is gone and was never seen has nothing to stand with. It is remembered, so that it does not come back late.
                 if (! $row->isGone) {
                     [$new->writes, $new->values] = [Standing::WHOLE, $row];
-                    $changes[] = [$row->key, 1, $at, null, $row->body, false, false];
+                    $changes[] = [$row->key, 1, $at, null, $row->body, false, false, $row->at !== null, false];
                 }
 
                 continue;
@@ -326,7 +326,7 @@ final readonly class Intake implements TakesFactsIn
                 $clashes[] = [$row->key, $at, [$before, $stands->record], $stands->top, self::differing($stands->body, $row->body)];
             }
 
-            $changes[] = [$row->key, $stands->top, $at, $stands->isGone && $stands->fact === null && $stands->values === null ? null : ($stands->isGone ? [] : $stands->body), $row->body, $stands->isGone, $row->isGone];
+            $changes[] = [$row->key, $stands->top, $at, $stands->isGone && $stands->fact === null && $stands->values === null ? null : ($stands->isGone ? [] : $stands->body), $row->body, $stands->isGone, $row->isGone, ! $isOurs, $row->workedOutFrom !== null];
             $count[$row->isGone ? 'gone' : ($stands->isGone && $stands->fact === null && $stands->values === null ? 'fresh' : 'changed')]++;
             [$stands->revision, $stands->at, $stands->confirmedAt, $stands->isOurs, $stands->digest, $stands->body, $stands->isGone, $stands->person, $stands->record] = [$stands->top, $at, $at, $isOurs, $digest, $row->isGone ? $stands->body : $row->body, $row->isGone, $person, null];
             $stands->goneAt = $row->isGone ? $at : null;
@@ -384,16 +384,16 @@ final readonly class Intake implements TakesFactsIn
     /**
      * @param  array<array-key, Standing>  $standing
      * @param  array<string, int>  $ids
-     * @param  list<array{0: string, 1: int, 2: string, 3: ?array<string, mixed>, 4: array<string, mixed>, 5: bool, 6: bool}>  $changes
+     * @param  list<array{0: string, 1: int, 2: string, 3: ?array<string, mixed>, 4: array<string, mixed>, 5: bool, 6: bool, 7: bool, 8: bool}>  $changes
      * @param  list<array{0: string, 1: string, 2: array{0: int, 1: ?int}, 3: int, 4: list<string>}>  $clashes
      */
     private function say(SourceScope $source, Dataset $set, Taking $how, array $standing, array $ids, array $changes, array $clashes): void
     {
         $told = [];
 
-        foreach ($changes as [$key, $revision, $at, $before, $now, $wasGone, $isGone]) {
+        foreach ($changes as [$key, $revision, $at, $before, $now, $wasGone, $isGone, $isSaid, $isReadAgain]) {
             if ($standing[$key]->fact !== null) {
-                $told[] = new FactChange($source->company, $source->source, $set->key, $key, $standing[$key]->fact, $ids[$key.'#'.$revision], $revision, CarbonImmutable::parse($at), $how->mode, $before, $now, $wasGone, $isGone);
+                $told[] = new FactChange($source->company, $source->source, $set->key, $key, $standing[$key]->fact, $ids[$key.'#'.$revision], $revision, CarbonImmutable::parse($at), $how->mode, $before, $now, $wasGone, $isGone, $isSaid, $isReadAgain);
             }
         }
 

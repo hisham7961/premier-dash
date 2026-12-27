@@ -7,14 +7,14 @@ import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ state, minutes, aside, held_back }`, as the server tells it. */
+    /** `{ state, minutes, turned_away, aside, held_back }`, as the server tells it. */
     health: { type: Object, required: true },
     /** Of whom it is told, where that is more than the company in view. */
     of: { type: String, default: null },
 });
 const { t, tn } = useI18n();
 const label = computed(() => (props.health.state === 'aside' ? tn('enterprise.hub.health.aside', props.health.aside) : t(`enterprise.hub.health.${props.health.state}`, { n: props.health.minutes })));
-const rest = computed(() => [props.health.state === 'behind' && props.health.aside > 0 ? tn('enterprise.hub.health.aside', props.health.aside) : null, props.health.held_back > 0 ? tn('enterprise.hub.health.held', props.health.held_back) : null].filter(Boolean));
+const rest = computed(() => [props.health.state !== 'turned_away' && props.health.turned_away > 0 ? t('enterprise.hub.health.turned_away') : null, props.health.state === 'behind' && props.health.aside > 0 ? tn('enterprise.hub.health.aside', props.health.aside) : null, props.health.held_back > 0 ? tn('enterprise.hub.health.held', props.health.held_back) : null].filter(Boolean));
 </script>
 
 <template>
