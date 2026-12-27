@@ -7,7 +7,6 @@ namespace App\Domain\Enterprise\Tower;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Center\EnterpriseSwitch;
-use App\Domain\Enterprise\Contracts\CanBeFound;
 use App\Domain\Enterprise\Contracts\RaisesAlerts;
 use App\Domain\Enterprise\Tower\Raised\OfTheMoney;
 use App\Domain\Enterprise\Tower\Raised\OfTheSources;
@@ -15,8 +14,6 @@ use App\Domain\Strategy\Contracts\AddsToABrief;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\BriefPart;
-use App\Domain\Strategy\Contracts\Found;
-use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TowerAsk;
@@ -30,11 +27,11 @@ use App\Models\User;
 use Illuminate\Contracts\Container\Container;
 
 /**
- * What the pages that were there before know of the connectivity center: a card for the money and one for the sources, its
- * records in the search, a part of the brief. What the guardians found stands on those pages already and is not told a
+ * What the pages that were there before know of the connectivity center: a card for the money and one for the sources, and a
+ * part of the brief. What the guardians found stands on those pages already and is not told a
  * second time from here. Where the center is off for a company it says nothing.
  */
-final readonly class TheTowerTold implements AddsToABrief, IsFoundBySearch, TellsTheTower
+final readonly class TheTowerTold implements AddsToABrief, TellsTheTower
 {
     public function __construct(private EnterpriseSwitch $switch, private Container $container) {}
 
@@ -47,26 +44,6 @@ final readonly class TheTowerTold implements AddsToABrief, IsFoundBySearch, Tell
         }
 
         return [$this->card($company, $ask->reader, 'money', OfTheMoney::class), $this->card($company, $ask->reader, 'sources', OfTheSources::class)];
-    }
-
-    public function find(LegalEntity $company, User $reader, string $words, int $limit): array
-    {
-        if (! $this->isOpen($company, $reader)) {
-            return [];
-        }
-
-        $found = [];
-
-        foreach ($this->container->tagged(CanBeFound::TAG) as $kind) {
-            /** @var CanBeFound $kind */
-            if (CompanyAuthority::holdsForEntity($reader, $kind->permission(), (int) $company->id)) {
-                foreach ($kind->find($reader, [$company], $words, $limit)['results'] as $one) {
-                    $found[] = new Found('enterprise.'.$kind->type(), (int) $one['id'], $one['title'], $one['to'], $kind->label());
-                }
-            }
-        }
-
-        return array_slice($found, 0, $limit);
     }
 
     public function speaksOf(LegalEntity $company): bool

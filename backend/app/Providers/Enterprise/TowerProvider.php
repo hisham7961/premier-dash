@@ -37,7 +37,6 @@ use App\Domain\Strategy\Approval\RequestsWaiting;
 use App\Domain\Strategy\Board\BoardTold;
 use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\AddsToABrief;
-use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
@@ -64,7 +63,7 @@ final class TowerProvider extends ServiceProvider
             'parts' => [$app->make(RequestsWaiting::class), $app->make(BoardTold::class), $app->make(RequestsOfTheCenter::class)],
         ]));
 
-        foreach ([TellsTheTower::class, IsFoundBySearch::class, AddsToABrief::class] as $surface) {
+        foreach ([TellsTheTower::class, AddsToABrief::class] as $surface) {
             $this->app->tag(TheTowerTold::class, $surface);
         }
 

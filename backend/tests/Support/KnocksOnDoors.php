@@ -27,7 +27,7 @@ trait KnocksOnDoors
             // does not answer to is nobody's door, and knocking on it says nothing.
             $address = preg_replace_callback(
                 '/\{(\w+)\??\}/',
-                static fn (array $part): string => array_values(preg_grep('/^(?:'.($route->wheres[$part[1]] ?? '.+').')$/', ['1', '2026', '2026-03', 'x', 'json', 'integrations.sources_today', 'source:1', explode('|', trim($route->wheres[$part[1]] ?? '', '()'))[0]]))[0]
+                static fn (array $part): string => array_values(preg_grep('/^(?:'.($route->wheres[$part[1]] ?? '.+').')$/', ['1', '2026', '2026-03', 'x', 'json', 'integrations.sources_today', 'source:1', 'guard.incident-1', explode('|', trim($route->wheres[$part[1]] ?? '', '()'))[0]]))[0]
                     ?? self::fail($route->uri().' takes a '.$part[1].' this test has none of. Add one.'),
                 $route->uri(),
             );
