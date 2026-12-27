@@ -602,7 +602,23 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 | Days around those looked at in which the amounts of a decision are worked out again | 180 days | `Shares::DAYS_AROUND` | They are worked out again when something of those days comes in |
 | How far back the nightly look goes | 120 days | `Reconciling::NIGHTLY_DAYS` | Older days are gone over when something of them comes in |
 
-## 17. What has no ceiling
+## 17. What selling comes to
+
+A limit here says from when something is told. No figure is changed by it.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Orders, payments or pieces before the audit says anything | 1 to 20 by kind | `CommercialAudit::LEAST` | Under it nothing is found, and the page says from how many on it looks |
+| Prices that count as the same | 5% | `CommercialAudit::SAME_PRICE` | More than that apart is asked about, unless the company said that it is meant |
+| How much a fee rises before it is told | 0.2 points | `CommercialAudit::FEE_POINTS` | Less is not told |
+| How old a count of stock may be | 14 days | `CommercialAudit::STOCK_DAYS` | An older one is told as unknown |
+| Customers of a month before their share is told | 10 | `ReturningCustomers::LEAST` | The share is left out, and the reason stands there |
+| Months customers are followed for | 12 | `ReturningCustomers::MONTHS` | Later orders stand in the other figures |
+| Articles among which pairs are looked for | 60 | `Basket::AMONG` | Those in most orders are taken: a rarer one never comes to enough |
+| Orders before a pair is advised | 20, and 5 with both | `Basket::LEAST` | The pair is shown and nothing is advised |
+| Orders before another country or store is proposed | 20, or 5 out of a hundred | `SoldElsewhere::LEAST_ORDERS`, `LEAST_PART` | Nothing is proposed |
+
+## 18. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

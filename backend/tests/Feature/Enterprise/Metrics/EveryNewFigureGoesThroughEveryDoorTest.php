@@ -118,8 +118,8 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
             }
         }
 
-        // A row holds what is written in the file: the digits, and nothing of the state.
-        $this->assertEquals(array_map(static fn (array $one): string => (string) $one['value'], $this->expected), array_intersect_key($found ?? [], $this->expected));
+        // A row holds what is written in the file: the digits, and beside them that they are an estimate.
+        $this->assertEquals(array_map(static fn (array $one): string => $one['value'].($one['state'] === 'estimated' ? ' (estimate)' : ''), $this->expected), array_intersect_key($found ?? [], $this->expected));
     }
 
     /** Goals, plans, guardians and papers ask here, a person's and those of work nobody waits for. */

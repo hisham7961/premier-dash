@@ -153,6 +153,71 @@ final class TheAuditOfSellingTest extends TestCase
         $this->assertSame(['9', '5'], [$found[0]['is'], $found[0]['against']]);
     }
 
+    /** Two articles sell alike. Of one, six pieces of twenty came back. */
+    #[Test]
+    public function an_article_that_comes_back_twice_as_often_as_the_others_is_asked_about(): void
+    {
+        foreach (['p1' => 6, 'p2' => 1] as $article => $back) {
+            $number = substr($article, 1);
+            $this->sold($article, '200', lines: [['product_key' => $article, 'sku' => "SKU-{$number}", 'name' => "Article {$number}", 'quantity' => 40, 'cost' => '2', 'total' => '200', 'returned_quantity' => $back]]);
+        }
+
+        $this->findThings($this->ours, 'product');
+        $this->assertSame([], $this->rows($this->audit('returns'), 'findings'), 'Six of forty is not twice of seven in eighty.');
+
+        $this->sold('p3', '900', lines: [['product_key' => 'p3', 'sku' => 'SKU-3', 'name' => 'Article 3', 'quantity' => 180, 'cost' => '2', 'total' => '900']]);
+        $this->findThings($this->ours, 'product');
+        $found = array_values($this->rows($this->audit('returns'), 'findings'));
+        $this->assertSame([['Article 1', 'It comes back at least twice as often as the others']], array_map(static fn (array $one): array => [$one['about'], $one['why']], $found));
+    }
+
+    /** One article brings nine of ten, at a margin of a tenth; the few others keep nine tenths. */
+    #[Test]
+    public function what_sells_most_and_leaves_little_is_named_and_what_has_no_cost_is_not(): void
+    {
+        $this->sold('1', '700', lines: [['product_key' => 'p1', 'sku' => 'SKU-1', 'name' => 'Article 1', 'quantity' => 70, 'cost' => '9.5', 'total' => '700']]);
+        $this->sold('2', '300', lines: [['product_key' => 'p2', 'sku' => 'SKU-2', 'name' => 'Article 2', 'quantity' => 30, 'cost' => '1', 'total' => '300']]);
+        $this->sold('3', '20', lines: [['product_key' => 'p3', 'sku' => 'SKU-3', 'name' => 'Article 3', 'quantity' => 20, 'total' => '20']]);
+        $this->findThings($this->ours, 'product');
+        $found = array_values($this->rows($this->audit('little_left'), 'findings'));
+
+        $this->assertSame([['Article 1', 'It is among what sells most, and its margin is less than half of the usual one']], array_map(static fn (array $one): array => [$one['about'], $one['why']], $found));
+    }
+
+    /** Ten new customers for 100, each order leaves 4: every one of them cost more than their order left. */
+    #[Test]
+    public function advertising_that_costs_more_for_a_new_customer_than_an_order_leaves_is_asked_about(): void
+    {
+        foreach (range(1, 10) as $n) {
+            $this->sold('o'.$n, '10', ['is_first_order' => true], [['cost' => '6', 'total' => '10']]);
+        }
+
+        $this->takeIn($this->of['ads'], 'campaigns', [['key' => 'c1', 'level' => 'campaign', 'name' => 'Spring', 'state' => 'on']]);
+        $this->assertSame([], $this->rows($this->audit('dear_customers'), 'findings'), 'Nothing was told of advertising.');
+        $this->takeIn($this->of['ads'], 'ad_days', [['key' => 'd1', 'on_day' => '2026-05-10', 'campaign_key' => 'c1', 'spend' => '100', 'currency' => 'KWD']]);
+        $found = array_values($this->rows($this->audit('dear_customers'), 'findings'));
+
+        $this->assertCount(1, $found);
+        $this->assertSame('10.000', ltrim($found[0]['is'], '~'));
+        $this->assertStringContainsString('pays only if they buy again', $found[0]['why']);
+    }
+
+    /** What does not agree between an order and its money is a case of `ties`. The audit names it by its kind and counts nothing a second time. */
+    #[Test]
+    public function orders_whose_money_does_not_agree_stand_in_the_audit_by_their_kind(): void
+    {
+        $this->charged($this->of['gateway'], 'ch-1', '100', '2026-05-10');
+        $this->paidOut($this->of['gateway'], 'po-1', '90', '2026-05-12', [['charge', 'ch-1', '100', '3']]);
+        $this->allWasRead();
+        $this->tied($this->ours, '2026-05-01', '2026-06-14');
+        $this->reconciled($this->ours, '2026-05-01', '2026-06-14');
+        $this->assertNotSame([], $this->cases($this->ours));
+        $kinds = array_unique(array_map(static fn (string $one): string => explode(' ', $one)[0], $this->cases($this->ours)));
+
+        $this->assertCount(count($kinds), $this->rows($this->opens('commerce.audit', ['state' => 'records_apart']), 'findings'), implode(', ', $this->cases($this->ours)));
+        $this->assertSame([], $this->rows($this->opens('commerce.audit', ['state' => 'records_apart'], of: $this->theirs, by: $this->owner), 'findings'));
+    }
+
     #[Test]
     public function what_it_could_not_look_at_is_said_and_nobody_is_told_what_is_not_theirs(): void
     {

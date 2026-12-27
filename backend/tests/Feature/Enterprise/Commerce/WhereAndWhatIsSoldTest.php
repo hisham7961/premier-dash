@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Commerce;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Chances\FindsChances;
 use App\Models\ConnectSource;
+use App\Models\StrategyOpportunity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
@@ -164,5 +167,21 @@ final class WhereAndWhatIsSoldTest extends TestCase
         $this->assertSame(['Rose soap'], array_column($ideas, 'about'));
         $this->assertStringContainsString($this->of['storeTwo']->name, current($ideas)['where']);
         $this->assertNotSame('', current($ideas)['first']);
+
+        // The search of the company for opportunities finds it by itself, and once however often it looks.
+        foreach ([0, 1] as $day) {
+            $this->travel($day)->days();
+
+            foreach (app(Turns::class)->due($this->ours) as $one) {
+                if ($one['part']->name() === FindsChances::NAME) {
+                    $this->assertSame('done', app(Turns::class)->take((int) $this->ours->id, FindsChances::NAME, $one['slot'])?->came_to['state']);
+                }
+            }
+        }
+
+        $found = $this->unattended($this->ours, static fn () => StrategyOpportunity::query()->whateverItNeeds()->where('idea', 'sell_in_another_store')->get());
+        $this->assertCount(1, $found);
+        $this->assertSame((int) $this->ours->id, (int) $found[0]->legal_entity_id);
+        $this->assertStringContainsString('Rose soap', $found[0]->titled['en']);
     }
 }

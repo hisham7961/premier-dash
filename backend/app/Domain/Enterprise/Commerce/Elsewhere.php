@@ -17,7 +17,6 @@ use App\Domain\Strategy\Chances\Finders\Finder;
 use App\Domain\Strategy\Chances\Finders\Sign;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
-use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
 /**
@@ -58,7 +57,7 @@ final readonly class Elsewhere implements Finder
 
     public function ask(string $question, Knowledge $who, CarbonImmutable $today, ?string $since): Answer
     {
-        $company = LegalEntity::query()->findOrFail($who->companyId);
+        $company = $who->company;
         $days = DateRange::of($today->subDays(self::DAYS)->toDateString(), $today->subDay()->toDateString(), 'custom');
 
         return $this->companies->runOver([$company->id], function () use ($question, $company, $days, $today): Answer {
@@ -80,7 +79,7 @@ final readonly class Elsewhere implements Finder
 
         return new Sign(
             finder: $question, type: $type, scope: $scope, idea: $about === 'country' ? 'sell_in_country' : 'sell_in_another_store', subject: $subject, title: $in('title'), titled: $in('seen_of'), told: $in('told'), method: $in('method'),
-            figures: ['orders' => $one['orders']], size: (string) $one['orders'], strength: 'fair', limitations: [$in('limit')], days: [$days->startDate(), $days->endDate()], asOf: $today, country: $about === 'country' ? $one['country'] : null,
+            figures: ['orders' => $one['orders']], size: (string) $one['orders'], strength: 'fair', limitations: [$in('limit')], days: [$days->startDate(), $days->endDate()], asOf: $today->utc(), country: $about === 'country' ? $one['country'] : null,
             link: '/enterprise/commerce?'.http_build_query($about === 'country' ? ['view' => 'commerce.orders', 'country' => $one['country'], 'entity' => $one['company']] : ['view' => Product360::KEY, 'product' => $one['article'], 'entity' => $one['company']]),
             companyIds: [$one['company']], needs: self::NEEDS, firstStep: self::say("elsewhere.{$about}_first"),
         );
