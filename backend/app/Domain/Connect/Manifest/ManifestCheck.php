@@ -192,6 +192,13 @@ final class ManifestCheck
         }
     }
 
+    /** @param  array<string, mixed>  $setting */
+    private static function isACurrency(array $setting): bool
+    {
+        return ($setting['is'] ?? null) === 'currency' || in_array($setting['pattern'] ?? null, ['/^[A-Z]{3}$/', '/^[A-Z]{3}$/D'], true)
+            || (is_array($setting['one_of'] ?? null) && $setting['one_of'] !== [] && array_all($setting['one_of'], static fn (mixed $one): bool => is_string($one) && preg_match('/^[A-Z]{3}$/D', $one) === 1));
+    }
+
     /** @return array<string, array<string, mixed>> */
     private function settings(mixed $told): array
     {
@@ -201,7 +208,7 @@ final class ManifestCheck
             $at = "settings.{$nth}";
             $key = is_array($one) ? ($one['key'] ?? null) : null;
 
-            if (! is_string($key) || preg_match('/^[a-z][a-z0-9_]{0,39}$/D', $key) !== 1 || in_array($key, Blanks::WORDS, true) || isset($settings[$key])) {
+            if (! is_string($key) || preg_match('/^[a-z][a-z0-9_]{0,39}$/D', $key) !== 1 || (in_array($key, Blanks::WORDS, true) && ! ($key === 'currency' && self::isACurrency($one))) || isset($settings[$key])) {
                 $this->no("{$at}.key", 'not_a_key');
 
                 continue;

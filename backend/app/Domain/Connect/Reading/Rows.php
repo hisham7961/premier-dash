@@ -117,6 +117,20 @@ final class Rows
     }
 
     /**
+     * The same, where one that cannot be read is as good as none.
+     *
+     * @param  list<mixed>  $around
+     */
+    public function keyOrNone(mixed $raw, array $around, mixed $whole, int $nth = 0): ?string
+    {
+        try {
+            return $this->key($raw, $around, $whole, $nth);
+        } catch (Unread) {
+            return null;
+        }
+    }
+
+    /**
      * From where to where a page reaches in a list that stands in the order of a moment: that of its first thing, and the
      * second before that of its last, from which on nothing was seen whole yet. Null where a page is not in that order.
      *

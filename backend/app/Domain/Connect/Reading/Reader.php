@@ -25,7 +25,10 @@ use App\Domain\Support\TemporaryFolder;
 use App\Models\ConnectAccount;
 use App\Models\ConnectSource;
 use Carbon\CarbonImmutable;
+use Closure;
 use Generator;
+use LogicException;
+use Throwable;
 
 /**
  * Reads any dataset of any source by its manifest. It knows no provider: what differs between them stands in the
@@ -38,8 +41,8 @@ final class Reader implements ReadsASource
 {
     public const MOST_PAGES = 10_000;
 
-    /** How many further questions the rows of one page may bring. */
-    public const MOST_THEN = 250;
+    /** After so many further questions the rows that are finished are handed over, and the reading may go on from there. */
+    public const THEN_A_PART = 50;
 
     /** How many pages one further question may have. */
     public const MOST_THEN_PAGES = 200;
@@ -176,7 +179,7 @@ final class Reader implements ReadsASource
     private function span(ReadingOfOne $one, ConnectSource $source, Reads $reads, OneSpan $span, Wanted $wanted, Spans $spans): Generator
     {
         $pages = new Pages($reads->pages, $reads->size);
-        [$at, $number, $soFar, $before, $of] = [$span->at ?? $pages->first(), $span->pages, $span->rows, $span->before, $span->of];
+        [$at, $number, $soFar, $before, $of, $left] = [$span->at ?? $pages->first(), $span->pages, $span->rows, $span->before, $span->of, $span->after];
         $isByNumber = in_array($reads->pages['kind'], ['number', 'offset'], true);
         $isSorted = $isByNumber && isset($reads->pages['sorted_by']);
         [$again, $known] = [0, []];
@@ -203,7 +206,7 @@ final class Reader implements ReadsASource
                     throw new Refused(Refused::NOT_AN_ANSWER, 'list_moves');
                 }
 
-                [$at, $soFar, $before, $of] = [$pages->first(), 0, null, null];
+                [$at, $soFar, $before, $of, $left] = [$pages->first(), 0, null, null, null];
 
                 continue;
             }
@@ -228,9 +231,14 @@ final class Reader implements ReadsASource
             $new = array_values(array_diff_key($raws, array_intersect($digests, $known)));
             $known = $digests;
 
-            foreach ($this->sliced($one, $source, $reads, $new, $reply->body, $next === null && ! $isShort, $goesOn ?? $span->cursor(), $isSorted && $number > 1 ? null : $told, $span->words) as $page) {
+            // A page that was left in the middle goes on behind the last row that was handed over.
+            $within = static fn (string $after): array => $span->within($at, $number - 1, $soFar - count($raws), $before, $of, $after)->cursor();
+
+            foreach ($this->sliced($one, $source, $reads, $new, $reply->body, $next === null && ! $isShort, $goesOn ?? $span->cursor(), $isSorted && $number > 1 ? null : $told, $within, $left, $span->words) as $page) {
                 yield [$page, is_scalar($newMark) ? $newMark : null];
             }
+
+            $left = null;
 
             if ($isShort) {
                 throw new Refused(Refused::NOT_AN_ANSWER, 'total_does_not_fit');
@@ -401,11 +409,13 @@ final class Reader implements ReadsASource
 
     /**
      * @param  list<array{0: mixed, 1: list<mixed>}>  $raws
-     * @param  array<string, mixed>  $cursor  where to go on after this page; within it, the page is taken again
+     * @param  array<string, mixed>  $cursor  where to go on after this page
+     * @param  ?Closure(string): array<string, mixed>  $within  where to go on behind one row of it. Where that is not known, the page is taken again
+     * @param  ?string  $after  the row up to which it is done already
      * @param  ?array<string, scalar|null>  $span  what a further question of the same span is asked with
      * @return Generator<int, Page>
      */
-    private function sliced(ReadingOfOne $one, ConnectSource $source, Reads $reads, array $raws, mixed $whole, bool $isLast, array $cursor, ?int $told, ?array $span = null): Generator
+    private function sliced(ReadingOfOne $one, ConnectSource $source, Reads $reads, array $raws, mixed $whole, bool $isLast, array $cursor, ?int $told, ?Closure $within = null, ?string $after = null, ?array $span = null): Generator
     {
         $slices = $raws === [] ? [[]] : array_chunk($raws, max(self::SLICE, $reads->size));
 
@@ -413,19 +423,43 @@ final class Reader implements ReadsASource
             $rows = $this->rowsOf($reads, $source);
             $slice = self::withTheMoment($slice, $source->zone);
             $slice = array_values(array_filter($slice, static fn (array $raw): bool => $rows->isWanted($raw[0], $raw[1], $whole)));
-            $slice = $reads->then === [] ? $slice : $one->further($rows, $slice, $whole);
-            $slice = $reads->beside === [] || $span === null || $slice === [] ? $slice : $one->beside($slice, $whole, $span);
-            $slice = $reads->shape === null ? $slice : self::shaped($reads, $slice);
-            $read = $rows->of($slice, $whole);
-            $isEnd = $nth === array_key_last($slices);
 
-            yield new Page($read['rows'], $read['refused'], $isEnd && $isLast ? null : ($isEnd ? $cursor : null), $isEnd && $isLast, $told, $rows->unknownWords(), $rows->missing());
+            foreach ($reads->then === [] ? [[$slice, [], null]] : $one->further($rows, self::behind($after, $rows, $slice, $whole), $whole) as [$part, $aside, $upTo]) {
+                $part = $reads->beside === [] || $span === null || $part === [] ? $part : $one->beside($part, $whole, $span);
+                $part = $reads->shape === null ? [$part, []] : self::shaped($reads, $part);
+                $read = $rows->of($part[0], $whole);
+                $refused = [...$aside, ...$part[1], ...$read['refused']];
+
+                // What no row of the page had is known when all of them were seen.
+                if ($upTo !== null) {
+                    yield new Page($read['rows'], $refused, $within === null ? null : $within($upTo), false, $told);
+
+                    continue;
+                }
+
+                $isEnd = $nth === array_key_last($slices);
+
+                yield new Page($read['rows'], $refused, $isEnd && $isLast ? null : ($isEnd ? $cursor : null), $isEnd && $isLast, $told, $rows->unknownWords(), $rows->missing());
+            }
         }
     }
 
     private function rowsOf(Reads $reads, ConnectSource $source): Rows
     {
         return new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone);
+    }
+
+    /**
+     * The rows that are still to be done. Where the one it was left at is gone meanwhile, all of them are.
+     *
+     * @param  list<array{0: mixed, 1: list<mixed>}>  $slice
+     * @return list<array{0: mixed, 1: list<mixed>}>
+     */
+    private static function behind(?string $after, Rows $rows, array $slice, mixed $whole): array
+    {
+        $left = $after === null ? null : array_find_key($slice, static fn (array $raw, int $nth): bool => $rows->keyOrNone($raw[0], $raw[1], $whole, $nth) === $after);
+
+        return $left === null ? $slice : array_slice($slice, $left + 1);
     }
 
     /**
@@ -444,21 +478,35 @@ final class Reader implements ReadsASource
     }
 
     /**
+     * A row a shape can make nothing of is laid aside by itself: the others beside it are what they are.
+     *
      * @param  list<array{0: mixed, 1: list<mixed>}>  $slice
-     * @return list<array{0: mixed, 1: list<mixed>}>
+     * @return array{0: list<array{0: mixed, 1: list<mixed>}>, 1: list<array{key: ?string, why: string, field: ?string, given: ?string}>}
      */
     private static function shaped(Reads $reads, array $slice): array
     {
         $shape = Known::shape((string) $reads->shape);
-        $all = [];
+        [$all, $aside] = [[], []];
 
         foreach ($slice as [$raw, $around]) {
-            foreach (is_array($raw) ? $shape->shape($reads->dataset, $raw) : [$raw] as $row) {
+            try {
+                $made = is_array($raw) ? $shape->shape($reads->dataset, $raw) : [$raw];
+            } catch (Refused $refused) {
+                throw $refused;
+            } catch (Throwable $broke) {
+                // Its own words can hold what the row said, so only where it was goes on, and once for all of them.
+                $aside !== [] || report(new LogicException('The shape '.$reads->shape.' of '.$reads->dataset.' met a row it was not made for, at '.basename($broke->getFile()).':'.$broke->getLine()));
+                $aside[] = ['key' => null, 'why' => 'not_a_row', 'field' => null, 'given' => get_debug_type($raw)];
+
+                continue;
+            }
+
+            foreach ($made as $row) {
                 $all[] = [$row, $around];
             }
         }
 
-        return $all;
+        return [$all, $aside];
     }
 
     /** @return list<array{0: mixed, 1: list<mixed>}> */

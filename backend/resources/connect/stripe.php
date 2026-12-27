@@ -8,13 +8,14 @@ declare(strict_types=1);
  */
 $api = 'https://docs.stripe.com/api';
 $version = ['Stripe-Version' => '2026-12-16.endive'];
-$list = static fn (string $path, array $expand = []): array => [
-    'path' => $path, 'headers' => $version, 'size' => 100,
+$list = static fn (string $path, array $expand = [], int $size = 100): array => [
+    'path' => $path, 'headers' => $version, 'size' => $size,
     'query' => ['limit' => '{size}', 'created[gte]' => '{since}', 'created[lte]' => '{until}'] + ($expand === [] ? [] : ['expand[]' => $expand]),
 ];
 // Stripe names no mark for the next page: it is the number of the last row.
 $turned = ['kind' => 'cursor', 'param' => 'starting_after', 'next' => 'data[-1].id', 'more' => 'has_more'];
-$since = ['kind' => 'changed', 'as' => 'unix', 'overlap_minutes' => 1_440];
+// Asked by the day each was made, though its state changes for days after: a payment is taken, a payout fails, a dispute is lost.
+$since = static fn (int $days): array => ['kind' => 'changed', 'as' => 'unix', 'overlap_minutes' => $days * 1_440];
 $often = ['least' => 15, 'usual' => 60];
 $real = ['livemode' => [true]];
 
@@ -47,7 +48,7 @@ return [
     'datasets' => [
         'charges' => [
             'ask' => $list('/v1/charges', ['data.balance_transaction']), 'pages' => $turned, 'rows' => 'data',
-            'by' => $since, 'days' => ['back' => 1_825], 'every_minutes' => $often, 'zone' => 'UTC', 'shape' => 'stripe',
+            'by' => $since(14), 'days' => ['back' => 1_825], 'every_minutes' => $often, 'zone' => 'UTC', 'shape' => 'stripe',
             'map' => [
                 'key' => 'id', 'state' => ['@state', 'one_of' => ['authorised' => 'authorised', 'captured' => 'captured', 'partly_captured' => 'partly_captured', 'failed' => 'failed', 'voided' => 'voided', 'unknown' => 'unknown']], 'said_state' => 'status',
                 'way' => ['@way', 'one_of' => [
@@ -69,32 +70,35 @@ return [
                 'fee' => 'Where the balance has another currency than the payment, the fee is told with the items of the payout, in that currency.',
                 'refunded' => 'Of a payment captured in part, what was given back is told by its refunds alone.',
                 'payout_key' => 'Which payout a payment went into is told by the items of the payout.',
+                'state' => 'What becomes of a payment more than two weeks after it was made is seen when the past is read again.',
                 'expected_on' => 'Stripe tells when the money becomes available in its balance, not when it is paid out.',
             ],
         ],
         'refunds' => [
             'ask' => $list('/v1/refunds', ['data.charge']), 'pages' => $turned, 'rows' => 'data',
-            'by' => $since, 'days' => ['back' => 1_825], 'every_minutes' => $often, 'zone' => 'UTC', 'shape' => 'stripe', 'keep_if' => ['charge.livemode' => [true]],
+            'by' => $since(30), 'days' => ['back' => 1_825], 'every_minutes' => $often, 'zone' => 'UTC', 'shape' => 'stripe', 'keep_if' => ['charge.livemode' => [true]],
             'map' => [
                 'key' => 'id', 'charge_key' => '@charge', 'currency' => 'currency', 'amount' => ['@amount', 'money'], 'reason' => 'reason', 'made_at' => ['created', 'moment:unix'],
                 'state' => ['status', 'one_of' => ['pending' => 'asked', 'requires_action' => 'asked', 'succeeded' => 'done', 'failed' => 'failed', 'canceled' => 'failed']],
             ],
             'one' => ['path' => '/v1/refunds/{key}', 'headers' => $version, 'query' => ['expand[]' => ['charge']], 'rows' => ''],
+            'gaps' => ['state' => 'A refund that fails more than 30 days after it was made is seen when the past is read again.'],
         ],
         'disputes' => [
             'ask' => $list('/v1/disputes'), 'pages' => $turned, 'rows' => 'data',
-            'by' => $since, 'days' => ['back' => 1_825], 'every_minutes' => $often, 'zone' => 'UTC', 'shape' => 'stripe', 'keep_if' => $real,
+            'by' => $since(180), 'days' => ['back' => 1_825], 'every_minutes' => $often, 'zone' => 'UTC', 'shape' => 'stripe', 'keep_if' => $real,
             'map' => [
                 'key' => 'id', 'charge_key' => 'charge', 'currency' => 'currency', 'amount' => ['@amount', 'money'], 'fee' => ['@fee', 'money'], 'recovered' => ['@recovered', 'money'], 'reason' => 'reason',
                 'state' => ['status', 'one_of' => ['warning_needs_response' => 'open', 'needs_response' => 'open', 'appeal_needs_response' => 'open', 'warning_under_review' => 'in_review', 'under_review' => 'in_review', 'appeal_under_review' => 'in_review', 'won' => 'won', 'lost' => 'lost', 'warning_closed' => 'closed', 'prevented' => 'closed']],
                 'opened_at' => ['created', 'moment:unix'], 'answer_by' => ['evidence_details.due_by', 'moment:unix'],
             ],
             'one' => ['path' => '/v1/disputes/{key}', 'headers' => $version, 'rows' => ''],
-            'gaps' => ['closed_at' => 'Stripe gives no moment at which a dispute ended.', 'fee' => 'Told only where the balance has the currency of the dispute.'],
+            'gaps' => ['state' => 'How a dispute goes on more than 180 days after it was opened is seen when the past is read again.', 'closed_at' => 'Stripe gives no moment at which a dispute ended.', 'fee' => 'Told only where the balance has the currency of the dispute.'],
         ],
         'payouts' => [
-            'ask' => $list('/v1/payouts'), 'pages' => $turned, 'rows' => 'data',
-            'by' => $since, 'days' => ['back' => 1_825], 'every_minutes' => ['least' => 60, 'usual' => 360], 'zone' => 'UTC', 'shape' => 'stripe', 'keep_if' => $real,
+            // Few at once: each brings a list of its own, and a busy shop has thousands of movements in one.
+            'ask' => $list('/v1/payouts', size: 10), 'pages' => $turned, 'rows' => 'data',
+            'by' => $since(14), 'days' => ['back' => 1_825], 'every_minutes' => ['least' => 60, 'usual' => 360], 'zone' => 'UTC', 'shape' => 'stripe', 'keep_if' => $real,
             // Stripe says what went into a payout only where it made the payout by itself.
             'then' => ['items' => ['path' => '/v1/balance_transactions', 'headers' => $version, 'query' => ['payout' => '{key}', 'limit' => '{size}'], 'size' => 100, 'pages' => $turned, 'rows' => 'data', 'only_if' => 'automatic']],
             'map' => [
@@ -111,6 +115,7 @@ return [
             'one' => ['path' => '/v1/payouts/{key}', 'headers' => $version, 'rows' => ''],
             'gaps' => [
                 'payout_items' => 'Of a payout started by hand Stripe does not say what went into it.',
+                'state' => 'A payout that fails more than two weeks after it was made is seen when the past is read again.',
                 'account_hint' => 'The last digits of the bank account are not in the payout.',
             ],
         ],
@@ -132,8 +137,8 @@ return [
         'how' => ['en' => 'In the Stripe Dashboard open Developers, Webhooks, and add the address shown here for the events of charges, refunds, disputes and payouts. Copy the signing secret that begins with whsec_.', 'ar' => 'في لوحة Stripe افتح Developers ثم Webhooks وأضف العنوان الظاهر هنا لأحداث الدفع والاسترداد والاعتراض والتحويل، ثم انسخ سر التوقيع الذي يبدأ بـ whsec_.'],
     ],
     'gaps' => [
-        'en' => ['How far a key reaches is not told by Stripe. Give one that only reads.', 'The address and the full number of a card or of a bank account are never taken in.'],
-        'ar' => ['لا يذكر Stripe مدى صلاحيات المفتاح، فأعطِ مفتاحًا للقراءة فقط.', 'لا يؤخذ العنوان ولا الرقم الكامل للبطاقة أو الحساب البنكي أبدًا.'],
+        'en' => ['How far a key reaches is not told by Stripe. Give one that only reads.', 'The address and the full number of a card or of a bank account are never taken in.', 'Stripe does not say whose a key is. After another key was given, nothing is read until a person gives the source to its company once more.'],
+        'ar' => ['لا يذكر Stripe مدى صلاحيات المفتاح، فأعطِ مفتاحًا للقراءة فقط.', 'لا يؤخذ العنوان ولا الرقم الكامل للبطاقة أو الحساب البنكي أبدًا.', 'لا يذكر Stripe لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
     ],
     'costs' => null,
 ];

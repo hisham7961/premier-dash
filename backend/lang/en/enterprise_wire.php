@@ -144,6 +144,7 @@ return [
         'not_seen_again' => 'The account was changed. Look at what stands in it: once this source is seen again, it is read on.',
         'not_there' => 'It was not in the account when it was last looked at, so nothing is read from it.',
         'in_another_currency' => 'The provider now tells its amounts in another currency. Take the source back, look at the account and give it anew.',
+        'whose_not_told' => 'The account was given another key, and this provider does not say whose key it is. If it is still the same account, give the source to its company once more. If it is another one, take the source back first.',
     ],
     'change' => [
         'what' => [

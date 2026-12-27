@@ -40,7 +40,7 @@ final readonly class Looks
         'another_currency' => self::ASKS, 'number_used_again' => self::ASKS, 'statements_overlap' => self::ASKS, 'stand_under_another_number' => self::ASKS, 'changes_what_stands' => self::ASKS, 'other_sheets' => self::ASKS,
         'days_another_way' => self::ASKS, 'days_either_way' => self::ASKS, 'amounts_another_way' => self::ASKS, 'amounts_either_way' => self::ASKS,
         'not_checked' => self::SAYS, 'no_account_named' => self::SAYS, 'days_between' => self::SAYS, 'already_there' => self::SAYS, 'several_currencies' => self::SAYS, 'cards_left_out' => self::SAYS, 'columns_not_read' => self::SAYS,
-        'parts_do_not_fit' => self::SAYS, 'older_than_what_stands' => self::SAYS,
+        'parts_do_not_fit' => self::SAYS, 'lines_do_not_add_up' => self::SAYS, 'older_than_what_stands' => self::SAYS,
     ];
 
     /** So many of the first lines settle what the columns mean. */
@@ -149,6 +149,7 @@ final readonly class Looks
         $findings = [
             ...$this->ofTheRows($rows, $source),
             ...($break === null ? [] : [self::finding('balances_break', $break)]),
+            ...($seen->linesOff() === 0 ? [] : [self::finding('lines_do_not_add_up', ['lines' => $seen->linesOff()])]),
             ...$this->ofTheWays($import, $source, $mapping, $shape, $proposal, $heard),
             ...$this->ofWhatStands($seen, $reading, false),
             ...(($others = Format::otherSheets($import->format, $path, $told, $head['sheet'])) === [] ? [] : [self::finding('other_sheets', ['sheets' => $others])]),

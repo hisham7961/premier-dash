@@ -109,6 +109,18 @@ final readonly class Manifest
         return $this->asks[$of] ?? throw new Refused(Refused::NOT_ASKED, 'question_not_named');
     }
 
+    /**
+     * Whether an answer proves which account a source is: its number stands in the answer, or in the path that was asked,
+     * where another right is refused. Else the number is only what a person typed, and any right at all answers under it.
+     */
+    public function tellsWhoseItIs(): bool
+    {
+        $sources = $this->told['sources'];
+        $key = ($sources['one'] ?? $sources['list'])['key'];
+
+        return is_string($key) || (isset($key['setting']) && isset($sources['one']) && str_contains((string) $this->told['probe']['path'], '{'.$key['setting'].'}'));
+    }
+
     public function dataset(string $key): Reads
     {
         return $this->datasets[$key] ?? throw new Refused(Refused::NOT_ASKED, 'dataset_not_named');

@@ -149,9 +149,17 @@ final class Stripe implements ShapesARow
 
         // The payout stands among its own items, as what left the balance.
         $items = array_values(array_filter((array) $told['@items'], static fn (mixed $one): bool => is_array($one) && ($one['type'] ?? null) !== 'payout'));
+
+        // A payout of money with nothing in it is one of which it is not told yet.
+        if ($items === [] && Amounts::sign($told['amount'] ?? null) !== 0) {
+            unset($told['@items']);
+
+            return $told;
+        }
+
         $told['@items'] = array_map(fn (array $one): array => $this->item($one), $items);
 
-        return [...$told, ...PayoutSums::of($told['@items'])];
+        return [...$told, ...($told['@amount'] === null ? [] : PayoutSums::of($told['@items'], $told['@amount']))];
     }
 
     /**
@@ -161,14 +169,14 @@ final class Stripe implements ShapesARow
     private function item(array $one): array
     {
         $source = is_string($one['source'] ?? null) ? $one['source'] : null;
-        $type = (string) ($one['type'] ?? '');
+        $type = is_string($one['type'] ?? null) ? $one['type'] : '';
         $kind = match (true) {
             in_array($type, self::HOLDS, true) => Amounts::sign($one['amount'] ?? null) === 1 ? 'release' : 'reserve',
             // A dispute is told as an adjustment whose source is the dispute.
             $type === 'adjustment' && preg_match('/^d[pu]_/', (string) $source) === 1 => 'dispute',
             default => self::KINDS[$type] ?? 'other',
         };
-        $currency = $one['currency'] ?? null;
+        $currency = is_string($one['currency'] ?? null) ? $one['currency'] : null;
 
         return [
             'id' => $one['id'] ?? null, 'kind' => $kind, 'for_key' => $source, 'for_kind' => $source === null ? null : (in_array($kind, ['charge', 'refund', 'dispute'], true) ? $kind : 'other'),

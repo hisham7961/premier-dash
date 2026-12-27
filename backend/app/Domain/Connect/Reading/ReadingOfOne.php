@@ -12,10 +12,13 @@ use App\Domain\Connect\Manifest\Asked;
 use App\Domain\Connect\Manifest\Place;
 use App\Domain\Connect\Manifest\Reads;
 use App\Models\ConnectAccount;
+use Generator;
 
 /** One reading of one dataset of one source: what is the same for all its questions. */
 final class ReadingOfOne
 {
+    private int $asked = 0;
+
     public function __construct(private readonly AsksAProvider $gate, private readonly ConnectAccount $account, private readonly Asking $asking, private readonly Reads $reads, private readonly string $source, private readonly ?string $currency = null) {}
 
     /**
@@ -27,6 +30,8 @@ final class ReadingOfOne
     public function ask(Asked $asked, array $words, ?array $turned = null, array $more = []): array
     {
         $call = $this->asking->call($asked, ['source' => $this->source, 'currency' => $this->currency, ...$words], $turned, $more);
+
+        $this->asked++;
 
         return [$call, $this->gate->ask($this->account, $call)];
     }
@@ -95,41 +100,54 @@ final class ReadingOfOne
     }
 
     /**
-     * One further question for a row, where the row says that there is more. What comes back stands in the row at `@name`.
+     * The further questions of each row, where the row says that there is more. What comes back stands in the row at
+     * `@name`. The rows come back in parts, so that what is finished can be kept before the next questions are asked.
+     * One that has more to it than can be read is laid aside, and those behind it are read on.
      *
      * @param  list<array{0: mixed, 1: list<mixed>}>  $slice
-     * @return list<array{0: mixed, 1: list<mixed>}>
+     * @return Generator<int, array{0: list<array{0: mixed, 1: list<mixed>}>, 1: list<array{key: ?string, why: string, field: ?string, given: ?string}>, 2: ?string}>
+     *                                                                                                                                                                the last is the number of the row this part ends with, null where nothing comes after
      */
-    public function further(Rows $rows, array $slice, mixed $whole): array
+    public function further(Rows $rows, array $slice, mixed $whole): Generator
     {
-        $asked = 0;
+        [$ready, $aside, $from, $last] = [[], [], $this->asked, array_key_last($slice)];
 
         foreach ($slice as $nth => [$raw, $around]) {
-            foreach (is_array($raw) ? $this->reads->then : [] as $name => $then) {
-                if ($then['only_if'] !== null && in_array(Place::read($then['only_if'])->in($raw, $around, $whole)[1], [null, false, 0, '0', '', []], true)) {
-                    continue;
-                }
+            // Without a number of its own the row is laid aside further on.
+            $key = $rows->keyOrNone($raw, $around, $whole, $nth);
 
-                if (++$asked > Reader::MOST_THEN) {
-                    throw new Refused(Refused::NOT_AN_ANSWER, 'too_many_questions');
-                }
+            try {
+                $ready[] = [is_array($raw) && $key !== null ? $this->answered($raw, $around, $whole, $key) : $raw, $around];
+            } catch (Refused $refused) {
+                $refused->detail === 'too_many_questions' || throw $refused;
+                $aside[] = ['key' => $key, 'why' => 'too_long', 'field' => null, 'given' => null];
+            }
 
-                try {
-                    $key = $rows->key($raw, $around, $whole, $nth);
-                } catch (Unread) {
-                    $key = null;
-                }
-
-                // Without a number of its own the row is laid aside further on.
-                if ($key === null) {
-                    continue;
-                }
-
-                $slice[$nth][0]['@'.$name] = $this->toTheEnd($then, ['key' => $key]);
+            if ($nth !== $last && $key !== null && $this->asked - $from >= Reader::THEN_A_PART) {
+                yield [$ready, $aside, $key];
+                [$ready, $aside, $from] = [[], [], $this->asked];
             }
         }
 
-        return $slice;
+        yield [$ready, $aside, null];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $raw
+     * @param  list<mixed>  $around
+     * @return array<array-key, mixed>
+     */
+    private function answered(array $raw, array $around, mixed $whole, string $key): array
+    {
+        $told = $raw;
+
+        foreach ($this->reads->then as $name => $then) {
+            if ($then['only_if'] === null || ! in_array(Place::read($then['only_if'])->in($raw, $around, $whole)[1], [null, false, 0, '0', '', []], true)) {
+                $told['@'.$name] = $this->toTheEnd($then, ['key' => $key]);
+            }
+        }
+
+        return $told;
     }
 
     /**

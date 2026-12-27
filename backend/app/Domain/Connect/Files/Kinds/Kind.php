@@ -17,8 +17,8 @@ final readonly class Kind
      * @param  array<string, mixed>  $fixed
      * @param  array<string, string>  $columns  field => an invented example
      * @param  list<string>  $needs
-     * @param  list<array{dataset: string, fixed: array<string, mixed>, columns: array<string, array{0: list<string>, 1: string}>}>  $children
-     * @param  array<string, string>  $sums
+     * @param  list<array{dataset: string, fixed: array<string, mixed>, about?: array<string, string>, columns: array<string, array{0: list<string>, 1: string, 2?: array<string, mixed>}>}>  $children
+     * @param  array<string, string|array{sum: string, of: string, minus?: bool}>  $sums
      */
     public function __construct(
         public string $key,

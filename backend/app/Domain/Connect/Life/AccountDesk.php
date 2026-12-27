@@ -214,7 +214,7 @@ final readonly class AccountDesk
 
         $reach = ['told' => $told, 'missing' => Rights::missing($manifest, $told), 'too_wide' => $tooWide];
         $elsewhere = 0;
-        $now = $this->move($account, $asked->lock_version, function (ConnectAccount $now) use ($told, $tooWide, $sources, $by, &$elsewhere): void {
+        $now = $this->move($account, $asked->lock_version, function (ConnectAccount $now) use ($manifest, $told, $tooWide, $sources, $by, &$elsewhere): void {
             $before = $now->state;
             $told === null || ConnectSecret::query()->where('connect_account_id', $now->id)->whereNull('ended_at')->update(['scopes' => json_encode($told)]);
 
@@ -226,7 +226,7 @@ final readonly class AccountDesk
                 return;
             }
 
-            $elsewhere = $this->seen($now, $sources, $by);
+            $elsewhere = $this->seen($now, $sources, $manifest->tellsWhoseItIs(), $by);
             $this->written($now, 'sources_looked_for', $before, $by, ['found' => count($sources)]);
             $this->audit->log('enterprise.account.looked_into', $now, context: ['found' => count($sources)], actor: $by);
         });
@@ -362,9 +362,10 @@ final readonly class AccountDesk
      * a person gave to a company keeps its zone, its currency and whether tax is inside, because facts were read by them.
      *
      * @param  list<FoundSource>  $found
+     * @param  bool  $isProof  whether the answer says whose the account is. Where it does not, one that was held back waits for a person
      * @return int how many of them already stand with other companies
      */
-    private function seen(ConnectAccount $account, array $found, User $by): int
+    private function seen(ConnectAccount $account, array $found, bool $isProof, User $by): int
     {
         $mine = $this->sourcesOf($account, static fn (Builder $all): Collection => $all->lockForUpdate()->get())->keyBy('key');
         $elsewhere = 0;
@@ -388,10 +389,14 @@ final readonly class AccountDesk
             $other = $isGiven ? array_filter($told, static fn (mixed $value, string $field): bool => $row->{$field} !== null && $row->{$field} !== $value, ARRAY_FILTER_USE_BOTH) : [];
             $other === [] || $this->written($account, 'source_says_otherwise', $account->state, $by, ['source' => $row->id, 'told' => $other, 'kept' => $row->only(array_keys($other))]);
             // Its amounts are in the other one from now on. Read on, they would be told in the one that was.
-            $isInAnother = isset($other['currency']);
+            $why = match (true) {
+                isset($other['currency']) => ConnectSource::IN_ANOTHER_CURRENCY,
+                $isGiven && ! $isProof && $row->held_back_at !== null => ConnectSource::WHOSE_NOT_TOLD,
+                default => null,
+            };
             $row->update([
                 'name' => mb_substr($one->name, 0, 160), ...array_diff_key($told, $other), ...(! $isGiven && $one->zone !== null ? ['zone' => $one->zone] : []), 'seen_at' => now(),
-                'held_back_at' => $isInAnother ? ($row->held_back_at ?? now()) : null, 'held_back_why' => $isInAnother ? ConnectSource::IN_ANOTHER_CURRENCY : null,
+                'held_back_at' => $why === null ? null : ($row->held_back_at ?? now()), 'held_back_why' => $why,
             ]);
         }
 

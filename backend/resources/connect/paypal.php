@@ -13,9 +13,11 @@ $iso = ['PayPal-Enforce-ISO8601-Format' => 'true'];
 $told = static fn (string $fields, array $by, array $map, array $gaps): array => [
     'ask' => ['path' => '/v1/reporting/transactions', 'headers' => $iso, 'size' => 100, 'query' => ['start_date' => '{since}', 'end_date' => '{until}', 'fields' => $fields, 'balance_affecting_records_only' => 'Y', 'page_size' => '{size}', 'page' => '{page}']],
     'pages' => ['kind' => 'number', 'from' => 1, 'of' => 'total_pages', 'of_is' => 'pages'], 'rows' => 'transaction_details', 'must' => ['account_number'],
-    'by' => ['kind' => 'changed', 'as' => 'iso', 'overlap_minutes' => 4_320], 'days' => ['back' => 1_094, 'at_once' => 14], 'every_minutes' => ['least' => 60, 'usual' => 180], 'zone' => 'UTC', 'shape' => 'paypal',
+    'by' => ['kind' => 'changed', 'as' => 'iso', 'overlap_minutes' => 17_280], 'days' => ['back' => 1_094, 'at_once' => 14], 'every_minutes' => ['least' => 60, 'usual' => 180], 'zone' => 'UTC', 'shape' => 'paypal',
     'keep_if' => ['transaction_info.transaction_event_code' => $by],
-    'map' => ['key' => 'transaction_info.transaction_id', 'seen_at' => 'transaction_info.transaction_updated_date', 'currency' => 'transaction_info.transaction_amount.currency_code', 'amount' => ['@size', 'money']] + $map,
+    // Whether the days asked for are those a transaction was made or changed on is not said. So no moment of a change is told:
+    // by one, a transaction that was not named would be taken as gone.
+    'map' => ['key' => 'transaction_info.transaction_id', 'currency' => 'transaction_info.transaction_amount.currency_code', 'amount' => ['@size', 'money']] + $map,
     'gaps' => $gaps,
 ];
 $at = 'transaction_info.transaction_initiation_date';
@@ -80,8 +82,8 @@ return [
         ],
     ],
     'gaps' => [
-        'en' => ['A transaction can take three hours until PayPal lists it.', 'Payments the company itself makes with PayPal, and exchanges between its currencies, are not read. They can be brought in as a file.'],
-        'ar' => ['قد تتأخر المعاملة حتى ثلاث ساعات قبل أن يدرجها PayPal.', 'لا تُقرأ المدفوعات التي تدفعها الشركة نفسها عبر PayPal ولا التحويل بين عملاتها، ويمكن إدخالها من ملف.'],
+        'en' => ['A transaction can take three hours until PayPal lists it.', 'PayPal does not say whether it lists a transaction by the day it was made or the day it changed. The last twelve days are read again each time, a later change may be seen only when the past is read again, and no transaction is taken as gone.', 'Payments the company itself makes with PayPal, and exchanges between its currencies, are not read. They can be brought in as a file.'],
+        'ar' => ['قد تتأخر المعاملة حتى ثلاث ساعات قبل أن يدرجها PayPal.', 'لا يذكر PayPal هل يدرج المعاملة بيوم إجرائها أم بيوم تغيّرها. لذلك تُعاد قراءة آخر اثني عشر يومًا في كل مرة، وقد لا يظهر تغيير لاحق إلا عند إعادة قراءة الماضي، ولا تُعدّ أي معاملة محذوفة.', 'لا تُقرأ المدفوعات التي تدفعها الشركة نفسها عبر PayPal ولا التحويل بين عملاتها، ويمكن إدخالها من ملف.'],
     ],
     'costs' => null,
 ];
