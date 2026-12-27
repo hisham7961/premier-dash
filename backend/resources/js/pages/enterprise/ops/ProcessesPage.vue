@@ -59,7 +59,7 @@ const { dialog, agree, stop, aim, stopAim, except, exceptNoMore, think, evidence
           </PageSection>
           <PageSection :title="word('targets')" :subtitle="word('targetsSay')" framed>
             <template v-if="may" #actions><UiButton size="sm" variant="secondary" @click="aim(its)">{{ word('aim.act') }}</UiButton></template>
-            <ProcessTargets :targets="targets" :may="may" @stop="stopAim" @except="except" @except-no-more="exceptNoMore" />
+            <ProcessTargets :targets="targets" :may="may" @stop="stopAim" @except="except" @resume="exceptNoMore" />
           </PageSection>
           <PageSection :title="word('thoughtsTitle')" :subtitle="word('thoughtsSay')" framed>
             <template v-if="may" #actions><UiButton size="sm" variant="secondary" @click="think(its)">{{ word('think.act') }}</UiButton></template>

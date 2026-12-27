@@ -8,7 +8,7 @@ import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ targets: { type: Array, required: true }, may: { type: Boolean, default: false } });
-defineEmits(['stop', 'except', 'exceptNoMore']);
+defineEmits(['stop', 'except', 'resume']);
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.ops.${key}`, values);
 const day = (at) => formatDate(at, locale.value);
@@ -37,7 +37,7 @@ const over = computed(() => props.targets.filter((one) => !isNow(one)).map(asRow
   <RowList v-else bare :rows="now">
     <template v-if="may" #acts="{ row }">
       <template v-if="row.one.state === 'approved'">
-        <UiButton v-if="row.excepted" size="sm" variant="secondary" @click="$emit('exceptNoMore', row.excepted)">{{ word('exceptNoMore.act') }}</UiButton>
+        <UiButton v-if="row.excepted" size="sm" variant="secondary" @click="$emit('resume', row.excepted)">{{ word('exceptNoMore.act') }}</UiButton>
         <UiButton v-else size="sm" variant="secondary" @click="$emit('except', row.one)">{{ word('except.act') }}</UiButton>
         <UiButton size="sm" variant="ghost" @click="$emit('stop', row.one)">{{ word('stopAim.act') }}</UiButton>
       </template>
