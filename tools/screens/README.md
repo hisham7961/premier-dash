@@ -100,9 +100,9 @@ carriers, a warehouse, a cloud, and for the second one subscribers. `../v7/world
 
 ```bash
 export DB_DATABASE=pd_mine                                 # a copy of a world that legal.php made, migrated
-DEMO_TOKENS=tokens.json php tools/v7/world/Make.php small > tokens-small.json   # two months, a minute at most
+DEMO_TOKENS=tokens.json php tools/v7/world/Make.php small > tokens-small.json   # two months, about a minute
 DEMO_TOKENS=tokens.json php tools/v7/world/Make.php usual > tokens-usual.json   # fourteen months, 44,000 orders, six minutes
-LARGE_ORDERS=1000000 php tools/v7/world/Make.php large > tokens-large.json      # for the clock, not for the eye
+LARGE_ORDERS=1000000 php tools/v7/world/Make.php large > tokens-large.json      # for the clock, not for the eye: three quarters of an hour, 5.5 GB
 ```
 
 It says what it made, the stories with their days and figures, the rows of each dataset and the seconds; `DEMO_TIMES=1` says
