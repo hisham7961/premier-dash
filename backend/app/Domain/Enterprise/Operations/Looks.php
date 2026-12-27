@@ -7,7 +7,6 @@ namespace App\Domain\Enterprise\Operations;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Analytics\Support\DateRange;
-use App\Domain\Enterprise\Operations\Cases\EventsTold;
 use App\Domain\Enterprise\Operations\Cases\MakesCases;
 use App\Domain\Enterprise\Views\Kept\WhatMoved;
 use App\Domain\Intelligence\Process\Mined;
@@ -29,14 +28,14 @@ final class Looks
 {
     use ForOneRequest;
 
-    /** So many days before a span a case may have begun and still be found. What began earlier is not looked for, and that is told. */
+    /** So many days before a span are read as well, to find where cases began. What is older is found where it is open or moved since, and what is not found is told. */
     public const BACK = 90;
 
     /** So many records are read while somebody waits, for all processes of one page together. */
     public const AT_ONCE = 4_000;
 
     /** Shape of what is kept beside that of the engine. */
-    private const SHAPE = 1;
+    private const SHAPE = 2;
 
     /** A long log is not read again more often than this, in minutes. */
     private const REST = 30;
@@ -148,7 +147,7 @@ final class Looks
         $agreed = $this->processes->agreed($company, $process);
         $template = Definition::over($cases->template(), $agreed?->definition);
         [$from, $until] = self::span($days);
-        $off = $this->work->off($company, $from, $until);
+        $off = $this->work->off($company, $from, CarbonImmutable::parse($days->endDate())->addDay()->toDateString());
         $id = (int) $company->id;
 
         return [$template, self::digest([self::SHAPE, Mined::SHAPE, $agreed?->id, $template->steps, $off])
@@ -158,14 +157,16 @@ final class Looks
     private function read(LegalEntity $company, MakesCases $cases, Template $template, DateRange $days): Mined
     {
         [$from, $until] = self::span($days);
-        $off = $this->work->off($company, $from, $until);
-        $unseen = array_values(array_diff($template->steps, $cases->seen($company, $from, $until), $template->exits, $template->fails));
+        $off = $this->work->off($company, $from, CarbonImmutable::parse($days->endDate())->addDay()->toDateString());
+        $ahead = $cases->ahead($company, $template, $from, $until);
+        $unseen = array_values(array_diff($template->steps, $ahead->seen, $template->exits, $template->fails));
         $begins = CarbonImmutable::parse($days->startDate(), $off->zone)->getTimestamp();
-        $since = $cases instanceof EventsTold ? $cases->since($company) : null;
+        // By its source: another log that began earlier says nothing of what this one could have seen.
+        $since = array_map(static fn (string $day): int => CarbonImmutable::parse($day, $off->zone)->getTimestamp(), $ahead->since);
 
-        $told = Mining::of($cases->steps($company, $from, $until, $off->zone), $this->withUnseen($template, $unseen)->with(tellsEnd: $cases instanceof EventsTold && $cases->tellsEnd($company, $from, $until)), $off, $begins, max($begins, $this->edge($days, $off->zone)), $since === null ? null : CarbonImmutable::parse($since, $off->zone)->getTimestamp());
+        $told = Mining::of($cases->steps($company, $from, $until, $off->zone, $ahead), $this->withUnseen($template, $unseen)->with(tellsEnd: $ahead->tellsEnd), $off, $begins, max($begins, $this->edge($days, $off->zone)), static fn (string $case): ?int => $since[(int) strstr($case, ':', true)] ?? null);
 
-        return new Mined([...$told->told, 'zones' => $cases instanceof EventsTold ? $cases->zones($company, $from, $until) : [], 'days_off_known' => $off->isKnown]);
+        return new Mined([...$told->told, 'zones' => $ahead->zones, 'besides' => $ahead->besides, 'days_off_known' => $off->isKnown]);
     }
 
     private function withUnseen(Template $template, array $unseen): Template
@@ -209,10 +210,10 @@ final class Looks
         return $this->kept[$company->id.'|'.$days->key()] ??= EnterpriseProcessLook::query()->where('legal_entity_id', $company->id)->whereDate('from_day', $days->startDate())->whereDate('to_day', $days->endDate())->get()->keyBy('process')->all();
     }
 
-    /** @return array{string, string} the first day read, and the day after the last */
+    /** @return array{string, string} the first day read, and the day up to which it is read: one more than asked, because the last evening of a company in the west is the next day in the database. What came later is left out by its moment */
     private static function span(DateRange $days): array
     {
-        return [CarbonImmutable::parse($days->startDate())->subDays(self::BACK)->toDateString(), CarbonImmutable::parse($days->endDate())->addDay()->toDateString()];
+        return [CarbonImmutable::parse($days->startDate())->subDays(self::BACK)->toDateString(), CarbonImmutable::parse($days->endDate())->addDays(2)->toDateString()];
     }
 
     private static function isOfTheSame(string $one, string $other): bool

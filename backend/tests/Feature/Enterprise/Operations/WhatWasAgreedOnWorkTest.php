@@ -105,7 +105,7 @@ final class WhatWasAgreedOnWorkTest extends TestCase
         self::assertSame([['24', 'Missed', '24']], array_values(self::rows($this->look('targets', $this->ownBooks), 'targets', 'now', 'state', 'was')));
         self::assertStringContainsString('the target is 20', self::sentences($this->look('today', $this->ownBooks), 'look_at')[0]);
 
-        $exception = $this->agree('targets/'.$made['id'].'/exceptions', ['from_day' => '2026-05-03', 'until_day' => '2026-05-06', 'why' => 'The workshop moved'])->assertCreated()->json('data');
+        $exception = $this->agree('targets/'.$made['id'].'/exceptions', ['from_day' => '2026-05-01', 'until_day' => '2026-05-15', 'why' => 'The workshop moved'])->assertCreated()->json('data');
         self::assertSame([['Excepted']], array_values(self::rows($this->look('targets', $this->ownBooks), 'targets', 'state')));
         $this->agree('targets/'.$made['id'].'/exceptions', ['from_day' => '2026-05-06', 'until_day' => '2026-05-09', 'why' => 'Again'])->assertStatus(409);
         $this->agree('exceptions/'.$exception['id'].'/end', [])->assertOk();
@@ -114,6 +114,100 @@ final class WhatWasAgreedOnWorkTest extends TestCase
         $this->agree('targets', $this->target('cost_each', '5'))->assertStatus(422);
         $this->agree('targets', $this->target('in_time', '120'))->assertStatus(422);
         $this->agree('targets', [...$this->target('in_time', '90'), 'owner' => $this->stranger->id])->assertStatus(422);
+    }
+
+    /** On the days that are left it is judged, and nobody takes it out of the others by an exception of a day. */
+    public function test_a_target_is_judged_on_the_days_on_which_it_counts_and_that_are_not_excepted(): void
+    {
+        $said = ['process' => 'told:repair', 'measure' => 'hours', 'value' => '20', 'currency' => null, 'owner' => $this->other->id, 'until_day' => null, 'why' => 'Promised to customers'];
+        $late = $this->agree('targets', [...$said, 'from_day' => '2026-05-14'])->assertCreated()->json('data');
+        $this->answer($late['approval_id'], $this->other)->assertOk();
+        $told = $this->look('targets', $this->ownBooks);
+        self::assertSame([['-', 'Not known']], array_values(self::rows($told, 'targets', 'now', 'state')), 'Nothing was finished since it counts.');
+        self::assertStringContainsString('measured from 14 May 2026 to 15 May 2026', json_encode($told['gaps']));
+        self::assertSame([], self::sentences($this->look('today', $this->ownBooks), 'look_at'));
+        $this->agree('targets/'.$late['id'].'/end', [])->assertOk();
+
+        $made = $this->agree('targets', [...$said, 'from_day' => '2026-05-01'])->assertCreated()->json('data');
+        $this->answer($made['approval_id'], $this->other)->assertOk();
+        $this->agree('targets/'.$made['id'].'/exceptions', ['from_day' => '2026-05-15', 'until_day' => '2026-05-15', 'why' => 'Stock was counted'])->assertCreated();
+        self::assertSame([['24', 'Missed']], array_values(self::rows($this->look('targets', $this->ownBooks), 'targets', 'now', 'state')));
+        // Eight were through on the fifth. Without that day the two of the seventh are left, after 74 hours.
+        $this->agree('targets/'.$made['id'].'/exceptions', ['from_day' => '2026-05-05', 'until_day' => '2026-05-05', 'why' => 'The workshop moved'])->assertCreated();
+        self::assertSame([['~74', 'Missed']], array_values(self::rows($this->look('targets', $this->ownBooks), 'targets', 'now', 'state')));
+    }
+
+    public function test_a_case_is_open_until_the_agreed_end_also_where_the_log_never_told_of_it_yet(): void
+    {
+        $this->logged($this->shop, 'build', ['x0' => [['begun', '2026-04-01T08:00']], 'x1' => [['begun', '2026-05-04T08:00'], ['built', '2026-05-06T08:00']], 'x2' => [['begun', '2026-05-05T08:00']]]);
+        $made = $this->agree('processes', ['process' => 'told:build', 'why' => 'x', 'definition' => ['steps' => ['begun', 'drawn', 'built', 'handed_over'], 'starts' => ['begun'], 'ends' => [['handed_over']]]])->assertCreated()->json('data');
+        $this->answer($made['approval_id'], $this->other)->assertOk();
+        $look = $this->lookedAt($this->ownBooks, 'told:build');
+
+        self::assertSame([3, 0], [$look->mined->cases('open'), $look->mined->cases('ended')]);
+        self::assertSame(['drawn'], $look->mined->told['unseen'], 'Only what a case went past without a word is recorded by nobody.');
+    }
+
+    /** What is paid in any case is shared by what came to its outcome: three that were cancelled are none. */
+    public function test_a_cancelled_case_is_not_a_finished_one(): void
+    {
+        $this->parcel($this->shop, 'p1', null, '2026-05-04T08:00:00Z', '2026-05-05T10:00:00Z');
+
+        foreach (['p2', 'p3', 'p4'] as $key) {
+            $this->parcel($this->shop, $key, null, '2026-05-04T08:00:00Z', null, [], ['state' => 'cancelled', 'closed_at' => '2026-05-05T10:00:00Z']);
+        }
+
+        $made = $this->agree('processes', ['process' => 'fulfilment', 'why' => 'x', 'definition' => ['fixed' => ['amount' => '1500', 'currency' => 'KWD']]])->assertCreated()->json('data');
+        $this->answer($made['approval_id'], $this->other)->assertOk();
+
+        // Fifteen of the 31 days of May: 1500 x 15 / 31.
+        self::assertSame('725.806 KWD', self::tiles($this->look('process', $this->ownBooks, ['process' => 'fulfilment']), 'cost')['fixed_each']);
+    }
+
+    public function test_nothing_is_told_from_which_the_time_of_a_small_team_could_be_worked_out(): void
+    {
+        $cases = ['before' => [['in', '2026-04-01T08:00'], ['out', '2026-04-02T08:00', ['is_end' => true]]]];
+
+        foreach (range(1, 25) as $n) {
+            $cases["h{$n}"] = [['in', '2026-05-04T08:00', ['team' => 'hall_a']], ['out', '2026-05-06T08:00', ['team' => 'hall_a', 'is_end' => true]]];
+            $cases["d{$n}"] = [['in', '2026-05-04T08:00', ['team' => 'desk']], ['out', '2026-05-04T13:00', ['team' => 'desk', 'is_end' => true]]];
+        }
+
+        $this->logged($this->shop, 'pack', $cases);
+        $agree = function (array $teams): array {
+            $made = $this->agree('processes', ['process' => 'told:pack', 'why' => 'x', 'definition' => ['steps' => ['in', 'out'], 'starts' => ['in'], 'ends' => [['out']], 'teams' => $teams]])->assertCreated()->json('data');
+            $this->answer($made['approval_id'], $this->other)->assertOk();
+
+            return [$this->look('process', $this->ownBooks, ['process' => 'told:pack']), $this->look('capacity', $this->ownBooks)];
+        };
+
+        [$told, $room] = $agree(['hall_a' => 6, 'desk' => 1]);
+        self::assertSame([[], [], []], [self::rows($told, 'teams', 'team'), self::rows($room, 'teams_load', 'team'), self::rows($told, 'goes_with', 'trait')]);
+        self::assertContains('Teams that are not shown either, because a small one could be worked out from them: 1.', self::sentences($told, 'not_whole'));
+        self::assertStringNotContainsString('hall', json_encode([$told, $room]));
+
+        [$told] = $agree(['hall_a' => 6, 'desk' => 5]);
+        self::assertSame([['desk', '5'], ['hall a', '48']], array_values(self::rows($told, 'teams', 'team', 'usual')));
+        self::assertSame([], self::rows($told, 'goes_with', 'trait'), 'A team is not what makes a case long.');
+    }
+
+    public function test_who_sees_less_of_a_company_is_not_shown_a_better_score(): void
+    {
+        $this->doesBusiness($this->ownBooks, ['ecommerce']);
+
+        foreach (range(1, 10) as $n) {
+            $this->parcel($this->shop, "p{$n}", null, '2026-05-04T08:00:00Z', '2026-05-12T10:00:00Z', [['key' => "p{$n}-1", 'at' => '2026-05-06T10:00:00Z', 'state' => 'failed']]);
+        }
+
+        foreach ([$this->definition(), ['process' => 'fulfilment', 'why' => 'x', 'definition' => ['agreed' => [['from' => 'made', 'to' => 'delivered', 'hours' => '72', 'in' => 'hours']]]]] as $one) {
+            $this->answer($this->agree('processes', $one)->assertCreated()->json('data.approval_id'), $this->other)->assertOk();
+        }
+
+        $whole = $this->look('score', $this->ownBooks);
+        self::assertSame('81.82', self::tiles($whole, 'score')['covered']);
+        $part = $this->look('score', $this->ownBooks, by: $this->other);
+        self::assertSame(['score' => '-', 'covered' => '0', 'version' => '1'], self::tiles($part, 'score'));
+        self::assertSame([['-'], ['-'], ['-'], ['-'], ['-']], array_values(self::rows($part, 'parts-'.$this->ownBooks->id, 'value')));
     }
 
     public function test_a_thought_stays_one_until_it_was_tried(): void

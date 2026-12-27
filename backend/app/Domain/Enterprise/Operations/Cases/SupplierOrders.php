@@ -32,14 +32,30 @@ final class SupplierOrders extends FromRecords
         return ['supplies'];
     }
 
-    protected function its(int $company, string $from, string $until): string
+    protected function began(): string
     {
-        return "select f.id from fabric_supplies f where f.legal_entity_id = {$company} and f.ordered_on >= {$from} and f.ordered_on < {$until} and f.gone_at is null and f.state not in ('asked', 'cancelled')";
+        return 'f.ordered_on';
     }
 
-    protected function lines(int $company, string $from, string $until): string
+    protected function olderOnes(int $company, string $from): array
     {
+        return ['moved' => "f.received_on >= {$from}", 'open' => "f.received_on is null and f.state <> 'received' or f.state = 'partly_received'"];
+    }
+
+    protected function tells(int $company): array
+    {
+        return ['ordered' => true, 'received' => self::isTelling($company, 'fabric_supplies', "received_on is not null and state <> 'partly_received'", "state = 'received'")];
+    }
+
+    protected function its(int $company): string
+    {
+        return "select f.id from fabric_supplies f where f.legal_entity_id = {$company} and f.gone_at is null and f.state not in ('asked', 'cancelled')";
+    }
+
+    protected function lines(int $company, string $its): string
+    {
+        // A part of it is not the goods.
         return "select o.connect_source_id || ':' || o.key as c, step.*, ".self::traits(['supplier' => 'o.supplier_key'])." as traits
-            from ({$this->its($company, $from, $until)}) its join fabric_supplies o on o.id = its.id cross join lateral ".self::values(['ordered' => [null, 'o.ordered_on'], 'received' => [null, 'o.received_on']]);
+            from ({$its}) its join fabric_supplies o on o.id = its.id cross join lateral ".self::values(['ordered' => [null, 'o.ordered_on'], 'received' => [null, "case when o.state <> 'partly_received' then o.received_on end"]]);
     }
 }

@@ -11,7 +11,8 @@ The owner stopped the work in the middle of waves D and E, because the account r
 | Piece | Built | Read by somebody who did not build it | Its findings |
 |---|---|---|---|
 | Waves A, B and C but `center`; `treasury`, `supply`, `marketing`, `commerce` | yes | yes | mended |
-| `ops`, `keep` | yes | yes | **23 are open**, word for word in `docs/v7/handoff/open/READINGS_OPS_AND_KEEP.md`. The first of `keep` is critical |
+| `ops` | yes | yes | settled; what holds stands in `docs/v7/data/ops.md` |
+| `keep` | yes | yes | **11 are open**, word for word in `docs/v7/handoff/open/READINGS_OPS_AND_KEEP.md`. The first is critical |
 | `center`, `tech`, `reports` | yes | **no** | |
 | `assure` | begun: one migration and five models in `docs/v7/handoff/open/assure-begun.patch`, not in the tree | | |
 | `terms`, `plan`, `tower`, `guard`, `crew`, `whatif` | no | | |
@@ -29,7 +30,7 @@ The owner stopped the work in the middle of waves D and E, because the account r
 
    Two files are not in the repository and are written by hand: `attribution.txt` in that folder (the closing lines of a commit), and `private-words.txt` (one word a line that must never be pushed, as the names of the owner's companies and hosts). `ship.sh` looks for them before it pushes.
 2. **The pipeline** of the last push, on pull request 10. Mend what is red before anything new. What was checked before that push and what was not stands below.
-3. **The 23 findings** of `ops` and `keep`, `keep-1` first, each with a test that is red before. `docs/v7/handoff/open/ops-mending-begun.patch` holds what was begun for `ops`; it was never run.
+3. **The 11 findings** of `keep`, `keep-1` first, each with a test that is red before. Those of `ops` are settled.
 4. **An independent reading** of `center`, `tech` and `reports`, one reader each, and what it finds mended.
 5. **`assure`, `terms`, `plan`**, then **`tower`, `guard`, `crew`, `whatif`**. The briefs are in `docs/v7/handoff/briefs/`. `tools/v7/lead/pieces.js` leads several pieces at once (built, read, mended), and its arguments lie ready in `tools/v7/lead/set/begin/wave-d.json` and `wave-e.json`.
 6. **The gate:** `scenes`, `walls` and `upgrade` beside each other, `speed` alone on a quiet machine.

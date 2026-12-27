@@ -92,7 +92,7 @@ final class CapacityView implements View
 
         foreach ($looks as $id => $some) {
             foreach ($some as $process => $look) {
-                foreach ($look->mined?->told['teams'] ?? [] as $one) {
+                foreach ($look->mined?->teams() ?? [] as $one) {
                     $rows[] = self::row("team-{$id}-{$process}-{$one['key']}", ['team' => self::plain(str_replace(['_', '-'], ' ', $one['key'])), 'process' => self::name($look), 'company' => self::whose($companies[$id]), 'steps' => self::count($one['number']), 'usual' => $one['median'] === null ? null : $look->mined->hours($one['median'], $one['number'])], self::view('process', $id, ['process' => $process]));
                 }
             }

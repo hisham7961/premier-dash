@@ -107,8 +107,8 @@ final readonly class WorkTold
      */
     private static function steps(LegalEntity $company, string $process, Template $usual, Cases\MakesCases $cases): array
     {
-        return Processes::isTold($process)
-            ? array_values(array_unique([...$usual->steps, ...$cases->seen($company, now()->subDays(Looks::BACK)->toDateString(), now()->addDay()->toDateString())]))
+        return $cases instanceof Cases\EventsTold
+            ? array_values(array_unique([...$usual->steps, ...$cases->told($company, now()->subDays(Looks::BACK)->toDateString(), now()->addDay()->toDateString())]))
             : $usual->steps;
     }
 }

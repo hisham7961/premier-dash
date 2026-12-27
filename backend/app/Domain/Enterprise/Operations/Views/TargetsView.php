@@ -19,8 +19,10 @@ use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Strategy\Said;
 use App\Models\EnterpriseTarget;
 use App\Models\EnterpriseTargetException;
+use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 
 /** What was agreed that work should come to, and how it stands: with what it was before, who answers and what is excepted. */
@@ -43,7 +45,14 @@ final readonly class TargetsView implements View
         return Building::for($ask)
             ->block('targets', self::say('blocks.targets'), static fn (): ?Table => self::rows($ask, $companies, $found))
             ->block('exceptions', self::say('blocks.exceptions'), static fn (): ?Sentences => self::exceptions($companies, $found))
-            ->answer(self::coverage($ask), array_merge(...array_values(array_map(static fn (int $id): array => $found[$id] === [] ? [self::say('gaps.no_target', ['company' => self::whose($companies[$id])])] : [], array_keys($companies)))), self::say('targets.method'));
+            ->answer(self::coverage($ask), array_merge(...array_values(array_map(static fn (int $id): array => $found[$id] === [] ? [self::say('gaps.no_target', ['company' => self::whose($companies[$id])])] : self::partly($companies[$id], $found[$id]), array_keys($companies)))), self::say('targets.method'));
+    }
+
+    /** Which of them were measured on a part of the days asked for. */
+    private static function partly(LegalEntity $company, array $found): array
+    {
+        return array_values(array_map(static fn (array $one): Said => self::say('targets.over', ['process' => app(Processes::class)->name($company, $one['target']->process), 'measure' => self::say('measures.'.$one['target']->measure), 'from' => $one['over']->startDate(), 'until' => $one['over']->endDate()]),
+            array_filter($found, static fn (array $one): bool => $one['over'] !== null)));
     }
 
     private static function rows(Ask $ask, array $companies, array $found): ?Table

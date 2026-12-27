@@ -32,15 +32,35 @@ final class ImportToStock extends FromRecords
         return ['freights'];
     }
 
-    protected function its(int $company, string $from, string $until): string
+    protected function began(): string
     {
-        return "select f.id from fabric_freights f where f.legal_entity_id = {$company} and f.booked_on >= {$from} and f.booked_on < {$until} and f.gone_at is null and f.state <> 'cancelled'";
+        return 'f.booked_on';
     }
 
-    protected function lines(int $company, string $from, string $until): string
+    protected function olderOnes(int $company, string $from): array
+    {
+        return ['moved' => "f.received_on >= {$from}", 'open' => "f.received_on is null and f.state <> 'received'"];
+    }
+
+    protected function tells(int $company): array
+    {
+        return [
+            'booked' => true, 'left' => self::isTelling($company, 'fabric_freights', 'left_on is not null', 'arrived_on is not null or cleared_on is not null or received_on is not null'),
+            'arrived' => self::isTelling($company, 'fabric_freights', 'arrived_on is not null', 'cleared_on is not null or received_on is not null'),
+            'cleared' => self::isTelling($company, 'fabric_freights', 'cleared_on is not null', 'received_on is not null'),
+            'received' => self::isTelling($company, 'fabric_freights', 'received_on is not null', "state = 'received'"),
+        ];
+    }
+
+    protected function its(int $company): string
+    {
+        return "select f.id from fabric_freights f where f.legal_entity_id = {$company} and f.gone_at is null and f.state <> 'cancelled'";
+    }
+
+    protected function lines(int $company, string $its): string
     {
         $steps = self::values(['booked' => [null, 'o.booked_on'], 'left' => [null, 'o.left_on'], 'arrived' => [null, 'o.arrived_on'], 'cleared' => [null, 'o.cleared_on'], 'received' => [null, 'o.received_on']]);
 
-        return "select o.connect_source_id || ':' || o.key as c, step.*, ".self::traits(['mode' => 'o.mode', 'carrier' => 'o.carrier', 'from' => 'o.origin'])." as traits from ({$this->its($company, $from, $until)}) its join fabric_freights o on o.id = its.id cross join lateral {$steps}";
+        return "select o.connect_source_id || ':' || o.key as c, step.*, ".self::traits(['mode' => 'o.mode', 'carrier' => 'o.carrier', 'from' => 'o.origin'])." as traits from ({$its}) its join fabric_freights o on o.id = its.id cross join lateral {$steps}";
     }
 }

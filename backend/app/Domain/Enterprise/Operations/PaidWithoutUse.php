@@ -40,6 +40,7 @@ final class PaidWithoutUse
                 $unused = Rented::unused($one);
                 $unused === null || $found['rented-'.$one['id']] = [
                     'key' => 'rented-'.$one['id'], 'company' => $one['company'], 'what' => $one['name'], 'from' => 'tools', 'detail' => $one['state'] === 'off' ? 'switched_off' : 'free_seats', 'since' => null, 'amount' => $unused, 'link' => null, 'seen' => $one['from'],
+                    'thing' => implode('|', [$one['company'], $one['kind'], Rented::sameName($one['name'])]), 'source' => $one['source'],
                     'free' => $one['seats'] === null || $one['used'] === null ? null : max(0, $one['seats'] - $one['used']), 'of' => $one['seats'],
                 ];
             }
@@ -49,22 +50,33 @@ final class PaidWithoutUse
     }
 
     /**
-     * What it comes to in a month, by currency: amounts of two currencies are two lines.
+     * What it comes to in a month, by currency: amounts of two currencies are two lines. Where two sources of a company tell of
+     * a thing of one name and kind it may be one that is paid once, and the sum says from where to where it lies.
      *
      * @param  list<array<string, mixed>>  $found
-     * @return array<string, Money>
+     * @return array<string, Metric>
      */
     public static function sums(array $found): array
     {
-        $sums = [];
+        $its = [];
 
         foreach ($found as $one) {
             $money = $one['amount']?->money();
-            $money === null || $sums[$money->currency] = isset($sums[$money->currency]) ? $sums[$money->currency]->plus($money) : $money;
+            $money === null || $its[$money->currency][$one['thing'] ?? $one['key']][$one['source'] ?? 0][] = $money;
         }
 
-        ksort($sums);
+        ksort($its);
 
-        return $sums;
+        return array_map(static function (array $things): Metric {
+            $sum = static fn (array $some): Money => array_reduce(array_slice($some, 1), static fn (Money $sum, Money $one): Money => $sum->plus($one), $some[0]);
+            // What each source tells of a thing, and of several that tell the same one the smallest.
+            $bySource = array_map(static fn (array $sources): array => array_values(array_map($sum, $sources)), array_values($things));
+            $least = $sum(array_map(static fn (array $some): Money => array_reduce($some, static fn (Money $least, Money $one): Money => bccomp((string) $one->amount, (string) $least->amount, 6) < 0 ? $one : $least, $some[0]), $bySource));
+            $most = $sum(array_merge(...$bySource));
+
+            return array_any($bySource, static fn (array $some): bool => count($some) > 1)
+                ? Metric::range($least, $most, 'Two sources tell of a thing of the same name. It may be one that is paid once.', basisAr: 'يذكر مصدران شيئاً بالاسم نفسه، وقد يكون واحداً يُدفع مرة واحدة.')
+                : Metric::ok($most);
+        }, $its);
     }
 }

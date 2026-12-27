@@ -7,7 +7,9 @@ namespace App\Domain\Enterprise\Operations;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Operations\Cases\Fulfilment;
+use App\Domain\Enterprise\Operations\Cases\MakesCases;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Enterprise\Views\Fit;
 use App\Domain\Intelligence\Process\Mined;
@@ -16,12 +18,16 @@ use App\Domain\Strategy\Scoring\Score;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Domain\Strategy\Scoring\ScoreModel;
 use App\Domain\Strategy\Scoring\ScoreModels;
+use App\Models\EnterpriseProcess;
 use App\Models\LegalEntity;
 use App\Models\User;
 
 /**
  * How well the work of a company runs, out of 100, by the kind of business it is. What does not fit that kind is no part
  * of its score. What fits and is not known takes its weight out of what is covered, and below the least there is no score.
+ *
+ * A part that is made of several processes is told only where all of them are: with one of them closed to a reader, or not
+ * read yet, that part is not known, so that nobody is shown a better company because they see less of it.
  *
  * Its weights are those of the company, changed by proposal and approval as every score of the center. What is late is
  * asked by what was agreed: a company that agreed on nothing is not late, it is not judged.
@@ -101,33 +107,41 @@ final readonly class OperationalScore
     /** @return array<string, Metric> */
     private function figures(LegalEntity $company, DateRange $days, User $reader): array
     {
-        $looks = array_filter($this->looks->of($company, $days, array_keys($this->processes->openTo($reader, $company))), static fn (LookedAt $one): bool => $one->mined !== null);
-        [$kept, $judged, $again, $all, $meant, $asked] = [0, 0, 0, 0, 0, 0];
+        $open = $this->processes->openTo($reader, $company);
+        $looks = array_filter($this->looks->of($company, $days, array_keys($open)), static fn (LookedAt $one): bool => $one->mined !== null);
+        $lacks = array_diff_key($this->processes->of($company), $looks);
+        $agreed = array_map(fn (string $one): ?EnterpriseProcess => $this->processes->agreed($company, $one), array_combine(array_keys($lacks), array_keys($lacks)));
+        [$kept, $judged, $right, $ended, $told, $all, $meant, $asked] = [0, 0, 0, 0, 0, 0, 0, 0];
 
         foreach ($looks as $one) {
-            $told = $one->mined->told;
-            $kept += array_sum(array_column($told['agreed'], 'kept'));
-            $judged += array_sum(array_column($told['agreed'], 'kept')) + array_sum(array_column($told['agreed'], 'late')) + array_sum(array_column($told['agreed'], 'open_late'));
-            $all += $one->mined->cases();
-            $again += $told['back'];
+            $its = $one->mined->told;
+            $kept += array_sum(array_column($its['agreed'], 'kept'));
+            $judged += array_sum(array_column($its['agreed'], 'kept')) + array_sum(array_column($its['agreed'], 'late')) + array_sum(array_column($its['agreed'], 'open_late'));
+
+            // Only a process that would show that something went back says that nothing did.
+            if ($its['again']['told'] > 0) {
+                [$right, $ended, $told, $all] = [$right + $its['again']['right'], $ended + $its['again']['judged'], $told + $its['again']['told'], $all + $one->mined->cases()];
+            }
 
             // The usual way of a process is ours, and nobody is measured by it.
             if ($one->agreed !== null) {
-                $meant += $told['meant']['as_meant'];
-                $asked += $told['meant']['judged'];
+                $meant += $its['meant']['as_meant'];
+                $asked += $its['meant']['judged'];
             }
         }
 
-        $targets = array_count_values(array_column($this->targets->of($company, $days, $reader), 'state'));
-        $parcels = $looks[(new Fulfilment)->key()] ?? null;
+        $targets = $this->targets->of($company, $days, $reader);
+        $states = array_count_values(array_column($targets, 'state'));
+        $parcels = (new Fulfilment)->key();
         $none = static fn (string $why): Metric => Metric::missing('no_target_set', (string) __('enterprise_ops.score.none.'.$why, [], 'en'), (string) __('enterprise_ops.score.none.'.$why, [], 'ar'));
+        $whole = static fn (bool $isLacking, callable $figure): Metric => $isLacking ? Metric::missing(Unavailable::DATA_NOT_AVAILABLE, (string) __('enterprise_ops.score.none.not_all', [], 'en'), (string) __('enterprise_ops.score.none.not_all', [], 'ar')) : $figure();
 
         return [
-            'in_time' => $judged === 0 ? $none('in_time') : Mined::share($kept, $judged),
-            'right_first' => $all === 0 ? $none('right_first') : Mined::share($all - $again, $all),
-            'as_agreed' => $asked === 0 ? $none('as_agreed') : Mined::share($meant, $asked),
-            'targets' => ($known = ($targets[Targets::KEPT] ?? 0) + ($targets[Targets::MISSED] ?? 0)) === 0 ? $none('targets') : Mined::share($targets[Targets::KEPT] ?? 0, $known),
-            'at_first_try' => $parcels === null || $parcels->mined->cases() === 0 ? $none('at_first_try') : Mined::share($parcels->mined->cases() - $parcels->mined->told['back'], $parcels->mined->cases()),
+            'in_time' => $whole(array_any($agreed, static fn (?EnterpriseProcess $one): bool => ($one?->definition['agreed'] ?? []) !== []), static fn (): Metric => $judged === 0 ? $none('in_time') : Mined::share($kept, $judged)),
+            'right_first' => $whole(array_any($lacks, static fn (MakesCases $one, string $key): bool => Processes::isTold($key) || $one->template()->fails !== []), static fn (): Metric => $ended === 0 ? $none('right_first') : Mined::shareOfTold($right, $ended, $told, $all)),
+            'as_agreed' => $whole(array_filter($agreed) !== [], static fn (): Metric => $asked === 0 ? $none('as_agreed') : Mined::share($meant, $asked)),
+            'targets' => $whole(count($targets) < $this->targets->standing($company)->count() || array_any($targets, static fn (array $one): bool => $one['state'] === Targets::NOT_KNOWN && isset($lacks[$one['target']->process])), static fn (): Metric => ($known = ($states[Targets::KEPT] ?? 0) + ($states[Targets::MISSED] ?? 0)) === 0 ? $none('targets') : Mined::share($states[Targets::KEPT] ?? 0, $known)),
+            'at_first_try' => $whole(isset($lacks[$parcels]), static fn (): Metric => ($looks[$parcels] ?? null)?->mined->rightFirst() ?? $none('at_first_try')),
             'service_up' => $reader->hasPermission(Permissions::ENTERPRISE_VIEW_TECHNOLOGY) ? app(FigureNow::class)->of((int) $company->id, ['service_uptime'], $days->startDate(), $days->endDate(), FigureNow::currencyOf($company))['service_uptime'] : $none('service_up'),
         ];
     }
