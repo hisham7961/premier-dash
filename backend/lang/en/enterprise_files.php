@@ -10,6 +10,8 @@ return [
     'kinds' => [
         'bank' => 'Statement of a bank account',
         'supplier_prices' => 'Price list of a supplier',
+        'ad_report' => 'Report of an ad account or programme, by day',
+        'web_report' => 'Report of visits to the site, by day',
         'landed_costs' => 'Costs of a shipment until it is in store',
         'cod_statement' => 'Cash on delivery paid out by a carrier',
         'gateway_settlement' => 'Settlement of a payment provider',

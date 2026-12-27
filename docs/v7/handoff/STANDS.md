@@ -142,3 +142,10 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A connector whose provider signs messages gets a `messages` block (`docs/v7/data/MANIFEST.md`, 6) and tests with `Tests\Support\KnocksWithMessages`. It never registers itself at the provider.
 - A message that is not the whole row needs `one` in its dataset, the question for one row by its key. `ManifestCheck` refuses `means` without it.
 - New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.
+
+## Advertising, web and search (`ads`)
+- Read today, by fixture: Meta, Google Ads, Snapchat, GA4, Search Console, Apple Ads, and `own_marketing` for programmes that have no connector (`docs/v7/data/OWN_MARKETING.md`). TikTok, Microsoft and Amazon Ads come by file. What each gives and leaves out: `docs/v7/data/ads.md`.
+- `ad_days.campaign_key` is `campaigns.key` of the same source. From a file it may be the name of the campaign: do not take a missing campaign for an error.
+- `ad_claims` holds what a platform claims, one row for each action, window and model. Never add them over windows, models or platforms.
+- Several questions for one dataset: `parts`; children told by a question of their own: `beside`; a day that is final after some time: `older_than`. All in `MANIFEST.md`.
+- A kind of table whose lines nothing numbers and that has children says `'key' => 'together'` in `files.php`.
