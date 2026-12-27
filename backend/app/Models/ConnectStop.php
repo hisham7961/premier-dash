@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Somebody stopped the reading of an account, of a provider or of everything of a company. A right that was given stays, and going on is a decision. */
+/** Somebody stopped the reading of an account, of a provider, of an area or of everything of a company. A right that was given stays, and going on is a decision. */
 class ConnectStop extends Model
 {
     use LegalEntityScoped;
@@ -20,7 +20,10 @@ class ConnectStop extends Model
 
     public const PROVIDER = 'provider';
 
-    public const SCOPES = [self::COMPANY, self::ACCOUNT, self::PROVIDER];
+    /** Shops, banks, advertising: what the manifest of a connector says that it is for. */
+    public const AREA = 'area';
+
+    public const SCOPES = [self::COMPANY, self::ACCOUNT, self::PROVIDER, self::AREA];
 
     protected $guarded = ['id'];
 

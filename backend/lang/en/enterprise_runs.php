@@ -133,6 +133,7 @@ return [
         'company' => 'Everything of this company',
         'account' => 'One account',
         'provider' => 'One provider',
+        'area' => 'One area',
         'everywhere' => 'Everything, for every company',
     ],
     'notice' => [
