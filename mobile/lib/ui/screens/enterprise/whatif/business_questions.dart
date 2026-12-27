@@ -22,10 +22,7 @@ import 'what_if_parts.dart';
 /// where it names neither or this reader may not try one.
 Widget? questionAt(Uri address, AuthController auth, FiltersController filters) {
   final said = address.queryParameters;
-  final companies = [
-    for (final one in (said['companies'] ?? '').split(','))
-      ?int.tryParse(one),
-  ];
+  final companies = [for (final one in (said['companies'] ?? '').split(',')) ?int.tryParse(one)];
   if (address.path != '/what-if' || companies.isEmpty || !mayTry(auth)) return null;
 
   return switch ((said['model'], int.tryParse(said['scenario'] ?? ''))) {
@@ -126,6 +123,7 @@ class _BusinessQuestionsState extends State<BusinessQuestions> with Acts {
           ChoiceField(
             label: whatIfSay(strings, 'company'),
             value: '$company',
+            required: true,
             choices: [
               for (final one in companies)
                 ('${one['id']}', inLanguage(strings, one['name'], one['name_ar']) ?? '', null),
@@ -141,7 +139,7 @@ class _BusinessQuestionsState extends State<BusinessQuestions> with Acts {
           rows: [
             for (final one in rowsOf(told['models']))
               ListTile(
-                contentPadding: EdgeInsets.zero,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: ProseText(saidIn(strings, one['title'])),
                 subtitle: ProseText(saidIn(strings, one['about'])),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -167,7 +165,7 @@ class _BusinessQuestionsState extends State<BusinessQuestions> with Acts {
           rows: [
             for (final one in scenarios)
               ListTile(
-                contentPadding: EdgeInsets.zero,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 leading: scenarios.length < 2
                     ? null
                     : Checkbox(

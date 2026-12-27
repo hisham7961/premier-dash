@@ -90,7 +90,7 @@ async function run() {
         outcome.value = { of: JSON.stringify(body), body, told: (await api.run(props.model, props.companies, body)).data };
     } catch (error) {
         outcome.value = null;
-        refused.value = error.body?.details?.map((one) => one[locale.value === 'ar' ? 'ar' : 'en']) ?? refusalsOf(error, t, locale.value);
+        refused.value = refusalsOf(error, t, locale.value);
     } finally {
         isBusy.value = false;
     }

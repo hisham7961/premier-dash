@@ -98,8 +98,7 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
     try {
       final told = await _desk.question(widget.model, {
         ..._days,
-        for (final MapEntry(:key, :value) in _of.entries)
-          'of[$key]': ?value,
+        for (final MapEntry(:key, :value) in _of.entries) 'of[$key]': ?value,
         if (_from.isNotEmpty) 'from': _from.toList(),
       });
       if (!mounted || asked != _loaded) return;
@@ -217,6 +216,7 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
               child: ChoiceField(
                 label: saidIn(strings, choice['title']),
                 value: '${choice['value'] ?? ''}',
+                required: true,
                 choices: [
                   for (final one in rowsOf(choice['options']))
                     (
@@ -238,7 +238,7 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
             rows: [
               for (final one in areas)
                 CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   value: _from.contains(one['id']),
                   title: ProseText('${one['name']}'),
                   subtitle: ProseText(aboutKept(strings, one)),
@@ -260,7 +260,6 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
               children: [
                 if (leversOf(told).isNotEmpty)
                   LeverFields(
-                    title: saidIn(strings, told['title']),
                     levers: leversOf(told),
                     now: nowOf(told),
                     values: _form.whole,

@@ -63,7 +63,7 @@ class ToldBlocks extends StatelessWidget {
 class LeverFields extends StatelessWidget {
   const LeverFields({
     super.key,
-    required this.title,
+    this.title,
     required this.levers,
     required this.now,
     required this.values,
@@ -72,7 +72,8 @@ class LeverFields extends StatelessWidget {
     this.onDrop,
   });
 
-  final String title;
+  /// Null for the levers of the whole.
+  final String? title;
   final List<Json> levers;
   final Json now;
   final Map<String, String> values;
@@ -128,13 +129,14 @@ class LeverFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        Row(
-          children: [
-            Expanded(child: ProseText(title, style: theme.textTheme.titleSmall)),
-            if (onDrop != null)
-              TextButton(onPressed: onDrop, child: Text(whatIfSay(strings, 'removePart'))),
-          ],
-        ),
+        if (title case final name?)
+          Row(
+            children: [
+              Expanded(child: ProseText(name, style: theme.textTheme.titleSmall)),
+              if (onDrop != null)
+                TextButton(onPressed: onDrop, child: Text(whatIfSay(strings, 'removePart'))),
+            ],
+          ),
         for (final lever in levers)
           Builder(
             builder: (context) {
