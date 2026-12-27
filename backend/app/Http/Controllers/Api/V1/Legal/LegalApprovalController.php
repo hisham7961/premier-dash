@@ -114,6 +114,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => 'enterprise_ties',
+        ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => 'enterprise_commerce',
         ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => 'enterprise_supply',
     ];
 

@@ -6,11 +6,13 @@ namespace App\Domain\Enterprise\Things\Views;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Enterprise\Commerce\Views\OrdersLeft;
 use App\Domain\Enterprise\Things\Saying;
 use App\Domain\Enterprise\Things\WordOf;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Column;
+use App\Domain\Enterprise\Views\Blocks\Steps;
 use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Blocks\Timeline;
 use App\Domain\Enterprise\Views\Building;
@@ -18,6 +20,7 @@ use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Fabric\Identity\Keys;
+use App\Domain\Strategy\Said;
 use App\Models\FabricEntity;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +66,7 @@ final readonly class Order360 implements View
             ->add(self::say('blocks.differs'), static fn () => self::differs($ask, 'order', $links, $said, ['total']))
             ->add(self::say('blocks.lines'), static fn (): Table => self::lines($thing, $orders, $links))
             ->add(self::say('blocks.paid'), static fn (): Table => self::paid($ask, $thing, $numbers), P::ENTERPRISE_VIEW_TREASURY)
+            ->add(Said::of('enterprise_commerce.blocks.from_sale_to_left'), static fn (): ?Steps => OrdersLeft::ofOne($ask, $orders), P::FINANCE_VIEW_PROFIT)
             ->add(self::say('blocks.happened'), static fn (): Timeline => self::happened($thing, $orders, $links, $numbers))
             ->add(self::say('blocks.linked'), static fn (): Table => self::linked($ask, $links))
             ->add(self::say('blocks.ways'), static fn () => self::ways($ask, $thing))

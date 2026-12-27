@@ -219,6 +219,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `work_items.key` bears its kind at GitLab (`issue:42`); at all of them take `project_key` with `number` to show it.
 - AWS and Google Cloud costs need a released budget (`costs_without_a_budget` otherwise); what runs there is read without one.
 
+## Selling (`commerce`)
+- What an order left: `Intelligence\Commerce\LeftOfOrders`. For sums ask the registry (`store_sales_kept`, `store_contribution` and the rest of `CostsOfASale::FIGURES`); never add orders yourself. An order without a cost is in no sum.
+- The audit: `Enterprise\Commerce\SellingAudit::over(...)` gives `Finding`s with verdict, reason and money. The guard asks it and keeps what it needs; the audit keeps nothing.
+- Break-even: `BreakEvenPrice` with `SellingFee`; the same two serve a scenario of price, discount, cost or commission. It says nothing of how much will be sold.
+- Approved floors and known differences: `Enterprise\Commerce\PriceRules`. Never read `enterprise_price_rules` yourself.
+- A commission that was agreed is not known here. Once `terms` has it, `fee_rose` compares with it instead of with the days before.
+- `Finder` is tagged: whatever finds opportunities in your piece is tagged with it in your provider, and the daily search asks it.
+- A view of several companies with a comparison asks up to 90 questions. Leave out `totals` where you do not show them (`'totals' => false`).
+- In tests `Tests\Support\SellsAndCosts`: `openTheShops`, `sold`, `feeOf`, `opens`, `rows`, `tiles`.
+
 ## What advertising brings (`marketing`, `../data/marketing.md`)
 - Ask for a figure of an area as `Marketing\AdFigures` does (`for($ask)`, `within($context, $reader)`, `->during()`, `->in(currency)`, `totals, rows, course`): one currency for the page, totals without a filter read the orders once for all blocks.
 - `Marketing\Pooled::{sum, ratio, moved}` puts `Metric`s together without losing how sure they are. A share over several comes from their sums.

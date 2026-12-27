@@ -111,6 +111,7 @@ final class EnterpriseRecords
             'fabric_conflicts' => ['kind' => 'itself', 'state' => 'open', 'said' => '{}'] + array_fill_keys(['believed', 'why', 'decided_by', 'ended_at', 'amount', 'currency'], null),
             'fabric_drifts' => ['kind' => 'word', 'field' => 'status', 'word' => 'invented', 'state' => 'open'] + array_fill_keys(['looked_by', 'looked_at', 'ended_at', 'why'], null),
             'fabric_ties' => ['from_kind' => 'order', 'from_origin' => 'odoo:1', 'from_source_id' => null, 'to_kind' => 'invoice', 'to_origin' => 'odoo:1', 'to_source_id' => null, 'how' => 'reference', 'state' => 'tied'],
+            'enterprise_price_rules' => ['kind' => 'differs', 'thing' => 'product', 'fabric_entity_id' => null, 'connect_source_id' => $made['connect_sources']['id'] ?? DB::table('connect_sources')->where('legal_entity_id', $company->id)->value('id'), 'percent' => '5', 'reason' => 'channel', 'state' => 'proposed'],
             'fabric_case_rules' => ['kind' => 'by_hand', 'state' => 'proposed'],
             'fabric_cases' => ['kind' => 'order_invoice', 'about_kind' => 'order', 'about_origin' => 'odoo:1', 'connect_source_id' => null, 'currency' => 'KWD', 'expected' => '3', 'observed' => '2', 'difference' => '1', 'state' => 'open'] + array_fill_keys(['accepted_by', 'closed_at', 'approval_id', 'why'], null),
             'enterprise_restrictions' => ['reason' => 'guarantee', 'state' => 'stands', 'from_day' => '2027-01-01'] + array_fill_keys(['until_day', 'ended_by', 'ended_at', 'ended_why'], null),

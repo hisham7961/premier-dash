@@ -619,7 +619,19 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 | What may be said for and against one thought | 40 | `Hypotheses::MOST_SAID` | Refused with 422 |
 | Things paid for by the month that are looked at together | 2,000 | `Rented::MOST` | The page says that there are more |
 
-## 18. What has no ceiling
+## 18. What selling comes to
+
+A limit here says from when something is told. No figure is changed by it. Before the audit of selling finds anything it needs 1 to 20 orders, payments or pieces, by the kind of finding; the page says how many. A pair of articles is advised from 20 orders and 5 with both on. Prices up to 5% apart count as the same, and a fee is told once it rose by 0.2 points.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| How old a count of stock may be | 14 days | `CommercialAudit::STOCK_DAYS` | An older one is told as unknown |
+| Customers of a month before their share is told | 10 | `ReturningCustomers::LEAST` | The share is left out, and the reason stands there |
+| Months customers are followed for | 12 | `ReturningCustomers::MONTHS` | Later orders stand in the other figures |
+| Articles among which pairs are looked for | 60 | `Basket::AMONG` | Those in most orders are taken: a rarer one never comes to enough |
+| Orders before another country or store is proposed | 20 | `SoldElsewhere::LEAST_ORDERS` | Nothing is proposed |
+
+## 19. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

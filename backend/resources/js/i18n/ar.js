@@ -12846,6 +12846,9 @@ export default {
         payment_failure: 'سبب فشل الدفع',
         payment_method: 'طريقة الدفع',
         told_payment: 'السداد كما يذكره المتجر',
+        article: 'الصنف في كل المتاجر',
+        cost_known: 'تكلفة البضاعة',
+        coupon: 'الرمز أو العرض',
         told_state: 'الحالة كما يذكرها المصدر',
         told_kind: 'النوع كما يذكره المصدر',
         campaign: 'الحملة',
@@ -16136,6 +16139,12 @@ export default {
                     tie: {
                         tied: 'رُبط سجلان ماليان',
                         untied: 'فُصل بين سجلين ماليين',
+                    },
+                    price_rule: {
+                        approved: 'تمت الموافقة على قاعدة سعر',
+                        refused: 'رُفضت قاعدة سعر',
+                        withdrawn: 'سُحبت قاعدة سعر',
+                        ended: 'انتهت قاعدة سعر',
                     },
                     supply_rule: {
                         approved: 'سرى ما اقتُرح للتوريد',

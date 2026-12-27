@@ -16,8 +16,11 @@ use App\Domain\Intelligence\Told\Heard;
 use App\Domain\Intelligence\Told\Telling;
 use App\Domain\Intelligence\Told\ToldSource;
 use App\Domain\Intelligence\Told\ToldSources;
+use App\Domain\Intelligence\Told\WhatALineBrought;
+use App\Domain\Intelligence\Told\WhatAnOrderLeaves;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Support\LastCounted;
+use App\Domain\Support\ReadOnce;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -25,6 +28,7 @@ use App\Models\Payment;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\SalesOrder;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -751,7 +755,7 @@ final class FactSource
         $whole = $told->whole();
         $companies = implode(',', array_map(intval(...), $telling->companies)) ?: '0';
         // The book an amount is turned over at, one for each company, so that no fact is met twice.
-        $from = $told->from()." left join (select distinct on (link.legal_entity_id) link.legal_entity_id, link.company_id, its.odoo_connection_id as connection_id
+        $from = self::ofTheQuestion($told, $context, $companies)." left join (select distinct on (link.legal_entity_id) link.legal_entity_id, link.company_id, its.odoo_connection_id as connection_id
             from legal_entity_companies as link inner join companies as its on its.id = link.company_id
             where link.legal_entity_id in ({$companies}) and link.link_state = 'verified' order by link.legal_entity_id, link.company_id) as book on book.legal_entity_id = f.legal_entity_id";
 
@@ -780,6 +784,32 @@ final class FactSource
         return $told->isStanding ? $query : $query
             ->whereRaw("{$told->day} >= ?", [$context->range->startDate()])
             ->whereRaw("{$told->day} <= ?", [$context->range->endDate()]);
+    }
+
+    /**
+     * The book in Odoo whose rates turn an amount of this company over: the same one the figures use.
+     *
+     * @return array{companyId: ?int, connectionId: ?int}
+     */
+    public static function bookOf(int $company): array
+    {
+        return ReadOnce::of("the book of {$company}", static function () use ($company): array {
+            $book = DB::table('legal_entity_companies as link')->join('companies as its', 'its.id', '=', 'link.company_id')->where('link.legal_entity_id', $company)->where('link.link_state', 'verified')->orderBy('link.company_id')->first(['its.id', 'its.odoo_connection_id']);
+
+            return ['companyId' => $book === null ? null : (int) $book->id, 'connectionId' => $book?->odoo_connection_id === null ? null : (int) $book->odoo_connection_id];
+        });
+    }
+
+    /** What is worked out of the facts is worked out for the companies and days of the question and nothing more. */
+    private static function ofTheQuestion(ToldSource $told, MetricContext $context, string $companies): string
+    {
+        if (! $told->isWorkedOut) {
+            return $told->from();
+        }
+
+        $of = [$companies, CarbonImmutable::parse($context->range->startDate())->toDateString(), CarbonImmutable::parse($context->range->endDate())->toDateString()];
+
+        return ($told->id === ToldSources::STORE_SOLD ? WhatALineBrought::from(...$of) : WhatAnOrderLeaves::from(...$of)).' as f inner join fabric_orders as h on h.id = f.parent_id';
     }
 
     /**

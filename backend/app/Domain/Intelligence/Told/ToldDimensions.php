@@ -17,8 +17,9 @@ final class ToldDimensions
 {
     /** Kinds that are divided by the thing itself once somebody linked them, and the dimension that is. */
     private const LINKED = [
-        'product' => [ToldSources::STORE_LINES, ToldSources::STOCK],
-        'customer' => [ToldSources::STORE_ORDERS, ToldSources::STORE_LINES, ToldSources::CHARGES, ToldSources::SUBSCRIPTIONS],
+        'product' => [ToldSources::STORE_LINES, ToldSources::STORE_SOLD, ToldSources::STOCK],
+        'article' => [ToldSources::STORE_LINES, ToldSources::STORE_SOLD, ToldSources::STOCK],
+        'customer' => [ToldSources::STORE_ORDERS, ToldSources::STORE_LEFT, ToldSources::STORE_LINES, ToldSources::STORE_SOLD, ToldSources::CHARGES, ToldSources::SUBSCRIPTIONS],
         'campaign' => [ToldSources::STORE_ORDERS],
     ];
 
@@ -53,12 +54,12 @@ final class ToldDimensions
         return [
             'currency' => $currency,
             'country' => [
-                ToldSources::STORE_ORDERS => self::plain('f.country'), ToldSources::STORE_LINES => self::plain('h.country'),
+                ToldSources::STORE_ORDERS => self::plain('f.country'), ToldSources::STORE_LINES => self::plain('h.country'), ToldSources::STORE_SOLD => self::plain('h.country'), ToldSources::STORE_LEFT => self::plain('h.country'),
                 ToldSources::PARCELS => self::plain('f.country'), ToldSources::PARCEL_CASH => self::plain('f.country'), ToldSources::AD_DAYS => self::plain('f.country'),
                 ToldSources::AD_CLAIMS => self::plain('h.country'), ToldSources::USAGE_DAYS => self::plain('f.country'),
             ],
             'city' => [
-                ToldSources::STORE_ORDERS => self::plain('f.city'), ToldSources::STORE_LINES => self::plain('h.city'),
+                ToldSources::STORE_ORDERS => self::plain('f.city'), ToldSources::STORE_LINES => self::plain('h.city'), ToldSources::STORE_SOLD => self::plain('h.city'), ToldSources::STORE_LEFT => self::plain('h.city'),
                 ToldSources::PARCELS => self::plain('f.city'), ToldSources::PARCEL_CASH => self::plain('f.city'),
             ],
             'expiry_window' => [ToldSources::STOCK => self::plain($band)],
@@ -108,17 +109,23 @@ final class ToldDimensions
             self::one('business', 'Company of the group', 'شركة المجموعة', 'business', array_fill_keys($every, ['key' => 'f.legal_entity_id', 'label' => 'dim_business.name', 'joins' => $entity])),
             self::one('source', 'Told by', 'المصدر', 'business', array_fill_keys($every, ['key' => 'f.connect_source_id', 'label' => 'dim_source.name', 'joins' => $source])),
             self::one('store_channel', 'Where it was ordered', 'قناة الطلب', 'business', [
-                ToldSources::STORE_ORDERS => self::plain('f.channel'), ToldSources::STORE_LINES => self::plain('h.channel'),
+                ToldSources::STORE_ORDERS => self::plain('f.channel'), ToldSources::STORE_LINES => self::plain('h.channel'), ToldSources::STORE_SOLD => self::plain('h.channel'), ToldSources::STORE_LEFT => self::plain('h.channel'),
             ]),
             self::one('came_from', 'Where the order says it came from', 'المصدر الذي يذكره الطلب', 'business', [ToldSources::STORE_ORDERS => self::plain("nullif(lower(btrim(f.came_source)), '')")]),
             self::one('came_by', 'How the order says it came', 'الوسيلة التي يذكرها الطلب', 'business', [ToldSources::STORE_ORDERS => self::plain("nullif(lower(btrim(f.came_medium)), '')")]),
             self::one('listing', 'Article in the store', 'الصنف في المتجر', 'catalogue', [
                 ToldSources::STORE_LINES => ['key' => "case when coalesce(f.product_key, f.sku) is not null then f.connect_source_id || ':' || coalesce(f.product_key, f.sku) end", 'label' => 'coalesce(f.name, f.sku, f.product_key)'],
+                ToldSources::STORE_SOLD => ['key' => "case when coalesce(f.product_key, f.sku) is not null then f.connect_source_id || ':' || coalesce(f.product_key, f.sku) end", 'label' => 'coalesce(f.name, f.sku, f.product_key)'],
                 ToldSources::STOCK => ['key' => "case when coalesce(f.product_key, f.sku) is not null then f.connect_source_id || ':' || coalesce(f.product_key, f.sku) end", 'label' => 'coalesce(f.sku, f.product_key)'],
             ]),
-            self::one('store_category', 'Category in the store', 'الفئة في المتجر', 'catalogue', [ToldSources::STORE_LINES => self::plain('f.category')]),
+            self::one('article', 'Article in all stores', 'الصنف في كل المتاجر', 'catalogue', self::linked()['article'] ?? []),
+            self::one('cost_known', 'Cost of the goods', 'تكلفة البضاعة', 'status', [ToldSources::STORE_LEFT => self::plain("case when f.costed then 'known' else 'not_known' end")], [
+                'known' => ['Known', 'معروفة'], 'not_known' => ['Not known', 'غير معروفة'],
+            ]),
+            self::one('coupon', 'Code or offer', 'الرمز أو العرض', 'sales', [ToldSources::STORE_ORDERS => self::plain('f.coupon'), ToldSources::STORE_LINES => self::plain('h.coupon'), ToldSources::STORE_LEFT => self::plain('h.coupon'), ToldSources::STORE_SOLD => self::plain('h.coupon')]),
+            self::one('store_category', 'Category in the store', 'الفئة في المتجر', 'catalogue', [ToldSources::STORE_LINES => self::plain('f.category'), ToldSources::STORE_SOLD => self::plain('f.category')]),
             self::one('payment_method', 'Way of paying', 'طريقة الدفع', 'finance', [
-                ToldSources::STORE_ORDERS => self::plain('f.pay_way'), ToldSources::STORE_LINES => self::plain('h.pay_way'), ToldSources::CHARGES => self::plain('f.way'),
+                ToldSources::STORE_ORDERS => self::plain('f.pay_way'), ToldSources::STORE_LINES => self::plain('h.pay_way'), ToldSources::STORE_SOLD => self::plain('h.pay_way'), ToldSources::STORE_LEFT => self::plain('h.pay_way'), ToldSources::CHARGES => self::plain('f.way'),
             ], [
                 'card' => ['Card', 'بطاقة'], 'cod' => ['Cash at the door', 'نقداً عند التسليم'], 'bank' => ['Bank transfer', 'تحويل بنكي'], 'wallet' => ['Wallet', 'محفظة إلكترونية'],
                 'later' => ['Pay later', 'الدفع لاحقاً'], 'other' => ['Another way', 'طريقة أخرى'], 'unknown' => ['Not told', 'غير مذكورة'],
@@ -129,7 +136,7 @@ final class ToldDimensions
                 'refunded' => ['Given back', 'أُعيد'], 'partly_refunded' => ['Given back in part', 'أُعيد جزئياً'], 'failed' => ['Failed', 'فشل'], 'unknown' => ['Not told', 'غير مذكور'],
             ]),
             self::one('told_state', 'State, as the source says', 'الحالة كما يذكرها المصدر', 'status', [
-                ToldSources::STORE_ORDERS => self::plain('f.state'), ToldSources::STORE_LINES => self::plain('h.state'), ToldSources::STORE_RETURNS => self::plain('f.stage'),
+                ToldSources::STORE_ORDERS => self::plain('f.state'), ToldSources::STORE_LINES => self::plain('h.state'), ToldSources::STORE_SOLD => self::plain('h.state'), ToldSources::STORE_LEFT => self::plain('h.state'), ToldSources::STORE_RETURNS => self::plain('f.stage'),
                 ToldSources::CHARGES => self::plain('f.state'), ToldSources::CHARGE_REFUNDS => self::plain('f.state'), ToldSources::DISPUTES => self::plain('f.state'),
                 ToldSources::PAYOUTS => self::plain('f.state'), ToldSources::PARCELS => self::plain('f.state'), ToldSources::PARCEL_CASH => self::plain('f.state'),
                 ToldSources::SUBSCRIPTIONS => self::plain('f.state'),

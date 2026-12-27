@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 return [
     'label' => [
+        'reason' => 'السبب',
         'what' => 'لأي غرض',
         'expense_account' => 'حساب المصروفات',
         'about' => 'بشأن',
@@ -258,6 +259,10 @@ return [
         'other_record' => 'السجل الآخر',
         'belong_together' => 'هل هما مرتبطان',
         'may_pass' => 'الفرق المسموح',
+        'article' => 'الصنف',
+        'in_store' => 'المتجر',
+        'least_price' => 'أدنى سعر دون الضريبة',
+        'may_differ' => 'الفرق المسموح عن الأسعار الأخرى، بالمئة',
         'responsible' => 'المسؤول عنه',
         'quantity' => 'الكمية',
         'reorder_point' => 'نقطة إعادة الطلب',

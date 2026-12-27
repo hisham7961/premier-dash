@@ -25,7 +25,7 @@ final class Contribution
     public static function of(Metric $sale, array $costs): Left
     {
         $of = $sale->money();
-        $before = array_values(array_filter($costs, static fn (Part $one): bool => $one->standing === Part::MISSING));
+        $before = array_values(array_filter($costs, static fn (Part $one): bool => $one->isOpen()));
 
         if (! $sale->isAvailable() || $of === null) {
             $none = $sale->isAvailable() ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::missingAs($sale);
@@ -56,10 +56,14 @@ final class Contribution
         $rests = array_values(array_filter($costs, static fn (Part $one): bool => in_array($one->standing, [Part::ALLOCATED, Part::ASSUMED], true)));
 
         if ($before !== []) {
-            $left = $left->doubted(
-                'Before '.self::named($before, 'en').', which nobody told.', 'قبل خصم '.self::named($before, 'ar').'، إذ لم يذكره أحد.',
-                ['before' => array_map(static fn (Part $one): string => $one->key, $before)],
-            );
+            $missing = array_values(array_filter($before, static fn (Part $one): bool => $one->untold === null));
+            $left = $missing === [] ? $left : $left->doubted('Before '.self::named($missing, 'en').', which nobody told.', 'قبل خصم '.self::named($missing, 'ar').'، إذ لم يذكره أحد.');
+
+            foreach ($before as $one) {
+                $left = $one->untold === null ? $left : $left->doubted("{$one->en} is not told for {$one->untold['n']} of {$one->untold['of']} and is taken off for the others alone.", "لم يُذكر «{$one->ar}» في {$one->untold['n']} من أصل {$one->untold['of']}، وخُصم من البقية وحدها.");
+            }
+
+            $left = $left->withMeta(['before' => array_map(static fn (Part $one): string => $one->key, $before)]);
         }
 
         return $rests === [] ? $left : $left->doubted('Rests on '.self::named($rests, 'en').', which is shared out or assumed.', 'يستند إلى '.self::named($rests, 'ar').'، وهو موزّع أو مفترض.');

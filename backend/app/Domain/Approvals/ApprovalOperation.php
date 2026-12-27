@@ -167,6 +167,9 @@ final class ApprovalOperation
     /** What difference a company lets pass, and up to where one person lets one stand alone. */
     public const ENTERPRISE_TOLERANCE_CHANGE = 'enterprise.tolerance.change';
 
+    /** The least an article is sold for, or why a store has another price. Whoever proposed it does not approve it. */
+    public const ENTERPRISE_PRICE_RULE_CHANGE = 'enterprise.price_rule.change';
+
     /** How the bills of a consignment are shared out, and what the parts of a supplier's score weigh. Whoever proposed it does not approve it. */
     public const ENTERPRISE_SUPPLY_RULE_CHANGE = 'enterprise.supply_rule.change';
 
@@ -1104,6 +1107,7 @@ final class ApprovalOperation
             self::ENTERPRISE_CASE_ACCEPT => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TIE_DECIDE => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
+            self::ENTERPRISE_PRICE_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_SUPPLY_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_ASKING_BUDGET => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::ENTERPRISE_PROCESS_AGREE => self::ofTwoPeople(Permissions::ENTERPRISE_IMPROVE),

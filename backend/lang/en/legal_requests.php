@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 return [
     'label' => [
+        'reason' => 'Reason',
         'what' => 'For what',
         'expense_account' => 'Expense account',
         'about' => 'About',
@@ -258,6 +259,10 @@ return [
         'other_record' => 'The other record',
         'belong_together' => 'They belong together',
         'may_pass' => 'A difference that may pass',
+        'article' => 'Article',
+        'in_store' => 'Store',
+        'least_price' => 'Least price, without tax',
+        'may_differ' => 'May differ from other prices, in percent',
         'responsible' => 'Who answers for it',
         'quantity' => 'Quantity',
         'reorder_point' => 'Reorder point',

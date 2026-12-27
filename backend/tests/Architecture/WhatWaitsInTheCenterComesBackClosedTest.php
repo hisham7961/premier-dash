@@ -47,6 +47,7 @@ final class WhatWaitsInTheCenterComesBackClosedTest extends TestCase
         'connect_stops' => 'holds the reading of an account back and lets nobody do anything: one that was ended since the backup stands again until somebody ends it',
         'connect_streams' => 'is read only where the connectivity center of the company is on, and that comes back off',
         'adviser_assignments' => 'opens a record only under the engagement it was given in, which comes back ended',
+        'enterprise_price_rules' => 'says until when a price is meant as it is: whoever reads the audit is told so, and nobody may do anything by it',
         'legal_entity_module_decisions' => 'what was decided on which day about the parts of the legal center a company uses',
         'legal_entity_module_switches' => 'which parts of the legal center a company uses: a page, and no permission to open it',
         'legal_research_preferences' => 'without a row law is looked for as well, and what may be paid is in the budgets, which come back ended',
