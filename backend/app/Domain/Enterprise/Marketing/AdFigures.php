@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Marketing;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
@@ -95,10 +96,10 @@ final readonly class AdFigures
         return $this->reader?->hasPermission($permission) === true;
     }
 
-    /** Whether somebody reads who does not hold it. What nobody finds is kept with what its readers have to hold. */
+    /** Whether who reads does not hold it, or a ceiling keeps work done for nobody from it. What nobody finds is kept with what its readers have to hold. */
     public function isKeptFrom(string $permission): bool
     {
-        return $this->reader !== null && ! $this->mayRead($permission);
+        return ! app(AuthorityCeiling::class)->opens($this->reader, $permission);
     }
 
     /** @param  list<int>  $companies  some of those in view */
