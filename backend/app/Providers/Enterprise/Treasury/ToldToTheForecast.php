@@ -18,7 +18,9 @@ use App\Domain\Enterprise\Views\Kept\SaysWhatMoved;
 use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\ToldMoneySource;
 use App\Domain\Intelligence\CashFlow\ToldReceipt;
+use App\Domain\Intelligence\Told\SaysWhoSpeaks;
 use App\Domain\Intelligence\Told\ToBeBilled;
+use App\Domain\Intelligence\Told\Voice;
 use App\Domain\Legal\EntityBooks;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
@@ -30,7 +32,7 @@ final readonly class ToldToTheForecast implements ToldMoneySource
 {
     private const DATASETS = ['payouts', 'charges', 'parcels', 'movements', 'balances', 'subscriptions'];
 
-    public function __construct(private LegalEntityContext $entities, private EnterpriseSwitch $center, private Payouts $payouts, private Holdings $holdings, private Container $container) {}
+    public function __construct(private LegalEntityContext $entities, private EnterpriseSwitch $center, private Payouts $payouts, private Holdings $holdings, private SaysWhoSpeaks $speaks, private Container $container) {}
 
     public function onItsWay(MetricContext $context, Horizon $horizon): array
     {
@@ -68,10 +70,10 @@ final readonly class ToldToTheForecast implements ToldMoneySource
                 $found = [];
 
                 foreach ($this->holdings->of([$id]) as $one) {
-                    if (! $one->isWithAPayer && $one->position->restricted->money()?->isPositive()) {
+                    if (! $one->isWithAPayer && $one->position->kept->money()?->isPositive()) {
                         $found[] = [
                             'key' => "restricted-{$one->source}-{$one->position->currency}", 'account' => $one->name, 'entity' => (string) $entity->displayName('en'), 'entity_ar' => (string) $entity->displayName('ar'), 'companyId' => EntityBooks::ratesOf($books, $context->reportingCurrency),
-                            'amount' => $one->position->restricted, 'reasons' => array_values(array_unique(array_map(static fn (object $mark): string => (string) $mark->reason, $one->marks))), 'page' => '/enterprise/treasury/accounts?entity='.$id,
+                            'amount' => $one->position->kept, 'reasons' => array_values(array_unique(array_map(static fn (object $mark): string => (string) $mark->reason, $one->marks))), 'page' => '/enterprise/treasury/accounts?entity='.$id,
                         ];
                     }
                 }
@@ -129,13 +131,16 @@ final readonly class ToldToTheForecast implements ToldMoneySource
 
         foreach (['cod' => ['parcel', ToldReceipt::CASH_OF_A_CARRIER], 'payment_payout' => ['charge', ToldReceipt::PAYMENTS]] as $case => [$thing, $kind]) {
             // Only whole days that wait. One that was handed over or paid out in part is a payout above or a case to look at.
-            $days = array_values(array_filter(OpenCases::of([$id], $case), static fn (array $one): bool => $one['counted'] !== null && $one['day'] !== null && $one['observed']->money() === null && $one['expected']->isAvailable() && $soon($one['due'])));
+            $days = array_values(array_filter(OpenCases::of([$id], $case, areOfDays: true), static fn (array $one): bool => $one['day'] !== null && $one['observed']->money() === null && $one['expected']->isAvailable() && $soon($one['due'])));
             $of = InTheBooks::days($id, $thing, array_map(static fn (array $one): array => ['id' => $one['id'], 'source' => $one['source'], 'day' => $one['day']], $days));
             array_push($found, ...array_map(static fn (array $one): ToldReceipt => $say($case.':'.$one['id'], $kind, (string) ($names[$one['source']] ?? ''), (int) $one['counted'], $one['expected'], $one['due'], $of[$one['id']], '/enterprise/cases/'.$one['id'].'?entity='.$id), $days));
         }
 
-        foreach (ToBeBilled::of($id, $from, $to) as $one) {
-            $found[] = $say("subscriptions:{$one['source']}:{$one['day']}:{$one['amount']->currency}", ToldReceipt::SUBSCRIPTIONS, $one['name'], $one['count'], Metric::ok($one['amount']), $one['day'], InTheBooks::NO, null);
+        // Whoever is believed for the figures of subscriptions is believed here.
+        $believed = array_values(array_unique(array_map(static fn (Voice $one): int => $one->source, array_filter($this->speaks->of([$id], 'subscription_state', 'subscriptions'), static fn (Voice $one): bool => $one->isWithin($from, $to)))));
+
+        foreach (ToBeBilled::of($id, $believed, $from, $to, array_filter(InTheBooks::subscriptions($id, $believed), static fn (string $one): bool => $one !== InTheBooks::NO)) as $one) {
+            $found[] = $say("subscriptions:{$one['source']}:{$one['day']}:{$one['amount']->currency}".($one['word'] === null ? '' : ':'.$one['word']), ToldReceipt::SUBSCRIPTIONS, $one['name'], $one['count'], Metric::ok($one['amount']), $one['day'], $one['word'] ?? InTheBooks::NO, null);
         }
 
         return $found;

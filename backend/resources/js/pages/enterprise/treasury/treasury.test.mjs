@@ -66,6 +66,26 @@ test('a movement with its other side in sight is said to be a transfer on both s
     assert.deepEqual(sent, [{ is_a: 'own_transfer', other_side: 32 }]);
 });
 
+test('a transfer that was said keeps its other side when its note is changed, and loses it only on purpose', async () => {
+    const sent = [];
+    const said = moved(31, { is_a: word('own_transfer', 'Between own accounts'), said: 'Invented word', other_sides: [{ id: 32, account: 'Second account', day: '2026-05-03' }] });
+    const page = await open({ [`${at}/movements`]: listed([said]), [`POST ${at}/movements/31/said`]: ({ body }) => { sent.push(body); return { data: {} }; } }, '&state=said');
+    assert.ok(read(page).includes('The other side: Second account'));
+    await page.click('Say what it was');
+    await page.click('Say what it was', 1);
+    await page.click('Say what it was');
+    await page.fill('The other side', '');
+    await page.click('Say what it was', 1);
+    page.close();
+    assert.deepEqual(sent.map(({ other_side: side }) => side), [32, null]);
+});
+
+test('an account that is not counted says why', async () => {
+    const page = await open({ [`${at}/accounts`]: told({ accounts: [account({ left_out: word('later', 'Connected after somebody decided') })] }) });
+    assert.ok(read(page).includes('Connected after somebody decided'));
+    page.close();
+});
+
 test('a link opens on one movement, and one that is explained by now says so', async () => {
     const asked = [];
     const page = await open({ [`${at}/movements`]: ({ query }) => { asked.push(String(new URLSearchParams(query))); return listed([]); } }, '&account=4&movement=31');

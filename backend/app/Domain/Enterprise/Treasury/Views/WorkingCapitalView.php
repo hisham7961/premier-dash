@@ -24,6 +24,8 @@ use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\Liquidity\Liquidity;
 use App\Domain\Intelligence\Payables\WorkingCapital;
+use App\Domain\Intelligence\Told\Reach;
+use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
@@ -67,13 +69,15 @@ final class WorkingCapitalView implements View
             $worked[$id] = ['open' => $open, ...WorkingCapital::of($open, ['sales' => $told['invoiced_total_incl_tax'], 'cost' => $told['cost_of_sales']], $days->days())];
         }
 
+        $leftOut = self::leftOut($ask, $this->holdings);
         $held = $ask->has(P::FINANCE_VIEW_BANK_BALANCES) ? $this->holdings->of($ask->companies) : [];
 
         return Building::for($ask)
             ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): Figures|Table => self::atAGlance($ask, $companies, $worked))
             ->block('rests', self::say('blocks.rests'), fn (): Table => $this->rests($ask, $companies, $worked, $held, $today))
-            ->block('questions', self::say('blocks.capital_questions'), static fn (): ?Sentences => self::questions($companies, $worked, $held, $today, self::lastMoved($held)))
-            ->answer(self::coverage($ask, ['balances']), [self::say('capital.what_cannot_be_known')], self::say('capital.method'));
+            ->block('questions', self::say('blocks.capital_questions'), static fn (): ?Sentences => self::questions($companies, $worked, $held, $today, self::lastMoved($held), $held === [] ? [] : self::readUpTo($ask)))
+            ->block('left_out', self::say('blocks.left_out'), static fn (): ?Sentences => self::whoIsLeftOut($ask, $companies, $leftOut))
+            ->answer(self::coverage($ask, ['balances'], $leftOut), [self::say('capital.what_cannot_be_known')], self::say('capital.method'));
     }
 
     /**
@@ -121,8 +125,9 @@ final class WorkingCapitalView implements View
      * @param  list<Holding>  $held
      * @param  array<int, string>  $today
      * @param  array<int, string>  $moved
+     * @param  array<int, string>  $readUpTo
      */
-    private static function questions(array $companies, array $worked, array $held, array $today, array $moved): ?Sentences
+    private static function questions(array $companies, array $worked, array $held, array $today, array $moved, array $readUpTo): ?Sentences
     {
         $said = [];
         $banks = array_filter($held, static fn (Holding $one): bool => ! $one->isWithAPayer);
@@ -133,7 +138,11 @@ final class WorkingCapitalView implements View
             $last = $moved[$one->source] ?? null;
 
             if ($free?->isPositive() && $last !== null && $last < CarbonImmutable::parse($today[$one->company])->subDays(self::RESTS_DAYS)->toDateString()) {
-                $said[] = ['said' => self::say('use.rests', $with + ['amount' => self::inWords($free), 'day' => $last]), 'tone' => null, 'link' => null];
+                // Nothing moved as far as somebody looked. Where nobody looked lately that nothing moved is not known.
+                $told = max((string) $one->position->day, $readUpTo[$one->source] ?? '');
+                $said[] = $told >= CarbonImmutable::parse($today[$one->company])->subDays(self::FRESH_DAYS)->toDateString()
+                    ? ['said' => self::say('use.rests', $with + ['amount' => self::inWords($free), 'day' => $last]), 'tone' => null, 'link' => null]
+                    : ['said' => self::say('use.not_read', $with + ['day' => $told]), 'tone' => Block::UNKNOWN, 'link' => '/enterprise/treasury/accounts?entity='.$one->company];
             }
 
             $beside = $one->position->booked->money()?->isNegative() ? array_find($banks, static fn (Holding $other): bool => $other->company === $one->company && $other->position->currency === $one->position->currency && $other->position->free->money()?->isPositive() === true) : null;
@@ -158,6 +167,14 @@ final class WorkingCapitalView implements View
         }
 
         return $said === [] ? null : new Sentences('questions', self::say('blocks.capital_questions'), array_slice($said, 0, 10), self::say('capital.questions_say'));
+    }
+
+    /** @return array<int, string> the day each source was last read whole on. One that was only brought in says nothing of a day after its last movement. */
+    private static function readUpTo(Ask $ask): array
+    {
+        $read = array_filter(app(SaysHowFarItIsRead::class)->of($ask->companies, 'movements'), static fn (Reach $one): bool => ! $one->isNothingYet() && $one->readOn !== null);
+
+        return array_combine(array_map(static fn (Reach $one): int => $one->source, $read), array_map(static fn (Reach $one): string => (string) $one->readOn, $read));
     }
 
     /**

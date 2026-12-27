@@ -15,12 +15,12 @@ final class InTheBooks
 
     public const UNKNOWN = 'unknown';
 
-    /** The orders and invoices behind things `t (g, kind, origin, key)`, counted for each `g`. */
+    /** The orders, and the invoices of the books, behind things `t (g, kind, origin, key)`, counted for each `g`. */
     private const COUNT = <<<'SQL'
         select t.g, count(*) as things, count(*) filter (where o.has_order) as with_order, count(*) filter (where o.has_invoice or exists (
-            select 1 from fabric_ties x where x.legal_entity_id = ? and x.from_kind = 'invoice' and x.to_kind = t.kind and x.to_origin = t.origin and x.to_key = t.key and x.state = 'tied' and x.valid_to is null)) as with_invoice
+            select 1 from fabric_ties x where x.legal_entity_id = ? and x.from_kind = 'invoice' and x.from_origin like 'odoo:%' and x.to_kind = t.kind and x.to_origin = t.origin and x.to_key = t.key and x.state = 'tied' and x.valid_to is null)) as with_invoice
         from things t left join lateral (
-            select count(*) > 0 as has_order, bool_or(exists (select 1 from fabric_ties i where i.legal_entity_id = ? and i.from_kind = 'order' and i.from_origin = w.origin and i.from_key = w.key and i.to_kind = 'invoice' and i.state = 'tied' and i.valid_to is null)) as has_invoice
+            select count(*) > 0 as has_order, bool_or(exists (select 1 from fabric_ties i where i.legal_entity_id = ? and i.from_kind = 'order' and i.from_origin = w.origin and i.from_key = w.key and i.to_kind = 'invoice' and i.to_origin like 'odoo:%' and i.state = 'tied' and i.valid_to is null)) as has_invoice
             from (select t.origin, t.key where t.kind = 'order' union all select y.from_origin, y.from_key from fabric_ties y where y.legal_entity_id = ? and y.from_kind = 'order' and y.to_kind = t.kind and y.to_origin = t.origin and y.to_key = t.key and y.state = 'tied' and y.valid_to is null) w
         ) o on true group by t.g
         SQL;
@@ -63,6 +63,21 @@ final class InTheBooks
             [json_encode($days, JSON_THROW_ON_ERROR), $company, $company, $company, $company, $company]);
 
         return self::judged($rows) + array_fill_keys(array_column($days, 'id'), self::UNKNOWN);
+    }
+
+    /**
+     * Subscriptions by what was paid for them before: whoever invoices them in the books does so again. One of which no
+     * payment is known is not named.
+     *
+     * @param  list<int>  $sources
+     * @return array<int, self::*> by the number of the subscription
+     */
+    public static function subscriptions(int $company, array $sources): array
+    {
+        return $sources === [] ? [] : self::judged(DB::select("with things as (select distinct f.id as g, x.to_kind as kind, x.to_origin as origin, x.to_key as key from fabric_subscriptions f
+            join fabric_bills b on b.connect_source_id = f.connect_source_id and b.subscription_key = f.key and b.legal_entity_id = f.legal_entity_id and b.gone_at is null
+            join fabric_ties x on x.legal_entity_id = f.legal_entity_id and x.from_kind = 'invoice' and x.from_origin = 'source:' || b.connect_source_id and x.from_key = b.key and x.to_kind = 'charge' and x.state = 'tied' and x.valid_to is null
+            where f.legal_entity_id = ? and f.connect_source_id = any(?::bigint[]) and f.gone_at is null) ".self::COUNT, [$company, '{'.implode(',', $sources).'}', $company, $company, $company]));
     }
 
     /**

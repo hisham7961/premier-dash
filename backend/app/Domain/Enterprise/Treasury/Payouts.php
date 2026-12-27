@@ -49,6 +49,22 @@ final class Payouts
         return array_map(static fn (stdClass $one): Payout => self::one($one, $came[(int) $one->id] ?? []), $rows);
     }
 
+    /**
+     * The payers of whose payouts of these days a payment stands with one of these sources, as where a shop tells the
+     * payments and the payment company behind it the payouts.
+     *
+     * @param  list<int>  $sources
+     * @return list<int>
+     */
+    public function whosePaymentsAreOf(int $company, array $sources, string $from, string $to): array
+    {
+        return $sources === [] ? [] : array_map(static fn (object $one): int => (int) $one->id, DB::select(<<<'SQL'
+            select distinct p.connect_source_id as id from fabric_payouts p
+            join fabric_ties x on x.legal_entity_id = p.legal_entity_id and x.to_kind = 'payout' and x.to_origin = 'source:' || p.connect_source_id and x.to_key = p.key and x.from_kind = 'charge' and x.from_origin = any(?::text[]) and x.state = 'tied' and x.valid_to is null
+            where p.legal_entity_id = ? and p.gone_at is null and p.on_day between ? and ?
+            SQL, ['{'.implode(',', array_map(static fn (int $one): string => 'source:'.$one, $sources)).'}', $company, $from, $to]));
+    }
+
     /** @param  list<BankRecord>  $came */
     private static function one(stdClass $row, array $came): Payout
     {
