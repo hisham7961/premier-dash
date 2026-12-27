@@ -10349,6 +10349,7 @@ export default {
                     done: 'Done',
                     cancelled: 'Cancelled',
                 },
+                seen: 'Lot {batch}. Where its pieces lie and which orders they went out with stands in the connectivity center under Lots and their last days.',
                 addDo: 'Open it',
                 batchNotInBooks: 'The books hold no batch named {batch} for this product.',
                 widenIntro: 'They are added to the case. Nothing already on it is removed.',
@@ -15443,6 +15444,16 @@ export default {
                     tie: {
                         tied: 'Two records of money tied',
                         untied: 'Two records of money taken apart',
+                    },
+                    supply_rule: {
+                        approved: 'What was proposed for supply holds',
+                        ended: 'What was said of supply ended',
+                        refused: 'What was proposed for supply refused',
+                        said: 'What a store holds was said',
+                        withdrawn: 'What was proposed for supply taken back',
+                    },
+                    stock_difference: {
+                        looked: 'What a difference in stock was',
                     },
                     experiment: {
                         written: 'Experiment written',

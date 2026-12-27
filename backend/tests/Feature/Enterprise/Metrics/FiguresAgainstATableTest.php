@@ -386,6 +386,55 @@ final class FiguresAgainstATableTest extends TestCase
         $this->assertSame('100', $this->said('stock_with_others', $this->ours));
     }
 
+    /** East was counted on the 13th and Main on the 14th: two files of one hall are 105 pieces. Read whole on the 14th, East is empty. */
+    #[Test]
+    public function a_store_stands_with_its_own_last_count_unless_its_source_was_read_whole_without_it(): void
+    {
+        $carrier = $this->sources($this->ours)['carrier'];
+        $row = static fn (string $key, string $place, string $day, string $hand): array => ['key' => $key, 'on_day' => $day, 'place_key' => $place, 'sku' => $key, 'on_hand' => $hand];
+        $this->takeIn($carrier, 'stock', [$row('a', 'east', '2026-06-12', '70'), $row('x', 'east', '2026-06-13', '100'), $row('y', 'main', '2026-06-14', '5')]);
+        $this->assertSame('105', $this->said('stock_with_others', $this->ours));
+
+        $this->app->bind(SaysHowFarItIsRead::class, fn (): SaysHowFarItIsRead => new readonly class(new Reach((int) $this->ours->id, (int) $carrier->id, 'Invented', '2026-01-01', '2026-06-13', '2026-06-14')) implements SaysHowFarItIsRead
+        {
+            public function __construct(private Reach $one) {}
+
+            public function of(array $companies, string $dataset): array
+            {
+                return [$this->one];
+            }
+        });
+        $this->assertSame('5', $this->said('stock_with_others', $this->ours));
+    }
+
+    /** Two hundred days of a hundred articles. Asked for the last day beside every row, this took minutes. */
+    #[Test]
+    public function what_lies_with_others_is_told_at_once_however_often_it_was_counted(): void
+    {
+        $this->takeIn($this->sources($this->ours)['carrier'], 'stock', [['key' => 'x', 'on_day' => '2025-11-01', 'place_key' => 'w', 'sku' => 'x', 'on_hand' => '2']]);
+        DB::statement(<<<'SQL'
+            insert into fabric_stock select (jsonb_populate_record(null::fabric_stock, to_jsonb(one) || jsonb_build_object('id', nextval('fabric_stock_id_seq'), 'key', at || '/' || article, 'sku', 'x' || article, 'on_day', date '2025-11-02' + at))).*
+            from fabric_stock one cross join generate_series(1, 200) at cross join generate_series(1, 100) article
+            SQL);
+        $before = hrtime(true);
+        $this->assertSame('200', $this->said('stock_with_others', $this->ours));
+        $this->assertLessThan(5.0, (hrtime(true) - $before) / 1e9);
+    }
+
+    /** Of four parcels two are priced, 2.000 each; of two payments of 100 one says its fee, 3.000. Neither is spread over those that say nothing. */
+    #[Test]
+    public function what_a_parcel_costs_and_what_a_payment_costs_are_told_over_those_that_say_it(): void
+    {
+        $this->everythingIsReadSince('2026-01-01');
+        $at = $this->sources($this->ours);
+        $this->takeIn($at['carrier'], 'parcels', array_map(static fn (int $one): array => ['key' => "p{$one}", 'direction' => 'out', 'state' => 'delivered', 'made_at' => '2026-05-10T06:00:00Z', 'price' => $one < 3 ? '2.000' : null, 'currency' => 'KWD', 'carrier' => 'invented'], range(1, 4)));
+        $this->takeIn($at['gateway'], 'charges', array_map(static fn (int $one): array => ['key' => "c{$one}", 'state' => 'captured', 'made_at' => '2026-05-10T06:00:00Z', 'amount' => '100', 'fee' => $one < 2 ? '3' : null, 'currency' => 'KWD'], range(1, 2)));
+
+        $this->assertSame(['4', '2', 'estimated 4.000', 'estimated 2.000', '200.000', '100.000', 'estimated 3.000', 'estimated 3.00'], array_map(fn (string $one): string => $this->said($one, $this->ours), [
+            'parcels_sent', 'parcels_priced', 'parcel_cost', 'average_parcel_cost', 'captured', 'captured_with_fee', 'payment_fees', 'payment_fee_rate',
+        ]));
+    }
+
     /**
      * @param  array<string, array<string, mixed>>  $orders  by their key
      * @param  list<array<string, mixed>>  $lines  of each of them

@@ -46,6 +46,7 @@ final class EnterprisePages
             new Page('enterprise.accounts', '/enterprise/treasury/accounts', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TREASURY, P::FINANCE_VIEW_BANK_BALANCES], ['enterprise.companies.treasury.accounts', 'enterprise.companies.treasury.movements']),
             // What is agreed on how work runs, what it should come to, and what could be behind what stands out.
             new Page('enterprise.processes', '/enterprise/excellence/processes', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.operations.agreements', 'enterprise.companies.operations.hypotheses']),
+            new Page('enterprise.supply_rules', '/enterprise/supply/rules', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_SUPPLY], ['enterprise.companies.supply.rules'], parts: ['rules' => [P::ENTERPRISE_KEEP_TERMS], 'looks' => [P::INVENTORY_VIEW, P::ENTERPRISE_RECONCILE]]),
             // Where money does not agree, one such case, what may pass, and the way from an order to its money.
             new Page('enterprise.cases', '/enterprise/cases', [P::ENTERPRISE_VIEW], ['enterprise.companies.cases.index']),
             new Page('enterprise.case', '/enterprise/cases/:case', [P::ENTERPRISE_VIEW], ['enterprise.companies.cases.show']),

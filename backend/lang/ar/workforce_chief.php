@@ -155,6 +155,7 @@ return [
     ],
     // What stands in the way of the work itself is said as the board of work says it.
     'problems' => [
+        'state_moved' => 'تغيّر ما كان هذا الطلب بشأنه. اطلع عليه كما هو الآن.',
         'needs_the_right_to_decide' => 'النتيجة الاستراتيجية يقررها من يملك اعتماد الاستراتيجية، والقانونية يقررها من يملك اعتماد الأمور القانونية ولم يكن هو من طلبها.',
         'risk_is_put_too_low' => 'إحدى الخطوات من نوع مخاطره أعلى من ذلك دائماً.',
         'not_yours_to_do' => 'هذا لمن طلبه أو يتولى مسؤوليته أو يحق له بدء الخطط هنا.',

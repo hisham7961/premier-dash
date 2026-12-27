@@ -1,0 +1,22 @@
+/* What a company says of its supply. Kinds, bills, stores and refusals come with the answers of the server. */
+export default {
+    pages: { rules: 'How supply is reckoned' },
+    subtitle: 'What a store holds and costs, how a bill of the way is shared out over the articles, and what a supplier is measured by. Nothing is ordered, moved or booked here, and nothing in Odoo is changed.',
+    propose: 'Propose', keep: 'Keep it', asked: 'It waits for a second person.', kept: 'Kept.',
+    store: { act: 'Say what a store holds', title: 'What does this store hold and cost?', means: 'It holds at once and takes the place of what was said of this store before. A box left empty stays unknown.', store: 'Store' },
+    bill: { act: 'Share out a bill', title: 'How is a kind of bill shared out?', means: 'For every consignment whose bill does not say it itself. It holds once somebody else has approved it.', bill: 'Kind of bill', by: 'Shared out by' },
+    shares: { act: 'Shares for one consignment', title: 'Which consignment?', means: 'Shares hold for one consignment and one kind of bill, also where the bill says otherwise.', consignment: 'Consignment', hint: 'Type a part of its number.', next: 'Go on', then: 'Give each article its share.', shareTitle: 'The shares of {name}', shareMeans: 'Together they come to a hundred. They hold once somebody else has approved them.' },
+    score: { act: 'Weigh the score', title: 'What does each part of the score weigh?', means: 'Together they come to a hundred. They hold once somebody else has approved them.' },
+    why: 'Why', whyHint: 'At least ten letters. It stays with the record.',
+    everyConsignment: 'Every consignment', consignment: 'Consignment {name}', sharedBy: 'By {what}', is: '{what}: {n}',
+    proposedBy: 'Proposed by {name}, {day}', saidBy: 'Said by {name}, {day}', decidedBy: 'Answered by {name}, {day}', version: 'Version {n}',
+    none: 'Nothing was said yet.', noneMeans: 'Until then a bill is shared out as it says itself, all four parts of the score weigh the same, and no store has a limit.',
+    endedOnes: 'No longer in force',
+    end: { act: 'End it', title: 'End this?', means: 'The figures go back to what each bill says of itself, to the usual weights, or to a store of which nothing is known.', done: 'It no longer holds.' },
+    differences: 'Counted and booked otherwise', differencesSay: 'Your own stores count another number than Odoo holds. Write down what it was; the count and the books stay as they are.',
+    agrees: 'Of the linked articles counted and in the books, {n} in all, none differs.',
+    noneCompared: 'Nothing could be compared: no linked article has both a new count in an own store and stock in the books.',
+    counted: 'Counted {n}, on {day}', booked: 'In the books {n}', apart: 'Apart by {n}', nobodyLooked: 'Nobody looked yet', looked: 'Looked at', lookedBy: '{what}. {name}, {day}',
+    look: { act: 'Write down what it was', title: 'What was it with {name}?', means: 'It holds for these two numbers. When either changes, the question comes back.', found: 'It was', note: 'What you found' },
+    openStores: 'Open stores and stock', openLanded: 'Open what goods cost once here',
+};

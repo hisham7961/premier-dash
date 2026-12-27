@@ -57,7 +57,8 @@ export function useCaseActs(dialog) {
         after: ({ data }) => router.push(`/legal/products/reports/${data.id}`),
     }), 'report');
 
-    const openRecall = ({ product = null, report = null } = {}) => dialog.ask(async () => {
+    /** `seen` is where the batch of `report` was seen lying and going out, said in the reason, which a person reads and mends. */
+    const openRecall = ({ product = null, report = null, seen = null } = {}) => dialog.ask(async () => {
         const markets = await choices.place();
 
         return {
@@ -70,11 +71,11 @@ export function useCaseActs(dialog) {
                 productField(product),
                 { key: 'kind', type: 'choice', label: t('legal.shared.kind'), options: named(KINDS, 'legal.products.recalls.kind'), required: true },
                 { key: 'title', type: 'text', label: t('legal.products.recalls.title'), required: true, wide: true },
-                { key: 'reason', type: 'long', label: t('legal.products.recalls.reason'), required: true },
+                { key: 'reason', type: 'long', label: t('legal.products.recalls.reason'), required: true, start: seen ?? '' },
                 { ...markets, key: 'jurisdiction_ids', type: 'several', label: t('legal.products.recalls.markets') },
                 { key: 'batches', type: 'words', label: t('legal.products.recalls.batches'), options: report?.batch ? [{ value: report.batch, label: report.batch }] : [], start: report?.batch ? [report.batch] : [] },
             ],
-            send: heldBy((body) => api.openRecall({ ...body, ...(report ? { product_adverse_event_id: report.id } : {}) })),
+            send: heldBy((body) => api.openRecall({ ...body, ...(report?.id ? { product_adverse_event_id: report.id } : {}) })),
             after: ({ data }) => router.push(`/legal/products/recalls/${data.id}`),
         };
     }, 'recall');

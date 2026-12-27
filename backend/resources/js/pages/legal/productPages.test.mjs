@@ -4,7 +4,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { legalChoices, productPriorities } from '../../testing/legal.mjs';
+import { legalEntities, legalChoices, productPriorities } from '../../testing/legal.mjs';
+import { openPage } from '../../testing/openPage.mjs';
 import { inOrder, times, visit } from '../../testing/visit.mjs';
 
 const KUWAIT = { id: 1, code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -497,4 +498,13 @@ test('a file of another company says that it is not here, and not that something
 
     assert.match(text, /This market file is not here/);
     assert.match(text, /a company that is not selected above/);
+});
+
+test('the page of a lot leads to a case with its article, its batch and where it was seen, and nothing is sent by itself', async () => {
+    const sent = [];
+    const page = await openPage('/legal/products/recalls?new=1&entity=1&product=39&batch=L-1', { permissions: ['legal.view', 'legal.manage_obligations'], answers: { '/legal/entities': legalEntities(), '/legal/jurisdictions': { data: [KUWAIT] }, '/legal/products/39': { data: { id: 39, name: 'Example Hand Gel 50ml' } }, '/legal/product-recalls': { data: [], meta: { current_page: 1, last_page: 1, total: 0 } }, 'POST /legal/product-recalls': ({ body }) => { sent.push(body); return { data: { id: 1 } }; } } });
+    const reason = page.all('textarea').map((one) => String(one.value ?? one._value ?? one.props.value)).join(' ');
+    assert.match(reason, /Lot L-1\. Where its pieces lie/);
+    assert.deepEqual(sent, []);
+    page.close();
 });

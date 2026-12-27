@@ -16,6 +16,7 @@ use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Fabric\Identity\Keys;
+use App\Domain\Support\LastCounted;
 use App\Models\FabricEntity;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -91,12 +92,13 @@ final readonly class Product360 implements View
     private static function lies(FabricEntity $thing, array $links): Table
     {
         $key = Keys::sql('product', 'stock', 'f');
+        $holds = LastCounted::holds([(int) $thing->legal_entity_id]);
         $names = array_column($links, null, 'connect_source_id');
         $rows = DB::select(<<<SQL
             select f.id, f.connect_source_id as source, coalesce(f.place_name, f.place_key) as place, f.on_day::text as day, f.on_hand, f.free, f.lot, f.expires_on::text as ends, f.unit
             from fabric_entity_links l join fabric_stock f on f.connect_source_id = l.connect_source_id and {$key} = l.key
             where l.fabric_entity_id = ? and l.state = 'linked' and l.valid_to is null and f.legal_entity_id = ? and f.gone_at is null
-                and f.on_day = (select max(n.on_day) from fabric_stock n where n.connect_source_id = f.connect_source_id and n.place_key = f.place_key and n.gone_at is null)
+                and {$holds}
             order by place, f.expires_on nulls last, f.id limit 50
             SQL, [$thing->id, $thing->legal_entity_id]);
         $number = static fn (?string $one): Metric => $one === null ? self::money(null, null) : Metric::ok(BigDecimal::of($one)->strippedOfTrailingZeros());

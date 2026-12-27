@@ -98,12 +98,18 @@ final readonly class Telling
         return (new Heard($this->voices, $this->lives))->isBelieved('f', $day);
     }
 
-    /** SQL: the day the source of a row `f` was last read whole on, and no end where nobody says it. */
-    public function readOn(): string
+    /** @return array<int, string> by source: the day it was last read whole on, without those of which nobody says it */
+    public function wholeOn(): array
     {
-        $days = array_map(static fn (Reach $one): string => "when {$one->source} then date '".CarbonImmutable::parse((string) $one->readOn)->toDateString()."'", array_filter($this->counted(), static fn (Reach $one): bool => $one->readOn !== null));
+        $days = [];
 
-        return $days === [] ? "date 'infinity'" : '(case f.connect_source_id '.implode(' ', $days)." else date 'infinity' end)";
+        foreach ($this->counted() as $one) {
+            if ($one->readOn !== null) {
+                $days[$one->source] = $one->readOn;
+            }
+        }
+
+        return $days;
     }
 
     /** Whose word counts, also against that of a company that had the same source before or after. */
