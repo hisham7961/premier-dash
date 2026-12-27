@@ -14,6 +14,7 @@ import '../../../state/app_state.dart';
 import '../../../state/strategy_view.dart';
 import '../center/center.dart';
 import '../strategy/strategy_modules.dart' show About;
+import 'pages/assure.dart';
 import 'pages/base.dart';
 import 'pages/builder.dart';
 import 'pages/center.dart';
@@ -107,6 +108,7 @@ const _pages = <EnterpriseModule>[
   ...commercePages,
   ...filesPages,
   ...hubPages,
+  ...assurePages,
   ...keepPages,
   ...linksPages,
   ...techPages,

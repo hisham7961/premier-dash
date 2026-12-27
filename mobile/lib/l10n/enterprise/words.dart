@@ -6,6 +6,8 @@
 library;
 
 import 'acts.dart';
+import 'assure.dart';
+import 'assure_phone.dart';
 import 'base.dart';
 import 'builder.dart';
 import 'builder_phone.dart';
@@ -32,6 +34,8 @@ import 'trust.dart';
 
 const Map<String, String> enterpriseEn = {
   ...actsEn,
+  ...assureEn,
+  ...assurePhoneEn,
   ...baseEn,
   ...builderEn,
   ...builderPhoneEn,
@@ -59,6 +63,8 @@ const Map<String, String> enterpriseEn = {
 
 const Map<String, String> enterpriseAr = {
   ...actsAr,
+  ...assureAr,
+  ...assurePhoneAr,
   ...baseAr,
   ...builderAr,
   ...builderPhoneAr,
