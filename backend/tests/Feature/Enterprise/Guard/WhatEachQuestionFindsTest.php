@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Guard;
 
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Enterprise\Center\Areas;
+use App\Domain\Enterprise\Operations\Looks;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Strategy\Guard\Guardians;
@@ -131,6 +133,14 @@ final class WhatEachQuestionFindsTest extends TestCase
         [$dispute] = $this->ask('dispute_can_be_answered');
         self::assertStringContainsString('40.000', $dispute->title['en']);
         self::assertStringContainsString('17', $dispute->title['en']);
+    }
+
+    public function test_an_order_that_never_came_back_is_not_counted_as_work_done_again(): void
+    {
+        $this->watchFrom();
+        $this->everyDay('2026-05-20', '2026-06-01', fn (string $day) => $this->sells($day, 1));
+        $look = app(Looks::class)->of($this->ours, DateRange::of('2026-05-18', '2026-06-14'), ['order_to_cash'])['order_to_cash'];
+        self::assertSame(0, $look->mined->told['back'], 'What nobody told of did not happen.');
     }
 
     public function test_what_runs_costs_ends_and_waits_in_technology(): void

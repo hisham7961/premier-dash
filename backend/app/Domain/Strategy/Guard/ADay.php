@@ -20,7 +20,7 @@ final readonly class ADay
     private const MEASURED_OVER = 10;
 
     /** One question over connected sources in the invented world, for a guardian that never looked. See `docs/v7/data/guard.md`. */
-    private const SECONDS_A_QUESTION = '0.6';
+    private const SECONDS_A_QUESTION = '0.2';
 
     public function __construct(private Questions $questions) {}
 

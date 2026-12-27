@@ -9,13 +9,16 @@ use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Contracts\TurnTold;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyGuardRun;
 use App\Models\StrategyIncident;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Support\Collection;
 use Throwable;
 
 /** The turn in which the guardians of a company look: all that are due, over one reading of the books. */
@@ -90,6 +93,21 @@ final readonly class GuardLook implements TakesATurn
             $runs[$guardian->id] = $this->open($guardian, $due[(int) $guardian->id], $today);
         }
 
+        // All of them look at one moment: how far each source is read, what is doubted and at which rate is read once.
+        [$did, $left, $news] = ReadOnce::during(fn (): array => $this->each($who, $guardians, $its, $runs, $due, $today, $turn));
+
+        return new TurnTold($left === [] ? TurnTold::DONE : TurnTold::PARTLY, $did, $left, ['guardians' => count($did), 'news' => count($news), 'notices' => $this->telling->news($who)]);
+    }
+
+    /**
+     * @param  Collection<int, StrategyGuardian>  $guardians
+     * @param  Collection<int, StrategyGuardian>  $its  those whose turn it is
+     * @param  array<int, StrategyGuardRun>  $runs
+     * @param  array<int, array{slot: string, because: string, heard: list<string>, schedule: string|null}>  $due
+     * @return array{0: list<Said>, 1: list<Said>, 2: list<array<string, mixed>>} what was looked at, what is left, and the news
+     */
+    private function each(Knowledge $who, Collection $guardians, Collection $its, array $runs, array $due, CarbonImmutable $today, Turn $turn): array
+    {
         $this->engine->begin();
         // Whether the books can be trusted is asked where somebody is about to read them.
         $first = $its->first(static fn (StrategyGuardian $one): bool => ! Guardians::isConnected($one->guardian));
@@ -143,7 +161,7 @@ final readonly class GuardLook implements TakesATurn
             $did[] = Said::of('strategy_guard.turn.looked', ['guardian' => GuardWords::guardian($guardian->guardian)]);
         }
 
-        return new TurnTold($left === [] ? TurnTold::DONE : TurnTold::PARTLY, $did, $left, ['guardians' => count($did), 'news' => count($news), 'notices' => $this->telling->news($who)]);
+        return [$did, $left, $news];
     }
 
     /**

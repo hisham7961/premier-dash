@@ -82,6 +82,7 @@ final readonly class IncidentBook
             $findings = array_values(array_filter($findings, static fn (Finding $one): bool => $one->event === null || ! in_array($one->event['id'], $over, true))) ?: $findings;
             $first = $findings[0];
             $was = $isNew ? null : $incident->severity;
+            $sawIt = array_keys($incident->parts ?? []);
             $parts = $this->partsNow($incident, $guardian, $findings, $clues, $now);
             $gravest = self::gravest($parts, $first->question->owner());
             $digest = count($parts) === 1 ? $gravest['digest'] : hash('sha256', implode('|', array_column($parts, 'digest')));
@@ -112,6 +113,10 @@ final readonly class IncidentBook
             }
 
             $this->write($incident, $what, $was, $hasMore ? $more : []);
+
+            if ($sawIt !== [] && ! in_array($guardian->guardian, $sawIt, true)) {
+                self::step($incident, 'part_new', ['guardian' => GuardWords::guardian($guardian->guardian)]);
+            }
 
             return [$incident, $what];
         });

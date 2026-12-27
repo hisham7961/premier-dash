@@ -188,6 +188,28 @@ final class TriggersTest extends TestCase
     }
 
     #[Test]
+    public function what_a_guardian_found_wakes_an_employee_once_however_often_it_is_seen(): void
+    {
+        $this->listener(['alert_raised']);
+        $incident = $this->incident([P::DASHBOARD_VIEW]);
+        $its = fn (array $as) => $this->pastTheDoors(static fn () => StrategyIncident::query()->withoutGlobalScopes()->whereKey($incident)->update($as + ['last_changed_at' => now()]));
+        $its(['guardian' => 'commerce', 'severity' => 'high']);
+        $heard = fn (): int => $this->all()->where('trigger', TriggerCatalogue::ALERT_RAISED)->count();
+        $this->artisan('premier:workforce-orders')->assertSuccessful();
+        $this->artisan('premier:workforce-orders')->assertSuccessful();
+        self::assertSame(1, $heard());
+
+        // Its figures move and another guardian joins: the same matter. It is graver: that is looked into once more.
+        $its(['seen_times' => 5]);
+        $this->artisan('premier:workforce-orders')->assertSuccessful();
+        self::assertSame(1, $heard());
+        $its(['severity' => 'critical']);
+        $this->artisan('premier:workforce-orders')->assertSuccessful();
+        $this->artisan('premier:workforce-orders')->assertSuccessful();
+        self::assertSame(2, $heard());
+    }
+
+    #[Test]
     public function what_nobody_tells_of_is_looked_for_and_found_once(): void
     {
         $this->listener(['day_due', 'approval_given', 'milestone_due', 'alert_raised', 'sync_done']);

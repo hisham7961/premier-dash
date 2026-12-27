@@ -330,6 +330,7 @@ return [
         'remedy_asked' => 'Approval asked for: :way.', 'remedy_approved' => 'Approved: :way.', 'remedy_refused' => 'Refused: :way.', 'remedy_started' => 'Begun: :way.', 'remedy_done' => 'Done: :way.', 'remedy_dropped' => 'Dropped: :way.',
         'remedy_cost_said' => 'It was written down what it costs: :way.', 'remedy_cost_taken_back' => 'What it costs was taken back: :way.',
         'remedy_late' => 'Not done by :day: :way.', 'remedy_measured' => 'Measured: :way. :outcome.',
+        'part_new' => 'The :guardian sees it as well.',
         'part_over' => 'The :guardian does not see it any more. Others still do.',
         'told_somebody_else' => 'Nobody took it within :hours hours. Somebody else was told.',
     ],

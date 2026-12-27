@@ -330,6 +330,7 @@ return [
         'remedy_asked' => 'طُلب الاعتماد: :way.', 'remedy_approved' => 'اعتُمدت: :way.', 'remedy_refused' => 'رُفضت: :way.', 'remedy_started' => 'بدأت: :way.', 'remedy_done' => 'نُفذت: :way.', 'remedy_dropped' => 'تُركت: :way.',
         'remedy_cost_said' => 'كُتبت كلفتها: :way.', 'remedy_cost_taken_back' => 'سُحبت الكلفة المكتوبة: :way.',
         'remedy_late' => 'لم تُنفذ حتى :day: :way.', 'remedy_measured' => 'قيس أثرها: :way. :outcome.',
+        'part_new' => ':guardian يراه أيضاً.',
         'part_over' => ':guardian لم يعد يراه، وما زال غيره يراه.',
         'told_somebody_else' => 'لم يتولّه أحد خلال :hours ساعة، فأُبلغ شخص آخر.',
     ],
