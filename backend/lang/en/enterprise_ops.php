@@ -7,6 +7,8 @@ return [
     'more_steps' => ':n more steps',
     'the_whole' => 'From the first step to the last',
     'between' => 'From “:from” to “:to”',
+    'agreed_line' => ':between: :agreed',
+    'team_line' => ':team: :n people',
     'nothing_agreed' => 'Nothing agreed',
     'in_hours' => ':n hours',
     'trait' => ':what: :is',
@@ -472,6 +474,8 @@ return [
         ],
     ],
     'problems' => [
+        'not_permitted' => 'You need the right to improve how work runs for this company.',
+        'state_moved' => 'This changed since it was asked. Ask for it again.',
         'steps_are_ours' => 'The steps of this process come from its records. Only the times, the teams and what is agreed can be set.',
         'steps_once_each' => 'Name each step once, and at least one.',
         'step_not_known' => 'A step you named is not part of this process.',

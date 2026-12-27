@@ -140,6 +140,7 @@ final readonly class RequestsInAList
         ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => [['what', 'code', 'fact', 'enterprise_trust.facts'], ['what', 'code', 'dataset', 'enterprise_facts.datasets'], ['from', 'day', 'from'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => [['what', 'named', 'names'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_ASKING_BUDGET => [['what', 'typed', 'title'], ['amount', 'money', 'amount', 'currency']],
+        ApprovalOperation::ENTERPRISE_PROCESS_AGREE => [['what', 'code', 'process', 'enterprise_ops.processes'], ['what', 'typed', 'name'], ['measure', 'code', 'measure', 'enterprise_ops.measures'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['amount', 'money', 'difference', 'currency']],
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => [['what', 'code', 'title', 'enterprise_ties.pairs'], ['amount', 'money', 'amount', 'currency']],
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => [['what', 'code', 'title', 'enterprise_ties.kinds'], ['version', 'typed', 'version']],

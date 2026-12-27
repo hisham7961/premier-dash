@@ -25,8 +25,6 @@ final readonly class TodayView implements View
 
     public const KEY = 'operations.today';
 
-    public function __construct(private WhatStandsOut $standsOut) {}
-
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(self::KEY, 'excellence', self::say('today.title'), self::say('today.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.01', 'S11.1.1', 'S11.1.2'], self::RESTS);
@@ -37,7 +35,7 @@ final readonly class TodayView implements View
         $looks = self::looks($ask);
 
         return Building::for($ask)
-            ->block('look_at', self::say('blocks.look_at'), fn (): ?Sentences => self::lookAt(array_merge(...array_values(array_map(fn ($one): array => $this->standsOut->in($one, $ask->days, $ask->reader), self::companies($ask))))))
+            ->block('look_at', self::say('blocks.look_at'), fn (): ?Sentences => self::lookAt(array_merge(...array_values(array_map(fn ($one): array => app(WhatStandsOut::class)->in($one, $ask->days, $ask->reader), self::companies($ask))))))
             ->block('processes', self::say('blocks.processes'), static fn (): ?Table => self::processes($ask, $looks))
             ->block('further', self::say('blocks.further'), static fn (): Leads => self::further($ask))
             ->answer(self::coverage($ask), self::gaps($ask, $looks), self::say('today.method'));

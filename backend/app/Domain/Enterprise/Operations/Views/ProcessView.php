@@ -42,8 +42,6 @@ final readonly class ProcessView implements OffersItsOwn, View
     /** So many ways are drawn. The rest is told in one line of the table with how many cases took them. */
     private const DRAWN = 30;
 
-    public function __construct(private Processes $processes) {}
-
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(self::KEY, 'excellence', self::say('process.title'), self::say('process.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.02', 'S11.1.2', 'T13'], self::RESTS, [Filter::PROCESS]);
@@ -54,8 +52,8 @@ final readonly class ProcessView implements OffersItsOwn, View
         $found = [];
 
         foreach (NamedCompanies::of($companies) as $company) {
-            foreach (array_keys($this->processes->openTo($reader, $company)) as $process) {
-                $found[$process] ??= ['value' => $process, 'title' => $this->processes->name($company, $process)];
+            foreach (array_keys(app(Processes::class)->openTo($reader, $company)) as $process) {
+                $found[$process] ??= ['value' => $process, 'title' => app(Processes::class)->name($company, $process)];
             }
         }
 
@@ -66,7 +64,7 @@ final readonly class ProcessView implements OffersItsOwn, View
     {
         $companies = self::companies($ask);
         $asked = $ask->only(Filter::PROCESS);
-        $asked ??= array_key_first(array_merge(...array_values(array_map(fn ($one): array => $this->processes->openTo($ask->reader, $one), $companies))));
+        $asked ??= array_key_first(array_merge(...array_values(array_map(fn ($one): array => app(Processes::class)->openTo($ask->reader, $one), $companies))));
         $looks = $asked === null ? [] : array_filter(self::looks($ask, (string) $asked));
 
         if (count($looks) !== 1) {

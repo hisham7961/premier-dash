@@ -9,8 +9,12 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Enterprise\Operations\Look;
 use App\Domain\Enterprise\Operations\Looks;
 use App\Domain\Enterprise\Operations\Processes;
+use App\Domain\Strategy\Profile\Section;
+use App\Domain\Strategy\Profile\Statement;
+use App\Domain\Strategy\Standing;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
+use App\Models\StrategyProfileVersion;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +24,7 @@ trait WorkThatRuns
 {
     use EnterpriseWorld;
     use MoneyOnItsWay;
+    use StandsBehindAProfile;
 
     private const DAYS = ['start' => '2026-05-01', 'end' => '2026-05-15'];
 
@@ -60,6 +65,12 @@ trait WorkThatRuns
         $this->takeIn($source, 'parcels', [['key' => $key, 'seen_at' => $delivered ?? $made, 'direction' => 'out', 'state' => $delivered === null ? 'in_transit' : 'delivered', 'made_at' => $made, 'delivered_at' => $delivered, 'order_key' => $order, 'order_number' => $order, 'children' => ['parcel_events' => $tries], ...$as]]);
     }
 
+    /** @param  list<string>  $does  codes of what it does, as its profile says */
+    private function doesBusiness(LegalEntity $company, array $does): void
+    {
+        $this->unattended($company, fn () => StrategyProfileVersion::make($company, $this->standBehind($company, [Section::ACTIVITIES => array_map(static fn (string $one): Statement => new Statement('activity:'.$one, ['name' => ucfirst($one), 'code' => $one], Standing::OWNER_STATED), $does)], $this->owner), $this->owner));
+    }
+
     /** @param  array<string, int>  $of  of which books */
     private function bought(array $of, int $id, string $day, ?string $approved): void
     {
@@ -88,6 +99,8 @@ trait WorkThatRuns
     private function look(string $view, LegalEntity|array $of, array $with = [], ?User $by = null): array
     {
         Cache::flush();
+        // A browser asks one at a time: what one request found out is not known to the next.
+        $this->app->forgetScopedInstances();
         $told = $this->actingAs($by ?? $this->insider)->getJson('/api/v1/enterprise/views/operations.'.$view.'?'.http_build_query(['companies' => implode(',', array_map(static fn (LegalEntity $one): int => (int) $one->id, is_array($of) ? $of : [$of])), ...self::DAYS, ...$with]))->assertOk()->json('data');
         self::assertSame([], array_values(array_filter(array_column($told['gaps'], 'key'), static fn (string $one): bool => $one === 'enterprise_ground.block_failed')), 'A block failed: '.json_encode($told['gaps'], JSON_UNESCAPED_UNICODE));
         $told['blocks'] = array_column($told['blocks'], null, 'key');

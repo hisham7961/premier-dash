@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class Looks
 {
+    use ForOneRequest;
+
     /** So many days before a span a case may have begun and still be found. What began earlier is not looked for, and that is told. */
     public const BACK = 90;
 
@@ -62,6 +64,10 @@ final class Looks
 
     public function one(LegalEntity $company, string $process, DateRange $days): Look
     {
+        if ($this->isAnotherRequest()) {
+            [$this->told, $this->left] = [[], self::AT_ONCE];
+        }
+
         return $this->told[$company->id.'|'.$process.'|'.$days->key()] ??= $this->look($company, $process, $days);
     }
 

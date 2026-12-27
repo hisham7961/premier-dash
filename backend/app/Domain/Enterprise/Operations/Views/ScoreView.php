@@ -30,8 +30,6 @@ final readonly class ScoreView implements View
 
     public const KEY = 'operations.score';
 
-    public function __construct(private OperationalScore $score) {}
-
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(self::KEY, 'excellence', self::say('score.title'), self::say('score.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.13', 'S11.1.3', 'S11.1.5'], [...self::RESTS, 'service_checks']);
@@ -42,10 +40,10 @@ final readonly class ScoreView implements View
         [$companies, $found] = [self::companies($ask), []];
 
         foreach ($companies as $id => $company) {
-            $found[$id] = $this->score->of($company, $ask->days, $ask->reader);
+            $found[$id] = app(OperationalScore::class)->of($company, $ask->days, $ask->reader);
         }
 
-        $before = $ask->isAboutOne() && $ask->against !== null ? $this->score->of(reset($companies), $ask->against, $ask->reader) : null;
+        $before = $ask->isAboutOne() && $ask->against !== null ? app(OperationalScore::class)->of(reset($companies), $ask->against, $ask->reader) : null;
         $building = Building::for($ask)->block('score', self::say('blocks.score'), static fn (): Figures|Table|null => self::scores($ask, $companies, $found, $before));
 
         foreach ($found as $id => $its) {

@@ -24,7 +24,12 @@ use App\Domain\Money\Money;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 
-/** What the pages of how work runs share: the words, the companies, a look at each process and who told of it. */
+/**
+ * What the pages of how work runs share: the words, the companies, a look at each process and who told of it.
+ *
+ * A page outlives a request where the program stays up, and what was found out about processes must not: so a page asks for
+ * whoever knows them each time and holds none of them.
+ */
 trait OfWork
 {
     /** What the cases of processes are made of. The log is first, see {@see ProcessesMoved}. */

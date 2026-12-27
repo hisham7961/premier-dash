@@ -25,8 +25,6 @@ final readonly class HoldupsView implements View
 
     public const KEY = 'operations.holdups';
 
-    public function __construct(private WhatStandsOut $standsOut) {}
-
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(self::KEY, 'excellence', self::say('holdups.title'), self::say('holdups.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.03', 'D08.04', 'S11.1.2'], self::RESTS);
@@ -37,7 +35,7 @@ final readonly class HoldupsView implements View
         $looks = self::looks($ask);
 
         return Building::for($ask)
-            ->block('look_at', self::say('blocks.look_at'), fn (): ?Sentences => self::lookAt(array_merge(...array_values(array_map(fn ($one): array => $this->standsOut->in($one, $ask->days, $ask->reader), self::companies($ask))))))
+            ->block('look_at', self::say('blocks.look_at'), fn (): ?Sentences => self::lookAt(array_merge(...array_values(array_map(fn ($one): array => app(WhatStandsOut::class)->in($one, $ask->days, $ask->reader), self::companies($ask))))))
             ->block('holdups', self::say('blocks.holdups'), static fn (): ?Table => self::holdups($ask, $looks))
             ->block('waiting_now', self::say('blocks.waiting_now'), static fn (): ?Table => self::waitingNow($ask, $looks))
             ->answer(self::coverage($ask), self::gaps($ask, $looks), self::say('holdups.method'));

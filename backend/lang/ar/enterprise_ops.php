@@ -7,6 +7,8 @@ return [
     'more_steps' => ':n خطوات أخرى',
     'the_whole' => 'من أول خطوة إلى آخر خطوة',
     'between' => 'من «:from» إلى «:to»',
+    'agreed_line' => ':between: :agreed',
+    'team_line' => ':team: :n أشخاص',
     'nothing_agreed' => 'لا اتفاق',
     'in_hours' => ':n ساعة',
     'trait' => ':what: :is',
@@ -472,6 +474,8 @@ return [
         ],
     ],
     'problems' => [
+        'not_permitted' => 'تحتاج إلى صلاحية تحسين سير العمل لهذه الشركة.',
+        'state_moved' => 'تغيّر هذا منذ طلبه. اطلبه من جديد.',
         'steps_are_ours' => 'خطوات هذه العملية تأتي من سجلاتها. يمكن تحديد المدد والفرق وما يُتفق عليه فقط.',
         'steps_once_each' => 'اذكر كل خطوة مرة واحدة، وخطوة واحدة على الأقل.',
         'step_not_known' => 'ذكرت خطوة ليست من هذه العملية.',

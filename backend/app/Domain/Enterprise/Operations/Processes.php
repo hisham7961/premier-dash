@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\Lang;
  */
 final class Processes
 {
+    use ForOneRequest;
+
     /** Before the name a source gave it, so that it is never taken for one of ours. */
     public const TOLD = 'told:';
 
@@ -42,6 +44,10 @@ final class Processes
     /** @return array<string, MakesCases> by key, the ones money passes through first */
     public function of(LegalEntity $company): array
     {
+        if ($this->isAnotherRequest()) {
+            [$this->found, $this->agreed] = [[], []];
+        }
+
         return $this->found[(int) $company->id] ??= (function () use ($company): array {
             $found = [];
 
@@ -72,6 +78,10 @@ final class Processes
     /** What the company agreed on it, or null while it is only as usual. */
     public function agreed(LegalEntity $company, string $process): ?EnterpriseProcess
     {
+        if ($this->isAnotherRequest()) {
+            [$this->found, $this->agreed] = [[], []];
+        }
+
         $this->agreed[(int) $company->id] ??= EnterpriseProcess::query()->where('legal_entity_id', $company->id)->where('state', EnterpriseProcess::APPROVED)->get()->keyBy('process')->all();
 
         return $this->agreed[(int) $company->id][$process] ?? null;

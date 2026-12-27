@@ -20,6 +20,12 @@ class EnterpriseTargetException extends Model
         return ['from_day' => 'immutable_date', 'until_day' => 'immutable_date', 'ended_at' => 'immutable_datetime'];
     }
 
+    /** @return BelongsTo<EnterpriseTarget, $this> */
+    public function target(): BelongsTo
+    {
+        return $this->belongsTo(EnterpriseTarget::class, 'enterprise_target_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function recorder(): BelongsTo
     {

@@ -28,8 +28,6 @@ final readonly class BesideView implements View
 
     public const KEY = 'operations.beside';
 
-    public function __construct(private OperationalScore $score) {}
-
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(self::KEY, 'excellence', self::say('beside.title'), self::say('beside.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.09', 'S11.1.5'], self::RESTS);
@@ -39,7 +37,7 @@ final readonly class BesideView implements View
     {
         $looks = self::looks($ask);
         $companies = self::companies($ask);
-        $kinds = array_map($this->score->modelOf(...), $companies);
+        $kinds = array_map(app(OperationalScore::class)->modelOf(...), $companies);
         $building = Building::for($ask);
         $alone = [];
 
