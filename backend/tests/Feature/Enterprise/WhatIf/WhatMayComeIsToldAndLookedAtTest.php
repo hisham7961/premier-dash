@@ -35,7 +35,7 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-07-01 09:00', 'Asia/Kuwait'));
         $this->begins = Grain::bucketStart('week', BusinessTime::today());
         $this->travelTo($this->begins->setTime(9, 0));
-        $this->openTheEnterprise([P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_VIEW_MARKETING, P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_SUPPLY, P::ENTERPRISE_SIMULATE, P::FINANCE_VIEW_PROFIT, P::SALES_VIEW]);
+        $this->openTheEnterprise([P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_VIEW_MARKETING, P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_SUPPLY, P::ENTERPRISE_VIEW_TECHNOLOGY, P::ENTERPRISE_SIMULATE, P::FINANCE_VIEW_PROFIT, P::SALES_VIEW]);
         $this->everythingIsReadSince('2025-12-01');
     }
 
@@ -105,6 +105,33 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
         // Thirteen months from 40 to 88 hours: the next in line is 92.
         $this->assertEqualsWithDelta(92, (float) $tile['value']['value'], 3);
         $this->assertCount(1, $page['blocks']['at_a_glance']['tiles'], 'A process nobody works by takes no place.');
+    }
+
+    #[Test]
+    public function what_services_will_cost_is_seen_by_the_month_and_how_long_a_parcel_takes_by_the_week(): void
+    {
+        $sources = $this->sources($this->ours);
+        $first = BusinessTime::today()->startOfMonth();
+        // Each month the services cost ten more, from 100 to 230, and the month that goes on is in no line.
+        $this->takeIn($sources['project'], 'cost_lines', array_map(static fn (int $back): array => [
+            'key' => "c{$back}", 'seen_at' => $first->subMonthsNoOverflow($back)->addDays(10)->utc()->toIso8601ZuluString(), 'on_day' => $first->subMonthsNoOverflow($back)->addDays(9)->toDateString(),
+            'service' => 'Invented hosting', 'category' => 'compute', 'kind' => 'usage', 'amount' => (string) (240 - 10 * $back), 'currency' => 'KWD',
+        ], range(1, 14)));
+        $cost = array_column($this->answerOf('technology.ahead')['blocks']['at_a_glance']['tiles'], null, 'key')['service_cost']['value'];
+        $this->assertContains($cost['state'], ['estimated', 'range'], json_encode($cost));
+        $this->assertEqualsWithDelta(240, (float) ($cost['value'] ?? ((float) $cost['low'] + (float) $cost['high']) / 2), 5);
+
+        // Each week a parcel is on its way six hours longer.
+        $this->takeIn($sources['carrier'], 'parcels', array_map(function (int $back): array {
+            $made = $this->begins->subWeeks($back)->addDay()->setTime(8, 0);
+            $come = $made->addHours(24 + 6 * (16 - $back));
+
+            return ['key' => "p{$back}", 'seen_at' => $come->utc()->toIso8601ZuluString(), 'direction' => 'out', 'state' => 'delivered', 'made_at' => $made->utc()->toIso8601ZuluString(), 'delivered_at' => $come->utc()->toIso8601ZuluString()];
+        }, range(2, 16)));
+        $page = $this->answerOf('supply.ahead');
+        $days = array_column($page['blocks']['at_a_glance']['tiles'], null, 'key')['parcel_days']['value'];
+        $this->assertNotSame('empty', $page['state']);
+        $this->assertArrayHasKey('how_sure', $page['blocks'], json_encode($days));
     }
 
     #[Test]
