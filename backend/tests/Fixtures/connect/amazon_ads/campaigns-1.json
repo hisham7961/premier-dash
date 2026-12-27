@@ -1,0 +1,63 @@
+{
+  "campaigns": [
+    {
+      "campaignId": "g-1",
+      "adProduct": "SPONSORED_PRODUCTS",
+      "name": "شتاء",
+      "state": "ENABLED",
+      "marketplaceScope": "GLOBAL",
+      "marketplaces": [
+        "AE",
+        "SA"
+      ],
+      "startDateTime": "2026-10-01T00:00:00Z",
+      "budgets": [
+        {
+          "budgetType": "MONETARY",
+          "recurrenceTimePeriod": "DAILY",
+          "budgetValue": {
+            "monetaryBudgetValue": {
+              "marketplaceSettings": [
+                {
+                  "marketplace": "AE",
+                  "monetaryBudget": {
+                    "currencyCode": "AED",
+                    "value": 40
+                  }
+                },
+                {
+                  "marketplace": "SA",
+                  "monetaryBudget": {
+                    "currencyCode": "SAR",
+                    "value": 55.5
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "optimizations": {
+        "bidSettings": {
+          "bidStrategy": "SALES_DOWN_ONLY"
+        }
+      },
+      "marketplaceConfigurations": [
+        {
+          "campaignId": "c-ae",
+          "marketplace": "AE",
+          "overrides": {}
+        },
+        {
+          "campaignId": "c-sa",
+          "marketplace": "SA",
+          "overrides": {
+            "name": "شتاء الرياض",
+            "state": "PAUSED"
+          }
+        }
+      ]
+    }
+  ],
+  "nextToken": "more-2"
+}

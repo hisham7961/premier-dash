@@ -1,0 +1,20 @@
+{
+  "error": null,
+  "success": [
+    {
+      "index": 0,
+      "report": {
+        "reportId": "rep-invented-1",
+        "format": "GZIP_JSON",
+        "status": "COMPLETED",
+        "completedReportParts": [
+          {
+            "sizeInBytes": 900,
+            "url": "https://madeup-reports-eu.s3.eu-west-1.amazonaws.com/v1/days.json.gz?X-Amz-Signature=invented",
+            "urlExpirationDateTime": "2026-12-23T10:00:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}

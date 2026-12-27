@@ -44,11 +44,13 @@ What was read from a trial or a real account is never written by a release. It f
 | FedEx (`fedex`) | Logistics | 5 invented answers | `parcels` | v1, 2026-12-26 |
 | LogesTechs (`logestechs`) | Logistics | 7 invented answers | `parcels` | v5, 2026-12-26 |
 | UPS (`ups`) | Logistics | 6 invented answers | `parcels` | v1, 2026-12-26 |
+| Amazon Ads (`amazon_ads`) | Marketing | 10 invented answers | `ad_days`, `campaigns` | v1, 2026-12-27 |
 | Apple Ads (`apple_ads`) | Marketing | 7 invented answers | `ad_days`, `campaigns` | v1, 2026-12-26 |
 | Google Ads (`google_ads`) | Marketing | 11 invented answers | `ad_days`, `campaigns`, `creatives` | v26, 2026-12-26 |
 | Google Analytics 4 (`ga4`) | Marketing | 3 invented answers | `web_days` | v1beta, 2026-12-26 |
 | Google Search Console (`search_console`) | Marketing | 4 invented answers | `search_days` | v3, 2026-12-26 |
 | Meta Ads (`meta_ads`) | Marketing | 13 invented answers | `ad_days`, `campaigns`, `creatives` | v26.0, 2026-12-26 |
+| Microsoft Advertising (`microsoft_ads`) | Marketing | 8 invented answers | `ad_days`, `campaigns` | v13, 2026-12-27 |
 | Snapchat Ads (`snapchat_ads`) | Marketing | 9 invented answers | `ad_days`, `campaigns`, `creatives` | v1, 2026-12-26 |
 | A platform of one's own (`own_platform`) | Own | 9 invented answers | `plans`, `subscriptions`, `bills`, `usage_days`, `service_checks`, `incidents` | v1, 2026-12-26 |
 | A shop or interface of one's own (`own_shop`) | Own | 7 invented answers | `orders`, `returns`, `listings` | v1, 2026-12-26 |
@@ -97,8 +99,6 @@ What was read from a trial or a real account is never written by a release. It f
 | M5AZN | Logistics | waits for somebody outside | `parcels`, `stock`, `payouts` | M5AZN publishes no documentation of an interface: its shops are joined from its own panel. Ask its support or your account manager for an interface that only reads shipments with their states, stock by warehouse and the cash paid out, together with its description and a key for this platform alone. Until then export the shipments, the stock and the cash statement from the panel and bring them in as files. |
 | SMSA | Logistics | waits for somebody outside | `parcels`, `payouts` | SMSA gives the description of its interface to customers with a contract, and what can be read in the open names its questions and not its answers. Ask your account manager for the documentation of tracking with the list of its states, and for a key that only tracks. Until then bring in the shipment report and the COD statement as files. |
 | Torod | Logistics | waits for somebody outside | `parcels`, `payouts` | The documentation of Torod cannot be read from here: its page shows no content. Ask Torod for the description of its orders and tracking questions, and for a key that cannot create or cancel a shipment. Until then export the orders from its panel and bring them in as a file. |
-| Amazon Ads | Marketing | known, not built yet | `ad_days`, `campaigns` | Its reader is not built yet. Amazon writes the days into a file and does not say in its documentation at which address it lies for Europe and the Middle East, and only addresses named beforehand are asked from here. Bring in the report of Amazon Ads as a file until then. |
-| Microsoft Advertising | Marketing | known, not built yet | `ad_days`, `campaigns` | Its reader is not built yet. Microsoft writes the days into a file and does not say in its documentation at which address it lies, and only addresses named beforehand are asked from here. Bring in the report of Microsoft Advertising as a file until then. |
 | TikTok Ads | Marketing | known, not built yet | `ad_days`, `campaigns` | Its reader is not built yet. TikTok shows the documentation of what it answers only inside its developer portal, so the reader would have been guessed. Bring in the report of the Ads Manager as a file until then. |
 | Delivery Syria | Own | known, not built yet | `parcels`, `payouts` | It does not answer questions yet. Its contract is ready: "A delivery system of one's own" (own_logistics), version v1, in docs/v7/OWN_SYSTEMS_CONTRACT.md, with an example of every answer. Bring its parcels and settlements in as files until then. |
 | Lynomia | Own | known, not built yet | `subscriptions`, `cost_lines` | It does not answer questions yet. Its contract is ready: "A platform of one's own" (own_platform), version v1, in docs/v7/OWN_SYSTEMS_CONTRACT.md, with an example of every answer. Bring its subscriptions and costs in as files until then. |
@@ -492,6 +492,32 @@ What was read from a trial or a real account is never written by a release. It f
 
 **Read for it:** <https://github.com/UPS-API/api-documentation/blob/main/Tracking.yaml>, <https://github.com/UPS-API/api-documentation/blob/main/OAuthClientCredentials.yaml>.
 
+### Amazon Ads (`amazon_ads`)
+
+**To connect it.** Create a security profile for Login with Amazon in the Amazon developer console, and apply for access to the Amazon Ads API with it: Amazon looks at the application and answers by mail. Enter the address of return shown here under Allowed Return URLs in the web settings of the profile. Copy its client ID and client secret into the fields. Then a user who may only view the advertising account allows the reading.
+
+**It asks a person for:** Client ID of the security profile, Client secret of the security profile, Refresh token.
+
+**What it may read.** `advertising::campaign_management`. A key that holds one of these is refused: `advertising::audiences`.
+
+**Its key can do more than read.** Amazon knows one right for campaigns and their reports. It reaches as far as the user who allows it, so let a user who may only view the advertising account do it. Nothing is written from here.
+
+**Where it asks.** `advertising-api-eu.amazon.com`, `api.amazon.com`. At most one question every 500 ms.
+
+| It tells | How far back | How it learns what changed | Usually |
+|---|---|---|---|
+| Advertising by day (`ad_days`) | 730 days | day by day, and the last 61 days again | every 12 hours |
+| Campaigns, ad sets and ads (`campaigns`) | what stands now | all of it each time | every 6 hours |
+
+**What it does not tell.**
+
+- Accounts of Europe, the Middle East and Africa are read. Those of the Americas and the Far East answer at another address and are not.
+- Purchases after a click are counted. Amazon also shows sales of whoever only saw the advertisement, so its page may show more.
+- The first reading of days waits until somebody confirms the name of the storage in which Amazon puts its reports. Should Amazon move them, it asks again.
+- Campaigns of Amazon DSP are not read.
+
+**Read for it:** <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/account-management/authorization/authorization-grants.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/account-management/authorization/refresh-tokens.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/account-management/accounts/retrieve-accounts.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/ads-v1/overview.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/ads-v1/building-queries.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/ads-v1/limits.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/ads-v1/dates.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/ads-v1/metrics/amazon-retail-conversions/purchases.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/ads-v1/metrics/costs-and-fees/costs.md>, <https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/campaign-management/global-campaigns.md>, <https://d1y2lf8k3vrkfu.cloudfront.net/openapi/en-us/dest/AmazonAdsAPIALLReportsContract_prod_3p.json>.
+
 ### Apple Ads (`apple_ads`)
 
 **To connect it.** In Apple Ads open Account Settings, User Management, and invite a user with the role API Account Read Only. Make a key pair on your computer with OpenSSL (curve prime256v1). The invited user signs in, opens Account Settings, API, and pastes the public key. Apple then shows clientId, teamId and keyId: copy them into the fields together with the private key.
@@ -613,6 +639,32 @@ What was read from a trial or a real account is never written by a release. It f
 - No reach over several days: the days cannot be added.
 
 **Read for it:** <https://developers.facebook.com/docs/marketing-api/reference/ad-account/insights/>, <https://developers.facebook.com/docs/marketing-api/insights/best-practices>, <https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/>, <https://developers.facebook.com/docs/marketing-api/reference/ad-campaign-group/>, <https://developers.facebook.com/docs/marketing-api/reference/ad-campaign/>, <https://developers.facebook.com/docs/marketing-api/reference/adgroup>, <https://developers.facebook.com/docs/marketing-api/reference/ad-creative>, <https://developers.facebook.com/docs/marketing-api/currencies>, <https://developers.facebook.com/docs/marketing-api/get-started/authorization>, <https://developers.facebook.com/docs/marketing-api/get-started/authentication>, <https://developers.facebook.com/docs/graph-api/reference/user/permissions/>, <https://developers.facebook.com/docs/graph-api/results>, <https://developers.facebook.com/docs/graph-api/guides/error-handling>, <https://developers.facebook.com/docs/marketing-api/best-practices/storing_adobjects>, <https://developers.facebook.com/docs/graph-api/overview/rate-limiting>, <https://developers.facebook.com/docs/graph-api/changelog/versions>.
+
+### Microsoft Advertising (`microsoft_ads`)
+
+**To connect it.** Register an application in the Azure portal under App registrations, for accounts in any organisation and personal Microsoft accounts. Enter the address of return shown here as its redirect URI for the web, and create a client secret: it is shown only once. The developer token is requested by a super admin in the Microsoft Advertising Developer Portal under Account. Then a user with the role Viewer allows the reading.
+
+**It asks a person for:** Customer ID (cid), Client ID of the application, Client secret of the application, Developer token, Refresh token.
+
+**What it may read.** `https://ads.microsoft.com/msads.manage`. A key that holds one of these is refused: `https://ads.microsoft.com/ads.manage`.
+
+**Its key can do more than read.** Microsoft knows one right for all of its advertising. It reaches as far as the user who allows it, so let a user with the role Viewer do it. Nothing is written from here.
+
+**Where it asks.** `campaign.api.bingads.microsoft.com`, `reporting.api.bingads.microsoft.com`, `clientcenter.api.bingads.microsoft.com`, `login.microsoftonline.com`. At most one question every 500 ms.
+
+| It tells | How far back | How it learns what changed | Usually |
+|---|---|---|---|
+| Advertising by day (`ad_days`) | 730 days | day by day, and the last 31 days again | every 12 hours |
+| Campaigns, ad sets and ads (`campaigns`) | what stands now | all of it each time | every 6 hours |
+
+**What it does not tell.**
+
+- Microsoft tells its days in UTC, so a day begins at three in the morning in Kuwait and differs a little from the page of Microsoft Advertising.
+- Microsoft does not say which conversions are purchases. Their number and value are shown as its own claim and not as purchases.
+- The first reading of days waits until somebody confirms the name of the storage in which Microsoft puts its reports. Should Microsoft move them, it asks again.
+- A daily budget that several campaigns share is not shown.
+
+**Read for it:** <https://learn.microsoft.com/en-us/advertising/guides/authentication-oauth?view=bingads-13>, <https://learn.microsoft.com/en-us/advertising/guides/get-started?view=bingads-13>, <https://learn.microsoft.com/en-us/advertising/customer-management-service/searchaccounts?view=bingads-13>, <https://learn.microsoft.com/en-us/advertising/campaign-management-service/getcampaignsbyaccountid?view=bingads-13>, <https://learn.microsoft.com/en-us/advertising/reporting-service/campaignperformancereportrequest?view=bingads-13>, <https://learn.microsoft.com/en-us/advertising/reporting-service/campaignperformancereportcolumn?view=bingads-13>, <https://learn.microsoft.com/en-us/advertising/guides/request-download-report?view=bingads-13>, <https://learn.microsoft.com/en-us/advertising/guides/reports?view=bingads-13>, <https://learn.microsoft.com/en-us/advertising/guides/handle-service-errors-exceptions?view=bingads-13>.
 
 ### Snapchat Ads (`snapchat_ads`)
 

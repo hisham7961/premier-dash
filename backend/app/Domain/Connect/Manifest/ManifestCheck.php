@@ -46,6 +46,11 @@ final class ManifestCheck
         'azure' => ['/providers/Microsoft.ResourceGraph/resources' => 'It answers one question about what stands there and has no way to change it: https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview'],
         'google_cloud' => ['/bigquery/v2/projects/{export}/queries' => 'https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/query'],
         'fedex' => ['/track/v1/trackingnumbers' => 'https://developer.fedex.com/api/en-us/catalog/track/v1/docs.html'],
+        'amazon_ads' => [
+            '/adsApi/v1/create/reports' => 'It orders a report and changes nothing in the account: https://d1y2lf8k3vrkfu.cloudfront.net/openapi/en-us/dest/AmazonAdsAPIALLReportsContract_prod_3p.json',
+            '/adsApi/v1/query/advertiserAccounts' => 'It lists accounts: https://d1y2lf8k3vrkfu.cloudfront.net/openapi/en-us/dest/AmazonAdsAPIALLAdvertiserAccountsContract_prod_3p.json',
+            '/adsApi/v1/query/campaigns' => 'It lists campaigns: https://d1y2lf8k3vrkfu.cloudfront.net/openapi/en-us/dest/AmazonAdsAPIALLCampaignsContract_prod_3p.json',
+        ],
         'microsoft_ads' => [
             '/Reporting/v13/GenerateReport/Submit' => 'It orders a report and changes nothing in the account: https://learn.microsoft.com/en-us/advertising/reporting-service/submitgeneratereport?view=bingads-13',
             '/Reporting/v13/GenerateReport/Poll' => 'It looks whether that report is ready: https://learn.microsoft.com/en-us/advertising/reporting-service/pollgeneratereport?view=bingads-13',

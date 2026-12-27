@@ -27,7 +27,7 @@ final class WhatAdvertisingSaysTest extends TestCase
     use PlaysAProvider;
     use RefreshDatabase;
 
-    private const PROVIDERS = ['meta_ads', 'google_ads', 'snapchat_ads', 'ga4', 'search_console', 'apple_ads', 'own_marketing'];
+    private const PROVIDERS = ['meta_ads', 'google_ads', 'snapchat_ads', 'ga4', 'search_console', 'apple_ads', 'microsoft_ads', 'amazon_ads', 'own_marketing'];
 
     protected function setUp(): void
     {

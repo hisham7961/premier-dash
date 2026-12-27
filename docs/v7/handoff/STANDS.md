@@ -159,7 +159,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - New addresses without a session go into `WhoComesInTest` and `FederatedSignInBoundaryTest`, and into nginx where they take less than others.
 
 ## Advertising, web and search (`ads`)
-- Read today, by fixture: Meta, Google Ads, Snapchat, GA4, Search Console, Apple Ads, and `own_marketing` for programmes that have no connector (`docs/v7/data/OWN_MARKETING.md`). TikTok, Microsoft and Amazon Ads come by file. What each gives and leaves out: `docs/v7/data/ads.md`.
+- Read today, by fixture: Meta, Google Ads, Snapchat, GA4, Search Console, Apple Ads, and `own_marketing` for programmes that have no connector (`docs/v7/data/OWN_MARKETING.md`). Microsoft and Amazon Ads since `reports`. TikTok comes by file. What each gives and leaves out: `docs/v7/data/ads.md`.
 - `ad_days.campaign_key` is `campaigns.key` of the same source. From a file it may be the name of the campaign: do not take a missing campaign for an error.
 - `ad_claims` holds what a platform claims, one row for each action, window and model. Never add them over windows, models or platforms.
 - Several questions for one dataset: `parts`; children told by a question of their own: `beside`; a day that is final after some time: `older_than`. All in `MANIFEST.md`.
@@ -244,3 +244,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A manifest says `sources.is_one_everywhere`. Say true only where the documentation says that the key is one for all accounts.
 - A move that can be raced takes `lock_version` and answers 409 `changed_meanwhile`; one that asks the provider answers `stopped` with the reason where the right was kept and the account waits.
 - Tests: `Tests\Support\LivesWithAnAccount` (`openTheLife, shopThatIsRead, aNewerVersion, readNow, workOffReadings, say`).
+
+## Reports that are made first (`reports`, `../data/reports.md`)
+- A provider that writes a report before it answers: `'made' => ['asks', 'waits', 'lies_at']` in place of `ask` (`MANIFEST.md`, 2a). `microsoft_ads` and `amazon_ads` are the two to copy from, `tests/Fixtures/connect/_shape/shape_reports.php` the smallest one. TikTok stays with the file.
+- The number of the report stands in the place of the reading (`at.made`), so a worker that dies, a run that breaks off and somebody who tries an account all wait for the same one.
+- A storage of which only the end of the name is known (`family`) stops the reading with `storage_not_approved` until somebody says yes: `PUT accounts/{account}/storages/{storage}`, told under `storages` in `GET accounts/{account}/life`.
+- The page of an account shows it with one line: `<StorageOfAnAccount :account="account.id" :life="life" @decided="told.load" />` on the web, `StorageOfAccount(desk:, account:, life:, decided:)` on the phone. Both draw nothing where no storage was named.
+- An address a provider hands out goes through `FetchesWhatWasMade` and nowhere else. It opens the file for whoever has it: never write it down.
+- Headers of a question may hold `{source}` and a setting. `login-customer-id` of `google_ads` went out as the letters `{account}` before.
+- `played` answers of a dataset with `made` are `<dataset>.asks`, `.waits-1`, `.waits-2`, `.lies_at.gz|zip`; `@storages` in `expected.json` are the names somebody said yes to.

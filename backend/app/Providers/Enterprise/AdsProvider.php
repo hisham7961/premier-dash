@@ -17,6 +17,7 @@ final class AdsProvider extends ServiceProvider
         $this->app->bind(Known::SHAPE.'google_ads', Shapes\GoogleAds::class);
         $this->app->bind(Known::SHAPE.'snapchat_ads', Shapes\SnapchatAds::class);
         $this->app->bind(Known::SHAPE.'microsoft_ads', Shapes\MicrosoftAds::class);
+        $this->app->bind(Known::SHAPE.'amazon_ads', Shapes\AmazonAds::class);
         $this->app->bind(Known::SHAPE.'ga4', Shapes\GoogleAnalytics::class);
         $this->app->bind(Known::SHAPE.'search_console', Shapes\SearchConsole::class);
         $this->app->bind(Known::SHAPE.'apple_ads', Shapes\AppleAds::class);
