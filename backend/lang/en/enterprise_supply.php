@@ -534,4 +534,22 @@ return [
         'not_permitted' => 'You may not answer this for the company.',
         'state_moved' => 'What was proposed is no longer as it was.',
     ],
+
+    'found' => [
+        'method' => 'Reckoned as the pages of supply reckon it, from what sources and the books told.',
+        'lot' => 'Lot :lot of :name will not be sold in time', 'lot_body' => 'At the pace of the last weeks :n of :of pieces are left on :day, in :days days.',
+        'late' => 'Order :number of :name is late', 'late_body' => 'It was promised for :day, :n days ago, and something of it is still to come.',
+        'out' => ':name runs out', 'out_body' => ':free pieces are free and gone about :day. None are on their way.',
+        'out_before' => ':name runs out before the next ones come', 'out_before_body' => ':free pieces are free and gone about :day. The next ones are promised for :next.',
+        'one' => 'Much hangs on :name', 'one_body' => ':percent% of what was bought in a year came from this one of :n suppliers.',
+        'dearer' => ':name costs more once it is here', 'dearer_body' => 'A piece came to :is with consignment :one and to :was with :other: :percent% more.',
+        'carrier' => ':name brings fewer parcels to the door than :other', 'carrier_body' => 'Of parcels of the same kind :is% of :n arrived with it, and :beside% of :m with the other.',
+        'else' => [
+            'pace' => 'A campaign or a season changes how fast it goes.',
+            'told' => 'It may have come and nobody told it yet.',
+            'one' => 'One supplier may be meant, and a contract may secure it.',
+            'landed' => 'A smaller consignment, another way or another rate of the day makes a piece dearer without a higher price.',
+            'carrier' => 'The addresses of the same country may have been harder ones.',
+        ],
+    ],
 ];
