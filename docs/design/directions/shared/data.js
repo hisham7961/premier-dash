@@ -94,12 +94,13 @@
     const c = companies.find((x) => x.id === company);
     const course = Array.from({ length: 12 }, () => r3(c.base * between(0.02, 0.09)));
     const bought = r3(sum(course, (x) => x)), owed = r3(bought * between(0.05, 0.24));
-    const parts = [between(0.4, 1), between(0.1, 0.5), between(0, 0.3), i % 4 === 1 ? between(0.4, 1.1) : between(0, 0.12)];
+    // How old the oldest unpaid invoice is decides the state, and the ages below hold nothing older.
+    const state = i % 4 === 1 && i !== 9 ? 'late' : i % 5 === 0 || i === 9 ? 'watch' : 'fine';
+    const parts = [between(0.4, 1), between(0.1, 0.5), state === 'fine' ? 0 : between(0.2, 0.5), state === 'late' ? between(0.4, 1.1) : 0];
     const all = sum(parts, (x) => x), aging = parts.map((p) => r3(owed * p / all));
     aging[0] = r3(owed - aging[1] - aging[2] - aging[3]);
     const late = r3(aging[1] + aging[2] + aging[3]);
-    return { id: `C-${1042 + i * 7}`, name: T(ar, en), company, bought, course, owed, aging, late, days: aging[3] / owed > 0.25 ? 96 + i : aging[2] / owed > 0.15 ? 48 + i : 12 + i,
-      state: aging[3] / owed > 0.25 ? 'late' : aging[2] / owed > 0.15 ? 'watch' : 'fine', last: new Date(today - Math.round(between(1, 40)) * 864e5) };
+    return { id: `C-${1042 + i * 7}`, name: T(ar, en), company, bought, course, owed, aging, late, days: { fine: 18, watch: 57, late: 112 }[state], state, last: new Date(today - Math.round(between(1, 40)) * 864e5) };
   });
   const agingNames = [T('لم يحن موعده', 'Not due yet'), T('حتى 30 يومًا', 'Up to 30 days'), T('31 إلى 90 يومًا', '31 to 90 days'), T('أكثر من 90 يومًا', 'Over 90 days')];
   const agingOf = (scope) => { const l = customers.filter((c) => scope === 'all' || c.company === scope); return agingNames.map((name, i) => ({ name, value: r3(sum(l, (c) => c.aging[i])) })); };
@@ -143,7 +144,10 @@
     /** The figures of a scope ('all' or a company) and a period, beside the period before it. */
     figures(scope, period) {
       const n = periods.find((p) => p.id === period).months;
-      const now = total(rowsOf(scope, 24 - n, 24)), before = total(rowsOf(scope, 24 - 2 * n, 24 - n));
+      const rows = rowsOf(scope, 24 - n, 24), now = total(rows);
+      // Like for like: whose costs have not arrived this time is left out of the costs of the time before as well.
+      const lacks = new Set(rows.filter((r) => r.cost === null).map((r) => `${r.company} ${r.month - n}`));
+      const before = total(rowsOf(scope, 24 - 2 * n, 24 - n).map((r) => (lacks.has(`${r.company} ${r.month}`) ? { ...r, cost: null } : r)));
       // A per cent has no meaning when what it is compared with was a loss: `change` is null then and `step` says the difference.
       const change = (k) => (now[k] === null || before[k] === null || before[k] <= 0 ? null : now[k] / before[k] - 1);
       const step = (k) => (now[k] === null || before[k] === null ? null : r3(now[k] - before[k]));
