@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
 import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
     show SeverityCount;
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
@@ -151,6 +152,60 @@ void main() {
         expect(screen.lines, contains(words));
         expect(screen.lines.contains('Nothing is open'), words == 'Nothing is open');
       }
+    });
+
+    testWidgets('say where to begin, what is seen in part, and which look at what is connected', (
+      tester,
+    ) async {
+      final now = _of(centerAnswer('guard')['data']);
+      Map<String, dynamic> part(String title) => {
+        'id': 9,
+        'title': _said(title),
+        'said': _said('Money that was due did not come.'),
+        'severity': 'high',
+        'guardian': 'treasury',
+        'guardian_name': _said('Treasury guardian'),
+      };
+      final screen = await _open(
+        tester,
+        'strategy.guard',
+        answers: {
+          _at: {
+            'data': {
+              ...now,
+              'begin_with': [
+                {
+                  'id': 5,
+                  'title': _said('A source stands still'),
+                  'severity': 'high',
+                  'because': 'others_may_follow',
+                  'because_said': _said('The others may follow from it.'),
+                  'guardians': 2,
+                  'with': [part('Sales fell')],
+                },
+              ],
+              'in_part': [part('A payout did not come')],
+              'guardians': [
+                for (final one in now['guardians'] as List<dynamic>) one,
+                {
+                  ..._of((now['guardians'] as List<dynamic>).first),
+                  'key': 'treasury',
+                  'name': _said('Treasury guardian'),
+                  'is_connected': true,
+                  'is_on': false,
+                },
+              ],
+            },
+          },
+        },
+      );
+
+      expect(screen.lines, contains('Where to begin'));
+      expect(screen.lines, contains('The others may follow from it.'));
+      expect(screen.says('May belong to it: '), isTrue);
+      expect(screen.lines, contains('Seen by you in part'));
+      expect(screen.lines, contains('Money that was due did not come.'));
+      expect(screen.lines, contains('Guardians of what is connected'));
     });
 
     testWidgets('say that the center does not work for the company now', (tester) async {
@@ -443,6 +498,57 @@ void main() {
       await screen.tap('Open it again');
       expect(screen.lines, contains('It is open already.'));
       expect(screen.asked.where((one) => one.path == '$_at/incidents/1').length, before + 1);
+    });
+
+    testWidgets('tells what other guardians see, a clue that is a sentence, and what closes it', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1': _incident({
+            'closes': _said('It is over by itself.'),
+            'parts_withheld': 1,
+            'also_seen_by': [
+              {
+                'guardian': 'treasury',
+                'guardian_name': _said('Treasury guardian'),
+                'title': _said('What fees take rose'),
+                'said': _said('A part of it lies here.'),
+                'severity': 'medium',
+              },
+            ],
+            'diagnosis': {
+              'note': _said('Together is not because.'),
+              'withheld': 0,
+              'clues': [
+                {
+                  'key': 'season',
+                  'is_sentence': true,
+                  'name': _said('A season'),
+                  'role': 'alternative',
+                  'role_said': _said('Could explain it'),
+                  'said': _said('These days lie in a feast.'),
+                },
+              ],
+            },
+          }),
+        },
+      );
+
+      expect(screen.lines, contains('It is over by itself.'));
+      expect(screen.lines, contains('What fees take rose'));
+      expect(screen.lines, contains('One more guardian sees it on figures you may not see.'));
+      expect(screen.lines, contains('These days lie in a feast.'));
+      expect(
+        find.descendant(
+          of: find.ancestor(of: find.text('A season'), matching: find.byType(RowTile)),
+          matching: find.text('Now'),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('is only read by whoever may not take part', (tester) async {

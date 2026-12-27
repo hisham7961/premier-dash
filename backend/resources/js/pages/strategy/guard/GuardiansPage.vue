@@ -8,11 +8,13 @@ import FactList from '../../../components/legal/FactList.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenCounts from '../../../components/strategy/guard/OpenCounts.vue';
 import PageSection from '../../../components/PageSection.vue';
+import SeverityChip from '../../../components/strategy/SeverityChip.vue';
 import SourceTable from '../../../components/strategy/guard/SourceTable.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
-import { guardianAt, openOf, SEVERITIES, totalOf } from '../../../lib/strategy/guard.js';
+import { guardianAt, incidentAt, openOf, SEVERITIES, totalOf } from '../../../lib/strategy/guard.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -21,6 +23,7 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.guard.guardians.${key}`, values);
 const all = useStrategyResource((ask) => ask('/guard'));
 const now = computed(() => all.data.value?.data ?? null);
+const said = (one) => sentenceOf(one, locale.value);
 const at = (value) => (value ? formatDateTime(value, locale.value) : null);
 
 const late = computed(() => now.value.guardians.filter((one) => one.is_late).length);
@@ -47,6 +50,10 @@ const rows = computed(() => [...now.value.guardians].sort((a, b) => gravest(a) -
     id: one.key, one, guardian: sentenceOf(one.name, locale.value), objective: sentenceOf(one.objective, locale.value),
     last: at(one.looked_at) ?? word('never'), ran: one.last_run && one.last_run.state !== 'done' ? sentenceOf(one.last_run.state_said, locale.value) : null, next: nextOf(one),
 })));
+const groups = computed(() => [
+    { key: 'list', note: null, rows: rows.value.filter(({ one }) => !one.is_connected) },
+    { key: 'connected', note: word('connectedNote'), rows: rows.value.filter(({ one }) => one.is_connected) },
+].filter((group) => group.rows.length > 0));
 </script>
 
 <template>
@@ -68,8 +75,24 @@ const rows = computed(() => [...now.value.guardians].sort((a, b) => gravest(a) -
         <FactList :facts="facts" />
       </div>
 
-      <PageSection framed :title="word('list')">
-        <DataTable :columns="columns" :rows="rows" :row-to="(row) => guardianAt(row.id)">
+      <PageSection v-if="now.begin_with?.length > 1 || now.begin_with?.[0]?.with.length > 0" :title="word('begin')" :subtitle="word('beginNote')">
+        <ol class="begin">
+          <li v-for="one in now.begin_with" :key="one.id">
+            <OpenableLink class="way" :to="incidentAt(one.id)">{{ isolateFigures(said(one.title)) }}</OpenableLink><SeverityChip :severity="one.severity" />
+            <p>{{ said(one.because_said) }}</p>
+            <ul v-if="one.with.length > 0" :aria-label="word('with')"><li v-for="other in one.with" :key="other.id"><OpenableLink class="way" :to="incidentAt(other.id)">{{ isolateFigures(said(other.title)) }}</OpenableLink></li></ul>
+          </li>
+        </ol>
+      </PageSection>
+
+      <PageSection v-if="now.in_part?.length > 0" :title="word('inPart')" :subtitle="word('inPartNote')">
+        <ul class="begin">
+          <li v-for="one in now.in_part" :key="one.id"><strong>{{ isolateFigures(said(one.title)) }}</strong><SeverityChip :severity="one.severity" /><p>{{ isolateFigures(said(one.said)) }}</p><p>{{ said(one.guardian_name) }}</p></li>
+        </ul>
+      </PageSection>
+
+      <PageSection v-for="group in groups" :key="group.key" framed :title="word(group.key)" :subtitle="group.note">
+        <DataTable :columns="columns" :rows="group.rows" :row-to="(row) => guardianAt(row.id)">
           <template #cell-guardian="{ row }"><span class="who"><strong>{{ row.guardian }}</strong><span>{{ row.objective }}</span></span></template>
           <template #cell-found="{ row }">
             <OpenCounts v-if="totalOf(row.one.open) > 0" :open="row.one.open" :guardian="row.id" />
@@ -91,6 +114,12 @@ const rows = computed(() => [...now.value.guardians].sort((a, b) => gravest(a) -
 </template>
 
 <style scoped>
+.begin, .begin ul { margin: 0; padding: 0; list-style: none; }
+.begin > li { padding: 10px 0; }
+.begin > li + li { border-block-start: 1px solid var(--border); }
+.begin > li > .way, .begin > li > strong { margin-inline-end: 10px; }
+.begin p { margin: 2px 0 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.begin ul { padding-inline-start: 16px; }
 .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 32px; align-items: start; }
 .now h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-muted); }

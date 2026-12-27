@@ -23,6 +23,7 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Enterprise\WhatIf\ToAQuestion;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Support\ReadOnce;
 
@@ -50,7 +51,7 @@ final readonly class Selling implements View
             ->add(self::say('blocks.stores'), static fn (): Table => self::table($ask))
             ->add(self::say('blocks.countries'), static fn (): ?Bars => self::countries($ask))
             ->add(self::say('blocks.states'), static fn (): ?Shares => self::states($ask))
-            ->add(self::say('blocks.ways'), static fn (): Leads => self::leads(['commerce.audit', 'commerce.orders', 'commerce.channels', 'commerce.products', 'commerce.returns', 'commerce.catalogue']))
+            ->add(self::say('blocks.ways'), static fn (): Leads => self::leads(['commerce.audit', 'commerce.orders', 'commerce.channels', 'commerce.products', 'commerce.returns', 'commerce.catalogue'])->and([...ToAQuestion::of('commerce', $ask), ...ToAQuestion::ahead('commerce', $ask)]))
             ->answer(self::coverage($ask), method: self::say('selling.method')));
     }
 

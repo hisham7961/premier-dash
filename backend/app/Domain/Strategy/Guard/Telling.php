@@ -104,15 +104,28 @@ final readonly class Telling
         return $told;
     }
 
-    /** What nobody took is told once more, to whoever runs the center for that company. */
-    public function nobodyTookIt(Knowledge $who, StrategyIncident $incident): int
+    /**
+     * What nobody took is told once more, to whoever runs the center for that company or to those who were named for it.
+     *
+     * @param  list<int>  $people
+     * @param  int  $more  how many other incidents may belong to it
+     */
+    public function nobodyTookIt(Knowledge $who, StrategyIncident $incident, array $people = [], int $more = 0): int
     {
-        return $this->tell($who, [...$incident->needs, Permissions::STRATEGY_ADMINISTER], [
+        $last = LastSeen::in((int) $incident->legal_entity_id);
+        $told = $last->said($incident);
+        // What nobody can see now is told as what was last known, in its headline too.
+        $line = 'strategy_guard.notice.'.($last->isSeen($incident) ? 'nobody_took' : 'nobody_took_last_known');
+        $given = [
             'dedupeKey' => "strategy_incident:{$incident->id}:{$incident->reopened_times}:unattended", 'severity' => 'danger', 'level' => 2,
-            'title' => (string) __('strategy_guard.notice.nobody_took', ['title' => $incident->titled['en']], 'en'),
-            'titleAr' => (string) __('strategy_guard.notice.nobody_took', ['title' => $incident->titled['ar']], 'ar'),
-            'body' => $incident->told['en'], 'bodyAr' => $incident->told['ar'], 'deepLink' => GuardPages::incident($incident),
-        ], null);
+            'title' => (string) __($line, ['title' => $incident->titled['en']], 'en'),
+            'titleAr' => (string) __($line, ['title' => $incident->titled['ar']], 'ar'),
+            'body' => $told['en'].($more === 0 ? '' : ' '.__('strategy_guard.notice.with_others', ['count' => $more], 'en')),
+            'bodyAr' => $told['ar'].($more === 0 ? '' : ' '.__('strategy_guard.notice.with_others', ['count' => $more], 'ar')), 'deepLink' => GuardPages::incident($incident),
+        ];
+        $reached = array_sum(array_map(fn (int $person): int => $this->tell($who, $incident->needs, $given, $person), $people));
+
+        return $reached > 0 ? $reached : $this->tell($who, [...$incident->needs, Permissions::STRATEGY_ADMINISTER], $given, null);
     }
 
     /** Whoever has a remedy in hand hears that its day went by. */
@@ -159,7 +172,7 @@ final readonly class Telling
         $isMore = $incident->news === IncidentBook::MORE;
         // The headline is the gravest of it. What is new about it is named beside that.
         $more = $isMore ? $incident->steps()->withoutGlobalScopes()->where('step', IncidentBook::MORE)->orderByDesc('id')->first() : null;
-        $body = $more === null ? $incident->told : ['en' => Said::fromKept($more->said)->in('en'), 'ar' => Said::fromKept($more->said)->in('ar')];
+        $body = $more === null ? LastSeen::in((int) $incident->legal_entity_id)->said($incident) : ['en' => Said::fromKept($more->said)->in('en'), 'ar' => Said::fromKept($more->said)->in('ar')];
 
         return [
             'dedupeKey' => "strategy_incident:{$incident->id}:{$incident->reopened_times}:{$incident->severity}".($putOffTo === null ? '' : ':due:'.$putOffTo).($isMore ? ':more:'.count($incident->events) : ''), 'severity' => self::SAYS[$incident->severity],

@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Terms;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Enterprise\Commerce\SellingAudit;
 use App\Domain\Enterprise\Contracts\WhatWasAgreed;
 use App\Domain\Enterprise\Terms\Terms;
+use App\Domain\Intelligence\Commerce\CommercialAudit;
+use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Models\ConnectAccount;
 use App\Models\EnterpriseTerm;
 use Carbon\CarbonImmutable;
@@ -14,12 +20,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AgreementsOfTheWorld;
+use Tests\Support\AsksLikeAGuardian;
 use Tests\Support\MirroredBooks;
 use Tests\TestCase;
 
 final class WhatHappensBesideWhatWasAgreedTest extends TestCase
 {
     use AgreementsOfTheWorld;
+    use AsksLikeAGuardian;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -119,6 +127,11 @@ final class WhatHappensBesideWhatWasAgreedTest extends TestCase
         $this->assertSame([['paid_above', '2026-05-10', 5.0]], array_map(static fn (array $one): array => [$one['kind']['value'], $one['on'], (float) $one['worth']['value']], $its['beside']));
         $this->assertSame(['1 lines name an article that is not on the list.'], array_column($its['gaps'], 'text'));
 
+        // The guardian says that it happened, and neither the price nor whose contract it is.
+        [$found] = $this->ask('bought_beside_the_agreement');
+        $this->assertSame(['Bought above the agreed price', 'Orders with a price above the agreed one: 1.'], [$found->title['en'], $found->body['en']]);
+        $this->assertStringNotContainsString('Invented', (string) json_encode($found));
+
         // Another list at the source is no other agreement.
         $this->takeIn($lists, 'listings', [['key' => 'k4321', 'product_key' => 'k4321', 'sku' => 'SKU-4321', 'name' => 'Article 4321', 'state' => 'live', 'price' => '1.300', 'currency' => 'KWD']]);
         $this->assertSame('1.200000', (string) app(WhatWasAgreed::class)->priceOf($this->ours->id, 'thing:'.$this->supplier(), '9:s:sku-4321', '1', '2026-05-10', null)?->price);
@@ -165,6 +178,22 @@ final class WhatHappensBesideWhatWasAgreedTest extends TestCase
         // 20 payments of 100 in May, 0.300 too much of each; in April less was taken than agreed, and that is not set against it.
         $beside = $this->on('GET', "terms/{$lower->id}?start=2026-05-01&end=2026-05-31")->assertOk()->json('data.beside');
         $this->assertSame([['took_more', 6.0]], array_map(static fn (array $one): array => [$one['kind']['value'], (float) $one['worth']['value']], $beside));
+    }
+
+    #[Test]
+    public function what_a_contract_says_of_a_fee_is_not_in_what_a_guardian_hears(): void
+    {
+        for ($at = 0; $at < 20; $at++) {
+            foreach (['04' => '2', '05' => '2.5'] as $month => $fee) {
+                $this->takeIn($this->of['gateway'], 'charges', [['key' => "c{$month}{$at}", 'state' => 'captured', 'amount' => '100', 'captured' => '100', 'fee' => $fee, 'currency' => 'KWD', 'made_at' => "2026-{$month}-10T09:05:00Z", 'order_key' => "o{$month}{$at}", 'order_number' => "o{$month}{$at}"]]);
+            }
+        }
+
+        $this->agreed('7. The provider takes a fee of 2.2% of each payment.', 'fee', ['source' => $this->of['gateway']->id, 'owes' => 'we', 'body' => ['per' => 'payment', 'percent' => '2.2', 'currency' => 'KWD']]);
+        $heard = app(InsideOneCompany::class)->run($this->ours, static fn (): array => app(SellingAudit::class)->over(MetricContext::from(app(CompanyContext::class), DateRange::of('2026-05-01', '2026-05-31'), 'KWD'), null, [CommercialAudit::FEE_ROSE]));
+        $found = $heard[CommercialAudit::FEE_ROSE]->findings;
+        $this->assertCount(1, $found, 'It takes more than in the days before.');
+        $this->assertSame('2', rtrim(rtrim((string) $found[0]->against->decimal(), '0'), '.'), 'And it is held against those days and not against the 2.2 of the paper.');
     }
 
     #[Test]

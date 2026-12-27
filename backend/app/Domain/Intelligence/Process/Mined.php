@@ -19,7 +19,7 @@ use Brick\Math\RoundingMode;
 final readonly class Mined
 {
     /** The shape of what is kept: one of another shape is worked out again. */
-    public const SHAPE = 2;
+    public const SHAPE = 3;
 
     /** Fewer than so many cases say what they were and not what is usual. */
     public const FEW = 5;

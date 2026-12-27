@@ -74,6 +74,21 @@ final readonly class Ways
         'look_into_it' => [self::LIGHT, 'low', 'low', 'owner', [], null, null, 14, null],
         'answer_it' => [self::MATERIAL, 'medium', 'medium', 'owner', [], 'revenue', 'up', 60, null],
         'have_it_read_again' => [self::LIGHT, 'low', 'low', 'administrator', [], null, null, 7, null],
+        'go_through_the_campaigns' => [self::LIGHT, 'low', 'low', 'sales', [], null, null, 14, null],
+        'tell_who_advertises' => [self::LIGHT, 'low', 'low', 'sales', [], null, null, 14, null],
+        'check_the_price' => [self::LIGHT, 'low', 'low', 'sales', [], null, null, 14, null],
+        'ask_why_it_comes_back' => [self::LIGHT, 'low', 'low', 'warehouse', [], null, null, 14, null],
+        'ask_who_has_not_paid' => [self::LIGHT, 'low', 'low', 'sales', [], null, null, 14, null],
+        'ask_the_payer' => [self::LIGHT, 'low', 'low', 'finance', [], null, null, 14, null],
+        'answer_the_dispute' => [self::LIGHT, 'low', 'low', 'finance', [], null, null, 14, null],
+        'look_at_the_service' => [self::LIGHT, 'low', 'low', 'administrator', [], null, null, 14, null],
+        'give_back_what_is_idle' => [self::LIGHT, 'low', 'medium', 'administrator', [], null, null, 14, null],
+        'decide_before_it_ends' => [self::LIGHT, 'low', 'low', 'owner', [], null, null, 14, null],
+        'set_a_new_day' => [self::LIGHT, 'low', 'low', 'administrator', [], null, null, 14, null],
+        'close_the_warnings' => [self::LIGHT, 'low', 'medium', 'administrator', [], null, null, 14, null],
+        'look_at_the_step' => [self::LIGHT, 'low', 'low', 'owner', [], null, null, 14, null],
+        'ask_what_was_agreed' => [self::LIGHT, 'low', 'low', 'purchasing', [], null, null, 14, null],
+        'ask_the_carrier' => [self::LIGHT, 'low', 'low', 'warehouse', [], null, null, 14, null],
     ];
 
     private const OF = [
@@ -97,6 +112,21 @@ final readonly class Ways
         'outside' => ['look_into_it', 'answer_it'],
         'look' => ['look_into_it'],
         'data' => ['have_it_read_again', 'look_into_it'],
+        'advertising' => ['go_through_the_campaigns', 'look_into_it'],
+        'advertising_stock' => ['tell_who_advertises', 'order_now'],
+        'price' => ['check_the_price', 'look_into_it'],
+        'returns' => ['ask_why_it_comes_back', 'look_into_it'],
+        'unpaid' => ['ask_who_has_not_paid', 'look_into_it'],
+        'payer' => ['ask_the_payer', 'look_into_it'],
+        'dispute' => ['answer_the_dispute'],
+        'service' => ['look_at_the_service'],
+        'tool_costs' => ['give_back_what_is_idle', 'look_into_it'],
+        'contract' => ['decide_before_it_ends'],
+        'project' => ['set_a_new_day'],
+        'warning' => ['close_the_warnings'],
+        'process' => ['look_at_the_step'],
+        'carrier' => ['ask_the_carrier'],
+        'agreed' => ['ask_what_was_agreed', 'look_into_it'],
     ];
 
     /** Which lever goes on moving by itself where nothing is done. */

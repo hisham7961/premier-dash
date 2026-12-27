@@ -36,15 +36,17 @@ final readonly class SellingAudit
     }
 
     /**
+     * @param  User|null  $reader  nobody where a guardian asks: whoever is told of a finding is asked for `NEEDS` there. What a contract says is
+     *                             open to those who may read that paper, which no right says, so a guardian is told of the days before instead.
      * @param  list<string>|null  $kinds
      * @param  list<int>|null  $stores
      * @return array<string, Looked>
      */
-    public function over(MetricContext $context, User $reader, ?array $kinds = null, ?array $stores = null): array
+    public function over(MetricContext $context, ?User $reader, ?array $kinds = null, ?array $stores = null): array
     {
-        $kinds = array_values(array_intersect($kinds ?? Audit::KINDS, self::shownTo($reader)));
+        $kinds = array_values(array_intersect($kinds ?? Audit::KINDS, $reader === null ? Audit::KINDS : self::shownTo($reader)));
 
-        return ReadOnce::during(fn (): array => $context->entityIds === [] ? [] : $this->audit->over($context, $reader, self::meant($context), $kinds, $stores, $this->agreed->rates($context->entityIds, $reader, $context->range->startDate(), $context->range->endDate())));
+        return ReadOnce::during(fn (): array => $context->entityIds === [] ? [] : $this->audit->over($context, $reader, self::meant($context), $kinds, $stores, $reader === null ? [] : $this->agreed->rates($context->entityIds, $reader, $context->range->startDate(), $context->range->endDate())));
     }
 
     /** @return list<Meant> */

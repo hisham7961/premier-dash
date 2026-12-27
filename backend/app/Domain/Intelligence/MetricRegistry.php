@@ -238,7 +238,7 @@ final class MetricRegistry
      *
      * @return list<string>
      */
-    private static function componentsOf(string $id): array
+    public static function componentsOf(string $id): array
     {
         $direct = self::get($id)->componentIds();
 

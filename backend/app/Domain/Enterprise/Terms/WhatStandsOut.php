@@ -45,12 +45,15 @@ final readonly class WhatStandsOut
 
     public function __construct(private Reckoning $reckoning, private EntityClock $clock, private Watched $watched, private SubscribedFigures $hours) {}
 
-    /** @param  list<string>  $kinds  of `Aside::KINDS` */
-    public function in(LegalEntity $company, MetricContext $context, User $reader, array $kinds = Aside::KINDS): Comparison
+    /**
+     * @param  ?User  $reader  null only for unattended work, which hands nothing over without asking whoever is told
+     * @param  list<string>  $kinds  of `Aside::KINDS`
+     */
+    public function in(LegalEntity $company, MetricContext $context, ?User $reader, array $kinds = Aside::KINDS): Comparison
     {
         [$from, $to] = [$context->range->startDate(), $context->range->endDate()];
 
-        return ReadOnce::of("beside the terms of {$company->id} for {$reader->id} ".$context->range->key().implode(',', $kinds), function () use ($company, $context, $reader, $kinds, $from, $to): Comparison {
+        return ReadOnce::of("beside the terms of {$company->id} for {$reader?->id} ".$context->range->key().implode(',', $kinds), function () use ($company, $context, $reader, $kinds, $from, $to): Comparison {
             [$found, $gaps] = [[], []];
 
             foreach (Terms::speaking([(int) $company->id], $reader, $from, $to) as $term) {
@@ -90,7 +93,7 @@ final readonly class WhatStandsOut
      *
      * @return list<Aside|array{why: string, number?: int}>|string
      */
-    private function prices(EnterpriseTerm $term, User $reader, string $from, string $to): array|string
+    private function prices(EnterpriseTerm $term, ?User $reader, string $from, string $to): array|string
     {
         $why = Bought::whyNot($term, $reader) ?? ($term->body['tax'] === Bargain::GROSS ? 'prices_with_tax' : null);
 
@@ -129,7 +132,7 @@ final readonly class WhatStandsOut
     }
 
     /** @return list<Aside|array{why: string, number?: int}>|string */
-    private function counted(EnterpriseTerm $term, User $reader, string $from, string $to): array|string
+    private function counted(EnterpriseTerm $term, ?User $reader, string $from, string $to): array|string
     {
         $its = $this->reckoning->of($term, new Span(CarbonImmutable::parse($from), CarbonImmutable::parse($to)), $reader);
 
@@ -166,7 +169,7 @@ final readonly class WhatStandsOut
      *
      * @return list<Aside|array{why: string, number?: int}>|string
      */
-    private function deliveries(EnterpriseTerm $term, User $reader, string $from, string $to): array|string
+    private function deliveries(EnterpriseTerm $term, ?User $reader, string $from, string $to): array|string
     {
         $why = Bought::whyNot($term, $reader);
 
@@ -200,10 +203,10 @@ final readonly class WhatStandsOut
     }
 
     /** @return list<Aside|array{why: string, number?: int}>|string */
-    private function bills(EnterpriseTerm $term, User $reader, string $from, string $to): array|string
+    private function bills(EnterpriseTerm $term, ?User $reader, string $from, string $to): array|string
     {
         $why = match (true) {
-            Bought::supplierOf($term) === null => 'no_supplier', Stock::booksOf((int) $term->legal_entity_id) === [] => 'no_bills', ! $reader->hasPermission(P::FINANCE_VIEW_PAYABLES) => 'without_bills',
+            Bought::supplierOf($term) === null => 'no_supplier', Stock::booksOf((int) $term->legal_entity_id) === [] => 'no_bills', $reader?->hasPermission(P::FINANCE_VIEW_PAYABLES) === false => 'without_bills',
             $term->body['from'] === 'delivery' => 'counts_from_delivery', default => null,
         };
 
@@ -224,7 +227,7 @@ final readonly class WhatStandsOut
     }
 
     /** @return list<Aside|array{why: string, number?: int}>|string */
-    private function fees(EnterpriseTerm $term, MetricContext $context, User $reader): array|string
+    private function fees(EnterpriseTerm $term, MetricContext $context, ?User $reader): array|string
     {
         $rate = array_find((new Agreed)->rates([(int) $term->legal_entity_id], $reader, $context->range->startDate(), $context->range->endDate()), static fn (object $one): bool => $one->term === (int) $term->id);
 
@@ -232,7 +235,7 @@ final readonly class WhatStandsOut
             return $term->owes === EnterpriseTerm::WE ? 'no_source' : 'taken_by_nobody';
         }
 
-        if (! in_array(CommercialAudit::FEE_ROSE, SellingAudit::shownTo($reader), true)) {
+        if ($reader !== null && ! in_array(CommercialAudit::FEE_ROSE, SellingAudit::shownTo($reader), true)) {
             return 'without_fees';
         }
 
@@ -254,13 +257,13 @@ final readonly class WhatStandsOut
     }
 
     /** @return list<Aside|array{why: string, number?: int}>|string */
-    private function services(EnterpriseTerm $term, LegalEntity $company, User $reader, string $from, string $to): array|string
+    private function services(EnterpriseTerm $term, LegalEntity $company, ?User $reader, string $from, string $to): array|string
     {
         if ($term->connect_source_id === null || $term->service_key === null) {
             return 'not_watched';
         }
 
-        if (! $reader->hasPermission(P::ENTERPRISE_VIEW_TECHNOLOGY)) {
+        if ($reader?->hasPermission(P::ENTERPRISE_VIEW_TECHNOLOGY) === false) {
             return 'without_services';
         }
 
@@ -305,9 +308,9 @@ final readonly class WhatStandsOut
      *
      * @return list<Aside|array{why: string, number?: int}>|string
      */
-    private function countries(EnterpriseTerm $term, MetricContext $context, User $reader): array|string
+    private function countries(EnterpriseTerm $term, MetricContext $context, ?User $reader): array|string
     {
-        if ($term->owes !== EnterpriseTerm::WE || ! $reader->hasPermission(P::ENTERPRISE_VIEW_COMMERCE)) {
+        if ($term->owes !== EnterpriseTerm::WE || $reader?->hasPermission(P::ENTERPRISE_VIEW_COMMERCE) === false) {
             return $term->owes === EnterpriseTerm::WE ? 'without_orders' : 'their_sales_unknown';
         }
 
@@ -328,7 +331,7 @@ final readonly class WhatStandsOut
     }
 
     /** The term that says what follows, of the same supplier and the same day. */
-    private static function creditFor(string $for, EnterpriseTerm $term, User $reader, string $day): ?EnterpriseTerm
+    private static function creditFor(string $for, EnterpriseTerm $term, ?User $reader, string $day): ?EnterpriseTerm
     {
         return array_find(Terms::speaking([(int) $term->legal_entity_id], $reader, $day, $day, [EnterpriseTerm::CREDIT]), static fn (EnterpriseTerm $one): bool => $one->body['for'] === $for && Bought::supplierOf($one) !== null && Bought::supplierOf($one) === Bought::supplierOf($term));
     }

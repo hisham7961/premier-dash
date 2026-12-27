@@ -82,6 +82,23 @@ final class EntityRestore
         // Nobody is asked about it any more: whoever keeps budgets reads it and asks again. What was approved stands as it was.
         'budget_versions: a version of a budget that waited for its approval comes back as a draft' => "update restoring_budget_versions set state = 'draft', last_answer = 'withdrawn', approval_id = null where state = 'asked'",
         'enterprise_cost_rules: a rule about whose a cost is that waited for its approval comes back withdrawn' => "update restoring_enterprise_cost_rules set state = 'withdrawn', ended_at = :now where state = 'proposed'",
+        'enterprise_price_rules: a word about a price that waited for its approval comes back withdrawn' => "update restoring_enterprise_price_rules set state = 'withdrawn', decided_at = :now where state = 'proposed'",
+        'enterprise_supply_rules: a rule of supply that waited for its approval comes back withdrawn' => "update restoring_enterprise_supply_rules set state = 'withdrawn', decided_at = :now where state = 'proposed'",
+        'fabric_authorities: who is believed, where it waited for its approval, comes back withdrawn' => "update restoring_fabric_authorities set state = 'withdrawn', decided_at = :now where state = 'proposed'",
+        'fabric_trust_targets: a target of trust that waited for its approval comes back withdrawn' => "update restoring_fabric_trust_targets set state = 'withdrawn', decided_at = :now where state = 'proposed'",
+        'enterprise_procedure_versions: a version of a procedure that waited for its approval comes back withdrawn' => "update restoring_enterprise_procedure_versions set state = 'withdrawn', decided_at = :now where state = 'waiting'",
+        'enterprise_recovery_plan_versions: a version of a plan for a bad day that waited for its approval comes back withdrawn' => "update restoring_enterprise_recovery_plan_versions set state = 'withdrawn', decided_at = :now where state = 'waiting'",
+        'connect_manifests: a description of a system that waited for its approval comes back withdrawn' => "update restoring_connect_manifests set state = 'withdrawn', decided_at = :now where state = 'waiting'",
+        // These know no withdrawal: whatever ends a request without a yes leaves them refused, and whoever wants one proposes it again.
+        'connect_budgets: a budget of asking that waited for its approval comes back refused' => "update restoring_connect_budgets set state = 'refused' where state = 'proposed'",
+        'enterprise_processes: a way of working that waited for its approval comes back refused' => "update restoring_enterprise_processes set state = 'refused' where state = 'proposed'",
+        'enterprise_targets: a target that waited for its approval comes back refused' => "update restoring_enterprise_targets set state = 'refused' where state = 'proposed'",
+        'fabric_case_rules: a tolerance that waited for its approval comes back refused' => "update restoring_fabric_case_rules set state = 'refused' where state = 'proposed'",
+        // The thing itself stands as it did, and the question to a second person is asked again by whoever still wants it.
+        'enterprise_improvements: an improvement that waited for its approval comes back as it was recommended' => "update restoring_enterprise_improvements set asked_by = null, approval_id = null, asked_digest = null where stage = 'recommended' and approval_id is not null",
+        'enterprise_leaks: missing money that somebody wanted to let go comes back as missing' => "update restoring_enterprise_leaks set approval_id = null where state <> 'accepted' and approval_id is not null",
+        'fabric_cases: a difference that somebody wanted to accept comes back open to it' => "update restoring_fabric_cases set approval_id = null where state <> 'accepted' and approval_id is not null",
+        'enterprise_terms: a clause that waited to be verified comes back as a draft' => "update restoring_enterprise_terms set approval_id = null where state = 'draft' and approval_id is not null",
         'research_budgets: a budget in force comes back ended' => "update restoring_research_budgets set state = 'ended', ended_at = :now where state = 'in_force'",
         'research_budgets: a budget nobody had approved comes back withdrawn' => "update restoring_research_budgets set state = 'withdrawn', ended_at = :now where state = 'waiting'",
         'ai_budgets: what a budget of research let be spent comes back closed' => 'update restoring_ai_budgets set is_enabled = false where research_budget_id is not null and is_enabled',

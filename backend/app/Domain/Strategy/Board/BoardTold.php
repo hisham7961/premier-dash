@@ -82,7 +82,7 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
 
         if ($holds(Permissions::STRATEGY_ADMINISTER)) {
             foreach (StrategyCalibration::query()->where('legal_entity_id', $company->id)->where('state', StrategyCalibration::SUGGESTED)->get() as $one) {
-                $told[] = new Waiting('board.calibration', (int) $one->id, Said::of('strategy_board.waits.calibration', ['kind' => Said::of('strategy_board.kinds.'.$one->kind)]), Severity::LOW, $one->created_at->toDateString(), BoardPages::ACCOUNTABILITY.'?entity='.$company->id, isTheirs: false);
+                $told[] = new Waiting('board.calibration', (int) $one->id, Said::of('strategy_board.waits.calibration', ['kind' => Calibrations::called($one->kind)]), Severity::LOW, $one->created_at->toDateString(), BoardPages::ACCOUNTABILITY.'?entity='.$company->id, isTheirs: false);
             }
         }
 

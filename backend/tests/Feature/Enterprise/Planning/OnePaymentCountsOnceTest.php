@@ -8,11 +8,13 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Planning\Commitment;
 use App\Domain\Enterprise\Planning\Commitments;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
+use App\Domain\Strategy\Guard\Questions;
 use App\Models\LegalCost;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AsksLikeAGuardian;
 use Tests\Support\EnterpriseWorld;
 use Tests\Support\MirroredBooks;
 use Tests\Support\PlansOfTheWorld;
@@ -21,6 +23,7 @@ use Tests\TestCase;
 /** What is bound stands in the books, at a source and on papers at the same time, and is counted once. Where nobody can say whether two are one, it says so. */
 final class OnePaymentCountsOnceTest extends TestCase
 {
+    use AsksLikeAGuardian;
     use EnterpriseWorld;
     use PlansOfTheWorld;
     use RefreshDatabase;
@@ -139,6 +142,21 @@ final class OnePaymentCountsOnceTest extends TestCase
         $this->assertSame([['legal', '120', false]], $this->bound());
         $this->ledger->bill('BILL/2026/0030', '2026-06-09', ['untaxed' => '120.000', 'partner' => $this->ledger->partner('Invented advisers')]);
         $this->assertSame([['bill', '120', false], ['legal', '0', true]], $this->bound());
+    }
+
+    /** 3,000 were paid and 3,000 more are bound: together all of 6,000. That half of it is spent is known to the older guardian, and no word of this one. */
+    #[Test]
+    public function a_guardian_hears_that_what_is_bound_uses_up_a_budget(): void
+    {
+        $this->paysForHosting('500.000');
+        $this->assertSame([], $this->ask('budget_passed_a_limit'));
+        $this->planned(['measure' => 'operating_expenses', 'total' => '6000', 'period_type' => 'year']);
+
+        [$found] = $this->ask('budget_passed_a_limit');
+        $this->assertStringStartsWith('What is bound uses up the budget of ', $found->title['en']);
+        $this->assertStringContainsString('Bound already: 3000.000 KWD', $found->body['en']);
+        $this->assertContains(P::TARGETS_VIEW, app(Questions::class)->detector('budget_passed_a_limit')->alsoNeeds($found));
+        $this->assertStringNotContainsString('enterprise_guard.', (string) json_encode($found));
     }
 
     private function paysForHosting(string $amount, ?int $to = null): void

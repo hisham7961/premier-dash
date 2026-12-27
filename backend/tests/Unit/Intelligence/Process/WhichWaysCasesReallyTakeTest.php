@@ -61,6 +61,9 @@ final class WhichWaysCasesReallyTakeTest extends TestCase
         $this->assertFalse($mined->mostlyUnder()->isAvailable());
         $this->assertSame(96 * 3600, $mined->told['time']['with_the_open']);
         $this->assertSame([2, 888 * 3600], [$mined->told['time']['open_number'], $mined->told['time']['open_longest']]);
+        // By the month they were done in: G began in April and is of May, H is of April.
+        $this->assertSame([['month' => '2026-05-01', 'number' => 4, 'median' => 96 * 3600]], $mined->told['months']);
+        $this->assertSame([['month' => '2026-04-01', 'number' => 1, 'median' => 120 * 3600], ['month' => '2026-05-01', 'number' => 4, 'median' => 96 * 3600]], $this->may(from: '04-01 00:00')->told['months']);
         // Three are done after an hour, five are open for ten: the middle one is not known, and an hour would be a lie.
         $this->assertNull(Middle::withTheOpen([1, 1, 1], [10, 10, 10, 10, 10]));
     }
@@ -180,7 +183,7 @@ final class WhichWaysCasesReallyTakeTest extends TestCase
         $this->assertSame([], Causes::among(array_slice($cases, 1), ['way:one', 'friday', 'way:two']), 'Nineteen are too few.');
     }
 
-    private function may(?Template $template = null): Mined
+    private function may(?Template $template = null, string $from = '05-01 00:00'): Mined
     {
         return Mining::of([
             self::step('A', 'ordered', '05-02 08:00'), self::step('A', 'paid', '05-02 08:00'), self::step('A', 'packed', '05-02 20:00'), self::step('A', 'shipped', '05-03 08:00'), self::step('A', 'shipped', '05-03 08:00'), self::step('A', 'delivered', '05-05 08:00'),
@@ -192,7 +195,7 @@ final class WhichWaysCasesReallyTakeTest extends TestCase
             self::step('G', 'ordered', '04-28 00:00'), self::step('G', 'paid', '04-28 00:00'), self::step('G', 'packed', '04-29 00:00'), self::step('G', 'shipped', '05-01 00:00'), self::step('G', 'delivered', '05-03 00:00'),
             self::step('H', 'ordered', '04-10 00:00'), self::step('H', 'delivered', '04-15 00:00'), self::step('H', 'paid', '04-15 00:00'),
             self::step('I', 'ordered', '04-25 00:00'),
-        ], $template ?? $this->template(), new DaysOff('UTC'), self::at('05-01 00:00'), self::at('06-01 00:00'));
+        ], $template ?? $this->template(), new DaysOff('UTC'), self::at($from), self::at('06-01 00:00'));
     }
 
     /** @param  list<string>  $unseen */
