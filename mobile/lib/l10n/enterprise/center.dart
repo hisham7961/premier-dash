@@ -428,6 +428,7 @@ const Map<String, String> centerEn = {
   'enterprise.center.stops.everything': 'Everything of this company',
   'enterprise.center.stops.account': 'One account',
   'enterprise.center.stops.provider': 'One provider',
+  'enterprise.center.stops.area': 'One area',
   'enterprise.center.stops.which': 'Which',
   'enterprise.center.stops.untilHint': 'Empty: until somebody lets it go on',
   'enterprise.center.stops.confirm': 'Readings that are under way end after the page they are at. Days that are missed are read when it goes on.',
@@ -937,6 +938,7 @@ const Map<String, String> centerAr = {
   'enterprise.center.stops.everything': 'كل ما لهذه الشركة',
   'enterprise.center.stops.account': 'حساب واحد',
   'enterprise.center.stops.provider': 'مزود واحد',
+  'enterprise.center.stops.area': 'مجال واحد',
   'enterprise.center.stops.which': 'أيها',
   'enterprise.center.stops.untilHint': 'فارغ: حتى يسمح أحد باستمرارها',
   'enterprise.center.stops.confirm':

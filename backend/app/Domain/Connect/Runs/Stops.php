@@ -6,6 +6,8 @@ namespace App\Domain\Connect\Runs;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Manifest\Manifests;
 use App\Models\AppSetting;
 use App\Models\ConnectAccount;
 use App\Models\ConnectStop;
@@ -15,7 +17,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The stops of reading: of one account, of a provider or of everything, in one company or for the whole installation.
+ * The stops of reading: of one account, of a provider, of an area or of everything, in one company or for the whole installation.
  *
  * The gate asks before every single question, so nothing leaves once a stop stands. Rights that were given stay, a
  * reading under way keeps its place, and it goes on only when somebody says so or the time they named is over.
@@ -27,7 +29,7 @@ final readonly class Stops
 
     public const EVERYTHING = '*';
 
-    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities) {}
+    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities, private Manifests $manifests) {}
 
     /** Whether nothing may be asked of this account, for the company that holds it or for the one a source of it belongs to. */
     public function holds(ConnectAccount $account, ?int $company = null): bool
@@ -47,15 +49,26 @@ final readonly class Stops
     {
         $everywhere = $this->everywhere();
         $standing = isset($everywhere[self::EVERYTHING]) ? collect() : $this->entities->runUnscoped(static fn () => ConnectStop::query()->standing()->whereIn('legal_entity_id', array_unique($companies))
-            ->get(['legal_entity_id', 'scope', 'provider', 'connect_account_id']))->toBase()->groupBy('legal_entity_id');
+            ->get(['legal_entity_id', 'scope', 'provider', 'connect_account_id', 'area']))->toBase()->groupBy('legal_entity_id');
 
-        return static fn (ConnectAccount $account, int $company): bool => isset($everywhere[self::EVERYTHING]) || isset($everywhere[$account->provider])
-            || array_any([(int) $account->legal_entity_id, $company], static fn (int $one): bool => ($standing[$one] ?? collect())->contains(static fn (ConnectStop $stop): bool => match ($stop->scope) {
+        return fn (ConnectAccount $account, int $company): bool => isset($everywhere[self::EVERYTHING]) || isset($everywhere[$account->provider])
+            || array_any([(int) $account->legal_entity_id, $company], fn (int $one): bool => ($standing[$one] ?? collect())->contains(fn (ConnectStop $stop): bool => match ($stop->scope) {
                 ConnectStop::COMPANY => true,
                 ConnectStop::PROVIDER => $stop->provider === $account->provider,
                 ConnectStop::ACCOUNT => (int) $stop->connect_account_id === (int) $account->id,
+                ConnectStop::AREA => $this->isOf($account, (string) $stop->area),
                 default => false,
             }));
+    }
+
+    /** One whose connector cannot be looked up any more is of every area: where it is not clear nothing is asked. */
+    private function isOf(ConnectAccount $account, string $area): bool
+    {
+        try {
+            return $account->origin !== ConnectAccount::FILE && $this->manifests->of($account)->area === $area;
+        } catch (Refused) {
+            return true;
+        }
     }
 
     /**
@@ -83,20 +96,22 @@ final readonly class Stops
             && ($one['until'] === null || CarbonImmutable::parse($one['until'])->isFuture()));
     }
 
-    /** Stop everything of a company, one of its accounts, or a provider in it. Asked twice it is the same stop, with the later words. */
-    public function stop(LegalEntity $company, ConnectAccount|string|null $what, string $why, ?CarbonImmutable $until, User $by): ConnectStop
+    /** Stop everything of a company, one of its accounts, or a provider or an area in it. Asked twice it is the same stop, with the later words. */
+    public function stop(LegalEntity $company, ConnectAccount|string|null $what, string $why, ?CarbonImmutable $until, User $by, ?string $area = null): ConnectStop
     {
-        return $this->entities->runOnly((int) $company->id, fn (): ConnectStop => DB::transaction(function () use ($company, $what, $why, $until, $by): ConnectStop {
+        return $this->entities->runOnly((int) $company->id, fn (): ConnectStop => DB::transaction(function () use ($company, $what, $why, $until, $by, $area): ConnectStop {
             DB::select('select pg_advisory_xact_lock(hashtext(?))', ["connect:stops:{$company->id}"]);
             $about = [
                 'legal_entity_id' => (int) $company->id,
                 'scope' => match (true) {
+                    $area !== null => ConnectStop::AREA,
                     $what === null => ConnectStop::COMPANY,
                     is_string($what) => ConnectStop::PROVIDER,
                     default => ConnectStop::ACCOUNT,
                 },
                 'connect_account_id' => $what instanceof ConnectAccount ? (int) $what->id : null,
                 'provider' => is_string($what) ? $what : null,
+                'area' => $area,
             ];
             $said = ['why' => $why, 'until' => $until, 'stopped_by' => (int) $by->id, 'stopped_at' => now()];
             $stop = ConnectStop::query()->where($about)->whereNull('lifted_at')->first();
@@ -154,6 +169,6 @@ final readonly class Stops
     /** @return array<string, mixed> what the trail says: what a person typed stands with the stop */
     private function facts(ConnectStop $stop): array
     {
-        return ['legal_entity_id' => (int) $stop->legal_entity_id, 'scope' => $stop->scope, 'account' => $stop->connect_account_id, 'provider' => $stop->provider, 'until' => $stop->until?->toIso8601String()];
+        return ['legal_entity_id' => (int) $stop->legal_entity_id, 'scope' => $stop->scope, 'account' => $stop->connect_account_id, 'provider' => $stop->provider, 'area' => $stop->area, 'until' => $stop->until?->toIso8601String()];
     }
 }

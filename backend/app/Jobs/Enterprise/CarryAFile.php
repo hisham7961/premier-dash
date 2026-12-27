@@ -46,7 +46,7 @@ final class CarryAFile implements ShouldQueue
 
     public function handle(Takes $takes, OpenCompanies $companies): void
     {
-        $by = User::query()->find($this->by);
+        $by = User::query()->where('is_active', true)->find($this->by);
 
         if ($by === null || $companies->whyNot($by, $this->company, Permissions::ENTERPRISE_CONNECT) !== null) {
             $takes->brokeOff($this->company, $this->import, 'not_allowed_any_more');

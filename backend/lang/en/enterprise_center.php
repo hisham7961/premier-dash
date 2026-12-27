@@ -63,7 +63,7 @@ return [
         'leads' => [
             'connect' => 'Connect a system', 'connect_says' => 'Every provider that can be connected, and what can be brought by file instead.',
             'file' => 'Bring in a file', 'file_says' => 'Bank statements, settlements and tables of any other system.',
-            'stops' => 'Stop reading', 'stops_says' => 'Of one account, one provider or the whole company, and let it go on.',
+            'stops' => 'Stop reading', 'stops_says' => 'Of one account, one provider, one area or the whole company, and let it go on.',
         ],
     ],
     'steps' => [

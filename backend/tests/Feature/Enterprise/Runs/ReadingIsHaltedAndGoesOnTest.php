@@ -121,6 +121,31 @@ final class ReadingIsHaltedAndGoesOnTest extends TestCase
         self::assertCount(2, app(SaysWhatIsStopped::class)->among([(int) $this->ours->id, (int) $this->ownBooks->id]));
     }
 
+    /** What the manifest of a connector says that it is for decides; one that nobody can look up is asked nothing. */
+    #[Test]
+    public function a_stop_of_one_area_is_about_every_provider_of_it_and_no_other(): void
+    {
+        [$shop] = $this->readFrom($this->ours);
+        [$ads] = $this->readFrom($this->ours, 'shape_ads', 'ad_days', key: 'act-1');
+        [$others] = $this->readFrom($this->ownBooks);
+        $account = static fn (ConnectSource $one): ConnectAccount => ConnectAccount::query()->withoutLegalEntityScope()->findOrFail($one->connect_account_id);
+        $held = fn (): array => array_map(static fn (ConnectSource $one): bool => app(Stops::class)->holds($account($one)), [$shop, $ads, $others]);
+        $address = "/api/v1/enterprise/companies/{$this->ours->id}/reading-stops";
+        $this->actingAs($this->insider);
+
+        $this->postJson($address, ['scope' => 'area', 'why' => 'No area is named'])->assertUnprocessable();
+        $stop = $this->postJson($address, ['scope' => 'area', 'area' => 'marketing', 'why' => 'The budget is not clear'])->assertCreated()->json('data');
+        self::assertSame(['area', 'marketing', null], [$stop['scope']['code'], $stop['area']['code'], $stop['provider']]);
+        self::assertSame([false, true, false], $held());
+        self::assertContains('marketing', array_column($this->getJson($address)->assertOk()->json('areas'), 'code'));
+
+        DB::table('connect_accounts')->where('id', $shop->connect_account_id)->update(['manifest_version' => 99]);
+        self::assertSame([true, true, false], $held());
+        $this->postJson("{$address}/{$stop['id']}/end", ['why' => 'It is clear now'])->assertOk();
+        self::assertSame([false, false, false], $held());
+        self::assertSame(['enterprise.runs.stopped', 'enterprise.runs.let_go_on'], DB::table('audit_logs')->where('action', 'like', 'enterprise.runs.%')->orderBy('id')->pluck('action')->all());
+    }
+
     #[Test]
     public function the_center_turned_off_and_on_again_goes_on_where_it_was_and_what_came_meanwhile_is_read(): void
     {

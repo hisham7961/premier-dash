@@ -169,21 +169,21 @@ See `handoff/briefs/README.md` for who builds what and in which order. Tables: `
 
 ## 12. Threats and what holds them
 
-| Threat | What holds it |
-|---|---|
-| Something is changed at a provider | No code for it; the gate asks only declared readings; scopes that write are refused where the provider tells them; a test walks every manifest |
-| An address leads inside, or a redirect takes the credential along | Hosts from the manifest in force, address judged and pinned at every call, no redirect followed, credential bound to its host |
-| A sign-in page or an error taken for data | `Judged`, tried for every connector with the same set of hostile answers |
-| One company sees another's store, bank or customer | Company of the source on every row, scope from the door, digests by company, tests with equal numbers in two companies |
-| One sale counted four times | Different words for different money, ties, one source that speaks, tests of §5.2 |
-| A platform's claims taken for sales | `ad_claims` is a table of its own, never a source of `store_sales` |
-| A forged or repeated message | Random door, signature over the raw body, moment, seen-before, size, and nothing of the payload trusted |
-| A document or a payload that gives orders | Data only; employees choose by plan and version; the acts are a closed list |
-| A secret in a log, an answer, a file or a model | Encrypted, write-only in every answer, redacted in errors, guards over logs and traces |
-| A wrong mapping turns into money | Proposal, preview, second person, version, and what was worked out before stays as it was or is told as restated |
-| Right taken away while work waits | Asked when it is queued, taken and read |
-| A picture better than the evidence | Coverage and state on every answer; no denominator, no percentage; nothing drawn from nothing |
-| Money spent by asking | Limits by account, no billable call without a budget, breaker, stop |
+| Threat | What holds it | Tried by |
+|---|---|---|
+| Something is changed at a provider | No code for it; the gate asks only declared readings; scopes that write are refused where the provider tells them; a test walks every manifest | `EveryQuestionOfAConnectorReadsTest`, `NothingOfWhatIsConnectedIsChangedTest`, and every test that plays a provider |
+| An address leads inside, or a redirect takes the credential along | Hosts from the manifest in force, address judged and pinned at every call, no redirect followed, credential bound to its host | `TheOneWayOutTest` |
+| A sign-in page or an error taken for data | `Judged`, tried for every connector with the same set of hostile answers | `EveryConnectorKeepsTheContractTest` |
+| One company sees another's store, bank or customer | Company of the source on every row, scope from the door, digests by company, tests with equal numbers in two companies | `EveryWayInTest`, `NothingOfAnotherCompanyIsToldTest` |
+| One sale counted four times | Different words for different money, ties, one source that speaks, tests of §5.2 | `TheSameIsTakenInOnceTest`, `TwoThatContradictTest` |
+| A platform's claims taken for sales | `ad_claims` is a table of its own, never a source of `store_sales` | `WhatAdvertisingToldIsCountedOnceTest` |
+| A forged or repeated message | Random door, signature over the raw body, moment, seen-before, size, and nothing of the payload trusted | `TheDoorForMessagesTest`, `OneChangeIsOneEventTest` |
+| A document or a payload that gives orders | Data only; employees choose by plan and version; the acts are a closed list | `WhateverTheWordsSayTest`, `WhatPagesSayTest` |
+| A secret in a log, an answer, a file or a model | Encrypted, write-only in every answer, redacted in errors, guards over logs and traces | `TheOneWayOutTest`, `BeforeAnybodyIsAskedTest` |
+| A wrong mapping turns into money | Proposal, preview, second person, version, and what was worked out before stays as it was or is told as restated | `BeforeAnybodyIsAskedTest` |
+| Right taken away while work waits | Asked when it is queued, taken and read | `WhatWaitsInTheQueueTest`, `OneChangeIsOneEventTest` |
+| A picture better than the evidence | Coverage and state on every answer; no denominator, no percentage; nothing drawn from nothing | `EveryViewKeepsTheContractTest` |
+| Money spent by asking | Limits by account, no billable call without a budget, breaker, stop | `TheOneWayOutTest` |
 
 ## 13. Not built, on purpose
 

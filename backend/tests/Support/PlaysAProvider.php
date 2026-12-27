@@ -28,6 +28,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
+use PHPUnit\Framework\Attributes\PostCondition;
 
 /**
  * An invented provider at the other end of the real gate: names lead to an address of the open internet, answers come
@@ -43,6 +44,9 @@ trait PlaysAProvider
 
     /** @var array<string, int> */
     private array $played = [];
+
+    /** @var list<string> */
+    private array $notAReading = [];
 
     private ?string $reading = null;
 
@@ -122,7 +126,7 @@ trait PlaysAProvider
         Http::preventStrayRequests();
         Http::fake(function (Request $request) use ($manifest, $answers, $folder): PromiseInterface {
             $this->sent[] = $request;
-            $of = $this->questionOf($manifest, $request);
+            $of = $this->readingOf($manifest, $request);
             $turn = $this->played[$of] = ($this->played[$of] ?? 0) + 1;
 
             if (isset($answers[$of])) {
@@ -156,6 +160,39 @@ trait PlaysAProvider
         $kind = ['json' => 'application/json', 'csv' => 'text/csv', 'xml' => 'application/xml', 'gz' => 'application/octet-stream'][pathinfo($file, PATHINFO_EXTENSION)] ?? 'text/plain';
 
         return Http::response((string) file_get_contents($file), 200, ['Content-Type' => $kind, ...(is_file($head) ? (array) json_decode((string) file_get_contents($head), true) : [])]);
+    }
+
+    /** The question a request is, which has to be one that its manifest names as a reading. */
+    private function readingOf(Manifest $manifest, Request $request): string
+    {
+        $asked = $request->method().' '.$request->url();
+
+        try {
+            $of = $this->questionOf($manifest, $request);
+        } catch (\LogicException $nobodyNamesIt) {
+            $this->notAReading[] = "{$manifest->key}: {$asked}, which no manifest names";
+
+            throw $nobodyNamesIt;
+        }
+
+        // A right is got by a post, a file that was made is fetched, and everything else is asked as its question is written.
+        $may = match (true) {
+            $of === 'auth' => ['GET', 'POST'],
+            str_ends_with($of, '.lies_at') => ['GET'],
+            default => array_intersect([$manifest->asks[$of]->method], ['GET', 'POST']),
+        };
+        in_array($request->method(), $may, true) || $this->notAReading[] = "{$manifest->key}: {$asked}, asked as {$of}";
+
+        return $of;
+    }
+
+    /** Whoever plays a provider in a test is held to this, whatever the test is about and whatever became of the question. */
+    #[PostCondition]
+    protected function nothingWasAskedButReadings(): void
+    {
+        if ($this->notAReading !== []) {
+            self::fail("A provider is asked what its manifest names as a reading, and nothing else:\n - ".implode("\n - ", array_unique($this->notAReading)));
+        }
     }
 
     /**

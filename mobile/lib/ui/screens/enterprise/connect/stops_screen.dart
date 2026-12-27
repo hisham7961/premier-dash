@@ -68,6 +68,8 @@ class StopsScreen extends StatelessWidget {
       told(strings, one['scope']),
       if (one['account'] != null)
         isolated('${mapOf(one['account'])['name']}')
+      else if (one['area'] != null)
+        told(strings, one['area'])
       else if (one['provider'] != null)
         providers['${one['provider']}'] ?? '${one['provider']}',
     ].join(': ');
@@ -115,7 +117,7 @@ class StopsScreen extends StatelessWidget {
           ],
           foot: [
             if (auth.user?.can('enterprise.connect') ?? false)
-              ActBar(first: _stop(strings, of, accounts, providers)),
+              ActBar(first: _stop(strings, of, accounts, providers, rowsOf(now['areas']))),
           ],
           empty: t('nothing'),
         ),
@@ -176,6 +178,7 @@ class StopsScreen extends StatelessWidget {
     ConnectRepository of,
     List<Json> accounts,
     Map<String, String> providers,
+    List<Json> areas,
   ) {
     String t(String key) => centerSay(strings, 'stops.$key');
 
@@ -189,6 +192,7 @@ class StopsScreen extends StatelessWidget {
             FormAsk.choice('scope', t('what'), [
               if (accounts.isNotEmpty) ('account', t('account'), null),
               if (accounts.isNotEmpty) ('provider', t('provider'), null),
+              ('area', t('area'), null),
               ('company', t('everything'), null),
             ], required: true),
             if (answers['scope'] == 'account')
@@ -199,6 +203,10 @@ class StopsScreen extends StatelessWidget {
               FormAsk.choice('provider', t('which'), [
                 for (final MapEntry(:key, :value) in providers.entries) (key, value, null),
               ], required: true),
+            if (answers['scope'] == 'area')
+              FormAsk.choice('area', t('which'), [
+                for (final one in areas) ('${one['code']}', told(strings, one), null),
+              ], required: true),
             FormAsk.day('until', centerSay(strings, 'until'), hint: t('untilHint')),
             whyAsk(strings),
           ],
@@ -206,6 +214,7 @@ class StopsScreen extends StatelessWidget {
         'scope': answers['scope'],
         if (answers['scope'] == 'account') 'account_id': answers['account_id'],
         if (answers['scope'] == 'provider') 'provider': answers['provider'],
+        if (answers['scope'] == 'area') 'area': answers['area'],
         'why': '${answers['why']}'.trim(),
         // Of a day the whole of it is meant.
         if ('${answers['until'] ?? ''}'.isNotEmpty)
