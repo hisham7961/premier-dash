@@ -208,15 +208,19 @@ final readonly class AccountDesk
             $tooWide = Rights::tooWide($manifest, $told);
             $name = $tooWide === [] ? $this->look->name($account) : null;
             $sources = $tooWide === [] ? $this->look->sources($account) : [];
+            // Some say how far a right reaches only when they give it.
+            $isToldNow = $told !== null;
+            $told ??= $this->toldWithIt($account);
+            $tooWide = Rights::tooWide($manifest, $told);
         } catch (Refused $refused) {
             throw NotSo::of($refused);
         }
 
         $reach = ['told' => $told, 'missing' => Rights::missing($manifest, $told), 'too_wide' => $tooWide];
         $elsewhere = 0;
-        $now = $this->move($account, $asked->lock_version, function (ConnectAccount $now) use ($manifest, $told, $tooWide, $sources, $by, &$elsewhere): void {
+        $now = $this->move($account, $asked->lock_version, function (ConnectAccount $now) use ($manifest, $told, $isToldNow, $tooWide, $sources, $by, &$elsewhere): void {
             $before = $now->state;
-            $told === null || ConnectSecret::query()->where('connect_account_id', $now->id)->whereNull('ended_at')->update(['scopes' => json_encode($told)]);
+            $isToldNow && ConnectSecret::query()->where('connect_account_id', $now->id)->whereNull('ended_at')->update(['scopes' => json_encode($told)]);
 
             if ($tooWide !== []) {
                 $this->into($now, ConnectAccount::NEEDS_AUTHORITY, 'right_too_wide', null);
@@ -236,6 +240,14 @@ final readonly class AccountDesk
         });
 
         return ['account' => $now, 'name' => $name, 'reach' => $reach, 'found' => count($sources), 'elsewhere' => $elsewhere];
+    }
+
+    /** @return list<string>|null what was told with the right that is held, null where nothing was */
+    private function toldWithIt(ConnectAccount $account): ?array
+    {
+        $all = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): array => ConnectSecret::query()->where('connect_account_id', $account->id)->whereNull('ended_at')->whereNotNull('scopes')->orderBy('id')->get()->pluck('scopes')->all());
+
+        return $all === [] ? null : array_values(array_unique(array_merge(...$all)));
     }
 
     /**
@@ -264,6 +276,12 @@ final readonly class AccountDesk
             $this->written($now, 'right_ended', $before, null, ['why' => $why]);
             $this->audit->log('enterprise.account.right_ended', $now, context: ['why' => $why]);
         });
+    }
+
+    /** Whether other settings or another right came after a line of the account. What was seen before says nothing of what it is now. */
+    public function isAnotherSince(ConnectChange $line): bool
+    {
+        return $this->entities->runOnly((int) $line->legal_entity_id, static fn (): bool => ConnectChange::query()->where('connect_account_id', $line->connect_account_id)->where('id', '>', $line->id)->whereIn('what', ['settings_changed', 'secret_given'])->exists());
     }
 
     /**
@@ -307,9 +325,11 @@ final readonly class AccountDesk
             $now->isOver() && throw NotSo::because('account_is_over');
             $this->held(WhatWasTyped::missing($manifest, (array) $now->settings));
             $before = $now->state;
-            // Another right can be that of another account at the same provider. The same one, given again, is not.
+            // Another right can be that of another account at the same provider. The same one, given again, is not. But where the
+            // account was stopped for how far it reaches, nobody knows that it reaches less now: it is looked into first.
+            $wasStopped = $before === ConnectAccount::NEEDS_AUTHORITY && in_array($now->state_why, ['right_too_wide', 'right_beyond'], true);
             $was = ConnectSecret::query()->where('connect_account_id', $now->id)->whereNull('ended_at')->pluck('sealed', 'key');
-            if (array_any($given, static fn (string $value, string $key): bool => $was->get($key) !== $value)) {
+            if ($wasStopped || array_any($given, static fn (string $value, string $key): bool => $was->get($key) !== $value)) {
                 $this->holdBack($now);
                 $now->proven_at = null;
             }

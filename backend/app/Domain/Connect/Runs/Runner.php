@@ -375,9 +375,7 @@ final readonly class Runner
     private function wentWrong(ConnectRun $run, ConnectAccount $account, Refused $refused): ?int
     {
         // An account whose right ended is stopped as a whole, once, before the reading lets go of its place.
-        if ($refused->why === Refused::AUTHORITY_ENDED) {
-            $this->rights->of($account);
-        }
+        $refused = $this->rights->heard($account, $refused);
 
         return DB::transaction(function () use ($run, $refused): ?int {
             $now = ConnectRun::query()->lockForUpdate()->findOrFail($run->id);

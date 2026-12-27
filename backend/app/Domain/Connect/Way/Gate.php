@@ -19,6 +19,7 @@ use App\Domain\Connect\Runs\Stops;
 use App\Domain\Support\Breaker;
 use App\Models\ConnectAccount;
 use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -180,6 +181,8 @@ final class Gate implements AsksAProvider
         while (true) {
             $this->pace->take((int) $account->id, $manifest->limits);
             $raw = null;
+            // Read before it is used: replaced in between, the answer counts as one to the old right, and it is asked again.
+            $right = Signing::rightOf($account);
 
             try {
                 $signed = $this->signing->on($account, $manifest, $asked, $call, $spent);
@@ -198,13 +201,14 @@ final class Gate implements AsksAProvider
                     continue;
                 }
 
+                $refused->right = $right;
                 $this->wentWrong($account, $call, $refused, $raw, $breaker);
 
                 throw $refused;
             }
 
             $breaker->recordSuccess();
-            $this->wrote($account, ['answered_at' => now(), 'failing_since' => null, 'failing_why' => null]);
+            $this->wrote($account, ['answered_at' => now(), 'failing_since' => null, 'failing_why' => null], $right);
             self::line($account, $call, $raw, 'answered');
 
             return $reply;
@@ -241,17 +245,21 @@ final class Gate implements AsksAProvider
             return;
         }
 
-        $this->wrote($account, ['failing_since' => $account->failing_since ?? now(), 'failing_why' => $refused->why]);
+        $this->wrote($account, ['failing_since' => $account->failing_since ?? now(), 'failing_why' => $refused->why], (array) $refused->right);
     }
 
     /**
-     * How it went, beside what a form about the account holds: it counts as no change of it.
+     * How it went, beside what a form about the account holds: it counts as no change of it. What was said to a right
+     * that was replaced or taken back meanwhile is not how the account is.
      *
      * @param  array<string, mixed>  $how
+     * @param  list<int>  $right  that it was asked with
      */
-    private function wrote(ConnectAccount $account, array $how): void
+    private function wrote(ConnectAccount $account, array $how, array $right = []): void
     {
-        ConnectAccount::query()->whereKey($account->id)->toBase()->update(['asked_at' => now(), ...$how]);
+        ConnectAccount::query()->whereKey($account->id)->toBase()
+            ->whereNotExists(static fn (QueryBuilder $over): QueryBuilder => $over->from('connect_secrets')->whereIn('id', $right)->whereNotNull('ended_at'))
+            ->update(['asked_at' => now(), ...$how]);
     }
 
     /** @return array<string, string> */
