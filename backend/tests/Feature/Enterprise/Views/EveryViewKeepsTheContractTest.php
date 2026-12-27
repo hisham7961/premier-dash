@@ -235,11 +235,13 @@ final class EveryViewKeepsTheContractTest extends TestCase
             DB::enableQueryLog();
             DB::flushQueryLog();
             $told[$key] = $this->ask($key, $question($key), $by)->assertOk()->json('data');
-            [$asked, $took] = [count(DB::getQueryLog()), microtime(true) - $began];
+            [$all, $took] = [DB::getQueryLog(), microtime(true) - $began];
+            $asked = count($all);
+            usort($all, static fn (array $one, array $other): int => $other['time'] <=> $one['time']);
             DB::disableQueryLog();
 
             $this->assertLessThanOrEqual(self::QUESTIONS, $asked, "{$key} asked the database {$asked} questions.");
-            $this->assertLessThan(self::SECONDS, $took, $key.' was too long about it.');
+            $this->assertLessThan(self::SECONDS, $took, sprintf('%s was too long about it: %d ms of it in the database, and %d ms of those for %s', $key, array_sum(array_column($all, 'time')), $all[0]['time'] ?? 0, mb_substr($all[0]['query'] ?? 'nothing', 0, 600)));
             $this->assertSame([], array_values(array_filter($told[$key]['gaps'], static fn (array $one): bool => $one['key'] === 'enterprise_ground.block_failed')), "A block of {$key} failed.");
             $this->keeps($key, $told[$key], [$question($key)['companies']]);
         }
