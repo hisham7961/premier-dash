@@ -389,6 +389,7 @@ final class TaxDoorsTest extends TestCase
     {
         /** Where an estimate is asked for by that one alone, and what it is an estimate of. */
         $notOfTax = [
+            'Domain/Enterprise/Tower/AffairsOfLaw.php' => 'legal costs, handed to the tower of the law. What that says of tax is asked for in it',
             'Domain/Legal/Risk/RiskDisclosure.php' => 'a penalty',
             'Domain/Legal/Expansion/ComparisonMatrix.php' => 'what it costs to set up in a place',
             'Domain/Legal/CrossBorder/ArrangementView.php' => 'the share of a cost that falls to a related company',

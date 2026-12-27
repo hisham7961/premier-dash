@@ -236,6 +236,12 @@ final class WhatALinkRestsOnTest extends TestCase
         $this->look($this->ours, 'product');
         $this->assertCount(1, array_unique($this->hanging($this->ours, 'product')));
 
+        // Three say one code. Each keeps both of the others with it, so that what is taken back does not hang on which of them was compared first.
+        $hangs = DB::table('fabric_entity_links')->where('fabric_entity_id', $cream)->where('state', 'linked')->whereNull('valid_to')->get()->keyBy(fn (object $row): string => $row->origin.'|'.$row->key);
+        [$of, $sold, $soaps] = ['source:'.$this->of['carrier']->id.'|p:c1', 'odoo:'.$this->books['ours']->odoo_connection_id.'|'.$ofSoap, 'source:'.$this->of['storeTwo']->id.'|p:b1'];
+        $this->assertEqualsCanonicalizing([$sold, $soaps], array_keys(json_decode($hangs[$of]->told, true)));
+        $this->assertEqualsCanonicalizing([$of, $soaps], array_keys(json_decode($hangs[$sold]->told, true)));
+
         $this->inCompany($this->ours, $this->owner, fn () => $this->app->make(Things::class)->undo($change, $this->decides($cream, 'It was a mistake')));
 
         foreach (['at once', 'after the night'] as $when) {

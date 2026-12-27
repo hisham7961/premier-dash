@@ -38,6 +38,7 @@ return [
         'officer_remind' => 'التذكير بما ينتظر',
         'know_books' => 'مقارنة الملف بالدفاتر',
         'know_assets' => 'النظر في الأصول والتسجيلات',
+        'enterprise_tower_health' => 'حفظ أداء الشركة',
         'plans_read' => 'قياس الخطط',
         'plans_review' => 'مراجعة الخطط',
         'look_watch' => 'قراءة ما يُتابَع',

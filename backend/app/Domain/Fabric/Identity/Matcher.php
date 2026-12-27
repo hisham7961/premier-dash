@@ -72,11 +72,12 @@ final readonly class Matcher
 
         $sets = new Sets;
         $this->fill($sets, $company, $kind, $pairs);
-        $doubted = $into = $throughOne = [];
+        $doubted = $into = $said = $throughOne = [];
 
         foreach ($pairs as $pair) {
             match ($sets->join((int) $pair->a_id, (int) $pair->b_id)) {
-                Sets::JOINED => $into[] = (int) $pair->id,
+                Sets::JOINED => $into[] = $said[] = (int) $pair->id,
+                Sets::SAME => $said[] = (int) $pair->id,
                 Sets::TWO_OF_ONE => $doubted['two_in_one_origin'][] = (int) $pair->id,
                 Sets::KEPT_APART => $doubted['refused_before'][] = (int) $pair->id,
                 Sets::TWO_PERSONS => $throughOne[] = (int) $pair->id,
@@ -91,7 +92,7 @@ final readonly class Matcher
         // One record of the mirror carries what two customers are known by, whichever of them came first.
         DB::update('update things_alike set sureness = \'likely\', rule = \'same_record\', evidence = evidence || \'[{"code": "same_record"}]\' where id = any(?::bigint[])', [self::list($throughOne)]);
 
-        return $this->carryOut($company, $kind, $sets, $into);
+        return $this->carryOut($company, $kind, $sets, $into, $said);
     }
 
     /**
@@ -122,10 +123,11 @@ final readonly class Matcher
     }
 
     /**
-     * @param  list<int>  $into  the pairs that hold
+     * @param  list<int>  $into  the pairs that brought two together
+     * @param  list<int>  $said  those, and every other that says the same of two that are together already
      * @return list<int>
      */
-    private function carryOut(int $company, string $kind, Sets $sets, array $into): array
+    private function carryOut(int $company, string $kind, Sets $sets, array $into, array $said): array
     {
         $moved = $rows = [];
 
@@ -162,8 +164,9 @@ final readonly class Matcher
                 SQL, [self::list($some)]);
         }
 
-        // And everything it was found by, with what that said of itself: the link holds as long as these do.
-        foreach (array_chunk($into, self::AT_ONCE * 10) as $some) {
+        // And everything it was found by, with what that said of itself: the link holds as long as one of these does,
+        // whichever of them came first.
+        foreach (array_chunk($said, self::AT_ONCE * 10) as $some) {
             DB::update(<<<'SQL'
                 update things_told t set told = p.told from (
                     select k.id, jsonb_object_agg(o.origin || '|' || o.key, o.mark) as told from things_alike s cross join lateral (values (s.a_id, s.b_id), (s.b_id, s.a_id)) turn (one, other)
@@ -182,7 +185,7 @@ final readonly class Matcher
     private function joinByRule(int $company, string $kind, int $goes, int $stays, Sets $sets): void
     {
         $why = DB::selectOne(<<<'SQL'
-            select s.way, s.rule, s.sureness, s.evidence, s.against, a.link_id as a_link, b.link_id as b_link, a.entity_id as a_thing, a.origin || '|' || a.key as a_ref, b.origin || '|' || b.key as b_ref, a.mark as a_mark, b.mark as b_mark
+            select s.way, s.rule, s.sureness, s.evidence, s.against
             from things_alike s join things_told a on a.id = s.a_id join things_told b on b.id = s.b_id
             where s.sureness = 'certain' and (a.entity_id = ? or b.entity_id = ?) and a.entity_id is distinct from b.entity_id order by s.id limit 1
             SQL, [$goes, $goes]);
@@ -191,11 +194,14 @@ final readonly class Matcher
             'evidence' => $why->evidence ?? '[]', 'against' => $why->against ?? '[]',
         ], FabricEntityChange::JOIN, 'rule:'.($why->rule ?? 'first_told'), null);
 
-        if ($why !== null) {
-            [$link, $ref, $mark] = (int) $why->a_thing === $goes ? [$why->a_link, $why->b_ref, $why->b_mark] : [$why->b_link, $why->a_ref, $why->a_mark];
-            DB::update('update fabric_entity_links n set told = n.told || jsonb_build_object(?::text, ?::text) from fabric_entity_links w where w.id = ? and n.id = any(?::bigint[]) and n.origin = w.origin and n.key = w.key and n.state = \'linked\'',
-                [$ref, $mark, $link, self::list($change->begun)]);
-        }
+        DB::update(<<<'SQL'
+            update fabric_entity_links n set told = n.told || f.told from (
+                select k.link_id, jsonb_object_agg(o.origin || '|' || o.key, o.mark) as told from things_alike s cross join lateral (values (s.a_id, s.b_id), (s.b_id, s.a_id)) turn (one, other)
+                join things_told k on k.id = turn.one join things_told o on o.id = turn.other
+                where s.sureness = 'certain' and k.entity_id = ? and o.entity_id is distinct from k.entity_id group by k.link_id
+            ) f join fabric_entity_links w on w.id = f.link_id
+            where n.id = any(?::bigint[]) and n.origin = w.origin and n.key = w.key and n.state = 'linked'
+            SQL, [$goes, self::list($change->begun)]);
 
         // Its keys have other links from here on.
         DB::update("update things_told t set entity_id = ?, link_id = l.id from fabric_entity_links l where t.entity_id = ? and l.id = any(?::bigint[]) and l.state = 'linked' and l.origin = t.origin and l.key = t.key and t.link_id is not null", [$stays, $goes, self::list($change->begun)]);
