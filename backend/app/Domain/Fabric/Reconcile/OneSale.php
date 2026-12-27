@@ -6,6 +6,7 @@ namespace App\Domain\Fabric\Reconcile;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Fabric\Contracts\Reference;
+use App\Models\FabricAdClaim;
 use App\Models\FabricTie;
 use App\Models\Invoice;
 use Brick\Math\BigDecimal;
@@ -216,8 +217,8 @@ final class OneSale
             return new Word(Word::NONE);
         }
 
-        $rows = DB::table('fabric_ad_claims as c')->join('fabric_ad_days as d', 'd.id', 'c.parent_id')->where('d.legal_entity_id', $company)->where('d.campaign_key', $order->campaign)->where('d.on_day', $order->day)->whereNull('d.gone_at')->where('c.action', 'purchase')
-            ->groupBy('c.currency')->selectRaw('c.currency, sum(c.value) as amount')->get();
+        $rows = DB::table('fabric_ad_claims as c')->join('fabric_ad_days as d', 'd.id', 'c.parent_id')->where('d.legal_entity_id', $company)->where('d.campaign_key', $order->campaign)->where('d.on_day', $order->day)->whereNull('d.gone_at')->where('c.action', 'purchase')->whereRaw(FabricAdClaim::counted('c'))
+            ->groupByRaw('1')->selectRaw('coalesce(c.currency, d.currency) as currency, sum(c.value) as amount')->get();
 
         return self::word(Word::CLAIMED, $rows->map(static fn (object $one): array => [$one->currency, $one->amount])->all());
     }

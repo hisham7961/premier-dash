@@ -113,7 +113,7 @@ final class Rows
     {
         $key = $this->value($this->fields['key'], $raw, $around, $whole, $nth, null);
 
-        return is_string($key) && mb_strlen($key) <= 191 ? $key : null;
+        return is_string($key) && mb_strlen($key) <= LongKey::MOST ? $key : null;
     }
 
     /**
@@ -317,6 +317,7 @@ final class Rows
             FieldTold::NTH => (string) $nth,
             'source_key' => $this->source,
             'is' => $told->what,
+            'any_of' => array_any($told->what, static fn (string $place): bool => ! in_array($at($place), [null, false, 'false', '', 0, '0', []], true)),
             'first_of' => array_find(array_map($at, $told->what), static fn (mixed $one): bool => $one !== null && $one !== ''),
             'sum_of' => self::parts($told->what, $raw, $around, $whole),
             default => array_map($at, $told->what),

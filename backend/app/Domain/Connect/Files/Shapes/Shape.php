@@ -43,6 +43,9 @@ final readonly class Shape
         'ledger_balances' => ['on_day', 'account_code', 'currency'],
     ];
 
+    /** What tells a day in parts: all rows of a day are added, so it may be cut in one way only. */
+    public const IN_PARTS = ['ad_days', 'web_days', 'search_days'];
+
     /** Two lines that say the same are two things there, and not one that was written twice. */
     public const MAY_REPEAT = ['movements', 'cost_lines', 'case_events'];
 
@@ -100,6 +103,23 @@ final readonly class Shape
         sort($names, SORT_STRING);
 
         return hash('sha256', implode("\x1f", $names));
+    }
+
+    /**
+     * By what a table tells its days apart, with the column of each. Null where a day is not told in parts that add up to it.
+     *
+     * @return array<string, string>|null
+     */
+    public function cut(): ?array
+    {
+        if (! in_array($this->dataset, self::IN_PARTS, true)) {
+            return null;
+        }
+
+        $by = array_diff_key(array_intersect_key($this->columns, array_flip(self::NATURAL[$this->dataset])), ['on_day' => true, 'currency' => true]);
+        ksort($by);
+
+        return array_map(static fn (array $told): string => (string) (((array) ($told['from'] ?? []))[0] ?? ''), $by);
     }
 
     /** @return list<string> the columns something is read from */

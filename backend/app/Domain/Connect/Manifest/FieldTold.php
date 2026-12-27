@@ -54,7 +54,7 @@ final readonly class FieldTold
         return $this->from === self::PLACE ? $this->what : null;
     }
 
-    /** @return list<string> every place of the row it is read from */
+    /** @return list<string> every place of the row it is read from. That one of `any_of` is not there is an answer too, and nothing is missing. */
     public function places(): array
     {
         return match ($this->from) {
@@ -119,7 +119,7 @@ final readonly class FieldTold
             if (! is_scalar($named['is'])) {
                 return 'not_a_place';
             }
-        } elseif (in_array($from[0], ['first_of', 'sum_of', 'join'], true)) {
+        } elseif (in_array($from[0], ['first_of', 'any_of', 'sum_of', 'join'], true)) {
             $isTurned = false;
 
             if ($from[0] === 'sum_of' && is_array($named['sum_of'])) {
@@ -143,6 +143,10 @@ final readonly class FieldTold
 
         // The day something was told for says by itself whether the source still changes it.
         if (isset($named['older_than']) && ($field->type !== 'flag' || $from !== [] || $words !== [] || isset($named['one_of']) || ! is_int($named['older_than']) || $named['older_than'] < 1 || $named['older_than'] > 400)) {
+            return 'wrong_kind';
+        }
+
+        if (isset($named['any_of']) && ($field->type !== 'flag' || $words !== [] || isset($named['one_of']))) {
             return 'wrong_kind';
         }
 

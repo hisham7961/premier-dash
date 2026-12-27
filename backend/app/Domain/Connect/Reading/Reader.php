@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\AsksAProvider;
 use App\Domain\Connect\Contracts\KnowsTheNumbers;
+use App\Domain\Connect\Contracts\LaidAside;
 use App\Domain\Connect\Contracts\Page;
 use App\Domain\Connect\Contracts\ReadsASource;
 use App\Domain\Connect\Contracts\Refused;
@@ -50,6 +51,9 @@ final class Reader implements ReadsASource
     /** How often a list that lost one of its things meanwhile is begun again before it is left for later. */
     private const MOST_AGAIN = 3;
 
+    /** So many numbers turned down one after the other, with nothing answered before, are believed to be all of them. */
+    private const MOST_TURNED_DOWN = 10;
+
     /** Rows of one page where a provider hands out everything at once. */
     private const SLICE = 1_000;
 
@@ -72,7 +76,8 @@ final class Reader implements ReadsASource
         $reads = $manifest->dataset($dataset);
         $asking = Asking::for($account, $manifest);
         $zone = $reads->zone === 'source' ? $source->zone : $reads->zone;
-        $one = new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency);
+        $readAt = $wanted->readAt ?? CarbonImmutable::now();
+        $one = new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency, $readAt);
 
         if ($wanted->key !== null) {
             $page = $this->oneThing($one, $source, $reads, $wanted->key);
@@ -83,7 +88,7 @@ final class Reader implements ReadsASource
         }
 
         if (($reads->by['kind'] ?? null) === 'numbers') {
-            foreach ($this->byNumbers($one, $source, $reads, $wanted) as $page) {
+            foreach ($this->byNumbers($one, $source, $reads, $wanted, $manifest->ask('probe')) as $page) {
                 $this->standing($source);
                 yield $page;
                 $this->standing($source);
@@ -109,7 +114,7 @@ final class Reader implements ReadsASource
                 $part === 0 => $wanted,
                 default => new Wanted($wanted->mode, $wanted->since, $wanted->days, mostRows: $wanted->mostRows),
             };
-            $one = $part === 0 ? $one : new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency);
+            $one = $part === 0 ? $one : new ReadingOfOne($this->gate, $account, $asking, $reads, $source->key, $source->currency, $readAt);
             $spans = new Spans($reads, $here, $zone);
             $all = $spans->all();
             $asked = 0;
@@ -273,9 +278,12 @@ final class Reader implements ReadsASource
      * A provider that hands out nothing by itself. It is asked about the numbers the company knows, some at a time, and
      * where it goes on is the last number that was asked about.
      *
+     * An answer that one number is not to be asked about is about this number only where the harmless question is still
+     * answered, and where not every number was turned down like that. Otherwise it is about the right.
+     *
      * @return Generator<int, Page>
      */
-    private function byNumbers(ReadingOfOne $one, ConnectSource $source, Reads $reads, Wanted $wanted): Generator
+    private function byNumbers(ReadingOfOne $one, ConnectSource $source, Reads $reads, Wanted $wanted, Asked $harmless): Generator
     {
         $atOnce = max(1, (int) ($reads->by['at_once'] ?? 1));
         $after = isset($wanted->cursor['number']) ? (string) $wanted->cursor['number'] : null;
@@ -291,29 +299,60 @@ final class Reader implements ReadsASource
         }
 
         $keys = $this->numbers->toAsk($source, $which, $after, $atOnce);
+        // Turned down before anything was answered. As long as that is all, it is not said of the numbers.
+        $aside = [];
+        $isAnswered = $after !== null;
 
         do {
-            $page = $keys === [] ? new Page([], [], null, true) : $this->told($one, $source, $reads, $keys);
+            try {
+                $page = $keys === [] ? new Page([], [], null, true) : $this->told($one, $source, $reads, $reads->ask, $keys);
+                $isAnswered = true;
+            } catch (Refused $refused) {
+                if ($refused->why !== Refused::NOT_ALLOWED || count($keys) !== 1) {
+                    throw $refused;
+                }
+
+                $one->ask($harmless, []);
+                $aside[] = ['key' => $keys[0], 'why' => Refused::NOT_ALLOWED, 'field' => null];
+                $page = new Page([], [], null, true);
+
+                if (! $isAnswered && count($aside) >= self::MOST_TURNED_DOWN) {
+                    throw $refused;
+                }
+            }
+
             $last = array_last($keys);
             $next = $last === null ? [] : $this->numbers->toAsk($source, $which, $last, $atOnce);
             $taken += count($page->rows);
             $isEnough = $wanted->mostRows !== null && $taken >= $wanted->mostRows;
-            yield new Page($page->rows, $page->refused, $next === [] ? null : ['number' => $last], $next === [], null, $page->unknownWords, $page->missing, notThere: $page->notThere);
+
+            if (! $isAnswered) {
+                $keys = $next === [] ? throw new Refused(Refused::NOT_ALLOWED) : $next;
+
+                continue;
+            }
+
+            yield new Page($page->rows, [...$aside, ...$page->refused], $next === [] ? null : ['number' => $last], $next === [], null, $page->unknownWords, $page->missing, notThere: $page->notThere);
+            $aside = [];
             $keys = $isEnough ? [] : $next;
         } while ($keys !== []);
     }
 
     /**
      * What a provider says about these numbers. One it does not know is counted, and one nobody asked about is laid
-     * aside: some answer with another thing whose number looks alike.
+     * aside: some answer with another thing whose number looks alike. What was laid aside is not unknown to him, and a
+     * fault of his beside every number is a fault of his.
      *
      * @param  non-empty-list<string>  $keys
      */
-    private function told(ReadingOfOne $one, ConnectSource $source, Reads $reads, array $keys): Page
+    private function told(ReadingOfOne $one, ConnectSource $source, Reads $reads, Asked $asked, array $keys): Page
     {
-        [, $reply] = $one->ask($reads->ask, ['key' => $keys[0], 'keys' => $keys]);
-        $raws = self::raws($reads->ask, $reply);
+        [, $reply] = $one->ask($asked, ['key' => $keys[0], 'keys' => $keys]);
+        $raws = self::rawsByKey($asked, $reply);
         $raws = count($keys) === 1 ? self::withItsNumber($reads, $raws, $keys[0]) : $raws;
+        // Who carries it, for a system many carriers work with: the first of the names he goes by, as it was typed.
+        $carrier = trim((string) Blanks::fill((string) array_first((array) $reads->by['carriers']), $one->settings()));
+        $raws = array_map(static fn (array $raw): array => [is_array($raw[0]) ? $raw[0] + ['@carrier' => $carrier] : $raw[0], $raw[1]], $raws);
         [$rows, $twice, $refused, $words, $missing] = [[], [], [], [], null];
 
         foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, true, [], null) as $page) {
@@ -328,7 +367,11 @@ final class Reader implements ReadsASource
                 $rows[$row->key] = $row;
             }
 
-            array_push($refused, ...$page->refused);
+            foreach ($page->refused as $aside) {
+                $aside['key'] ??= count($keys) === 1 ? $keys[0] : null;
+                $refused[] = $aside['key'] === null || in_array($aside['key'], $keys, true) ? $aside : ['key' => null, 'why' => 'another_number', 'field' => 'key'];
+            }
+
             $missing = $page->rows === [] ? $missing : array_values($missing === null ? $page->missing : array_intersect($missing, $page->missing));
 
             foreach ($page->unknownWords as $word => $times) {
@@ -342,9 +385,15 @@ final class Reader implements ReadsASource
             $refused[] = ['key' => (string) $key, 'why' => 'number_twice', 'field' => 'key'];
         }
 
-        $laidAside = array_filter(array_column($refused, 'key'), is_string(...));
+        if ($rows === [] && count($refused) >= count($keys) && array_all($refused, static fn (array $one): bool => $one['why'] === Refused::THEIR_FAULT)) {
+            throw new Refused(Refused::THEIR_FAULT, 'beside_the_number');
+        }
 
-        return new Page(array_values($rows), $refused, null, true, null, $words, $missing ?? [], notThere: count(array_diff($keys, array_map(strval(...), array_keys($rows)), $laidAside)));
+        $laidAside = array_filter(array_column($refused, 'key'), is_string(...));
+        $without = count(array_filter($refused, static fn (array $one): bool => $one['key'] === null && $one['why'] !== 'another_number'));
+        $notThere = count(array_diff($keys, array_map(strval(...), array_keys($rows)), $laidAside));
+
+        return new Page(array_values($rows), $refused, null, true, null, $words, $missing ?? [], notThere: max(0, $notThere - $without));
     }
 
     /**
@@ -356,7 +405,7 @@ final class Reader implements ReadsASource
      */
     private static function withItsNumber(Reads $reads, array $raws, string $key): array
     {
-        if (($reads->by['kind'] ?? null) !== 'numbers' || $raws === []) {
+        if ($raws === []) {
             return $raws;
         }
 
@@ -408,12 +457,14 @@ final class Reader implements ReadsASource
     private function oneThing(ReadingOfOne $one, ConnectSource $source, Reads $reads, string $key): Page
     {
         $asked = $reads->one ?? throw new Refused(Refused::NOT_ASKED, 'question_not_named');
-        [, $reply] = $one->ask($asked, ['key' => $key]);
-        $place = Place::read((string) $asked->rows);
-        $at = is_array($reply->body) ? $place->in($reply->body)[1] : null;
-        $raws = self::withItsNumber($reads, is_array($at) && ! array_is_list($at) ? [[$at, []]] : self::raws($asked, $reply), $key);
 
-        foreach ($this->sliced($one, $source, $reads, $raws, $reply->body, true, [], null) as $page) {
+        if (($reads->by['kind'] ?? null) === 'numbers') {
+            return $this->told($one, $source, $reads, $asked, [$key]);
+        }
+
+        [, $reply] = $one->ask($asked, ['key' => $key]);
+
+        foreach ($this->sliced($one, $source, $reads, self::rawsByKey($asked, $reply), $reply->body, true, [], null) as $page) {
             return $page;
         }
 
@@ -434,7 +485,7 @@ final class Reader implements ReadsASource
 
         foreach ($slices as $nth => $slice) {
             $rows = $this->rowsOf($reads, $source);
-            $slice = self::withTheMoment($slice, $source->zone);
+            $slice = self::withTheMoment($slice, $one->readAt, $source->zone);
             $slice = array_values(array_filter($slice, static fn (array $raw): bool => $rows->isWanted($raw[0], $raw[1], $whole)));
 
             foreach ($reads->then === [] ? [[$slice, [], null]] : $one->further($rows, self::behind($after, $rows, $slice, $whole), $whole) as [$part, $aside, $upTo]) {
@@ -476,15 +527,14 @@ final class Reader implements ReadsASource
     }
 
     /**
-     * Some tell what stands now and not when that is: a balance, a stock. For these the moment it was read stands in
-     * the row, `@read_at` and `@read_on`, the day of the source.
+     * Some tell what stands now and not when that is: a balance, a stock. For these the moment the reading counts as
+     * stands in the row, `@read_at` and `@read_on`, the day of the source: the same on its first page and on its last.
      *
      * @param  list<array{0: mixed, 1: list<mixed>}>  $slice
      * @return list<array{0: mixed, 1: list<mixed>}>
      */
-    private static function withTheMoment(array $slice, string $zone): array
+    private static function withTheMoment(array $slice, CarbonImmutable $now, string $zone): array
     {
-        $now = CarbonImmutable::now();
         $read = ['@read_at' => self::moment($now, 'iso', $zone), '@read_on' => self::moment($now, 'day', $zone)];
 
         return array_map(static fn (array $raw): array => [is_array($raw[0]) && ! array_is_list($raw[0]) ? $raw[0] + $read : $raw[0], $raw[1]], $slice);
@@ -506,6 +556,10 @@ final class Reader implements ReadsASource
                 $made = is_array($raw) ? $shape->shape($reads->dataset, $raw) : [$raw];
             } catch (Refused $refused) {
                 throw $refused;
+            } catch (LaidAside $one) {
+                $aside[] = ['key' => $one->key, 'why' => $one->why, 'field' => null, 'given' => null];
+
+                continue;
             } catch (Throwable $broke) {
                 // Its own words can hold what the row said, so only where it was goes on, and once for all of them.
                 $aside !== [] || report(new LogicException('The shape '.$reads->shape.' of '.$reads->dataset.' met a row it was not made for, at '.basename($broke->getFile()).':'.$broke->getLine()));
@@ -520,6 +574,18 @@ final class Reader implements ReadsASource
         }
 
         return [$all, $aside];
+    }
+
+    /**
+     * Asked for by its key, some hand out the thing itself and some a list with the one thing in it.
+     *
+     * @return list<array{0: mixed, 1: list<mixed>}>
+     */
+    private static function rawsByKey(Asked $asked, Reply $reply): array
+    {
+        $at = is_array($reply->body) && str_ends_with($asked->of, '.one') ? Place::read((string) $asked->rows)->in($reply->body)[1] : null;
+
+        return is_array($at) && ! array_is_list($at) ? [[$at, []]] : self::raws($asked, $reply);
     }
 
     /** @return list<array{0: mixed, 1: list<mixed>}> */

@@ -9,7 +9,7 @@ use App\Domain\Connect\Adapters\Shapes\Parcels;
  * the history of its states is described. A state whose meaning its name does not settle is unknown.
  */
 $docs = 'https://docs.logestechs.com';
-$history = static fn (string $of): array => ['path' => '/api/secure/integration/packages/status/history', 'query' => ['barcode' => $of], 'rows' => '', 'nothing' => [403, 404]];
+$history = static fn (string $of): array => ['path' => '/api/secure/integration/packages/status/history', 'query' => ['barcode' => $of], 'rows' => '', 'nothing' => 404];
 $are = static fn (string $state, string ...$words): array => array_fill_keys($words, $state);
 $states = Parcels::alsoBack([
     ...$are('made', 'DRAFT', 'CREATED', 'PENDING_CUSTOMER_CARE_APPROVAL', 'APPROVED_BY_CUSTOMER_CARE_AND_WAITING_FOR_DISPATCHER', 'ACCEPTED_BY_DRIVER_AND_PENDING_PICKUP', 'DRIVER_ARRIVED_AT_PICKUP'),
@@ -45,10 +45,10 @@ return [
     'errors' => ['status' => []],
     'datasets' => ['parcels' => [
         'ask' => array_diff_key($history('{key}'), ['rows' => 1]), 'pages' => ['kind' => 'none'], 'rows' => '', 'must' => ['[0].packageTrackingStatus', '[0].createdDate'], 'shape' => 'logestechs',
-        'by' => ['kind' => 'numbers', 'carriers' => ['{carrier}', 'logestechs'], 'like' => '/^[A-Za-z0-9-]{4,40}$/', 'together' => true],
+        'by' => ['kind' => 'numbers', 'carriers' => ['{carrier}'], 'like' => '/^[A-Za-z0-9-]{4,40}$/', 'together' => true],
         'days' => ['back' => 90], 'every_minutes' => ['least' => 60, 'usual' => 240],
         'map' => [
-            'key' => '@number', 'carrier' => ['is' => 'logestechs', 'says' => 'The system the delivery company works with. Its own name is that of the source.'], 'direction' => ['is' => 'out', 'says' => 'LogesTechs does not say it here.'],
+            'key' => '@number', 'carrier' => '@carrier', 'direction' => ['is' => 'out', 'says' => 'LogesTechs does not say it here.'],
             'state' => ['@now', 'one_of' => $states], 'said_state' => '@now', 'made_at' => '@made', 'picked_at' => '@picked', 'first_try_at' => '@first_try', 'delivered_at' => '@delivered', 'closed_at' => '@closed', 'tries' => '@tries', 'failure' => '@failure',
         ],
         'with' => ['parcel_events' => ['rows' => '@events', 'map' => ['key' => ['nth'], 'at' => 'at', 'state' => ['word', 'one_of' => $states], 'code' => 'word']]],
