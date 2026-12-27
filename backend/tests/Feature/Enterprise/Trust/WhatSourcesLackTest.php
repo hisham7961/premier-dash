@@ -8,6 +8,14 @@ use App\Domain\Fabric\Contracts\Agreement;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Domain\Fabric\Contracts\SaysWhatAgrees;
 use App\Domain\Fabric\Contracts\Span;
+use App\Domain\Quality\Checks\CasesWithoutEvidence;
+use App\Domain\Quality\Checks\FactsWithoutAnApprovedSource;
+use App\Domain\Quality\Checks\HolesInReadings;
+use App\Domain\Quality\Checks\ReadingsThatStand;
+use App\Domain\Quality\Checks\RecordsThatContradict;
+use App\Domain\Quality\Checks\RowsNotUsed;
+use App\Domain\Quality\Checks\SourcesThatChanged;
+use App\Domain\Quality\Checks\SourcesWithoutACompany;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\QualityRegistry;
 use App\Domain\Quality\QualityScope;
@@ -27,8 +35,6 @@ final class WhatSourcesLackTest extends TestCase
     use EnterpriseWorld;
     use RefreshDatabase;
     use TrustWorld;
-
-    private const array CHECKS = ['no_company', 'standing', 'holes', 'refused', 'conflicts', 'no_authority', 'shape', 'no_evidence'];
 
     protected function setUp(): void
     {
@@ -98,10 +104,9 @@ final class WhatSourcesLackTest extends TestCase
         $scope = QualityScope::of($reader, [(int) $this->books['ours']->id, (int) $this->books['theirs']->id]);
         $found = [];
 
-        foreach (self::CHECKS as $key) {
-            $check = QualityRegistry::find('sources_'.$key);
-            $this->assertNotNull($check, $key);
-            $found['sources_'.$key] = $check->run($scope)[0];
+        foreach ([new SourcesWithoutACompany, new ReadingsThatStand, new HolesInReadings, new RowsNotUsed, new RecordsThatContradict, new FactsWithoutAnApprovedSource, new SourcesThatChanged, new CasesWithoutEvidence] as $check) {
+            $this->assertSame($check::class, QualityRegistry::find($check->key()) === null ? null : QualityRegistry::find($check->key())::class);
+            $found[$check->key()] = $check->run($scope)[0];
         }
 
         return $found;

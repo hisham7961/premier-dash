@@ -95,6 +95,11 @@ final class EnterpriseRecords
             'fabric_entities' => ['kind' => 'order'],
             'fabric_entity_links' => ['kind' => 'order', 'origin' => 'odoo:1', 'connect_source_id' => null, 'state' => 'linked'],
             'fabric_entity_changes' => ['kind' => 'order'],
+            'fabric_authorities' => ['state' => 'proposed'] + array_fill_keys(['to_day', 'decided_by', 'decided_at'], null),
+            'fabric_authority_voices' => ['believed_account_id' => null],
+            'fabric_trust_targets' => ['state' => 'proposed', 'whole_percent' => 95, 'fresh_minutes' => 60, 'tolerance_percent' => 1] + array_fill_keys(['decided_by', 'decided_at'], null),
+            'fabric_conflicts' => ['kind' => 'itself', 'state' => 'open', 'said' => '{}'] + array_fill_keys(['believed', 'why', 'decided_by', 'decided_at', 'ended_at', 'amount', 'currency'], null),
+            'fabric_drifts' => ['state' => 'open'] + array_fill_keys(['looked_by', 'looked_at', 'ended_at', 'why'], null),
             default => [],
         };
     }

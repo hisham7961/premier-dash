@@ -319,12 +319,12 @@ return [
         'shape' => [
             'name' => 'Sources that tell their data differently',
             'why' => 'Figures that need a field that vanished are not known.',
-            'mend' => 'Look at each change and say what you found.',
+            'mend' => 'Open differences and changes, look at each one and say what you found.',
         ],
         'no_evidence' => [
             'name' => 'Matching cases without evidence',
             'why' => 'Money stays unexplained.',
-            'mend' => 'Open the case and add what proves it.',
+            'mend' => 'Open the case and add the document or record that proves it.',
         ],
     ],
     'owners' => [

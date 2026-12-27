@@ -55,7 +55,7 @@ final readonly class Authorities
                 $part['what'] === null => new Speaks($company, $fact, $part['from'], $part['to'], $this->usual($company, $fact, $part['from'], $part['to']), Facts::datasetsOf($fact) === [] ? self::booksOf($company) : []),
                 $part['what'] instanceof Speaks => new Speaks($company, $fact, $part['from'], $part['to'], $part['what']->sources, $part['what']->accounts, $part['what']->version),
                 default => self::said($part['what'], $part['from'], $part['to']),
-            }, Days::divided($decided));
+            }, WhichHolds::divided($decided));
         }
 
         return $found;
@@ -195,8 +195,8 @@ final readonly class Authorities
     {
         return DB::table('connect_sources as s')->where('s.legal_entity_id', $company)
             ->where(static fn ($its) => $its
-                // The first one is enough: asked whether there is any, the database would read every row of all of them.
-                ->where(static fn ($told) => $told->from('fabric_'.$dataset.' as t')->select('t.id')->whereColumn('t.connect_source_id', 's.id')->where('t.legal_entity_id', $company)->limit(1), '>', 0)
+                // The first one by its key is enough. Asked only whether there is any, the database reads all rows of a source that has none.
+                ->where(static fn ($told) => $told->from('fabric_'.$dataset.' as t')->select('t.id')->whereColumn('t.connect_source_id', 's.id')->where('t.legal_entity_id', $company)->orderBy('t.key')->limit(1), '>', 0)
                 ->orWhereExists(static fn ($read) => $read->from('connect_streams as r')->whereColumn('r.connect_source_id', 's.id')->where('r.legal_entity_id', $company)->where('r.dataset', $dataset)->where('r.is_on', true)))
             ->orderBy('s.id')->pluck('s.kind', 's.id')->all();
     }

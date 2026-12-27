@@ -27,6 +27,9 @@ interface SourceReadiness
      */
     public function lacking(User $reader, array $companyIds): array;
 
+    /** Whether the connectivity center is used here at all. */
+    public function isAsked(): bool;
+
     /** Moves when anything of it does. */
     public function fingerprint(): string;
 }
