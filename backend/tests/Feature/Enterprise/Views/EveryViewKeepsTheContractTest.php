@@ -250,6 +250,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
 
             $this->assertLessThanOrEqual(self::QUESTIONS, $asked, "{$key} asked the database {$asked} questions.");
             $this->assertLessThan(self::SECONDS, $took, $key.' was too long about it.');
+            $this->assertSame([], array_values(array_filter($told[$key]['gaps'], static fn (array $one): bool => $one['key'] === 'enterprise_ground.block_failed')), "A block of {$key} failed.");
             $this->keeps($key, $told[$key], [$question($key)['companies']]);
         }
 

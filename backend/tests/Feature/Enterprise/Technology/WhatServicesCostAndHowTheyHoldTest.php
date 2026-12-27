@@ -174,6 +174,17 @@ final class WhatServicesCostAndHowTheyHoldTest extends TestCase
         $this->assertSame([['at_a_glance'], []], [array_column($closed['withheld'], 'block'), $closed['blocks']]);
     }
 
+    /** Half past eleven in Kuwait on the last of March is March, and an hour later is April, though both are March elsewhere. The first ended in May. */
+    #[Test]
+    public function who_began_in_a_month_is_followed_by_the_days_of_the_company(): void
+    {
+        $this->subscribes($this->teller, 'late', 'one', '20', ['started_at' => '2026-03-31T20:30:00Z', 'state' => 'ended', 'ended_at' => '2026-05-02T09:00:00Z'], '2026-05-02T10:00:00Z');
+        $this->subscribes($this->teller, 'early', 'two', '30', ['started_at' => '2026-03-31T21:30:00Z'], '2026-04-01T00:00:00Z');
+
+        $told = $this->look('staying', $this->ownBooks, self::OF_IT)['blocks']['cohorts']['rows'];
+        $this->assertSame([['2026-03-01', 1, ['100', '100', '0']], ['2026-04-01', 1, ['100', '100']]], array_map(static fn (array $one): array => [$one['began'], $one['number'], array_map(self::cell(...), array_values(array_filter($one['values'])))], $told));
+    }
+
     /** 40 people now and 80 in the days before are half of them gone, and a grave hole that is open for nine days stands first. */
     #[Test]
     public function use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for(): void

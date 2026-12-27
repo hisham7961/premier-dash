@@ -102,7 +102,7 @@ final class StayingView implements OffersItsOwn, View
             return null;
         }
 
-        $of = static fn (string $what): array => array_map(static function (array $row) use ($what, $company): array {
+        $of = fn (string $what): array => array_map(function (array $row) use ($what, $company): array {
             $values = array_map(static function (BigDecimal|int $one) use ($row, $what): Metric {
                 $whole = $what === 'stay' ? BigDecimal::of($row['people']) : $row['amount'];
 
