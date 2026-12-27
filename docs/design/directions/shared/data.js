@@ -148,8 +148,8 @@
       // Like for like: whose costs have not arrived this time is left out of the costs of the time before as well.
       const lacks = new Set(rows.filter((r) => r.cost === null).map((r) => `${r.company} ${r.month - n}`));
       const before = total(rowsOf(scope, 24 - 2 * n, 24 - n).map((r) => (lacks.has(`${r.company} ${r.month}`) ? { ...r, cost: null } : r)));
-      // A per cent has no meaning when what it is compared with was a loss: `change` is null then and `step` says the difference.
-      const change = (k) => (now[k] === null || before[k] === null || before[k] <= 0 ? null : now[k] / before[k] - 1);
+      // A per cent has no meaning when either side of it is a loss: `change` is null then and `step` says the difference.
+      const change = (k) => (now[k] === null || before[k] === null || before[k] <= 0 || now[k] < 0 ? null : now[k] / before[k] - 1);
       const step = (k) => (now[k] === null || before[k] === null ? null : r3(now[k] - before[k]));
       const c = cashOf(scope, 90), late = r3(sum(agingOf(scope).slice(1), (x) => x.value));
       return { now, before, change, step, cash: c.at(-1).balance, cashChange: c.at(-1).balance / c.at(-31).balance - 1, late, owed: r3(sum(agingOf(scope), (x) => x.value)) };

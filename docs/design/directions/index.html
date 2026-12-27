@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اتجاهات تصميم Premier Dash</title>
+<meta name="claude:search" content="Three interactive design directions for a finance and operations dashboard, shown side by side with the same invented figures: a ledger, a control room and a flowing current. The reader switches direction, page, web or phone, Arabic or English, light or dark, and reads a comparison. Design prototypes, dashboard mockups, UI comparison.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="shared/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#15181c,#eef0f2);--soft:light-dark(#5a626b,#a3abb4);--line:light-dark(#d9dde2,#2c3136);--stage:light-dark(#e9ebee,#1a1d20);--on:light-dark(#15181c,#eef0f2);--onink:light-dark(#fff,#111315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Inter V','Plex Arabic',system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:0;font-weight:700}h2{font-size:24px;line-height:1.35;margin:0 0 12px}p{margin:0 0 10px;max-width:68ch}
+.wrap{max-width:1480px;margin:auto;padding:0 20px}header{padding:28px 0 18px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}header p{color:var(--soft);margin:0;max-width:60ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;padding-block:8px;align-items:center}
+.set{display:flex;gap:2px}.set button{font:inherit;font-size:15px;color:var(--soft);background:none;border:0;min-height:44px;padding:0 13px;border-radius:6px;cursor:pointer}
+.set button[aria-pressed=true]{background:var(--on);color:var(--onink);font-weight:600}.set button:focus-visible,a:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+.dir button{font-weight:600}.stage{background:var(--stage);padding:24px 0 28px}
+#frame{margin:auto;position:relative;overflow:hidden;background:#fff;box-shadow:0 1px 0 var(--line),0 18px 50px -24px rgb(0 0 0/.45)}#frame.phone{border-radius:44px;border:10px solid #0c0d0e}#frame.web{border-radius:8px}
+iframe{border:0;display:block;transform-origin:0 0;position:absolute;inset:0 auto auto 0}
+.about{padding:28px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 40px}.about h2{grid-column:1/-1;margin:0}.about ul{margin:0;padding-inline-start:20px}.about h3{font-size:16px;margin:0 0 4px}
+section.end{padding:32px 0;border-top:1px solid var(--line);margin-top:28px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}thead th{font-weight:700}tbody th{font-weight:600;color:var(--soft);white-space:nowrap}
+.full{position:fixed!important;inset:0;z-index:20;border:0!important;border-radius:0!important;width:100%!important;height:100%!important}#leave{display:none;position:fixed;z-index:21;inset-block-end:16px;inset-inline-end:16px;font:inherit;padding:10px 16px;border:0;border-radius:8px;background:#15181c;color:#fff}
+@media(max-width:700px){.bar{position:static}.scroll th:first-child{position:sticky;inset-inline-start:0;background:var(--bg);white-space:normal}td{min-width:200px}}
+</style>
+</head>
+<body>
+<div class="wrap"><header><h1>ثلاثة اتجاهات لتصميم Premier Dash</h1><p>نفس الصفحات الأربع ونفس الأرقام المخترعة في كل اتجاه. جرّبها كأنها النظام: غيّر الشركة والفترة، وافتح الأعمدة والصفوف والموافقات.</p></header></div>
+<div class="bar"><div class="wrap" id="bar"></div></div>
+<div class="stage"><div id="frame"><iframe id="view" title="الاتجاه المختار"></iframe></div></div><button id="leave">خروج من ملء الشاشة</button>
+<div class="wrap"><div class="about" id="about" aria-live="polite"></div>
+<!-- end --></div>
+<script src="about.js"></script>
+<script>
+{
+const sets = { d: [['a', 'أ. الدفتر'], ['b', 'ب. غرفة القيادة'], ['c', 'ج. المجرى']], kind: [['web', 'ويب'], ['phone', 'هاتف']], page: [['home', 'الرئيسية'], ['finance', 'المالية'], ['customers', 'العملاء'], ['agents', 'الموظفون الأذكياء']], lang: [['ar', 'عربي'], ['en', 'English']], theme: [['light', 'فاتح'], ['dark', 'داكن']] };
+const [hd, hk] = location.hash.slice(1).split('-');
+const s = { d: 'abc'.includes(hd) && hd ? hd : 'a', kind: hk === 'phone' || hk === 'web' ? hk : innerWidth < 700 ? 'phone' : 'web', page: 'home', lang: 'ar', theme: 'light' }, size = { web: [1440, 900], phone: [390, 844] };
+const bar = document.getElementById('bar'), frame = document.getElementById('frame'), view = document.getElementById('view'), leave = document.getElementById('leave'); let full = false;
+bar.innerHTML = Object.entries(sets).map(([k, l]) => `<div class="set ${k === 'd' ? 'dir' : ''}" role="group">${l.map(([v, n]) => `<button data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`).join('') + '<div class="set"><button id="big">ملء الشاشة</button></div>';
+const fit = () => { const [w, h] = size[s.kind]; if (full) { const k = s.kind === 'web' && innerWidth >= 1024 ? 1 : innerWidth / w; view.style.cssText = `width:${innerWidth / k}px;height:${innerHeight / k}px;transform:scale(${k})`; return; }
+  const edge = s.kind === 'phone' ? 20 : 0, room = Math.min(document.documentElement.clientWidth - (innerWidth < 700 ? 16 : 40), 1480), k = Math.min(1, (room - edge) / w); frame.className = s.kind; frame.style.cssText = `width:${w * k + edge}px;height:${h * k + edge}px`; view.style.cssText = `width:${w}px;height:${h}px;transform:scale(${k})`; };
+const paint = () => { for (const b of bar.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', s[b.dataset.k] === b.dataset.v); document.getElementById('about').innerHTML = window.ABOUT[s.d]; fit(); };
+const load = () => { view.src = `${s.d}/${s.kind}.html#${s.lang}-${s.theme}-${s.page}`; };
+bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'big') { full = true; frame.classList.add('full'); leave.style.display = 'block'; fit(); return; }
+  const { k, v } = b.dataset; if (s[k] === v) return; s[k] = v; paint(); if (k === 'd' || k === 'kind') { history.replaceState(null, '', `#${s.d}-${s.kind}`); view.src = 'about:blank'; setTimeout(load, 0); } else view.contentWindow.postMessage({ pd: 'set', lang: s.lang, theme: s.theme, page: s.page }, '*'); });
+leave.addEventListener('click', () => { full = false; frame.classList.remove('full'); leave.style.display = 'none'; fit(); });
+addEventListener('message', (e) => { if (e.source === view.contentWindow && e.data?.pd === 'page') { s.page = e.data.page; paint(); } });
+addEventListener('resize', fit); paint(); load();
+}
+</script>
+</body>
+</html>
