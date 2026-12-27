@@ -65,7 +65,7 @@ final class AQuestionIsTriedAndKeptTest extends TestCase
         $run = $this->ask('POST', '/models/marketing_budget/run', self::may())->assertOk()->json('data');
         $this->assertSame(['after_ads' => '40000', 'sales' => '200000', 'spend' => '50000', 'return_in_all' => '4', 'break_even_return' => '2.222'], array_intersect_key(self::middle($run['blocks']), ['after_ads' => 1, 'sales' => 1, 'spend' => 1, 'return_in_all' => 1, 'break_even_return' => 1]));
         $blocks = array_column($run['blocks'], null, 'key');
-        $this->assertSame('estimated', $blocks['cases']['questions'][0]['values']['middle']['status'], 'no result of a scenario is told as a figure of the books');
+        $this->assertSame('estimated', $blocks['cases']['questions'][0]['values']['middle']['state'], 'no result of a scenario is told as a figure of the books');
         $this->assertSame(['nothing_learned'], array_map(static fn (array $one): string => substr($one['said']['key'], strlen('enterprise_whatif.advice.')), $blocks['advice']['sentences']), 'ten days teach nothing');
         $this->assertSame(['2026-06-03', '2026-06-30'], [$run['starts_on'], $run['ends_on']], 'four weeks from the day it begins');
         $this->assertLessThan((float) self::middle($run['blocks'])['after_ads'], (float) self::middle($run['blocks'], 'careful')['after_ads']);

@@ -15,10 +15,10 @@ use App\Domain\Intelligence\WhatIf\Models\ScenarioModels;
 use App\Domain\Intelligence\WhatIf\Models\Supposed;
 use App\Domain\Intelligence\WhatIf\Models\Tried;
 use App\Domain\Strategy\Center\StrategySwitch;
-use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Contracts\Proposal;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\TheBoard;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\Scopes\LegalScenarioScope;
@@ -179,7 +179,7 @@ final readonly class Desk
 
     public static function decisionsOf(WhatIfScenario $one)
     {
-        return StrategyDecision::query()->whateverItNeeds()->where("origin_key", hash("sha256", self::origin($one)));
+        return StrategyDecision::query()->whateverItNeeds()->where('origin_key', hash('sha256', self::origin($one)));
     }
 
     /** The last day the scenario speaks of: as long as its model runs, else as long as the days its figures are of. */

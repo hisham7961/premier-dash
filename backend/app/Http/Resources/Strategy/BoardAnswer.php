@@ -23,6 +23,7 @@ use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Officer\OfficerPages;
 use App\Domain\Strategy\Planning\PlanLinks;
+use App\Domain\Strategy\Board\Calibrations;
 use App\Domain\Strategy\Said;
 use App\Http\Support\Refusal;
 use App\Models\StrategyBoardResult;
@@ -329,7 +330,7 @@ final class BoardAnswer
     public static function calibration(StrategyCalibration $one): array
     {
         return [
-            'id' => (int) $one->id, 'kind' => $one->kind, 'kind_name' => Said::of('strategy_board.kinds.'.$one->kind), 'state' => $one->state, 'state_name' => Said::of('strategy_board.calibration.states.'.$one->state), 'counts' => $one->counts, 'does' => Said::of('strategy_board.calibration.does', ['kind' => Said::of('strategy_board.kinds.'.$one->kind)]),
+            'id' => (int) $one->id, 'kind' => $one->kind, 'kind_name' => Calibrations::called($one->kind), 'state' => $one->state, 'state_name' => Said::of('strategy_board.calibration.states.'.$one->state), 'counts' => $one->counts, 'does' => Said::of('strategy_board.calibration.does', ['kind' => Said::of('strategy_board.kinds.'.$one->kind)]),
             'reviewed_by' => self::person($one->reviewedBy), 'reviewed_at' => $one->reviewed_at?->toIso8601String(), 'review_note' => $one->review_note, 'suggested_at' => $one->created_at?->toIso8601String(),
         ];
     }

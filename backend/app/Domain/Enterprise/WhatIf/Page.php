@@ -214,7 +214,7 @@ final readonly class Page
     }
 
     /** @param  array{value: ?string, lacks: ?string}  $told */
-    private function figure(array $told, string $unit, bool $isRead = false): Metric
+    public function figure(array $told, string $unit, bool $isRead = false): Metric
     {
         if ($told['value'] === null) {
             $lever = $told['lacks'] !== null && ! Lang::has('enterprise_whatif.lacks.'.$told['lacks'], 'en') ? $this->lever($told['lacks']) : null;

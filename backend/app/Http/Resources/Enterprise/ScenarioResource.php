@@ -6,6 +6,7 @@ namespace App\Http\Resources\Enterprise;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Enterprise\WhatIf\Coming\Came;
 use App\Domain\Enterprise\WhatIf\Desk;
 use App\Domain\Enterprise\WhatIf\Page;
 use App\Domain\Strategy\Said;
@@ -55,7 +56,7 @@ final class ScenarioResource extends JsonResource
     private function whatItHolds(User $reader): array
     {
         return [
-            'blocks' => Desk::pageOf($this->resource)->blocks(), 'method' => self::method($this->model, $this->model_version, $this->ground_from->toDateString(), $this->ground_to->toDateString()), 'digest' => $this->digest,
+            'came' => Came::of($this->resource), 'blocks' => Desk::pageOf($this->resource)->blocks(), 'method' => self::method($this->model, $this->model_version, $this->ground_from->toDateString(), $this->ground_to->toDateString()), 'digest' => $this->digest,
             // What another try begins with.
             'asked' => ['start' => $this->ground_from->toDateString(), 'end' => $this->ground_to->toDateString(), 'currency' => trim((string) $this->currency), 'of' => (object) ($this->definition['of'] ?? []), 'from' => $this->definition['from'] ?? []],
             'supposed' => ['middle' => $this->assumed['middle'], 'cases' => $this->assumed['cases']],
