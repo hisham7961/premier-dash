@@ -97,6 +97,11 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // PostgreSQL turns a question it takes for a long one into a program before it answers, and guesses high for
+            // ours: the pages about orders and advertising took three times as long over that as over the answer. Said as the
+            // connection is opened, so it holds on whatever server there is. Left empty it is not said, for one that stands
+            // behind a pooler that lets no such word through.
+            'server_options' => array_filter(['jit' => env('DB_JIT', 'off')]),
             // What a query was asked with is the record itself. A fault says which query it was, and
             // is kept in places that do not have the record's readers.
             'mask_bindings_in_exception_messages' => true,

@@ -12,8 +12,8 @@ const { locale } = useI18n();
 const words = computed(() => {
     const { type, value } = props.value;
     if (type === 'said') return sentenceOf(value, locale.value);
-    if (type === 'day') return formatDate(value, { locale: locale.value });
-    if (type === 'moment') return formatDateTime(value, { locale: locale.value });
+    if (type === 'day') return formatDate(value, locale.value);
+    if (type === 'moment') return formatDateTime(value, locale.value);
 
     return type === 'number' ? formatNumber(value, { locale: locale.value }) : String(value);
 });

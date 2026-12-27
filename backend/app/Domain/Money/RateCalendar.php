@@ -121,6 +121,9 @@ final class RateCalendar
             }
         }
 
+        // The whole of it is new. Until the database has looked at it by itself, a minute or more later, it takes the table for
+        // an empty one and reads all of it for every amount it converts.
+        DB::statement('analyze '.self::TABLE);
         $this->writeState($written, $from, $to);
         $this->state = null;
 

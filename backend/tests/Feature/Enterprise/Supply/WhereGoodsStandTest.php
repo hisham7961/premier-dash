@@ -106,7 +106,7 @@ final class WhereGoodsStandTest extends TestCase
         $told = $this->page('lots', ['search' => 'L-9'])['blocks'];
 
         $this->assertStringContainsString('L-9', implode(' ', self::sentencesOf($told['look'])));
-        // It lay here from the 11th on: the order of the 10th cannot have had a piece of it, those of the 11th and 12th can.
+        // It was first counted on the 11th: the orders of the 11th and 12th can have had a piece of it. That of the 10th is not among them, and the page says that no count before is without the lot.
         $went = implode(' ', self::sentencesOf($told['went']));
         $this->assertStringContainsString('2 orders', $went);
         $this->assertStringContainsString('4 pieces', $went);

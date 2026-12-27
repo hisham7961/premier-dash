@@ -33,13 +33,24 @@ Landed is the goods plus what was added on their way. A bill is divided by quant
 
 ## What each number rests on
 
+- A store stands with its own last count of a finished reading, whoever else was counted later. One not counted on the last day of its source is named with its day, and one not counted for more than two weeks says nothing of today: nothing is told as running out, moved or compared because of it. Held by `WhatACountSaysTest`.
+- What the last count of a store no longer has is gone there. With a pace it is told as gone, with the word that the last count is without it.
+- Pieces are pieces. Another unit is turned over by what the books say it holds; where nobody says it, the goods stand apart under their unit and are in no sum.
+- Free to sell is what is free, in date and not under doubt. What a count does not say is unknown and no nought. The room of a store is given once, first to the article that is gone there first.
+- A lot can have gone to every order placed or sent from the last count without it to the first later count without it, or to today. Orders of the 30 days before that do not say when they were sent, and lines linked to no article, are named beside them.
+- What of a lot ends unsold took no day from the next one.
+- An overview calls nothing good unless orders to suppliers, consignments, stock and a pace are told.
 - A lot is good on its last day. One that is over, or under a recall, is no goods to sell, and nobody is told to sell it cheaper. A lot without a day is unknown and not good for ever.
 - A pace is of the last weeks. Without one nothing is said of what will be left.
 - Two carriers are compared over the kinds of parcels both had (country, service, weight, cash), each kind counting alike, from 30 parcels of each. A promised day and an observed one are two columns.
 - A supplier's score leaves out the part it does not know, says so, and says how many cases each part rests on.
-- An order and a stock told by the books and by a file are one where the ties say so.
+- The cost of a delivered parcel is what the priced ones cost, their way back in it, over those of them that arrived. What came back without a price for its way makes it a least one. A parcel still on its way back has not come back.
+- One parcel is one number at one carrier in a company, whoever tells of it: first the source believed for deliveries, then who told of it last.
+- An order is one number at one supplier. The books count before a source, and of two sources the one that knows it to be further. A receipt that the books have closed brings nothing more, and a service is received by nobody.
+- A consignment that two tell of has the prices of the one and the bills of the other. A kind of bill both tell is counted once and named. The share that the way added is over the goods that have a price. Held by `WhatSeveralTellTest`.
+- An order and a stock told by the books and by a file are one where the ties say so. Where nothing could be compared the page says that, and how many were compared where nothing differs.
 - The most parcels in one day is what a store managed. No source tells how many it could.
-- Prices need `purchases.view_supplier_pricing` or `inventory.view_valuation`. Without them the closed part is named.
+- Prices need `purchases.view_supplier_pricing` or `inventory.view_valuation`. Without them the closed part is named, and the page of consignments tells no cost and no share.
 
 ## Who may say what
 
