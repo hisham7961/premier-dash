@@ -27,7 +27,7 @@ final readonly class FoundInTheCenter
 
         foreach ($this->kinds as $kind) {
             $inView = $this->books->ids();
-            $companies = array_values(array_filter(array_map(intval(...), OpenCompanies::of($reader, $kind->permission())), static fn (int $id): bool => array_diff(CompanyAuthority::companiesBehind($id), $inView) === []));
+            $companies = array_keys(array_filter(CompanyAuthority::companiesBehindEach(OpenCompanies::of($reader, $kind->permission())), static fn (?array $behind): bool => array_diff($behind ?? [], $inView) === []));
 
             if ($companies === []) {
                 continue;

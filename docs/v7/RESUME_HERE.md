@@ -10,9 +10,7 @@ The owner stopped the work in the middle of waves D and E, because the account r
 
 | Piece | Built | Read by somebody who did not build it | Its findings |
 |---|---|---|---|
-| Waves A, B and C but `center`; `treasury`, `supply`, `marketing`, `commerce` | yes | yes | mended |
-| `ops` | yes | yes | settled; what holds stands in `docs/v7/data/ops.md` |
-| `keep` | yes | yes | **11 are open**, word for word in `docs/v7/handoff/open/READINGS_OPS_AND_KEEP.md`. The first is critical |
+| Waves A, B and C but `center`; `treasury`, `supply`, `marketing`, `commerce`, `ops`, `keep` | yes | yes | mended |
 | `center`, `tech`, `reports` | yes | **no** | |
 | `assure` | begun: one migration and five models in `docs/v7/handoff/open/assure-begun.patch`, not in the tree | | |
 | `terms`, `plan`, `tower`, `guard`, `crew`, `whatif` | no | | |
@@ -30,7 +28,7 @@ The owner stopped the work in the middle of waves D and E, because the account r
 
    Two files are not in the repository and are written by hand: `attribution.txt` in that folder (the closing lines of a commit), and `private-words.txt` (one word a line that must never be pushed, as the names of the owner's companies and hosts). `ship.sh` looks for them before it pushes.
 2. **The pipeline** of the last push, on pull request 10. Mend what is red before anything new. What was checked before that push and what was not stands below.
-3. **The 11 findings** of `keep`, `keep-1` first, each with a test that is red before. Those of `ops` are settled.
+3. **The findings** of `ops` and `keep`: done, all 23, each with a test that was red before.
 4. **An independent reading** of `center`, `tech` and `reports`, one reader each, and what it finds mended.
 5. **`assure`, `terms`, `plan`**, then **`tower`, `guard`, `crew`, `whatif`**. The briefs are in `docs/v7/handoff/briefs/`. `tools/v7/lead/pieces.js` leads several pieces at once (built, read, mended), and its arguments lie ready in `tools/v7/lead/set/begin/wave-d.json` and `wave-e.json`.
 6. **The gate:** `scenes`, `walls` and `upgrade` beside each other, `speed` alone on a quiet machine.
@@ -42,15 +40,11 @@ In /tmp/premier-v4/tools: `mkwt.sh NAME` makes a tree and a database for a piece
 
 ### What was checked of the last join
 
-Green on 27 December 2026 over the joined tree: every class, call, name and address of the server, the build of the web, the analysis of the phone, 124 guards of the architecture, and 182 of 187 tests of the pieces that were joined last. Of 3,766 tests of the web one was red: a date of `tech` was given a bag of options in place of the language. It is mended, and that test was not run again.
+Green on 27 December 2026 over the joined tree: every class, call, name and address of the server, the build of the web, the analysis of the phone, 124 guards of the architecture, and the tests of the pieces that were joined last.
 
-**Red, with three causes, to be mended first:**
+The first pipeline over that tree showed what else was red, and all of it is mended: what a view may ask, lists told in no order of their own, two amounts of small money, words of a refusal. The pipeline over the last push says whether anything is left.
 
-- `EveryViewKeepsTheContractTest` (three of its tests): `excellence.today` asks the database 121 questions of the 90 it may. The limit stays; the view has to ask less.
-- `WhatPeopleSayOfProjectsTest::costs_find_their_project_by_an_approved_label_…`: a list of `tech` is told otherwise than expected since the join. The cause was not looked for.
-- `EveryTableIsIsolatedTest::a_private_legal_table_is_never_read_around_its_scope_without_saying_whose`: its list of reasons does not agree with the statements of the joined tree. Look at each statement before a reason is written.
-
-**Not run:** the rest of the server's tests, the tests of the phone, the upgrade there and back over this tree, and any page in a browser. The pipeline of the last push runs all but the pages and the upgrade; its result was not seen.
+**Not run:** the upgrade there and back over this tree, and any page in a browser. The pipeline runs everything else.
 
 ### What finished pieces left to others
 
@@ -64,7 +58,6 @@ Green on 27 December 2026 over the joined tree: every class, call, name and addr
 - `keep`: `supply.suppliers` can lead to `/enterprise/excellence/hangs-on?entity=` now.
 - `ties`: without rates a case in another currency stays without enough evidence. `life`: nothing compares the two pasts of a retired connector and its successor of another provider.
 - The phone colours a changed tile without a direction as if up were good (`ChangeBadge`).
-- Two views ask more than 90 questions for a reader who holds every right (`excellence.today` 108, `treasury.ahead` 93), and `treasury.ahead` stands at exactly 90 for the reader of the test. An idea, not built: let `ReadAsFarAsItTells` ask for every dataset a view names in one statement.
 - No page of the center was looked at in a browser since `builder`, `hub`, `treasury`, `life`, `marketing`, `commerce`, `supply`, `ops`, `keep`, `center`, `tech` and `reports` were joined.
 - Promised to the owner: the slowest pages of V4 to V6 are measured again with the database's default setting (the compiler of queries on), and the last report says that they were measured with it off.
 

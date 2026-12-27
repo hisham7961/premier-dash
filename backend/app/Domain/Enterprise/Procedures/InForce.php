@@ -10,7 +10,9 @@ use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Models\EnterpriseProcedureVersion;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * What holds, for whoever asks: a page, a search, an employee, a job. The right of the reader is asked here and at this
@@ -33,24 +35,21 @@ final readonly class InForce
     {
         $found = [];
         $enough = max(1, intdiv(count($words) + 2, 3));
+        $days = $words === [] ? [] : $this->daysOf($reader, $companies);
+        $its = $this->ofCompanies(array_keys($days))
+            ->where(static fn (Builder $any): Builder => self::onTheDayOfEach($any, $days, static fn (Builder $of, string $today): Builder => $of->where(static fn (Builder $now): Builder => $now->inForceOn($today))
+                ->when($year !== null, static fn (Builder $or): Builder => $or->orWhere(static fn (Builder $then): Builder => $then->where('state', EnterpriseProcedureVersion::APPROVED)->where('from_day', '<=', min($today, $year.'-12-31'))->where('to_day', '>=', $year.'-01-01')))))
+            // The words of a paper stand in the archive: what it says is met there or not.
+            ->where(static function (Builder $any) use ($words): void {
+                $any->whereNotNull('legal_document_id');
 
-        foreach ($words === [] ? [] : $this->open($reader, $companies) as $company) {
-            $today = $this->clock->today($company)->toDateString();
-            $its = $this->ofACompany($company)
-                ->where(static fn (Builder $any): Builder => $any->where(static fn (Builder $now): Builder => $now->inForceOn($today))
-                    ->when($year !== null, static fn (Builder $or): Builder => $or->orWhere(static fn (Builder $then): Builder => $then->where('state', EnterpriseProcedureVersion::APPROVED)->where('from_day', '<=', min($today, $year.'-12-31'))->where('to_day', '>=', $year.'-01-01'))))
-                // The words of a paper stand in the archive: what it says is met there or not.
-                ->where(static function (Builder $any) use ($words): void {
-                    $any->whereNotNull('legal_document_id');
+                foreach ($words as $word) {
+                    $any->orWhere('folded', 'like', '%'.addcslashes($word, '%_\\').'%');
+                }
+            });
 
-                    foreach ($words as $word) {
-                        $any->orWhere('folded', 'like', '%'.addcslashes($word, '%_\\').'%');
-                    }
-                });
-
-            foreach ($its->lazyById(self::AT_ONCE) as $one) {
-                $found[] = $one->mayBeReadBy($reader) ? self::meets($reader, $one, $words, $enough, $today) : null;
-            }
+        foreach ($days === [] ? [] : $its->lazyById(self::AT_ONCE) as $one) {
+            $found[] = $one->mayBeReadBy($reader) ? self::meets($reader, $one, $words, $enough, $days[(int) $one->legal_entity_id]) : null;
         }
 
         $found = array_values(array_filter($found));
@@ -69,12 +68,12 @@ final readonly class InForce
     public function now(User $reader, array $companies, array $procedures): array
     {
         $its = [];
+        $days = $procedures === [] ? [] : $this->daysOf($reader, $companies);
 
-        foreach ($procedures === [] ? [] : $this->open($reader, $companies) as $company) {
-            foreach ($this->ofACompany($company)->inForceOn($this->clock->today($company)->toDateString())->whereIn('enterprise_procedure_id', $procedures)->get() as $one) {
-                if ($one->mayBeReadBy($reader)) {
-                    $its[(int) $one->enterprise_procedure_id] = $one;
-                }
+        foreach ($days === [] ? [] : $this->ofCompanies(array_keys($days))->where(static fn (Builder $any): Builder => self::onTheDayOfEach($any, $days, static fn (Builder $of, string $today): Builder => $of->inForceOn($today)))
+            ->whereIn('enterprise_procedure_id', $procedures)->get() as $one) {
+            if ($one->mayBeReadBy($reader)) {
+                $its[(int) $one->enterprise_procedure_id] = $one;
             }
         }
 
@@ -90,7 +89,7 @@ final readonly class InForce
     /** What held on a day, for a case of that day. */
     public function on(User $reader, LegalEntity $company, int $procedure, string $day): ?EnterpriseProcedureVersion
     {
-        $its = $this->open($reader, [$company]) === [] ? null : $this->ofACompany($company)->where('enterprise_procedure_id', $procedure)->inForceOn($day)->first();
+        $its = $this->open($reader, [$company]) === [] ? null : $this->ofCompanies([(int) $company->id])->where('enterprise_procedure_id', $procedure)->inForceOn($day)->first();
 
         return $its?->mayBeReadBy($reader) === true ? $its : null;
     }
@@ -103,7 +102,7 @@ final readonly class InForce
     public function version(User $reader, array $companies, int $procedure, int $version): ?EnterpriseProcedureVersion
     {
         foreach ($this->open($reader, $companies) as $company) {
-            $its = $this->ofACompany($company)->where('enterprise_procedure_id', $procedure)->where('version', $version)->where('state', EnterpriseProcedureVersion::APPROVED)
+            $its = $this->ofCompanies([(int) $company->id])->where('enterprise_procedure_id', $procedure)->where('version', $version)->where('state', EnterpriseProcedureVersion::APPROVED)
                 ->whereNull('forgotten_at')->where('from_day', '<=', $this->clock->today($company)->toDateString())->first();
 
             if ($its !== null) {
@@ -116,21 +115,54 @@ final readonly class InForce
 
     /**
      * @param  list<LegalEntity>  $companies
-     * @return list<LegalEntity>
+     * @return list<LegalEntity> asked of all of them in one go
      */
     private function open(User $reader, array $companies): array
     {
-        return array_values(array_filter($companies, static fn (LegalEntity $one): bool => OpenCompanies::whyNot($reader, (int) $one->id, Permissions::ENTERPRISE_VIEW_OPERATIONS) === null));
+        $its = $companies === [] ? [] : OpenCompanies::of($reader, Permissions::ENTERPRISE_VIEW_OPERATIONS);
+
+        return array_values(array_filter($companies, static fn (LegalEntity $one): bool => in_array((int) $one->id, $its, true)));
+    }
+
+    /**
+     * Which day it is at each of these companies that is open to the reader.
+     *
+     * @param  list<LegalEntity>  $companies
+     * @return array<int, string>
+     */
+    private function daysOf(User $reader, array $companies): array
+    {
+        $its = (new Collection($this->open($reader, $companies)))->loadMissing('jurisdiction');
+
+        return $its->mapWithKeys(fn (LegalEntity $one): array => [(int) $one->id => $this->clock->today($one)->toDateString()])->all();
+    }
+
+    /**
+     * @param  Builder<EnterpriseProcedureVersion>  $any
+     * @param  array<int, string>  $days
+     * @param  Closure(Builder<EnterpriseProcedureVersion>, string): mixed  $asked
+     * @return Builder<EnterpriseProcedureVersion>
+     */
+    private static function onTheDayOfEach(Builder $any, array $days, Closure $asked): Builder
+    {
+        foreach (array_unique($days) as $day) {
+            $any->orWhere(static fn (Builder $of) => $of->whereIn('legal_entity_id', array_keys($days, $day, true))->where(static function (Builder $its) use ($asked, $day): void {
+                $asked($its, $day);
+            }));
+        }
+
+        return $any;
     }
 
     /**
      * Whose reader this is, is asked of each by name and not of whoever stands behind the request: a job works for somebody without being them.
      *
+     * @param  list<int>  $companies
      * @return Builder<EnterpriseProcedureVersion>
      */
-    private function ofACompany(LegalEntity $company): Builder
+    private function ofCompanies(array $companies): Builder
     {
-        return EnterpriseProcedureVersion::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->with(self::itsPaperAndHead());
+        return EnterpriseProcedureVersion::query()->whateverItNeeds()->whereIn('legal_entity_id', $companies)->with(self::itsPaperAndHead());
     }
 
     /** @return array<int|string, mixed> */
