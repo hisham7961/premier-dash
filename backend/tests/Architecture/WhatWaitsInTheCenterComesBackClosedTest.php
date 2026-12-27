@@ -36,6 +36,18 @@ final class WhatWaitsInTheCenterComesBackClosedTest extends TestCase
         'strategy_forecasts' => 'waits for the day it is held against what came, which asks nobody and nothing outside',
         'strategy_capital_options' => 'waits for a person who weighs it',
         'strategy_group_views' => 'companies working together, which people carry out',
+        'connect_deliveries' => 'word a system sent, read only where the connectivity center of the company is on, and that comes back off',
+        'connect_hosts' => 'an address on a list that a second person reads, and nothing is asked of it before',
+        'connect_runs' => 'a reading that goes on only where the connectivity center of the company is on, and that comes back off',
+        'connect_storages' => 'an address of files on a list that a person reads, and nothing is asked of it before',
+        'enterprise_experiments' => 'an experiment people carry out elsewhere and end here by hand',
+        'enterprise_improvement_overlaps' => 'a question to whoever leads two improvements, whether they are one gain',
+        'enterprise_process_looks' => 'worked out anew from the records whenever somebody opens the page',
+        'fabric_event_turns' => 'news inside the platform, told to its own readers and to nobody outside',
+        'fabric_promotions' => 'what a source told of a promotion of its own',
+        'fabric_refunds' => 'what a source told of a refund of its own',
+        'fabric_returns' => 'what a source told of a return of its own',
+        'fabric_supplies' => 'what a source told of a purchase of its own',
         'work_turns' => 'says that a piece of work was done, and the adviser asks for the piece itself',
     ];
 
@@ -74,7 +86,7 @@ final class WhatWaitsInTheCenterComesBackClosedTest extends TestCase
     {
         $unfinished = array_column(DB::select(<<<'SQL'
             select distinct conrelid::regclass::text as name from pg_constraint
-            where contype = 'c' and conrelid::regclass::text ~ '^(strategy|research|work)_' and pg_get_constraintdef(oid) ~ ('\m(state|stage|status)\M.*''' || ? || '''') order by 1
+            where contype = 'c' and conrelid::regclass::text ~ '^(strategy|research|work|enterprise|connect|fabric|budget)_' and pg_get_constraintdef(oid) ~ ('\m(state|stage|status)\M.*''' || ? || '''') order by 1
             SQL, [self::UNFINISHED]), 'name');
         $named = array_map(static fn (string $said): string => (string) strstr($said, ':', true), array_keys(EntityRestore::COMES_BACK_CLOSED));
 
@@ -96,7 +108,7 @@ final class WhatWaitsInTheCenterComesBackClosedTest extends TestCase
 
         $waits = array_values(array_filter(
             Schema::getTableListing(schemaQualified: false),
-            static fn (string $table): bool => preg_match('/^(strategy|research)_/', $table) === 1 && Schema::hasColumn($table, 'approval_id'),
+            static fn (string $table): bool => preg_match('/^(strategy|research|enterprise|connect|fabric|budget)_/', $table) === 1 && Schema::hasColumn($table, 'approval_id'),
         ));
 
         self::assertGreaterThan(8, count($waits));

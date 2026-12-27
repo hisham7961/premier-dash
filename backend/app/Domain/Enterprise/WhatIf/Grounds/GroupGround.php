@@ -108,7 +108,7 @@ final readonly class GroupGround implements TellsAGround
         $recurring = $cash === null ? Present::withheld(...$needs) : ($cash['operations'] ?? null);
 
         if ($cash === null) {
-            return ['opening' => Present::withheld(...$needs), 'restricted' => Present::withheld(...$needs), 'owed_to_us' => Present::withheld(...$needs), 'we_owe' => Present::withheld(...$needs), 'fixed' => $planned->isAvailable() ? Present::of($planned, Unit::MONEY) : $recurring];
+            return ['opening' => Present::withheld(...$needs), 'restricted' => Present::withheld(...$needs), 'owed_to_us' => Present::withheld(...$needs), 'we_owe' => Present::withheld(...$needs), 'fixed' => $planned->isAvailable() ? Present::of($planned, Unit::MONEY, null, ...$this->budgets->needs()) : $recurring];
         }
 
         $owed = array_reduce(['suppliers', 'debt_and_tax', 'other'], static fn (?string $sum, string $one): ?string => $sum === null || ! isset($cash[$one]) ? $sum : ($cash[$one]->value === null ? null : bcadd($sum, $cash[$one]->value, 6)), '0');
@@ -116,7 +116,7 @@ final readonly class GroupGround implements TellsAGround
         return array_filter([
             'opening' => $cash['opening'], 'restricted' => $cash['restricted'] ?? null, 'owed_to_us' => $cash['receipts'] ?? null, 'we_owe' => Present::told($owed, null, null, ...$needs),
             // The outlook of the budgets where there is one, else what the books show to come again and again.
-            'fixed' => $planned->isAvailable() ? Present::of($planned, Unit::MONEY) : $recurring,
+            'fixed' => $planned->isAvailable() ? Present::of($planned, Unit::MONEY, null, ...$this->budgets->needs()) : $recurring,
         ]);
     }
 
