@@ -176,3 +176,11 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - The business is pure: `(new Business(new Plan(…)))->told()` gives `[source, dataset, key, seen at, fields, parts]` to a unit test too. A story of yours that is missing belongs into it, with its sentence in `Stories::ALL` and `php tools/v7/world/Book.php > tools/v7/world/STORIES.md`; a test holds that each happens once.
 - An invented provider is a line in `InventedProviders::ALL`. A dataset the business tells and no manifest reads is found by a test.
 - `large` goes round the intake by COPY. Never take the time of it for the time of an intake.
+
+## Carriers, stock and supplies (`ship`)
+- Read today, by fixture: FedEx, DHL, UPS, LogesTechs (`parcels`), Amazon's stores (`stock` in `amazon_seller`), and `own_logistics`, `own_warehouse`, `supplier_portal` for systems without a connector (`docs/v7/data/OWN_SUPPLY.md`). What each gives and leaves out: `docs/v7/data/ship.md`.
+- A provider that answers only about a number it is given: `by.kind` = `numbers` (`MANIFEST.md`). The numbers come from `Connect\Contracts\KnowsTheNumbers`, which reads `fabric_parcels` and `orders.refs.parcel`. In tests `theseNumbers([[…], […]])`, or `@numbers` in `expected.json`.
+- One parcel can stand in two sources, that of the shop or file and that of the carrier, with the same `key`. The carrier knows its state, the other one its order.
+- A new carrier: a shape that makes `at`, `word`, `country`, `city` of each event and gives them to `Adapters\Shapes\Parcels::of`; the states stay in the manifest, `Parcels::alsoBack` adds those of the way back.
+- Of cash take `cod_amount` with `cod_currency`, `cod_collected_at` and `payout_items` (`kind` = `cod`, `for_kind` = `parcel`). An amount without `cod_collected_at` was not yet told as collected.
+- Files: `carrier_parcels`, `stock_count`, `purchase_orders` stand beside `landed_costs` and `cod_statement`; their words for states are in `resources/connect/words.php`.

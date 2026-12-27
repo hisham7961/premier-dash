@@ -1,0 +1,57 @@
+[
+  {
+    "packageId": 9000,
+    "changedById": 1,
+    "changedBy": "Invented person",
+    "createdDate": "2026-12-20T10:42:00.000Z",
+    "companyId": 1,
+    "packageTrackingStatus": "DELIVERED_TO_RECIPIENT",
+    "statusKey": "DELIVERED_TO_RECIPIENT",
+    "failedStatus": null,
+    "integrationSource": null
+  },
+  {
+    "packageId": 9001,
+    "changedById": 1,
+    "changedBy": "Invented person",
+    "createdDate": "2026-12-18T06:00:00.000Z",
+    "companyId": 1,
+    "packageTrackingStatus": "PENDING_CUSTOMER_CARE_APPROVAL",
+    "statusKey": "PENDING_CUSTOMER_CARE_APPROVAL",
+    "failedStatus": null,
+    "integrationSource": null
+  },
+  {
+    "packageId": 9002,
+    "changedById": 1,
+    "changedBy": "Invented person",
+    "createdDate": "2026-12-18T14:30:00.000Z",
+    "companyId": 1,
+    "packageTrackingStatus": "SCANNED_BY_DRIVER_AND_IN_CAR",
+    "statusKey": "SCANNED_BY_DRIVER_AND_IN_CAR",
+    "failedStatus": null,
+    "integrationSource": null
+  },
+  {
+    "packageId": 9003,
+    "changedById": 1,
+    "changedBy": "Invented person",
+    "createdDate": "2026-12-20T05:10:00.000Z",
+    "companyId": 1,
+    "packageTrackingStatus": "OUT_FOR_DELIVERY",
+    "statusKey": "OUT_FOR_DELIVERY",
+    "failedStatus": null,
+    "integrationSource": null
+  },
+  {
+    "packageId": 9004,
+    "changedById": 1,
+    "changedBy": "Invented person",
+    "createdDate": "2026-12-21T07:00:00.000Z",
+    "companyId": 1,
+    "packageTrackingStatus": "COD_RECEIVED_BY_ACCOUNTANT",
+    "statusKey": "COD_RECEIVED_BY_ACCOUNTANT",
+    "failedStatus": null,
+    "integrationSource": null
+  }
+]

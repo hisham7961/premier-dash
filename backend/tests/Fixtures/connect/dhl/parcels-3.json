@@ -1,0 +1,69 @@
+{
+  "url": "https://api-eu.dhl.example/track/shipments",
+  "shipments": [
+    {
+      "id": "0000000103",
+      "service": "express",
+      "origin": {
+        "address": {
+          "countryCode": "CN",
+          "addressLocality": "SHENZHEN - CHINA"
+        }
+      },
+      "destination": {
+        "address": {
+          "countryCode": "US",
+          "addressLocality": "NEW YORK - USA"
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-22T09:30:00",
+        "location": {
+          "address": {
+            "countryCode": "US",
+            "addressLocality": "NEW YORK - USA"
+          }
+        },
+        "statusCode": "transit",
+        "status": "Invented step",
+        "description": "Invented step"
+      },
+      "events": [
+        {
+          "timestamp": "2026-12-22T09:30:00",
+          "location": {
+            "address": {
+              "countryCode": "US",
+              "addressLocality": "NEW YORK - USA"
+            }
+          },
+          "statusCode": "transit",
+          "status": "Invented step",
+          "description": "Invented step"
+        },
+        {
+          "timestamp": "2026-12-21T18:00:00",
+          "location": {
+            "address": {
+              "countryCode": "CN",
+              "addressLocality": "SHENZHEN - CHINA"
+            }
+          },
+          "statusCode": "transit",
+          "status": "Invented step",
+          "description": "Invented step"
+        }
+      ],
+      "estimatedDeliveryTimeFrame": {
+        "estimatedFrom": "2026-12-24T08:00:00",
+        "estimatedThrough": "2026-12-26T18:00:00"
+      },
+      "details": {
+        "weight": {
+          "value": 0,
+          "unitText": "kg"
+        }
+      }
+    }
+  ]
+}

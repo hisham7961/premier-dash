@@ -6,6 +6,8 @@ declare(strict_types=1);
 return [
     'not_saved' => 'Nothing was changed.',
     'why' => [
+        'no_numbers_yet' => 'This carrier answers only about a parcel somebody names, and no number of one of its parcels is known yet. They come from the shops, from your own systems or from a file of parcels.',
+        'numbers_not_there' => 'The carrier does not know some of the numbers it was asked about.',
         'by_a_person' => 'Somebody halted it. It goes on when somebody says so.',
         'replaced' => 'Another reading was asked for in its place.',
         'the_worker_stopped' => 'The work broke off here, not at the provider. It is taken up again where it was.',

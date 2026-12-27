@@ -17,6 +17,9 @@ final class Blanks
     /** What the reader puts in by itself. Everything else is a setting of the account. */
     public const WORDS = ['since', 'until', 'day', 'source', 'currency', 'size', 'page', 'offset', 'cursor', 'key'];
 
+    /** The name of the one thing in a list that is written once for each of the numbers asked about. */
+    public const EACH = '*';
+
     /** What may stand in the middle of a text that is itself a question: nothing that could end it. */
     private const HARMLESS = '/^[\p{L}\p{N}_.:+-]{1,200}$/uD';
 
@@ -30,6 +33,11 @@ final class Blanks
         }
 
         return is_string($template) && preg_match_all(self::BLANK, $template, $met) > 0 ? array_values(array_unique($met[1])) : [];
+    }
+
+    public static function isForEach(mixed $template): bool
+    {
+        return is_array($template) && array_keys($template) === [self::EACH];
     }
 
     public static function isAlone(string $template): bool
@@ -72,6 +80,10 @@ final class Blanks
      */
     public static function fill(mixed $template, array $words): mixed
     {
+        if (self::isForEach($template)) {
+            return array_map(static fn (string $key): mixed => self::fill($template[self::EACH], ['key' => $key] + $words), array_values((array) ($words['keys'] ?? [])));
+        }
+
         if (is_array($template)) {
             $filled = [];
 
@@ -112,6 +124,10 @@ final class Blanks
      */
     public static function fits(mixed $template, mixed $given, array $settings = [], bool $isPath = false): bool
     {
+        if (self::isForEach($template)) {
+            return is_array($given) && $given !== [] && array_is_list($given) && array_all($given, static fn (mixed $one): bool => self::fits($template[self::EACH], $one, $settings));
+        }
+
         if (is_array($template)) {
             if (! is_array($given) || array_diff(array_map(strval(...), array_keys($given)), array_map(strval(...), array_keys($template))) !== []) {
                 return false;
