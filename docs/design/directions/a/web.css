@@ -74,7 +74,7 @@ main{outline:0;padding:22px 30px 40px;max-width:1500px;margin-inline:auto}
 .rec h2:focus{outline:0}.rec{position:sticky;inset-block-start:56px;height:calc(100vh - 56px);overflow:auto;background:var(--wash);border-inline-start:1px solid var(--hair);padding:20px 24px 28px;animation:in .16s}.rec header{display:flex;justify-content:space-between;gap:12px}.rec h3{font-size:var(--t2);margin-block:20px 2px;padding-block-start:10px;border-block-start:1px solid var(--rule)}.rec .cx .dl{stroke:var(--wash)}
 .owes{margin-block:12px 4px;line-height:1.1}.owes .n{font-size:var(--t6);font-weight:600;letter-spacing:-.03em}.owes .fr{font-size:var(--t4);color:var(--ink2)}.rec .cmp{display:flex;gap:12px;align-items:center}
 .wait{display:flex;align-items:center;justify-content:space-between;gap:12px;border-block-start:2px solid var(--act);margin-block-start:14px;padding-block-start:10px;font-size:var(--t2)}
-.ages td:nth-child(2){width:120px}.ag.one{border:0;border-inline-start:0;height:8px}.ag.one .ag0{background:var(--rule)}.rec tr:last-child>*{border:0}.rec td,.rec th{padding-block:6px}
+.ages td:nth-child(2){width:120px}.ag.one{border:0;border-inline-start:0;height:8px}.ag.one .ag0{background:var(--paper);box-shadow:inset 0 1px var(--slate),inset 0 -1px var(--slate),inset -4px 0 var(--slate),inset 4px 0 var(--slate)}.rec tr:last-child>*{border:0}.rec td,.rec th{padding-block:6px}
 .trail li,.log li{position:relative;display:grid;gap:12px;font-size:var(--t2)}.trail li{grid-template-columns:72px 1fr;padding-block:5px}.trail time{color:var(--ink3)}
 
 /* agents: the roster */
