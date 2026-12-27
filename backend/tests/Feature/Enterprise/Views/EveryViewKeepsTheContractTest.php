@@ -235,6 +235,9 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $this->takeIn($sources['carrier'], 'payouts', [['key' => 'co1', 'reference' => 'co1', 'state' => 'paid', 'made_on' => $day(4), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'amount' => '9', 'gross' => '10', 'fees' => '1', 'currency' => 'KWD']]);
         $this->takeIn($sources['gateway'], 'disputes', [['key' => 'd1', 'charge_key' => 'ch1', 'opened_at' => now()->subDay()->toIso8601ZuluString(), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'open', 'amount' => '10', 'currency' => 'KWD', 'answer_by' => now()->addDays(5)->toIso8601ZuluString()]]);
         $this->takeIn($sources['carrier'], 'parcels', [['key' => 'pa1', 'direction' => 'out', 'order_number' => '1002', 'state' => 'delivered', 'made_at' => now()->subDays(8)->toIso8601ZuluString(), 'delivered_at' => now()->subDays(6)->toIso8601ZuluString(), 'cod_collected_at' => now()->subDays(6)->toIso8601ZuluString(), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'cod_amount' => '10', 'cod_currency' => 'KWD', 'currency' => 'KWD']]);
+        // And the steps of work somebody keeps a log of: two cases that are done, and one that waits.
+        $step = static fn (string $case, string $what, int $ago, bool $isEnd = false): array => ['key' => $case.$what, 'seen_at' => now()->toIso8601ZuluString(), 'process' => 'returns', 'case_key' => $case, 'activity' => $what, 'at' => now()->subDays($ago)->toIso8601ZuluString(), 'is_end' => $isEnd];
+        $this->takeIn($sources['store'], 'case_events', [$step('r1', 'asked', 9), $step('r1', 'back', 6, true), $step('r2', 'asked', 5), $step('r2', 'back', 1, true), $step('r3', 'asked', 2)]);
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
         TieWhatFollows::dispatchSync((int) $company->id);
