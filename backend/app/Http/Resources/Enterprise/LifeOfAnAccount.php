@@ -13,19 +13,17 @@ use App\Domain\Connect\Life\Proof;
 use App\Domain\Connect\Life\Spending;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Manifest\Manifest;
-use App\Domain\Fabric\Datasets\Datasets;
 use App\Models\ConnectAccount;
 use App\Models\ConnectBudget;
 use App\Models\ConnectChange;
 use App\Models\ConnectEvidence;
-use App\Models\ConnectSource;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 
 /** What stands around an account, as somebody reads it who decides what becomes of it. */
 final readonly class LifeOfAnAccount
 {
-    public function __construct(private AccountDesk $desk, private Moves $moves, private Versions $versions, private Spending $spending) {}
+    public function __construct(private AccountDesk $desk, private Proof $proof, private Moves $moves, private Versions $versions, private Spending $spending) {}
 
     /** @return array<string, mixed> */
     public function of(ConnectAccount $account, User $reader): array
@@ -50,7 +48,7 @@ final readonly class LifeOfAnAccount
             'may' => array_keys(array_filter([
                 ...array_fill_keys($mayConnect ? self::movesOf($account, $manifest) : [], true),
                 'move_version' => $isOpen && $newer !== null,
-                'confirm_proof' => $isOpen && $tested !== null && ($tested->facts['rows'] ?? 0) > 0,
+                'confirm_proof' => $isOpen && $tested !== null && $this->proof->whyNotSaidBy($reader, $account, $tested) === null,
                 'allow_rights' => $mayAllow && $account->state_why === 'right_beyond',
                 'take_diagnosis' => $mayConnect,
             ])),
@@ -90,10 +88,7 @@ final readonly class LifeOfAnAccount
      */
     public function page(ConnectAccount $account, array $page, User $reader): array
     {
-        $isOurs = ConnectSource::query()->where('legal_entity_id', $account->legal_entity_id)->whereKey($page['source'])->exists();
-        $permission = Datasets::all()[$page['dataset']]->permission;
-
-        return $isOurs && CompanyAuthority::holdsForEntity($reader, $permission, (int) $account->legal_entity_id) ? $page : ['rows' => [], 'refused' => [], 'rows_not_shown' => true] + $page;
+        return $this->proof->isShownTo($reader, $account, $page['source'], $page['dataset']) ? $page : ['rows' => [], 'refused' => [], 'rows_not_shown' => true] + $page;
     }
 
     /** @return array<string, mixed> */
@@ -132,12 +127,12 @@ final readonly class LifeOfAnAccount
         return ['code' => $problem, 'en' => (string) __("enterprise_wire.problems.{$word}", locale: 'en'), 'ar' => (string) __("enterprise_wire.problems.{$word}", locale: 'ar')];
     }
 
-    /** The last page somebody asked for by this very version, as long as it can still be said that it was right. */
+    /** The last page somebody asked for of the account as it is now, as long as it can still be said that it was right. */
     private function lastTested(ConnectAccount $account, ?Manifest $manifest): ?ConnectChange
     {
-        $last = ConnectChange::query()->where('connect_account_id', $account->id)->where('what', 'tested')->where('at', '>', now()->subHours(Proof::HOURS))->orderByDesc('id')->first();
+        $last = ConnectChange::query()->where('connect_account_id', $account->id)->where('what', 'tested')->orderByDesc('id')->first();
 
-        return $manifest !== null && ($last?->facts['manifest'] ?? null) === $manifest->digest() ? $last : null;
+        return $manifest !== null && $last !== null && $this->proof->whyOver($account, $last) === null ? $last : null;
     }
 
     /** An account whose connector is gone still has to be ended by somebody. */
