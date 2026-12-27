@@ -44,10 +44,10 @@ trait PlaysAProvider
     private ?string $reading = null;
 
     /** @param  list<string>  $folders  of manifests beside those of the platform */
-    private function openTheWire(array $folders = []): void
+    private function openTheWire(array $folders = [], bool $clockGoesOn = false): void
     {
-        // Whoever waits for a turn has waited: the clock goes on with it.
-        Sleep::fake(syncWithCarbon: true);
+        // With the clock, whoever waits for a turn has waited: a provider that allows few questions is read to its end.
+        Sleep::fake(syncWithCarbon: $clockGoesOn);
         Cache::flush();
         $this->app->instance(HostNames::class, new class(fn (string $host): array => $this->leadsTo[$host] ?? ['93.184.216.34']) extends HostNames
         {

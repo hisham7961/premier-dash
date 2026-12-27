@@ -58,7 +58,7 @@ final class ManifestCheck
      * @var array<string, array<string, string>>
      */
     public const EXCHANGES = [
-        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/docs/api-reference/authentication/auth-service-api-login'],
+        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/llms.txt'],
     ];
 
     /** What may stand in an exchange, as letters alone: who asks, with which right, for which. */

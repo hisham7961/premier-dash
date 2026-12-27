@@ -105,8 +105,6 @@ final readonly class TrendyolSeller implements ShapesARow
     private static function paid(array $told): array
     {
         $told['@items'] = [];
-        // The region is told, its currency is not, and only that of Turkey stands in the documentation.
-        $told['@currency'] = ($told['regionCode'] ?? null) === 'TR' ? 'TRY' : null;
 
         foreach (self::MOVED as $from => $kind) {
             foreach (self::things($told['@'.$from] ?? null) as $one) {

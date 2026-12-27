@@ -88,6 +88,8 @@ return [
         'payouts' => [
             'ask' => ['path' => '/integration/finance/che/sellers/{seller}/payment-order', 'query' => ['page' => '{page}', 'size' => '{size}'], 'size' => 10],
             'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalPages', 'of_is' => 'pages'], 'rows' => 'content', 'by' => ['kind' => 'none'], 'every_minutes' => ['least' => 720, 'usual' => 1440], 'zone' => 'Europe/Istanbul',
+            // The region is told, its currency is not, and only that of Turkey stands in the documentation.
+            'keep_if' => ['regionCode' => ['TR']],
             'then' => [
                 'sold' => $finance('settlements', 'Sale,ProvisionPositive,ProvisionNegative,SellerRevenuePositive,SellerRevenueNegative,SellerRevenuePositiveCancel,SellerRevenueNegativeCancel'),
                 'back' => $finance('settlements', 'Return,ManualRefund,ManualRefundCancel'),
@@ -100,13 +102,13 @@ return [
             'shape' => 'trendyol_seller',
             'map' => [
                 'key' => 'id', 'state' => ['status', 'one_of' => ['PAID' => 'paid'], 'else' => 'unknown'], 'said_state' => 'status', 'made_on' => ['payoutDate', 'moment:ms'],
-                'amount' => ['amount', 'money'], 'currency' => '@currency', 'reference' => 'id',
+                'amount' => ['amount', 'money'], 'currency' => ['is' => 'TRY'], 'reference' => 'id',
             ],
             'with' => ['payout_items' => ['rows' => '@items', 'map' => [
                 'key' => '@key', 'kind' => ['@kind', 'one_of' => ['charge' => 'charge', 'refund' => 'refund', 'adjustment' => 'adjustment', 'commission' => 'commission', 'tax' => 'tax', 'fee' => 'fee', 'other' => 'other']],
                 'for_kind' => ['is' => 'order'], 'for_key' => 'orderNumber', 'amount' => ['@amount', 'money'], 'net' => ['@amount', 'money'], 'currency' => ['is' => 'TRY'], 'on_day' => ['transactionDate', 'moment:ms'],
             ]]],
-            'gaps' => ['currency' => 'Trendyol does not tell one. Payouts of Turkey are in lira; those of another region are laid aside until its currency is known.', 'state' => 'Only what was paid is listed.'],
+            'gaps' => ['currency' => 'Trendyol does not tell one. Payouts of Turkey are in lira; those of another region are not taken.', 'state' => 'Only what was paid is listed.'],
         ],
     ],
     'gaps' => [
