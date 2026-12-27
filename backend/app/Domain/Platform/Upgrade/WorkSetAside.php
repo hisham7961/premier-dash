@@ -97,6 +97,7 @@ final class WorkSetAside
         return DB::transaction(function () use ($to): array {
             $rules = WordsOfThisRelease::in($to);
             $to === self::TO_V6 || $this->saysItInOlderWords($rules['tasks']);
+            $this->judgesInOlderWords();
             $moved = [];
 
             foreach ($rules as $table => $which) {
@@ -199,9 +200,17 @@ final class WorkSetAside
             from ".$this->kept." said where said.what = 'words' and said.kept_in = 'tasks' and said.record_id = tasks.id and ".sprintf(self::SAYS_IT, $gone));
     }
 
+    /** An older release knows no matter that was not worth it. Known already is the nearest: it was no error, and nobody hears of it again. */
+    private function judgesInOlderWords(): void
+    {
+        DB::statement('insert into '.$this->kept." (what, kept_in, record_id, record, set_aside_at) select 'words', 'strategy_incidents', id, '{}', now() from strategy_incidents where verdict = 'not_worth_it' on conflict do nothing");
+        DB::statement("update strategy_incidents set verdict = 'known' where verdict = 'not_worth_it'");
+    }
+
     /** What somebody closed or opened again meanwhile stays as they left it. */
     private function saysItAsBefore(): void
     {
+        DB::statement("update strategy_incidents set verdict = 'not_worth_it' from ".$this->kept." said where said.what = 'words' and said.kept_in = 'strategy_incidents' and said.record_id = strategy_incidents.id and verdict = 'known'");
         DB::statement("update tasks set origin = said.record -> 'was' ->> 'origin' from ".$this->kept." said
             where said.what = 'words' and said.kept_in = 'tasks' and said.record_id = tasks.id and tasks.origin = said.record -> 'became' ->> 'origin'");
         DB::statement("update tasks set completed_by = (said.record -> 'was' ->> 'completed_by')::bigint, completed_by_deployment_id = (said.record -> 'was' ->> 'completed_by_deployment_id')::bigint from ".$this->kept." said
