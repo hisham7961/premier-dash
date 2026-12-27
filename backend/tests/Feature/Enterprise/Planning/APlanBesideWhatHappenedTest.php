@@ -117,6 +117,16 @@ final class APlanBesideWhatHappenedTest extends TestCase
     }
 
     #[Test]
+    public function what_nobody_told_of_is_unknown_and_so_is_what_is_free(): void
+    {
+        $this->planned(['measure' => 'service_cost', 'total' => '1200']);
+        $row = $this->sees('treasury.plan')['blocks']['plans']['rows'][0]['cells'];
+
+        $this->assertSame(['100', 'unavailable', 'unavailable', 'unavailable'], array_map(self::bare(...), [$row['planned'], $row['actual'], $row['free'], $row['difference']]));
+        $this->assertSame([], $this->limits(), 'And no limit is passed or kept by it.');
+    }
+
+    #[Test]
     public function two_companies_of_which_one_plans_in_dollars_are_added_at_a_rate_that_is_named(): void
     {
         (new MirroredBooks($this->books['ours'], 70000))->rate('USD', '2026-04-30', '4');
