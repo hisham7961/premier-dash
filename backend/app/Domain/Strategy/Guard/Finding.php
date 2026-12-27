@@ -70,7 +70,7 @@ final readonly class Finding
     /** One incident for one thing: the company, who watches, whom or what it is about, and what is wrong. */
     public function key(int $company): string
     {
-        return hash('sha256', implode('|', [$company, $this->question->guardian, $this->question->cause, $this->bookId ?? '', $this->subject ?? '']));
+        return hash('sha256', implode('|', [$company, $this->question->owner(), $this->question->cause, $this->bookId ?? '', $this->subject ?? '']));
     }
 
     /**

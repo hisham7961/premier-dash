@@ -31,6 +31,7 @@ final readonly class GuardLook implements TakesATurn
         private LookEngine $engine,
         private RemedyDesk $remedies,
         private Telling $telling,
+        private Questions $questions,
     ) {}
 
     public function name(): string
@@ -46,7 +47,8 @@ final readonly class GuardLook implements TakesATurn
     /** What is due names itself: the same guardians for the same reasons are the same turn, however often it is asked. */
     public function dueSlot(LegalEntity $company, CarbonImmutable $now): ?string
     {
-        $guardians = StrategyGuardian::query()->where('legal_entity_id', $company->id)->get();
+        // One of connected sources is not there while the center above is closed, whatever it was set to.
+        $guardians = StrategyGuardian::query()->where('legal_entity_id', $company->id)->whereIn('guardian', $this->questions->guardiansOf($company))->get();
 
         if ($guardians->isEmpty()) {
             return $now->format('Y-m-d').'.first';
@@ -77,7 +79,8 @@ final readonly class GuardLook implements TakesATurn
             return new TurnTold(TurnTold::NOTHING);
         }
 
-        $its = $guardians->filter(static fn (StrategyGuardian $one): bool => isset($due[(int) $one->id]))->values();
+        // The one over all of them comes last: it lays beside each other what the others found today.
+        $its = $guardians->filter(static fn (StrategyGuardian $one): bool => isset($due[(int) $one->id]))->sortBy(static fn (StrategyGuardian $one): bool => $one->guardian === Guardians::ENTERPRISE)->values();
         $runs = [];
 
         foreach ($its as $guardian) {
@@ -85,8 +88,9 @@ final readonly class GuardLook implements TakesATurn
         }
 
         $this->engine->begin();
-        $first = $its->first();
-        $news = $this->unlessItBreaks(fn (): array => $this->engine->gate($who, $guardians->firstOrFail('guardian', Guardians::OPERATIONAL), $runs[$first->id], $today)) ?? [];
+        // Whether the books can be trusted is asked where somebody is about to read them.
+        $first = $its->first(static fn (StrategyGuardian $one): bool => ! Guardians::isConnected($one->guardian));
+        $news = $first === null ? [] : $this->unlessItBreaks(fn (): array => $this->engine->gate($who, $guardians->firstOrFail('guardian', Guardians::OPERATIONAL), $runs[$first->id], $today)) ?? [];
         [$did, $left] = [[], []];
 
         foreach ($its as $guardian) {
@@ -99,8 +103,16 @@ final readonly class GuardLook implements TakesATurn
                 continue;
             }
 
-            $found = $this->unlessItBreaks(function () use ($who, $guardian, $run, $today, $turn): array {
-                $found = $this->engine->look($who, $guardian, $run, $today, $turn->hasTimeLeft(...));
+            if (! ADay::hasMinutesLeft($guardian, $today)) {
+                $run->forceFill(['state' => StrategyGuardRun::PARTLY])->save();
+                $left[] = Said::of('strategy_guard.turn.day_is_used_up', ['guardian' => GuardWords::guardian($guardian->guardian)]);
+
+                continue;
+            }
+
+            $began = CarbonImmutable::now();
+            $found = $this->unlessItBreaks(function () use ($who, $guardian, $run, $today, $turn, $began): array {
+                $found = $this->engine->look($who, $guardian, $run, $today, static fn (): bool => $turn->hasTimeLeft() && ADay::hasMinutesLeft($guardian, $today, $began));
                 // What a look that was cut off had found is among them.
                 StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->whereIn('state', StrategyIncident::LIVE)->whereNotNull('news')->get()
                     ->each(fn (StrategyIncident $one): bool => $this->remedies->openByItself($guardian, $one));

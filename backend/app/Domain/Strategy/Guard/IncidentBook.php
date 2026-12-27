@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\DB;
  * What is found again is the same incident with newer figures. It becomes news when it is new, when it got
  * worse, when it comes back after it was over, or when something happened in it that it did not hold yet;
  * everything else is written down and disturbs nobody.
+ *
+ * Several guardians may see one matter. What each of them saw is a part of its own: the gravest part is what the
+ * incident says and whose rights it asks for, and it is over once none of them sees it any more.
  */
 final readonly class IncidentBook
 {
@@ -79,14 +82,16 @@ final readonly class IncidentBook
             $findings = array_values(array_filter($findings, static fn (Finding $one): bool => $one->event === null || ! in_array($one->event['id'], $over, true))) ?: $findings;
             $first = $findings[0];
             $was = $isNew ? null : $incident->severity;
-            $digest = hash('sha256', implode('|', array_map(static fn (Finding $one): string => $one->digest(), $findings)));
+            $parts = $this->partsNow($incident, $guardian, $findings, $clues, $now);
+            $gravest = self::gravest($parts, $first->question->owner());
+            $digest = count($parts) === 1 ? $gravest['digest'] : hash('sha256', implode('|', array_column($parts, 'digest')));
             $changed = $isNew || $digest !== $incident->digest;
-            $isWorse = ! $isNew && Watching::rank($first->severity) < Watching::rank($was);
+            $isWorse = ! $isNew && Watching::rank($gravest['severity']) < Watching::rank($was);
             $what = $isNew ? self::NEW : $this->whatItIsNow($incident, $isWorse, $hasMore, $guardian, $now);
 
             // What was closed stands as it was judged, so that worse means worse than that and not than yesterday.
             if ($incident->state === StrategyIncident::CLOSED) {
-                $incident->forceFill(['seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now, 'events' => $events])->save();
+                $incident->forceFill(['seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now, 'events' => $events, 'parts' => $parts])->save();
 
                 return [$incident, $what];
             }
@@ -94,21 +99,11 @@ final readonly class IncidentBook
             $incident->forceFill([
                 // It stands here until somebody was told, whatever becomes of the look that found it.
                 'news' => $what === self::SAME || ($incident->news === self::DUE && ! in_array($what, [self::WORSE, self::MORE], true)) || $incident->news === self::MORE ? $incident->news : $what,
-                'severity' => $first->severity,
-                'urgency' => self::urgency($first),
-                'direction' => $first->direction,
-                'titled' => $first->titled, 'told' => $first->told,
-                'confidence' => $this->diagnosis->confidence($first, $clues, count(array_unique(array_map(static fn (Finding $one): string => $one->question->key, $findings))))->toKept(),
-                'diagnosis' => $clues,
-                'impact' => array_filter(['of' => $first->question->of, 'key' => $first->subject, 'book' => $first->book, 'figures' => $first->figures], static fn (mixed $one): bool => $one !== null),
-                'missing' => self::missing($findings),
-                'objective' => Said::of('strategy_guard.guardians.'.$guardian->guardian.'.objective')->toKept(),
+                ...self::told($gravest), 'parts' => $parts,
                 'detectors' => array_values(array_unique([...$incident->detectors ?? [], ...array_map(static fn (Finding $one): string => $one->question->key, $findings)])),
-                'digest' => $digest, 'events' => $events, 'on_day' => $first->days->endDate(), 'data_as_of' => $first->asOf,
+                'digest' => $digest, 'events' => $events,
                 'seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now,
                 'profile_version_id' => $who->versionId,
-                // Whoever may not see one of the figures behind it does not get the incident with its sentence.
-                'needs' => array_values(array_unique(array_merge(...array_map(static fn (Finding $one): array => $one->needs, $findings)))),
                 ...($changed ? ['last_changed_at' => $now] : []),
             ])->save();
 
@@ -131,7 +126,7 @@ final readonly class IncidentBook
      */
     public function settle(StrategyGuardian $guardian, array $causes, array $found, array $open = []): int
     {
-        $over = StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->whereIn('cause', $causes)->whereKeyNot($found)
+        $over = StrategyIncident::query()->whateverItNeeds()->where('legal_entity_id', $guardian->legal_entity_id)->seenBy($guardian)->whereIn('cause', $causes)->whereKeyNot($found)
             ->whereIn('state', [StrategyIncident::OPEN, StrategyIncident::TAKEN, StrategyIncident::SNOOZED])
             // Where somebody is at work on it, what came of the work is measured before it is over.
             ->whereDoesntHave('remedies', static fn ($remedies) => $remedies->withoutGlobalScopes()->whereIn('state', ['waiting', 'approved', 'underway', 'done']))
@@ -139,12 +134,77 @@ final readonly class IncidentBook
             ->reject(static fn (StrategyIncident $one): bool => array_filter($open, static fn (array $of): bool => $of['cause'] === $one->cause
                 && ($of['book'] === null || $of['book'] === $one->book_id) && ($of['subject'] === null || $of['subject'] === $one->subject)) !== []);
 
+        $isOn = null;
+        $settled = 0;
+
         foreach ($over as $incident) {
+            $left = array_diff_key($incident->parts ?? [], [$guardian->guardian => true]);
+            $isOn ??= $left === [] ? null : StrategyGuardian::query()->where('legal_entity_id', $guardian->legal_entity_id)->where('is_on', true)->pluck('guardian')->all();
+
+            // Another guardian still sees it. One that was turned off sees nothing, and holds nothing open.
+            if ($left !== [] && array_intersect(array_keys($left), $isOn ?? []) !== []) {
+                $gravest = self::gravest($left, (string) array_key_first($left));
+                $incident->forceFill([...self::told($gravest), 'parts' => $left, 'digest' => count($left) === 1 ? $gravest['digest'] : hash('sha256', implode('|', array_column($left, 'digest')))])->save();
+                self::step($incident, 'part_over', ['guardian' => GuardWords::guardian($guardian->guardian)]);
+
+                continue;
+            }
+
             $incident->forceFill(['state' => StrategyIncident::SETTLED, 'closed_at' => now(), 'closed_why' => 'not_found_any_more', 'quiet_until' => null, 'news' => null])->save();
             self::step($incident, 'settled');
+            $settled++;
         }
 
-        return $over->count();
+        return $settled;
+    }
+
+    /**
+     * What each guardian sees of it now, this one as it was just found.
+     *
+     * @param  list<Finding>  $findings
+     * @param  list<array<string, mixed>>  $clues
+     * @return array<string, array<string, mixed>>
+     */
+    private function partsNow(StrategyIncident $incident, StrategyGuardian $guardian, array $findings, array $clues, CarbonImmutable $now): array
+    {
+        $first = $findings[0];
+        // What is over begins again with whoever found it, and not with what others saw then.
+        $others = $incident->state === StrategyIncident::SETTLED ? [] : array_diff_key($incident->parts ?? [], [$guardian->guardian => true]);
+
+        return [...$others, $guardian->guardian => [
+            'at' => $now->toIso8601String(), 'severity' => $first->severity, 'digest' => hash('sha256', implode('|', array_map(static fn (Finding $one): string => $one->digest(), $findings))),
+            'urgency' => self::urgency($first), 'direction' => $first->direction, 'titled' => $first->titled, 'told' => $first->told,
+            'confidence' => $this->diagnosis->confidence($first, $clues, count(array_unique(array_map(static fn (Finding $one): string => $one->question->key, $findings))))->toKept(),
+            'diagnosis' => $clues,
+            'impact' => array_filter(['of' => $first->question->of, 'key' => $first->subject, 'book' => $first->book, 'figures' => $first->figures], static fn (mixed $one): bool => $one !== null),
+            'missing' => self::missing($findings), 'objective' => Said::of('strategy_guard.guardians.'.$guardian->guardian.'.objective')->toKept(),
+            'on_day' => $first->days->endDate(), 'data_as_of' => $first->asOf?->toIso8601String(),
+            // Whoever may not see one of the figures behind it does not get the incident with its sentence.
+            'needs' => array_values(array_unique(array_merge(...array_map(static fn (Finding $one): array => $one->needs, $findings)))),
+        ]];
+    }
+
+    /**
+     * What the incident says: the gravest part, and among equals that of the guardian whose matter it is.
+     *
+     * @param  non-empty-array<string, array<string, mixed>>  $parts
+     * @return array<string, mixed>
+     */
+    private static function gravest(array $parts, string $owner): array
+    {
+        uksort($parts, static fn (string $one, string $other): int => [Watching::rank($parts[$one]['severity']), $one !== $owner, array_search($one, Guardians::EVERY, true)]
+            <=> [Watching::rank($parts[$other]['severity']), $other !== $owner, array_search($other, Guardians::EVERY, true)]);
+
+        return $parts[array_key_first($parts)];
+    }
+
+    /**
+     * @param  array<string, mixed>  $part
+     * @return array<string, mixed>
+     */
+    private static function told(array $part): array
+    {
+        return array_diff_key($part, ['at' => true, 'digest' => true]);
     }
 
     /** @param  array<string, mixed>  $with */
@@ -178,7 +238,7 @@ final readonly class IncidentBook
 
         if ($incident->state === StrategyIncident::CLOSED) {
             // Somebody said it was no alarm, or that they know. The same thing again is not asked again, and what they never saw is.
-            $isDone = in_array($incident->verdict, [StrategyIncident::FALSE_ALARM, StrategyIncident::KNOWN], true);
+            $isDone = in_array($incident->verdict, StrategyIncident::DISMISSED, true);
 
             if (! $isWorse && ! $hasMore && ($isQuiet || $isDone)) {
                 return self::SAME;

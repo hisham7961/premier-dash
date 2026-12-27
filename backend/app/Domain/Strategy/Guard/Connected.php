@@ -33,7 +33,39 @@ final class Connected
         'costs_outgrow_revenue' => ['cash_runs_short', 'off_budget'],
         'told_from_outside' => ['sales_fall', 'falls_product', 'falls_country', 'customer_buys_less'],
         'data_late' => ['data_doubtful'],
+        // What connected sources tell of.
+        'source_stands_still' => ['source_changed'],
+        'ad_budget_moved' => ['sales_fall', 'new_customers_dearer', 'margin_erodes', 'ad_spend_off_plan'],
+        'ads_tire' => ['new_customers_dearer', 'sales_fall', 'ad_claims_beyond_sales'],
+        'ad_spend_off_plan' => ['margin_erodes', 'cash_runs_short'],
+        'ads_without_stock' => ['new_customers_dearer', 'sales_fall'],
+        'new_customers_dearer' => ['margin_erodes'],
+        'sold_below_cost' => ['margin_erodes'],
+        'offer_loses' => ['margin_erodes'],
+        'little_left' => ['margin_erodes'],
+        'returns_rise' => ['margin_erodes', 'work_sent_back'],
+        'orders_unpaid' => ['cash_runs_short'],
+        'payout_late' => ['cash_runs_short'],
+        'payout_short' => ['cash_runs_short', 'records_apart'],
+        'cod_overdue' => ['cash_runs_short'],
+        'fee_rose' => ['margin_erodes', 'payout_short'],
+        'dispute_ends' => ['payout_short'],
+        'order_late' => ['stock_ends', 'stock_runs_out', 'sales_fall'],
+        'stock_ends' => ['sales_fall', 'ads_without_stock'],
+        'goods_dearer' => ['margin_erodes', 'little_left'],
+        'carrier_worse' => ['returns_rise', 'work_late', 'cod_overdue'],
+        'lot_expires' => ['margin_erodes'],
+        'service_down' => ['sales_fall', 'subscribers_leave', 'work_late'],
+        'cloud_cost_jumps' => ['cash_runs_short', 'costs_outgrow_revenue'],
+        'work_waits' => ['work_late', 'work_slows'],
+        'work_sent_back' => ['work_late', 'work_slows'],
+        'paid_twice' => ['costs_outgrow_revenue', 'cash_runs_short'],
     ];
+
+    public static function leads(string $one, string $to): bool
+    {
+        return in_array($to, self::LEADS_TO[$one] ?? [], true);
+    }
 
     /** @return list<array{incident: StrategyIncident, how: string}> as whoever reads may see them */
     public static function with(StrategyIncident $incident): array

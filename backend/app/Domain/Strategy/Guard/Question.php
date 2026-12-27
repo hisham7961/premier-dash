@@ -15,6 +15,8 @@ final readonly class Question
      * @param  string|null  $of  what its subject is a member of
      * @param  string|null  $ahead  the limit that is the horizon of the guardian
      * @param  bool  $forEach  whether each subject is an incident of its own
+     * @param  bool  $isConnected  asked of what connected sources tell of a company, and not of its books
+     * @param  array{0: string, 1: string}|null  $joins  the guardian and the cause whose incident this is a part of, where several see one matter
      */
     public function __construct(
         public string $key,
@@ -30,5 +32,13 @@ final readonly class Question
         public bool $isAChance = false,
         public bool $mayBeCritical = false,
         public ?string $engine = null,
+        public bool $isConnected = false,
+        public ?array $joins = null,
     ) {}
+
+    /** Whose matter it is, so that whoever else sees it finds the same incident. */
+    public function owner(): string
+    {
+        return $this->joins[0] ?? $this->guardian;
+    }
 }

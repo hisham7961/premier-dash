@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Guard;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
@@ -65,6 +66,7 @@ final class LookEngine
         private readonly IncidentBook $incidents,
         private readonly Ways $ways,
         private readonly ForecastBook $forecasts,
+        private readonly Together $together,
     ) {}
 
     /** Forgets what was read for the last company. */
@@ -80,24 +82,38 @@ final class LookEngine
     public function look(Knowledge $who, StrategyGuardian $guardian, StrategyGuardRun $run, CarbonImmutable $today, Closure $hasTimeLeft): array
     {
         $watching = new Watching($guardian, $this->questions);
-        $books = $this->once('books', fn (): CompanyBooks => $this->books->of($who->company));
 
-        if ($books->whyNotRead !== null) {
+        if ($guardian->guardian === Guardians::ENTERPRISE) {
+            $checks = $this->together->look($who, $guardian);
+            $this->end($run, StrategyGuardRun::DONE, array_count_values(array_column($checks, 'state')), $checks);
+
+            return [];
+        }
+
+        $books = $this->once('books', fn (): CompanyBooks => $this->books->of($who->company));
+        $isConnected = Guardians::isConnected($guardian->guardian);
+
+        // What a source tells of a company is there with books and without them.
+        if ($books->whyNotRead !== null && ! $isConnected) {
             $this->end($run, StrategyGuardRun::HELD, ['no_books' => 1], [['question' => null, 'state' => 'no_books', 'count' => 0, 'why' => $books->whyNotRead->toKept()]]);
 
             return [];
         }
 
         $days = Watching::days($guardian, $today);
-        $over = self::partsOf($books);
-        $standing = $books->keptHere ? [] : $this->standing($books);
+        $over = $isConnected ? [$this->wholeCompany($who, $books)] : self::partsOf($books);
+        $standing = match (true) {
+            $isConnected => $this->connected($who, $watching, $days),
+            $books->keptHere => [],
+            default => $this->standing($books),
+        };
         $run->forceFill(['coverage' => array_values(array_map(static fn (SourceStanding $one): array => $one->toKept(), $standing)), 'data_as_of' => self::asOf($standing)])->save();
         $checks = array_column($run->checks, null, 'question');
         $findings = [];
         $isWhole = true;
 
         foreach ($watching->questions() as $key => $question) {
-            if ($key === Questions::SOURCES || isset($checks[$key]) || ($question->engine === 'OwnBooksMonths') !== $books->keptHere && $key !== Questions::OUTSIDE) {
+            if ($key === Questions::SOURCES || isset($checks[$key]) || (! $isConnected && ($question->engine === 'OwnBooksMonths') !== $books->keptHere && $key !== Questions::OUTSIDE)) {
                 continue;
             }
 
@@ -121,7 +137,9 @@ final class LookEngine
             $open = array_merge(...array_values(array_map(static fn (Question $one): array => array_map(
                 static fn (array $of): array => ['cause' => $one->cause, ...$of], self::leftOpen($checks[$one->key] ?? null),
             ), $watching->questions())));
-            $still = StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->where('last_seen_at', '>=', $run->started_at)->pluck('id')->all();
+            $still = StrategyIncident::query()->whateverItNeeds()->where('legal_entity_id', $guardian->legal_entity_id)->seenBy($guardian)->where('last_seen_at', '>=', $run->started_at)->get(['id', 'parts', 'legal_entity_id'])
+                // One that only another guardian found in this turn is over for this one.
+                ->filter(static fn (StrategyIncident $one): bool => $run->started_at->startOfSecond()->lessThanOrEqualTo($one->parts[$guardian->guardian]['at'] ?? $run->started_at))->pluck('id')->all();
             $settled = $this->incidents->settle($guardian, array_values(array_unique($causes)), $still, $open);
             $this->ahead($guardian, $run, $over, $days);
         }
@@ -196,7 +214,12 @@ final class LookEngine
             return [$told('set_aside'), []];
         }
 
-        $does = array_filter(array_map(static fn (string $source): ?string => ShapeOfBusiness::BEHIND[$source] ?? null, $question->sources));
+        // Nobody tells of it here: that is no silence of a source, and nothing anybody has to repair.
+        if ($question->isConnected && array_diff($question->sources, array_keys($standing)) !== []) {
+            return [$told('does_not_apply'), []];
+        }
+
+        $does = $question->isConnected ? [] : array_filter(array_map(static fn (string $source): ?string => ShapeOfBusiness::BEHIND[$source] ?? null, $question->sources));
 
         if ($standing !== [] && $does !== [] && array_diff($does, $this->once('shape', fn (): array => $this->shape->of(array_merge(...array_column($over, 'companies'))))) !== []) {
             return [$told('does_not_apply'), []];
@@ -445,7 +468,7 @@ final class LookEngine
             $doubtful = ! $hasBooks || $first->question->why === null ? [] : $this->doubtful($first->question->why, array_merge(...array_column($over, 'companies')));
             $clues = ! $hasBooks || $first->question->why === null ? []
                 : $this->once('clues.'.$first->question->why.'.'.$first->bookId.'.'.$days->key(), fn (): array => $this->beside($part, $days, fn (MetricContext $context): array => $this->diagnosis->of($first->question, $context, $doubtful)) ?? []);
-            $books = $hasBooks ? $this->once('whatif.'.$first->bookId.'.'.$days->key(), fn (): ?array => $this->beside($part, $days, fn (MetricContext $context): array => $this->ways->books($context))) : null;
+            $books = $hasBooks && ! $first->question->isConnected ? $this->once('whatif.'.$first->bookId.'.'.$days->key(), fn (): ?array => $this->beside($part, $days, fn (MetricContext $context): array => $this->ways->books($context))) : null;
             $ready[] = [$its, $clues, $books];
         }
 
@@ -531,12 +554,37 @@ final class LookEngine
         return $this->companies->runOver($part['companies'], fn (): mixed => $ask(MetricContext::from($this->companies, $days, $part['currency'])));
     }
 
+    /**
+     * The company as its own sources tell of it: one, whatever books it has.
+     *
+     * @return array{id: int|null, name: string|null, currency: string|null, companies: list<int>}
+     */
+    private function wholeCompany(Knowledge $who, CompanyBooks $books): array
+    {
+        return ['id' => null, 'name' => null, 'currency' => $books->currency ?? $books->inOdoo[0]['currency'] ?? null, 'companies' => CompanyAuthority::companiesBehind((int) $who->company->id)];
+    }
+
+    /** @return array<string, SourceStanding> of everything the questions of this guardian rest on */
+    private function connected(Knowledge $who, Watching $watching, DateRange $days): array
+    {
+        $asked = array_unique(array_merge([], ...array_map(static fn (Question $one): array => $one->sources, array_values($watching->questions()))));
+        sort($asked);
+        $standing = [];
+
+        foreach ($asked === [] ? [] : $watching->questions() as $question) {
+            $by = $this->questions->broughtBy($question->key);
+            $by === null || $standing += $this->once('connected.'.$by::class.'.'.implode(',', $asked).'.'.$days->key(), static fn (): array => $by->standing($who->company, array_values($asked), $days));
+        }
+
+        return $standing;
+    }
+
     /** @return array<string, SourceStanding> of every source a question that means something here rests on */
     private function standing(CompanyBooks $books): array
     {
         return $this->once('standing', function () use ($books): array {
             $does = $this->once('shape', fn (): array => $this->shape->of($books->companyIds()));
-            $asked = array_unique(array_merge(...array_map(static fn (Question $one): array => $one->sources, array_values($this->questions->all()))));
+            $asked = array_unique(array_merge(...array_map(static fn (Question $one): array => $one->isConnected ? [] : $one->sources, array_values($this->questions->all()))));
 
             return $this->sources->of(array_values(array_filter(
                 $asked, static fn (string $source): bool => ! isset(ShapeOfBusiness::BEHIND[$source]) || in_array(ShapeOfBusiness::BEHIND[$source], $does, true),

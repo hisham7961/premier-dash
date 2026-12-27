@@ -104,15 +104,24 @@ final readonly class Telling
         return $told;
     }
 
-    /** What nobody took is told once more, to whoever runs the center for that company. */
-    public function nobodyTookIt(Knowledge $who, StrategyIncident $incident): int
+    /**
+     * What nobody took is told once more, to whoever runs the center for that company or to those who were named for it.
+     *
+     * @param  list<int>  $people
+     * @param  int  $more  how many other incidents may belong to it
+     */
+    public function nobodyTookIt(Knowledge $who, StrategyIncident $incident, array $people = [], int $more = 0): int
     {
-        return $this->tell($who, [...$incident->needs, Permissions::STRATEGY_ADMINISTER], [
+        $given = [
             'dedupeKey' => "strategy_incident:{$incident->id}:{$incident->reopened_times}:unattended", 'severity' => 'danger', 'level' => 2,
             'title' => (string) __('strategy_guard.notice.nobody_took', ['title' => $incident->titled['en']], 'en'),
             'titleAr' => (string) __('strategy_guard.notice.nobody_took', ['title' => $incident->titled['ar']], 'ar'),
-            'body' => $incident->told['en'], 'bodyAr' => $incident->told['ar'], 'deepLink' => GuardPages::incident($incident),
-        ], null);
+            'body' => $incident->told['en'].($more === 0 ? '' : ' '.__('strategy_guard.notice.with_others', ['count' => $more], 'en')),
+            'bodyAr' => $incident->told['ar'].($more === 0 ? '' : ' '.__('strategy_guard.notice.with_others', ['count' => $more], 'ar')), 'deepLink' => GuardPages::incident($incident),
+        ];
+        $reached = array_sum(array_map(fn (int $person): int => $this->tell($who, $incident->needs, $given, $person), $people));
+
+        return $reached > 0 ? $reached : $this->tell($who, [...$incident->needs, Permissions::STRATEGY_ADMINISTER], $given, null);
     }
 
     /** Whoever has a remedy in hand hears that its day went by. */

@@ -40,7 +40,7 @@ final readonly class Due
         Change::LAW => [Guardians::CASH],
         Change::PLAN => [Guardians::REVENUE, Guardians::PROFIT, Guardians::CASH],
         Change::BUDGET => [Guardians::PROFIT, Guardians::CASH],
-        Change::SOURCE => [Guardians::CASH, Guardians::OPERATIONAL],
+        Change::SOURCE => [Guardians::CASH, Guardians::OPERATIONAL, ...Guardians::CONNECTED],
     ];
 
     public function __construct(private BooksOfACompany $books) {}

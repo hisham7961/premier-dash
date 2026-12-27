@@ -18,17 +18,18 @@ use Illuminate\Support\Facades\DB;
 /** The guardians of a company, and what somebody may set of them by themselves. */
 final readonly class GuardianDesk
 {
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(private AuditLogger $audit, private Questions $questions) {}
 
     /**
-     * All eight, by the order they look in. One that was never touched watches as usual.
+     * All there are for this company, by the order they look in. One that was never touched watches as usual.
      *
      * @return Collection<int, StrategyGuardian>
      */
     public function of(Knowledge $who): Collection
     {
         $its = StrategyGuardian::query()->where('legal_entity_id', $who->company->id)->get()->keyBy('guardian');
-        $missing = array_diff(Guardians::ALL, $its->keys()->all());
+        $there = $this->questions->guardiansOf($who->company);
+        $missing = array_diff($there, $its->keys()->all());
 
         if ($missing !== []) {
             $now = now();
@@ -39,7 +40,7 @@ final readonly class GuardianDesk
             $its = StrategyGuardian::query()->where('legal_entity_id', $who->company->id)->get()->keyBy('guardian');
         }
 
-        return self::inOrder($its);
+        return self::inOrder($its->whereIn('guardian', $there));
     }
 
     /**
@@ -52,11 +53,13 @@ final readonly class GuardianDesk
     {
         $its = StrategyGuardian::query()->where('legal_entity_id', $who->company->id)->get()->keyBy('guardian');
 
-        foreach (array_diff(Guardians::ALL, $its->keys()->all()) as $one) {
+        $there = $this->questions->guardiansOf($who->company);
+
+        foreach (array_diff($there, $its->keys()->all()) as $one) {
             $its->put($one, (new StrategyGuardian)->forceFill(['legal_entity_id' => $who->company->id, 'guardian' => $one, 'version' => 1, 'on_since' => now(), 'limits' => [], 'struggles' => [], 'heard' => [], ...Guardians::usual($one)]));
         }
 
-        return self::inOrder($its);
+        return self::inOrder($its->whereIn('guardian', $there));
     }
 
     /**
@@ -65,7 +68,7 @@ final readonly class GuardianDesk
      */
     private static function inOrder(Collection $its): Collection
     {
-        return $its->sortBy(static fn (StrategyGuardian $one): array => [$one->priority, array_search($one->guardian, Guardians::ALL, true)])->values()->toBase()
+        return $its->sortBy(static fn (StrategyGuardian $one): array => [$one->priority, array_search($one->guardian, Guardians::EVERY, true)])->values()->toBase()
             ->pipe(static fn ($all): Collection => new Collection($all->all()));
     }
 
