@@ -64,7 +64,7 @@ final readonly class ConnectedOfInvention implements LaysOutTheCenter
 
         $this->entities->runOnly((int) $company->id, function () use ($company, $today, $clerk): void {
             $of = $this->sources($company, $clerk, 'Practice');
-            $this->sells($of, $today);
+            $this->sells($company, $of, $today);
             $this->carries($company, $of, $today);
             $this->agrees($company, $of['pay'], $today, $clerk);
             // What else is done in turn, some minutes after a table came in.
@@ -75,7 +75,7 @@ final readonly class ConnectedOfInvention implements LaysOutTheCenter
         $this->entities->runOnly((int) $neighbour->id, function () use ($neighbour, $today, $clerk): void {
             $of = $this->sources($neighbour, $clerk, 'Practice Candle');
             $on = self::days($today)(9);
-            $this->take($of['shop'], 'orders', [self::order('C-1', $on, '7777.000', 'card', 'Practice Night Candle', 1111)]);
+            $this->take($of['shop'], 'orders', [self::order($neighbour, 'C-1', $on, '7777.000', 'card', 'Practice Night Candle', 1111)]);
             $this->take($of['pay'], 'charges', [self::charge('Y-C1', 'C-1', $on, '7777.000', '777.700', 'PAYOUT-7777')]);
             $this->take($of['pay'], 'payouts', [self::payout('PAYOUT-7777', $on, '6999.300', '7777.000', '777.700', 'C-1')]);
             $this->take($of['cloud'], 'incidents', [['key' => 'F-C1', 'kind' => 'outage', 'severity' => 'critical', 'state' => 'open', 'opened_at' => $on.'T08:00:00Z', 'count' => 7777]]);
@@ -89,13 +89,13 @@ final readonly class ConnectedOfInvention implements LaysOutTheCenter
     }
 
     /** @param  array<string, ConnectSource>  $of */
-    private function sells(array $of, CarbonImmutable $today): void
+    private function sells(LegalEntity $company, array $of, CarbonImmutable $today): void
     {
         $on = self::days($today);
         $this->take($of['shop'], 'orders', [
-            self::order('O-1', $on(5), '100.000', 'card', 'Practice Olive Soap', 20, ['came_source' => 'ads', 'came_medium' => 'paid', 'came_campaign' => 'Practice Spring']),
-            self::order('O-2', $on(8), '60.000', 'card', 'Practice Laurel Soap', 10),
-            self::order('O-3', $on(11), '40.000', 'cod', 'Practice Olive Soap', 8, ['payment_state' => 'unpaid']),
+            self::order($company, 'O-1', $on(5), '100.000', 'card', 'Practice Olive Soap', 20, ['came_source' => 'ads', 'came_medium' => 'paid', 'came_campaign' => 'Practice Spring']),
+            self::order($company, 'O-2', $on(8), '60.000', 'card', 'Practice Laurel Soap', 10),
+            self::order($company, 'O-3', $on(11), '40.000', 'cod', 'Practice Olive Soap', 8, ['payment_state' => 'unpaid']),
         ]);
         $this->take($of['ads'], 'campaigns', array_map(static fn (string $key, string $name): array => ['key' => $key, 'level' => 'campaign', 'name' => $name, 'state' => 'on', 'currency' => 'KWD', 'seen_at' => $on(1).'T06:00:00Z'], ['spring', 'autumn'], ['Practice Spring', 'Practice Autumn']));
         $spent = [];
@@ -176,10 +176,10 @@ final readonly class ConnectedOfInvention implements LaysOutTheCenter
      * @param  array<string, mixed>  $more
      * @return array<string, mixed>
      */
-    private static function order(string $key, string $day, string $total, string $by, string $what, int $pieces, array $more = []): array
+    private static function order(LegalEntity $of, string $key, string $day, string $total, string $by, string $what, int $pieces, array $more = []): array
     {
         return $more + [
-            'key' => $key, 'number' => $key, 'placed_at' => $day.'T09:00:00Z', 'state' => 'completed', 'payment_state' => 'paid', 'pay_way' => $by, 'currency' => 'KWD', 'total' => $total, 'tax' => '0', 'is_tax_inside' => true, 'country' => $company->country_code,
+            'key' => $key, 'number' => $key, 'placed_at' => $day.'T09:00:00Z', 'state' => 'completed', 'payment_state' => 'paid', 'pay_way' => $by, 'currency' => 'KWD', 'total' => $total, 'tax' => '0', 'is_tax_inside' => true, 'country' => $of->country_code,
             'children' => ['order_lines' => [['key' => 'a', 'product_key' => $what, 'sku' => str_contains($what, 'Laurel') ? 'PRC-2' : 'PRC-1', 'name' => $what, 'quantity' => $pieces, 'total' => $total]]],
         ];
     }

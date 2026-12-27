@@ -384,6 +384,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Fourteen skills in `Workforce\Skills\Library\Connected`. An input is never called `model`. A right that opens a figure stands in `opens`, or the figure is told as not there.
 - Parts of the roles: `resources/workforce/roles`, held by `WhoHasWhichPartOfTheCenterTest`. The part of a CTO is with `cdo`, that of a CISO with `risk_reviewer`.
 - An employee at work gets a new skill of its role only through the proposal `renew` of the studio: `ProposalAnswers::renew`.
+- A tool tells no person. `NobodyIsNamedToAModelTest` walks over every view and kind of thing out of their registers: a new view has nothing to register.
 - Knowledge: `ViewsForEmployees` tells a page by its whole name; `ProceduresForEmployees` as before.
 - In a test: `Tests\Support\CrewWorld` (`openTheCrew`, `asks`, `refuses`, `employeeAsOf`), `Tests\Support\TellsByFile` for a source that tells which days it covers.
 

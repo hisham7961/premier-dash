@@ -36,6 +36,9 @@ final class EnterpriseLines
 
     private const LONGEST_PASSAGE = 1200;
 
+    /** Columns of a page that are for whoever sits before it. What a bank wrote beside an amount names who paid: a right of its own opens it to a person, and nothing opens it to a tool. */
+    private const FOR_PEOPLE_ALONE = ['movements' => ['words']];
+
     /** The keys of a sentence whose value is of that kind of name. Any other word in one is a name of its own. */
     private const NAMES = ['customer' => 'customer', 'supplier' => 'supplier', 'product' => 'product', 'person' => 'person', 'brand' => 'brand', 'category' => 'category'];
 
@@ -138,6 +141,9 @@ final class EnterpriseLines
             return;
         }
 
+        $closed = array_intersect_key($columns, array_flip(self::FOR_PEOPLE_ALONE[$key] ?? []));
+        $columns = array_diff_key($columns, $closed);
+        $this->isHeldBack = $this->isHeldBack || $closed !== [];
         $this->isMore = $this->isMore || count($rows) > self::MOST_ROWS || ($all ?? 0) > count($rows);
         $kept = array_map(fn (array $row): array => array_map($this->cell(...), array_intersect_key($row, $columns)), array_slice($rows, 0, self::MOST_ROWS));
         // A column nobody has anything to say in is left out.

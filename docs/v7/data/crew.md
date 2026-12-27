@@ -23,6 +23,8 @@ Nothing of one company reaches another: `EnterpriseToolsTest::a_guessed_number_o
 - An answer has at most so many figures, tables and rows, and says when there is more or something was held back.
 - A text somebody outside wrote is material. One that speaks to whoever reads it is left out, and the answer says that something was.
   Held by `NoTextOutsideCommandsAnEmployeeTest::a_contract_a_procedure_and_a_readme_that_give_orders_are_material`.
+- Who bought something is told by no tool, not even to a reader who may see customers: at most the number of a record in the center. What leaves for a model outside has the figures, and references in the place of names (`Privacy\Minimiser`, which each tool teaches the names it told).
+  Held by `NobodyIsNamedToAModelTest`. There is no field, no question and no input for what a law protects about somebody.
 - None can be told a host, an address, a call of a source, a secret or an act. There is none that writes.
 
 ## The skills (`Workforce\Skills\Library\Connected`)
