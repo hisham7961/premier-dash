@@ -34,15 +34,18 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Reconcile/OneSale.php backend/app/Domain/Fabric/Reconcile/SameSale.php backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Enterprise/Metrics/OneSaleIsLinked.php",
+  "evidence": "backend/app/Domain/Fabric/Reconcile/OneSale.php backend/app/Domain/Fabric/Reconcile/SameSale.php backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Enterprise/Metrics/OneSaleIsLinked.php backend/app/Domain/Fabric/Reconcile/FirstHand.php",
   "tests": [
    "an_order_an_invoice_a_payment_and_a_claim_of_300_are_one_sale_of_300",
    "an_order_two_shops_tell_of_is_counted_where_the_figure_counts_it_and_paid_once",
    "an_order_of_the_mirror_alone_has_the_answer_of_the_books_and_a_payment_both_know_is_one",
-   "three_workers_over_the_same_days_leave_one_tie_and_one_case_of_each"
+   "three_workers_over_the_same_days_leave_one_tie_and_one_case_of_each",
+   "a_payment_the_shop_and_its_payment_account_both_tell_of_is_one_and_so_is_its_refund",
+   "what_was_given_back_is_seen_whether_it_names_the_payment_or_the_order_and_goes_off_what_is_expected",
+   "a_line_that_the_interface_of_a_bank_and_its_statement_both_tell_of_arrived_once"
   ],
   "remaining": "A sale, its payment and its payout are counted once on invented records. Costs that two sources tell are compared for fees and freight; other costs come with the pieces that read them.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "O4.3": {
   "state": "TESTED",
@@ -335,14 +338,16 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/database/migrations/2027_08_06_090000_what_follows_from_what_and_where_it_does_not_agree.php backend/app/Domain/Fabric/Reconcile/Cases.php backend/app/Domain/Fabric/Reconcile/Judgement.php backend/app/Domain/Enterprise/Reconciled/CaseDesk.php backend/resources/js/pages/enterprise/ties/CasePage.vue",
+  "evidence": "backend/database/migrations/2027_08_06_090000_what_follows_from_what_and_where_it_does_not_agree.php backend/app/Domain/Fabric/Reconcile/Cases.php backend/app/Domain/Fabric/Reconcile/Judgement.php backend/app/Domain/Enterprise/Reconciled/CaseDesk.php backend/resources/js/pages/enterprise/ties/CasePage.vue backend/app/Domain/Fabric/Reconcile/AtTheBank.php",
   "tests": [
    "one_case_says_both_sides_what_would_close_it_and_a_person_ties_what_fits",
    "money_that_was_paid_out_is_expected_until_the_bank_shows_it_and_the_case_says_when_it_closed",
-   "cases_come_with_the_largest_difference_first_and_their_currencies_are_never_added"
+   "cases_come_with_the_largest_difference_first_and_their_currencies_are_never_added",
+   "money_that_is_missing_stays_missing_when_nobody_can_say_any_more_how_long_it_usually_takes",
+   "an_order_whose_payment_is_taken_away_is_unpaid_and_its_case_ends_with_the_order_alone"
   ],
   "remaining": "Every case carries all that is asked for. Shown on invented records only.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "S3.4.6": {
   "state": "TESTED",
@@ -593,7 +598,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.shopify": {
   "state": "TESTED",
@@ -608,7 +613,7 @@
    "what_is_written_of_its_proof_is_true",
    "the_parts_of_a_payout_come_to_what_was_paid"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.woocommerce": {
   "state": "TESTED",
@@ -626,7 +631,7 @@
    "the_price_of_a_piece_stands_before_the_reduction_beside_it",
    "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.salla": {
   "state": "TESTED",
@@ -640,7 +645,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.magento": {
   "state": "TESTED",
@@ -654,7 +659,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.bigcommerce": {
   "state": "TESTED",
@@ -672,7 +677,7 @@
    "an_order_comes_with_all_of_its_lines",
    "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.amazon": {
   "state": "TESTED",
@@ -689,7 +694,7 @@
    "a_refund_amazon_held_back_and_let_go_is_one_refund",
    "the_parts_of_a_payout_come_to_what_was_paid"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.noon": {
   "state": "PARTIAL",
@@ -706,7 +711,7 @@
    "a_session_is_carried_by_its_cookies_and_by_nothing_else_that_was_set_with_them"
   ],
   "remaining": "Only orders the seller sends from his own warehouse. noon's public documentation describes no returns, no payouts and no list of offers; its exports are named without their columns, so those come by file.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.trendyol": {
   "state": "TESTED",
@@ -727,7 +732,7 @@
    "a_list_that_became_shorter_while_it_was_read_is_read_again",
    "a_way_to_pay_is_named_or_unknown"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.own-shop": {
   "state": "TESTED",
@@ -744,7 +749,7 @@
    "the_example_of_a_shop_is_data_and_nothing_but_data",
    "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.meta-ads": {
   "state": "TESTED",
@@ -967,7 +972,7 @@
    "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
    "the_balance_of_yesterday_stays_when_that_of_today_is_read"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.relay": {
   "state": "EXTERNAL_BLOCKED",
@@ -975,7 +980,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Relay offers no public interface (its help page of 11 August 2026): the owner exports the transactions and can ask Relay for access. Until then by file.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.payoneer": {
   "state": "EXTERNAL_BLOCKED",
@@ -983,7 +988,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Payoneer gives an application only to those it accepts and its documentation refuses to be read: the owner asks the account manager for one that reads balances and transactions. Until then by file.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.wise": {
   "state": "TESTED",
@@ -999,7 +1004,7 @@
    "the_statement_of_a_balance_is_asked_for_in_its_own_currency",
    "a_balance_that_is_not_told_is_no_nought"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.mashreq": {
   "state": "EXTERNAL_BLOCKED",
@@ -1007,7 +1012,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "The bank gives client ID, secret and address by contract: the owner asks for Account Statement and Account Balance without payments. Until then by file, best MT940.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.wio": {
   "state": "EXTERNAL_BLOCKED",
@@ -1015,7 +1020,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Wio publishes no documentation of an interface for businesses: the owner asks its support. Until then by file.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.local-banks": {
   "state": "EXTERNAL_BLOCKED",
@@ -1023,7 +1028,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Each bank gives an interface by its own contract: the owner asks the bank for a daily statement as MT940, CAMT.053, OFX, Excel or CSV, or for the documents of a reading interface.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.myfatoorah": {
   "state": "TESTED",
@@ -1039,7 +1044,7 @@
    "a_customer_of_whom_only_the_code_of_the_country_is_told_is_nobody",
    "a_deposit_of_which_fewer_payments_came_than_it_counts_has_no_items"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.tabby": {
   "state": "TESTED",
@@ -1056,7 +1061,7 @@
    "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it",
    "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.tamara": {
   "state": "PARTIAL",
@@ -1074,7 +1079,7 @@
    "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
   "remaining": "Tamara lists claims alone: payments, refunds and settlements come by its settlement report, whose columns are not published, so the names of its columns are confirmed by a person with the first file.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.stripe": {
   "state": "TESTED",
@@ -1093,7 +1098,7 @@
    "what_becomes_of_a_payout_and_a_dispute_days_later_is_read",
    "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.paypal": {
   "state": "TESTED",
@@ -1109,7 +1114,7 @@
    "an_application_that_may_also_send_money_is_too_wide",
    "a_transaction_paypal_does_not_name_is_not_taken_as_gone"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.settlements": {
   "state": "TESTED",
@@ -1124,7 +1129,7 @@
    "a_line_of_a_settlement_names_its_payment_and_keeps_the_number_of_the_order_beside_it",
    "what_is_kept_back_of_a_payment_is_a_line_of_its_own_and_the_payment_comes_to_what_it_brought"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "K.cod": {
   "state": "TESTED",
@@ -1135,7 +1140,7 @@
   "tests": [
    "what_a_carrier_paid_out_is_one_payout_whose_amount_is_the_sum_of_its_lines"
   ],
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "F.csv": {
   "state": "TESTED",
@@ -1464,17 +1469,22 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Fabric/Reconcile/WhatDiffers.php backend/app/Domain/Fabric/Reconcile/Tying.php backend/app/Domain/Fabric/Reconcile/Cases.php",
+  "evidence": "backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Fabric/Reconcile/WhatDiffers.php backend/app/Domain/Fabric/Reconcile/Tying.php backend/app/Domain/Fabric/Reconcile/Cases.php backend/app/Domain/Fabric/Reconcile/RateOfTheDay.php backend/app/Domain/Fabric/Reconcile/AtTheBank.php",
   "tests": [
    "a_payout_of_a_thousand_orders_in_three_currencies_is_three_answers_and_the_one_that_is_missing_is_found",
    "a_payout_is_followed_from_its_payments_over_fees_refunds_a_dispute_and_what_is_held",
    "a_payout_comes_in_two_parts_one_movement_brings_two_payouts_and_a_reference_inside_another_is_none",
    "a_payout_in_another_currency_keeps_both_amounts_and_the_rate_with_its_day",
    "cash_at_the_door_comes_weeks_later_and_less_than_was_taken",
-   "an_order_paid_in_two_parts_agrees_one_paid_twice_does_not_and_a_claim_that_never_becomes_money_is_none"
+   "an_order_paid_in_two_parts_agrees_one_paid_twice_does_not_and_a_claim_that_never_becomes_money_is_none",
+   "one_movement_for_two_payouts_pays_each_its_amount_where_it_is_their_sum_and_settles_neither_where_it_is_not",
+   "what_arrives_in_another_currency_is_worth_the_rate_of_the_day_and_without_one_it_settles_nothing",
+   "a_payout_is_seen_at_the_bank_once_all_of_it_is_there",
+   "what_was_given_back_is_seen_whether_it_names_the_payment_or_the_order_and_goes_off_what_is_expected",
+   "a_line_that_the_interface_of_a_bank_and_its_statement_both_tell_of_arrived_once"
   ],
-  "remaining": "A supply order is compared with its arrivals in pieces; what a place holds is not yet laid next to the stock in Odoo.",
-  "commit": "b2a47e92"
+  "remaining": "A supply order is compared with its arrivals in pieces; what a place holds is not yet laid next to the stock in Odoo. Money in another currency is compared by the rates of the books; a company without them gets no answer for it.",
+  "commit": "d1b0b9fe"
  },
  "D02.06": {
   "state": "TESTED",
@@ -1676,30 +1686,35 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Fabric/Reconcile/Judgement.php backend/app/Domain/Fabric/Reconcile/WhatDiffers.php",
+  "evidence": "backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Fabric/Reconcile/Judgement.php backend/app/Domain/Fabric/Reconcile/WhatDiffers.php backend/app/Domain/Fabric/Reconcile/RateOfTheDay.php",
   "tests": [
    "an_equal_amount_is_only_asked_and_two_payouts_of_one_amount_are_not_even_that",
    "an_order_number_that_two_stores_have_ties_nothing_and_one_of_another_company_is_never_seen",
    "one_order_is_paid_in_parts_one_payment_given_back_in_parts_and_two_stores_of_one_sale_are_no_doubt",
-   "what_was_not_read_that_far_or_is_not_connected_is_not_called_wrong"
+   "what_was_not_read_that_far_or_is_not_connected_is_not_called_wrong",
+   "an_equal_number_of_another_source_is_a_question_unless_amount_currency_and_days_go_with_it",
+   "one_movement_for_two_payouts_pays_each_its_amount_where_it_is_their_sum_and_settles_neither_where_it_is_not",
+   "what_arrives_in_another_currency_is_worth_the_rate_of_the_day_and_without_one_it_settles_nothing"
   ],
   "remaining": "Rules hold on invented records; how real references of a bank are written shows only with a real statement.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "S5.1.4": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Reconcile/ByHand.php backend/app/Domain/Fabric/Reconcile/SaidByASecond.php backend/app/Domain/Fabric/Reconcile/ToleranceDesk.php backend/routes/enterprise/ties.php backend/resources/js/composables/useMoneyActs.js",
+  "evidence": "backend/app/Domain/Fabric/Reconcile/ByHand.php backend/app/Domain/Fabric/Reconcile/SaidByASecond.php backend/app/Domain/Fabric/Reconcile/ToleranceDesk.php backend/routes/enterprise/ties.php backend/resources/js/composables/useMoneyActs.js backend/app/Domain/Fabric/Reconcile/Shares.php",
   "tests": [
    "a_small_difference_is_let_stand_by_one_person_and_the_case_opens_again_when_the_amounts_move",
    "above_that_or_where_nobody_said_how_much_the_second_person_says_yes_and_not_the_one_who_asked",
    "two_that_nothing_connects_are_tied_by_hand_and_stay_apart_once_somebody_says_so",
-   "a_yes_to_a_case_that_moved_since_is_no_yes"
+   "a_yes_to_a_case_that_moved_since_is_no_yes",
+   "a_decision_is_about_the_pair_its_amounts_follow_the_facts_and_a_yes_is_given_to_the_amounts_of_now",
+   "a_movement_that_is_spent_pays_nobody_else_by_hand_and_one_that_brings_both_is_shared_between_them"
   ],
   "remaining": "No decision writes anything outside. No live source was connected.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "S5.1.5": {
   "state": "TESTED",
@@ -1718,12 +1733,15 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Reconcile/OneSale.php backend/app/Domain/Fabric/Reconcile/Sale.php backend/app/Domain/Fabric/Reconcile/Word.php backend/app/Domain/Enterprise/Reconciled/TheWay.php",
+  "evidence": "backend/app/Domain/Fabric/Reconcile/OneSale.php backend/app/Domain/Fabric/Reconcile/Sale.php backend/app/Domain/Fabric/Reconcile/Word.php backend/app/Domain/Enterprise/Reconciled/TheWay.php backend/app/Domain/Fabric/Reconcile/AtTheBank.php backend/app/Domain/Fabric/Reconcile/FirstHand.php",
   "tests": [
-   "an_order_an_invoice_a_payment_and_a_claim_of_300_are_one_sale_of_300"
+   "an_order_an_invoice_a_payment_and_a_claim_of_300_are_one_sale_of_300",
+   "a_payout_is_seen_at_the_bank_once_all_of_it_is_there",
+   "a_payment_the_shop_and_its_payment_account_both_tell_of_is_one_and_so_is_its_refund",
+   "what_was_given_back_is_seen_whether_it_names_the_payment_or_the_order_and_goes_off_what_is_expected"
   ],
   "remaining": "A claim is told for the campaign's day, because platforms do not name the order it is about.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "X5.2": {
   "state": "TESTED",
@@ -1772,15 +1790,17 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Reconcile/Tying.php backend/app/Domain/Fabric/Reconcile/Cases.php backend/app/Domain/Fabric/Reconcile/Tolerances.php backend/app/Domain/Fabric/Reconcile/Reconciling.php backend/app/Jobs/Enterprise/TieWhatFollows.php backend/resources/js/pages/enterprise/ties/CasesPage.vue mobile/lib/ui/screens/enterprise/ties/cases_screen.dart",
+  "evidence": "backend/app/Domain/Fabric/Reconcile/Tying.php backend/app/Domain/Fabric/Reconcile/Cases.php backend/app/Domain/Fabric/Reconcile/Tolerances.php backend/app/Domain/Fabric/Reconcile/Reconciling.php backend/app/Jobs/Enterprise/TieWhatFollows.php backend/resources/js/pages/enterprise/ties/CasesPage.vue mobile/lib/ui/screens/enterprise/ties/cases_screen.dart backend/app/Domain/Fabric/Reconcile/Shares.php",
   "tests": [
    "how_long_a_payer_usually_takes_is_counted_and_never_guessed",
    "what_difference_may_pass_is_approved_by_another_and_an_earlier_version_ends",
    "a_month_of_a_hundred_thousand_orders_is_tied_within_two_minutes_and_its_cases_are_read_at_once",
-   "an_invoice_of_the_books_is_laid_next_to_its_order_and_what_came_in_next_to_what_the_books_say_was_paid"
+   "an_invoice_of_the_books_is_laid_next_to_its_order_and_what_came_in_next_to_what_the_books_say_was_paid",
+   "whichever_days_are_looked_at_the_ties_are_the_same_and_a_night_that_brings_nothing_says_nothing",
+   "money_that_is_missing_stays_missing_when_nobody_can_say_any_more_how_long_it_usually_takes"
   ],
   "remaining": "Runs every ten minutes and over the last weeks at night. Which decisions go to which roles in the approved matrix of the owner is his to set.",
-  "commit": "b2a47e92"
+  "commit": "d1b0b9fe"
  },
  "S8.1.2": {
   "state": "TESTED",
