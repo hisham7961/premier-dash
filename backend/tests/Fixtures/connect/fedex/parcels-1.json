@@ -244,69 +244,6 @@
             }
           }
         ]
-      },
-      {
-        "trackingNumber": "000000000104",
-        "trackResults": [
-          {
-            "trackingNumberInfo": {
-              "trackingNumber": "000000000104",
-              "trackingNumberUniqueId": "000000~000000000104~FDXE",
-              "carrierCode": "FDXE"
-            },
-            "latestStatusDetail": {
-              "code": "IT",
-              "derivedCode": "IT",
-              "description": "Invented"
-            },
-            "scanEvents": [
-              {
-                "date": "2026-12-19T09:00:00+03:00",
-                "eventType": "IT",
-                "eventDescription": "Invented step",
-                "scanLocation": {
-                  "city": "KUWAIT",
-                  "countryCode": "KW"
-                },
-                "derivedStatusCode": "IT"
-              }
-            ],
-            "dateAndTimes": [],
-            "serviceDetail": {
-              "type": "INTERNATIONAL_PRIORITY",
-              "description": "Invented service"
-            }
-          },
-          {
-            "trackingNumberInfo": {
-              "trackingNumber": "000000000104",
-              "trackingNumberUniqueId": "000001~000000000104~FDXG",
-              "carrierCode": "FDXE"
-            },
-            "latestStatusDetail": {
-              "code": "IT",
-              "derivedCode": "IT",
-              "description": "Invented"
-            },
-            "scanEvents": [
-              {
-                "date": "2026-12-19T09:00:00+03:00",
-                "eventType": "IT",
-                "eventDescription": "Invented step",
-                "scanLocation": {
-                  "city": "KUWAIT",
-                  "countryCode": "KW"
-                },
-                "derivedStatusCode": "IT"
-              }
-            ],
-            "dateAndTimes": [],
-            "serviceDetail": {
-              "type": "INTERNATIONAL_PRIORITY",
-              "description": "Invented service"
-            }
-          }
-        ]
       }
     ]
   }
