@@ -107,6 +107,26 @@ final class WhoSuppliesCarriesAndTakesBackTest extends TestCase
     }
 
     #[Test]
+    public function how_long_the_own_store_takes_and_what_a_carrier_bills_beside_the_way_are_told_apart(): void
+    {
+        $this->wentOut($this->of['store'], 'ABC', '2026-05-04', '2026-05-04', 3);
+        $placed = CarbonImmutable::parse((string) DB::table('fabric_orders')->value('placed_at'), 'UTC');
+        $number = (string) DB::table('fabric_orders')->value('number');
+        $parcel = static fn (string $key, ?string $of, CarbonImmutable $made, int $hours): array => [
+            'key' => $key, 'direction' => 'out', 'order_number' => $of, 'carrier' => 'quick', 'state' => 'in_transit', 'made_at' => $made->toIso8601ZuluString(), 'picked_at' => $made->addHours($hours)->toIso8601ZuluString(), 'country' => 'KW',
+            'price' => '2.500', 'currency' => 'KWD', 'price_parts' => ['handling' => '0.250', 'cash' => '0.500'],
+        ];
+        $this->takeIn($this->of['carrier'], 'parcels', [$parcel('a', $number, $placed->addHours(5), 2), $parcel('b', null, $placed->addHours(5), 4), $parcel('c', null, $placed->addDay(), 6)]);
+        $told = $this->page('delivery')['blocks'];
+
+        // From the order to the parcel is known of one, from the parcel to the carrier of three: two, four and six hours.
+        [$week] = $told['packing']['rows'];
+        $this->assertSame(['2026-05-04', 3, 2, '5', '4'], [$week['cells']['week'], $week['cells']['parcels']['value'], $week['cells']['most_a_day']['value'], rtrim(rtrim((string) $week['cells']['packed']['value'], '0'), '.'), rtrim(rtrim((string) $week['cells']['handed']['value'], '0'), '.')]);
+        $this->assertSame(['1.500', '0.500'], [self::cells($told['charged'], 'cash')['amount']['value'], self::cells($told['charged'], 'cash')['one_parcel']['value']]);
+        $this->assertSame('0.750', self::cells($told['charged'], 'handling')['amount']['value']);
+    }
+
+    #[Test]
     public function what_came_back_is_told_by_piece_and_what_nobody_said_is_no_nought(): void
     {
         $this->wentOut($this->of['store'], 'ABC', '2026-05-10', '2026-05-11', 4);

@@ -204,10 +204,10 @@ final readonly class Delivery implements View
     {
         $these = Deliveries::packing($ask->companies, $ask->days);
         $hours = static fn (?string $some): ?Metric => $some === null ? null : Unit::on(Metric::ok(BigDecimal::of($some)), Unit::HOURS);
-        $rows = array_map(static fn (array $one): array => self::row('week-'.$one['day'], ['week' => $one['day'], 'parcels' => Metric::ok($one['orders']), 'packed' => $hours($one['packed']), 'handed' => $hours($one['handed']), 'handed_most' => $hours($one['most'])]), $these);
+        $rows = array_map(static fn (array $one): array => self::row('week-'.$one['day'], ['week' => $one['day'], 'parcels' => Metric::ok($one['orders']), 'most_a_day' => Metric::ok($one['most_a_day']), 'packed' => $hours($one['packed']), 'handed' => $hours($one['handed']), 'handed_most' => $hours($one['most'])]), $these);
 
         return array_all($these, static fn (array $one): bool => $one['packed'] === null && $one['handed'] === null) ? null
-            : self::paged($ask, 'packing', self::say('delivery.packing'), self::columns(['week' => Column::DAY.'!', 'parcels' => Column::FIGURE, 'packed' => Column::FIGURE.'!', 'handed' => Column::FIGURE.'!', 'handed_most' => Column::FIGURE]), $rows, self::say('delivery.packing_how'));
+            : self::paged($ask, 'packing', self::say('delivery.packing'), self::columns(['week' => Column::DAY.'!', 'parcels' => Column::FIGURE, 'most_a_day' => Column::FIGURE, 'packed' => Column::FIGURE.'!', 'handed' => Column::FIGURE.'!', 'handed_most' => Column::FIGURE]), $rows, self::say('delivery.packing_how'));
     }
 
     private static function charged(Ask $ask): ?Table

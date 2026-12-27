@@ -109,7 +109,7 @@ final readonly class Deliveries
      * From the order to the parcel, and from the parcel to the carrier: what the own store takes, in days.
      *
      * @param  non-empty-list<int>  $companies
-     * @return list<array{day: string, orders: int, packed: ?string, handed: ?string, most: ?string}> by week; `most` within which nine of ten were handed over
+     * @return list<array{day: string, orders: int, most_a_day: int, packed: ?string, handed: ?string, most: ?string}> by week; `most` within which nine of ten were handed over
      */
     public static function packing(array $companies, DateRange $days): array
     {
@@ -119,13 +119,16 @@ final readonly class Deliveries
         $orders = DB::table('fabric_orders')->whereIn('legal_entity_id', $companies)->whereNull('gone_at')->whereNotNull('number')->whereBetween('on_day', [$days->start->subDays(60)->toDateString(), $days->endDate()])
             ->groupBy('legal_entity_id', 'number')->havingRaw('count(*) = 1')->selectRaw('legal_entity_id, number, min(placed_at) as placed_at');
 
+        $aDay = DB::table('fabric_parcels as f')->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->where('f.direction', 'out')->where('f.state', '<>', 'cancelled')->whereBetween('f.on_day', [$days->startDate(), $days->endDate()])
+            ->groupByRaw($local)->selectRaw("date_trunc('week', {$local})::date::text as week, count(*) as n")->get()->groupBy('week')->map(static fn (object $some): int => (int) $some->max('n'));
+
         return DB::table('fabric_parcels as f')->leftJoinSub($orders, 'o', static fn (object $on): object => $on->on('o.legal_entity_id', '=', 'f.legal_entity_id')->on('o.number', '=', 'f.order_number'))
             ->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->where('f.direction', 'out')->where('f.state', '<>', 'cancelled')->whereBetween('f.on_day', [$days->startDate(), $days->endDate()])
             ->groupByRaw("date_trunc('week', {$local})")->orderByRaw("date_trunc('week', {$local})")
             ->selectRaw("date_trunc('week', {$local})::date::text as day, count(*) as orders, round((percentile_cont(0.5) within group (order by extract(epoch from (f.made_at - o.placed_at))) filter (where o.placed_at <= f.made_at) / 3600)::numeric, 1) as packed,
                 round((percentile_cont(0.5) within group (order by extract(epoch from (f.picked_at - f.made_at))) filter (where f.picked_at >= f.made_at) / 3600)::numeric, 1) as handed,
                 round((percentile_cont(0.9) within group (order by extract(epoch from (f.picked_at - f.made_at))) filter (where f.picked_at >= f.made_at) / 3600)::numeric, 1) as most")
-            ->get()->map(static fn (object $one): array => ['day' => (string) $one->day, 'orders' => (int) $one->orders, 'packed' => $one->packed === null ? null : (string) $one->packed, 'handed' => $one->handed === null ? null : (string) $one->handed, 'most' => $one->most === null ? null : (string) $one->most])->all();
+            ->get()->map(static fn (object $one): array => ['day' => (string) $one->day, 'orders' => (int) $one->orders, 'most_a_day' => $aDay[$one->day] ?? 0, 'packed' => $one->packed === null ? null : (string) $one->packed, 'handed' => $one->handed === null ? null : (string) $one->handed, 'most' => $one->most === null ? null : (string) $one->most])->all();
     }
 
     /**
