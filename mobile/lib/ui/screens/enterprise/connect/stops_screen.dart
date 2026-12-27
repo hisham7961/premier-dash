@@ -114,7 +114,7 @@ class StopsScreen extends StatelessWidget {
               ),
           ],
           foot: [
-            if (auth.user?.can('enterprise.emergency_stop') ?? false)
+            if (auth.user?.can('enterprise.connect') ?? false)
               ActBar(first: _stop(strings, of, accounts, providers)),
           ],
           empty: t('nothing'),

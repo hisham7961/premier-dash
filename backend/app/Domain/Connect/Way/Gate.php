@@ -214,7 +214,7 @@ final class Gate implements AsksAProvider
     /** The breaker of one account. Another account of the same provider has another one. */
     public static function breakerOf(ConnectAccount $account, ?Cache $cache = null): Breaker
     {
-        return new Breaker($cache ?? app(Cache::class), 'connect:account:'.$account->id, failureThreshold: 5, cooldownSeconds: 60, maxCooldownSeconds: 1_800);
+        return Breakers::of($account, $cache);
     }
 
     private function wentWrong(ConnectAccount $account, Call $call, Refused $refused, ?Raw $raw, Breaker $breaker): void

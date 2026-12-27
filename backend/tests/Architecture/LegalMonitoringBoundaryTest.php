@@ -168,6 +168,8 @@ final class LegalMonitoringBoundaryTest extends TestCase
         'Domain/Connect/Runs/Runner.php' => 'A slice of one reading in its company, in the background. The right that ended is written down in the company that holds the account.',
         'Domain/Connect/Runs/Stops.php' => 'Whether reading is stopped, asked in the company of the source and in the one that holds its account. Yes or no comes out.',
         'Domain/Connect/Runs/StreamDesk.php' => 'What is read of one source, chosen by a person who was let into its company and written down there.',
+        'Domain/Enterprise/Connecting/ConnectedSystems.php' => 'What is connected in each company of a page, looked at in that company alone, after the door found that the reader holds it. Of an account another company holds only its source is told.',
+        'Domain/Enterprise/Connecting/StepsOfConnecting.php' => 'How many of the sources of an account somebody was shown are read, counted in the company each belongs to. One number comes out, and no company.',
         'Domain/Enterprise/Center/EnterpriseSwitch.php' => 'Asks companies whether the connectivity center is on for them, after the door found that the reader holds them, or for a job. On or off comes out.',
         'Domain/Fabric/Intake/Intake.php' => 'Takes in what one source told, for the company that source was given to by a person, begun by a poll, a message or a file. How many rows were new comes out.',
         'Domain/Fabric/Intake/Persons.php' => 'The country a telephone number is completed with and the sealed key of one company, to make a digest of a person with. Only the digest comes out.',

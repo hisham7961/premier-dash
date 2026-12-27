@@ -111,11 +111,13 @@ class ConnectRepository {
     required String zone,
     String? currency,
     bool isAnother = false,
+    int? goesOnFrom,
   }) => _desk.put('sources/${source['id']}/company', {
     'company_id': company,
     'zone': zone,
     'currency': currency,
     'is_another': isAnother,
+    'goes_on_from': ?goesOnFrom,
   });
 
   Future<void> takeSource(Json source) => _desk.delete('sources/${source['id']}/company');

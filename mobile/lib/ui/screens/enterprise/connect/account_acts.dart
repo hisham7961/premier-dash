@@ -13,6 +13,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/asked_acts.dart';
 import '../../../../core/api_client.dart';
+import '../../../../core/formats.dart';
 import '../enterprise_page.dart' show EnterpriseSubject;
 import 'connect_parts.dart';
 
@@ -444,7 +445,24 @@ class SourcesFound extends StatelessWidget {
             ], required: true),
             FormAsk.words('zone', t('zone'), hint: t('zoneHint'), required: true),
             FormAsk.words('currency', t('currency'), hint: t('currencyHint')),
-            if (alike.isNotEmpty)
+            // One whose account is over goes on where it stopped, so that nothing of it is counted twice.
+            if (alike.any((its) => its['ended_at'] != null))
+              FormAsk.choice('before', t('whichBefore'), [
+                for (final its in alike)
+                  if (its['ended_at'] != null)
+                    (
+                      '${its['id']}',
+                      t('sameAs', {
+                        'source': isolated('${its['name']}'),
+                        'day': isolated(
+                          Formats(strings.isArabic ? 'ar' : 'en').date('${its['ended_at']}'),
+                        ),
+                      }),
+                      null,
+                    ),
+                ('another', t('another'), null),
+              ], required: true)
+            else if (alike.isNotEmpty)
               FormAsk.choice(
                 'is_another',
                 t('isAnother'),
@@ -461,7 +479,8 @@ class SourcesFound extends StatelessWidget {
             currency: '${answers['currency'] ?? ''}'.trim().isEmpty
                 ? null
                 : '${answers['currency']}'.trim(),
-            isAnother: answers['is_another'] == 'yes',
+            isAnother: answers['is_another'] == 'yes' || answers['before'] == 'another',
+            goesOnFrom: int.tryParse('${answers['before']}'),
           );
         } on ApiException catch (cause) {
           alike = rowsOf(cause.payload['sources']);

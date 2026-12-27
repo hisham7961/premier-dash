@@ -19,18 +19,14 @@ import 'package:premier_dashboard/ui/screens/enterprise/connect/source_screen.da
 import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
 
 import 'enterprise_screen.dart';
+import 'legal_screen.dart' show Asked;
 
 final _told = jsonDecode(
   File('../backend/resources/js/testing/enterpriseConnect.json').readAsStringSync(),
 ) as Map<String, dynamic>;
 
 const _at = '/enterprise/companies/1';
-const _all = [
-  'enterprise.view',
-  'enterprise.connect',
-  'enterprise.administer',
-  'enterprise.emergency_stop',
-];
+const _all = ['enterprise.view', 'enterprise.connect', 'enterprise.administer'];
 
 Map<String, dynamic> _copy(Object? one) => jsonDecode(jsonEncode(one)) as Map<String, dynamic>;
 
@@ -237,5 +233,50 @@ void main() {
     final asked = screen.asked.lastWhere((one) => one.method == 'POST');
     expect(asked.path, endsWith('/sources/1/streams/${stream['dataset']['code']}/runs'));
     expect(asked.body, {'mode': 'backfill', 'from': hole['first_day'], 'to': hole['last_day']});
+  });
+
+  testWidgets('a source that was read before goes on from there when a person says so', (
+    tester,
+  ) async {
+    final source = (_told['accounts/5']['data']['sources'] as List).single;
+    final path = '$_at/sources/${source['id']}/company';
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ConnectScreen(5, auth: auth, filters: filters),
+      permissions: _all,
+      size: const Size(390, 3000),
+      answers: _answers(
+        over: {
+          'PUT $path': (Asked asked) => (asked.body! as Map)['goes_on_from'] != null
+              ? <String, Object>{'data': source as Object}
+              : (
+                  422,
+                  {
+                    'error': 'was_read_before',
+                    'problems': ['was_read_before'],
+                    'details': [
+                      {
+                        'code': 'was_read_before',
+                        'en': 'A source like this one was read before.',
+                        'ar': 'قُرئ مصدر كهذا من قبل.',
+                      },
+                    ],
+                    'sources': [
+                      {'id': 31, 'name': 'Avenues store', 'ended_at': '2026-11-30T09:00:00Z'},
+                    ],
+                  },
+                ),
+        },
+      ),
+    );
+    await screen.tap('Say whose');
+    await screen.tap('Say whose');
+    expect(_words(tester), contains('A source like this one was read before.'));
+    await screen.tap('Is it one that was read before');
+    await screen.tap('It is Avenues store, read until 30 Nov 2026. It goes on from there.');
+    await screen.tap('Say whose');
+
+    final sent = screen.asked.lastWhere((one) => one.method == 'PUT').body! as Map;
+    expect((sent['goes_on_from'], sent['is_another']), (31, false));
   });
 }

@@ -6,8 +6,8 @@ namespace App\Domain\Enterprise\Connecting;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Life\AccountDesk;
+use App\Domain\Connect\Life\HostDesk;
 use App\Domain\Connect\Manifest\Manifest;
-use App\Domain\Connect\Way\Destinations;
 use App\Models\ConnectAccount;
 use App\Models\ConnectHost;
 use App\Models\ConnectSource;
@@ -30,7 +30,7 @@ final readonly class StepsOfConnecting
 
     public const LATER = 'later';
 
-    public function __construct(private AccountDesk $desk, private LegalEntityContext $entities, private Destinations $destinations) {}
+    public function __construct(private AccountDesk $desk, private LegalEntityContext $entities, private HostDesk $hosts) {}
 
     /** @return list<array{key: string, state: string, title: array{en: string, ar: string}, says: array{en: string, ar: string}}> */
     public function of(ConnectAccount $account, ?Manifest $manifest): array
@@ -41,7 +41,7 @@ final readonly class StepsOfConnecting
         $chosen = $given->groupBy('legal_entity_id')->sum(fn ($its, int $company): int => $this->entities->runOnly($company, static fn (): int => ConnectStream::query()->whereIn('connect_source_id', $its->pluck('id'))->where('is_on', true)->count()));
         $hasRight = ! in_array($account->state, [ConnectAccount::DRAFT, ConnectAccount::VALIDATED, ConnectAccount::NEEDS_AUTHORITY], true);
         // Which server it is, is known once the fields are filled in.
-        $server = $manifest === null || $account->state === ConnectAccount::DRAFT ? null : $this->serverOf($account, $manifest);
+        $server = $manifest === null || $account->state === ConnectAccount::DRAFT ? null : $this->hosts->standingOf($account, $manifest);
 
         // By its key: whether it is done, and the words of how it stands.
         $steps = array_filter([
@@ -70,20 +70,6 @@ final readonly class StepsOfConnecting
 
             return ['key' => $key, 'state' => $state, 'title' => self::both("enterprise_center.steps.{$key}.title", $with), 'says' => self::both($said, $with)];
         }, array_keys($steps), $steps);
-    }
-
-    /** How the server stands that somebody named themselves, or null where the connector names its own. */
-    private function serverOf(ConnectAccount $account, Manifest $manifest): ?string
-    {
-        $hosts = array_filter($manifest->hostsFor(Destinations::settings($account, $manifest)), fn (string $written): bool => $this->destinations->needsApproval($account, $written), ARRAY_FILTER_USE_KEY);
-
-        if ($hosts === []) {
-            return null;
-        }
-
-        $states = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): array => ConnectHost::query()->whereIn('host', $hosts)->whereIn('state', [ConnectHost::ASKED, ConnectHost::APPROVED])->pluck('state', 'host')->all());
-
-        return array_all($hosts, static fn (string $host): bool => ($states[$host] ?? null) === ConnectHost::APPROVED) ? ConnectHost::APPROVED : (count(array_intersect_key($states, array_flip($hosts))) < count(array_unique($hosts)) ? ConnectHost::REFUSED : ConnectHost::ASKED);
     }
 
     /**

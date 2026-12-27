@@ -7,7 +7,7 @@ namespace App\Domain\Connect\Runs;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Manifest\Manifests;
-use App\Domain\Connect\Way\Gate;
+use App\Domain\Connect\Way\Breakers;
 use App\Domain\Connect\Way\Pace;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Models\ConnectAccount;
@@ -70,7 +70,7 @@ final readonly class Health
         // One nothing came of yet: on its way, or for so long that it is late.
         $never = $streams->filter(static fn (ConnectStream $stream, int $nth): bool => $covered[$nth]->state === Covered::NEVER && $covered[$nth]->why === null);
         $neverAndLate = $never->filter(static fn (ConnectStream $stream): bool => Rhythm::isLate($stream, null))->count();
-        $breaker = Gate::breakerOf($account);
+        $breaker = Breakers::of($account);
         $aDay = $this->aDay($account);
         $evidence = [
             'asked_at' => $account->asked_at, 'answered_at' => $account->answered_at, 'whole_at' => $streams->max('whole_at'), 'failing_since' => $account->failing_since, 'resting_until' => $breaker->retryAt(),

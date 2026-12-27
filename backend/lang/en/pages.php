@@ -57,7 +57,7 @@ return [
             'analyses' => ['prepare' => 'Writing plans and saying how they go'],
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
-        'enterprise' => ['settings' => ['turn' => 'Turning the center on and off'], 'events' => ['again' => 'Playing events again'], 'follows' => ['choose' => 'Choosing what follows'], 'connectors' => ['write' => 'Writing connectors'], 'messages' => ['connect' => 'Making addresses for messages']],
+        'enterprise' => ['settings' => ['turn' => 'Turning the center on and off'], 'events' => ['again' => 'Playing events again'], 'follows' => ['choose' => 'Choosing what follows'], 'connectors' => ['write' => 'Writing connectors'], 'messages' => ['connect' => 'Making addresses for messages'], 'catalogue' => ['connect' => 'Connecting a system'], 'provider' => ['connect' => 'Connecting a system'], 'account' => ['connect' => 'Changing the account and what is read', 'reprocess' => 'Rows that were not taken in'], 'hosts' => ['connect' => 'Naming a server', 'approve' => 'Approving a server'], 'stops' => ['stop' => 'Stopping what is read']],
         'workforce' => [
             'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],
             'studio' => [

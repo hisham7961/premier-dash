@@ -165,6 +165,25 @@ test('a source that looks like one that is connected already is asked about by i
     await page.close();
 });
 
+test('a source that was read before goes on from there when a person says that it is the same', async () => {
+    const id = ACCOUNTS['Looked into'];
+    const [source] = TOLD[`accounts/${id}`].data.sources;
+    const sent = [];
+    const page = await open(`${HERE}/accounts/${id}/connect`, { [`PUT ${at}sources/${source.id}/company`]: ({ body }) => {
+        sent.push(body);
+        if (body.goes_on_from) return { data: { ...source, state: 'given', company: { id: 7, name: 'Rosalie Trading', name_ar: 'روزالي للتجارة' } } };
+
+        return new Response(JSON.stringify({ error: 'x', problems: ['was_read_before'], details: [{ code: 'was_read_before', en: 'A source like this one was read before.', ar: 'قُرئ مصدر كهذا من قبل.' }], sources: [{ id: 31, name: 'Avenues store', ended_at: '2026-11-30T09:00:00Z' }] }), { status: 422 });
+    } });
+    await page.click('Say whose');
+    await page.click('Say whose', { nth: -1 });
+    assert.match(read(page), /It is Avenues store, read until Nov 30, 2026/);
+    await page.fill('Is it one that was read before', '31');
+    await page.click('Say whose', { nth: -1 });
+    assert.deepEqual([sent[1].goes_on_from, sent[1].is_another, 'before' in sent[1]], [31, false, false]);
+    await page.close();
+});
+
 test('what the page of a provider sends back goes to the account it was asked for, and stays in no address', async () => {
     let sent = null;
     const id = ACCOUNTS['Right given'];

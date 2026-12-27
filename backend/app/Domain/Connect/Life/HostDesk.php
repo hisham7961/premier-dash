@@ -74,4 +74,18 @@ final readonly class HostDesk
             return $now;
         }));
     }
+
+    /** How the server stands that somebody named themselves, as the worst of them, or null where the connector names its own. */
+    public function standingOf(ConnectAccount $account, Manifest $manifest): ?string
+    {
+        $hosts = array_filter($manifest->hostsFor(Destinations::settings($account, $manifest)), fn (string $written): bool => $this->destinations->needsApproval($account, $written), ARRAY_FILTER_USE_KEY);
+
+        if ($hosts === []) {
+            return null;
+        }
+
+        $states = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): array => ConnectHost::query()->whereIn('host', $hosts)->whereIn('state', [ConnectHost::ASKED, ConnectHost::APPROVED])->pluck('state', 'host')->all());
+
+        return array_all($hosts, static fn (string $host): bool => ($states[$host] ?? null) === ConnectHost::APPROVED) ? ConnectHost::APPROVED : (count(array_intersect_key($states, array_flip($hosts))) < count(array_unique($hosts)) ? ConnectHost::REFUSED : ConnectHost::ASKED);
+    }
 }

@@ -13,6 +13,7 @@ use App\Domain\Connect\Runs\AccountState;
 use App\Domain\Connect\Runs\Coverage;
 use App\Domain\Connect\Runs\Health;
 use App\Domain\Connect\Runs\InWords;
+use App\Domain\Connect\Runs\Its;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
@@ -29,7 +30,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class ConnectedSystems
 {
-    public function __construct(private LegalEntityContext $entities, private Health $health, private Coverage $coverage, private Manifests $manifests, private ProvenanceLine $odoo) {}
+    public function __construct(private LegalEntityContext $entities, private Health $health, private Its $its, private Coverage $coverage, private Manifests $manifests, private ProvenanceLine $odoo) {}
 
     /**
      * @param  list<int>  $companies
@@ -55,7 +56,7 @@ final readonly class ConnectedSystems
         $given = ConnectSource::query()->where('legal_entity_id', $company->id)->where('state', ConnectSource::GIVEN)->orderBy('name')->get();
         $sources = $given->groupBy('connect_account_id');
         // One a source came from can be held by another company: how it does is said of the source alone, and the account is not named.
-        $accounts = ConnectAccount::query()->withoutLegalEntityScope()->where(static fn ($its) => $its->whereKey($sources->keys())->orWhere('legal_entity_id', $company->id))->orderBy('name')->orderBy('id')->get();
+        $accounts = ConnectAccount::query()->where('legal_entity_id', $company->id)->get()->concat($this->its->accounts($given->where('held_by', '<>', $company->id)))->sortBy([['name', 'asc'], ['id', 'asc']]);
         $does = $this->health->ofAll($accounts->where('origin', '<>', ConnectAccount::FILE), $given->whereIn('connect_account_id', $accounts->where('origin', '<>', ConnectAccount::FILE)->modelKeys()));
 
         return $accounts->map(fn (ConnectAccount $account): ConnectedSystem => $this->told($company, $account, $does[$account->id] ?? null, $its = $sources[$account->id] ?? new Collection, collect($does[$account->id]->covered ?? $its->flatMap(fn (ConnectSource $one): array => $this->coverage->brought($one))->all())))->values()->all();

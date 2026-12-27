@@ -1,5 +1,6 @@
 <script setup>
 /* What stands in an account, each with the company it belongs to, and the saying of whose it is. */
+import { formatDate } from '../../../lib/format.js';
 import { computed, ref } from 'vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import NothingYet from '../../legal/NothingYet.vue';
@@ -24,6 +25,8 @@ const dialog = useDialog(() => emit('changed'));
 const named = (one) => inLanguage(locale.value, one.name, one.name_ar);
 /** The one before stood by the same number: said once, it can be told apart in the same form. */
 const alike = ref([]);
+const ended = computed(() => alike.value.filter(({ ended_at: at }) => at));
+const ANOTHER = 'another';
 
 const rows = computed(() => props.sources.map((one) => ({
     key: one.id, one, name: one.name, tone: one.held_back_at ? 'warning' : SOURCE[one.state], state: one.held_back_at ? t('enterprise.center.account.heldBack') : inLanguage(locale.value, one.state_label, one.state_label_ar),
@@ -43,13 +46,17 @@ const give = (one) => {
                 { key: 'company_id', type: 'choice', label: word('company'), required: true, options: companies.value, wide: true },
                 { key: 'zone', type: 'text', label: word('zone'), hint: word('zoneHint'), required: true, options: ZONES() },
                 { key: 'currency', type: 'text', label: word('currency'), hint: word('currencyHint') },
-                { key: 'is_another', type: 'yes_no', label: word('isAnother'), wide: true, when: () => alike.value.length > 0, hint: `${word('alike')}: ${alike.value.map(({ name }) => name).join(', ')}` },
+                // One whose account is over goes on where it stopped, so that nothing of it is counted twice.
+                { key: 'before', type: 'choice', label: word('whichBefore'), required: true, wide: true, when: () => ended.value.length > 0, options: [
+                    ...ended.value.map(({ id, name, ended_at: at }) => ({ value: String(id), label: word('sameAs', { source: name, day: formatDate(at, locale.value) }) })), { value: ANOTHER, label: word('another') },
+                ] },
+                { key: 'is_another', type: 'yes_no', label: word('isAnother'), wide: true, when: () => alike.value.length > ended.value.length, hint: `${word('alike')}: ${alike.value.map(({ name }) => name).join(', ')}` },
             ];
         },
         held: { company_id: String(one.company?.id ?? store.company?.id ?? ''), zone: one.zone ?? 'Asia/Kuwait', currency: one.currency ?? '' },
-        send: async (body) => {
+        send: async ({ before, ...body }) => {
             try {
-                const answer = await api.put(`/sources/${one.id}/company`, { ...body, company_id: Number(body.company_id), currency: body.currency || null, is_another: body.is_another === true });
+                const answer = await api.put(`/sources/${one.id}/company`, { ...body, company_id: Number(body.company_id), currency: body.currency || null, is_another: body.is_another === true || before === ANOTHER, ...(before && before !== ANOTHER ? { goes_on_from: Number(before) } : {}) });
                 useUiStore().toast(word('given', { company: named(answer.data.company) }), 'success');
 
                 return answer;
