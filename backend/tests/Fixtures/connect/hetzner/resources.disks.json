@@ -1,0 +1,42 @@
+{
+ "volumes": [
+  {
+   "id": 42,
+   "name": "till-data",
+   "server": 42,
+   "size": 100,
+   "status": "available",
+   "created": "2026-03-01T10:00:00+00:00",
+   "location": {
+    "id": 1,
+    "name": "fsn1",
+    "country": "DE"
+   },
+   "labels": {}
+  },
+  {
+   "id": 44,
+   "name": "forgotten",
+   "server": null,
+   "size": 100,
+   "status": "available",
+   "created": "2026-03-01T10:00:00+00:00",
+   "location": {
+    "id": 1,
+    "name": "hel1",
+    "country": "DE"
+   },
+   "labels": {}
+  }
+ ],
+ "meta": {
+  "pagination": {
+   "page": 1,
+   "per_page": 50,
+   "previous_page": null,
+   "next_page": null,
+   "last_page": 1,
+   "total_entries": 2
+  }
+ }
+}

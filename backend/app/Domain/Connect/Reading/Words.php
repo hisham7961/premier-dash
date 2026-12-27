@@ -43,7 +43,7 @@ final class Words
             $given = $this->sum($told, (array) $given);
         } elseif ($told->from === 'join') {
             $parts = array_map($this->text(...), (array) $given);
-            $given = in_array(null, $parts, true) ? null : implode('|', $parts);
+            $given = in_array(null, $parts, true) ? null : ($told->field->type === 'key' ? LongKey::of($parts) : implode('|', $parts));
         }
 
         if ($given === null || $given === '' || $given === []) {
@@ -75,7 +75,9 @@ final class Words
             $value = -$value;
         }
 
-        return $told->last !== null && is_string($value) ? mb_substr($value, -$told->last) : $value;
+        $value = $told->last !== null && is_string($value) ? mb_substr($value, -$told->last) : $value;
+
+        return $told->under === null ? $value : "{$told->under}:{$value}";
     }
 
     /** @return list<string> */

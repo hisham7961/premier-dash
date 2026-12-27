@@ -1,0 +1,14 @@
+{
+ "data": [
+  {
+   "type": "apps",
+   "id": "6400000001",
+   "attributes": {
+    "name": "Till"
+   }
+  }
+ ],
+ "links": {
+  "self": "https://api.appstoreconnect.apple.com/v1/apps"
+ }
+}

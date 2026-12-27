@@ -34,6 +34,7 @@ final readonly class Reads
         public int $everyLeast,
         public int $everyUsual,
         public bool $isWhole,
+        public bool $keeps,
         public string $zone,
         public array $map,
         public array $keepIf,
@@ -48,6 +49,9 @@ final readonly class Reads
         public array $beside,
         public array $parts,
     ) {}
+
+    /** One question for each month of the calendar, for a provider that keeps one file a month. */
+    public const A_MONTH = 0;
 
     /** @param  array<string, mixed>  $told */
     public static function read(string $dataset, array $told, ?string $part = null): self
@@ -77,11 +81,12 @@ final readonly class Reads
             (array) ($told['pages'] ?? ['kind' => 'none']),
             (array) ($told['by'] ?? ['kind' => 'none']),
             (int) ($told['days']['back'] ?? self::HISTORY),
-            isset($told['days']['at_once']) ? (int) $told['days']['at_once'] : (($told['pages']['kind'] ?? null) === 'days' ? 1 : null),
+            ($told['days']['at_once'] ?? null) === 'month' ? self::A_MONTH : (isset($told['days']['at_once']) ? (int) $told['days']['at_once'] : (($told['pages']['kind'] ?? null) === 'days' ? 1 : null)),
             (int) ($ask['size'] ?? 100),
             (int) ($told['every_minutes']['least'] ?? 60),
             (int) ($told['every_minutes']['usual'] ?? 1_440),
             (bool) ($told['whole'] ?? false),
+            (bool) ($told['keeps'] ?? false),
             (string) ($told['zone'] ?? 'source'),
             (array) ($told['map'] ?? []),
             (array) ($told['keep_if'] ?? []),

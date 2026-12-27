@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters;
 
+use App\Domain\Connect\Adapters\Shapes\Amounts;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
@@ -25,16 +26,11 @@ final class Unexplained
     public static function of(mixed $whole, array $parts): ?string
     {
         try {
-            $rest = array_reduce($parts, static fn (BigDecimal $rest, mixed $part): BigDecimal => $rest->minus(self::number($part)), self::number($whole));
+            $rest = array_reduce($parts, static fn (BigDecimal $rest, mixed $part): BigDecimal => $rest->minus(Amounts::number($part)), Amounts::number($whole));
         } catch (MathException) {
             return null;
         }
 
         return $rest->isZero() ? null : (string) $rest;
-    }
-
-    private static function number(mixed $told): BigDecimal
-    {
-        return BigDecimal::of(is_scalar($told) ? (string) $told : '');
     }
 }

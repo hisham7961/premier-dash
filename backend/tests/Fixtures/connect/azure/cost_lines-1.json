@@ -1,0 +1,45 @@
+{
+ "name": "ad67",
+ "type": "Microsoft.CostManagement/query",
+ "properties": {
+  "nextLink": "https://management.azure.com/subscriptions/00000000-0000-4000-8000-000000000002/providers/Microsoft.CostManagement/Query?api-version=2026-06-01&$skiptoken=AQAAAA%3D%3D",
+  "columns": [
+   {
+    "name": "Cost",
+    "type": "String"
+   },
+   {
+    "name": "UsageDate",
+    "type": "String"
+   },
+   {
+    "name": "ServiceName",
+    "type": "String"
+   },
+   {
+    "name": "ChargeType",
+    "type": "String"
+   },
+   {
+    "name": "Currency",
+    "type": "String"
+   }
+  ],
+  "rows": [
+   [
+    12.3453636722765,
+    20261201,
+    "Virtual Machines",
+    "Usage",
+    "USD"
+   ],
+   [
+    0.166777203297287,
+    20261201,
+    "Storage",
+    "Usage",
+    "USD"
+   ]
+  ]
+ }
+}

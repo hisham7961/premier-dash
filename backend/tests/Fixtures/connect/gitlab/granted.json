@@ -1,0 +1,9 @@
+{
+ "id": 4,
+ "name": "premier",
+ "scopes": [
+  "read_api"
+ ],
+ "active": true,
+ "user_id": 3
+}

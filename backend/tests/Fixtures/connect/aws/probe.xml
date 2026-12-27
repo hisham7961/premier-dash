@@ -1,0 +1,1 @@
+<GetCallerIdentityResponse xmlns="https://sts.amazonaws.com/doc/2011-06-15/"><GetCallerIdentityResult><Arn>arn:aws:iam::111122220000:user/invented-reader</Arn><UserId>AIDAINVENTED</UserId><Account>111122220000</Account></GetCallerIdentityResult><ResponseMetadata><RequestId>01-invented</RequestId></ResponseMetadata></GetCallerIdentityResponse>

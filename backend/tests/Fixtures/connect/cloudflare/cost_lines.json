@@ -1,0 +1,58 @@
+{
+ "errors": [],
+ "messages": [],
+ "success": true,
+ "result": [
+  {
+   "BilledCost": 0,
+   "BillingCurrency": "USD",
+   "BillingPeriodStart": "2026-12-03T00:00:00Z",
+   "ChargeCategory": "Usage",
+   "ChargePeriodStart": "2026-12-21T00:00:00Z",
+   "ConsumedQuantity": 150000,
+   "ConsumedUnit": "GB-seconds",
+   "ContractedCost": 0.75,
+   "CumulatedContractedCost": 99,
+   "PricingUnit": "Count",
+   "ChargeDescription": "Workers Standard usage",
+   "ServiceFamilyName": "Workers",
+   "ServiceName": "Workers Standard",
+   "ZoneId": null,
+   "ZoneName": null
+  },
+  {
+   "BilledCost": 0,
+   "BillingCurrency": "USD",
+   "BillingPeriodStart": "2026-12-03T00:00:00Z",
+   "ChargeCategory": "Usage",
+   "ChargePeriodStart": "2026-12-21T00:00:00Z",
+   "ConsumedQuantity": 12.5,
+   "ConsumedUnit": "GB-months",
+   "ContractedCost": 0.1875,
+   "CumulatedContractedCost": 99,
+   "PricingUnit": "Count",
+   "ChargeDescription": "R2 Data Storage usage",
+   "ServiceFamilyName": "R2",
+   "ServiceName": "R2 Data Storage",
+   "ZoneId": null,
+   "ZoneName": null
+  },
+  {
+   "BilledCost": 0,
+   "BillingCurrency": "USD",
+   "BillingPeriodStart": "2026-12-03T00:00:00Z",
+   "ChargeCategory": "Usage",
+   "ChargePeriodStart": "2026-12-22T00:00:00Z",
+   "ConsumedQuantity": 3,
+   "ConsumedUnit": "GB",
+   "ContractedCost": 0.3,
+   "CumulatedContractedCost": 99,
+   "PricingUnit": "Count",
+   "ChargeDescription": "Argo Smart Routing usage",
+   "ServiceFamilyName": "Argo",
+   "ServiceName": "Argo Smart Routing",
+   "ZoneId": "z1",
+   "ZoneName": "till.example"
+  }
+ ]
+}

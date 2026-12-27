@@ -193,3 +193,11 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A page of your own that only names views is not needed: `AreaScreen` takes `view`, every filter, `sort`, `page`, `against`, `currency` and `tax_basis` from the address.
 - A picture elsewhere: `LengthBar`, `ViewFigure`, `ToneMark`, `whyMissing` in `mobile/lib/ui/screens/enterprise/views/figures.dart`, inside a `ViewScope` where links are needed.
 - Tests: `openView(tester, viewTold('table'))` in `mobile/test/enterprise_views.dart` opens an area on a kept answer; `viewTold` gives a copy to change.
+
+## Code, servers, models, apps and watching (`cloud`)
+- Read today, by fixture: GitHub, GitLab, AWS, Cloudflare, Hetzner, DigitalOcean, Google Cloud, Azure, OpenAI, Anthropic, LiteLLM, Google Play, App Store Connect, Stripe subscriptions, Sentry, Grafana, and `own_telemetry` (Prometheus, with the monitors of an Uptime Kuma). What each gives and leaves out: `docs/v7/data/cloud.md`.
+- `cost_lines` of LiteLLM and those of the model providers tell the same money. Add up only one of them; `gaps` of the manifest says it.
+- `cost_lines` are an estimate until the month is closed. Compare them with `bills` and never add the two.
+- `service_checks`: divide `up_seconds` by `watched_seconds`, never by the day. A day without a row was not watched.
+- `work_items.key` bears its kind at GitLab (`issue:42`); at all of them take `project_key` with `number` to show it.
+- AWS and Google Cloud costs need a released budget (`costs_without_a_budget` otherwise); what runs there is read without one.

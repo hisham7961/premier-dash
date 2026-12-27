@@ -1,0 +1,30 @@
+{
+ "kind": "compute#diskAggregatedList",
+ "items": {
+  "zones/europe-west1-b": {
+   "disks": [
+    {
+     "id": "9001",
+     "name": "till-web",
+     "status": "READY",
+     "zone": "https://www.googleapis.com/compute/v1/projects/invented-project/zones/europe-west1-b",
+     "creationTimestamp": "2026-02-01T10:00:00.000-08:00",
+     "machineType": "https://www.googleapis.com/compute/v1/projects/invented-project/zones/europe-west1-b/machineTypes/e2-small",
+     "sizeGb": "50",
+     "users": [
+      "https://www.googleapis.com/compute/v1/projects/invented-project/zones/europe-west1-b/instances/till-web"
+     ]
+    },
+    {
+     "id": "9003",
+     "name": "forgotten",
+     "status": "READY",
+     "zone": "https://www.googleapis.com/compute/v1/projects/invented-project/zones/europe-west1-b",
+     "creationTimestamp": "2026-02-01T10:00:00.000-08:00",
+     "machineType": "https://www.googleapis.com/compute/v1/projects/invented-project/zones/europe-west1-b/machineTypes/e2-small",
+     "sizeGb": "200"
+    }
+   ]
+  }
+ }
+}

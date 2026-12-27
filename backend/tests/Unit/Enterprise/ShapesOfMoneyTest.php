@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Enterprise;
 
+use App\Domain\Connect\Adapters\AmazonSeller;
+use App\Domain\Connect\Adapters\MagentoOrder;
+use App\Domain\Connect\Adapters\NoonOrder;
 use App\Domain\Connect\Adapters\Shapes\Amounts;
 use App\Domain\Connect\Adapters\Shapes\Holdings;
 use App\Domain\Connect\Adapters\Shapes\MyFatoorah;
+use App\Domain\Connect\Adapters\Shapes\Parcels;
 use App\Domain\Connect\Adapters\Shapes\PayoutSums;
 use App\Domain\Connect\Adapters\Shapes\Stripe;
 use App\Domain\Connect\Adapters\Shapes\Tabby;
 use App\Domain\Connect\Adapters\Shapes\Tamara;
+use App\Domain\Connect\Adapters\TrendyolSeller;
+use App\Domain\Connect\Adapters\Unexplained;
+use App\Domain\Connect\Adapters\WooCommerceOrder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -81,6 +88,28 @@ final class ShapesOfMoneyTest extends TestCase
         }
 
         self::assertSame(['1500', '15.00'], [Amounts::sum(['1.5e3']), Amounts::ofSmallest('1.5e3', 'usd')]);
+    }
+
+    /** Each of these made a number of the text of a store by itself. A dozen characters are enough to fill the memory. */
+    #[Test]
+    public function no_store_can_ask_for_a_number_that_fills_the_memory(): void
+    {
+        $much = '1e600000000';
+        $trendyol = new TrendyolSeller;
+        $before = memory_get_peak_usage();
+
+        self::assertSame('unknown', (new MagentoOrder)->shape('orders', ['grand_total' => $much])[0]['@paid']);
+        self::assertSame('paid', (new MagentoOrder)->shape('orders', ['grand_total' => '5.5', 'total_paid' => '5.500'])[0]['@paid']);
+        self::assertNull((new NoonOrder)->shape('orders', ['items' => [['delivered_invoice_price' => $much]]])[0]['@total']);
+        self::assertNull((new WooCommerceOrder)->shape('orders', ['line_items' => [['subtotal' => '9.00', 'quantity' => $much]]])[0]['line_items'][0]['@piece']);
+        self::assertArrayNotHasKey('@total', $trendyol->shape('orders', ['lines' => [['quantity' => 1, 'lineUnitPrice' => $much]]])[0]['lines'][0]);
+        self::assertArrayNotHasKey('@amount', $trendyol->shape('returns', ['items' => [['orderLine' => ['price' => $much], 'claimItems' => [['claimItemStatus' => ['name' => 'Accepted']]]]]])[0]);
+        self::assertArrayNotHasKey('@items', $trendyol->shape('payouts', ['amount' => '1', '@sold' => [['credit' => $much]]])[0]);
+        self::assertArrayNotHasKey('@given_back', (new AmazonSeller)->shape('returns', ['totalAmount' => ['currencyAmount' => $much], 'breakdowns' => [['breakdownType' => 'ProductCharges', 'breakdownAmount' => ['currencyAmount' => $much]]]])[0]);
+        self::assertSame([null, null, '1.5'], [Unexplained::of($much, []), Unexplained::of('1', [$much]), Unexplained::of('2', ['0.5'])]);
+        self::assertSame([null, null, null, 2268, 1500], [Parcels::grams($much, 'kg'), Parcels::grams('1e20', 'kg'), Parcels::grams('0', 'kg'), Parcels::grams('5', 'lb'), Parcels::grams('1.5', 'kg')]);
+
+        self::assertLessThan(8 * 1024 * 1024, memory_get_peak_usage() - $before);
     }
 
     /** Two payments are counted in the deposit. Whether that means invoices or tries, one that came is too few, and two are enough. */

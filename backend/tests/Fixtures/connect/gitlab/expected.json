@@ -1,0 +1,149 @@
+{
+ "@settings": {
+  "group": "4200001"
+ },
+ "@key": "16",
+ "@zone": "UTC",
+ "work_items": [
+  {
+   "key": "issue:42",
+   "seen_at": "2026-12-22T10:00:00Z",
+   "values": {
+    "project_key": "16",
+    "number": "7",
+    "kind": "issue",
+    "state": "open",
+    "made_at": "2026-12-01T09:00:00Z",
+    "labels": [
+     "bug"
+    ],
+    "due_on": "2026-12-30",
+    "closed_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "issue:43",
+   "seen_at": "2026-12-22T10:00:00Z",
+   "values": {
+    "project_key": "16",
+    "number": "8",
+    "kind": "issue",
+    "state": "closed",
+    "made_at": "2026-12-01T09:00:00Z",
+    "labels": [],
+    "closed_at": "2026-12-20T10:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "change:42",
+   "seen_at": "2026-12-22T10:00:00Z",
+   "values": {
+    "project_key": "16",
+    "number": "9",
+    "kind": "change",
+    "state": "merged",
+    "made_at": "2026-12-01T09:00:00Z",
+    "labels": [],
+    "closed_at": null,
+    "merged_at": "2026-12-21T10:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "change:44",
+   "seen_at": "2026-12-22T10:00:00Z",
+   "values": {
+    "project_key": "16",
+    "number": "10",
+    "kind": "change",
+    "state": "open",
+    "made_at": "2026-12-01T09:00:00Z",
+    "labels": [
+     "x"
+    ],
+    "closed_at": null
+   },
+   "children": []
+  },
+  {
+   "key": "milestone:42",
+   "seen_at": "2026-12-22T10:00:00Z",
+   "values": {
+    "project_key": "16",
+    "number": "3",
+    "kind": "milestone",
+    "state": "open",
+    "made_at": "2026-12-01T09:00:00Z",
+    "title": "10.0",
+    "due_on": "2026-12-31"
+   },
+   "children": []
+  },
+  {
+   "key": "run:42",
+   "seen_at": "2026-12-22T10:00:00Z",
+   "values": {
+    "project_key": "16",
+    "number": "100",
+    "kind": "run",
+    "state": "passed",
+    "made_at": "2026-12-22T09:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "run:43",
+   "seen_at": "2026-12-22T10:00:00Z",
+   "values": {
+    "project_key": "16",
+    "number": "101",
+    "kind": "run",
+    "state": "open",
+    "made_at": "2026-12-22T09:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "run:45",
+   "seen_at": "2026-12-22T10:00:00Z",
+   "values": {
+    "project_key": "16",
+    "number": "102",
+    "kind": "run",
+    "state": "failed",
+    "made_at": "2026-12-22T09:00:00Z"
+   },
+   "children": []
+  },
+  {
+   "key": "release:v0.3",
+   "seen_at": null,
+   "values": {
+    "project_key": "16",
+    "title": "Third",
+    "version": "v0.3",
+    "kind": "release",
+    "state": "published",
+    "made_at": "2026-12-10T01:56:19Z",
+    "closed_at": "2026-12-12T00:00:00Z"
+   },
+   "children": []
+  }
+ ],
+ "resources": [
+  {
+   "key": "16",
+   "seen_at": null,
+   "values": {
+    "kind": "repository",
+    "name": "invented/till",
+    "project_key": "16",
+    "state": "on",
+    "made_at": "2025-09-30T13:46:02Z"
+   },
+   "children": []
+  }
+ ]
+}

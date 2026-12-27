@@ -27,6 +27,9 @@ final class Seen
     /** @var array<string, array{rows: int, there: int}> */
     private array $datasets = [];
 
+    /** @var array<string, true> the days the file tells of */
+    private array $days = [];
+
     /** @var array<string, int> */
     private array $currencies = [];
 
@@ -95,6 +98,7 @@ final class Seen
         $day = substr((string) ($told->body[$dataset->moment] ?? ''), 0, 10);
 
         if ($day !== '') {
+            $this->days[$day] = true;
             $this->from = $this->from === null || $day < $this->from ? $day : $this->from;
             $this->to = $this->to === null || $day > $this->to ? $day : $this->to;
         }
@@ -115,6 +119,18 @@ final class Seen
         arsort($this->reasons);
 
         return ['read' => $this->read, 'datasets' => $this->datasets, 'currencies' => $this->currencies, 'refused' => array_sum($this->reasons), 'reasons' => $this->reasons, 'lines' => $this->lines, 'from' => $this->from, 'to' => $this->to];
+    }
+
+    /** @return list<string> */
+    public function days(): array
+    {
+        return array_keys($this->days);
+    }
+
+    /** How many of the things of the file stand already. */
+    public function there(string $dataset): int
+    {
+        return $this->datasets[$dataset]['there'] ?? 0;
     }
 
     /** How many things say something else now than the file. For movements what counts is asked elsewhere. */

@@ -148,11 +148,11 @@ trait PlaysAProvider
 
     private static function fromFile(string $folder, string $of, int $turn): PromiseInterface
     {
-        $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|txt|gz)$~D', $file) === 1));
+        $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|xml|txt|gz)$~D', $file) === 1));
         natsort($files);
         $file = $files[min($turn, count($files)) - 1] ?? throw new \LogicException("Nobody invented an answer to {$of} in {$folder}.");
         $head = (string) preg_replace('/\.[a-z]+$/', '.head.json', $file);
-        $kind = ['json' => 'application/json', 'csv' => 'text/csv', 'gz' => 'application/octet-stream'][pathinfo($file, PATHINFO_EXTENSION)] ?? 'text/plain';
+        $kind = ['json' => 'application/json', 'csv' => 'text/csv', 'xml' => 'application/xml', 'gz' => 'application/octet-stream'][pathinfo($file, PATHINFO_EXTENSION)] ?? 'text/plain';
 
         return Http::response((string) file_get_contents($file), 200, ['Content-Type' => $kind, ...(is_file($head) ? (array) json_decode((string) file_get_contents($head), true) : [])]);
     }

@@ -71,7 +71,7 @@ final class WhatAdvertisingSaysTest extends TestCase
         }
     }
 
-    /** What came from a click stands before what was only seen, because a figure takes the first way of counting it meets. */
+    /** What came from a click stands before what was only seen, and says of itself that figures are made of it. */
     #[Test]
     public function a_click_is_counted_before_a_view_and_never_with_it(): void
     {
@@ -80,6 +80,7 @@ final class WhatAdvertisingSaysTest extends TestCase
             $claims = array_merge(...array_map(static fn (Row $one): array => $one->children['ad_claims'] ?? [], $this->rowsOf($provider, 'ad_days', $provider === 'apple_ads' ? '555123456' : null)));
             $seen = array_values(array_unique(array_filter(array_map(static fn (array $one): ?string => $one[$of] ?? null, $claims))));
             self::assertSame($ways, $seen, $provider);
+            self::assertSame([$ways[0]], array_values(array_unique(array_column(array_filter($claims, static fn (array $one): bool => $one['is_counted']), $of))), $provider);
         }
     }
 
