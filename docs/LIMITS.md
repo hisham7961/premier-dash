@@ -614,7 +614,7 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 | People a team needs to be shown by itself | 5 | `Template::LEAST_PEOPLE` | The page says how many teams are not shown |
 | Cases on each side before what long ones share is told | 20 | `Causes::LEAST` | Nothing is told of what goes with them |
 | Finished cases needed before a process stands out | 10 | `WhatStandsOut::LEAST` | It is described and not asked about |
-| Share of the weights that has to be known for a score | 50% | `OperationalScore::LEAST` | The parts are shown and no score |
+| Share of the weights, of a hundred, that has to be known for a score | 50 | `OperationalScore::LEAST` | The parts are shown and no score |
 | Hours an agreed time may have | 8,784 | `Definition::MOST_HOURS` | Refused with 422 |
 | What may be said for and against one thought | 40 | `Hypotheses::MOST_SAID` | Refused with 422 |
 | Things paid for by the month that are looked at together | 2,000 | `Rented::MOST` | The page says that there are more |

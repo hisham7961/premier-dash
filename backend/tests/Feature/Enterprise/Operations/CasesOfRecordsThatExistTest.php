@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Operations;
 
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Processes;
 use App\Models\ConnectSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,7 +43,7 @@ final class CasesOfRecordsThatExistTest extends TestCase
 
         $look = $this->lookedAt($this->ownBooks, 'order_to_cash');
 
-        self::assertSame(Look::READY, $look->state);
+        self::assertSame(LookedAt::READY, $look->state);
         self::assertSame(['ordered' => 1, 'ordered cancelled' => 1, 'ordered paid shipped delivered' => 1], self::ways($look));
         self::assertSame([3, 2, 1, 1], [$look->mined->cases(), $look->mined->cases('ended'), $look->mined->cases('open'), $look->mined->cases('exited')], 'One was cancelled: it came to an end as well, and is told apart.');
     }

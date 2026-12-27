@@ -23,7 +23,7 @@ final class Measures
 
     public const COST_EACH = 'cost_each';
 
-    public static function of(string $measure, Look $look, DateRange $days): Metric
+    public static function of(string $measure, LookedAt $look, DateRange $days): Metric
     {
         if ($look->mined === null) {
             return self::notRead($look);
@@ -38,9 +38,9 @@ final class Measures
         };
     }
 
-    public static function notRead(Look $look): Metric
+    public static function notRead(LookedAt $look): Metric
     {
-        return $look->state === Look::FAILED
+        return $look->state === LookedAt::FAILED
             ? Metric::missing(Unavailable::DATA_NOT_AVAILABLE, 'The steps of this process could not be read. It is tried again.', 'تعذّرت قراءة خطوات هذه العملية، وستُعاد المحاولة.')
             : Metric::missing(Unavailable::DATA_NOT_AVAILABLE, 'The steps of this process are being read. That takes a few minutes.', 'تُقرأ خطوات هذه العملية الآن، ويستغرق ذلك بضع دقائق.');
     }
@@ -54,7 +54,7 @@ final class Measures
     }
 
     /** Always hours, also from three days on: a target is set in one unit. */
-    private static function hours(Look $look): Metric
+    private static function hours(LookedAt $look): Metric
     {
         $usual = $look->mined->usual();
 

@@ -48,7 +48,7 @@ final class ThereTwice
      *
      * @return list<array{step: string, times: int, cases: int}>
      */
-    public static function steps(Look $look): array
+    public static function steps(LookedAt $look): array
     {
         if ($look->mined === null || $look->mined->cases() < WhatStandsOut::LEAST) {
             return [];

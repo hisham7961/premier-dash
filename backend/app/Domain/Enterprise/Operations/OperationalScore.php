@@ -101,7 +101,7 @@ final readonly class OperationalScore
     /** @return array<string, Metric> */
     private function figures(LegalEntity $company, DateRange $days, User $reader): array
     {
-        $looks = array_filter($this->looks->of($company, $days, array_keys($this->processes->openTo($reader, $company))), static fn (Look $one): bool => $one->mined !== null);
+        $looks = array_filter($this->looks->of($company, $days, array_keys($this->processes->openTo($reader, $company))), static fn (LookedAt $one): bool => $one->mined !== null);
         [$kept, $judged, $again, $all, $meant, $asked] = [0, 0, 0, 0, 0, 0];
 
         foreach ($looks as $one) {

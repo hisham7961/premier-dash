@@ -20,7 +20,7 @@ use Carbon\CarbonImmutable;
  */
 final class Costs
 {
-    public static function of(Look $look, DateRange $days): ?CostPerOutcome
+    public static function of(LookedAt $look, DateRange $days): ?CostPerOutcome
     {
         $told = $look->mined?->told;
 

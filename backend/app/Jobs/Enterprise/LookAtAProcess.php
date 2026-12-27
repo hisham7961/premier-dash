@@ -7,7 +7,6 @@ namespace App\Jobs\Enterprise;
 use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Enterprise\Operations\Looks;
 use App\Domain\Strategy\Center\InsideOneCompany;
-use App\Models\LegalEntity;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -45,7 +44,7 @@ final class LookAtAProcess implements ShouldBeUniqueUntilProcessing, ShouldQueue
     public function handle(EnterpriseSwitch $center, InsideOneCompany $inside, Looks $looks): void
     {
         if ($center->worksFor($this->company)) {
-            $inside->run($this->company, fn () => $looks->workOff(LegalEntity::query()->findOrFail($this->company), $this->process, $this->from, $this->to));
+            $inside->run($this->company, fn () => $looks->workOff($this->company, $this->process, $this->from, $this->to));
         }
     }
 

@@ -8,7 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Center\NamedCompanies;
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Looks;
 use App\Domain\Enterprise\Operations\Measures;
 use App\Domain\Enterprise\Operations\Processes;
@@ -67,7 +67,7 @@ trait OfWork
     /**
      * Every process of every company that the reader may see, looked at over the days asked for.
      *
-     * @return array<int, array<string, Look>>
+     * @return array<int, array<string, LookedAt>>
      */
     private static function looks(Ask $ask, ?string $only = null): array
     {
@@ -81,13 +81,13 @@ trait OfWork
         return $found;
     }
 
-    private static function name(Look $look): Said
+    private static function name(LookedAt $look): Said
     {
         return app(Processes::class)->name($look->company, $look->process);
     }
 
     /** The figures of a process, and why there are none while it is read. */
-    private static function figure(Look $look, callable $which): Metric
+    private static function figure(LookedAt $look, callable $which): Metric
     {
         return $look->mined === null ? Measures::notRead($look) : $which($look);
     }
@@ -106,7 +106,7 @@ trait OfWork
      * What is not in this answer, said once for a reason: a process being read, one shown as it was, one that is closed to
      * this reader, days nobody can place, two zones in one log.
      *
-     * @param  array<int, array<string, Look>>  $looks
+     * @param  array<int, array<string, LookedAt>>  $looks
      * @return list<Said>
      */
     private static function gaps(Ask $ask, array $looks): array
@@ -117,8 +117,8 @@ trait OfWork
             foreach ($some as $look) {
                 $named = ['process' => self::name($look), 'company' => self::whose($companies[$id])];
                 $gap = match (true) {
-                    $look->state === Look::OLD => self::say('gaps.old', [...$named, 'at' => (string) $look->toldAt?->toDateString()]),
-                    $look->state !== Look::READY => self::say('gaps.'.$look->state, $named),
+                    $look->state === LookedAt::OLD => self::say('gaps.old', [...$named, 'at' => (string) $look->toldAt?->toDateString()]),
+                    $look->state !== LookedAt::READY => self::say('gaps.'.$look->state, $named),
                     count($look->mined->told['zones'] ?? []) > 1 => self::say('gaps.zones', [...$named, 'zones' => implode(', ', $look->mined->told['zones'])]),
                     default => null,
                 };

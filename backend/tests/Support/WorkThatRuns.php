@@ -6,7 +6,7 @@ namespace Tests\Support;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Looks;
 use App\Domain\Enterprise\Operations\Processes;
 use App\Domain\Strategy\Profile\Section;
@@ -50,13 +50,13 @@ trait WorkThatRuns
         $this->takeIn($source, 'case_events', $rows);
     }
 
-    private function lookedAt(LegalEntity $company, string $process, string $from = '2026-05-01', string $to = '2026-05-15'): Look
+    private function lookedAt(LegalEntity $company, string $process, string $from = '2026-05-01', string $to = '2026-05-15'): LookedAt
     {
         // Every look of a test is one of another request.
         $this->app->forgetScopedInstances();
         app(Processes::class);
 
-        return $this->unattended($company, static fn (): Look => app(Looks::class)->one($company, $process, DateRange::of($from, $to)));
+        return $this->unattended($company, static fn (): LookedAt => app(Looks::class)->one($company, $process, DateRange::of($from, $to)));
     }
 
     /** @param  list<array<string, mixed>>  $tries */
@@ -78,7 +78,7 @@ trait WorkThatRuns
     }
 
     /** @return array<string, int> the ways of the cases in short, by how many took them */
-    private static function ways(Look $look): array
+    private static function ways(LookedAt $look): array
     {
         $ways = [];
 

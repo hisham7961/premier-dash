@@ -41,16 +41,16 @@ final class AgreedInWords
         return array_filter($lines);
     }
 
-    /** @return array{en: string, ar: string} */
-    public static function measure(array $asked): array
+    /** @return array{en: string, ar: string}|null */
+    public static function measure(array $asked): ?array
     {
-        return self::both(Said::of('enterprise_ops.measures.'.$asked['measure']));
+        return ! isset($asked['measure']) ? null : self::both(Said::of('enterprise_ops.measures.'.$asked['measure']));
     }
 
-    /** @return array{en: string, ar: string} */
-    public static function target(array $asked): array
+    /** @return array{en: string, ar: string}|null */
+    public static function target(array $asked): ?array
     {
-        return self::both(Said::of('enterprise_ops.targets.'.(in_array($asked['measure'], [Measures::IN_TIME, Measures::AS_MEANT], true) ? 'at_least' : 'at_most'), ['value' => self::value($asked['measure'], (string) $asked['value'], $asked['currency'] ?? null)]));
+        return ! isset($asked['measure'], $asked['value']) ? null : self::both(Said::of('enterprise_ops.targets.'.(in_array($asked['measure'], [Measures::IN_TIME, Measures::AS_MEANT], true) ? 'at_least' : 'at_most'), ['value' => self::value($asked['measure'], (string) $asked['value'], $asked['currency'] ?? null)]));
     }
 
     /** @return array{en: string, ar: string}|null */

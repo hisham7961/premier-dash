@@ -5201,6 +5201,7 @@ export default {
             newestOnly: 'Only the newest {n} are listed.',
             fact: {
                 amount: '{what}',
+                measure: '{what}',
                 what: '{what}',
                 who: '{what}',
                 to: 'to {what}',

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Operations\Views;
 
 use App\Domain\Access\Permissions as P;
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Rented;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
@@ -85,7 +85,7 @@ final class CapacityView implements View
         return self::whole('limits', [self::column('what', isMain: true), self::ofWhom($ask), self::figures('used', true), self::column('on', 'day'), self::column('told_by')], array_slice($rows, 0, 50), self::say('capacity.limits_says'));
     }
 
-    /** @param  array<int, array<string, Look>>  $looks */
+    /** @param  array<int, array<string, LookedAt>>  $looks */
     private static function teams(Ask $ask, array $looks): ?Table
     {
         [$rows, $companies] = [[], self::companies($ask)];

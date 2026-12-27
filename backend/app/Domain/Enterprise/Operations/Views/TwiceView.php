@@ -6,7 +6,7 @@ namespace App\Domain\Enterprise\Operations\Views;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Processes;
 use App\Domain\Enterprise\Operations\Rented;
 use App\Domain\Enterprise\Operations\ThereTwice;
@@ -80,7 +80,7 @@ final readonly class TwiceView implements View
         return self::whole('suppliers_twice', [self::column('what', isMain: true), self::ofWhom($ask), self::column('same', isMain: true), self::figures('times'), self::column('could_be')], $rows, self::say('twice.suppliers_says'));
     }
 
-    /** @param  array<int, array<string, Look>>  $looks */
+    /** @param  array<int, array<string, LookedAt>>  $looks */
     private static function steps(Ask $ask, array $looks): ?Table
     {
         [$rows, $companies] = [[], self::companies($ask)];

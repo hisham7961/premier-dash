@@ -5458,6 +5458,7 @@ export default {
             newestOnly: 'لا يظهر هنا إلا أحدث {n}.',
             fact: {
                 amount: '{what}',
+                measure: '{what}',
                 what: '{what}',
                 who: '{what}',
                 to: 'إلى {what}',

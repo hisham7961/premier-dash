@@ -6,7 +6,7 @@ namespace App\Domain\Enterprise\Operations\Views;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Measures;
 use App\Domain\Enterprise\Operations\OperationalScore;
 use App\Domain\Enterprise\Operations\Processes;
@@ -64,7 +64,7 @@ final readonly class BesideView implements View
     /**
      * The processes at least two of these companies have.
      *
-     * @param  array<int, array<string, Look>>  $looks
+     * @param  array<int, array<string, LookedAt>>  $looks
      * @param  list<int>  $alike
      * @return list<string>
      */
@@ -81,8 +81,8 @@ final readonly class BesideView implements View
         $question = static fn (string $key, callable $which): array => ['key' => $key, 'title' => self::say('columns.'.$key), 'better' => null, 'values' => array_combine(array_map(static fn (int $id): string => 'company-'.$id, array_keys($with)), array_map(static fn (int $id): Metric => $which($looks[$id][$process]), array_keys($with)))];
 
         return new Beside('beside-'.$process, app(Processes::class)->named($process), array_values(array_map(static fn (int $id): array => ['key' => 'company-'.$id, 'title' => self::whose($with[$id]), 'link' => self::view('process', $id, ['process' => $process])], array_keys($with))), [
-            $question('cases', static fn (Look $one): Metric => self::figure($one, static fn (Look $its): Metric => self::count($its->mined->cases()))),
-            ...array_map(static fn (string $one): array => $question($one, static fn (Look $look): Metric => Measures::of($one, $look, $ask->days)), [Measures::HOURS, Measures::IN_TIME, Measures::DONE_AGAIN, Measures::COST_EACH]),
+            $question('cases', static fn (LookedAt $one): Metric => self::figure($one, static fn (LookedAt $its): Metric => self::count($its->mined->cases()))),
+            ...array_map(static fn (string $one): array => $question($one, static fn (LookedAt $look): Metric => Measures::of($one, $look, $ask->days)), [Measures::HOURS, Measures::IN_TIME, Measures::DONE_AGAIN, Measures::COST_EACH]),
         ], self::say('beside.says'));
     }
 

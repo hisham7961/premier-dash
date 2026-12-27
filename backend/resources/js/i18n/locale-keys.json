@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 32158,
-    "web_count": 29601,
-    "handset_count": 20766,
+    "count": 32159,
+    "web_count": 29602,
+    "handset_count": 20767,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -6647,6 +6647,7 @@
         "legal.approval.fact.due",
         "legal.approval.fact.form",
         "legal.approval.fact.from",
+        "legal.approval.fact.measure",
         "legal.approval.fact.on",
         "legal.approval.fact.period",
         "legal.approval.fact.quantity",

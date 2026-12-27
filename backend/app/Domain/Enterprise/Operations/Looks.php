@@ -43,12 +43,12 @@ final class Looks
 
     private int $left = self::AT_ONCE;
 
-    /** @var array<string, Look> */
+    /** @var array<string, LookedAt> */
     private array $told = [];
 
     public function __construct(private readonly Processes $processes, private readonly WhenPeopleWork $work, private readonly WhatMoved $moved) {}
 
-    /** @return array<string, Look> of these processes of a company, by their key */
+    /** @return array<string, LookedAt> of these processes of a company, by their key */
     public function of(LegalEntity $company, DateRange $days, ?array $which = null): array
     {
         $found = [];
@@ -62,7 +62,7 @@ final class Looks
         return $found;
     }
 
-    public function one(LegalEntity $company, string $process, DateRange $days): Look
+    public function one(LegalEntity $company, string $process, DateRange $days): LookedAt
     {
         if ($this->isAnotherRequest()) {
             [$this->told, $this->left] = [[], self::AT_ONCE];
@@ -72,8 +72,9 @@ final class Looks
     }
 
     /** What the background does: it reads whatever there is, and once at a time. */
-    public function workOff(LegalEntity $company, string $process, string $from, string $to): void
+    public function workOff(int $companyId, string $process, string $from, string $to): void
     {
+        $company = LegalEntity::query()->findOrFail($companyId);
         $cases = $this->processes->get($company, $process);
 
         if ($cases !== null) {
@@ -88,16 +89,16 @@ final class Looks
         DB::table('enterprise_process_looks')->where('legal_entity_id', $company)->where(['process' => $process, 'from_day' => $from, 'to_day' => $to])->where('state', EnterpriseProcessLook::WAITING)->update(['state' => EnterpriseProcessLook::FAILED]);
     }
 
-    private function look(LegalEntity $company, string $process, DateRange $days): Look
+    private function look(LegalEntity $company, string $process, DateRange $days): LookedAt
     {
         $cases = $this->processes->get($company, $process);
         $cases ?? throw new \LogicException("There is no process '{$process}' here.");
         [$template, $mark] = $this->standing($company, $process, $cases, $days);
         $kept = EnterpriseProcessLook::query()->where('legal_entity_id', $company->id)->where('process', $process)->whereDate('from_day', $days->startDate())->whereDate('to_day', $days->endDate())->first();
-        $said = fn (string $state, ?array $told, ?CarbonImmutable $at): Look => new Look($company, $process, $cases, $state, $told === null ? null : new Mined($told), $at, $told === null ? $template : $this->withUnseen($template, $told['unseen']), $this->processes->agreed($company, $process));
+        $said = fn (string $state, ?array $told, ?CarbonImmutable $at): LookedAt => new LookedAt($company, $process, $cases, $state, $told === null ? null : new Mined($told), $at, $told === null ? $template : $this->withUnseen($template, $told['unseen']), $this->processes->agreed($company, $process));
 
         if ($kept?->told !== null && $kept->told_mark === $mark) {
-            return $said(Look::READY, $kept->told, $kept->told_at);
+            return $said(LookedAt::READY, $kept->told, $kept->told_at);
         }
 
         [$from, $until] = self::span($days);
@@ -108,7 +109,7 @@ final class Looks
             $told = $this->read($company, $cases, $template, $days);
             $this->keep($company, $process, $days, $mark, $told);
 
-            return $said(Look::READY, $told->told, CarbonImmutable::now());
+            return $said(LookedAt::READY, $told->told, CarbonImmutable::now());
         }
 
         // Asked for once in a while and not at every look: somewhere in a busy company something always moved.
@@ -121,9 +122,9 @@ final class Looks
 
         return match (true) {
             // An answer of another shape or another agreement says something else than is asked.
-            $kept?->told !== null && self::isOfTheSame($kept->told_mark, $mark) => $said(Look::OLD, $kept->told, $kept->told_at),
-            $kept?->state === EnterpriseProcessLook::FAILED && ! $isDue => $said(Look::FAILED, null, null),
-            default => $said(Look::WAITING, null, null),
+            $kept?->told !== null && self::isOfTheSame($kept->told_mark, $mark) => $said(LookedAt::OLD, $kept->told, $kept->told_at),
+            $kept?->state === EnterpriseProcessLook::FAILED && ! $isDue => $said(LookedAt::FAILED, null, null),
+            default => $said(LookedAt::WAITING, null, null),
         };
     }
 

@@ -6,7 +6,7 @@ namespace App\Domain\Enterprise\Operations\Views;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Measures;
 use App\Domain\Enterprise\Operations\WhatStandsOut;
 use App\Domain\Enterprise\Views\Answer;
@@ -41,7 +41,7 @@ final readonly class TodayView implements View
             ->answer(self::coverage($ask), self::gaps($ask, $looks), self::say('today.method'));
     }
 
-    /** @param  array<int, array<string, Look>>  $looks */
+    /** @param  array<int, array<string, LookedAt>>  $looks */
     private static function processes(Ask $ask, array $looks): ?Table
     {
         [$rows, $companies] = [[], self::companies($ask)];
@@ -51,9 +51,9 @@ final readonly class TodayView implements View
                 $of = static fn (callable $which): Metric => self::figure($look, $which);
                 $rows[] = self::row("{$id}|{$process}", [
                     'process' => self::name($look), 'company' => self::whose($companies[$id]),
-                    'cases' => $of(static fn (Look $one): Metric => self::count($one->mined->cases())), 'open' => $of(static fn (Look $one): Metric => self::count($one->mined->cases('open'))),
-                    'usual' => $of(static fn (Look $one): Metric => $one->mined->usual()), 'mostly' => $of(static fn (Look $one): Metric => $one->mined->mostlyUnder()),
-                    'in_time' => $of(static fn (Look $one): Metric => $one->mined->inTime()), 'done_again' => $of(static fn (Look $one): Metric => $one->mined->doneAgain()),
+                    'cases' => $of(static fn (LookedAt $one): Metric => self::count($one->mined->cases())), 'open' => $of(static fn (LookedAt $one): Metric => self::count($one->mined->cases('open'))),
+                    'usual' => $of(static fn (LookedAt $one): Metric => $one->mined->usual()), 'mostly' => $of(static fn (LookedAt $one): Metric => $one->mined->mostlyUnder()),
+                    'in_time' => $of(static fn (LookedAt $one): Metric => $one->mined->inTime()), 'done_again' => $of(static fn (LookedAt $one): Metric => $one->mined->doneAgain()),
                     'cost_each' => Measures::of(Measures::COST_EACH, $look, $ask->days),
                 ], self::view('process', $id, ['process' => $process]));
             }

@@ -249,7 +249,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Ten views `excellence.*` in the area `excellence`: today, process, holdups, unused, recurring, twice, capacity, beside, targets, score. The page to act on is `/enterprise/excellence/processes` (`?process=`), web and phone.
 - `Operations\WhatStandsOut::in(company, days, reader): list<Standing>` holds what a guardian or an improvement begins with: a target missed, an agreed time passed, what waits, what is done again, another way. `key` is one for one thing, `besides` is what else explains it. Never call any of it a cause.
 - Money and things without use come from `PaidWithoutUse`, `ThereTwice`, `Rented` and `PaidAgain`, each once.
-- `Looks::one(company, process, days): Look` gives a process counted. `mined` is null while a long log is still read: say so, never wait. Ask `Processes::openTo(user, company)` first; the reader needs the right to the records a process is made of.
+- `Looks->one(company, process, days): LookedAt` gives a process counted. `mined` is null while a long log is still read: say so, never wait. Ask `Processes->openTo(user, company)` first; the reader needs the right to the records a process is made of.
 - A connector that tells steps gives `case_events` with `process, case_key, activity, at`, `is_end` on the last step only if it says so for every case, and the zone it wrote in. It becomes the process `told:<process>` by itself.
 - A new process of our own records: a class beside `Operations\Cases\OrderToCash` and its line in `Processes`. A step nobody records is listed as `unseen`.
 - `Intelligence\Process\Mining` is pure and can count any log with a `Template`. Nothing is late without an agreed time, nothing missed without an approved target.

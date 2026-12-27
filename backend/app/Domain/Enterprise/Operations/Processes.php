@@ -97,7 +97,9 @@ final class Processes
         return match (true) {
             $name !== null => self::plain($name),
             self::isTold($process) => self::plain(self::words(substr($process, strlen(self::TOLD)))),
-            default => Said::of('enterprise_ops.processes.'.$process),
+            trans()->has('enterprise_ops.processes.'.$process) => Said::of('enterprise_ops.processes.'.$process),
+            // One an older request names and this release no longer has.
+            default => self::plain(self::words($process)),
         };
     }
 

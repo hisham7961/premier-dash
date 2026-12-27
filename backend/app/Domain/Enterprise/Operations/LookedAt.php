@@ -12,7 +12,7 @@ use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
 /** One process of one company over some days: what its cases came to, or that they are being read. */
-final readonly class Look
+final readonly class LookedAt
 {
     public const READY = 'ready';
 

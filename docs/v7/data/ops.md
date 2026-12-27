@@ -79,8 +79,8 @@ Four models of `Strategy\Scoring` by kind of business: `operations.goods`, `oper
 
 ## For other pieces
 
-- `WhatStandsOut::in(LegalEntity, DateRange, User): list<Standing>`: a target missed, an agreed time passed, what waits, what is done again, what goes another way. `Standing::$key` is one for one thing; `$besides` says what else explains it. The guardians and the ledger of improvements take it from here.
-- `PaidWithoutUse::of(companies, User)`, `Rented::of(companies)`, `ThereTwice`: the same for money and things.
-- `Looks::one(LegalEntity, process, DateRange): Look`; whose records a process is made of is asked by `Processes::openTo(User, LegalEntity)`.
+- `Operations\WhatStandsOut->in(LegalEntity, DateRange, User): list<Standing>`: a target missed, an agreed time passed, what waits, what is done again, what goes another way. `key` of a `Standing` is one for one thing; `$besides` says what else explains it. The guardians and the ledger of improvements take it from here.
+- `of(companies, User)` of `PaidWithoutUse`, `of(companies)` of `Rented`, and `ThereTwice`: the same for money and things.
+- `Looks->one(LegalEntity, process, DateRange): LookedAt`; whose records a process is made of is asked by `Processes->openTo(User, LegalEntity)`.
 
 Teams under five people, or of unknown size, are not shown and only counted. Nothing is told by person.

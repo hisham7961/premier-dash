@@ -10,7 +10,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Enterprise\Operations\Costs;
 use App\Domain\Enterprise\Operations\Hypotheses;
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Processes;
 use App\Domain\Enterprise\Operations\WhatStandsOut;
 use App\Domain\Enterprise\Views\Answer;
@@ -94,7 +94,7 @@ final readonly class ProcessView implements OffersItsOwn, View
         return $building->answer(self::coverage($ask, $look->cases->datasets() ?: ['case_events']), self::gaps($ask, $looks), self::say('process.method'), $look->toldAt);
     }
 
-    /** @param  array<int, array<string, Look>>  $looks */
+    /** @param  array<int, array<string, LookedAt>>  $looks */
     private static function byCompany(Ask $ask, array $looks): ?Table
     {
         [$rows, $companies] = [[], self::companies($ask)];
@@ -102,32 +102,32 @@ final readonly class ProcessView implements OffersItsOwn, View
         foreach ($looks as $id => $some) {
             foreach ($some as $process => $look) {
                 $of = static fn (callable $which): Metric => self::figure($look, $which);
-                $rows[] = self::row("{$id}|{$process}", ['company' => self::whose($companies[$id]), 'process' => self::name($look), 'cases' => $of(static fn (Look $one): Metric => self::count($one->mined->cases())), 'usual' => $of(static fn (Look $one): Metric => $one->mined->usual()), 'done_again' => $of(static fn (Look $one): Metric => $one->mined->doneAgain())], self::view('process', $id, ['process' => $process]));
+                $rows[] = self::row("{$id}|{$process}", ['company' => self::whose($companies[$id]), 'process' => self::name($look), 'cases' => $of(static fn (LookedAt $one): Metric => self::count($one->mined->cases())), 'usual' => $of(static fn (LookedAt $one): Metric => $one->mined->usual()), 'done_again' => $of(static fn (LookedAt $one): Metric => $one->mined->doneAgain())], self::view('process', $id, ['process' => $process]));
             }
         }
 
         return self::whole('by_company', [self::column('company', isMain: true), self::column('process', isMain: true), self::figures('cases', true), self::figures('usual'), self::figures('done_again')], $rows, self::say('process.each_apart'));
     }
 
-    private static function glance(Ask $ask, Look $look): Figures
+    private static function glance(Ask $ask, LookedAt $look): Figures
     {
         $of = static fn (callable $which): Metric => self::figure($look, $which);
         $tile = static fn (string $key, callable $which, ?bool $isMoreBetter = null, ?array $with = null): Tile => new Tile($key, self::say('tiles.'.$key), $of($which), isMoreBetter: $isMoreBetter, says: self::say('tiles.'.$key.'_says', $with ?? []));
 
         return new Figures('at_a_glance', self::name($look), [
-            $tile('cases', static fn (Look $one): Metric => self::count($one->mined->cases())),
-            $tile('open', static fn (Look $one): Metric => self::count($one->mined->cases('open'))),
-            $tile('usual', static fn (Look $one): Metric => $one->mined->usual()),
-            $tile('usual_working', static fn (Look $one): Metric => $one->mined->usualOnWorkingDays()),
-            $tile('usual_with_open', static fn (Look $one): Metric => $one->mined->usualWithTheOpen()),
-            $tile('mostly', static fn (Look $one): Metric => $one->mined->mostlyUnder()),
-            $tile('in_time', static fn (Look $one): Metric => $one->mined->inTime(), true),
-            $tile('done_again', static fn (Look $one): Metric => $one->mined->doneAgain(), false),
-            $tile('as_meant', static fn (Look $one): Metric => $one->mined->asMeant(), true),
+            $tile('cases', static fn (LookedAt $one): Metric => self::count($one->mined->cases())),
+            $tile('open', static fn (LookedAt $one): Metric => self::count($one->mined->cases('open'))),
+            $tile('usual', static fn (LookedAt $one): Metric => $one->mined->usual()),
+            $tile('usual_working', static fn (LookedAt $one): Metric => $one->mined->usualOnWorkingDays()),
+            $tile('usual_with_open', static fn (LookedAt $one): Metric => $one->mined->usualWithTheOpen()),
+            $tile('mostly', static fn (LookedAt $one): Metric => $one->mined->mostlyUnder()),
+            $tile('in_time', static fn (LookedAt $one): Metric => $one->mined->inTime(), true),
+            $tile('done_again', static fn (LookedAt $one): Metric => $one->mined->doneAgain(), false),
+            $tile('as_meant', static fn (LookedAt $one): Metric => $one->mined->asMeant(), true),
         ]);
     }
 
-    private static function map(Look $look): ?Paths
+    private static function map(LookedAt $look): ?Paths
     {
         $told = $look->mined->told;
         $ways = array_slice($told['ways'], 0, self::DRAWN);
@@ -139,7 +139,7 @@ final readonly class ProcessView implements OffersItsOwn, View
     }
 
     /** The ways with how many cases took each: the line at the end is what the others came to, so that they add up to all. */
-    private static function ways(Ask $ask, Look $look): ?Table
+    private static function ways(Ask $ask, LookedAt $look): ?Table
     {
         ['variants' => $variants, 'other_variants' => $others] = $look->mined->told;
         $all = $look->mined->cases();
@@ -155,14 +155,14 @@ final readonly class ProcessView implements OffersItsOwn, View
     }
 
     /** @param  list<string>  $path */
-    private static function inOrder(Look $look, array $path): array
+    private static function inOrder(LookedAt $look, array $path): array
     {
         $said = static fn (string $locale, string $then): string => implode($then, array_map(static fn (string $one): string => Processes::step($look->process, $one)->in($locale), $path));
 
         return ['en' => $said('en', ' > '), 'ar' => $said('ar', ' ثم ')];
     }
 
-    private static function waits(Look $look): ?Table
+    private static function waits(LookedAt $look): ?Table
     {
         $rows = [];
 
@@ -177,7 +177,7 @@ final readonly class ProcessView implements OffersItsOwn, View
         return self::whole('waits', [self::column('between', isMain: true), self::column('is', Column::STATE), self::figures('number'), self::figures('usual', true), self::figures('working'), self::figures('mostly')], array_slice($rows, 0, 12), self::say('process.waits_says'));
     }
 
-    private static function agreed(Look $look): ?Table
+    private static function agreed(LookedAt $look): ?Table
     {
         $rows = array_map(static fn (array $one): array => self::row($one['from'].'>'.$one['to'], [
             'between' => WhatStandsOut::between($look->process, $one['from'], $one['to']), 'agreed' => self::say('agreed_in.'.$one['in'], ['hours' => WhatStandsOut::plain((string) $one['hours'])]),
@@ -187,7 +187,7 @@ final readonly class ProcessView implements OffersItsOwn, View
         return self::whole('agreed', [self::column('between', isMain: true), self::column('agreed', isMain: true), self::figures('kept'), self::figures('late', true), self::figures('open_late'), self::figures('not_known'), self::figures('usual')], $rows, self::say('process.agreed_says'));
     }
 
-    private static function against(Look $look): ?Sentences
+    private static function against(LookedAt $look): ?Sentences
     {
         $meant = $look->mined->told['meant'];
         $step = static fn (string $one): mixed => Processes::step($look->process, $one);
@@ -203,7 +203,7 @@ final readonly class ProcessView implements OffersItsOwn, View
     }
 
     /** What long cases have more often than others. It goes together with being long and is not told as what makes them long. */
-    private static function goesWith(Look $look): ?Table
+    private static function goesWith(LookedAt $look): ?Table
     {
         $rows = array_map(static function (array $one) use ($look): array {
             [$what, $is] = [...explode(':', $one['trait'], 2), ''];
@@ -217,7 +217,7 @@ final readonly class ProcessView implements OffersItsOwn, View
     }
 
     /** A source and a supplier are told by their names, and not by the keys records have for them. */
-    private static function namedTrait(Look $look, string $what, string $is): string
+    private static function namedTrait(LookedAt $look, string $what, string $is): string
     {
         return match ($what) {
             'source' => (string) (DB::table('connect_sources')->where('legal_entity_id', $look->company->id)->where('id', (int) $is)->value('name') ?? $is),
@@ -226,7 +226,7 @@ final readonly class ProcessView implements OffersItsOwn, View
         };
     }
 
-    private static function teams(Look $look): ?Table
+    private static function teams(LookedAt $look): ?Table
     {
         $rows = array_map(static fn (array $one): array => self::row($one['key'], ['team' => self::plain(str_replace(['_', '-'], ' ', $one['key'])), 'steps' => self::count($one['number']), 'usual' => $one['median'] === null ? null : $look->mined->hours($one['median'], $one['number'])]), $look->mined->told['teams']);
         usort($rows, static fn (array $one, array $other): int => $one['key'] <=> $other['key']);
@@ -234,7 +234,7 @@ final readonly class ProcessView implements OffersItsOwn, View
         return self::whole('teams', [self::column('team', isMain: true), self::figures('steps', true), self::figures('usual', true)], $rows, self::say('process.teams_says'));
     }
 
-    private static function cost(Ask $ask, Look $look): ?Figures
+    private static function cost(Ask $ask, LookedAt $look): ?Figures
     {
         $its = Costs::of($look, $ask->days);
 
@@ -252,7 +252,7 @@ final readonly class ProcessView implements OffersItsOwn, View
     }
 
     /** What the numbers above leave out or cannot know, each with how many cases. */
-    private static function notWhole(Look $look): ?Sentences
+    private static function notWhole(LookedAt $look): ?Sentences
     {
         $told = $look->mined->told;
         $said = [];

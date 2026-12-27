@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Operations;
 
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Jobs\Enterprise\LookAtAProcess;
 use App\Models\ConnectSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,8 +35,8 @@ final class ALongLogIsReadInTheBackgroundTest extends TestCase
     {
         $this->longLog(1_500);
 
-        self::assertSame(Look::WAITING, $this->lookedAt($this->ownBooks, 'told:line')->state);
-        self::assertSame(Look::WAITING, $this->lookedAt($this->ownBooks, 'told:line')->state);
+        self::assertSame(LookedAt::WAITING, $this->lookedAt($this->ownBooks, 'told:line')->state);
+        self::assertSame(LookedAt::WAITING, $this->lookedAt($this->ownBooks, 'told:line')->state);
         Queue::assertPushedTimes(LookAtAProcess::class, 1);
         $told = $this->look('today', $this->ownBooks);
         self::assertSame(['line', '-'], array_values(self::rows($told, 'processes', 'process', 'cases'))[0]);
@@ -44,7 +44,7 @@ final class ALongLogIsReadInTheBackgroundTest extends TestCase
 
         $this->work();
         $look = $this->lookedAt($this->ownBooks, 'told:line');
-        self::assertSame([Look::READY, 1_500, 86_400], [$look->state, $look->mined->cases(), $look->mined->told['time']['median']]);
+        self::assertSame([LookedAt::READY, 1_500, 86_400], [$look->state, $look->mined->cases(), $look->mined->told['time']['median']]);
         self::assertSame(['line', '1500'], array_values(self::rows($this->look('today', $this->ownBooks), 'processes', 'process', 'cases'))[0]);
         Queue::assertPushedTimes(LookAtAProcess::class, 1);
 
@@ -66,7 +66,7 @@ final class ALongLogIsReadInTheBackgroundTest extends TestCase
         $this->logged($this->shop, 'line', ['new' => [['in', '2026-05-14T08:00'], ['out', '2026-05-14T09:00', ['is_end' => true]]]]);
 
         $look = $this->lookedAt($this->ownBooks, 'told:line');
-        self::assertSame([Look::OLD, 1_500, '2026-05-16'], [$look->state, $look->mined->cases(), $look->toldAt->toDateString()]);
+        self::assertSame([LookedAt::OLD, 1_500, '2026-05-16'], [$look->state, $look->mined->cases(), $look->toldAt->toDateString()]);
         self::assertStringContainsString('is shown as of 16 May 2026', json_encode($this->look('today', $this->ownBooks)['gaps']));
         $this->work();
         self::assertSame(1_501, $this->lookedAt($this->ownBooks, 'told:line')->mined->cases());
@@ -78,10 +78,10 @@ final class ALongLogIsReadInTheBackgroundTest extends TestCase
         $this->lookedAt($this->ownBooks, 'told:line');
         (new LookAtAProcess((int) $this->ownBooks->id, 'told:line', '2026-05-01', '2026-05-15'))->failed(new RuntimeException('It ran out.'));
 
-        self::assertSame(Look::FAILED, $this->lookedAt($this->ownBooks, 'told:line')->state);
+        self::assertSame(LookedAt::FAILED, $this->lookedAt($this->ownBooks, 'told:line')->state);
         // No worker began the first one here, so its place in the queue is held for an hour.
         $this->travelTo('2026-05-16 10:10:00');
-        self::assertSame(Look::WAITING, $this->lookedAt($this->ownBooks, 'told:line')->state);
+        self::assertSame(LookedAt::WAITING, $this->lookedAt($this->ownBooks, 'told:line')->state);
         Queue::assertPushedTimes(LookAtAProcess::class, 2);
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Operations\Views;
 
 use App\Domain\Access\Permissions as P;
-use App\Domain\Enterprise\Operations\Look;
+use App\Domain\Enterprise\Operations\LookedAt;
 use App\Domain\Enterprise\Operations\Processes;
 use App\Domain\Enterprise\Operations\WhatStandsOut;
 use App\Domain\Enterprise\Views\Answer;
@@ -41,7 +41,7 @@ final readonly class HoldupsView implements View
             ->answer(self::coverage($ask), self::gaps($ask, $looks), self::say('holdups.method'));
     }
 
-    /** @param  array<int, array<string, Look>>  $looks */
+    /** @param  array<int, array<string, LookedAt>>  $looks */
     private static function holdups(Ask $ask, array $looks): ?Table
     {
         [$found, $companies] = [[], self::companies($ask)];
@@ -68,7 +68,7 @@ final readonly class HoldupsView implements View
         return $found === [] ? null : self::table($ask, 'holdups', [self::column('process', isMain: true), self::ofWhom($ask), self::column('between', isMain: true), self::figures('number'), self::figures('usual', true), self::figures('mostly'), self::figures('share'), self::column('agreed')], array_column($found, 1), self::say('holdups.says'));
     }
 
-    /** @param  array<int, array<string, Look>>  $looks */
+    /** @param  array<int, array<string, LookedAt>>  $looks */
     private static function waitingNow(Ask $ask, array $looks): ?Table
     {
         [$rows, $companies] = [[], self::companies($ask)];
