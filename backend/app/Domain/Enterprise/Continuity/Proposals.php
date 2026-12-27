@@ -30,10 +30,10 @@ final readonly class Proposals
     public function look(LegalEntity $company): int
     {
         $today = $this->clock->today($company);
-        $shares = $this->howMuch->of($company, $today);
+        [$shares, $complete] = $this->howMuch->read($company, $today);
         $found = [...$this->sources($company, $shares), ...self::fromFigures($shares), ...self::watched((int) $company->id, $today->subDays(self::WATCHED_LATELY)->toDateString())];
 
-        return DB::transaction(function () use ($company, $found, $today): int {
+        return DB::transaction(function () use ($company, $found, $today, $shares, $complete): int {
             OneAtATime::in((int) $company->id);
             $new = 0;
             $work = [];
@@ -50,8 +50,28 @@ final readonly class Proposals
                 }
             }
 
+            self::bringUpToDate($company, $shares, $complete, HowMuch::span($today));
+
             return $new;
         });
+    }
+
+    /**
+     * What went by those that were not found this time, whether they are proposed or not: nothing, where every part of the whole is
+     * known, and otherwise nobody knows. A share of an earlier look is never left standing beside those of today.
+     *
+     * @param  array<string, array{amount: mixed, share: string, is_estimated: bool, name: string}>  $shares
+     * @param  array<string, bool>  $complete  the wholes of which every part is known, and whether each is estimated
+     * @param  array{from: string, to: string}  $days
+     */
+    private static function bringUpToDate(LegalEntity $company, array $shares, array $complete, array $days): void
+    {
+        foreach (EnterpriseEssential::query()->where('legal_entity_id', $company->id)->where('share_basis', EnterpriseEssential::FIGURE)->lockForUpdate()->get() as $one) {
+            $now = $shares[HowMuch::keyOf($one)] ?? null;
+            $one->forceFill($now !== null || isset($complete[$one->share_of])
+                ? ['share' => $now['share'] ?? '0', 'is_share_estimated' => $now['is_estimated'] ?? $complete[$one->share_of], 'share_from' => $days['from'], 'share_to' => $days['to']]
+                : ['share_of' => null, 'share' => null, 'share_basis' => null, 'is_share_estimated' => false, 'share_from' => null, 'share_to' => null])->save();
+        }
     }
 
     /**

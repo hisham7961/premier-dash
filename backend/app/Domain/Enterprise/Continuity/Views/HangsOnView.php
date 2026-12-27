@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Continuity\Views;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Continuity\Depends;
 use App\Domain\Enterprise\Continuity\HowMuch;
 use App\Domain\Enterprise\Continuity\Weak;
@@ -42,7 +43,7 @@ final class HangsOnView implements View
     {
         $companies = self::companies($ask);
         $its = Depends::of($ask->companies);
-        $weak = array_map(Weak::in(...), $its);
+        $weak = array_map(static fn (Depends $one): array => Weak::in($one, $ask->has(...)), $its);
         $waiting = array_sum(array_map(static fn (Depends $one): int => count(array_filter($one->things, static fn (EnterpriseEssential $thing): bool => $thing->state === EnterpriseEssential::PROPOSED)), $its));
         $gaps = $waiting === 0 ? [] : [self::say('gaps.waiting', ['n' => $waiting])];
 
@@ -53,7 +54,7 @@ final class HangsOnView implements View
         }
 
         return Building::for($ask)
-            ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): ?Figures => self::glance($its, $weak))
+            ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): ?Figures => self::glance($ask, $its, $weak))
             ->block('weak', self::say('blocks.weak'), static fn (): ?Table => self::weak($ask, $companies, $its, $weak))
             ->block('things', self::say('blocks.things'), static fn (): ?Table => self::things($ask, $companies, $its))
             ->block('leads', self::say('blocks.leads'), static fn (): Leads => self::leads($ask->isAboutOne() ? ['things' => self::page('excellence/hangs-on', $ask->companies[0]), 'plans' => self::page('excellence/plans', $ask->companies[0])] : ['what_if' => '/what-if']))
@@ -64,7 +65,7 @@ final class HangsOnView implements View
      * @param  array<int, Depends>  $its
      * @param  array<int, list<Weak>>  $weak
      */
-    private static function glance(array $its, array $weak): ?Figures
+    private static function glance(Ask $ask, array $its, array $weak): ?Figures
     {
         $standing = array_merge(...array_map(static fn (Depends $one): array => array_filter($one->things, static fn (EnterpriseEssential $thing): bool => $thing->state === EnterpriseEssential::STANDS), array_values($its)));
 
@@ -77,7 +78,7 @@ final class HangsOnView implements View
 
         return new Figures('at_a_glance', self::say('blocks.at_a_glance'), [
             new Tile('single', self::say('tiles.single'), Metric::ok($of(Weak::SINGLE)), isMoreBetter: false, says: self::say('tiles.single_says')),
-            new Tile('most_by_one', self::say('tiles.most_by_one'), Metric::ok($of(Weak::MOST_BY_ONE)), isMoreBetter: false, says: self::say('tiles.most_by_one_says', ['share' => Weak::TOO_MUCH])),
+            new Tile('most_by_one', self::say('tiles.most_by_one'), array_all($standing, static fn (EnterpriseEssential $one): bool => HowMuch::isOpen($one, $ask->has(...))) ? Metric::ok($of(Weak::MOST_BY_ONE)) : Metric::unavailable(Unavailable::NOT_PERMITTED), isMoreBetter: false, says: self::say('tiles.most_by_one_says', ['share' => Weak::TOO_MUCH])),
             new Tile('things', self::say('tiles.things'), Metric::ok(count($standing))),
             new Tile('unmeasured', self::say('tiles.unmeasured'), Metric::ok(count(array_filter($measured, static fn (EnterpriseEssential $one): bool => $one->share === null))), isMoreBetter: false, says: self::say('tiles.unmeasured_says')),
         ]);
@@ -97,12 +98,12 @@ final class HangsOnView implements View
                 $thing = $its[$id]->things[$one->things[0]];
                 $rows[] = self::row("weak-{$id}-{$at}", ['thing' => Depends::named($thing)] + ($ask->isAboutOne() ? [] : ['company' => self::whose($companies[$id])]) + [
                     'why' => Column::state(self::say('weak_kinds.'.$one->kind), in_array($one->kind, [Weak::SINGLE, Weak::MOST_BY_ONE], true) && $thing->weight !== 'helpful' ? Block::ACT : Block::WATCH), 'says' => WeakSaid::of($its[$id], $one),
-                    'share' => $thing->share === null ? null : HowMuch::shown($thing, $ask->has(...)), 'hangs' => $its[$id]->inOneLine(array_keys($its[$id]->web->hangsOn((int) $thing->id))),
+                    'share' => $thing->share === null ? null : HowMuch::shown($thing, $ask->has(...)), 'as_of' => $thing->share_to?->toDateString(), 'hangs' => $its[$id]->inOneLine(array_keys($its[$id]->web->hangsOn((int) $thing->id))),
                 ], self::page('excellence/hangs-on?thing='.$thing->id, $id));
             }
         }
 
-        return self::table($ask, 'weak', [self::column('thing', isMain: true), $ask->isAboutOne() ? null : self::column('company'), self::column('why', Column::STATE, true), self::column('share', Column::FIGURE), self::column('says'), self::column('hangs')], $rows, self::say('blocks.weak_says'));
+        return self::table($ask, 'weak', [self::column('thing', isMain: true), $ask->isAboutOne() ? null : self::column('company'), self::column('why', Column::STATE, true), self::column('share', Column::FIGURE), self::column('as_of', Column::DAY), self::column('says'), self::column('hangs')], $rows, self::say('blocks.weak_says'));
     }
 
     /**

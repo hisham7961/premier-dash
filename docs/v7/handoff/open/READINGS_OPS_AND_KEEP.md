@@ -120,22 +120,6 @@ Both pieces are built and joined. On 27 December 2026 the mending of these findi
 - **How it was shown:** True
 - **What would mend it:** Add whereIn('i.state', ['open','watched']), the open states Datasets already names for incidents. State 'unknown' becomes Outage::UNKNOWN. Look for other readers of fabric_incidents that ask closed_at alone.
 
-### keep-7 (medium): A reader without the right to a figure is told that one payer carries more than half of it
-
-- **Where:** backend/app/Domain/Enterprise/Continuity/Weak.php:57, shown in Continuity/Views/HangsOnView.php (weak, glance); ContinuityTold::things uses the same
-- **What happens:** The share is hidden as not permitted, but the weak place beside it stays. A reader with operations only sees "Most of it goes through one", the payer's name and "More goes through it than through all others together", plus the count in the tile. So the hidden figure is known to be above 50 %.
-- **What was promised:** Brief: how much hangs on it comes from figures under the right to them. WeakSaid: a share "has rights of its own". Task: nothing a reader may not see is hinted at.
-- **How it was shown:** True
-- **What would mend it:** Weak::in takes the reader's rights and leaves out MOST_BY_ONE, and the ordering by share, where HowMuch::shown says not permitted. The tile then reads not permitted, not a number. Same in ContinuityTold::things.
-
-### keep-8 (medium): A payer nobody uses any more still carries 80 %, and two of them each carry most
-
-- **Where:** backend/app/Domain/Enterprise/Continuity/Proposals.php:118 (keep)
-- **What happens:** A share from figures is renewed only when the new figures still name the thing. The gateway had 80 of 100 dinars; four months later all payments go through the wallet. The nightly look sets the wallet to 100 % and leaves the gateway at 80 %. Both rows say "More goes through it than through all others together", and the weak table shows no day.
-- **What was promised:** Brief: how much hangs on it from figures, with day and source. Task: old is not told as today's.
-- **How it was shown:** True
-- **What would mend it:** In look(), where the whole of a figure is known, clear or set to 0 every share with basis 'figure' of that kind not found this time. Weak and shown() ignore or mark a share whose share_to is older than the last look. The same applies to a source given to another company.
-
 ### keep-9 (medium): A service that is still being checked is told as "its watching stopped"
 
 - **Where:** backend/app/Domain/Enterprise/Continuity/Outages.php:91

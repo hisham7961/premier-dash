@@ -145,13 +145,46 @@ final class WhatACompanyHangsOnTest extends TestCase
         $gateway = $this->known('source:'.$this->at['gateway']->id);
         $share = array_column($this->on('GET', 'continuity/things', by: $reader)->json('data.things'), 'share', 'id')[$gateway];
         $this->assertNull($share['value']);
-        $this->assertStringNotContainsString('"80"', json_encode($this->seen('hangs_on', $reader)));
+        $told = $this->seen('hangs_on', $reader);
+        $this->assertStringNotContainsString('"80"', json_encode($told));
+
+        // Nor is it told by what is concluded from it: that more than half goes through one is the share in other words.
+        $this->assertNull(self::tiles($told)['most_by_one']);
+        $this->assertStringNotContainsString('Most of it goes through one', json_encode(self::block($told, 'weak')));
+        $weak = static fn (array $things): array => array_column(array_merge(...array_column($things, 'weak')), 'kind');
+        $this->assertNotContains('most_by_one', $weak($this->on('GET', 'continuity/things', by: $reader)->json('data.things')));
+        $this->assertContains('most_by_one', $weak($this->on('GET', 'continuity/things')->json('data.things')));
     }
 
-    private function charged(ConnectSource $by, string $amount): void
+    /** The gateway carried 80 of 100. Four months later everything goes through the wallet, and then nobody tells of payments at all. */
+    #[Test]
+    public function a_payer_nothing_goes_through_any_more_carries_nothing_of_today(): void
+    {
+        $this->charged($this->at['gateway'], '80');
+        $this->charged($this->second, '20');
+        $this->confirmAll();
+        $shares = fn (): array => array_map(static fn (int $id): array => (array) DB::table('enterprise_essentials')->where('id', $id)->first(['share', 'share_to']), [$this->known('source:'.$this->at['gateway']->id), $this->known('source:'.$this->second->id)]);
+        $look = function (): void {
+            $this->app->forgetScopedInstances();
+            $this->inCompany($this->ours, $this->owner, fn () => app(Proposals::class)->look($this->ours));
+        };
+        $this->travel(120)->days();
+        $this->charged($this->second, '50', 'c-2');
+        $look();
+        $this->assertSame([['share' => '0.000', 'share_to' => self::day()], ['share' => '100.000', 'share_to' => self::day()]], $shares());
+        $told = $this->seen('hangs_on');
+        $this->assertSame('1', self::tiles($told)['most_by_one']);
+        $this->assertSame([self::day()], array_values(array_unique(array_filter(array_column(self::cells($told, 'weak'), 'as_of')))));
+
+        $this->travel(120)->days();
+        $look();
+        $this->assertSame([['share' => null, 'share_to' => null], ['share' => null, 'share_to' => null]], $shares());
+    }
+
+    private function charged(ConnectSource $by, string $amount, string $key = 'c-1'): void
     {
         $at = now()->subDays(3)->toIso8601String();
-        $this->takeIn($by, 'charges', [['key' => 'c-1', 'made_at' => $at, 'seen_at' => $at, 'state' => 'captured', 'amount' => $amount, 'captured' => $amount, 'currency' => 'KWD']]);
+        $this->takeIn($by, 'charges', [['key' => $key, 'made_at' => $at, 'seen_at' => $at, 'state' => 'captured', 'amount' => $amount, 'captured' => $amount, 'currency' => 'KWD']]);
         $this->app->forgetScopedInstances();
     }
 

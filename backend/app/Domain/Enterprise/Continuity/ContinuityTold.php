@@ -30,15 +30,15 @@ final readonly class ContinuityTold
     public function things(LegalEntity $company, User $reader): array
     {
         $its = Depends::of([(int) $company->id])[(int) $company->id];
+        $has = static fn (string $right): bool => CompanyAuthority::holdsForEntity($reader, $right, (int) $company->id);
         $weak = [];
 
-        foreach (Weak::in($its) as $one) {
+        foreach (Weak::in($its, $has) as $one) {
             // A chain or a circle is told of its first thing, a finding of one thing of itself.
             $weak[$one->things[0]][] = ['kind' => $one->kind, 'says' => WeakSaid::of($its, $one)];
         }
 
         $single = array_flip($its->web->single());
-        $has = static fn (string $right): bool => CompanyAuthority::holdsForEntity($reader, $right, (int) $company->id);
         $plans = EnterpriseRecoveryPlan::query()->where('legal_entity_id', $company->id)->whereNull('ended_at')->pluck('id', 'essential_id');
         EnterpriseEssential::query()->getModel()->newCollection(array_values($its->things))->load('bearsSaidBy:id,name');
 

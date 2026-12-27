@@ -145,7 +145,7 @@ final class ContinuityView implements View
 
                 $figures[$one->company] ??= $this->howMuch->of($companies[$one->company], $this->clock->today($companies[$one->company]));
                 $right = isset(HowMuch::OF[$thing->share_of]) ? array_find(MetricRegistry::get(HowMuch::OF[$thing->share_of][0])->needs(), static fn (string $need): bool => ! $ask->has($need)) : null;
-                $amount = $figures[$one->company][$thing->share_of.':'.preg_replace('/^(?:source|carrier|supplier):/', '', $thing->key)]['amount'] ?? null;
+                $amount = $figures[$one->company][HowMuch::keyOf($thing)]['amount'] ?? null;
                 $others = $all->web->instead($id);
                 $rows[$id] = self::row('stake-'.$id, ['thing' => Depends::named($thing)] + ($ask->isAboutOne() ? [] : ['company' => self::whose($companies[$one->company])]) + [
                     'share' => HowMuch::shown($thing, $ask->has(...)), 'share_of' => self::say('shares_of.'.$thing->share_of), 'amount' => $right === null ? $amount : Metric::unavailable(Unavailable::NOT_PERMITTED),
