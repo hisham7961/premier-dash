@@ -18,7 +18,8 @@
     "amount": "0.75",
     "currency": "USD",
     "kind": "usage",
-    "project_key": null
+    "project_key": null,
+    "is_estimate": true
    },
    "children": []
   },
@@ -34,7 +35,8 @@
     "amount": "0.1875",
     "currency": "USD",
     "kind": "usage",
-    "project_key": null
+    "project_key": null,
+    "is_estimate": true
    },
    "children": []
   },
@@ -50,12 +52,13 @@
     "amount": "0.3",
     "currency": "USD",
     "kind": "usage",
-    "project_key": "till.example"
+    "project_key": "till.example",
+    "is_estimate": true
    },
    "children": []
   },
   {
-   "key": "sub1|2026-12-03T12:20:00Z",
+   "key": "plan:sub1|2026-12-03T12:20:00Z",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-03",

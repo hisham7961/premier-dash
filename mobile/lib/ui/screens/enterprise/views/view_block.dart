@@ -127,7 +127,6 @@ List<Widget> _aroundTile(BuildContext context, TileOf tile) {
   final strings = Strings.of(context);
   final small = Theme.of(context).textTheme.bodySmall;
   final change = tile.change;
-  final isInPoints = change?.meta['unit'] == 'percentage_points';
   final before = tile.before;
 
   return [
@@ -139,8 +138,9 @@ List<Widget> _aroundTile(BuildContext context, TileOf tile) {
         children: [
           if (change != null && change.isAvailable)
             ChangeBadge(
-              isInPoints ? Metric.missing : change,
-              points: isInPoints ? change : null,
+              change,
+              // A movement can be an amount or a number of things as well as a share.
+              said: valueSaid(strings, change.raw, change, signed: true),
               favourable: tile.isWelcome,
               direction: switch (change.decimal) {
                 final moved? when moved.isZero => 'flat',
@@ -201,6 +201,7 @@ Drawn _bars(BuildContext context, BarsBlock block) {
   final small = Theme.of(context).textTheme.bodySmall;
   final longest = longestOf([for (final bar in block.bars) bar.value]);
   final second = block.second?.of(strings);
+  final leadsOn = block.bars.any((bar) => context.opens(bar.link) != null);
 
   return drawn(
     head: [if (block.measure?.of(strings) case final measure?) ProseText(measure, style: small)],
@@ -210,6 +211,7 @@ Drawn _bars(BuildContext context, BarsBlock block) {
           title: _nameOf(strings, bar.title),
           figure: ViewFigure(bar.value),
           onTap: context.opens(bar.link),
+          isAligned: leadsOn,
           children: [
             LengthBar.of(
               bar.value,
@@ -227,13 +229,16 @@ Drawn _bars(BuildContext context, BarsBlock block) {
       ...whyMissing(context, [
         for (final bar in block.bars) ...[
           (bar.title.of(strings), bar.value),
-          if (second != null && bar.beside != null)
-            ('${bar.title.of(strings)}, $second', bar.beside),
+          if (second != null && bar.beside != null) (_both(strings, bar.title, second), bar.beside),
         ],
       ]),
     ],
   );
 }
+
+/// Two names for one figure: the thing, and what is measured of it.
+String _both(Strings strings, Told one, String other) =>
+    [one.of(strings), other].join(groundSay(strings, 'apart'));
 
 /// A name somebody gave keeps its own direction.
 String _nameOf(Strings strings, Told title) =>
@@ -332,6 +337,7 @@ Drawn _steps(BuildContext context, StepsBlock block) {
   final places = [for (final line in block.lines) placeOf(line.value)];
   // A way with a hole in it stands on nothing after the hole, and is not drawn.
   final bars = places.contains(null) ? null : _between(places.cast<double>());
+  final leadsOn = block.lines.any((line) => context.opens(line.link) != null);
 
   return drawn(
     rows: [
@@ -345,6 +351,7 @@ Drawn _steps(BuildContext context, StepsBlock block) {
                 ?.copyWith(fontWeight: line.isTotal ? FontWeight.w700 : FontWeight.w500),
           ),
           onTap: context.opens(line.link),
+          isAligned: leadsOn,
           children: [
             if (bars != null)
               LengthBar(
@@ -391,6 +398,7 @@ List<(double, double)> _between(List<double> places) {
 Drawn _funnel(BuildContext context, FunnelBlock block) {
   final strings = Strings.of(context);
   final longest = longestOf([for (final stage in block.stages) stage.value]);
+  final leadsOn = block.stages.any((stage) => context.opens(stage.link) != null);
 
   return drawn(
     rows: [
@@ -399,6 +407,7 @@ Drawn _funnel(BuildContext context, FunnelBlock block) {
           title: stage.title.of(strings),
           figure: ViewFigure(stage.value),
           onTap: context.opens(stage.link),
+          isAligned: leadsOn,
           lines: [
             if (stage.ofBefore?.isAvailable ?? false)
               groundSay(strings, 'ofBefore', {'share': figureSaid(strings, stage.ofBefore)}),
@@ -555,12 +564,14 @@ Drawn _paths(BuildContext context, PathsBlock block) {
 
   return drawn(
     rows: [
-      for (final (at, one) in block.activities.indexed)
+      for (final one in block.activities)
         RowTile(
           title: one.title.of(strings),
           lines: [
             [
-              groundSay(strings, 'stepNumber', {'n': isolated(formats.count(at + 1))}),
+              groundSay(strings, 'stepNumber', {
+                'n': isolated(formats.count(block.steps[one.key]! + 1)),
+              }),
               count(one.number),
               if (one.takes != null)
                 '${groundSay(strings, 'takes')}: ${figureSaid(strings, one.takes)}',
@@ -631,10 +642,7 @@ Drawn _beside(BuildContext context, BesideBlock block) {
       ...whyMissing(context, [
         for (final question in block.questions)
           for (final thing in block.things)
-            (
-              '${question.title.of(strings)}, ${thing.title.of(strings)}',
-              question.values[thing.key],
-            ),
+            (_both(strings, question.title, thing.title.of(strings)), question.values[thing.key]),
       ]),
     ],
   );

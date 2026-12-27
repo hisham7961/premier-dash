@@ -228,6 +228,7 @@ return [
         'fresh_within' => 'May be this old',
         'tolerance' => 'A difference that may pass, in percent',
         'month_looked_at' => 'Month that was compared',
+        'connector' => 'Connector',
         'version_before' => 'Version in force now',
         'differs' => 'What is new',
         'servers_asked' => 'Servers it asks',

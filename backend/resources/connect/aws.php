@@ -43,7 +43,7 @@ return [
     'limits' => ['every_ms' => 500, 'again_after' => 'Retry-After'],
     'errors' => ['body' => [
         ['when' => '__type', 'is' => 'error_inside', 'says' => '__type', 'words' => ['LimitExceededException' => 'too_fast', 'ThrottlingException' => 'too_fast', 'DataUnavailableException' => 'their_fault', 'AccessDeniedException' => 'not_allowed', 'UnrecognizedClientException' => 'authority_ended', 'ExpiredTokenException' => 'authority_ended', 'ValidationException' => 'bad_question']],
-        ['when' => 'Errors.Error.Code', 'is' => 'error_inside', 'says' => 'Errors.Error.Code', 'words' => ['RequestLimitExceeded' => 'too_fast', 'UnauthorizedOperation' => 'not_allowed', 'AuthFailure' => 'authority_ended']],
+        ['when' => 'Errors[0].Code', 'is' => 'error_inside', 'says' => 'Errors[0].Code', 'words' => ['RequestLimitExceeded' => 'too_fast', 'UnauthorizedOperation' => 'not_allowed', 'AuthFailure' => 'authority_ended']],
         ['when' => 'Error.Code', 'is' => 'error_inside', 'says' => 'Error.Code', 'words' => ['Throttling' => 'too_fast', 'AccessDenied' => 'not_allowed', 'InvalidClientTokenId' => 'authority_ended', 'SignatureDoesNotMatch' => 'authority_ended']],
     ]],
     'datasets' => [
@@ -51,11 +51,12 @@ return [
             'ask' => [
                 'method' => 'POST', 'host' => 'ce.us-east-1.amazonaws.com', 'path' => '/', 'headers' => ['X-Amz-Target' => 'AWSInsightsIndexService.GetCostAndUsage'], 'content' => 'application/x-amz-json-1.1',
                 'reading' => 'It answers a question about costs and changes nothing: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html',
-                'body' => ['TimePeriod' => ['Start' => '{since}', 'End' => '{until}'], 'Granularity' => 'DAILY', 'Metrics' => ['UnblendedCost'], 'GroupBy' => [['Type' => 'DIMENSION', 'Key' => 'SERVICE'], ['Type' => 'DIMENSION', 'Key' => 'RECORD_TYPE']], 'NextPageToken' => '{cursor}'],
+                // The key of the account that pays for an organisation is answered for all of its accounts.
+                'body' => ['TimePeriod' => ['Start' => '{since}', 'End' => '{until}'], 'Filter' => ['Dimensions' => ['Key' => 'LINKED_ACCOUNT', 'Values' => ['{source}']]], 'Granularity' => 'DAILY', 'Metrics' => ['UnblendedCost'], 'GroupBy' => [['Type' => 'DIMENSION', 'Key' => 'SERVICE'], ['Type' => 'DIMENSION', 'Key' => 'RECORD_TYPE']], 'NextPageToken' => '{cursor}'],
             ],
             'pages' => ['kind' => 'cursor', 'param' => 'NextPageToken', 'next' => 'NextPageToken'], 'rows' => 'ResultsByTime[*].Groups', 'must' => ['ResultsByTime'],
             // The end is the day after the last one. A month is worked over until its bill is written, so it is read again.
-            'by' => ['kind' => 'day', 'overlap_days' => 35, 'until' => 'after'], 'days' => ['back' => 390], 'every_minutes' => ['least' => 1_440, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'aws',
+            'by' => ['kind' => 'day', 'overlap_days' => 35, 'until' => 'after'], 'whole' => true, 'days' => ['back' => 390], 'every_minutes' => ['least' => 1_440, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'aws',
             'costs' => ['each' => ['amount' => '0.01', 'currency' => 'USD'], 'en' => 'AWS bills 0.01 US dollars for each question about costs, and each further page is one.', 'ar' => 'تحتسب AWS 0.01 دولار أمريكي لكل سؤال عن التكاليف، وكل صفحة إضافية سؤال.'],
             'map' => [
                 'key' => ['join' => ['^.TimePeriod.Start', 'Keys[0]', 'Keys[1]']], 'on_day' => ['^.TimePeriod.Start', 'day'], 'service' => 'Keys[0]',
@@ -96,8 +97,8 @@ return [
         ],
     ],
     'gaps' => [
-        'en' => ['Servers, disks and databases are those of one region. For another region connect the account once more and leave its costs off, or they are there twice.', 'The costs are those before any division of a yearly payment over its months: such a payment stands on the day it was billed. Credits, refunds and taxes stand apart.', 'Until the bill of a month is written its days are an estimate and are told as one.', 'How far a key reaches is not told by AWS. Give one with the four rights named above and no other.'],
-        'ar' => ['الخوادم والأقراص وقواعد البيانات هي ما في منطقة واحدة. لمنطقة أخرى اربط الحساب مرة ثانية واترك تكاليفه متوقفة حتى لا تُحسب مرتين.', 'التكاليف قبل توزيع أي دفعة سنوية على أشهرها، فالدفعة تظهر في يوم احتسابها. الأرصدة الدائنة والمبالغ المعادة والضرائب منفصلة.', 'أيام الشهر تقديرية حتى تصدر فاتورته، وتُذكر على أنها كذلك.', 'لا يذكر AWS مدى صلاحيات المفتاح، فأعطِ مفتاحًا بالصلاحيات الأربع المذكورة أعلاه دون غيرها.'],
+        'en' => ['Servers, disks and databases are those of one region. For another region connect the account once more and leave its costs off, or they are there twice.', 'The costs are those before any division of a yearly payment over its months: such a payment stands on the day it was billed. Credits, refunds and taxes stand apart.', 'Only the costs of this one account are asked for, also where it pays for an organisation. Connect each other account on its own.', 'Until the bill of a month is written its days are an estimate and are told as one.', 'How far a key reaches is not told by AWS. Give one with the four rights named above and no other.'],
+        'ar' => ['الخوادم والأقراص وقواعد البيانات هي ما في منطقة واحدة. لمنطقة أخرى اربط الحساب مرة ثانية واترك تكاليفه متوقفة حتى لا تُحسب مرتين.', 'التكاليف قبل توزيع أي دفعة سنوية على أشهرها، فالدفعة تظهر في يوم احتسابها. الأرصدة الدائنة والمبالغ المعادة والضرائب منفصلة.', 'لا يُسأل إلا عن تكاليف هذا الحساب وحده، حتى لو كان يدفع عن مؤسسة كاملة. اربط كل حساب آخر على حدة.', 'أيام الشهر تقديرية حتى تصدر فاتورته، وتُذكر على أنها كذلك.', 'لا يذكر AWS مدى صلاحيات المفتاح، فأعطِ مفتاحًا بالصلاحيات الأربع المذكورة أعلاه دون غيرها.'],
     ],
     'costs' => null,
 ];

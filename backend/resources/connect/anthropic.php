@@ -11,7 +11,7 @@ $docs = 'https://platform.claude.com/docs/en';
 $head = ['anthropic-version' => '2026-10-21', 'anthropic-beta' => 'analytics-usage-cost-2026-08-24'];
 $ask = static fn (string $what, array $by): array => ['path' => "/v1/organizations/analytics/{$what}", 'query' => ['starting_at' => '{since}T00:00:00Z', 'ending_at' => '{until}T00:00:00Z', 'time_bucket_width' => '1d', 'group_by[]' => $by, 'order_by' => 'time', 'order' => 'asc', 'limit' => '{size}'], 'headers' => $head, 'size' => 1_000];
 $pages = ['kind' => 'cursor', 'param' => 'page', 'next' => 'next_page', 'more' => 'has_more'];
-$days = ['by' => ['kind' => 'day', 'until' => 'after', 'overlap_days' => 35], 'days' => ['back' => 360, 'at_once' => 31], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'anthropic'];
+$days = ['by' => ['kind' => 'day', 'until' => 'after', 'overlap_days' => 35], 'whole' => true, 'days' => ['back' => 360, 'at_once' => 31], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'anthropic'];
 
 return [
     'key' => 'anthropic', 'version' => 1, 'names' => ['en' => 'Anthropic', 'ar' => 'أنثروبيك'],
@@ -39,8 +39,8 @@ return [
     'datasets' => [
         'cost_lines' => [
             'ask' => $ask('cost', ['product', 'model', 'cost_type', 'token_type']), 'pages' => $pages, 'rows' => 'data', 'must' => ['data'],
-            'map' => ['key' => ['join' => ['starting_at', '@what']], 'on_day' => ['starting_at', 'moment'], 'service' => '@service', 'category' => ['is' => 'ai'], 'amount' => ['cost.amount', 'money:100'], 'currency' => 'cost.currency', 'kind' => ['is' => 'usage'], 'project_key' => 'group.product'],
-            'gaps' => ['is_estimate' => 'A day can change for a time, and Anthropic names no day after which it is final. The last 35 days are read again.', 'amount' => 'After discounts and before credits. Both are not told apart.', 'project_key' => 'The product in which it was used, such as the interface or a program. Workspaces are not told for Claude Enterprise.', 'bill' => 'Not told.', 'used' => 'Stands with the usage.'],
+            'map' => ['key' => ['join' => ['starting_at', '@what']], 'on_day' => ['starting_at', 'moment'], 'is_estimate' => ['starting_at', 'younger_than' => 34], 'service' => '@service', 'category' => ['is' => 'ai'], 'amount' => ['cost.amount', 'money:100'], 'currency' => 'cost.currency', 'kind' => ['is' => 'usage'], 'project_key' => 'group.product'],
+            'gaps' => ['is_estimate' => 'A day can change for a time, and Anthropic names no day after which it is final. The last 35 days are read again and told as an estimate until then.', 'amount' => 'After discounts and before credits. Both are not told apart.', 'project_key' => 'The product in which it was used, such as the interface or a program. Workspaces are not told for Claude Enterprise.', 'bill' => 'Not told.', 'used' => 'Stands with the usage.'],
         ] + $days,
         'usage_days' => [
             'ask' => $ask('usage', ['product', 'model']), 'pages' => $pages, 'rows' => 'data', 'must' => ['data'],

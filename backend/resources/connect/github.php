@@ -35,7 +35,7 @@ return [
     'probe' => ['path' => '/user', 'headers' => $as, 'must' => ['id', 'login']],
     'sources' => ['kind' => 'project', 'is_one_everywhere' => false, 'list' => [
         'ask' => ['path' => '/search/repositories', 'headers' => $as, 'query' => ['q' => 'user:{owner} fork:true', 'per_page' => '{size}', 'page' => '{page}'], 'size' => 100],
-        'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 1, 'of' => 'total_count', 'of_is' => 'rows'], 'rows' => 'items', 'key' => 'name', 'name' => 'full_name', 'zone' => ['is' => 'UTC'],
+        'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 1, 'of' => 'total_count', 'of_is' => 'rows'], 'rows' => 'items', 'key' => 'name', 'under' => 'owner', 'name' => 'full_name', 'zone' => ['is' => 'UTC'],
     ]],
     // 5,000 an hour for a token.
     'limits' => ['every_ms' => 750, 'left' => ['header' => 'x-ratelimit-remaining', 'as' => 'left', 'resets' => 'x-ratelimit-reset', 'resets_as' => 'unix'], 'again_after' => 'retry-after'],
@@ -54,9 +54,9 @@ return [
                     'ask' => $of('/milestones', ['state' => 'all']), 'by' => ['kind' => 'none'], 'shape' => 'github',
                     'map' => ['key' => 'node_id', 'seen_at' => 'updated_at', 'project_key' => '@project', 'number' => 'number', 'title' => 'title', 'kind' => ['is' => 'milestone'], 'state' => ['state', 'one_of' => ['open' => 'open', 'closed' => 'closed']], 'made_at' => 'created_at', 'due_on' => ['due_on', 'moment'], 'closed_at' => 'closed_at', 'count' => ['sum_of' => ['open_issues', 'closed_issues'], 'integer']],
                 ],
-                // Asked by the day a run was made: one that ended later is found again by the day that is read twice.
+                // Asked by the day a run was made. One that waits for somebody or is started anew ends days later, so a week is read again.
                 'runs' => [
-                    'ask' => $of('/actions/runs', ['created' => '{since}..{until}']), 'pages' => $pages + ['of' => 'total_count', 'of_is' => 'rows'], 'rows' => 'workflow_runs', 'must' => ['total_count'], 'by' => ['kind' => 'changed', 'as' => 'Y-m-d\TH:i:s\Z', 'overlap_minutes' => 1_440], 'days' => ['back' => 400, 'at_once' => 1], 'shape' => 'github',
+                    'ask' => $of('/actions/runs', ['created' => '{since}..{until}']), 'pages' => $pages + ['of' => 'total_count', 'of_is' => 'rows'], 'rows' => 'workflow_runs', 'must' => ['total_count'], 'by' => ['kind' => 'changed', 'as' => 'Y-m-d\TH:i:s\Z', 'overlap_minutes' => 10_080, 'on' => 'made_at'], 'days' => ['back' => 400, 'at_once' => 1], 'shape' => 'github',
                     'map' => [
                         'key' => 'node_id', 'seen_at' => 'updated_at', 'project_key' => '@project', 'number' => 'run_number', 'title' => 'name', 'kind' => ['is' => 'run'], 'made_at' => 'created_at',
                         'state' => ['first_of' => ['conclusion', 'status'], 'one_of' => [
@@ -82,8 +82,8 @@ return [
         ],
     ],
     'gaps' => [
-        'en' => ['How far a fine-grained token reaches is not told by GitHub. Give one that only reads.', 'No code, no words of a commit, no title of an issue and nobody\'s name is taken in, and no figure about a person is made.', 'Runs are read by the day they were made, 1,000 a day at most: more than that ends the reading as not whole. What GitHub charges is brought in as a file.'],
-        'ar' => ['لا يذكر GitHub مدى صلاحيات الرمز، فأعطِ رمزًا للقراءة فقط.', 'لا تؤخذ الشيفرة ولا نصوص الإيداعات ولا عناوين المسائل ولا اسم أحد، ولا يُحسب رقم عن أي شخص.', 'تُقرأ عمليات التشغيل بحسب يوم إنشائها وبحد أقصى 1,000 في اليوم، وما زاد على ذلك يُنهي القراءة على أنها غير مكتملة. ما يتقاضاه GitHub يُستورد ملفًا.'],
+        'en' => ['How far a fine-grained token reaches is not told by GitHub. Give one that only reads.', 'No code, no words of a commit, no title of an issue and nobody\'s name is taken in, and no figure about a person is made.', 'Runs are read by the day they were made, 1,000 a day at most: more than that ends the reading as not whole. The last 7 days are read again, so one that ends later than that is seen to have ended with the weekly comparison. What GitHub charges is brought in as a file.', 'The name of a repository is one of its kind only with its owner. After another token or another owner was given, each repository waits until a person gives it to its company once more.'],
+        'ar' => ['لا يذكر GitHub مدى صلاحيات الرمز، فأعطِ رمزًا للقراءة فقط.', 'لا تؤخذ الشيفرة ولا نصوص الإيداعات ولا عناوين المسائل ولا اسم أحد، ولا يُحسب رقم عن أي شخص.', 'تُقرأ عمليات التشغيل بحسب يوم إنشائها وبحد أقصى 1,000 في اليوم، وما زاد على ذلك يُنهي القراءة على أنها غير مكتملة. تُعاد قراءة آخر 7 أيام، وما ينتهي بعدها تُعرف نهايته مع المقارنة الأسبوعية. ما يتقاضاه GitHub يُستورد ملفًا.', 'اسم المستودع لا يميّزه إلا مع مالكه. بعد إعطاء رمز آخر أو مالك آخر ينتظر كل مستودع حتى يسنده شخص إلى شركته من جديد.'],
     ],
     'costs' => null,
 ];

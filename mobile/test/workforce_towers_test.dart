@@ -5,7 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/data/workforce/last_answers.dart';
+import 'package:premier_dashboard/data/last_answers.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';

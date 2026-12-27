@@ -228,6 +228,7 @@ return [
         'fresh_within' => 'أقصى عمر مقبول',
         'tolerance' => 'الفرق المسموح، بالمئة',
         'month_looked_at' => 'الشهر الذي جرت المقارنة عليه',
+        'connector' => 'الموصل',
         'version_before' => 'النسخة المعمول بها الآن',
         'differs' => 'الجديد فيها',
         'servers_asked' => 'الخوادم التي يسألها',

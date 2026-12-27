@@ -5,7 +5,7 @@ import { layersOf } from './layers.js';
 import { stepOf } from './steps.js';
 
 globalThis.window = {};
-const { isWelcome, lengthOf, longestOf, longestPiece, nameOfUnit, placeOf, unitOf } = await import('./figures.js');
+const { isWelcome, lengthOf, longestOf, longestPiece, nameOfUnit, placeOf, unitOf, written } = await import('./figures.js');
 
 const ok = (value, over = {}) => ({ state: 'ok', value, ...over });
 
@@ -36,6 +36,16 @@ test('a day stands in the step it falls into, and nowhere before the first or af
     const weeks = ['2026-11-02', '2026-11-09'];
     assert.deepEqual(['2026-11-01', '2026-11-02', '2026-11-08', '2026-11-09', '2026-11-15', '2026-11-16'].map((day) => stepOf(day, weeks, 'week')), [null, 0, 0, 1, 1, null]);
     assert.equal(stepOf('2026-12-31', ['2026-12-01'], 'month'), 0);
+});
+
+test('a figure that is very small is not written as nought', () => {
+    const reader = { t: () => 'pts', tn: () => '', locale: 'en' };
+    const bare = (metric) => written(metric, reader).replace(/[\u2066-\u2069]/g, '');
+    const percent = { meta: { unit: 'percent' } };
+
+    assert.deepEqual([ok('0.004', percent), ok('-0.0004', percent), ok('0', percent), ok('4.956', percent)].map(bare), ['0.004%', '−0.0004%', '0%', '4.96%']);
+    assert.equal(bare(ok('0.0042')), '0.004');
+    assert.deepEqual(['0.001', '0.5'].map((value) => bare(ok(value, { meta: { unit: 'percentage_points' } }))), ['0.001 pts', '0.50 pts']);
 });
 
 test('a way back moves nothing, and no activity is lost', () => {

@@ -39,21 +39,22 @@ return [
         'cost_lines' => [
             // Without the day the billing period turns on inside the span nothing is told, so more than a month is always asked for.
             'ask' => $of('/billable-usage', ['from' => '{since}', 'to' => '{until}']), 'pages' => ['kind' => 'none'], 'rows' => 'result', 'must' => ['success'],
-            'by' => ['kind' => 'day', 'overlap_days' => 35], 'days' => ['back' => 365], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'cloudflare',
+            'by' => ['kind' => 'day', 'overlap_days' => 35], 'whole' => true, 'days' => ['back' => 365], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'cloudflare',
             'map' => [
-                'key' => ['join' => ['ChargePeriodStart', '@what']], 'on_day' => ['ChargePeriodStart', 'moment'], 'service' => 'ServiceName', 'project_key' => 'ZoneName',
+                'key' => ['join' => ['ChargePeriodStart', '@what']], 'on_day' => ['ChargePeriodStart', 'moment'], 'is_estimate' => ['ChargePeriodStart', 'younger_than' => 34], 'service' => 'ServiceName', 'project_key' => 'ZoneName',
                 'category' => ['@category', 'one_of' => array_combine($categories = ['compute', 'storage', 'network', 'database', 'ai', 'tool', 'support', 'platform', 'other'], $categories)],
                 'used' => 'ConsumedQuantity', 'unit' => '@unit', 'amount' => ['ContractedCost', 'money'], 'currency' => 'BillingCurrency', 'kind' => ['is' => 'usage'],
             ],
+            // Only the plans of today are told. What one cost in a period that is over was charged all the same, and stays.
             'parts' => ['plans' => [
-                'ask' => $of('/subscriptions'), 'by' => ['kind' => 'none'], 'keep_if' => ['state' => ['Paid']],
+                'ask' => $of('/subscriptions'), 'by' => ['kind' => 'none'], 'keeps' => true, 'keep_if' => ['state' => ['Paid']],
                 'map' => [
-                    'key' => ['join' => ['id', 'current_period_start']], 'on_day' => ['current_period_start', 'moment'], 'to_day' => ['current_period_end', 'moment'], 'service' => ['first_of' => ['rate_plan.public_name', 'rate_plan.id']], 'project_key' => 'zone.name',
+                    'key' => ['join' => ['id', 'current_period_start'], 'under' => 'plan'], 'on_day' => ['current_period_start', 'moment'], 'to_day' => ['current_period_end', 'moment'], 'service' => ['first_of' => ['rate_plan.public_name', 'rate_plan.id']], 'project_key' => 'zone.name',
                     'category' => ['is' => 'platform'], 'amount' => ['price', 'money'], 'currency' => 'currency', 'kind' => ['is' => 'fixed'], 'is_estimate' => ['is' => true],
                 ],
             ]],
             'gaps' => [
-                'is_estimate' => 'What is metered is told as it stands, and Cloudflare does not say when a day is final. What a plan costs is its price for the period and no invoice: taxes and reductions may be missing.',
+                'is_estimate' => 'Cloudflare does not say when a day is final: what is metered is told as an estimate for 34 days, by when its period is closed. What a plan costs is its price for the period and no invoice: taxes and reductions may be missing.',
                 'bill' => 'The invoices themselves are not told.',
             ],
         ],

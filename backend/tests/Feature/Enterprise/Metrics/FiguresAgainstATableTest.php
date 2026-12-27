@@ -255,6 +255,15 @@ final class FiguresAgainstATableTest extends TestCase
         $this->assertSame(['3', '28.000', '1', '12.00'], array_map(fn (string $one): string => $this->said($one, $this->ours), ['subscribers', 'subscriber_revenue_monthly', 'subscribers_on_trial', 'average_subscriber_months']));
     }
 
+    /** 76.500 a month for all six seats with 15.300 off is 61.200, whatever the number of seats. */
+    #[Test]
+    public function what_a_subscription_costs_holds_all_its_seats(): void
+    {
+        $this->takeIn($this->sources($this->ours)['project'], 'subscriptions', [['key' => 'a', 'state' => 'active', 'started_at' => '2026-05-01T00:00:00Z', 'price' => '76.500', 'reduction' => '15.300', 'seats' => 6, 'currency' => 'KWD', 'every' => 'month', 'every_count' => 1]]);
+
+        $this->assertSame('61.200', $this->said('subscriber_revenue_monthly', $this->ours));
+    }
+
     /** Watched for 1,000 seconds and up for 990 is 99%. Two measures are never one number. */
     #[Test]
     public function services_cost_are_used_and_answer(): void

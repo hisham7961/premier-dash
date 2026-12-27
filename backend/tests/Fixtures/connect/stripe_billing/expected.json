@@ -51,7 +51,9 @@
     "currency": "USD",
     "every": "month",
     "every_count": 1,
-    "is_tax_inside": false
+    "is_tax_inside": false,
+    "reduction": "0",
+    "reduction_ends_at": null
    },
    "children": []
   },
@@ -75,7 +77,9 @@
     "currency": "USD",
     "every": "year",
     "every_count": 1,
-    "is_tax_inside": true
+    "is_tax_inside": true,
+    "reduction": "0",
+    "reduction_ends_at": null
    },
    "children": []
   },
@@ -99,7 +103,9 @@
     "currency": "USD",
     "every": "month",
     "every_count": 1,
-    "is_tax_inside": false
+    "is_tax_inside": false,
+    "reduction": "0",
+    "reduction_ends_at": null
    },
    "children": []
   },
@@ -123,7 +129,9 @@
     "currency": "USD",
     "every": "month",
     "every_count": 1,
-    "is_tax_inside": false
+    "is_tax_inside": false,
+    "reduction": "0",
+    "reduction_ends_at": null
    },
    "children": []
   },
@@ -147,7 +155,9 @@
     "currency": "BHD",
     "every": "month",
     "every_count": 1,
-    "is_tax_inside": false
+    "is_tax_inside": false,
+    "reduction": "0",
+    "reduction_ends_at": null
    },
    "children": []
   }

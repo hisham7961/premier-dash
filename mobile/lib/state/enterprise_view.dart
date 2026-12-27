@@ -1,4 +1,4 @@
-import '../data/workforce/last_answers.dart';
+import '../data/last_answers.dart';
 import 'strategy_view.dart';
 
 /// What the connectivity center is looking at, what its pages were told last, and which page of each area was read

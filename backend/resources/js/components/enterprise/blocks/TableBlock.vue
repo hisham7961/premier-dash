@@ -11,7 +11,7 @@ import ToneMark from '../ToneMark.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
-import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { chipOf } from '../../../lib/enterprise/tones.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -76,7 +76,7 @@ const nameOf = (cells) => {
     </DataTable>
     <WhyMissing :figures="figures" />
     <TablePager v-if="question && (block.pages > 1 || block.page > 1)" :meta="meta" @page="goTo" @per-page="question.narrow({ size: $event, page: null })" />
-    <p v-else-if="block.pages > 1" class="rows__none">{{ t('enterprise.ground.firstOnly') }}</p>
+    <p v-else-if="block.pages > 1" class="rows__none">{{ t('enterprise.ground.firstOnly') }} {{ isolateFigures(t('table.total', { n: formatNumber(block.all, { locale }) })) }}</p>
   </div>
 </template>
 

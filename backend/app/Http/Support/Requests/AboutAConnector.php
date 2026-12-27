@@ -12,7 +12,7 @@ final class AboutAConnector implements SaysWhatIsAsked
     public function say(Approval $request, array $asked, Said $said): void
     {
         $names = is_array($asked['names'] ?? null) ? $asked['names'] : [];
-        $said->words('what', ['en' => (string) ($names['en'] ?? $asked['connector'] ?? ''), 'ar' => (string) ($names['ar'] ?? $asked['connector'] ?? '')], self::page($request))
+        $said->words('connector', ['en' => (string) ($names['en'] ?? $asked['connector'] ?? ''), 'ar' => (string) ($names['ar'] ?? $asked['connector'] ?? '')], self::page($request))
             ->typed('version', $asked['version'] ?? null)->typed('version_before', $asked['follows'] ?? null);
 
         foreach (['host', 'question', 'right', 'meaning', 'field'] as $what) {

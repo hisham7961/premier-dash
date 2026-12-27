@@ -40,6 +40,8 @@ class CoursePart extends StatefulWidget {
 }
 
 class _CoursePartState extends State<CoursePart> {
+  static const _height = 190.0;
+
   /// The step that is read. The last one of which anything is known, until somebody touches another.
   int? _touched;
 
@@ -77,6 +79,10 @@ class _CoursePartState extends State<CoursePart> {
         _block.steps.length > 1 &&
         lines.any((line) => line.values.any((one) => placeOf(one) != null));
     String step(int at) => _stepSaid(strings, formats, _block, at);
+    final scale = _Scale.of(strings, _block, lines);
+    Widget end(String said) => ExcludeSemantics(
+      child: Text(said, textAlign: TextAlign.left, style: small),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,47 +101,69 @@ class _CoursePartState extends State<CoursePart> {
               ),
             ),
           const SizedBox(height: 8),
+          if (scale.top case final said?) end(said),
           Semantics(
             image: true,
             label: groundSay(strings, 'pictureOf', {'title': _block.title.of(strings)}),
-            child: LayoutBuilder(
-              builder: (context, box) => GestureDetector(
-                onTapDown: (touch) => _touch(touch.localPosition.dx, box.maxWidth),
-                onHorizontalDragUpdate: (touch) => _touch(touch.localPosition.dx, box.maxWidth),
-                child: ChartSweep(
-                  child: SizedBox(
-                    height: 190,
-                    width: double.infinity,
-                    child: CustomPaint(
-                      painter: _Course(
-                        lines: [
-                          for (final line in lines)
-                            [
-                              for (final one in line.values)
-                                switch (placeOf(one)) {
-                                  final place? => (place, one.isEstimate),
-                                  null => null,
-                                },
-                            ],
-                        ],
-                        band: [
-                          for (final one in _block.band)
-                            one == null
-                                ? null
-                                : (double.tryParse(one.low) ?? 0, double.tryParse(one.high) ?? 0),
-                        ],
-                        marks: {for (final mark in _block.marks) ?mark.at},
-                        at: _at,
-                        inks: inks,
-                        ground: Theme.of(context).colorScheme.surfaceContainer,
-                        guide: PremierColors.of(context).subtle,
+            child: SizedBox(
+              height: _height,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                textDirection: TextDirection.ltr,
+                spacing: 6,
+                children: [
+                  Align(
+                    widthFactor: 1,
+                    alignment: Alignment(0, scale.down(0, _height) / _height * 2 - 1),
+                    child: end(formats.count(0)),
+                  ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) => GestureDetector(
+                        onTapDown: (touch) => _touch(touch.localPosition.dx, box.maxWidth),
+                        onHorizontalDragUpdate: (touch) =>
+                            _touch(touch.localPosition.dx, box.maxWidth),
+                        child: ChartSweep(
+                          child: SizedBox.expand(
+                            child: CustomPaint(
+                              painter: _Course(
+                                lines: [
+                                  for (final line in lines)
+                                    [
+                                      for (final one in line.values)
+                                        switch (placeOf(one)) {
+                                          final place? => (place, one.isEstimate),
+                                          null => null,
+                                        },
+                                    ],
+                                ],
+                                band: [
+                                  for (final one in _block.band)
+                                    one == null
+                                        ? null
+                                        : (
+                                            double.tryParse(one.low) ?? 0,
+                                            double.tryParse(one.high) ?? 0,
+                                          ),
+                                ],
+                                marks: {for (final mark in _block.marks) ?mark.at},
+                                at: _at,
+                                inks: inks,
+                                ground: Theme.of(context).colorScheme.surfaceContainer,
+                                guide: PremierColors.of(context).subtle,
+                                scale: scale,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
+          if (scale.bottom case final said?) end(said),
           const SizedBox(height: 4),
           // Time runs from left to right in both languages, and so do its two ends.
           ExcludeSemantics(
@@ -175,6 +203,49 @@ class _CoursePartState extends State<CoursePart> {
   }
 }
 
+/// What the height of the picture stands for: from the lowest figure in it to the highest, and always from nought, or
+/// a small change would look like a great one. Its ends are written as the figures they are.
+class _Scale {
+  const _Scale._(this.low, this.high, {this.top, this.bottom});
+
+  factory _Scale.of(Strings strings, CourseBlock block, List<LineOf> lines) {
+    final unit = block.unit;
+    final ends = [
+      for (final line in lines)
+        for (final one in line.values)
+          if (placeOf(one) case final place?) (place, () => figureSaid(strings, one)),
+      for (final band in block.band.nonNulls)
+        for (final end in [band.low, band.high])
+          if (double.tryParse(end) case final place?)
+            (place, () => unit == null ? end : valueSaid(strings, end, unit)),
+    ];
+    if (ends.isEmpty) return const _Scale._(0, 1);
+    final least = ends.reduce((one, other) => other.$1 < one.$1 ? other : one);
+    final most = ends.reduce((one, other) => other.$1 > one.$1 ? other : one);
+    if (least.$1 == 0 && most.$1 == 0) return const _Scale._(0, 1);
+
+    return _Scale._(
+      math.min(0, least.$1),
+      math.max(0, most.$1),
+      top: most.$1 > 0 ? most.$2() : null,
+      bottom: least.$1 < 0 ? least.$2() : null,
+    );
+  }
+
+  final double low;
+  final double high;
+
+  /// The highest figure, where it is above nought, and the lowest, where that is below it.
+  final String? top;
+  final String? bottom;
+
+  static const _edge = 5.0;
+
+  /// How far below the top of a picture of [height] a figure stands.
+  double down(double place, double height) =>
+      _edge + (high - place) / (high - low) * (height - 2 * _edge);
+}
+
 extension on List<Object?> {
   List<int> get indices => [for (var at = 0; at < length; at++) at];
 }
@@ -191,7 +262,7 @@ String _stepSaid(Strings strings, Formats formats, CourseBlock block, int at) {
 }
 
 String _bandSaid(Strings strings, CourseBlock block, BandOf band, int at) {
-  final unit = block.lines.firstOrNull?.values.where((one) => one.isAvailable).firstOrNull;
+  final unit = block.unit;
   String said(String value) => unit == null ? value : valueSaid(strings, value, unit);
 
   return phoneSay(strings, 'expectedBetween', {'low': said(band.low), 'high': said(band.high)});
@@ -318,8 +389,10 @@ class _Course extends CustomPainter {
     required this.inks,
     required this.ground,
     required this.guide,
+    required this.scale,
   });
 
+  final _Scale scale;
   final List<List<(double, bool)?>> lines;
   final List<(double, double)?> band;
   final Set<int> marks;
@@ -330,41 +403,21 @@ class _Course extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final places = [
-      for (final line in lines)
-        for (final one in line)
-          if (one != null) one.$1,
-      for (final one in band)
-        if (one != null) ...[one.$1, one.$2],
-    ];
-    if (places.isEmpty) return;
-    // Amounts are read from nought up, or a small change would look like a great one.
-    var low = math.min(0.0, places.reduce(math.min));
-    var high = math.max(0.0, places.reduce(math.max));
-    if (low == high) high = low + 1;
-    final room = (high - low) * 0.06;
-    high += room;
-    if (low < 0) low -= room;
-
     final many = math.max(1, lines.first.length - 1);
     const edge = 5.0;
     double x(int step) => edge + (size.width - 2 * edge) * step / many;
-    double y(double value) => size.height - (value - low) / (high - low) * size.height;
+    double y(double value) => scale.down(value, size.height);
 
-    final thin = Paint()
-      ..color = guide.withValues(alpha: 0.2)
-      ..strokeWidth = 1;
-    for (var part = 1; part < 4; part++) {
-      final height = size.height * part / 4;
-      canvas.drawLine(Offset(0, height), Offset(size.width, height), thin);
+    // Every line across stands for a figure that is written beside it.
+    for (final place in {scale.high, scale.low, 0.0}) {
+      canvas.drawLine(
+        Offset(0, y(place)),
+        Offset(size.width, y(place)),
+        Paint()
+          ..color = guide.withValues(alpha: place == 0 ? 0.6 : 0.3)
+          ..strokeWidth = 1,
+      );
     }
-    canvas.drawLine(
-      Offset(0, y(0)),
-      Offset(size.width, y(0)),
-      Paint()
-        ..color = guide.withValues(alpha: 0.6)
-        ..strokeWidth = 1,
-    );
 
     final shade = Paint()..color = inks[0].withValues(alpha: 0.16);
     for (var step = 0; step + 1 < band.length; step++) {

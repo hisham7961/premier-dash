@@ -2,14 +2,21 @@
 /// stays when nobody can be reached and what is gone with the right to it, and where its rows and links lead.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/api_client.dart';
+import 'package:premier_dashboard/data/enterprise/enterprise_desk.dart';
+import 'package:premier_dashboard/data/enterprise/views_repository.dart';
+import 'package:premier_dashboard/data/last_answers.dart';
 import 'package:premier_dashboard/models/dashboards.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/dashboard_part.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show PressField;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart' show legalLink;
+import 'package:premier_dashboard/ui/widgets/states.dart';
 
 import 'enterprise_screen.dart';
 import 'enterprise_views.dart';
@@ -208,6 +215,96 @@ void main() {
     });
   });
 
+  group('an answer that comes late', () {
+    Map<String, dynamic> ofCompany(String? id) {
+      final answer = viewTold('figures');
+      ((answer['data'] as Map)['choices'] as Map)['source'] = [
+        {'value': 11, 'title': 'Shop of company $id'},
+      ];
+      return answer;
+    }
+
+    testWidgets('of the company before leaves its shops out of the filters of the next', (
+      tester,
+    ) async {
+      final late = Completer<void>();
+      final screen = await openView(tester, (Asked asked) async {
+        final company = asked.query['companies'];
+        if (company == '1') await late.future;
+        return ofCompany(company);
+      });
+      await screen.tap('First Trading');
+      await screen.tap('Second Retail');
+      await screen.settle();
+      late.complete();
+      await screen.settle();
+      await screen.settle();
+
+      await screen.tap('Filters');
+      await screen.tap('Source');
+      expect(screen.says('Shop of company 2'), isTrue);
+      expect(screen.says('Shop of company 1'), isFalse);
+    });
+
+    testWidgets('with the pages of the company before offers none of them to the next', (
+      tester,
+    ) async {
+      final late = Completer<void>();
+      final screen = await openView(
+        tester,
+        viewTold('figures'),
+        answers: {
+          pagesPath: (Asked asked) async {
+            final isFirst = asked.query['companies'] == '1';
+            if (isFirst) await late.future;
+            return offeredViews([headOf(viewTold('figures')), if (isFirst) second]);
+          },
+        },
+      );
+      await screen.tap('First Trading');
+      await screen.tap('Second Retail');
+      await screen.settle();
+      late.complete();
+      await screen.settle();
+      await screen.settle();
+
+      expect(screen.says('184,250.750'), isTrue);
+      expect(screen.says('Page of this area'), isFalse);
+    });
+
+    testWidgets('of another page leaves the page in view its own sentence and filters', (
+      tester,
+    ) async {
+      final late = Completer<void>();
+      final other = viewTold('bars');
+      ((other['data'] as Map)['view'] as Map<String, dynamic>).addAll({
+        ...second,
+        'about': {'text': 'About what came back', 'text_ar': 'عمّا عاد'},
+        'filters': ['channel'],
+      });
+      final screen = await openView(
+        tester,
+        (Asked _) async {
+          await late.future;
+          return viewTold('figures');
+        },
+        views: [headOf(viewTold('figures')), headOf(other)],
+        answers: {'$pagesPath/example.returns': other},
+      );
+      await screen.tap('Page of this area');
+      await screen.tap('What came back');
+      late.complete();
+      await screen.settle();
+      await screen.settle();
+
+      expect(screen.says('About what came back'), isTrue);
+      expect(screen.says('How do the shops do'), isFalse);
+      await screen.tap('Filters');
+      expect(screen.says('Channel'), isTrue);
+      expect(screen.says('Source'), isFalse);
+    });
+  });
+
   group('without a connection', () {
     testWidgets('the last answer stays with its age, and nothing can be made of it', (
       tester,
@@ -245,9 +342,72 @@ void main() {
       await pull();
       expect(screen.says('184,250.750'), isFalse);
 
+      expect(screen.says('How do the shops do'), isFalse);
+
       answer = 0;
       await pull();
       expect(screen.says('184,250.750'), isFalse);
+      await screen.tap('Filters');
+      expect(screen.says('Source'), isFalse);
+    });
+
+    testWidgets('a page whose right was taken away is gone for every choice of companies', (
+      tester,
+    ) async {
+      Object page = viewTold('figures');
+      Object pages = offeredViews([headOf(viewTold('figures'))]);
+      Object heard(Object answer) =>
+          answer == 0 ? throw http.ClientException('out of reach') : answer;
+      late ApiClient api;
+      await openEnterprise(
+        tester,
+        page: (auth, _) {
+          api = auth.api;
+          return const SizedBox();
+        },
+        answers: {pagePath: (Asked _) => heard(page), pagesPath: (Asked _) => heard(pages)},
+      );
+      final kept = LastAnswers();
+      ViewsRepository of(List<int> companies) =>
+          ViewsRepository(EnterpriseDesk.ofCompanies(api, companies), kept);
+      Future<bool> has(List<int> companies) async {
+        final before = page;
+        page = 0;
+        try {
+          return await of(companies).told('example.sales', const {}) is Answered;
+        } on ApiException {
+          return false;
+        } finally {
+          page = before;
+        }
+      }
+
+      final fresh = page;
+      final withheld = viewTold('state_withheld');
+      (withheld['data'] as Map<String, dynamic>)['withheld'] = [
+        {'block': partOf(viewTold('figures'))['key'], 'key': 'x', 'text': 'x', 'text_ar': 'x'},
+      ];
+      await tester.runAsync(() async {
+        for (final (what, gone) in [
+          ('refused', () => page = 403),
+          ('closed in part', () => page = withheld),
+          ('offered no longer', () => pages = offeredViews(const [])),
+          ('no list of pages', () => pages = 403),
+        ]) {
+          page = fresh;
+          await of([1]).told('example.sales', const {});
+          expect(await has([1]), isTrue, reason: what);
+          gone();
+          try {
+            page == fresh
+                ? await of([1, 2]).offered('example')
+                : await of([1, 2]).told('example.sales', const {});
+          } on ApiException catch (cause) {
+            expect(cause.status, 403);
+          }
+          expect(await has([1]), isFalse, reason: what);
+        }
+      });
     });
   });
 
@@ -437,6 +597,35 @@ void main() {
       expect(asked, containsPair('end', '2026-12-07'));
       expect(screen.says('184,250.750'), isTrue);
       expect(screen.says('Second Retail'), isTrue);
+    });
+
+    testWidgets('says of a table how many rows there are', (tester) async {
+      final answer = viewTold('table');
+      partOf(answer)
+        ..['all'] = 5173
+        ..['pages'] = 207;
+      final screen = await show(tester, built({'block': partOf(answer)['key']}), answer: answer);
+      expect(screen.says('5,173 in total'), isTrue);
+    });
+
+    testWidgets('says how old it is where nobody can be reached', (tester) async {
+      var isOut = false;
+      final screen = await show(
+        tester,
+        built(const {}),
+        answer: (Asked _) =>
+            isOut ? throw http.ClientException('out of reach') : viewTold('figures'),
+      );
+      expect(screen.says('No connection'), isFalse);
+
+      isOut = true;
+      tester
+          .state<AsyncSectionState<dynamic>>(find.byWidgetPredicate((one) => one is AsyncSection))
+          .refresh();
+      await screen.settle();
+      await screen.settle();
+      expect(screen.says('184,250.750'), isTrue);
+      expect(screen.says('No connection'), isTrue);
     });
 
     testWidgets('says when it is closed, gone, or not chosen yet', (tester) async {

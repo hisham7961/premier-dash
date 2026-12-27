@@ -49,13 +49,13 @@ return [
             ],
             'pages' => ['kind' => 'address', 'next' => 'properties.nextLink', 'words' => ['api-version', '$skiptoken']], 'rows' => 'properties', 'one_row' => true, 'must' => ['properties.columns', 'properties.rows'],
             // A month stays an estimate until its invoice stands.
-            'by' => ['kind' => 'day', 'overlap_days' => 40], 'days' => ['back' => 390, 'at_once' => 28], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'azure',
+            'by' => ['kind' => 'day', 'overlap_days' => 40], 'whole' => true, 'days' => ['back' => 390, 'at_once' => 28], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'UTC', 'shape' => 'azure',
             'map' => [
-                'key' => ['join' => ['UsageDate', 'service', 'ChargeType', 'Currency']], 'on_day' => ['UsageDate', 'day:Ymd'], 'service' => 'service', 'amount' => ['Cost', 'money'], 'currency' => 'Currency',
+                'key' => ['join' => ['UsageDate', 'service', 'ChargeType', 'Currency']], 'on_day' => ['UsageDate', 'day:Ymd'], 'service' => 'service', 'is_estimate' => ['UsageDate', 'day:Ymd', 'younger_than' => 39], 'amount' => ['Cost', 'money'], 'currency' => 'Currency',
                 'category' => ['category', 'one_of' => array_combine($categories = ['compute', 'storage', 'network', 'database', 'ai', 'tool', 'support', 'other'], $categories)],
                 'kind' => ['ChargeType', 'one_of' => ['Usage' => 'usage', 'Purchase' => 'fixed', 'Refund' => 'refund', 'Adjustment' => 'refund', 'Tax' => 'tax', 'Credit' => 'credit']],
             ],
-            'gaps' => ['is_estimate' => 'Azure does not mark a day as final. Costs are estimated until the invoice of the month is written.', 'project_key' => 'A question can group by two things only, here the service and the kind of charge.', 'used' => 'Units differ inside a service and are not added up.', 'bill' => 'The number of the invoice is not told with the costs of a day.'],
+            'gaps' => ['is_estimate' => 'Azure does not mark a day as final. A day is told as an estimate for 39 days, by when the invoice of its month is written.', 'project_key' => 'A question can group by two things only, here the service and the kind of charge.', 'used' => 'Units differ inside a service and are not added up.', 'bill' => 'The number of the invoice is not told with the costs of a day.'],
         ],
         'resources' => [
             'ask' => [

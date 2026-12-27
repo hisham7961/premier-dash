@@ -33,6 +33,8 @@ const props = defineProps({
     favourable: { default: null },
     /** For figures where a rise is bad, and no definition is to hand to say so. */
     inverted: { type: Boolean, default: false },
+    /** The movement of `percent` in words, where it is counted in another unit: an amount, or a number of things. */
+    said: { type: String, default: null },
     onDark: { type: Boolean, default: false },
     showLabel: { type: Boolean, default: false },
 });
@@ -68,6 +70,7 @@ const glyph = computed(() => {
  * and in the insight prose about the same movement.
  */
 const text = computed(() => {
+    if (props.said !== null) return props.said;
     const { metric, unit } = channel.value ?? {};
     if (unit === 'points') {
         return formatPoints(metric?.value, { locale: locale.value, signed: true, unit: t('metric.pointsUnit') });

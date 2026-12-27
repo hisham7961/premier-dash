@@ -16,6 +16,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json;
 import '../../../../state/app_state.dart';
 import '../../../widgets/choice_menu.dart' show legalEntityName;
+import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -134,6 +135,7 @@ class PartOfAView extends StatelessWidget {
     final title = told.view.title.of(strings);
 
     return [
+      OldNote(reply.envelope),
       if (open != null) LinkLine(title, open) else ProseText(title),
       if (told.state != 'ready')
         Align(alignment: AlignmentDirectional.centerStart, child: answerChip(strings, told.state)),

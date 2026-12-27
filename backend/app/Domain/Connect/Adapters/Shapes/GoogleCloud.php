@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Connect\Adapters\Shapes;
 
 use App\Domain\Connect\Contracts\ShapesARow;
-use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
 /**
@@ -64,7 +63,7 @@ final class GoogleCloud implements ShapesARow
     private static function isNothing(mixed $amount): bool
     {
         try {
-            return $amount === null || BigDecimal::of((string) $amount)->isZero();
+            return $amount === null || Amounts::number($amount)->isZero();
         } catch (MathException) {
             return false;
         }
