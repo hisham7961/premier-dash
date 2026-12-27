@@ -81,7 +81,7 @@ trait Defines
 
             $said = static fn (string $locale): string => implode(' ', array_map(static fn (string $of): string => (string) __('enterprise_metrics.untold.'.$of, ['n' => $missing[$of], 'of' => $rows], $locale), array_keys($missing)));
 
-            return $isNone ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, $said('en'), $said('ar')) : $figure->doubted($said('en'), $said('ar'), ['untold' => max($missing)]);
+            return $isNone ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, $said('en'), $said('ar')) : $figure->doubted($said('en'), $said('ar'), ['untold' => max($missing)] + (isset($missing[$what]) ? ['of_some' => ['n' => $missing[$what], 'of' => $rows]] : []));
         }];
     }
 

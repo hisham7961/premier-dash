@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\MoneyOnItsWay;
 use Tests\TestCase;
 
 /**
@@ -34,6 +35,7 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
 {
     use AsksForFigures;
     use EnterpriseWorld;
+    use MoneyOnItsWay;
     use RefreshDatabase;
 
     private const MAY = [['start' => '2026-05-01', 'end' => '2026-05-31', 'range' => 'custom'], '2026-05-01', '2026-05-31'];
@@ -117,8 +119,8 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
             }
         }
 
-        // A row holds what is written in the file: the digits, and nothing of the state.
-        $this->assertEquals(array_map(static fn (array $one): string => (string) $one['value'], $this->expected), array_intersect_key($found ?? [], $this->expected));
+        // A row holds what is written in the file: the digits, and beside them that they are an estimate.
+        $this->assertEquals(array_map(static fn (array $one): string => $one['value'].($one['state'] === 'estimated' ? ' (estimate)' : ''), $this->expected), array_intersect_key($found ?? [], $this->expected));
     }
 
     /** Goals, plans, guardians and papers ask here, a person's and those of work nobody waits for. */
@@ -216,7 +218,7 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
         $this->takeIn($at['store'], 'returns', [$kwd + ['key' => 'r', 'order_key' => '1', 'kind' => 'return', 'stage' => 'refunded', 'amount' => '20', 'made_at' => $noon]]);
 
         $charge = static fn (string $key, array $as = []): array => $as + $kwd + ['key' => $key, 'state' => 'captured', 'amount' => '41.5', 'captured' => '41.5', 'fee' => '1', 'net' => '40.5', 'made_at' => $noon, 'payout_key' => 'po'];
-        $this->takeIn($at['gateway'], 'charges', [$charge('c1'), $charge('c2', ['payout_key' => null]), $charge('c3', ['state' => 'failed', 'captured' => null, 'payout_key' => null])]);
+        $this->takeIn($at['gateway'], 'charges', [$charge('c1', ['order_number' => '1']), $charge('c2', ['order_number' => '2', 'payout_key' => null]), $charge('c3', ['state' => 'failed', 'captured' => null, 'payout_key' => null])]);
         $this->takeIn($at['gateway'], 'refunds', [$kwd + ['key' => 'b', 'charge_key' => 'c1', 'amount' => '20', 'state' => 'done', 'made_at' => $noon]]);
         $this->takeIn($at['gateway'], 'disputes', [$kwd + ['key' => 'd', 'charge_key' => 'c1', 'amount' => '10', 'state' => 'lost', 'fee' => '1', 'recovered' => '2', 'opened_at' => $noon]]);
         $payout = static fn (string $key, string $state, array $as = []): array => $as + $kwd + ['key' => $key, 'state' => $state, 'made_on' => '2026-05-14', 'amount' => '40.5', 'gross' => '41.5', 'fees' => '1'];
@@ -227,8 +229,10 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
         $this->takeIn($at['ads'], 'ad_days', [$kwd + ['key' => 'a', 'on_day' => '2026-05-10', 'campaign_key' => 'c', 'spend' => '10', 'shown' => 1000, 'clicks' => 50, 'reached' => 800, 'children' => ['ad_claims' => [$kwd + ['key' => 'x', 'action' => 'purchase', 'window' => '7d', 'number' => '2', 'value' => '83']]]]]);
         $parcel = static fn (string $key, string $state, array $as = []): array => $as + $kwd + ['key' => $key, 'direction' => 'out', 'state' => $state, 'made_at' => $noon, 'picked_at' => $noon, 'tries' => 1, 'price' => '1.5', 'cod_currency' => 'KWD', 'cod_amount' => '12'];
         $home = ['delivered_at' => '2026-05-12T09:00:00Z', 'cod_collected_at' => '2026-05-12T09:00:00Z'];
-        $this->takeIn($at['carrier'], 'parcels', [$parcel('p1', 'delivered', $home + ['cod_payout_key' => 'h']), $parcel('p2', 'delivered', $home), $parcel('p3', 'returned'), $parcel('p4', 'lost')]);
+        $this->takeIn($at['carrier'], 'parcels', [$parcel('p1', 'delivered', $home + ['order_number' => '1', 'cod_payout_key' => 'h']), $parcel('p2', 'delivered', $home + ['order_number' => '2']), $parcel('p3', 'returned'), $parcel('p4', 'lost'), $parcel('p5', 'delivered', ['order_number' => '1', 'direction' => 'back', 'cod_amount' => null])]);
         $this->takeIn($at['carrier'], 'stock', [$kwd + ['key' => 's', 'on_day' => '2026-06-14', 'place_key' => 'w', 'sku' => self::SAME_ARTICLE, 'on_hand' => '9', 'free' => '7', 'damaged' => '1', 'unit_value' => '4.5']]);
+
+        $this->tied($this->ours, '2026-05-01', '2026-06-14');
 
         $this->takeIn($at['project'], 'service_checks', [['key' => 'q', 'on_day' => '2026-05-02', 'service_key' => 'api', 'watched_seconds' => 1000, 'up_seconds' => 990, 'calls' => 500, 'errors' => 5]]);
         $this->takeIn($at['project'], 'cost_lines', [$kwd + ['key' => 'k', 'on_day' => '2026-05-02', 'service' => 'host', 'category' => 'compute', 'amount' => '9', 'kind' => 'usage']]);

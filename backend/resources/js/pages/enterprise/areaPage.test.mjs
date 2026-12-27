@@ -26,7 +26,7 @@ test('the first page opens, the others stand beside it, and one unusual for the 
     const text = page.read();
     page.close();
 
-    assert.match(text, /Page of sales\s*Page of orders\s*Unusual for this kind of business\s*Page of makers/);
+    assert.match(text, /Page of sales\s*Page of orders\s*What is meant about prices\s*Unusual for this kind of business\s*Page of makers/);
     assert.deepEqual(page.shown().map(({ path }) => path), ['/enterprise/views/commerce.sales']);
     assert.equal(page.shown()[0].query.get('companies'), '7');
 });

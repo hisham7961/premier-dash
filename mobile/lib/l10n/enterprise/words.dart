@@ -9,6 +9,7 @@ import 'acts.dart';
 import 'base.dart';
 import 'builder.dart';
 import 'builder_phone.dart';
+import 'commerce.dart';
 import 'files.dart';
 import 'files_phone.dart';
 import 'ground.dart';
@@ -21,6 +22,7 @@ import 'links.dart';
 import 'marketing.dart';
 import 'supply.dart';
 import 'ties.dart';
+import 'ops.dart';
 import 'treasury.dart';
 import 'trust.dart';
 
@@ -29,6 +31,7 @@ const Map<String, String> enterpriseEn = {
   ...baseEn,
   ...builderEn,
   ...builderPhoneEn,
+  ...commerceEn,
   ...filesEn,
   ...filesPhoneEn,
   ...groundEn,
@@ -42,6 +45,7 @@ const Map<String, String> enterpriseEn = {
   ...supplyEn,
   ...tiesEn,
   ...treasuryEn,
+  ...opsEn,
   ...trustEn,
 };
 
@@ -50,6 +54,7 @@ const Map<String, String> enterpriseAr = {
   ...baseAr,
   ...builderAr,
   ...builderPhoneAr,
+  ...commerceAr,
   ...filesAr,
   ...filesPhoneAr,
   ...groundAr,
@@ -63,5 +68,6 @@ const Map<String, String> enterpriseAr = {
   ...supplyAr,
   ...tiesAr,
   ...treasuryAr,
+  ...opsAr,
   ...trustAr,
 };

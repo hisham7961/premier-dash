@@ -16,12 +16,14 @@ import '../center/center.dart';
 import '../strategy/strategy_modules.dart' show About;
 import 'pages/base.dart';
 import 'pages/builder.dart';
+import 'pages/commerce.dart';
 import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/keep.dart';
 import 'pages/links.dart';
 import 'pages/marketing.dart';
 import 'pages/ties.dart';
+import 'pages/ops.dart';
 import 'pages/supply.dart';
 import 'pages/treasury.dart';
 import 'pages/trust.dart';
@@ -99,6 +101,7 @@ List<EnterpriseModule>? enterprisePagesOfATest;
 const _pages = <EnterpriseModule>[
   ...basePages,
   ...builderPages,
+  ...commercePages,
   ...filesPages,
   ...hubPages,
   ...keepPages,
@@ -106,6 +109,7 @@ const _pages = <EnterpriseModule>[
   ...marketingPages,
   ...tiesPages,
   ...treasuryPages,
+  ...opsPages,
   ...supplyPages,
   ...trustPages,
 ];

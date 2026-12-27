@@ -17,6 +17,7 @@ return [
     // What some of the rows behind a figure do not say.
     'untold' => [
         'tax' => ':n of :of orders do not say their tax.',
+        'tax_shared' => 'For :n of :of lines the tax is told on the order alone, and its part of it was taken off.',
         'reduction' => ':n of :of orders do not say what was taken off.',
         'shipping' => ':n of :of orders do not say what was charged for delivery.',
         'payment' => ':n of :of orders do not say whether they were paid.',
@@ -47,6 +48,14 @@ return [
         'side_of_tax' => ':n of :of do not say what is needed to take the tax out, so it may still be in them.',
         'apart' => 'It is told for several days or things and does not add up. Ask it of one project, platform or day.',
         'estimate' => ':n of :of lines are called estimates by the service itself.',
+        'goods' => 'The cost of the goods is not known for :n of :of orders.',
+        'goods_assumed' => 'For :n of :of orders the cost is taken from the books of today, or the goods never reached the customer and count as back in stock.',
+        'cost_of_books' => 'For :n of :of lines the cost is taken from the books of today, or the goods never reached the customer.',
+        'payment_fee' => ':n of :of orders do not say what taking the payment cost.',
+        'marketplace_fee' => 'For :n of :of marketplace orders it is not told yet what was kept.',
+        'delivery' => 'For :n of :of orders it is not known what sending them cost.',
+        'way_back' => 'For :n of :of orders that came back the cost of the way is not known.',
+        'returned' => 'For :n of :of orders it is not told how much was given back.',
     ],
 
     'as_told' => ':words',

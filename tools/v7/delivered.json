@@ -2751,9 +2751,11 @@
    "a_supplier_is_judged_by_what_came_when_it_was_promised_and_at_which_price",
    "what_was_cheaper_for_the_same_quantity_is_told_with_its_day_and_what_it_would_have_saved",
    "two_companies_with_the_same_numbers_never_mean_each_other",
-   "without_the_right_to_prices_no_price_is_told_anywhere_and_the_closed_part_is_named"
+   "without_the_right_to_prices_no_price_is_told_anywhere_and_the_closed_part_is_named",
+   "an_order_that_two_tell_of_is_one_and_the_same_number_at_another_supplier_is_another",
+   "an_order_whose_receipt_the_books_have_closed_is_received_and_brings_nothing_more"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.02": {
   "state": "TESTED",
@@ -2767,7 +2769,7 @@
    "an_order_that_came_in_part_is_late_once",
    "an_amount_without_a_rate_is_no_nought_and_nobody_adds_it"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.03": {
   "state": "TESTED",
@@ -2778,9 +2780,11 @@
   "tests": [
    "a_consignment_costs_what_was_paid_for_it_and_its_way_and_each_article_bears_its_weight",
    "a_late_bill_of_the_forwarder_changes_the_cost_and_says_since_when",
-   "the_way_of_goods_says_what_is_late_and_what_is_gone_before_the_next_ones_come"
+   "the_way_of_goods_says_what_is_late_and_what_is_gone_before_the_next_ones_come",
+   "a_consignment_has_the_prices_of_the_one_and_the_bills_of_the_other",
+   "without_the_right_to_prices_the_page_of_consignments_tells_no_cost_and_says_so"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.04": {
   "state": "TESTED",
@@ -2793,7 +2797,7 @@
    "a_tax_that_comes_back_is_no_cost_and_one_nobody_said_it_of_is_named",
    "a_consignment_costs_what_was_paid_for_it_and_its_way_and_each_article_bears_its_weight"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.05": {
   "state": "TESTED",
@@ -2807,9 +2811,10 @@
    "what_the_books_hold_already_is_told_apart_and_never_added_again",
    "what_the_books_hold_is_not_added_again_and_tax_that_comes_back_is_no_cost",
    "another_way_to_share_out_a_bill_counts_once_a_second_person_said_yes",
-   "shares_are_approved_for_one_consignment_and_name_each_article_of_it"
+   "shares_are_approved_for_one_consignment_and_name_each_article_of_it",
+   "the_share_the_way_added_is_of_the_goods_that_have_a_price"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.06": {
   "state": "TESTED",
@@ -2820,9 +2825,15 @@
   "tests": [
    "what_a_store_holds_is_told_by_store_and_a_proposal_names_both_and_moves_nothing",
    "what_a_store_holds_is_said_at_once_and_makes_a_proposal_possible",
-   "a_difference_between_the_count_and_the_books_is_looked_at_and_asked_about_again_once_it_changed"
+   "a_difference_between_the_count_and_the_books_is_looked_at_and_asked_about_again_once_it_changed",
+   "a_store_stands_with_its_own_last_count_and_the_page_names_the_one_not_counted_on_the_last_day",
+   "what_a_count_does_not_say_is_not_told_as_nought_and_nothing_agrees_where_nothing_was_compared",
+   "a_count_in_cartons_is_compared_with_the_books_by_the_pieces_a_carton_holds",
+   "cartons_of_a_size_nobody_told_stand_apart_and_are_in_no_number_of_pieces",
+   "an_article_that_the_last_count_no_longer_has_is_told_as_gone",
+   "an_old_count_is_named_with_its_day_and_never_called_good"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.07": {
   "state": "TESTED",
@@ -2833,9 +2844,11 @@
   "tests": [
    "a_store_gives_only_what_it_does_not_need_itself_and_the_way_there_is_counted",
    "what_a_store_holds_is_told_by_store_and_a_proposal_names_both_and_moves_nothing",
-   "what_a_store_holds_is_said_at_once_and_makes_a_proposal_possible"
+   "what_a_store_holds_is_said_at_once_and_makes_a_proposal_possible",
+   "the_room_of_a_store_is_given_once_and_to_the_article_that_is_gone_there_first",
+   "goods_under_doubt_or_over_their_day_are_never_moved_and_never_free_to_sell"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.08": {
   "state": "TESTED",
@@ -2848,9 +2861,10 @@
    "on_its_last_day_a_lot_is_still_good_and_without_a_pace_nothing_is_said_of_what_is_left",
    "a_lot_that_will_not_be_sold_in_time_says_how_many_pieces_are_left",
    "an_article_that_is_gone_before_the_next_ones_come_is_named_and_so_is_a_lot_that_stays",
-   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet"
+   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet",
+   "pieces_that_end_unsold_take_no_day_from_the_next_lot"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.09": {
   "state": "TESTED",
@@ -2862,9 +2876,11 @@
    "carriers_are_told_by_what_came_to_an_end_and_nine_parcels_are_not_laid_beside_forty",
    "two_carriers_with_enough_of_the_same_kind_are_laid_beside_each_other",
    "a_parcel_of_the_night_before_the_month_in_kuwait_is_of_the_month_before",
-   "a_month_with_three_hundred_thousand_parcels_is_told_in_time"
+   "a_month_with_three_hundred_thousand_parcels_is_told_in_time",
+   "a_delivered_parcel_costs_what_the_priced_ones_cost_and_one_still_on_its_way_back_has_not_come_back",
+   "a_parcel_that_two_tell_of_is_one_parcel_of_its_carrier"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.10": {
   "state": "TESTED",
@@ -2876,7 +2892,7 @@
    "how_long_the_own_store_takes_and_what_a_carrier_bills_beside_the_way_are_told_apart",
    "what_a_store_holds_is_told_by_store_and_a_proposal_names_both_and_moves_nothing"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.11": {
   "state": "TESTED",
@@ -2888,7 +2904,7 @@
    "what_came_back_is_told_by_piece_and_what_nobody_said_is_no_nought",
    "each_kind_counts_alike_on_both_sides_and_what_came_back_was_paid_for_too"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.12": {
   "state": "TESTED",
@@ -2900,7 +2916,7 @@
    "a_supplier_is_judged_by_what_came_when_it_was_promised_and_at_which_price",
    "an_order_that_came_in_part_is_late_once"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.13": {
   "state": "PARTIAL",
@@ -2915,7 +2931,7 @@
    "an_article_that_is_gone_before_the_next_ones_come_is_named_and_so_is_a_lot_that_stays"
   ],
   "remaining": "the link to the page of continuity: D11.06 (piece keep) has no page in this tree yet; the figures it needs stand ready",
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.16": {
   "state": "TESTED",
@@ -2928,7 +2944,7 @@
    "a_supplier_is_judged_by_what_came_when_it_was_promised_and_at_which_price",
    "other_weights_of_the_score_are_the_companys_and_no_other_ones"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "D06.17": {
   "state": "TESTED",
@@ -2938,9 +2954,10 @@
   "evidence": "backend/app/Domain/Enterprise/Supply/Views/ReturnsView.php backend/app/Domain/Enterprise/Supply/Views/LotsAndDays.php",
   "tests": [
    "what_came_back_is_told_by_piece_and_what_nobody_said_is_no_nought",
-   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet"
+   "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet",
+   "the_orders_a_lot_can_have_gone_to_reach_to_today_as_long_as_no_count_is_without_it"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "S9.1.1": {
   "state": "TESTED",
@@ -2960,7 +2977,7 @@
    "a_late_bill_of_the_forwarder_changes_the_cost_and_says_since_when",
    "shares_are_approved_for_one_consignment_and_name_each_article_of_it"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "S9.1.2": {
   "state": "TESTED",
@@ -2974,7 +2991,7 @@
    "a_lot_that_will_not_be_sold_in_time_says_how_many_pieces_are_left",
    "a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "S9.1.3": {
   "state": "TESTED",
@@ -2989,7 +3006,7 @@
    "carriers_are_told_by_what_came_to_an_end_and_nine_parcels_are_not_laid_beside_forty",
    "a_carrier_does_worse_only_beside_another_with_enough_of_the_same_parcels"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
  },
  "X9.1": {
   "state": "TESTED",
@@ -3000,7 +3017,228 @@
   "tests": [
    "a_thousand_pieces_at_four_with_three_bills_come_to_5350_and_535_each"
   ],
-  "commit": "87bfb32e"
+  "commit": "810f6134"
+ },
+ "D08.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/TodayView.php backend/app/Domain/Enterprise/Operations/Measures.php backend/app/Domain/Enterprise/Operations/Processes.php",
+  "tests": [
+   "every_process_stands_with_what_went_through_it",
+   "a_page_does_not_grow_with_the_number_of_processes"
+  ],
+  "remaining": "Worked out by hand on invented records. Cost is told only for a process whose fixed cost or costs of records are known.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/UnusedView.php backend/app/Domain/Enterprise/Operations/PaidWithoutUse.php backend/app/Domain/Enterprise/Operations/Rented.php",
+  "tests": [
+   "what_is_paid_and_not_used_and_what_renews"
+  ],
+  "remaining": "Worked out by hand on invented records. Only things of which both a price and a use are told can be found. It asks whether something is needed and never calls it waste.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/ProcessView.php backend/app/Domain/Enterprise/Operations/Definition.php backend/app/Domain/Enterprise/Operations/Agreements.php backend/resources/js/pages/enterprise/ops/ProcessesPage.vue mobile/lib/ui/screens/enterprise/ops/processes_screen.dart",
+  "tests": [
+   "the_ways_of_a_process_add_up_to_all_its_cases",
+   "a_time_counts_only_once_somebody_else_approved_it",
+   "what_does_not_go_together_is_not_proposed"
+  ],
+  "remaining": "Worked out by hand on invented records.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Process/Mining.php backend/app/Domain/Intelligence/Process/Template.php backend/app/Domain/Enterprise/Operations/Cases/EventsTold.php backend/app/Domain/Enterprise/Operations/Looks.php",
+  "tests": [
+   "every_case_is_counted_once_and_what_is_cut_off_is_told_as_that",
+   "steps_in_two_zones_doubled_and_out_of_order_are_one_way",
+   "it_is_asked_for_once_read_once_and_then_kept"
+  ],
+  "remaining": "Worked out by hand on invented records. A million steps of 200,000 cases were read in 12 s with 162 MB in the background, measured by hand and not in the suite.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/HoldupsView.php backend/app/Domain/Intelligence/Process/Mining.php",
+  "tests": [
+   "what_holds_things_up_is_told_by_the_time_that_passes_and_not_as_a_cause",
+   "where_time_passes_and_what_waits_there_now"
+  ],
+  "remaining": "Worked out by hand on invented records.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Process/CostPerOutcome.php backend/app/Domain/Enterprise/Operations/Costs.php",
+  "tests": [
+   "a_small_team_is_not_shown_and_what_one_costs_is_split_in_two"
+  ],
+  "remaining": "Worked out by hand on invented records. What is fixed is what somebody agreed. Scale is shown by the days at hand, not forecast.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Process/Causes.php backend/app/Domain/Enterprise/Operations/Hypotheses.php backend/resources/js/components/enterprise/ops/ThoughtRows.vue",
+  "tests": [
+   "what_goes_together_is_a_question_and_names_what_comes_with_it",
+   "a_thought_stays_one_until_it_was_tried"
+  ],
+  "remaining": "Worked out by hand on invented records. How a thought is tried and what it showed is said by a person. Nothing is tried by itself.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/ProcessView.php backend/app/Domain/Intelligence/Process/Mining.php",
+  "tests": [
+   "a_small_team_is_not_shown_and_what_one_costs_is_split_in_two",
+   "the_ways_of_a_process_add_up_to_all_its_cases"
+  ],
+  "remaining": "Worked out by hand on invented records. By process and team, never by person. How many people a team has is said by a person.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Targets.php backend/app/Domain/Enterprise/Operations/Views/TargetsView.php backend/app/Domain/Enterprise/Operations/Agreements.php",
+  "tests": [
+   "a_target_has_what_it_was_and_who_answers_and_an_exception_is_not_missed"
+  ],
+  "remaining": "Worked out by hand on invented records.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.11": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/RecurringView.php backend/app/Domain/Enterprise/Operations/PaidAgain.php",
+  "tests": [
+   "what_is_paid_and_not_used_and_what_renews"
+  ],
+  "remaining": "Worked out by hand on invented records. A renewal is known only where a provider or a contract tells it.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/TwiceView.php backend/app/Domain/Enterprise/Operations/ThereTwice.php",
+  "tests": [
+   "the_same_tool_twice_is_a_question_and_room_elsewhere_too"
+  ],
+  "remaining": "Worked out by hand on invented records. What it finds is asked and nothing is removed.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/CapacityView.php backend/app/Domain/Intelligence/Process/Capacity.php",
+  "tests": [
+   "the_same_tool_twice_is_a_question_and_room_elsewhere_too"
+  ],
+  "remaining": "Worked out by hand on invented records. It shows room elsewhere. Moving anything is a decision taken outside.",
+  "commit": "0cb2f0f9"
+ },
+ "D08.14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/BesideView.php",
+  "tests": [
+   "companies_of_another_kind_are_not_put_beside_each_other",
+   "two_companies_with_the_same_keys_are_kept_apart"
+  ],
+  "remaining": "Worked out by hand on invented records. Companies stand beside each other only in a process they share and when their activities are known.",
+  "commit": "0cb2f0f9"
+ },
+ "S11.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Cases/OrderToCash.php backend/app/Domain/Enterprise/Operations/Cases/ProcureToPay.php backend/app/Domain/Enterprise/Operations/Cases/ImportToStock.php backend/app/Domain/Enterprise/Operations/Cases/Fulfilment.php backend/app/Domain/Enterprise/Operations/Cases/CloseOfMonth.php backend/app/Domain/Enterprise/Operations/Cases/SoftwareDelivery.php backend/app/Domain/Enterprise/Operations/Cases/Approval.php backend/app/Domain/Enterprise/Operations/Cases/EventsTold.php",
+  "tests": [
+   "an_order_is_followed_to_its_money_and_its_door",
+   "goods_from_abroad_orders_to_suppliers_and_changes_of_code_each_are_a_process",
+   "what_odoo_holds_is_followed_as_well_and_a_purchase_to_its_payment",
+   "a_company_whose_approvals_are_its_only_process",
+   "a_month_of_the_books_begins_when_it_is_over"
+  ],
+  "remaining": "Worked out by hand on invented records.",
+  "commit": "0cb2f0f9"
+ },
+ "S11.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Process/Mining.php backend/app/Domain/Intelligence/Process/Mined.php backend/app/Domain/Intelligence/Process/DaysOff.php",
+  "tests": [
+   "how_long_it_takes_is_told_of_whole_cases_alone_and_the_open_ones_are_not_forgotten",
+   "an_agreed_time_is_measured_and_no_other_one_is_thought_up",
+   "what_went_another_way_and_what_was_done_again",
+   "a_friday_and_a_feast_are_not_slowness"
+  ],
+  "remaining": "Worked out by hand on invented records.",
+  "commit": "0cb2f0f9"
+ },
+ "S11.1.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/OperationalScore.php backend/app/Domain/Enterprise/Operations/Views/ScoreView.php",
+  "tests": [
+   "a_score_with_half_of_its_parts_missing"
+  ],
+  "remaining": "Worked out by hand on invented records. Weights are changed on the page of the score models of the strategic center.",
+  "commit": "0cb2f0f9"
+ },
+ "S11.1.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Operations/Views/BesideView.php backend/app/Domain/Enterprise/Operations/OperationalScore.php backend/app/Domain/Intelligence/Process/Template.php",
+  "tests": [
+   "companies_of_another_kind_are_not_put_beside_each_other",
+   "a_small_team_is_not_shown_and_what_one_costs_is_split_in_two"
+  ],
+  "remaining": "Worked out by hand on invented records. No page, file or question of the piece names or counts a person.",
+  "commit": "0cb2f0f9"
  },
  "D11.04": {
   "state": "TESTED",

@@ -19,6 +19,12 @@ final class ToldSources
 
     public const STORE_LINES = 'store_lines';
 
+    /** What an order came to and what it cost, worked out of everything that is tied to it. */
+    public const STORE_LEFT = 'store_left';
+
+    /** What each line of an order brought and what its goods cost, worked out the same way. */
+    public const STORE_SOLD = 'store_sold';
+
     public const STORE_RETURNS = 'store_returns';
 
     public const CHARGES = 'charges';
@@ -90,6 +96,18 @@ final class ToldSources
                 'Lines of the orders of connected stores that were neither cancelled nor failed, measured on the day of the order.',
                 'بنود طلبات المتاجر المتصلة التي لم تُلغَ ولم تفشل، مقيسة على يوم الطلب.',
                 day: 'h.on_day', currency: 'h.currency', where: ['h.state not in '.self::SOLD], part: 'fabric_order_lines', dateBasis: 'order_date',
+            ),
+            new ToldSource(
+                self::STORE_LEFT, 'orders', 'order_amount',
+                'What the orders of connected stores came to after what was given back, and what each of them cost, measured on the day of the order. A cost that is not told is counted as not known.',
+                'ما بلغته طلبات المتاجر المتصلة بعد ما أُعيد منها، وما كلّفه كل طلب، مقيساً على يوم الطلب. والتكلفة التي لم يذكرها أحد تُعدّ غير معروفة.',
+                day: 'h.on_day', where: ['h.state not in '.self::SOLD], dateBasis: 'order_date', isWorkedOut: true,
+            ),
+            new ToldSource(
+                self::STORE_SOLD, 'orders', 'order_amount',
+                'What each line of the orders of connected stores brought after returns and reductions, and what its goods cost, measured on the day of the order. A line without a cost is counted as not known.',
+                'ما جاء به كل بند من طلبات المتاجر المتصلة بعد المرتجع والتخفيض، وما كلّفته بضاعته، مقيساً على يوم الطلب. والبند الذي لا تُعرف تكلفته يُعدّ غير معروف.',
+                day: 'h.on_day', where: ['h.state not in '.self::SOLD], dateBasis: 'order_date', isWorkedOut: true,
             ),
             new ToldSource(
                 self::STORE_RETURNS, 'returns', 'order_state',
@@ -182,9 +200,9 @@ final class ToldSources
             ),
             new ToldSource(
                 self::STOCK, 'stock', 'stock',
-                'Stock on the last day each connected warehouse, carrier or marketplace told of whole, or a store where none of them does. What it no longer names on that day is not there any more. The days asked about do not narrow it.',
-                'المخزون في آخر يوم ذكره كاملاً كل مستودع أو شركة توصيل أو سوق متصل، أو المتجر حيث لا يذكره أي منها. وما لم يعد يذكره في ذلك اليوم لم يعد موجوداً. لا تضيّقه الأيام المطلوبة.',
-                where: ['f.on_day = (select coalesce(max(last.on_day) filter (where last.on_day <= '.ToldSource::READ_ON.'), max(last.on_day)) from fabric_stock as last where last.connect_source_id = f.connect_source_id and last.legal_entity_id = f.legal_entity_id and last.gone_at is null)'], isStanding: true, dateBasis: 'as_of_last_told',
+                'Stock on the last day each connected warehouse, carrier or marketplace told of whole, or a store where none of them does. What it no longer names on that day is not there any more. Of counts brought as files each place stands with its own last one. The days asked about do not narrow it.',
+                'المخزون في آخر يوم ذكره كاملاً كل مستودع أو شركة توصيل أو سوق متصل، أو المتجر حيث لا يذكره أي منها. وما لم يعد يذكره في ذلك اليوم لم يعد موجوداً. أما الجرد المرفوع بملفات فلكل مكان فيه آخر جرد له. لا تضيّقه الأيام المطلوبة.',
+                where: [ToldSource::LAST_COUNTED], isStanding: true, dateBasis: 'as_of_last_told',
             ),
         ];
 

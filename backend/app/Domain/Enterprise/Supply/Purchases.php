@@ -16,8 +16,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Orders to suppliers out of the books and out of the sources, in one shape. One the books hold is counted there: the
- * portal of a supplier that tells of the same number says nothing new of it.
+ * Orders to suppliers out of the books and out of the sources, in one shape. One that several tell of is one: the same
+ * number at the same supplier. The books count before a source, and of two sources the one that knows it to be further.
+ * The same number at another supplier is another order.
  */
 final class Purchases
 {
@@ -35,13 +36,43 @@ final class Purchases
 
         return ReadOnce::of('purchases of '.implode(',', $companies)."{$from} {$to}".($withBooks ? ' with books' : ''), static function () use ($companies, $from, $to, $withBooks): array {
             $books = $withBooks ? array_merge(...array_map(static fn (int $one): array => self::inTheBooks($one, $from, $to), $companies)) : [];
-            $known = array_fill_keys(array_map(static fn (Purchase $one): string => $one->company.'|'.mb_strtolower($one->number), $books), true);
-            $told = array_filter(self::told($companies, $from, $to), static fn (Purchase $one): bool => ! isset($known[$one->company.'|'.mb_strtolower($one->number)]));
-            $all = [...$books, ...$told];
+            $all = self::once([...$books, ...self::told($companies, $from, $to)]);
             usort($all, static fn (Purchase $one, Purchase $other): int => [$other->orderedOn, $other->number] <=> [$one->orderedOn, $one->number]);
 
             return $all;
         });
+    }
+
+    /**
+     * @param  list<Purchase>  $all
+     * @return list<Purchase>
+     */
+    private static function once(array $all): array
+    {
+        $far = ['received' => 2, 'cancelled' => 2, 'partly_received' => 1];
+        usort($all, static fn (Purchase $one, Purchase $other): int => [str_starts_with($other->origin, 'odoo:'), $far[$other->state] ?? 0, $one->origin, $one->key] <=> [str_starts_with($one->origin, 'odoo:'), $far[$one->state] ?? 0, $other->origin, $other->key]);
+        $kept = [];
+
+        foreach ($all as $one) {
+            $at = $one->company.'|'.mb_strtolower(trim($one->number));
+
+            if (! array_any($kept[$at] ?? [], static fn (Purchase $was): bool => $was->origin !== $one->origin && self::isOneSupplier($was, $one))) {
+                $kept[$at][] = $one;
+            }
+        }
+
+        return array_merge(...array_values($kept));
+    }
+
+    /**
+     * By the link, or by the name where nobody has linked the two yet: with the same number of an order beside it the same
+     * name is the same supplier. Who names no supplier tells of the order that has the number.
+     */
+    private static function isOneSupplier(Purchase $one, Purchase $other): bool
+    {
+        [$a, $b] = [mb_strtolower(trim($one->supplierName)), mb_strtolower(trim($other->supplierName))];
+
+        return $one->supplier === $other->supplier || $a === $b || $a === '-' || $b === '-';
     }
 
     /**
@@ -90,11 +121,11 @@ final class Purchases
             ->where(static fn (object $any): object => $any->where('h.date_order', '>=', $begins)->orWhereIn('h.receipt_status', ['pending', 'partial']))
             ->orderByDesc('h.date_order')->orderByDesc('h.id')->limit(self::MOST)
             ->selectRaw('h.id, h.odoo_connection_id as account, h.odoo_id, h.name, h.partner_odoo_id, h.partner_name, '.BusinessTime::localDate('h.date_order').'::text as ordered_on, '.BusinessTime::localDate('h.date_planned').'::text as promised_on, '
-                .BusinessTime::localDate('s.last').'::text as last, h.currency_code')->get();
+                .BusinessTime::localDate('s.last').'::text as last, h.receipt_status, h.currency_code')->get();
         $lines = DB::table('purchase_order_items as f')->join('units_of_measure as u', 'u.id', '=', 'f.uom_id')->whereIn('f.purchase_order_id', $rows->pluck('id'))->whereNull('f.removed_at')->whereNotNull('f.product_id')->where('f.product_qty', '>', 0)->whereRaw(UnitBasis::usable('u'))
             ->selectRaw('f.purchase_order_id as parent, f.product_id, f.name, f.product_qty * '.UnitBasis::toReference('u').' as ordered, f.qty_received * '.UnitBasis::toReference('u').' as received, f.price_subtotal as total')->orderBy('f.id')->get();
         $products = $lines->pluck('product_id')->unique()->map(intval(...))->values()->all();
-        [$units, $names] = [ProductUnit::of($products), DB::table('products')->whereIn('id', $products)->pluck('name', 'id')];
+        [$units, $names, $services] = [ProductUnit::of($products), DB::table('products')->whereIn('id', $products)->pluck('name', 'id'), DB::table('products')->whereIn('id', $products)->where('product_type', 'service')->pluck('id', 'id')];
         $things = static fn (string $kind): array => DB::table('fabric_entity_links')->where('legal_entity_id', $company)->where('kind', $kind)->whereNull('connect_source_id')->where('state', 'linked')->whereNull('valid_to')
             ->selectRaw("origin || ':' || key as at, fabric_entity_id as thing")->pluck('thing', 'at')->all();
         [$suppliers, $articles] = [$things('supplier'), DB::table('fabric_entity_links as l')->join('products as p', static fn (object $on): object => $on->whereRaw("l.origin = 'odoo:' || p.odoo_connection_id")->whereRaw('l.key = p.odoo_id::text'))->where('l.legal_entity_id', $company)
@@ -102,8 +133,8 @@ final class Purchases
         $lines = $lines->groupBy('parent');
         $today = CarbonImmutable::parse(BusinessTime::today()->toDateString());
 
-        return $rows->map(static function (object $one) use ($company, $lines, $units, $names, $suppliers, $articles, $today): Purchase {
-            $its = [];
+        return $rows->map(static function (object $one) use ($company, $lines, $units, $names, $services, $suppliers, $articles, $today): Purchase {
+            [$its, $goods] = [[], []];
 
             foreach ($lines[$one->id] ?? [] as $line) {
                 $unit = $units[(int) $line->product_id] ?? null;
@@ -113,12 +144,16 @@ final class Purchases
                 }
 
                 [$ordered, $received] = [$unit->fromReference(BigDecimal::of($line->ordered)), $unit->fromReference(BigDecimal::of($line->received ?? '0'))];
-                $its[] = ['article' => isset($articles[$line->product_id]) ? 'thing:'.$articles[$line->product_id] : 'book:'.$line->product_id, 'name' => (string) ($names[$line->product_id] ?? $line->name), 'ordered' => (string) $ordered, 'received' => (string) $received, 'refused' => null,
+                // Nobody receives a service into a store: it is bought, and says nothing of what came.
+                $isGoods = ! isset($services[$line->product_id]);
+                $its[] = $told = ['article' => isset($articles[$line->product_id]) ? 'thing:'.$articles[$line->product_id] : 'book:'.$line->product_id, 'name' => (string) ($names[$line->product_id] ?? $line->name), 'ordered' => (string) $ordered, 'received' => $isGoods ? (string) $received : null, 'refused' => null,
                     'price' => $line->total === null || $ordered->isZero() ? null : (string) BigDecimal::of($line->total)->dividedBy($ordered, 6, RoundingMode::HalfUp)];
+                $goods = $isGoods ? [...$goods, $told] : $goods;
             }
 
-            $isWhole = $its !== [] && array_all($its, static fn (array $line): bool => BigDecimal::of((string) $line['received'])->isGreaterThanOrEqualTo($line['ordered']));
-            $isPartly = array_any($its, static fn (array $line): bool => BigDecimal::of((string) $line['received'])->isPositive());
+            // Where Odoo has closed the receipt nothing more of it comes, also if less came than was ordered.
+            $isWhole = $one->receipt_status === 'full' || ($its !== [] && array_all($goods, static fn (array $line): bool => BigDecimal::of((string) $line['received'])->isGreaterThanOrEqualTo($line['ordered'])));
+            $isPartly = array_any($goods, static fn (array $line): bool => BigDecimal::of((string) $line['received'])->isPositive());
             $at = "odoo:{$one->account}:{$one->partner_odoo_id}";
 
             return new Purchase($company, 'odoo:'.$one->account, (string) $one->odoo_id, (string) $one->name, isset($suppliers[$at]) ? 'thing:'.$suppliers[$at] : $at, (string) ($one->partner_name ?? '-'), $isWhole ? 'received' : ($isPartly ? 'partly_received' : 'ordered'),

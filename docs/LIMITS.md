@@ -604,7 +604,32 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 | Days around those looked at in which the amounts of a decision are worked out again | 180 days | `Shares::DAYS_AROUND` | They are worked out again when something of those days comes in |
 | How far back the nightly look goes | 120 days | `Reconciling::NIGHTLY_DAYS` | Older days are gone over when something of them comes in |
 
-## 17. What a company hangs on, and how things are done
+## 17. How work runs
+
+|---|---|---|---|
+| Records a page reads by itself to go through the steps of a process | 4,000 | `Looks::AT_ONCE` | The process is read in the background, and the last answer is shown with its day |
+| Minutes before a long log that moved is read again | 30 minutes | `Looks::REST` | The last answer is shown with its day meanwhile |
+| Days before the first one asked about in which the beginning of a case is looked for | 90 days | `Looks::BACK` | A case that is older counts, and its length is not known |
+| People a team needs to be shown by itself | 5 | `Template::LEAST_PEOPLE` | The page says how many teams are not shown |
+| Cases on each side before what long ones share is told | 20 | `Causes::LEAST` | Nothing is told of what goes with them |
+| Finished cases needed before a process stands out | 10 | `WhatStandsOut::LEAST` | It is described and not asked about |
+| Share of the weights, of a hundred, that has to be known for a score | 50 | `OperationalScore::LEAST` | The parts are shown and no score |
+| Hours an agreed time may have | 8,784 | `Definition::MOST_HOURS` | Refused with 422 |
+| What may be said for and against one thought | 40 | `Hypotheses::MOST_SAID` | Refused with 422 |
+| Things paid for by the month that are looked at together | 2,000 | `Rented::MOST` | The page says that there are more |
+
+## 18. What selling comes to
+
+A limit here says from when something is told. No figure is changed by it. Before the audit of selling finds anything it needs 1 to 20 orders, payments or pieces, by the kind of finding; the page says how many. A pair of articles is advised from 20 orders and 5 with both on. Prices up to 5% apart count as the same, and a fee is told once it rose by 0.2 points.
+
+|---|---|---|---|
+| How old a count of stock may be | 14 days | `CommercialAudit::STOCK_DAYS` | An older one is told as unknown |
+| Customers of a month before their share is told | 10 | `ReturningCustomers::LEAST` | The share is left out, and the reason stands there |
+| Months customers are followed for | 12 | `ReturningCustomers::MONTHS` | Later orders stand in the other figures |
+| Articles among which pairs are looked for | 60 | `Basket::AMONG` | Those in most orders are taken: a rarer one never comes to enough |
+| Orders before another country or store is proposed | 20 | `SoldElsewhere::LEAST_ORDERS` | Nothing is proposed |
+
+## 19. What a company hangs on, and how things are done
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
@@ -617,7 +642,7 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 | Letters of one passage of a procedure or its paper | 1,200 | `PartsOfAText::LETTERS` | A longer paragraph is cut at a sentence |
 | Papers to choose from in a form | 200, the newest | `Papers::TO_CHOOSE` | Older ones are named in the archive |
 
-## 18. What has no ceiling
+## 20. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

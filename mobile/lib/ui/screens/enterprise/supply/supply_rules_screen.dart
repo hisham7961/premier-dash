@@ -124,7 +124,11 @@ class _SupplyRulesScreenState extends State<SupplyRulesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  ProseText(_say(strings, all.isEmpty ? 'agrees' : 'differencesSay')),
+                  ProseText(switch (meta['compared']) {
+                    _ when all.isNotEmpty => _say(strings, 'differencesSay'),
+                    final int n when n > 0 => _say(strings, 'agrees', {'n': n}),
+                    _ => _say(strings, 'noneCompared'),
+                  }),
                   if (all.isNotEmpty)
                     RowsCard(
                       title: _say(strings, 'differences'),

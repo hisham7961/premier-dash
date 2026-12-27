@@ -14,6 +14,9 @@ use App\Domain\Connect\Life\SourceDesk;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Runs\Stops;
 use App\Domain\Enterprise\Marketing\ExperimentDesk;
+use App\Domain\Enterprise\Operations\AgreedByTwo;
+use App\Domain\Enterprise\Operations\Agreements;
+use App\Domain\Enterprise\Operations\Hypotheses;
 use App\Domain\Enterprise\Written\Versions as WrittenVersions;
 use App\Domain\Fabric\Identity\Things;
 use App\Domain\Legal\Advisers\AdviceRequests;
@@ -93,6 +96,11 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
     private const PUT_TOGETHER = [
         // What became of a version of a plan or of a procedure, which are asked for and decided alike.
         WrittenVersions::class => ['enterprise.plan.approved', 'enterprise.plan.refused', 'enterprise.plan.withdrawn', 'enterprise.procedure.approved', 'enterprise.procedure.refused', 'enterprise.procedure.withdrawn'],
+        // What is agreed on work and what it should come to go the same way, each under its own name.
+        Agreements::class => ['enterprise.process.proposed', 'enterprise.target.proposed', 'enterprise.process.ended', 'enterprise.target.ended'],
+        AgreedByTwo::class => ['enterprise.process.approved', 'enterprise.target.approved', 'enterprise.process.refused', 'enterprise.target.refused'],
+        // What became of a thought.
+        Hypotheses::class => ['enterprise.hypothesis.evidence', 'enterprise.hypothesis.held_up', 'enterprise.hypothesis.refuted', 'enterprise.hypothesis.dropped'],
         // A server a person named, by the state it was brought into.
         HostDesk::class => ['enterprise.host.approved', 'enterprise.host.refused', 'enterprise.host.taken_back'],
         // One act, on the trail of each company it touches.

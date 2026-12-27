@@ -5458,6 +5458,7 @@ export default {
             newestOnly: 'لا يظهر هنا إلا أحدث {n}.',
             fact: {
                 amount: '{what}',
+                measure: '{what}',
                 what: '{what}',
                 who: '{what}',
                 to: 'إلى {what}',
@@ -12845,6 +12846,9 @@ export default {
         payment_failure: 'سبب فشل الدفع',
         payment_method: 'طريقة الدفع',
         told_payment: 'السداد كما يذكره المتجر',
+        article: 'الصنف في كل المتاجر',
+        cost_known: 'تكلفة البضاعة',
+        coupon: 'الرمز أو العرض',
         told_state: 'الحالة كما يذكرها المصدر',
         told_kind: 'النوع كما يذكره المصدر',
         campaign: 'الحملة',
@@ -16096,6 +16100,27 @@ export default {
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
                 enterprise: {
+                    process: {
+                        proposed: 'اقتُرح اتفاق على عملية',
+                        approved: 'اعتُمد اتفاق على عملية',
+                        refused: 'رُفض اتفاق على عملية',
+                        ended: 'أُنهي اتفاق على عملية',
+                    },
+                    target: {
+                        proposed: 'اقتُرح هدف لعملية',
+                        approved: 'اعتُمد هدف لعملية',
+                        refused: 'رُفض هدف لعملية',
+                        ended: 'أُنهي هدف لعملية',
+                        excepted: 'استُثنيت أيام من هدف',
+                        exception_ended: 'أُعيد العمل بهدف',
+                    },
+                    hypothesis: {
+                        said: 'سُجّل سبب محتمل',
+                        evidence: 'أُضيف ما يؤيد فرضية أو ينفيها',
+                        held_up: 'اختُبرت فرضية وثبتت',
+                        refuted: 'اختُبرت فرضية ولم تثبت',
+                        dropped: 'تُركت فرضية',
+                    },
                     restriction: {
                         recorded: 'قُيِّد استخدام مبلغ لدى بنك',
                         ended: 'أُنهي تقييد استخدام مبلغ',
@@ -16114,6 +16139,12 @@ export default {
                     tie: {
                         tied: 'رُبط سجلان ماليان',
                         untied: 'فُصل بين سجلين ماليين',
+                    },
+                    price_rule: {
+                        approved: 'تمت الموافقة على قاعدة سعر',
+                        refused: 'رُفضت قاعدة سعر',
+                        withdrawn: 'سُحبت قاعدة سعر',
+                        ended: 'انتهت قاعدة سعر',
                     },
                     supply_rule: {
                         approved: 'سرى ما اقتُرح للتوريد',

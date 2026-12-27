@@ -217,9 +217,9 @@ Can be cut by: `business`, `source`, `service`, `project`
 
 Can be cut by: `customer`, `currency`, `business`, `source`, `told_state`, `project`, `plan`
 
-**`stock_elsewhere`** — Stock on the last day each connected warehouse, carrier or marketplace told of whole, or a store where none of them does. What it no longer names on that day is not there any more. The days asked about do not narrow it.
+**`stock_elsewhere`** — Stock on the last day each connected warehouse, carrier or marketplace told of whole, or a store where none of them does. What it no longer names on that day is not there any more. Of counts brought as files each place stands with its own last one. The days asked about do not narrow it.
 
-> المخزون في آخر يوم ذكره كاملاً كل مستودع أو شركة توصيل أو سوق متصل، أو المتجر حيث لا يذكره أي منها. وما لم يعد يذكره في ذلك اليوم لم يعد موجوداً. لا تضيّقه الأيام المطلوبة.
+> المخزون في آخر يوم ذكره كاملاً كل مستودع أو شركة توصيل أو سوق متصل، أو المتجر حيث لا يذكره أي منها. وما لم يعد يذكره في ذلك اليوم لم يعد موجوداً. أما الجرد المرفوع بملفات فلكل مكان فيه آخر جرد له. لا تضيّقه الأيام المطلوبة.
 
 Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `listing`, `told_kind`, `stock_place`
 
@@ -443,6 +443,7 @@ Recomputed as `operating_expenses` ÷ `invoiced_revenue` × 100.
 | `payments_failed` — Payments that failed | مدفوعات فشلت | count | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `payment_failure_rate` — Share of payments that failed | نسبة المدفوعات الفاشلة | percent | `ratio` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `payment_fees` — Fees of taking payments | رسوم تحصيل المدفوعات | money | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
+| `captured_with_fee` — Taken where the fee is told | محصّل ذُكرت رسومه | money | `additive` | payment_date | `gross` | `enterprise.view_treasury`, `enterprise.view` |
 | `payment_fee_rate` — Fees out of what was taken | نسبة الرسوم من المحصّل | percent | `ratio` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `payments_not_settled` — Taken and in no payout yet | محصّل لم يدخل في أي تحويل بعد | money | `additive` | payment_date | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `payments_only_held` — Held on cards and not taken | محجوز على البطاقات ولم يُسحب | money | `additive` | payment_date | `gross` | `enterprise.view_treasury`, `enterprise.view` |
@@ -469,9 +470,11 @@ Recomputed as `payments_failed` ÷ `payments_tried` × 100.
 
 **`payment_fees`** · What the payment companies keep of each payment, with the tax on their fee.
 
-**`payment_fee_rate`** · What the payment companies keep of every hundred they take.
+**`captured_with_fee`** · What was taken by payments of which the payment company says what it kept.
 
-Recomputed as `payment_fees` ÷ `captured` × 100.
+**`payment_fee_rate`** · What the payment companies keep of every hundred they take, over payments whose fee is told.
+
+Recomputed as `payment_fees` ÷ `captured_with_fee` × 100.
 
 **`payments_not_settled`** · What was taken in these days and stands in no payout the payment company told of, after what was given back and after fees where they are told. A payment of which nobody says whether it was paid out is not in it.
 
@@ -602,6 +605,7 @@ Recomputed as `receipt_days_late` ÷ `receipts_completed`.
 | `parcel_return_rate` — Share of parcels that came back | نسبة الطرود العائدة | percent | `ratio` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
 | `parcels_lost` — Parcels lost | الطرود المفقودة | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
 | `parcel_cost` — Charged by the carriers | ما تتقاضاه شركات التوصيل | money | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
+| `parcels_priced` — Parcels whose price is told | طرود ذُكر سعر توصيلها | count | `additive` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
 | `average_parcel_cost` — Cost of a parcel | تكلفة الطرد | money | `ratio` | day_told | `none` | `enterprise.view_supply`, `enterprise.view` |
 | `cod_to_collect` — Cash due at the door | نقد مستحق عند التسليم | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
 | `cod_collected` — Cash the carriers took | نقد حصّلته شركات التوصيل | money | `additive` | day_told | `none` | `enterprise.view_treasury`, `enterprise.view` |
@@ -646,9 +650,11 @@ Recomputed as `parcels_returned` ÷ `parcels_sent` × 100.
 
 **`parcel_cost`** · What the carriers charge for these parcels. What the customer paid for delivery is another figure.
 
-**`average_parcel_cost`** · What the carriers charge for one parcel.
+**`parcels_priced`** · Parcels of which the carrier says what it charges.
 
-Recomputed as `parcel_cost` ÷ `parcels_sent`.
+**`average_parcel_cost`** · What the carriers charge for one parcel, over those whose price is told.
+
+Recomputed as `parcel_cost` ÷ `parcels_priced`.
 
 **`cod_to_collect`** · Cash the parcels of these days are to bring. Those that came back or were lost bring none and are not in it.
 
@@ -1090,4 +1096,4 @@ filter that silently returns nothing.
 
 ---
 
-199 metrics across 18 groups, 63 dimensions, 34 record sets, 4 aggregation classes.
+201 metrics across 18 groups, 63 dimensions, 34 record sets, 4 aggregation classes.

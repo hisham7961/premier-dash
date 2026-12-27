@@ -51,6 +51,8 @@ final class EnterprisePages
             new Page('enterprise.procedure', '/enterprise/excellence/procedures/:procedure', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.procedures.show'], parts: ['keep' => [P::ENTERPRISE_KEEP_PROCEDURES]]),
             new Page('enterprise.procedure.new', '/enterprise/excellence/procedures/new', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_KEEP_PROCEDURES], ['enterprise.companies.procedures.choices']),
             new Page('enterprise.procedure.writing', '/enterprise/excellence/procedures/:procedure/writing', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, P::ENTERPRISE_KEEP_PROCEDURES], ['enterprise.companies.procedures.choices', 'enterprise.companies.procedures.show']),
+            // What is agreed on how work runs, what it should come to, and what could be behind what stands out.
+            new Page('enterprise.processes', '/enterprise/excellence/processes', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS], ['enterprise.companies.operations.agreements', 'enterprise.companies.operations.hypotheses']),
             new Page('enterprise.supply_rules', '/enterprise/supply/rules', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_SUPPLY], ['enterprise.companies.supply.rules'], parts: ['rules' => [P::ENTERPRISE_KEEP_TERMS], 'looks' => [P::INVENTORY_VIEW, P::ENTERPRISE_RECONCILE]]),
             // Where money does not agree, one such case, what may pass, and the way from an order to its money.
             new Page('enterprise.cases', '/enterprise/cases', [P::ENTERPRISE_VIEW], ['enterprise.companies.cases.index']),
@@ -58,6 +60,8 @@ final class EnterprisePages
             new Page('enterprise.tolerances', '/enterprise/cases/tolerances', [P::ENTERPRISE_VIEW, P::ENTERPRISE_RECONCILE], ['enterprise.companies.cases.tolerances']),
             new Page('enterprise.money', '/enterprise/money', [P::ENTERPRISE_VIEW], ['enterprise.companies.money.agreed']),
             new Page('enterprise.money.way', '/enterprise/money/:kind/:origin/:key', [P::ENTERPRISE_VIEW], ['enterprise.companies.money.way']),
+            // The least an article is sold for, and why a store has another price.
+            new Page('enterprise.price_rules', '/enterprise/commerce/price-rules', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_COMMERCE], ['enterprise.companies.price_rules.index'], parts: ['propose' => [P::ENTERPRISE_KEEP_TERMS]]),
             // What happened at the sources with its trace, what follows of each kind, and what providers told by themselves.
             new Page('enterprise.events', '/enterprise/events', [P::ENTERPRISE_VIEW], ['enterprise.companies.events.index'], parts: ['again' => [P::ENTERPRISE_REPROCESS]]),
             new Page('enterprise.event', '/enterprise/events/:event', [P::ENTERPRISE_VIEW], ['enterprise.companies.events.show']),

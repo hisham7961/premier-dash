@@ -99,7 +99,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 
 ## Guards that a new thing meets
 - A table: its page in `docs/v7/data/<piece>.md` (`| What | Tables |`), a model with `LegalEntityScoped`, `EnterpriseBoundaryTest`, `EveryTableIsIsolatedTest`, a word in both languages for every state, every column named outside the migrations.
-- A model with `LegalEntityScoped` is read as another company by `LegalEntityIsolationTest` at once: `tests/Support/EnterpriseRecords.php` writes a row out of what the database says of its table. Where two columns go together it cannot guess, so say it in `says()` there. Run it with `--filter 'a row of <table>'`.
+- A model with `LegalEntityScoped` is read as another company by `LegalEntityIsolationTest` at once: `tests/Support/EnterpriseRecords.php` writes a row out of what the database says of its table. Where two columns go together it cannot guess, so say it in `says()` there. Run it with `--filter 'reads_nothing|only_filter|in_this_data_set'`: every kind is asked by itself, forty of them over rows written once.
 - A relation has one name for one thing in the whole application: to a source it is `connectSource()`, never `source()`, to a company `legalEntity()`.
 - An address: a line in `backend/resources/openapi/<piece>.php`, by its name behind `api.v1.enterprise.`: a sentence, or `says` with `answers` (`[201 => 'Envelope']`, a file is `Binary`) and `refuses` (409, and 422 of a DELETE) where the record itself can refuse. Then `php artisan premier:openapi` in your tree, so that your tests of the web and of the document see it; the lead writes `docs/openapi.json` again when the pieces are joined.
 - A module used for the first time: `EnterpriseBoundaryTest::MAY_USE` says whether it may be; the lead writes it into the two maps.
@@ -219,6 +219,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `work_items.key` bears its kind at GitLab (`issue:42`); at all of them take `project_key` with `number` to show it.
 - AWS and Google Cloud costs need a released budget (`costs_without_a_budget` otherwise); what runs there is read without one.
 
+## Selling (`commerce`)
+- What an order left: `Intelligence\Commerce\LeftOfOrders`. For sums ask the registry (`store_sales_kept`, `store_contribution` and the rest of `CostsOfASale::FIGURES`); never add orders yourself. An order without a cost is in no sum.
+- The audit: `Enterprise\Commerce\SellingAudit::over(...)` gives `Finding`s with verdict, reason and money. The guard asks it and keeps what it needs; the audit keeps nothing.
+- Break-even: `BreakEvenPrice` with `SellingFee`; the same two serve a scenario of price, discount, cost or commission. It says nothing of how much will be sold.
+- Approved floors and known differences: `Enterprise\Commerce\PriceRules`. Never read `enterprise_price_rules` yourself.
+- A commission that was agreed is not known here. Once `terms` has it, `fee_rose` compares with it instead of with the days before.
+- `Finder` is tagged: whatever finds opportunities in your piece is tagged with it in your provider, and the daily search asks it.
+- A view of several companies with a comparison asks up to 90 questions. Leave out `totals` where you do not show them (`'totals' => false`).
+- In tests `Tests\Support\SellsAndCosts`: `openTheShops`, `sold`, `feeOf`, `opens`, `rows`, `tiles`.
+
 ## What advertising brings (`marketing`, `../data/marketing.md`)
 - Ask for a figure of an area as `Marketing\AdFigures` does (`for($ask)`, `within($context, $reader)`, `->during()`, `->in(currency)`, `totals, rows, course`): one currency for the page, totals without a filter read the orders once for all blocks.
 - `Marketing\Pooled::{sum, ratio, moved}` puts `Metric`s together without losing how sure they are. A share over several comes from their sums.
@@ -256,6 +266,17 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Both kinds of versions share `Written\Versions` (ask, begin, end, one a day); the database holds that days do not overlap. Whoever wrote any of a version never says yes to it (`writers`).
 - `premier:keep-look` runs at night: it asks about what was found, and takes away words that were kept long enough.
 - Tests: `Tests\Support\KeepWorld` (`openTheKeep, on, seen, thing, tie, planFor, procedure, approve, isWatched, isReportedDown`), `WritesProcedures::holds` for one that holds since an earlier day.
+## How work runs (`ops`, `../data/ops.md`)
+- Ten views `excellence.*` in the area `excellence`: today, process, holdups, unused, recurring, twice, capacity, beside, targets, score. The page to act on is `/enterprise/excellence/processes` (`?process=`), web and phone.
+- `Operations\WhatStandsOut::in(company, days, reader): list<Standing>` holds what a guardian or an improvement begins with: a target missed, an agreed time passed, what waits, what is done again, another way. `key` is one for one thing, `besides` is what else explains it. Never call any of it a cause.
+- Money and things without use come from `PaidWithoutUse`, `ThereTwice`, `Rented` and `PaidAgain`, each once.
+- `Looks->one(company, process, days): LookedAt` gives a process counted. `mined` is null while a long log is still read: say so, never wait. Ask `Processes->openTo(user, company)` first; the reader needs the right to the records a process is made of.
+- A connector that tells steps gives `case_events` with `process, case_key, activity, at`, `is_end` on the last step only if it says so for every case, and the zone it wrote in. It becomes the process `told:<process>` by itself.
+- A new process of our own records: a class beside `Operations\Cases\OrderToCash` and its line in `Processes`. A step nobody records is listed as `unseen`.
+- `Intelligence\Process\Mining` is pure and can count any log with a `Template`. Nothing is late without an agreed time, nothing missed without an approved target.
+- Surprised: `cases.all` counts every case that moved in the days, also those begun before. Only whole cases have a length.
+- What outlives a request must not keep what it found: `ForOneRequest` makes such a service ask anew.
+- Tests: `Tests\Support\WorkThatRuns` (`logged, lookedAt, ways, parcel, bought, doesBusiness, look, rows, tiles, sentences`).
 
 ## Supply (`supply`, `../data/supply.md`)
 - Engines without a database in `Intelligence\Supply`: `CostOfTheWay` (landed cost, X9.1), `Expiry` (which lot first, what is left), `WhereToKeep`, `CarrierCompare`, `SupplierScore`, `Concentration`. Use them; no second landed cost.

@@ -5201,6 +5201,7 @@ export default {
             newestOnly: 'Only the newest {n} are listed.',
             fact: {
                 amount: '{what}',
+                measure: '{what}',
                 what: '{what}',
                 who: '{what}',
                 to: 'to {what}',
@@ -12274,6 +12275,9 @@ export default {
         payment_failure: 'Why a payment failed',
         payment_method: 'Way of paying',
         told_payment: 'Payment, as the store says',
+        article: 'Article in all stores',
+        cost_known: 'Cost of the goods',
+        coupon: 'Code or offer',
         told_state: 'State, as the source says',
         told_kind: 'Kind, as the source says',
         campaign: 'Campaign',
@@ -15404,6 +15408,27 @@ export default {
                     held: 'Report kept past its end',
                 },
                 enterprise: {
+                    process: {
+                        proposed: 'Agreement on a process proposed',
+                        approved: 'Agreement on a process approved',
+                        refused: 'Agreement on a process refused',
+                        ended: 'Agreement on a process ended',
+                    },
+                    target: {
+                        proposed: 'Target of a process proposed',
+                        approved: 'Target of a process approved',
+                        refused: 'Target of a process refused',
+                        ended: 'Target of a process ended',
+                        excepted: 'Days set apart from a target',
+                        exception_ended: 'Target asked again',
+                    },
+                    hypothesis: {
+                        said: 'What could be behind something recorded',
+                        evidence: 'What speaks for or against a thought added',
+                        held_up: 'Thought tried, held up',
+                        refuted: 'Thought tried, did not hold up',
+                        dropped: 'Thought dropped',
+                    },
                     restriction: {
                         recorded: 'Amount at a bank restricted',
                         ended: 'Restriction of an amount ended',
@@ -15422,6 +15447,12 @@ export default {
                     tie: {
                         tied: 'Two records of money tied',
                         untied: 'Two records of money taken apart',
+                    },
+                    price_rule: {
+                        approved: 'Rule about a price approved',
+                        refused: 'Rule about a price refused',
+                        withdrawn: 'Rule about a price taken back',
+                        ended: 'Rule about a price ended',
                     },
                     supply_rule: {
                         approved: 'What was proposed for supply holds',

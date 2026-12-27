@@ -64,11 +64,11 @@ final readonly class Landed implements View
 
         $currency = $ask->currency ?? $this->rates->ownOf($ask->companies[0]);
         $all = $this->consignments->of($ask->companies, $ask->currency, self::booked($ask));
-        $some = Consignments::once($all);
+        $some = $this->consignments->once($all, $ask->currency);
         $some = array_map(fn (Consignment $one, int $at): Consignment => $at < self::LOOKED_BACK ? $this->consignments->withItsPast($one) : $one, $some, array_keys($some));
 
         return Building::for($ask)
-            ->block('look', self::say('landed.look'), static fn (): ?Sentences => self::look($some, count($all) - count($some)))
+            ->block('look', self::say('landed.look'), static fn (): ?Sentences => self::look($some, count(array_filter($some, static fn (Consignment $one): bool => $one->with !== []))))
             ->block('whole', self::say('landed.whole'), static fn (): ?Figures => $some === [] ? null : self::whole($some, $currency))
             ->block('steps', self::say('landed.steps'), static fn (): ?Steps => self::steps($some))
             ->block('articles', self::say('landed.articles'), static fn (): ?Table => self::articles($ask, $some))
@@ -111,7 +111,7 @@ final readonly class Landed implements View
 
         return new Figures('whole', self::say('landed.whole'), [
             new Tile('landed', self::say('landed.landed'), $landed, says: self::say('landed.of', ['n' => count($some)])), new Tile('goods', self::say('landed.goods'), $goods), new Tile('added', self::say('landed.added'), $added),
-            new Tile('share', self::say('landed.share'), Unit::on(Proportion::of($added, $goods), Unit::PERCENT), isMoreBetter: false, says: self::say('landed.share_how')),
+            new Tile('share', self::say('landed.share'), Unit::on(Consignments::share($some, $in), Unit::PERCENT), isMoreBetter: false, says: self::say('landed.share_how')),
             new Tile('outside', self::say('landed.outside'), $sum('outsideTheBooks'), says: self::say('landed.outside_how')), new Tile('back', self::say('landed.back'), $sum('comesBack'), says: self::say('landed.back_how')),
         ]);
     }
@@ -223,6 +223,10 @@ final readonly class Landed implements View
                 $these[] = self::sentence(self::say('landed.open', [...$with, 'what' => self::kinds($one->cost->open)]), Block::WATCH, $link);
             }
 
+            if ($one->twice !== []) {
+                $these[] = self::sentence(self::say('landed.told_twice', [...$with, 'what' => self::named($one->twice), 'source' => $one->sourceName, 'other' => implode(', ', array_map(static fn (Consignment $its): string => $its->sourceName, $one->with))]), Block::WATCH, $link);
+            }
+
             if ($one->cost->undivided !== []) {
                 $these[] = self::sentence(self::say('landed.undivided', [...$with, 'what' => self::kinds(array_column($one->cost->undivided, 'cost'))]), Block::WATCH, '/enterprise/supply/rules');
             }
@@ -238,6 +242,12 @@ final readonly class Landed implements View
             if ($short->isPositive()) {
                 $these[] = self::sentence(self::say($one->told['state'] === 'received' ? 'landed.short' : 'landed.still_to_come', [...$with, 'n' => self::plain($short)]), $one->told['state'] === 'received' ? Block::ACT : null, $link);
             }
+        }
+
+        $partly = count(array_filter($some, static fn (Consignment $one): bool => ! $one->cost->goods->isAvailable()));
+
+        if ($partly > 0) {
+            $these[] = self::sentence(self::say('landed.no_goods', ['n' => $partly]), Block::UNKNOWN);
         }
 
         if ($twins > 0) {

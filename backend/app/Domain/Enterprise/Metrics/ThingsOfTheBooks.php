@@ -18,9 +18,12 @@ final readonly class ThingsOfTheBooks implements JoinsToThings
 {
     /** The row that names the thing, by the figure's source: its dataset and what it is called in the question. */
     private const array NAMED_BY = [
-        'product' => [ToldSources::STORE_LINES => ['order_lines', 'f'], ToldSources::STOCK => ['stock', 'f']],
+        'product' => [ToldSources::STORE_LINES => ['order_lines', 'f'], ToldSources::STORE_SOLD => ['order_lines', 'f'], ToldSources::STOCK => ['stock', 'f']],
+        // The same thing whether the books know it or not.
+        // `listings` is no source of figures: what a store shows is a state and nothing that happened.
+        'article' => ['listings' => ['listings', 'f'], ToldSources::STORE_LINES => ['order_lines', 'f'], ToldSources::STORE_SOLD => ['order_lines', 'f'], ToldSources::STOCK => ['stock', 'f']],
         'customer' => [
-            ToldSources::STORE_ORDERS => ['orders', 'f'], ToldSources::STORE_LINES => ['orders', 'h'],
+            ToldSources::STORE_ORDERS => ['orders', 'f'], ToldSources::STORE_LEFT => ['orders', 'h'], ToldSources::STORE_LINES => ['orders', 'h'], ToldSources::STORE_SOLD => ['orders', 'h'],
             ToldSources::CHARGES => ['charges', 'f'], ToldSources::SUBSCRIPTIONS => ['subscriptions', 'f'],
         ],
     ];
@@ -38,8 +41,16 @@ final readonly class ThingsOfTheBooks implements JoinsToThings
         [$dataset, $row] = self::NAMED_BY[$kind][$source];
         $tie = "tie_{$kind}";
         $book = "book_{$kind}";
-        $join = Joined::to(DB::table('fabric_'.$dataset.' as '.$row), $kind, $dataset, $row, $tie);
+        $join = Joined::to(DB::table('fabric_'.$dataset.' as '.$row), $kind === 'article' ? 'product' : $kind, $dataset, $row, $tie);
         $sql = str($join->toRawSql())->after(' from ')->after(' left join ')->prepend('left join ')->value();
+
+        if ($kind === 'article') {
+            return ['key' => "{$tie}.fabric_entity_id", 'label' => 'its_name.name', 'joins' => [
+                ['alias' => $tie, 'sql' => $sql],
+                ['alias' => 'its_name', 'sql' => "left join fabric_entities as its_name on its_name.id = {$tie}.fabric_entity_id and its_name.legal_entity_id = {$tie}.legal_entity_id"],
+            ]];
+        }
+
         $rows = $kind === 'product' ? 'products' : 'partners';
         $name = $kind === 'product' ? 'b.name' : 'coalesce(b.display_name, b.name)';
         $key = $kind === 'product' ? 'b.id::text' : "b.odoo_connection_id || ':' || b.odoo_id";

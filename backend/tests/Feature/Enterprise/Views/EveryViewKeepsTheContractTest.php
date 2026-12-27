@@ -17,6 +17,7 @@ use App\Domain\Fabric\Intake\Persons;
 use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Jobs\Enterprise\TieWhatFollows;
 use App\Models\ConnectAccount;
+use App\Models\EnterpriseTarget;
 use App\Models\LegalEntity;
 use App\Models\Permission;
 use App\Models\User;
@@ -46,6 +47,9 @@ final class EveryViewKeepsTheContractTest extends TestCase
 
     private const float SECONDS = 3.0;
 
+    /** Rights a part of a page asks for and no page as a whole. */
+    private const array OF_A_PART = [P::FINANCE_VIEW_EXPENSES, P::PURCHASES_VIEW];
+
     private User $everybody;
 
     protected function setUp(): void
@@ -53,8 +57,8 @@ final class EveryViewKeepsTheContractTest extends TestCase
         parent::setUp();
         Http::preventStrayRequests();
         $needed = array_merge(...array_map(static fn (object $view): array => Views::permissionsOf($view->definition()), array_values(app(Views::class)->all())));
-        // Profit is needed by parts of a page alone, so no view names it.
-        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT]), [P::ENTERPRISE_VIEW])));
+        // These are needed by parts of a page alone, so no view names them.
+        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT, P::ENTERPRISE_VIEW_TECHNOLOGY]), [P::ENTERPRISE_VIEW])));
         $this->everybody = $this->ofOne;
     }
 
@@ -104,6 +108,9 @@ final class EveryViewKeepsTheContractTest extends TestCase
     {
         $this->everything($this->ours);
         $views = app(Views::class);
+        // What only a part of some page needs is open as well: a part that was closed before is not closed by the right taken away.
+        $this->everybody->permissionOverrides()->syncWithoutDetaching(Permission::query()->whereIn('key', self::OF_A_PART)->pluck('id')->mapWithKeys(static fn (int $id): array => [$id => ['granted' => true]])->all());
+        $this->everybody = $this->everybody->fresh(['role.permissions', 'permissionOverrides', 'companyAccess', 'companies']);
 
         foreach ($views->all() as $key => $view) {
             $open = $views->of($views->ask($key, $this->everybody, [$this->ours->id], []), $key);
@@ -143,6 +150,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $both = $this->ours->id.','.$this->ownBooks->id;
 
         foreach (app(Views::class)->all() as $key => $view) {
+            $this->asInAnotherMinute();
             $answer = $this->actingAs($this->insider)->getJson("/api/v1/enterprise/views/{$key}?companies={$both}");
             $view->definition()->takesSeveral ? $this->keeps($key, $answer->assertOk()->json('data'), [$this->ours->id, $this->ownBooks->id]) : $answer->assertUnprocessable();
         }
@@ -168,6 +176,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
             ];
 
             foreach ($questions as $question) {
+                $this->asInAnotherMinute();
                 $this->keeps($key.' '.json_encode($question), $this->ask($key, ['companies' => $this->ours->id, ...$question])->assertOk()->json('data'), [$this->ours->id]);
             }
         }
@@ -179,6 +188,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $views = app(Views::class)->all();
 
         foreach ($views as $key => $view) {
+            $this->asInAnotherMinute();
             $lacking = $this->takeAway($this->everybody, ...array_diff(Views::permissionsOf($view->definition()), [P::ENTERPRISE_VIEW]));
 
             if (count(Views::permissionsOf($view->definition())) > 1) {
@@ -193,14 +203,22 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $nobody = $this->takeAway($this->ofOne->fresh(), P::ENTERPRISE_VIEW);
 
         foreach (array_keys($views) as $key) {
+            $this->asInAnotherMinute();
             $this->actingAs($nobody)->getJson("/api/v1/enterprise/views/{$key}?companies={$this->ours->id}")->assertForbidden();
         }
 
         $this->turnTheEnterprise(false);
 
         foreach (array_keys($views) as $key) {
+            $this->asInAnotherMinute();
             $this->actingAs($this->owner)->getJson("/api/v1/enterprise/views/{$key}?companies={$this->ours->id}")->assertForbidden()->assertJsonPath('error', 'enterprise_is_off');
         }
+    }
+
+    /** There are more views by now than one person may ask for in a minute, and that is not what is tried here. */
+    private function asInAnotherMinute(): void
+    {
+        Cache::flush();
     }
 
     private function takeAway(User $person, string ...$permissions): User
@@ -217,12 +235,13 @@ final class EveryViewKeepsTheContractTest extends TestCase
         ConnectAccount::query()->withoutLegalEntityScope()->where('legal_entity_id', $company->id)->update(['answered_at' => now()]);
         $order = static fn (string $key, int $days): array => [
             'key' => $key, 'seen_at' => now()->subDays($days)->toIso8601ZuluString(), 'number' => $key, 'placed_at' => now()->subDays($days)->toIso8601ZuluString(), 'state' => 'completed',
-            'currency' => 'KWD', 'goods' => '10', 'total' => '10', 'children' => ['order_lines' => [['key' => 'a', 'sku' => 'ABC', 'quantity' => 2, 'unit_price' => '5', 'total' => '10']]],
+            'currency' => 'KWD', 'goods' => '10', 'total' => '10', 'children' => ['order_lines' => [['key' => 'a', 'sku' => 'ABC', 'quantity' => 2, 'unit_price' => '5', 'total' => '10', 'cost' => '2']]],
         ];
         $somebody = $this->unattended($company, fn (): string => app(Persons::class)->digest((int) $company->id, 'customer', 'somebody@example.test'));
         $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40),
             // And some that a platform nobody connected was paid for.
             ...array_map(static fn (int $one): array => [...$order((string) (2000 + $one), 3), 'came_source' => 'elsewhere', 'came_medium' => 'cpc'], range(1, 5))]);
+        $this->takeIn($sources['store'], 'listings', [['key' => 'l1', 'product_key' => 'a', 'sku' => 'ABC', 'name' => 'Article', 'state' => 'live', 'price' => '5', 'currency' => 'KWD', 'has_picture' => false]]);
         $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
         $this->takeIn($sources['ads'], 'campaigns', [['key' => 'c-1', 'seen_at' => now()->subDays(60)->toIso8601ZuluString(), 'level' => 'campaign', 'name' => 'Invented campaign', 'state' => 'on', 'currency' => 'KWD', 'budget_day' => '5']]);
         $this->takeIn($sources['ads'], 'creatives', [['key' => 'cr-1', 'seen_at' => now()->subDays(60)->toIso8601ZuluString(), 'campaign_key' => 'c-1', 'ad_key' => 'ad-1', 'format' => 'image', 'headline' => 'Invented picture']]);
@@ -251,6 +270,16 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $this->takeIn($sources['carrier'], 'payouts', [['key' => 'co1', 'reference' => 'co1', 'state' => 'paid', 'made_on' => $day(4), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'amount' => '9', 'gross' => '10', 'fees' => '1', 'currency' => 'KWD']]);
         $this->takeIn($sources['gateway'], 'disputes', [['key' => 'd1', 'charge_key' => 'ch1', 'opened_at' => now()->subDay()->toIso8601ZuluString(), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'open', 'amount' => '10', 'currency' => 'KWD', 'answer_by' => now()->addDays(5)->toIso8601ZuluString()]]);
         $this->takeIn($sources['carrier'], 'parcels', [['key' => 'pa1', 'direction' => 'out', 'order_number' => '1002', 'state' => 'delivered', 'made_at' => now()->subDays(8)->toIso8601ZuluString(), 'delivered_at' => now()->subDays(6)->toIso8601ZuluString(), 'cod_collected_at' => now()->subDays(6)->toIso8601ZuluString(), 'seen_at' => now()->subDay()->toIso8601ZuluString(), 'cod_amount' => '10', 'cod_currency' => 'KWD', 'currency' => 'KWD']]);
+        // What is paid by the month, and half of it used.
+        $this->takeIn($sources['project'], 'resources', [['key' => 're1', 'kind' => 'seat_plan', 'name' => 'Desk Tool', 'state' => 'on', 'seats' => 10, 'seats_used' => 5, 'price_month' => '50', 'currency' => 'USD', 'seen_at' => now()->toIso8601ZuluString()]]);
+        // And the steps of work somebody keeps a log of: two cases that are done, and one that waits.
+        $step = static fn (string $case, string $what, int $ago, bool $isEnd = false): array => ['key' => $case.$what, 'seen_at' => now()->toIso8601ZuluString(), 'process' => 'returns', 'case_key' => $case, 'activity' => $what, 'at' => now()->subDays($ago)->toIso8601ZuluString(), 'is_end' => $isEnd];
+        $this->takeIn($sources['store'], 'case_events', [$step('r1', 'asked', 9), $step('r1', 'back', 6, true), $step('r2', 'asked', 5), $step('r2', 'back', 1, true), $step('r3', 'asked', 2)]);
+        // With what two people agreed that it should come to.
+        $this->unattended($company, fn () => EnterpriseTarget::query()->create([
+            'legal_entity_id' => $company->id, 'process' => 'told:returns', 'measure' => 'hours', 'version' => 1, 'state' => 'approved', 'value' => '72', 'owner_id' => $this->owner->id, 'from_day' => now()->subDays(60)->toDateString(),
+            'why' => 'Invented', 'proposed_by' => $this->owner->id, 'proposed_at' => now()->subDays(60), 'approved_by' => $this->insider->id, 'approved_at' => now()->subDays(60),
+        ]));
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
         TieWhatFollows::dispatchSync((int) $company->id);

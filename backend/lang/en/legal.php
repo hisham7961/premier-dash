@@ -513,6 +513,7 @@ return [
         'enterprise.case.accept' => 'Let a difference stand',
         'enterprise.tie.decide' => 'Say whether two records of money belong together',
         'enterprise.tolerance.change' => 'Change what difference may pass',
+        'enterprise.price_rule.change' => 'Say something of a price',
         'enterprise.supply_rule.change' => 'Change how supply is reckoned',
         'workforce.budget.raise' => 'Approve what an office of the workforce may spend',
         'workforce.version.approve' => 'Approve the terms of an AI employee',
@@ -526,6 +527,7 @@ return [
         'enterprise.authority.approve' => 'Decide which source is believed, or what is expected of it',
         'enterprise.connector.approve' => 'Approve a version of a connector written here',
         'enterprise.asking.budget' => 'Let asking a provider cost up to a sum in a month',
+        'enterprise.process.agree' => 'How a process is meant to go, or what it should come to',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',
