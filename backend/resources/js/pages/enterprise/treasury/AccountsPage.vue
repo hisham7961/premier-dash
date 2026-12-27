@@ -44,7 +44,7 @@ const lines = computed(() => rows.value.map((one) => ({
     name: sentenceOf((one.is_a ?? one.kind).title, locale.value),
     about: [
         word('at', { account: one.account.name, day: day(one.day) }), one.words,
-        ...one.other_sides.map((side) => word('otherSide', { account: side.account, day: day(side.day) })),
+        ...one.other_sides.map((side) => word(one.is_a ? 'itsOtherSide' : 'otherSide', { account: side.account, day: day(side.day) })),
     ],
     quote: one.said,
 })));

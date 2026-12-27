@@ -15,14 +15,16 @@ final class OpenCases
     public const MOST = 1_000;
 
     /**
-     * One of a whole day stands for all of its things and says how many they are.
+     * One of a whole day stands for all of its things and says how many they are. There are never more than `MOST`, and
+     * whoever shows as many has to say that there can be others.
      *
      * @param  non-empty-list<int>  $companies
+     * @param  bool  $areOfDays  only those of whole days
      * @return list<array{id: int, company: int, source: int, key: string, state: string, reason: string, day: ?string, due: ?string, counted: ?int, expected: Metric, observed: Metric, left: Metric}>
      */
-    public static function of(array $companies, string $kind): array
+    public static function of(array $companies, string $kind, bool $areOfDays = false): array
     {
-        return FabricCase::query()->whereIn('legal_entity_id', $companies)->where('kind', $kind)->whereIn('state', ['open', 'reopened', 'explained'])
+        return FabricCase::query()->whereIn('legal_entity_id', $companies)->where('kind', $kind)->whereIn('state', ['open', 'reopened', 'explained'])->when($areOfDays, static fn ($some) => $some->whereNotNull('counted'))
             ->orderByRaw('due_on nulls last, id')->limit(self::MOST)->toBase()->get(['id', 'legal_entity_id', 'connect_source_id', 'about_key', 'currency', 'expected', 'observed', 'difference', 'state', 'reason', 'on_day', 'due_on', 'counted'])
             ->map(static function (object $one): array {
                 $told = static fn (mixed $amount): Metric => $amount === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(Money::fromDatabase($amount, trim((string) $one->currency)));

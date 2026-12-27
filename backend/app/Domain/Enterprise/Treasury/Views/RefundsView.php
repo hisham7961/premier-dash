@@ -58,6 +58,7 @@ final class RefundsView implements OffersItsOwn, View
         $today = $this->holdings->today($ask->companies);
         $disputes = self::disputes($ask);
         $waiting = self::waiting($ask);
+        $cases = OpenCases::of($ask->companies, 'refund');
 
         return Building::for($ask)
             ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): Figures|Table => self::glance($ask, $companies, self::FIGURES, 'refunds', ['disputes_recovered']))
@@ -68,8 +69,10 @@ final class RefundsView implements OffersItsOwn, View
 
                 return $open;
             }, []), $companies, $today, self::say('refunds.ageing_says'), self::say('blocks.refund_ageing')))
-            ->block('cases', self::say('blocks.refund_cases'), static fn (): ?Table => self::cases($ask, $companies))
-            ->answer(self::coverage($ask, ['charges', 'refunds', 'disputes']), method: self::say('refunds.method'));
+            ->block('cases', self::say('blocks.refund_cases'), static fn (): ?Table => self::cases($ask, $companies, $cases))
+            ->answer(self::coverage($ask, ['charges', 'refunds', 'disputes']), [
+                ...count($disputes) < self::MOST ? [] : [self::say('gaps.too_many_disputes', ['n' => self::MOST])], ...count($cases) < OpenCases::MOST ? [] : [self::say('gaps.too_many_cases', ['n' => OpenCases::MOST])],
+            ], method: self::say('refunds.method'));
     }
 
     /**
@@ -87,10 +90,10 @@ final class RefundsView implements OffersItsOwn, View
             ->get(['d.id', 'd.legal_entity_id', 'd.connect_source_id', 'd.key', 'd.charge_key', 'd.amount', 'd.currency', 'd.fee', 'd.recovered', 'd.state', 'd.on_day', DB::raw("(d.answer_by at time zone coalesce(s.zone, 'Asia/Kuwait'))::date::text as answer_by"), 's.name'])->all();
     }
 
-    /** @return list<object> refunds that were asked for and that no payment company says it has paid */
+    /** @return list<object> refunds that were asked for and that no payment company says it has paid, added up for each day */
     private static function waiting(Ask $ask): array
     {
-        return DB::table('fabric_refunds')->whereIn('legal_entity_id', $ask->companies)->whereNull('gone_at')->where('state', 'asked')->orderBy('on_day')->limit(self::MOST)->get(['legal_entity_id', 'amount', 'currency', 'on_day'])->all();
+        return DB::table('fabric_refunds')->whereIn('legal_entity_id', $ask->companies)->whereNull('gone_at')->where('state', 'asked')->groupBy('legal_entity_id', 'currency', 'on_day')->orderBy('on_day')->selectRaw('legal_entity_id, currency, on_day, sum(amount) as amount')->get()->all();
     }
 
     /**
@@ -128,11 +131,12 @@ final class RefundsView implements OffersItsOwn, View
         ], self::linkOf($one)), $disputes));
     }
 
-    /** @param  array<int, LegalEntity>  $companies */
-    private static function cases(Ask $ask, array $companies): ?Table
+    /**
+     * @param  array<int, LegalEntity>  $companies
+     * @param  list<array<string, mixed>>  $cases
+     */
+    private static function cases(Ask $ask, array $companies, array $cases): ?Table
     {
-        $cases = OpenCases::of($ask->companies, 'refund');
-
         return $cases === [] ? null : new Table('cases', self::say('blocks.refund_cases'), array_values(array_filter([self::column('refund', isMain: true), $ask->isAboutOne() ? null : self::column('company'), self::column('state', Column::STATE), self::column('expected', Column::FIGURE), self::column('arrived', Column::FIGURE), self::column('day', Column::DAY)])),
             array_map(static fn (array $one): array => self::row('case-'.$one['id'], ['refund' => $one['key']] + ($ask->isAboutOne() ? [] : ['company' => self::whose($companies[$one['company']])]) + [
                 'state' => Column::state(Said::of('enterprise_ties.states.'.$one['state']), $one['state'] === 'explained' ? null : Block::ACT), 'expected' => $one['expected'], 'arrived' => $one['observed'], 'day' => $one['day'],

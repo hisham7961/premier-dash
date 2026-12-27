@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Treasury\Views;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Treasury\Holdings;
+use App\Domain\Enterprise\Treasury\InOneCurrency;
 use App\Domain\Enterprise\Treasury\Movement;
 use App\Domain\Enterprise\Treasury\Movements;
 use App\Domain\Enterprise\Treasury\WhatStandsOut;
@@ -42,7 +44,7 @@ final class MovementsView implements OffersItsOwn, View
 
     private const MOST_ASKED = 8;
 
-    public function __construct(private readonly Movements $movements, private readonly Holdings $holdings, private readonly WhatStandsOut $standsOut) {}
+    public function __construct(private readonly Movements $movements, private readonly Holdings $holdings, private readonly WhatStandsOut $standsOut, private readonly InOneCurrency $rates) {}
 
     public function definition(): ViewDefinition
     {
@@ -58,34 +60,73 @@ final class MovementsView implements OffersItsOwn, View
     {
         $companies = self::companies($ask);
         $banks = $this->holdings->banks($ask->companies);
+        $leftOut = self::leftOut($ask, $this->holdings);
         $chosen = $ask->only(Filter::SOURCE) === null ? $banks : array_intersect_key($banks, [(int) $ask->only(Filter::SOURCE) => true]);
         [$from, $to] = [$ask->days->startDate(), $ask->days->endDate()];
         ['questions' => $questions, 'is_all' => $isAll] = $this->standsOut->in($companies, $chosen, $ask->days, $this->holdings->today($ask->companies));
 
         return Building::for($ask)
-            ->block('at_a_glance', self::say('blocks.at_a_glance'), fn (): Figures|Table => $this->atAGlance($ask, $companies))
+            ->block('at_a_glance', self::say('blocks.at_a_glance'), fn (): Figures|Table => $this->atAGlance($ask, $companies, $banks))
             ->block('questions', self::say('blocks.questions'), static fn (): ?Sentences => self::questions($questions, $companies, $banks))
             ->block('movements', self::say('blocks.movements'), fn (): Table => $this->rows($ask, $companies, $chosen, $from, $to))
-            ->answer(self::coverage($ask, ['movements', 'balances']), $isAll ? [] : [self::say('gaps.not_all_looked_at', ['n' => Movements::MOST_LOOKED_AT])], self::say('movements.method'));
+            ->block('left_out', self::say('blocks.left_out'), static fn (): ?Sentences => self::whoIsLeftOut($ask, $companies, $leftOut))
+            ->answer(self::coverage($ask, ['movements', 'balances'], $leftOut), $isAll ? [] : [self::say('gaps.not_all_looked_at', ['n' => Movements::MOST_LOOKED_AT])], self::say('movements.method'));
     }
 
-    /** @param  array<int, LegalEntity>  $companies */
-    private function atAGlance(Ask $ask, array $companies): Figures|Table
+    /**
+     * Money that went from one account of the company to another came in nowhere and went out nowhere. It is the same amount
+     * whether the company is looked at alone or beside others.
+     *
+     * @param  array<int, LegalEntity>  $companies
+     * @param  array<int, object>  $banks
+     */
+    private function atAGlance(Ask $ask, array $companies, array $banks): Figures|Table
     {
-        $told = self::glance($ask, $companies, self::FIGURES, 'movements');
-        $moved = $ask->isAboutOne() ? $this->movements->betweenOwn($ask->companies, $ask->days->startDate(), $ask->days->endDate()) : [];
+        $told = array_map(fn (LegalEntity $one): array => $this->withoutOwn($ask, $one, $banks, $ask->days), $companies);
+        $says = array_column($told, 'says');
 
-        if (! $told instanceof Figures || $moved === []) {
-            return $told;
+        if (! $ask->isAboutOne()) {
+            return new Table('at_a_glance', self::say('blocks.at_a_glance'), [self::column('company', isMain: true), ...array_map(static fn (string $one): Column => new Column($one, self::say('tiles.'.$one), Column::FIGURE), self::FIGURES)],
+                array_values(array_map(static fn (int $id, LegalEntity $one): array => self::row('company-'.$id, ['company' => self::whose($one), ...$told[$id]['figures']], self::view('movements', $id)), array_keys($companies), $companies)), all: count($companies),
+                says: $says === [] ? null : self::say('tiles.'.(in_array('own_left_in', $says, true) ? 'own_left_in' : 'without_own')));
         }
 
-        // Money that went from one account of the company to another came in nowhere and went out nowhere.
-        $by = array_column($told->tiles, null, 'key');
-        $less = Liquidity::withoutOwn($by['received']->value, $by['paid_from_bank']->value, $moved[$ask->companies[0]]);
+        $its = $told[$ask->companies[0]];
+        $before = $ask->against === null ? [] : $this->withoutOwn($ask, $companies[$ask->companies[0]], $banks, $ask->against)['figures'];
 
-        return new Figures('at_a_glance', self::say('blocks.at_a_glance'), [
-            new Tile('received', self::say('tiles.received'), $less['in'], says: self::say('tiles.without_own')), new Tile('paid_from_bank', self::say('tiles.paid_from_bank'), $less['out'], says: self::say('tiles.without_own')), $by['bank_net'], $by['received_from_payouts'],
-        ]);
+        return new Figures('at_a_glance', self::say('blocks.at_a_glance'), array_map(static fn (string $one): Tile => new Tile($one, self::say('tiles.'.$one), $its['figures'][$one], $before[$one] ?? null,
+            says: self::say('tiles.'.(isset($its['says']) && in_array($one, ['received', 'paid_from_bank'], true) ? $its['says'] : $one.'_says'))), self::FIGURES));
+    }
+
+    /**
+     * What came in and went out of one company without what it moved between its own accounts, each side at the rate its
+     * movement was counted with.
+     *
+     * @param  array<int, object>  $banks
+     * @return array{figures: array<string, Metric>, says?: string} what to say of the transfers, where there are any
+     */
+    private function withoutOwn(Ask $ask, LegalEntity $company, array $banks, DateRange $days): array
+    {
+        $figures = self::figures($ask, $company, self::FIGURES, $days);
+        $own = $this->movements->betweenOwn([(int) $company->id], $banks, $days->startDate(), $days->endDate())[(int) $company->id] ?? null;
+
+        if ($own === null) {
+            return ['figures' => $figures];
+        }
+
+        $isAll = $own['are_all_seen'];
+        $sides = ['in' => [], 'out' => []];
+
+        foreach ($own['sides'] as $one) {
+            $turned = $this->rates->of($company, Metric::ok($one['amount']->abs()), self::currency($ask, $company), $one['day'])['amount']->money();
+            $turned === null ? $isAll = false : $sides[$one['amount']->isNegative() ? 'out' : 'in'][] = $turned;
+        }
+
+        $less = Liquidity::withoutOwn($figures['received'], $figures['paid_from_bank'], $sides['in'], $sides['out']);
+        // Of a transfer only one side of which lies in the days the net knows one side too.
+        $net = $sides['in'] === [] && $sides['out'] === [] ? $figures['bank_net'] : Liquidity::less($less['in'], $less['out']);
+
+        return ['figures' => ['received' => $less['in'], 'paid_from_bank' => $less['out'], 'bank_net' => $net] + $figures, 'says' => $isAll ? 'without_own' : 'own_left_in'];
     }
 
     /**

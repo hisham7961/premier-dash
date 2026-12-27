@@ -5,19 +5,24 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Treasury\Views;
 
 use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Enterprise\Treasury\Holding;
+use App\Domain\Enterprise\Treasury\Holdings;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Enterprise\Views\Blocks\Column;
 use App\Domain\Enterprise\Views\Blocks\Figures;
+use App\Domain\Enterprise\Views\Blocks\Sentences;
 use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Blocks\Tile;
 use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Liquidity\Ageing;
+use App\Domain\Intelligence\Liquidity\Liquidity;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
@@ -33,7 +38,7 @@ use App\Models\LegalEntity;
 trait OfMoney
 {
     /** So many days without a newer word, and what a source says is of another time. */
-    private const FRESH_DAYS = 3;
+    private const FRESH_DAYS = Liquidity::FRESH_DAYS;
 
     /** @param  array<string, string|int|array{en: string, ar: string}|Said>  $with */
     private static function say(string $what, array $with = []): Said
@@ -166,9 +171,10 @@ trait OfMoney
      * How far each source tells of these datasets, and who has none.
      *
      * @param  non-empty-list<string>  $datasets  the first is the one the page cannot do without
+     * @param  array<int, object>  $leftOut  as `leftOut` gives them: accounts at banks something of which is not counted
      * @return list<Covered>
      */
-    private static function coverage(Ask $ask, array $datasets): array
+    private static function coverage(Ask $ask, array $datasets, array $leftOut = []): array
     {
         $lines = [];
         $today = now()->subDays(self::FRESH_DAYS)->toDateString();
@@ -177,13 +183,19 @@ trait OfMoney
             $reach = array_filter(app(SaysHowFarItIsRead::class)->of($ask->companies, $dataset), static fn (Reach $one): bool => in_array($one->company, $ask->companies, true));
 
             foreach ($reach as $one) {
+                $why = in_array($dataset, ['balances', 'movements'], true) ? ($leftOut[$one->source]->left_out ?? null) : null;
                 $state = match (true) {
                     $one->isNothingYet() => Covered::UNAVAILABLE,
+                    $why !== null => Covered::PARTIAL,
                     $one->to < $today => Covered::STALE,
                     default => Covered::COMPLETE,
                 };
                 $lines[] = new Covered($one->company, $dataset, $one->source, self::named($one->name), $state, $one->isNothingYet() ? null : $one->from, $one->isNothingYet() ? null : $one->to,
-                    why: $state === Covered::COMPLETE ? null : self::say('coverage.'.($state === Covered::STALE ? 'old' : 'never')));
+                    why: match ($state) {
+                        Covered::COMPLETE => null,
+                        Covered::PARTIAL => self::say('coverage.'.$why),
+                        default => self::say('coverage.'.($state === Covered::STALE ? 'old' : 'never')),
+                    });
             }
 
             $silent = $at === 0 && array_diff($ask->companies, array_column($reach, 'company')) !== [] ? array_diff_key(self::companies($ask), array_column($reach, null, 'company')) : [];
@@ -194,6 +206,30 @@ trait OfMoney
         }
 
         return $lines;
+    }
+
+    /**
+     * The accounts at banks of which something is not counted, with why, for a reader who may know of them.
+     *
+     * @return array<int, object>
+     */
+    private static function leftOut(Ask $ask, Holdings $holdings): array
+    {
+        return $ask->has(P::FINANCE_VIEW_BANK_BALANCES) ? array_filter($holdings->everyBank($ask->companies), static fn (object $one): bool => $one->left_out !== null) : [];
+    }
+
+    /**
+     * Who is not counted and why, with the way to where it is decided who speaks.
+     *
+     * @param  array<int, LegalEntity>  $companies
+     * @param  array<int, object>  $leftOut
+     */
+    private static function whoIsLeftOut(Ask $ask, array $companies, array $leftOut): ?Sentences
+    {
+        return $leftOut === [] ? null : new Sentences('left_out', self::say('blocks.left_out'), array_values(array_map(static fn (object $one): array => [
+            'said' => self::say('left_out.'.$one->left_out, ['account' => (string) $one->name, 'company' => self::whose($companies[(int) $one->legal_entity_id])]), 'tone' => $one->left_out === Holding::DECIDED ? null : Block::WATCH,
+            'link' => $ask->has(P::ENTERPRISE_VIEW_TRUST) ? '/enterprise/authority?entity='.(int) $one->legal_entity_id : null,
+        ], $leftOut)));
     }
 
     /**

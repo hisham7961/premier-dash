@@ -51,7 +51,7 @@ export function useAccountActs(told, after) {
                         options: [{ value: '', label: word('say.notSeen') }, ...sides.map(({ id, account, day }) => ({ value: String(id), label: word('at', { account, day: formatDate(day, locale.value) }) }))] },
                     { key: 'about', type: 'text', label: word('say.about'), wide: true },
                 ],
-                send: ({ is_a: is, other_side: side, about }) => api.post(`/treasury/movements/${movement.id}/said`, { is_a: is, ...(about ? { about } : {}), ...(side && is === OWN_TRANSFER ? { other_side: Number(side) } : {}) }),
+                send: ({ is_a: is, other_side: side, about }) => api.post(`/treasury/movements/${movement.id}/said`, { is_a: is, ...(about ? { about } : {}), ...(is === OWN_TRANSFER && sides.length > 0 ? { other_side: side ? Number(side) : null } : {}) }),
             });
         },
         takeBack: (movement) => ask('undo', {}, { fields: [], send: () => api.post(`/treasury/movements/${movement.id}/said/undo`, {}) }),
