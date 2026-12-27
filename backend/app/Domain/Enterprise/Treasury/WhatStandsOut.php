@@ -56,7 +56,7 @@ final readonly class WhatStandsOut
     public function atThePayers(LegalEntity $company, DateRange $days, string $today): array
     {
         $told = fn (DateRange $in): array => array_column(array_map(static fn (ResultRow $one): array => ['source' => (int) ($one->keys['source'] ?? 0), 'rate' => $one->metrics['payment_fee_rate'] ?? null, 'count' => $one->metrics['payments_taken'] ?? null],
-            $this->figures->run((int) $company->id, ['metrics' => ['payment_fee_rate', 'payments_taken'], 'dimensions' => ['source'], 'limit' => 50], $in->startDate(), $in->endDate(), FigureNow::currencyOf($company))->rows), null, 'source');
+            $this->figures->run((int) $company->id, ['metrics' => ['payment_fee_rate', 'payments_taken'], 'dimensions' => ['source'], 'limit' => 50, 'totals' => false], $in->startDate(), $in->endDate(), FigureNow::currencyOf($company))->rows), null, 'source');
         $before = $told($days->previous());
         $none = Metric::unavailable(Unavailable::NO_ACTIVITY);
         $rates = array_map(static fn (array $one): FeeRate => new FeeRate($one['source'], $days->endDate(), $one['rate'] ?? $none, $before[$one['source']]['rate'] ?? $none, self::number($one['count']), self::number($before[$one['source']]['count'] ?? null)), array_values($told($days)));

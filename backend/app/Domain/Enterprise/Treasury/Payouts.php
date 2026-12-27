@@ -100,7 +100,7 @@ final class Payouts
             $settled->state === Settled::OVER => Payout::OVER,
             $settled->link !== null => Payout::NOT_KNOWN,
             $row->state === 'held' => Payout::HELD,
-            (bool) $row->is_proposed => Payout::TO_CONFIRM,
+            $isOpen && (bool) $row->is_proposed => Payout::TO_CONFIRM,
             $isOpen && $row->case_reason === 'not_enough_evidence' => Payout::NOT_KNOWN,
             $isOpen => Payout::LATE,
             default => Payout::ON_ITS_WAY,

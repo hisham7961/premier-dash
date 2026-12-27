@@ -16,6 +16,8 @@ Free is the smaller of what the bank calls available and of what is booked less 
 
 Several companies stand beside each other. A sum over them is a sum: beside it stands which of them cannot pay what it owes, and that money of one does not pay the debts of another.
 
+A payout that is due and that a movement at the bank looks like, while nobody has said that it is the one, is neither late nor there: it is told as seen and not confirmed, stands in no age, and the forecast does not expect it a second time.
+
 ## The views (area `treasury`)
 
 | Key | Answers |
@@ -41,7 +43,7 @@ Twice the same amount, day and other side; a fee that is new or higher than thos
 
 ## What a person does
 
-`Enterprise\Treasury\SaidOfMoney` is the only writer of the three tables, behind `treasury/…` of a company. Reading takes `enterprise.view_treasury` and `finance.view_bank_balances`, saying takes `enterprise.reconcile` besides, the words of the bank `enterprise.view_bank_details`. Nothing is paid, moved, disputed or written in Odoo; there is no address for it. That an account agrees formally with its journal is said by the books alone: their two balances only stand beside each other.
+`Enterprise\Treasury\SaidOfMoney` is the only writer of the three tables, behind the addresses of a company that `routes/enterprise/treasury.php` names. Reading takes `enterprise.view_treasury` and `finance.view_bank_balances`, saying takes `enterprise.reconcile` besides, the words of the bank `enterprise.view_bank_details`. Nothing is paid, moved, disputed or written in Odoo; there is no address for it. That an account agrees formally with its journal is said by the books alone: their two balances only stand beside each other.
 
 ## Held by
 
@@ -56,3 +58,4 @@ Twice the same amount, day and other side; a fee that is new or higher than thos
 | Cash of a carrier less its fee | `WhatMovedAndWhatItCostTest::cash_of_a_carrier_is_followed_from_the_door_to_the_bank_less_its_fee` |
 | A fee told twice counts once | `WhatMovedAndWhatItCostTest::a_fee_told_with_the_payment_and_with_its_payout_is_counted_once` |
 | An invoiced sale is in the forecast once | `WhatTheForecastIsToldTest::a_sale_that_is_invoiced_is_counted_by_the_books_and_not_again` |
+| What only looks like a payout is not called late | `WhatPayersOweAndSentTest::a_payout_that_a_movement_looks_like_is_not_called_late_and_waits_for_a_person` |
