@@ -20,7 +20,7 @@ The secret before stays good for two days beside a new one, unless somebody else
 
 ## Types and what follows
 
-`Fabric\Events\EventType` names every type with its version, usual severity, how long after it happened it is still worth telling, and the facts it carries: numbers, amounts, codes, days and moments, never a text from outside. `NEEDS` says who may read what it says.
+`EventType` names every type with its version, usual severity, how long after it happened it is still worth telling, and the facts it carries: numbers, amounts, codes, days and moments, never a text from outside. `NEEDS` says who may read what it says.
 
 `WhatFollows` says by type which kinds of hearers it sets off and from which severity on, and a company may choose otherwise. A hearer implements `Hears` (`key`, `kinds`, `hear`) and is tagged; two are bound in `Providers/Enterprise/Hub`: the guardians of the strategic center and the employees that wait for `source_told`. Work is worth nothing twice: a turn that is done is not repeated by playing again, one that found nothing to do may be.
 
@@ -30,9 +30,9 @@ A hearer that fails is tried seven times at growing distances and then set aside
 
 | What is held | Test |
 |---|---|
-| The door as somebody tries it who does not belong there: no signature, a wrong, old, doubled or foreign one, too large, another kind, a clock that is wrong by an hour, a flood | `TheDoorForMessagesTest` |
-| Message, reading and replay in every order are one fact and one event; a text in a message orders nothing; a source taken away on the way is not read | `OneChangeIsOneEventTest` |
-| Once and never changed; one that always fails holds up nobody; a thousand of one company beside one of another; what follows is the company's choice | `WhoHearsTest` |
-| Workers at the same moment, outside of a transaction | `TwoWorkersTest` |
-| The addresses, by right and by company, and what they say in both languages | `HubAddressesTest` |
-| The guardians, the employees and the brief of the executive office | `WhatAnEventSetsOffTest` |
+| The door as somebody tries it who does not belong there: no signature, a wrong, old, doubled or foreign one, too large, another kind, a clock that is wrong by an hour, a flood | `TheDoorForMessagesTest::whatever_is_wrong_is_answered_like_a_door_that_is_not_there`, `TheDoorForMessagesTest::a_flood_at_one_door_leaves_the_others_open_and_writes_a_handful_of_rows` |
+| Message, reading and replay in every order are one fact and one event; a text in a message orders nothing; a source taken away on the way is not read | `OneChangeIsOneEventTest::by_message_by_reading_and_by_replay_in_every_order_a_change_is_one_fact_and_one_event`, `OneChangeIsOneEventTest::a_source_that_is_taken_away_between_the_message_and_the_work_is_not_read` |
+| Once and never changed; one that always fails holds up nobody; a thousand of one company beside one of another; what follows is the company's choice | `WhoHearsTest::one_that_always_fails_holds_up_neither_its_neighbours_nor_the_next_event_nor_another_company`, `WhoHearsTest::a_thousand_of_one_company_do_not_keep_the_one_of_another_waiting` |
+| Workers at the same moment, outside of a transaction | `TwoWorkersTest::the_same_messages_at_the_same_moment_are_one_each_and_each_is_heard_once` |
+| The addresses, by right and by company, and what they say in both languages | `HubAddressesTest::what_belongs_to_another_company_is_not_there`, `HubAddressesTest::an_event_is_told_with_its_trace_and_what_it_says_only_to_those_who_may_read_it` |
+| The guardians, the employees and the brief of the executive office | `WhatAnEventSetsOffTest::an_office_that_listens_learns_the_type_and_how_grave_it_is_and_nothing_a_provider_wrote` |

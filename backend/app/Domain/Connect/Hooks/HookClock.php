@@ -95,16 +95,32 @@ final readonly class HookClock
     /** @return array{words: int, messages: int} */
     public function clear(): array
     {
-        $now = CarbonImmutable::now();
+        $companies = $this->entities->runUnscoped(static fn (): array => ConnectHook::query()->distinct()->orderBy('legal_entity_id')->pluck('legal_entity_id')->all());
+        $gone = ['words' => 0, 'messages' => 0];
 
-        return $this->entities->runUnscoped(static fn (): array => [
+        foreach ($companies as $company) {
+            foreach ($this->entities->runOnly((int) $company, $this->clearHere(...)) as $what => $many) {
+                $gone[$what] += $many;
+            }
+        }
+
+        return $gone;
+    }
+
+    /** @return array{words: int, messages: int} */
+    private function clearHere(): array
+    {
+        $now = CarbonImmutable::now();
+        $before = $now->subDays((int) config('premier.hub.keep_messages_days'));
+
+        return [
             // Of one that was set aside the words go first. That it came, and why it failed, stays longer.
             'words' => ConnectDelivery::query()->where('state', ConnectDelivery::SET_ASIDE)->whereNotNull('sealed')->where('received_at', '<', $now->subDays((int) config('premier.hub.keep_words_days')))
                 ->update(['sealed' => null, 'state' => ConnectDelivery::DROPPED, 'why' => 'waited_too_long']),
             // The last one of a door stays: it is what tells since when nobody knocked there.
-            'messages' => ConnectDelivery::query()->whereNotIn('state', ConnectDelivery::LIVE)->where('received_at', '<', $now->subDays((int) config('premier.hub.keep_messages_days')))
+            'messages' => ConnectDelivery::query()->whereNotIn('state', ConnectDelivery::LIVE)->where('received_at', '<', $before)
                 ->whereRaw('exists (select 1 from connect_deliveries as later where later.connect_hook_id = connect_deliveries.connect_hook_id and later.received_at > connect_deliveries.received_at)')->delete()
-                + ConnectHookRefusal::query()->where('on_day', '<', $now->subDays((int) config('premier.hub.keep_messages_days'))->toDateString())->delete(),
-        ]);
+                + ConnectHookRefusal::query()->where('on_day', '<', $before->toDateString())->delete(),
+        ];
     }
 }
