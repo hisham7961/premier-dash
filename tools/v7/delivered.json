@@ -273,6 +273,20 @@
   ],
   "commit": "06cf28d3"
  },
+ "S3.3.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/PositionView.php backend/app/Domain/Intelligence/Liquidity/Liquidity.php backend/app/Domain/Intelligence/Liquidity/Together.php",
+  "tests": [
+   "two_companies_stand_beside_each_other_and_their_sum_hides_nothing",
+   "what_an_account_is_below_nought_stands_by_itself_and_goes_off_before_a_company_has_enough",
+   "a_balance_of_an_earlier_day_is_told_with_that_day_and_covers_nothing_of_today"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. The books of a group stay with the consolidation of V4, which this page does not touch.",
+  "commit": "99b2dace"
+ },
  "S3.4.1": {
   "state": "TESTED",
   "flags": [
@@ -535,6 +549,21 @@
   ],
   "commit": "8cb613be"
  },
+ "D01.12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Life/Versions.php backend/app/Domain/Connect/Life/WordsNobodyDescribed.php backend/app/Domain/Connect/Runs/Ending.php backend/app/Http/Controllers/Api/V1/Enterprise/Life/VersionsController.php",
+  "tests": [
+   "a_version_that_would_change_what_was_read_says_so_first_and_can_be_gone_back_from",
+   "a_reading_under_way_ends_and_one_that_asks_otherwise_begins_its_list_anew",
+   "a_version_without_a_proof_of_just_this_text_is_not_gone_over_to",
+   "a_new_word_of_a_connector_written_here_becomes_a_proposal_and_changes_nothing_by_itself",
+   "a_word_nobody_described_is_said_once_and_the_reading_goes_on"
+  ],
+  "commit": "8523993c"
+ },
  "D01.13": {
   "state": "TESTED",
   "flags": [
@@ -548,6 +577,20 @@
    "an_account_is_well_once_each_stream_that_was_chosen_came_to_an_end_and_not_before"
   ],
   "commit": "06cf28d3"
+ },
+ "D01.15": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Life/Proof.php backend/app/Domain/Connect/Life/Diagnosis.php backend/app/Domain/Connect/Build/WouldChange.php backend/app/Http/Controllers/Api/V1/Enterprise/Life/DiagnosisController.php",
+  "tests": [
+   "what_was_read_too_long_ago_or_came_empty_proves_nothing",
+   "a_version_that_would_change_what_was_read_says_so_first_and_can_be_gone_back_from",
+   "a_diagnosis_holds_no_secret_no_mark_of_one_no_address_and_no_name",
+   "an_account_is_described_given_its_right_tried_and_switched_on"
+  ],
+  "commit": "8523993c"
  },
  "D01.16": {
   "state": "TESTED",
@@ -2211,6 +2254,18 @@
   "remaining": "Worked out by the engine to 149.000 and 49.666… percent, estimated with its reason.",
   "commit": "0b08424e"
  },
+ "X5.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/PayoutsView.php backend/app/Domain/Enterprise/Treasury/Payouts.php backend/app/Domain/Enterprise/Treasury/Payout.php",
+  "tests": [
+   "three_hundred_taken_less_six_is_expected_as_two_hundred_and_ninety_four_until_the_bank_shows_it"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. ",
+  "commit": "99b2dace"
+ },
  "X5.4": {
   "state": "PARTIAL",
   "evidence": "backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php backend/app/Domain/Fabric/Identity/Keys.php backend/app/Domain/Connect/Life/SourceDesk.php",
@@ -2241,6 +2296,36 @@
   ],
   "commit": "b0297ee1"
  },
+ "D05.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/PositionView.php backend/app/Domain/Enterprise/Treasury/Views/MovementsView.php backend/app/Domain/Enterprise/Treasury/Holdings.php backend/app/Domain/Enterprise/Treasury/AccountDesk.php backend/resources/js/pages/enterprise/treasury/AccountsPage.vue mobile/lib/ui/screens/enterprise/treasury/accounts_screen.dart",
+  "tests": [
+   "an_old_balance_is_told_with_its_day_and_not_as_that_of_today",
+   "a_statement_without_a_balance_is_read_by_what_stands_beside_its_last_movement",
+   "an_account_that_was_read_and_brought_by_file_too_is_counted_once_where_somebody_said_who_speaks",
+   "an_account_is_one_journal_and_stands_beside_what_the_books_hold",
+   "the_account_of_another_company_is_never_seen_and_whoever_may_not_see_balances_sees_none",
+   "a_statement_brought_in_as_a_table_beside_the_bank_is_named_and_not_counted_again",
+   "an_account_connected_after_a_decision_who_speaks_is_there_and_named"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. No account at a real bank was read.",
+  "commit": "99b2dace"
+ },
+ "D05.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/GatewaysView.php backend/app/Domain/Intelligence/Metrics/OfMoneyTaken.php",
+  "tests": [
+   "a_payment_that_was_only_allowed_is_not_taken_and_why_others_failed_is_told"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. No payment company was asked.",
+  "commit": "99b2dace"
+ },
  "D05.03": {
   "state": "TESTED",
   "flags": [
@@ -2258,6 +2343,145 @@
   "remaining": "Runs every ten minutes and over the last weeks at night. Which decisions go to which roles in the approved matrix of the owner is his to set.",
   "commit": "9a3ee84e"
  },
+ "D05.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/PayoutsView.php backend/app/Domain/Enterprise/Treasury/Payouts.php backend/app/Domain/Intelligence/Liquidity/Ageing.php",
+  "tests": [
+   "what_is_short_late_held_and_failed_is_told_apart_and_leads_to_its_case",
+   "an_older_payout_that_never_came_stays_in_sight_and_the_bank_that_was_not_read_is_no_proof",
+   "a_payout_in_dollars_for_sales_in_three_currencies_stays_in_dollars",
+   "money_a_payer_holds_is_on_its_way_and_in_no_figure_of_what_is_free"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. ",
+  "commit": "99b2dace"
+ },
+ "D05.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/PositionView.php backend/app/Domain/Enterprise/Treasury/SaidOfMoney.php backend/app/Domain/Intelligence/Liquidity/Liquidity.php backend/app/Models/EnterpriseRestriction.php",
+  "tests": [
+   "two_companies_stand_beside_each_other_and_their_sum_hides_nothing",
+   "what_is_restricted_is_taken_off_once_and_told_with_its_reason",
+   "what_is_restricted_here_is_not_free_until_a_person_ends_it_with_a_reason",
+   "an_amount_the_bank_leaves_out_already_is_not_taken_off_twice",
+   "a_line_of_credit_is_no_money_of_the_company_on_a_day_only_the_available_is_told_either",
+   "what_is_pending_and_goes_out_is_not_free_and_all_of_it_is_added_up"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. Whether money may move from one company to another is not judged: the page says that it takes a legal ground.",
+  "commit": "99b2dace"
+ },
+ "D05.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/CurrenciesView.php backend/app/Domain/Enterprise/Treasury/Exchanges.php backend/app/Domain/Enterprise/Treasury/InOneCurrency.php backend/app/Domain/Intelligence/Liquidity/ExchangeCost.php",
+  "tests": [
+   "the_rate_of_the_bank_stands_beside_that_of_the_day_and_an_exchange_between_own_accounts_is_one",
+   "a_balance_of_an_earlier_day_is_told_with_that_day_and_covers_nothing_of_today"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. The rate of the day comes from the books in Odoo. A company without them keeps each currency by itself and is told why.",
+  "commit": "99b2dace"
+ },
+ "D05.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/WorkingCapitalView.php backend/app/Domain/Enterprise/Treasury/OfTheBooks.php backend/app/Domain/Intelligence/Payables/WorkingCapital.php",
+  "tests": [
+   "working_capital_says_what_it_cannot_know_and_asks_where_money_rests"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. Without books in Odoo the days are not told, and the page says so.",
+  "commit": "99b2dace"
+ },
+ "D05.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/FeesView.php backend/app/Domain/Intelligence/Liquidity/MoneyCosts.php",
+  "tests": [
+   "a_fee_told_with_the_payment_and_with_its_payout_is_counted_once",
+   "what_a_payer_keeps_is_left_out_only_where_the_fees_of_its_own_payments_are_told"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. ",
+  "commit": "99b2dace"
+ },
+ "D05.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/RefundsView.php backend/app/Domain/Intelligence/Metrics/OfMoneyTaken.php",
+  "tests": [
+   "a_dispute_that_wants_an_answer_is_told_before_its_day_and_a_refund_that_waits_by_its_age"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. An answer to a dispute is given at the payment company and not here.",
+  "commit": "99b2dace"
+ },
+ "D05.11": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/CodView.php backend/app/Domain/Enterprise/Treasury/Payouts.php",
+  "tests": [
+   "cash_of_a_carrier_is_followed_from_the_door_to_the_bank_less_its_fee"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. When a carrier usually hands over comes from what it did before, because no carrier tells a calendar.",
+  "commit": "99b2dace"
+ },
+ "D05.14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/MoneyAnomalies/MoneyAnomalies.php backend/app/Domain/Enterprise/Treasury/WhatStandsOut.php backend/app/Domain/Enterprise/Treasury/Views/MovementsView.php",
+  "tests": [
+   "a_statement_read_twice_counts_once_and_the_day_missing_between_two_balances_is_asked_for",
+   "what_a_person_said_explains_a_movement_and_money_between_own_accounts_is_no_income",
+   "a_transfer_between_own_accounts_is_no_income_in_any_currency_over_any_edge_and_beside_others",
+   "a_transfer_keeps_its_other_side_when_only_its_note_is_changed"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. The questions stand on the page. The guardian of the treasury, piece guard, can ask the same class and tell people of them.",
+  "commit": "99b2dace"
+ },
+ "D05.15": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/WorkingCapitalView.php backend/app/Domain/Intelligence/Payables/WorkingCapital.php",
+  "tests": [
+   "working_capital_says_what_it_cannot_know_and_asks_where_money_rests",
+   "money_is_said_to_rest_only_where_somebody_looked_lately",
+   "money_rests_where_the_bank_is_asked_every_day_and_tells_of_nothing_new"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. Where money rests is asked as a question. What another use of it would come to belongs to the what-if of the treasury.",
+  "commit": "99b2dace"
+ },
+ "S8.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/PositionView.php backend/app/Domain/Enterprise/Treasury/Views/CurrenciesView.php backend/app/Domain/Intelligence/Liquidity/Position.php",
+  "tests": [
+   "what_is_restricted_is_taken_off_once_and_told_with_its_reason",
+   "a_payout_in_dollars_for_sales_in_three_currencies_stays_in_dollars",
+   "two_companies_stand_beside_each_other_and_their_sum_hides_nothing",
+   "a_line_of_credit_is_no_money_of_the_company_on_a_day_only_the_available_is_told_either",
+   "what_an_account_is_below_nought_stands_by_itself_and_goes_off_before_a_company_has_enough"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. ",
+  "commit": "99b2dace"
+ },
  "S8.1.2": {
   "state": "TESTED",
   "flags": [
@@ -2271,6 +2495,37 @@
    "taking_a_statement_back_leaves_what_another_one_says_too"
   ],
   "commit": "e903c7a5"
+ },
+ "S8.1.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/AheadView.php backend/app/Domain/Intelligence/CashFlow/ToldMoneySchedule.php backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php backend/app/Providers/Enterprise/Treasury/ToldToTheForecast.php",
+  "tests": [
+   "a_payout_whose_sales_are_on_no_invoice_goes_into_the_balance_with_assumptions_only",
+   "a_sale_that_is_invoiced_is_counted_by_the_books_and_not_again",
+   "restricted_money_is_told_beside_the_cash_and_taken_off_what_may_be_used",
+   "a_company_without_books_is_told_why_there_is_no_forecast",
+   "a_subscription_two_sources_tell_of_renews_once_and_one_the_books_invoice_is_left_to_them",
+   "what_the_bank_holds_back_is_not_to_be_used_in_the_forecast_either"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. The forecast needs the books in Odoo.",
+  "commit": "99b2dace"
+ },
+ "S8.1.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Treasury/Views/PayoutsView.php backend/app/Domain/Enterprise/Treasury/Views/GatewaysView.php backend/app/Domain/Enterprise/Treasury/SaidOfMoney.php backend/routes/enterprise/treasury.php",
+  "tests": [
+   "what_is_short_late_held_and_failed_is_told_apart_and_leads_to_its_case",
+   "a_payment_that_was_only_allowed_is_not_taken_and_why_others_failed_is_told",
+   "three_hundred_taken_less_six_is_expected_as_two_hundred_and_ninety_four_until_the_bank_shows_it"
+  ],
+  "remaining": "Figures were worked out by hand on invented records. No address pays, moves, borrows, invests or disputes.",
+  "commit": "99b2dace"
  },
  "D11.04": {
   "state": "TESTED",
@@ -2370,6 +2625,53 @@
    "fixture"
   ],
   "commit": "b0297ee1"
+ },
+ "D11.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Life/Moves.php backend/app/Domain/Connect/Life/SourceDesk.php backend/app/Domain/Connect/Life/Spending.php backend/app/Domain/Connect/Life/EndingRights.php backend/app/Domain/Connect/Life/BeforeItGoesOn.php backend/routes/enterprise/life.php",
+  "tests": [
+   "an_account_is_described_given_its_right_tried_and_switched_on",
+   "a_paused_account_asks_nothing_and_goes_on_only_while_its_right_holds",
+   "a_connector_that_is_not_kept_up_leads_its_accounts_to_another",
+   "a_right_whose_day_is_known_is_told_a_month_a_week_and_a_day_before_and_then_stops",
+   "without_a_sum_nothing_that_costs_is_asked_and_with_one_each_question_is_counted_before_it_leaves",
+   "before_a_stop_is_lifted_it_is_told_what_ended_and_what_waits",
+   "an_account_of_another_owner_is_not_there_and_whoever_may_only_look_moves_nothing"
+  ],
+  "commit": "8523993c"
+ },
+ "D11.08.a": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Life/AccountDesk.php backend/app/Domain/Connect/Life/WordsNobodyDescribed.php backend/app/Models/ConnectChange.php",
+  "tests": [
+   "every_move_leaves_a_line_with_who_did_it_and_no_secret",
+   "a_new_word_of_a_connector_written_here_becomes_a_proposal_and_changes_nothing_by_itself",
+   "a_right_that_reaches_further_than_agreed_waits_for_whoever_approves_connectors"
+  ],
+  "commit": "8523993c"
+ },
+ "D11.08.b": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Life/Moves.php backend/app/Domain/Connect/Life/Versions.php backend/app/Domain/Connect/Life/SourceDesk.php backend/app/Providers/Enterprise/Life/WorkForAnEndedRight.php",
+  "tests": [
+   "a_token_that_ends_between_two_pages_stops_all_of_it_and_a_new_one_restores_it_without_doubles",
+   "of_two_people_who_renew_at_the_same_moment_one_is_told_that_somebody_was_faster",
+   "a_right_that_reaches_further_than_agreed_waits_for_whoever_approves_connectors",
+   "a_version_that_would_change_what_was_read_says_so_first_and_can_be_gone_back_from",
+   "four_hundred_readings_in_the_line_end_at_once_and_none_of_them_asks_anything",
+   "an_account_that_is_ended_forgets_its_right_and_keeps_what_it_brought",
+   "a_shop_that_is_connected_again_goes_on_where_it_ended_and_no_order_is_there_twice"
+  ],
+  "commit": "8523993c"
  },
  "S15.1.1": {
   "state": "TESTED",

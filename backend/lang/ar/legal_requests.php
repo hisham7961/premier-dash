@@ -24,6 +24,7 @@ return [
         'service' => 'الخدمة',
         'category' => 'نوع التكلفة',
         'name' => 'الاسم',
+        'what' => 'لأي غرض',
         'expense_account' => 'حساب المصروفات',
         'about' => 'بشأن',
         'for_whom' => 'لصالح',

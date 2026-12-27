@@ -7,6 +7,7 @@ namespace App\Domain\Connect\Runs;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Domain\Fabric\Contracts\TellsHowFarASourceGoes;
+use App\Domain\Support\ReadOnce;
 use App\Models\ConnectAccount;
 use App\Models\ConnectImport;
 use App\Models\ConnectRefused;
@@ -33,15 +34,18 @@ final readonly class Coverage implements TellsHowFarASourceGoes
 
     public function among(array $companies, ?string $dataset = null): array
     {
-        $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
-        $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->when($dataset !== null, static fn ($query) => $query->where('dataset', $dataset))->orderBy('dataset')->get()->groupBy('connect_source_id');
-        $accounts = $this->its->accounts($sources);
+        // A page asks for one kind after the other, and the sources are the same: what stands of them is read once, with all their streams.
+        [$sources, $streams, $accounts] = ReadOnce::of('sources and their streams of '.implode(',', $companies), function () use ($companies): array {
+            $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
+
+            return [$sources, ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->orderBy('dataset')->get()->groupBy('connect_source_id'), $this->its->accounts($sources)];
+        });
         $told = [];
 
         foreach ($sources as $source) {
             $account = $accounts[$source->connect_account_id];
             /** @var Collection<int, ConnectStream> $its */
-            $its = $streams[$source->id] ?? new Collection;
+            $its = ($streams[$source->id] ?? new Collection)->when($dataset !== null, static fn (Collection $all): Collection => $all->where('dataset', $dataset));
 
             foreach ($its as $stream) {
                 $told[] = $this->told($source, $account, $stream->dataset, $stream);

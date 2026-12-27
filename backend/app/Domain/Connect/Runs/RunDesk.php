@@ -188,7 +188,8 @@ final readonly class RunDesk
 
         return $run->state === ConnectRun::PARTIAL && $mayPass && $run->read_at === null && ($run->cursor ?? []) !== []
             && $run->ended_at?->greaterThan(now()->subHours((int) config('premier.connect.wait_hours'))) === true
-            && $run->manifest_version === $account->manifest_version && ! Gone::isAsked($run, $reads)
+            // The place in a list one account was given means nothing to another, though the source be the same.
+            && (int) $run->connect_account_id === (int) $account->id && $run->manifest_version === $account->manifest_version && ! Gone::isAsked($run, $reads)
             && ($run->lane === ConnectRun::NEWS
                 ? $run->from_day === null && $run->since_at?->getTimestamp() === $stream->mark_at?->getTimestamp() && $run->cursor_before == $stream->cursor
                 : $stream->from_day === null || $begins === null || $begins >= $stream->from_day->toDateString());

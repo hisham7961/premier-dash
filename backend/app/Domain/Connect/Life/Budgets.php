@@ -8,7 +8,6 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Models\Approval;
 use App\Models\ConnectAccount;
 use App\Models\ConnectBudget;
 use App\Models\User;
@@ -42,7 +41,7 @@ final readonly class Budgets
                 'legal_entity_id' => $now->legal_entity_id, 'connect_account_id' => $now->id, 'version' => 1 + (int) (clone $its)->max('version'), 'amount' => $amount, 'currency' => $costs['each']['currency'],
                 'state' => ConnectBudget::PROPOSED, 'why' => $why, 'proposed_by' => $by->id, 'proposed_at' => now(),
             ])->refresh();
-            [$request, $problems] = $this->gate->request(ApprovalOperation::ENTERPRISE_ASKING_BUDGET, $by, self::whatIsAsked($budget, $now), legalEntityId: (int) $now->legal_entity_id, subjectType: 'connect_budgets', subjectId: (int) $budget->id, subjectVersion: (string) $budget->version, note: $why);
+            [$request, $problems] = $this->gate->request(ApprovalOperation::ENTERPRISE_ASKING_BUDGET, $by, SaidByASecond::whatIsAsked($budget, $now), legalEntityId: (int) $now->legal_entity_id, subjectType: ConnectBudget::class, subjectId: (int) $budget->id, subjectVersion: (string) $budget->version, note: $why);
             $request !== null || throw NotSo::because('sum_not_asked');
             $budget->update(['approval_id' => $request->id]);
             $this->desk->written($now, 'budget_proposed', $now->state, $by, ['amount' => $budget->amount, 'currency' => $budget->currency]);
@@ -69,32 +68,6 @@ final readonly class Budgets
                 $this->audit->log('enterprise.account.budget_ended', $now, actor: $by);
             }
         });
-    }
-
-    /** @return array<string, mixed> what a second person says yes to */
-    public static function whatIsAsked(ConnectBudget $budget, ConnectAccount $account): array
-    {
-        return ['title' => $account->name, 'provider' => $account->provider, 'budget' => (int) $budget->id, 'version' => (int) $budget->version, 'amount' => $budget->amount, 'currency' => trim($budget->currency), 'why' => $budget->why];
-    }
-
-    /** @internal for {@see SaidByASecond}, inside its transaction */
-    public function decided(ConnectBudget $budget, bool $isYes, User $by, ?Approval $approval): void
-    {
-        if ($budget->state !== ConnectBudget::PROPOSED) {
-            return;
-        }
-
-        if (! $isYes) {
-            $budget->update(['state' => ConnectBudget::REFUSED]);
-
-            return;
-        }
-
-        ConnectBudget::query()->where('connect_account_id', $budget->connect_account_id)->where('state', ConnectBudget::APPROVED)->update(['state' => ConnectBudget::ENDED, 'ended_at' => now(), 'ended_by' => $by->id]);
-        $budget->update(['state' => ConnectBudget::APPROVED, 'approved_by' => $by->id, 'approved_at' => now()]);
-        $account = ConnectAccount::query()->findOrFail($budget->connect_account_id);
-        $this->desk->written($account, 'budget_approved', $account->state, $by, ['amount' => $budget->amount, 'currency' => trim($budget->currency)]);
-        $this->audit->log('enterprise.account.budget_approved', $account, context: ['amount' => $budget->amount, 'currency' => trim($budget->currency), 'version' => $budget->version, 'approval' => $approval?->id], actor: $by);
     }
 
     /**

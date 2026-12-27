@@ -351,6 +351,7 @@
     {"id":"enterprise.matches","address":"/enterprise/matches","all":["enterprise.view","enterprise.match"],"capability":"enterprise"},
     {"id":"enterprise.match","address":"/enterprise/matches/:match","all":["enterprise.view","enterprise.match"],"capability":"enterprise"},
     {"id":"enterprise.thing","address":"/enterprise/things/:thing","all":["enterprise.view","enterprise.match"],"capability":"enterprise"},
+    {"id":"enterprise.accounts","address":"/enterprise/treasury/accounts","all":["enterprise.view","enterprise.view_treasury","finance.view_bank_balances"],"capability":"enterprise"},
     {"id":"enterprise.cases","address":"/enterprise/cases","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.case","address":"/enterprise/cases/:case","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.tolerances","address":"/enterprise/cases/tolerances","all":["enterprise.view","enterprise.reconcile"],"capability":"enterprise"},

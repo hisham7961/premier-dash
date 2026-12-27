@@ -72,7 +72,7 @@ final class EngineReading
         'account', 'billing_cycle', 'carrier', 'category', 'city', 'connection', 'cost_category', 'country', 'currency',
         'customer_kind', 'customer_state', 'delivery_status', 'document_type', 'expense_category', 'expiry_window',
         'fiscal_position', 'invoice_status', 'order_status', 'payment_journal',
-        'payment_method', 'payment_status', 'product_type', 'revenue_category', 'sales_channel', 'stock_location', 'store_category', 'store_channel',
+        'payment_failure', 'payment_method', 'payment_status', 'product_type', 'revenue_category', 'sales_channel', 'stock_location', 'store_category', 'store_channel',
         'subscription_plan', 'subscription_state', 'supplier_country', 'tax', 'tax_category', 'tax_classification',
         'tax_direction', 'tax_group', 'told_kind', 'told_payment', 'told_state', 'transfer_status', 'usage_measure', 'warehouse',
     ];

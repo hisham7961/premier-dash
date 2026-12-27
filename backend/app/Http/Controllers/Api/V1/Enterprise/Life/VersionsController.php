@@ -46,9 +46,11 @@ final class VersionsController extends Controller
         return $this->unlessRefused(fn (): JsonResponse => $this->told($this->versions->back($account, $request->integer('lock_version'), $request->user())));
     }
 
-    public function words(int $entity, ConnectAccount $account): JsonResponse
+    public function words(Request $request, int $entity, ConnectAccount $account): JsonResponse
     {
-        return $this->unlessRefused(fn (): JsonResponse => response()->json(['data' => $this->words->of($account)]));
+        $mayWrite = CompanyAuthority::holdsForEntity($request->user(), Permissions::ENTERPRISE_BUILD_CONNECTORS, (int) $account->legal_entity_id);
+
+        return $this->unlessRefused(fn (): JsonResponse => response()->json(['data' => array_map(static fn (array $one): array => ['can_be_taken' => $one['can_be_taken'] && $mayWrite] + $one, $this->words->of($account))]));
     }
 
     /** The word goes into the next version, as a proposal. Nothing reads by it before somebody else approved that version. */

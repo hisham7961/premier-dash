@@ -24,6 +24,7 @@ return [
         'service' => 'Service',
         'category' => 'Kind of cost',
         'name' => 'Name',
+        'what' => 'For what',
         'expense_account' => 'Expense account',
         'about' => 'About',
         'for_whom' => 'For',

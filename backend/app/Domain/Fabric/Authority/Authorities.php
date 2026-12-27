@@ -16,8 +16,8 @@ use App\Models\FabricAuthorityVoice;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Who is believed for a fact of a company, from which day to which, and since which decision.
@@ -125,7 +125,9 @@ final readonly class Authorities
      */
     private static function standing(array $companies, string $fact): array
     {
-        $rows = DB::table('fabric_authorities')->whereIn('legal_entity_id', $companies)->where('fact', $fact)->where('state', FabricAuthority::STANDS)->orderBy('decided_at')->orderBy('id')->get()->all();
+        // They are few, and a page asks for one fact after the other.
+        $rows = ReadOnce::of('what was decided of whose days they are of '.implode(',', $companies), static fn (): array => DB::table('fabric_authorities')->whereIn('legal_entity_id', $companies)->where('state', FabricAuthority::STANDS)->orderBy('decided_at')->orderBy('id')->get()->all());
+        $rows = array_values(array_filter($rows, static fn (stdClass $one): bool => $one->fact === $fact));
         $voices = $rows === [] ? [] : FabricAuthorityVoice::hydrate(DB::table('fabric_authority_voices')->whereIn('legal_entity_id', $companies)->whereIn('fabric_authority_id', array_column($rows, 'id'))->orderBy('id')->get()->all())->groupBy('fabric_authority_id')->all();
         $found = [];
 
@@ -295,10 +297,14 @@ final readonly class Authorities
     /** @return array<int, string> the kind of each source this company was given that ever told of it, by its number */
     private static function telling(int $company, string $dataset): array
     {
-        return ReadOnce::of("who tells {$dataset} of {$company}", static fn (): array => DB::table('connect_sources as s')->where('s.legal_entity_id', $company)
-            ->where(static fn (Builder $its): Builder => $its->whereRaw(TellsAny::of('fabric_'.$dataset, 's'))
-                ->orWhereExists(static fn (Builder $read): Builder => $read->from('connect_streams as r')->whereColumn('r.connect_source_id', 's.id')->where('r.legal_entity_id', $company)->where('r.dataset', $dataset)->where('r.is_on', true)))
-            ->orderBy('s.id')->pluck('s.kind', 's.id')->all());
+        // Each fact asks for its own kinds, and a page for one fact after the other: the sources are gone through once for all of them.
+        return ReadOnce::of('who tells of what of '.$company, static function () use ($company): array {
+            $all = array_values(array_unique(array_merge(...array_column(Facts::ALL, 'datasets'))));
+            $tells = static fn (string $one): string => '('.TellsAny::of('fabric_'.$one, 's')." or exists (select 1 from connect_streams r where r.connect_source_id = s.id and r.legal_entity_id = s.legal_entity_id and r.dataset = '{$one}' and r.is_on)) as {$one}";
+            $rows = DB::table('connect_sources as s')->where('s.legal_entity_id', $company)->orderBy('s.id')->selectRaw('s.id, s.kind, '.implode(', ', array_map($tells, $all)))->get();
+
+            return array_combine($all, array_map(static fn (string $one): array => $rows->filter(static fn (stdClass $its): bool => $its->{$one})->pluck('kind', 'id')->all(), $all));
+        })[$dataset] ?? [];
     }
 
     /** @return list<int> the accounts of the mirror the books of a company are in */

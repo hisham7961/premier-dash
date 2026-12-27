@@ -60,15 +60,17 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - On the web `<ViewPage view="commerce.sales" companies="3,5" />` is the whole page, `<ViewBlock :block>` one part. Words of your own go into `lang/{en,ar}/enterprise_<piece>.php`, never into the client.
 - A file has every row up to 5,000, is made in the request, and is judged again when it is taken (`relies_on`). A planned one keeps the question and not the answer: `report_schedules.definition` with report `enterprise_view`.
 - `EveryViewKeepsTheContractTest` walks your view by itself. Put into its `everything()` the facts it needs to say something.
+- A view is kept ten minutes by what it says it rests on. Where the engine behind it keeps its own answer by more than a view can name (the forecast of cash), the view says `isKept: false` and is as new as that engine.
+- The companies a page is about are read with `Center\NamedCompanies::of(ids)`, once within a page. A question that would be asked once for each fact, dataset or company is asked for all of them at once: 90 for a page are few when every module adds its mark.
 
 ## The way out and the desk of an account (`wire`, `../data/{MANIFEST,wire}.md`)
 - A connector is `resources/connect/<provider>.php` plus `tests/Fixtures/connect/<provider>/`. Copy one of the four of `_shape/`. `EveryConnectorKeepsTheContractTest` finds it by its file; `CONNECT_PROOF=write` with that test writes its proof. Its line in `resources/connect/catalogue.php` may go.
 - Read a source: `app(ReadsASource::class)->pages($source, $dataset, new Wanted('incremental', since:, cursor:, key:, mostRows:))`, pages with rows, what was laid aside, unknown words and the cursor to go on with. It throws `Refused` (`mayPass()`, `againAfter`). Never ask a provider inside a transaction: `Signing` throws.
 - What no manifest can say is a class bound in your own provider: `$this->app->bind(Known::REPORT.'amazon', …)` (`FORMAT`, `SHAPE`). Manifests from elsewhere (the builder): a `GivesManifests` with the tag `Manifests::TAG`.
-- What costs is asked only where `SaysWhetherItMayCost` answers; nobody does yet.
+- What costs is asked only where `SaysWhetherItMayCost` answers: `Connect\Life\Spending`, within a sum a second person approved.
 - `Connect\Life\AccountDesk`: `draft, change, giveSecrets, consentPage, consented, takeBackSecrets, findSources, rightEnded`; `move($account, $seen, fn)` is for the moves of `life` and `runs` (row held, version compared). `SourceDesk::give/takeBack`, `HostDesk`. They throw `NotSo` (`problems`, sentences in `enterprise_wire.problems`; `NotSo::word($why, $detail)` finds the one for a `Refused`).
 - Addresses `enterprise/companies/{entity}/{connectors,accounts,sources,hosts}`. Every provider's consent page leads back to the page `/enterprise/connect/back` (`Consent::WAY_BACK`), which `center` builds: `state` begins with `<company>.<account>.`, and it puts `state` and `code` to `accounts/<account>/consent`.
-- `connect_evidence` is written by nobody yet: whoever lets a person confirm what an account read. `Support\Breaker` is a breaker for anything.
+- `connect_evidence` is written by `Connect\Life\Proof::confirm` alone. `Support\Breaker` is a breaker for anything.
 - Tests: `use PlaysAProvider;` after `EnterpriseWorld`: `openTheWire()`, `connected($manifest, $company, to:)`, `provider($manifest, ['orders' => [Http::response(…)]])`, `readOut($source, 'orders')`, `$this->sent`.
 
 ## Reading as work (`runs`, `../data/runs.md`)
@@ -225,3 +227,21 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Progress of a project: `Work::progress` against `ProjectPlans::holding`. Without an approved plan it is null, and must be told so.
 - Idle and rented things, empty seats, warnings: `IdleResources`, `Rentals`, `Troubles`. A finder of savings takes them from there.
 - In tests `Tests\Support\TechnologyWorld` (`teller`, `tells`, `subscribes`, `projectsOf`, `look`), and `ToldOfTechnology::everythingOfTechnology` gives one of each. A new block needs a row there or the contract test never runs it.
+
+## Money at the banks (`treasury`, `../data/treasury.md`)
+- Ten views `treasury.*`: position, payouts, movements, gateways, cod, refunds, fees, currencies, working_capital, ahead. The page to act on is `/enterprise/treasury/accounts` (`?account=`, `&movement=`), web and phone.
+- `Enterprise\Treasury\Holdings::of(companies)` gives every account with its `Position` (booked, on its way, held back, restricted, credit, free, missing). Never add `free` of two companies and call it money to use: `Intelligence\Liquidity::together` says who is short behind the sum.
+- `Payouts::of(companies, from, to)` gives each payout with what should come, what came and its case; `Movements` each movement with what it settles; `WhatStandsOut::in` and `::atThePayers` the questions, with `said()` and `link()` for a guardian or a notice.
+- The forecast of cash hears through `Intelligence\CashFlow\ToldMoneySource`. Other money that is to come, on no invoice, is a `ToldReceipt` there and no line of its own elsewhere.
+- What a person said: `SaidOfMoney` (`restrict`, `release`, `movementWas`, `takeBack`, `isJournal`) alone writes it.
+- Surprised: a bank that tells only what is booked has an *estimated* free amount (state `estimated`), and `LiquidityJournals::of()['journals']` names a journal by its number in Odoo under `journal`, null for what was posted outside every journal of money.
+- Tests: `Tests\Support\TreasuryWorld` (`holds`, `restricted`, `look(view, companies)`, `tiles`, `rows`, `sentences`) over `EnterpriseWorld` and `MoneyOnItsWay`.
+
+## The life of an account (`life`, `../data/life.md`)
+- `Connect\Life\Moves`: `test, activate, pause, resume, rotate, renew, allow, disconnect, retire`; `Versions`: `newer, look, moveTo, back`; `Proof`: `contract, onePage, confirm`; `Budgets`: `propose, end`; `Diagnosis::of`; `BeforeItGoesOn::of($stop)`; `WordsNobodyDescribed::of, take`.
+- `GET accounts/{account}/life` is what a page of an account is drawn from; `may` holds the moves open to whoever asks. The rest is below `accounts/{account}`: `test, proof, activate, pause, resume, right, rights, disconnect, retire, version, versions/{n}, words, budget, diagnosis`, and `reading-stops/{stop}/look`.
+- `PUT sources/{source}/company` can answer 422 with `sources` beside `problems`: `read_already` (no way on), `looks_like_one` (`is_another`), and new: `was_read_before` (`goes_on_from` with the id shown, or `is_another`). A row of `sources` has `ended_at`. `center` has to offer both answers.
+- A shop connected again after its account ended is the same `ConnectSource`, moved to the new account: `connect_account_id` of a source may change, its company never. Its datasets are off until a person turns them on.
+- A manifest says `sources.is_one_everywhere`. Say true only where the documentation says that the key is one for all accounts.
+- A move that can be raced takes `lock_version` and answers 409 `changed_meanwhile`; one that asks the provider answers `stopped` with the reason where the right was kept and the account waits.
+- Tests: `Tests\Support\LivesWithAnAccount` (`openTheLife, shopThatIsRead, aNewerVersion, readNow, workOffReadings, say`).

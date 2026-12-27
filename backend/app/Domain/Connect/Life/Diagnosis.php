@@ -24,11 +24,6 @@ use Carbon\CarbonInterface;
  */
 final readonly class Diagnosis
 {
-    /** What the file says it is, for the policy that decides on files. */
-    public const FILE = 'enterprise_diagnosis';
-
-    public const FORMAT = 'json';
-
     /** The last readings of each stream, and the last moves of the account. */
     public const LAST = 10;
 

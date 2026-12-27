@@ -12270,6 +12270,7 @@ export default {
         store_channel: 'Where it was ordered',
         listing: 'Article in the store',
         store_category: 'Category in the store',
+        payment_failure: 'Why a payment failed',
         payment_method: 'Way of paying',
         told_payment: 'Payment, as the store says',
         told_state: 'State, as the source says',
@@ -15399,6 +15400,18 @@ export default {
                     held: 'Report kept past its end',
                 },
                 enterprise: {
+                    restriction: {
+                        recorded: 'Amount at a bank restricted',
+                        ended: 'Restriction of an amount ended',
+                    },
+                    movement: {
+                        said: 'Said what a bank movement was',
+                        taken_back: 'Word about a bank movement taken back',
+                    },
+                    bank_account: {
+                        journal_said: 'Bank account connected to a journal of the books',
+                        journal_ended: 'Bank account no longer connected to a journal',
+                    },
                     case: {
                         accepted: 'Difference between two sides accepted',
                     },
@@ -15500,6 +15513,21 @@ export default {
                         looked_into: 'Account of a provider looked into',
                         right_ended: 'Right to read an account ended',
                         right_too_wide: 'Account stopped, its right could change things',
+                        tested: 'A page of an account read as a trial',
+                        proof_confirmed: 'What an account told confirmed as right',
+                        activated: 'Reading of an account switched on',
+                        paused: 'Reading of an account paused',
+                        resumed: 'Reading of a paused account let go on',
+                        right_renewed: 'Right to read an account renewed',
+                        right_beyond: 'Account stopped, its right reaches further than agreed',
+                        rights_allowed: 'Wider right of an account agreed to',
+                        version_moved: 'Account moved to another version of its connector',
+                        version_back: 'Account moved back to the version of before',
+                        budget_approved: 'Sum for asking an account approved',
+                        budget_ended: 'Sum for asking an account ended',
+                        diagnosed: 'Diagnosis of an account taken as a file',
+                        disconnected: 'Account of a provider disconnected',
+                        retired: 'Account ended because its connector is not kept up',
                     },
                     runs: {
                         stream_chosen: 'Choice of what is read of a source changed',
@@ -15515,6 +15543,7 @@ export default {
                     source: {
                         given: 'Source given to a company',
                         given_back: 'Source taken back from a company',
+                        gone: 'Source no longer read, its account ended',
                     },
                     host: {
                         asked: 'Server of our own named',

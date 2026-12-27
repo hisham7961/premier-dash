@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Center\Areas;
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Enterprise\Views\Asked\FilterChoices;
 use App\Domain\Enterprise\Views\Asked\NoSuchChoice;
@@ -134,7 +135,7 @@ final class Views
             $this->judge($is, $ask->reader, $ask->companies);
 
             // What a file is made of is worked out while it is made, so that each of its figures can be named later.
-            if (Overheard::isListening()) {
+            if (! $is->isKept || Overheard::isListening()) {
                 return $this->workOut($view, $ask);
             }
 
@@ -171,7 +172,7 @@ final class Views
         }
 
         return $this->over($ask->reader, $ask->companies, fn (): Told => new Told($view->definition(), [
-            'companies' => LegalEntity::query()->whereKey($ask->companies)->orderBy('id')->get()
+            'companies' => NamedCompanies::of($ask->companies)
                 ->map(static fn (LegalEntity $one): array => ['id' => (int) $one->id, 'name' => $one->displayName('en'), 'name_ar' => $one->displayName('ar')])->values()->all(),
             'left_out' => $leftOut,
             'days' => $ask->days->jsonSerialize(),

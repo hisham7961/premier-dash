@@ -21,6 +21,7 @@ import 'pages/hub.dart';
 import 'pages/links.dart';
 import 'pages/tech.dart';
 import 'pages/ties.dart';
+import 'pages/treasury.dart';
 import 'pages/trust.dart';
 
 export '../center/center.dart' show OpensAPage, numberIn;
@@ -101,6 +102,7 @@ const _pages = <EnterpriseModule>[
   ...linksPages,
   ...techPages,
   ...tiesPages,
+  ...treasuryPages,
   ...trustPages,
 ];
 
