@@ -16,9 +16,9 @@ Every command for Docker and for a host stands in [../UPGRADE.md](../UPGRADE.md)
 
 ## 2. What the way does to a database in use
 
-- **Every migration only adds.** No table and no column of an older release is renamed or removed, and nothing is seeded again. There are 63, and 124 tables more than before.
+- **Every migration only adds.** No table and no column of an older release is renamed or removed, and nothing is seeded again. There are 65, and 124 tables more than before.
 - **What stood there reads the same afterwards**, in every column it had, but for what an upgrade works out again anyway: where a duty of the law stands today.
-- **Older tables that got something**: `budgets`, `strategy_guard_runs`, `strategy_guardians`, `strategy_incidents` and `what_if_scenarios`. What was in them says nothing in the new columns.
+- **Older tables that got something**: `budgets`, `strategy_guard_runs`, `strategy_guardians`, `strategy_inbox_marks`, `strategy_incidents` and `what_if_scenarios`. What was in them says nothing in the new columns.
 - **What an upgrade writes by itself**: the 26 permissions of the center, given to nobody, and entries in the audit trail.
 - **The center arrives empty and off**, for the installation and for every company. No account is connected, no command of the clock begins work, no provider is asked and no model.
   The menu names the center to nobody but the owner until somebody is given `enterprise.view`. Whoever has that while it is off reads that it is off.
@@ -36,12 +36,12 @@ Taken on 27 December 2026 with [`tools/upgrade/holds.php`](../../tools/upgrade/h
 
 | What | Time |
 |---|---|
-| All 63 migrations | 8.5 seconds, and 19.9 on the way forward again after going back |
+| The first 63 migrations | 8.5 seconds, and 19.9 on the way forward again after going back |
 | Of these the longest: `2027_08_27_090000`, over the matters and the looks of the guardians | 3.4 seconds |
 | Each of the others | under 0.6 seconds |
 | `premier:before-older-release --write` | 10.6 seconds, with nothing of the center in use |
 | `premier:upgrade` that brings it back | 10.1 seconds |
-| `migrate:rollback` over all 63 | 4.2 to 100 seconds. The long one ran beside three other pieces of work |
+| `migrate:rollback` over those 63 | 4.2 to 100 seconds. The long one ran beside three other pieces of work |
 
 Each migration is one transaction and holds what it touches until it ends:
 
@@ -54,7 +54,7 @@ Each migration is one transaction and holds what it touches until it ends:
 | `legal_risks`, `companies`, `legal_documents`, `legal_document_extractions` | not at all | 0.7 seconds |
 | `strategy_brands`, `report_exports`, `strategy_decisions` | not at all | 0.1 seconds |
 
-No other older table is held. The platform is stopped meanwhile in any case, by the order of [../UPGRADE.md](../UPGRADE.md) §2.
+The two that came later each add one empty column, to `strategy_inbox_marks` and to `strategy_incidents`, in under 10 milliseconds. No other older table is held. The platform is stopped meanwhile in any case, by the order of [../UPGRADE.md](../UPGRADE.md) §2.
 
 ## 3. The ways back, and what each loses
 
@@ -85,6 +85,7 @@ An older release shows whatever stands in the lists the releases share. So what 
 | Jobs of the center in any queue | Queued again |
 
 - **A matter an older guardian saw as well stays**, and says what that one said. What a person decided about it meanwhile holds afterwards.
+- **A matter from before that only a new guardian goes on with stays too**, as its own guardian last said it, and over where that one saw it no more.
 - The records of the center itself lie in tables no older release reads. They are not moved.
 - No provider is asked while an older release runs. A provider keeps what happened for a while and is asked for it afterwards; a message that knocks meanwhile finds no door, and what it told is read by the next reading.
 - **A key that ends meanwhile ends.** Nobody is reminded of it by the older release.
@@ -107,5 +108,4 @@ After a restore over the live database `premier:after-restore --write` puts away
 its last whole page. **What only a person knows:** a stop, an account that was ended or a right that was taken away after the backup was taken is not in it. The command says whether the center is on and how many stops stand.
 Look at the page of the accounts (`/enterprise/integrations`) before you start the workers.
 
-## 4. What was rehearsed, and what could not be
-
+@@PART4@@

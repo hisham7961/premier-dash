@@ -60,7 +60,7 @@ final class WordsOfThisRelease
     public const OF_A_PERSON = ['permission_user', 'user_company_permissions', 'user_entity_permissions'];
 
     /** A matter whose guardian of before sees it no more, while a new one does: what the former said of it is kept beside. Asked of the whole row, because not every schema has it. */
-    public const TAKEN_OVER = "(jsonb_typeof(to_jsonb(strategy_incidents) -> 'as_before') = 'object')";
+    public const TAKEN_OVER = "((to_jsonb(strategy_incidents) -> 'as_before' ->> 'guardian') is not null)";
 
     /**
      * What is behind another record stands after it: it goes first and comes back last.

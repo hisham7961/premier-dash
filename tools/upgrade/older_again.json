@@ -21,5 +21,9 @@
     "GET v1/legal/discovery/{legalEntity}": {
         "body.data.pass.started_at": "An upgrade works out again what each company owes, and says when.",
         "body.data.pass.finished_at": "An upgrade works out again what each company owes, and says when."
+    },
+    "GET v1/auth/sessions": {
+        "body.data[].id": "Sign-ins that were never used are equal in the order of this list, and equals come as the database finds them.",
+        "body.data[].created_at": "Sign-ins that were never used are equal in the order of this list, and equals come as the database finds them."
     }
 }

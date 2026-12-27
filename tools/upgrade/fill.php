@@ -248,13 +248,33 @@ $fits = static function (string $table, array $record) use ($checks): array {
     return isset($record['cause_key']) ? ['cause_key' => "{$record['cause']}|{$record['about']}"] + $record : $record;
 };
 
-$refusals = [];
+$refusals = $vain = [];
+
+/** One that others need, of the kind or the company they need it of. What was refused once is not tried again for each of them. */
+$such = static function (string $table, int $deep, array $as) use (&$make, &$vain): bool {
+    $which = $table.json_encode($as);
+
+    if ($deep > 2 || isset($vain[$which])) {
+        return false;
+    }
+
+    // While it is tried nobody below may ask for the same.
+    $vain[$which] = true;
+
+    if ($make($table, $deep, [], $as)) {
+        unset($vain[$which]);
+
+        return true;
+    }
+
+    return false;
+};
 
 /**
  * @param  list<string>  $also  columns that have to say something, beside those the database asks for
  * @param  array<string, mixed>  $given  what it has to say, where whoever asks for it needs that: whose it is, or of which kind
  */
-$make = static function (string $table, int $deep = 0, array $also = [], array $given = []) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $fits, $insert, $one, $count): bool {
+$make = static function (string $table, int $deep = 0, array $also = [], array $given = []) use (&$make, $such, &$refusals, $columns, $keys, $about, $plain, $guess, $fits, $insert, $one, $count): bool {
     if ($deep > 6) {
         return false;
     }
@@ -283,7 +303,7 @@ $make = static function (string $table, int $deep = 0, array $also = [], array $
         }
     }
 
-    $start = static function () use (&$make, $deep, $table, $given, $must, $itself, $keys, $plain, $one, $also): ?array {
+    $start = static function () use ($such, $deep, $table, $given, $must, $itself, $keys, $plain, $one, $also): ?array {
         $record = [];
         $known = $given + $itself;
 
@@ -301,7 +321,7 @@ $make = static function (string $table, int $deep = 0, array $also = [], array $
             $found = $one($key['to'], $key['their'], $as);
 
             // None of that kind, or of that company: one is made.
-            if ($as !== [] && $found !== null && array_diff_assoc($as, $found) !== [] && $key['to'] !== $table && $make($key['to'], $deep + 1, [], $as)) {
+            if ($as !== [] && $found !== null && array_diff_assoc($as, $found) !== [] && $key['to'] !== $table && $such($key['to'], $deep + 1, $as)) {
                 $found = $one($key['to'], $key['their'], $as);
             }
 
@@ -366,7 +386,7 @@ $make = static function (string $table, int $deep = 0, array $also = [], array $
                     $found = $one($key['to'], $key['their'], $as);
 
                     // Now and then one more, for a record that is about two of them.
-                    if ($found !== null && (array_diff_assoc($as, $found) !== [] || ($n > 40 && mt_rand(0, 19) === 0)) && $make($key['to'], $deep + 1, [], $as)) {
+                    if ($found !== null && (array_diff_assoc($as, $found) !== [] || ($n > 40 && mt_rand(0, 19) === 0)) && $such($key['to'], $deep + 1, $as)) {
                         $found = $one($key['to'], $key['their'], $as);
                     }
                 } else {
