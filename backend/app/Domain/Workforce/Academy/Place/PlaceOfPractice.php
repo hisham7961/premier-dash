@@ -102,7 +102,7 @@ final readonly class PlaceOfPractice
         ($has('website_review') || $has('social_channels') || $has('reputation')) && app(PresenceOfInvention::class)->show($companies['practice'], $companies['neighbour'], $today);
 
         if (array_any((array) ($terms['skills'] ?? []), static fn (array $one): bool => in_array($one['key'], array_map(static fn (Ability $skill): string => $skill->definition()->key, Connected::skills()), true))) {
-            $connected = app(ConnectedOfInvention::class);
+            $connected = app(LaysOutTheCenter::class);
             array_map(static fn (LegalEntity $one) => $connected->open($one, $person), array_values($companies));
             $connected->tell($companies['practice'], $companies['neighbour'], $today);
         }

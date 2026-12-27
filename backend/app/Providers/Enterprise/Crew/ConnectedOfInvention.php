@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Workforce\Academy\Place;
+namespace App\Providers\Enterprise\Crew;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Files\FileSources;
@@ -14,6 +14,9 @@ use App\Domain\Fabric\Contracts\Taking;
 use App\Domain\Fabric\Identity\Matcher;
 use App\Domain\Fabric\Reconcile\Reconciling;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Workforce\Academy\Place\LaysOutTheCenter;
+use App\Domain\Workforce\Academy\Place\PapersOfInvention;
+use App\Domain\Workforce\Academy\Place\PlaceOfPractice;
 use App\Models\ConnectImport;
 use App\Models\ConnectSource;
 use App\Models\EnterpriseSwitchRow;
@@ -40,7 +43,7 @@ use RuntimeException;
  *
  * With the neighbour everything is worse.
  */
-final readonly class ConnectedOfInvention
+final readonly class ConnectedOfInvention implements LaysOutTheCenter
 {
     private const SOURCES = [
         'shop' => ['store', 'Practice Online Shop'], 'ads' => ['ad_account', 'Practice Advertising'], 'pay' => ['payment_account', 'Practice Payments'],
@@ -52,7 +55,7 @@ final readonly class ConnectedOfInvention
     /** The center is turned on for a company of the place. Whether the installation has one at all is not for a place to say. */
     public function open(LegalEntity $company, User $by): void
     {
-        EnterpriseSwitchRow::query()->withoutLegalEntityScope()->updateOrCreate(['legal_entity_id' => $company->id], ['is_on' => true, 'turned_at' => now(), 'turned_by' => $by->id]);
+        $this->entities->runOnly((int) $company->id, static fn () => EnterpriseSwitchRow::query()->updateOrCreate(['legal_entity_id' => $company->id], ['is_on' => true, 'turned_at' => now(), 'turned_by' => $by->id]));
     }
 
     public function tell(LegalEntity $company, LegalEntity $neighbour, CarbonImmutable $today): void
@@ -62,7 +65,7 @@ final readonly class ConnectedOfInvention
         $this->entities->runOnly((int) $company->id, function () use ($company, $today, $clerk): void {
             $of = $this->sources($company, $clerk, 'Practice');
             $this->sells($of, $today);
-            $this->carries($of, $today);
+            $this->carries($company, $of, $today);
             $this->agrees($company, $of['pay'], $today, $clerk);
             // What else is done in turn, some minutes after a table came in.
             array_map(fn (string $kind) => $this->matcher->propose((int) $company->id, $kind), FabricEntity::KINDS);
@@ -73,9 +76,9 @@ final readonly class ConnectedOfInvention
             $of = $this->sources($neighbour, $clerk, 'Practice Candle');
             $on = self::days($today)(9);
             $this->take($of['shop'], 'orders', [self::order('C-1', $on, '7777.000', 'card', 'Practice Night Candle', 1111)]);
-            $this->take($of['pay'], 'charges', [self::charge('CC-1', 'C-1', $on, '7777.000', '777.700', 'PAYOUT-7777')]);
+            $this->take($of['pay'], 'charges', [self::charge('Y-C1', 'C-1', $on, '7777.000', '777.700', 'PAYOUT-7777')]);
             $this->take($of['pay'], 'payouts', [self::payout('PAYOUT-7777', $on, '6999.300', '7777.000', '777.700', 'C-1')]);
-            $this->take($of['cloud'], 'incidents', [['key' => 'CF-1', 'kind' => 'outage', 'severity' => 'critical', 'state' => 'open', 'opened_at' => $on.'T08:00:00Z', 'count' => 7777]]);
+            $this->take($of['cloud'], 'incidents', [['key' => 'F-C1', 'kind' => 'outage', 'severity' => 'critical', 'state' => 'open', 'opened_at' => $on.'T08:00:00Z', 'count' => 7777]]);
         });
     }
 
@@ -117,12 +120,12 @@ final readonly class ConnectedOfInvention
     }
 
     /** @param  array<string, ConnectSource>  $of */
-    private function carries(array $of, CarbonImmutable $today): void
+    private function carries(LegalEntity $company, array $of, CarbonImmutable $today): void
     {
         $on = self::days($today);
         $this->take($of['carrier'], 'parcels', array_map(static fn (string $order, int $day, array $more): array => [
             'key' => 'W-'.$order, 'order_key' => $order, 'order_number' => $order, 'carrier' => 'Practice Carrier', 'direction' => 'out', 'state' => 'delivered', 'made_at' => $on($day).'T10:00:00Z', 'picked_at' => $on($day).'T12:00:00Z',
-            'promised_on' => $on($day + 2), 'delivered_at' => $on($day + 2).'T09:00:00Z', 'country' => 'KW', 'tries' => 1, 'price' => '1.500', 'currency' => 'KWD', ...$more,
+            'promised_on' => $on($day + 2), 'delivered_at' => $on($day + 2).'T09:00:00Z', 'country' => $company->country_code, 'tries' => 1, 'price' => '1.500', 'currency' => 'KWD', ...$more,
         ], ['O-1', 'O-2', 'O-3'], [5, 8, 11], [[], [], ['cod_amount' => '40.000', 'cod_currency' => 'KWD', 'cod_collected_at' => $on(13).'T09:00:00Z']]));
         $this->take($of['goods'], 'freights', [[
             'key' => 'SEA-1', 'mode' => 'sea', 'state' => 'received', 'booked_on' => $on(2), 'left_on' => $on(3), 'expected_in' => $on(10), 'arrived_on' => $on(15), 'cleared_on' => $on(16), 'received_on' => $on(17),
@@ -141,7 +144,7 @@ final readonly class ConnectedOfInvention
         $paper = $this->papers->another($company, DocumentCategory::CONTRACT, 'Practice payment contract', 'The provider takes a fee of 1% of each payment.');
         $second = $this->people->person('Practice Second Reader', []);
         $this->entities->runOverThese($clerk, [(int) $company->id], function () use ($company, $paper, $clerk): void {
-            $this->drafts->read($company, LegalDocument::query()->with('latestExtraction')->findOrFail($paper), $clerk);
+            $this->drafts->read($company, LegalDocument::query()->openToWhoeverAsks()->with('latestExtraction')->findOrFail($paper), $clerk);
         });
         $draft = EnterpriseTerm::query()->where('legal_document_id', $paper)->where('kind', EnterpriseTerm::FEE)->first() ?? throw new RuntimeException('The fee of the invented contract was not read.');
         $draft->forceFill([
@@ -176,7 +179,7 @@ final readonly class ConnectedOfInvention
     private static function order(string $key, string $day, string $total, string $by, string $what, int $pieces, array $more = []): array
     {
         return $more + [
-            'key' => $key, 'number' => $key, 'placed_at' => $day.'T09:00:00Z', 'state' => 'completed', 'payment_state' => 'paid', 'pay_way' => $by, 'currency' => 'KWD', 'total' => $total, 'tax' => '0', 'is_tax_inside' => true, 'country' => 'KW',
+            'key' => $key, 'number' => $key, 'placed_at' => $day.'T09:00:00Z', 'state' => 'completed', 'payment_state' => 'paid', 'pay_way' => $by, 'currency' => 'KWD', 'total' => $total, 'tax' => '0', 'is_tax_inside' => true, 'country' => $company->country_code,
             'children' => ['order_lines' => [['key' => 'a', 'product_key' => $what, 'sku' => str_contains($what, 'Laurel') ? 'PRC-2' : 'PRC-1', 'name' => $what, 'quantity' => $pieces, 'total' => $total]]],
         ];
     }

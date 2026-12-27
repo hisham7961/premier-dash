@@ -22,6 +22,7 @@ Nothing of one company reaches another: `EnterpriseToolsTest::a_guessed_number_o
 - What is read is what the person **and** the terms of the employee allow, asked at each call (`AuthorityCeiling`). In a skill it is also held to what the skill says it opens.
 - An answer has at most so many figures, tables and rows, and says when there is more or something was held back.
 - A text somebody outside wrote is material. One that speaks to whoever reads it is left out, and the answer says that something was.
+  Held by `NoTextOutsideCommandsAnEmployeeTest::a_contract_a_procedure_and_a_readme_that_give_orders_are_material`.
 - None can be told a host, an address, a call of a source, a secret or an act. There is none that writes.
 
 ## The skills (`Workforce\Skills\Library\Connected`)

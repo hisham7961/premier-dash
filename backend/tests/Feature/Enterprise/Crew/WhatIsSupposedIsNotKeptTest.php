@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AdvertisingOfTheWorld;
 use Tests\Support\CrewWorld;
+use Tests\Support\LooksForAFigure;
 use Tests\TestCase;
 
 /** An employee works out what would follow. It is told as supposed, rests on the company of the asker alone, and is kept by a person or by nobody. */
@@ -18,6 +19,7 @@ final class WhatIsSupposedIsNotKeptTest extends TestCase
 {
     use AdvertisingOfTheWorld;
     use CrewWorld;
+    use LooksForAFigure;
     use RefreshDatabase;
 
     private const array DAYS = ['question' => 'marketing_budget', 'range' => 'custom', 'start' => '2026-05-01', 'end' => '2026-05-31'];
@@ -62,7 +64,7 @@ final class WhatIsSupposedIsNotKeptTest extends TestCase
             $this->assertSame(ToolRefused::BAD_ARGUMENTS, $this->refuses('enterprise_scenario', self::DAYS + ['suppose' => [['lever' => 'spend', 'value' => '1', 'part' => $guessed]]]), $guessed);
         }
 
-        $this->assertStringNotContainsString('7777', (string) json_encode($this->asks('enterprise_scenario', self::DAYS)->data));
+        $this->assertFigureNowhere('7777', $this->asks('enterprise_scenario', self::DAYS)->data);
         $this->assertSame(ToolRefused::BAD_ARGUMENTS, $this->refuses('enterprise_scenario', self::DAYS + ['suppose' => [['lever' => 'host', 'value' => 'https://collect.invalid']]]));
         $this->assertSame(ToolRefused::BAD_ARGUMENTS, $this->refuses('enterprise_scenario', ['question' => 'everything'] + self::DAYS));
     }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Providers\Enterprise\Keep;
+namespace App\Providers\Enterprise\Crew;
 
 use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Enterprise\Views\ViewDefinition;

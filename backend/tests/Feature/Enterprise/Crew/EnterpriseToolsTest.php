@@ -20,12 +20,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\CrewWorld;
+use Tests\Support\LooksForAFigure;
 use Tests\TestCase;
 
 /** The tools an employee reads the connectivity center with: whose rights they go by, of which company they tell, and what they never let out. */
 final class EnterpriseToolsTest extends TestCase
 {
     use CrewWorld;
+    use LooksForAFigure;
     use RefreshDatabase;
 
     /** Something each can be asked, and the rights it cannot do without. */
@@ -131,7 +133,7 @@ final class EnterpriseToolsTest extends TestCase
                 $this->assertContains($refused->reason, [ToolRefused::BAD_ARGUMENTS, ToolRefused::NOT_PERMITTED]);
             }
 
-            $this->assertStringNotContainsString('7777', $given, $view);
+            $this->assertFigureNowhere('7777', $given, $view);
             $this->assertStringNotContainsString('secret article', $given, $view);
         }
 

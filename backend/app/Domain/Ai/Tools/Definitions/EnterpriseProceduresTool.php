@@ -10,10 +10,10 @@ use App\Domain\Ai\Tools\Enterprise\EnterpriseLines;
 use App\Domain\Ai\Tools\Enterprise\EnterpriseTool;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Enterprise\Procedures\Found;
+use App\Domain\Enterprise\Procedures\FoundBySearch;
 use App\Domain\Enterprise\Procedures\InForce;
 use App\Domain\Strategy\Center\InTurn;
 use App\Domain\Strategy\Said;
-use App\Domain\Workforce\Knowledge\Words;
 use App\Models\LegalEntity;
 use App\Models\User;
 
@@ -21,6 +21,9 @@ use App\Models\User;
 final class EnterpriseProceduresTool extends EnterpriseTool
 {
     private const MOST = 8;
+
+    /** As many words as anybody asks with at once. */
+    private const int MOST_WORDS = 12;
 
     public function __construct(EnterpriseGround $ground, InTurn $inTurn, private readonly InForce $inForce)
     {
@@ -54,7 +57,7 @@ final class EnterpriseProceduresTool extends EnterpriseTool
 
     protected function read(LegalEntity $company, User $reader, EnterpriseLines $lines, array $arguments): ?array
     {
-        $words = Words::asked(self::search($arguments) ?? '');
+        $words = array_slice(FoundBySearch::yearIn(self::search($arguments) ?? '')[1], 0, self::MOST_WORDS);
         $words === [] && throw ToolRefused::badArguments('search has to say what is asked about.');
 
         $found = array_filter($this->inForce->meeting($reader, [$company], $words, self::MOST), static fn (Found $one): bool => $one->holdsToday);

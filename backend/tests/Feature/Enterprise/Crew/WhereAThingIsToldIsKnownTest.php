@@ -7,7 +7,7 @@ namespace Tests\Feature\Enterprise\Crew;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Knowledge\SourceAsk;
-use App\Providers\Enterprise\Keep\ViewsForEmployees;
+use App\Providers\Enterprise\Crew\ViewsForEmployees;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RemembersInAnOffice;
