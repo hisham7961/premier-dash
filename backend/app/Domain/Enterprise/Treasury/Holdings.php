@@ -157,9 +157,9 @@ final readonly class Holdings
         $rows = DB::select(<<<'SQL'
             select m.connect_source_id, m.currency, m.on_day, m.balance_after, m.balance_after - m.amount as before
             from unnest(?::bigint[]) s (id) cross join lateral (
-                select x.on_day from fabric_movements x where x.connect_source_id = s.id and x.gone_at is null and x.state = 'booked' and x.balance_after is not null and x.on_day >= current_date - ?::int order by x.on_day desc limit 1
+                select x.on_day from fabric_movements x where x.connect_source_id = s.id and x.gone_at is null and x.state = 'booked' and x.balance_after is not null and x.on_day >= ? order by x.on_day desc limit 1
             ) d join fabric_movements m on m.connect_source_id = s.id and m.on_day = d.on_day and m.gone_at is null and m.state = 'booked' and m.balance_after is not null and m.legal_entity_id = any(?::bigint[])
-            SQL, [self::array($sources), self::LOOKS_BACK_DAYS, self::array($companies)]);
+            SQL, [self::array($sources), now()->subDays(self::LOOKS_BACK_DAYS)->toDateString(), self::array($companies)]);
         $last = [];
 
         foreach ($rows as $one) {

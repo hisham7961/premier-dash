@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Treasury\Views;
 
 use App\Domain\Access\Permissions as P;
-use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Treasury\Holding;
 use App\Domain\Enterprise\Treasury\Holdings;
 use App\Domain\Enterprise\Treasury\InOneCurrency;
+use App\Domain\Enterprise\Treasury\OfTheBooks;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Block;
@@ -29,7 +29,6 @@ use App\Domain\Intelligence\Liquidity\Liquidity;
 use App\Domain\Intelligence\Liquidity\Position;
 use App\Domain\Intelligence\Liquidity\Together;
 use App\Domain\Money\Money;
-use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Models\EnterpriseRestriction;
 use App\Models\LegalEntity;
 
@@ -43,7 +42,7 @@ final class PositionView implements View
     /** More currencies than these stand in the table alone. */
     private const TILES = 4;
 
-    public function __construct(private readonly Holdings $holdings, private readonly CompanyFigures $books, private readonly InOneCurrency $rates) {}
+    public function __construct(private readonly Holdings $holdings, private readonly OfTheBooks $books, private readonly InOneCurrency $rates) {}
 
     public function definition(): ViewDefinition
     {
@@ -58,7 +57,7 @@ final class PositionView implements View
         $all = $this->holdings->of($ask->companies);
         $banks = array_values(array_filter($all, static fn (Holding $one): bool => ! $one->isWithAPayer));
         $payers = array_values(array_filter($all, static fn (Holding $one): bool => $one->isWithAPayer));
-        $stands = $ask->has(P::FINANCE_VIEW_PAYABLES) && $banks !== [] ? $this->stands($companies, $banks, $today) : [];
+        $stands = $ask->has(P::FINANCE_VIEW_PAYABLES) && $banks !== [] ? $this->stands($ask, $companies, $banks, $today) : [];
 
         return Building::for($ask)
             ->block('free', self::say('blocks.free'), static fn (): Figures => self::free($ask, $banks))
@@ -155,7 +154,7 @@ final class PositionView implements View
      * @param  array<int, string>  $today
      * @return array<string, list<CompanyStands>> by currency
      */
-    private function stands(array $companies, array $banks, array $today): array
+    private function stands(Ask $ask, array $companies, array $banks, array $today): array
     {
         $found = [];
 
@@ -163,7 +162,7 @@ final class PositionView implements View
             $currency = $this->rates->ofTheCompany($company);
             $its = array_values(array_filter($banks, static fn (Holding $one): bool => $one->company === $id));
             $free = Liquidity::total(array_map(fn (Holding $one): Metric => $this->rates->of($company, $one->position->free, $currency, $one->position->day ?? $today[$id])['amount'], $its), $currency);
-            $found[$currency][] = new CompanyStands($id, $free, $this->books->metric($company, 'payables', DateRange::of($today[$id], $today[$id]))->metric);
+            $found[$currency][] = new CompanyStands($id, $free, $this->books->on($ask->reader, $company, ['payables'], $today[$id], $currency)['payables']);
         }
 
         return $found;
