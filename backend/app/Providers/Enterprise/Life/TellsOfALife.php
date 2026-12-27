@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Connect\Contracts\HearsOfASource;
 use App\Domain\Connect\Contracts\SourceNews;
+use App\Domain\Connect\Runs\Its;
 use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Enterprise\Trust\LooksAround;
 use App\Domain\Notifications\Candidate;
@@ -15,6 +16,7 @@ use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\ConnectAccount;
+use App\Models\ConnectSource;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class TellsOfALife implements HearsOfASource
 {
-    public function __construct(private NotificationDispatcher $dispatcher) {}
+    public function __construct(private NotificationDispatcher $dispatcher, private Its $its) {}
 
     public function hear(SourceNews $news): void
     {
@@ -35,13 +37,20 @@ final readonly class TellsOfALife implements HearsOfASource
         };
 
         if ($key !== null) {
-            DB::afterCommit(fn () => rescue(fn () => $this->tell($news, $key)));
+            $account = $this->accountOf($news);
+            // A notice that cannot be sent is no reason to lose what was written down.
+            DB::afterCommit(fn () => rescue(fn () => $this->tell($news, $account, $key)));
         }
     }
 
-    private function tell(SourceNews $news, string $key): void
+    /** What a source tells is news of the company it stands in, and its account may be held by another one. */
+    private function accountOf(SourceNews $news): ConnectAccount
     {
-        $account = ConnectAccount::query()->withoutLegalEntityScope()->findOrFail($news->account);
+        return $news->source === null ? ConnectAccount::query()->findOrFail($news->account) : $this->its->account(ConnectSource::query()->findOrFail($news->source));
+    }
+
+    private function tell(SourceNews $news, ConnectAccount $account, string $key): void
+    {
         $isEnding = $news->kind === SourceNews::AUTHORITY_ENDS;
         $people = User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides', 'companyAccess'])->orderBy('id')->get()
             ->filter(static fn (User $one): bool => OpenCompanies::whyNot($one, (int) $account->legal_entity_id, Permissions::ENTERPRISE_CONNECT) === null && ($isEnding || ! self::hearsItAnyway($one, $news->company)));

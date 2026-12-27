@@ -1352,7 +1352,7 @@ final class ManifestCheck
         $this->words($at, $told);
         $each = is_array($told) ? ($told['each'] ?? null) : null;
 
-        if ($each !== null && (! is_array($each) || preg_match('/^\d{1,6}(\.\d{1,6})?$/D', (string) ($each['amount'] ?? '')) !== 1 || (float) $each['amount'] <= 0 || preg_match('/^[A-Z]{3}$/D', (string) ($each['currency'] ?? '')) !== 1)) {
+        if ($each !== null && (! is_array($each) || preg_match('/^\d{1,6}(\.\d{1,6})?$/D', (string) ($each['amount'] ?? '')) !== 1 || preg_match('/[1-9]/', (string) $each['amount']) !== 1 || preg_match('/^[A-Z]{3}$/D', (string) ($each['currency'] ?? '')) !== 1)) {
             $this->no("{$at}.each", 'not_a_price');
         }
     }

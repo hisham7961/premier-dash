@@ -139,9 +139,7 @@ final readonly class SourceDesk
      */
     private function before(ConnectSource $now, LegalEntity $to, ConnectAccount $account): Collection
     {
-        $accounts = $this->entities->runUnscoped(static fn (): array => ConnectAccount::query()->where('provider', $account->provider)->where('origin', $account->origin)->pluck('id')->all());
-
-        return $this->entities->runOnly((int) $to->id, static fn (): Collection => ConnectSource::query()->whereIn('connect_account_id', $accounts)->where('kind', $now->kind)->where('state', ConnectSource::ENDED)->whereNotNull('given_at')
+        return $this->entities->runOnly((int) $to->id, static fn (): Collection => ConnectSource::query()->whereIn('connect_account_id', static fn (QueryBuilder $its): QueryBuilder => $its->select('id')->from('connect_accounts')->where('provider', $account->provider)->where('origin', $account->origin))->where('kind', $now->kind)->where('state', ConnectSource::ENDED)->whereNotNull('given_at')
             ->where(static fn (Builder $either): Builder => $either->where('connect_account_id', $now->connect_account_id)
                 ->orWhereExists(static fn (QueryBuilder $read): QueryBuilder => $read->from('connect_streams')->whereColumn('connect_streams.connect_source_id', 'connect_sources.id')->whereColumn('connect_streams.legal_entity_id', 'connect_sources.legal_entity_id')))
             ->orderByDesc('id')->lockForUpdate()->get());

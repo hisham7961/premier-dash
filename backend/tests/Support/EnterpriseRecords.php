@@ -91,6 +91,8 @@ final class EnterpriseRecords
             'connect_manifests' => ['key' => "own{$company->id}_invented", 'version' => 1, 'told' => '{}', 'authors' => '[1]', 'state' => 'waiting'] + array_fill_keys(['approval_id', 'decided_by', 'decided_at', 'shared_by', 'shared_at'], null),
             'connect_proposals' => ['key' => "own{$company->id}_invented", 'told' => '{}', 'authors' => '[1]', 'came_from' => 'person', 'state' => 'open'] + array_fill_keys(['follows_id', 'became_id'], null),
             'connect_secrets' => ['sealed' => 'invented'],
+            'connect_budgets' => ['state' => 'proposed'] + array_fill_keys(['approved_by', 'approved_at', 'approval_id', 'ended_at', 'ended_by'], null),
+            'connect_spendings' => ['month' => '2026-12-01'],
             'connect_import_rows' => ['was' => 'fresh', 'key' => 'invented'],
             'connect_streams' => ['state' => 'never', 'covers' => '[]'],
             'connect_runs' => ['state' => 'queued', 'told' => '{}'] + array_fill_keys(['lease', 'lease_until', 'ended_at', 'from_day', 'to_day'], null),
