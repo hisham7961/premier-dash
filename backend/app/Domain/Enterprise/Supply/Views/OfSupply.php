@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Supply\Views;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Enterprise\Supply\Lying;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Column;
@@ -18,6 +19,7 @@ use App\Domain\Enterprise\Views\Unit;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Said;
 use Brick\Math\BigDecimal;
+use Closure;
 
 /** What the pages of supply have in common: words, ways, rows and amounts of one currency. */
 trait OfSupply
@@ -91,6 +93,60 @@ trait OfSupply
     private static function pieces(BigDecimal|string|int|null $some): Metric
     {
         return $some === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok(BigDecimal::of((string) $some)->strippedOfTrailingZeros());
+    }
+
+    /**
+     * What some counts say of one thing together. Nobody who tells it is no nought, and where only some do it is a part.
+     *
+     * @param  list<Lying>  $counts
+     * @param  Closure(Lying): ?string  $what
+     */
+    private static function together(array $counts, Closure $what): Metric
+    {
+        $told = array_filter(array_map($what, $counts), static fn (?string $one): bool => $one !== null);
+        $sum = self::pieces(array_reduce($told, static fn (BigDecimal $all, string $one): BigDecimal => $all->plus($one), BigDecimal::zero()));
+        $silent = self::say('counts.silent', ['n' => count($counts) - count($told)]);
+
+        return match (true) {
+            count($told) === count($counts) => $sum, $told === [] => self::pieces(null), default => $sum->doubted($silent->in('en'), $silent->in('ar')),
+        };
+    }
+
+    /**
+     * What has to be known of the counts before their sums are believed: how old they are, that not all are of one day, and
+     * what is counted in a unit nobody knows the size of.
+     *
+     * @param  list<Lying>  $counts  those that are shown
+     * @param  list<Lying>  $all  every one there is
+     * @return list<Said>
+     */
+    private static function ofTheCounts(array $counts, array $all): array
+    {
+        [$old, $behind, $apart, $newest] = [[], [], [], []];
+
+        foreach ($all as $one) {
+            $newest[$one->origin] = max($newest[$one->origin] ?? '', $one->on);
+        }
+
+        foreach ($counts as $one) {
+            $with = Said::of('enterprise_supply.counts.store', ['store' => $one->storeName, 'source' => $one->originName, 'day' => $one->on]);
+
+            if ($one->isOld()) {
+                $old[$one->store] = $with;
+            } elseif ($one->on < $newest[$one->origin]) {
+                $behind[$one->store] = $with;
+            }
+
+            if ($one->isApart()) {
+                $apart[$one->article] = self::told($one->name);
+            }
+        }
+
+        $named = static fn (array $these): array => array_combine(['en', 'ar'], array_map(static fn (string $locale, string $and): string => implode($and, array_map(static fn (Said $one): string => $one->in($locale), array_slice(array_values($these), 0, 5))).(count($these) > 5 ? ' (+'.(count($these) - 5).')' : ''), ['en', 'ar'], [', ', '، ']));
+
+        return array_values(array_filter([
+            $old === [] ? null : self::say('lots.old', ['names' => $named($old)]), $behind === [] ? null : self::say('counts.behind', ['names' => $named($behind)]), $apart === [] ? null : self::say('counts.apart', ['n' => count($apart), 'names' => $named($apart)]),
+        ]));
     }
 
     private static function days(int|string|BigDecimal|null $days): Metric

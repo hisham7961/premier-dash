@@ -51,7 +51,9 @@ const Map<String, String> supplyEn = {
   'enterprise.supply.end.done': 'It no longer holds.',
   'enterprise.supply.differences': 'Counted and booked otherwise',
   'enterprise.supply.differencesSay': 'Your own stores count another number than Odoo holds. Write down what it was; the count and the books stay as they are.',
-  'enterprise.supply.agrees': 'No linked article differs between the count and the books.',
+  'enterprise.supply.agrees':
+      'Of the linked articles counted and in the books, {n} in all, none differs.',
+  'enterprise.supply.noneCompared': 'Nothing could be compared: no linked article has both a new count in an own store and stock in the books.',
   'enterprise.supply.counted': 'Counted {n}, on {day}',
   'enterprise.supply.booked': 'In the books {n}',
   'enterprise.supply.apart': 'Apart by {n}',
@@ -119,7 +121,10 @@ const Map<String, String> supplyAr = {
   'enterprise.supply.differences': 'ما اختلف عدّه عن قيده',
   'enterprise.supply.differencesSay':
       'عدّت مخازنك عدداً غير الذي في أودو. دوّن السبب، ويبقى العدّ والدفاتر كما هما.',
-  'enterprise.supply.agrees': 'لا صنف مربوط يختلف بين العدّ والدفاتر.',
+  'enterprise.supply.agrees':
+      'من الأصناف المربوطة التي لها عدّ وهي في الدفاتر، وعددها {n}، لا يختلف أي منها.',
+  'enterprise.supply.noneCompared':
+      'لم يمكن مقارنة شيء: لا صنف مربوط له عدّ حديث في مخزن خاص ومخزون في الدفاتر معاً.',
   'enterprise.supply.counted': 'عُدّ {n}، في {day}',
   'enterprise.supply.booked': 'في الدفاتر {n}',
   'enterprise.supply.apart': 'الفرق {n}',

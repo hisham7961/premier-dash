@@ -99,7 +99,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 
 ## Guards that a new thing meets
 - A table: its page in `docs/v7/data/<piece>.md` (`| What | Tables |`), a model with `LegalEntityScoped`, `EnterpriseBoundaryTest`, `EveryTableIsIsolatedTest`, a word in both languages for every state, every column named outside the migrations.
-- A model with `LegalEntityScoped` is read as another company by `LegalEntityIsolationTest` at once: `tests/Support/EnterpriseRecords.php` writes a row out of what the database says of its table. Where two columns go together it cannot guess, so say it in `says()` there. Run it with `--filter 'a row of <table>'`.
+- A model with `LegalEntityScoped` is read as another company by `LegalEntityIsolationTest` at once: `tests/Support/EnterpriseRecords.php` writes a row out of what the database says of its table. Where two columns go together it cannot guess, so say it in `says()` there. Run it with `--filter 'reads_nothing|only_filter|in_this_data_set'`: every kind is asked by itself, forty of them over rows written once.
 - A relation has one name for one thing in the whole application: to a source it is `connectSource()`, never `source()`, to a company `legalEntity()`.
 - An address: a line in `backend/resources/openapi/<piece>.php`, by its name behind `api.v1.enterprise.`: a sentence, or `says` with `answers` (`[201 => 'Envelope']`, a file is `Binary`) and `refuses` (409, and 422 of a DELETE) where the record itself can refuse. Then `php artisan premier:openapi` in your tree, so that your tests of the web and of the document see it; the lead writes `docs/openapi.json` again when the pieces are joined.
 - A module used for the first time: `EnterpriseBoundaryTest::MAY_USE` says whether it may be; the lead writes it into the two maps.
@@ -107,6 +107,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - What a second person says yes to: the operation in `ApprovalOperation`, its words in `lang/*/legal.php`, a class in `Http/Support/Requests` that says it in words and its place in `RequestInWords::SAID_BY`, a line in `RequestsInAList::TURNS_ON`, its page in `LegalApprovalController::ASKED_ELSEWHERE`. Then run `Workforce/Governance/WhatWaitsForAnApprovalTest`, `Workforce/Isolation/NobodySaysYesToTheirOwnTest` and `Legal/RequestsSaidInWordsTest`: no other test looks there.
 - A page in `docs/v7/data` names at least one test that proves isolation, as `` `SomethingTest::method_name` `` with the class each time, and no other `::` stands in it (`SecurityTestMatrixTest`). A pattern in an address wants a value in `AdviserDoorsBoundaryTest::FITS`. A constant that limits something wants its row in `docs/LIMITS.md` (`LimitsTableTest`).
 - A number out of the words of a provider or a file is made in one place, `Connect\Adapters\Shapes\Amounts::number`, within bounds; never `BigDecimal::of` over a text from outside.
+- Our connection tells PostgreSQL to make no programs out of questions (`server_options`, `jit` off), whatever the server is set to. Whoever measures by `psql` says `set jit = off` first.
 - A question whether a source tells of something at all is `Support\TellsAny::of(table, source)`; an ordinary `exists` reads the whole table for a source that has none.
 
 ## Statements and tables brought by hand (`files`)

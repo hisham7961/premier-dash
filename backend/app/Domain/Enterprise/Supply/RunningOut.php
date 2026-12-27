@@ -19,27 +19,41 @@ final readonly class RunningOut
     /**
      * @param  non-empty-list<int>  $companies
      * @param  list<Purchase>  $purchases  those that are open
-     * @return list<array{company: int, article: string, name: string, thing: ?int, free: string, a_day: string, days: int, gone_on: string, coming: string, next_on: ?string, is_too_late: ?bool}> the first to go first
+     * @return list<array{company: int, article: string, name: string, thing: ?int, free: string, a_day: string, days: int, gone_on: string, counted_on: string, is_counted: bool, coming: string, next_on: ?string, is_too_late: ?bool}> the first to go first. `is_counted` is false where the last count does not have it any more and an earlier one did
      */
     public function of(array $companies, bool $withBooks, array $purchases): array
     {
-        $by = [];
+        [$pace, $by, $unsure] = [Pace::of($companies, $withBooks), [], []];
 
         foreach ($this->stock->of($companies, $withBooks) as $one) {
-            if ($one->isSold()) {
-                $by[$one->company.'|'.$one->article] ??= ['one' => $one, 'free' => BigDecimal::zero()];
-                // What is over its day is there and cannot be sold.
-                $isOver = $one->expiresOn !== null && $one->expiresOn < BusinessTime::today()->toDateString();
-                $by[$one->company.'|'.$one->article]['free'] = $by[$one->company.'|'.$one->article]['free']->plus($isOver ? '0' : ($one->free ?? $one->onHand));
+            if (! $one->isSold()) {
+                continue;
+            }
+
+            // An old count says nothing of today, and of goods in a unit without a size nobody knows how many pieces they are.
+            if ($one->isOld() || $one->isApart()) {
+                $unsure[$one->company.'|'.($one->apartFrom ?? $one->article)] = true;
+            }
+
+            if (! $one->isOld()) {
+                $by[$one->company.'|'.$one->article] ??= ['one' => $one, 'free' => BigDecimal::zero(), 'is_counted' => true];
+                $by[$one->company.'|'.$one->article]['free'] = $by[$one->company.'|'.$one->article]['free']->plus($one->atMostSellable());
             }
         }
 
-        [$pace, $coming, $found, $today] = [Pace::of($companies, $withBooks), self::coming($purchases), [], BusinessTime::today()];
+        $known = array_fill_keys(array_map(static fn (string $key): string => substr($key, (int) strpos($key, '|') + 1), array_keys($by + $unsure)), true);
+        $silent = array_values(array_filter(array_map(strval(...), array_keys(array_filter($pace, static fn (array $one): bool => BigDecimal::of($one['a_day'])->isPositive()))), static fn (string $one): bool => ! isset($known[$one])));
 
-        foreach ($by as $key => ['one' => $one, 'free' => $free]) {
+        foreach ($this->stock->goneOf($companies, $withBooks, $silent) as $one) {
+            $one->isOld() || $by[$one->company.'|'.$one->article] ??= ['one' => $one, 'free' => BigDecimal::zero(), 'is_counted' => false];
+        }
+
+        [$coming, $found, $today] = [self::coming($purchases), [], BusinessTime::today()];
+
+        foreach ($by as $key => ['one' => $one, 'free' => $free, 'is_counted' => $isCounted]) {
             $aDay = BigDecimal::of($pace[$one->article]['a_day'] ?? '0');
 
-            if (! $aDay->isPositive()) {
+            if (! $aDay->isPositive() || isset($unsure[$key])) {
                 continue;
             }
 
@@ -47,7 +61,7 @@ final readonly class RunningOut
 
             if ($days <= self::SOON) {
                 [$goneOn, $next] = [$today->addDays($days)->toDateString(), $coming[$key] ?? null];
-                $found[] = ['company' => $one->company, 'article' => $one->article, 'name' => $one->name, 'thing' => $one->thing, 'free' => (string) $free, 'a_day' => (string) $aDay, 'days' => $days, 'gone_on' => $goneOn, 'coming' => (string) ($next['pieces'] ?? '0'), 'next_on' => $next['on'] ?? null,
+                $found[] = ['company' => $one->company, 'article' => $one->article, 'name' => $one->name, 'thing' => $one->thing, 'free' => (string) $free, 'a_day' => (string) $aDay, 'days' => $days, 'gone_on' => $goneOn, 'counted_on' => $one->on, 'is_counted' => $isCounted, 'coming' => (string) ($next['pieces'] ?? '0'), 'next_on' => $next['on'] ?? null,
                     'is_too_late' => $next === null ? true : ($next['on'] === null ? null : $next['on'] > $goneOn)];
             }
         }

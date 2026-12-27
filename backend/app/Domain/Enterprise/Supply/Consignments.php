@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Supply;
 
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Economics\BroughtIn;
+use App\Domain\Intelligence\Proportion;
 use App\Domain\Intelligence\Supply\CostOfTheWay;
 use App\Domain\Intelligence\Supply\WayCost;
 use App\Domain\Intelligence\Supply\WayLine;
 use App\Domain\Intelligence\Supply\WayTold;
+use App\Domain\Money\Money;
+use App\Domain\Strategy\Said;
 use Brick\Math\BigDecimal;
 use Closure;
 use Illuminate\Database\Query\Builder;
@@ -72,7 +77,8 @@ final readonly class Consignments
 
         foreach ($states as $state) {
             $body = (array) json_decode((string) $state->body, true);
-            $landed = $this->cost($one->company, $one->source, $one->key, $body + $one->told, self::parts($body['freight_lines'] ?? []), self::parts($body['freight_costs'] ?? []), $one->currency)[0]->landed;
+            [$lines, $costs] = self::joined(self::parts($body['freight_lines'] ?? []), self::parts($body['freight_costs'] ?? []), $one->with);
+            $landed = $this->cost($one->company, $one->source, $one->key, $body + $one->told, $lines, $costs, $one->currency)[0]->landed;
 
             if ($after !== null && $landed->isAvailable() && $landed->decimal() !== $after['landed']->decimal()) {
                 $moved = ['was' => $landed, 'is' => $after['landed'], 'since' => $after['at']];
@@ -83,36 +89,139 @@ final readonly class Consignments
             $after = ['landed' => $landed, 'at' => (string) $state->seen_at];
         }
 
-        return $moved === null || ! $moved['is']->isAvailable() ? $one : new Consignment($one->company, $one->source, $one->sourceName, $one->key, $one->told, $one->lines, $one->costs, $one->currency, $one->cost, $moved);
+        return $moved === null || ! $moved['is']->isAvailable() ? $one : new Consignment($one->company, $one->source, $one->sourceName, $one->key, $one->told, $one->lines, $one->costs, $one->currency, $one->cost, $moved, $one->with, $one->twice);
     }
 
     /**
-     * The same consignment told by the supplier and by the store is one. Of two that agree in what they carry the one
-     * with more bills counts, and the other is only named.
+     * The same consignment told by two is one, and each knows its part of it: the supplier the prices, the forwarder the
+     * bills. Of those that agree in what they carry the one with more bills stands, with the prices and the kinds of bills
+     * that only another one tells. A kind that both tell is taken from it alone, and named.
      *
      * @param  list<Consignment>  $all
      * @return list<Consignment>
      */
-    public static function once(array $all): array
+    public function once(array $all, ?string $currency = null): array
     {
-        $by = [];
+        [$by, $ids] = [[], array_fill_keys(array_map(static fn (Consignment $one): int => (int) $one->told['id'], $all), true)];
 
-        foreach ($all as $one) {
-            $carries = array_map(static fn (array $line): string => mb_strtolower((string) $line['sku']).'|'.$line['purchase_number'].'|'.BigDecimal::of((string) $line['quantity'])->strippedOfTrailingZeros(), array_values($one->lines));
+        // What was not asked for is only looked at for being told of here already, so that one consignment comes to the same from every side.
+        foreach ([...$all, ...$this->alsoTold($all, $currency)] as $one) {
+            $carries = array_map(self::carried(...), array_values($one->lines));
             sort($carries);
             // What says no number of a purchase proves nothing by carrying as much of the same.
             $isNamed = array_all($one->lines, static fn (array $line): bool => (string) $line['purchase_number'] !== '');
             $mark = $carries === [] || ! $isNamed ? $one->source.'/'.$one->key : $one->company.'/'.implode(',', $carries).'/'.$one->told['mode'];
-            $was = $by[$mark] ?? null;
+            $isTwin = isset($by[$mark]) && array_all($by[$mark], static fn (Consignment $was): bool => $was->source !== $one->source);
 
-            if ($was === null || ($was->source !== $one->source && count($one->costs) > count($was->costs))) {
-                $by[$mark] = $one;
-            } elseif ($was->source === $one->source) {
-                $by[$mark.'/'.$one->key] = $one;
+            if (! $isTwin && ! isset($ids[(int) $one->told['id']])) {
+                continue;
+            }
+
+            // Two of one source are two, whatever they carry.
+            $mark = $isTwin || ! isset($by[$mark]) ? $mark : $mark.'/'.$one->key;
+            $by[$mark][] = $one;
+        }
+
+        return array_map(fn (array $these): Consignment => count($these) === 1 ? $these[0] : $this->join($these, $currency), array_values($by));
+    }
+
+    /**
+     * How much of the goods the way added, over the consignments whose goods have a price: the bills of the others stand
+     * beside goods nobody knows the worth of, and make no share of these.
+     *
+     * @param  list<Consignment>  $some
+     */
+    public static function share(array $some, string $currency): Metric
+    {
+        $known = array_values(array_filter($some, static fn (Consignment $one): bool => $one->cost->goods->isAvailable() && $one->currency === $currency));
+
+        if ($known === []) {
+            return $some === [] ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        $sum = static fn (string $what): Metric => Metric::ok(array_reduce($known, static fn (Money $all, Consignment $one): Money => $one->cost->{$what}->money() === null ? $all : $all->plus($one->cost->{$what}->money()), Money::zero($currency)))
+            ->asSureAs(...array_map(static fn (Consignment $one): Metric => $one->cost->{$what}, $known));
+        $share = Proportion::of($sum('added'), $sum('goods'));
+        $left = Said::of('enterprise_supply.share_without', ['n' => count($some) - count($known)]);
+
+        return count($known) === count($some) ? $share : $share->doubted($left->in('en'), $left->in('ar'));
+    }
+
+    /**
+     * Others that name a purchase these carry.
+     *
+     * @param  list<Consignment>  $all
+     * @return list<Consignment>
+     */
+    private function alsoTold(array $all, ?string $currency): array
+    {
+        $numbers = array_values(array_unique(array_filter(array_merge(...array_map(static fn (Consignment $one): array => array_map(strval(...), array_column($one->lines, 'purchase_number')), $all)), static fn (string $one): bool => $one !== '')));
+
+        if ($numbers === []) {
+            return [];
+        }
+
+        $known = array_map(static fn (Consignment $one): int => (int) $one->told['id'], $all);
+
+        return $this->of(array_values(array_unique(array_map(static fn (Consignment $one): int => $one->company, $all))), $currency, static fn (Builder $rows): Builder => $rows->whereNotIn('f.id', $known)
+            ->whereExists(static fn (Builder $line): Builder => $line->selectRaw('1')->from('fabric_freight_lines as n')->whereColumn('n.parent_id', 'f.id')->whereColumn('n.legal_entity_id', 'f.legal_entity_id')->whereIn('n.purchase_number', $numbers)));
+    }
+
+    /** @param  non-empty-list<Consignment>  $these */
+    private function join(array $these, ?string $currency): Consignment
+    {
+        usort($these, static fn (Consignment $one, Consignment $other): int => [count($other->costs), $one->source] <=> [count($one->costs), $other->source]);
+        $main = array_shift($these);
+        [$lines, $costs, $twice] = self::joined($main->lines, $main->costs, $these);
+        [$cost, $in] = $this->cost($main->company, $main->source, $main->key, $main->told, $lines, $costs, $currency);
+
+        return new Consignment($main->company, $main->source, $main->sourceName, $main->key, $main->told, $lines, $costs, $in, $cost, null, $these, $twice);
+    }
+
+    /**
+     * What one tells, with what the others know beside it.
+     *
+     * @param  array<string, array<string, mixed>>  $lines
+     * @param  array<string, array<string, mixed>>  $costs
+     * @param  list<Consignment>  $with
+     * @return array{0: array<string, array<string, mixed>>, 1: array<string, array<string, mixed>>, 2: list<string>}
+     */
+    private static function joined(array $lines, array $costs, array $with): array
+    {
+        $twice = [];
+
+        foreach ($with as $other) {
+            $left = $other->lines;
+
+            foreach ($lines as $key => $line) {
+                $at = array_find_key($left, static fn (array $its): bool => self::carried($its) === self::carried($line));
+                $its = $at === null ? [] : $left[$at];
+                unset($left[$at ?? '']);
+
+                // A price and its currency are one saying.
+                foreach (($line['unit_price'] ?? null) === null || ($line['currency'] ?? null) === null ? [['unit_price', 'currency'], ['weight_kg'], ['volume_m3'], ['received']] : [['weight_kg'], ['volume_m3'], ['received']] as $said) {
+                    if ($its !== [] && array_any($said, static fn (string $one): bool => ($line[$one] ?? null) === null) && array_all($said, static fn (string $one): bool => $its[$one] !== null)) {
+                        $line = [...$line, ...array_intersect_key($its, array_flip($said))];
+                    }
+                }
+
+                $lines[$key] = $line;
+            }
+
+            $known = array_fill_keys(array_column($costs, 'kind'), true);
+
+            foreach ($other->costs as $key => $cost) {
+                isset($known[$cost['kind']]) ? $twice[$cost['kind']] = $cost['kind'] : $costs[$key.'@'.$other->source] = $cost;
             }
         }
 
-        return array_values($by);
+        return [$lines, $costs, array_values($twice)];
+    }
+
+    /** @param  array<string, mixed>  $line */
+    private static function carried(array $line): string
+    {
+        return mb_strtolower((string) ($line['sku'] ?? '')).'|'.($line['purchase_number'] ?? '').'|'.BigDecimal::of((string) ($line['quantity'] ?? '0'))->strippedOfTrailingZeros();
     }
 
     /**
