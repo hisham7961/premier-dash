@@ -245,6 +245,8 @@ final class SqlConversionEquivalenceTest extends TestCase
                 $arguments--;
             }
 
+            // One that says its name takes no place: whose rates are asked for may be said so, and the base has a look of its own above.
+            $arguments -= preg_match_all('/,\s*connectionId:/', substr($source, $offset, $i - $offset));
             $counts[substr_count($source, "\n", 0, $at) + 1] = $empty ? 0 : $arguments;
         }
 

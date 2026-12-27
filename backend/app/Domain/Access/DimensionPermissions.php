@@ -177,6 +177,10 @@ final class DimensionPermissions
         'cost_category' => null,
         'usage_measure' => null,
         'plan' => null,
+        'article' => null,
+        // A word an order carries, and whether a cost is on record: never whose order, and never what the cost is.
+        'coupon' => null,
+        'cost_known' => null,
     ];
 
     /**

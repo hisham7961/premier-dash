@@ -252,7 +252,7 @@ return [
             'ended' => 'Ended',
         ],
     ],
-    'reasons' => [
+    'problems' => [
         'no_such_article' => 'This article is not one of this company.',
         'no_such_store' => 'This store is not one of this company.',
         'a_change_is_already_waiting' => 'One about the same price already waits for a second person.',

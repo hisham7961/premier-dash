@@ -94,7 +94,8 @@ final class InventedProviders implements GivesManifests
         return [
             'ask' => ['path' => '/v1/sources/{source}/'.$key, 'query' => ['after' => '{cursor}', 'changed_since' => '{since}', 'limit' => '{size}'], 'size' => 500],
             'pages' => ['kind' => 'cursor', 'next' => 'after'], 'rows' => 'data', 'must' => ['data'], 'rows_may_miss' => false,
-            'by' => ['kind' => 'changed', 'overlap_minutes' => 10, 'as' => 'iso'], 'days' => ['back' => 1_000], 'every_minutes' => ['least' => 10, 'usual' => 1_440],
+            // A store counts all it has every evening: asked only for what moved, every article nobody touched would be gone.
+            'by' => $key === 'stock' ? ['kind' => 'day', 'overlap_days' => 3, 'as' => 'date'] : ['kind' => 'changed', 'overlap_minutes' => 10, 'as' => 'iso'], 'days' => ['back' => 1_000], 'every_minutes' => ['least' => 10, 'usual' => 1_440],
             'map' => ['key' => 'key', 'seen_at' => 'changed_at'] + self::fields($dataset),
             ...($dataset->children === [] ? [] : ['with' => array_map(static fn (Dataset $part): array => ['rows' => $part->key, 'map' => ['key' => 'key'] + self::fields($part)], $dataset->children)]),
         ];

@@ -252,7 +252,7 @@ return [
             'ended' => 'منتهية',
         ],
     ],
-    'reasons' => [
+    'problems' => [
         'no_such_article' => 'هذا الصنف ليس من أصناف هذه الشركة.',
         'no_such_store' => 'هذا المتجر ليس من متاجر هذه الشركة.',
         'a_change_is_already_waiting' => 'هناك قاعدة عن السعر نفسه بانتظار شخص ثانٍ.',

@@ -21,7 +21,7 @@ The owner stopped the work in the middle of waves D and E, because the account r
 
 ### The steps, in this order
 
-1. **The machine.** From the repository at `/home/user/premier-dash`, on the branch of V7: lay the lead's scripts where they expect to be, then let the machine be set up, then make the tree everything is joined in.
+1. **The machine.** From the repository at /home/user/premier-dash, on the branch of V7: lay the lead's scripts where they expect to be, then let the machine be set up, then make the tree everything is joined in.
 
    ```bash
    mkdir -p /tmp/premier-v4 && cp -r tools/v7/lead/set/tools tools/v7/lead/set/bg /tmp/premier-v4/ && bash tools/v4/lead/setup.sh && bash /tmp/premier-v4/tools/mkwt.sh int
@@ -37,7 +37,7 @@ The owner stopped the work in the middle of waves D and E, because the account r
 
 ### How a piece is joined
 
-In `/tmp/premier-v4/tools`: `mkwt.sh NAME` makes a tree and a database for a piece, `takeall.sh NAME` joins its branch into `wt/int` and says what is left by hand, `joined.sh NAME` ends a join solved by hand, `written.sh "message" NAME…` writes the lists anew and records the rows, `quick.sh` checks what two pieces break in each other, `ship.sh ""` pushes. Never edit a tree while a check goes over it.
+In /tmp/premier-v4/tools: `mkwt.sh NAME` makes a tree and a database for a piece, `takeall.sh NAME` joins its branch into wt/int and says what is left by hand, `joined.sh NAME` ends a join solved by hand, `written.sh "message" NAME…` writes the lists anew and records the rows, `quick.sh` checks what two pieces break in each other, `ship.sh ""` pushes. Never edit a tree while a check goes over it.
 
 ### What was checked of the last join
 
