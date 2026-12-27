@@ -12,6 +12,7 @@ use App\Models\EnterpriseLeak;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -106,6 +107,29 @@ final class MoneyThatSeemsToBeMissingTest extends TestCase
         $this->billed('b-2', '40', null, ['state' => 'open', 'issued_at' => '2026-04-01T08:00:00Z', 'due_on' => '2026-04-15', 'subscription_key' => null, 'paid' => '15', 'seen_at' => '2026-05-16T07:00:00Z']);
         $this->lookForIt();
         self::assertSame('bill_unpaid b-2 | open: suspected 25 KWD, back 15', $this->leaks()[0]);
+    }
+
+    /** Delivered by the word of the books, and nobody wrote an invoice: a question for a person, and no invoice of ours. */
+    public function test_a_service_that_was_delivered_and_not_invoiced_is_asked_about(): void
+    {
+        $books = $this->books['ours'];
+        $sold = static fn (int $id, string $on, string $delivered): array => [
+            'odoo_connection_id' => $books->odoo_connection_id, 'odoo_id' => $id, 'company_id' => $books->id, 'name' => 'SO/'.$id, 'date_order' => $on.' 08:00:00', 'state' => 'sale', 'invoice_status' => 'to invoice', 'delivery_status' => $delivered,
+            'currency_code' => 'KWD', 'company_currency_code' => 'KWD', 'amount_untaxed' => '90', 'amount_tax' => '0', 'amount_total' => '90', 'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ];
+        DB::table('sales_orders')->insert([$sold(7001, '2026-03-02', 'full'), $sold(7002, '2026-05-10', 'full'), $sold(7003, '2026-03-02', 'partial')]);
+        $invoices = DB::table('invoices')->count();
+        $this->lookForIt($this->ours);
+        self::assertSame(['service_uninvoiced 7001 | open: suspected 90 KWD', 'service_uninvoiced 7002 | explained: timing 90 KWD'], $this->leaks($this->ours));
+
+        $leak = EnterpriseLeak::query()->withoutGlobalScopes()->where('about_key', '7001')->sole();
+        $this->act('leaks/follow', ['kind' => 'leak', 'id' => $leak->id, 'area' => 'commerce'], at: $this->ours)->assertCreated()->assertJsonPath('data.kind', 'leak');
+        self::assertSame($invoices, DB::table('invoices')->count(), 'What is missing is asked about. Nothing is written into the books.');
+
+        // Invoiced for a part and paid for it: that part is back, and the rest is still asked about.
+        DB::table('invoices')->insert(['odoo_connection_id' => $books->odoo_connection_id, 'odoo_id' => 7101, 'company_id' => $books->id, 'name' => 'INV/7101', 'invoice_origin' => 'SO/7001', 'move_type' => 'out_invoice', 'state' => 'posted', 'invoice_date' => '2026-05-15', 'date' => '2026-05-15', 'currency_code' => 'KWD', 'company_currency_code' => 'KWD', 'amount_untaxed' => '40', 'amount_tax' => '0', 'amount_total' => '40', 'amount_residual' => '0', 'synced_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->lookForIt($this->ours);
+        self::assertSame('service_uninvoiced 7001 | open: suspected 50 KWD, back 40', $this->leaks($this->ours)[0]);
     }
 
     public function test_a_reduction_is_laid_beside_what_its_code_allows(): void

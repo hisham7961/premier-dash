@@ -52,12 +52,28 @@ final readonly class WhatIsMissing
     /** What came in of those that were suspected and are not found any more: paid, and not only billed. */
     public function came(int $company): void
     {
+        DB::statement('create temporary table leaks_books (id bigint primary key, amount numeric(20, 6) not null) on commit drop');
+        $paid = [];
+
+        foreach (DB::select(<<<'SQL'
+            select k.id, i.amount_total - i.amount_residual as paid
+            from enterprise_leaks k join sales_orders s on 'odoo:' || s.odoo_connection_id = k.about_origin and s.odoo_id::text = k.about_key
+            join invoices i on i.odoo_connection_id = s.odoo_connection_id and i.invoice_origin = s.name and i.currency_code = k.currency and i.state = 'posted' and i.removed_at is null and i.move_type = 'out_invoice'
+            where k.legal_entity_id = ? and k.kind = 'service_uninvoiced' and k.connect_source_id is null and k.suspected is not null and k.state <> 'accepted'
+            SQL, [$company]) as $row) {
+            $paid[$row->id] = bcadd($paid[$row->id] ?? '0', (string) $row->paid, 6);
+        }
+
+        foreach ($paid as $id => $amount) {
+            DB::insert('insert into leaks_books values (?, ?)', [$id, $amount]);
+        }
+
         DB::statement(strtr(self::CAME, ['{c}' => (string) $company]));
     }
 
     private function tables(int $company): void
     {
-        DB::statement('drop table if exists pg_temp.leaks_found, pg_temp.leaks_reach, pg_temp.leaks_agreed, pg_temp.leaks_came');
+        DB::statement('drop table if exists pg_temp.leaks_found, pg_temp.leaks_reach, pg_temp.leaks_agreed, pg_temp.leaks_came, pg_temp.leaks_books');
         DB::statement("create temporary table leaks_found (kind varchar(24) not null, about_kind varchar(12) not null, about_origin varchar(28) not null, source_id bigint, about_key varchar(200) not null, period varchar(10) not null default '', currency char(3) not null,
             expected numeric(20, 6) not null, observed numeric(20, 6), exposure numeric(20, 6) not null, reason varchar(20) not null, evidence jsonb not null default '{}', on_day date not null, due_on date, primary key (kind, about_origin, about_kind, about_key, period, currency)) on commit drop");
         DB::statement('create temporary table leaks_reach (source_id bigint primary key, until date) on commit drop');
@@ -135,8 +151,8 @@ final readonly class WhatIsMissing
                 (select max(g.grace) from leaks_agreed g where g.source_id = a.source_id) as grace, coalesce(u.days, {billed})::int as days, u.days is not null as is_usual
             from asked a left join leaks_reach r on r.source_id = a.source_id left join usual u on u.source_id = a.source_id
             cross join lateral (select count(*) filter (where b.state <> 'draft') as bills, count(*) filter (where b.state = 'draft') as drafts, bool_or(b.state = 'written_off') as written_off, sum(b.total) filter (where b.state <> 'draft') as total, sum(b.total - coalesce(b.tax, 0)) filter (where b.state <> 'draft') as net,
-                    sum(b.tax) filter (where b.state <> 'draft') as tax, sum(b.credit) filter (where b.state <> 'draft') as credited, min(b.to_day - b.from_day) as shortest
-                from fabric_bills b where b.legal_entity_id = {c} and b.connect_source_id = a.source_id and b.subscription_key = a.key and b.gone_at is null and b.state <> 'void' and b.currency = a.currency and (b.from_day between a.day - 1 and a.day + 1 or (b.from_day is null and b.on_day between a.day - 3 and coalesce(a.until, a.day + 27)))) b
+                    sum(b.tax) filter (where b.state <> 'draft') as tax, sum(b.given_back) filter (where b.state <> 'draft') as credited, min(b.to_day - b.from_day) as shortest
+                from (select f.*, f.credit as given_back from fabric_bills f where f.legal_entity_id = {c}) b where b.connect_source_id = a.source_id and b.subscription_key = a.key and b.gone_at is null and b.state <> 'void' and b.currency = a.currency and (b.from_day between a.day - 1 and a.day + 1 or (b.from_day is null and b.on_day between a.day - 3 and coalesce(a.until, a.day + 27)))) b
         )
         SQL;
 
@@ -177,7 +193,7 @@ final readonly class WhatIsMissing
         select distinct on (o.id) 'reduction_over', 'order', 'source:' || o.connect_source_id, o.connect_source_id, o.key, o.currency, a.allowed, o.reduction, o.reduction - a.allowed, 'suspected',
             jsonb_strip_nulls(jsonb_build_object('code', p.code, 'way', p.kind, 'value', p.value, 'ended', case when p.ends_at < o.placed_at then p.ends_at::date end)), o.on_day
         from fabric_orders o join fabric_promotions p on p.connect_source_id = o.connect_source_id and p.legal_entity_id = {c} and lower(p.code) = lower(o.coupon) and p.gone_at is null and p.is_platform_paid is not true
-        cross join lateral (select case when p.starts_at > o.placed_at or p.ends_at < o.placed_at then 0 when p.kind = 'percent' then round(o.goods * p.value / 100, 6) when p.kind = 'amount' and p.currency = o.currency then p.value end as allowed) a
+        cross join lateral (select case when p.starts_at > o.placed_at or p.ends_at < o.placed_at then 0 when p.kind = 'percent' then (o.goods * p.value / 100)::numeric(26, 6) when p.kind = 'amount' and p.currency = o.currency then p.value end as allowed) a
         where o.legal_entity_id = {c} and o.on_day between {from} and {today} and o.gone_at is null and o.is_test is not true and o.state not in ('cancelled', 'failed', 'unknown') and o.reduction > 0 and a.allowed is not null and o.reduction - a.allowed > {coin}
         order by o.id, a.allowed desc
         SQL;
@@ -185,11 +201,11 @@ final readonly class WhatIsMissing
     /** What a payer took in a month next to what was agreed. Only payments whose fee is told are in it. */
     private const string COMMISSIONS = <<<'SQL'
         insert into leaks_found (kind, about_kind, about_origin, source_id, about_key, period, currency, expected, observed, exposure, reason, evidence, on_day)
-        select 'commission_over', 'agreement', 'source:' || c.connect_source_id, c.connect_source_id, 'commission', to_char(c.on_day, 'YYYY-MM'), c.currency, sum(round(c.captured * g.percent / 100 + g.each, 6)), sum(c.fee), sum(c.fee) - sum(round(c.captured * g.percent / 100 + g.each, 6)), 'suspected',
+        select 'commission_over', 'agreement', 'source:' || c.connect_source_id, c.connect_source_id, 'commission', to_char(c.on_day, 'YYYY-MM'), c.currency, sum((c.captured * g.percent / 100 + g.each)::numeric(26, 6)), sum(c.fee), sum(c.fee) - sum((c.captured * g.percent / 100 + g.each)::numeric(26, 6)), 'suspected',
             jsonb_build_object('percent', min(g.percent), 'payments', count(*), 'where', min(g.said)), date_trunc('month', min(c.on_day))::date
         from fabric_charges c join leaks_agreed g on g.source_id = c.connect_source_id and g.percent is not null and c.on_day >= g.from_day and (g.until_day is null or c.on_day <= g.until_day)
         where c.legal_entity_id = {c} and c.on_day between date_trunc('month', {from})::date and {today} and c.gone_at is null and c.is_test is not true and c.state in ('captured', 'partly_captured') and c.captured > 0 and c.fee is not null
-        group by c.connect_source_id, to_char(c.on_day, 'YYYY-MM'), c.currency having sum(c.fee) - sum(round(c.captured * g.percent / 100 + g.each, 6)) > {coin}
+        group by c.connect_source_id, to_char(c.on_day, 'YYYY-MM'), c.currency having sum(c.fee) - sum((c.captured * g.percent / 100 + g.each)::numeric(26, 6)) > {coin}
         SQL;
 
     /** In the books: delivered in full by their own word, and still to be invoiced. One a shop tells of as well is asked about there. */
@@ -201,15 +217,34 @@ final readonly class WhatIsMissing
             return;
         }
 
-        DB::statement(strtr(<<<'SQL'
-            insert into leaks_found (kind, about_kind, about_origin, about_key, currency, expected, observed, exposure, reason, evidence, on_day, due_on)
-            select 'service_uninvoiced', 'order', 'odoo:' || s.odoo_connection_id, s.odoo_id::text, s.currency_code, s.amount_total, nullif(i.amount, 0), s.amount_total - i.amount, case when s.date_order::date + {paid} >= {today} then 'timing' else 'suspected' end,
-                jsonb_strip_nulls(jsonb_build_object('said', s.delivery_status, 'number', s.name, 'invoiced', nullif(i.amount, 0), 'by', 'assumed')), s.date_order::date, s.date_order::date + {paid}
-            from sales_orders s cross join lateral (select coalesce(sum(case when i.move_type = 'out_refund' then -i.amount_total else i.amount_total end), 0) as amount from invoices i where i.odoo_connection_id = s.odoo_connection_id and i.invoice_origin = s.name and i.currency_code = s.currency_code and i.state = 'posted' and i.removed_at is null and i.move_type in ('out_invoice', 'out_refund')) i
-            where s.company_id = any({books}) and s.date_order::date between {from} and {today} and s.removed_at is null and s.state in ('sale', 'done') and s.invoice_status = 'to invoice' and s.delivery_status = 'full' and s.is_subscription is not true and s.currency_code is not null and s.amount_total - i.amount > {coin}
+        $waiting = [];
+
+        foreach (DB::select(strtr(<<<'SQL'
+            select s.odoo_connection_id as books, s.odoo_id, s.name, s.currency_code as currency, s.amount_total as total, s.delivery_status as said, s.date_order::date as day, s.date_order::date + {paid} as due, s.date_order::date + {paid} >= {today} as is_early, i.move_type, i.amount_total as invoiced
+            from sales_orders s left join invoices i on i.odoo_connection_id = s.odoo_connection_id and i.invoice_origin = s.name and i.currency_code = s.currency_code and i.state = 'posted' and i.removed_at is null and i.move_type in ('out_invoice', 'out_refund')
+            where s.company_id = any({books}) and s.date_order::date between {from} and {today} and s.removed_at is null and s.state in ('sale', 'done') and s.invoice_status = 'to invoice' and s.delivery_status = 'full' and s.is_subscription is not true and s.currency_code is not null and s.amount_total > 0
                 and not exists (select 1 from fabric_entity_links l join fabric_entity_links m on m.fabric_entity_id = l.fabric_entity_id and m.connect_source_id is not null and m.state = 'linked' and m.valid_to is null where l.legal_entity_id = {c} and l.kind = 'order' and l.origin = 'odoo:' || s.odoo_connection_id and l.key = s.odoo_id::text and l.state = 'linked' and l.valid_to is null)
-            on conflict do nothing
-            SQL, ['{books}' => 'array['.implode(',', array_map(intval(...), $books)).']::bigint[]'] + $with));
+            order by s.odoo_connection_id, s.odoo_id
+            SQL, ['{books}' => 'array['.implode(',', array_map(intval(...), $books)).']::bigint[]'] + $with)) as $row) {
+            $order = $waiting["{$row->books}:{$row->odoo_id}"] ??= (object) ['its' => $row, 'invoiced' => '0'];
+            $order->invoiced = $row->invoiced === null ? $order->invoiced : ($row->move_type === 'out_refund' ? bcsub($order->invoiced, $row->invoiced, 6) : bcadd($order->invoiced, $row->invoiced, 6));
+        }
+
+        foreach (array_chunk($waiting, 500) as $some) {
+            $found = [];
+
+            foreach ($some as $order) {
+                $its = $order->its;
+                $missing = bcsub((string) $its->total, $order->invoiced, 6);
+                $isPart = bccomp($order->invoiced, '0', 6) !== 0;
+                bccomp($missing, self::COIN, 6) === 1 && $found[] = [
+                    'kind' => 'service_uninvoiced', 'about_kind' => 'order', 'about_origin' => 'odoo:'.$its->books, 'about_key' => (string) $its->odoo_id, 'currency' => $its->currency, 'expected' => $its->total, 'observed' => $isPart ? $order->invoiced : null, 'exposure' => $missing,
+                    'reason' => $its->is_early ? 'timing' : 'suspected', 'evidence' => json_encode(['said' => $its->said, 'number' => $its->name] + ($isPart ? ['invoiced' => $order->invoiced] : []) + ['by' => 'assumed'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 'on_day' => $its->day, 'due_on' => $its->due,
+                ];
+            }
+
+            DB::table('leaks_found')->insertOrIgnore($found);
+        }
     }
 
     private function creditsOwed(int $company, string $today): void
@@ -234,8 +269,7 @@ final readonly class WhatIsMissing
         end)) as amount
         from enterprise_leaks k
         left join lateral (select sum(case when b.state = 'paid' then b.total else coalesce(b.paid, 0) end) as amount from fabric_bills b where k.about_kind = 'subscription' and b.legal_entity_id = {c} and b.connect_source_id = k.connect_source_id and b.subscription_key = k.about_key and b.gone_at is null and b.state <> 'void' and b.currency = k.currency and k.period <> '' and b.from_day between k.period::date - 1 and k.period::date + 1) paid on true
-        left join lateral (select sum(i.amount_total - i.amount_residual) as amount from sales_orders s join invoices i on i.odoo_connection_id = s.odoo_connection_id and i.invoice_origin = s.name and i.currency_code = k.currency and i.state = 'posted' and i.removed_at is null and i.move_type = 'out_invoice'
-            where k.kind = 'service_uninvoiced' and k.connect_source_id is null and 'odoo:' || s.odoo_connection_id = k.about_origin and s.odoo_id::text = k.about_key) books on true
+        left join leaks_books books on books.id = k.id
         where k.legal_entity_id = {c} and k.suspected is not null and k.state <> 'accepted'
         SQL;
 }

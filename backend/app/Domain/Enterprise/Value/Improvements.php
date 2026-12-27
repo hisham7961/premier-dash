@@ -73,7 +73,7 @@ final readonly class Improvements
             }
 
             Steps::write($its, $isNew ? 'opened' : 'seen_again', $by, with: ['area' => $draft->area] + ($isNew || $draft->estimated === null ? [] : ['from' => $draft->estimated->from, 'to' => $draft->estimated->to, 'currency' => $draft->estimated->currency]));
-            $this->audit->log('enterprise.improvement.'.($isNew ? 'opened' : 'seen_again'), $its, [], ['cause' => $draft->cause, 'area' => $draft->area], $by);
+            $this->audit->log($isNew ? 'enterprise.improvement.opened' : 'enterprise.improvement.seen_again', $its, [], ['cause' => $draft->cause, 'area' => $draft->area], $by);
 
             return $its->refresh();
         });

@@ -21,7 +21,7 @@ State of the rows: `python3 tools/v7/matrix.py --count`. Order of the work: `han
 | 27 Dec 2026 | Wave D: `supply` (nine views of goods on their way, where they lie and who brings them, with the rules of a store) | joined, read by somebody else and mended |
 | 27 Dec 2026 | Wave D: `ops` (how work runs, eight kinds of cases) and `keep` (what a company hangs on, and how things are done) | joined and read by somebody else. 23 findings, all mended, each with a test that was red before |
 | 27 Dec 2026 | Wave D: `tech` (twelve views of projects, subscriptions, clouds and models) and beside it `reports` (reports a provider writes first, with Microsoft and Amazon advertising) | joined and not read by somebody else yet |
-| 27 Dec 2026 | Wave D: `assure` | begun and stopped: five models and a migration lie in `handoff/open/assure-begun.patch` |
+| 27 Dec 2026 | Wave D: `assure` | begun and stopped with five models and a migration, then built in its own tree |
 | 27 Dec 2026 | The owner's word: stop, join everything, and say where the second account begins. Everything that was built is joined in this one branch. `main` was not touched | `RESUME_HERE.md` says what comes next, in order |
 | 27 Dec 2026 | The last gate as four pieces with a brief each: `scenes`, `walls`, `speed`, `upgrade` | briefs written |
 | 27 Dec 2026 | The page about every connector (`CONNECTORS.md`), written by a command out of what the manifests say | written, and held to them by a test |

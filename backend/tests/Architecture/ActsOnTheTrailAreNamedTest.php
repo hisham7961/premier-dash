@@ -19,6 +19,7 @@ use App\Domain\Enterprise\Operations\AgreedByTwo;
 use App\Domain\Enterprise\Operations\Agreements;
 use App\Domain\Enterprise\Operations\Hypotheses;
 use App\Domain\Enterprise\Technology\SaidByTwo;
+use App\Domain\Enterprise\Value\Improvements;
 use App\Domain\Enterprise\Written\Versions as WrittenVersions;
 use App\Domain\Fabric\Identity\Things;
 use App\Domain\Legal\Advisers\AdviceRequests;
@@ -101,6 +102,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         // What is agreed on work and what it should come to go the same way, each under its own name.
         Agreements::class => ['enterprise.process.proposed', 'enterprise.target.proposed', 'enterprise.process.ended', 'enterprise.target.ended'],
         AgreedByTwo::class => ['enterprise.process.approved', 'enterprise.target.approved', 'enterprise.process.refused', 'enterprise.target.refused'],
+        // Each step of an improvement that a person takes, by the word of the step.
+        Improvements::class => ['enterprise.improvement.approved', 'enterprise.improvement.not_approved', 'enterprise.improvement.asked', 'enterprise.improvement.asked_no_more', 'enterprise.improvement.assigned', 'enterprise.improvement.brought_to_the_board', 'enterprise.improvement.carried_out', 'enterprise.improvement.dropped', 'enterprise.improvement.handed', 'enterprise.improvement.investigated', 'enterprise.improvement.joined', 'enterprise.improvement.judged_by', 'enterprise.improvement.lesson_written', 'enterprise.improvement.linked', 'enterprise.improvement.measured', 'enterprise.improvement.recommended', 'enterprise.improvement.to_be_looked_into', 'enterprise.improvement.verified', 'enterprise.improvement.learned', 'enterprise.improvement.lesson_refused'],
         // What became of a thought.
         Hypotheses::class => ['enterprise.hypothesis.evidence', 'enterprise.hypothesis.held_up', 'enterprise.hypothesis.refuted', 'enterprise.hypothesis.dropped'],
         // What one proposes and another approves: the plan of a project, and whose a cost is.

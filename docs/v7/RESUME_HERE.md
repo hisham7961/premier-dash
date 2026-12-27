@@ -12,7 +12,7 @@ The owner stopped the work in the middle of waves D and E, because the account r
 |---|---|---|---|
 | Waves A, B and C but `center`; `treasury`, `supply`, `marketing`, `commerce`, `ops`, `keep` | yes | yes | mended |
 | `center`, `tech`, `reports` | yes | **no** | |
-| `assure` | begun: one migration and five models in `docs/v7/handoff/open/assure-begun.patch`, not in the tree | | |
+| `assure` | built in its own tree, with its page `docs/v7/data/assure.md` | | |
 | `terms`, `plan`, `tower`, `guard`, `crew`, `whatif` | no | | |
 | The gate: `scenes`, `walls`, `speed`, `upgrade`, and the rows of `lead` | no | | |
 
