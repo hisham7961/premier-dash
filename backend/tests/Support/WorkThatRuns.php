@@ -101,7 +101,7 @@ trait WorkThatRuns
         Cache::flush();
         // A browser asks one at a time: what one request found out is not known to the next.
         $this->app->forgetScopedInstances();
-        $told = $this->actingAs($by ?? $this->insider)->getJson('/api/v1/enterprise/views/operations.'.$view.'?'.http_build_query(['companies' => implode(',', array_map(static fn (LegalEntity $one): int => (int) $one->id, is_array($of) ? $of : [$of])), ...self::DAYS, ...$with]))->assertOk()->json('data');
+        $told = $this->actingAs($by ?? $this->insider)->getJson('/api/v1/enterprise/views/excellence.'.$view.'?'.http_build_query(['companies' => implode(',', array_map(static fn (LegalEntity $one): int => (int) $one->id, is_array($of) ? $of : [$of])), ...self::DAYS, ...$with]))->assertOk()->json('data');
         self::assertSame([], array_values(array_filter(array_column($told['gaps'], 'key'), static fn (string $one): bool => $one === 'enterprise_ground.block_failed')), 'A block failed: '.json_encode($told['gaps'], JSON_UNESCAPED_UNICODE));
         $told['blocks'] = array_column($told['blocks'], null, 'key');
 

@@ -24,11 +24,11 @@ final class CapacityView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.capacity';
+    public const KEY = 'excellence.capacity';
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('capacity.title'), self::say('capacity.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.08', 'S11.1.5'], [...self::RESTS, 'resources', 'usage_days']);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('capacity.title'), self::say('capacity.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.13'], [...self::RESTS, 'resources', 'usage_days']);
     }
 
     public function answer(Ask $ask): Answer
@@ -37,11 +37,11 @@ final class CapacityView implements View
         $rented = $ask->has(P::ENTERPRISE_VIEW_TECHNOLOGY) ? Rented::of($ask->companies) : [];
 
         return Building::for($ask)
-            ->block('could_be_moved', self::say('blocks.could_be_moved'), static fn (): ?Sentences => self::couldBeMoved($ask, $rented), P::ENTERPRISE_VIEW_TECHNOLOGY)
-            ->block('seats', self::say('blocks.seats'), static fn (): ?Table => self::seats($ask, $rented), P::ENTERPRISE_VIEW_TECHNOLOGY)
-            ->block('limits', self::say('blocks.limits'), static fn (): ?Table => self::limits($ask), P::ENTERPRISE_VIEW_TECHNOLOGY)
+            ->block('could_be_moved', self::say('blocks.could_be_moved'), static fn (): Block => self::couldBeMoved($ask, $rented) ?? self::nothing('could_be_moved'), P::ENTERPRISE_VIEW_TECHNOLOGY)
+            ->block('seats', self::say('blocks.seats'), static fn (): Block => self::seats($ask, $rented) ?? self::nothing('seats'), P::ENTERPRISE_VIEW_TECHNOLOGY)
+            ->block('limits', self::say('blocks.limits'), static fn (): Block => self::limits($ask) ?? self::nothing('limits'), P::ENTERPRISE_VIEW_TECHNOLOGY)
             ->block('teams_load', self::say('blocks.teams_load'), static fn (): ?Table => self::teams($ask, $looks))
-            ->answer(self::coverage($ask, [...self::RESTS, 'resources', 'usage_days']), [...self::gaps($ask, $looks), self::say('gaps.teams', ['n' => Template::LEAST_PEOPLE])], self::say('capacity.method'));
+            ->answer(self::coverage($ask, [...self::RESTS, 'resources', 'usage_days']), [...self::gaps($ask, $looks), ...self::toolsUntold($ask), self::say('gaps.teams', ['n' => Template::LEAST_PEOPLE])], self::say('capacity.method'));
     }
 
     private static function couldBeMoved(Ask $ask, array $rented): ?Sentences

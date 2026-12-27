@@ -65,7 +65,7 @@ const { dialog, agree, stop, aim, stopAim, except, exceptNoMore, think, evidence
             <template v-if="may" #actions><UiButton size="sm" variant="secondary" @click="think(its)">{{ word('think.act') }}</UiButton></template>
             <ResourceState :resource="thought" :rows="2"><ThoughtRows :thoughts="thoughts" :may="may" @evidence="evidence" @tested="tested" @drop="drop" /></ResourceState>
           </PageSection>
-          <OpenableLink :to="`/enterprise/excellence?view=operations.process&process=${encodeURIComponent(its.key)}`">{{ word('howItRuns') }}</OpenableLink>
+          <OpenableLink :to="`/enterprise/excellence?view=excellence.process&process=${encodeURIComponent(its.key)}`">{{ word('howItRuns') }}</OpenableLink>
         </template>
       </template>
     </ResourceState>

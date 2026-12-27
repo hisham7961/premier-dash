@@ -28,11 +28,11 @@ final readonly class ScoreView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.score';
+    public const KEY = 'excellence.score';
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('score.title'), self::say('score.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.13', 'S11.1.3', 'S11.1.5'], [...self::RESTS, 'service_checks']);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('score.title'), self::say('score.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['S11.1.3', 'S11.1.5'], [...self::RESTS, 'service_checks']);
     }
 
     public function answer(Ask $ask): Answer

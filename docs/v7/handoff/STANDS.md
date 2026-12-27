@@ -244,3 +244,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A manifest says `sources.is_one_everywhere`. Say true only where the documentation says that the key is one for all accounts.
 - A move that can be raced takes `lock_version` and answers 409 `changed_meanwhile`; one that asks the provider answers `stopped` with the reason where the right was kept and the account waits.
 - Tests: `Tests\Support\LivesWithAnAccount` (`openTheLife, shopThatIsRead, aNewerVersion, readNow, workOffReadings, say`).
+
+## How work runs (`ops`, `../data/ops.md`)
+- Ten views `excellence.*` in the area `excellence`: today, process, holdups, unused, recurring, twice, capacity, beside, targets, score. The page to act on is `/enterprise/excellence/processes` (`?process=`), web and phone.
+- `Operations\WhatStandsOut::in(company, days, reader): list<Standing>` holds what a guardian or an improvement begins with: a target missed, an agreed time passed, what waits, what is done again, another way. `key` is one for one thing, `besides` is what else explains it. Never call any of it a cause.
+- Money and things without use come from `PaidWithoutUse`, `ThereTwice`, `Rented` and `PaidAgain`, each once.
+- `Looks::one(company, process, days): Look` gives a process counted. `mined` is null while a long log is still read: say so, never wait. Ask `Processes::openTo(user, company)` first; the reader needs the right to the records a process is made of.
+- A connector that tells steps gives `case_events` with `process, case_key, activity, at`, `is_end` on the last step only if it says so for every case, and the zone it wrote in. It becomes the process `told:<process>` by itself.
+- A new process of our own records: a class beside `Operations\Cases\OrderToCash` and its line in `Processes`. A step nobody records is listed as `unseen`.
+- `Intelligence\Process\Mining` is pure and can count any log with a `Template`. Nothing is late without an agreed time, nothing missed without an approved target.
+- Surprised: `cases.all` counts every case that moved in the days, also those begun before. Only whole cases have a length.
+- What outlives a request must not keep what it found: `ForOneRequest` makes such a service ask anew.
+- Tests: `Tests\Support\WorkThatRuns` (`logged, lookedAt, ways, parcel, bought, doesBusiness, look, rows, tiles, sentences`).

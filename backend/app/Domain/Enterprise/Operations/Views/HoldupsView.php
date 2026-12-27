@@ -23,11 +23,11 @@ final readonly class HoldupsView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.holdups';
+    public const KEY = 'excellence.holdups';
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('holdups.title'), self::say('holdups.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.03', 'D08.04', 'S11.1.2'], self::RESTS);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('holdups.title'), self::say('holdups.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.05', 'S11.1.2'], self::RESTS);
     }
 
     public function answer(Ask $ask): Answer

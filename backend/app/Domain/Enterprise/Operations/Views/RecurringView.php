@@ -27,7 +27,7 @@ final readonly class RecurringView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.recurring';
+    public const KEY = 'excellence.recurring';
 
     /** Renewals this many days ahead stand on their own, while there is time to say no. */
     private const AHEAD = 60;
@@ -36,7 +36,7 @@ final readonly class RecurringView implements View
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('recurring.title'), self::say('recurring.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.06'], ['case_events', 'resources', 'cost_lines']);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('recurring.title'), self::say('recurring.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.11'], ['case_events', 'resources', 'cost_lines']);
     }
 
     public function answer(Ask $ask): Answer
@@ -56,11 +56,11 @@ final readonly class RecurringView implements View
         count($rented) > Rented::MOST && $gaps[] = self::say('gaps.too_many', ['n' => Rented::MOST]);
 
         return Building::for($ask)
-            ->block('renewals', self::say('blocks.renewals'), static fn (): ?Table => self::renewals($ask, $rented, $today), P::ENTERPRISE_VIEW_TECHNOLOGY)
-            ->block('rented', self::say('blocks.rented'), static fn (): ?Table => self::rented($ask, $rented), P::ENTERPRISE_VIEW_TECHNOLOGY)
-            ->block('by_service', self::say('blocks.by_service'), static fn (): ?Table => self::byService($ask, reset($today)), P::ENTERPRISE_VIEW_TECHNOLOGY)
-            ->block('in_the_books', self::say('blocks.in_the_books'), static fn (): ?Table => self::inTheBooks($ask, $books), P::FINANCE_VIEW_EXPENSES)
-            ->answer(self::coverage($ask, ['resources', 'cost_lines']), $gaps, self::say('recurring.method'));
+            ->block('renewals', self::say('blocks.renewals'), static fn (): Block => self::renewals($ask, $rented, $today) ?? self::nothing('renewals'), P::ENTERPRISE_VIEW_TECHNOLOGY)
+            ->block('rented', self::say('blocks.rented'), static fn (): Block => self::rented($ask, $rented) ?? self::nothing('rented'), P::ENTERPRISE_VIEW_TECHNOLOGY)
+            ->block('by_service', self::say('blocks.by_service'), static fn (): Block => self::byService($ask, reset($today)) ?? self::nothing('by_service'), P::ENTERPRISE_VIEW_TECHNOLOGY)
+            ->block('in_the_books', self::say('blocks.in_the_books'), static fn (): Block => self::inTheBooks($ask, $books) ?? self::nothing('in_the_books'), P::FINANCE_VIEW_EXPENSES)
+            ->answer(self::coverage($ask, ['resources', 'cost_lines']), [...$gaps, ...self::toolsUntold($ask)], self::say('recurring.method'));
     }
 
     /** @param  array<int, CarbonImmutable>  $today */

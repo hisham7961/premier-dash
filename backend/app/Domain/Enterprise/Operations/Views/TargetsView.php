@@ -28,11 +28,11 @@ final readonly class TargetsView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.targets';
+    public const KEY = 'excellence.targets';
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('targets.title'), self::say('targets.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.11', 'D08.12'], self::RESTS);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('targets.title'), self::say('targets.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.09'], self::RESTS);
     }
 
     public function answer(Ask $ask): Answer

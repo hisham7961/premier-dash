@@ -23,11 +23,11 @@ final readonly class TodayView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.today';
+    public const KEY = 'excellence.today';
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('today.title'), self::say('today.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.01', 'S11.1.1', 'S11.1.2'], self::RESTS);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('today.title'), self::say('today.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.01', 'S11.1.1'], self::RESTS);
     }
 
     public function answer(Ask $ask): Answer

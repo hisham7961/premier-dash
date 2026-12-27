@@ -27,13 +27,13 @@ final readonly class TwiceView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.twice';
+    public const KEY = 'excellence.twice';
 
     public function __construct(private OfTheMoney $money, private Holdings $holdings) {}
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('twice.title'), self::say('twice.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.07'], [...self::RESTS, 'resources', 'movements', 'balances']);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('twice.title'), self::say('twice.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.12'], [...self::RESTS, 'resources', 'movements', 'balances']);
     }
 
     public function answer(Ask $ask): Answer
@@ -41,11 +41,11 @@ final readonly class TwiceView implements View
         $looks = self::looks($ask);
 
         return Building::for($ask)
-            ->block('tools_twice', self::say('blocks.tools_twice'), static fn (): ?Table => self::tools($ask), P::ENTERPRISE_VIEW_TECHNOLOGY)
-            ->block('suppliers_twice', self::say('blocks.suppliers_twice'), static fn (): ?Table => self::suppliers($ask), P::PURCHASES_VIEW)
+            ->block('tools_twice', self::say('blocks.tools_twice'), static fn (): Block => self::tools($ask) ?? self::nothing('tools_twice'), P::ENTERPRISE_VIEW_TECHNOLOGY)
+            ->block('suppliers_twice', self::say('blocks.suppliers_twice'), static fn (): Block => self::suppliers($ask) ?? self::nothing('suppliers_twice'), P::PURCHASES_VIEW)
             ->block('steps_twice', self::say('blocks.steps_twice'), static fn (): ?Table => self::steps($ask, $looks))
-            ->block('payments_twice', self::say('blocks.payments_twice'), fn (): ?Sentences => $this->payments($ask), P::ENTERPRISE_VIEW_TREASURY, P::FINANCE_VIEW_BANK_BALANCES)
-            ->answer(self::coverage($ask, [...self::RESTS, 'resources']), self::gaps($ask, $looks), self::say('twice.method'));
+            ->block('payments_twice', self::say('blocks.payments_twice'), fn (): Block => $this->payments($ask) ?? self::nothing('payments_twice'), P::ENTERPRISE_VIEW_TREASURY, P::FINANCE_VIEW_BANK_BALANCES)
+            ->answer(self::coverage($ask, [...self::RESTS, 'resources']), [...self::gaps($ask, $looks), ...self::toolsUntold($ask)], self::say('twice.method'));
     }
 
     private static function tools(Ask $ask): ?Table

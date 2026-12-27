@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Operations\Views;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Center\NamedCompanies;
@@ -11,6 +12,7 @@ use App\Domain\Enterprise\Operations\Look;
 use App\Domain\Enterprise\Operations\Looks;
 use App\Domain\Enterprise\Operations\Measures;
 use App\Domain\Enterprise\Operations\Processes;
+use App\Domain\Enterprise\Operations\Rented;
 use App\Domain\Enterprise\Operations\Standing;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Blocks\Block;
@@ -123,10 +125,15 @@ trait OfWork
                 $gap === null || $gaps[] = $gap;
             }
 
-            $all = count(app(Processes::class)->of($companies[$id]));
-            count(app(Processes::class)->openTo($ask->reader, $companies[$id])) === $all || $gaps[] = self::say('gaps.closed', ['n' => $all - count(app(Processes::class)->openTo($ask->reader, $companies[$id])), 'company' => self::whose($companies[$id])]);
             $first = reset($some);
             $first === false || $first->mined === null || $first->mined->told['days_off_known'] || $gaps[] = self::say('gaps.days_off', ['company' => self::whose($companies[$id])]);
+        }
+
+        foreach ($companies as $id => $one) {
+            $all = count(app(Processes::class)->of($one));
+            $closed = $all - count(app(Processes::class)->openTo($ask->reader, $one));
+            $all === 0 && $gaps[] = self::say('gaps.no_process', ['company' => self::whose($one)]);
+            $closed > 0 && ($looks === [] || isset($looks[$id])) && $gaps[] = self::say('gaps.closed', ['n' => $closed, 'company' => self::whose($one)]);
         }
 
         return $gaps;
@@ -168,6 +175,28 @@ trait OfWork
         return $lines;
     }
 
+    /**
+     * Whose tools no source tells of, or that this reader may not see them.
+     *
+     * @return list<Said>
+     */
+    private static function toolsUntold(Ask $ask): array
+    {
+        if (! $ask->has(P::ENTERPRISE_VIEW_TECHNOLOGY)) {
+            return [self::say('gaps.tools_closed')];
+        }
+
+        $told = array_flip(array_column(Rented::of($ask->companies), 'company'));
+
+        return array_values(array_map(static fn (LegalEntity $one): Said => self::say('gaps.no_tools', ['company' => self::whose($one)]), array_diff_key(self::companies($ask), $told)));
+    }
+
+    /** That something was looked for and nothing found stands where the part would: it is not left out in silence. */
+    private static function nothing(string $key): Sentences
+    {
+        return new Sentences($key, self::say('blocks.'.$key), [['said' => self::say('nothing_seen'), 'tone' => Block::UNKNOWN, 'link' => null]]);
+    }
+
     /** @param  list<Standing>  $found */
     private static function lookAt(array $found, int $most = 6): ?Sentences
     {
@@ -183,6 +212,7 @@ trait OfWork
      */
     private static function table(Ask $ask, string $key, array $columns, array $rows, ?Said $says = null): Table
     {
+        $rows = self::fitted($columns, $rows);
         $all = count($rows);
 
         return new Table($key, self::say('blocks.'.$key), array_values(array_filter($columns)), array_slice($rows, ($ask->page - 1) * $ask->size, $ask->size), $ask->page, max(1, (int) ceil($all / $ask->size)), $all, says: $says);
@@ -191,7 +221,21 @@ trait OfWork
     /** @param  list<Column|null>  $columns  of a table that is shown whole */
     private static function whole(string $key, array $columns, array $rows, ?Said $says = null): ?Table
     {
-        return $rows === [] ? null : new Table($key, self::say('blocks.'.$key), array_values(array_filter($columns)), array_values($rows), all: count($rows), says: $says);
+        return $rows === [] ? null : new Table($key, self::say('blocks.'.$key), array_values(array_filter($columns)), self::fitted($columns, $rows), all: count($rows), says: $says);
+    }
+
+    /**
+     * A cell without its column is left out, as the company is on a page about one.
+     *
+     * @param  list<Column|null>  $columns
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private static function fitted(array $columns, array $rows): array
+    {
+        $has = array_flip(array_map(static fn (Column $one): string => $one->key, array_filter($columns)));
+
+        return array_map(static fn (array $row): array => [...$row, 'cells' => array_intersect_key($row['cells'], $has)], array_values($rows));
     }
 
     /**
@@ -221,6 +265,6 @@ trait OfWork
 
     private static function view(string $key, int $company, array $with = []): string
     {
-        return '/enterprise/excellence?'.http_build_query(['view' => 'operations.'.$key, 'entity' => $company, ...$with], '', '&', PHP_QUERY_RFC3986);
+        return '/enterprise/excellence?'.http_build_query(['view' => 'excellence.'.$key, 'entity' => $company, ...$with], '', '&', PHP_QUERY_RFC3986);
     }
 }

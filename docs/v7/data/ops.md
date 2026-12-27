@@ -66,16 +66,16 @@ Four models of `Strategy\Scoring` by kind of business: `operations.goods`, `oper
 
 | Key | Answers |
 |---|---|
-| `operations.today` | What goes through each process, how long, in time, done again, the cost of one |
-| `operations.process` | One process: its ways, where time passes, what was agreed, what long cases share, teams, cost, what is not known |
-| `operations.holdups` | Where most time passes and what waits now, over all processes |
-| `operations.unused` | What is paid and not seen used, from guardians and tools, each once |
-| `operations.recurring` | What renews and when, its price, its use, who connected it; bills by month; what comes again in the books |
-| `operations.twice` | Tools, suppliers, steps and payments that seem to be there twice |
-| `operations.capacity` | Seats, limits of plans, teams, and room elsewhere |
-| `operations.beside` | Companies of one kind in a process they share |
-| `operations.targets` | Targets, how they stand, who answers, exceptions |
-| `operations.score` | The score with its parts and weights |
+| `excellence.today` | What goes through each process, how long, in time, done again, the cost of one |
+| `excellence.process` | One process: its ways, where time passes, what was agreed, what long cases share, teams, cost, what is not known |
+| `excellence.holdups` | Where most time passes and what waits now, over all processes |
+| `excellence.unused` | What is paid and not seen used, from guardians and tools, each once |
+| `excellence.recurring` | What renews and when, its price, its use, who connected it; bills by month; what comes again in the books |
+| `excellence.twice` | Tools, suppliers, steps and payments that seem to be there twice |
+| `excellence.capacity` | Seats, limits of plans, teams, and room elsewhere |
+| `excellence.beside` | Companies of one kind in a process they share |
+| `excellence.targets` | Targets, how they stand, who answers, exceptions |
+| `excellence.score` | The score with its parts and weights |
 
 ## For other pieces
 

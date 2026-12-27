@@ -116,14 +116,14 @@ final class HowWorkRunsTest extends TestCase
         self::assertSame(['told:repair'], array_map(static fn (string $one): string => explode('|', $one)[1], array_keys(self::rows($told, 'processes', 'process'))));
         self::assertContains('Processes of '.$this->ownBooks->displayName('en').' you have no right to see: 1.', array_map(static fn (array $one): string => preg_replace('/[\x{2066}-\x{2069}]/u', '', $one['text']), $told['gaps']));
         self::assertArrayNotHasKey('rented', $this->look('recurring', $this->ownBooks, by: $only)['blocks']);
-        $this->actingAs($only)->getJson('/api/v1/enterprise/views/operations.process?'.http_build_query(['companies' => $this->ownBooks->id, 'process' => 'fulfilment', ...self::DAYS]))->assertStatus(422);
+        $this->actingAs($only)->getJson('/api/v1/enterprise/views/excellence.process?'.http_build_query(['companies' => $this->ownBooks->id, 'process' => 'fulfilment', ...self::DAYS]))->assertStatus(422);
     }
 
     public function test_a_stranger_and_somebody_without_the_right_get_nothing(): void
     {
-        $this->actingAs($this->stranger)->getJson('/api/v1/enterprise/views/operations.today?companies='.$this->ownBooks->id)->assertStatus(404);
+        $this->actingAs($this->stranger)->getJson('/api/v1/enterprise/views/excellence.today?companies='.$this->ownBooks->id)->assertStatus(404);
         $blind = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW], [$this->books['ours']->id]);
-        $this->actingAs($blind)->getJson('/api/v1/enterprise/views/operations.today?companies='.$this->ours->id)->assertStatus(403);
+        $this->actingAs($blind)->getJson('/api/v1/enterprise/views/excellence.today?companies='.$this->ours->id)->assertStatus(403);
     }
 
     public function test_a_page_does_not_grow_with_the_number_of_processes(): void

@@ -37,14 +37,14 @@ final readonly class ProcessView implements OffersItsOwn, View
 {
     use OfWork;
 
-    public const KEY = 'operations.process';
+    public const KEY = 'excellence.process';
 
     /** So many ways are drawn. The rest is told in one line of the table with how many cases took them. */
     private const DRAWN = 30;
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('process.title'), self::say('process.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.02', 'S11.1.2', 'T13'], self::RESTS, [Filter::PROCESS]);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('process.title'), self::say('process.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.03', 'D08.04', 'D08.06', 'D08.07', 'D08.08', 'S11.1.2', 'T13'], self::RESTS, [Filter::PROCESS]);
     }
 
     public function choices(User $reader, array $companies): array

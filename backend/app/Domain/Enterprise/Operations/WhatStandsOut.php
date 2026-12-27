@@ -76,7 +76,7 @@ final readonly class WhatStandsOut
     {
         return new Standing($kind, implode('|', ['operations', $kind, $process, $what]), (int) $company->id, $process, $cases, $of ?? $cases,
             Said::of('enterprise_ops.stands_out.'.$kind, [...$with, 'process' => $this->processes->name($company, $process), 'company' => ['en' => $company->displayName('en'), 'ar' => $company->displayName('ar')], 'n' => $cases, 'of' => $of ?? $cases]),
-            Said::of('enterprise_ops.besides.'.$kind), '/enterprise/excellence?view=operations.process&process='.rawurlencode($process).'&entity='.$company->id);
+            Said::of('enterprise_ops.besides.'.$kind), '/enterprise/excellence?view=excellence.process&process='.rawurlencode($process).'&entity='.$company->id);
     }
 
     public static function between(string $process, string $from, string $to): Said

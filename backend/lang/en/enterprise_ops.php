@@ -295,7 +295,10 @@ return [
         'done_again' => 'A correction can be meant, and the same step can be recorded twice.',
         'another_way' => 'The agreed way may no longer be how the work is meant to go.',
     ],
+    'nothing_seen' => 'Nothing of this is on record. What no source tells of cannot be found here.',
     'gaps' => [
+        'no_process' => 'No process of :company is on record.',
+        'no_tools' => 'No source tells what :company pays for by the month.',
         'waiting' => ':process of :company is being read. Come back in a few minutes.',
         'failed' => ':process of :company could not be read. It is tried again within half an hour.',
         'old' => ':process of :company is shown as of :at. It is being read again.',

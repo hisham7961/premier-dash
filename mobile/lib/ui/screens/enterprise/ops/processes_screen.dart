@@ -103,7 +103,7 @@ class _ProcessesScreenState extends State<ProcessesScreen> {
           _thoughts(context, its, rowsOf(told['thoughts']), acts),
           if (enterpriseLink(
                 context,
-                '/enterprise/excellence?view=operations.process&entity=$company&process=${Uri.encodeQueryComponent('${its['key']}')}',
+                '/enterprise/excellence?view=excellence.process&entity=$company&process=${Uri.encodeQueryComponent('${its['key']}')}',
                 auth: widget.auth,
                 filters: widget.filters,
               )

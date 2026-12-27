@@ -24,11 +24,11 @@ final class UnusedView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.unused';
+    public const KEY = 'excellence.unused';
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('unused.title'), self::say('unused.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.05'], ['case_events', 'resources']);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('unused.title'), self::say('unused.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.02'], ['case_events', 'resources']);
     }
 
     public function answer(Ask $ask): Answer
@@ -37,8 +37,8 @@ final class UnusedView implements View
 
         return Building::for($ask)
             ->block('sums', self::say('blocks.unused_sums'), static fn (): ?Figures => ($sums = PaidWithoutUse::sums($found)) === [] ? null : new Figures('sums', self::say('blocks.unused_sums'), array_values(array_map(static fn (Money $one): Tile => new Tile('unused_'.strtolower($one->currency), self::say('tiles.unused_a_month', ['currency' => $one->currency]), Metric::ok($one), says: self::say('tiles.unused_a_month_says')), $sums))))
-            ->block('unused', self::say('blocks.unused'), static fn (): ?Table => self::rows($ask, $found))
-            ->answer(self::coverage($ask, ['resources']), $ask->has(P::ENTERPRISE_VIEW_TECHNOLOGY) ? [] : [self::say('gaps.tools_closed')], self::say('unused.method'));
+            ->block('unused', self::say('blocks.unused'), static fn (): Block => self::rows($ask, $found) ?? self::nothing('unused'))
+            ->answer(self::coverage($ask, ['resources']), self::toolsUntold($ask), self::say('unused.method'));
     }
 
     /** @param  list<array<string, mixed>>  $found */

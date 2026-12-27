@@ -26,11 +26,11 @@ final readonly class BesideView implements View
 {
     use OfWork;
 
-    public const KEY = 'operations.beside';
+    public const KEY = 'excellence.beside';
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('beside.title'), self::say('beside.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.09', 'S11.1.5'], self::RESTS);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('beside.title'), self::say('beside.about'), [P::ENTERPRISE_VIEW_OPERATIONS], ['D08.14', 'S11.1.5'], self::RESTS);
     }
 
     public function answer(Ask $ask): Answer
