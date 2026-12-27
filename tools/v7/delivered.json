@@ -407,6 +407,36 @@
   ],
   "commit": "269f1f9b"
  },
+ "D01.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Build/Builder.php backend/app/Domain/Connect/Build/Steps.php backend/app/Domain/Connect/Build/Preview.php backend/resources/js/pages/enterprise/builder/WritingPage.vue",
+  "tests": [
+   "a_connector_is_written_step_by_step_and_each_step_tells_its_own_faults",
+   "an_example_shows_the_rows_as_they_would_be_and_keeps_none",
+   "a_system_is_asked_once_with_a_right_that_is_forgotten_and_only_at_a_server_somebody_else_approved",
+   "a_part_of_the_program_and_a_pattern_that_can_be_slow_are_not_written_here",
+   "every_word_of_the_contract_has_its_place_in_a_step_or_is_left_to_a_file"
+  ],
+  "commit": "a067a3b3"
+ },
+ "D01.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Build/FromOpenApi.php backend/app/Domain/Connect/Build/FromPages.php backend/app/Domain/Connect/Ports/ProposesFromPages.php backend/app/Domain/Enterprise/Connecting/PublicDocumentation.php",
+  "tests": [
+   "questions_that_read_become_lines_and_what_changes_something_is_counted",
+   "five_hundred_paths_are_read_in_a_moment_and_the_ones_that_write_stay_out",
+   "plain_rules_find_the_question_the_server_the_pace_and_the_answer_with_their_passages",
+   "a_model_may_propose_only_what_the_page_says_and_nothing_of_it_stands_without_a_person",
+   "a_whole_connector_comes_out_of_a_description_with_a_few_words_of_a_person"
+  ],
+  "commit": "a067a3b3"
+ },
  "D01.06": {
   "state": "TESTED",
   "flags": [
@@ -511,6 +541,21 @@
   ],
   "commit": "06cf28d3"
  },
+ "D01.16": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Build/Approving.php backend/app/Domain/Connect/Build/WrittenManifests.php backend/app/Domain/Connect/Build/OwnContracts.php docs/v7/OWN_SYSTEMS_CONTRACT.md",
+  "tests": [
+   "whoever_wrote_any_of_it_cannot_approve_it_and_somebody_else_can",
+   "a_version_never_changes_and_one_changed_behind_the_door_is_read_by_nobody",
+   "the_next_version_takes_over_only_when_it_is_approved_and_going_back_is_one_step",
+   "another_company_reads_by_it_only_once_whoever_runs_the_center_shares_it",
+   "one_written_here_is_called_tried_only_when_an_example_was_read_by_these_very_words"
+  ],
+  "commit": "a067a3b3"
+ },
  "S4.2.1": {
   "state": "TESTED",
   "flags": [
@@ -573,6 +618,20 @@
    "what_a_right_reaches_is_held_against_what_was_asked_for"
   ],
   "commit": "269f1f9b"
+ },
+ "S4.2.6": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Connecting/PublicDocumentation.php backend/app/Jobs/Enterprise/ReadDocumentation.php backend/app/Domain/Connect/Build/AskedOnce.php",
+  "tests": [
+   "they_are_read_by_the_worker_of_the_public_web_and_told_beside_what_stands",
+   "pages_that_come_too_late_or_not_at_all_change_nothing_and_nobody_is_left_waiting",
+   "nothing_that_stands_elsewhere_is_fetched",
+   "a_system_is_asked_once_with_a_right_that_is_forgotten_and_only_at_a_server_somebody_else_approved"
+  ],
+  "commit": "a067a3b3"
  },
  "K.accounts-feed": {
   "state": "TESTED",
@@ -1695,6 +1754,49 @@
   ],
   "commit": "9a3ee84e"
  },
+ "K.lynomia": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_platform.php backend/resources/connect/catalogue.php docs/v7/OWN_SYSTEMS_CONTRACT.md",
+  "tests": [
+   "each_system_stands_in_the_catalogue_with_its_contract_and_what_a_file_can_bring",
+   "the_page_shows_the_very_answers_that_are_read",
+   "every_contract_can_be_begun_with_in_the_builder_and_becomes_a_version",
+   "it_is_a_manifest_and_what_must_come_out_comes_out"
+  ],
+  "commit": "a067a3b3"
+ },
+ "K.store-syria": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_shop.php backend/resources/connect/files.php docs/v7/OWN_SYSTEMS_CONTRACT.md",
+  "tests": [
+   "each_system_stands_in_the_catalogue_with_its_contract_and_what_a_file_can_bring",
+   "the_page_shows_the_very_answers_that_are_read",
+   "every_contract_can_be_begun_with_in_the_builder_and_becomes_a_version",
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "orders_of_a_shop_keep_their_lines_and_the_customer_only_as_a_sign"
+  ],
+  "commit": "a067a3b3"
+ },
+ "K.delivery-syria": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_logistics.php backend/resources/connect/catalogue.php docs/v7/OWN_SYSTEMS_CONTRACT.md",
+  "tests": [
+   "each_system_stands_in_the_catalogue_with_its_contract_and_what_a_file_can_bring",
+   "the_page_shows_the_very_answers_that_are_read",
+   "every_contract_can_be_begun_with_in_the_builder_and_becomes_a_version",
+   "it_is_a_manifest_and_what_must_come_out_comes_out"
+  ],
+  "commit": "a067a3b3"
+ },
  "D02.01": {
   "state": "TESTED",
   "flags": [
@@ -1841,6 +1943,19 @@
   ],
   "remaining": "Every state, its reader and version, and what a field was on a day stand. Versions of a mapping and a replay through them are for runs, figures told as restated for metrics and trust.",
   "commit": "06cf28d3"
+ },
+ "D02.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Connect/Build/Mappings.php backend/app/Domain/Connect/Build/WouldChange.php backend/resources/js/components/enterprise/builder/WhatWouldChange.vue",
+  "tests": [
+   "which_field_is_which_is_proposed_with_its_reason_and_money_waits_for_a_person",
+   "what_was_approved_before_is_a_reason_for_the_next",
+   "a_mapping_that_would_change_three_months_of_money_changes_nothing_without_a_person"
+  ],
+  "commit": "a067a3b3"
  },
  "D02.11": {
   "state": "PARTIAL",
@@ -2413,6 +2528,23 @@
   ],
   "remaining": "Held in the registry, the engines and the answer of a figure. The areas that show figures come later and are held to it by using them.",
   "commit": "0b08424e"
+ },
+ "S15.4.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "mobile/lib/ui/screens/enterprise/views/view_page.dart mobile/lib/ui/screens/enterprise/views/view_block.dart mobile/lib/ui/screens/enterprise/views/view_filters.dart mobile/lib/data/enterprise/views_repository.dart mobile/lib/models/enterprise_view.dart backend/resources/js/components/enterprise/ViewPage.vue",
+  "tests": [
+   "the kinds are those the server keeps an answer of",
+   "an amount that is missing is not known, says why, and is never a nought",
+   "no figure is worked out on the phone",
+   "every step of a course is told to who cannot see it",
+   "has the pages of the web, or says why one stays there",
+   "what is pressed can be reached and pressed with the keyboard, and shows that it was reached"
+  ],
+  "remaining": "Nobody has gone through the pages on a real iPhone or Android phone, with a screen reader, or on the web with the keyboard alone by hand.",
+  "commit": "a067a3b3"
  },
  "S15.4.2": {
   "state": "PARTIAL",
