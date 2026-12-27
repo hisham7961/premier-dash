@@ -82,6 +82,19 @@ final class BudgetPlanner
                     continue;
                 }
 
+                if ($existing->budget_version_id !== null) {
+                    $kept[] = [
+                        'id' => (int) $existing->id,
+                        'period_start' => $start->toDateString(),
+                        'amount' => (string) $existing->amount,
+                        'currency_code' => (string) $existing->currency_code,
+                        'reason' => 'This month was approved in a version of the budget and has been left as it is.',
+                        'reason_ar' => 'هذا الشهر معتمَد في نسخة من الميزانية وقد تُرك كما هو.',
+                    ];
+
+                    continue;
+                }
+
                 if ($this->wasChangedByHand($existing, $plan)) {
                     $kept[] = [
                         'id' => (int) $existing->id,

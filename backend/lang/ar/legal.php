@@ -481,6 +481,7 @@ return [
         'enterprise.improvement.approve' => 'تنفيذ تحسين كما أُوصي به',
         'enterprise.leak.accept' => 'التنازل عن مال ناقص',
         'enterprise.project_plan.approve' => 'اعتماد خطة يُقاس عليها مشروع',
+        'enterprise.budget.approve' => 'اعتماد نسخة من ميزانية',
         'enterprise.cost_rule.change' => 'تحديد صاحب تكلفة خدمة',
         'legal.governance_act.record' => 'تدوين قرار من قرارات الحوكمة',
         'legal.governance_registration.attest' => 'تدوين أن جهة رسمية سجّلت القرار',

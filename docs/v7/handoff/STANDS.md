@@ -333,3 +333,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `CommercialAudit::over(..., agreed: list<AgreedRate>)` holds a fee against the contract and asks about a rise only where nothing is agreed. `Promised` says its `papers` and `windows`; whoever shows a promise asks first whether the reader may open them.
 - A piece puts days into the one calendar by tagging a `DatedRecords` with `DatedRecords::TAG`.
 - Tests: `Tests\Support\AgreementsOfTheWorld` (`contract`, `drafts`, `agreed`), or `InventedAgreements::inForce` where the way through the page is not what is tried.
+
+## Budgets in versions, what is bound and where a year goes (`plan`, `../data/plan.md`)
+- `Budgeting\Versions\PlansInForce::of([entity => books], from, to): list<HeldPlan>` is every plan that holds, versions and budgets set by hand alike. Ask it and never `budgets` by itself: a company without books has no row there.
+- `Enterprise\Planning\PlanReading::of($companies, $from, $to, $holds, asOf:, isWanted:): {lines, hidden}`; a `PlanLine` has plan, actual, bound, free and difference, and `PlanReading::parts($line)` what the difference is made of.
+- `Commitments::of($company, $until): list<Commitment>` is what is owed and not spent, each once, with paper and day; `Commitment::NEEDS` names the right of each kind.
+- For `guard`: `Limits::passed($company, $holds): list<PassedLimit>`, `near` at 80, `full` at 100, `bound` with what is bound, `pace`. `PassedLimit::key()` is the same as long as the same limit is passed for the same period and version.
+- For `tower`: `GroupPlans::of($lines, $currency, $mayReadTheGroup): list<GroupPlan>`, with rates and what stands between companies.
+- Views `treasury.plan`, `treasury.committed`, `treasury.due`, `treasury.outlook`, `excellence.plans`. Pages `/enterprise/budgets` and `/enterprise/budgets/{id}?entity=`.
+- An approved version is written onto `budgets` for what the release before knows. `premier:budgets-look` puts it right after that release has changed one; it runs in the upgrade and every night.
+- Tests: `Tests\Support\PlansOfTheWorld` (`planned(...)`, `advertisesDaily(...)`).

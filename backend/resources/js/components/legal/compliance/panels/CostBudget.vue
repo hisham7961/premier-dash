@@ -58,16 +58,20 @@ const figuresOf = ({ year }) => [
     { key: 'left', label: word('left'), metric: year.remaining },
 ];
 /** How much of it is gone, or null where that is not known. */
-function goneOf({ year, set }) {
+function goneOf({ year, set, periods }) {
     if (!isAvailable(year.consumption_percent)) return null;
     const percent = Number(year.consumption_percent.value);
 
     return {
         percent: year.consumption_percent.value,
-        tone: percent >= 100 ? 'danger' : percent >= (set?.alert_at_percent ?? 100) ? 'warning' : 'brand',
+        tone: percent >= 100 ? 'danger' : percent >= ((set ?? periods.find((one) => one.version))?.alert_at_percent ?? 100) ? 'warning' : 'brand',
         said: word('gone', { share: formatPercent(year.consumption_percent.value, { locale: locale.value }) }),
     };
 }
+/** What two people agreed on has a version, and is changed by another one, where this reader may write one. */
+const versionOf = ({ periods }) => periods.findLast((one) => one.version)?.version ?? null;
+const pageOf = ({ id, legal_entity_id: entity }) => opens(`/enterprise/budgets/${id}?entity=${entity}`);
+const saidIn = ({ number, approved_at: at }) => (at ? t('budgets.version', { number, day: formatDate(at.slice(0, 10), locale.value) }) : t('budgets.versionWasThere', { number }));
 const owed = computed(() => ({
     key: 'owed',
     label: word('owed', { date: formatDate(answer.value.expected.to, locale.value) }),
@@ -134,6 +138,10 @@ const remove = (book, set) => props.actions.ask({
               <ProgressBar :percent="goneOf(one).percent" :tone="goneOf(one).tone" :label="goneOf(one).said" />
               <p class="budget__line">{{ isolateFigures(goneOf(one).said) }}</p>
             </div>
+            <p v-if="versionOf(one)" class="budget__line">
+              <router-link v-if="pageOf(versionOf(one))" :to="pageOf(versionOf(one))">{{ saidIn(versionOf(one)) }}</router-link>
+              <template v-else>{{ saidIn(versionOf(one)) }}</template>
+            </p>
             <p v-if="one.set?.note" class="budget__line" dir="auto">{{ one.set.note }}</p>
             <FoldedPart v-if="one.periods.length > 1" :label="word('byMonth')">
               <DataTable :columns="months" :rows="one.periods">
@@ -141,7 +149,7 @@ const remove = (book, set) => props.actions.ask({
                 <template #cell-budget="{ value }"><FigureValue :metric="value" /></template>
                 <template #cell-actual="{ value }"><FigureValue :metric="value" /></template>
                 <template #cell-status="{ value }"><StatusChip :tone="STATUS_TONE[value] ?? 'neutral'" :label="t(`budgets.status.${value}`)" /></template>
-                <template #cell-do="{ row }"><UiButton size="sm" variant="ghost" @click="changeMonth(book, row)">{{ t('legal.compliance.revise') }}</UiButton></template>
+                <template #cell-do="{ row }"><UiButton v-if="!row.version" size="sm" variant="ghost" @click="changeMonth(book, row)">{{ t('legal.compliance.revise') }}</UiButton></template>
               </DataTable>
             </FoldedPart>
             <div v-if="maySet && one.set" class="budget__do">

@@ -143,6 +143,7 @@ final readonly class RequestsInAList
         ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => [['what', 'named', 'names'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_ASKING_BUDGET => [['what', 'typed', 'title'], ['amount', 'money', 'amount', 'currency']],
         ApprovalOperation::ENTERPRISE_PROCESS_AGREE => [['what', 'code', 'process', 'enterprise_ops.processes'], ['what', 'typed', 'name'], ['measure', 'code', 'measure', 'enterprise_ops.measures'], ['version', 'typed', 'version']],
+        ApprovalOperation::ENTERPRISE_BUDGET_APPROVE => [['what', 'code', 'scope', 'enterprise_plan.scopes'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_PROJECT_PLAN_APPROVE => [['what', 'typed', 'project_name'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_COST_RULE_CHANGE => [['what', 'code', 'kind', 'enterprise_tech.rules.kinds'], ['version', 'typed', 'version']],
         ApprovalOperation::ENTERPRISE_IMPROVEMENT_APPROVE => [['what', 'code', 'cause', 'enterprise_assure.causes'], ['what', 'typed', 'title'], ['amount', 'money', 'to', 'currency']],

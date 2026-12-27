@@ -66,6 +66,7 @@ class BudgetPeriod {
     this.favourable,
     this.note,
     this.alertAtPercent,
+    this.version,
   });
 
   final BudgetWindow window;
@@ -102,6 +103,9 @@ class BudgetPeriod {
   final String? note;
   final int? alertAtPercent;
 
+  /// The approved version that says the amount. Null for one a person set by hand.
+  final BudgetVersionOf? version;
+
   /// The share of the plan reached, whichever way it is measured. Null where it is not known.
   Metric? get share =>
       [achievementPercent, consumptionPercent].nonNulls.where((one) => one.isAvailable).firstOrNull;
@@ -124,6 +128,24 @@ class BudgetPeriod {
     favourable: map['favourable'] as bool?,
     note: map['note']?.toString(),
     alertAtPercent: (map['alert_at_percent'] as num?)?.toInt(),
+    version: map['version'] is Map ? BudgetVersionOf.from(mapOf(map['version'])) : null,
+  );
+}
+
+/// Which version of a budget holds for a period, and where all of them stand.
+class BudgetVersionOf {
+  const BudgetVersionOf({required this.number, required this.link, this.approvedAt});
+
+  final int number;
+  final String link;
+
+  /// Null for what stood before versions were kept: nobody approved it.
+  final String? approvedAt;
+
+  factory BudgetVersionOf.from(Map<String, dynamic> map) => BudgetVersionOf(
+    number: (map['number'] as num).toInt(),
+    link: '/enterprise/budgets/${map['id']}?entity=${map['legal_entity_id']}',
+    approvedAt: map['approved_at']?.toString(),
   );
 }
 

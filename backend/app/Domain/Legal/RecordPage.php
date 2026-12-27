@@ -8,6 +8,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
+use App\Models\BudgetVersion;
 use App\Models\CashFlowAssumption;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingException;
@@ -295,6 +296,7 @@ final class RecordPage
             $record instanceof StrategyOpportunityMove => '/strategy/pipeline/'.$record->opportunity_id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyPaper => '/strategy/papers/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof ConnectBudget => '/enterprise/integrations?companies='.$record->legal_entity_id,
+            $record instanceof BudgetVersion => '/enterprise/budgets/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof EnterpriseSupplyRule => '/enterprise/supply/rules?entity='.$record->legal_entity_id,
             $record instanceof EnterpriseTerm => '/enterprise/agreements/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof ConnectManifest => '/enterprise/connectors/written/'.$record->id.'?entity='.$record->legal_entity_id,

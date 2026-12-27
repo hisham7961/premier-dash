@@ -719,6 +719,13 @@ Schedule::command('premier:things-match')
     ->onOneServer()
     ->description('Find which things of the sources are one inside each company');
 
+// What two people approved of a budget stands on the older page as they approved it.
+Schedule::command('premier:budgets-look')
+    ->dailyAt('03:40')
+    ->name('budgets-look')
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // What the sources contradict, what changed its shape and what is far from usual. A change that is heard of is looked at at once.
 Schedule::command('premier:trust-look')
     ->hourlyAt(40)

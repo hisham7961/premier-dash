@@ -23,6 +23,7 @@ import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/keep.dart';
 import 'pages/links.dart';
+import 'pages/plan.dart';
 import 'pages/tech.dart';
 import 'pages/marketing.dart';
 import 'pages/ops.dart';
@@ -114,6 +115,7 @@ const _pages = <EnterpriseModule>[
   ...keepPages,
   ...linksPages,
   ...techPages,
+  ...planPages,
   ...marketingPages,
   ...opsPages,
   ...supplyPages,

@@ -8,12 +8,14 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Budgeting\BudgetScope;
+use App\Domain\Budgeting\Versions\HeldPlan;
+use App\Domain\Budgeting\Versions\PlansInForce;
 use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
-use App\Models\Budget;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
@@ -29,7 +31,7 @@ final readonly class MonthOfMoney
 
     public function __construct(private AdAccounts $accounts, private CurrencyConverter $rates) {}
 
-    /** @return array{pace: Pace, first: string, last: string, on: ?string, plans: list<Budget>, by_day: array<string, array<string, Metric>>, without: ?array{en: string, ar: string}} */
+    /** @return array{pace: Pace, first: string, last: string, on: ?string, plans: list<HeldPlan>, by_day: array<string, array<string, Metric>>, without: ?array{en: string, ar: string}} */
     public function of(AdFigures $figures): array
     {
         $end = $figures->days()->end;
@@ -54,7 +56,7 @@ final readonly class MonthOfMoney
         $lately = $isBegun ? Pooled::ratio($sum($since($week)), Metric::ok(7)) : $none;
 
         return [
-            'pace' => Pace::of($isKept ? Metric::unavailable(Unavailable::NOT_PERMITTED) : $this->together($plans = array_merge(...array_values($plans)), $figures->currency(), $first), $spent, $lately, $first, $last, $on ?? BusinessTime::today()->subDay()->toDateString()),
+            'pace' => Pace::of($isKept ? Metric::unavailable(Unavailable::NOT_PERMITTED) : $this->together($plans = array_merge(...array_values($plans)), $figures->currency(), $first, $last), $spent, $lately, $first, $last, $on ?? BusinessTime::today()->subDay()->toDateString()),
             'first' => $first, 'last' => $last, 'on' => $isBegun ? $on : null, 'plans' => $plans, 'by_day' => $isBegun ? $since($first) : [], 'without' => $without === [] ? null : array_map(static fn (string $locale): string => NamedCompanies::of($without)->map(static fn (LegalEntity $one): string => $one->displayName($locale))->implode($locale === 'ar' ? '، ' : ', '), ['en' => 'en', 'ar' => 'ar']),
         ];
     }
@@ -79,28 +81,32 @@ final readonly class MonthOfMoney
      * month, and one for a part is no plan for the whole.
      *
      * @param  list<int>  $companies
-     * @return array<int, list<Budget>> by the company
+     * @return array<int, list<HeldPlan>> by the company
      */
     private function plans(array $companies, string $first, string $last): array
     {
         $books = NamedCompanies::of($companies)->map(static fn (LegalEntity $one): array => EntityBooks::verifiedCompanies($one))->all();
-        $all = array_merge([], ...array_values($books));
-        $plans = $all === [] ? [] : Budget::query()->whereIn('company_id', $all)->where('measure', self::MEASURE)->where('scope', 'company')->where('period_type', 'month')
-            ->where('period_start', '>=', $first)->where('period_end', '<=', $last)->orderBy('company_id')->orderBy('id')->get()->all();
+        // What was approved in a version, and what stands on the page of budgets without one.
+        $plans = array_filter(PlansInForce::of($books, $first, $last), static fn (HeldPlan $one): bool => $one->subject->measure === self::MEASURE && $one->subject->scope === BudgetScope::COMPANY && $one->periodType === 'month' && ! $one->isBeside);
+        $by = [];
 
-        return array_filter(array_map(static fn (array $its): array => array_values(array_filter($plans, static fn (Budget $one): bool => in_array((int) $one->company_id, $its, true))), $books));
+        foreach ($plans as $one) {
+            $by[$one->subject->entity][] = $one;
+        }
+
+        return $by;
     }
 
-    /** @param  list<Budget>  $plans */
-    private function together(array $plans, string $currency, string $on): Money|Metric
+    /** @param  list<HeldPlan>  $plans */
+    private function together(array $plans, string $currency, string $on, string $until): Money|Metric
     {
         $sum = null;
 
         foreach ($plans as $one) {
-            $amount = Money::fromDatabase($one->amount, trim($one->currency_code));
+            $amount = $one->total($one->within($on, $until));
 
             try {
-                $amount = $amount->currency === $currency ? $amount : $this->rates->convert($amount, $currency, CarbonImmutable::parse($on), (int) $one->company_id);
+                $amount = $amount->currency === $currency ? $amount : $this->rates->convert($amount, $currency, CarbonImmutable::parse($on), $one->subject->company);
             } catch (MissingExchangeRateException) {
                 return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE);
             }

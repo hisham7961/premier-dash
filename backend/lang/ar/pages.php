@@ -81,6 +81,8 @@ return [
             'hosts' => ['connect' => 'تسمية خادم', 'approve' => 'اعتماد خادم'],
             'stops' => ['stop' => 'إيقاف القراءة'],
             'project_plans' => ['propose' => 'كتابة خطط المشاريع'],
+            'budgets' => ['plan' => 'كتابة الميزانيات'],
+            'budget' => ['plan' => 'كتابة الميزانيات'],
             'cost_rules' => ['propose' => 'تحديد أصحاب التكاليف'],
         ],
         'workforce' => [
