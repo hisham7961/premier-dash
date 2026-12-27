@@ -113,6 +113,12 @@ if [ -z "${FROM:-}" ]; then
     must old-sync old odoo:sync --mode=initial
 fi
 
+php "$ROOT/tools/upgrade/fill.php" "$DB"
+rows
+php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
+schema
+columns >"$WORK/columns.before"
+
 if [ -n "${BUSINESS:-}" ]; then
     php "$ROOT/tools/release/offers.php" "$WAS" >"$WORK/offers.json"
     MOMENT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -120,12 +126,6 @@ if [ -n "${BUSINESS:-}" ]; then
     READERS="${READERS/ /,}"
     asked asked
 fi
-
-php "$ROOT/tools/upgrade/fill.php" "$DB"
-rows
-php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
-schema
-columns >"$WORK/columns.before"
 
 step 'premier:upgrade --dry-run, which may change nothing'
 must dry new premier:upgrade --dry-run
@@ -136,6 +136,13 @@ must upgrade new premier:upgrade
 echo "   $(ask 'select count(*) from migrations where batch = (select max(batch) from migrations)') migrations"
 rows
 BATCH="$(ask 'select max(batch) from migrations')"
+# What is new is open to nobody but an owner, and off until somebody turns it on.
+GIVEN="$(ask "with new as (select id from permissions where key ~ '^($(new_to "$OLD"))[.]')
+    select (select count(*) from permission_role where permission_id in (select id from new)) + (select count(*) from permission_user where permission_id in (select id from new))
+        + (select count(*) from user_company_permissions where permission_id in (select id from new)) + (select count(*) from user_entity_permissions where permission_id in (select id from new))")"
+[ "$GIVEN" = 0 ] || { echo "   $GIVEN rights of the new centers were given to somebody"; exit 1; }
+[ "$(ask 'select count(*) from enterprise_switches where is_on')" = 0 ] || { echo '   the connectivity center is on'; exit 1; }
+echo '   nobody was given a right of the new centers, and the connectivity center is off'
 
 step 'premier:upgrade again, which finds nothing to do'
 must again new premier:upgrade

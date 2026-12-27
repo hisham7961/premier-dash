@@ -387,3 +387,10 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `PlaysAProvider` judges every request of its tests: what no manifest names as a reading makes the test red.
 - `FollowsTheCode` answers which classes a class comes to in the end (`reachedFrom`, `way`).
 - `Stops::stop(..., area: 'marketing')` stops one area; the areas are `ManifestCheck::AREAS`.
+
+## The way there and back (`upgrade`, `../data/upgrade.md`)
+- A new word in a table V6 has as well (a kind, a type, a subject, a measure): its rule stands in `Platform\Upgrade\WordsOfThisRelease::in()`. Without one V6 names it bare or breaks. A new figure goes into its `FIGURES`; a test is red until it does.
+- A new guardian, a way out of a matter or a step of its history: `GUARDIANS`, `WAYS`, `STEPS` there. `MattersInOlderWords` tells a shared matter by the older guardian's part.
+- `tools/upgrade/rehearse.sh` begins from `fe8ed395`; with `FROM` and `BUSINESS` it puts the invented business through before it goes back. `tools/upgrade/holds.php DATABASE` says how long each migration holds which older table.
+- `docs/v7/RUNBOOKS.md` §13 is left for `crew`. Each part of that page is done by a test in `tests/Feature/Enterprise/Runbooks`: change a button or a sentence there and change both.
+- `Said` with a `count` says the form that fits (`{1} …|[2,*] …`), as `trans_choice` does.
