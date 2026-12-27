@@ -104,6 +104,8 @@ class ProposalsPart extends StatelessWidget {
             word('renew'),
             title: word('renewTitle', {'who': listed(context, one['employees'])}),
             body: word('renewBody'),
+            asks: () async =>
+                (_) => const <FormAsk>[],
             send: (_) => studio.renew('${one['key']}'),
             done: word('isRenewed'),
           ),

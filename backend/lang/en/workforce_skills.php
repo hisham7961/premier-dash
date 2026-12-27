@@ -444,6 +444,7 @@ return [
     ],
     // What a skill is asked with, in words; what one skill calls otherwise stands in `takes_in`.
     'takes' => [
+        'currency' => 'Currency',
         'suppose' => 'What is supposed to be different',
         'figure' => 'Which figure of the center',
         'period' => 'Period',

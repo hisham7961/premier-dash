@@ -444,6 +444,7 @@ return [
     ],
     // What a skill is asked with, in words; what one skill calls otherwise stands in `takes_in`.
     'takes' => [
+        'currency' => 'العملة',
         'suppose' => 'ما يُفترض أن يختلف',
         'figure' => 'أي رقم من أرقام المركز',
         'period' => 'الفترة',
