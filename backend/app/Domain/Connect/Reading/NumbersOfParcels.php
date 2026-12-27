@@ -27,7 +27,8 @@ final readonly class NumbersOfParcels implements KnowsTheNumbers
         $now = CarbonImmutable::now()->utc();
         $ends = "'".implode("','", self::ENDS)."'";
 
-        return $this->its($source, $which)
+        // Two sources tell its beginning a little apart: what is far older than the span is not looked at, the rest is weighed below.
+        return $this->its($source, $which, $now->subDays($which->daysBack + 30))
             ->when($after !== null, static fn (Builder $rows): Builder => $rows->whereRaw('number collate "C" > ? collate "C"', [$after]))
             ->groupBy('number')
             ->havingRaw('max(since) >= ?', [$now->subDays($which->daysBack)])
@@ -41,7 +42,7 @@ final readonly class NumbersOfParcels implements KnowsTheNumbers
         return $this->its($source, $which)->exists();
     }
 
-    private function its(ConnectSource $source, WhichNumbers $which): Builder
+    private function its(ConnectSource $source, WhichNumbers $which, ?CarbonImmutable $since = null): Builder
     {
         $company = (int) $source->legal_entity_id;
         $like = $which->like;
@@ -52,11 +53,13 @@ final readonly class NumbersOfParcels implements KnowsTheNumbers
                 $either->where('connect_source_id', $source->id)->orWhereIn(DB::raw('lower(carrier)'), $which->carriers);
                 $isProof && $either->orWhere(static fn (Builder $by): Builder => $by->whereNull('carrier')->where('key', '~', $like));
             })
+            ->when($since !== null, static fn (Builder $rows): Builder => $rows->where('made_at', '>=', $since))
             ->selectRaw('key as number, made_at as since, state, coalesce(closed_at, delivered_at, seen_at, made_at) as ended');
 
         // An order names the number of its parcel and never whose it is: only the form of the number can say that.
         $orders = DB::table('fabric_orders')->where('legal_entity_id', $company)->whereNull('gone_at')
             ->whereRaw($isProof ? "refs->>'parcel' ~ ?" : 'false', $isProof ? [$like] : [])
+            ->when($since !== null, static fn (Builder $rows): Builder => $rows->where('placed_at', '>=', $since))
             ->selectRaw("refs->>'parcel' as number, coalesce(shipped_at, placed_at) as since, 'unknown' as state, null::timestamptz as ended");
 
         return DB::query()->fromSub($parcels->unionAll($orders), 'known')->when($like !== null, static fn (Builder $rows): Builder => $rows->where('number', '~', $like));
