@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\DB;
 /** A figure as a report told it and as it is today, with why they differ. The report is never written again. */
 final readonly class Restated
 {
+    /** Beside a kept figure that the file told only together with other companies. */
+    public const string AFTER = 'worked_out_after';
+
     public function __construct(private FigureNow $figures, private WhoWasBelieved $believed) {}
 
     /**
@@ -56,7 +59,7 @@ final readonly class Restated
 
     private static function then(FabricToldFigure $one): Metric
     {
-        return Metric::fromKept((array) $one->told);
+        return Metric::fromKept(array_diff_key((array) $one->told, [self::AFTER => true]));
     }
 
     /** @return non-empty-list<string> codes of `enterprise_trust.report.why` */
@@ -68,7 +71,7 @@ final readonly class Restated
 
         $why = array_keys(array_filter([
             'rule' => $one->figure_version !== Dictionary::versionOf(MetricRegistry::all()[$one->figure]),
-            'speaks' => $this->believed->of($company, $one->figure, $from, $to) != (array) $one->spoke,
+            'speaks' => $this->believed->spoke($company, $one->figure, $from, $to) != (array) $one->spoke,
             'replayed' => $since([Taking::REPLAY], true),
             'late' => $since([Taking::REPLAY], false),
         ]));

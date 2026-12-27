@@ -65,6 +65,8 @@ return [
 
 `method` may be `POST` only with `'reading' => 'why this does not change anything, with the address of the documentation that says so'`, and only for a path that ends in a word of the list `search, query, report, reports, list, graphql, searchStream, runReport, batchRunReports, get, details, status, token` or is named with a reason in `ManifestCheck::READING_POSTS`. A body is a map with the same words. For `graphql` the text stands in the manifest and begins with `query`; `mutation` and `subscription` are refused.
 At whatever path it is asked, no query and no body may say that something is to be changed, however deep it stands: a word under `_method`, `method`, `action`, `cmd`, `command` or `do`, or the act named in a header `X-Amz-Target`, that does not begin with reading, or a text with a `mutation`, a `subscription` or a statement that writes to a table.
+No path names a deed, by GET either and however it is written: `/orders/9/refund`, `/cancelOrder`. By POST a path that ends in `status`, `details` or `get` brings no body that names a state.
+In a connector written here, a question by POST waits for a person each time and its `reading` is written by a person, never by a rule or a model. It is tried with the system itself only once somebody else has approved that very question (a graph, whose whole text is held, may be tried before). No query, body, header or path of it holds a right or a row of letters and digits as a constant.
 
 `{lately}` in the `probe` is the day a week ago, `2026-12-16`, for a provider that answers only about a day that is over.
 

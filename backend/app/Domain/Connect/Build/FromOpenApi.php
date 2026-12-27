@@ -24,9 +24,6 @@ final class FromOpenApi
 
     private const METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'];
 
-    /** A path by GET whose last step is a deed. Some old interfaces have them. */
-    private const A_DEED = '~(?:^|[/_-])(?:create|update|delete|remove|cancel|void|send|pay|transfer|approve|activate|deactivate|archive|publish|upload|insert|import|mutate|write|destroy|set|add|edit)(?:$|[/_-])~i';
-
     /** @var array<string, array<string, Leaf>> what a schema by name was read as, so a large one is read once */
     private array $read = [];
 
@@ -172,7 +169,7 @@ final class FromOpenApi
                     continue;
                 }
 
-                if (! $this->onlyReads($method, $path)) {
+                if (! $this->onlyReads($method, $path, implode(' ', array_filter([self::plain($one['summary'] ?? null), self::plain($one['description'] ?? null)])))) {
                     $this->out->without($method === 'get' ? 'says_it_changes' : 'changes_something');
 
                     continue;
@@ -189,13 +186,11 @@ final class FromOpenApi
         }
     }
 
-    private function onlyReads(string $method, string $path): bool
+    private function onlyReads(string $method, string $path, string $says): bool
     {
-        $last = strtolower((string) array_last(array_filter(explode('/', $path), static fn (string $one): bool => $one !== '' && ! str_contains($one, '{')) ?: ['']));
-
         return match ($method) {
-            'get', 'head', 'options', 'trace' => preg_match(self::A_DEED, $path) !== 1,
-            'post' => in_array($last, array_diff(ManifestCheck::READING_WORDS, ['token']), true) && preg_match(self::A_DEED, $path) !== 1,
+            'get', 'head', 'options', 'trace' => ! ManifestCheck::isADeed($path),
+            'post' => Question::mayRead($path, $says),
             default => false,
         };
     }

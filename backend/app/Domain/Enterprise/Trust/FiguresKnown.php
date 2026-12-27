@@ -51,17 +51,26 @@ final readonly class FiguresKnown implements KnowsFigures
         $found = $this->engine->run(AnalyticsQuery::fromArray(['metrics' => [$its->id, ...$parts]], $reader, $range), $context)->totals;
         $told = array_map(static fn (string $one): Telling => Telling::of($one, $context), $told);
 
+        // Who was believed on none of these days is in nothing of it.
+        $spoke = static fn (Telling $one): array => array_values(array_filter($one->voices, static fn (Voice $voice): bool => $one->source->isStanding || $voice->isWithin($figure->from, $figure->to)));
+
         return new FigureTold(
             $its->id, self::name($its), ['en' => $its->formulaEn, 'ar' => $its->formulaAr], $its->version, $found[$its->id],
             array_values(array_map(static fn (string $one): array => ['id' => $one, 'name' => self::name($known[$one]), 'version' => $known[$one]->version, 'result' => $found[$one]], array_filter($parts, static fn (string $one): bool => isset($known[$one])))),
             array_map(static fn (Telling $one): array => [
                 'dataset' => $one->source->dataset, 'fact' => $one->source->fact,
-                'voices' => array_map(static fn (Voice $voice): array => ['company' => $voice->company, 'source' => $voice->source, 'from' => $voice->from, 'to' => $voice->to, 'version' => $voice->version], $one->voices),
-                'beside' => array_values(array_map(static fn (Reach $silent): int => $silent->source, $one->silent())),
+                'voices' => array_map(static fn (Voice $voice): array => ['company' => $voice->company, 'source' => $voice->source, 'from' => $voice->from, 'to' => $voice->to, 'version' => $voice->version], $spoke($one)),
+                'beside' => array_values(array_diff(array_map(static fn (Reach $reach): int => $reach->source, $one->reaches), array_map(static fn (Voice $voice): int => $voice->source, $spoke($one)))),
             ], $told),
-            fn (int $source): int => $this->entities->runOverThese($reader, $figure->companies, fn (): int => $this->facts->of($metric, $context, [$source], 1, 1)['all']),
+            fn (int $source, ?string $from, ?string $to): int => $this->entities->runOverThese($reader, $figure->companies, fn (): int => $this->facts->of($metric, self::within($figure, $from, $to), [$source], 1, 1)['all']),
             fn (int $page, int $size): array => $this->entities->runOverThese($reader, $figure->companies, fn (): array => $this->rows($metric->id, $context, $page, $size)),
         );
+    }
+
+    /** The days that were asked about, as far as somebody is believed for them. */
+    private static function within(FigureReference $figure, ?string $from, ?string $to): MetricContext
+    {
+        return MetricContext::from(app(CompanyContext::class), DateRange::of(max($figure->from, $from ?? ''), min($figure->to, $to ?? $figure->to), 'custom'), $figure->currency);
     }
 
     /** @return array{rows: list<array{dataset: string, source: int, key: string, day: ?string, counts: string, currency: ?string}>, page: int, pages: int, all: int} */

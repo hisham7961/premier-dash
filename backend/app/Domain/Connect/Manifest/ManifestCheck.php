@@ -49,7 +49,13 @@ final class ManifestCheck
     ];
 
     /** A path or a word of a query that says it changes something, whatever the method is. */
-    private const CHANGES = '~(?:^|[/_.:=-])(?:create|update|delete|remove|cancel|void|send|pay|transfer|approve|activate|deactivate|archive|publish|upload|insert|import|mutate|write|destroy|set|add|edit)(?:$|[/_.:-])~i';
+    private const CHANGES = '~(?:^|[/_.:=-])(?:create|update|delete|remove|cancel|void|send|pay|transfer|approve|activate|deactivate|archive|publish|upload|insert|import|mutate|write|destroy|set|add|edit|refund|close|reopen|confirm|capture|reset|reject|accept|ship|dispatch|fulfil|fulfill|complete|enable|disable|revoke)(?:$|[/_.:-])~i';
+
+    /** Words at the end of a path that name a state as well as a question about it: by POST, `/orders/9/status` may do either. */
+    public const READS_OR_CHANGES = ['status', 'details', 'get'];
+
+    /** What a question about a state says of it is which thing is meant, and never the state itself. */
+    private const A_STATE = '~(?:^|_)(?:status|state)(?:_(?:id|code|name|to))?$~';
 
     private const WIDE_RIGHT = '~(?:^|[^a-z])(?:write|readwrite|manage|manager|admin|full_access|create|insert|delete|edit|update|modify|publish|\*)(?:$|[^a-z])~i';
 
@@ -180,7 +186,7 @@ final class ManifestCheck
     /** @param  array<array-key, mixed>  $api */
     private function api(array $api): void
     {
-        if (preg_match('/^20\d\d-\d\d-\d\d$/D', (string) ($api['read_on'] ?? '')) !== 1) {
+        if (preg_match('/^20\d\d-\d\d-\d\d$/D', is_string($api['read_on'] ?? null) ? $api['read_on'] : '') !== 1) {
             $this->no('api.read_on', 'missing');
         }
 
@@ -519,7 +525,7 @@ final class ManifestCheck
             $this->no("{$at}.path", 'post_not_known_to_read');
         }
 
-        if (preg_match(self::CHANGES, '/'.implode('/', $steps).'/') === 1) {
+        if (self::isADeed('/'.implode('/', $steps).'/')) {
             $this->no("{$at}.path", 'path_changes');
         }
 
@@ -986,12 +992,16 @@ final class ManifestCheck
             $this->no("{$at}.body", 'body_with_get');
         }
 
-        if (preg_match(self::CHANGES, $path) === 1 || self::saysItChanges($ask['query'] ?? [])) {
+        if (self::isADeed($path) || self::saysItChanges($ask['query'] ?? [])) {
             $this->no("{$at}.path", 'path_changes');
         }
 
         // What a graph is told is judged by its whole text below.
         if (self::saysItChanges($isGraph ? array_diff_key((array) ($ask['body'] ?? []), ['query' => 1]) : $ask['body'] ?? [])) {
+            $this->no("{$at}.body", 'path_changes');
+        }
+
+        if ($method === 'POST' && in_array($last, self::READS_OR_CHANGES, true) && self::namesAState([$ask['body'] ?? [], $ask['query'] ?? []])) {
             $this->no("{$at}.body", 'path_changes');
         }
 
@@ -1075,11 +1085,29 @@ final class ManifestCheck
             return false;
         }
 
-        if (in_array($under, self::SAYS_WHAT_TO_DO, true) && (preg_match('/^(?:get|list|read|search|query|describe)/i', $told) !== 1 || preg_match(self::CHANGES, $told) === 1)) {
+        if (in_array($under, self::SAYS_WHAT_TO_DO, true) && (preg_match('/^(?:get|list|read|search|query|describe)/i', $told) !== 1 || self::isADeed($told))) {
             return true;
         }
 
         return preg_match(self::TEXT_CHANGES, self::withoutRemarks($told) ?? $told) !== 0;
+    }
+
+    /** Whether a path, or the word for an act, says that something is changed: `/orders/9/refund`, `/cancelOrder`. */
+    public static function isADeed(string $path): bool
+    {
+        return preg_match(self::CHANGES, self::apart($path)) === 1;
+    }
+
+    /** @param  array<array-key, mixed>  $told */
+    private static function namesAState(array $told): bool
+    {
+        return array_any($told, static fn (mixed $one, int|string $name): bool => preg_match(self::A_STATE, strtolower(self::apart((string) $name))) === 1 || (is_array($one) && self::namesAState($one)));
+    }
+
+    /** `cancelOrder` as the words it is made of. */
+    private static function apart(string $name): string
+    {
+        return (string) preg_replace(['/([a-z0-9])([A-Z])/', '/([A-Z])([A-Z][a-z])/'], '$1_$2', $name);
     }
 
     /** @return ?string null where the text is too tangled to be taken apart */
@@ -1117,7 +1145,7 @@ final class ManifestCheck
     private function pages(string $at, mixed $told, array $ask): void
     {
         $told = is_array($told) ? $told : [];
-        $kind = $told['kind'] ?? null;
+        $kind = is_string($told['kind'] ?? null) ? $told['kind'] : null;
         $this->among("{$at}.kind", $kind, self::PAGES);
         $this->onlyThese($at, $told, ['kind', 'param', 'from', 'of', 'of_is', 'next', 'more', 'words', 'size', 'sorted_by']);
         $filled = Blanks::in([$ask['path'] ?? '', $ask['query'] ?? [], $ask['body'] ?? []]);
@@ -1352,7 +1380,7 @@ final class ManifestCheck
         $this->words($at, $told);
         $each = is_array($told) ? ($told['each'] ?? null) : null;
 
-        if ($each !== null && (! is_array($each) || preg_match('/^\d{1,6}(\.\d{1,6})?$/D', (string) ($each['amount'] ?? '')) !== 1 || (float) $each['amount'] <= 0 || preg_match('/^[A-Z]{3}$/D', (string) ($each['currency'] ?? '')) !== 1)) {
+        if ($each !== null && (! is_array($each) || preg_match('/^\d{1,6}(\.\d{1,6})?$/D', (string) ($each['amount'] ?? '')) !== 1 || trim((string) $each['amount'], '0.') === '' || preg_match('/^[A-Z]{3}$/D', (string) ($each['currency'] ?? '')) !== 1)) {
             $this->no("{$at}.each", 'not_a_price');
         }
     }

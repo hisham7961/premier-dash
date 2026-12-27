@@ -87,6 +87,36 @@ trait TrustWorld
         });
     }
 
+    /** Two records of the two shops are one order. */
+    private function tied(string $one, string $other): void
+    {
+        $thing = DB::table('fabric_entities')->insertGetId(['legal_entity_id' => $this->ours->id, 'kind' => 'order', 'created_at' => now(), 'updated_at' => now()]);
+
+        foreach (['store' => $one, 'storeTwo' => $other] as $source => $key) {
+            DB::table('fabric_entity_links')->insert(['legal_entity_id' => $this->ours->id, 'kind' => 'order', 'fabric_entity_id' => $thing, 'origin' => $this->of($source), 'connect_source_id' => $this->at[$source]->id, 'key' => $key, 'state' => 'linked',
+                'way' => 'person', 'rule' => 'by_hand', 'sureness' => 'certain', 'mark' => str_repeat('0', 32), 'why' => 'Invented', 'decided_by' => $this->owner->id, 'decided_at' => now()]);
+        }
+    }
+
+    /** Decided by two people, without the way through the approval center. */
+    private function believed(string $fact, string $source, string $from = '2026-01-01', ?string $to = null, int $version = 1): void
+    {
+        $id = DB::table('fabric_authorities')->insertGetId(['legal_entity_id' => $this->ours->id, 'fact' => $fact, 'version' => $version, 'from_day' => $from, 'to_day' => $to, 'is_usual' => false, 'state' => 'stands', 'because' => 'Agreed by two people', 'proposed_by' => $this->insider->id, 'decided_by' => $this->owner->id, 'decided_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('fabric_authority_voices')->insert(['legal_entity_id' => $this->ours->id, 'fabric_authority_id' => $id, 'connect_source_id' => $this->at[$source]->id]);
+    }
+
+    /** @param  array<string, array{0: string, 1: string}>  $captures  by key: the day and the amount */
+    private function captured(string $source, array $captures): void
+    {
+        $this->takeIn($this->at[$source], 'charges', array_map(static fn (string|int $key, array $one): array => ['key' => (string) $key, 'seen_at' => $one[0].'T10:00:00Z', 'made_at' => $one[0].'T10:00:00Z', 'state' => 'captured', 'amount' => $one[1], 'currency' => 'KWD'], array_keys($captures), $captures));
+    }
+
+    /** Given to the company at this moment and not before. */
+    private function givenNow(string $source): void
+    {
+        ConnectSource::query()->withoutGlobalScopes()->whereKey($this->at[$source]->id)->update(['given_at' => now()]);
+    }
+
     private function of(string $source): string
     {
         return 'source:'.$this->at[$source]->id;

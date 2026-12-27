@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Trust;
 
 use App\Domain\Fabric\Authority\Authorities;
+use App\Domain\Fabric\Trust\Trust;
+use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Models\Approval;
+use App\Models\ConnectSource;
 use App\Models\FabricAuthority;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -122,6 +125,83 @@ final class WhoIsBelievedTest extends TestCase
         $this->app->forgetScopedInstances();
         $this->assertTrue($this->fact('order_amount')['now']['is_approved']);
         $this->assertFalse($this->fact('capture')['now']['is_approved']);
+    }
+
+    /** The first shop alone, 10 and 7, to its last whole day; 50 of the second one after it, and nothing of the second one before. */
+    #[Test]
+    public function an_approved_shop_is_believed_as_long_as_it_is_here_and_the_usual_ones_after_it(): void
+    {
+        $this->sold('storeTwo', ['3' => ['2026-05-28', '50']]);
+        $this->believed('order_amount', 'store', '2026-05-01');
+        ConnectSource::query()->withoutGlobalScopes()->whereKey($this->at['store']->id)->update(['state' => 'ended', 'ended_at' => '2026-05-22 00:00:00+00', 'ended_by' => $this->owner->id, 'ended_why' => 'given_back']);
+        $this->app->forgetScopedInstances();
+
+        $this->assertSame('67.000', $this->figure('store_sales', $this->ours)->decimal());
+        $this->assertSame('50.000', $this->figure('store_sales', $this->ours, from: '2026-05-22')->decimal());
+        $this->app->forgetScopedInstances();
+        $fact = $this->fact('order_amount');
+        $this->assertSame([false, [$this->of('storeTwo')]], [$fact['now']['is_approved'], array_column($fact['now']['origins'], 'value')]);
+        $this->assertContains(['2026-05-01', '2026-05-21', true], array_map(static fn (array $one): array => [$one['from'], $one['to'], $one['is_approved']], $fact['days']));
+        $this->app->forgetScopedInstances();
+        $limits = app(InsideOneCompany::class)->run((int) $this->ours->id, fn (): array => app(Trust::class)->of((int) $this->ours->id, 'orders')['orders']->limits);
+        $this->assertSame(1, $limits['usual_not_approved']);
+    }
+
+    #[Test]
+    public function a_shop_that_came_after_the_decision_is_named_and_one_that_was_passed_over_is_not(): void
+    {
+        $this->believed('order_amount', 'store');
+        $this->app->forgetScopedInstances();
+        $told = $this->figure('store_sales', $this->ours);
+        $this->assertSame(['ok', '17.000', ''], [$told->state, $told->decimal(), (string) $told->basisIn('en')]);
+
+        $this->travel(1)->hours();
+        $this->givenNow('storeTwo');
+        $this->app->forgetScopedInstances();
+        $told = $this->figure('store_sales', $this->ours);
+        $this->assertSame(['estimated', '17.000'], [$told->state, $told->decimal()]);
+        $this->assertStringContainsString('Also told by Invented store-2. It came after these days were decided', (string) $told->basisIn('en'));
+        $this->assertStringContainsString('انضمّ بعد أن حُسمت', (string) $told->basisIn('ar'));
+    }
+
+    /** 100 and 50 of the shop, then 9 of the account from the day it told anything on; what the shop tells of those days is the same money. */
+    #[Test]
+    public function a_payment_account_takes_the_word_from_its_first_day_on_and_leaves_the_days_before_to_the_shop(): void
+    {
+        $this->captured('store', ['s1' => ['2026-05-04', '100'], 's2' => ['2026-05-20', '50'], 's3' => ['2026-05-31', '5'], 's4' => ['2026-06-01', '3']]);
+        $this->app->forgetScopedInstances();
+        $this->assertSame('155.000', $this->figure('captured', $this->ours)->decimal());
+
+        $this->captured('gateway', ['c1' => ['2026-05-30', '9']]);
+        $this->app->forgetScopedInstances();
+        $this->assertSame('159.000', $this->figure('captured', $this->ours)->decimal());
+        $this->assertSame('0.000', $this->figure('captured', $this->ours, from: '2026-04-01', to: '2026-04-30')->decimal());
+        $june = $this->figure('captured', $this->ours, from: '2026-06-01', to: '2026-06-02');
+        $this->assertSame(['estimated', '0.000'], [$june->state, $june->decimal()]);
+        $this->assertStringContainsString('Also told by Invented store-1', (string) $june->basisIn('en'));
+        $this->app->forgetScopedInstances();
+        $this->assertSame([$this->of('gateway')], array_column($this->fact('capture')['now']['origins'], 'value'));
+    }
+
+    #[Test]
+    public function the_figures_of_a_closed_month_stay_whoever_joins_later(): void
+    {
+        $this->captured('store', ['s1' => ['2026-05-04', '100'], 's2' => ['2026-05-31', '50'], 's3' => ['2026-06-01', '3']]);
+        DB::table('legal_closing_periods')->insert($this->closedMay());
+        $this->travel(2)->hours();
+        $this->givenNow('gateway');
+        $this->captured('gateway', ['c1' => ['2026-05-30', '9'], 'c2' => ['2026-06-01', '4']]);
+        $this->app->forgetScopedInstances();
+
+        $may = $this->figure('captured', $this->ours);
+        $this->assertSame(['estimated', '150.000'], [$may->state, $may->decimal()]);
+        $this->assertStringContainsString('It came after these days were decided or closed', (string) $may->basisIn('en'));
+        $this->assertSame('4.000', $this->figure('captured', $this->ours, from: '2026-06-01', to: '2026-06-02')->decimal());
+
+        // A second shop is no part of what was closed either.
+        $this->givenNow('storeTwo');
+        $this->app->forgetScopedInstances();
+        $this->assertSame('17.000', $this->figure('store_sales', $this->ours)->decimal());
     }
 
     #[Test]

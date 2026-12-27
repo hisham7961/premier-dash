@@ -9,6 +9,7 @@ use App\Domain\Fabric\Contracts\Row;
 /** What one line of a file came to: a row of a dataset, or why it is none. */
 final readonly class Found
 {
+    /** @param  ?array{gone: bool, revision: int, seen: string, state: ?string, day: ?string, amount: ?string, currency: ?string}  $stands */
     private function __construct(
         public string $dataset,
         public int $line,
@@ -18,6 +19,8 @@ final readonly class Found
         public ?string $otherwise = null,
         public bool $isReversal = false,
         public ?string $takesBack = null,
+        public bool $wasAsked = false,
+        public ?array $stands = null,
     ) {}
 
     /**
@@ -29,10 +32,15 @@ final readonly class Found
         return new self($dataset, $line, $row, otherwise: $otherwise, isReversal: $isReversal, takesBack: $takesBack);
     }
 
-    /** The same line, with the number it goes by here. */
-    public function with(Row $row): self
+    /**
+     * The same line, with the number it goes by here.
+     *
+     * @param  bool  $wasAsked  what stands under that number is known, so that nobody has to ask for it again
+     * @param  ?array{gone: bool, revision: int, seen: string, state: ?string, day: ?string, amount: ?string, currency: ?string}  $stands  null where nothing does
+     */
+    public function with(Row $row, bool $wasAsked = false, ?array $stands = null): self
     {
-        return new self($this->dataset, $this->line, $row);
+        return new self($this->dataset, $this->line, $row, wasAsked: $wasAsked, stands: $stands);
     }
 
     /** @param  string  $why  a word of `enterprise_files.lines` */

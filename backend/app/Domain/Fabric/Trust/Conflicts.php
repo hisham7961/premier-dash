@@ -16,7 +16,8 @@ use App\Domain\Support\ReadOnce;
 use App\Models\FabricConflict;
 use App\Models\User;
 use Brick\Math\BigDecimal;
-use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -34,6 +35,12 @@ final readonly class Conflicts implements NotesAConflict
 
     /** Fields whose two values may be shown and kept. Of the others it is told that they differ, and not how. */
     private const array SHOWN = ['money', 'currency', 'quantity', 'decimal', 'integer', 'rate', 'flag', 'moment', 'day', 'one_of', 'country'];
+
+    /** SQL: two orders `a` and `b` that were found to be one and do not say the same of what is counted. */
+    private const string DIFFER = "(a.total <> b.total or a.currency <> b.currency or (a.state in ('cancelled', 'failed')) <> (b.state in ('cancelled', 'failed')))";
+
+    /** So many pairs are looked at before the next are asked for. */
+    private const int AT_ONCE = 2000;
 
     /** A figure adds these up, counts by them or puts them on a day. */
     private const array COUNTED = ['money', 'currency', 'quantity', 'decimal', 'integer', 'rate', 'flag', 'one_of'];
@@ -53,12 +60,14 @@ final readonly class Conflicts implements NotesAConflict
             'record_id' => $contradiction->laterRecord, 'seen_at' => $contradiction->at, 'other_source_id' => $contradiction->source, 'other_key' => $contradiction->key, 'other_record_id' => $contradiction->earlierRecord, 'other_seen_at' => $contradiction->at,
             'said' => $said, 'on_day' => $fact->on_day ?? null, 'amount' => $fact->amount ?? null, 'currency' => $fact?->amount === null ? null : $fact->currency,
             'is_material' => $this->counts($set, $contradiction->company, $said, $contradiction->fields),
-        ]);
+        ], FabricConflict::query()->where('legal_entity_id', $contradiction->company)->where('kind', FabricConflict::ITSELF)->where('dataset', $set->key)->where('connect_source_id', $contradiction->source)->where('key', $contradiction->key)
+            ->whereIn('state', [FabricConflict::OPEN, FabricConflict::DECIDED])->lockForUpdate()->first());
     }
 
     /**
-     * Two sources about one order, and the end of what is settled by itself: they agree again, a later state came, one of
-     * them is gone. Asked again after every reading, twice changes nothing.
+     * Two sources about one order, what was agreed to let pass since, and the end of what is settled by itself: they agree
+     * again, a later state came, one of them is gone, they were found to be two orders. Asked again after every reading,
+     * twice changes nothing.
      */
     public function look(int $company): void
     {
@@ -66,14 +75,12 @@ final readonly class Conflicts implements NotesAConflict
             // One at a time for a company.
             DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ['fabric_conflicts:'.$company]);
             $this->endWhatPassed($company);
-            $standing = [];
+            $this->endWhatIsSettled($company);
+            $this->weighAgain($company);
 
-            foreach ($this->twoAboutOneOrder($company) as $found) {
-                $standing[] = $this->keep($found);
+            foreach ($this->twoAboutOneOrder($company) as [$found, $before]) {
+                $this->keep($found, $before);
             }
-
-            FabricConflict::query()->where('legal_entity_id', $company)->where('kind', FabricConflict::TWO_SOURCES)->whereIn('state', [FabricConflict::OPEN, FabricConflict::DECIDED])
-                ->whereNotIn('id', $standing)->update(['state' => FabricConflict::AGREED, 'ended_at' => CarbonImmutable::now(), 'believed' => null, 'decided_by' => null]);
         });
     }
 
@@ -103,28 +110,82 @@ final readonly class Conflicts implements NotesAConflict
     {
         $fields = "(select string_agg(k, ',' order by k) from jsonb_object_keys(said) k)";
 
-        return ReadOnce::of('conflicts of '.implode(',', $companies), static fn (): array => DB::table('fabric_conflicts')->whereIn('legal_entity_id', $companies)->where('is_material', true)
-            ->where(static fn ($one) => $one->where('state', FabricConflict::OPEN)->orWhere(static fn ($other) => $other->where('state', FabricConflict::DECIDED)->where('believed', '<>', FabricConflict::COUNTS)))
+        return ReadOnce::of('conflicts of '.implode(',', $companies), static fn (): array => self::standing(DB::table('fabric_conflicts')->whereIn('legal_entity_id', $companies))
             ->groupByRaw("legal_entity_id, connect_source_id, dataset, on_day, {$fields}")
             ->get([DB::raw('legal_entity_id as company'), DB::raw('connect_source_id as source'), 'dataset', DB::raw('on_day::text as day'), DB::raw($fields.' as fields'), DB::raw('count(*) as of')])->all());
     }
 
-    /** @param  array<string, mixed>  $found */
-    private function keep(array $found): int
+    /**
+     * How many things that two of them tell are contradicted: once each, however many tell it.
+     *
+     * @param  list<int>  $companies
+     * @return array<int, int> by company
+     */
+    public static function amongTwo(array $companies): array
     {
-        $its = FabricConflict::hydrate(DB::table('fabric_conflicts')->where('legal_entity_id', $found['legal_entity_id'])->where(array_intersect_key($found, array_flip(['dataset', 'connect_source_id', 'key', 'other_source_id', 'other_key'])))
-            ->whereIn('state', [FabricConflict::OPEN, FabricConflict::DECIDED])->lockForUpdate()->get()->all())->first();
+        return self::standing(DB::table('fabric_conflicts as c')->join('fabric_entity_links as l', static fn ($on) => $on->on('l.legal_entity_id', '=', 'c.legal_entity_id')->on('l.connect_source_id', '=', 'c.connect_source_id')->on('l.key', '=', 'c.key'))
+            ->whereIn('c.legal_entity_id', $companies)->where('c.kind', FabricConflict::TWO_SOURCES)->where('l.kind', 'order')->where('l.state', 'linked')->whereNull('l.valid_to'), 'c.')
+            ->groupBy('c.legal_entity_id')->selectRaw('c.legal_entity_id as company, count(distinct l.fabric_entity_id) as of')->pluck('of', 'company')->map(intval(...))->all();
+    }
 
+    /** Those that lower a figure. */
+    private static function standing(Builder $rows, string $of = ''): Builder
+    {
+        return $rows->where($of.'is_material', true)
+            ->where(static fn (Builder $one): Builder => $one->where($of.'state', FabricConflict::OPEN)->orWhere(static fn (Builder $other): Builder => $other->where($of.'state', FabricConflict::DECIDED)->where($of.'believed', '<>', FabricConflict::COUNTS)));
+    }
+
+    /**
+     * @param  array<string, mixed>  $found
+     * @param  ?FabricConflict  $its  what stands about the two, whichever of them counted then
+     */
+    private function keep(array $found, ?FabricConflict $its): void
+    {
         if ($its === null) {
-            return (int) FabricConflict::query()->create($found)->id;
+            FabricConflict::query()->create($found);
+
+            return;
         }
 
-        // What somebody decided about holds as long as the two say what they said then.
-        if (self::sorted($its->said) !== self::sorted($found['said'])) {
-            $its->forceFill([...$found, 'state' => FabricConflict::OPEN, 'believed' => null, 'why' => null, 'decided_by' => null, 'ended_at' => null])->save();
-        }
+        $isTurned = $its->connect_source_id !== $found['connect_source_id'] || $its->key !== $found['key'];
+        $said = $isTurned ? array_map(static fn (?array $one): ?array => $one === null ? null : [$one[1], $one[0]], (array) $its->said) : (array) $its->said;
+        // What a source says twice of a later moment it says anew. Two sources go on saying the same, whenever they were asked.
+        $isNew = self::sorted($said) !== self::sorted($found['said']) || ($found['kind'] === FabricConflict::ITSELF && $its->seen_at?->equalTo($found['seen_at']) !== true);
 
-        return (int) $its->id;
+        // What somebody decided about holds as long as the two say what they said then, and goes with the one it was said of.
+        match (true) {
+            $isNew => $its->forceFill([...$found, 'state' => FabricConflict::OPEN, 'believed' => null, 'why' => null, 'decided_by' => null, 'ended_at' => null])->save(),
+            $isTurned => $its->forceFill([...$found, 'believed' => [FabricConflict::COUNTS => FabricConflict::OTHER, FabricConflict::OTHER => FabricConflict::COUNTS][$its->believed] ?? $its->believed])->save(),
+            $its->is_material !== $found['is_material'] => $its->forceFill(['is_material' => $found['is_material']])->save(),
+            default => null,
+        };
+    }
+
+    /** What was found before is weighed by what is agreed now. */
+    private function weighAgain(int $company): void
+    {
+        FabricConflict::query()->where('legal_entity_id', $company)->where('kind', FabricConflict::ITSELF)->whereIn('state', [FabricConflict::OPEN, FabricConflict::DECIDED])->select(['id', 'dataset', 'said', 'is_material'])
+            ->chunkById(1000, function (Collection $some) use ($company): void {
+                foreach ($some as $one) {
+                    $isMaterial = $this->counts(Datasets::get($one->dataset), $company, (array) $one->said, array_map(strval(...), array_keys((array) $one->said)));
+                    $isMaterial === $one->is_material || $one->forceFill(['is_material' => $isMaterial])->save();
+                }
+            });
+    }
+
+    /** Two about one order are over once they say the same, or are not two about one order any more. */
+    private function endWhatIsSettled(int $company): void
+    {
+        $isThere = static fn (string $source, string $key): string => "exists (select 1 from fabric_orders t where t.legal_entity_id = c.legal_entity_id and t.connect_source_id = c.{$source} and t.key = c.{$key} and t.gone_at is null)";
+        $isOne = "exists (select 1 from fabric_entity_links la join fabric_entity_links lb on lb.fabric_entity_id = la.fabric_entity_id and lb.legal_entity_id = la.legal_entity_id and lb.kind = 'order' and lb.state = 'linked' and lb.valid_to is null
+            where la.legal_entity_id = c.legal_entity_id and la.kind = 'order' and la.state = 'linked' and la.valid_to is null and la.connect_source_id = c.connect_source_id and la.key = c.key and lb.connect_source_id = c.other_source_id and lb.key = c.other_key)";
+        $differ = 'exists (select 1 from fabric_orders a join fabric_orders b on b.legal_entity_id = a.legal_entity_id and b.connect_source_id = c.other_source_id and b.key = c.other_key
+            where a.legal_entity_id = c.legal_entity_id and a.connect_source_id = c.connect_source_id and a.key = c.key and '.self::DIFFER.')';
+
+        foreach ([FabricConflict::GONE => 'not ('.$isThere('connect_source_id', 'key').' and '.$isThere('other_source_id', 'other_key').')', FabricConflict::APART => "not {$isOne}", FabricConflict::AGREED => "not {$differ}"] as $state => $when) {
+            DB::update("update fabric_conflicts c set state = ?, ended_at = now(), updated_at = now(), believed = null, decided_by = null
+                where c.legal_entity_id = ? and c.kind = 'two_sources' and c.dataset = 'orders' and c.state in ('open', 'decided') and {$when}", [$state, $company]);
+        }
     }
 
     /**
@@ -152,26 +213,56 @@ final readonly class Conflicts implements NotesAConflict
      * Two orders that were found to be one and do not say the same total, or of which one was cancelled and the other was
      * not. A state further on the way is no contradiction: one of the two only heard of it sooner.
      *
-     * @return iterable<array<string, mixed>>
+     * @return iterable<array{0: array<string, mixed>, 1: ?FabricConflict}> each with what stands about the two already
      */
     private function twoAboutOneOrder(int $company): iterable
     {
-        $rows = DB::select(<<<'SQL'
-            select a.connect_source_id as one, b.connect_source_id as other, a.key as one_key, b.key as other_key, a.on_day::text as on_day, a.total::text as one_total, b.total::text as other_total,
+        $after = [PHP_INT_MIN, PHP_INT_MIN];
+
+        while (($rows = $this->someAboutOneOrder($company, $after)) !== []) {
+            $after = [(int) array_last($rows)->one_id, (int) array_last($rows)->other_id];
+            $pair = static fn (int|string $one, string $key, int|string $other, string $otherKey): string => json_encode($one < $other ? [(int) $one, $key, (int) $other, $otherKey] : [(int) $other, $otherKey, (int) $one, $key], JSON_THROW_ON_ERROR);
+            $keys = array_values(array_unique(array_merge(array_column($rows, 'one_key'), array_column($rows, 'other_key'))));
+            $stands = FabricConflict::query()->where('legal_entity_id', $company)->where('kind', FabricConflict::TWO_SOURCES)->where('dataset', 'orders')->whereIn('state', [FabricConflict::OPEN, FabricConflict::DECIDED])->whereIn('key', $keys)
+                ->lockForUpdate()->get()->keyBy(static fn (FabricConflict $one): string => $pair($one->connect_source_id, $one->key, $one->other_source_id, $one->other_key));
+
+            foreach ($this->toldFirst($company, $rows) as $found) {
+                yield [$found, $stands->get($pair($found['connect_source_id'], $found['key'], $found['other_source_id'], $found['other_key']))];
+            }
+
+            if (count($rows) < self::AT_ONCE) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * @param  array{0: int, 1: int}  $after  the two that were looked at last
+     * @return list<object>
+     */
+    private function someAboutOneOrder(int $company, array $after): array
+    {
+        [$differ, $atOnce] = [self::DIFFER, self::AT_ONCE];
+
+        return DB::select(<<<SQL
+            select a.id as one_id, b.id as other_id, a.connect_source_id as one, b.connect_source_id as other, a.key as one_key, b.key as other_key, a.on_day::text as on_day, a.total::text as one_total, b.total::text as other_total,
                 a.currency as one_currency, b.currency as other_currency, a.state as one_state, b.state as other_state, a.seen_at as one_seen, b.seen_at as other_seen, a.fabric_record_id as one_record, b.fabric_record_id as other_record
             from fabric_entity_links la
             join fabric_entity_links lb on lb.fabric_entity_id = la.fabric_entity_id and lb.legal_entity_id = la.legal_entity_id and lb.kind = 'order' and lb.state = 'linked' and lb.valid_to is null and lb.connect_source_id > la.connect_source_id
             join fabric_orders a on a.legal_entity_id = la.legal_entity_id and a.connect_source_id = la.connect_source_id and a.key = la.key and a.gone_at is null
             join fabric_orders b on b.legal_entity_id = lb.legal_entity_id and b.connect_source_id = lb.connect_source_id and b.key = lb.key and b.gone_at is null
             where la.legal_entity_id = ? and la.kind = 'order' and la.state = 'linked' and la.valid_to is null
-                and (a.total <> b.total or a.currency <> b.currency or (a.state in ('cancelled', 'failed')) <> (b.state in ('cancelled', 'failed')))
-            order by a.id, b.id limit 5000
-            SQL, [$company]);
+                and (a.id, b.id) > (?, ?) and {$differ}
+            order by a.id, b.id limit {$atOnce}
+            SQL, [$company, ...$after]);
+    }
 
-        if ($rows === []) {
-            return;
-        }
-
+    /**
+     * @param  list<object>  $rows
+     * @return iterable<array<string, mixed>> what counts first, and what is told beside it
+     */
+    private function toldFirst(int $company, array $rows): iterable
+    {
         $speaking = app(Authorities::class)->over([$company], 'order_amount')[$company];
         $set = Datasets::get('orders');
 

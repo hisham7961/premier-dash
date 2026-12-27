@@ -55,6 +55,11 @@ final class QueryEngine
      */
     public function run(AnalyticsQuery $query, MetricContext $context, ?AnswerUnits $beside = null): QueryResult
     {
+        return Overheard::hear($query, $context, fn (): QueryResult => $this->answer($query, $context, $beside));
+    }
+
+    private function answer(AnalyticsQuery $query, MetricContext $context, ?AnswerUnits $beside): QueryResult
+    {
         if ($query->changeSort() !== null) {
             // One period cannot say how a figure moved. Refusing here rather than falling back
             // to the figure itself keeps a ranking from claiming an order it was not given.
@@ -65,7 +70,6 @@ final class QueryEngine
             );
         }
 
-        Overheard::note($query, $context);
         $display = $query->resolvedMetrics();
         $computed = $query->computedMetrics();
 
