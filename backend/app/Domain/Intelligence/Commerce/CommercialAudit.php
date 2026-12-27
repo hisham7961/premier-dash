@@ -11,7 +11,7 @@ use App\Domain\Intelligence\Abc\AbcClass;
 use App\Domain\Intelligence\Abc\AbcThresholds;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Commerce\Audit\Finding;
-use App\Domain\Intelligence\Commerce\Audit\Look;
+use App\Domain\Intelligence\Commerce\Audit\Looked;
 use App\Domain\Intelligence\Commerce\Audit\Meant;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\QueryEngine;
@@ -82,7 +82,7 @@ final readonly class CommercialAudit
      * @param  list<Meant>  $meant  what the company said of its prices
      * @param  list<string>|null  $kinds  only these
      * @param  list<int>|null  $stores
-     * @return array<string, Look> by the kind
+     * @return array<string, Looked> by the kind
      */
     public function over(MetricContext $context, User $reader, array $meant = [], ?array $kinds = null, ?array $stores = null): array
     {
@@ -115,7 +115,7 @@ final readonly class CommercialAudit
      * @param  list<Meant>  $meant
      * @param  list<int>|null  $stores
      */
-    private function belowCost(MetricContext $context, array $meant, ?array $stores, QueryResult $known): Look
+    private function belowCost(MetricContext $context, array $meant, ?array $stores, QueryResult $known): Looked
     {
         $kept = [];
 
@@ -152,7 +152,7 @@ final readonly class CommercialAudit
         $rows = DB::query()->fromSub($judged, 'j')->whereNotNull('j.costs')->groupBy('j.company', 'j.store', 'j.article', 'j.currency')->groupByRaw('case when j.article is null then j.sku end')
             ->selectRaw('j.company, j.store, j.article, j.currency, min(j.name) as name, min(j.sku) as sku, count(distinct j.of_order) as orders, count(distinct j.of_order) filter (where j.keeps < j.costs) as under, sum(j.pieces) filter (where j.keeps < j.costs) as pieces,
                 sum(j.keeps) filter (where j.keeps < j.costs) as keeps, sum(j.costs) filter (where j.keeps < j.costs) as costs, min(j.day) filter (where j.keeps < j.costs)::text as began, max(j.day) filter (where j.keeps < j.costs)::text as ended, sum(j.sold) as sold, sum(j.pieces) as all_pieces')->get();
-        $names = $this->names($rows->pluck('store')->all());
+        $names = $this->names($context, $rows->pluck('store')->all());
         $findings = [];
 
         foreach ($rows as $one) {
@@ -176,11 +176,11 @@ final readonly class CommercialAudit
             }
         }
 
-        return new Look(self::BELOW_COST, $rows->filter(static fn (stdClass $one): bool => (int) $one->orders >= self::LEAST[self::BELOW_COST])->count(), self::LEAST[self::BELOW_COST], self::heaviest($findings), $rows->isEmpty() ? 'no_cost' : null);
+        return new Looked(self::BELOW_COST, $rows->filter(static fn (stdClass $one): bool => (int) $one->orders >= self::LEAST[self::BELOW_COST])->count(), self::LEAST[self::BELOW_COST], self::heaviest($findings), $rows->isEmpty() ? 'no_cost' : null);
     }
 
     /** @param  callable(list<string>, list<string>, array<string, mixed>, ?MetricContext=): QueryResult  $ask */
-    private function offers(MetricContext $context, callable $ask): Look
+    private function offers(MetricContext $context, callable $ask): Looked
     {
         [$looked, $findings] = [0, []];
 
@@ -202,14 +202,14 @@ final readonly class CommercialAudit
             }
         }
 
-        return new Look(self::OFFER_LOSES, $looked, self::LEAST[self::OFFER_LOSES], self::heaviest($findings), $looked === 0 ? 'no_offers' : null);
+        return new Looked(self::OFFER_LOSES, $looked, self::LEAST[self::OFFER_LOSES], self::heaviest($findings), $looked === 0 ? 'no_offers' : null);
     }
 
     /**
      * @param  list<Meant>  $meant
      * @param  list<int>|null  $stores
      */
-    private function pricesApart(MetricContext $context, array $meant, ?array $stores): Look
+    private function pricesApart(MetricContext $context, array $meant, ?array $stores): Looked
     {
         $of = [];
 
@@ -233,7 +233,7 @@ final readonly class CommercialAudit
             }
         }
 
-        return new Look(self::PRICES_APART, count($of), self::LEAST[self::PRICES_APART], self::heaviest($findings), $of === [] ? 'no_second_store' : null);
+        return new Looked(self::PRICES_APART, count($of), self::LEAST[self::PRICES_APART], self::heaviest($findings), $of === [] ? 'no_second_store' : null);
     }
 
     /**
@@ -305,7 +305,7 @@ final readonly class CommercialAudit
      *
      * @param  list<int>|null  $stores
      */
-    private function fees(MetricContext $context, ?array $stores): Look
+    private function fees(MetricContext $context, ?array $stores): Looked
     {
         $before = $context->previousPeriod();
         $told = [];
@@ -321,7 +321,7 @@ final readonly class CommercialAudit
             }
         }
 
-        $names = $this->names(array_keys($told));
+        $names = $this->names($context, array_keys($told));
         [$looked, $findings] = [0, []];
 
         foreach ($told as $source => $its) {
@@ -339,11 +339,11 @@ final readonly class CommercialAudit
             }
         }
 
-        return new Look(self::FEE_ROSE, $looked, self::LEAST[self::FEE_ROSE], self::heaviest($findings), $looked === 0 ? 'no_days_before' : null);
+        return new Looked(self::FEE_ROSE, $looked, self::LEAST[self::FEE_ROSE], self::heaviest($findings), $looked === 0 ? 'no_days_before' : null);
     }
 
     /** Orders, invoices, payments and payouts that do not agree, as the matching left them open. It is counted here and judged there. */
-    private function records(MetricContext $context): Look
+    private function records(MetricContext $context): Looked
     {
         $rows = DB::table('fabric_cases')->whereIn('legal_entity_id', $context->entityIds ?: [0])->whereIn('state', ['open', 'reopened', 'explained'])->whereIn('kind', self::CASES)->where('currency', '<>', 'pcs')->whereBetween('on_day', [$context->range->startDate(), $context->range->endDate()])
             ->groupBy('legal_entity_id', 'kind', 'currency')->selectRaw('legal_entity_id as company, kind, currency, count(*) as number, sum(abs(difference)) as apart, sum(abs(expected)) as expected, sum(abs(coalesce(observed, 0))) as observed')->get();
@@ -354,7 +354,7 @@ final readonly class CommercialAudit
             (int) $one->number, $one->kind, $context->range->startDate(), $context->range->endDate(),
         ))->all();
 
-        return new Look(self::RECORDS_APART, $looked, self::LEAST[self::RECORDS_APART], self::heaviest($findings), $looked === 0 ? 'nothing_matched_yet' : null);
+        return new Looked(self::RECORDS_APART, $looked, self::LEAST[self::RECORDS_APART], self::heaviest($findings), $looked === 0 ? 'nothing_matched_yet' : null);
     }
 
     /**
@@ -364,13 +364,13 @@ final readonly class CommercialAudit
      * @param  callable(): QueryResult  $known
      * @param  list<int>|null  $stores
      */
-    private function customers(MetricContext $context, callable $ask, callable $known, ?array $stores): Look
+    private function customers(MetricContext $context, callable $ask, callable $known, ?array $stores): Looked
     {
         $least = self::LEAST[self::DEAR_CUSTOMERS];
 
         // What was spent on advertising is told for the company and for no one store.
         if ($stores !== null) {
-            return new Look(self::DEAR_CUSTOMERS, 0, $least, why: 'only_for_all_stores');
+            return new Looked(self::DEAR_CUSTOMERS, 0, $least, why: 'only_for_all_stores');
         }
 
         $told = $ask(['ad_spend', 'store_new_customers'])->totals;
@@ -379,7 +379,7 @@ final readonly class CommercialAudit
         [$new, $number] = [(int) ($told['store_new_customers']->decimal() ?? 0), (int) ($orders['store_orders_with_cost']->decimal() ?? 0)];
 
         if ($told['ad_spend']->money() === null || $left->amount->money() === null || $number < $least || $new < $least) {
-            return new Look(self::DEAR_CUSTOMERS, 0, $least, why: match (true) {
+            return new Looked(self::DEAR_CUSTOMERS, 0, $least, why: match (true) {
                 $told['ad_spend']->money() === null => 'no_advertising', $left->amount->money() === null || $number < $least => 'no_cost', default => 'too_few',
             });
         }
@@ -388,20 +388,20 @@ final readonly class CommercialAudit
         $leaves = Metric::ok($left->amount->money()->dividedBy($number)->rounded())->asSureAs($left->amount);
         $isDear = $each->money()->compareTo($leaves->money()) > 0;
 
-        return new Look(self::DEAR_CUSTOMERS, 1, $least, $isDear ? [new Finding(
+        return new Looked(self::DEAR_CUSTOMERS, 1, $least, $isDear ? [new Finding(
             self::DEAR_CUSTOMERS, Finding::ASKED, Finding::TO_COMMERCE, $context->entityIds[0] ?? 0, ['kind' => 'customers', 'id' => null, 'key' => null, 'name' => null], [], $each, $leaves,
             Metric::ok($each->money()->minus($leaves->money())->multipliedBy($new)->rounded())->asSureAs($each, $leaves), $new, 'more_than_an_order_leaves', $context->range->startDate(), $context->range->endDate(),
         )] : []);
     }
 
     /** @param  list<int>|null  $stores */
-    private function stock(MetricContext $context, ?array $stores): Look
+    private function stock(MetricContext $context, ?array $stores): Looked
     {
         [$shown, $kept] = [$this->things->how('article', 'listings'), $this->things->how('article', ToldSources::STOCK)];
         $companies = implode(',', array_map(intval(...), $context->entityIds)) ?: '0';
 
         if ($shown === null || $kept === null) {
-            return new Look(self::STOCK_APART, 0, self::LEAST[self::STOCK_APART], why: 'no_stock');
+            return new Looked(self::STOCK_APART, 0, self::LEAST[self::STOCK_APART], why: 'no_stock');
         }
 
         [$offered, $held] = [implode(' ', array_column($shown['joins'] ?? [], 'sql')), implode(' ', array_column($kept['joins'] ?? [], 'sql'))];
@@ -420,7 +420,7 @@ final readonly class CommercialAudit
             select s.*, s.day::text as day, k.pieces as kept from shown s join kept k on k.article = s.article
             SQL);
         $rows = array_values(array_filter($rows, static fn (stdClass $one): bool => $stores === null || in_array((int) $one->store, $stores, true)));
-        $names = $this->names(array_map(static fn (stdClass $one): int => (int) $one->store, $rows));
+        $names = $this->names($context, array_map(static fn (stdClass $one): int => (int) $one->store, $rows));
         $findings = [];
 
         foreach ($rows as $one) {
@@ -435,10 +435,10 @@ final readonly class CommercialAudit
             }
         }
 
-        return new Look(self::STOCK_APART, count($rows), self::LEAST[self::STOCK_APART], $findings, $rows === [] ? 'no_stock' : null);
+        return new Looked(self::STOCK_APART, count($rows), self::LEAST[self::STOCK_APART], $findings, $rows === [] ? 'no_stock' : null);
     }
 
-    private function returns(MetricContext $context, QueryResult $told): Look
+    private function returns(MetricContext $context, QueryResult $told): Looked
     {
         $usual = $told->totals['store_article_back_rate'];
         [$looked, $findings] = [0, []];
@@ -461,17 +461,17 @@ final readonly class CommercialAudit
             }
         }
 
-        return new Look(self::RETURNS, $looked, self::LEAST[self::RETURNS], $findings, $looked === 0 ? 'too_few' : null);
+        return new Looked(self::RETURNS, $looked, self::LEAST[self::RETURNS], $findings, $looked === 0 ? 'too_few' : null);
     }
 
     /** Articles among those that bring most of the sales whose margin is less than half of the margin of all. */
-    private function littleLeft(MetricContext $context, QueryResult $told): Look
+    private function littleLeft(MetricContext $context, QueryResult $told): Looked
     {
         [$all, $margin, $limits] = [$told->totals['store_article_sales']->money(), $told->totals['store_article_margin'], AbcThresholds::default()];
         $rows = array_values(array_filter($told->rows, static fn (ResultRow $one): bool => $one->keys['article'] !== null && $one->metrics['store_article_sales']->money()?->isPositive() === true));
 
         if ($all === null || ! $all->isPositive() || $margin->decimal() === null || $rows === []) {
-            return new Look(self::LITTLE_LEFT, 0, self::LEAST[self::LITTLE_LEFT], why: 'no_cost');
+            return new Looked(self::LITTLE_LEFT, 0, self::LEAST[self::LITTLE_LEFT], why: 'no_cost');
         }
 
         usort($rows, static fn (ResultRow $one, ResultRow $other): int => $other->metrics['store_article_sales']->money()->compareTo($one->metrics['store_article_sales']->money()));
@@ -496,7 +496,7 @@ final readonly class CommercialAudit
             }
         }
 
-        return new Look(self::LITTLE_LEFT, $looked, self::LEAST[self::LITTLE_LEFT], self::heaviest($findings), $looked === 0 ? 'no_cost' : null);
+        return new Looked(self::LITTLE_LEFT, $looked, self::LEAST[self::LITTLE_LEFT], self::heaviest($findings), $looked === 0 ? 'no_cost' : null);
     }
 
     private function inOne(MetricContext $context, Money $amount, int $company): Metric
@@ -514,9 +514,9 @@ final readonly class CommercialAudit
      * @param  array<int|string>  $sources
      * @return array<int, string>
      */
-    private function names(array $sources): array
+    private function names(MetricContext $context, array $sources): array
     {
-        return $sources === [] ? [] : DB::table('connect_sources')->whereIn('id', array_unique($sources))->pluck('name', 'id')->all();
+        return $sources === [] ? [] : DB::table('connect_sources')->whereIn('legal_entity_id', $context->entityIds ?: [0])->whereIn('id', array_unique($sources))->pluck('name', 'id')->all();
     }
 
     /**

@@ -22,7 +22,7 @@ use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\Commerce\Audit\Finding;
-use App\Domain\Intelligence\Commerce\Audit\Look;
+use App\Domain\Intelligence\Commerce\Audit\Looked;
 use App\Domain\Intelligence\Commerce\CommercialAudit as Audit;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\ReadOnce;
@@ -58,7 +58,7 @@ final readonly class AuditOfSelling implements OffersItsOwn, View
         return ReadOnce::during(function () use ($ask): Answer {
             $kind = $ask->only(Filter::STATE);
             $looks = $this->audit->over(self::context($ask), $ask->reader, $kind === null ? null : [$kind], self::stores($ask));
-            $all = array_merge(...array_map(static fn (Look $one): array => $one->findings, array_values($looks)) ?: [[]]);
+            $all = array_merge(...array_map(static fn (Looked $one): array => $one->findings, array_values($looks)) ?: [[]]);
             [$open, $explained] = [array_values(array_filter($all, static fn (Finding $one): bool => $one->isOpen())), array_values(array_filter($all, static fn (Finding $one): bool => ! $one->isOpen()))];
 
             return Building::for($ask)
@@ -74,7 +74,7 @@ final readonly class AuditOfSelling implements OffersItsOwn, View
     /**
      * @param  list<Finding>  $open
      * @param  list<Finding>  $explained
-     * @param  array<string, Look>  $looks
+     * @param  array<string, Looked>  $looks
      */
     private static function figures(array $open, array $explained, array $looks): Figures
     {
@@ -86,7 +86,7 @@ final readonly class AuditOfSelling implements OffersItsOwn, View
             new Tile('to_finance', self::say('tiles.to_finance'), $of(static fn (Finding $one): bool => $one->to === Finding::TO_FINANCE)),
             new Tile('to_commerce', self::say('tiles.to_commerce'), $of(static fn (Finding $one): bool => $one->to === Finding::TO_COMMERCE)),
             new Tile('explained', self::say('tiles.explained'), Metric::ok(count($explained)), says: self::say('tiles.explained_how')),
-            new Tile('could_not', self::say('tiles.could_not'), Metric::ok(count(array_filter($looks, static fn (Look $one): bool => ! $one->couldLook()))), says: self::say('tiles.could_not_how')),
+            new Tile('could_not', self::say('tiles.could_not'), Metric::ok(count(array_filter($looks, static fn (Looked $one): bool => ! $one->couldLook()))), says: self::say('tiles.could_not_how')),
         ]);
     }
 
@@ -135,7 +135,7 @@ final readonly class AuditOfSelling implements OffersItsOwn, View
     }
 
     /**
-     * @param  array<string, Look>  $looks
+     * @param  array<string, Looked>  $looks
      * @param  list<string>  $kinds
      */
     private static function looked(array $looks, array $kinds): Table

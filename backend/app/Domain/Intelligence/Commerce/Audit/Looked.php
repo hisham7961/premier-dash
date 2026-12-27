@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Commerce\Audit;
 
 /** One question of the audit: what it could look at, and what it found. One that could not look has found nothing out, and says why. */
-final readonly class Look
+final readonly class Looked
 {
     /**
      * @param  int  $looked  how many articles, stores or codes had enough to be judged

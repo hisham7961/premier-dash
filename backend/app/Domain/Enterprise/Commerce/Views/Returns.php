@@ -23,6 +23,7 @@ use App\Domain\Intelligence\Commerce\GivenReasons;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\ReadOnce;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\Lang;
 
 /** What came back and what was cancelled: why, how much money, and what became of the goods. */
@@ -102,8 +103,8 @@ final readonly class Returns implements View
 
     private static function articles(Ask $ask): Table
     {
-        $rows = array_filter(self::by($ask, 'article', ['store_article_pieces_back', 'store_article_pieces', 'store_article_back_rate', 'store_article_sales']), static fn (ResultRow $one): bool => $one->metrics['store_article_pieces_back']->isAvailable() && (float) $one->metrics['store_article_pieces_back']->decimal() > 0);
-        uasort($rows, static fn (ResultRow $one, ResultRow $other): int => (float) $other->metrics['store_article_pieces_back']->decimal() <=> (float) $one->metrics['store_article_pieces_back']->decimal());
+        $rows = array_filter(self::by($ask, 'article', ['store_article_pieces_back', 'store_article_pieces', 'store_article_back_rate', 'store_article_sales']), static fn (ResultRow $one): bool => $one->metrics['store_article_pieces_back']->isAvailable() && BigDecimal::of($one->metrics['store_article_pieces_back']->decimal())->isPositive());
+        uasort($rows, static fn (ResultRow $one, ResultRow $other): int => BigDecimal::of($other->metrics['store_article_pieces_back']->decimal())->compareTo($one->metrics['store_article_pieces_back']->decimal()));
         $shown = array_slice($rows, ($ask->page - 1) * $ask->size, $ask->size, true);
 
         return new Table('returned_articles', self::say('blocks.returned_articles'), [

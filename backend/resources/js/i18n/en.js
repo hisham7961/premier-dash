@@ -12272,6 +12272,9 @@ export default {
         store_category: 'Category in the store',
         payment_method: 'Way of paying',
         told_payment: 'Payment, as the store says',
+        article: 'Article in all stores',
+        cost_known: 'Cost of the goods',
+        coupon: 'Code or offer',
         told_state: 'State, as the source says',
         told_kind: 'Kind, as the source says',
         campaign: 'Campaign',
@@ -15405,6 +15408,12 @@ export default {
                     tie: {
                         tied: 'Two records of money tied',
                         untied: 'Two records of money taken apart',
+                    },
+                    price_rule: {
+                        approved: 'Rule about a price approved',
+                        refused: 'Rule about a price refused',
+                        withdrawn: 'Rule about a price taken back',
+                        ended: 'Rule about a price ended',
                     },
                     tolerance: {
                         changed: 'Difference that may pass changed',

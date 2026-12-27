@@ -351,6 +351,7 @@ for their own permission as well.
 | `strategy.officer.mandate` | Set what the strategy adviser may do | `strategy.administer` | no | once | 14 days | no |
 | `research.budget.approve` | Approve a budget for research | `strategy.manage_research` | no | once | 14 days | no |
 | `enterprise.case.accept` | Let a difference stand | `enterprise.reconcile` | yes | once | 14 days | no |
+| `enterprise.price_rule.change` | Say something of a price | `enterprise.keep_terms` | yes | once | 14 days | no |
 | `enterprise.tie.decide` | Say whether two records of money belong together | `enterprise.reconcile` | yes | once | 14 days | no |
 | `enterprise.tolerance.change` | Change what difference may pass | `enterprise.administer` | yes | once | 14 days | no |
 | `workforce.budget.raise` | Approve what an office of the workforce may spend | `workforce.manage_budgets` | no | once | 14 days | no |

@@ -136,7 +136,7 @@ final readonly class OrdersLeft implements OffersItsOwn, View
         ]), self::seesProfit($ask) ? match ($ask->sort) {
             'left' => LeftOfOrders::LEAST_LEFT, '-left' => LeftOfOrders::MOST_LEFT, default => LeftOfOrders::NEWEST,
         } : LeftOfOrders::NEWEST, $ask->page, $ask->size);
-        $things = self::things($told['orders']);
+        $things = self::things($ask, $told['orders']);
         $sees = self::seesProfit($ask);
 
         return new Table('orders', self::say('orders.title'), array_values(array_filter([
@@ -189,9 +189,9 @@ final readonly class OrdersLeft implements OffersItsOwn, View
      * @param  list<OrderLeft>  $orders
      * @return array<int, int> by the number of the order
      */
-    private static function things(array $orders): array
+    private static function things(Ask $ask, array $orders): array
     {
         return $orders === [] ? [] : DB::table('fabric_orders as o')->join('fabric_entity_links as l', static fn ($on) => $on->on('l.legal_entity_id', '=', 'o.legal_entity_id')->on('l.key', '=', 'o.key')->whereRaw("l.origin = 'source:' || o.connect_source_id"))
-            ->whereIn('o.id', array_map(static fn (OrderLeft $one): int => $one->id, $orders))->where('l.kind', 'order')->where('l.state', 'linked')->whereNull('l.valid_to')->pluck('l.fabric_entity_id', 'o.id')->map(intval(...))->all();
+            ->whereIn('o.legal_entity_id', $ask->companies)->whereIn('o.id', array_map(static fn (OrderLeft $one): int => $one->id, $orders))->where('l.kind', 'order')->where('l.state', 'linked')->whereNull('l.valid_to')->pluck('l.fabric_entity_id', 'o.id')->map(intval(...))->all();
     }
 }

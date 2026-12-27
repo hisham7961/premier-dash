@@ -59,7 +59,7 @@ final readonly class Basket
             select p.*, a.name as one_name, a.orders as of_one, b.name as other_name, b.orders as of_other from (select x.article as one, y.article as other, count(*) as both_of_them from kept x join kept y on y.parent_id = x.parent_id and y.article > x.article group by 1, 2) p
             join many a on a.article = p.one join many b on b.article = p.other order by p.both_of_them desc, p.one, p.other limit 400', $in->getBindings());
         $told['pairs'] = array_map(static fn (stdClass $one): BasketPair => self::pair($one, $orders), $rows);
-        usort($told['pairs'], static fn (BasketPair $one, BasketPair $other): int => [$other->isMore, $other->isMore ? (float) $other->lift : 0, $other->both, $one->one, $one->other] <=> [$one->isMore, $one->isMore ? (float) $one->lift : 0, $one->both, $other->one, $other->other]);
+        usort($told['pairs'], static fn (BasketPair $one, BasketPair $other): int => [$other->isMore, $other->isMore ? BigDecimal::of((string) $other->lift)->compareTo((string) $one->lift) : 0, $other->both, $one->one, $one->other] <=> [$one->isMore, 0, $one->both, $other->one, $other->other]);
         $told['pairs'] = array_slice($told['pairs'], 0, $most);
 
         return $told;

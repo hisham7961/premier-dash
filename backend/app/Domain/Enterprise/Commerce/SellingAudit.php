@@ -6,7 +6,7 @@ namespace App\Domain\Enterprise\Commerce;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Kpi\MetricContext;
-use App\Domain\Intelligence\Commerce\Audit\Look;
+use App\Domain\Intelligence\Commerce\Audit\Looked;
 use App\Domain\Intelligence\Commerce\Audit\Meant;
 use App\Domain\Intelligence\Commerce\CommercialAudit as Audit;
 use App\Domain\Money\Money;
@@ -37,7 +37,7 @@ final readonly class SellingAudit
     /**
      * @param  list<string>|null  $kinds
      * @param  list<int>|null  $stores
-     * @return array<string, Look>
+     * @return array<string, Looked>
      */
     public function over(MetricContext $context, User $reader, ?array $kinds = null, ?array $stores = null): array
     {
