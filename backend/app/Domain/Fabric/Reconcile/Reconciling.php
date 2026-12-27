@@ -74,6 +74,10 @@ final readonly class Reconciling
 
         foreach ($spans as $span) {
             $done = $done->and($this->tying->work($company, $span));
+        }
+
+        // What does not agree is told once all of it is tied, and not on the way there.
+        foreach ($spans as $span) {
             $this->cases->look($company, $span);
         }
 

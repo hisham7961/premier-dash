@@ -39,7 +39,7 @@ final readonly class ByHand
         'order' => ['charge', 'invoice', 'payout', 'refund'], 'invoice' => ['charge'], 'charge' => ['payout', 'refund'], 'refund' => ['payout'], 'dispute' => ['payout'], 'parcel' => ['payout'], 'payout' => ['movement'], 'supply' => ['freight', 'invoice'],
     ];
 
-    public function __construct(private AuditLogger $trail, private ApprovalGate $gate, private Cases $cases) {}
+    public function __construct(private AuditLogger $trail, private ApprovalGate $gate, private Tying $tying, private Cases $cases) {}
 
     /** These two belong together, though nothing says so but the person. Given back is the tie, tied or waiting for the second person. */
     public function tie(int $company, Reference $from, Reference $to, Decision $by): FabricTie
@@ -62,13 +62,10 @@ final readonly class ByHand
 
             // What was said before, that they are not one, stays readable as the decision it was.
             $stands === null || self::end($stands, $stands->state);
-            // Over what came, and not over what should have come: the difference is what the case is about.
-            $share = in_array($to->kind, ['charge', 'invoice', 'refund', 'movement'], true) && $one->currency === $other->currency ? ($other->amount ?? $one->amount) : $one->amount;
             $tie = FabricTie::query()->create([
                 'legal_entity_id' => $company, 'from_kind' => $from->kind, 'from_origin' => $from->origin, 'from_source_id' => $from->source(), 'from_key' => $from->key, 'from_day' => $one->day,
                 'to_kind' => $to->kind, 'to_origin' => $to->origin, 'to_source_id' => $to->source(), 'to_key' => $to->key, 'to_day' => $other->day,
-                'how' => FabricTie::PERSON, 'rule' => 'by_hand', 'rule_version' => WhatFollows::VERSIONS['by_hand'], 'amount' => self::signed($from->kind, $share), 'currency' => $one->currency ?? $other->currency,
-                'to_amount' => $to->kind === 'payout' ? self::signed($from->kind, $one->net ?? ($from->kind === 'charge' ? null : $one->amount)) : $other->amount, 'to_currency' => $other->currency ?? $one->currency,
+                'how' => FabricTie::PERSON, 'rule' => 'by_hand', 'rule_version' => WhatFollows::VERSIONS['by_hand'], ...Shares::left($company, $one, $other),
                 'state' => FabricTie::PROPOSED, 'evidence' => [], 'against' => self::against($one, $other), 'decided_by' => $by->by->id, 'decided_at' => now(), 'why' => $by->why,
             ])->refresh();
 
@@ -131,10 +128,17 @@ final readonly class ByHand
             $this->step($case, $isSo ? 'tied' : 'untied', $by, $why, $tie);
         }
 
+        // Whatever shares something with it has another part of it now, and that is worked out in one place.
         $days = array_unique([substr((string) $tie->getRawOriginal('from_day'), 0, 10), substr((string) $tie->getRawOriginal('to_day'), 0, 10)]);
 
-        foreach (array_filter($days) as $day) {
-            $this->cases->look((int) $tie->legal_entity_id, new Span(CarbonImmutable::parse($day), CarbonImmutable::parse($day)));
+        $spans = array_map(static fn (string $day): Span => new Span(CarbonImmutable::parse($day), CarbonImmutable::parse($day)), array_values(array_filter($days)));
+
+        foreach ($spans as $span) {
+            $this->tying->work((int) $tie->legal_entity_id, $span);
+        }
+
+        foreach ($spans as $span) {
+            $this->cases->look((int) $tie->legal_entity_id, $span);
         }
 
         return $tie->refresh();
@@ -160,15 +164,28 @@ final readonly class ByHand
         return ['title' => $case->kind, 'case' => (int) $case->id, 'about' => $case->about_key, 'expected' => $case->expected, 'observed' => $case->observed, 'difference' => $case->difference, 'currency' => trim($case->currency), 'mark' => $case->mark, 'why' => $why];
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<string, mixed> what a yes to it is given to: the pair, what each side amounts to now and what else shares with it */
     public static function ofATie(FabricTie $tie, bool $isSo, string $why): array
     {
-        return ['title' => $tie->from_kind.'_'.$tie->to_kind, 'tie' => (int) $tie->id, 'from' => $tie->from_key, 'to' => $tie->to_key, 'amount' => $tie->amount, 'currency' => $tie->currency === null ? null : trim($tie->currency), 'state' => $tie->state, 'is_so' => $isSo, 'why' => $why];
+        $sides = Sides::read((int) $tie->legal_entity_id, [$tie->from(), $tie->to()]);
+        $now = static fn (Reference $one): ?string => ($side = $sides["{$one->kind}|{$one->origin}|{$one->key}"] ?? null) === null ? null : trim("{$side->amount} {$side->currency} {$side->day}");
+
+        return ['title' => $tie->from_kind.'_'.$tie->to_kind, 'tie' => (int) $tie->id, 'from' => $tie->from_key, 'to' => $tie->to_key, 'amount' => $tie->amount, 'currency' => $tie->currency === null ? null : trim($tie->currency), 'state' => $tie->state, 'is_so' => $isSo, 'why' => $why,
+            'from_now' => $now($tie->from()), 'to_now' => $now($tie->to()), 'beside' => Shares::countBeside($tie)];
     }
 
     private function say(FabricTie $tie, bool $isSo, Decision $by): FabricTie
     {
         $this->notAskedTwice(ApprovalOperation::ENTERPRISE_TIE_DECIDE, self::TIES, (int) $tie->id);
+
+        if ($isSo) {
+            $company = (int) $tie->legal_entity_id;
+            $one = Sides::one($company, $tie->from()) ?? throw new DecisionRefused('one_side_is_not_there', 404);
+            $other = Sides::one($company, $tie->to()) ?? throw new DecisionRefused('one_side_is_not_there', 404);
+            // Refused where nothing of it is left. A part nobody knows is above every limit of one person.
+            $share = Shares::left($company, $one, $other);
+            Shares::countBeside($tie) === 0 || $tie->fill($share)->save();
+        }
 
         if ($this->mayAlone((int) $tie->legal_entity_id, $tie->amount, $tie->currency === null ? null : trim($tie->currency))) {
             return $this->said($tie, $isSo, $by->by, $by->why, null);
@@ -231,11 +248,6 @@ final readonly class ByHand
     private static function end(FabricTie $tie, string $as): bool
     {
         return FabricTie::query()->whereKey($tie->id)->update(['state' => $as, 'valid_to' => DB::raw('clock_timestamp()')]) === 1;
-    }
-
-    private static function signed(string $kind, ?string $amount): ?string
-    {
-        return $amount !== null && in_array($kind, ['refund', 'dispute'], true) ? (string) BigDecimal::of($amount)->abs()->negated() : $amount;
     }
 
     /**
