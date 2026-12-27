@@ -144,9 +144,12 @@ final class WhatIsConnectedTest extends TestCase
         $read(null, 'quants');
         self::assertSame('The stock was not read whole yet', $cells()['missing']['text']);
 
+        // An answer is kept for five minutes.
+        $this->travel(6)->minutes();
         $read(now()->subDays(9)->toDateTimeString(), 'quants');
         self::assertSame('The stock is late', $cells()['missing']['text']);
 
+        $this->travel(6)->minutes();
         $read(now()->toDateTimeString(), 'quants');
         self::assertStringNotContainsString('stock', (string) ($cells()['missing']['text'] ?? ''));
     }
