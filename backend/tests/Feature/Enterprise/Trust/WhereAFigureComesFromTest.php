@@ -7,10 +7,12 @@ namespace Tests\Feature\Enterprise\Trust;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Contracts\Taking;
+use App\Domain\Reporting\AReportWasMade;
 use App\Models\ReportExport;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
@@ -97,6 +99,47 @@ final class WhereAFigureComesFromTest extends TestCase
         $this->assertSame('Records were read again from what was kept.', $rows[0]['cells']['why']['text']);
         // Told once more, the replay adds nothing and nothing is there twice.
         $this->assertSame(2, DB::table('fabric_orders')->where('connect_source_id', $this->at['store']->id)->count());
+    }
+
+    /** Orders of the 4th and of the 20th, and one shop that was approved from the 15th on: one record on either side. */
+    #[Test]
+    public function each_window_of_an_authority_counts_the_records_of_its_own_days(): void
+    {
+        $this->believed('order_amount', 'store', '2026-05-15');
+        $this->assertSame([[null, '2026-05-14', null, 1], ['2026-05-15', null, 1, 1]], array_map(static fn (array $one): array => [$one['from'], $one['to'], $one['version'], $one['facts']], $this->trace('store_sales')['data']['sources']));
+        $this->believed('order_amount', 'store', '2026-07-01', version: 2);
+        $this->assertCount(2, $this->trace('store_sales')['data']['sources']);
+    }
+
+    /** 19 were told to the file, and 5 more came before anybody wrote down what it told. */
+    #[Test]
+    public function a_report_is_held_to_what_its_file_was_told_and_not_to_what_came_after(): void
+    {
+        $listeners = Event::getRawListeners()[AReportWasMade::class];
+        Event::forget(AReportWasMade::class);
+        Event::listen(AReportWasMade::class, fn () => $this->sold('store', ['9' => ['2026-05-05', '5']]));
+        array_map(static fn (mixed $one) => Event::listen(AReportWasMade::class, $one), $listeners);
+        $report = $this->report();
+        $rows = $this->today($report);
+        $this->assertStringNotContainsString('several companies together', $this->noted($report));
+        $this->assertSame([['19.000', '24.000', 'Restated']], array_map(self::short(...), $rows));
+        $this->assertNotNull($rows[0]['cells']['why']);
+    }
+
+    #[Test]
+    public function what_a_file_told_of_several_companies_together_is_said_to_be_worked_out_later(): void
+    {
+        $report = $this->report();
+        $figure = ['figure' => 'store_order_count', 'companies' => [(int) $this->ours->id, (int) $this->theirs->id], 'from' => '2026-05-01', 'to' => '2026-05-31', 'currency' => 'KWD', 'with_tax' => false, 'result' => null, 'spoke' => [], 'seen_to' => []];
+        event(new AReportWasMade(ReportExport::query()->findOrFail($report), [$figure]));
+        $this->assertStringContainsString('several companies together', $this->noted($report));
+    }
+
+    private function noted(int $report): string
+    {
+        $this->app->forgetScopedInstances();
+
+        return (string) $this->actingAs($this->insider)->getJson('/api/v1/enterprise/views/data.report_made?companies[]='.$this->ours->id.'&report='.$report)->assertOk()->getContent();
     }
 
     #[Test]

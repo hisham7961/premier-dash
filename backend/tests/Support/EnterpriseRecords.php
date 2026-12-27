@@ -91,6 +91,8 @@ final class EnterpriseRecords
             'connect_manifests' => ['key' => "own{$company->id}_invented", 'version' => 1, 'told' => '{}', 'authors' => '[1]', 'state' => 'waiting'] + array_fill_keys(['approval_id', 'decided_by', 'decided_at', 'shared_by', 'shared_at'], null),
             'connect_proposals' => ['key' => "own{$company->id}_invented", 'told' => '{}', 'authors' => '[1]', 'came_from' => 'person', 'state' => 'open'] + array_fill_keys(['follows_id', 'became_id'], null),
             'connect_secrets' => ['sealed' => 'invented'],
+            'connect_budgets' => ['state' => 'proposed'] + array_fill_keys(['approved_by', 'approved_at', 'approval_id', 'ended_at', 'ended_by'], null),
+            'connect_spendings' => ['month' => '2026-12-01'],
             'connect_import_rows' => ['was' => 'fresh', 'key' => 'invented'],
             'connect_streams' => ['state' => 'never', 'covers' => '[]'],
             'connect_runs' => ['state' => 'queued', 'told' => '{}'] + array_fill_keys(['lease', 'lease_until', 'ended_at', 'from_day', 'to_day'], null),
@@ -108,6 +110,9 @@ final class EnterpriseRecords
             'fabric_ties' => ['from_kind' => 'order', 'from_origin' => 'odoo:1', 'from_source_id' => null, 'to_kind' => 'invoice', 'to_origin' => 'odoo:1', 'to_source_id' => null, 'how' => 'reference', 'state' => 'tied'],
             'fabric_case_rules' => ['kind' => 'by_hand', 'state' => 'proposed'],
             'fabric_cases' => ['kind' => 'order_invoice', 'about_kind' => 'order', 'about_origin' => 'odoo:1', 'connect_source_id' => null, 'currency' => 'KWD', 'expected' => '3', 'observed' => '2', 'difference' => '1', 'state' => 'open'] + array_fill_keys(['accepted_by', 'closed_at', 'approval_id', 'why'], null),
+            'enterprise_restrictions' => ['reason' => 'guarantee', 'state' => 'stands', 'from_day' => '2027-01-01'] + array_fill_keys(['until_day', 'ended_by', 'ended_at', 'ended_why'], null),
+            'enterprise_movement_words' => ['is_a' => 'customer'] + array_fill_keys(['other_source_id', 'other_key', 'ended_by', 'valid_to'], null),
+            'enterprise_account_journals' => array_fill_keys(['ended_by', 'valid_to'], null),
             'fabric_case_steps' => ['what' => 'opened', 'state' => 'open'],
             default => [],
         };

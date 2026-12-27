@@ -1103,6 +1103,17 @@
             }
         },
         {
+            "id": "payment_failure",
+            "label": "Why a payment failed",
+            "label_ar": "\u0633\u0628\u0628 \u0641\u0634\u0644 \u0627\u0644\u062f\u0641\u0639",
+            "group": "finance",
+            "multi_select": true,
+            "sources": [
+                "charges"
+            ],
+            "available": true
+        },
+        {
             "id": "told_payment",
             "label": "Payment, as the store says",
             "label_ar": "\u0627\u0644\u0633\u062f\u0627\u062f \u0643\u0645\u0627 \u064a\u0630\u0643\u0631\u0647 \u0627\u0644\u0645\u062a\u062c\u0631",
@@ -1845,6 +1856,7 @@
                 "business",
                 "source",
                 "payment_method",
+                "payment_failure",
                 "told_state"
             ],
             "charge_refunds": [
