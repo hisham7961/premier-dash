@@ -115,7 +115,7 @@ final readonly class CaseDesk
 
         return $this->told($company, [$case])[0] + [
             'side' => $case->isOfADay() ? null : MoneySaid::side($reader, $about, $sides[MoneySaid::ref($about)] ?? null, $places),
-            'tolerance' => MoneySaid::amount($case->tolerance, $case->currency), 'tolerance_version' => $case->rule?->version,
+            'tolerance' => MoneySaid::amount($case->tolerance, $case->currency), 'tolerance_version' => $case->caseRule?->version,
             'parts' => array_map(static fn (array $one): array => MoneySaid::word('parts', $one['code']) + ['amount' => MoneySaid::amount((string) $one['amount'], $case->currency)], $case->parts ?? []),
             'way' => array_map(static fn (array $one): array => MoneySaid::word('parts', $one['code']) + ['amount' => MoneySaid::amount((string) $one['amount'], $case->currency)], $evidence['way'] ?? []),
             'gross' => MoneySaid::amount(isset($evidence['gross']) ? (string) $evidence['gross'] : null, $case->currency),

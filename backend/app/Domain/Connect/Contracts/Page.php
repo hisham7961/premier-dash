@@ -20,5 +20,5 @@ final readonly class Page
      * @param  list<string>  $missing  fields of the manifest that no row of this page had
      * @param  bool  $isWaiting  nothing came yet, and only the place is told where it will be
      */
-    public function __construct(public array $rows, public array $refused, public ?array $cursor, public bool $isLast, public ?int $toldTotal = null, public array $unknownWords = [], public array $missing = [], public bool $isWaiting = false) {}
+    public function __construct(public array $rows, public array $refused, public ?array $cursor, public bool $isLast, public ?int $toldTotal = null, public array $unknownWords = [], public array $missing = [], public bool $isWaiting = false, public int $notThere = 0) {}
 }

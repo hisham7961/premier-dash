@@ -241,6 +241,33 @@ final class OneChangeIsOneEventTest extends TestCase
     }
 
     #[Test]
+    public function once_the_right_has_ended_nothing_is_asked_for_any_message_until_there_is_a_new_one(): void
+    {
+        [$source, $door, $secret] = $this->doorOf($this->ours);
+        $account = ConnectAccount::query()->withoutLegalEntityScope()->findOrFail($source->connect_account_id);
+        $account->update(['state' => ConnectAccount::ACTIVE]);
+        $this->answers = self::refused(Refused::AUTHORITY_ENDED);
+
+        for ($nth = 1; $nth <= 5; $nth++) {
+            $this->travel(1)->minutes();
+            $this->knock($door, $secret, '{"id":'.(1_000 + $nth).'}', ['X-Shop-Message' => "m-{$nth}"])->assertOk();
+            $this->workOff($this->ours);
+        }
+
+        self::assertCount(1, $this->wanted);
+        self::assertSame(ConnectAccount::NEEDS_AUTHORITY, $account->refresh()->state);
+        self::assertSame([ConnectDelivery::HELD_BACK => 5], $this->messagesOf($this->ours)->countBy('state')->all());
+        self::assertCount(1, $this->eventsOf($this->ours, EventType::AUTHORITY_ENDED));
+
+        $this->answers = null;
+        $this->shop = array_combine($keys = array_map(strval(...), range(1_001, 1_005)), array_map(static fn (string $key): Row => self::order($key, '2026-12-26T09:00:00Z'), $keys));
+        $account->update(['state' => ConnectAccount::ACTIVE]);
+        $this->travel(1)->hours();
+        $this->workOff($this->ours);
+        self::assertSame([ConnectDelivery::DONE => 5], $this->messagesOf($this->ours)->countBy('state')->all());
+    }
+
+    #[Test]
     public function one_that_breaks_the_worker_holds_up_no_other(): void
     {
         Exceptions::fake();

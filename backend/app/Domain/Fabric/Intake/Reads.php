@@ -51,14 +51,15 @@ final readonly class Reads
     public function row(Dataset $set, Row $row, SourceScope $source, CarbonImmutable $now): Told
     {
         $key = self::key($row->key);
-        $at = $row->seenAt?->utc()->format(self::MOMENT);
+        $seen = $row->seenAt?->utc();
+        $at = $seen?->format(self::MOMENT);
 
-        if ($at !== null && ($row->seenAt->utc()->year < 1900 || $row->seenAt->utc()->year > 2200)) {
+        if ($seen !== null && ($seen->year < 1900 || $seen->year > 2200)) {
             throw new Broken('not_a_moment', 'seen_at');
         }
 
         // A clock that is ahead would keep out everything that comes after it.
-        if ($at !== null && $row->seenAt->greaterThan($now->addDay())) {
+        if ($seen !== null && $seen->getTimestamp() > $now->getTimestamp() + 86_400) {
             throw new Broken('moment_ahead', 'seen_at');
         }
 
@@ -132,6 +133,11 @@ final readonly class Reads
     public static function key(mixed $told): string
     {
         $key = is_int($told) || is_string($told) ? (string) $told : '';
+
+        // Most of them are plain signs with nothing between them.
+        if (preg_match('/^[\x21-\x3f\x41-\x7e]{1,191}$/D', $key) === 1) {
+            return Persons::isReachedBy($key) ? throw new Broken('key_not_usable', 'key') : $key;
+        }
 
         if (! mb_check_encoding($key, 'UTF-8')) {
             throw new Broken('key_not_usable', 'key');
@@ -268,6 +274,11 @@ final readonly class Reads
             return (string) json_encode($value);
         }
 
+        // Plain words with one space between them are as they should be.
+        if (is_string($value) && preg_match('/^[\x21-\x7e]+(?: [\x21-\x7e]+)*$/D', $value) === 1) {
+            return $value;
+        }
+
         if (! is_string($value) || ! mb_check_encoding($value, 'UTF-8')) {
             throw new Broken('not_a_text');
         }
@@ -317,6 +328,13 @@ final readonly class Reads
     {
         // A fraction out of JSON is written the way it stood there.
         $text = is_int($value) || is_float($value) ? (string) json_encode($value) : $value;
+
+        // Of a plain figure with room to spare only the noughts at its end are taken off.
+        if (is_string($text) && strlen($text) <= 60 && preg_match('/^(-?)(0|[1-9]\d*)(?:\.(\d+))?$/D', $text, $of) === 1 && strlen($of[2]) < $whole) {
+            $after = rtrim($of[3] ?? '', '0');
+
+            return $after === '' ? ($of[2] === '0' ? '0' : $of[1].$of[2]) : $of[1].$of[2].'.'.$after;
+        }
 
         if (! is_string($text) || strlen($text) > 60 || preg_match('/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d{1,2})?$/i', $text) !== 1) {
             throw new Broken($why);

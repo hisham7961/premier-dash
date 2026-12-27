@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality;
 
+use App\Domain\Quality\Checks\ConnectedSources;
 use Throwable;
 
 /**
@@ -255,7 +256,7 @@ final class QualityCenter
     private function howThisWasMeasured(int $ran, int $notPermitted, int $unknownConditions, int $unknownFindings): array
     {
         return [
-            'conditions_total' => count(QualityRegistry::conditions()),
+            'conditions_total' => count($this->checks !== null ? QualityRegistry::conditions() : $this->checks()),
             'checks_run' => $ran,
             'checks_not_permitted' => $notPermitted,
             'conditions_unknown' => $unknownConditions,
@@ -288,6 +289,7 @@ final class QualityCenter
     /** @return list<QualityCheck> */
     private function checks(): array
     {
-        return $this->checks ?? QualityRegistry::checks();
+        // Where nobody uses the connectivity center its conditions are none that somebody was not allowed to see.
+        return $this->checks ?? array_values(array_filter(QualityRegistry::checks(), static fn (QualityCheck $check): bool => ! $check instanceof ConnectedSources || app(SourceReadiness::class)->isAsked()));
     }
 }

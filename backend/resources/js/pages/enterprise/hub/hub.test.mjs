@@ -91,6 +91,19 @@ test('what follows of a kind is chosen by whoever administers, and goes back to 
     assert.deepEqual(sent, [{ follows: null }]);
 });
 
+test('the line of health says what is turned away and that nothing came yet, and a message keeps back what it is about', async () => {
+    const health = (state, turned_away) => ({ state, minutes: 0, due: 0, turned_away, aside: state === 'aside' ? 1 : 0, held_back: 0 });
+    for (const [state, away, words] of [['turned_away', 1, /Messages of a provider are turned away/], ['nothing_yet', 0, /Nothing has come in yet/], ['aside', 1, /1 was set aside.*Messages of a provider are turned away/s]]) {
+        const page = await open('/enterprise/events?entity=7', { ...LIST, '/enterprise/center/hub-health': { data: health('fine', 0) }, [`${at}/events`]: { data: [], meta: { ...meta, health: health(state, away) } } });
+        assert.match(read(page), words);
+        page.close();
+    }
+    const row = { id: 5, kind: 'orders/create', state: w('done', 'Worked off'), why: null, tries: 0, times: 1, dataset: w('orders', 'Orders'), key: null, is_withheld: true, received_at: '2026-12-20T08:00:30Z', next_at: null, read: [], may: [], source: { id: 3, name: 'Store of invention' } };
+    const page = await open('/enterprise/messages?entity=7', { [`${at}/hooks`]: { data: [], refused_days: 7 }, [`${at}/messages`]: { data: [row], meta: { current_page: 1, last_page: 1, per_page: 50, total: 1, states: [] } } });
+    assert.match(read(page), /for those who may read this area/);
+    page.close();
+});
+
 const hook = (over = {}) => ({ id: 4, state: w('open', 'Open'), why_not: null, ends_with: 'x9Qa', lock_version: 2, made_by: null, made_at: '2026-12-01T08:00:00Z', secret_at: null, before_until: null, last_at: '2026-12-20T08:00:00Z', is_quiet: false, refused: [], may: ['secret', 'pause', 'close'], ...over });
 const door = (over = {}) => ({ source: { id: 3, name: 'Store of invention' }, how: { en: 'Under Notifications of the shop.', ar: 'ضمن إشعارات المتجر.' }, secret_by: 'theirs', tells: [w('commerce.orders', 'Orders')], hook: null, may: ['make'], ...over });
 const NONE = { [`${at}/messages`]: { data: [], meta: { current_page: 1, last_page: 1, per_page: 50, total: 0, states: [] } } };

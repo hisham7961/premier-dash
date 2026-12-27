@@ -1,0 +1,8 @@
+{
+ "warehouse": {
+  "id": "main",
+  "name": "Invented warehouse",
+  "currency": "KWD",
+  "zone": "Asia/Kuwait"
+ }
+}

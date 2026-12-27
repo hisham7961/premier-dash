@@ -1,0 +1,233 @@
+{
+  "@settings": {
+    "name": "invented-company",
+    "parcel": "000000000101"
+  },
+  "@key": "invented-company",
+  "@numbers": [
+    [
+      "000000000101",
+      "000000000102",
+      "000000000103",
+      "000000000104"
+    ],
+    [
+      "000000000105",
+      "000000000106"
+    ]
+  ],
+  "parcels": [
+    {
+      "key": "000000000101",
+      "seen_at": null,
+      "values": {
+        "carrier": "fedex",
+        "service": "INTERNATIONAL_PRIORITY",
+        "direction": "out",
+        "state": "delivered",
+        "said_state": "DL",
+        "made_at": "2026-12-18T06:00:00Z",
+        "picked_at": "2026-12-18T14:30:00Z",
+        "promised_on": "2026-12-21",
+        "first_try_at": "2026-12-20T10:42:00Z",
+        "delivered_at": "2026-12-20T10:42:00Z",
+        "closed_at": "2026-12-20T10:42:00Z",
+        "tries": 1,
+        "failure": null,
+        "from_country": "AE",
+        "from_city": "DUBAI",
+        "country": "KW",
+        "city": "KUWAIT",
+        "weight_grams": 1250
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-18T06:00:00Z",
+            "state": "made",
+            "code": "OC",
+            "country": null,
+            "city": null
+          },
+          {
+            "key": "2",
+            "at": "2026-12-18T14:30:00Z",
+            "state": "picked_up",
+            "code": "PU",
+            "country": "AE",
+            "city": "DUBAI"
+          },
+          {
+            "key": "3",
+            "at": "2026-12-19T06:00:00Z",
+            "state": "in_transit",
+            "code": "CC",
+            "country": "KW",
+            "city": "KUWAIT"
+          },
+          {
+            "key": "4",
+            "at": "2026-12-20T05:10:00Z",
+            "state": "out_for_delivery",
+            "code": "OD",
+            "country": "KW",
+            "city": "KUWAIT"
+          },
+          {
+            "key": "5",
+            "at": "2026-12-20T10:42:00Z",
+            "state": "delivered",
+            "code": "DL",
+            "country": "KW",
+            "city": "KUWAIT"
+          }
+        ]
+      }
+    },
+    {
+      "key": "000000000102",
+      "seen_at": null,
+      "values": {
+        "carrier": "fedex",
+        "service": "INTERNATIONAL_PRIORITY",
+        "direction": "out",
+        "state": "returned",
+        "said_state": "back:DL",
+        "made_at": "2026-12-17T15:00:00Z",
+        "picked_at": "2026-12-17T15:00:00Z",
+        "promised_on": null,
+        "first_try_at": "2026-12-19T13:00:00Z",
+        "delivered_at": null,
+        "closed_at": "2026-12-22T06:00:00Z",
+        "tries": 2,
+        "failure": null,
+        "from_country": "AE",
+        "from_city": "DUBAI",
+        "country": "SA",
+        "city": "RIYADH",
+        "weight_grams": 1134
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-17T15:00:00Z",
+            "state": "picked_up",
+            "code": "PU",
+            "country": "AE",
+            "city": "DUBAI"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-19T13:00:00Z",
+            "state": "failed",
+            "code": "DE",
+            "country": "SA",
+            "city": "RIYADH"
+          },
+          {
+            "key": "3",
+            "at": "2026-12-20T14:05:00Z",
+            "state": "failed",
+            "code": "DE",
+            "country": "SA",
+            "city": "RIYADH"
+          },
+          {
+            "key": "4",
+            "at": "2026-12-21T06:00:00Z",
+            "state": "returning",
+            "code": "back:RS",
+            "country": "SA",
+            "city": "RIYADH"
+          },
+          {
+            "key": "5",
+            "at": "2026-12-22T06:00:00Z",
+            "state": "returned",
+            "code": "back:DL",
+            "country": "AE",
+            "city": "DUBAI"
+          }
+        ]
+      }
+    },
+    {
+      "key": "000000000105",
+      "seen_at": null,
+      "values": {
+        "carrier": "fedex",
+        "service": "INTERNATIONAL_PRIORITY",
+        "direction": "out",
+        "state": "failed",
+        "said_state": "DE",
+        "made_at": "2026-12-22T17:00:00Z",
+        "picked_at": "2026-12-22T17:00:00Z",
+        "promised_on": "2026-12-24",
+        "first_try_at": "2026-12-23T08:20:00Z",
+        "delivered_at": null,
+        "closed_at": null,
+        "tries": 1,
+        "failure": "Customer not available or business closed",
+        "from_country": "AE",
+        "from_city": "DUBAI",
+        "country": "KW",
+        "city": "KUWAIT",
+        "weight_grams": null
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-22T17:00:00Z",
+            "state": "picked_up",
+            "code": "PU",
+            "country": "AE",
+            "city": "DUBAI"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-23T08:20:00Z",
+            "state": "failed",
+            "code": "DE",
+            "country": "KW",
+            "city": "KUWAIT"
+          }
+        ]
+      }
+    },
+    {
+      "key": "000000000106",
+      "seen_at": null,
+      "values": {
+        "carrier": "fedex",
+        "service": "INTERNATIONAL_PRIORITY",
+        "direction": "out",
+        "state": "unknown",
+        "said_state": "XX",
+        "made_at": "2026-12-23T03:00:00Z",
+        "picked_at": null,
+        "promised_on": null,
+        "first_try_at": null,
+        "delivered_at": null,
+        "closed_at": null,
+        "tries": null,
+        "failure": null,
+        "weight_grams": null
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-23T03:00:00Z",
+            "state": "made",
+            "code": "OC",
+            "country": null,
+            "city": null
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "payload": {
+    "granularity": {
+      "granularityType": "Marketplace",
+      "granularityId": "AEINVENTED01"
+    },
+    "inventorySummaries": [
+      {
+        "asin": "B0INVENTED2",
+        "fnSku": "X00INV2",
+        "sellerSku": "LAMP-2",
+        "condition": "NewItem",
+        "inventoryDetails": {
+          "fulfillableQuantity": 0,
+          "inboundWorkingQuantity": 12,
+          "inboundShippedQuantity": 0,
+          "inboundReceivingQuantity": 0,
+          "reservedQuantity": {
+            "totalReservedQuantity": 0,
+            "pendingCustomerOrderQuantity": 0,
+            "pendingTransshipmentQuantity": 0,
+            "fcProcessingQuantity": 0
+          },
+          "researchingQuantity": {
+            "totalResearchingQuantity": 0,
+            "researchingQuantityBreakdown": []
+          },
+          "unfulfillableQuantity": {
+            "totalUnfulfillableQuantity": 7,
+            "customerDamagedQuantity": 7,
+            "expiredQuantity": 0
+          }
+        },
+        "lastUpdatedTime": "2026-12-22T08:00:00Z",
+        "productName": "Invented lamp",
+        "totalQuantity": 19
+      }
+    ]
+  }
+}

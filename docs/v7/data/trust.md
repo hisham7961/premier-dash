@@ -43,9 +43,9 @@ A share is cut off and never rounded up, and has no more digits than its count c
 
 A report that was made keeps what it said. `data.report_made` sets each figure beside what it would be today and says why it is another one: records were read again, came late, another source is believed, or the rule changed.
 
-## Addresses (`companies/{id}/trust/…`, `enterprise.view_trust`; to propose and to answer `enterprise.set_authority`)
+## Addresses (of a company; `enterprise.view_trust`, to propose and to answer `enterprise.set_authority`)
 
-`authorities`, `authorities/preview`, `targets`, `conflicts`, `conflicts/{id}`, `conflicts/{id}/decide`, `drifts`, `drifts/{id}/look`. The quality page has eight conditions of the same readings (`Quality\Checks\ConnectedSources`), each with who answers for it, what was expected and where it is mended.
+`GET trust/authorities`, `POST trust/authorities/preview`, `POST trust/authorities`, `GET trust/targets`, `POST trust/targets`, `GET trust/conflicts`, `GET trust/conflicts/{id}`, `POST trust/conflicts/{id}/decide`, `GET trust/drifts`, `POST trust/drifts/{id}/look`. The quality page has eight conditions of the same readings (`Quality\Checks\ConnectedSources`), each with who answers for it, what was expected and where it is mended.
 
 ## What holds it
 

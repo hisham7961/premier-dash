@@ -127,6 +127,15 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
                 $this->provider($manifest, [$of => $answers()]);
                 $read = $this->readOut($source, $dataset, $this->wanted($manifest, $dataset));
 
+                // A carrier that says so of a parcel that is not ours: then nothing comes of it, and it is counted.
+                if ($reads->by['kind'] === 'numbers' && $detail === null && in_array($why, [Refused::NOT_ALLOWED], true) && in_array(403, $reads->ask->nothing, true)) {
+                    self::assertNull($read['refused'], "{$dataset}: {$name}");
+                    self::assertSame([], array_merge(...array_map(static fn (Page $page): array => [...$page->rows, ...$page->refused], $read['pages'])), "{$dataset}: {$name}");
+                    self::assertSame(count(array_merge(...$this->expected['@numbers'])), array_sum(array_map(static fn (Page $page): int => $page->notThere, $read['pages'])), "{$dataset}: {$name}");
+
+                    continue;
+                }
+
                 self::assertNotNull($read['refused'], "{$dataset}: {$name} was taken for an answer");
                 self::assertSame($manifest->errors['status'][$read['refused']->status] ?? $why, $read['refused']->why, "{$dataset}: {$name}");
                 $detail === null || self::assertContains($read['refused']->detail, (array) $detail, "{$dataset}: {$name}");
@@ -204,7 +213,8 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
 
     /**
      * An account of this provider as its `expected.json` wants it: `@now` is the moment the answers were given,
-     * `@since` from when a dataset is read, `@settings` what a person typed, `@key`, `@currency` and `@zone` the source.
+     * `@since` from when a dataset is read, `@settings` what a person typed,
+     * `@numbers` the numbers of parcels it is asked about, one list for each question, `@key`, `@currency` and `@zone` the source.
      *
      * @return array{0: ConnectAccount, 1: ConnectSource}
      */
@@ -214,6 +224,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         $this->expected = json_decode((string) file_get_contents("{$folder}/expected.json"), true, flags: JSON_THROW_ON_ERROR);
         $this->travelTo(CarbonImmutable::parse($this->expected['@now'] ?? self::NOW));
         [$account, $source] = $this->connected($manifest, $this->ours, $this->expected['@settings'] ?? [], $to, $this->expected['@key'] ?? 'store-1', $this->expected['@currency'] ?? 'KWD');
+        isset($this->expected['@numbers']) && $this->theseNumbers($this->expected['@numbers']);
         isset($this->expected['@zone']) && $source->update(['zone' => $this->expected['@zone']]);
 
         return [$account, $source];

@@ -81,6 +81,11 @@ final class WrittenDays
     /** @return ?array{string, string, ?string} day, time of day, how far from Greenwich */
     private static function parts(string $said, string $style): ?array
     {
+        // A day alone, as most tables have it.
+        if ($style === self::YEAR_FIRST && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $said, $m) === 1) {
+            return $m[1] >= '1970' && $m[1] <= '2200' && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? [$said, '00:00:00', null] : null;
+        }
+
         $said = (string) preg_replace('/^(\d{4})(\d{2})(\d{2})(?=$|[T ])/', '$1-$2-$3', Digits::of($said));
 
         $read = match ($style) {

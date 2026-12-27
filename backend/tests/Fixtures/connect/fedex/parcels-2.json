@@ -1,0 +1,110 @@
+{
+  "transactionId": "00000000-0000-4000-8000-000000000002",
+  "output": {
+    "completeTrackResults": [
+      {
+        "trackingNumber": "000000000105",
+        "trackResults": [
+          {
+            "trackingNumberInfo": {
+              "trackingNumber": "000000000105",
+              "trackingNumberUniqueId": "000000~000000000105~FDXE",
+              "carrierCode": "FDXE"
+            },
+            "latestStatusDetail": {
+              "code": "DE",
+              "derivedCode": "DE",
+              "description": "Invented",
+              "ancillaryDetails": [
+                {
+                  "reason": "000",
+                  "reasonDescription": "Customer not available or business closed",
+                  "action": "Invented"
+                }
+              ]
+            },
+            "scanEvents": [
+              {
+                "date": "2026-12-23T11:20:00+03:00",
+                "eventType": "DE",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "KUWAIT",
+                  "countryCode": "KW"
+                },
+                "derivedStatusCode": "DE"
+              },
+              {
+                "date": "2026-12-22T21:00:00+04:00",
+                "eventType": "PU",
+                "eventDescription": "Invented step",
+                "scanLocation": {
+                  "city": "DUBAI",
+                  "countryCode": "AE"
+                },
+                "derivedStatusCode": "PU"
+              }
+            ],
+            "dateAndTimes": [
+              {
+                "type": "ESTIMATED_DELIVERY",
+                "dateTime": "2026-12-24T00:00:00-06:00"
+              }
+            ],
+            "serviceDetail": {
+              "type": "INTERNATIONAL_PRIORITY",
+              "description": "Invented service"
+            },
+            "originLocation": {
+              "locationContactAndAddress": {
+                "address": {
+                  "city": "DUBAI",
+                  "countryCode": "AE",
+                  "residential": false
+                }
+              }
+            },
+            "recipientInformation": {
+              "contact": {},
+              "address": {
+                "city": "KUWAIT",
+                "countryCode": "KW"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "trackingNumber": "000000000106",
+        "trackResults": [
+          {
+            "trackingNumberInfo": {
+              "trackingNumber": "000000000106",
+              "trackingNumberUniqueId": "000000~000000000106~FDXE",
+              "carrierCode": "FDXE"
+            },
+            "latestStatusDetail": {
+              "code": "XX",
+              "derivedCode": "XX",
+              "description": "Invented"
+            },
+            "scanEvents": [
+              {
+                "date": "2026-12-23T07:00:00+04:00",
+                "eventType": "OC",
+                "eventDescription": "Invented step",
+                "scanLocation": {},
+                "derivedStatusCode": "OC"
+              }
+            ],
+            "dateAndTimes": [],
+            "serviceDetail": {
+              "type": "INTERNATIONAL_PRIORITY",
+              "description": "Invented service"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

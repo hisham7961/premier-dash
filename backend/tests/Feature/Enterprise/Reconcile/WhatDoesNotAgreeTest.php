@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Reconcile;
 
+use App\Domain\Enterprise\Reconciled\MoneySaid;
 use App\Domain\Fabric\Reconcile\CaseMoved;
 use App\Models\ConnectSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -232,6 +233,23 @@ final class WhatDoesNotAgreeTest extends TestCase
         $this->reconciled($this->ours, '2026-05-01', '2026-05-15');
 
         $this->assertSame(["invoice_payment {$less->odoo_id} | 90 - none | open: not_enough_evidence", 'order_invoice 1002 | 100 - 90 | open: discrepancy'], $this->cases($this->ours));
+    }
+
+    #[Test]
+    public function goods_that_were_sent_and_did_not_all_come_in_are_a_case_in_pieces_and_no_money(): void
+    {
+        $this->travelTo('2026-05-25 09:00:00');
+        $this->allWasRead();
+        $at = $this->at['carrier'];
+        $this->takeIn($at, 'supplies', [['key' => 's-1', 'number' => 'PO-7', 'state' => 'received', 'ordered_on' => '2026-05-01', 'received_on' => '2026-05-20', 'currency' => 'KWD', 'seen_at' => '2026-05-20T08:00:00Z', 'children' => ['supply_lines' => [['key' => 'a', 'sku' => 'ROSE', 'quantity' => '12.5', 'received' => '10', 'refused' => '1']]]]]);
+        $this->takeIn($at, 'freights', [['key' => 'f-1', 'mode' => 'sea', 'state' => 'received', 'booked_on' => '2026-05-03', 'received_on' => '2026-05-20', 'seen_at' => '2026-05-20T08:00:00Z', 'children' => ['freight_lines' => [['key' => 'a', 'supply_key' => 's-1', 'sku' => 'ROSE', 'quantity' => '12.5']]]]]);
+        $this->reconciled($this->ours, '2026-05-01', '2026-05-25');
+
+        $this->assertSame(['stock s-1 | 12.5 - 10 | open: discrepancy'], $this->cases($this->ours));
+        $case = $this->caseOf($this->ours, 'stock', 's-1');
+        $this->assertSame('pcs', $case->currency);
+        $told = json_decode((string) json_encode(MoneySaid::amount($case->expected, $case->currency)), true);
+        $this->assertSame(['ok', '12.5', false], [$told['state'], $told['value'], isset($told['currency'])]);
     }
 
     #[Test]

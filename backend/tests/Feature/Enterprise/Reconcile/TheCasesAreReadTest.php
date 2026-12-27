@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\LooksForAFigure;
 use Tests\Support\MoneyOnItsWay;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
@@ -23,6 +24,7 @@ use Tests\TestCase;
 final class TheCasesAreReadTest extends TestCase
 {
     use EnterpriseWorld;
+    use LooksForAFigure;
     use MoneyOnItsWay;
     use RefreshDatabase;
     use SignsInAfresh;
@@ -67,6 +69,23 @@ final class TheCasesAreReadTest extends TestCase
         $this->getJson('/api/v1/enterprise/companies/'.$this->theirs->id.'/cases')->assertNotFound();
         $case = (int) FabricCase::query()->withoutLegalEntityScope()->firstOrFail()->id;
         $this->actingAs($this->stranger)->getJson('/api/v1/enterprise/companies/'.$this->theirs->id.'/cases/'.$case)->assertNotFound();
+    }
+
+    /** What came in short of what was sent is said in pieces: they are no money, and their half stays a half. */
+    #[Test]
+    public function goods_that_did_not_all_arrive_are_said_in_pieces(): void
+    {
+        $this->takeIn($this->at['table'], 'supplies', [['key' => 's-1', 'state' => 'received', 'ordered_on' => '2026-04-01', 'received_on' => '2026-05-10', 'seen_at' => '2026-05-10T10:00:00Z',
+            'children' => ['supply_lines' => [['key' => '1', 'sku' => self::SAME_ARTICLE, 'quantity' => '12', 'received' => '9.5']]]]]);
+        $this->takeIn($this->at['table'], 'freights', [['key' => 'f-1', 'mode' => 'sea', 'state' => 'received', 'booked_on' => '2026-04-05', 'received_on' => '2026-05-10', 'seen_at' => '2026-05-10T10:00:00Z',
+            'children' => ['freight_lines' => [['key' => '1', 'supply_key' => 's-1', 'sku' => self::SAME_ARTICLE, 'quantity' => '12']]]]]);
+        $this->reconciled($this->ours, '2026-04-01', '2026-05-24');
+
+        $case = $this->caseOf($this->ours, 'stock', 's-1');
+        $this->assertNotNull($case);
+        $told = $this->actingAs($this->owner)->getJson("{$this->company}/cases/{$case->id}")->assertOk()->json('data');
+        $this->assertEquals([12, 9.5], [$told['expected']['value'], $told['observed']['value']]);
+        $this->assertArrayNotHasKey('currency', $told['expected']);
     }
 
     #[Test]
@@ -152,7 +171,7 @@ final class TheCasesAreReadTest extends TestCase
         $this->actingAs($clerk);
         $told = $this->getJson("{$this->company}/money/way/order/{$found[0]['origin']}/1001")->assertOk()->json('data');
         $this->assertSame([true, null], [$told['levels'][1]['sides'][0]['hidden'], $told['levels'][1]['sides'][0]['amount']]);
-        $this->assertStringNotContainsString('294', (string) json_encode($told));
+        self::assertFigureNowhere('294', $told);
         $this->getJson("{$this->company}/money/way/movement/source:{$this->at['bank']->id}/m-1")->assertForbidden();
         $this->getJson($this->company.'/cases')->assertForbidden();
         $this->getJson($this->company.'/money/agreed')->assertForbidden();

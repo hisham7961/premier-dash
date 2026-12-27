@@ -1,0 +1,60 @@
+{
+ "freights": [
+  {
+   "id": "F-5",
+   "changed_at": "2026-12-22T09:00:00Z",
+   "mode": "sea",
+   "carrier": "Invented Lines",
+   "origin": "Shenzhen",
+   "destination": "Shuwaikh",
+   "incoterm": "FOB",
+   "state": "on_the_way",
+   "booked_on": "2026-12-01",
+   "expected_out": "2026-12-10",
+   "left_on": "2026-12-12",
+   "expected_in": "2027-01-18",
+   "arrived_on": null,
+   "cleared_on": null,
+   "received_on": null,
+   "weight_kg": "820",
+   "volume_m3": "4.2",
+   "declaration": null,
+   "lines": [
+    {
+     "id": "1",
+     "supply": "PO-77",
+     "purchase_number": "PO-77",
+     "sku": "ABC-RED",
+     "quantity": "300",
+     "received": null,
+     "unit_price": "3.40",
+     "currency": "USD",
+     "weight_kg": "800",
+     "volume_m3": "4"
+    }
+   ],
+   "costs": [
+    {
+     "id": "1",
+     "kind": "freight",
+     "amount": "640.00",
+     "currency": "USD",
+     "is_recoverable": false,
+     "is_in_stock_value": true,
+     "by": "volume"
+    },
+    {
+     "id": "2",
+     "kind": "tax",
+     "amount": "95.500",
+     "currency": "KWD",
+     "is_recoverable": true,
+     "is_in_stock_value": false,
+     "by": "value"
+    }
+   ]
+  }
+ ],
+ "more": false,
+ "next": null
+}

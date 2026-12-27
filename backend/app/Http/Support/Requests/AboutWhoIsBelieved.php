@@ -20,7 +20,7 @@ final class AboutWhoIsBelieved implements SaysWhatIsAsked
         } else {
             $minutes = $asked['fresh_minutes'] ?? null;
             $said->from('about', 'enterprise_facts.datasets', $asked['dataset'] ?? null)->day('whole_from', $asked['whole_from'] ?? null)->typed('whole_percent', $asked['whole_percent'] ?? null)
-                ->words('fresh_within', $minutes === null ? null : self::both('enterprise_trust.minutes', ['count' => (int) $minutes]))->typed('tolerance', $asked['tolerance_percent'] ?? null);
+                ->words('fresh_within', $minutes === null ? null : ['en' => trans_choice('enterprise_trust.minutes', (int) $minutes, [], 'en'), 'ar' => trans_choice('enterprise_trust.minutes', (int) $minutes, [], 'ar')])->typed('tolerance', $asked['tolerance_percent'] ?? null);
         }
 
         $said->typed('why', $asked['because'] ?? null)->typed('version', $asked['version'] ?? null);

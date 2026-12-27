@@ -49,6 +49,12 @@ final class Amounts
     public static function read(string $said, string $style): array
     {
         $said = Digits::of($said);
+
+        // Most cells hold a plain figure, and all that follows would leave it as it is.
+        if (preg_match($style === self::POINT ? '/^(-?)(\d{1,18})(?:\.(\d{1,10}))?$/D' : '/^(-?)(\d{1,18})(?:,(\d{1,10}))?$/D', $said, $plain) === 1) {
+            return [$plain[1].(ltrim($plain[2], '0') ?: '0').(isset($plain[3]) ? '.'.$plain[3] : ''), null];
+        }
+
         $currency = null;
 
         if (preg_match('/^([A-Z]{3})\s*(?=[\d(.+-])|(?<=[\d).,])\s*([A-Z]{3})$/', $said, $beside) === 1) {
