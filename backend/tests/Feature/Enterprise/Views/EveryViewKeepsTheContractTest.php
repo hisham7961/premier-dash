@@ -54,7 +54,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         parent::setUp();
         Http::preventStrayRequests();
         $needed = array_merge(...array_map(static fn (object $view): array => Views::permissionsOf($view->definition()), array_values(app(Views::class)->all())));
-        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::WORKFORCE_VIEW_COSTS]), [P::ENTERPRISE_VIEW])));
+        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS]), [P::ENTERPRISE_VIEW])));
         $this->everybody = $this->ofOne;
     }
 

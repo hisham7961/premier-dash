@@ -31,6 +31,7 @@ use App\Domain\Fabric\Datasets\Read;
 use App\Models\FabricIncident;
 use App\Models\FabricResource;
 use App\Models\LegalEntity;
+use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -85,7 +86,7 @@ final class RisksView implements OffersItsOwn, View
         foreach ($companies as $id => $company) {
             foreach ($this->told($ask, $company) as $one) {
                 $isOpen = in_array($one->state, ['open', 'watched'], true);
-                $rows[] = self::row('warning-'.$one->id, ['company' => self::whose($company), 'grave' => Column::state(self::say('grave.'.$one->severity), ['critical' => Block::ACT, 'high' => Block::ACT, 'medium' => Block::WATCH, 'low' => null][$one->severity] ?? Block::UNKNOWN), 'code' => $one->code ?? $one->service_key, 'project' => self::projectNamed($id, Projects::of($id)->meant((int) $one->connect_source_id, $one->project_key)),
+                $rows[] = self::row('warning-'.$one->id, ['company' => self::whose($company), 'grave' => Column::state(self::say('grave.'.$one->severity), ['critical' => Block::ACT, 'high' => Block::ACT, 'medium' => Block::WATCH, 'low' => null][$one->severity] ?? Block::UNKNOWN), 'code' => $one->code === null ? $one->service_key : mb_strtoupper($one->code), 'project' => self::projectNamed($id, Projects::of($id)->meant((int) $one->connect_source_id, $one->project_key)),
                     'source' => self::named(self::sources($ask)[$one->connect_source_id] ?? ''), 'since' => $one->opened_at->toIso8601String(), 'age' => Unit::on(Metric::ok((int) CarbonImmutable::parse($one->opened_at)->diffInDays($one->closed_at ?? now())), Unit::DAYS), 'times' => self::number($one->count), 'open_state' => Column::state(self::say('risks.'.($isOpen ? 'open' : 'closed')), $isOpen ? Block::WATCH : Block::GOOD)]);
             }
         }
@@ -101,7 +102,7 @@ final class RisksView implements OffersItsOwn, View
         foreach ($companies as $id => $company) {
             foreach ($this->weights($ask, $company) as $source => $one) {
                 $rows[] = self::row("on-{$id}-{$source}", ['company' => self::whose($company), 'source' => self::named(self::sources($ask)[$source] ?? ''), 'projects' => Metric::ok(count($one['projects'])), 'which' => self::named(implode(', ', array_slice(array_map(static fn (int $project): string => Projects::of($id)->names[$project] ?? '', array_keys($one['projects'])), 0, 5))), 'rented_here' => Metric::ok($one['rented']), 'watched_here' => Metric::ok($one['watched']), 'cost' => $one['cost'], 'share' => $one['share']],
-                    tone: ($one['share']->decimal()?->isGreaterThanOrEqualTo(self::HEAVY_PERCENT) ?? false) ? Block::WATCH : null);
+                    tone: BigDecimal::of($one['share']->decimal() ?? 0)->isGreaterThanOrEqualTo(self::HEAVY_PERCENT) ? Block::WATCH : null);
             }
         }
 
@@ -115,8 +116,8 @@ final class RisksView implements OffersItsOwn, View
 
         foreach ($companies as $id => $company) {
             foreach ($this->weights($ask, $company) as $source => $one) {
-                if (($one['share']->decimal()?->isGreaterThanOrEqualTo(self::HEAVY_PERCENT) ?? false)) {
-                    $said[] = ['said' => self::say('risks.look.heavy', ['name' => self::sources($ask)[$source] ?? '', 'percent' => (string) $one['share']->decimal()->toScale(0, RoundingMode::Down), 'n' => count($one['projects'])]), 'tone' => Block::WATCH, 'link' => null];
+                if (BigDecimal::of($one['share']->decimal() ?? 0)->isGreaterThanOrEqualTo(self::HEAVY_PERCENT)) {
+                    $said[] = ['said' => self::say('risks.look.heavy', ['name' => self::sources($ask)[$source] ?? '', 'percent' => (string) BigDecimal::of($one['share']->decimal())->toScale(0, RoundingMode::Down), 'n' => count($one['projects'])]), 'tone' => Block::WATCH, 'link' => null];
                 }
             }
 

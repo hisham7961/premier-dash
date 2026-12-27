@@ -70,7 +70,7 @@ final class ServicesView implements OffersItsOwn, View
             $hasCalls = array_any($its ?? [], static fn (WatchedService $one): bool => $one->calls !== null && $one->errors !== null);
 
             return ['services' => self::number($its === null ? null : count($its)), 'uptime' => self::uptime($its), 'watched' => self::watchedShare($its), 'down' => Unit::on($sum('watched') === 0 ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(intdiv($sum('down') + 59, 60)), Unit::MINUTES),
-                'errors' => self::share(self::number($hasCalls ? $sum('errors') : null), self::number($hasCalls ? $sum('calls') : null)), 'open' => self::number($its === null && $open->isEmpty() ? null : $open->count())];
+                'errors' => self::share(self::number($hasCalls ? $sum('errors') : null), self::number($hasCalls ? $sum('calls') : null)), 'open' => self::number($sum('watched') === 0 && $open->isEmpty() ? null : $open->count())];
         }, $companies), good: ['uptime', 'watched'], bad: ['down', 'errors', 'open']);
     }
 

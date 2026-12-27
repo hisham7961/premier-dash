@@ -46,6 +46,12 @@ trait TechnologyWorld
         self::assertSame([], $this->takeIn($source, $dataset, $rows)->refused);
     }
 
+    /** @return list<string> so many customers as a source is known to name them */
+    private function customersOf(LegalEntity $company, int $many): array
+    {
+        return $this->unattended($company, static fn (): array => array_map(static fn (int $n): string => app(Persons::class)->digest((int) $company->id, 'customer', "person-{$n}"), range(1, $many)));
+    }
+
     /** @param  array<string, mixed>  $as */
     private function subscribes(ConnectSource $to, string $key, string $customer, string $price, array $as = [], string $seenAt = '2026-03-01T00:00:00Z'): void
     {

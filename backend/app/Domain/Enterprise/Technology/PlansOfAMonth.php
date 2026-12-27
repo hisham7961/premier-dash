@@ -15,6 +15,7 @@ use App\Domain\Money\Money;
 use App\Models\EnterpriseCostRule;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 /** One whole month of a subscription business: what each subscriber pays and costs, by project and by plan. */
@@ -94,7 +95,7 @@ final readonly class PlansOfAMonth
             $divided = array_map(static fn (Metric $one): ?Shares => $one->money() === null ? null : Allocation::of($one->money(), $weights, $driver), $whole);
 
             foreach ($its as $key => $one) {
-                $bears = static fn (string $what): Metric => $whole[$what]->money() === null ? $whole[$what] : ($divided[$what]?->isAllocated() ?? false ? $divided[$what]->of($key)->asSureAs($whole[$what]) : Metric::missing(Unavailable::NOBODY_RECORDED_IT, ...self::said('no_driver')));
+                $bears = static fn (string $what): Metric => $driver === 'one' || $whole[$what]->money() === null ? $whole[$what] : ($divided[$what]?->isAllocated() ?? false ? $divided[$what]->of($key)->asSureAs($whole[$what]) : Metric::missing(Unavailable::NOBODY_RECORDED_IT, ...self::said('no_driver')));
                 $rows[] = ['key' => $key, 'project' => $of, 'name' => $one['plan'] === null ? null : ($names[$one['plan']] ?? substr($one['plan'], strpos($one['plan'], ':') + 1)), 'subscribers' => count($one['people']),
                     'monthly' => $one['unknown'] > 0 ? Metric::missing(Unavailable::RECURRING_AMOUNT_NOT_RECORDED, ...self::said('without_a_price', ['n' => $one['unknown']])) : Metric::ok(Money::of($one['worth'], $currency)), 'grows' => $bears('grows'), 'anyway' => $bears('anyway')];
             }
@@ -127,7 +128,7 @@ final readonly class PlansOfAMonth
         return match (true) {
             $whole->money() === null => $whole,
             $n === null || BigDecimal::of((string) $n)->isZero() => Metric::unavailable(Unavailable::NO_ACTIVITY),
-            default => Metric::ok($whole->money()->dividedBy((string) $n))->asSureAs($whole, $people),
+            default => Metric::ok($whole->money()->dividedBy((string) $n, RoundingMode::HalfUp))->asSureAs($whole, $people),
         };
     }
 

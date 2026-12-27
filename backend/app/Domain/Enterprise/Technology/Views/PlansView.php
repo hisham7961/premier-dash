@@ -25,6 +25,7 @@ use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\Economics\UnitEconomics;
 use App\Domain\Intelligence\Technology\ModelledMonth;
 use App\Models\LegalEntity;
+use Brick\Math\RoundingMode;
 
 /** What a subscriber pays, costs and leaves, by plan, in one whole month, and what that comes to over a horizon with a name. */
 final class PlansView implements OffersItsOwn, View
@@ -88,7 +89,7 @@ final class PlansView implements OffersItsOwn, View
                 $left = array_find([$one['monthly'], $one['grows'], $one['anyway']], static fn (Metric $its): bool => $its->money() === null);
                 $left = $left === null ? Metric::ok($one['monthly']->money()->minus($one['grows']->money())->minus($one['anyway']->money()))->asSureAs($one['monthly'], $one['grows'], $one['anyway']) : Metric::missingAs($left);
                 $rows[] = self::row('plan-'.$id.'-'.md5($one['key']), ['company' => self::whose($company), 'plan_name' => $one['name'] === null ? self::say('of_no_plan') : self::named($one['name']), 'project' => self::projectNamed($id, $one['project']), 'subscribers' => Metric::ok($one['subscribers']), 'monthly' => $one['monthly'],
-                    'grows' => $one['grows'], 'anyway' => $one['anyway'], 'leaves' => $left, 'left_of_one' => $left->money() === null ? $left : Metric::ok($left->money()->dividedBy($one['subscribers']))->asSureAs($left)], tone: ($left->money()?->isNegative() ?? false) ? Block::ACT : null);
+                    'grows' => $one['grows'], 'anyway' => $one['anyway'], 'leaves' => $left, 'left_of_one' => self::leftOfOne($one)], tone: ($left->money()?->isNegative() ?? false) ? Block::ACT : null);
             }
         }
 
@@ -146,5 +147,17 @@ final class PlansView implements OffersItsOwn, View
         }
 
         return self::table($ask->onPage(1), 'shared', [self::whoseColumn($ask), self::column('project', isMain: true), self::column('amount', Column::FIGURE, true), self::column('means')], $rows, self::say('plans.shared_how'));
+    }
+
+    /**
+     * What one brings beyond the costs that grow with it, before those that come anyway: what break-even is worked out from.
+     *
+     * @param  array{subscribers: int, monthly: Metric, grows: Metric}  $one
+     */
+    private static function leftOfOne(array $one): Metric
+    {
+        [$monthly, $grows] = [$one['monthly']->money(), $one['grows']->money()];
+
+        return $monthly === null || $grows === null ? Metric::missingAs($monthly === null ? $one['monthly'] : $one['grows']) : Metric::ok($monthly->minus($grows)->dividedBy($one['subscribers'], RoundingMode::HalfUp))->asSureAs($one['monthly'], $one['grows']);
     }
 }

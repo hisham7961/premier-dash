@@ -131,7 +131,7 @@ final class StayingView implements OffersItsOwn, View
                 $share = $before === null || BigDecimal::of($before->value)->isZero() ? Metric::unavailable(Unavailable::BEFORE_COVERAGE)
                     : Metric::ok(BigDecimal::of($now->value)->minus($before->value)->multipliedBy(100)->dividedBy($before->value, 6, RoundingMode::HalfUp));
                 $rows[] = self::row('use-'.$id.'-'.md5($key), ['company' => self::whose($company), 'project' => self::projectNamed($id, $now->project), 'platform' => $now->platform, 'active_people' => self::number((int) $now->value), 'before' => self::number($before === null ? null : (int) $before->value), 'moved' => Unit::on($share, Unit::PERCENT)],
-                    tone: ($share->decimal()?->isNegative() ?? false) ? Block::WATCH : null);
+                    tone: str_starts_with($share->decimal() ?? '', '-') ? Block::WATCH : null);
             }
         }
 
