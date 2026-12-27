@@ -346,19 +346,21 @@
  },
  "S3.4.6": {
   "state": "TESTED",
-  "evidence": "backend/app/Domain/Fabric/Events/EventType.php backend/app/Domain/Fabric/Events/EventDraft.php backend/app/Domain/Fabric/Events/Hub.php backend/app/Domain/Fabric/Events/FromFacts.php backend/app/Models/FabricEvent.php docs/v7/data/hub.md",
+  "evidence": "backend/app/Domain/Fabric/Events/EventType.php backend/app/Domain/Fabric/Events/EventDraft.php backend/app/Domain/Fabric/Events/Hub.php backend/app/Domain/Fabric/Events/FromFacts.php backend/app/Models/FabricEvent.php docs/v7/data/hub.md backend/app/Domain/Fabric/Events/StoodBefore.php",
   "tests": [
    "told_twice_it_is_one_and_it_cannot_be_changed_or_taken_away",
    "undone_with_what_it_tells_of_it_never_was",
    "only_numbers_codes_and_days_get_into_an_event_and_never_a_text_from_outside",
    "the_trace_runs_from_the_message_to_the_fact_and_the_event",
-   "every_type_fact_and_state_has_its_words_in_both_languages"
+   "every_type_fact_and_state_has_its_words_in_both_languages",
+   "what_comes_back_is_told_each_time_and_a_state_that_lasts_once",
+   "history_that_does_not_say_when_it_ended_is_told_as_nothing"
   ],
   "remaining": "Types whose facts are of later pieces (payout short, value verified, service down and others) are named and told by nobody yet: those pieces tell them.",
   "flags": [
    "fixture"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "D01.01": {
   "state": "TESTED",
@@ -480,13 +482,15 @@
    "the_same_message_twice_is_one_and_a_new_number_on_the_same_words_brings_no_second_look",
    "a_message_that_says_when_it_was_sent_is_good_for_minutes_and_a_clock_that_is_wrong_is_told_of",
    "the_address_and_the_secret_are_shown_once_and_kept_nowhere_in_the_clear",
-   "a_door_that_went_quiet_while_readings_find_news_is_told_of_once"
+   "a_door_that_went_quiet_while_readings_find_news_is_told_of_once",
+   "one_number_that_stands_over_two_things_loses_neither",
+   "two_deliveries_of_one_action_at_shopify_are_two_messages_and_one_that_is_sent_again_is_one"
   ],
   "remaining": "Proven with invented manifests signed as documented ways describe. No message of a real provider came in, and which connector has messages is of the pieces that bring the connectors. A provider that wants a question answered first, or signs a list of fields, is read by rhythm.",
   "flags": [
    "fixture"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "D01.13": {
   "state": "TESTED",
@@ -589,35 +593,40 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.shopify": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/resources/connect/shopify.php backend/app/Domain/Connect/Adapters/OneOfEach.php",
+  "evidence": "backend/resources/connect/shopify.php backend/app/Domain/Connect/Adapters/OneOfEach.php backend/app/Domain/Connect/Adapters/ShopifyPayout.php",
   "tests": [
    "it_is_a_manifest_and_what_must_come_out_comes_out",
    "what_is_no_answer_is_never_data",
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
-   "what_is_written_of_its_proof_is_true"
+   "what_is_written_of_its_proof_is_true",
+   "the_parts_of_a_payout_come_to_what_was_paid"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.woocommerce": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/resources/connect/woocommerce.php backend/app/Domain/Connect/Adapters/WooCommerceOrder.php",
+  "evidence": "backend/resources/connect/woocommerce.php backend/app/Domain/Connect/Adapters/WooCommerceOrder.php backend/app/Domain/Connect/Reading/Reader.php",
   "tests": [
    "it_is_a_manifest_and_what_must_come_out_comes_out",
    "what_is_no_answer_is_never_data",
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
-   "what_is_written_of_its_proof_is_true"
+   "what_is_written_of_its_proof_is_true",
+   "every_order_comes_in_while_another_one_changes",
+   "a_comparison_takes_no_order_for_gone_because_another_one_changed",
+   "the_price_of_a_piece_stands_before_the_reduction_beside_it",
+   "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.salla": {
   "state": "TESTED",
@@ -631,21 +640,21 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.magento": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/resources/connect/magento.php backend/app/Domain/Connect/Adapters/MagentoOrder.php",
+  "evidence": "backend/resources/connect/magento.php backend/app/Domain/Connect/Adapters/MagentoOrder.php backend/app/Domain/Connect/Reading/Reader.php",
   "tests": [
    "it_is_a_manifest_and_what_must_come_out_comes_out",
    "what_is_no_answer_is_never_data",
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.bigcommerce": {
   "state": "TESTED",
@@ -658,9 +667,12 @@
    "what_is_no_answer_is_never_data",
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true",
-   "a_store_without_a_new_order_says_so_with_an_empty_answer"
+   "a_store_without_a_new_order_says_so_with_an_empty_answer",
+   "a_checkout_that_was_left_is_no_order",
+   "an_order_comes_with_all_of_its_lines",
+   "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.amazon": {
   "state": "TESTED",
@@ -672,9 +684,12 @@
    "it_is_a_manifest_and_what_must_come_out_comes_out",
    "what_is_no_answer_is_never_data",
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
-   "what_is_written_of_its_proof_is_true"
+   "what_is_written_of_its_proof_is_true",
+   "two_years_at_amazon_are_asked_in_parts_that_it_answers",
+   "a_refund_amazon_held_back_and_let_go_is_one_refund",
+   "the_parts_of_a_payout_come_to_what_was_paid"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.noon": {
   "state": "PARTIAL",
@@ -691,7 +706,7 @@
    "a_session_is_carried_by_its_cookies_and_by_nothing_else_that_was_set_with_them"
   ],
   "remaining": "Only orders the seller sends from his own warehouse. noon's public documentation describes no returns, no payouts and no list of offers; its exports are named without their columns, so those come by file.",
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.trendyol": {
   "state": "TESTED",
@@ -706,9 +721,13 @@
    "what_is_written_of_its_proof_is_true",
    "a_payout_whose_currency_nobody_told_is_not_taken_for_lira",
    "a_further_question_that_does_not_come_to_its_end_is_refused_and_not_cut",
-   "an_order_of_the_night_at_trendyol_stays_on_its_day"
+   "an_order_of_the_night_at_trendyol_stays_on_its_day",
+   "every_kind_of_movement_trendyol_describes_is_asked_for",
+   "a_comparison_that_has_an_end_also_asks_for_what_changed_since",
+   "a_list_that_became_shorter_while_it_was_read_is_read_again",
+   "a_way_to_pay_is_named_or_unknown"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.own-shop": {
   "state": "TESTED",
@@ -722,9 +741,10 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true",
    "the_page_about_a_shop_of_ones_own_shows_what_is_read",
-   "the_example_of_a_shop_is_data_and_nothing_but_data"
+   "the_example_of_a_shop_is_data_and_nothing_but_data",
+   "what_was_typed_about_a_customer_is_not_taken_in"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "K.meta-ads": {
   "state": "TESTED",
@@ -742,7 +762,7 @@
    "a_click_is_counted_before_a_view_and_never_with_it",
    "of_an_address_only_the_way_is_kept"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.google-ads": {
   "state": "TESTED",
@@ -758,7 +778,7 @@
    "no_right_to_change_a_campaign_is_asked_for_in_silence",
    "nobody_is_asked_for_by_name"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.snapchat-ads": {
   "state": "TESTED",
@@ -775,7 +795,7 @@
    "nobody_is_asked_for_by_name",
    "a_day_begins_at_midnight_of_the_account"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.tiktok-ads": {
   "state": "PARTIAL",
@@ -789,7 +809,7 @@
    "every_template_is_understood_in_both_languages"
   ],
   "remaining": "By file only. What the reporting interface answers is documented only inside the developer portal, which could not be read; the reader is built once those pages are readable.",
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.ga4": {
   "state": "TESTED",
@@ -806,7 +826,7 @@
    "nobody_is_asked_for_by_name",
    "visits_are_read_from_a_file"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.search-console": {
   "state": "TESTED",
@@ -822,7 +842,7 @@
    "no_right_to_change_a_campaign_is_asked_for_in_silence",
    "nobody_is_asked_for_by_name"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.microsoft-ads": {
   "state": "PARTIAL",
@@ -836,7 +856,7 @@
    "every_template_is_understood_in_both_languages"
   ],
   "remaining": "By file only. A report is downloaded from an address the documentation does not name, and only hosts named beforehand are asked. Settled by one look at the address of a real report, or by a pattern for storage hosts in the wire.",
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.apple-ads": {
   "state": "TESTED",
@@ -854,7 +874,7 @@
    "a_click_is_counted_before_a_view_and_never_with_it",
    "a_campaign_without_its_days_goes_on_to_be_refused"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.amazon-ads": {
   "state": "PARTIAL",
@@ -868,7 +888,7 @@
    "every_template_is_understood_in_both_languages"
   ],
   "remaining": "By file only. The Reporting API answers with an address of storage that is not named for Europe and the Middle East. Settled by one look at the address of a real report, or by a pattern for storage hosts in the wire.",
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.affiliate": {
   "state": "TESTED",
@@ -889,7 +909,7 @@
    "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
    "every_template_is_understood_in_both_languages"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.email": {
   "state": "TESTED",
@@ -910,7 +930,7 @@
    "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
    "every_template_is_understood_in_both_languages"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.own-marketing": {
   "state": "TESTED",
@@ -932,7 +952,7 @@
    "every_template_is_understood_in_both_languages",
    "visits_are_read_from_a_file"
   ],
-  "commit": "988aaf39"
+  "commit": "8cb613be"
  },
  "K.mercury": {
   "state": "TESTED",
@@ -1178,6 +1198,191 @@
    "a_notice_of_one_movement_says_nothing_of_the_others_of_its_day"
   ],
   "commit": "e903c7a5"
+ },
+ "K.m5azn": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php docs/v7/data/ship.md",
+  "tests": [
+   "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
+  ],
+  "remaining": "M5AZN publishes no interface: the owner asks its support for one that only reads parcels, stock and settlements. Until then by file (carrier_parcels, stock_count, cod_statement).",
+  "commit": "8cb613be"
+ },
+ "K.logestechs": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/logestechs.php backend/app/Domain/Connect/Adapters/Shapes/LogesTechs.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "a_carrier_is_asked_only_about_his_own_parcels_that_are_open_or_only_just_over",
+   "nothing_of_a_person_comes_out_of_a_carrier"
+  ],
+  "commit": "8cb613be"
+ },
+ "K.torod": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php docs/v7/data/ship.md",
+  "tests": [
+   "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
+  ],
+  "remaining": "The documentation of Torod shows no content from here: the owner asks for its tracking questions and a key that cannot create. Until then by file (carrier_parcels, cod_statement).",
+  "commit": "8cb613be"
+ },
+ "K.dhl": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/dhl.php backend/app/Domain/Connect/Adapters/Shapes/Dhl.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "a_carrier_is_asked_only_about_his_own_parcels_that_are_open_or_only_just_over",
+   "nothing_of_a_person_comes_out_of_a_carrier",
+   "an_answer_about_another_parcel_or_about_two_is_laid_aside"
+  ],
+  "commit": "8cb613be"
+ },
+ "K.fedex": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/fedex.php backend/app/Domain/Connect/Adapters/Shapes/FedEx.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "a_carrier_is_asked_only_about_his_own_parcels_that_are_open_or_only_just_over",
+   "nothing_of_a_person_comes_out_of_a_carrier",
+   "many_go_into_one_question_and_what_is_not_there_is_counted_and_told"
+  ],
+  "commit": "8cb613be"
+ },
+ "K.aramex": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php docs/v7/data/ship.md",
+  "tests": [
+   "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
+  ],
+  "remaining": "Aramex describes its codes to customers only and refuses its pages: the owner asks for the tracking manual. Until then by file (carrier_parcels, cod_statement).",
+  "commit": "8cb613be"
+ },
+ "K.ups": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/ups.php backend/app/Domain/Connect/Adapters/Shapes/Ups.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "a_carrier_is_asked_only_about_his_own_parcels_that_are_open_or_only_just_over",
+   "nothing_of_a_person_comes_out_of_a_carrier",
+   "the_number_an_order_names_is_taken_only_where_its_form_says_whose_it_is"
+  ],
+  "remaining": "The list of codes of UPS stands behind a sign-in: every code but out for delivery and delivered is read as unknown until its owner brings the list.",
+  "commit": "8cb613be"
+ },
+ "K.smsa": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php docs/v7/data/ship.md",
+  "tests": [
+   "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
+  ],
+  "remaining": "SMSA describes its questions to customers only: the owner asks for the manual of its interface with its codes. Until then by file (carrier_parcels, cod_statement).",
+  "commit": "8cb613be"
+ },
+ "K.amazon-fba": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/amazon_seller.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true"
+  ],
+  "commit": "8cb613be"
+ },
+ "K.noon-fulfilment": {
+  "state": "EXTERNAL_BLOCKED",
+  "flags": [],
+  "evidence": "backend/resources/connect/catalogue.php docs/v7/data/ship.md",
+  "tests": [
+   "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together"
+  ],
+  "remaining": "noon describes no question for what lies in its own warehouses: the owner exports its stock report or asks noon. Until then by file (stock_count, carrier_parcels).",
+  "commit": "8cb613be"
+ },
+ "K.warehouse": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_warehouse.php docs/v7/data/OWN_SUPPLY.md backend/resources/connect/files.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "each_example_is_data_and_nothing_but_data",
+   "the_page_shows_the_answers_that_are_read_and_no_others",
+   "what_lay_in_store_yesterday_stays_beside_what_lies_there_today",
+   "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together"
+  ],
+  "commit": "8cb613be"
+ },
+ "K.supplier-portal": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/supplier_portal.php docs/v7/data/OWN_SUPPLY.md backend/resources/connect/files.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "each_example_is_data_and_nothing_but_data",
+   "the_page_shows_the_answers_that_are_read_and_no_others",
+   "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together"
+  ],
+  "commit": "8cb613be"
+ },
+ "K.own-logistics": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_logistics.php docs/v7/data/OWN_SUPPLY.md backend/resources/connect/files.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
+   "what_is_written_of_its_proof_is_true",
+   "each_example_is_data_and_nothing_but_data",
+   "the_page_shows_the_answers_that_are_read_and_no_others",
+   "the_cash_of_a_parcel_and_the_settlement_it_came_in_meet_by_their_numbers",
+   "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
+  ],
+  "commit": "8cb613be"
  },
  "D02.01": {
   "state": "TESTED",
@@ -1589,13 +1794,15 @@
    "by_message_by_reading_and_by_replay_in_every_order_a_change_is_one_fact_and_one_event",
    "the_trace_runs_from_the_message_to_the_fact_and_the_event",
    "an_event_is_told_with_its_trace_and_what_it_says_only_to_those_who_may_read_it",
-   "an_event_goes_when_the_company_no_longer_keeps_what_it_is_about_and_not_before_it_was_heard"
+   "an_event_goes_when_the_company_no_longer_keeps_what_it_is_about_and_not_before_it_was_heard",
+   "what_comes_back_is_told_each_time_and_a_state_that_lasts_once",
+   "the_hub_does_well_only_where_something_came_in_and_nothing_is_turned_away_since"
   ],
   "remaining": "Live messages need an address entered at a provider by the owner.",
   "flags": [
    "fixture"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "D11.04.a": {
   "state": "TESTED",
@@ -1607,13 +1814,15 @@
    "what_follows_is_the_choice_of_the_company_by_type_and_severity",
    "an_office_that_listens_learns_the_type_and_how_grave_it_is_and_nothing_a_provider_wrote",
    "a_forged_text_in_a_message_changes_nothing_because_the_source_is_asked",
-   "a_thousand_of_one_company_do_not_keep_the_one_of_another_waiting"
+   "a_thousand_of_one_company_do_not_keep_the_one_of_another_waiting",
+   "once_the_right_has_ended_nothing_is_asked_for_any_message_until_there_is_a_new_one",
+   "what_is_only_read_in_another_way_did_not_happen_now"
   ],
   "remaining": "Cost is kept by the budgets of the guardians and of the employees themselves, which every wake-up goes through. The hub has no budget of its own.",
   "flags": [
    "fixture"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "D11.04.b": {
   "state": "TESTED",
@@ -1625,13 +1834,14 @@
    "one_that_breaks_the_worker_holds_up_no_other",
    "a_source_that_is_taken_away_between_the_message_and_the_work_is_not_read",
    "after_the_source_the_account_or_the_center_is_gone_the_door_is_gone",
-   "events_are_chosen_foreseen_and_played_again_and_what_came_of_it_is_told"
+   "events_are_chosen_foreseen_and_played_again_and_what_came_of_it_is_told",
+   "a_source_that_is_connected_again_goes_on_where_it_was"
   ],
   "remaining": "None beyond what live messages would show.",
   "flags": [
    "fixture"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "D11.05": {
   "state": "TESTED",
@@ -1744,7 +1954,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "6c071615"
+  "commit": "8cb613be"
  },
  "S15.1.7": {
   "state": "PARTIAL",

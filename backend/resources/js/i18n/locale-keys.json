@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 31376,
-    "web_count": 28896,
-    "handset_count": 19865,
+    "count": 31378,
+    "web_count": 28898,
+    "handset_count": 19867,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -4278,6 +4278,8 @@
         "enterprise.hub.health.held.one",
         "enterprise.hub.health.held.other",
         "enterprise.hub.health.heldOne",
+        "enterprise.hub.health.nothing_yet",
+        "enterprise.hub.health.turned_away",
         "enterprise.hub.heard",
         "enterprise.hub.messages.about",
         "enterprise.hub.messages.again",
