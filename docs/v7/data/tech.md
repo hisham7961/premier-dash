@@ -10,7 +10,7 @@ The pages under "SaaS and Technology". They read the facts that connectors told 
 
 ## What is subscribed
 
-What a subscription is worth by the month is worked out from the price, the time it is for and the reduction that holds on that day. A year is twelve months and has 365.25 days; a week is a part of the year. A trial, a pause and an end count for nothing. A failed card and an announced end still count, and are told beside it.
+What a subscription is worth by the month is worked out from the price, the time it is for and the reduction that holds on that day. A year is twelve months, and a month has the days `BillingPeriod` gives it (30.436875), so a subscription is worth the same here as in V2; a week is a part of the month. A trial, a pause and an end count for nothing. A failed card and an announced end still count, and are told beside it.
 
 From one amount to the next lead these steps, each apart: new, back again, more, less, gone, moved here from another project or away to one, and the change of the exchange rate. A subscription that moves between projects is neither new nor gone. A reduction that ends is "more" of its own kind, without anybody new. What was first read long after it began is told by its dates and marked as inferred.
 
