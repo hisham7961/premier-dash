@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Connect;
 
+use App\Domain\Connect\Adapters\Shapes\Grafana;
+use App\Domain\Connect\Adapters\Shapes\Prometheus;
 use App\Domain\Connect\Contracts\Page;
 use App\Domain\Connect\Contracts\SaysWhetherItMayCost;
 use App\Domain\Connect\Contracts\Wanted;
@@ -167,6 +169,96 @@ final class WhatSystemsSayTest extends TestCase
         self::assertFalse(Xml::read('<r><a>1</a>'));
         self::assertFalse(Xml::read('<r><a>1</a></r><b/>'));
         self::assertFalse(Xml::read(str_repeat('<a>', 60).str_repeat('</a>', 60)));
+    }
+
+    #[Test]
+    public function a_number_two_kinds_of_things_share_is_told_apart_by_what_it_stands_under(): void
+    {
+        $keys = array_map(static fn (Row $row): string => $row->key, $this->rowsOf('gitlab', 'work_items', '16'));
+        self::assertSame(['issue:42', 'change:42', 'milestone:42', 'run:42'], array_values(array_filter($keys, static fn (string $key): bool => str_ends_with($key, ':42'))));
+
+        $gitlab = require resource_path('connect/gitlab.php');
+        $gitlab['datasets']['work_items']['map']['number'] = ['iid', 'under' => 'issue'];
+        self::assertCount(1, $this->whyNot($gitlab));
+        $gitlab['datasets']['work_items']['map']['number'] = 'iid';
+        $gitlab['datasets']['work_items']['one'] = ['path' => '/api/v4/projects/{source}/issues/{key}'];
+        self::assertNotSame([], $this->whyNot($gitlab));
+    }
+
+    #[Test]
+    public function a_row_may_bear_the_number_of_the_source_that_was_asked_and_nothing_else_may(): void
+    {
+        self::assertSame(['16'], array_values(array_unique(array_map(static fn (Row $row): string => $row->values['project_key'], $this->rowsOf('gitlab', 'work_items', '16')))));
+
+        $gitlab = require resource_path('connect/gitlab.php');
+        $gitlab['datasets']['work_items']['map']['made_at'] = ['source_key'];
+        self::assertSame(['datasets.work_items.map.made_at not_a_place'], $this->whyNot($gitlab));
+    }
+
+    #[Test]
+    public function a_file_that_is_written_by_month_is_asked_for_once_a_month(): void
+    {
+        $play = $this->shipped('google_play');
+        [, $source] = $this->connected($play, $this->ours, to: $this->ownBooks, key: 'com.invented.till');
+        $this->provider($play);
+        $this->readOut($source, 'usage_days', new Wanted('backfill', days: new Span(CarbonImmutable::parse('2026-10-20', 'UTC'), CarbonImmutable::parse('2026-12-05', 'UTC'))));
+        $months = array_count_values(array_map(static fn (Request $one): string => preg_match('/_(2026\d\d)_/', $one->url(), $met) === 1 ? $met[1] : '', $this->sent));
+        unset($months['']);
+        self::assertSame(['202610', '202611', '202612'], array_map(strval(...), array_keys($months)));
+        self::assertCount(1, array_unique($months));
+
+        $told = require resource_path('connect/google_play.php');
+        $told['datasets']['usage_days']['days']['at_once'] = 'week';
+        self::assertNotSame([], $this->whyNot($told));
+    }
+
+    #[Test]
+    public function a_first_question_that_needs_a_day_asks_for_one_a_week_ago(): void
+    {
+        $anthropic = $this->shipped('anthropic');
+        [$account] = $this->connected($anthropic, $this->ours);
+        $this->provider($anthropic);
+        app(FirstLook::class)->sources($account);
+
+        self::assertNotEmpty(array_filter($this->sent, static fn (Request $one): bool => str_contains(urldecode($one->url()), 'starting_at=2026-12-16T00:00:00Z')));
+    }
+
+    #[Test]
+    public function a_sign_in_page_in_place_of_a_packed_file_is_no_file_and_half_a_file_is_cut_off(): void
+    {
+        $store = $this->shipped('app_store_connect');
+        [, $source] = $this->connected($store, $this->ours, to: $this->ownBooks, key: (string) json_decode((string) file_get_contents(base_path('tests/Fixtures/connect/app_store_connect/expected.json')), true)['@key']);
+        $whole = (string) gzencode(str_repeat("Provider\tSKU\n", 400));
+
+        foreach (['<!DOCTYPE html><html><body>Sign in</body></html>' => 'sign_in_page', substr($whole, 0, -12) => 'cut_off'] as $body => $why) {
+            $this->provider($store, ['usage_days' => [Http::response($body, 200, ['Content-Type' => 'application/a-gzip'])]]);
+            self::assertSame($why, $this->readOut($source, 'usage_days')['refused']?->detail);
+        }
+    }
+
+    #[Test]
+    public function a_step_to_no_data_is_no_incident_and_one_lasts_until_nothing_alerts_any_more(): void
+    {
+        $step = static fn (int $id, string $was, string $is): array => ['id' => $id, 'alertUID' => 'u', 'alertName' => 'Till', 'time' => 1_797_760_800_000 + $id, 'prevState' => $was, 'newState' => $is];
+        $shape = new Grafana;
+
+        self::assertSame([], $shape->shape('incidents', [$step(1, 'Normal', 'NoData'), $step(2, 'NoData', 'Alerting (NoData)'), $step(3, 'Alerting (NoData)', 'Normal')]));
+        self::assertSame([], $shape->shape('incidents', [$step(1, 'Alerting', 'Normal')]));
+        $two = $shape->shape('incidents', [$step(4, 'Alerting', 'Normal'), $step(1, 'Normal', 'Alerting'), $step(2, 'Normal', 'Alerting'), $step(3, 'Alerting', 'Error')]);
+        self::assertSame([[1_797_760_800_004, 'closed', 2]], array_map(static fn (array $one): array => [$one['ended'], $one['state'], $one['count']], $two));
+    }
+
+    #[Test]
+    public function a_minute_nobody_watched_is_neither_up_nor_down_and_an_address_keeps_no_password(): void
+    {
+        $told = static fn (string $what, string $value): array => ['metric' => ['job' => 'web', 'instance' => 'https://name:secret@till.example/x?key=secret', 'told' => $what], 'value' => [1_797_724_800, $value]];
+        [$one] = (new Prometheus)->shape('service_checks', ['result' => [$told('watched', '600'), $told('up', '590')]]);
+
+        self::assertSame([36_000, 35_400, 600], [$one['watched_seconds'], $one['up_seconds'], $one['down_seconds']]);
+        self::assertStringNotContainsString('secret', $one['service']);
+        // How much was up without how long was looked says nothing.
+        [$half] = (new Prometheus)->shape('service_checks', ['result' => [$told('up', '590')]]);
+        self::assertArrayNotHasKey('down_seconds', $half);
     }
 
     private function withABudget(): void
