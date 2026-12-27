@@ -66,7 +66,7 @@ final class Signing
             'basic' => ['Authorization' => 'Basic '.base64_encode($first.':'.(string) (array_values($secrets)[1] ?? ''))],
             'query' => ['?'.$name => $first],
             'refresh', 'client' => [(string) ($auth['as']['name'] ?? 'Authorization') => ((string) ($auth['as']['before'] ?? 'Bearer ')).$short],
-            'signed' => Known::signer($auth['by'])->headers(new Call($call->of, $call->method, $call->host, $call->path, $call->query, $call->body, $call->ceiling, $asked->bodyAs, $asked->headers), $secrets, array_map(strval(...), self::all((array) ($auth['with'] ?? []), $words + array_combine(Signers\Hmac::OVER, array_map(static fn (string $one): string => '{'.$one.'}', Signers\Hmac::OVER)))) + Destinations::settings($account, $manifest)),
+            'signed' => Known::signer($auth['by'])->headers(new Call($call->of, $call->method, $call->host, $call->path, $call->query, $call->body, $call->ceiling, $asked->bodyAs, $asked->headersOf($call)), $secrets, array_map(strval(...), self::all((array) ($auth['with'] ?? []), $words + array_combine(Signers\Hmac::OVER, array_map(static fn (string $one): string => '{'.$one.'}', Signers\Hmac::OVER)))) + Destinations::settings($account, $manifest)),
             default => throw new Refused(Refused::NOT_ASKED, 'sign_in_unknown'),
         };
 

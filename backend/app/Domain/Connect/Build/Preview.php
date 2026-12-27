@@ -215,14 +215,23 @@ final readonly class Preview
                     $told[$dataset] = ['rows' => 0, 'refused' => 0, 'why' => null];
                     $reader = $this->app->make(Reader::class, ['gate' => FixturePlayer::of($manifest, $folder), 'manifests' => $trial, 'numbers' => new TheseNumbers(array_merge(...array_values($as['@numbers'] ?? [[]])))]);
 
-                    try {
-                        foreach ($reader->pages($source, $dataset, new Wanted('incremental', since: CarbonImmutable::parse($as['@since'][$dataset] ?? $as['@now'] ?? 'now')->subDays(isset($as['@since'][$dataset]) ? 0 : 1), readAt: CarbonImmutable::parse($as['@now'] ?? 'now'))) as $page) {
-                            $told[$dataset]['rows'] += count($page->rows);
-                            $told[$dataset]['refused'] += count($page->refused);
+                    [$cursor, $turns] = [null, 0];
+
+                    do {
+                        $isWaiting = false;
+
+                        try {
+                            foreach ($reader->pages($source, $dataset, new Wanted('incremental', since: CarbonImmutable::parse($as['@since'][$dataset] ?? $as['@now'] ?? 'now')->subDays(isset($as['@since'][$dataset]) ? 0 : 1), cursor: $cursor, readAt: CarbonImmutable::parse($as['@now'] ?? 'now'))) as $page) {
+                                $told[$dataset]['rows'] += count($page->rows);
+                                $told[$dataset]['refused'] += count($page->refused);
+                                $cursor = $page->cursor;
+                            }
+                        } catch (Refused $refused) {
+                            // Nobody waits for a report that was made long ago.
+                            $isWaiting = $refused->detail === 'report_not_ready' && $manifest->dataset($dataset)->made !== null && ++$turns < 10;
+                            $told[$dataset]['why'] = $isWaiting ? null : $refused->why;
                         }
-                    } catch (Refused $refused) {
-                        $told[$dataset]['why'] = $refused->why;
-                    }
+                    } while ($isWaiting);
                 }
 
                 return $told;

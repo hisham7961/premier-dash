@@ -11,6 +11,7 @@ use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Contracts\WhichNumbers;
 use App\Domain\Connect\Manifest\Blanks;
+use App\Domain\Connect\Manifest\Made;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\ShippedManifests;
@@ -148,7 +149,7 @@ trait PlaysAProvider
 
     private static function fromFile(string $folder, string $of, int $turn): PromiseInterface
     {
-        $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|xml|txt|gz)$~D', $file) === 1));
+        $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|xml|txt|gz|zip)$~D', $file) === 1));
         natsort($files);
         $file = $files[min($turn, count($files)) - 1] ?? throw new \LogicException("Nobody invented an answer to {$of} in {$folder}.");
         $head = (string) preg_replace('/\.[a-z]+$/', '.head.json', $file);
@@ -171,6 +172,14 @@ trait PlaysAProvider
             }
         }
 
+        // Where a report lies is no question of the manifest.
+        $made = $this->reading === null ? null : ($manifest->datasets[$this->reading]->made ?? null);
+        $host = (string) parse_url($request->url(), PHP_URL_HOST);
+
+        if ($made !== null && ($made->isNamed($host) || $made->isOfAFamily($host))) {
+            return "{$this->reading}.lies_at";
+        }
+
         // Read name by name: PHP itself would make lists of `criteria[size]` and change a dot.
         $query = [];
 
@@ -188,7 +197,7 @@ trait PlaysAProvider
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
                 // Two questions at one address differ in what they say.
                 && ($asked->body === null || $asked->isGraph() || $asked->bodyAs !== 'json' || Blanks::fits($asked->body, $body))
-                && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value] || ($value === '{once}' && ($request->header($name)[0] ?? '') !== ''))) {
+                && array_all($asked->headers, static fn (string $value, string $name): bool => Blanks::in($value) === [] ? $request->header($name) === [$value] : ! in_array($request->header($name)[0] ?? 'a word nobody knows', ['', $value], true))) {
                 $names = array_keys($asked->query);
                 $isFixed = static fn (string $name): bool => is_scalar($asked->query[$name]) && ! str_contains((string) $asked->query[$name], '{');
                 $asks = array_intersect_key($query, array_flip($names));
@@ -231,7 +240,7 @@ trait PlaysAProvider
     }
 
     /**
-     * Reads a dataset to its end.
+     * Reads a dataset to its end. For one that is made first the clock goes on, and it is taken up again where it waited.
      *
      * @return array{pages: list<Page>, refused: ?Refused}
      */
@@ -239,16 +248,32 @@ trait PlaysAProvider
     {
         $pages = [];
         $this->reading = $dataset;
+        $made = $this->madeOf($source, $dataset);
+        $wanted ??= new Wanted('incremental', since: now()->subDay()->toImmutable());
 
         try {
-            foreach (app(ReadsASource::class)->pages($source, $dataset, $wanted ?? new Wanted('incremental', since: now()->subDay()->toImmutable())) as $page) {
+            foreach (app(ReadsASource::class)->pages($source, $dataset, $wanted) as $page) {
                 $pages[] = $page;
             }
         } catch (Refused $refused) {
+            if ($made !== null && $refused->detail === 'report_not_ready') {
+                $this->travel(max($made->againAfter, 60 * intdiv($made->mostMinutes, 8)))->seconds();
+                $further = $this->readOut($source, $dataset, new Wanted($wanted->mode, $wanted->since, $wanted->days, array_last($pages)->cursor));
+
+                return ['pages' => array_values(array_filter([...$pages, ...$further['pages']], static fn (Page $page): bool => ! $page->isWaiting)), 'refused' => $further['refused']];
+            }
+
             return ['pages' => $pages, 'refused' => $refused];
         }
 
         return ['pages' => $pages, 'refused' => null];
+    }
+
+    private function madeOf(ConnectSource $source, string $dataset): ?Made
+    {
+        $account = ConnectAccount::query()->withoutLegalEntityScope()->find($source->connect_account_id);
+
+        return $account === null ? null : (app(Manifests::class)->of($account)->datasets[$dataset]->made ?? null);
     }
 
     private function shape(string $key): Manifest

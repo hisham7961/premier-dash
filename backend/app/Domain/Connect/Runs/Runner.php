@@ -39,7 +39,7 @@ use Illuminate\Support\Str;
 final readonly class Runner
 {
     /** Refusals of our own that no waiting and no decision mends for this reading. */
-    private const NEVER_ASKED = ['before_its_history', 'nothing_to_ask', 'no_numbers_yet', 'question_not_named', 'dataset_not_named', 'manifest_gone'];
+    private const NEVER_ASKED = ['before_its_history', 'nothing_to_ask', 'no_numbers_yet', 'question_not_named', 'dataset_not_named', 'manifest_gone', 'storage_unfit', 'storage_not_named'];
 
     /** So often something that is no answer is asked for at the same place. */
     private const STUMBLES = 4;

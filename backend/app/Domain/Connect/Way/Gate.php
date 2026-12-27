@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\AsksAProvider;
 use App\Domain\Connect\Contracts\Call;
 use App\Domain\Connect\Contracts\CountsWhatAskingCosts;
+use App\Domain\Connect\Contracts\FetchesWhatWasMade;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\Reply;
 use App\Domain\Connect\Contracts\SaysWhetherItMayCost;
@@ -21,6 +22,7 @@ use App\Models\ConnectAccount;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Log;
+use SensitiveParameter;
 
 /**
  * The one way out to a provider.
@@ -33,7 +35,7 @@ use Illuminate\Support\Facades\Log;
  * What comes back is judged before anybody sees it. How the account did is written down, and one line of what was
  * asked, without a value of the query and without the right.
  */
-final class Gate implements AsksAProvider
+final class Gate implements AsksAProvider, FetchesWhatWasMade
 {
     /** In these an account has a right somebody gave and nobody stopped. */
     private const ASKED_IN = [ConnectAccount::AUTHORISED, ConnectAccount::TESTED, ConnectAccount::ACTIVE];
@@ -49,6 +51,7 @@ final class Gate implements AsksAProvider
         private readonly Line $line,
         private readonly Cache $cache,
         private readonly Stops $stops,
+        private readonly Storehouse $storehouse,
     ) {}
 
     public function ask(ConnectAccount $account, Call $call): Reply
@@ -58,6 +61,33 @@ final class Gate implements AsksAProvider
             [$manifest, $asked] = $this->mayBeAsked($now, $call);
 
             return $this->asked($now, $manifest, $asked, $call);
+        });
+    }
+
+    /**
+     * What was made is fetched while the account may be read, and by its manifest in force. How the storage answers says
+     * nothing about the right of the account, so nothing is written of its health.
+     */
+    public function fetch(ConnectAccount $account, string $dataset, #[SensitiveParameter] string $address, string $into): void
+    {
+        $this->entities->runOnly((int) $account->legal_entity_id, function () use ($account, $dataset, $address, $into): void {
+            $now = ConnectAccount::query()->find($account->id) ?? throw new Refused(Refused::NOT_ASKED, 'account_gone');
+            $this->unlessHeld($now);
+            $made = $this->manifests->of($now)->dataset($dataset)->made ?? throw new Refused(Refused::NOT_ASKED, 'question_not_named');
+            $call = new Call("{$dataset}.lies_at", 'GET', '', '');
+            $raw = null;
+
+            try {
+                $this->storehouse->holdsFor($now, $made, $address);
+                $raw = $this->line->fetch($address, $into, $made->mostPacked);
+                Judged::fetched($raw, $into, $made->packed);
+            } catch (Refused $refused) {
+                self::line($now, $call, $raw, $refused->why, $refused->detail);
+
+                throw $refused;
+            }
+
+            self::line($now, $call, $raw, 'answered');
         });
     }
 
@@ -125,20 +155,7 @@ final class Gate implements AsksAProvider
     /** @return array{0: Manifest, 1: Asked} */
     private function mayBeAsked(ConnectAccount $account, Call $call): array
     {
-        $off = $this->switch->whyNot((int) $account->legal_entity_id);
-
-        if ($off !== null) {
-            throw new Refused(Refused::NOT_ASKED, $off);
-        }
-
-        if ($this->stops->holds($account)) {
-            throw new Refused(Refused::NOT_ASKED, 'stopped');
-        }
-
-        if (! in_array($account->state, self::ASKED_IN, true)) {
-            throw new Refused(Refused::NOT_ASKED, 'state_'.$account->state);
-        }
-
+        $this->unlessHeld($account);
         $manifest = $this->manifests->of($account);
         $asked = $manifest->ask($call->of);
         $why = $call->host !== $this->destinations->host($account, $manifest, $asked->host) ? 'host_not_named' : $asked->whyNot($call, Destinations::settings($account, $manifest));
@@ -153,6 +170,24 @@ final class Gate implements AsksAProvider
         }
 
         return [$manifest, $asked];
+    }
+
+    /** Whether this account may be asked for anything at all now. */
+    private function unlessHeld(ConnectAccount $account): void
+    {
+        $off = $this->switch->whyNot((int) $account->legal_entity_id);
+
+        if ($off !== null) {
+            throw new Refused(Refused::NOT_ASKED, $off);
+        }
+
+        if ($this->stops->holds($account)) {
+            throw new Refused(Refused::NOT_ASKED, 'stopped');
+        }
+
+        if (! in_array($account->state, self::ASKED_IN, true)) {
+            throw new Refused(Refused::NOT_ASKED, 'state_'.$account->state);
+        }
     }
 
     /** A right has to be there before anything is spent, so this looks and counts nothing. */
@@ -188,7 +223,7 @@ final class Gate implements AsksAProvider
                 $signed = $this->signing->on($account, $manifest, $asked, $call, $spent);
                 $this->countWhatItCosts($account, $manifest, $call);
                 $raw = $this->line->ask(
-                    strtoupper($call->method), Written::address($call, $signed['query']), [...self::headersOf($asked), ...$signed['headers']],
+                    strtoupper($call->method), Written::address($call, $signed['query']), [...self::headersOf($asked, $call), ...$signed['headers']],
                     $call->body === null ? null : Written::body($call->body, $asked->bodyAs), min($call->ceiling, $asked->ceiling),
                 );
                 $this->pace->hear((int) $account->id, $manifest->limits, $raw);
@@ -263,11 +298,11 @@ final class Gate implements AsksAProvider
     }
 
     /** @return array<string, string> */
-    private static function headersOf(Asked $asked): array
+    private static function headersOf(Asked $asked, Call $call): array
     {
         $accept = ['json' => 'application/json', 'csv' => 'text/csv, text/plain;q=0.8', 'xml' => 'application/xml, text/xml;q=0.9'][$asked->answer] ?? '*/*';
 
-        return ['Accept' => $accept, ...($asked->method === 'POST' ? ['Content-Type' => $asked->bodyAs === 'form' ? 'application/x-www-form-urlencoded' : $asked->content] : []), ...array_map(static fn (string $one): string => str_replace('{once}', bin2hex(random_bytes(16)), $one), $asked->headers)];
+        return ['Accept' => $accept, ...($asked->method === 'POST' ? ['Content-Type' => $asked->bodyAs === 'form' ? 'application/x-www-form-urlencoded' : $asked->content] : []), ...array_map(static fn (string $one): string => str_replace('{once}', bin2hex(random_bytes(16)), $one), $asked->headersOf($call))];
     }
 
     /** One line of what was asked. The exchange of a right writes one too. */

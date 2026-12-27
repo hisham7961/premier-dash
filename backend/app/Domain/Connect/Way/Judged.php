@@ -60,7 +60,7 @@ final class Judged
         }
 
         if ($isGood && self::isAPage($raw, $body)) {
-            throw new Refused(Refused::NOT_AN_ANSWER, preg_match('/type\s*=\s*["\']?password|log.?in|sign.?in|تسجيل الدخول/iu', substr($body, 0, 100_000)) === 1 ? 'sign_in_page' : 'page', $status);
+            throw new Refused(Refused::NOT_AN_ANSWER, self::whichPage($body), $status);
         }
 
         if ($isGood && trim($body) === '') {
@@ -176,6 +176,36 @@ final class Judged
         if (! $is) {
             throw new Refused(Refused::NOT_AN_ANSWER, 'other_content', $status);
         }
+    }
+
+    /**
+     * What was fetched from where a report lies, told by its status and by how it begins. What is said there speaks of the
+     * storage and never of the right an account reads with.
+     *
+     * @param  ?string  $packed  how it is packed, where it is
+     */
+    public static function fetched(Raw $raw, string $file, ?string $packed): void
+    {
+        $status = $raw->status;
+        $long = (int) filesize($file);
+
+        match (true) {
+            $status >= 300 && $status < 400 => throw new Refused(Refused::NOT_AN_ANSWER, 'redirect', $status),
+            // The address holds for some minutes only. Asked for again, the provider hands out another.
+            $status !== 200 => throw new Refused(Refused::THEIR_FAULT, 'storage_refused', $status),
+            $raw->body === null => throw new Refused(Refused::NOT_AN_ANSWER, 'too_large', $status),
+            $long === 0 => throw new Refused(Refused::NOT_AN_ANSWER, 'empty', $status),
+            ctype_digit((string) $raw->header('content-length')) && (int) $raw->header('content-length') > $long => throw new Refused(Refused::NOT_AN_ANSWER, 'cut_off', $status),
+            $packed !== null && str_starts_with($raw->body, ['gzip' => "\x1f\x8b", 'zip' => "PK\x03\x04"][$packed]) => null,
+            self::isAPage($raw, $raw->body) => throw new Refused(Refused::NOT_AN_ANSWER, self::whichPage($raw->body), $status),
+            $packed !== null => throw new Refused(Refused::NOT_AN_ANSWER, 'other_content', $status),
+            default => null,
+        };
+    }
+
+    private static function whichPage(string $body): string
+    {
+        return preg_match('/type\s*=\s*["\']?password|log.?in|sign.?in|تسجيل الدخول/iu', substr($body, 0, 100_000)) === 1 ? 'sign_in_page' : 'page';
     }
 
     private static function isAPage(Raw $raw, string $body): bool

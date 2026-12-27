@@ -37,7 +37,7 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class Versions
 {
     /** What of a dataset is a place in a list of its provider, and means nothing once it is asked otherwise. */
-    private const HOW_IT_IS_ASKED = ['ask' => 1, 'pages' => 1, 'by' => 1, 'days' => 1, 'parts' => 1, 'report' => 1];
+    private const HOW_IT_IS_ASKED = ['ask' => 1, 'pages' => 1, 'by' => 1, 'days' => 1, 'parts' => 1, 'report' => 1, 'made' => 1];
 
     public function __construct(
         private AccountDesk $desk,

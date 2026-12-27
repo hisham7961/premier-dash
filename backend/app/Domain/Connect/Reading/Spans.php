@@ -73,6 +73,12 @@ final class Spans
         return $now->subMinutes((int) ($this->reads->by['settles_minutes'] ?? 0));
     }
 
+    /** @return array<string, int> */
+    private static function parts(string $of, CarbonImmutable $day): array
+    {
+        return ["{$of}_year" => $day->year, "{$of}_month" => $day->month, "{$of}_day" => $day->day];
+    }
+
     /** @return list<OneSpan> */
     private function of(Wanted $wanted, CarbonImmutable $now): array
     {
@@ -135,6 +141,6 @@ final class Spans
         // Some take the day after the last one as the end.
         $end = ($this->reads->by['until'] ?? 'inside') === 'after' ? ($isDays ? $to->setTimezone($this->zone)->addDay()->startOfDay() : $to->addSecond()) : $to;
 
-        return ['since' => Reader::moment($from, $as, $this->zone), 'until' => Reader::moment($end, $as, $this->zone), 'day' => Reader::moment($from, $as === 'iso' || $as === 'unix' || $as === 'ms' ? 'day' : $as, $this->zone)];
+        return self::parts('since', $from->setTimezone($this->zone)) + self::parts('until', $end->setTimezone($this->zone)) + ['since' => Reader::moment($from, $as, $this->zone), 'until' => Reader::moment($end, $as, $this->zone), 'day' => Reader::moment($from, $as === 'iso' || $as === 'unix' || $as === 'ms' ? 'day' : $as, $this->zone)];
     }
 }

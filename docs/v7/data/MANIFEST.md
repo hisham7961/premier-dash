@@ -26,7 +26,7 @@ return [
 ];
 ```
 
-`{setting}` and the words `{since} {until} {day} {source} {currency} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key and `{currency}` its currency. A place whose word is not known leaves its line of the query or body out.
+`{setting}` and the words `{since} {until} {day} {source} {currency} {size} {page} {offset} {cursor}` are the only things put into a host, path, query or body, each escaped for its place. `{source}` is the source's own key and `{currency}` its currency. A place whose word is not known leaves its line of the query or body out. Where a provider wants a day in pieces, `{since_year} {since_month} {since_day}` and the same with `until_` are its numbers. In a question to a dataset the headers may hold `{source}` and a setting too, never a right.
 
 **Hosts.** An exact name of the internet, or one label of it from a setting that lets no dot through, with two fixed labels to its right, or, for a provider with a whole name of its own in each region, `{region}` alone, where that setting is a `one_of` of those whole names. A name inside a network, a number and a port are refused, and so is a name that leads to a private address at the moment of asking, without any exception. A shop or a system on the owner's own server is written `{own:setting}` with a setting of `'is' => 'host'`: that name is asked only once a second person approved it (`connect_hosts`). Every host of a manifest that did not come with the platform waits for the same approval.
 
@@ -82,6 +82,7 @@ Further words of a dataset:
 | `one` | a question for one row by `{key}`: used for messages and when somebody looks at one record |
 | `then` | what comes back stands in the row at `@name` (`'delivered_at' => '@steps[0].at'`); after `Reader::THEN_A_PART` questions the rows that are finished are kept, and a reading that is left there goes on behind them; a row with more than `Reader::MOST_THEN_PAGES` pages is laid aside. Ask few rows a page where each has many. Where the answer has pages, `pages` (§3; `number`, `offset` or `cursor`) and a `size` of its own stand in it, and it is asked to its end: the pages stand there as one list, and a part is never told as all |
 | `report` | `['kind' => key of §7, 'asks' => ['order' => …, 'look' => …, 'address' => …, 'take' => …]]` in place of `ask` and `pages`; `look` and `address` only where the provider has them. Ordered once: where it stands is kept with the run |
+| `made` | in place of `ask`, `pages`, `rows` and `must`: a question that is made first, in three steps. See §2a |
 | `shape` | a class of §7 that makes rows out of a row |
 | `parts` | further questions whose rows belong to the same list: `'parts' => ['sets' => ['ask' => …, 'map' => …]]`. What a part does not say (`pages`, `rows`, `must`, `by`, `days`) is as in the first question; `keep_if`, `with` and `shape` are its own. The list ends with its last part, and only then is what is missing gone. In a list that is read by its time (`changed`, `day`) each part has an `ask` of its own, all are asked for the same time: the days that were named, or what is new since the last reading, up to one moment. How far each goes back behind it (`overlap_minutes`, `overlap_days`) and how far at all (`days.back`) is its own; named days one of them does not reach are refused, and a first reading begins for each where its provider does. One that knows no time says `by` `none`; in one that is read whole no part may be read by time. `'on' => 'made_at'` in the `by` of a part says that it is asked by that field and not by what changed: a comparison concludes about its rows (those with what its `map` holds as `is`) only where that moment was asked for. `'keeps' => true` stands at a part without time in a list by `day`, with a word `under` its key: it tells what stands today, so what it no longer names was there all the same and stays |
 | `beside` | another question that tells of the same rows: `'beside' => ['claims' => [question, 'pages', 'rows', 'on' => ['segments.date' => 'segments.date', 'campaign.id' => 'campaign.id']]]`. It knows `{since}` and `{until}`, is asked once for each span and to its end, and what it tells stands in the row at `@claims` as a list, empty where nothing was told. Refused, it stops the page: a row is not taken without it |
@@ -99,6 +100,31 @@ Further words of a dataset:
 - One at a time the number is `{key}`, in the path or the query. Several go into a list of the body whose one thing is written under `*` and repeated for each: `'trackingInfo' => ['*' => ['trackingNumber' => '{key}']]`, with `at_once` from 2 to 100.
 - Where one is asked about at a time, the row holds the number at `@number`. With `together` all rows of the answer are one parcel and stand at `@rows`: some tell only what happened to it, one thing after the other.
 - What was not asked about is laid aside (`another_number`), and so is a number that two parcels bear (`number_twice`). What the provider does not know is counted (`told.not_there`) and said at the reading (`numbers_not_there`). A shape lays one row aside with `Contracts\LaidAside`; `their_fault` beside every number ends the reading as a fault of the provider. Where one number is turned down (`not_allowed`) in a reading in which another was answered, and the `probe` still is, that one is laid aside and the reading goes on; otherwise the right does not reach and the reading ends. So a 403 never stands in `nothing`. Without a single number nobody is asked and the reading says `no_numbers_yet`.
+
+## 2a. A question that is made first
+
+Some providers write a report before they answer. The manifest says three steps, and the reader keeps to them:
+
+```php
+'made' => [
+    'asks'    => ['number' => 'report.number', 'ask' => ['method' => 'POST', 'path' => '/v1/reports', 'reading' => 'why this changes nothing, and the page', 'body' => […]]],
+    'waits'   => ['ask' => ['path' => '/v1/reports/{report}'], 'state' => 'report.state', 'ready' => ['done'], 'works' => ['queued'], 'failed' => ['broken'], 'again_after' => 60, 'most_minutes' => 240],
+    'lies_at' => ['address' => 'report.address', 'may_be_none' => true, 'storage' => ['files.provider.example' => 'https://…'], 'family' => ['cloud.example' => 'https://…'],
+                  'packed' => 'zip', 'as' => 'csv', 'columns' => ['Day', 'Campaign', …], 'day' => 'Day'],
+]
+```
+
+**Ordered once.** `asks` is a post that only reads: its path ends in a word of the list of §2, or stands in `ManifestCheck::READING_POSTS` under the provider, with the page that says so (`ReadingPostsTest`). `number` is where the number of the report stands. It is kept in the place of the reading (`at.made` of its cursor) before anything else happens, so the next worker, or the next reading after one that broke off, waits for that report and orders none.
+
+**Waited for by nobody.** The reading is let go (`report_not_ready`) and taken up again after `again_after` seconds (30 to 3600). `state` is one of `ready`, `works` and `failed`; any other word is no answer. After `most_minutes` (10 to 1440) it stands still with `report_never_ready`. One that failed, or that the provider no longer knows, is ordered once more; then the reading stands with `report_failed_twice`.
+
+**Fetched from a place that was named.** `address` is asked only where it is `https`, without a port and without a user, and its host is exactly one of those in `storage`, each with the page that names it. No pattern, no redirect, and none of our headers, cookies or keys go along; the checks of the one way out hold for it as for any other. Everything else ends the reading with `storage_unfit` or `storage_not_named`. The address opens the report for whoever has it, so it stands in no line of a log, no run, no error and no trail. Where a provider hands the address out in a list, `alone_in` names the list: a report in several parts is refused, not read by half. `may_be_none` says that a report without an address had nothing to tell.
+
+**`family` opens nothing.** Where only the end of a name is documented (the storage of a big cloud), the reading stands still with `storage_not_approved`, and the page of the account shows the whole name the provider answered with. Somebody with `enterprise.connect` says yes to exactly this name for this one account, with their password. See [`reports.md`](reports.md).
+
+**Taken whole or not at all.** `packed` is `gzip` or `zip` (one file in it). It is unpacked in steps, up to `most_bytes` and up to `most_times` of what came, and read line by line from a file of the moment: `as` is `csv` or `json` (a list, or one thing on each line). `columns` are those that were asked for: one missing refuses the report (`other_columns`), one more does not. With `day`, a row of a day that was not asked for refuses it (`other_days`); a last line without a day is the sums and is no row. One that is cut off, empty, or a page to sign in is refused (`cut_off`, `empty`, `other_shape`). Nothing is told before the end of the file was seen.
+
+Its fixtures are `<dataset>.asks.json`, `<dataset>.waits.json` (`-1`, `-2` where it is not ready at first) and `<dataset>.lies_at.gz` or `.zip`; `@storages` in `expected.json` are the names somebody said yes to. `EveryConnectorKeepsTheContractTest` plays all of the above against each manifest with this word.
 
 ## 3. Pages
 

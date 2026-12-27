@@ -7,7 +7,9 @@ namespace App\Domain\Connect\Runs;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Manifest\Made;
 use App\Domain\Connect\Manifest\Reads;
+use App\Domain\Connect\Reading\Making;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Fabric\Contracts\Taking;
 use App\Jobs\Enterprise\ReadASource;
@@ -172,6 +174,8 @@ final readonly class RunDesk
                     $place = array_diff_key($place, ['at' => 0, 'pages' => 0, 'rows' => 0, 'before' => 0]);
                 }
 
+                $place = Making::goneOnFrom((array) $place);
+
                 return ConnectRun::query()->create($last->only(['legal_entity_id', 'connect_source_id', 'connect_stream_id', 'connect_account_id', 'lane', 'mode', 'since_at', 'cursor_before', 'began_at'])
                     + ['from_day' => $last->from_day?->toDateString(), 'to_day' => $last->to_day?->toDateString(), 'cursor' => $place, 'goes_on_from' => (int) $last->id, 'due_at' => now()]);
             });
@@ -186,10 +190,13 @@ final readonly class RunDesk
         $mayPass = in_array($run->why, self::MAY_PASS, true) || Refused::mayBeAStumble((string) $run->why, $run->detail);
         $begins = $run->from_day?->toDateString() ?? $run->since_at?->setTimezone(Rhythm::zone($reads, $source))->toDateString();
 
-        return $run->state === ConnectRun::PARTIAL && $mayPass && $run->read_at === null && ($run->cursor ?? []) !== []
+        // Nothing came yet and a report is being made: whoever comes next waits for that one, and orders no second for the same days.
+        $isMaking = $run->state === ConnectRun::FAILED && isset($run->cursor['at'][Made::PLACE]);
+
+        return ($run->state === ConnectRun::PARTIAL || $isMaking) && $mayPass && $run->read_at === null && ($run->cursor ?? []) !== []
             && $run->ended_at?->greaterThan(now()->subHours((int) config('premier.connect.wait_hours'))) === true
             // The place in a list one account was given means nothing to another, though the source be the same.
-            && (int) $run->connect_account_id === (int) $account->id && $run->manifest_version === $account->manifest_version && ! Gone::isAsked($run, $reads)
+            && (int) $run->connect_account_id === (int) $account->id && $run->manifest_version === $account->manifest_version && ($isMaking || ! Gone::isAsked($run, $reads))
             && ($run->lane === ConnectRun::NEWS
                 ? $run->from_day === null && $run->since_at?->getTimestamp() === $stream->mark_at?->getTimestamp() && $run->cursor_before == $stream->cursor
                 : $stream->from_day === null || $begins === null || $begins >= $stream->from_day->toDateString());

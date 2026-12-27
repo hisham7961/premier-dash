@@ -69,7 +69,7 @@ final class ReadingPostsTest extends TestCase
             $of === 'sources' => $told['sources']['list']['ask'],
             $part === null => $set['ask'],
             $part === 'one' => $set['one'],
-            default => $set['then'][$part] ?? $set['beside'][$part] ?? $set['parts'][$part] ?? $set['report']['asks'][$part],
+            default => $set['then'][$part] ?? $set['beside'][$part] ?? $set['parts'][$part] ?? $set['report']['asks'][$part] ?? $set['made'][$part],
         };
 
         return (string) ($ask['reading'] ?? $ask['ask']['reading'] ?? '');

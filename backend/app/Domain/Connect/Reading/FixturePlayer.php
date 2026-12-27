@@ -6,20 +6,23 @@ namespace App\Domain\Connect\Reading;
 
 use App\Domain\Connect\Contracts\AsksAProvider;
 use App\Domain\Connect\Contracts\Call;
+use App\Domain\Connect\Contracts\FetchesWhatWasMade;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\Reply;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Way\Destinations;
 use App\Domain\Connect\Way\Judged;
 use App\Domain\Connect\Way\Raw;
+use App\Domain\Connect\Way\Storehouse;
 use App\Models\ConnectAccount;
+use SensitiveParameter;
 
 /**
  * Answers the questions of a manifest from invented answers in the shape of the documentation, for a test and for a
  * preview. It opens no connection. A question the manifest does not name is refused here as at the gate, and an
  * answer goes through the same judgement.
  */
-final class FixturePlayer implements AsksAProvider
+final class FixturePlayer implements AsksAProvider, FetchesWhatWasMade
 {
     /** @var list<Call> what was asked, in its order */
     public array $asked = [];
@@ -28,7 +31,7 @@ final class FixturePlayer implements AsksAProvider
     private array $turn = [];
 
     /** @param  array<string, list<Raw>>  $answers  by the key of the question, in the order they come; the last one stays */
-    public function __construct(private readonly Manifest $manifest, private readonly array $answers) {}
+    public function __construct(private readonly Manifest $manifest, private readonly array $answers, private readonly ?string $folder = null) {}
 
     /**
      * The answers of a folder: `probe.json`, `orders-1.json`, `orders-2.json`, `orders.returns-1.json`. Beside one can
@@ -49,7 +52,19 @@ final class FixturePlayer implements AsksAProvider
             }
         }
 
-        return new self($manifest, $answers);
+        return new self($manifest, $answers, $folder);
+    }
+
+    /** What was made lies beside the answers, as `ad_days.lies_at.zip`. */
+    public function fetch(ConnectAccount $account, string $dataset, #[SensitiveParameter] string $address, string $into): void
+    {
+        $made = $this->manifest->dataset($dataset)->made ?? throw new Refused(Refused::NOT_ASKED, 'question_not_named');
+        $host = Storehouse::hostOf($address) ?? throw new Refused(Refused::NOT_ASKED, 'storage_unfit');
+        $made->isNamed($host) || $made->isOfAFamily($host) || throw new Refused(Refused::NOT_ASKED, 'storage_not_named');
+        $file = $this->folder === null ? null : (glob("{$this->folder}/{$dataset}.lies_at.*") ?: [])[0] ?? null;
+        $file === null && throw new Refused(Refused::NOT_ASKED, 'no_answer_invented');
+        copy($file, $into);
+        Judged::fetched(new Raw(200, [], (string) file_get_contents($file, length: 4_096), 0), $into, $made->packed);
     }
 
     public function ask(ConnectAccount $account, Call $call): Reply

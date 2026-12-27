@@ -157,6 +157,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
         'Domain/Connect/Life/Moves.php' => 'A move of one account by a person who was let into the company that holds it. Its sources that stand with another company end or go on in that company, and how many is all that comes out.',
         'Domain/Connect/Life/Proof.php' => 'One page of one account a person tries. The rows of a source of another company are told to nobody, only how many they are.',
         'Domain/Connect/Life/Spending.php' => 'What one account may cost and has cost, asked in the company that holds it before each question.',
+        'Domain/Connect/Life/StorageDesk.php' => 'The names of the storages one account met, read and decided in the company that holds it, after it was asked whether whoever asks may.',
         'Domain/Connect/Life/Versions.php' => 'By which version one account is read. The sources of it that stand with another company begin anew there, and that there are some is all that is said.',
         'Domain/Connect/Life/WordsNobodyDescribed.php' => 'The version of a connector an account runs on, in the company that holds it and wrote it.',
         'Domain/Connect/Life/HookDesk.php' => 'An address for one source in the company it is given to, made by a person who was let into it, and noted on the trail of the company that holds the account.',

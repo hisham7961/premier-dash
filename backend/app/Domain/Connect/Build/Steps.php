@@ -231,7 +231,7 @@ final class Steps
     /** The first word that names a part of the program, wherever it stands. @param array<array-key, mixed> $one */
     private static function ofAFile(array $one): ?string
     {
-        foreach (['shape', 'report'] as $word) {
+        foreach (['shape', 'report', 'made'] as $word) {
             if (isset($one[$word])) {
                 return $word;
             }

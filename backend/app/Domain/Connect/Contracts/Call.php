@@ -15,7 +15,7 @@ final readonly class Call
      * @param  array<string, scalar|list<scalar>>  $query
      * @param  array<string, mixed>|null  $body  only for a question the manifest names as reading by POST
      * @param  string  $bodyAs  how it is written, for whatever signs it: what is signed is what is sent
-     * @param  array<string, string>  $headers  what the manifest puts beside it, for a signature that covers it
+     * @param  array<string, string>  $headers  those of the manifest that name an account or a source, filled
      */
     public function __construct(public string $of, public string $method, public string $host, public string $path, public array $query = [], public ?array $body = null, public int $ceiling = 8_388_608, public string $bodyAs = 'json', public array $headers = []) {}
 }

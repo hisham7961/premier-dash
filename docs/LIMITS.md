@@ -562,6 +562,12 @@ One account is asked by one reading at a time, and what is new goes before what 
 | Readings put into the line in one minute | 200 | `Due::AT_ONCE` | The rest is put there in the next, the longest waiting first |
 | Refused rows kept of one page | 200 | `Refusals::OF_A_PAGE` | The others are counted and not kept one by one |
 | Refused rows asked for again at once | 100 | `PlayRefusedRequest::MOST_ROWS` | Refused with 422 |
+| A report the provider makes first, unpacked | 128 MB, or less where the manifest says so | `Made::MOST_BYTES` | It is refused as a whole, and the reading says so |
+| The same as it comes, packed | 32 MB | `Made::MOST_PACKED` | Refused as a whole |
+| How many times larger it may become than it came | 200 | `Made::MOST_TIMES` | Refused as a whole |
+| Up to which size nobody asks how many times larger it became | 1 MB | `Made::SMALL` | The row above holds from there on |
+| The longest a manifest may let one report be waited for | 1,440 minutes | `Made::LONGEST_MINUTES` | The reading stands still and says why |
+| Time to fetch one | 120 seconds | `Line::SECONDS_TO_FETCH` | The reading tries again as with any answer that does not come |
 
 ## 15. Messages of providers, and what happened
 

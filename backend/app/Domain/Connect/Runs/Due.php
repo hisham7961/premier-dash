@@ -12,9 +12,11 @@ use App\Domain\Fabric\Contracts\Taking;
 use App\Jobs\Enterprise\ReadASource;
 use App\Models\ConnectRun;
 use App\Models\ConnectSource;
+use App\Models\ConnectStorage;
 use App\Models\ConnectStream;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -60,7 +62,10 @@ final readonly class Due
     {
         $halted = $this->all(static fn (): Builder => ConnectRun::query()->where('state', ConnectRun::STOPPED)->where('why', '<>', RunDesk::BY_A_PERSON)
             // Whoever holds the budget is asked again by the hour.
-            ->where(static fn (Builder $either): Builder => $either->whereNotIn('why', ['costs_without_a_budget', 'costs_used_up', 'costs_without_a_price'])->orWhere('updated_at', '<', now()->subHour()))->orderBy('updated_at'));
+            ->where(static fn (Builder $either): Builder => $either->whereNotIn('why', ['costs_without_a_budget', 'costs_used_up', 'costs_without_a_price'])->orWhere('updated_at', '<', now()->subHour()))
+            // To find out where the report lies the provider is asked again, so it waits until somebody has said yes since.
+            ->where(static fn (Builder $either): Builder => $either->where('why', '<>', 'storage_not_approved')->orWhereExists(static fn (QueryBuilder $yes): QueryBuilder => $yes->from('connect_storages')
+                ->whereColumn('connect_storages.connect_account_id', 'connect_runs.connect_account_id')->where('connect_storages.state', ConnectStorage::APPROVED)->whereColumn('connect_storages.decided_at', '>=', 'connect_runs.updated_at')))->orderBy('updated_at'));
 
         return $this->each($halted, function (ConnectRun $run): bool {
             // Whatever comes of it, the others are looked at before it is again.

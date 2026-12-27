@@ -1,0 +1,11 @@
+{
+ "report": {
+  "number": "rep-2",
+  "state": "done",
+  "parts": [
+   {
+    "address": "https://bucket-7.shape-cloud.example/made/rep-2.json.gz?signature=invented-signature"
+   }
+  ]
+ }
+}

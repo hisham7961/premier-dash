@@ -7,6 +7,7 @@ use App\Domain\Connect\Life\DiagnosisFile;
 use App\Http\Controllers\Api\V1\Enterprise\Life\BudgetsController;
 use App\Http\Controllers\Api\V1\Enterprise\Life\DiagnosisController;
 use App\Http\Controllers\Api\V1\Enterprise\Life\MovesController;
+use App\Http\Controllers\Api\V1\Enterprise\Life\StoragesController;
 use App\Http\Controllers\Api\V1\Enterprise\Life\VersionsController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,8 @@ return [
                 Route::post('resume', [MovesController::class, 'resume'])->name('resume');
                 Route::post('disconnect', [MovesController::class, 'disconnect'])->middleware('reauth')->name('disconnect');
                 Route::post('retire', [MovesController::class, 'retire'])->middleware('reauth')->name('retire');
+
+                Route::put('storages/{storage}', [StoragesController::class, 'decide'])->whereNumber('storage')->middleware('reauth')->name('storages.decide');
 
                 Route::get('versions/{version}', [VersionsController::class, 'show'])->whereNumber('version')->name('versions.show');
                 Route::delete('version', [VersionsController::class, 'back'])->name('versions.back');
