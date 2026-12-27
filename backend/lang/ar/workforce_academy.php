@@ -159,6 +159,20 @@ return [
             'no' => 'لا',
             'skill_not_known' => 'لا توجد مهارة كهذه',
         ],
+        // Figures of a page of the connectivity center, by the page, its part and their name.
+        'figure' => [
+            'marketing_overview.spent.ad_spend' => 'التسويق: ما أُنفق على الإعلان',
+            'marketing_claims.beside.claimed' => 'التسويق: مبيعات تنسبها المنصات لنفسها',
+            'commerce_selling.at_a_glance.store_sales' => 'التجارة: مبيعات المتاجر',
+            'treasury_position.free.free_kwd' => 'الخزينة: المال المتاح للاستعمال',
+            'supply_consignments.glance.added' => 'التوريد: التكاليف المضافة في الطريق',
+            'supply_delivery.glance.parcels_sent' => 'التوصيل: الطرود المرسلة',
+            'supply_delivery.glance.parcel_first_try_rate' => 'التوصيل: ما سُلّم من أول محاولة',
+            'technology_services.at_a_glance.open' => 'التقنية: الأعطال المفتوحة',
+            'store_sales' => 'مبيعات المتاجر',
+            'terms' => 'الشروط المتفق عليها',
+            'treasury_leaks.missing.settled' => 'الخزينة: ما سُوّي ولم يصل',
+        ],
         'source' => [
             'report' => 'تقرير من الدفاتر',
             'workforce_deliverable' => 'نتيجة زميل',
@@ -167,8 +181,11 @@ return [
             'legal_document' => 'مستند للشركة',
             'strategy_presence' => 'ما رُصد على الويب',
             'strategy_channel' => 'قناة عامة للشركة',
+            'connect_source' => 'مصدر مرتبط',
+            'legal_entity' => 'الشركة نفسها',
         ],
         'unknown' => [
+            'nobody_recorded_it' => 'لم يسجّله أحد',
             'check_entries_balance' => 'لم يُفحص توازن القيود',
             'check_tax_settings_agreement' => 'لم يُفحص اتفاق الإعدادات الضريبية',
             'check_missing_models' => 'لم يُفحص ما ينقص من أودو',

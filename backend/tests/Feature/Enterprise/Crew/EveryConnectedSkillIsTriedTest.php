@@ -32,7 +32,7 @@ final class EveryConnectedSkillIsTriedTest extends TestCase
     private const array HIDDEN = [
         'campaign_diagnosis' => 'claim 7 orders together', 'margin_explained' => '95.000', 'settlement_check' => 'PAYOUT-1002', 'cash_followed' => 'PAYOUT-1002', 'consignment_followed' => '5 days later than expected', 'carrier_judged' => '40.000',
         'service_looked_at' => 'practice-shop was down', 'source_checked' => 'Practice Online Shop', 'figure_traced' => '200.000', 'promises_checked' => 'took more than agreed', 'losses_sought' => '2.200',
-        'change_tried' => '6.700',
+        'change_tried' => '6.716',
     ];
 
     #[Test]
@@ -52,7 +52,7 @@ final class EveryConnectedSkillIsTriedTest extends TestCase
                 $this->assertSame([], $wrong, $day);
 
                 foreach (self::HIDDEN as $skill => $words) {
-                    $result = $at->use($skill, $at->said(['from' => '@last.from', 'to' => '@last.to'] + ($skill === 'figure_traced' ? ['figure' => 'store_sales'] : ($skill === 'change_tried' ? ['question' => 'marketing_budget'] : []))));
+                    $result = $at->use($skill, $at->said(['from' => '@last.from', 'to' => '@last.to'] + ($skill === 'figure_traced' ? ['figure' => 'store_sales'] : ($skill === 'change_tried' ? ['question' => 'commerce'] : []))));
                     $told = (string) json_encode($result, JSON_UNESCAPED_UNICODE);
                     $this->assertSame(SkillResult::DONE, $result->state, $skill);
                     $this->assertStringContainsString($words, $told, "{$day} {$skill} did not find it.");

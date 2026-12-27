@@ -39,7 +39,7 @@ Written in `resources/workforce/roles`, held by `WhoHasWhichPartOfTheCenterTest`
 
 Whoever finds something does not verify it: money, losses and improvements are looked at again in the audit, and a figure is traced by the chief auditor alone. No role sees who the customers are.
 
-An employee **at work** gets nothing by this. The studio proposes it ("the role has learned something"), a person has the version drafted, and it goes through trial, review and approval as any other. Until then the employee works by its old terms.
+Where the center is off, a role comes without the skills that read it, and is what it was before. An employee **at work** gets nothing by this. The studio proposes it ("the role has learned something"), a person has the version drafted, and it goes through trial, review and approval as any other. Until then the employee works by its old terms.
 
 ## Over several departments (`resources/workforce/playbooks.php`)
 

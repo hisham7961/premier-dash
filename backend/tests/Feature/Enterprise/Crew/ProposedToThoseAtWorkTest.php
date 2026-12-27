@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Crew;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Skills\Ability;
+use App\Domain\Workforce\Skills\Library\Connected;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
@@ -43,6 +45,30 @@ final class ProposedToThoseAtWorkTest extends TestCase
         // Where the center is off there is nothing to work with, and nothing is proposed for it.
         $this->turnTheEnterprise(false, $this->ours);
         $this->assertNotContains('campaign_diagnosis', array_column($this->renewal()['skills'] ?? [], 'key'));
+    }
+
+    /** Off, a role is what it was before there was a center: somebody new is not held to what nobody could try there. */
+    #[Test]
+    public function who_came_while_the_center_was_off_is_a_whole_employee_and_is_proposed_the_rest_once_it_is_on(): void
+    {
+        $here = function (): array {
+            $this->app->forgetScopedInstances();
+            $roles = $this->actingAs($this->insider->fresh())->getJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/roles")->assertOk()->json('data.roles');
+
+            return array_column($roles, 'here', 'key')['cmo']['skills'];
+        };
+        $with = $here()['of'];
+        $this->pastTheDoors(fn () => $this->cmo->employee->forceFill(['template_version' => TemplateCatalogue::get('cmo')->version])->save());
+        $this->turnTheEnterprise(false, $this->ours);
+        $without = $here();
+        $its = array_filter(Connected::skills(), static fn (Ability $one): bool => in_array($one->definition()->key, TemplateCatalogue::get('cmo')->skills, true));
+        $this->assertNotSame([], $its);
+        $this->assertSame($with - count($its), $without['of']);
+        $this->assertSame([], array_intersect(array_map(static fn (Ability $one): string => $one->definition()->key, $its), array_column($without['not_ready'], 'key')));
+        $this->assertNull($this->renewal());
+
+        $this->turnTheEnterprise(true, $this->ours);
+        $this->assertContains('campaign_diagnosis', array_column($this->renewal()['skills'] ?? [], 'key'));
     }
 
     #[Test]

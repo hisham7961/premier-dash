@@ -52,6 +52,16 @@ final readonly class OfficeNeeds
         return array_values(array_filter($needs, fn (string $need): bool => ! ReadOnce::of('for '.($this->entities->user()?->id ?? 'nobody').' the office '.$office->id.' has '.$need, fn (): bool => $this->has($need, $office))));
     }
 
+    /**
+     * Whether somebody in this office can ever be tried on it. One that only a group has would hold an employee of one
+     * company back for good, and one that reads the connectivity center everybody where that is off. Who works there
+     * already is told of it by the studio once the center is on.
+     */
+    public function couldBeHad(?SkillDefinition $skill, WorkforceOffice $office): bool
+    {
+        return $skill === null || (($office->isOfAGroup() || ! $skill->isOnlyForAGroup()) && (! in_array(self::ENTERPRISE, $skill->needs, true) || $this->enterprise->among($office->companyIds()) !== []));
+    }
+
     private function has(string $need, WorkforceOffice $office): bool
     {
         return match (true) {

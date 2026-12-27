@@ -12,6 +12,7 @@ use App\Domain\Workforce\Costs\Outlook;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\Template;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
@@ -170,6 +171,15 @@ final readonly class Proposals
     }
 
     /**
+     * @param  array<int, string>  $skills
+     * @return array<int, string> those that read the connectivity center
+     */
+    private function ofTheCenter(array $skills): array
+    {
+        return array_filter($skills, fn (string $one): bool => in_array(OfficeNeeds::ENTERPRISE, $this->skills->get($one)?->definition()->needs ?? [], true));
+    }
+
+    /**
      * Whose role has learned something since, that would have something to work with here. Nobody is given it by that: a
      * person has a version drafted, and it goes the way of every other version.
      *
@@ -177,11 +187,14 @@ final readonly class Proposals
      */
     private function byTheirRole(WorkforceOffice $office, RolesHere $here, Collection $staff, callable $add): void
     {
-        $grown = $staff->filter(static fn (array $one): bool => $one['role'] !== null && ! $one['is_coming'] && $one['row']->version_id !== null && $one['role']->version > (int) $one['row']->employee->template_version);
+        // Whoever came while the connectivity center was off was given the role without what reads it, in the version of today.
+        $hasMore = fn (array $one): bool => $one['role']->version > (int) $one['row']->employee->template_version || $this->ofTheCenter(array_diff($one['role']->skills, $one['skills'])) !== [];
+        $grown = $staff->filter(static fn (array $one): bool => $one['role'] !== null && ! $one['is_coming'] && $one['row']->version_id !== null && $hasMore($one));
         $drafted = $grown->isEmpty() ? [] : WorkforceDeploymentVersion::query()->where('office_id', $office->id)->whereIn('deployment_id', $grown->keys())->whereIn('state', WorkforceDeploymentVersion::OPEN)->pluck('deployment_id')->all();
 
         foreach ($grown->except($drafted) as $one) {
-            $new = array_values(array_filter(array_diff($one['role']->skills, $one['skills']), $here->isReady(...)));
+            $lacks = array_diff($one['role']->skills, $one['skills']);
+            $new = array_values(array_filter($one['role']->version > (int) $one['row']->employee->template_version ? $lacks : $this->ofTheCenter($lacks), $here->isReady(...)));
             // Whether somebody said no to it is known by the version of the role: the next one is asked about again.
             $new === [] || $add(self::RENEW, $one['id'].':'.$one['role']->version, ['role' => $one['role']->key, 'deployments' => [$one['id']], 'new' => $new], 'role_has_grown', count($new));
         }
