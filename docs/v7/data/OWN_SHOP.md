@@ -157,4 +157,4 @@ One row for each thing that can be bought, a size or a colour being one. `state`
 
 ## Messages, where the shop can send them
 
-`POST` to the address shown at the connection, with the body `{"id": "9001"}` and the headers `X-Shop-Topic` (`order.changed` or `return.changed`), `X-Shop-Message` (a number of its own for each), `X-Shop-Moment` (seconds since 1970) and `X-Shop-Signature`: HMAC-SHA256 in hexadecimal over the moment, a point and the body, with the secret shown there. The message only says that something changed; the order itself is asked for.
+`POST` to the address shown at the connection, with the body `{"id": "9001"}` and the headers `X-Shop-Topic` (`order.changed`; returns are asked for by the clock), `X-Shop-Message` (a number of its own for each), `X-Shop-Moment` (seconds since 1970) and `X-Shop-Signature`: HMAC-SHA256 in hexadecimal over the moment, a point and the body, with the secret shown there. The message only says that something changed; the order itself is asked for.

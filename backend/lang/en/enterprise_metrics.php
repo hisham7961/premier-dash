@@ -8,6 +8,9 @@ return [
         'days' => 'Known from :from to :to only. What was outside of these days is not in it.',
         'companies' => ':without of the :of companies asked about have no source that tells it, so they are not in it.',
         'also' => 'Also told by :names, which is not counted, because nobody has decided which of them is believed.',
+        'some_days' => 'Not known for all of these days: :names. What they had outside of the days in brackets is not in it.',
+        'unread' => 'Not read to its end yet and not in it: :names.',
+        'parts' => 'Not in it, because they tell the whole and not its parts: :names.',
     ],
 
     // What some of the rows behind a figure do not say.
@@ -28,6 +31,18 @@ return [
         'price' => ':n of :of do not say their price.',
         'free' => ':n of :of do not say what is free to sell.',
         'value' => ':n of :of do not say what a piece is worth.',
+        'spend' => ':n of :of days do not say what was spent.',
+        'shown' => ':n of :of days do not say how often it was shown.',
+        'clicks' => ':n of :of days do not say the clicks.',
+        'number' => ':n of :of claims do not say how many purchases.',
+        'on_hand' => ':n of :of do not say what is on hand.',
+        'damaged' => ':n of :of do not say what is damaged.',
+        'watched' => ':n of :of days do not say how long it was watched.',
+        'up' => ':n of :of days do not say how long it answered.',
+        'calls' => ':n of :of days do not say the calls.',
+        'errors' => ':n of :of days do not say the errors.',
+        'side_of_tax' => ':n of :of do not say what is needed to take the tax out, so it may still be in them.',
+        'apart' => 'It is told for several days or things and does not add up. Ask it of one project, platform or day.',
         'estimate' => ':n of :of lines are called estimates by the service itself.',
     ],
 
@@ -41,7 +56,7 @@ return [
         'movement_date' => 'By the day the goods moved.', 'scheduled_date' => 'By the day it was promised for.', 'as_of_last_sync' => 'How it stood when Odoo was last read.',
         'day_told' => 'By the day the source gives it.', 'as_of_last_told' => 'How it stood when the source was last read.',
     ],
-    'tax' => ['none' => 'Tax has no part in it.', 'net' => 'Without tax.', 'gross' => 'With tax.', 'tax' => 'The tax alone.'],
+    'tax' => ['none' => 'Tax has no part in it.', 'net' => 'Without tax.', 'gross' => 'With tax.', 'tax' => 'The tax alone.', 'as_told' => 'As the source gives it, with or without tax.'],
 
     'formula' => [
         'read' => 'Added up out of: :set',
@@ -59,7 +74,7 @@ return [
 
     'page' => [
         'title' => 'What the figures mean', 'about' => 'Every figure of the center: what it is called, how it is worked out and what it rests on.',
-        'name' => 'Figure', 'what' => 'What it is, and is not', 'formula' => 'How it is worked out', 'basis' => 'Counted by', 'group' => 'Of', 'version' => 'Version of the rule',
+        'name' => 'Figure', 'what' => 'What it is, and is not', 'formula' => 'How it is worked out', 'basis' => 'Counted by', 'group' => 'Of', 'by_rule' => ':formula (rule :version)',
         'method' => 'Read out of the rules the figures are worked out by. A version changes when a rule does.',
     ],
 

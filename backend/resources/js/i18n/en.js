@@ -15414,12 +15414,26 @@ export default {
                         cleared: 'Source data past its time taken away',
                         person_forgotten: 'Person forgotten in source data',
                     },
+                    authority: { proposed: 'Change of who is believed asked for', approved: 'Change of who is believed approved', refused: 'Change of who is believed refused', withdrawn: 'Change of who is believed withdrawn' },
+                    trust_target: { proposed: 'What is expected of data asked for', approved: 'What is expected of data approved', refused: 'What is expected of data refused', withdrawn: 'What is expected of data withdrawn' },
+                    conflict: { decided: 'Contradiction between records settled' },
+                    drift: { looked_at: 'Change at a source looked at' },
                     identity: {
                         link: 'Two records said to be one',
                         reject: 'Two records said to be two',
                         split: 'Records taken out of one',
                         join: 'Two records made one by hand',
                         undo: 'Decision about records taken back',
+                    },
+                    hub: {
+                        door_made: 'Address for messages of a provider made',
+                        door_secret_changed: 'Secret of an address for messages changed',
+                        door_paused: 'Address for messages paused',
+                        door_opened: 'Address for messages opened again',
+                        door_closed: 'Address for messages closed for good',
+                        follows_chosen: 'What follows of an event chosen',
+                        played_again: 'Events played again',
+                        message_again: 'Message of a provider worked off once more',
                     },
                     account: {
                         drafted: 'Account of a provider described',
@@ -16857,6 +16871,7 @@ export default {
             gross: 'includes tax',
             tax: 'the tax itself',
             none: 'tax does not apply',
+            as_told: 'as the source gives it, with or without tax',
         },
         aggregation: {
             additive: 'across periods and companies alike',
@@ -16921,6 +16936,7 @@ export default {
         },
         dataset: {
             legal_records: 'Legal records',
+            connected_sources: 'Connected sources',
             tax_figures: 'Tax figures',
             'Odoo model fields': 'Fields of the Odoo models',
             'Odoo model shape': 'Shape of the Odoo models',

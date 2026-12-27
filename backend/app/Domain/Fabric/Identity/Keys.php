@@ -8,15 +8,21 @@ namespace App\Domain\Fabric\Identity;
  * What a row of a dataset calls the thing it is about, as one text. The rules and whoever joins a dataset to its things
  * read the same expression, so that no row is counted under a key nobody linked.
  *
- * The letter in front says what the key is: `v` a variant, `p` an article, `s` a SKU, `b` a bar code, `c` a campaign,
- * `u` the campaign a visitor came with, `k` a number and `n` a name. A thing of the mirror goes by its Odoo number alone.
+ * The letter in front says what the key is: `v` a variant, `p` an article, `w` which one of an article, by the code beside
+ * its number, `s` a SKU, `b` a bar code, `c` a campaign, `u` the campaign a visitor came with, `k` a number and `n` a name.
+ * A thing of the mirror goes by its Odoo number alone.
  */
 final class Keys
 {
     /** A source that is itself one project. */
     public const ITSELF = 'self';
 
-    private const PRODUCT_OF_A_STORE = ["'v:' || nullif(btrim(%1\$s.variant_key), '')", "'p:' || nullif(btrim(%1\$s.product_key), '')", "'s:' || nullif(lower(btrim(%1\$s.sku)), '')", "'b:' || nullif(btrim(%1\$s.barcode), '')"];
+    private const VARIANT = "'v:' || nullif(btrim(%1\$s.variant_key), '')";
+
+    /** Told by a row that is no offer: the number of an article stands for all its variants, and only the code says which. */
+    private const WHICH_OF_IT = "'w:' || nullif(btrim(%1\$s.product_key), '') || ' / ' || coalesce(nullif(lower(btrim(%1\$s.sku)), ''), nullif(btrim(%1\$s.barcode), ''))";
+
+    private const ARTICLE = ["'p:' || nullif(btrim(%1\$s.product_key), '')", "'s:' || nullif(lower(btrim(%1\$s.sku)), '')", "'b:' || nullif(btrim(%1\$s.barcode), '')"];
 
     private const BY_SKU = ["'s:' || nullif(lower(btrim(%1\$s.sku)), '')"];
 
@@ -27,8 +33,7 @@ final class Keys
     /** By kind, then by dataset: the first that is told names the thing. */
     private const TOLD_BY = [
         'product' => [
-            'listings' => self::PRODUCT_OF_A_STORE, 'order_lines' => self::PRODUCT_OF_A_STORE,
-            'stock' => ["'p:' || nullif(btrim(%1\$s.product_key), '')", "'s:' || nullif(lower(btrim(%1\$s.sku)), '')", "'b:' || nullif(btrim(%1\$s.barcode), '')"],
+            'listings' => [self::VARIANT, ...self::ARTICLE], 'order_lines' => [self::VARIANT, self::WHICH_OF_IT, ...self::ARTICLE], 'stock' => [self::WHICH_OF_IT, ...self::ARTICLE],
             'return_lines' => self::BY_SKU, 'supply_lines' => self::BY_SKU, 'freight_lines' => self::BY_SKU, 'defects' => self::BY_SKU,
         ],
         'customer' => ['orders' => self::BY_CUSTOMER, 'charges' => self::BY_CUSTOMER, 'subscriptions' => self::BY_CUSTOMER, 'bills' => self::BY_CUSTOMER],

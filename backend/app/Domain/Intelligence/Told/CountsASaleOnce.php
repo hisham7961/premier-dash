@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Told;
 
-use Illuminate\Database\Query\Builder;
-
-/** One sale is one sale, however many sources tell of it. */
+/**
+ * One sale is one sale, however many sources tell of it. Of the orders that are the same sale exactly one stays, and what
+ * is told of the others, such as a return, is told of that one.
+ */
 interface CountsASaleOnce
 {
     /**
-     * Leaves out of a question over orders those that are the same sale as another order in it.
+     * Each way an order may be the same sale as one that stands before it, as the rest of a `select 1`: it begins with
+     * `from` and has its `where`. An order that was not sold never stands before one that was.
      *
      * @param  string  $order  the alias of `fabric_orders` in the question
-     * @param  non-empty-list<int>  $sources  those that are counted: only what one of them tells stands in for another
+     * @param  string  $twin  the alias the other order is to have
+     * @return list<string>
      */
-    public function leaveOutTheSame(Builder $query, string $order, array $sources): void;
+    public function before(string $order, string $twin, Heard $heard): array;
 }

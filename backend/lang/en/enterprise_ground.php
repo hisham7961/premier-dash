@@ -94,7 +94,7 @@ return [
 
     'filters' => [
         'source' => 'source', 'provider' => 'provider', 'brand' => 'brand', 'project' => 'project', 'channel' => 'channel', 'country' => 'country', 'product' => 'product',
-        'campaign' => 'campaign', 'carrier' => 'carrier', 'place' => 'place', 'supplier' => 'supplier', 'process' => 'process', 'customer' => 'customer', 'order' => 'order', 'payment' => 'payment', 'state' => 'state', 'search' => 'search',
+        'campaign' => 'campaign', 'carrier' => 'carrier', 'place' => 'place', 'supplier' => 'supplier', 'process' => 'process', 'customer' => 'customer', 'order' => 'order', 'payment' => 'payment', 'figure' => 'figure', 'report' => 'report', 'state' => 'state', 'search' => 'search',
     ],
 
     'units' => [

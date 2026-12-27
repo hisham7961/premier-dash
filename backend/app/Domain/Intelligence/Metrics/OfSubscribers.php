@@ -48,10 +48,13 @@ final class OfSubscribers implements MetricsOfAnArea
             self::read('subscriber_revenue_monthly', ['en' => 'Subscribed by month', 'ar' => 'قيمة الاشتراكات الشهرية'], [
                 'en' => 'What the running subscriptions are priced at by the month: a yearly price is divided by twelve and a weekly one counted 52 times a year. It is agreed, and neither billed nor recognised.',
                 'ar' => 'ما تبلغه الاشتراكات الجارية في الشهر: يُقسم السعر السنوي على اثني عشر، ويُحسب الأسبوعي 52 مرة في السنة. وهو متفق عليه، لا مفوتر ولا معترف به إيراداً.',
-            ], $source, ValueType::MONEY, "round(sum({$price} / nullif({$months}, 0)) filter (where {$paying}), 6)", self::unlessUntold('price', "count(*) filter (where {$paying} and (f.price is null or f.every is null))", $count) + $standing + ['taxBasis' => 'net']),
+            ], $source, ValueType::MONEY, "round(sum({$price} / nullif({$months}, 0)) filter (where {$paying}), 6)", self::unlessTaxIsInside(
+                self::unlessUntold('price', "count(*) filter (where {$paying} and (f.price is null or f.every is null))", $count),
+                "count(*) filter (where {$paying} and f.is_tax_inside is distinct from false)", $count,
+            ) + $standing + ['taxBasis' => 'as_told']),
             self::ratio('average_subscriber_revenue', ['en' => 'Month of a subscriber', 'ar' => 'قيمة شهر المشترك'], [
                 'en' => 'What one running subscription is priced at by the month.', 'ar' => 'ما يبلغه الاشتراك الجاري الواحد في الشهر.',
-            ], $source, ValueType::MONEY, ['subscriber_revenue_monthly', 'subscribers']),
+            ], $source, ValueType::MONEY, ['subscriber_revenue_monthly', 'subscribers'], ['taxBasis' => 'as_told']),
             self::read('subscriber_months', ['en' => 'Subscriber months', 'ar' => 'مجموع أشهر المشتركين'], [
                 'en' => 'The months since each running subscription began, taken together.', 'ar' => 'الأشهر منذ بدء كل اشتراك جارٍ، مجموعة.',
             ], $source, ValueType::DECIMAL, "coalesce(round((sum({$age}) filter (where {$paying} and f.started_at is not null)) * 12.0 / 365, 4), 0)", $standing),

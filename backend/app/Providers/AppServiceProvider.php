@@ -321,6 +321,13 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
 
+        // What providers send. One door at a time first, so that a flood at one leaves the others open. Both are the same
+        // whether the door is there or not.
+        RateLimiter::for('hooks', static fn (Request $request): array => [
+            Limit::perMinute((int) config('premier.hub.of_a_door'))->by('door:'.hash('sha256', (string) $request->route('door'))),
+            Limit::perMinute((int) config('premier.hub.of_an_address'))->by('knocks:'.$request->ip()),
+        ]);
+
         // Somebody with a link and no account: an invitation, or a room of documents. The link is
         // too long to guess, and this keeps a program from trying. By address and by nothing the
         // caller sends, because what they send is what is being guessed.

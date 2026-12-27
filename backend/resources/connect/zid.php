@@ -16,7 +16,7 @@ return [
     ]],
     'settings' => [
         ['key' => 'store', 'names' => ['en' => 'Number of the store', 'ar' => 'رقم المتجر'], 'says' => ['en' => 'Stands beside the tokens when they are handed out.', 'ar' => 'يظهر بجانب الرموز عند إصدارها.'], 'example' => '100200', 'pattern' => '/^[0-9]{1,12}$/'],
-        ['key' => 'currency', 'names' => ['en' => 'Currency of the store', 'ar' => 'عملة المتجر'], 'says' => ['en' => 'The one its products are priced in. Orders tell their own.', 'ar' => 'العملة التي تُسعَّر بها المنتجات. أما الطلبات فتذكر عملتها بنفسها.'], 'example' => 'SAR', 'is' => 'currency'],
+        ['key' => 'store_currency', 'names' => ['en' => 'Currency of the store', 'ar' => 'عملة المتجر'], 'says' => ['en' => 'The one its products are priced in. Orders tell their own.', 'ar' => 'العملة التي تُسعَّر بها المنتجات. أما الطلبات فتذكر عملتها بنفسها.'], 'example' => 'SAR', 'is' => 'currency'],
     ],
     'hosts' => ['api.zid.sa'],
     'auth' => [
@@ -34,7 +34,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/v1/managers/account/store', 'must' => ['store.id'], 'name' => 'store.title'],
-    'sources' => ['kind' => 'store', 'one' => ['key' => 'store.id', 'name' => 'store.title', 'currency' => ['setting' => 'currency'], 'zone' => 'store.timezone']],
+    'sources' => ['kind' => 'store', 'one' => ['key' => 'store.id', 'name' => 'store.title', 'currency' => ['setting' => 'store_currency'], 'zone' => 'store.timezone']],
     // Sixty questions a minute for each application on each store.
     'limits' => ['every_ms' => 1050, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [

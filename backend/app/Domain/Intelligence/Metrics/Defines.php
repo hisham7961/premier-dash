@@ -84,4 +84,24 @@ trait Defines
             return $isNone ? Metric::missing(Unavailable::NOBODY_RECORDED_IT, $said('en'), $said('ar')) : $figure->doubted($said('en'), $said('ar'), ['untold' => max($missing)]);
         }];
     }
+
+    /**
+     * Amounts in which the tax may still be. Added to others without it they are neither with tax nor without, so the sum
+     * is an estimate that can only be too high.
+     *
+     * @param  array{companions: array<string, string>, stateResolver: Closure}  $first  what is asked of them before
+     * @param  string  $inside  SQL: in how many it may be
+     * @param  string  $of  SQL: how many rows it counts
+     * @return array{companions: array<string, string>, stateResolver: Closure}
+     */
+    private static function unlessTaxIsInside(array $first, string $inside, string $of): array
+    {
+        return ['companions' => $first['companions'] + ['inside' => $inside, 'sided' => $of], 'stateResolver' => static function (Metric $figure, array $beside) use ($first): Metric {
+            $figure = ($first['stateResolver'])($figure, $beside);
+            $words = ['n' => (int) ($beside['inside'] ?? 0), 'of' => (int) ($beside['sided'] ?? 0)];
+
+            return $words['n'] === 0 || ! $figure->isAvailable() ? $figure
+                : $figure->doubted((string) __('enterprise_metrics.untold.side_of_tax', $words, 'en'), (string) __('enterprise_metrics.untold.side_of_tax', $words, 'ar'), ['tax_not_told' => $words['n']]);
+        }];
+    }
 }

@@ -11,6 +11,7 @@ use App\Domain\Access\Permissions;
 use App\Models\ConnectAccount;
 use App\Models\ConnectChange;
 use App\Models\ConnectSource;
+use App\Models\ConnectStream;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -19,8 +20,10 @@ use Illuminate\Support\Facades\DB;
  * Whose a store, an ad account or a bank account is. Only a person says it, and for a company they may say it for.
  *
  * Once facts were read from a row its company never changes: given to another one, the row ends and a new one begins,
- * and what was read before stays with whom it was read for. Given to the company it stands with, it is only said again
- * that it is still the same: where a provider does not tell whose an account is, that is what a new right waits for.
+ * and what was read before stays with whom it was read for. Given to a company that had it before, it is
+ * the row it was read into then: the same store told twice would be the same money counted twice. Given to the company
+ * it stands with, it is only said again that it is still the same: where a provider does not tell whose an account is,
+ * that is what a new right waits for.
  */
 final readonly class SourceDesk
 {
@@ -63,15 +66,47 @@ final readonly class SourceDesk
                 $this->end($now, 'given_elsewhere', $by);
             }
 
-            // A row nothing was ever read from may simply be told whose it is.
-            $row = $isGiven
-                ? $this->entities->runOnly((int) $to->id, static fn (): ConnectSource => ConnectSource::query()->create([...self::same($now), ...$given, 'legal_entity_id' => $to->id]))
-                : tap($now, static fn (ConnectSource $one): bool => $one->update([...$given, 'legal_entity_id' => $to->id]));
+            $before = $this->before($now, $to);
 
-            $this->written($row, 'source_given', $by, ['source' => $row->id, 'before' => $isGiven ? $now->id : null]);
+            // A row nothing was ever read from may simply be told whose it is.
+            $row = match (true) {
+                $before !== null => $this->again($before, $now, $given, $by),
+                $isGiven => $this->entities->runOnly((int) $to->id, static fn (): ConnectSource => ConnectSource::query()->create([...self::same($now), ...$given, 'legal_entity_id' => $to->id])),
+                default => tap($now, static fn (ConnectSource $one): bool => $one->update([...$given, 'legal_entity_id' => $to->id])),
+            };
+
+            $this->written($row, 'source_given', $by, ['source' => $row->id, 'before' => (int) $row->id === (int) $now->id ? null : $now->id]);
             $this->told('enterprise.source.given', $row, [(int) $to->id, (int) $source->legal_entity_id, (int) $now->held_by], $by);
 
             return $row;
+        });
+    }
+
+    /** The row it had when this company had it last, with everything that was read from it. */
+    private function before(ConnectSource $now, LegalEntity $to): ?ConnectSource
+    {
+        return $this->entities->runOnly((int) $to->id, static fn (): ?ConnectSource => ConnectSource::query()->where('connect_account_id', $now->connect_account_id)->where('kind', $now->kind)->where('key', $now->key)
+            ->where('state', ConnectSource::ENDED)->whereNotNull('given_at')->orderByDesc('id')->lockForUpdate()->first());
+    }
+
+    /**
+     * It goes on where it ended. Where its days, its currency or its tax are told in another way now, everything is read
+     * once more and what stands is put right by it: a person chooses again what is read.
+     *
+     * @param  array<string, mixed>  $given
+     */
+    private function again(ConnectSource $before, ConnectSource $now, array $given, User $by): ConnectSource
+    {
+        $now->state === ConnectSource::ENDED || $this->end($now, 'given_again', $by);
+
+        return $this->entities->runOnly((int) $before->legal_entity_id, static function () use ($before, $now, $given): ConnectSource {
+            $before->update([...self::same($now), ...$given, 'currency' => $given['currency'] ?? $before->currency, 'is_tax_inside' => $now->is_tax_inside ?? $before->is_tax_inside, 'ended_at' => null, 'ended_by' => null, 'ended_why' => null]);
+
+            if ($before->wasChanged(['zone', 'currency', 'is_tax_inside'])) {
+                ConnectStream::query()->where('connect_source_id', $before->id)->update(['is_on' => false, 'next_at' => null, 'mark_at' => null, 'cursor' => null, 'covers' => '[]', 'whole_at' => null]);
+            }
+
+            return $before;
         });
     }
 

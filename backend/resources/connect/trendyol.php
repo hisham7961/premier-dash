@@ -20,7 +20,7 @@ return [
     ]],
     'settings' => [
         ['key' => 'seller', 'names' => ['en' => 'Seller number (Supplier ID)', 'ar' => 'رقم البائع (Supplier ID)'], 'example' => '123456', 'pattern' => '/^\d{1,12}$/'],
-        ['key' => 'currency', 'names' => ['en' => 'Currency of the storefront', 'ar' => 'عملة الواجهة'], 'says' => ['en' => 'The one your products are priced in there. Orders tell their own.', 'ar' => 'العملة التي تسعّر بها منتجاتك هناك، أما الطلبات فتحمل عملتها.'], 'example' => 'TRY', 'pattern' => '/^[A-Z]{3}$/'],
+        ['key' => 'store_currency', 'names' => ['en' => 'Currency of the storefront', 'ar' => 'عملة الواجهة'], 'says' => ['en' => 'The one your products are priced in there. Orders tell their own.', 'ar' => 'العملة التي تسعّر بها منتجاتك هناك، أما الطلبات فتحمل عملتها.'], 'example' => 'TRY', 'pattern' => '/^[A-Z]{3}$/'],
     ],
     'hosts' => ['apigw.trendyol.com'],
     'auth' => [
@@ -38,7 +38,7 @@ return [
         ],
     ],
     'probe' => ['path' => '/integration/product/sellers/{seller}/products/approved', 'query' => ['page' => '0', 'size' => '1'], 'must' => ['totalElements'], 'name' => 'content[0].brand.name'],
-    'sources' => ['kind' => 'marketplace', 'one' => ['key' => ['setting' => 'seller'], 'name' => ['setting' => 'seller'], 'currency' => ['setting' => 'currency'], 'zone' => ['is' => 'Europe/Istanbul'], 'is_tax_inside' => ['is' => true]]],
+    'sources' => ['kind' => 'marketplace', 'one' => ['key' => ['setting' => 'seller'], 'name' => ['setting' => 'seller'], 'currency' => ['setting' => 'store_currency'], 'zone' => ['is' => 'Europe/Istanbul'], 'is_tax_inside' => ['is' => true]]],
     // The smallest seller may ask for orders thirty times a minute.
     'limits' => ['every_ms' => 2100, 'again_after' => 'Retry-After', 'a_day' => null],
     'errors' => ['body' => [['when' => 'exception', 'is' => 'error_inside', 'says' => 'exception', 'words' => ['clientapiauthenticationexception' => 'authority_ended', 'clientapiauthorizationexception' => 'not_allowed']]]],

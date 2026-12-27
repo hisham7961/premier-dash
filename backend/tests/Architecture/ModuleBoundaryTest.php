@@ -90,9 +90,9 @@ final class ModuleBoundaryTest extends TestCase
         'Consolidation' => ['Access', 'Approvals', 'Money', 'Reporting'],
         'Dashboards' => ['Access', 'Analytics', 'Business', 'Intelligence'],
         // V7: what it means for a company. Only this one uses `Connect`; none of the older modules knows any of the three.
-        'Enterprise' => ['Access', 'Analytics', 'Business', 'Connect', 'Fabric', 'Intelligence', 'Legal', 'Money', 'Notifications', 'Reporting', 'Strategy'],
+        'Enterprise' => ['Access', 'Analytics', 'Approvals', 'Business', 'Connect', 'Fabric', 'Intelligence', 'Legal', 'Money', 'Notifications', 'Reporting', 'Strategy'],
         // V7: what the sources said, what of it is one thing, and who is believed.
-        'Fabric' => ['Access'],
+        'Fabric' => ['Access', 'Money'],
         'Intelligence' => ['Access', 'Analytics', 'Budgeting', 'Business', 'Money', 'Quality', 'Reporting', 'Tax'],
         // Legal depends on Approvals, never the reverse. §8 requires that a source version be
         // accepted on an approval, and §2 forbids a legal-only workflow engine beside the shared

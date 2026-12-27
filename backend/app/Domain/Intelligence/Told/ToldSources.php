@@ -181,9 +181,9 @@ final class ToldSources
             ),
             new ToldSource(
                 self::STOCK, 'stock', 'stock',
-                'Stock on the last day each connected warehouse, carrier or marketplace told of. The days asked about do not narrow it.',
-                'المخزون في آخر يوم ذكره كل مستودع أو شركة توصيل أو سوق متصل. لا تضيّقه الأيام المطلوبة.',
-                where: ['f.on_day = (select max(last.on_day) from fabric_stock as last where last.connect_source_id = f.connect_source_id and last.legal_entity_id = f.legal_entity_id)'], isStanding: true, dateBasis: 'as_of_last_told',
+                'Stock on the last day each connected warehouse, carrier or marketplace told of whole, or a store where none of them does. What it no longer names on that day is not there any more. The days asked about do not narrow it.',
+                'المخزون في آخر يوم ذكره كاملاً كل مستودع أو شركة توصيل أو سوق متصل، أو المتجر حيث لا يذكره أي منها. وما لم يعد يذكره في ذلك اليوم لم يعد موجوداً. لا تضيّقه الأيام المطلوبة.',
+                where: ['f.on_day = (select coalesce(max(last.on_day) filter (where last.on_day <= '.ToldSource::READ_ON.'), max(last.on_day)) from fabric_stock as last where last.connect_source_id = f.connect_source_id and last.legal_entity_id = f.legal_entity_id and last.gone_at is null)'], isStanding: true, dateBasis: 'as_of_last_told',
             ),
         ];
 
