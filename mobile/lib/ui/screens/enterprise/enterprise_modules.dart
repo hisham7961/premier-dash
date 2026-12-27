@@ -14,6 +14,7 @@ import '../../../state/app_state.dart';
 import '../../../state/strategy_view.dart';
 import '../center/center.dart';
 import '../strategy/strategy_modules.dart' show About;
+import 'pages/assure.dart';
 import 'pages/base.dart';
 import 'pages/builder.dart';
 import 'pages/center.dart';
@@ -22,10 +23,12 @@ import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/keep.dart';
 import 'pages/links.dart';
+import 'pages/plan.dart';
 import 'pages/tech.dart';
 import 'pages/marketing.dart';
 import 'pages/ops.dart';
 import 'pages/supply.dart';
+import 'pages/terms.dart';
 import 'pages/ties.dart';
 import 'pages/treasury.dart';
 import 'pages/trust.dart';
@@ -105,11 +108,14 @@ const _pages = <EnterpriseModule>[
   ...builderPages,
   ...centerPages,
   ...commercePages,
+  ...termsPages,
   ...filesPages,
   ...hubPages,
+  ...assurePages,
   ...keepPages,
   ...linksPages,
   ...techPages,
+  ...planPages,
   ...marketingPages,
   ...opsPages,
   ...supplyPages,

@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
  */
 final class EnterpriseRecords
 {
-    private const TABLES = '/^(?:connect|fabric|enterprise)_/';
+    private const TABLES = '/^(?:(?:connect|fabric|enterprise)_|budget_(?:version|outlook)(?:s|_periods)$)/';
 
     /** @var ?array<string, array{columns: array<string, array{type: string, length: ?int, one_of: list<string>, is_list: bool}>, leads: array<string, array{to: string, column: string}>, has_id: bool}> */
     private static ?array $tables = null;
@@ -50,6 +50,9 @@ final class EnterpriseRecords
         foreach (array_keys(self::tables()) as $table) {
             self::rowIn($table, $company, $by, $made);
         }
+
+        // Its amounts are written while it is a draft, and asked for they stay.
+        DB::table('budget_versions')->where('id', $made['budget_versions']['id'])->update(['state' => 'asked', 'asked_by' => $by->id, 'asked_at' => '2026-12-01 09:00:00+00']);
     }
 
     /** @param  array<string, array<string, mixed>>  $made  by table */
@@ -107,6 +110,10 @@ final class EnterpriseRecords
             // A plan is of a project, and the invented thing everybody else leans on is a product.
             'enterprise_project_plans' => ['fabric_entity_id' => DB::table('fabric_entities')->insertGetId(['kind' => 'project'] + array_diff_key($made['fabric_entities'], ['id' => null])), 'thing' => 'project', 'state' => 'proposed'] + array_fill_keys(['decided_by', 'decided_at', 'approval_id', 'ended_by', 'ended_at'], null),
             'enterprise_project_plan_items' => ['needs' => 'released', 'shown_by' => '[]'] + array_fill_keys(['seen_by', 'seen_at', 'seen_how'], null),
+            'budget_versions' => ['series' => str_repeat('a', 64), 'number' => 1, 'measure' => 'ad_spend', 'scope' => 'company', 'member_key' => '', 'covers' => null, 'period_type' => 'month', 'starts_on' => '2027-01-01', 'ends_on' => '2027-12-31', 'spread' => 'even', 'currency_code' => 'KWD', 'basis' => 'paid', 'with_tax' => null, 'total' => '1200', 'alert_at_percent' => 80, 'counted_by' => null, 'rates' => '{}', 'ground' => '[]', 'writers' => '[]', 'state' => 'draft', 'origin' => 'planned'] + array_fill_keys(['asked_by', 'asked_at', 'approval_id', 'decided_by', 'decided_at', 'last_answer', 'holds_from', 'replaced_at'], null),
+            'budget_outlooks' => ['made_on' => '2026-12-01', 'currency_code' => 'KWD', 'why' => null, 'made_by' => null],
+            'budget_outlook_periods' => ['period_start' => '2027-01-01', 'period_end' => '2027-01-31', 'kind' => 'by_hand', 'amount' => '100', 'low' => null, 'high' => null, 'missing' => null],
+            'budget_version_periods' => ['period_start' => '2027-01-01', 'period_end' => '2027-01-31', 'amount' => '100', 'pieces' => null],
             'enterprise_cost_rules' => ['kind' => 'driver', 'divided_by' => 'revenue', 'state' => 'proposed'] + array_fill_keys(['fabric_entity_id', 'tag', 'value', 'grows', 'measure', 'shares'], null),
             'fabric_authorities' => ['state' => 'proposed'] + array_fill_keys(['to_day', 'decided_by', 'decided_at'], null),
             'fabric_authority_voices' => ['connect_source_id' => $made['connect_sources']['id'], 'believed_account_id' => null],
@@ -115,6 +122,9 @@ final class EnterpriseRecords
             'fabric_drifts' => ['kind' => 'word', 'field' => 'status', 'word' => 'invented', 'state' => 'open'] + array_fill_keys(['looked_by', 'looked_at', 'ended_at', 'why'], null),
             'fabric_ties' => ['from_kind' => 'order', 'from_origin' => 'odoo:1', 'from_source_id' => null, 'to_kind' => 'invoice', 'to_origin' => 'odoo:1', 'to_source_id' => null, 'how' => 'reference', 'state' => 'tied'],
             'enterprise_price_rules' => ['kind' => 'differs', 'thing' => 'product', 'fabric_entity_id' => null, 'connect_source_id' => $made['connect_sources']['id'] ?? DB::table('connect_sources')->where('legal_entity_id', $company->id)->value('id'), 'percent' => '5', 'reason' => 'channel', 'state' => 'proposed'],
+            'enterprise_terms' => ['legal_document_id' => ($read = DB::table('legal_document_extractions')->where('legal_entity_id', $company->id)->first(['id', 'legal_document_id']) ?? throw new \LogicException('A term rests on a contract that was read, and none stands here.'))->legal_document_id, 'legal_document_extraction_id' => $read->id, 'kind' => 'rebate', 'thing' => 'supplier', 'body' => '{}', 'state' => 'draft', 'read_how' => 'rules', 'writers' => '[]'],
+            'enterprise_term_prices' => ['sku' => 'ABC', 'currency' => 'KWD'],
+            'enterprise_term_credits' => ['currency' => 'KWD', 'tax' => 'net', 'number' => 'CN-1'],
             'fabric_case_rules' => ['kind' => 'by_hand', 'state' => 'proposed'],
             'fabric_cases' => ['kind' => 'order_invoice', 'about_kind' => 'order', 'about_origin' => 'odoo:1', 'connect_source_id' => null, 'currency' => 'KWD', 'expected' => '3', 'observed' => '2', 'difference' => '1', 'state' => 'open'] + array_fill_keys(['accepted_by', 'closed_at', 'approval_id', 'why'], null),
             'enterprise_restrictions' => ['reason' => 'guarantee', 'state' => 'stands', 'from_day' => '2027-01-01'] + array_fill_keys(['until_day', 'ended_by', 'ended_at', 'ended_why'], null),
@@ -124,6 +134,13 @@ final class EnterpriseRecords
             'enterprise_account_journals' => ['journal_number' => $company->id] + array_fill_keys(['ended_by', 'valid_to'], null),
             'fabric_case_steps' => ['what' => 'opened', 'state' => 'open'],
             // One thing hangs on another one, so there are two.
+            'enterprise_improvements' => ['kind' => 'saving', 'cause' => 'other', 'about' => 'invented', 'cause_key' => 'other|invented', 'title' => 'Invented', 'stage' => 'discovered', 'areas' => '[]', 'options' => '[]', 'needs' => '[]', 'until_day' => '2026-12-31', 'from_day' => '2026-12-01']
+                + array_fill_keys(['titled', 'currency', 'measure', 'asked_by', 'approval_id', 'approved_by', 'approved_at', 'done_on', 'done_by', 'done_note', 'look_on', 'outcome', 'lesson', 'lesson_language', 'lesson_state', 'lesson_by', 'lesson_read_by', 'lesson_read_at', 'joined_to_id', 'ended_at', 'ended_by', 'ended_why'], null),
+            'enterprise_improvement_links' => ['kind' => 'project', 'area' => null, 'holds' => false],
+            'enterprise_improvement_steps' => ['what' => 'opened', 'stage' => 'discovered', 'with' => '{}'],
+            'enterprise_improvement_overlaps' => ['first_id' => $made['enterprise_improvements']['id'], 'second_id' => DB::table('enterprise_improvements')->insertGetId(['about' => 'another', 'cause_key' => 'other|another'] + array_diff_key($made['enterprise_improvements'], ['id' => null])), 'state' => 'asked', 'seen_by' => 'same_thing'] + array_fill_keys(['share', 'why', 'said_by', 'said_at'], null),
+            'enterprise_values' => ['kind' => 'estimated', 'version' => 1, 'amount_from' => 1, 'amount_to' => 1, 'currency' => 'KWD', 'cost' => null, 'from_day' => '2026-12-01', 'until_day' => '2026-12-31', 'ground' => '{}'] + array_fill_keys(['moved_at', 'moved_to', 'ended_at'], null),
+            'enterprise_leaks' => ['kind' => 'bill_unpaid', 'reason' => 'timing', 'state' => 'explained', 'currency' => 'KWD', 'expected' => 1, 'observed' => 0, 'exposure' => 1, 'evidence' => '{}', 'about_origin' => 'odoo:1'] + array_fill_keys(['connect_source_id', 'suspected_at', 'suspected', 'recovered', 'recovered_at', 'closed_at', 'approval_id', 'accepted_by', 'why'], null),
             'enterprise_dependencies' => ['on_essential_id' => DB::table('enterprise_essentials')->insertGetId(['key' => 'the-other-one'] + array_diff_key($made['enterprise_essentials'], ['id' => null])), 'how' => 'needs'],
             'enterprise_procedures' => ['needs' => '[]'],
             'enterprise_procedure_versions' => ['needs' => '[]', 'text' => 'An invented way of doing it.'],

@@ -60,7 +60,9 @@ const NO_MORE_THAN_ITSELF = {
     'components/workforce/ops/CountLinks.vue': ['workforce.tower', ['workforce.tower.count']],
     'pages/workforce/academy/MaterialsPage.vue': ['workforce.materials', ['workforce.material']],
     'pages/enterprise/files/FilesPage.vue': ['enterprise.files', ['enterprise.file']],
+    'pages/enterprise/assure/BeginImprovementPage.vue': ['enterprise.improvement.new', ['enterprise.improvement']],
     'pages/enterprise/keep/WriteProcedurePage.vue': ['enterprise.procedure.new', ['enterprise.procedure']],
+    'pages/enterprise/plan/BudgetPage.vue': ['enterprise.budget', ['enterprise.budget', 'enterprise.budgets']],
     'pages/enterprise/hub/EventsPage.vue': ['enterprise.events', ['enterprise.event', 'enterprise.follows']],
 };
 

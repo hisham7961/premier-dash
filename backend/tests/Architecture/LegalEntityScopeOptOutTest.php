@@ -354,6 +354,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The clock has to learn for which companies a file lies here that nobody took in. It reads their '
                 .'ids and hands each one to `Imports::sweep()`, which is held to that company and is where a file goes.',
         ],
+        'Console/Commands/LookAtBudgets.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies have an approved budget, and has no reader to be '
+                .'scoped by. It reads their ids, and the versions of each are read inside that one company.',
+        ],
         'Console/Commands/LookAtTrust.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The hourly schedule has to learn which companies were given a source, and has no reader to be '
@@ -369,6 +374,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'kinds' => ['enumerates'],
             'why' => 'The nightly schedule has to learn which companies the center is on for or keep procedures, and has '
                 .'no reader to be scoped by. It reads their ids and puts one job in line for each, held to that company.',
+        ],
+        'Console/Commands/LookWhatIsMissingAndWhatCame.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies the center works for, and has no reader to be '
+                .'scoped by. It reads their ids and puts one job in line for each, held to that company.',
         ],
         'Console/Commands/MatchThings.php::handle' => [
             'kinds' => ['enumerates'],
@@ -826,10 +836,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             // a status rests on is still the one that was accepted. None of them names the paper to anybody. The
             // day one ends, which is told without its title and only to whoever holds the key to such papers. And
             // under which companies the paper of a letter arrived, or one that would go out, so that marking it
-            // opens the letter, or the request about it, to nobody.
+            // opens the letter, or the request about it, to nobody. And the contract a term comes from: whoever may
+            // not open it is not told of the term, which `Terms::mayRead` asks of each before anything is said.
             'withoutGlobalScope(PrivilegeScope::class)' => [
                 'Domain/Legal/Calendar/Dates/DocumentDates.php', 'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php',
-                'Domain/Legal/Outward/OutwardRequests.php', 'Models/LegalCorrespondence.php', 'Models/LegalObligationEvidence.php',
+                'Domain/Legal/Outward/OutwardRequests.php', 'Models/EnterpriseTerm.php', 'Models/LegalCorrespondence.php', 'Models/LegalObligationEvidence.php',
             ],
         ], array_map(static fn (array $files): array => collect($files)->sort()->values()->all(), $found));
     }

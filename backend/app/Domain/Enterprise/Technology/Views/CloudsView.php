@@ -8,6 +8,8 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Budgeting\BudgetScope;
+use App\Domain\Budgeting\Versions\PlansInForce;
 use App\Domain\Enterprise\Technology\CostFigures;
 use App\Domain\Enterprise\Technology\CostPart;
 use App\Domain\Enterprise\Technology\CostRules;
@@ -40,7 +42,6 @@ use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\Money;
 use App\Domain\Support\ReadOnce;
-use App\Models\Budget;
 use App\Models\EnterpriseCostRule;
 use App\Models\FabricResource;
 use App\Models\LegalEntity;
@@ -191,13 +192,14 @@ final class CloudsView implements OffersItsOwn, View
         foreach (self::project($ask) === null ? $companies : [] as $id => $company) {
             $books = EntityBooks::verifiedCompanies($company);
 
-            foreach ($books === [] ? [] : Budget::query()->whereIn('company_id', $books)->where('measure', 'service_cost')->where('scope', 'company')->where('period_start', '<=', $ask->days->endDate())->where('period_end', '>=', $ask->days->startDate())->orderBy('period_start')->orderBy('id')->limit(24)->get() as $one) {
-                $currency = trim((string) $one->currency_code);
-                $until = min($one->period_end->toDateString(), now()->toDateString());
-                $spent = $until < $one->period_start->toDateString() ? Metric::unavailable(Unavailable::NO_ACTIVITY) : self::figures($ask, $company, ['service_cost'], $currency, DateRange::of($one->period_start->toDateString(), $until))['service_cost'];
-                $plan = self::money((string) $one->amount, $currency);
-                $rows[] = self::row('budget-'.$one->id, ['company' => self::whose($company), 'from' => $one->period_start->toDateString(), 'to' => $one->period_end->toDateString(), 'budget' => $plan, 'cost' => $spent, 'share' => self::share($spent, $plan)],
-                    tone: $spent->money() !== null && $spent->money()->compareTo($plan->money()) > 0 ? Block::ACT : null);
+            foreach (PlansInForce::of([$id => $books], $ask->days->startDate(), $ask->days->endDate()) as $one) {
+                foreach ($one->subject->measure === 'service_cost' && $one->subject->scope === BudgetScope::COMPANY ? array_slice($one->within($ask->days->startDate(), $ask->days->endDate()), 0, 24) : [] as $its) {
+                    $until = min($its->end, now()->toDateString());
+                    $spent = $until < $its->start ? Metric::unavailable(Unavailable::NO_ACTIVITY) : self::figures($ask, $company, ['service_cost'], $one->currency, DateRange::of($its->start, $until))['service_cost'];
+                    $plan = self::money($its->amount, $one->currency);
+                    $rows[] = self::row('budget-'.$one->key.'-'.$its->start, ['company' => self::whose($company), 'from' => $its->start, 'to' => $its->end, 'budget' => $plan, 'cost' => $spent, 'share' => self::share($spent, $plan)],
+                        $one->version === null ? '/budgets' : '/enterprise/budgets/'.$one->version.'?entity='.$id, $spent->money() !== null && $spent->money()->compareTo($plan->money()) > 0 ? Block::ACT : null);
+                }
             }
         }
 

@@ -645,6 +645,15 @@ test('an estimate of costs says which methods were tried, how wrong each has bee
     });
 });
 
+test('a budget of legal costs that was approved names its version and is not changed from there', async () => {
+    const month = (at, over) => ({ id: at, period: { type: 'month', start: `2026-0${at}-01`, end: `2026-0${at}-28` }, budget: kwd('100.000'), actual: kwd('90.000'), status: 'on_track', alert_at_percent: 80, version: null, ...over });
+    const one = (set, periods) => ({ ...costAnswers(estimated), [`${OF}/cost-budget`]: { data: { year: 2026, subject: {}, expected: null, note: null, books: [{ company: { id: 1, name: 'Invented Trading' }, currency: 'KWD', has_accounts: true, spent: kwd('180.000'), budgets: [{ set, year: { budget: kwd('200.000'), actual_to_date: kwd('180.000'), remaining: kwd('20.000'), consumption_percent: { state: 'ok', value: '90' } }, periods }] }] }, meta: { years: [2026] } } });
+    const version = { id: 4, number: 2, legal_entity_id: 7, approved_at: '2026-06-20T08:00:00Z' };
+
+    await look('/legal/controls/legal_cost_forecast', one(null, [month(1), month(2, { version })]), {}, async (page) => assert.match(page.text(), /Version 2, approved on Jun 20, 2026/));
+    await look('/legal/controls/legal_cost_forecast', one({ via: 'plan', id: 3, cadence: 'monthly', amount: '100.000', currency: 'KWD', alert_at_percent: 80, note: null }, [month(1), month(2)]), {}, async (page) => assert.doesNotMatch(page.text(), /Version \d/));
+});
+
 test('in Arabic every page keeps its figures in place and uses the server\'s Arabic words', async () => {
     const rows = [requirement({ due_on: '2027-01-31' }), requirement({ id: 4, source_class: 'platform_rule' }), requirement({ id: 6, source_class: 'internal_policy', status: 'met' })];
     const read = (path, answers, expected) => look(path, answers, { locale: 'ar' }, async (page) => {

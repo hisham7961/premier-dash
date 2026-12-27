@@ -113,13 +113,17 @@ class LegalApprovalController extends Controller
         ApprovalOperation::ENTERPRISE_PROCEDURE_APPROVE => 'enterprise_keep',
         ApprovalOperation::ENTERPRISE_ASKING_BUDGET => 'enterprise_life',
         ApprovalOperation::ENTERPRISE_PROCESS_AGREE => 'enterprise_ops',
+        ApprovalOperation::ENTERPRISE_IMPROVEMENT_APPROVE => 'enterprise_assure',
+        ApprovalOperation::ENTERPRISE_LEAK_ACCEPT => 'enterprise_assure',
         ApprovalOperation::ENTERPRISE_PROJECT_PLAN_APPROVE => 'enterprise_tech',
         ApprovalOperation::ENTERPRISE_COST_RULE_CHANGE => 'enterprise_tech',
+        ApprovalOperation::ENTERPRISE_BUDGET_APPROVE => 'enterprise_plan',
         ApprovalOperation::ENTERPRISE_CASE_ACCEPT => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_TIE_DECIDE => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_TOLERANCE_CHANGE => 'enterprise_ties',
         ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE => 'enterprise_commerce',
         ApprovalOperation::ENTERPRISE_SUPPLY_RULE_CHANGE => 'enterprise_supply',
+        ApprovalOperation::ENTERPRISE_TERM_VERIFY => 'enterprise_terms',
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */

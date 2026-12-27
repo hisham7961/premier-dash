@@ -661,7 +661,31 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Plans of projects on their page | 200 | `ProjectPlansController::MOST` | Those that wait and hold come first |
 | Rules about whose a cost is on their page | 200 | `CostRulesController::MOST` | Those that wait and hold come first |
 
-## 21. The guardians of the connected areas
+### Improvements, and money that seems to be missing
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| How long a bill or an order may stay unpaid before it can be suspected, where no day was agreed | 30 days | `WhatIsMissing::DAYS_UNTIL_PAID` | It is told as not late yet |
+| How long after its period something may stay unbilled before it can be suspected | 7 days | `WhatIsMissing::DAYS_UNTIL_BILLED` | It is told as not late yet |
+| How far back what is usually billed is read | 180 days | `WhatIsMissing::LOOKS_BACK` | Older bills say nothing of what is usual |
+| How far back missing money is looked for each night | 120 days | `Leaks::LOOKS_BACK` | What was found before stays and is followed |
+| Steps of one improvement on its page | 60 | `ImprovementTold::STEPS` | The latest are shown |
+| Lessons on one page | 300 | `LearnedView::AT_MOST` | The latest are shown |
+| What the center saw and nobody follows, for one company | 15 | `ImprovementsView::IDEAS` | The first are shown |
+
+## 21. What contracts promise in numbers
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Prices taken in from one table for one price list | 20,000 | `PriceTable::MOST` | It is refused, and nothing is taken in |
+| Steps of one rebate, bonus or service level | 12 | `Body::MOST_STEPS` | It is refused |
+| Months looked back for what happened beside a term, where nobody asks for days | 3 | `WhatStandsOut::MONTHS` | Older ones are on the page of the term, for the days that are asked for |
+| Days ahead for the days that come next | 120 | `TermDates::AHEAD` | Later ones stand in the calendar |
+| How long before the days an order can have been placed that came in them | 365 days | `Bought::OLDER` | An older one is not counted where what came is counted |
+| Orders written out under one figure | 200, the latest | `TermInWords::LINES` | How many there are is told beside them, and all of them count |
+| Terms on their page | 300 | `TermsController::MOST` | Drafts and what holds come first |
+
+## 22. The guardians of the connected areas
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
@@ -676,8 +700,10 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Matters to begin with | 3 | `GuardiansController::BEGIN_WITH` | The rest stands in the list of matters |
 | Days before it out of which a usual week is known | 63 days | `SalesFell::USUAL_OVER` | Older days are not asked |
 | Days alike that a day needs to be judged | 3 | `SalesFell::ALIKE` | It is told as not known |
+| Things of one matter that are judged each by itself: payouts, movements, warnings | 300 | `OverACompany::NAMED_AT_MOST` | It is judged as a sum, and is back once there is twice as much (`IncidentBook::ANOTHER_FROM`) |
+| Days the fall of sales rests on, however few are looked at | 42 | `SalesFell::RESTS_ON` | A store that was not read for all of them holds the question |
 
-## 22. What has no ceiling
+## 23. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

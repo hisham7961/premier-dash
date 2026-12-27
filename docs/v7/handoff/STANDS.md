@@ -327,3 +327,31 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - What asks many figures belongs in `ReadOnce::during`: a look of five guardians went from 5,000 questions to the database to 740.
 - Tests: `Tests\Support\WatchedByGuardians` (`watchFrom, only, look, incident, open, checks, sells, spends, keeps, reads`). Whoever changes a limit reads `HalfAYearOfAlertsTest`.
 - A migration of a table the older release reads: its new words go into `WordsOfThisRelease`, as the new guardians did.
+
+## What is improved, and money that seems to be missing (`assure`, `../data/assure.md`)
+- To open an improvement out of your own page: a link to `/enterprise/excellence/improvements/new?entity=&cause=&about=&area=&title=` (`Value\Causes::ALL`, `::AREAS`), or on the server `Value\Improvements::open(LegalEntity, ImprovementDraft, User)`. The same cause of the same thing is one improvement whoever saw it: `open` answers with the one there is.
+- `Value\Ledger::of(array $companies, string $from, string $until)` reads the ledger, `Value\Worth` adds what may be added: only one word at a time, what two share once (`CountedOnce`), a currency for itself. Never add the five words, and add no amounts of improvements yourself.
+- `Value\Lessons::of(LegalEntity, string $cause)` is what a company learned; an employee finds it in the source `improvement` of the knowledge.
+- Money of a case of `ties` or of a leak is followed by one improvement: `POST companies/{entity}/leaks/follow {kind: case|leak, id, area}`. `Assurance\Missing::sums` counts both and no money twice.
+- `Contracts\WhatWasPromisedUs` waits for `terms` (`isKnown`, `commissions`, `graceDays`, `credits`). Until something is bound to it `NobodyKeepsAgreements` answers "not known", and commissions and credits are said to be not looked at.
+- A finding of `guard` that is worth something becomes an improvement by the link above; begin nothing by itself: what was seen is a question.
+- Nights: `premier:assure-look {--company=}` at 06:05 looks for missing money, for what overlaps, and reads what is due to be measured.
+- Tests: the trait `Tests\Support\ImprovementsOfTheWorld` (`begin, on, carriedOut, measured, verified, shortPayout`).
+
+## What contracts promise (`terms`, `../data/terms.md`)
+- `Enterprise\Contracts\WhatWasAgreed` answers what is agreed: `rates(companies, reader, from, to): list<AgreedRate>` for fees and commissions of a source, `priceOf(company, supplier, article, pieces, on, reader): ?AgreedPrice`, `services(company, reader): list<Promised>`. Only what two people verified, only what the reader may open, each with its passage and a link. A draft is never in it.
+- `Enterprise\Terms\Reckoning::of(term, Span, reader): Worked` is what a term came to, with every order it rests on and every one left out. `WhatStandsOut::in(company, context, reader, kinds)` is what happened beside the terms (`Aside`: `said()`, `worth`, `askUntil()`) with the gaps that keep it from being whole. Build no second comparison.
+- The arithmetic alone is `Intelligence\Agreements\Reckon::of(Bargain, lines, credits, from, to, today)`; its table by hand is `WhatFollowsFromATermTest`.
+- `CommercialAudit::over(..., agreed: list<AgreedRate>)` holds a fee against the contract and asks about a rise only where nothing is agreed. `Promised` says its `papers` and `windows`; whoever shows a promise asks first whether the reader may open them.
+- A piece puts days into the one calendar by tagging a `DatedRecords` with `DatedRecords::TAG`.
+- Tests: `Tests\Support\AgreementsOfTheWorld` (`contract`, `drafts`, `agreed`), or `InventedAgreements::inForce` where the way through the page is not what is tried.
+
+## Budgets in versions, what is bound and where a year goes (`plan`, `../data/plan.md`)
+- `Budgeting\Versions\PlansInForce::of([entity => books], from, to): list<HeldPlan>` is every plan that holds, versions and budgets set by hand alike. Ask it and never `budgets` by itself: a company without books has no row there.
+- `Enterprise\Planning\PlanReading::of($companies, $from, $to, $holds, asOf:, isWanted:): {lines, hidden}`; a `PlanLine` has plan, actual, bound, free and difference, and `PlanReading::parts($line)` what the difference is made of.
+- `Commitments::of($company, $until): list<Commitment>` is what is owed and not spent, each once, with paper and day; `Commitment::NEEDS` names the right of each kind.
+- For `guard`: `Limits::passed($company, $holds): list<PassedLimit>`, `near` at 80, `full` at 100, `bound` with what is bound, `pace`. `PassedLimit::key()` is the same as long as the same limit is passed for the same period and version.
+- For `tower`: `GroupPlans::of($lines, $currency, $mayReadTheGroup): list<GroupPlan>`, with rates and what stands between companies.
+- Views `treasury.plan`, `treasury.committed`, `treasury.due`, `treasury.outlook`, `excellence.plans`. Pages `/enterprise/budgets` and `/enterprise/budgets/{id}?entity=`.
+- An approved version is written onto `budgets` for what the release before knows. `premier:budgets-look` puts it right after that release has changed one; it runs in the upgrade and every night.
+- Tests: `Tests\Support\PlansOfTheWorld` (`planned(...)`, `advertisesDaily(...)`).

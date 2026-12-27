@@ -16,8 +16,12 @@ use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Intake\Persons;
 use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Jobs\Enterprise\TieWhatFollows;
+use App\Models\BudgetVersion;
+use App\Models\ComplianceRecord;
 use App\Models\ConnectAccount;
+use App\Models\EnterpriseImprovement;
 use App\Models\EnterpriseTarget;
+use App\Models\EnterpriseValue;
 use App\Models\LegalEntity;
 use App\Models\Permission;
 use App\Models\User;
@@ -29,6 +33,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
+use Tests\Support\InventedAgreements;
 use Tests\Support\InventedBlocks;
 use Tests\Support\ToldOfTechnology;
 use Tests\TestCase;
@@ -60,7 +65,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         Http::preventStrayRequests();
         $needed = array_merge(...array_map(static fn (object $view): array => Views::permissionsOf($view->definition()), array_values(app(Views::class)->all())));
         // These are needed by parts of a page alone, so no view names them.
-        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT, P::ENTERPRISE_VIEW_TECHNOLOGY, P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS]), [P::ENTERPRISE_VIEW])));
+        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT, P::ENTERPRISE_VIEW_TECHNOLOGY, P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS, P::LEGAL_VIEW, P::LEGAL_VIEW_SENSITIVE_PARTIES, P::LEGAL_VIEW_FINANCIAL_EXPOSURE]), [P::ENTERPRISE_VIEW])));
         $this->everybody = $this->ofOne;
     }
 
@@ -283,9 +288,31 @@ final class EveryViewKeepsTheContractTest extends TestCase
             'legal_entity_id' => $company->id, 'process' => 'told:returns', 'measure' => 'hours', 'version' => 1, 'state' => 'approved', 'value' => '72', 'owner_id' => $this->owner->id, 'from_day' => now()->subDays(60)->toDateString(),
             'why' => 'Invented', 'proposed_by' => $this->owner->id, 'proposed_at' => now()->subDays(60), 'approved_by' => $this->insider->id, 'approved_at' => now()->subDays(60),
         ]));
+        // And a budget of this year that two people agreed on, of what is advertised.
+        $this->unattended($company, function () use ($company): void {
+            $year = now()->startOfYear();
+            $budget = BudgetVersion::query()->create([
+                'legal_entity_id' => $company->id, 'series' => str_repeat('a', 64), 'number' => 1, 'measure' => 'ad_spend', 'scope' => 'company', 'member_key' => '', 'member_label' => 'The whole company', 'period_type' => 'month',
+                'starts_on' => $year->toDateString(), 'ends_on' => $year->copy()->endOfYear()->toDateString(), 'spread' => 'even', 'currency_code' => 'KWD', 'basis' => 'recognised', 'total' => '1200', 'alert_at_percent' => 80,
+                'rates' => [], 'ground' => [], 'writers' => [$this->owner->id], 'state' => 'draft', 'origin' => 'planned', 'why' => 'Invented', 'written_by' => $this->owner->id, 'asked_by' => $this->owner->id, 'asked_at' => now()->subDays(60),
+                'decided_by' => $this->insider->id, 'decided_at' => now()->subDays(60), 'holds_from' => $year->toDateString(),
+            ]);
+            $budget->periods()->createMany(array_map(static fn (int $month): array => [
+                'legal_entity_id' => $company->id, 'period_start' => $year->copy()->addMonths($month)->toDateString(), 'period_end' => $year->copy()->addMonths($month)->endOfMonth()->toDateString(), 'amount' => '100',
+            ], range(0, 11)));
+            $budget->update(['state' => 'approved']);
+        });
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);
         TieWhatFollows::dispatchSync((int) $company->id);
+        // What its contracts promise: a rebate of the mill it buys from, and what the payment company takes.
+        $this->unattended($company, function () use ($company, $sources): void {
+            $mill = DB::table('fabric_entities')->where('legal_entity_id', $company->id)->where('kind', 'supplier')->whereNull('joined_into_id')->value('id');
+            InventedAgreements::inForce($company, $this->owner, $this->insider, 'rebate', 'Invented rebate of 5% of what is bought in a year.', ['steps' => [['from' => '10', 'percent' => '5']], 'on' => 'whole', 'measure' => 'amount', 'by' => 'year', 'counts' => 'ordered', 'currency' => 'KWD', 'tax' => 'net', 'less_returns' => true], ['fabric_entity_id' => $mill, 'claim_days' => 90]);
+            InventedAgreements::inForce($company, $this->owner, $this->insider, 'fee', 'Invented fee of 1% of each payment.', ['per' => 'payment', 'percent' => '1', 'currency' => 'KWD'], ['connect_source_id' => $sources['gateway']->id, 'owes' => 'we']);
+            // And one on record that names what it pays for by the month.
+            ComplianceRecord::query()->create(['legal_entity_id' => $company->id, 'kind' => 'contract', 'label' => 'Desk Tool, yearly', 'label_ar' => 'اتفاق سنوي مختلق', 'module_key' => 'contracts', 'ends_on' => now()->addMonths(3)->toDateString()]);
+        });
         // And a report was made of its figures, which can be laid beside what they come to now.
         Storage::fake('local');
         $this->actingAs($this->owner)->postJson('/api/v1/enterprise/views/data.figure_origin/file?companies='.$company->id, ['format' => 'csv', 'figure' => 'store_sales'])->assertSuccessful();
@@ -293,6 +320,15 @@ final class EveryViewKeepsTheContractTest extends TestCase
         $here = "/api/v1/enterprise/companies/{$company->id}/";
         $this->actingAs($this->owner)->postJson($here.'continuity/things', ['kind' => 'payer', 'name' => 'Invented Pay', 'weight' => 'critical'])->assertCreated();
         $this->actingAs($this->owner)->postJson($here.'procedures', ['kind' => 'procedure', 'needs' => [], 'owner_id' => $this->owner->id, 'title' => 'Take back an order', 'text' => 'Pay back within 3 days.', 'because' => 'The first one.', 'steps' => []])->assertCreated();
+        // And two things are improved: one is under way, and what was learned of the other one is kept.
+        $begin = fn (string $what): int => $this->actingAs($this->owner)->postJson($here.'improvements', ['kind' => 'saving', 'cause' => 'paid_without_use', 'about' => $what, 'area' => 'technology', 'title' => $what, 'from_day' => $day(30), 'until_day' => $day(0), 'worth' => ['from' => '10', 'to' => '12', 'currency' => 'KWD']])->assertCreated()->json('data.id');
+        $begin('Invented seats');
+        $learned = $begin('Invented servers');
+        $this->unattended($company, function () use ($learned, $day): void {
+            [$by, $other] = [$this->owner->id, $this->insider->id];
+            EnterpriseValue::query()->create(['legal_entity_id' => EnterpriseImprovement::query()->findOrFail($learned)->legal_entity_id, 'enterprise_improvement_id' => $learned, 'kind' => 'verified', 'version' => 1, 'amount_from' => '8', 'amount_to' => '8', 'currency' => 'KWD', 'from_day' => $day(20), 'until_day' => $day(1), 'ground' => ['by' => 'person'], 'beside' => 'Nothing else', 'note' => 'The bill says so', 'written_by' => $other, 'written_at' => now()]);
+            DB::table('enterprise_improvements')->where('id', $learned)->update(['stage' => 'learned', 'asked_by' => $by, 'approved_by' => $other, 'approved_at' => now(), 'done_on' => $day(20), 'done_by' => $by, 'outcome' => 'won', 'lesson' => 'Ask who uses it', 'lesson_language' => 'en', 'lesson_state' => 'approved', 'lesson_by' => $by, 'lesson_read_by' => $other, 'lesson_read_at' => now(), 'ended_at' => now()]);
+        });
         $this->app->forgetScopedInstances();
     }
 

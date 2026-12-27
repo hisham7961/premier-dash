@@ -719,6 +719,13 @@ Schedule::command('premier:things-match')
     ->onOneServer()
     ->description('Find which things of the sources are one inside each company');
 
+// What two people approved of a budget stands on the older page as they approved it.
+Schedule::command('premier:budgets-look')
+    ->dailyAt('03:40')
+    ->name('budgets-look')
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // What the sources contradict, what changed its shape and what is far from usual. A change that is heard of is looked at at once.
 Schedule::command('premier:trust-look')
     ->hourlyAt(40)
@@ -757,6 +764,16 @@ Schedule::command('premier:keep-look')
     ->dailyAt('05:35')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('keep-look')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Find what each company hangs on, and take away the words of old versions');
+
+// Money that seems to be missing, and what improvements brought. After the ties and their cases, for what a case
+// tells of already is left to it.
+Schedule::command('premier:assure-look')
+    ->dailyAt('06:05')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('assure-look')
     ->withoutOverlapping(60)
     ->onOneServer()
     ->description('Find what each company hangs on, and take away the words of old versions');

@@ -29,6 +29,20 @@
   "remaining": "",
   "commit": "89bbbda7"
  },
+ "O4.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Http/Controllers/Api/V1/Enterprise/Assure/ImprovementsController.php backend/app/Domain/Enterprise/Value/Links.php backend/app/Domain/Enterprise/Assurance/LeakDesk.php backend/tests/Support/EnterpriseRecords.php",
+  "tests": [
+   "test_nobody_of_another_company_reaches_one",
+   "test_nobody_reads_one_of_another_company_or_without_the_rights_to_both_sides",
+   "the_scope_is_the_only_filter_the_query_needs",
+   "a_caller_with_no_legal_entities_reads_nothing"
+  ],
+  "commit": "4b8c1f0e"
+ },
  "O4.2": {
   "state": "TESTED",
   "flags": [
@@ -380,6 +394,22 @@
    "fixture"
   ],
   "commit": "8cb613be"
+ },
+ "S3.4.7": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Value/Links.php backend/app/Domain/Enterprise/Value/Improvements.php backend/app/Domain/Enterprise/Value/HearsOfTheBoard.php backend/app/Domain/Enterprise/Value/CountedOnce.php backend/resources/js/pages/enterprise/assure/ImprovementPage.vue mobile/lib/ui/screens/enterprise/assure/improvement_screen.dart",
+  "tests": [
+   "test_it_goes_from_what_was_seen_to_what_was_learned_and_each_word_stands_for_itself",
+   "test_a_yes_of_the_board_approves_it",
+   "test_what_three_saw_is_one",
+   "test_what_the_center_saw_is_a_question_until_somebody_begins_with_it",
+   "test_what_was_taken_back_from_the_board_is_asked_there_anew",
+   "test_only_a_yes_to_what_was_brought_there_approves_it"
+  ],
+  "commit": "4b8c1f0e"
  },
  "D01.01": {
   "state": "TESTED",
@@ -2998,6 +3028,23 @@
   "remaining": "Figures were worked out by hand on invented records. When a carrier usually hands over comes from what it did before, because no carrier tells a calendar.",
   "commit": "99b2dace"
  },
+ "D05.12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Planning/Commitment.php backend/app/Domain/Enterprise/Planning/Commitments.php backend/app/Domain/Enterprise/Planning/Views/CommittedView.php backend/app/Domain/Enterprise/Planning/Views/DueView.php docs/v7/data/plan.md backend/app/Domain/Enterprise/Planning/ToldPaper.php backend/app/Domain/Enterprise/Planning/OnceEach.php",
+  "tests": [
+   "an_order_that_becomes_a_bill_counts_once",
+   "what_is_rented_by_the_month_is_bound_until_it_ends_and_taken_off_what_is_free",
+   "a_small_service_told_by_a_source_leaves_the_hosting_of_the_books_bound",
+   "a_service_whose_bill_came_is_owed_as_the_bill",
+   "an_order_whose_bill_names_another_supplier_or_currency_counts_as_the_bill",
+   "a_bill_that_is_entered_and_not_posted_yet_is_still_bound",
+   "an_agreed_legal_cost_and_a_bill_of_the_same_amount_in_its_month_are_perhaps_one"
+  ],
+  "commit": "4b8c1f0e"
+ },
  "D05.14": {
   "state": "TESTED",
   "flags": [
@@ -3809,6 +3856,22 @@
   "remaining": "Worked out by hand on invented records.",
   "commit": "9451549b"
  },
+ "D08.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Procedures/Writing.php backend/app/Domain/Enterprise/Procedures/Keeping.php backend/app/Domain/Enterprise/Written/Versions.php backend/app/Domain/Enterprise/Procedures/Conformance.php backend/resources/js/pages/enterprise/keep/ProcedurePage.vue",
+  "tests": [
+   "a_draft_rules_nothing_and_whoever_wrote_it_does_not_say_yes",
+   "a_replaced_one_rules_nothing_today_and_is_found_for_a_case_of_last_year",
+   "a_case_is_as_written_or_left_a_step_out_or_took_another_order_and_an_open_one_is_none_of_these",
+   "a_case_from_before_is_not_judged_by_what_was_written_later",
+   "where_no_source_tells_of_cases_it_is_not_said_to_be_followed",
+   "of_a_paper_of_two_hundred_pages_the_passage_that_answers_is_told"
+  ],
+  "commit": "4b8c1f0e"
+ },
  "D08.11": {
   "state": "TESTED",
   "flags": [
@@ -3859,6 +3922,49 @@
   "remaining": "Worked out by hand on invented records. Companies stand beside each other only in a process they share and when their activities are known.",
   "commit": "9451549b"
  },
+ "D08.17": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Value/Improvements.php backend/app/Domain/Enterprise/Value/Results.php backend/app/Domain/Enterprise/Value/Ideas.php backend/app/Domain/Enterprise/Value/Views/ImprovementsView.php backend/resources/js/pages/enterprise/assure/ImprovementPage.vue mobile/lib/ui/screens/enterprise/assure/improvement_screen.dart",
+  "tests": [
+   "test_it_goes_from_what_was_seen_to_what_was_learned_and_each_word_stands_for_itself",
+   "test_what_the_center_saw_is_a_question_until_somebody_begins_with_it",
+   "test_two_at_once_do_not_write_over_each_other",
+   "the act offered first is the one that brings it on",
+   "what is done goes with the state that was read"
+  ],
+  "commit": "4b8c1f0e"
+ },
+ "D08.18": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Value/Worth.php backend/app/Domain/Enterprise/Value/CountedOnce.php backend/app/Domain/Enterprise/Value/Ledger.php backend/app/Domain/Enterprise/Value/Views/WorthView.php backend/resources/js/components/enterprise/assure/WorthTable.vue",
+  "tests": [
+   "test_three_that_overlap_by_half_count_once",
+   "test_a_cost_nobody_knows_is_not_nought",
+   "test_a_saving_that_two_saw_is_approved_once_and_its_loss_is_kept",
+   "test_the_companies_of_a_group_add_up_to_its_sum",
+   "the five words stand beside each other, a cost nobody knows is not nought, and a moved ground is said",
+   "test_one_payment_for_two_leaks_is_recovered_and_verified_once"
+  ],
+  "commit": "4b8c1f0e"
+ },
+ "D08.19": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Value/Lessons.php backend/app/Domain/Enterprise/Value/Views/LearnedView.php backend/app/Providers/Enterprise/Assure/LessonsForEmployees.php",
+  "tests": [
+   "test_it_goes_from_what_was_seen_to_what_was_learned_and_each_word_stands_for_itself",
+   "test_one_that_rests_on_what_a_reader_may_not_see_is_not_there_for_them"
+  ],
+  "commit": "4b8c1f0e"
+ },
  "S11.1.1": {
   "state": "TESTED",
   "flags": [
@@ -3907,6 +4013,24 @@
   "remaining": "Worked out by hand on invented records. Weights are changed on the page of the score models of the strategic center.",
   "commit": "9451549b"
  },
+ "S11.1.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Value/Improvements.php backend/app/Domain/Enterprise/Value/Values.php backend/app/Domain/Enterprise/Value/Results.php backend/app/Domain/Enterprise/Value/Overlaps.php backend/app/Models/EnterpriseValue.php backend/resources/js/pages/enterprise/assure/ImprovementPage.vue mobile/lib/ui/screens/enterprise/assure/improvement_screen.dart",
+  "tests": [
+   "test_what_three_saw_is_one",
+   "test_nobody_verifies_what_they_led_carried_out_or_measured",
+   "test_a_loss_stands_as_large_as_what_was_won",
+   "test_a_figure_is_read_before_and_after_and_a_restated_one_is_told",
+   "test_two_that_turn_out_to_be_one_are_joined_by_a_person",
+   "test_whoever_ever_led_it_or_was_given_the_work_does_not_verify_it",
+   "test_whoever_leads_it_or_wrote_its_estimate_does_not_approve_it",
+   "test_what_is_given_back_is_recovered_no_more_and_the_verified_amount_is_marked"
+  ],
+  "commit": "4b8c1f0e"
+ },
  "S11.1.5": {
   "state": "TESTED",
   "flags": [
@@ -3919,6 +4043,203 @@
   ],
   "remaining": "Worked out by hand on invented records. No page, file or question of the piece names or counts a person.",
   "commit": "9451549b"
+ },
+ "D11.01": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Assurance/WhatIsMissing.php backend/app/Domain/Enterprise/Assurance/Leaks.php backend/app/Domain/Enterprise/Assurance/LeakKinds.php backend/app/Domain/Enterprise/Assurance/Views/MissingMoneyView.php backend/app/Domain/Enterprise/Assurance/Views/MissingSalesView.php backend/resources/js/pages/enterprise/assure/LeakPage.vue mobile/lib/ui/screens/enterprise/assure/leak_screen.dart",
+  "tests": [
+   "test_an_order_is_suspected_only_where_nothing_makes_it_right",
+   "test_a_subscription_without_a_bill_is_asked_about_first",
+   "test_a_bill_below_the_price_and_one_past_its_day",
+   "test_a_reduction_is_laid_beside_what_its_code_allows",
+   "test_what_nobody_agreed_on_is_not_known",
+   "test_a_service_that_was_delivered_and_not_invoiced_is_asked_about",
+   "test_what_was_not_read_since_it_was_due_is_not_suspected",
+   "test_a_sale_two_shops_tell_of_is_missing_once"
+  ],
+  "remaining": "What agreements promise: a commission over its rate, a contractual credit that did not come and agreed days of grace are found and tested against an invented agreement, but nothing answers Contracts\\WhatWasPromisedUs yet. A class that asks the agreements of terms has to be bound to it.",
+  "commit": "4b8c1f0e"
+ },
+ "D11.01.a": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Assurance/WhatIsMissing.php backend/app/Domain/Enterprise/Assurance/Missing.php backend/app/Models/EnterpriseLeak.php backend/resources/js/pages/enterprise/assure/LeakPage.vue mobile/lib/ui/screens/enterprise/assure/leak_screen.dart",
+  "tests": [
+   "test_an_order_is_suspected_only_where_nothing_makes_it_right",
+   "test_a_grace_period_is_no_leak",
+   "test_what_is_missing_stands_by_where_it_is_and_is_never_added",
+   "what is explained is not called suspected, and that somebody follows it is told without what",
+   "test_what_made_a_period_right_still_does_when_the_next_one_begins",
+   "test_a_bill_below_the_price_is_asked_about_as_one_that_is_missing"
+  ],
+  "commit": "4b8c1f0e"
+ },
+ "D11.01.b": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Assurance/LeakDesk.php backend/app/Domain/Enterprise/Assurance/LetGoByTwo.php backend/app/Domain/Enterprise/Assurance/Recovered.php backend/app/Domain/Enterprise/Value/Links.php backend/resources/js/pages/enterprise/assure/LeakPage.vue mobile/lib/ui/screens/enterprise/assure/leak_screen.dart",
+  "tests": [
+   "test_the_same_payout_is_won_back_once_whoever_found_it",
+   "test_one_is_followed_until_it_is_back",
+   "test_to_let_go_of_it_takes_two",
+   "test_a_yes_to_what_moved_since_is_refused",
+   "missing money is suspected and not proven, says what it rests on, and is followed by one improvement",
+   "test_one_payment_for_two_leaks_is_recovered_and_verified_once",
+   "test_only_what_was_paid_of_a_bill_came_back",
+   "test_what_came_in_before_it_was_followed_is_not_its_result",
+   "test_no_payment_is_in_the_sum_twice"
+  ],
+  "commit": "4b8c1f0e"
+ },
+ "D11.01.c": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Assurance/WhatIsMissing.php backend/app/Domain/Enterprise/Assurance/LeakDesk.php backend/app/Domain/Enterprise/Assurance/NobodyKeepsAgreements.php backend/app/Domain/Enterprise/Contracts/WhatWasPromisedUs.php",
+  "tests": [
+   "test_a_grace_period_is_no_leak",
+   "test_a_subscription_without_a_bill_is_asked_about_first",
+   "test_the_same_payout_is_won_back_once_whoever_found_it",
+   "a difference is followed by one improvement until the money is back",
+   "test_a_service_that_was_delivered_and_not_invoiced_is_asked_about",
+   "test_what_a_payout_still_owed_of_a_sale_is_no_second_recovery_of_it"
+  ],
+  "commit": "4b8c1f0e"
+ },
+ "D11.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Terms/Body.php backend/app/Domain/Enterprise/Terms/Terms.php backend/app/Domain/Enterprise/Terms/PriceTable.php backend/database/migrations/2027_08_22_090000_what_contracts_promise_in_numbers.php backend/resources/js/pages/enterprise/terms/AgreementPage.vue mobile/lib/ui/screens/enterprise/terms/agreement_screen.dart",
+  "tests": [
+   "a_draft_has_its_passage_moves_nothing_and_counts_once_a_second_person_verified_it",
+   "a_newer_version_takes_over_in_the_middle_of_a_year_and_each_counts_its_own_days",
+   "a_list_of_five_thousand_prices_is_kept_as_it_was_and_an_order_above_it_is_found",
+   "a_contract_the_reader_may_not_open_gives_away_neither_its_terms_nor_that_there_are_any",
+   "nobody_reads_or_moves_a_term_of_another_company",
+   "a_price_list_has_the_prices_that_are_in_its_currency",
+   "a_term_is_read_with_the_right_to_the_amounts_and_all_of_the_text_with_the_right_to_the_file",
+   "a_term_of_a_contract_the_reader_may_not_open_is_not_given_away_by_another",
+   "of_two_terms_that_say_the_same_only_one_is_verified_whenever_they_are_answered"
+  ],
+  "remaining": "contracts of the owner",
+  "commit": "4b8c1f0e"
+ },
+ "D11.02.a": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Terms/Drafts.php backend/app/Domain/Enterprise/Terms/Reading/ByRules.php backend/app/Domain/Enterprise/Contracts/ProposesTerms.php backend/app/Http/Support/Requests/AboutATerm.php",
+  "tests": [
+   "the_same_clause_read_twice_is_one_draft_with_what_a_person_said_of_it",
+   "a_passage_with_an_order_in_it_is_words_and_no_order",
+   "numbers_in_arabic_digits_are_the_numbers_they_are",
+   "a_number_the_passage_does_not_say_is_named_to_whoever_verifies",
+   "a_term_whose_words_are_gone_says_so_and_waits_until_they_are_back"
+  ],
+  "remaining": "rules read the clauses; a model may propose behind the same contract once the legal center lets one read contracts",
+  "commit": "4b8c1f0e"
+ },
+ "D11.02.b": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Terms/WhatStandsOut.php backend/app/Domain/Enterprise/Terms/Agreed.php backend/app/Domain/Enterprise/Terms/TermDates.php backend/app/Domain/Enterprise/Terms/Views/OfAgreements.php backend/app/Domain/Enterprise/Contracts/WhatWasAgreed.php",
+  "tests": [
+   "goods_that_came_late_stand_beside_the_clause_and_the_credit_it_names",
+   "what_a_payment_company_takes_is_held_against_the_contract_and_not_against_last_month",
+   "a_service_is_held_against_its_contract_and_the_promise_is_hidden_from_who_may_not_open_it",
+   "our_orders_into_a_country_we_left_to_somebody_are_named_and_his_are_not_known",
+   "what_is_counted_by_the_bill_comes_out_of_the_books_and_so_does_the_note_that_credits_it",
+   "less_than_the_least_is_said_only_of_days_somebody_told_of"
+  ],
+  "remaining": "contracts of the owner",
+  "commit": "4b8c1f0e"
+ },
+ "D11.02.c": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Intelligence/Agreements/Reckon.php backend/app/Domain/Enterprise/Terms/Reckoning.php backend/app/Domain/Enterprise/Terms/Credits.php backend/app/Domain/Enterprise/Terms/Bought.php backend/app/Domain/Enterprise/Terms/HowFarItIsTold.php backend/database/migrations/2027_08_22_091000_what_a_credit_is_counted_in_and_a_list_is_priced_in.php",
+  "tests": [
+   "a_rebate_is_worked_out_from_the_orders_and_names_each_that_counts_and_each_that_does_not",
+   "a_year_that_ended_leaves_what_was_not_credited_and_a_day_to_ask_by",
+   "what_was_bought_below_the_least_is_told_for_the_quarter_that_is_over",
+   "a_credit_note_is_set_against_a_rebate_before_tax_with_its_amount_before_tax",
+   "what_a_note_in_the_books_takes_back_comes_off_what_was_ordered",
+   "where_each_bill_counts_alone_a_note_comes_off_the_bill_it_takes_back",
+   "one_credit_note_is_one_credit_whether_it_was_typed_or_chosen",
+   "the_last_day_to_ask_stays_after_a_term_ended",
+   "a_rebate_nobody_could_work_out_is_not_told_as_nothing_open"
+  ],
+  "remaining": "contracts of the owner",
+  "commit": "4b8c1f0e"
+ },
+ "D11.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/database/migrations/2027_08_23_090000_a_budget_has_versions_and_what_was_approved_stays.php backend/database/migrations/2027_08_23_100000_where_a_year_is_going_is_kept_with_its_day.php backend/app/Domain/Enterprise/Planning/BudgetDesk.php backend/app/Domain/Enterprise/Planning/PlanReading.php backend/app/Domain/Enterprise/Planning/Outlooks.php backend/app/Domain/Budgeting/DifferenceParts.php backend/app/Domain/Budgeting/Versions/PlansInForce.php backend/resources/js/pages/enterprise/plan/BudgetPage.vue mobile/lib/ui/screens/enterprise/plan/budget_screen.dart",
+  "tests": [
+   "nothing_is_measured_against_a_plan_nobody_approved",
+   "a_revision_of_june_leaves_what_may_was_measured_against",
+   "a_report_of_may_says_after_the_revision_of_june_what_it_said_before",
+   "a_budget_set_by_hand_becomes_the_first_version_of_itself",
+   "what_the_release_before_wrote_over_an_approved_one_is_put_right_again",
+   "number_price_and_rate_each_stand_for_themselves",
+   "what_a_reader_may_not_see_is_no_budget_to_them",
+   "one_figure_is_planned_once_for_the_same_days_whatever_its_periods_and_its_first_month_are",
+   "of_two_that_wait_for_the_same_days_the_first_answer_holds",
+   "what_was_set_by_hand_while_a_draft_waited_becomes_version_one_and_stays_for_the_months_that_are_over",
+   "the_pages_of_before_name_the_version_and_let_nobody_say_another_amount_beside_it"
+  ],
+  "commit": "4b8c1f0e"
+ },
+ "D11.03.a": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Planning/Commitments.php backend/app/Domain/Enterprise/Planning/PlanReading.php backend/app/Domain/Enterprise/Planning/GroupPlans.php backend/app/Domain/Enterprise/Planning/Limits.php backend/app/Domain/Enterprise/Marketing/MonthOfMoney.php backend/app/Domain/Enterprise/Technology/Views/CloudsView.php",
+  "tests": [
+   "an_order_that_becomes_a_bill_counts_once",
+   "a_budget_with_tax_and_one_without_stand_apart_and_say_which_they_are",
+   "two_companies_of_which_one_plans_in_dollars_are_added_at_a_rate_that_is_named",
+   "the_pages_of_advertising_and_of_clouds_measure_against_the_same_budget",
+   "only_what_was_approved_is_a_limit_and_the_most_telling_one_is_told",
+   "only_budgets_over_the_same_days_are_added_for_a_group",
+   "what_a_source_tells_of_a_company_with_two_books_is_spent_and_bound_once",
+   "what_a_source_tells_is_planned_once_for_a_company_with_several_books"
+  ],
+  "commit": "4b8c1f0e"
+ },
+ "D11.03.b": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Planning/Views/PlanView.php backend/app/Domain/Enterprise/Planning/Outlooks.php backend/app/Domain/Budgeting/DifferenceParts.php backend/app/Models/BudgetOutlook.php",
+  "tests": [
+   "fifty_were_planned_and_fifty_seven_spent_and_the_difference_is_told_apart_as_far_as_it_is_known",
+   "an_outlook_is_kept_with_its_day_and_never_written_over_the_budget",
+   "without_anything_known_all_of_it_is_not_explained",
+   "with_too_few_months_nothing_is_worked_out_ahead_and_it_is_said",
+   "what_nobody_told_of_is_unknown_and_so_is_what_is_free"
+  ],
+  "commit": "4b8c1f0e"
  },
  "D11.04": {
   "state": "TESTED",

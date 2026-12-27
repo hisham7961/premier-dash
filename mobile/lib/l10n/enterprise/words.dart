@@ -6,12 +6,15 @@
 library;
 
 import 'acts.dart';
+import 'assure.dart';
+import 'assure_phone.dart';
 import 'base.dart';
 import 'builder.dart';
 import 'builder_phone.dart';
 import 'center.dart';
 import 'center_phone.dart';
 import 'commerce.dart';
+import 'terms.dart';
 import 'files.dart';
 import 'files_phone.dart';
 import 'ground.dart';
@@ -21,6 +24,7 @@ import 'hub_phone.dart';
 import 'keep.dart';
 import 'keep_phone.dart';
 import 'links.dart';
+import 'plan.dart';
 import 'tech.dart';
 import 'marketing.dart';
 import 'ops.dart';
@@ -32,12 +36,15 @@ import 'trust.dart';
 
 const Map<String, String> enterpriseEn = {
   ...actsEn,
+  ...assureEn,
+  ...assurePhoneEn,
   ...baseEn,
   ...builderEn,
   ...builderPhoneEn,
   ...centerEn,
   ...centerPhoneEn,
   ...commerceEn,
+  ...termsEn,
   ...filesEn,
   ...filesPhoneEn,
   ...groundEn,
@@ -48,6 +55,7 @@ const Map<String, String> enterpriseEn = {
   ...keepPhoneEn,
   ...linksEn,
   ...techEn,
+  ...planEn,
   ...marketingEn,
   ...opsEn,
   ...reportsEn,
@@ -59,12 +67,15 @@ const Map<String, String> enterpriseEn = {
 
 const Map<String, String> enterpriseAr = {
   ...actsAr,
+  ...assureAr,
+  ...assurePhoneAr,
   ...baseAr,
   ...builderAr,
   ...builderPhoneAr,
   ...centerAr,
   ...centerPhoneAr,
   ...commerceAr,
+  ...termsAr,
   ...filesAr,
   ...filesPhoneAr,
   ...groundAr,
@@ -75,6 +86,7 @@ const Map<String, String> enterpriseAr = {
   ...keepPhoneAr,
   ...linksAr,
   ...techAr,
+  ...planAr,
   ...marketingAr,
   ...opsAr,
   ...reportsAr,

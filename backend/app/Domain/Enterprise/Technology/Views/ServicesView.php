@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Contracts\Promised;
 use App\Domain\Enterprise\Contracts\SaysWhatWasPromised;
+use App\Domain\Enterprise\Technology\HowItHeld;
 use App\Domain\Enterprise\Technology\KindsOfTrouble;
 use App\Domain\Enterprise\Technology\Projects;
 use App\Domain\Enterprise\Technology\SubscribedFigures;
@@ -28,9 +29,8 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Unit;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
-use App\Domain\Fabric\Contracts\Span;
+use App\Domain\Enterprise\Written\Papers;
 use App\Domain\Intelligence\Technology\ServiceLevel;
-use App\Domain\Intelligence\Technology\Spans;
 use App\Models\FabricIncident;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
@@ -106,16 +106,14 @@ final class ServicesView implements OffersItsOwn, View
                     $days = self::daysOf($one, $ask->days);
                     $service = $days === null ? null : array_find($this->its($ask, $company, $days) ?? [], static fn (WatchedService $its): bool => $its->id === $one->source.':'.$one->service);
 
-                    if ($service === null) {
+                    if ($service === null || ! Papers::mayReadAll($id, $one->papers, $ask->reader)) {
                         continue;
                     }
 
-                    [$from, $to] = $this->span($days, $company);
-                    $leftOut = Spans::joined(array_map(static fn (Span $span): array => [$span->from, $span->to], $one->excused), $from, $to);
-                    $excused = Spans::seconds($leftOut);
-                    $level = ServiceLevel::of($service->whole, $service->watched, $service->down, $one->percent, $excused, $leftOut === [] ? 0 : min($service->down, Spans::shared($this->outages($id, $one, $from, $to), $leftOut)));
+                    $held = HowItHeld::of($id, $one, $service, ...[...$this->span($days, $company), $this->clock->zone($company)]);
+                    $level = $held->level;
                     $rows[] = self::row('promise-'.$service->id.'-'.md5($one->where), ['company' => self::whose($company), 'name' => self::named($service->name), 'where' => self::named($one->where), 'promised' => Unit::on(Metric::ok(BigDecimal::of($one->percent)), Unit::PERCENT), 'uptime' => self::uptime([$service]), 'watched' => self::watchedShare([$service]),
-                        'allowed' => Unit::on(Metric::ok(intdiv($level->allowed ?? 0, 60)), Unit::MINUTES), 'down' => Unit::on(Metric::ok(intdiv($level->down + 59, 60)), Unit::MINUTES), 'excused' => Unit::on(Metric::ok(intdiv($excused, 60)), Unit::MINUTES), 'kept_state' => Column::state(self::say('promise.'.$level->state), match ($level->state) {
+                        'allowed' => Unit::on(Metric::ok(intdiv($level->allowed ?? 0, 60)), Unit::MINUTES), 'down' => Unit::on(Metric::ok(intdiv($level->down + 59, 60)), Unit::MINUTES), 'excused' => Unit::on(Metric::ok(intdiv($held->excused, 60)), Unit::MINUTES), 'kept_state' => Column::state(self::say('promise.'.$level->state), match ($level->state) {
                             ServiceLevel::KEPT => Block::GOOD, ServiceLevel::BROKEN => Block::ACT, default => Block::UNKNOWN,
                         })], $one->link);
                 }
@@ -166,12 +164,5 @@ final class ServicesView implements OffersItsOwn, View
         [$from, $until] = [max($one->from ?? '', $days->startDate()), min($one->until ?? '9999-12-31', $days->endDate())];
 
         return $from > $until || $from > now()->toDateString() ? null : DateRange::of($from, $until);
-    }
-
-    /** @return list<array{0: CarbonImmutable, 1: CarbonImmutable}> when it was told to be down, each time once however many alarms told of it */
-    private function outages(int $company, Promised $one, CarbonImmutable $from, CarbonImmutable $to): array
-    {
-        return Spans::joined(Troubles::of($company, $from, $to, ['outage'])->filter(static fn (FabricIncident $its): bool => (int) $its->connect_source_id === $one->source && $its->service_key === $one->service)
-            ->map(static fn (FabricIncident $its): array => [CarbonImmutable::parse($its->opened_at), $its->closed_at === null ? $to : CarbonImmutable::parse($its->closed_at)])->values()->all(), $from, $to);
     }
 }

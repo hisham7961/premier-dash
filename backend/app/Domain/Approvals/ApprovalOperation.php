@@ -170,6 +170,9 @@ final class ApprovalOperation
     /** The least an article is sold for, or why a store has another price. Whoever proposed it does not approve it. */
     public const ENTERPRISE_PRICE_RULE_CHANGE = 'enterprise.price_rule.change';
 
+    /** What a passage of a contract promises in numbers. Whoever wrote any of it does not verify it. */
+    public const ENTERPRISE_TERM_VERIFY = 'enterprise.term.verify';
+
     /** How the bills of a consignment are shared out, and what the parts of a supplier's score weigh. Whoever proposed it does not approve it. */
     public const ENTERPRISE_SUPPLY_RULE_CHANGE = 'enterprise.supply_rule.change';
 
@@ -188,6 +191,9 @@ final class ApprovalOperation
     /** What a project is to become, item by item, with what would show each. Whoever wrote it does not approve it. */
     public const ENTERPRISE_PROJECT_PLAN_APPROVE = 'enterprise.project_plan.approve';
 
+    /** One version of the budget of a year, with an amount for each period. Whoever wrote any of it does not approve it. */
+    public const ENTERPRISE_BUDGET_APPROVE = 'enterprise.budget.approve';
+
     /** Whose a cost of a service is, and by what shared ones are divided. Whoever proposed it does not approve it. */
     public const ENTERPRISE_COST_RULE_CHANGE = 'enterprise.cost_rule.change';
 
@@ -196,6 +202,12 @@ final class ApprovalOperation
 
     /** How a process of a company is meant to go, how long it may take and what it should come to. */
     public const ENTERPRISE_PROCESS_AGREE = 'enterprise.process.agree';
+
+    /** That something is improved in the way that was recommended, at the cost and for the worth that were said. */
+    public const ENTERPRISE_IMPROVEMENT_APPROVE = 'enterprise.improvement.approve';
+
+    /** That money which seems to be missing is let go, with why. */
+    public const ENTERPRISE_LEAK_ACCEPT = 'enterprise.leak.accept';
 
     /**
      * What an office of the workforce asks for. One of a company is about that company as one, and is there for
@@ -1120,11 +1132,15 @@ final class ApprovalOperation
             self::ENTERPRISE_TIE_DECIDE => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::ENTERPRISE_PRICE_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
+            self::ENTERPRISE_TERM_VERIFY => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_SUPPLY_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_PROJECT_PLAN_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
+            self::ENTERPRISE_BUDGET_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
             self::ENTERPRISE_COST_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
             self::ENTERPRISE_ASKING_BUDGET => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::ENTERPRISE_PROCESS_AGREE => self::ofTwoPeople(Permissions::ENTERPRISE_IMPROVE),
+            self::ENTERPRISE_IMPROVEMENT_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_IMPROVE),
+            self::ENTERPRISE_LEAK_ACCEPT => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
             self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),
             self::WORKFORCE_VERSION_APPROVE => self::ofAnEmployee(Permissions::WORKFORCE_APPOINT),
             self::WORKFORCE_GRANT_GIVE => self::ofAnEmployee(Permissions::WORKFORCE_GOVERN),

@@ -1019,6 +1019,8 @@ final class GenerateOpenApi extends Command
      * @var list<string>
      */
     private const CONFLICTS = [
+        // What two people agreed on is not written over by one.
+        'api.v1.budgets.update', 'api.v1.budgets.destroy', 'api.v1.budgets.plans.destroy',
         'api.v1.workforce.offices.academy.curricula.update',
         'api.v1.workforce.offices.academy.curricula.act',
         'api.v1.workforce.offices.academy.exercises.update',

@@ -90,7 +90,7 @@ final class ModuleBoundaryTest extends TestCase
         'Consolidation' => ['Access', 'Approvals', 'Money', 'Reporting'],
         'Dashboards' => ['Access', 'Analytics', 'Business', 'Intelligence'],
         // V7: what it means for a company. Only this one uses `Connect`; none of the older modules knows any of the three.
-        'Enterprise' => ['Access', 'Analytics', 'Approvals', 'Business', 'Connect', 'Fabric', 'Intelligence', 'Legal', 'Money', 'Notifications', 'Reporting', 'Research', 'Strategy'],
+        'Enterprise' => ['Access', 'Analytics', 'Approvals', 'Budgeting', 'Business', 'Connect', 'Consolidation', 'Fabric', 'Intelligence', 'Legal', 'Money', 'Notifications', 'Reporting', 'Research', 'Strategy'],
         // V7: what the sources said, what of it is one thing, and who is believed.
         'Fabric' => ['Access', 'Approvals', 'Money'],
         'Intelligence' => ['Access', 'Analytics', 'Budgeting', 'Business', 'Money', 'Quality', 'Reporting', 'Tax'],

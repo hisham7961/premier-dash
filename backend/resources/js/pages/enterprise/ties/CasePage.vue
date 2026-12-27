@@ -1,7 +1,7 @@
 <script setup>
 /* One case: both sides, what accounts for the difference, what would close it, what rests on it, and every step of it. */
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
@@ -16,9 +16,10 @@ import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import { CASE_TONES } from '../../../lib/enterprise/money.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
-import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
+import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useMoneyActs } from '../../../composables/useMoneyActs.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const id = useRoute().params.case;
 const { t, tn, locale } = useI18n();
@@ -27,6 +28,18 @@ const say = (one) => sentenceOf(one, locale.value);
 const answer = useEnterpriseResource((ask) => ask(`/cases/${id}`));
 const one = computed(() => answer.data.value?.data ?? null);
 const { dialog, accept, confirm, undo, tie, approve, refuse } = useMoneyActs(answer.load);
+/** One improvement follows a difference until the money is back. Asked twice, it is the same one. */
+const opens = useOpenable();
+const mayFollow = computed(() => opens(`/enterprise/excellence/improvements/1?entity=${scope.value.id}`, 'improve') !== null);
+const router = useRouter();
+const api = useEnterpriseApi();
+const { scope } = useEnterpriseView();
+const follow = () => dialog.ask({ title: t('enterprise.assure.followDo'), action: t('enterprise.assure.followDo'), body: t('enterprise.assure.followSays'), fields: [], send: async () => {
+    const answer = await api.post('/leaks/follow', { kind: 'case', id: one.value.id, area: 'treasury' });
+    router.push(`/enterprise/excellence/improvements/${answer.data.id}?entity=${scope.value.id}`);
+
+    return answer;
+} });
 const isOpen = computed(() => one.value.closes !== null);
 const may = computed(() => one.value.may.decide && one.value.request === null);
 const title = computed(() => (one.value === null ? null : one.value.about.key ? `${say(one.value.about.kind.title)} ${one.value.about.name}` : tn('enterprise.ties.ofADay', one.value.about.number, { day: formatDate(one.value.about.day, locale.value) })));
@@ -38,6 +51,7 @@ const title = computed(() => (one.value === null ? null : one.value.about.key ? 
       <div class="stands">
         <StatusChip :label="say(one.state.title)" :tone="CASE_TONES[one.state.key]" /><span>{{ say(one.reason.title) }}</span>
         <UiButton v-if="isOpen && may" variant="secondary" @click="accept(one)">{{ word('accept.act') }}</UiButton>
+        <UiButton v-if="isOpen && mayFollow" variant="ghost" @click="follow">{{ t('enterprise.assure.followDo') }}</UiButton>
       </div>
       <RequestCard v-if="one.request" :request="one.request" @approve="approve" @refuse="refuse" />
       <dl class="amounts">

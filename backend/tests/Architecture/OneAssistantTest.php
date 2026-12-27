@@ -58,8 +58,8 @@ final class OneAssistantTest extends TestCase
             $asking = 0;
 
             foreach (self::filesOf(dirname(__DIR__, 3).'/'.$client, $kind) as $code) {
-                // A statement that nobody can prove yet is asked of a person, and no model hears of it.
-                preg_match_all('#^(?!\s*(?:\*|//)).*[\'"`]((?!facts/)[^\'"`]*/(?:ask|chat))[\'"`]#m', $code, $found);
+                // A statement that nobody can prove yet is asked of a person, and so is whether a budget may hold. No model hears of either.
+                preg_match_all('#^(?!\s*(?:\*|//)).*[\'"`]((?!facts/|budgets/)[^\'"`]*/(?:ask|chat))[\'"`]#m', $code, $found);
                 // Where a page has such a name, a reader goes to it and nothing is sent.
                 $asking += count(array_filter($found[1], static fn (string $address): bool => PageRegistry::at($address) === null));
             }

@@ -74,6 +74,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         load: () => widget.auth.targets.budgets(widget.filters.analyticsQuery),
         builder: (context, book, state) => _Body(
           book: book,
+          opens: (link) => legalLink(context, link, auth: widget.auth, filters: widget.filters),
           // The page on which the one for legal and compliance costs is set and changed.
           legalCosts: _mayOpenLegalCosts
               ? legalLink(
@@ -90,9 +91,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.book, this.legalCosts});
+  const _Body({required this.book, required this.opens, this.legalCosts});
 
   final BudgetBook book;
+
+  /// Leads to an address of this app. Null where it is not this reader's.
+  final VoidCallback? Function(String link) opens;
 
   /// Opens the page of legal costs. Null for whoever may not open it.
   final VoidCallback? legalCosts;
@@ -147,7 +151,11 @@ class _Body extends StatelessWidget {
             index: index,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              child: _Budget(row: row, onOpen: row.subject.isLegalCosts ? legalCosts : null),
+              child: _Budget(
+                row: row,
+                opens: opens,
+                onOpen: row.subject.isLegalCosts ? legalCosts : null,
+              ),
             ),
           ),
 
@@ -161,9 +169,10 @@ class _Body extends StatelessWidget {
 }
 
 class _Budget extends StatelessWidget {
-  const _Budget({required this.row, this.onOpen});
+  const _Budget({required this.row, required this.opens, this.onOpen});
 
   final BudgetRow row;
+  final VoidCallback? Function(String link) opens;
 
   /// Opens the page it is set on.
   final VoidCallback? onOpen;
@@ -198,7 +207,7 @@ class _Budget extends StatelessWidget {
 
           for (final period in row.periods) ...[
             const SizedBox(height: 12),
-            _Period(period: period),
+            _Period(period: period, opens: opens),
           ],
 
           if (row.year case final BudgetYear year) ...[
@@ -217,9 +226,10 @@ class _Budget extends StatelessWidget {
 
 /// One period, read as a plan and a measurement side by side.
 class _Period extends StatelessWidget {
-  const _Period({required this.period});
+  const _Period({required this.period, required this.opens});
 
   final BudgetPeriod period;
+  final VoidCallback? Function(String link) opens;
 
   /// Not a `const` map: a budget status tone answers to the theme.
   static Map<String, Color> _tonesOf(BuildContext context) {
@@ -325,6 +335,18 @@ class _Period extends StatelessWidget {
           Text(basis, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
         ],
 
+        if (period.version case final BudgetVersionOf version) ...[
+          const SizedBox(height: 6),
+          Text(switch (version.approvedAt) {
+            final String at => strings('budgets.version', {
+              'number': version.number,
+              'day': isolated(formats.date(at.substring(0, 10))),
+            }),
+            null => strings('budgets.versionWasThere', {'number': version.number}),
+          }, style: small),
+          if (opens(version.link) case final open?)
+            TextButton(onPressed: open, child: Text(strings('budgets.versions'))),
+        ],
         if (period.note case final String note) ...[
           const SizedBox(height: 6),
           Text(note, style: small),

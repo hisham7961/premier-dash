@@ -261,6 +261,9 @@ final class UpgradeInstallation extends Command
      */
     private function workedOut(bool $migrated): void
     {
+        // What two people approved of a budget stands again, whoever wrote over it with the release before.
+        $this->callSilently('premier:budgets-look');
+
         if ($migrated || $this->entities()['never_worked_out'] > 0) {
             // Entering evidence made a duty met before. Now somebody accepts it first, and until then
             // the duty is under review, so afterwards nobody could tell which ones these were.
