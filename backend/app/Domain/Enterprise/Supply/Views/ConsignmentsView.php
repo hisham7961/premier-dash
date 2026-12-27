@@ -33,6 +33,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\RatesInForce;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
+use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -86,7 +87,7 @@ final readonly class ConsignmentsView implements OffersItsOwn, View
             ->block('milestones', self::say('consignments.milestones'), static fn (): ?Timeline => $only === null ? null : self::milestones($only))
             ->block('consignments', self::say('consignments.consignments'), static fn (): ?Table => self::table($ask, $some))
             ->block('parts', self::say('consignments.parts'), static fn (): ?Table => self::parts($some))
-            ->block('routes', self::say('consignments.routes'), static fn (): ?Table => self::by($ask, 'routes', $some, static fn (Consignment $one): string => ($one->told['mode'] ?? 'unknown').'|'.($one->told['origin'] ?? '?').' / '.($one->told['destination'] ?? '?'), $currency))
+            ->block('routes', self::say('consignments.routes'), static fn (): ?Table => self::by($ask, 'routes', $some, static fn (Consignment $one): string => ($one->told['mode'] ?? 'unknown').'|'.(self::fromTo($one) ?? '?'), $currency))
             ->block('carriers', self::say('consignments.carriers'), static fn (): ?Table => self::by($ask, 'carriers', $some, static fn (Consignment $one): string => ($one->told['mode'] ?? 'unknown').'|'.($one->told['carrier'] ?? '?'), $currency))
             ->block('costs', self::say('consignments.costs'), static fn (): ?Bars => self::costs($some, $currency))
             ->block('customs', self::say('consignments.customs'), fn (): Sentences => $this->customs($ask, $some), P::LEGAL_VIEW)
@@ -202,7 +203,7 @@ final readonly class ConsignmentsView implements OffersItsOwn, View
     {
         return $some === [] ? null : self::paged($ask, 'consignments', self::say('consignments.consignments'), self::columns(['name' => Column::WORDS.'!', 'stage' => Column::STATE.'!', 'mode' => Column::WORDS, 'from_to' => Column::WORDS, 'carrier' => Column::WORDS, 'day' => Column::DAY, 'expected_in' => Column::DAY, 'arrived_on' => Column::DAY.'!', 'whole_way' => Column::FIGURE, 'added' => Column::FIGURE]),
             array_map(static fn (Consignment $one): array => self::row('consignment-'.$one->source.'-'.md5($one->key), [
-                'name' => self::told($one->key), 'stage' => Column::state(self::say('stages.'.$one->stage())), 'mode' => self::word((string) ($one->told['mode'] ?? 'unknown')), 'from_to' => self::told(($one->told['origin'] ?? '-').' / '.($one->told['destination'] ?? '-')), 'carrier' => self::told($one->told['carrier'] ?? '-'),
+                'name' => self::told($one->key), 'stage' => Column::state(self::say('stages.'.$one->stage())), 'mode' => self::word((string) ($one->told['mode'] ?? 'unknown')), 'from_to' => self::toldOrNot(self::fromTo($one)), 'carrier' => self::toldOrNot($one->told['carrier'] ?? null),
                 'day' => $one->told['booked_on'], 'expected_in' => $one->told['expected_in'], 'arrived_on' => $one->told['arrived_on'], 'whole_way' => self::days(self::between($one, 'booked_on', 'received_on')), 'added' => $one->cost->added,
             ], self::way('consignments', ['search' => $one->key])), $some));
     }
@@ -226,6 +227,31 @@ final readonly class ConsignmentsView implements OffersItsOwn, View
      * @param  list<Consignment>  $some
      * @param  Closure(Consignment): string  $by  `<mode>|<name>`: a way by air is never laid beside one by sea
      */
+    /** Both ends, or the one somebody told. */
+    private static function fromTo(Consignment $one): ?string
+    {
+        $ends = [$one->told['origin'] ?? null, $one->told['destination'] ?? null];
+
+        return array_filter($ends) === [] ? null : ($ends[0] ?? '?').' / '.($ends[1] ?? '?');
+    }
+
+    /** What the consignment says it weighs, else its articles together where every one of them says it. */
+    private static function kilos(Consignment $one): BigDecimal
+    {
+        if (isset($one->told['weight_kg'])) {
+            return BigDecimal::of((string) $one->told['weight_kg']);
+        }
+
+        $of = array_map(static fn (array $line): ?string => $line['weight_kg'] === null ? null : (string) $line['weight_kg'], $one->lines);
+
+        return in_array(null, $of, true) ? BigDecimal::zero() : array_reduce($of, static fn (BigDecimal $sum, string $kilos): BigDecimal => $sum->plus($kilos), BigDecimal::zero());
+    }
+
+    private static function toldOrNot(?string $name): Said
+    {
+        return $name === null ? self::say('consignments.not_named') : self::told($name);
+    }
+
     private static function by(Ask $ask, string $key, array $some, Closure $by, string $currency): ?Table
     {
         $groups = [];
@@ -241,11 +267,11 @@ final readonly class ConsignmentsView implements OffersItsOwn, View
             [$mode, $title] = explode('|', (string) $name, 2);
             [$good, $both] = self::inTime($its);
             // A freight by the kilo only over those that say both the weight and the bill.
-            $weighed = array_values(array_filter($its, static fn (Consignment $one): bool => BigDecimal::of((string) ($one->told['weight_kg'] ?? '0'))->isPositive() && self::freight($one) !== null));
-            $kilos = array_reduce($weighed, static fn (BigDecimal $sum, Consignment $one): BigDecimal => $sum->plus((string) $one->told['weight_kg']), BigDecimal::zero());
+            $weighed = array_values(array_filter($its, static fn (Consignment $one): bool => self::kilos($one)->isPositive() && self::freight($one) !== null));
+            $kilos = array_reduce($weighed, static fn (BigDecimal $sum, Consignment $one): BigDecimal => $sum->plus(self::kilos($one)), BigDecimal::zero());
             $freight = $weighed === [] ? null : self::sum(array_map(static fn (Consignment $one): Metric => Metric::ok(self::freight($one) ?? Money::zero($currency)), $weighed), $currency);
             $rows[] = self::row($key.'-'.md5((string) $name), [
-                'name' => self::told($title), 'mode' => self::word($mode), 'consignments' => Metric::ok(count($its)), 'at_sea' => self::days(self::middle(array_map(static fn (Consignment $one): ?int => self::between($one, 'left_on', 'arrived_on'), $its))),
+                'name' => $title === '?' ? self::say('consignments.not_named') : self::told($title), 'mode' => self::word($mode), 'consignments' => Metric::ok(count($its)), 'at_sea' => self::days(self::middle(array_map(static fn (Consignment $one): ?int => self::between($one, 'left_on', 'arrived_on'), $its))),
                 'customs' => self::days(self::middle(array_map(static fn (Consignment $one): ?int => self::between($one, 'arrived_on', 'cleared_on'), $its))), 'in_time' => self::share($good, $both),
                 'a_kilo' => $freight?->money() === null ? null : Metric::ok($freight->money()->dividedBy($kilos)), 'share' => Unit::on(Proportion::of(self::sum(array_map(static fn (Consignment $one): Metric => $one->cost->added, $its), $currency), self::sum(array_map(static fn (Consignment $one): Metric => $one->cost->goods, $its), $currency)), Unit::PERCENT),
             ]);

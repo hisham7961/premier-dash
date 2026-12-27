@@ -102,7 +102,7 @@ final readonly class Deliveries
     public static function failures(array $companies, DateRange $days): array
     {
         return DB::table('fabric_parcels as f')->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->where('f.direction', 'out')->whereIn('f.state', ['failed', 'returning', 'returned'])->whereNotNull('f.failure')
-            ->whereBetween('f.on_day', [$days->startDate(), $days->endDate()])->groupBy('f.failure')->orderByRaw('count(*) desc')->limit(8)->selectRaw('f.failure, count(*) as n')->pluck('n', 'failure')->map(intval(...))->all();
+            ->whereBetween('f.on_day', [$days->startDate(), $days->endDate()])->groupBy('f.failure')->orderByRaw('count(*) desc')->limit(8)->selectRaw('f.failure, count(*) as n')->pluck('n', 'failure')->map(static fn (mixed $n): int => (int) $n)->all();
     }
 
     /**

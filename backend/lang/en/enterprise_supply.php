@@ -318,6 +318,7 @@ return [
         'method' => 'Orders of the last :days days and those still open.',
     ],
     'consignments' => [
+        'not_named' => 'Not told',
         'title' => 'Consignments',
         'about' => 'Where each one stands, how long each part of the way took, and what it cost by route and carrier.',
         'glance' => 'In these days',

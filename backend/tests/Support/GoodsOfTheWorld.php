@@ -9,6 +9,9 @@ use App\Models\ConnectSource;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Event;
 
 /** Goods of the companies of {@see EnterpriseWorld}: orders to suppliers, consignments, counts, parcels and what came back. */
 trait GoodsOfTheWorld
@@ -23,9 +26,16 @@ trait GoodsOfTheWorld
      */
     private function page(string $key, array $question = [], ?User $by = null): array
     {
+        // Each question is a request of its own: a route keeps its controller, and that what it was given.
         $this->app->forgetScopedInstances();
+        array_map(static fn (Route $one) => $one->flushController(), app('router')->getRoutes()->getRoutes());
+        $failed = [];
+        Event::listen(static function (MessageLogged $said) use (&$failed): void {
+            $said->message === 'A block of a view failed.' && $failed[] = $said->context;
+        });
         $question += ['companies' => (string) $this->ours->id, 'start' => '2026-05-01', 'end' => '2026-05-31', 'currency' => 'KWD'];
         $told = $this->actingAs($by ?? $this->insider)->getJson("/api/v1/enterprise/views/supply.{$key}?".http_build_query($question))->assertOk()->json('data');
+        $this->assertSame([], $failed, 'A block that breaks is left out of the answer, and is no answer.');
 
         return ['blocks' => array_column($told['blocks'], null, 'key')] + $told;
     }
