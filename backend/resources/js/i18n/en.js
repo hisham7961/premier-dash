@@ -15419,6 +15419,16 @@ export default {
                         tied: 'Two records of money tied',
                         untied: 'Two records of money taken apart',
                     },
+                    supply_rule: {
+                        approved: 'What was proposed for supply holds',
+                        ended: 'What was said of supply ended',
+                        refused: 'What was proposed for supply refused',
+                        said: 'What a store holds was said',
+                        withdrawn: 'What was proposed for supply taken back',
+                    },
+                    stock_difference: {
+                        looked: 'What a difference in stock was',
+                    },
                     tolerance: {
                         changed: 'Difference that may pass changed',
                     },
