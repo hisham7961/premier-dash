@@ -20,7 +20,7 @@ return [
     'datasets' => [
         'parcels' => [
             'ask' => ['path' => '/parcels', 'query' => ['from' => '{since}', 'page' => '{page}', 'per_page' => '{size}'], 'size' => 2],
-            'pages' => ['kind' => 'number', 'from' => 1],
+            'pages' => ['kind' => 'number', 'from' => 1, 'sorted_by' => ['sent', 'moment:Y-m-d H:i']],
             'rows' => 'parcels', 'by' => ['kind' => 'changed', 'as' => 'Y-m-d', 'overlap_minutes' => 60], 'zone' => 'Asia/Kuwait',
             'map' => [
                 'key' => 'number', 'direction' => ['is' => 'out'], 'state' => ['status', 'one_of' => ['OUT' => 'out_for_delivery', 'OK' => 'delivered']], 'said_state' => 'status',
