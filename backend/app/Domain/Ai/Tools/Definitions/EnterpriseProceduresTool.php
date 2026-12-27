@@ -59,6 +59,10 @@ final class EnterpriseProceduresTool extends EnterpriseTool
 
         $found = array_filter($this->inForce->meeting($reader, [$company], $words, self::MOST), static fn (Found $one): bool => $one->holdsToday);
 
+        foreach ($found as $one) {
+            $lines->restsOn(null, $one->version->title, EnterpriseLines::word('of_a_procedure'), EnterpriseLines::word('holds_today'), $one->version->from_day->toDateString(), null, null, $one->version->version);
+        }
+
         $lines->table('procedures', EnterpriseLines::word('titles.procedures'), array_combine($keys = ['name', 'version', 'since', 'passage'], array_map(static fn (string $one): array => EnterpriseLines::word('columns.'.$one), $keys)),
             array_map(static fn (Found $one): array => [
                 'name' => $one->version->title, 'version' => ['code' => (string) $one->version->version], 'since' => $one->version->from_day->toDateString(),

@@ -9,6 +9,8 @@ use App\Domain\Business\Practice\BooksOfInvention;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Skills\Ability;
+use App\Domain\Workforce\Skills\Library\Connected;
 use App\Domain\Workforce\Skills\SkillDesk;
 use App\Domain\Workforce\Staff\Template;
 use App\Models\Company;
@@ -98,6 +100,13 @@ final readonly class PlaceOfPractice
 
         $has = static fn (string $skill): bool => in_array($skill, array_column((array) ($terms['skills'] ?? []), 'key'), true);
         ($has('website_review') || $has('social_channels') || $has('reputation')) && app(PresenceOfInvention::class)->show($companies['practice'], $companies['neighbour'], $today);
+
+        if (array_any((array) ($terms['skills'] ?? []), static fn (array $one): bool => in_array($one['key'], array_map(static fn (Ability $skill): string => $skill->definition()->key, Connected::skills()), true))) {
+            $connected = app(ConnectedOfInvention::class);
+            array_map(static fn (LegalEntity $one) => $connected->open($one, $person), array_values($companies));
+            $connected->tell($companies['practice'], $companies['neighbour'], $today);
+        }
+
         $has('new_country_rules') && app(LawOfInvention::class)->aPlaceWithoutLaw();
         $has('model_benchmark') && app(WorkOfInvention::class)->aModelNobodyAsked();
         $person = $person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $person;

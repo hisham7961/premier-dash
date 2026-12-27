@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Skills\Library;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Enterprise\Assurance\LeakKinds;
 use App\Domain\Enterprise\Reconciled\MayRead;
 use App\Domain\Enterprise\Views\Views;
 use App\Domain\Fabric\Events\EventType;
 use App\Domain\Workforce\Skills\Ability;
 use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
+use App\Models\EnterpriseLeak;
 use App\Models\FabricCase;
 
 /**
@@ -25,7 +27,7 @@ final class Connected extends Shelf
     public static function skills(): array
     {
         return [
-            self::over('campaign_diagnosis', ['marketing', 'commercial'], ['marketing.overview', 'marketing.campaigns', 'marketing.budget', 'marketing.claims'], instead: ['margin_explained', 'social_channels'], more: [Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::FINANCE_VIEW_PROFIT]),
+            self::over('campaign_diagnosis', ['marketing', 'commercial'], ['marketing.overview', 'marketing.campaigns', 'marketing.budget', 'marketing.claims'], instead: ['margin_explained', 'social_channels'], more: [Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::FINANCE_VIEW_PROFIT, Permissions::TARGETS_VIEW]),
             self::over('margin_explained', ['finance', 'commercial', 'products'], ['commerce.selling', 'commerce.products', 'commerce.prices', 'treasury.fees'], instead: ['commerce', 'campaign_diagnosis'], more: [Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_BANK_BALANCES]),
             self::over('settlement_check', ['finance'], ['treasury.payouts', 'treasury.gateways'], cases: [FabricCase::PAYMENT_PAYOUT, FabricCase::PAYOUT_BANK, FabricCase::FEE], instead: ['losses_sought', 'cash_followed'], more: [Permissions::FINANCE_VIEW_BANK_BALANCES]),
             self::over('cash_followed', ['finance'], ['treasury.position', 'treasury.due', 'treasury.ahead', 'treasury.working_capital'], cases: [FabricCase::PAYOUT_BANK], instead: ['cash_forecast', 'settlement_check']),
@@ -39,9 +41,9 @@ final class Connected extends Shelf
                 opens: [Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::ENTERPRISE_VIEW_TREASURY, Permissions::ENTERPRISE_VIEW_MARKETING, Permissions::ENTERPRISE_VIEW_SUPPLY, Permissions::ENTERPRISE_VIEW_TECHNOLOGY, Permissions::FINANCE_VIEW], needs: [OfficeNeeds::ENTERPRISE], instead: ['source_checked']),
             self::over('improvement_weighed', ['strategy', 'operations', 'finance'], ['excellence.improvements', 'excellence.value', 'excellence.learned'], instead: ['process_traced', 'losses_sought']),
             self::skill('promises_checked', 'read_records', ['legal', 'products', 'operations', 'finance'], [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_VIEW_SUPPLY, Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
-                [self::tool('enterprise_terms', AsksATool::COMPANY, takes: ['kind'], overDays: true)], opens: [Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::PURCHASES_VIEW, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::FINANCE_VIEW_PAYABLES],
+                [self::tool('enterprise_terms', AsksATool::COMPANY, takes: ['kind'], overDays: true)], opens: [Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::PURCHASES_VIEW, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::FINANCE_VIEW_PAYABLES, Permissions::ENTERPRISE_VIEW_TREASURY, Permissions::ENTERPRISE_VIEW_TECHNOLOGY, Permissions::FINANCE_VIEW_PROFIT],
                 needs: [OfficeNeeds::ENTERPRISE], instead: ['consignment_followed'], review: 'person'),
-            self::over('losses_sought', ['finance', 'commercial', 'quality'], ['commerce.leaks', 'treasury.leaks'], cases: FabricCase::KINDS, instead: ['settlement_check', 'margin_explained']),
+            self::over('losses_sought', ['finance', 'commercial', 'quality'], ['commerce.leaks', 'treasury.leaks'], cases: FabricCase::KINDS, instead: ['settlement_check', 'margin_explained'], more: array_merge(...array_map(LeakKinds::needsOf(...), [...LeakKinds::CASES, ...EnterpriseLeak::KINDS]))),
         ];
     }
 

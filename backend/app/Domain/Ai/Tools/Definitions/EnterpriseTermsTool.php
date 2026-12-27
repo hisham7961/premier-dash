@@ -10,8 +10,8 @@ use App\Domain\Ai\Tools\Enterprise\EnterpriseGround;
 use App\Domain\Ai\Tools\Enterprise\EnterpriseLines;
 use App\Domain\Ai\Tools\Enterprise\EnterpriseTool;
 use App\Domain\Ai\Tools\ToolRefused;
+use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\MetricContext;
 use App\Domain\Enterprise\Terms\Aside;
 use App\Domain\Enterprise\Terms\Comparison;
 use App\Domain\Enterprise\Terms\InNumbers;
@@ -80,6 +80,9 @@ final class EnterpriseTermsTool extends EnterpriseTool
         $rows = [];
 
         foreach ($terms as $one) {
+            // The paper is named by its number alone: what stands in it, its title too, stays with whoever may open it.
+            $lines->restsOn(null, $one->agreedWith(), EnterpriseLines::word('of_a_contract'), Said::of('enterprise_terms.states.'.$one->state), $one->holds_from?->toDateString(), Terms::lastDay($one), $one->verified_at?->toDateString(), $one->id.'.'.$one->lock_version);
+
             foreach (InNumbers::of($one) as $field) {
                 $rows[] = [
                     'partner' => $one->agreedWith(), 'kind' => Said::of('enterprise_terms.kinds.'.$one->kind), 'what' => $field['title'], 'value' => $field['value'] instanceof Metric ? $field['value'] : null, 'says' => $field['value'] instanceof Said ? $field['value'] : null,

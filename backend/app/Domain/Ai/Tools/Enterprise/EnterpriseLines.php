@@ -171,7 +171,7 @@ final class EnterpriseLines
     /** A source it rests on. */
     public function restsOn(?int $source, mixed $name, mixed $dataset, mixed $state, ?string $from, ?string $to, ?string $seenAt, int|string|null $version = null): void
     {
-        $this->restsOn[$source.':'.json_encode($dataset).':'.$version] ??= [
+        $this->restsOn[$source.':'.json_encode([$source === null ? $name : null, $dataset]).':'.$version] ??= [
             'id' => $source, 'source' => $this->cell($name), 'dataset' => $this->cell($dataset), 'state' => $this->cell($state), 'from' => $from, 'to' => $to, 'seen_at' => $seenAt === null ? null : substr($seenAt, 0, 10), 'version' => $version === null ? null : (string) $version,
         ];
     }
