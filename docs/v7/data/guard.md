@@ -37,7 +37,7 @@ Whoever may read the gravest part opens the matter. Whoever may read only anothe
 - A payout, a movement nobody explains, a dispute and a contract are asked about until they are put right, however many days are looked at. Of a dispute or a contract whose day went by it is told that the day went by.
 - A detector names each of which it cannot say anything (`SaysWhatItCouldNotCompare`): a service whose watching is silent, a process whose sources were not read, a bill of which nothing is known before.
 - What a guardian did not see in its last look is told as "last known on" that day, on the page, in a notice and to a model (`LastSeen`).
-- What somebody judged is not told again. What they did not judge is: each payout, movement, warning, outage and difference bears its own name (`Insight::happened`), and is told by itself. Where a matter is a sum, it is back once there is twice as much as was judged. What was gone for longer than the quiet days is another time of it. While a matter is open, more of the same rings nobody.
+- What somebody judged is not told again. What they did not judge is: each payout, movement, warning, outage and difference bears its own name (`happened` of an `Insight`), and is told by itself. Where a matter is a sum, it is back once there is twice as much as was judged. What was gone for longer than the quiet days is another time of it. While a matter is open, more of the same rings nobody.
 
 ## What it does not say
 

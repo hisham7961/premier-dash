@@ -12,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\LooksForAFigure;
 use Tests\Support\MoneyOnItsWay;
 use Tests\Support\WatchedByGuardians;
 use Tests\TestCase;
@@ -19,6 +20,7 @@ use Tests\TestCase;
 /** A matter is over when it was looked for and not found, or when a person says so, and by nothing else. */
 final class WhatIsOverAndWhatIsNotTest extends TestCase
 {
+    use LooksForAFigure;
     use MoneyOnItsWay;
     use RefreshDatabase;
     use WatchedByGuardians;
@@ -47,7 +49,7 @@ final class WhatIsOverAndWhatIsNotTest extends TestCase
         self::assertSame(['open', 'open'], [$payout->state, $movement->state]);
         self::assertSame('Money from Invented pay-1 did not come: 88000.000 KWD', $payout->titled['en']);
         self::assertStringContainsString('95', $movement->told['en']);
-        self::assertStringNotContainsString('900', $movement->told['en']);
+        self::assertFigureNowhere('900', $movement->told['en'], 'What was judged is not told again.');
         self::assertGreaterThan($told, DB::table('notifications')->count());
 
         // Judged again, neither of the two is back.
