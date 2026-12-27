@@ -88,7 +88,7 @@ must() {
 old() { (cd "$WAS" && php artisan "$@"); }
 new() { (cd "$ROOT/backend" && php artisan "$@"); }
 columns() { ask "select table_name || '.' || column_name from information_schema.columns join pg_tables on tablename = table_name and schemaname = table_schema where table_schema = 'public' order by 1"; }
-rows() { php "$ROOT/tools/upgrade/rows.php" "$DB" "$WORK/${1:-rows}.json"; }
+rows() { php "$ROOT/tools/upgrade/rows.php" "$DB" "$WORK/${1:-rows}.json" "${@:2}"; }
 schema() { php "$ROOT/tools/upgrade/schema.php" "$DB" "$WORK/schema.json"; }
 # Every address with the records it names, asked of the older release at one moment of the clock: asked DATABASE NAME [AS-WAS-ASKED]
 asked() { php -d memory_limit=2G "$ROOT/tools/release/ask.php" --backend="$WAS" --database="$1" --offers="$WORK/offers.json" --as="$READERS" --at="$MOMENT" --out="$WORK/$2.json" ${3:+--same="$WORK/$3.json"}; }
@@ -210,12 +210,12 @@ rows filled
 
 step 'Back'
 must back new migrate:rollback --batch="$BATCH" --force
-rows
+rows rows ${BUSINESS:+--in-use}
 schema
 php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
 
 step 'Forward again'
 must forward new premier:upgrade
-rows
+rows rows ${BUSINESS:+--in-use}
 
 printf '\nRehearsed from %s to %s and back.\n' "$OLD" "$(git -C "$ROOT" rev-parse --short HEAD)"

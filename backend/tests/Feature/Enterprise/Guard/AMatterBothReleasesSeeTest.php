@@ -104,7 +104,8 @@ final class AMatterBothReleasesSeeTest extends TestCase
         $all = $this->unattended($this->ours, static fn () => StrategyIncident::query()->where('cause', 'sales_fall')->get());
         self::assertSame([$one->id], $all->pluck('id')->all());
         self::assertSame([$one->key, 'taken', $this->insider->id, 'Less was invoiced', 2], [$all[0]->key, $all[0]->state, $all[0]->holder_id, $all[0]->titled['en'], $all[0]->seen_times]);
-        self::assertSame(['commerce'], array_keys($all[0]->parts));
+        // What that release found is the part of the guardian that found it there.
+        self::assertSame(['commerce', 'revenue'], collect($all[0]->parts)->keys()->sort()->values()->all());
         self::assertSame(2, $this->findingsOf($all[0]));
         self::assertSame("/strategy/incidents/{$one->id}?entity={$this->ours->id}", DB::table('notifications')->where('dedupe_key', 'theirs')->value('deep_link'));
         // And it goes on: the next look of both is the same matter.
@@ -150,6 +151,64 @@ final class AMatterBothReleasesSeeTest extends TestCase
         self::assertSame(['revenue'], DB::table('strategy_incidents')->where('id', $one->id)->pluck('guardian')->all());
         self::assertSame(1, DB::table('strategy_findings')->where('incident_id', $one->id)->count());
         self::assertDoesNotMatchRegularExpression(self::NEW, json_encode([DB::table('strategy_incidents')->get(), DB::table('strategy_incident_steps')->get()]));
+    }
+
+    /** @return array<string, array{bool}> */
+    public static function howItStoodThere(): array
+    {
+        return ['open, and its guardian was turned off since' => [false], 'over' => [true]];
+    }
+
+    #[DataProvider('howItStoodThere')]
+    public function test_a_matter_from_before_that_a_new_guardian_goes_on_with_is_there_again_as_its_own_last_said_it(bool $isOver): void
+    {
+        $this->fallsInTheStores();
+        $this->revenueSeesIt();
+        // As the release before leaves it: without parts.
+        $its = DB::table('strategy_incidents')->where('cause', 'sales_fall');
+        (clone $its)->update(['parts' => null] + ($isOver ? ['state' => 'settled', 'closed_at' => now()->subDay(), 'closed_why' => 'not_found_any_more', 'news' => null] : []));
+        DB::table('notifications')->insert(['user_id' => $this->insider->id, 'type' => 'strategy_incident', 'title' => 'Less was invoiced', 'dedupe_key' => 'from before', 'deep_link' => '/strategy/incidents/'.(clone $its)->value('id').'?entity='.$this->ours->id, 'created_at' => now(), 'updated_at' => now()]);
+        $columns = ['id', 'guardian_id', 'guardian', 'state', 'severity', 'titled', 'told', 'needs', 'detectors', 'events', 'digest', 'closed_at', 'closed_why'];
+        $was = (clone $its)->first($columns);
+        DB::table('strategy_guardians')->where('guardian', 'revenue')->update(['is_on' => false]);
+        $this->travel(1)->days();
+        $this->look();
+        $one = $this->incident('sales_fall');
+        self::assertSame([$was->id, 'open', ['commerce']], [$one->id, $one->state, array_keys($one->parts)]);
+        self::assertNotSame('Less was invoiced', $one->titled['en']);
+        $this->artisan('premier:upgrade')->assertSuccessful();
+        $before = $this->kept();
+
+        $this->artisan('premier:before-older-release --write')->assertSuccessful();
+        self::assertEquals($was, (clone $its)->first($columns));
+        self::assertSame(1, DB::table('strategy_findings')->where('incident_id', $was->id)->count());
+        self::assertSame(1, DB::table('notifications')->where('dedupe_key', 'from before')->count());
+        $this->artisan('premier:upgrade')->assertSuccessful();
+        self::assertSame($before, $this->kept());
+
+        // And where the schema goes back as well, in the order the ways back run.
+        (require database_path('migrations/2027_08_30_090000_what_a_guardian_of_before_said_stays_where_another_takes_its_matter_over.php'))->down();
+        (require database_path('migrations/2027_08_27_090000_the_guardians_of_connected_companies_share_what_they_see.php'))->down();
+        WorkSetAside::letGo(WorkSetAside::TO_V6);
+        self::assertEquals($was, (clone $its)->first($columns));
+        self::assertSame(1, DB::table('strategy_findings')->where('incident_id', $was->id)->count());
+        self::assertSame(1, DB::table('notifications')->where('dedupe_key', 'from before')->count());
+    }
+
+    public function test_a_matter_from_before_is_not_over_because_only_a_new_guardian_sees_it_no_more(): void
+    {
+        $this->fallsInTheStores();
+        $this->revenueSeesIt();
+        DB::table('strategy_incidents')->where('cause', 'sales_fall')->update(['parts' => null]);
+        $this->look();
+        $one = $this->incident('sales_fall');
+        self::assertSame(['commerce', 'revenue'], collect($one->parts)->keys()->sort()->values()->all());
+        self::assertSame('Less was invoiced', $one->parts['revenue']['titled']['en']);
+
+        $commerce = $this->unattended($this->ours, static fn () => StrategyGuardian::query()->where('guardian', 'commerce')->firstOrFail());
+        $this->unattended($this->ours, static fn (): int => app(IncidentBook::class)->settle($commerce, ['sales_fall'], []));
+        $one = $this->incident('sales_fall');
+        self::assertSame(['open', ['revenue'], 'Less was invoiced'], [$one->state, array_keys($one->parts), $one->titled['en']]);
     }
 
     private function fallsInTheStores(): void

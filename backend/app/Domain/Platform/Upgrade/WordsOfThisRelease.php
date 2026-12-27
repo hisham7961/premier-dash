@@ -59,6 +59,9 @@ final class WordsOfThisRelease
     /** Rights of a person or a role. One comes back only where the account still stands as it stood. */
     public const OF_A_PERSON = ['permission_user', 'user_company_permissions', 'user_entity_permissions'];
 
+    /** A matter whose guardian of before sees it no more, while a new one does: what the former said of it is kept beside. Asked of the whole row, because not every schema has it. */
+    public const TAKEN_OVER = "(jsonb_typeof(to_jsonb(strategy_incidents) -> 'as_before') = 'object')";
+
     /**
      * What is behind another record stands after it: it goes first and comes back last.
      *
@@ -149,11 +152,14 @@ final class WordsOfThisRelease
         return (array) preg_split('/\s+/', self::FIGURES);
     }
 
-    /** A matter none of the guardians of before has a part in. An older schema keeps no parts, and a matter there is of the one that found it. */
+    /**
+     * A matter none of the guardians of before ever had a part in. One of them that has only a new guardian by now is still
+     * a record of the older release. An older schema keeps no parts, and a matter there is of the one that found it.
+     */
     public static function matter(): string
     {
         return ! Schema::hasColumn('strategy_incidents', 'parts') ? 'guardian in '.self::GUARDIANS
-            : '((guardian in '.self::GUARDIANS.' and not '.self::seen('not in').') or (guardian not in '.self::GUARDIANS.' and '.self::seen('in').' and not '.self::seen('not in').'))';
+            : '(guardian in '.self::GUARDIANS.' and not '.self::seen('not in').' and not '.self::TAKEN_OVER.')';
     }
 
     /** Whether one of the new guardians has a part in a matter, or one that is not new. Only where the schema keeps the parts. */

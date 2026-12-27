@@ -240,6 +240,11 @@ $fits = static function (string $table, array $record) use ($checks): array {
         }
     }
 
+    // How a cost is shared out by itself: by one measure, and nothing beside it.
+    if ($table === 'enterprise_cost_rules') {
+        $record = ['kind' => 'driver', 'fabric_entity_id' => null, 'tag' => null, 'value' => null, 'grows' => null, 'service' => null, 'category' => null] + $record;
+    }
+
     return isset($record['cause_key']) ? ['cause_key' => "{$record['cause']}|{$record['about']}"] + $record : $record;
 };
 
@@ -247,9 +252,9 @@ $refusals = [];
 
 /**
  * @param  list<string>  $also  columns that have to say something, beside those the database asks for
- * @param  ?int  $company  whose it shall be, where that matters
+ * @param  array<string, mixed>  $given  what it has to say, where whoever asks for it needs that: whose it is, or of which kind
  */
-$make = static function (string $table, int $deep = 0, array $also = [], ?int $company = null) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $fits, $insert, $one, $count): bool {
+$make = static function (string $table, int $deep = 0, array $also = [], array $given = []) use (&$make, &$refusals, $columns, $keys, $about, $plain, $guess, $fits, $insert, $one, $count): bool {
     if ($deep > 6) {
         return false;
     }
@@ -278,12 +283,12 @@ $make = static function (string $table, int $deep = 0, array $also = [], ?int $c
         }
     }
 
-    $start = static function () use ($table, $company, $must, $itself, $keys, $plain, $one, $also): ?array {
+    $start = static function () use (&$make, $deep, $table, $given, $must, $itself, $keys, $plain, $one, $also): ?array {
         $record = [];
-        $known = $itself + ($company === null ? [] : ['legal_entity_id' => $company]);
+        $known = $given + $itself;
 
         foreach ($must as $name => $c) {
-            $record[$name] = $plain($table, $name, $c);
+            $record[$name] = $given[$name] ?? $plain($table, $name, $c);
         }
 
         foreach ($keys[$table] ?? [] as $key) {
@@ -293,7 +298,14 @@ $make = static function (string $table, int $deep = 0, array $also = [], ?int $c
 
             $as = array_filter(array_combine($key['their'], array_map(static fn (string $c): mixed => $known[$c] ?? null, $key['cols'])), static fn (mixed $value): bool => $value !== null);
 
-            if (($found = $one($key['to'], $key['their'], $as)) === null) {
+            $found = $one($key['to'], $key['their'], $as);
+
+            // None of that kind, or of that company: one is made.
+            if ($as !== [] && $found !== null && array_diff_assoc($as, $found) !== [] && $key['to'] !== $table && $make($key['to'], $deep + 1, [], $as)) {
+                $found = $one($key['to'], $key['their'], $as);
+            }
+
+            if ($found === null) {
                 return null;
             }
 
@@ -340,14 +352,21 @@ $make = static function (string $table, int $deep = 0, array $also = [], ?int $c
                 unset($record[$name]);
             } elseif (isset($tied[$name])) {
                 $key = $tied[$name];
-                $at = $name === 'legal_entity_id' ? false : array_search('legal_entity_id', $key['cols'], true);
-                $as = $at === false || ! isset($record['legal_entity_id']) ? [] : [$key['their'][$at] => $record['legal_entity_id']];
+                // What another key of this record says as well, such as whose it is.
+                $as = [];
 
-                // Another one, or half the time another of the same company, which is made where that has none.
+                foreach ($key['cols'] as $at => $its) {
+                    if ($its !== $name && isset($record[$its]) && array_any($keys[$table], static fn (array $other): bool => $other !== $key && in_array($its, $other['cols'], true))) {
+                        $as[$key['their'][$at]] = $record[$its];
+                    }
+                }
+
+                // Another one, or half the time another that agrees with that, which is made where there is none.
                 if ($as !== [] && mt_rand(0, 1) === 0) {
                     $found = $one($key['to'], $key['their'], $as);
 
-                    if ($found !== null && $found[key($as)] != current($as) && $make($key['to'], $deep + 1, [], (int) current($as))) {
+                    // Now and then one more, for a record that is about two of them.
+                    if ($found !== null && (array_diff_assoc($as, $found) !== [] || ($n > 40 && mt_rand(0, 19) === 0)) && $make($key['to'], $deep + 1, [], $as)) {
                         $found = $one($key['to'], $key['their'], $as);
                     }
                 } else {
