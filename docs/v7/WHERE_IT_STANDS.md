@@ -133,6 +133,7 @@ Each belongs to one legal entity unless the page about it says why not.
 | 2027-08-25 | by which payment it came back and since when it is followed | none | `enterprise_leaks`, `enterprise_improvement_links`, `enterprise_improvements` |
 | 2027-08-25 | what was forecast and what came stand beside each other | `enterprise_forecasts` | none |
 | 2027-08-27 | the guardians of connected companies share what they see | none | `strategy_incidents`, `strategy_guardians`, `strategy_guard_runs` |
+| 2027-08-29 | reading can be stopped for one area | none | `connect_stops` |
 
 ## Addresses
 
@@ -299,6 +300,7 @@ The phone has the same under `mobile/lib/ui/screens/enterprise`; `docs/v7/data/p
 - [The tower: what wants a hand, how each company does, and the pages that lead to the rest](data/tower.md)
 - [Money that is there, on its way, held back and owed](data/treasury.md)
 - [How far the data can be trusted](data/trust.md)
+- [The walls between companies and to the outside](data/walls.md)
 - [What if, and what may come](data/whatif.md)
 - [The right to read an account, and the one way out](data/wire.md)
 - [The invented business](data/world.md)

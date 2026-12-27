@@ -8,9 +8,12 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
+use App\Models\StrategyDecision;
+use App\Models\StrategyDecisionVersion;
 use App\Models\StrategyIncident;
 use App\Models\StrategyKeyResult;
 use App\Models\StrategyObjective;
+use App\Models\StrategyOutcome;
 use App\Models\StrategyPlan;
 use App\Models\StrategyPlanReading;
 use App\Models\StrategyPlanVersion;
@@ -64,6 +67,37 @@ final class ThePagesThatLeadOnTest extends TestCase
         self::assertStringContainsString('/improvements/'.$lost, $came[0]);
         self::assertStringContainsString('/improvements/'.$won, $came[1]);
         self::assertStringNotContainsString('/improvements/'.$only, json_encode($came));
+    }
+
+    public function test_each_decision_of_the_board_stands_at_its_step_or_beside_them_and_its_outcome_as_it_was_judged(): void
+    {
+        $outcomes = $this->unattended($this->ownBooks, function (): array {
+            $its = ['legal_entity_id' => $this->ownBooks->id];
+            $of = [];
+
+            foreach ([['in_progress', '2026-05-01'], ['closed', '2026-05-01'], ['closed', '2026-05-02'], ['closed', null], ['rejected', null], ['deferred', null], ['deferred', null], ['outcome_measured', 'better'], ['outcome_measured', 'worse']] as [$state, $as]) {
+                $isMeasured = $state === StrategyDecision::OUTCOME_MEASURED;
+                $one = StrategyDecision::query()->create($its + ['kind' => 'other', 'question' => 'Invented '.$as, 'language' => 'en', 'state' => $state, 'asked_by' => $this->insider->id, 'began_on' => $isMeasured ? '2026-05-01' : $as, 'deferred_until' => $state === StrategyDecision::DEFERRED ? '2026-09-01' : null, 'state_before' => $state === StrategyDecision::DEFERRED ? StrategyDecision::DRAFT : null]);
+
+                if ($isMeasured) {
+                    $version = StrategyDecisionVersion::query()->create($its + ['decision_id' => $one->id, 'version' => 1, 'question' => 'Invented', 'options' => [], 'writers' => [$this->insider->id]]);
+                    $of[$as] = StrategyOutcome::query()->create($its + [
+                        'decision_id' => $one->id, 'decision_version_id' => $version->id, 'measure' => ['name' => 'Visitors', 'metric' => 'own'], 'days_from' => '2026-05-01', 'days_to' => '2026-05-10',
+                        'after' => ['value' => '10', 'metric' => null], 'expected' => '100', 'variance' => $as === 'worse' ? '-90' : '20', 'outcome' => $as, 'created_at' => '2026-05-12 09:00:00',
+                    ]);
+                }
+            }
+
+            return $of;
+        });
+        $told = $this->page('decisions', $this->ownBooks, ['start' => '2026-05-01', 'end' => '2026-05-31'])['blocks'];
+        $board = array_find($told['steps']['rows'], static fn (array $one): bool => $one['key'] === 'board')['cells'];
+        self::assertEquals(['proposed' => 0, 'approved' => 1, 'carried_out' => 2, 'seen' => 2, 'verified' => 0], array_map(static fn (array $one): int => (int) $one['value'], array_diff_key($board, ['by' => 1])));
+        self::assertStringContainsString('refused (1), put off (2) or ended without being carried out (1)', $told['steps']['says']['text']);
+
+        $rows = $told['outcomes']['rows'];
+        self::assertSame(['outcome-'.$outcomes['worse']->id, 'outcome-'.$outcomes['better']->id], array_column($rows, 'key'), 'The bad first.');
+        self::assertSame([['Worse than expected', 'act', '2026-05-12'], ['Better than expected', 'good', '2026-05-12']], array_map(static fn (array $one): array => [$one['cells']['outcome']['said']['text'], $one['cells']['outcome']['tone'], $one['cells']['day']], $rows));
     }
 
     public function test_a_risk_of_the_law_and_an_incident_stand_by_their_graveness_and_the_law_only_for_whoever_may_read_it(): void

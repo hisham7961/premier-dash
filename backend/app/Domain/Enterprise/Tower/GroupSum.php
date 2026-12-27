@@ -15,11 +15,14 @@ use App\Domain\Money\Money;
 use App\Models\ConsolidationRun;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * One figure of several companies added: at one rate for each currency, of the last day, out of the first books there are.
+ * One figure of several companies added: at one rate for each currency, the one that holds on the last day, out of the first
+ * books there are. Each amount is converted as a whole. The rate is told beside it with the day it is of, and of a weak
+ * currency as what one of the other is worth, since a tiny number tells nobody anything.
  * A company that tells nothing leaves a sum of the others that says so, and one without a rate is named and not guessed.
  * What the companies have with each other is taken from a report of the group over the same books and days; else it is
  * said to be in the sum still. What comes out is a sum of companies and no purse anybody could pay from.
@@ -27,6 +30,9 @@ use Illuminate\Support\Facades\DB;
 final readonly class GroupSum
 {
     private const SECTIONS = ['ledger_revenue' => Sections::INCOME, 'operating_expenses' => Sections::EXPENSES];
+
+    /** So many are converted at once to read the rate, which else would lose what stands behind the sixth decimal. */
+    private const MANY = '1000000000';
 
     public function __construct(private CurrencyConverter $rates) {}
 
@@ -56,16 +62,13 @@ final readonly class GroupSum
                 continue;
             }
 
-            $rate = $this->rate($money->currency, $currency, $until, $table);
-
-            if ($rate === null) {
+            try {
+                $added[] = Metric::ok($this->rates->convert($money, $currency, CarbonImmutable::parse($until), $table))->asSureAs($told);
+                // Nothing is nothing in every currency, and no rate is behind it.
+                $money->isZero() || $rates[$money->currency] ??= $this->rate($money->currency, $currency, $until, $table);
+            } catch (MissingExchangeRateException) {
                 $without[] = $company;
-
-                continue;
             }
-
-            $rates[$money->currency] = ['from' => $money->currency, 'to' => $currency, 'rate' => (string) $rate->strippedOfTrailingZeros(), 'on' => $until];
-            $added[] = Metric::ok(Money::of($money->amount->multipliedBy($rate), $currency))->asSureAs($told);
         }
 
         // A part that is not known is a part of the sum all the same: it is not told as if it were nought.
@@ -77,13 +80,21 @@ final readonly class GroupSum
         ];
     }
 
-    private function rate(string $from, string $to, string $on, ?int $book): ?BigDecimal
+    /** @return array{from: string, to: string, rate: string, on: string} to read and never to count with */
+    private function rate(string $from, string $to, string $until, ?int $book): array
     {
-        try {
-            return $this->rates->convert(Money::of('1', $from), $to, CarbonImmutable::parse($on), $book)->amount;
-        } catch (MissingExchangeRateException) {
-            return null;
+        $day = CarbonImmutable::parse($until);
+        $of = static fn (Money $many): BigDecimal => $many->amount->dividedBy(self::MANY, 18, RoundingMode::HalfUp);
+        $rate = $of($this->rates->convert(Money::of(self::MANY, $from), $to, $day, $book));
+
+        if ($rate->isLessThan('0.01')) {
+            [$from, $to, $rate] = [$to, $from, $of($this->rates->convert(Money::of(self::MANY, $to), $from, $day, $book))];
         }
+
+        return [
+            'from' => $from, 'to' => $to, 'rate' => (string) $rate->toScale($rate->isLessThan(1) ? 6 : 4, RoundingMode::HalfUp)->strippedOfTrailingZeros(),
+            'on' => $day->subDays($this->rates->conversionAgeDays($from, $to, $day, $book) ?? 0)->toDateString(),
+        ];
     }
 
     /** @param  array<int, list<int>>  $books  by the company */

@@ -61,6 +61,8 @@ final class WordsOfAModelTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Far from midnight: what was read on one day is read again on the next, and the words over it are asked for anew.
+        $this->travelTo(now('UTC')->setTime(9, 0));
         $this->openTheOffices([P::WORKFORCE_ASSIGN]);
         $this->checksSay(true);
         $this->reviewsAreKept();

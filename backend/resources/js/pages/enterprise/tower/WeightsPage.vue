@@ -13,6 +13,7 @@ import UiButton from '../../../components/UiButton.vue';
 import { formatDate } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { strategy } from '../../../api/strategy.js';
+import { requestAt } from '../../../lib/strategy/board.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
@@ -50,7 +51,7 @@ const propose = (one) => dialog.ask({
       <template v-if="mayPropose && one.proposal === null" #actions><UiButton size="sm" variant="secondary" @click="propose(one)">{{ word('propose') }}</UiButton></template>
       <AlertBanner v-if="one.proposal" tone="info">
         {{ word('waits', { by: one.proposal.by ?? word('somebody') }) }}
-        <OpenableLink v-if="one.proposal.approval_id" :to="`/legal/approvals?request=${one.proposal.approval_id}&entity=${scope.id}`">{{ word('openRequest') }}</OpenableLink>
+        <OpenableLink v-if="one.proposal.approval_id" :to="`${requestAt(one.proposal.approval_id)}?entity=${scope.id}`">{{ word('openRequest') }}</OpenableLink>
       </AlertBanner>
       <RowList :rows="parts(one)" bare />
       <p v-for="line in changes(one)" :key="line" class="quiet">{{ line }}</p>

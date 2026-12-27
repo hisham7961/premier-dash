@@ -16,13 +16,16 @@ use Brick\Math\BigDecimal;
  */
 final readonly class Alert
 {
+    /** Behind every day there is. */
+    public const NO_DAY = '9999-12-31';
+
     public Signal $lead;
 
     /** @param  non-empty-list<Signal>  $signals */
     public function __construct(public array $signals)
     {
         $order = $signals;
-        usort($order, static fn (Signal $one, Signal $other): int => [$one->from === Signal::NOTICES, Severity::rank($one->severity), $one->since, $one->key()] <=> [$other->from === Signal::NOTICES, Severity::rank($other->severity), $other->since, $other->key()]);
+        usort($order, static fn (Signal $one, Signal $other): int => [$one->from === Signal::NOTICES, Severity::rank($one->severity), $one->since ?? self::NO_DAY, $one->key()] <=> [$other->from === Signal::NOTICES, Severity::rank($other->severity), $other->since ?? self::NO_DAY, $other->key()]);
         $this->lead = $order[0];
     }
 
@@ -47,26 +50,43 @@ final readonly class Alert
     }
 
     /**
-     * Put off as a whole where the gravest of those that tell of it was, and nothing critical is open beside it: a
-     * critical finding is never closed by what was said of another.
+     * As the gravest of those that tell of it stands: what was taken or put off says nothing of a graver one beside it. Of
+     * two that are alike the one in somebody's hands counts, and what is critical and open is never put off by the other.
      */
     public function state(): string
     {
-        $found = array_filter($this->signals, static fn (Signal $one): bool => $one->from !== Signal::NOTICES) ?: $this->signals;
-        $in = static fn (string $state): array => array_filter($found, static fn (Signal $one): bool => $one->state === $state);
-        $worst = static fn (array $some): int => $some === [] ? PHP_INT_MAX : min(array_map(static fn (Signal $one): int => Severity::rank($one->severity), $some));
-        [$open, $taken, $off] = [$in(Signal::OPEN), $in(Signal::TAKEN), $in(Signal::PUT_OFF)];
+        $worst = $this->worst();
+        [$open, $taken, $off] = [$worst(Signal::OPEN), $worst(Signal::TAKEN), $worst(Signal::PUT_OFF)];
 
         return match (true) {
-            $taken !== [] => Signal::TAKEN,
-            $open === [], $off !== [] && $worst($off) <= $worst($open) && $worst($open) > Severity::rank(Severity::CRITICAL) => Signal::PUT_OFF,
+            $taken !== PHP_INT_MAX && $taken <= min($open, $off) => Signal::TAKEN,
+            $off <= $open && $open > Severity::rank(Severity::CRITICAL) => Signal::PUT_OFF,
             default => Signal::OPEN,
         };
     }
 
-    public function since(): string
+    /** @return \Closure(string): int how grave the gravest is that stands so, and beyond every graveness where none does */
+    private function worst(): \Closure
     {
-        return min(array_map(static fn (Signal $one): string => $one->since, $this->signals));
+        // Whoever only passes it on does not say how it stands, unless nobody else tells of it.
+        $found = array_filter($this->signals, static fn (Signal $one): bool => $one->from !== Signal::NOTICES) ?: $this->signals;
+
+        return static fn (string $state): int => min([PHP_INT_MAX, ...array_map(static fn (Signal $one): int => $one->state === $state ? Severity::rank($one->severity) : PHP_INT_MAX, $found)]);
+    }
+
+    /** The first day it is back on, where some of it was put off. */
+    public function until(): ?string
+    {
+        $days = array_filter(array_map(static fn (Signal $one): ?string => $one->until, $this->signals));
+
+        return $days === [] ? null : min($days);
+    }
+
+    public function since(): ?string
+    {
+        $days = array_filter(array_map(static fn (Signal $one): ?string => $one->since, $this->signals));
+
+        return $days === [] ? null : min($days);
     }
 
     public function due(): ?string
@@ -76,9 +96,13 @@ final readonly class Alert
         return $days === [] ? null : min($days);
     }
 
+    /** Whoever has the gravest of it. Nobody has a matter because somebody took a lesser one of the same cause. */
     public function holder(): ?int
     {
-        return $this->lead->holder ?? array_find(array_map(static fn (Signal $one): ?int => $one->holder, $this->signals), static fn (?int $one): bool => $one !== null);
+        $worst = min(array_map($this->worst(), Signal::STATES));
+        $its = array_filter($this->signals, static fn (Signal $one): bool => $one->holder !== null && Severity::rank($one->severity) <= $worst);
+
+        return $this->lead->holder !== null && in_array($this->lead, $its, true) ? $this->lead->holder : (reset($its) ?: null)?->holder;
     }
 
     public function isLaw(): bool

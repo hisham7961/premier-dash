@@ -29,6 +29,7 @@ const enterpriseAddresses = <String, String>{
   'enterprise.improvement.new': '/enterprise/excellence/improvements/new',
   'enterprise.improvement': '/enterprise/excellence/improvements/:improvement',
   'enterprise.alert': '/enterprise/tower/alerts/:alert',
+  'enterprise.request': '/enterprise/tower/requests/:request',
   'enterprise.weights': '/enterprise/tower/weights',
   'enterprise.leak': '/enterprise/leaks/:leak',
   'enterprise.plan': '/enterprise/excellence/plans/:plan',

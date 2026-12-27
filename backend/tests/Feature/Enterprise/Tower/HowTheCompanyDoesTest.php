@@ -54,6 +54,31 @@ final class HowTheCompanyDoesTest extends TestCase
         self::assertStringContainsString('no certificate', json_encode($told['blocks']['to_know']));
     }
 
+    /**
+     * By hand, 10 a day from 16 April to 5 May: the first half of May sold 50 and the 15 days before it 150, which is 33. Read
+     * up to 10 May, ten days stand against ten: 50 against 100. Read up to 5 May, five days of fifteen are too few to say it.
+     */
+    public function test_days_that_were_not_read_are_not_held_against_days_that_were(): void
+    {
+        $this->doesBusiness($this->ownBooks, [ActivityRegistry::RETAIL]);
+        $source = $this->sources($this->ownBooks);
+
+        foreach ([...array_map(static fn (int $day): string => '2026-04-'.$day, range(16, 30)), ...array_map(static fn (int $day): string => '2026-05-0'.$day, range(1, 5))] as $day) {
+            $this->ordered($source['store'], 'o-'.$day, '10', $day);
+        }
+
+        foreach ([[null, '33', 'An estimate, because a figure behind it is one'], ['2026-05-11T00:00:00Z', '50', 'Judged by 10 of these 15 days'], ['2026-05-06T00:00:00Z', null, 'Only 5 of these 15 days']] as [$until, $value, $says]) {
+            $this->allWasRead($until);
+            $this->app->forgetScopedInstances();
+            $told = $this->page('health', $this->ownBooks, ['start' => '2026-05-01', 'end' => '2026-05-15']);
+            $part = array_find($told['blocks']['parts']['rows'], static fn (array $one): bool => str_ends_with($one['key'], 'sales_held'))['cells'];
+            $value === null ? self::assertNull($part['value']['value'] ?? null) : self::assertEqualsWithDelta((float) $value, (float) $part['value']['value'], 0.1);
+            self::assertStringContainsString($says, json_encode([$part['known'] ?? null, $part['missing'] ?? null]));
+            $side = array_find($told['blocks']['dimensions']['rows'], static fn (array $one): bool => str_starts_with($one['key'], 'commerce'))['cells'];
+            self::assertStringContainsString('rests on fewer days', json_encode($side['known'] ?? null));
+        }
+    }
+
     /** By hand: 80 and 40 known with the weights 3 and 2, all else missing: (80 x 3 + 40 x 2) / 5 = 64, over 5 of the weights. */
     public function test_a_score_with_parts_missing_is_the_mean_of_those_that_are_known(): void
     {
