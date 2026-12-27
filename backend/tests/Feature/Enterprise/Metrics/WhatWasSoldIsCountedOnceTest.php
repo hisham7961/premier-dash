@@ -127,7 +127,7 @@ final class WhatWasSoldIsCountedOnceTest extends TestCase
         ]]);
         $this->takeIn($at['ads'], 'ad_days', [[
             'key' => 'd-1', 'on_day' => '2026-05-10', 'campaign_key' => 'c-1', 'currency' => 'KWD', 'spend' => '20', 'shown' => 1000, 'clicks' => 40,
-            'children' => ['ad_claims' => [['key' => 'a', 'action' => 'purchase', 'window' => '7d', 'number' => '1', 'value' => '300'], ['key' => 'b', 'action' => 'purchase', 'window' => '28d', 'number' => '1', 'value' => '300']]],
+            'children' => ['ad_claims' => [['key' => 'a', 'action' => 'purchase', 'window' => '7d', 'is_counted' => true, 'number' => '1', 'value' => '300'], ['key' => 'b', 'action' => 'purchase', 'window' => '28d', 'is_counted' => false, 'number' => '1', 'value' => '300']]],
         ]]);
     }
 }

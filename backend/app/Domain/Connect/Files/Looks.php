@@ -11,6 +11,7 @@ use App\Domain\Connect\Files\Shapes\Proposal;
 use App\Domain\Connect\Files\Shapes\Shape;
 use App\Domain\Connect\Files\Written\Heard;
 use App\Domain\Fabric\Intake\Reads;
+use App\Domain\Support\Tables\TableFile;
 use App\Models\ConnectImport;
 use App\Models\ConnectMapping;
 use App\Models\ConnectSource;
@@ -35,7 +36,7 @@ final readonly class Looks
     /** Every finding there is, and what it does. Its words are `enterprise_files.findings`. */
     public const FINDINGS = [
         'shape_needed' => self::STOPS, 'headings_changed' => self::STOPS, 'told_missing' => self::STOPS, 'several_accounts' => self::STOPS, 'another_account' => self::STOPS, 'brought_before' => self::STOPS,
-        'nothing_can_be_taken' => self::STOPS,
+        'nothing_can_be_taken' => self::STOPS, 'days_by_other_columns' => self::STOPS,
         'does_not_fit' => self::ASKS, 'balances_break' => self::ASKS, 'does_not_go_on' => self::ASKS, 'lines_refused' => self::ASKS, 'account_of_another_source' => self::ASKS, 'account_written_otherwise' => self::ASKS, 'more_follows' => self::ASKS,
         'another_currency' => self::ASKS, 'number_used_again' => self::ASKS, 'statements_overlap' => self::ASKS, 'stand_under_another_number' => self::ASKS, 'changes_what_stands' => self::ASKS, 'other_sheets' => self::ASKS,
         'days_another_way' => self::ASKS, 'days_either_way' => self::ASKS, 'amounts_another_way' => self::ASKS, 'amounts_either_way' => self::ASKS,
@@ -151,7 +152,7 @@ final readonly class Looks
             ...($break === null ? [] : [self::finding('balances_break', $break)]),
             ...($seen->linesOff() === 0 ? [] : [self::finding('lines_do_not_add_up', ['lines' => $seen->linesOff()])]),
             ...$this->ofTheWays($import, $source, $mapping, $shape, $proposal, $heard),
-            ...$this->ofWhatStands($seen, $reading, false),
+            ...$this->ofWhatStands($seen, $reading, false), ...$this->ofTheirColumns($import, $source, $shape, $seen),
             ...(($others = Format::otherSheets($import->format, $path, $told, $head['sheet'])) === [] ? [] : [self::finding('other_sheets', ['sheets' => $others])]),
             ...($proposal->leftOut() === [] ? [] : [self::finding('cards_left_out', ['columns' => $proposal->leftOut()])]),
             ...(($unread = array_values(array_diff($headings, $shape->used(), $proposal->leftOut()))) === [] ? [] : [self::finding('columns_not_read', ['columns' => $unread])]),
@@ -187,6 +188,28 @@ final readonly class Looks
             ...($others === 0 ? [] : [self::finding('stand_under_another_number', ['rows' => $others])]),
             ...($seen->changes() === 0 ? [] : [self::finding('changes_what_stands', ['rows' => $seen->changes()])]),
         ];
+    }
+
+    /**
+     * Days that stand already out of a table which cut them another way: by campaign there, by campaign and country here.
+     * No number of the one is a number of the other, so both would stand, and the same day would be told twice.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function ofTheirColumns(ConnectImport $import, ConnectSource $source, Shape $shape, Seen $seen): array
+    {
+        $cut = $shape->cut();
+        $plain = static fn (array $by): array => array_map(TableFile::plain(...), $by);
+        [$rows, $columns] = [0, []];
+
+        foreach ($cut === null ? [] : $this->stands->byShape($source, $import, $shape->dataset, $seen->days()) as $one) {
+            $its = Shape::of($one['body'])->cut() ?? [];
+            // The same columns under other headings are the same, unless nothing of the file is found again: a campaign by its number there and by its name here.
+            $isOther = array_diff_key($its, $cut) !== [] || array_diff_key($cut, $its) !== [] || ($plain($its) !== $plain($cut) && $seen->there($shape->dataset) === 0);
+            [$rows, $columns] = $isOther ? [$rows + $one['rows'], [...$columns, ...array_values($its)]] : [$rows, $columns];
+        }
+
+        return $rows === 0 ? [] : [self::finding('days_by_other_columns', ['rows' => $rows, 'columns' => array_values(array_unique(array_filter($columns)))])];
     }
 
     /**

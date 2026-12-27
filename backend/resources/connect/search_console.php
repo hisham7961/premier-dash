@@ -38,11 +38,12 @@ return [
                 'method' => 'POST', 'path' => '/webmasters/v3/sites/{source}/searchAnalytics/query', 'reading' => 'It asks for numbers of the search and changes nothing: https://developers.google.com/webmaster-tools/v1/searchanalytics/query',
                 'body' => ['startDate' => '{since}', 'endDate' => '{until}', 'dimensions' => ['date', 'page', 'query'], 'type' => 'web', 'rowLimit' => '{size}', 'startRow' => '{offset}'], 'size' => 25_000,
             ],
-            'pages' => ['kind' => 'offset'], 'must' => ['responseAggregationType'], 'rows' => 'rows', 'rows_may_miss' => true,
+            'pages' => ['kind' => 'offset'], 'must' => ['responseAggregationType'], 'rows' => 'rows', 'rows_may_miss' => true, 'shape' => 'search_console',
             // Few days at a time: Google tells the best rows of what is asked for and not every one.
             'by' => ['kind' => 'day', 'overlap_days' => 5], 'days' => ['back' => 480, 'at_once' => 7], 'every_minutes' => ['least' => 360, 'usual' => 1_440], 'zone' => 'America/Los_Angeles',
-            'map' => ['key' => ['join' => ['keys[0]', 'keys[1]', 'keys[2]']], 'on_day' => 'keys[0]', 'page' => 'keys[1]', 'query' => 'keys[2]', 'shown' => 'impressions', 'clicks' => 'clicks', 'position' => 'position'],
+            'map' => ['key' => ['join' => ['keys[0]', '@address', 'keys[2]']], 'on_day' => 'keys[0]', 'page' => '@page', 'query' => 'keys[2]', 'shown' => 'impressions', 'clicks' => 'clicks', 'position' => 'position'],
             'gaps' => [
+                'page' => 'Without what stands behind the question mark: it names clicks and people. Addresses that differ only there are rows of their own with the same page.',
                 'query' => 'Google leaves out what only few people typed, to protect them, so sums are lower than in Search Console.', 'country' => 'Not asked for: with it Google would leave out still more of the words.', 'device' => 'As with the country.',
                 'position' => 'An average for that day, page and word. Averages are not to be added.',
             ],

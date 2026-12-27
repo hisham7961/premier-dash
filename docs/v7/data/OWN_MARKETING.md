@@ -8,6 +8,7 @@ For whoever looks after an affiliate programme, a sender of e-mails or messages,
 
 - `GET` under `https://<the server>/premier/v1/`, at the root of the server, on the usual port, with a certificate that is valid. A person here enters the name of the server, a second one approves it.
 - `Authorization: Bearer <reading key>`: at least 32 random signs, good for these questions and for nothing else, and able to be taken back. A wrong key is answered with status 401.
+- An answer about days is all there is of these days, over all its pages. The last 29 days are asked for again each time, and a row that is not named any more is taken away here too.
 - The answer is JSON. An amount is text with a point (`"9.500"`). A day is `2026-12-22`, in the zone told by the first question. What is not known is `null` or left out, never `0` or a guess.
 - Lists come in pages: `limit` is how many at most, `cursor` is what the last answer gave as `next`; `more` says whether there is another page.
 - `from` and `to` are days, both included. The last 29 days are asked again each time, because figures of marketing change after the day.
@@ -58,7 +59,7 @@ All there are, each time. `kind`: `search`, `social`, `shopping`, `app`, `displa
 
 ## `GET /premier/v1/marketing/days?from=&to=&cursor=&limit=`
 
-One row for each day and campaign. `spend` is what the day cost (for affiliates the commission, less what was taken back; for e-mails what sending cost), `shown` how many were delivered, `clicks` how many clicks. `is_final` says that this day will not change any more. `brought` is what the system counts as its doing: `action` is `purchase`, `lead`, `cart`, `checkout`, `install`, `signup` or `other`, each at most once; `window` says after how many days it still counts (`30d_click`). It is shown beside what the shop sold and never added to it.
+One row for each day and campaign. `spend` is what the day cost (for affiliates the commission, less what was taken back; for e-mails what sending cost), `shown` how many were delivered, `clicks` how many clicks. `is_final` says that this day will not change any more. `brought` is what the system counts as its doing: `action` is `purchase`, `lead`, `cart`, `checkout`, `install`, `signup` or `other`, each at most once; `window` says after how many days it still counts (`30d_click`). `value` is in the currency of its day. It is shown beside what the shop sold and never added to it.
 
 ```json
 {

@@ -10,6 +10,7 @@ use App\Domain\Connect\Files\Table;
 use App\Domain\Connect\Files\Unwelcome;
 use App\Domain\Connect\Files\Written\Amounts;
 use App\Domain\Connect\Files\Written\Digits;
+use App\Domain\Connect\Reading\LongKey;
 use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
@@ -456,20 +457,34 @@ final class Shaper
             return ($this->given['key'] ?? '') !== '' ? mb_substr(trim($this->given['key']), 0, 191) : throw new Unreadable('not_told', 'key');
         }
 
-        $parts = array_map(static fn (string $heading): string => trim($cells[$heading] ?? ''), (array) ($this->shape->key['from'] ?? []));
+        $parts = array_map(fn (string $heading): string => $this->partOf($heading, $cells), (array) ($this->shape->key['from'] ?? []));
 
         if (implode('', $parts) === '') {
             throw new Unreadable('nothing_there', 'key');
         }
 
-        $key = implode('|', $parts);
+        $key = LongKey::of($parts);
 
         return match (true) {
             preg_match('/^\d(?:\.\d+)?[eE]\+?\d+$/', $key) === 1 => throw new Unreadable('number_lost_its_digits', 'key'),
-            mb_strlen($key) > 191 => throw new Unreadable('too_long', 'key'),
+            mb_strlen($key) > LongKey::MOST => throw new Unreadable('too_long', 'key'),
             $this->dataset->key !== 'movements' && ! Unwelcome::isACard($key) && Unwelcome::without($key) !== $key => throw new Unreadable('card_number', 'key'),
             default => $key,
         };
+    }
+
+    /**
+     * What a column adds to a number. The same day is the same, however the next file writes it.
+     *
+     * @param  array<string, string>  $cells
+     */
+    private function partOf(string $heading, array $cells): string
+    {
+        $day = $this->shape->columns['on_day'] ?? [];
+        $isTheDay = count((array) ($this->shape->key['from'] ?? [])) > 1 && ($day['from'] ?? null) === [$heading] && $this->dataset->fields['on_day']->type === 'day';
+        $said = $isTheDay ? $this->value($this->dataset->fields['on_day'], $day, $cells, '')[0] : null;
+
+        return is_string($said) ? $said : trim($cells[$heading] ?? '');
     }
 
     /**

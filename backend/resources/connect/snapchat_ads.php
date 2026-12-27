@@ -57,17 +57,17 @@ return [
                 'fields' => 'impressions,swipes,spend,video_views,conversion_purchases,conversion_purchases_value,conversion_start_checkout,conversion_start_checkout_value,conversion_add_cart,conversion_add_cart_value,conversion_sign_ups,conversion_sign_ups_value',
             ]],
             'pages' => $pages, 'must' => ['timeseries_stats[0].timeseries_stat.breakdown_stats.campaign'], 'rows' => 'timeseries_stats[*].timeseries_stat.breakdown_stats.campaign[*].timeseries',
-            'by' => ['kind' => 'day', 'overlap_days' => 9, 'as' => 'Y-m-d\TH:i:s.000P', 'until' => 'after'], 'days' => ['back' => 1_100, 'at_once' => 30], 'every_minutes' => ['least' => 60, 'usual' => 360],
+            'by' => ['kind' => 'day', 'overlap_days' => 9, 'as' => 'Y-m-d\TH:i:s.000P', 'until' => 'after'], 'days' => ['back' => 1_100, 'at_once' => 30], 'every_minutes' => ['least' => 60, 'usual' => 360], 'keeps' => true,
             'map' => [
                 'key' => ['join' => ['start_time', '^.id']], 'on_day' => ['start_time', 'moment'], 'campaign_key' => '^.id', 'currency' => ['source'],
                 'spend' => ['stats.spend', 'money:micro'], 'shown' => 'stats.impressions', 'clicks' => 'stats.swipes', 'link_clicks' => 'stats.swipes', 'views' => 'stats.video_views', 'is_final' => ['start_time', 'older_than' => 8],
             ],
             'with' => ['ad_claims' => ['each' => array_map(
-                static fn (string $action, string $place): array => ['key' => ['is' => $action], 'action' => ['is' => $action], 'window' => ['is' => '7d_click'], 'number' => 'stats.'.$place, 'value' => ['stats.'.$place.'_value', 'money:micro'], 'currency' => ['source']],
+                static fn (string $action, string $place): array => ['key' => ['is' => $action], 'action' => ['is' => $action], 'window' => ['is' => '7d_click'], 'is_counted' => ['is' => true], 'number' => 'stats.'.$place, 'value' => ['stats.'.$place.'_value', 'money:micro'], 'currency' => ['source']],
                 ['purchase', 'checkout', 'cart', 'signup'], ['conversion_purchases', 'conversion_start_checkout', 'conversion_add_cart', 'conversion_sign_ups'],
             )]],
             'gaps' => [
-                'ad_key' => 'A day of an advertisement does not say which campaign it belongs to, so days are told by campaign.', 'reached' => 'Not asked for: reach of several days cannot be added.',
+                'spend' => 'Snapchat does not say whether days of a deleted campaign are still told. A day once read stays.', 'ad_key' => 'A day of an advertisement does not say which campaign it belongs to, so days are told by campaign.', 'reached' => 'Not asked for: reach of several days cannot be added.',
                 'ad_claims' => 'Those who swiped in the seven days before. The Ads Manager usually shows 28 days and those who only saw it as well, so its numbers are higher.',
                 'is_final' => 'Spend is final 48 hours after the day; what was brought is told on the day it happened and is taken as final after eight days.',
             ],

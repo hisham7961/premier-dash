@@ -12,7 +12,7 @@ $ask = static fn (string $what, array $query): array => [
     'ask' => ['path' => "/premier/v1/marketing/{$what}", 'query' => [...$query, 'cursor' => '{cursor}', 'limit' => '{size}'], 'size' => 500],
     'pages' => ['kind' => 'cursor', 'param' => 'cursor', 'next' => 'next', 'more' => 'more'], 'rows' => $what,
 ];
-$days = ['by' => ['kind' => 'day', 'overlap_days' => 29], 'days' => ['back' => 1_100, 'at_once' => 92], 'every_minutes' => ['least' => 60, 'usual' => 360]];
+$days = ['by' => ['kind' => 'day', 'overlap_days' => 29], 'days' => ['back' => 1_100, 'at_once' => 92], 'every_minutes' => ['least' => 60, 'usual' => 360], 'whole' => true];
 
 return [
     'key' => 'own_marketing', 'version' => 1, 'names' => ['en' => "Marketing figures of one's own", 'ar' => 'أرقام تسويق خاصة بك'], 'area' => 'own',
@@ -47,7 +47,7 @@ return [
                 'key' => ['join' => ['day', 'campaign']], 'on_day' => 'day', 'campaign_key' => 'campaign', 'currency' => 'currency', 'spend' => ['spend', 'money'], 'shown' => 'shown', 'clicks' => 'clicks', 'link_clicks' => 'clicks', 'is_final' => 'is_final',
             ],
             'with' => ['ad_claims' => ['rows' => 'brought', 'map' => [
-                'key' => 'action', 'action' => ['action', 'one_of' => $same('purchase', 'lead', 'cart', 'checkout', 'install', 'signup', 'other')], 'window' => 'window', 'number' => 'number', 'value' => ['value', 'money'], 'currency' => ['source'],
+                'key' => 'action', 'action' => ['action', 'one_of' => $same('purchase', 'lead', 'cart', 'checkout', 'install', 'signup', 'other')], 'window' => 'window', 'is_counted' => ['is' => true], 'number' => 'number', 'value' => ['value', 'money'], 'currency' => '^.currency',
             ]]],
         ],
         'web_days' => [
