@@ -355,6 +355,7 @@ for their own permission as well.
 | `enterprise.tolerance.change` | Change what difference may pass | `enterprise.administer` | yes | once | 14 days | no |
 | `enterprise.supply_rule.change` | Change how supply is reckoned | `enterprise.keep_terms` | yes | once | 14 days | no |
 | `enterprise.asking.budget` | Let asking a provider cost up to a sum in a month | `enterprise.administer` | yes | once | 14 days | no |
+| `enterprise.process.agree` | How a process is meant to go, or what it should come to | `enterprise.improve` | yes | once | 14 days | no |
 | `workforce.budget.raise` | Approve what an office of the workforce may spend | `workforce.manage_budgets` | no | once | 14 days | no |
 | `workforce.version.approve` | Approve the terms of an AI employee | `workforce.appoint` | yes | once | 14 days | no |
 | `workforce.grant.give` | Give an AI employee more permissions for a time | `workforce.govern` | yes | once | 14 days | no |

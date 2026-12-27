@@ -5201,6 +5201,7 @@ export default {
             newestOnly: 'Only the newest {n} are listed.',
             fact: {
                 amount: '{what}',
+                measure: '{what}',
                 what: '{what}',
                 who: '{what}',
                 to: 'to {what}',
@@ -15404,6 +15405,27 @@ export default {
                     held: 'Report kept past its end',
                 },
                 enterprise: {
+                    process: {
+                        proposed: 'Agreement on a process proposed',
+                        approved: 'Agreement on a process approved',
+                        refused: 'Agreement on a process refused',
+                        ended: 'Agreement on a process ended',
+                    },
+                    target: {
+                        proposed: 'Target of a process proposed',
+                        approved: 'Target of a process approved',
+                        refused: 'Target of a process refused',
+                        ended: 'Target of a process ended',
+                        excepted: 'Days set apart from a target',
+                        exception_ended: 'Target asked again',
+                    },
+                    hypothesis: {
+                        said: 'What could be behind something recorded',
+                        evidence: 'What speaks for or against a thought added',
+                        held_up: 'Thought tried, held up',
+                        refuted: 'Thought tried, did not hold up',
+                        dropped: 'Thought dropped',
+                    },
                     restriction: {
                         recorded: 'Amount at a bank restricted',
                         ended: 'Restriction of an amount ended',

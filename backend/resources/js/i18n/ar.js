@@ -5458,6 +5458,7 @@ export default {
             newestOnly: 'لا يظهر هنا إلا أحدث {n}.',
             fact: {
                 amount: '{what}',
+                measure: '{what}',
                 what: '{what}',
                 who: '{what}',
                 to: 'إلى {what}',
@@ -16096,6 +16097,27 @@ export default {
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
                 enterprise: {
+                    process: {
+                        proposed: 'اقتُرح اتفاق على عملية',
+                        approved: 'اعتُمد اتفاق على عملية',
+                        refused: 'رُفض اتفاق على عملية',
+                        ended: 'أُنهي اتفاق على عملية',
+                    },
+                    target: {
+                        proposed: 'اقتُرح هدف لعملية',
+                        approved: 'اعتُمد هدف لعملية',
+                        refused: 'رُفض هدف لعملية',
+                        ended: 'أُنهي هدف لعملية',
+                        excepted: 'استُثنيت أيام من هدف',
+                        exception_ended: 'أُعيد العمل بهدف',
+                    },
+                    hypothesis: {
+                        said: 'سُجّل سبب محتمل',
+                        evidence: 'أُضيف ما يؤيد فرضية أو ينفيها',
+                        held_up: 'اختُبرت فرضية وثبتت',
+                        refuted: 'اختُبرت فرضية ولم تثبت',
+                        dropped: 'تُركت فرضية',
+                    },
                     restriction: {
                         recorded: 'قُيِّد استخدام مبلغ لدى بنك',
                         ended: 'أُنهي تقييد استخدام مبلغ',

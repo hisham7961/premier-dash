@@ -21,6 +21,7 @@ const enterpriseAddresses = <String, String>{
   'enterprise.matches': '/enterprise/matches',
   'enterprise.match': '/enterprise/matches/:match',
   'enterprise.thing': '/enterprise/things/:thing',
+  'enterprise.processes': '/enterprise/excellence/processes',
   'enterprise.experiments': '/enterprise/marketing/experiments',
   'enterprise.experiment': '/enterprise/marketing/experiments/:experiment',
   'enterprise.creative_themes': '/enterprise/marketing/themes',
