@@ -21,11 +21,13 @@ use App\Domain\Enterprise\Views\Kept\WhatItRestsOn;
 use App\Domain\Intelligence\Told\Overheard;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\KeptAnswer;
+use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Database\Eloquent\Collection;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -171,7 +173,7 @@ final class Views
         }
 
         return $this->over($ask->reader, $ask->companies, fn (): Told => new Told($view->definition(), [
-            'companies' => LegalEntity::query()->whereKey($ask->companies)->orderBy('id')->get()
+            'companies' => self::companies($ask->companies)
                 ->map(static fn (LegalEntity $one): array => ['id' => (int) $one->id, 'name' => $one->displayName('en'), 'name_ar' => $one->displayName('ar')])->values()->all(),
             'left_out' => $leftOut,
             'days' => $ask->days->jsonSerialize(),
@@ -187,6 +189,17 @@ final class Views
     private static function lastPageOf(Answer $answer): int
     {
         return max([1, ...array_map(static fn (Block $one): int => $one instanceof Table ? $one->pages : 1, $answer->blocks)]);
+    }
+
+    /**
+     * The companies an answer is about, read once for the whole of it: its head, its choices and its parts all name them.
+     *
+     * @param  list<int>  $companies
+     * @return Collection<int, LegalEntity>
+     */
+    public static function companies(array $companies): Collection
+    {
+        return ReadOnce::of('companies an answer is about '.implode(',', $companies), static fn (): Collection => LegalEntity::query()->whereKey($companies)->orderBy('id')->get());
     }
 
     private function workOut(View $view, Ask $ask): Answer

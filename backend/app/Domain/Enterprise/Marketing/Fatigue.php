@@ -49,7 +49,7 @@ final class Fatigue
         $signs = $unknown = $moved = [];
 
         foreach (self::SIGNS as $figure => $isWorseUp) {
-            $by = $moved[$figure] = Pooled::moved($earlier[$figure], $later[$figure]);
+            $by = $moved[$figure] = isset($earlier[$figure], $later[$figure]) ? Pooled::moved($earlier[$figure], $later[$figure]) : null;
 
             if ($by === null) {
                 $unknown[] = $figure;

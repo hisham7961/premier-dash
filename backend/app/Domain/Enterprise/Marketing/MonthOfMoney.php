@@ -7,6 +7,7 @@ namespace App\Domain\Enterprise\Marketing;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Enterprise\Views\Views;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
@@ -35,7 +36,7 @@ final readonly class MonthOfMoney
         $none = Metric::unavailable($told === [] ? Unavailable::NO_SOURCE_TELLS_IT : Unavailable::DATA_NOT_AVAILABLE);
         // The last seven days may begin in the month before: both are read as one row of days and put together from it.
         $week = $isBegun ? CarbonImmutable::parse($on)->subDays(6)->toDateString() : null;
-        $days = $isBegun ? $figures->during(min($first, $week), $on)->course([self::MEASURE]) : [];
+        $days = $isBegun ? self::days($figures, min($first, $week), $on) : [];
         $since = static fn (string $from): array => array_filter($days, static fn (string $day): bool => $day >= $from, ARRAY_FILTER_USE_KEY);
         $sum = static fn (array $these): Metric => $these === [] ? $none : Pooled::sum(array_column($these, self::MEASURE));
         $spent = $isBegun ? $sum($since($first)) : $none;
@@ -48,6 +49,21 @@ final readonly class MonthOfMoney
     }
 
     /**
+     * What each day cost. A page about a few weeks draws its own days, clicks beside them, and where this month lies
+     * within them they are the same days: they are asked for as it asks for them, and so once.
+     *
+     * @return array<string, array<string, Metric>>
+     */
+    private static function days(AdFigures $figures, string $from, string $to): array
+    {
+        $its = $figures->days();
+        $isWithin = $its->startDate() <= $from && $its->endDate() >= $to && $its->days() <= 42;
+        $days = ($isWithin ? $figures : $figures->during($from, $to))->course($isWithin ? [self::MEASURE, 'ad_clicks'] : [self::MEASURE]);
+
+        return array_filter($days, static fn (string $day): bool => $day >= $from && $day <= $to, ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
      * The plans for the whole of a company's advertising that lie within this month. One for a year says nothing of a
      * month, and one for a part is no plan for the whole.
      *
@@ -56,7 +72,7 @@ final readonly class MonthOfMoney
      */
     private function plans(array $companies, string $first, string $last): array
     {
-        $books = array_merge([], ...LegalEntity::query()->whereKey($companies)->get()->map(static fn (LegalEntity $one): array => EntityBooks::verifiedCompanies($one))->all());
+        $books = array_merge([], ...Views::companies($companies)->map(static fn (LegalEntity $one): array => EntityBooks::verifiedCompanies($one))->all());
 
         return $books === [] ? [] : Budget::query()->whereIn('company_id', $books)->where('measure', self::MEASURE)->where('scope', 'company')->where('period_type', 'month')
             ->where('period_start', '>=', $first)->where('period_end', '<=', $last)->orderBy('company_id')->orderBy('id')->get()->all();

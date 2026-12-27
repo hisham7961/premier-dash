@@ -43,7 +43,7 @@ final readonly class Attention
      */
     public function tired(AdFigures $figures, array $filters = []): array
     {
-        $rows = array_values(array_filter($this->tiredness->in($this->tiredness->asPaid($figures), $filters)['rows'] ?? [], static fn (array $one): bool => $one['state'] === Fatigue::TIRES));
+        $rows = array_values(array_filter($this->tiredness->in($figures, $filters, isPriced: false)['rows'] ?? [], static fn (array $one): bool => $one['state'] === Fatigue::TIRES));
 
         return array_map(static fn (array $one): array => self::it('fatigue', self::say('tires', ['name' => $one['name'], 'often' => (string) $one['moved']['ad_frequency'], 'clicks' => (string) $one['moved']['ad_click_rate']]), Block::WATCH, 'creatives') + ['of' => $one], $rows);
     }
