@@ -66,6 +66,12 @@ final readonly class Place
         }
     }
 
+    /** Whether it looks for one of a list by a word it bears. */
+    public function looksForAWord(): bool
+    {
+        return array_any($this->steps, static fn (mixed $step): bool => is_array($step));
+    }
+
     /** Whether it reaches into lists, so that it finds several. */
     public function findsSeveral(): bool
     {

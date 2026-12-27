@@ -184,6 +184,8 @@ trait PlaysAProvider
             $body = $request->method() === 'POST' ? (array) json_decode($request->body(), true) : [];
 
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
+                // Two questions at one address differ in what they say.
+                && ($asked->body === null || $asked->isGraph() || $asked->bodyAs !== 'json' || Blanks::fits($asked->body, $body))
                 && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value])) {
                 $names = array_keys($asked->query);
                 $isFixed = static fn (string $name): bool => is_scalar($asked->query[$name]) && ! str_contains((string) $asked->query[$name], '{');
