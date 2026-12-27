@@ -78,7 +78,7 @@ const facts = computed(() => {
     ];
 });
 /** What leads on where it stands, by the step the server names. */
-const LEADS = { renew_the_right: ['renew', 'rotate'], widen_the_right: ['allow_rights', 'rotate', 'renew'], resume: ['resume'] };
+const LEADS = { renew_the_right: ['renew', 'rotate'], widen_the_right: ['allow_rights', 'rotate', 'renew'], resume: ['resume'], set_budget: ['set_budget'] };
 const lead = computed(() => (LEADS[health.value?.next?.code] ?? []).map((one) => acts.value.find(({ key }) => key === one)).find(Boolean) ?? null);
 const nextAt = computed(() => ({ look_at_the_run: 'runs', look_at_what_was_refused: 'refused' }[health.value?.next?.code] ?? null));
 const ON_ITS_PART = ['renew', 'rotate', 'take_back_secret', 'allow_rights', 'set_budget', 'move_version', 'back_version', 'take_diagnosis'];

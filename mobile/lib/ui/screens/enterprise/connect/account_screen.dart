@@ -46,6 +46,7 @@ class _AccountScreenState extends State<AccountScreen> {
     'renew_the_right': ['renew', 'rotate'],
     'widen_the_right': ['allow_rights', 'rotate', 'renew'],
     'resume': ['resume'],
+    'set_budget': ['set_budget'],
   };
   static const _partOf = {'look_at_the_run': 'runs', 'look_at_what_was_refused': 'refused'};
 

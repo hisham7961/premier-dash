@@ -11,10 +11,13 @@ use App\Domain\Connect\Way\Breakers;
 use App\Domain\Connect\Way\Pace;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Models\ConnectAccount;
+use App\Models\ConnectRun;
 use App\Models\ConnectSecret;
 use App\Models\ConnectSource;
+use App\Models\ConnectStorage;
 use App\Models\ConnectStream;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as Several;
 
@@ -26,6 +29,9 @@ use Illuminate\Support\Collection as Several;
  */
 final readonly class Health
 {
+    /** What a reading stands still for until a person does something, each with what that is. No other reading helps it. */
+    private const FOR_A_PERSON = ['storage_not_approved' => 'decide_storage', 'costs_without_a_budget' => 'set_budget', 'costs_used_up' => 'set_budget', 'costs_without_a_price' => 'look_at_the_run'];
+
     public function __construct(private LegalEntityContext $entities, private Coverage $coverage, private Its $its, private Manifests $manifests) {}
 
     public function of(ConnectAccount $account): AccountState
@@ -48,12 +54,13 @@ final readonly class Health
         $halts = $this->its->halts($accounts->pluck('legal_entity_id')->merge($sources->pluck('legal_entity_id'))->map(intval(...))->unique()->values()->all());
         $covered = $this->coverage->ofAccounts($accounts, $sources, $streams, $halts);
         $ends = $this->rightsEndAt($accounts);
+        $waits = $this->forAPerson($streams);
         $its = $streams->groupBy(static fn (ConnectStream $one): int => (int) $sources[$one->connect_source_id]->connect_account_id);
         $told = [];
 
         foreach ($accounts as $id => $account) {
             $streamsOfIt = ($its[$id] ?? new Collection)->values();
-            $told[$id] = $this->told($account, $streamsOfIt, $streamsOfIt->toBase()->map(static fn (ConnectStream $one): Covered => $covered[$one->id]), $ends[$id] ?? null, $halts($account, (int) $account->legal_entity_id));
+            $told[$id] = $this->told($account, $streamsOfIt, $streamsOfIt->toBase()->map(static fn (ConnectStream $one): Covered => $covered[$one->id]), $ends[$id] ?? null, $halts($account, (int) $account->legal_entity_id), $waits[$id] ?? null);
         }
 
         return $told;
@@ -63,7 +70,7 @@ final readonly class Health
      * @param  Collection<int, ConnectStream>  $streams
      * @param  Several<int, Covered>  $covered  in the same order
      */
-    private function told(ConnectAccount $account, Collection $streams, Several $covered, ?CarbonImmutable $rightEndsAt, ?string $off): AccountState
+    private function told(ConnectAccount $account, Collection $streams, Several $covered, ?CarbonImmutable $rightEndsAt, ?string $off, ?string $waitsFor): AccountState
     {
         $count = static fn (string ...$states): int => $covered->filter(static fn (Covered $one): bool => in_array($one->state, $states, true))->count();
         $broken = $covered->filter(static fn (Covered $one): bool => $one->state === Covered::PARTIAL || ($one->state === Covered::NEVER && $one->why !== null));
@@ -77,7 +84,7 @@ final readonly class Health
             'streams' => $streams->count(), 'well' => $count(Covered::WHOLE), 'late' => $count(Covered::LATE) + $neverAndLate, 'broken' => $broken->count(), 'never' => $never->count(), 'with_holes' => $count(Covered::HOLES),
             'kept_aside' => (int) $covered->sum('keptAside'), 'asked_today' => $aDay === null ? null : Pace::usedToday((int) $account->id), 'a_day' => $aDay, 'right_ends_at' => $rightEndsAt,
         ];
-        [$state, $why, $next] = $this->concluded($account, $off, $evidence, $broken->first()?->why);
+        [$state, $why, $next] = $this->concluded($account, $off, $evidence, $broken->first()?->why, $waitsFor);
 
         // One that only waits for its first reading waits for nobody, but its right does.
         if ($state === AccountState::UNKNOWN && $next === 'wait' && self::endsSoon($evidence)) {
@@ -93,7 +100,7 @@ final readonly class Health
      * @param  array<string, mixed>  $its
      * @return array{0: string, 1: ?string, 2: ?string}
      */
-    private function concluded(ConnectAccount $account, ?string $off, array $its, ?string $why): array
+    private function concluded(ConnectAccount $account, ?string $off, array $its, ?string $why, ?string $waitsFor): array
     {
         return match (true) {
             $off !== null => [AccountState::HALTED, $off, $off === 'off' ? 'turn_on' : 'let_go_on'],
@@ -107,6 +114,7 @@ final readonly class Health
                 default => 'wait',
             }],
             $its['streams'] === 0 => [AccountState::UNKNOWN, 'nothing_chosen', 'choose_what_is_read'],
+            $waitsFor !== null => [AccountState::DEGRADED, $waitsFor, self::FOR_A_PERSON[$waitsFor]],
             $its['broken'] > 0 => [AccountState::DEGRADED, $why ?? 'partial', 'look_at_the_run'],
             $its['whole_at'] === null => [AccountState::UNKNOWN, 'never', 'wait'],
             $its['late'] > 0 => [AccountState::DEGRADED, 'late', 'read_now'],
@@ -116,6 +124,22 @@ final readonly class Health
             self::endsSoon($its) => [AccountState::HEALTHY, 'right_ends_soon', 'renew_the_right'],
             default => [AccountState::HEALTHY, null, null],
         };
+    }
+
+    /**
+     * Why a reading of an account waits for a person. Once somebody has said yes to a storage it waits for the clock alone.
+     *
+     * @param  Collection<int, ConnectStream>  $streams
+     * @return array<int, string> by the number of the account
+     */
+    private function forAPerson(Collection $streams): array
+    {
+        // As in {@see Due}, which lets it go on by this.
+        $yes = ConnectStorage::query()->whereColumn('connect_storages.connect_account_id', 'connect_runs.connect_account_id')->where('connect_storages.state', ConnectStorage::APPROVED)->whereColumn('connect_storages.decided_at', '>=', 'connect_runs.updated_at');
+
+        return ConnectRun::query()->whereIn('connect_stream_id', $streams->modelKeys())->where('state', ConnectRun::STOPPED)->whereIn('why', array_keys(self::FOR_A_PERSON))
+            ->where(static fn (Builder $either): Builder => $either->where('why', '<>', 'storage_not_approved')->orWhereNotExists($yes))
+            ->orderByDesc('id')->toBase()->pluck('why', 'connect_account_id')->all();
     }
 
     /** @param  array<string, mixed>  $its */

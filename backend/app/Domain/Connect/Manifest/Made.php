@@ -33,6 +33,7 @@ final readonly class Made
      * @param  array<string, string>  $storage  whole names, each with the page that says so
      * @param  array<string, string>  $family  what a name may end in. It opens nothing: a person says yes to one whole name
      * @param  list<string>  $columns  that must be there, or it is another report
+     * @param  list<string>  $below  how what stands under the last day begins, in the place of a day: its sums, a line of the provider
      */
     private function __construct(
         public Asked $asks,
@@ -53,6 +54,7 @@ final readonly class Made
         public string $as,
         public array $columns,
         public ?string $day,
+        public array $below,
         public int $mostPacked,
         public int $mostBytes,
         public int $mostTimes,
@@ -79,6 +81,7 @@ final readonly class Made
             (string) $lies['as'],
             $words($lies['columns']),
             isset($lies['day']) ? (string) $lies['day'] : null,
+            $words($lies['below'] ?? []),
             (int) ($lies['most_packed'] ?? self::MOST_PACKED), (int) ($lies['most_bytes'] ?? self::MOST_BYTES), (int) ($lies['most_times'] ?? self::MOST_TIMES),
         );
     }

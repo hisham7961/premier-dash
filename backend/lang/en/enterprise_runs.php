@@ -113,6 +113,8 @@ return [
         'resume' => 'Let the account read again.',
         'finish_connecting' => 'Finish connecting the account.',
         'choose_what_is_read' => 'Choose what is read and how often.',
+        'decide_storage' => 'Say on the page of the account whether its reports may be fetched from this storage.',
+        'set_budget' => 'Set what asking may cost here, and have it approved.',
         'look_at_the_run' => 'Open the last reading and see where it broke off.',
         'read_now' => 'Read what is new now.',
         'read_the_days' => 'Read the missing days.',
