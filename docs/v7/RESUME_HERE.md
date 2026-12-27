@@ -1,6 +1,6 @@
 # V7: where the work stands, for whoever goes on
 
-> **للمالك باختصار:** لم يكتمل V7 بعد. كل ما بُني منه موجود في هذا الفرع وحده، و`main` لم يُمس ويبقى على V6. من بين 454 متطلبًا: 277 مُختبر، و27 منجز جزئيًا، و10 يمنعها سبب خارجي، و140 لم يبدأ. يبدأ الحساب الثاني من القسم «Start here» أدناه.
+> **للمالك باختصار:** لم يكتمل V7 بعد. كل ما بُني منه موجود في هذا الفرع وحده، و`main` لم يُمس ويبقى على V6. من بين 454 متطلبًا: 279 مُختبر، و25 منجز جزئيًا، و10 يمنعها سبب خارجي، و140 لم يبدأ. يبدأ الحساب الثاني من القسم «Start here» أدناه.
 
 Read this first. Everything needed to go on from another account or machine is in the repository; nothing here depends on a conversation.
 
