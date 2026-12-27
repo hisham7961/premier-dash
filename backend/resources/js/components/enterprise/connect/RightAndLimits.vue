@@ -10,7 +10,6 @@ import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
-import { endsSoon } from '../../../lib/enterprise/connecting.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -30,7 +29,7 @@ const secrets = computed(() => props.account.secrets.filter(({ is_there: there }
     key: one.key, name: named(one),
     about: [
         one.by ? word('since', { name: asWritten(one.by), day: day(one.since) }) : word('sinceNobody', { day: day(one.since) }),
-        { text: one.until === null ? word('noEnd') : word(one.is_over ? 'endedOn' : 'endsOn', { day: day(one.until) }), tone: one.is_over || endsSoon(one) ? 'danger' : null },
+        { text: one.until === null ? word('noEnd') : word(one.is_over ? 'endedOn' : 'endsOn', { day: day(one.until) }), tone: one.is_over || one.ends_soon ? 'danger' : null },
         (one.scopes ?? []).length > 0 ? `${word('reach')}: ${one.scopes.join(', ')}` : null,
     ].filter((line) => line !== null).map((line) => (typeof line === 'string' ? { text: line } : line)),
 })));
@@ -58,7 +57,7 @@ const retired = computed(() => props.life.connector_retired);
 <template>
   <div class="parts">
     <PageSection :title="word('title')">
-      <template #actions><span class="acts"><UiButton v-for="act in of('renew', 'rotate', 'take_back_secret')" :key="act.key" size="sm" :variant="act.key === 'renew' || (act.key === 'rotate' && ends) ? 'primary' : 'ghost'" @click="act.run">{{ act.label }}</UiButton></span></template>
+      <template #actions><span class="acts"><UiButton v-for="act in of('renew', 'rotate', 'take_back_secret')" :key="act.key" size="sm" :variant="act.key === 'renew' ? 'primary' : 'ghost'" @click="act.run">{{ act.label }}</UiButton></span></template>
       <AlertBanner v-if="life.rights_beyond.length > 0" tone="warning" :title="word('beyond')" :body="word('beyondSays')" class="gap">
         <p class="mono">{{ life.rights_beyond.join(', ') }}</p>
         <template #actions><UiButton v-for="act in of('allow_rights')" :key="act.key" size="sm" @click="act.run">{{ act.label }}</UiButton></template>

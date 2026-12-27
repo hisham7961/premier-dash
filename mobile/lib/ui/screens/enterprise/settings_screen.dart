@@ -9,8 +9,11 @@ import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../legal/compliance_pieces.dart' show RowTile, RowsCard;
 import '../legal/legal_links.dart';
 import '../strategy/center_switch.dart';
+import 'enterprise_links.dart';
+import 'enterprise_modules.dart';
 import 'enterprise_page.dart';
 
 /// Pages of the platform that stand where they always stood, by the key of the name each has in the menu.
@@ -62,6 +65,13 @@ class _EnterpriseSettingsScreenState extends State<EnterpriseSettingsScreen> {
           (name, open),
     ];
 
+    final within = [
+      for (final page in pagesWithin('enterprise.settings'))
+        if (enterpriseLink(context, page.address, auth: widget.auth, filters: widget.filters)
+            case final open?)
+          RowTile(title: strings(page.label), onTap: open),
+    ];
+
     return EnterprisePage(
       page: 'enterprise.settings',
       auth: widget.auth,
@@ -89,6 +99,8 @@ class _EnterpriseSettingsScreenState extends State<EnterpriseSettingsScreen> {
             done: _reread,
           ),
         ),
+        if (within.isNotEmpty)
+          RowsCard(title: strings('enterprise.base.area.besides'), rows: within),
         if (ways.isNotEmpty)
           SectionCard(
             title: strings('enterprise.base.settings.elsewhere'),

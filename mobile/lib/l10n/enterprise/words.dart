@@ -9,6 +9,8 @@ import 'acts.dart';
 import 'base.dart';
 import 'builder.dart';
 import 'builder_phone.dart';
+import 'center.dart';
+import 'center_phone.dart';
 import 'files.dart';
 import 'files_phone.dart';
 import 'ground.dart';
@@ -24,6 +26,8 @@ const Map<String, String> enterpriseEn = {
   ...baseEn,
   ...builderEn,
   ...builderPhoneEn,
+  ...centerEn,
+  ...centerPhoneEn,
   ...filesEn,
   ...filesPhoneEn,
   ...groundEn,
@@ -40,6 +44,8 @@ const Map<String, String> enterpriseAr = {
   ...baseAr,
   ...builderAr,
   ...builderPhoneAr,
+  ...centerAr,
+  ...centerPhoneAr,
   ...filesAr,
   ...filesPhoneAr,
   ...groundAr,

@@ -7,7 +7,7 @@ import NothingYet from '../../legal/NothingYet.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
-import { COVERAGE, dayOf, rhythm, rhythms } from '../../../lib/enterprise/connecting.js';
+import { COVERAGE, rhythm, rhythms } from '../../../lib/enterprise/connecting.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { say } from '../../../lib/enterprise/hub.js';
@@ -21,6 +21,8 @@ const props = defineProps({
     source: { type: Object, required: true },
     /** Where the pages of this account tell of its rows that were not taken in. */
     refusedAt: { type: Object, default: null },
+    /** Its account is not switched on yet, which is the next step and nothing that hinders this one. */
+    onTheWay: { type: Boolean, default: false },
 });
 const emit = defineEmits(['changed']);
 const { t, tn, locale } = useI18n();
@@ -58,7 +60,7 @@ const days = (one) => dialog.ask({ title: word('daysTitle', what(one)), action: 
 /** The first gap is offered as it stands, so that what is missing is one press away. */
 const fill = (one) => dialog.ask({
     title: word('daysTitle', what(one)), action: word('fill'), said: word('asked'), fields: span(), send: (body) => run(one, { mode: 'backfill', ...body }),
-    held: { from: dayOf(one.coverage.holes[0].from, props.source.zone), to: dayOf(one.coverage.holes[0].to, props.source.zone) },
+    held: { from: one.coverage.holes[0].first_day, to: one.coverage.holes[0].last_day },
 });
 const compare = (one) => dialog.ask({
     title: word('compareTitle', what(one)), body: word('compareSays'), action: word('compare'), said: word('asked'),
@@ -83,7 +85,7 @@ const aside = (one) => tn('enterprise.center.reading.aside', one.coverage.kept_a
 
 <template>
   <ResourceState :resource="streams" :rows="4">
-    <p v-if="streams.data.value.why_not" class="note">{{ word('whyNot') }}: {{ say(streams.data.value.why_not, locale) }}</p>
+    <p v-if="streams.data.value.why_not && !onTheWay" class="note">{{ word('whyNot') }}: {{ say(streams.data.value.why_not, locale) }}</p>
     <NothingYet v-if="streams.data.value.data.length === 0" :text="word('nothingToTell')" />
     <ul v-else class="streams">
       <li v-for="one in streams.data.value.data" :key="one.dataset.code" class="stream" :class="{ 'stream--off': one.coverage.state.code === 'not_read' }">

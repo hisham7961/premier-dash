@@ -108,7 +108,9 @@ final class ConnectAccountResource extends JsonResource
 
             return [
                 'key' => $asked['key'], 'name' => $asked['names']['en'], 'name_ar' => $asked['names']['ar'], 'is_optional' => (bool) ($asked['optional'] ?? false),
-                'is_there' => $one !== null, 'since' => $one?->given_at, 'until' => $one?->ends_at, 'is_over' => $one?->isOver(), 'by' => $one?->giver?->name,
+                'is_there' => $one !== null, 'since' => $one?->given_at, 'until' => $one?->ends_at, 'is_over' => $one?->isOver(),
+                // Within a week it is said, while renewing it costs no missing day.
+                'ends_soon' => $one?->ends_at !== null && ! $one->isOver() && $one->ends_at->lessThan(now()->addDays(7)), 'by' => $one?->giver?->name,
                 // Empty is not told by the provider, which is not nothing.
                 'scopes' => $one?->scopes,
             ];

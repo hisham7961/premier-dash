@@ -1,0 +1,241 @@
+/// The systems a company connects, on the phone, over the answers of the server the web is tested with: every state of
+/// an account, the whole way of connecting, what a reader without the right is not offered, and what is set for all.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/account_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/catalogue_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_parts.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/holders_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/hosts_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/keeping_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/provider_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/source_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
+
+import 'enterprise_screen.dart';
+
+final _told = jsonDecode(
+  File('../backend/resources/js/testing/enterpriseConnect.json').readAsStringSync(),
+) as Map<String, dynamic>;
+
+const _at = '/enterprise/companies/1';
+const _all = [
+  'enterprise.view',
+  'enterprise.connect',
+  'enterprise.administer',
+  'enterprise.emergency_stop',
+];
+
+Map<String, dynamic> _copy(Object? one) => jsonDecode(jsonEncode(one)) as Map<String, dynamic>;
+
+/// The addresses the pages ask, answered as the server answered them. With [viewer] as somebody who may only see.
+Map<String, Object> _answers({bool viewer = false, Map<String, Object> over = const {}}) => {
+  for (final MapEntry(:key, :value) in _told.entries)
+    if (!key.contains(' ') && key != 'view')
+      '$_at/${key.split('?').first}': (viewer ? _told['VIEWER $key'] : null) ?? value as Object,
+  '$_at/runs': _told['runs?account=1'] as Object,
+  '$_at/refused-rows': _told['refused-rows?account=1&state=open'] as Object,
+  ...over,
+};
+
+/// Everything on it, as one text.
+String _words(WidgetTester tester) => [
+  for (final one in tester.widgetList<Text>(find.byType(Text)))
+    one.data ?? one.textSpan?.toPlainText() ?? '',
+].join('\n').replaceAll(RegExp('[\u2066-\u2069\u200e\u200f]'), '');
+
+/// A word of the machine. The boxes a provider names `read_orders` and `read_products` are to be ticked there and said as they stand.
+final _code = RegExp(
+  r'\b(?!read_(?:orders|products)\b)[a-z]+_[a-z_]+\b|enterprise\.[a-zA-Z.]+|\{[a-z]+\}|\bnull\b|T\d\d:\d\d|·|→',
+);
+
+Widget _account(int id, dynamic auth, dynamic filters, [String? part]) =>
+    AccountScreen(id, auth: auth, filters: filters, part: part);
+
+void main() {
+  for (final locale in const ['en', 'ar']) {
+    for (final brightness in Brightness.values) {
+      testWidgets('every state of an account is said in words, in $locale and ${brightness.name}', (
+        tester,
+      ) async {
+        for (var id = 1; id <= 14; id++) {
+          await openEnterprise(
+            tester,
+            page: (auth, filters) => _account(id, auth, filters),
+            permissions: _all,
+            locale: locale,
+            brightness: brightness,
+            answers: _answers(),
+          );
+          final account = _told['accounts/$id']['data'];
+          final health = _told['accounts/$id/health']['data'];
+          final said = _words(tester);
+          expect(said, contains('${account['name']}'));
+          expect(said, contains('${health['state'][locale]}'));
+          if (health['next'] != null) expect(said, contains('${health['next'][locale]}'));
+          expect(_code.firstMatch(said)?.group(0), isNull, reason: 'account $id');
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
+  }
+
+  for (final locale in const ['en', 'ar']) {
+    testWidgets('every part of an account and every page beside it is words, in $locale', (
+      tester,
+    ) async {
+      final pages = <String, Widget Function(dynamic auth, dynamic filters)>{
+        for (final part in const ['runs', 'refused', 'right', 'changes'])
+          part: (auth, filters) => _account(1, auth, filters, part),
+        'catalogue': (auth, filters) => CatalogueScreen(auth: auth, filters: filters),
+        'provider': (auth, filters) => ProviderScreen('shape_shop', auth: auth, filters: filters),
+        'source': (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+        'hosts': (auth, filters) => HostsScreen(auth: auth, filters: filters),
+        'stops': (auth, filters) => StopsScreen(auth: auth, filters: filters),
+        'keeping': (auth, filters) => KeepingScreen(auth: auth, filters: filters),
+        'holders': (auth, filters) => HoldersScreen(auth: auth, filters: filters),
+        for (final id in const [2, 3, 4, 5, 6, 7, 8])
+          'connect $id': (auth, filters) => ConnectScreen(id, auth: auth, filters: filters),
+      };
+      for (final MapEntry(key: name, value: page) in pages.entries) {
+        await openEnterprise(
+          tester,
+          page: page,
+          permissions: _all,
+          locale: locale,
+          size: const Size(390, 6000),
+          answers: _answers(),
+        );
+        final said = _words(tester);
+        expect(said.length, greaterThan(150), reason: name);
+        expect(_code.firstMatch(said)?.group(0), isNull, reason: name);
+        expect(tester.takeException(), isNull, reason: name);
+      }
+    });
+  }
+
+  testWidgets('a reader without the right to connect sees how it stands and no way to change it', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: const ['enterprise.view'],
+      answers: _answers(viewer: true),
+    );
+    final said = _words(tester);
+    expect(said, contains('Avenues store'));
+    for (final act in const [
+      'Pause',
+      'Disconnect',
+      'Read now',
+      'Change',
+      'Take back',
+      'Change the right',
+    ]) {
+      expect(find.text(act), findsNothing, reason: act);
+    }
+
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => ProviderScreen('shape_shop', auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: _answers(viewer: true),
+    );
+    expect(find.text('Begin'), findsNothing);
+  });
+
+  testWidgets('an account that is not there for this company is said to be missing', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(99, auth, filters),
+      permissions: _all,
+      answers: _answers(
+        over: {
+          for (final part in const ['', '/life', '/health']) '$_at/accounts/99$part': 404,
+        },
+      ),
+    );
+    expect(_words(tester), isNot(contains('Disconnect')));
+    expect(find.byType(DaysLine), findsNothing);
+  });
+
+  testWidgets('a right about to end is seen a week before, with the way to renew it', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(9, auth, filters),
+      permissions: _all,
+      answers: _answers(),
+    );
+    final health = _told['accounts/9/health']['data'];
+    expect(_words(tester), contains('${health['why']['en']}'));
+    final next = find.widgetWithText(FilledButton, 'Change the right');
+    expect(next, findsOneWidget);
+  });
+
+  testWidgets('a right is typed covered, sent once, and stands in no form afterwards', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ConnectScreen(3, auth: auth, filters: filters),
+      permissions: _all,
+      answers: _answers(over: {'PUT $_at/accounts/3/secrets': _copy(_told['accounts/3'])}),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Give the right'));
+    await tester.pumpAndSettle();
+    final field = find.descendant(
+      of: find.byType(SecretField).first,
+      matching: find.byType(TextField),
+    );
+    final box = tester.widget<TextField>(field);
+    expect((box.obscureText, box.autocorrect, box.enableSuggestions), (true, false, false));
+    await tester.enterText(field, 'till-7-key');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Give the right').last);
+    await tester.pumpAndSettle();
+
+    final sent = screen.asked.lastWhere((one) => one.method == 'PUT');
+    expect(sent.path, endsWith('/accounts/3/secrets'));
+    expect((sent.body! as Map)['secrets'], containsPair('token', 'till-7-key'));
+    expect((sent.body! as Map)['lock_version'], isNotNull);
+    expect(find.text('till-7-key'), findsNothing);
+  });
+
+  testWidgets('a gap is one press away, asked for by the days of its source', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(
+        over: {
+          for (final one in _told['sources/1/streams']['data'] as List)
+            'POST $_at/sources/1/streams/${one['dataset']['code']}/runs': <String, Object>{},
+        },
+      ),
+    );
+    final stream = (_told['sources/1/streams']['data'] as List).firstWhere(
+      (one) => (one['coverage']['holes'] as List).isNotEmpty,
+    );
+    final hole = (stream['coverage']['holes'] as List).first;
+    await tester.tap(find.text('Read what is missing').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Read what is missing').last);
+    await tester.pumpAndSettle();
+
+    final asked = screen.asked.lastWhere((one) => one.method == 'POST');
+    expect(asked.path, endsWith('/sources/1/streams/${stream['dataset']['code']}/runs'));
+    expect(asked.body, {'mode': 'backfill', 'from': hole['first_day'], 'to': hole['last_day']});
+  });
+}

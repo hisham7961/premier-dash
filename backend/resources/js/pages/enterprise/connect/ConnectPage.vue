@@ -148,7 +148,7 @@ const reach = computed(() => (account.value.secrets.flatMap(({ scopes }) => scop
               <p>{{ word('trying') }}</p>
               <PlainForm :action="word(seen ? 'tryAgain' : 'tryIt')" :fields="tryFields" :held="{ dataset: connector.datasets[0]?.key, source_id: String(given[0]?.id ?? '') }" :send="readOne" @done="opened = 'tried'; reread()" />
             </template>
-            <template v-else-if="one.key === 'chosen'"><section v-for="source in given" :key="source.id" class="source"><h3 v-if="given.length > 1"><bdi>{{ source.name }}</bdi></h3><StreamList :source="source" @changed="reread" /></section></template>
+            <template v-else-if="one.key === 'chosen'"><section v-for="source in given" :key="source.id" class="source"><h3 v-if="given.length > 1"><bdi>{{ source.name }}</bdi></h3><StreamList :source="source" on-the-way @changed="reread" /></section></template>
             <template v-else-if="one.key === 'on'">
               <div><UiButton variant="primary" :loading="busy === 'on'" @click="turnOn">{{ word('on') }}</UiButton></div>
             </template>

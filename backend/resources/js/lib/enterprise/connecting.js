@@ -74,12 +74,5 @@ export function daysOfHole({ from, to }, word, locale) {
     return first === last ? word('reading.missingDay', { from: first }) : word('reading.missingDays', { from: first, to: last });
 }
 
-/** The day of a moment as an address takes it. */
-export const dayOf = (moment, zone) => new Intl.DateTimeFormat('en-CA', { timeZone: zone ?? undefined, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(moment));
-
 /** Every clock a source can have, as the browser knows them. */
 export const ZONES = () => (typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : ['Asia/Kuwait', 'UTC']);
-
-const WEEK = 7 * 86_400_000;
-/** A right that is there and ends within a week: it is said where the account is opened, while renewing it costs no missing day. */
-export const endsSoon = (secret) => secret.is_there && secret.until !== null && !secret.is_over && new Date(secret.until).getTime() - Date.now() < WEEK;

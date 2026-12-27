@@ -93,8 +93,8 @@ for (const [name, says, acts] of [
 
 test('a right that ends within a week is seen before it does', async () => {
     const page = await open(`${HERE}/accounts/${ACCOUNTS['Ends soon']}`);
-    assert.match(read(page), /It ends within a week/);
-    assert.match(read(page), /Ends on Dec 28, 2026/);
+    assert.match(read(page), /ends within a week/);
+    assert.match(read(page), /Dec 28, 2026/);
     await page.close();
 });
 

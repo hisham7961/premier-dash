@@ -22,7 +22,7 @@ import SourcesFound from '../../../components/enterprise/connect/SourcesFound.vu
 import StatusChip from '../../../components/StatusChip.vue';
 import StreamList from '../../../components/enterprise/connect/StreamList.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { HEALTH, endsSoon } from '../../../lib/enterprise/connecting.js';
+import { HEALTH } from '../../../lib/enterprise/connecting.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
@@ -81,7 +81,7 @@ const LEADS = { renew_the_right: ['renew', 'rotate'], widen_the_right: ['allow_r
 const lead = computed(() => (LEADS[health.value?.next?.code] ?? []).map((one) => acts.value.find(({ key }) => key === one)).find(Boolean) ?? null);
 const nextAt = computed(() => ({ look_at_the_run: 'runs', look_at_what_was_refused: 'refused' }[health.value?.next?.code] ?? null));
 const ON_ITS_PART = ['renew', 'rotate', 'take_back_secret', 'allow_rights', 'set_budget', 'move_version', 'back_version', 'take_diagnosis'];
-const soon = computed(() => account.value.secrets.find(endsSoon) ?? null);
+const soon = computed(() => account.value.secrets.find((one) => one.ends_soon) ?? null);
 const renew = computed(() => acts.value.find(({ key }) => ['rotate', 'renew'].includes(key)) ?? null);
 const heading = computed(() => acts.value.filter(({ key }) => !ON_ITS_PART.includes(key) && key !== lead.value?.key && !(isBeginning.value && ['activate', 'test', 'find_sources'].includes(key))));
 const DANGER = ['disconnect', 'retire'];
