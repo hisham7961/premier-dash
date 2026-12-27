@@ -9,9 +9,9 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Tower\Raised\OfTheGuardians;
-use App\Domain\Enterprise\Tower\Views\AlertsView;
 use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Domain\Strategy\Said;
+use App\Domain\Strategy\Scoring\ScorePart;
 use App\Models\LegalEntity;
 use App\Models\StrategyInboxMark;
 use App\Models\StrategyIncident;
@@ -58,8 +58,13 @@ final readonly class AlertDesk
                     'state' => $one->state, 'state_said' => Said::of('enterprise_tower.states.'.$one->state), 'since' => $one->since, 'due' => $one->due, 'as_of' => $one->asOf, 'until' => $one->until, 'worth' => $one->worth, 'who' => $names[$one->holder] ?? null, 'link' => $one->link,
                 ];
             }, $its->signals),
-            'rank' => ['score' => $ranked->score->value, 'coverage' => $ranked->score->coverage, 'version' => $ranked->score->modelVersion, 'why_none' => $ranked->score->whyNone, 'why' => $ranked->why(), 'parts' => AlertsView::parts($ranked), 'first' => $its->isCritical() && $its->state() !== Signal::PUT_OFF],
-            'may' => $this->may($its, $company, $reader),
+            'rank' => [
+                'score' => $ranked->score, 'version' => $ranked->score->modelVersion, 'why' => $ranked->why(), 'first' => $its->isCritical() && $its->state() !== Signal::PUT_OFF,
+                'names' => array_column(array_map(static fn (ScorePart $one): array => ['key' => $one->key, 'said' => Said::of('enterprise_tower.priority.parts.'.$one->key)], $ranked->score->parts), 'said', 'key'),
+            ],
+            'may' => $may = $this->may($its, $company, $reader),
+            'verdicts' => $may['close'] ? array_map(static fn (string $one): array => ['key' => $one, 'said' => Said::of('strategy_guard.verdicts.'.$one)], StrategyIncident::VERDICTS) : [],
+            'last_day' => $may['put_off'] ? $this->clock->today($company)->addDays(self::DAYS)->toDateString() : null,
         ];
     }
 

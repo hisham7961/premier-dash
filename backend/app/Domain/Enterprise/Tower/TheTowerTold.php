@@ -23,6 +23,7 @@ use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Said;
 use App\Models\EnterpriseImprovement;
+use App\Models\EnterpriseValue;
 use App\Models\FabricCase;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -92,7 +93,10 @@ final readonly class TheTowerTold implements AddsToABrief, IsFoundBySearch, Tell
         $until = $ask->days->utcEndExclusive();
         $add('cases_new', $cases()->whereIn('state', [FabricCase::OPEN, FabricCase::REOPENED])->where('opened_at', '>=', $from)->where('opened_at', '<', $until)->count(), Severity::MEDIUM, [P::ENTERPRISE_VIEW_TREASURY, P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_SUPPLY], '/enterprise/treasury?entity='.$id);
         $add('cases_late', $cases()->whereIn('state', [FabricCase::OPEN, FabricCase::REOPENED])->where('due_on', '<', $on)->count(), Severity::HIGH, [P::ENTERPRISE_VIEW_TREASURY, P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_SUPPLY], '/enterprise/treasury?entity='.$id);
-        $results = EnterpriseImprovement::query()->whateverItNeeds()->where('legal_entity_id', $id)->whereNotNull('outcome')->where('ended_at', '>=', $from)->where('ended_at', '<', $until)->get(['id', 'outcome', 'needs']);
+        $results = EnterpriseImprovement::query()->whateverItNeeds()->where('legal_entity_id', $id)->whereNotNull('outcome')
+            // The day of a result is the day somebody else than whoever did it wrote it down.
+            ->whereHas('values', static fn ($its) => $its->where('kind', EnterpriseValue::VERIFIED)->whereNull('ended_at')->where('written_at', '>=', $from)->where('written_at', '<', $until))
+            ->get(['id', 'outcome', 'needs']);
 
         // The bad results are told like the good ones, and before them.
         foreach (['lost' => Severity::HIGH, 'nothing' => Severity::MEDIUM, 'won' => Severity::LOW] as $outcome => $severity) {

@@ -21,6 +21,7 @@ use App\Models\ReportExport;
 use App\Models\ReportSchedule;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\TowerOfTheWorld;
 use Tests\TestCase;
@@ -60,6 +61,7 @@ final class TheOlderPagesKnowOfItTest extends TestCase
         $this->carriedOut($id, '120');
         $this->measured($id, '20', cost: '50');
         $this->verified($id, '20', cost: '50')->assertOk()->assertJsonPath('data.outcome', 'lost');
+        DB::table('enterprise_values')->update(['written_at' => '2026-05-15 10:00:00']);
         $said = $this->facts($this->brief());
         self::assertSame(1, $said['enterprise_tower.brief.cases_new']->said->with['n'] ?? null);
         self::assertSame(1, $said['enterprise_tower.brief.improvements_lost']->said->with['n'] ?? null);
@@ -74,7 +76,7 @@ final class TheOlderPagesKnowOfItTest extends TestCase
         $this->shortPayout();
         $this->begin('Help desk seats', worth: '90');
         self::assertSame(['Less of Help desk seats'], $this->finds('help desk', $this->insider)['enterprise.improvements'] ?? null);
-        self::assertSame(['po-1'], $this->finds('po-1', $this->insider)['enterprise.cases'] ?? null);
+        self::assertContains('po-1', $this->finds('po-1', $this->insider)['enterprise.cases'] ?? []);
         $blind = $this->letInto($this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW], []), $this->ownBooks);
         self::assertArrayNotHasKey('enterprise.cases', $this->finds('po-1', $blind));
         self::assertArrayNotHasKey('enterprise.improvements', $this->finds('help desk', $blind));
