@@ -60,6 +60,7 @@ final class ReadingPostsTest extends TestCase
     /** @param  array<string, mixed>  $told */
     private static function reasonOf(array $told, string $of): string
     {
+        // A part of a dataset is a question like the dataset's own, and those beside it say theirs under `ask`.
         [$dataset, $part] = explode('.', $of, 2) + [1 => null];
         $set = $told['datasets'][$dataset] ?? null;
         $ask = match (true) {
@@ -68,9 +69,9 @@ final class ReadingPostsTest extends TestCase
             $of === 'sources' => $told['sources']['list']['ask'],
             $part === null => $set['ask'],
             $part === 'one' => $set['one'],
-            default => $set['then'][$part] ?? $set['beside'][$part] ?? $set['parts'][$part]['ask'] ?? $set['report']['asks'][$part],
+            default => $set['then'][$part] ?? $set['beside'][$part] ?? $set['parts'][$part] ?? $set['report']['asks'][$part],
         };
 
-        return (string) ($ask['reading'] ?? '');
+        return (string) ($ask['reading'] ?? $ask['ask']['reading'] ?? '');
     }
 }

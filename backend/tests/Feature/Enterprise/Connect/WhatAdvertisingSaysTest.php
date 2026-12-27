@@ -35,7 +35,7 @@ final class WhatAdvertisingSaysTest extends TestCase
         $this->travelTo('2026-12-23 12:00:00');
         Storage::fake(config('premier.exports.disk', 'local'));
         $this->openTheEnterprise();
-        $this->openTheWire();
+        $this->openTheWire(clockGoesOn: true);
     }
 
     /** @return iterable<string, array{string}> */

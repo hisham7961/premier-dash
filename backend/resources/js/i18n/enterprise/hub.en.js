@@ -2,7 +2,7 @@
 export default {
     pages: { events: 'What happened', event: 'What happened', follows: 'What follows', messages: 'Messages of providers' },
     subtitle: 'Orders, payouts, failures and changes at the connected sources, each told once to those who act on it.',
-    health: { fine: 'Everything is worked off as it comes', behind: 'The oldest that is due has waited for {n} minutes', aside: { one: '1 was set aside and waits for somebody', other: '{n} were set aside and wait for somebody' }, held: { one: '1 is held back', other: '{n} are held back' }, everywhere: 'In all companies' },
+    health: { fine: 'Everything is worked off as it comes', behind: 'The oldest that is due has waited for {n} minutes', turned_away: 'Messages of a provider are turned away', nothing_yet: 'Nothing has come in yet', aside: { one: '1 was set aside and waits for somebody', other: '{n} were set aside and wait for somebody' }, held: { one: '1 is held back', other: '{n} are held back' }, everywhere: 'In all companies' },
     type: 'What', everyType: 'Everything', severity: 'How grave', anySeverity: 'Any', source: 'Source', everySource: 'Every source', turn: 'What came of it', anyTurn: 'Anything', from: 'From', to: 'To',
     none: 'Nothing happened yet. What a source tells from now on appears here.', noneFits: 'Nothing fits this choice.', showAll: 'Show all',
     when: 'When', about: 'About', heard: 'Who heard', nobody: 'Written down only', withheld: 'What it says is for those who may read this area.', pick: 'Choose: {what}',

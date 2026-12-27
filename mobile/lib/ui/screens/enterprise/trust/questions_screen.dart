@@ -84,7 +84,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
             ],
             lines: [
               wordsOf(strings, one['kind_title']),
-              one['other_source'] == null
+              one['other_source'] == null || one['other_source'] == one['source']
                   ? t('within', {'one': isolated('${one['source']}')})
                   : t('between', {
                       'one': isolated('${one['source']}'),

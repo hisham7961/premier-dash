@@ -10,7 +10,6 @@ use App\Domain\Connect\Contracts\ReadsASource;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\SourceNews;
 use App\Domain\Connect\Contracts\Wanted;
-use App\Domain\Connect\Life\AccountDesk;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Domain\Connect\Manifest\Reads;
 use App\Domain\Connect\Way\Pace;
@@ -40,7 +39,7 @@ use Illuminate\Support\Str;
 final readonly class Runner
 {
     /** Refusals of our own that no waiting and no decision mends for this reading. */
-    private const NEVER_ASKED = ['before_its_history', 'nothing_to_ask', 'question_not_named', 'dataset_not_named', 'manifest_gone'];
+    private const NEVER_ASKED = ['before_its_history', 'nothing_to_ask', 'no_numbers_yet', 'question_not_named', 'dataset_not_named', 'manifest_gone'];
 
     /** So often something that is no answer is asked for at the same place. */
     private const STUMBLES = 4;
@@ -56,7 +55,7 @@ final readonly class Runner
         private Refusals $refusals,
         private Ending $ending,
         private Again $again,
-        private AccountDesk $accounts,
+        private EndOfARight $rights,
     ) {}
 
     /**
@@ -340,6 +339,7 @@ final readonly class Runner
 
             [$gone, $doubt] = $this->gone->of($now, $reads, $source, $account);
             $now->rows_gone += $gone->gone;
+            $doubt ??= ($reads->by['kind'] ?? null) === 'numbers' && ($now->told['not_there'] ?? 0) > 0 ? 'numbers_not_there' : null;
             $this->ending->whole($now, $reads, $source, $doubt);
         });
 
@@ -365,14 +365,7 @@ final readonly class Runner
     {
         // An account whose right ended is stopped as a whole, once, before the reading lets go of its place.
         if ($refused->why === Refused::AUTHORITY_ENDED) {
-            $this->entities->runOnly((int) $account->legal_entity_id, fn () => DB::transaction(function () use ($account): void {
-                // Several readings hear it at once. The first of them writes it down and says it.
-                $held = ConnectAccount::query()->lockForUpdate()->findOrFail($account->id);
-
-                if ($held->state !== ConnectAccount::NEEDS_AUTHORITY && $this->accounts->rightEnded($held)->state === ConnectAccount::NEEDS_AUTHORITY) {
-                    $this->ending->say(new SourceNews(SourceNews::AUTHORITY_ENDED, (int) $account->legal_entity_id, (int) $account->id));
-                }
-            }));
+            $this->rights->of($account);
         }
 
         return DB::transaction(function () use ($run, $refused): ?int {
@@ -459,6 +452,7 @@ final readonly class Runner
             $told['missing'] = array_values(isset($told['missing']) ? array_intersect($told['missing'], $page->missing) : $page->missing);
         }
 
+        $page->notThere === 0 || $told['not_there'] = ($told['not_there'] ?? 0) + $page->notThere;
         $withoutANumber === 0 || $told['no_number'] = ($told['no_number'] ?? 0) + $withoutANumber;
 
         return $told;

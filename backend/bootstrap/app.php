@@ -136,6 +136,14 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: KeepAdvisersToTheirEngagement::class,
         );
 
+        // Behind the engagement, which decides what somebody from outside is given, and ahead of the
+        // scopes: whose companies the reader has is asked by each of them and by every door behind them,
+        // and a request that only reads is told it from one reading.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: AskOnceWhileReading::class,
+        );
+
         // Ahead of route model binding, which is where this one was quietly broken. Binding
         // resolves `/orders/{order}` by running a query, and every scoped model carries the
         // company scope, which fails closed to `1 = 0` until the caller's companies have been

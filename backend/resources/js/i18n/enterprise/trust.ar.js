@@ -20,6 +20,7 @@ export default {
     within: 'داخل {one}',
     since: 'منذ {day}',
     touches: 'أرقام تعتمد عليه',
+    andMore: 'و{n} غيرها',
     noFigure: 'لا يعتمد عليه أي رقم.',
     lookedAt: 'تمت المراجعة',
     lookTitle: 'ماذا وجدت؟',

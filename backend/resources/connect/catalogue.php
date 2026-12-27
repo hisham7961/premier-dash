@@ -47,14 +47,26 @@ return [
         'ar' => 'تمنح البنوك الواجهة للشركة بعقد خاص، ولكل بنك طريقته. اطلب من بنكك كشف الحساب كملف يوميًا أو شهريًا: يمكن إدخال MT940 وCAMT.053 وOFX وExcel وCSV. إن أتاح واجهة للقراءة فقط، فأرسل وثائقها إلى مدير النظام ليصفها هنا.',
     ]],
 
-    'm5azn' => ['names' => ['en' => 'M5AZN', 'ar' => 'مخازن'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
-    'logestechs' => ['names' => ['en' => 'LogesTechs', 'ar' => 'لوجستكس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
-    'torod' => ['names' => ['en' => 'Torod', 'ar' => 'طرود'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
-    'dhl' => ['names' => ['en' => 'DHL', 'ar' => 'دي إتش إل'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
-    'fedex' => ['names' => ['en' => 'FedEx', 'ar' => 'فيديكس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
-    'aramex' => ['names' => ['en' => 'Aramex', 'ar' => 'أرامكس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
-    'ups' => ['names' => ['en' => 'UPS', 'ar' => 'يو بي إس'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
-    'smsa' => ['names' => ['en' => 'SMSA', 'ar' => 'سمسا'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
+    'm5azn' => ['names' => ['en' => 'M5AZN', 'ar' => 'مخازن'], 'area' => 'logistics', 'by_file' => ['parcels', 'stock', 'payouts'], 'blocked' => [
+        'en' => 'M5AZN publishes no documentation of an interface: its shops are joined from its own panel. Ask its support or your account manager for an interface that only reads shipments with their states, stock by warehouse and the cash paid out, together with its description and a key for this platform alone. Until then export the shipments, the stock and the cash statement from the panel and bring them in as files.',
+        'ar' => 'لا تنشر مخازن وثائق لواجهة، والمتاجر تُربط من لوحتها. اطلب من الدعم أو من مدير حسابك واجهة للقراءة فقط تشمل الشحنات وحالاتها والمخزون في كل مستودع والمبالغ المحوَّلة، مع وصفها ومفتاح لهذه المنصة وحدها. حتى ذلك الحين صدّر الشحنات والمخزون وكشف التحصيل من اللوحة وأدخلها كملفات.',
+    ]],
+    'torod' => ['names' => ['en' => 'Torod', 'ar' => 'طرود'], 'area' => 'logistics', 'by_file' => ['parcels', 'payouts'], 'blocked' => [
+        'en' => 'The documentation of Torod cannot be read from here: its page shows no content. Ask Torod for the description of its orders and tracking questions, and for a key that cannot create or cancel a shipment. Until then export the orders from its panel and bring them in as a file.',
+        'ar' => 'لا يمكن قراءة وثائق طرود من هنا، فصفحتها لا تعرض أي محتوى. اطلب من طرود وصف أسئلة الطلبات والتتبع ومفتاحًا لا يستطيع إنشاء شحنة أو إلغاءها. حتى ذلك الحين صدّر الطلبات من لوحتها وأدخلها كملف.',
+    ]],
+    'aramex' => ['names' => ['en' => 'Aramex', 'ar' => 'أرامكس'], 'area' => 'logistics', 'by_file' => ['parcels', 'payouts'], 'blocked' => [
+        'en' => 'Aramex describes its tracking to customers only: what its update codes mean stands in a manual its site does not hand out, and each question carries the name and password of the account. Ask your account manager for the manual of the Shipments Tracking API with the list of update codes, and for a user that can only track. Until then bring in the shipment report and the COD statement as files.',
+        'ar' => 'تصف أرامكس خدمة التتبع لعملائها فقط: معاني رموز التحديث في دليل لا يتيحه موقعها، وكل سؤال يحمل اسم الحساب وكلمة مروره. اطلب من مدير حسابك دليل Shipments Tracking API مع قائمة رموز التحديث ومستخدمًا للتتبع فقط. حتى ذلك الحين أدخل تقرير الشحنات وكشف التحصيل كملفات.',
+    ]],
+    'smsa' => ['names' => ['en' => 'SMSA', 'ar' => 'سمسا'], 'area' => 'logistics', 'by_file' => ['parcels', 'payouts'], 'blocked' => [
+        'en' => 'SMSA gives the description of its interface to customers with a contract, and what can be read in the open names its questions and not its answers. Ask your account manager for the documentation of tracking with the list of its states, and for a key that only tracks. Until then bring in the shipment report and the COD statement as files.',
+        'ar' => 'تعطي سمسا وصف واجهتها للعملاء المتعاقدين، والمتاح للعموم يذكر الأسئلة ولا يصف الإجابات. اطلب من مدير حسابك وثائق التتبع مع قائمة الحالات ومفتاحًا للتتبع فقط. حتى ذلك الحين أدخل تقرير الشحنات وكشف التحصيل كملفات.',
+    ]],
+    'noon_fulfilment' => ['names' => ['en' => 'Fulfilled by noon', 'ar' => 'تخزين نون (FBN)'], 'area' => 'logistics', 'by_file' => ['stock', 'parcels'], 'blocked' => [
+        'en' => 'noon describes questions about orders and about stock that lies with the seller, and none about what lies in its own warehouses. The orders and the payouts of noon are read by its own connector. For the stock in its warehouses export the inventory report in Seller Lab and bring it in as a file, or ask your account manager at noon for a described question about it.',
+        'ar' => 'تصف نون أسئلة عن الطلبات وعن المخزون الموجود لدى البائع، ولا تصف سؤالًا عمّا في مستودعاتها. طلبات نون ومدفوعاتها يقرأها موصلها. أما مخزون مستودعاتها فصدّر تقرير المخزون من Seller Lab وأدخله كملف، أو اطلب من مدير حسابك في نون سؤالًا موصوفًا عنه.',
+    ]],
 
     'uptime_kuma' => ['names' => ['en' => 'Uptime Kuma', 'ar' => 'أب تايم كوما'], 'area' => 'technology', 'by_file' => ['service_checks'], 'blocked' => [
         'en' => 'Uptime Kuma tells other programs how things stand now and not how long a day they stood well. Let a Prometheus of your own ask it for its /metrics and connect that as Own telemetry: each monitor is then read here by day.',

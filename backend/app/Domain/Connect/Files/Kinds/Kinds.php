@@ -35,7 +35,7 @@ final class Kinds
         $all = [];
 
         foreach (require resource_path('connect/files.php') as $key => $told) {
-            $children = array_map(static fn (array $one): array => ['dataset' => $one['dataset'], 'fixed' => $one['fixed'] ?? [], 'columns' => $one['columns']], $told['children'] ?? []);
+            $children = array_map(static fn (array $one): array => ['dataset' => $one['dataset'], 'fixed' => $one['fixed'] ?? [], 'about' => $one['about'] ?? [], 'columns' => $one['columns']], $told['children'] ?? []);
             $all[$key] = new Kind($key, $told['dataset'], $told['source'], $told['key'] ?? null, $told['asks'] ?? [], $told['fixed'] ?? [], $told['columns'], $told['needs'], $children, $told['sums'] ?? [], true);
         }
 

@@ -91,7 +91,8 @@ final readonly class Pages
         return $of !== null && ($this->told['of_is'] ?? 'rows') === 'rows' ? $of : null;
     }
 
-    private function toldNumber(Reply $reply): ?int
+    /** Of the pages or of the rows, whichever is told. */
+    public function toldNumber(Reply $reply): ?int
     {
         $of = isset($this->told['of']) ? $this->told($reply, 'of') : null;
 

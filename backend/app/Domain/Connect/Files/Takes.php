@@ -26,10 +26,10 @@ use Throwable;
  */
 final readonly class Takes
 {
-    private const PAGE = 500;
+    private const PAGE = 1_000;
 
     /** After so many pages the database has to learn that a table which was small is large now. */
-    private const COUNTED_ANEW = [4, 20, 100];
+    private const COUNTED_ANEW = [2, 10, 50];
 
     /** So many lines that were turned down are kept one by one; the others are counted. */
     private const REFUSED_KEPT = 5_000;
@@ -177,12 +177,13 @@ final readonly class Takes
             $stands = $this->stands->among($source, $dataset, $keys);
             $takenBack = $this->stands->takenBack($source, $dataset, $keys);
             $isATable = ! Format::isAStatement($import->format);
+            $now = CarbonImmutable::now('UTC');
             $said = [];
 
             foreach ($page as $found) {
                 if ($found->row !== null) {
                     $key = $found->row->key;
-                    [$rows[], $said[$key]] = $this->toldFor($found->row, $dataset, $stands[$key] ?? null, array_key_exists($key, $takenBack), $takenBack[$key] ?? null, $isATable);
+                    [$rows[], $said[$key]] = $this->toldFor($found->row, $dataset, $stands[$key] ?? null, array_key_exists($key, $takenBack), $takenBack[$key] ?? null, $isATable, $now);
                 }
             }
 
@@ -230,9 +231,8 @@ final readonly class Takes
      * @param  ?CarbonImmutable  $left  the last moment that a file told of it which is left
      * @return array{Row, CarbonImmutable}
      */
-    private function toldFor(Row $row, string $dataset, ?array $stands, bool $wasTakenBack, ?CarbonImmutable $left, bool $isATable): array
+    private function toldFor(Row $row, string $dataset, ?array $stands, bool $wasTakenBack, ?CarbonImmutable $left, bool $isATable, CarbonImmutable $now): array
     {
-        $now = CarbonImmutable::now('UTC');
         $at = $row->seenAt;
 
         if ($stands !== null && ! $stands['gone'] && ! $row->isGone) {

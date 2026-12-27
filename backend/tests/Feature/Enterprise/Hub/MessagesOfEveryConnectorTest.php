@@ -74,6 +74,25 @@ final class MessagesOfEveryConnectorTest extends TestCase
         }
     }
 
+    #[Test]
+    public function two_deliveries_of_one_action_at_shopify_are_two_messages_and_one_that_is_sent_again_is_one(): void
+    {
+        $this->openTheHub();
+        $manifest = Manifest::of(require resource_path('connect/shopify.php'));
+        [$account, $source] = $this->connected($manifest, $this->ours);
+        $told = Messages::of($manifest, (array) $account->settings) ?? self::fail('It says nothing of messages.');
+        $door = app(HookDesk::class)->make($source, $this->owner);
+        app(HookDesk::class)->changeSecret($door->hook, 'invented-secret-of-the-provider', false, 1, $this->owner);
+
+        foreach ([['d-1', 'open'], ['d-1', 'open'], ['d-2', 'shut']] as [$delivery, $state]) {
+            $body = (string) json_encode(['admin_graphql_api_id' => 'gid://shopify/Order/900', 'state' => $state]);
+            $says = ['Content-Type' => 'application/json', 'X-Shopify-Topic' => 'orders/updated', 'X-Shopify-Event-Id' => 'one-action', 'X-Shopify-Webhook-Id' => $delivery, 'X-Shopify-Shop-Domain' => $told->host ?? $source->key];
+            $this->send($door, $body, [...$says, ...self::signed($told, $body, 'invented-secret-of-the-provider')])->assertOk();
+        }
+
+        self::assertSame([2, 1], $this->messagesOf($this->ours)->pluck('times')->all());
+    }
+
     /**
      * @param  array<string, string>  $says  by the header or the place in the body
      * @return array{0: string, 1: array<string, string>}

@@ -51,8 +51,9 @@ test('a page of its own stands beside the views of its area, also where there is
         return links;
     };
 
-    assert.deepEqual(await beside(['enterprise.view', 'enterprise.connect']), [['Statements and tables', '/enterprise/integrations/files']]);
-    assert.deepEqual(await beside(['enterprise.view']), []);
+    assert.deepEqual(await beside(['enterprise.view', 'enterprise.connect']), [['Statements and tables', '/enterprise/integrations/files'], ['Messages of providers', '/enterprise/messages']]);
+    // Whoever looks at the center sees which messages came, and only who connects sources brings files.
+    assert.deepEqual(await beside(['enterprise.view']), [['Messages of providers', '/enterprise/messages']]);
 });
 
 test('what a page was narrowed to is not taken to another page, and the days are', async () => {

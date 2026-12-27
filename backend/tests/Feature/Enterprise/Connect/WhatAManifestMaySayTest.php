@@ -237,12 +237,14 @@ final class WhatAManifestMaySayTest extends TestCase
     }
 
     #[Test]
-    public function a_question_may_name_the_currency_of_the_source_and_a_setting_may_not_take_its_name(): void
+    public function a_question_may_name_the_currency_of_the_source_and_only_a_setting_that_can_be_nothing_else_has_its_name(): void
     {
         $told = require resource_path('connect/wise.php');
         $this->assertSame([], ManifestCheck::problems($told));
 
-        $told['settings'][] = ['key' => 'currency', 'names' => ['en' => 'Currency', 'ar' => 'العملة'], 'pattern' => '/^[A-Z]{3}$/'];
-        $this->assertContains('settings.1.key', array_column(ManifestCheck::problems($told), 'at'));
+        foreach ([[['pattern' => '/^[A-Z]{3}$/'], true], [['is' => 'currency'], true], [['one_of' => ['USD', 'TRY']], true], [['pattern' => '/^[A-Za-z ]{3,9}$/'], false], [['is' => 'zone'], false], [['one_of' => ['USD', 'dollars']], false]] as [$way, $may]) {
+            $told['settings'][1] = ['key' => 'currency', 'names' => ['en' => 'Currency', 'ar' => 'العملة']] + $way;
+            $this->assertSame($may, ! in_array('settings.1.key', array_column(ManifestCheck::problems($told), 'at'), true), json_encode($way));
+        }
     }
 }

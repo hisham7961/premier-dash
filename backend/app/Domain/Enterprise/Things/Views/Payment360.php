@@ -18,6 +18,8 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Fabric\Contracts\Reference;
+use App\Domain\Fabric\Reconcile\AtTheBank;
 use App\Models\FabricTie;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Query\Builder;
@@ -92,8 +94,18 @@ final class Payment360 implements View
     /** The movement of the bank that payout was tied to, and nothing where nobody tied it: that it did not arrive is another word. */
     private static function atTheBank(?stdClass $payout): ?stdClass
     {
-        return $payout === null ? null : self::tied(DB::query(), 'payout', 'movement', $payout)
+        if ($payout === null) {
+            return null;
+        }
+
+        $movement = self::tied(DB::query(), 'payout', 'movement', $payout)
             ->join('fabric_movements as m', static fn ($on) => $on->on('m.connect_source_id', 't.to_source_id')->on('m.key', 't.to_key'))->whereNull('m.gone_at')->orderByDesc('m.on_day')->first(['m.on_day', 'm.amount', 'm.currency']);
+
+        if ($movement !== null) {
+            $movement->is_all = AtTheBank::hasAllOf((int) $payout->legal_entity_id, new Reference('payout', 'source:'.$payout->connect_source_id, $payout->key));
+        }
+
+        return $movement;
     }
 
     private static function tied(Builder $asked, string $from, string $to, stdClass $fact): Builder
@@ -119,7 +131,7 @@ final class Payment360 implements View
         };
         // Where nothing at the bank was tied to it, saying it was received would be a guess.
         $said[] = $movement === null ? ['said' => self::say('stands.bank_not_seen'), 'tone' => Block::UNKNOWN, 'link' => null]
-            : ['said' => self::say('stands.at_the_bank', ['day' => (string) $movement->on_day]), 'tone' => Block::GOOD, 'link' => null];
+            : ['said' => self::say($movement->is_all ? 'stands.at_the_bank' : 'stands.not_all_at_the_bank', ['day' => (string) $movement->on_day]), 'tone' => $movement->is_all ? Block::GOOD : Block::WATCH, 'link' => null];
 
         if ($charge->net !== null && $charge->fee !== null && $charge->captured !== null) {
             $expected = BigDecimal::of($charge->captured)->minus($charge->fee)->minus($charge->fee_tax ?? 0)->minus($charge->refunded ?? 0);

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * That one fact follows from another: which part of the first belongs to the second, how it was found, and who decided. A
- * row is ended and never removed. Written by `Fabric\Reconcile\Tying` and `Fabric\Reconcile\ByHand` alone.
+ * row is ended and never removed. Written by `Tying`, `ByHand` and `Shares` of `Fabric\Reconcile` alone.
  */
 class FabricTie extends Model
 {

@@ -45,7 +45,7 @@ return [
     'datasets' => [
         'orders' => [
             'ask' => ['path' => '/integration/order/sellers/{seller}/v2/orders', 'query' => ['startDate' => '{since}', 'endDate' => '{until}', 'orderByField' => 'PackageLastModifiedDate', 'orderByDirection' => 'ASC', 'page' => '{page}', 'size' => '{size}'], 'size' => 200],
-            'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalPages', 'of_is' => 'pages'], 'rows' => 'content',
+            'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalElements', 'of_is' => 'rows', 'sorted_by' => ['lastModifiedDate', 'moment:ms']], 'rows' => 'content',
             'by' => ['kind' => 'changed', 'overlap_minutes' => 60, 'as' => 'ms'], 'days' => ['back' => 30, 'at_once' => 7], 'every_minutes' => ['least' => 60, 'usual' => 180], 'zone' => 'Europe/Istanbul',
             'shape' => 'trendyol_seller',
             'map' => [
@@ -53,7 +53,7 @@ return [
                 // The day of the order is counted from the clock in Istanbul, every other moment from UTC.
                 'placed_at' => ['orderDate', 'moment:ms_of_clock'],
                 'state' => ['status', 'one_of' => ['Awaiting' => 'placed', 'Verified' => 'placed', 'Created' => 'confirmed', 'Picking' => 'processing', 'Invoiced' => 'processing', 'Shipped' => 'shipped', 'AtCollectionPoint' => 'shipped', 'Delivered' => 'delivered', 'UnDelivered' => 'failed', 'Returned' => 'returned', 'Cancelled' => 'cancelled', 'UnSupplied' => 'cancelled', 'UnPacked' => 'cancelled'], 'else' => 'unknown'],
-                'said_state' => 'status', 'pay_way' => ['@pay', 'one_of' => ['cod' => 'cod', 'Kredi Kartı' => 'card', 'Banka Kartı' => 'card', 'Alışveriş Kredisi' => 'later'], 'else' => 'other'],
+                'said_state' => 'status', 'pay_way' => ['@pay', 'one_of' => ['cod' => 'cod', 'Kredi Kartı' => 'card', 'Banka Kartı' => 'card', 'Alışveriş Kredisi' => 'later', 'Cüzdan - Trendpay' => 'wallet', 'Şimdi Al Sonra Öde - Trendpay' => 'later'], 'else' => 'unknown'],
                 'currency' => 'currencyCode', 'goods' => ['packageGrossAmount', 'money'], 'reduction' => ['packageTotalDiscount', 'money'], 'total' => ['packageTotalPrice', 'money'], 'is_tax_inside' => ['is' => true],
                 'country' => 'orderCountryCode', 'customer' => ['customerId', 'person:customer'], 'channel' => 'channelId',
                 'shipped_at' => ['packageHistories[status=Shipped].createdDate', 'moment:ms'], 'delivered_at' => ['packageHistories[status=Delivered].createdDate', 'moment:ms'], 'cancel_reason' => 'lines[0].cancelReason',
@@ -63,7 +63,7 @@ return [
         ],
         'returns' => [
             'ask' => ['path' => '/integration/order/sellers/{seller}/claims', 'query' => ['startDate' => '{since}', 'endDate' => '{until}', 'page' => '{page}', 'size' => '{size}'], 'size' => 200],
-            'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalPages', 'of_is' => 'pages'], 'rows' => 'content',
+            'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalElements', 'of_is' => 'rows'], 'rows' => 'content',
             'by' => ['kind' => 'changed', 'overlap_minutes' => 60, 'as' => 'ms'], 'days' => ['back' => 730, 'at_once' => 14], 'every_minutes' => ['least' => 60, 'usual' => 360], 'zone' => 'Europe/Istanbul',
             'shape' => 'trendyol_seller',
             'map' => [
@@ -76,7 +76,7 @@ return [
         'listings' => [
             'ask' => ['path' => '/integration/product/sellers/{seller}/products/approved', 'query' => ['page' => '{page}', 'size' => '{size}'], 'size' => 100],
             'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalPages', 'of_is' => 'pages'], 'rows' => 'content', 'by' => ['kind' => 'none'], 'whole' => true, 'every_minutes' => ['least' => 360, 'usual' => 1440],
-            'then' => ['stock' => ['path' => '/integration/product/sellers/{seller}/products/approved/inventory-and-price', 'query' => ['contentId' => '{key}', 'page' => '0', 'size' => '100'], 'rows' => 'content']],
+            'then' => ['stock' => ['path' => '/integration/product/sellers/{seller}/products/approved/inventory-and-price', 'query' => ['contentId' => '{key}', 'page' => '{page}', 'size' => '{size}'], 'size' => 100, 'rows' => 'content', 'pages' => ['kind' => 'number', 'param' => 'page', 'from' => 0, 'of' => 'totalPages', 'of_is' => 'pages']]],
             'shape' => 'trendyol_seller',
             'map' => [
                 // The content is asked for its stock by its number, and each of its pieces becomes a row.
@@ -91,10 +91,12 @@ return [
             // The region is told, its currency is not, and only that of Turkey stands in the documentation.
             'keep_if' => ['regionCode' => ['TR']],
             'then' => [
-                'sold' => $finance('settlements', 'Sale,ProvisionPositive,ProvisionNegative,SellerRevenuePositive,SellerRevenueNegative,SellerRevenuePositiveCancel,SellerRevenueNegativeCancel'),
+                'sold' => $finance('settlements', 'Sale,PayByLink,ProvisionPositive,ProvisionNegative,SellerRevenuePositive,SellerRevenueNegative,SellerRevenuePositiveCancel,SellerRevenueNegativeCancel'),
                 'back' => $finance('settlements', 'Return,ManualRefund,ManualRefundCancel'),
                 'off' => $finance('settlements', 'Discount,DiscountCancel,Coupon,CouponCancel,TyDiscount,TyDiscountCancel,TyCoupon,TyCouponCancel'),
                 'commission' => $finance('settlements', 'CommissionPositive,CommissionNegative,CommissionPositiveCancel,CommissionNegativeCancel'),
+                // What the customer paid for the way, and what of it was taken back.
+                'delivery' => $finance('settlements', 'DeliveryFee,DeliveryFeeCancel'),
                 'withheld' => $finance('otherfinancials', 'Stoppage'),
                 'billed' => $finance('otherfinancials', 'DeductionInvoices,CommissionAgreementInvoice'),
                 'rest' => $finance('otherfinancials', 'CashAdvance,WireTransfer,IncomingTransfer,ReturnInvoice,FinancialItem'),
@@ -105,10 +107,10 @@ return [
                 'amount' => ['amount', 'money'], 'currency' => ['is' => 'TRY'], 'reference' => 'id',
             ],
             'with' => ['payout_items' => ['rows' => '@items', 'map' => [
-                'key' => '@key', 'kind' => ['@kind', 'one_of' => ['charge' => 'charge', 'refund' => 'refund', 'adjustment' => 'adjustment', 'commission' => 'commission', 'tax' => 'tax', 'fee' => 'fee', 'other' => 'other']],
+                'key' => '@key', 'kind' => ['@kind', 'one_of' => ['charge' => 'charge', 'refund' => 'refund', 'adjustment' => 'adjustment', 'commission' => 'commission', 'tax' => 'tax', 'fee' => 'fee', 'shipping' => 'shipping', 'other' => 'other'], 'else' => 'other'],
                 'for_kind' => ['is' => 'order'], 'for_key' => 'orderNumber', 'amount' => ['@amount', 'money'], 'net' => ['@amount', 'money'], 'currency' => ['is' => 'TRY'], 'on_day' => ['transactionDate', 'moment:ms'],
             ]]],
-            'gaps' => ['currency' => 'Trendyol does not tell one. Payouts of Turkey are in lira; those of another region are not taken.', 'state' => 'Only what was paid is listed.'],
+            'gaps' => ['currency' => 'Trendyol does not tell one. Payouts of Turkey are in lira; those of another region are not taken.', 'state' => 'Only what was paid is listed.', 'payout_items' => 'What the movements do not explain of a payout stands as one part of its own.'],
         ],
     ],
     'gaps' => [

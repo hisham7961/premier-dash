@@ -49,8 +49,10 @@ final class HowFarItCanBeTrustedTest extends TestCase
         $this->assertNull($read->uniqueness->percent());
         $this->assertSame('100', $read->validity->percent());
         $matrix = $this->shown()['matrix'];
-        $this->assertStringContainsString('Not known: nobody agreed', $matrix['rows'][0]['cells']['completeness']['text']);
-        $this->assertStringContainsString('غير معروف: لم يُتفق', $matrix['rows'][0]['cells']['completeness']['text_ar']);
+        $this->assertSame(['No share', 'بلا نسبة'], [$matrix['rows'][0]['cells']['completeness']['text'], $matrix['rows'][0]['cells']['completeness']['text_ar']]);
+        $why = $this->shown()['wholes']['sentences'][0]['said'];
+        $this->assertStringContainsString('Complete: not known where nobody agreed', $why['text']);
+        $this->assertStringContainsString('غير معروف حيث لم يُتفق', $why['text_ar']);
         $this->assertStringNotContainsString('%', $matrix['rows'][0]['cells']['completeness']['text']);
     }
 
@@ -131,6 +133,9 @@ final class HowFarItCanBeTrustedTest extends TestCase
     {
         $this->readings(new Covered((int) $this->at['store']->id, 'orders', Covered::PARTIAL, CarbonImmutable::parse('2026-01-01'), CarbonImmutable::parse('2026-05-20 08:00'), [], CarbonImmutable::parse('2026-05-21 08:00'), CarbonImmutable::parse('2026-05-20 08:05'), CarbonImmutable::parse('2026-05-19 22:00'), 90000, 0, 60));
         $cells = $this->shown()['matrix']['rows'][0]['cells'];
+        // A count is said as each language counts, and never as the forms it was chosen from.
+        $this->assertSame('One source was not read to its end.', $this->shown()['matrix']['rows'][0]['cells']['why']['text']);
+        $this->assertStringNotContainsString('{1}', (string) json_encode($this->shown(), JSON_UNESCAPED_UNICODE));
         $this->assertSame(['2026-05-21T08:00:00+00:00', '2026-05-20T08:05:00+00:00', '2026-05-19T22:00:00+00:00'], [$cells['asked'], $cells['whole'], $cells['told']]);
     }
 

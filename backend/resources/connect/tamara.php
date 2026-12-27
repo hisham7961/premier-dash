@@ -55,8 +55,8 @@ return [
         ],
     ],
     'gaps' => [
-        'en' => ['Tamara has no list of payments, refunds or settlements in its interface. The settlement report holds all three: download it in the Partners Portal under Billings, Settlement Dashboard, and bring it in as a file.'],
-        'ar' => ['لا تتيح تمارا قائمة بالمدفوعات أو المبالغ المعادة أو التسويات عبر واجهتها. تقرير التسوية يضم الثلاثة: نزّله من بوابة الشركاء ضمن Billings ثم Settlement Dashboard وأدخله كملف.'],
+        'en' => ['Tamara has no list of payments, refunds or settlements in its interface. The settlement report holds all three: download it in the Partners Portal under Billings, Settlement Dashboard, and bring it in as a file.', 'Tamara does not say whose a key is. After another key was given, nothing is read until a person gives the source to its company once more.'],
+        'ar' => ['لا تتيح تمارا قائمة بالمدفوعات أو المبالغ المعادة أو التسويات عبر واجهتها. تقرير التسوية يضم الثلاثة: نزّله من بوابة الشركاء ضمن Billings ثم Settlement Dashboard وأدخله كملف.', 'لا تذكر تمارا لمن المفتاح. بعد إعطاء مفتاح آخر لا يُقرأ شيء حتى يسند شخصٌ المصدر إلى شركته مرة أخرى.'],
     ],
     'costs' => null,
 ];

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Connect\Contracts\KnowsTheNumbers;
 use App\Domain\Connect\Contracts\Page;
 use App\Domain\Connect\Contracts\ReadsASource;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Contracts\Wanted;
+use App\Domain\Connect\Contracts\WhichNumbers;
 use App\Domain\Connect\Manifest\Blanks;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\Manifests;
@@ -186,7 +188,7 @@ trait PlaysAProvider
             if ($asked->method === $request->method() && ($asked->path === '*' || Blanks::fits($asked->path, $path, isPath: true)) && (! $asked->isGraph() || ($asked->body['query'] ?? null) === ($body['query'] ?? null))
                 // Two questions at one address differ in what they say.
                 && ($asked->body === null || $asked->isGraph() || $asked->bodyAs !== 'json' || Blanks::fits($asked->body, $body))
-                && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value])) {
+                && array_all($asked->headers, static fn (string $value, string $name): bool => $request->header($name) === [$value] || ($value === '{once}' && ($request->header($name)[0] ?? '') !== ''))) {
                 $names = array_keys($asked->query);
                 $isFixed = static fn (string $name): bool => is_scalar($asked->query[$name]) && ! str_contains((string) $asked->query[$name], '{');
                 $asks = array_intersect_key($query, array_flip($names));
@@ -199,6 +201,33 @@ trait PlaysAProvider
         }
 
         return $found ?? throw new \LogicException('Something was asked that no manifest names: '.$request->method().' '.$path);
+    }
+
+    /**
+     * The numbers of parcels the company is said to know, one list for each question. How they are found is tried by
+     * itself.
+     *
+     * @param  list<non-empty-list<string>>  $lists
+     */
+    private function theseNumbers(array $lists): void
+    {
+        $this->app->instance(KnowsTheNumbers::class, new class($lists) implements KnowsTheNumbers
+        {
+            /** @param  list<non-empty-list<string>>  $lists */
+            public function __construct(private readonly array $lists) {}
+
+            public function toAsk(ConnectSource $source, WhichNumbers $which, ?string $after, int $most): array
+            {
+                $lists = array_filter($this->lists, static fn (array $one): bool => $after === null || $one[0] > $after);
+
+                return array_first($lists) ?? [];
+            }
+
+            public function hasAny(ConnectSource $source, WhichNumbers $which): bool
+            {
+                return $this->lists !== [];
+            }
+        });
     }
 
     /**

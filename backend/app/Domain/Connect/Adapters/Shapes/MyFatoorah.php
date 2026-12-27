@@ -35,8 +35,7 @@ final class MyFatoorah implements ShapesARow
             return [$told];
         }
 
-        $phone = (string) ($told['Customer']['Mobile'] ?? '');
-        $mail = (string) ($told['Customer']['Email'] ?? '');
+        [$phone, $mail] = array_map(static fn (mixed $one): string => is_scalar($one) ? (string) $one : '', [$told['Customer']['Mobile'] ?? null, $told['Customer']['Email'] ?? null]);
         // Of a customer who gave no number the code of the country alone is told. It is nobody.
         $who = $mail !== '' ? $mail : (strlen((string) preg_replace('/\D+/', '', $phone)) >= 10 ? $phone : null);
         $isSame = ($amount['PayCurrency'] ?? null) === ($amount['BaseCurrency'] ?? '');
@@ -62,6 +61,15 @@ final class MyFatoorah implements ShapesARow
     private function payout(array $told): array
     {
         if (! is_array($told['@items'] ?? null)) {
+            return $told;
+        }
+
+        // Whether MyFatoorah counts invoices or the payments of them is not said. Fewer than told by either way, and some are missing.
+        $came = max(count($told['@items']), array_sum(array_map(static fn (mixed $one): int => count((array) ($one['Transactions'] ?? [])), $told['@items'])));
+
+        if (Amounts::compare($told['Deposit']['TransactionsCount'] ?? ($came === 0 ? 1 : 0), $came) === 1) {
+            unset($told['@items']);
+
             return $told;
         }
 

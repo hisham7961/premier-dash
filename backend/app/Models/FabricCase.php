@@ -96,7 +96,7 @@ class FabricCase extends Model
     }
 
     /** @return BelongsTo<FabricCaseRule, $this> none where nobody approved one and the smallest coin is let pass */
-    public function rule(): BelongsTo
+    public function caseRule(): BelongsTo
     {
         return $this->belongsTo(FabricCaseRule::class, 'fabric_case_rule_id');
     }

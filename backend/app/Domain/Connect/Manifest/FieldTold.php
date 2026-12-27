@@ -202,7 +202,7 @@ final readonly class FieldTold
             return null;
         }
 
-        return isset($named['one_of']) && $field->type !== 'flag' ? 'wrong_kind' : null;
+        return isset($named['one_of']) && ! in_array($field->type, ['flag', 'text'], true) ? 'wrong_kind' : null;
     }
 
     public static function read(Field $field, mixed $told): self
@@ -230,7 +230,12 @@ final readonly class FieldTold
         }
 
         return new self(
-            $field, $from, $what, $as ?? ($field->type === 'map' ? 'decimal' : ManifestCheck::READ_AS[$field->type][0]), $param,
+            $field, $from, $what, $as ?? match (true) {
+                $field->type === 'map' => 'decimal',
+                // Where somebody writes what he likes only the words that were agreed come in.
+                $field->type === 'text' && isset($named['one_of']) => 'one_of',
+                default => ManifestCheck::READ_AS[$field->type][0],
+            }, $param,
             isset($named['one_of']) ? array_combine(array_map(static fn (int|string $theirs): string => self::plain($theirs), array_keys($named['one_of'])), array_map(static fn (mixed $ours): string => is_bool($ours) ? ($ours ? '1' : '0') : (string) $ours, array_values($named['one_of']))) : null,
             isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'), $named['older_than'] ?? null, $named['places'] ?? [], $named['under'] ?? null,
         );

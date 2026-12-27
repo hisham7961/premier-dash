@@ -39,6 +39,9 @@ final class Shaper
     /** @var array<string, array<string, string>> by child and field, the words of a table as they are compared => ours */
     private array $words = [];
 
+    /** @var array<string, array<string, list<string>>> the headings each field is read from, by which columns they are and by field */
+    private array $headings = [];
+
     /** The currency of what the parts belong to, for those that have no place for one of their own. */
     private ?string $above = null;
 
@@ -70,7 +73,7 @@ final class Shaper
                 $values = $this->values($this->dataset, $this->shape->columns, $cells, '');
                 [$key, $otherwise] = $this->keyOf($values, $cells);
 
-                yield Found::row($this->dataset->key, $line, new Row($key, $this->madeAt, $values + self::empties($this->shape->columns, $cells)), $otherwise);
+                yield Found::row($this->dataset->key, $line, new Row($key, $this->madeAt, $values + $this->empties('', $this->shape->columns, $cells)), $otherwise);
             } catch (Unreadable $why) {
                 yield Found::unread($this->dataset->key, $line, $why->why, $why->field);
             }
@@ -105,12 +108,12 @@ final class Shaper
                     $whole[$key]['values'][$field] = $value;
                 }
 
-                $whole[$key]['empty'] += self::empties($this->shape->columns, $cells);
+                $whole[$key]['empty'] += $this->empties('', $this->shape->columns, $cells);
                 $this->above = $whole[$key]['values']['currency'] ?? $this->shape->currency ?? $this->currency;
 
                 foreach ($this->shape->children as $at => $child) {
                     if ($this->isATotal($child, $cells, $whole[$key]['children'][$child['dataset']] ?? [])) {
-                        continue;
+                        break;
                     }
 
                     $its = $this->childOf($child, $cells, $at);
@@ -167,7 +170,7 @@ final class Shaper
     {
         $columns = $child['columns'];
 
-        if (! isset($columns['kind']['from']) || $this->said($columns['kind'], $cells) !== '' || $this->said($columns['for_key'] ?? [], $cells) !== '') {
+        if (! isset($columns['kind']['from']) || $this->said($columns['kind'], $cells) !== '' || array_any(['for_key', 'order_number'], fn (string $name): bool => $this->said($columns[$name] ?? [], $cells) !== '')) {
             return false;
         }
 
@@ -177,7 +180,7 @@ final class Shaper
             return false;
         }
 
-        [$told] = $this->value($this->dataset->children[$child['dataset']]->fields[$of], $columns[$of], $cells, $child['dataset'].'.');
+        [$told] = $this->value($this->dataset->children[$child['dataset']]->fields[$of], array_diff_key($columns[$of], ['plus' => true]), $cells, $child['dataset'].'.');
         $sum = array_reduce($above, static fn (BigDecimal $sum, array $one): BigDecimal => $sum->plus($one[$of] ?? 0), BigDecimal::zero());
 
         return $above !== [] && $sum->isEqualTo((string) $told) ? true : throw new Unreadable('total_does_not_fit', $child['dataset'].'.'.$of);
@@ -203,25 +206,41 @@ final class Shaper
         }
 
         $values = $this->values($dataset, $child['columns'], $cells, $child['dataset'].'.');
+
+        // What is about nothing is not about a payment either.
+        if (isset($child['columns']['for_key']['from'], $child['columns']['for_kind']['is']) && ! isset($values['for_key'])) {
+            unset($values['for_kind']);
+        }
+
         $names = array_filter(array_intersect_key($values, array_flip(['kind', 'for_key', 'sku', 'product_key', 'action'])), static fn (mixed $one): bool => $one !== null);
 
-        return [...self::empties($child['columns'], $cells), ...$values, 'key' => mb_substr($names === [] ? (string) $at : implode(':', $names), 0, 180)];
+        return [...$this->empties((string) $at, $child['columns'], $cells), ...$values, 'key' => mb_substr($names === [] ? (string) $at : implode(':', $names), 0, 180)];
     }
 
     /**
      * Fields that have a column here with nothing in it. The file says that they are not known, which is more than having
      * no column for them.
      *
+     * @param  string  $of  which columns these are: those of the whole, or of one of its parts by its place
      * @param  array<string, array<string, mixed>>  $columns
      * @param  array<string, string>  $cells
      * @return array<string, null>
      */
-    private static function empties(array $columns, array $cells): array
+    private function empties(string $of, array $columns, array $cells): array
     {
-        return array_fill_keys(array_keys(array_filter($columns, static fn (array $told): bool => array_any(
-            [...(array) ($told['from'] ?? []), ...array_filter([$told['in'] ?? null, $told['out'] ?? null])],
-            static fn (string $heading): bool => array_key_exists($heading, $cells),
-        ))), null);
+        $empty = [];
+
+        foreach ($this->headings[$of] ??= array_map(static fn (array $told): array => [...(array) ($told['from'] ?? []), ...array_filter([$told['in'] ?? null, $told['out'] ?? null])], $columns) as $field => $headings) {
+            foreach ($headings as $heading) {
+                if (array_key_exists($heading, $cells)) {
+                    $empty[$field] = null;
+
+                    break;
+                }
+            }
+        }
+
+        return $empty;
     }
 
     /**
@@ -321,11 +340,21 @@ final class Shaper
                 $said = $ours ?? $said;
             }
 
+            // Where a line is about no payment, some write a number of noughts.
+            if ($field->key === 'for_key' && preg_match('/^[0-]{8,}$/', $said) === 1) {
+                $said = '';
+            }
+
             if (isset($told['last'])) {
                 $said = mb_substr((string) preg_replace('/\D/', '', Digits::of($said)), -(int) $told['last']);
             }
 
             [$value, $currency] = $this->cells->read($field, $said);
+
+            if (isset($told['plus']) && is_string($value) && is_numeric($value)) {
+                [$more] = $this->cells->read($field, trim($cells[$told['plus']] ?? ''));
+                $value = is_string($more) && is_numeric($more) ? (string) BigDecimal::of($value)->plus($more) : $value;
+            }
 
             return [($told['minus'] ?? false) === true && is_string($value) && is_numeric($value) ? (string) BigDecimal::of($value)->negated() : $value, $currency];
         } catch (Unreadable $why) {
@@ -403,6 +432,10 @@ final class Shaper
             $sum = BigDecimal::zero();
 
             foreach ($children[$child] ?? [] as $line) {
+                if (isset($told['of']) && ($line['kind'] ?? null) !== $told['of']) {
+                    continue;
+                }
+
                 if (! isset($line[$field]) || ($line['currency'] ?? $values['currency'] ?? null) !== ($values['currency'] ?? $line['currency'] ?? null)) {
                     throw new Unreadable(isset($line[$field]) ? 'two_currencies' : 'nothing_there', $told['sum']);
                 }
@@ -410,7 +443,7 @@ final class Shaper
                 $sum = $sum->plus((string) $line[$field]);
             }
 
-            $values[$key] = (string) $sum;
+            $values[$key] = (string) (($told['minus'] ?? false) === true ? $sum->negated() : $sum);
         }
 
         return $values;

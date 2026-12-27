@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Once facts were read from a row its company never changes: given to another one, the row ends and a new one begins,
  * and what was read before stays with whom it was read for. Given to a company that had it before, it is
- * the row it was read into then: the same store told twice would be the same money counted twice.
+ * the row it was read into then: the same store told twice would be the same money counted twice. Given to the company
+ * it stands with, it is only said again that it is still the same: where a provider does not tell whose an account is,
+ * that is what a new right waits for.
  */
 final readonly class SourceDesk
 {
@@ -44,7 +46,20 @@ final readonly class SourceDesk
         return DB::transaction(function () use ($source, $to, $zone, $currency, $by, $brand): ConnectSource {
             $now = $this->held($source);
             $isGiven = $now->state === ConnectSource::GIVEN;
-            $isGiven && (int) $now->legal_entity_id === (int) $to->id && throw NotSo::because('same_company');
+            $isSaidAgain = $now->held_back_why === ConnectSource::WHOSE_NOT_TOLD;
+
+            if ($isSaidAgain) {
+                $now->update(['held_back_at' => null, 'held_back_why' => null]);
+            }
+
+            if ($isGiven && (int) $now->legal_entity_id === (int) $to->id) {
+                $isSaidAgain || throw NotSo::because('same_company');
+                $this->written($now, 'source_given', $by, ['source' => $now->id, 'again' => true]);
+                $this->told('enterprise.source.given', $now, [(int) $to->id, (int) $now->held_by], $by);
+
+                return $now;
+            }
+
             $given = ['zone' => $zone, 'currency' => $now->currency ?? $currency, 'state' => ConnectSource::GIVEN, 'given_at' => now(), 'given_by' => $by->id, 'strategy_brand_id' => $brand];
 
             if ($isGiven) {
@@ -85,8 +100,9 @@ final readonly class SourceDesk
         $now->state === ConnectSource::ENDED || $this->end($now, 'given_again', $by);
 
         return $this->entities->runOnly((int) $before->legal_entity_id, static function () use ($before, $now, $given): ConnectSource {
-            $then = [$before->given_at?->toIso8601String(), $before->ended_at?->toIso8601String()];
-            $before->update([...self::same($now), ...$given, 'held_before' => [...$before->held_before, $then], 'currency' => $given['currency'] ?? $before->currency, 'is_tax_inside' => $now->is_tax_inside ?? $before->is_tax_inside, 'ended_at' => null, 'ended_by' => null, 'ended_why' => null]);
+            $before->update([...self::same($now), ...$given, 'held_before' => [...$before->held_before, [$before->given_at?->toIso8601String(), $before->ended_at?->toIso8601String()]], 'currency' => $given['currency'] ?? $before->currency, 'is_tax_inside' => $now->is_tax_inside ?? $before->is_tax_inside, 'ended_at' => null, 'ended_by' => null, 'ended_why' => null,
+                // The word it waited for is said by giving it.
+                ...($before->held_back_why === ConnectSource::WHOSE_NOT_TOLD ? ['held_back_at' => null, 'held_back_why' => null] : [])]);
 
             if ($before->wasChanged(['zone', 'currency', 'is_tax_inside'])) {
                 ConnectStream::query()->where('connect_source_id', $before->id)->update(['is_on' => false, 'next_at' => null, 'mark_at' => null, 'cursor' => null, 'covers' => '[]', 'whole_at' => null]);

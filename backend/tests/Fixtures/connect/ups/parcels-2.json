@@ -1,0 +1,89 @@
+{
+  "trackResponse": {
+    "shipment": [
+      {
+        "inquiryNumber": "1Z0000000000000102",
+        "package": [
+          {
+            "trackingNumber": "1Z0000000000000102",
+            "activity": [
+              {
+                "date": "20261222",
+                "time": "60000",
+                "gmtDate": "20261222",
+                "gmtTime": "60000",
+                "gmtOffset": "+00:00",
+                "location": {
+                  "address": {
+                    "city": "DUBAI",
+                    "countryCode": "AE"
+                  },
+                  "slic": "0000"
+                },
+                "status": {
+                  "type": "D",
+                  "code": "FS",
+                  "description": "Invented step",
+                  "statusCode": "000"
+                }
+              },
+              {
+                "date": "20261217",
+                "time": "150000",
+                "gmtDate": "20261217",
+                "gmtTime": "150000",
+                "gmtOffset": "+00:00",
+                "location": {
+                  "address": {
+                    "city": "DUBAI",
+                    "countryCode": "AE"
+                  },
+                  "slic": "0000"
+                },
+                "status": {
+                  "type": "P",
+                  "code": "ZZ",
+                  "description": "Invented step",
+                  "statusCode": "000"
+                }
+              }
+            ],
+            "currentStatus": {
+              "type": "D",
+              "code": "FS",
+              "description": "Invented step",
+              "statusCode": "000"
+            },
+            "packageAddress": [
+              {
+                "type": "ORIGIN",
+                "address": {
+                  "city": "DUBAI",
+                  "countryCode": "AE",
+                  "country": "AE"
+                }
+              },
+              {
+                "type": "DESTINATION",
+                "address": {
+                  "city": "MANAMA",
+                  "countryCode": "BH",
+                  "country": "BH"
+                }
+              }
+            ],
+            "packageCount": 2,
+            "service": {
+              "code": "065",
+              "description": "Invented service"
+            },
+            "weight": {
+              "unitOfMeasurement": "LBS",
+              "weight": "2.5"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

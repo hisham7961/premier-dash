@@ -53,10 +53,7 @@ final class Judged
             $opened = @gzdecode($body, $asked->ceiling);
 
             if ($opened === false) {
-                // Its last four bytes say how long it would be: a small file can be a huge one. One that was cut off ends anywhere.
-                $isCut = (int) ($raw->headers['content-length'] ?? 0) > strlen($body);
-
-                throw new Refused(Refused::NOT_AN_ANSWER, ! $isCut && (unpack('V', str_pad(substr($body, -4), 4, "\0"))[1] ?? 0) > $asked->ceiling ? 'too_large' : 'cut_off', $status);
+                throw new Refused(Refused::NOT_AN_ANSWER, self::isTooLarge($body, $asked->ceiling) ? 'too_large' : 'cut_off', $status);
             }
 
             $body = $opened;
@@ -113,6 +110,27 @@ final class Judged
         self::shape($asked, $told, $status);
 
         return new Reply($status, self::headers($manifest, $raw), $told, strlen($body), $raw->ms);
+    }
+
+    /** A small file can be a huge one, and one that was cut off ends anywhere: it is opened piece by piece until one of both shows. */
+    private static function isTooLarge(string $packed, int $ceiling): bool
+    {
+        $opening = inflate_init(ZLIB_ENCODING_GZIP);
+        $long = 0;
+
+        foreach (str_split($packed, 8_192) as $piece) {
+            $more = @inflate_add($opening, $piece);
+
+            if ($more === false) {
+                return false;
+            }
+
+            if (($long += strlen($more)) > $ceiling) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param  array<array-key, mixed>  $told */

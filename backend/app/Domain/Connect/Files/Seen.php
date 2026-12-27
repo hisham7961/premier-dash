@@ -54,6 +54,9 @@ final class Seen
     /** @var array<string, array{fresh: int, there: int}> movements by day, amount and currency */
     private array $alike = [];
 
+    /** Lines of a payout whose amount less its fee is not what they say came of it. */
+    private int $offs = 0;
+
     /** Things of which other words stand than the file says. */
     private int $changes = 0;
 
@@ -88,6 +91,7 @@ final class Seen
         $this->datasets[$dataset->key] ??= ['rows' => 0, 'there' => 0];
         $this->datasets[$dataset->key]['rows']++;
         isset($told->body['currency']) && $this->currencies[$told->body['currency']] = ($this->currencies[$told->body['currency']] ?? 0) + 1;
+        $this->offs += count(array_filter($told->body['payout_items'] ?? [], self::isOff(...)));
         $day = substr((string) ($told->body[$dataset->moment] ?? ''), 0, 10);
 
         if ($day !== '') {
@@ -138,6 +142,18 @@ final class Seen
         [$way, $at] = $this->breaks['down'] <= $this->breaks['up'] ? ['down', 'down_at'] : ['up', 'up_at'];
 
         return $this->breaks[$way] === 0 ? null : ['lines' => $this->breaks[$way], 'at' => $this->breaks[$at]];
+    }
+
+    /** How many lines of payouts bring another amount than what was paid less the fee. */
+    public function linesOff(): int
+    {
+        return $this->offs;
+    }
+
+    /** @param  array<string, mixed>  $line */
+    private static function isOff(array $line): bool
+    {
+        return isset($line['amount'], $line['fee'], $line['net']) && ! BigDecimal::of($line['amount'])->minus($line['fee'])->isEqualTo($line['net']);
     }
 
     private function refuse(int $line, string $why, ?string $field): void

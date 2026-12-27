@@ -14,12 +14,25 @@ declare(strict_types=1);
 |   fixed       what is the same for every line
 |   columns     field => example, in the order of the template. A list of fields first in `needs` has to be there
 |   children    one or more rows each line brings: dataset, `fixed`, and `columns` as field => [names in both languages, example, more]
-|               where `more` holds `words` (theirs => ours) and `or` (columns that say it on a line that leaves the first empty)
-|   sums        an amount of the whole that is what a field of its lines comes to, where no column says it
+|               where `more` holds `words` (theirs => ours), `or` (columns that say it on a line that leaves the first empty),
+|               `plus` (a column whose amount was taken off this one), `minus` (it is written without the sign it has) and
+|               `again` (the column says another field of the line too)
+|   about       of a child: what `for_key` names, where its column is one of these. Otherwise it is what `fixed` says
+|   sums        an amount of the whole that is what a field of its lines comes to, where no column says it; `of` takes those
+|               of one kind alone
 |
 | The names of the columns of a child stand here, because `amount` alone does not say whether it is a fee or freight.
 | Everything in the examples is invented.
 */
+
+// What stands in a report of payments. The number of the payment comes first: that of an order can be given in two shops.
+$payments = ['payment id', 'payment_id', 'charge id', 'رقم الدفعة', 'معرف الدفعة'];
+$named = array_fill_keys($payments, 'charge');
+$orders = ['order number', 'order id', 'order no', 'order reference', 'merchant reference', 'reference id', 'رقم الطلب'];
+$reserved = ['reserved amount', 'المبلغ المحجوز'];
+$currency = [['currency', 'العملة'], 'SAR'];
+$onDay = [['sale/refund date', 'transaction date', 'payment date', 'date', 'تاريخ العملية'], '2027-01-29'];
+
 return [
     'bank' => [
         'dataset' => 'movements', 'source' => 'bank_account', 'key' => 'line', 'fixed' => ['state' => 'booked', 'kind' => 'unknown'],
@@ -46,6 +59,32 @@ return [
             ['dataset' => 'freight_costs', 'fixed' => ['kind' => 'other'], 'columns' => ['amount' => [['other costs', 'other', 'تكاليف أخرى'], '15']]],
         ],
     ],
+    'carrier_parcels' => [
+        'dataset' => 'parcels', 'source' => 'carrier', 'key' => 'parcel', 'fixed' => ['direction' => 'out', 'state' => 'unknown'],
+        'columns' => [
+            'made_at' => '2027-01-28 09:00', 'order_number' => '1001', 'state' => 'delivered', 'picked_at' => '2027-01-28 17:00', 'delivered_at' => '2027-01-29 19:30', 'promised_on' => '2027-01-30', 'country' => 'KW', 'city' => 'Salmiya', 'zone' => 'KW-3',
+            'tries' => '1', 'pieces' => '1', 'weight_grams' => '850', 'price' => '1.25', 'currency' => 'KWD', 'cod_amount' => '18.50', 'cod_currency' => 'KWD', 'cod_collected_at' => '2027-01-29 19:30', 'carrier' => 'invented-express', 'failure' => '',
+        ],
+        'needs' => ['made_at'],
+    ],
+    'stock_count' => [
+        'dataset' => 'stock', 'source' => 'warehouse', 'asks' => ['on_day'], 'fixed' => ['place_kind' => 'own'],
+        'columns' => [
+            'on_day' => '2027-01-31', 'place_key' => 'A', 'product_key' => 'ABC-1', 'sku' => 'ABC-1', 'barcode' => '6290000000017', 'lot' => 'L-9', 'expires_on' => '2027-12-31', 'unit' => 'piece', 'on_hand' => '40', 'free' => '34', 'reserved' => '4', 'damaged' => '2', 'coming' => '100', 'unit_value' => '2.15', 'currency' => 'KWD',
+        ],
+        'needs' => ['sku', 'on_hand'],
+    ],
+    'purchase_orders' => [
+        'dataset' => 'supplies', 'source' => 'table', 'key' => 'supply', 'asks' => ['ordered_on'], 'fixed' => ['state' => 'unknown'],
+        'columns' => ['ordered_on' => '2027-01-05', 'supplier_name' => 'Invented maker', 'state' => 'ordered', 'promised_on' => '2027-01-25', 'received_on' => '', 'currency' => 'USD', 'terms_days' => '30'],
+        'needs' => [], 'sums' => ['total' => 'supply_lines.total'],
+        'children' => [
+            ['dataset' => 'supply_lines', 'columns' => [
+                'sku' => [['sku', 'item code', 'رمز المنتج', 'كود الصنف'], 'ABC-1'], 'name' => [['product name', 'item', 'product', 'اسم المنتج', 'الصنف'], 'Invented lamp'], 'quantity' => [['ordered quantity', 'quantity', 'qty', 'الكمية المطلوبة', 'الكمية'], '300'],
+                'received' => [['received quantity', 'received', 'الكمية المستلمة', 'المستلم'], '290'], 'refused' => [['refused quantity', 'rejected', 'refused', 'الكمية المرفوضة', 'المرفوض'], '10'], 'unit_price' => [['unit price', 'unit cost', 'price', 'سعر الوحدة'], '3.40'], 'total' => [['line total', 'amount', 'total', 'إجمالي السطر', 'الإجمالي'], '1020.00'],
+            ]],
+        ],
+    ],
     'cod_statement' => [
         'dataset' => 'payouts', 'source' => 'carrier', 'key' => 'payout', 'asks' => ['key', 'made_on'], 'fixed' => ['state' => 'paid'],
         'columns' => ['made_on' => '2027-01-31', 'currency' => 'KWD', 'state' => 'paid'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net'],
@@ -58,19 +97,25 @@ return [
     ],
     'gateway_settlement' => [
         'dataset' => 'payouts', 'source' => 'payment_account', 'key' => 'payout', 'asks' => ['key', 'made_on'], 'fixed' => ['state' => 'paid'],
-        'columns' => ['made_on' => '2027-01-31', 'currency' => 'SAR'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net'],
+        'columns' => ['made_on' => '2027-01-31', 'currency' => 'SAR'], 'needs' => [], 'sums' => ['amount' => 'payout_items.net', 'held_back' => ['sum' => 'payout_items.amount', 'of' => 'reserve', 'minus' => true]],
         'children' => [
-            ['dataset' => 'payout_items', 'fixed' => ['for_kind' => 'order'], 'columns' => [
+            ['dataset' => 'payout_items', 'fixed' => ['for_kind' => 'order'], 'about' => $named, 'columns' => [
                 // Below the payments stand the lines of the whole payout. They name themselves in the column of the product or of the store.
                 'kind' => [['type', 'transaction type', 'operation', 'نوع العملية', 'النوع'], 'sale', ['or' => ['product type', 'store', 'merchant name'], 'words' => [
                     'sale' => 'charge', 'sales' => 'charge', 'payment' => 'charge', 'capture' => 'charge', 'بيع' => 'charge', 'دفعة' => 'charge', 'refund' => 'refund', 'partial refund' => 'refund', 'استرداد' => 'refund', 'chargeback' => 'dispute', 'chargeback reversed' => 'dispute',
                     'correction' => 'adjustment', 'payout fee' => 'fee', 'released reserved amount' => 'release', 'direct transfer' => 'other', 'capital principle' => 'other', 'capital fee' => 'other', 'capital advance' => 'other', 'other charges' => 'other',
                 ]]],
-                'for_key' => [['order number', 'order id', 'order no', 'order reference', 'merchant reference', 'reference id', 'رقم الطلب'], '1001'],
+                'for_key' => [[...$payments, ...$orders], 'pay-1001'],
+                'order_number' => [$orders, '1001'],
                 'amount' => [['order amount', 'transaction amount', 'gross amount', 'gross', 'amount', 'قيمة العملية', 'المبلغ'], '200.00', ['or' => ['transferred amount', 'net amount', 'net', 'net payable', 'الصافي', 'صافي المبلغ']]],
                 'fee' => [['total deduction', 'total fees', 'total fee', 'fees', 'fee', 'commission', 'الرسوم', 'إجمالي الرسوم'], '7.35'],
-                'net' => [['transferred amount', 'net amount', 'net', 'net payable', 'الصافي', 'صافي المبلغ'], '192.65'],
-                'currency' => [['currency', 'العملة'], 'SAR'], 'on_day' => [['sale/refund date', 'transaction date', 'payment date', 'date', 'تاريخ العملية'], '2027-01-29'],
+                'net' => [['transferred amount', 'net amount', 'net', 'net payable', 'الصافي', 'صافي المبلغ'], '173.38', ['plus' => $reserved]],
+                'currency' => $currency, 'on_day' => $onDay,
+            ]],
+            // What is kept of a payment for later is a line of its own, so that the payment comes to what it brought.
+            ['dataset' => 'payout_items', 'fixed' => ['kind' => 'reserve', 'for_kind' => 'order'], 'about' => $named, 'columns' => [
+                'for_key' => [[...$payments, ...$orders], 'pay-1001'], 'order_number' => [$orders, '1001'], 'amount' => [$reserved, '19.27', ['minus' => true]], 'net' => [$reserved, '19.27', ['minus' => true, 'again' => true]],
+                'currency' => $currency, 'on_day' => $onDay,
             ]],
         ],
     ],

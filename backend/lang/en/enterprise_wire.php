@@ -26,6 +26,9 @@ return [
         'header_unfit' => 'This header cannot be set by a connector.',
         'right_could_write' => 'This right could change something at the provider. Ask only for rights that read, or say why there is no narrower one.',
         'not_a_place' => 'This is no place in an answer.',
+        'numbers_without_numbers' => 'Something is written once for each number, and nothing says which numbers are asked about.',
+        'numbers_not_asked' => 'Parcels asked for by their numbers need a question with the number in it, one answer without further pages, and a list where several go into one question.',
+        'not_a_pattern' => 'This is no form a number can be held against.',
         'since_nowhere' => 'It says that only what is new is asked for, and the question does not say since when.',
         'days_without_days' => 'One question for each day needs a reading by day.',
         'not_whole' => 'An answer with only what changed cannot be everything there is.',
@@ -41,6 +44,7 @@ return [
         'graph_changes' => 'The text has to be a query from beginning to end.',
         'page_as_answer' => 'A web page is never an answer with data.',
         'end_unknown' => 'It cannot be told which page is the last. Say how many rows a page has or where their number stands.',
+        'moves_unseen' => 'A thing that changes while the pages are turned would push another out of sight. Say by which moment the list is sorted, or where the number of all of them stands.',
         'required_field' => 'The dataset cannot do without this field.',
         'currency_nowhere' => 'Nothing says which currency the amount is in.',
         'no_question_for_one' => 'Messages need a question for one row, and this dataset has none.',
@@ -81,6 +85,7 @@ return [
         'too_many_pages' => 'The list at the provider does not come to an end, so it was not used.',
         'too_many_sources' => 'More stands in this account than can be shown here. Use a right that sees fewer of them.',
         'total_does_not_fit' => 'The provider says that there is more than what came. The rest is missing.',
+        'list_moves' => 'Things left the list while it was read, each time anew. It is read again later.',
         'before_its_history' => 'The provider does not keep figures from that long ago.',
         'no_right' => 'No right was given yet, or it was taken back.',
         'right_too_wide' => 'The right could change something at the provider. Take that part away there and give it again.',
@@ -139,6 +144,7 @@ return [
         'not_seen_again' => 'The account was changed. Look at what stands in it: once this source is seen again, it is read on.',
         'not_there' => 'It was not in the account when it was last looked at, so nothing is read from it.',
         'in_another_currency' => 'The provider now tells its amounts in another currency. Take the source back, look at the account and give it anew.',
+        'whose_not_told' => 'The account was given another key, and this provider does not say whose key it is. If it is still the same account, give the source to its company once more. If it is another one, take the source back first.',
     ],
     'change' => [
         'what' => [

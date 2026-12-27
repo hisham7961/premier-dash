@@ -68,7 +68,7 @@ final readonly class Authorities
                 $part['what'] === null => new Speaks($company, $fact, $part['from'], $part['to'], $this->usual($company, $fact, $part['from'], $part['to']), Facts::datasetsOf($fact) === [] ? self::booksOf($company) : []),
                 $part['what'] instanceof Speaks => new Speaks($company, $fact, $part['from'], $part['to'], $part['what']->sources, $part['what']->accounts, $part['what']->version),
                 default => self::said($part['what'], $part['from'], $part['to']),
-            }, Days::divided($decided));
+            }, WhichHolds::divided($decided));
         }
 
         return $found;

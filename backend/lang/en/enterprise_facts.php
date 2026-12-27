@@ -537,6 +537,8 @@ return [
     'nobody_by_this' => 'This names nobody. Give the whole address, the telephone number with all its digits, or the number the shop knows them by.',
 
     'refused' => [
+        'another_number' => 'It is about another parcel than the one that was asked for.',
+        'number_twice' => 'The carrier tells of two parcels with this number.',
         'key_missing' => 'It carries no number of its own.',
         'key_not_usable' => 'Its number cannot be used as one.',
         'key_twice' => 'Two of its lines carry the same number.',
@@ -561,5 +563,6 @@ return [
         'moment_ahead' => 'Its date lies in the future.',
         'past_keeping' => 'It is older than this company keeps such data.',
         'source_not_given' => 'Its source does not belong to a company now.',
+        'not_a_row' => 'It is not told in the form it has in the documentation of the provider.',
     ],
 ];

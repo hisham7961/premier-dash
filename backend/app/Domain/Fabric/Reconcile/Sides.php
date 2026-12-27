@@ -68,13 +68,13 @@ final class Sides
                         continue;
                     }
 
-                    $table = "select 'source:' || connect_source_id as origin, key, on_day::text as day, {$amount} as amount, ".($net ?? 'null::numeric')." as net, {$currency} as currency, {$state} as state, {$called} as name from {$name} where legal_entity_id = :company and gone_at is null
+                    $table = "select 'source:' || connect_source_id as origin, key, on_day::text as day, {$amount} as amount, ".($net ?? 'null::numeric')." as net, {$currency} as currency, {$state} as state, {$called} as name".($kind === 'movement' ? ', original_amount as original, original_currency' : '')." from {$name} where legal_entity_id = :company and gone_at is null
                         and (connect_source_id, key) in (select replace(origin, 'source:', '')::bigint, key from jsonb_to_recordset(:these::jsonb) w (origin text, key text))";
                     $given += ['company' => $company];
                 }
 
                 foreach (DB::select("select f.* from ({$table}) f join jsonb_to_recordset(:these::jsonb) w (origin text, key text) on w.origin = f.origin and w.key = f.key", $given) as $row) {
-                    $found["{$kind}|{$row->origin}|{$row->key}"] = new Side(new Reference($kind, $row->origin, $row->key), $row->day, $row->amount, $row->net, $row->currency === null ? null : trim($row->currency), $row->state, $row->name);
+                    $found["{$kind}|{$row->origin}|{$row->key}"] = new Side(new Reference($kind, $row->origin, $row->key), $row->day, $row->amount, $row->net, $row->currency === null ? null : trim($row->currency), $row->state, $row->name, $row->original ?? null, isset($row->original_currency) ? trim($row->original_currency) : null);
                 }
             }
         }

@@ -217,7 +217,7 @@ final class EveryNewFigureGoesThroughEveryDoorTest extends TestCase
         $this->takeIn($at['gateway'], 'refunds', [$kwd + ['key' => 'b', 'charge_key' => 'c1', 'amount' => '20', 'state' => 'done', 'made_at' => $noon]]);
         $this->takeIn($at['gateway'], 'disputes', [$kwd + ['key' => 'd', 'charge_key' => 'c1', 'amount' => '10', 'state' => 'lost', 'opened_at' => $noon]]);
         $payout = static fn (string $key, string $state, array $as = []): array => $as + $kwd + ['key' => $key, 'state' => $state, 'made_on' => '2026-05-14', 'amount' => '40.5', 'gross' => '41.5', 'fees' => '1'];
-        $this->takeIn($at['gateway'], 'payouts', [$payout('po', 'paid', ['children' => ['payout_items' => [$kwd + ['key' => 'i', 'kind' => 'charge', 'amount' => '41.5']]]]), $payout('p2', 'on_the_way'), $payout('p3', 'held')]);
+        $this->takeIn($at['gateway'], 'payouts', [$payout('po', 'paid', ['children' => ['payout_items' => [$kwd + ['key' => 'i', 'kind' => 'charge', 'for_kind' => 'charge', 'for_key' => 'c1', 'amount' => '41.5']]]]), $payout('p2', 'on_the_way', $ofAnother = ['children' => ['payout_items' => [$kwd + ['key' => 'i', 'kind' => 'charge', 'for_kind' => 'charge', 'for_key' => 'of-april', 'amount' => '41.5']]]]), $payout('p3', 'held', $ofAnother)]);
         $move = static fn (string $key, string $amount, string $kind): array => $kwd + ['key' => $key, 'state' => 'booked', 'booked_on' => '2026-05-15', 'amount' => $amount, 'kind' => $kind];
         $this->takeIn($at['bank'], 'movements', [$move('m1', '40.5', 'payout'), $move('m2', '-3', 'fee')]);
 

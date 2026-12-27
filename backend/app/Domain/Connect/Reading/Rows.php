@@ -116,6 +116,49 @@ final class Rows
         return is_string($key) && mb_strlen($key) <= 191 ? $key : null;
     }
 
+    /**
+     * The same, where one that cannot be read is as good as none.
+     *
+     * @param  list<mixed>  $around
+     */
+    public function keyOrNone(mixed $raw, array $around, mixed $whole, int $nth = 0): ?string
+    {
+        try {
+            return $this->key($raw, $around, $whole, $nth);
+        } catch (Unread) {
+            return null;
+        }
+    }
+
+    /**
+     * From where to where a page reaches in a list that stands in the order of a moment: that of its first thing, and the
+     * second before that of its last, from which on nothing was seen whole yet. Null where a page is not in that order.
+     *
+     * @param  list<array{0: mixed, 1: list<mixed>}>  $raws
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}|null
+     */
+    public function reaches(array $raws, mixed $whole): ?array
+    {
+        $told = FieldTold::read(Field::read('sorted_by', 'moment'), $this->reads->pages['sorted_by']);
+        [$first, $last] = [null, null];
+
+        foreach ($raws as [$raw, $around]) {
+            try {
+                $at = $this->value($told, $raw, $around, $whole, 0, null);
+            } catch (Unread) {
+                return null;
+            }
+
+            if (! $at instanceof CarbonImmutable || ($last !== null && $at->lessThan($last))) {
+                return null;
+            }
+
+            [$first, $last] = [$first ?? $at, $at];
+        }
+
+        return $first === null || $last === null ? null : [$first, $last->startOfSecond()->subSecond()];
+    }
+
     /** @return array<string, int> */
     public function unknownWords(): array
     {
@@ -311,7 +354,7 @@ final class Rows
     }
 
     /**
-     * @param  array<string, list<mixed>>  $keep
+     * @param  array<string, list<mixed>|array{not: list<mixed>}>  $keep  the values that are taken, or those that are left out
      * @param  list<mixed>  $around
      */
     private static function kept(array $keep, mixed $raw, array $around, mixed $whole): bool
@@ -319,8 +362,10 @@ final class Rows
         foreach ($keep as $place => $values) {
             [$is, $value] = Place::read($place)->in($raw, $around, $whole);
 
+            $isWithout = array_key_exists('not', $values);
+
             // Without the place nobody can say which side it is on. Taken, it is laid aside or told as missing further on; left out, it would be gone without a word.
-            if ($is && ! in_array(FieldTold::plain(is_scalar($value) ? $value : ''), array_map(FieldTold::plain(...), $values), true)) {
+            if ($is && in_array(FieldTold::plain(is_scalar($value) ? $value : ''), array_map(FieldTold::plain(...), $isWithout ? $values['not'] : $values), true) === $isWithout) {
                 return false;
             }
         }

@@ -1,0 +1,205 @@
+{
+  "@settings": {
+    "service": "express",
+    "name": "invented-company",
+    "parcel": "0000000101"
+  },
+  "@key": "invented-company",
+  "@numbers": [
+    [
+      "0000000101"
+    ],
+    [
+      "0000000102"
+    ],
+    [
+      "0000000103"
+    ],
+    [
+      "0000000104"
+    ]
+  ],
+  "parcels": [
+    {
+      "key": "0000000101",
+      "seen_at": null,
+      "values": {
+        "carrier": "dhl",
+        "service": "express",
+        "direction": "out",
+        "state": "delivered",
+        "said_state": "delivered",
+        "made_at": "2026-12-18T06:00:00Z",
+        "picked_at": "2026-12-18T14:30:00Z",
+        "promised_on": "2026-12-21",
+        "delivered_at": "2026-12-20T10:42:00Z",
+        "closed_at": "2026-12-20T10:42:00Z",
+        "from_country": "AE",
+        "from_city": "DUBAI - UNITED ARAB EMIRATES",
+        "country": "KW",
+        "city": "KUWAIT CITY - KUWAIT",
+        "weight_grams": 1255,
+        "pieces": 2
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-18T06:00:00Z",
+            "state": "made",
+            "code": "pre-transit",
+            "country": null,
+            "city": null
+          },
+          {
+            "key": "2",
+            "at": "2026-12-18T14:30:00Z",
+            "state": "in_transit",
+            "code": "transit",
+            "country": "AE",
+            "city": "DUBAI - UNITED ARAB EMIRATES"
+          },
+          {
+            "key": "3",
+            "at": "2026-12-19T06:00:00Z",
+            "state": "in_transit",
+            "code": "transit",
+            "country": "KW",
+            "city": "KUWAIT CITY - KUWAIT"
+          },
+          {
+            "key": "4",
+            "at": "2026-12-20T10:42:00Z",
+            "state": "delivered",
+            "code": "delivered",
+            "country": "KW",
+            "city": "KUWAIT CITY - KUWAIT"
+          }
+        ]
+      }
+    },
+    {
+      "key": "0000000102",
+      "seen_at": null,
+      "values": {
+        "carrier": "dhl",
+        "service": "express",
+        "direction": "out",
+        "state": "unknown",
+        "said_state": "delivered:where-it-came-from",
+        "made_at": "2026-12-17T15:00:00Z",
+        "picked_at": "2026-12-17T15:00:00Z",
+        "promised_on": null,
+        "delivered_at": null,
+        "closed_at": null,
+        "from_country": "AE",
+        "from_city": "DUBAI - UNITED ARAB EMIRATES",
+        "country": "SA",
+        "city": "RIYADH - SAUDI ARABIA",
+        "weight_grams": 1134
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-17T15:00:00Z",
+            "state": "in_transit",
+            "code": "transit",
+            "country": "AE",
+            "city": "DUBAI - UNITED ARAB EMIRATES"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-20T14:05:00Z",
+            "state": "failed",
+            "code": "failure",
+            "country": "SA",
+            "city": "RIYADH - SAUDI ARABIA"
+          },
+          {
+            "key": "3",
+            "at": "2026-12-22T06:00:00Z",
+            "state": "unknown",
+            "code": "delivered:where-it-came-from",
+            "country": "AE",
+            "city": "DUBAI - UNITED ARAB EMIRATES"
+          }
+        ]
+      }
+    },
+    {
+      "key": "0000000103",
+      "seen_at": null,
+      "values": {
+        "carrier": "dhl",
+        "service": "express",
+        "direction": "out",
+        "state": "in_transit",
+        "said_state": "transit",
+        "made_at": "2026-12-21T10:00:00Z",
+        "picked_at": "2026-12-21T10:00:00Z",
+        "promised_on": "2026-12-26",
+        "delivered_at": null,
+        "closed_at": null,
+        "from_country": "CN",
+        "from_city": "SHENZHEN - CHINA",
+        "country": "US",
+        "city": "NEW YORK - USA",
+        "weight_grams": null
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-21T10:00:00Z",
+            "state": "in_transit",
+            "code": "transit",
+            "country": "CN",
+            "city": "SHENZHEN - CHINA"
+          }
+        ]
+      }
+    },
+    {
+      "key": "0000000104",
+      "seen_at": null,
+      "values": {
+        "carrier": "dhl",
+        "service": "express",
+        "direction": "out",
+        "state": "failed",
+        "said_state": "failure",
+        "made_at": "2026-12-22T17:00:00Z",
+        "picked_at": "2026-12-22T17:00:00Z",
+        "promised_on": null,
+        "delivered_at": null,
+        "closed_at": null,
+        "from_country": "AE",
+        "from_city": "DUBAI - UNITED ARAB EMIRATES",
+        "country": "KW",
+        "city": "KUWAIT CITY - KUWAIT",
+        "weight_grams": null
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-22T17:00:00Z",
+            "state": "in_transit",
+            "code": "transit",
+            "country": "AE",
+            "city": "DUBAI - UNITED ARAB EMIRATES"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-23T08:20:00Z",
+            "state": "failed",
+            "code": "failure",
+            "country": "KW",
+            "city": "KUWAIT CITY - KUWAIT"
+          }
+        ]
+      }
+    }
+  ]
+}

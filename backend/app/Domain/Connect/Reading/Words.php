@@ -20,7 +20,7 @@ use Throwable;
  */
 final class Words
 {
-    private const NUMBER = '/^[+-]?(?:\d{1,30}(?:\.\d{1,20})?|\.\d{1,20})(?:[eE][+-]?\d{1,2})?$/D';
+    public const NUMBER = '/^[+-]?(?:\d{1,30}(?:\.\d{1,20})?|\.\d{1,20})(?:[eE][+-]?\d{1,2})?$/D';
 
     /** @var array<string, int> words of the provider nobody described, by field and word */
     private array $unknown = [];

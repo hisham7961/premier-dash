@@ -38,3 +38,13 @@ The day, campaign, set, ad, country and device number a line together (`'key' =>
 `parts` (several questions make one dataset), `beside` (a second question gives the children of rows already read), `with.<child>.each`, `older_than`, `places` beside `money:minor`: `MANIFEST.md`. In `files.php`: `'key' => 'together'`.
 
 Tests: `EveryConnectorKeepsTheContractTest`, `WhatSeveralQuestionsTellTest`, `WhatAdvertisingSaysTest`.
+
+## Held by
+| What | Test |
+|---|---|
+| Every connector against its answers, page for page; what is no answer is never data | `EveryConnectorKeepsTheContractTest::it_is_a_manifest_and_what_must_come_out_comes_out`, `EveryConnectorKeepsTheContractTest::what_is_no_answer_is_never_data` |
+| No right that could change a campaign is asked for in silence | `WhatAdvertisingSaysTest::no_right_to_change_a_campaign_is_asked_for_in_silence` |
+| Nobody is asked for by name, and people in an answer are not taken | `WhatAdvertisingSaysTest::nobody_is_asked_for_by_name`, `WhatAdvertisingSaysTest::people_in_an_answer_are_not_taken` |
+| What a click and what a view is credited with stand apart | `WhatAdvertisingSaysTest::a_click_is_counted_before_a_view_and_never_with_it` |
+| A day is that of the account, and one that comes again is changed and not added | `WhatAdvertisingSaysTest::a_day_begins_at_midnight_of_the_account`, `WhatAdvertisingSaysTest::a_day_brought_in_again_is_changed_and_a_total_is_no_day` |
+| Of an address only the way is kept | `WhatAdvertisingSaysTest::of_an_address_only_the_way_is_kept` |

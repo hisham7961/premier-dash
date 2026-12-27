@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** An invented carrier: numbered pages whose number nobody tells, one further question for a parcel, a balance each day and a signature over the body. */
+/** An invented carrier: numbered pages and how many parcels there are, one further question for a parcel, a balance each day and a signature over the body. */
 return [
     'key' => 'shape_carrier', 'version' => 1, 'names' => ['en' => 'Invented carrier', 'ar' => 'شركة شحن مُختلقة'],
     'area' => 'logistics',
@@ -20,7 +20,7 @@ return [
     'datasets' => [
         'parcels' => [
             'ask' => ['path' => '/parcels', 'query' => ['from' => '{since}', 'page' => '{page}', 'per_page' => '{size}'], 'size' => 2],
-            'pages' => ['kind' => 'number', 'from' => 1],
+            'pages' => ['kind' => 'number', 'from' => 1, 'of' => 'total'],
             'rows' => 'parcels', 'by' => ['kind' => 'changed', 'as' => 'Y-m-d', 'overlap_minutes' => 60], 'zone' => 'Asia/Kuwait',
             'map' => [
                 'key' => 'number', 'direction' => ['is' => 'out'], 'state' => ['status', 'one_of' => ['OUT' => 'out_for_delivery', 'OK' => 'delivered']], 'said_state' => 'status',

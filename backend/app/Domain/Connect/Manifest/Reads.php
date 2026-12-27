@@ -16,7 +16,7 @@ final readonly class Reads
      * @param  array<string, mixed>  $pages
      * @param  array<string, mixed>  $by
      * @param  array<string, mixed>  $map
-     * @param  array<string, list<mixed>>  $keepIf
+     * @param  array<string, list<mixed>|array{not: list<mixed>}>  $keepIf
      * @param  array<string, array<string, mixed>>  $with  children, each with `rows`, `map` and its own `keep_if`
      * @param  array<string, array{ask: Asked, only_if: ?string, pages: ?array<string, mixed>, size: ?int}>  $then
      * @param  array<string, string>  $gaps

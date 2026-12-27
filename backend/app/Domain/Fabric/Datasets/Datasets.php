@@ -105,7 +105,7 @@ final class Datasets
                 'gross' => 'money', 'fees' => 'money', 'refunds' => 'money', 'held_back' => 'money', 'released' => 'money', 'other' => 'money', 'covers_from' => 'day', 'covers_to' => 'day', 'reference' => 'text', 'account_hint' => 'code',
             ], ['payout_items' => [
                 'kind' => 'one_of!:charge,refund,dispute,fee,commission,fulfilment,storage,shipping,advertising,reserve,release,cod,tax,adjustment,other', 'for_kind' => 'one_of:charge,order,parcel,refund,dispute,other',
-                'for_key' => 'key', 'amount' => 'money!', 'fee' => 'money', 'net' => 'money', 'currency' => 'currency!', 'on_day' => 'day',
+                'for_key' => 'key', 'order_number' => 'text', 'amount' => 'money!', 'fee' => 'money', 'net' => 'money', 'currency' => 'currency!', 'on_day' => 'day',
             ]]],
         ]);
     }

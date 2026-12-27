@@ -6,6 +6,8 @@ declare(strict_types=1);
 $api = 'https://docs.gitlab.com/api';
 $of = static fn (string $what, array $query = []): array => ['path' => "/api/v4/projects/{source}/{$what}", 'query' => $query + ['per_page' => '{size}', 'page' => '{page}'], 'size' => 100];
 $pages = ['kind' => 'number', 'param' => 'page', 'from' => 1];
+// The list is sorted by its last change, and gone on with at the last moment that was seen.
+$inOrder = $pages + ['sorted_by' => 'updated_at'];
 $since = ['updated_after' => '{since}', 'updated_before' => '{until}', 'order_by' => 'updated_at', 'sort' => 'asc'];
 $by = ['kind' => 'changed', 'as' => 'Y-m-d\TH:i:s\Z', 'overlap_minutes' => 60];
 $project = ['source_key'];
@@ -39,7 +41,7 @@ return [
     'errors' => ['body' => [['when' => 'error', 'is' => 'error_inside', 'says' => 'error', 'words' => ['invalid_token' => 'authority_ended', 'insufficient_scope' => 'not_allowed']]]],
     'datasets' => [
         'work_items' => [
-            'ask' => $of('issues', ['scope' => 'all'] + $since), 'pages' => $pages, 'rows' => '', 'by' => $by, 'days' => ['back' => 1_825], 'every_minutes' => ['least' => 15, 'usual' => 120], 'zone' => 'UTC',
+            'ask' => $of('issues', ['scope' => 'all'] + $since), 'pages' => $inOrder, 'rows' => '', 'by' => $by, 'days' => ['back' => 1_825], 'every_minutes' => ['least' => 15, 'usual' => 120], 'zone' => 'UTC',
             'map' => [
                 'key' => ['id', 'under' => 'issue'], 'seen_at' => 'updated_at', 'project_key' => $project, 'number' => 'iid', 'kind' => ['is' => 'issue'], 'state' => ['state', 'one_of' => ['opened' => 'open', 'closed' => 'closed']],
                 'labels' => ['list_of' => 'labels[*]'], 'made_at' => 'created_at', 'due_on' => ['due_date', 'day'], 'closed_at' => 'closed_at',
@@ -53,7 +55,7 @@ return [
                     ],
                 ],
                 'milestones' => [
-                    'ask' => $of('milestones'), 'by' => $none,
+                    'ask' => $of('milestones'), 'pages' => $pages, 'by' => $none,
                     'map' => ['key' => ['id', 'under' => 'milestone'], 'seen_at' => 'updated_at', 'project_key' => $project, 'number' => 'iid', 'title' => 'title', 'kind' => ['is' => 'milestone'], 'state' => ['state', 'one_of' => ['active' => 'open', 'closed' => 'closed']], 'made_at' => 'created_at', 'due_on' => ['due_date', 'day']],
                 ],
                 'runs' => [
@@ -64,7 +66,7 @@ return [
                     ],
                 ],
                 'releases' => [
-                    'ask' => $of('releases'), 'by' => $none,
+                    'ask' => $of('releases'), 'pages' => $pages, 'by' => $none,
                     'map' => ['key' => ['tag_name', 'under' => 'release'], 'project_key' => $project, 'title' => ['first_of' => ['name', 'tag_name']], 'version' => 'tag_name', 'kind' => ['is' => 'release'], 'state' => ['is' => 'published'], 'made_at' => 'created_at', 'closed_at' => 'released_at'],
                 ],
             ],
