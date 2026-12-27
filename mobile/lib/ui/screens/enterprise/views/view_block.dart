@@ -452,7 +452,7 @@ Drawn _cohorts(BuildContext context, CohortsBlock block) {
           children: [
             Text(step(block.after[at]), style: small),
             Text(
-              metric.isAvailable ? figureSaid(strings, metric) : groundSay(strings, 'notKnown'),
+              metric.isAvailable || metric.isRange ? figureSaid(strings, metric) : groundSay(strings, 'notKnown'),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ],

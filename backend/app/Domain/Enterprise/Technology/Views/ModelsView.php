@@ -146,7 +146,7 @@ final class ModelsView implements OffersItsOwn, View
     {
         $currency = $this->currency($ask);
         $sources = $this->providers((int) $company->id);
-        $found = [];
+        [$found, $spans] = [[], []];
 
         foreach ($this->ledger->of($company, $ask->days) as $one) {
             $one->provider !== null && $found[$one->month][$one->provider]['ledger'][] = $one;
@@ -154,6 +154,8 @@ final class ModelsView implements OffersItsOwn, View
 
         for ($month = CarbonImmutable::parse($ask->days->startDate())->startOfMonth(); $month->toDateString() <= $ask->days->endDate(); $month = $month->addMonth()) {
             $days = DateRange::of(max($month->toDateString(), $ask->days->startDate()), min($month->endOfMonth()->toDateString(), $ask->days->endDate()));
+
+            $spans[$month->toDateString()] = $days;
 
             foreach (array_filter($this->costs->of($company, $days, $currency) ?? [], static fn (CostPart $one): bool => $one->category === 'ai') as $one) {
                 $found[$month->toDateString()][$sources[$one->source] ?? $one->service]['bill'][] = $one;
@@ -170,7 +172,7 @@ final class ModelsView implements OffersItsOwn, View
                 $ledger = isset($its['ledger']) ? $this->worth($ask, $company, $its['ledger'])->money() : null;
                 $bill = isset($its['bill']) ? CostFigures::sum($its['bill'], $currency) : null;
                 $isOpen = CarbonImmutable::parse($month)->endOfMonth()->toDateString() >= now()->toDateString() || ($bill?->isEstimated() ?? false);
-                $all[] = [$month, $provider, BillAgainstLedger::of($ledger, array_any($its['ledger'] ?? [], static fn (AiCost $one): bool => $one->unpriced > 0), $bill?->money(), $isOpen)];
+                $all[] = [$month, $provider, BillAgainstLedger::of($ledger, array_any($its['ledger'] ?? [], static fn (AiCost $one): bool => $one->unpriced > 0), $bill?->money(), $isOpen, array_all($its['bill'] ?? [], static fn (CostPart $one): bool => self::isReadFor($company, 'cost_lines', $spans[$month], $one->source)))];
             }
         }
 

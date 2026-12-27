@@ -23,11 +23,12 @@ final readonly class ModelledMonth
 
     private function __construct(public Metric $brings, public Metric $costs, public Metric $leaves, public Metric $leftOfOne, public Metric $breakEven) {}
 
-    public static function of(Metric $subscribers, Metric $price, Metric $costOfOne, Metric $anyway): self
+    /** @param  ?Metric  $told  what all of them pay, where that is known and is not the price of one as often as there are subscribers */
+    public static function of(Metric $subscribers, Metric $price, Metric $costOfOne, Metric $anyway, ?Metric $told = null): self
     {
         $parts = [$subscribers, $price, $costOfOne, $anyway];
         $n = $subscribers->isAvailable() ? (string) $subscribers->decimal() : '0';
-        $brings = self::from([$subscribers, $price], static fn (): Money => self::money($price)->multipliedBy($n));
+        $brings = $told ?? self::from([$subscribers, $price], static fn (): Money => self::money($price)->multipliedBy($n));
         $costs = self::from([$subscribers, $costOfOne, $anyway], static fn (): Money => self::money($costOfOne)->multipliedBy($n)->plus(self::money($anyway)));
         $left = self::from([$price, $costOfOne], static fn (): Money => self::money($price)->minus(self::money($costOfOne)));
 
@@ -46,6 +47,13 @@ final readonly class ModelledMonth
      */
     public static function over(Metric $leftEachMonth, Metric $churnPercent, int $months): Metric
     {
+        if ($churnPercent->isRange()) {
+            // The more of them left, the less is left of one: the ends change their places.
+            [$least, $most] = array_map(static fn (?string $churn): Metric => self::over($leftEachMonth, Metric::ok(BigDecimal::of((string) $churn)), $months), [$churnPercent->highDecimal(), $churnPercent->lowDecimal()]);
+
+            return $least->money() === null || $most->money() === null ? $least : Metric::range($least->money(), $most->money(), (string) $churnPercent->basis, basisAr: $churnPercent->basisAr);
+        }
+
         return self::from([$leftEachMonth, $churnPercent], static function () use ($leftEachMonth, $churnPercent, $months): Money {
             $stays = BigDecimal::one()->minus(BigDecimal::of((string) $churnPercent->decimal())->dividedBy(100, self::SCALE, RoundingMode::HalfUp));
             [$sum, $still] = [BigDecimal::zero(), BigDecimal::one()];

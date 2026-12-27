@@ -42,10 +42,10 @@ final readonly class Terms
         return $this->due($at)?->multipliedBy($perYear)->dividedBy(12 * $this->everyCount, self::SCALE, RoundingMode::HalfUp);
     }
 
-    /** What one whole period of it costs at a moment. */
+    /** What one whole period of it costs at a moment. A reduction above the price makes it free, and nobody is paid for subscribing. */
     public function due(CarbonImmutable $at): ?BigDecimal
     {
-        return $this->price === null ? null : BigDecimal::of($this->price)->minus($this->isReduced($at) ? $this->reduction : 0);
+        return $this->price === null ? null : BigDecimal::max(BigDecimal::zero(), BigDecimal::of($this->price)->minus($this->isReduced($at) ? $this->reduction : 0));
     }
 
     public function isReduced(CarbonImmutable $at): bool

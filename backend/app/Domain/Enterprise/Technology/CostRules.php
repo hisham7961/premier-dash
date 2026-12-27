@@ -10,6 +10,7 @@ use App\Domain\Fabric\Authority\NotSettled;
 use App\Models\EnterpriseCostRule;
 use App\Models\EnterpriseProjectPlan;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -35,10 +36,30 @@ final readonly class CostRules extends SaidByTwo
         return self::on($company, EnterpriseCostRule::LABEL, $days->startDate(), $days->endDate())->orderByRaw('service is null, id desc')->get()->all();
     }
 
-    /** @return list<EnterpriseCostRule> by what shared costs are divided on a day, those about one service or category before the one for all */
-    public static function drivers(int $company, string $on): array
+    /**
+     * By what shared costs are divided in these days, which are cut wherever another set of rules begins to hold: each part
+     * is divided by the rules of its own days, those about one service or category before the one for all.
+     *
+     * @return non-empty-list<array{0: DateRange, 1: list<EnterpriseCostRule>}> the first first
+     */
+    public static function driversIn(int $company, DateRange $days): array
     {
-        return self::on($company, EnterpriseCostRule::DRIVER, $on, $on)->orderByRaw('service is null, category is null, id')->get()->all();
+        $all = self::on($company, EnterpriseCostRule::DRIVER, $days->startDate(), $days->endDate())->orderByRaw('service is null, category is null, id')->get()->all();
+        $begins = [$days->startDate()];
+
+        foreach ($all as $one) {
+            $begins[] = $one->from_day->toDateString();
+            $one->until_day === null || $begins[] = $one->until_day->addDay()->toDateString();
+        }
+
+        $begins = array_values(array_unique(array_filter($begins, static fn (string $one): bool => $one >= $days->startDate() && $one <= $days->endDate())));
+        sort($begins);
+
+        return array_map(static function (string $from, int $nth) use ($begins, $days, $all): array {
+            $its = DateRange::of($from, isset($begins[$nth + 1]) ? CarbonImmutable::parse($begins[$nth + 1])->subDay()->toDateString() : $days->endDate());
+
+            return [$its, array_values(array_filter($all, static fn (EnterpriseCostRule $one): bool => $one->from_day->toDateString() <= $from && ($one->until_day === null || $one->until_day->toDateString() >= $from)))];
+        }, $begins, array_keys($begins));
     }
 
     /** @return Builder<EnterpriseCostRule> */
@@ -69,7 +90,7 @@ final readonly class CostRules extends SaidByTwo
         return [
             'rule' => (int) $said->id, 'version' => $said->version, 'kind' => $said->kind, 'project' => $said->fabric_entity_id, 'project_name' => $said->project?->name, 'tag' => $said->tag, 'value' => $said->value, 'service' => $said->service, 'category' => $said->category,
             'grows' => $said->grows, 'divided_by' => $said->divided_by, 'measure' => $said->measure, 'shares' => $said->shares,
-            'shares_named' => $said->shares === null ? null : array_map(static fn (int $project, int|string $weight): string => (Projects::of((int) $said->legal_entity_id)->names[$project] ?? '#'.$project).': '.$weight, array_keys($said->shares), $said->shares), 'from_day' => $said->from_day->toDateString(), 'why' => $said->why,
+            'shares_named' => $said->shares === null ? null : array_map(static fn (int $project, int|string $weight): string => (($its = Projects::of((int) $said->legal_entity_id))->names[$its->now($project)] ?? '#'.$project).': '.$weight, array_keys($said->shares), $said->shares), 'from_day' => $said->from_day->toDateString(), 'why' => $said->why,
         ];
     }
 

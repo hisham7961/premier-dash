@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import WhyMissing from '../WhyMissing.vue';
 import { formatBucket, formatNumber } from '../../../lib/format.js';
-import { isAvailable } from '../../../lib/metric.js';
+import { isAvailable, isRange } from '../../../lib/metric.js';
 import { longestOf, placeOf, written } from '../../../lib/enterprise/figures.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -28,7 +28,7 @@ const rows = computed(() => props.block.rows.map((row) => ({
     cells: props.block.after.map((_, at) => {
         const metric = row.values[at] ?? null;
 
-        return { at, metric, shade: shade(metric, at), text: metric === null ? null : isAvailable(metric) ? written(metric, { t, tn, locale: locale.value }) : t('enterprise.ground.notKnown') };
+        return { at, metric, shade: shade(metric, at), text: metric === null ? null : isAvailable(metric) || isRange(metric) ? written(metric, { t, tn, locale: locale.value }) : t('enterprise.ground.notKnown') };
     }),
 })));
 const steps = computed(() => props.block.after.map((step) => (Number(step) === 0 ? t('enterprise.ground.atFirst') : tn(`enterprise.ground.after.${props.block.every}`, Number(step), { n: formatNumber(step, { locale: locale.value }) }))));
@@ -51,7 +51,7 @@ const steps = computed(() => props.block.after.map((step) => (Number(step) === 0
             <td class="cohorts__end num">{{ row.number }}</td>
             <td v-for="cell in row.cells" :key="cell.at" class="cohorts__end" :class="`cohorts__cell--${cell.shade}`">
               <span v-if="cell.text === null" class="sr-only">{{ t('enterprise.ground.notYet') }}</span>
-              <span v-else :class="{ 'cohorts__none': !isAvailable(cell.metric) }" class="figures">{{ cell.text }}</span>
+              <span v-else :class="{ 'cohorts__none': !isAvailable(cell.metric) && !isRange(cell.metric) }" class="figures">{{ cell.text }}</span>
             </td>
           </tr>
         </tbody>
