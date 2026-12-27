@@ -16,6 +16,7 @@ use App\Domain\Enterprise\Views\Asked\NoSuchChoice;
 use App\Domain\Enterprise\Views\Asked\Question;
 use App\Domain\Enterprise\Views\Blocks\Block;
 use App\Domain\Enterprise\Views\Blocks\Table;
+use App\Domain\Enterprise\Views\Files\HoldsMore;
 use App\Domain\Enterprise\Views\Kept\AsKept;
 use App\Domain\Enterprise\Views\Kept\Harmed;
 use App\Domain\Enterprise\Views\Kept\WhatItRestsOn;
@@ -153,6 +154,18 @@ final class Views
         });
     }
 
+    /** What a file of it holds, which for some is more than the page. */
+    public function inAFile(Ask $ask, string $key): Answer
+    {
+        $view = $this->get($key);
+
+        return ! $view instanceof HoldsMore ? $this->of($ask, $key) : $this->over($ask->reader, $ask->companies, function () use ($view, $ask): Answer {
+            $this->judge($view->definition(), $ask->reader, $ask->companies);
+
+            return $this->workOut($view, $ask, $view->whole(...));
+        });
+    }
+
     /**
      * The answer with its question, as every client, file and widget reads it.
      *
@@ -190,10 +203,11 @@ final class Views
         return max([1, ...array_map(static fn (Block $one): int => $one instanceof Table ? $one->pages : 1, $answer->blocks)]);
     }
 
-    private function workOut(View $view, Ask $ask): Answer
+    /** @param  ?Closure(Ask): Answer  $how  where it is not answered as its page is */
+    private function workOut(View $view, Ask $ask, ?Closure $how = null): Answer
     {
         try {
-            $answer = $view->answer($ask);
+            $answer = ($how ?? $view->answer(...))($ask);
         } catch (HttpExceptionInterface $refused) {
             throw $refused;
         } catch (Throwable $failed) {

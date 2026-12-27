@@ -107,6 +107,42 @@ final readonly class ControlTower
     ) {}
 
     /**
+     * What wants somebody and nothing else, for a page that only leads here: the findings that are confirmed and the
+     * counts of what is late or soon, by the same rules as the whole page. Requests, tasks and pages of law to read again
+     * have their own places and are not asked for.
+     *
+     * @return array{as_of: string, confirmed_critical: array<string, mixed>, attention: list<array<string, mixed>>}
+     */
+    public function wants(User $reader): array
+    {
+        $scope = TowerScope::read(CarbonImmutable::now(), $reader, false);
+        $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
+        $licences = $this->licences->of($scope);
+        $cases = $this->keptBy('cases', $scope, $this->cases->of(...));
+        $watched = $this->keptBy('monitoring', $scope, fn (TowerScope $on): array => ['changes' => $this->changes->of($on)]);
+        $critical = new ConfirmedCritical;
+        $notAsked = Metric::unavailable(Unavailable::NOT_YET_MEASURED)->withMeta(['yours_to_decide' => 0]);
+
+        return [
+            'as_of' => $scope->now->toIso8601String(),
+            'confirmed_critical' => $critical->findings(),
+            'attention' => $this->attention->of([
+                'obligations_overdue' => $duties->figure($duties->isLate(...), StandingOfEach::ASKS['overdue']),
+                'licences_to_renew' => $licences['figure'],
+                'cases_open' => $cases['figure'],
+                'critical_legal_risks' => $this->keptBy('risks', $scope, fn (TowerScope $on): array => ['critical' => $this->suspected($on)])['critical'],
+                'regulatory_changes' => $watched['changes'],
+                'source_changes_to_review' => $notAsked,
+                'cross_border_to_review' => $this->keptBy('crossBorder', $scope, fn (TowerScope $on): array => ['open' => $this->crossBorderToReview($on)])['open'],
+                'approvals_pending' => $notAsked,
+                'tasks_blocked' => $notAsked,
+            ], (new StandingOfEach($scope, $duties))->companies([], ['licences' => $licences['companies'], 'cases' => $cases['companies']], array_keys(array_filter(
+                $scope->everyone->all(), static fn (int $id): bool => ($cases['companies'][$id]['open'] ?? 0) > 0 || $licences['companies'][$id]['on_record'] > 0, ARRAY_FILTER_USE_KEY,
+            ))), 0)['rows'],
+        ];
+    }
+
+    /**
      * Every figure, each with its state, what it was read from and the reason where there is none.
      *
      * `$maySeeFinancialExposure` is `legal.view_financial_exposure`. The amounts are withheld by
@@ -540,6 +576,15 @@ final readonly class ControlTower
                 References::RULE_VERSIONS => $behind->pluck('legal_rule_version_id')->filter()->all(),
             ]),
         ]);
+    }
+
+    /** The critical risks that are thought possible, by company, and nothing more of them. */
+    private function suspected(TowerScope $scope): Metric
+    {
+        $by = $scope->narrow(LegalRisk::query())->where('severity', RiskVocabulary::CRITICAL)->stillOpen()->authoritative()->where('determination', RiskVocabulary::POSSIBLE)
+            ->toBase()->selectRaw('legal_entity_id as id, count(*) as count')->groupBy('legal_entity_id')->get();
+
+        return Metric::ok(0, ['modelled' => array_sum(array_map(intval(...), $by->pluck('count')->all())), 'suspected_by_company' => $by->map(static fn (object $row): array => ['id' => (int) $row->id, 'count' => (int) $row->count])->all()]);
     }
 
     /**

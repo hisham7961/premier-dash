@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Dashboards;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\Grain;
@@ -32,6 +33,13 @@ final class DashboardTemplates
     public const INVENTORY = 'inventory';
 
     public const SUBSCRIPTIONS = 'subscriptions';
+
+    /** Beginnings out of the pages of the connectivity center, one for each kind of business. */
+    public const TOWER_GOODS = 'tower_goods';
+
+    public const TOWER_SOFTWARE = 'tower_software';
+
+    public const TOWER_SERVICES = 'tower_services';
 
     public const BLANK = 'blank';
 
@@ -112,6 +120,44 @@ final class DashboardTemplates
                     self::figure('w5', 'revenue_per_subscribed_customer', ComparisonMode::PREVIOUS),
                 ],
             ],
+            self::TOWER_GOODS => [
+                'label' => 'The day of a company that sells goods',
+                'label_ar' => 'يوم شركة تبيع البضائع',
+                'description' => 'What wants a hand today, orders, deliveries and money, out of the connectivity center.',
+                'description_ar' => 'ما يحتاج إلى تدخّل اليوم، والطلبات والتوصيل والمال، من مركز التكاملات.',
+                'permission' => Permissions::ENTERPRISE_VIEW,
+                'activities' => [
+                    ActivityRegistry::TRADING, ActivityRegistry::RETAIL, ActivityRegistry::WHOLESALE, ActivityRegistry::ECOMMERCE, ActivityRegistry::COSMETICS, ActivityRegistry::FOOD_SUPPLEMENTS, ActivityRegistry::IMPORT_EXPORT, ActivityRegistry::LOGISTICS,
+                ],
+                'widgets' => [
+                    self::part('w1', 'tower.areas', 'areas', 4, 1), self::part('w2', 'tower.today', 'now', 2, 2), self::part('w3', 'tower.today', 'waits', 2, 2),
+                    self::part('w4', 'commerce.orders', 'at_a_glance', 2, 1), self::part('w5', 'supply.delivery', 'glance', 2, 1), self::part('w6', 'tower.today', 'sources', 2, 1),
+                ],
+            ],
+            self::TOWER_SOFTWARE => [
+                'label' => 'The day of a software company',
+                'label_ar' => 'يوم شركة برمجيات',
+                'description' => 'What wants a hand today, the services, the subscriptions and the targets, out of the connectivity center.',
+                'description_ar' => 'ما يحتاج إلى تدخّل اليوم، والخدمات والاشتراكات والأهداف، من مركز التكاملات.',
+                'permission' => Permissions::ENTERPRISE_VIEW,
+                'activities' => [ActivityRegistry::SAAS, ActivityRegistry::SOFTWARE, ActivityRegistry::HOSTING, ActivityRegistry::MOBILE_APPS, ActivityRegistry::DIGITAL_SERVICES],
+                'widgets' => [
+                    self::part('w1', 'tower.areas', 'areas', 4, 1), self::part('w2', 'tower.today', 'now', 2, 2), self::part('w3', 'technology.services', 'services', 2, 2),
+                    self::part('w4', 'tower.targets', 'counts', 2, 1), self::part('w5', 'tower.today', 'waits', 2, 2), self::part('w6', 'tower.today', 'sources', 2, 1),
+                ],
+            ],
+            self::TOWER_SERVICES => [
+                'label' => 'The day of a company that serves',
+                'label_ar' => 'يوم شركة خدمات',
+                'description' => 'What wants a hand today, what waits for a decision, the targets and what holds work up.',
+                'description_ar' => 'ما يحتاج إلى تدخّل اليوم، وما ينتظر قراراً، والأهداف، وما يعطّل العمل.',
+                'permission' => Permissions::ENTERPRISE_VIEW,
+                'activities' => [ActivityRegistry::SERVICES, ActivityRegistry::PROJECTS],
+                'widgets' => [
+                    self::part('w1', 'tower.areas', 'areas', 4, 1), self::part('w2', 'tower.today', 'now', 2, 2), self::part('w3', 'tower.today', 'waits', 2, 2),
+                    self::part('w4', 'tower.targets', 'counts', 2, 1), self::part('w5', 'excellence.holdups', 'holdups', 2, 2), self::part('w6', 'tower.decisions', 'steps', 2, 1),
+                ],
+            ],
             self::BLANK => [
                 'label' => 'Empty',
                 'label_ar' => 'فارغة',
@@ -147,6 +193,12 @@ final class DashboardTemplates
     public static function widgets(string $key): array
     {
         return DashboardLayout::validate(self::catalogue()[$key]['widgets'] ?? []);
+    }
+
+    /** One block of a page of the connectivity center, by the days of the dashboard. */
+    private static function part(string $id, string $view, string $block, int $width, int $height): array
+    {
+        return ['id' => $id, 'kind' => WidgetKind::ENTERPRISE_VIEW, 'view' => $view, 'block' => $block, 'width' => $width, 'height' => $height];
     }
 
     /** @return array<string, mixed> */
