@@ -8,7 +8,7 @@ What is read of a source is chosen for each dataset; each reading stands with wh
 | One reading: how it was asked for and by whom, its place (`cursor`), its lease, what came of it in numbers, words nobody described, why it is not whole, the one job that has its turn (`turn`), and which one that broke off it goes on from (`goes_on_from`). One live reading of each lane (`news`, `past`) for a stream, held by an index | `connect_runs` |
 | The numbers of the rows a reading that looks for what is gone has seen. They go when it ends | `connect_run_keys` |
 | A row that could not be taken in: its number, the reason, the field, how often it came. Never what stood in it | `connect_refused` |
-| A stop of an account, a provider or the whole company: who, why, until when, and who let it go on. Those for the whole installation stand in the setting `enterprise.reading_stops` | `connect_stops` |
+| A stop of an account, a provider, an area or the whole company: who, why, until when, and who let it go on. Those for the whole installation stand in the setting `enterprise.reading_stops` | `connect_stops` |
 
 ## A reading
 

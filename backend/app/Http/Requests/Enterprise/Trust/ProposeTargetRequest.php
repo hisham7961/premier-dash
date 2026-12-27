@@ -15,7 +15,8 @@ final class ProposeTargetRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'dataset' => ['required', 'string', Rule::in(array_keys(Datasets::all()))], 'whole_from' => ['nullable', 'date_format:Y-m-d', 'after:2000-01-01', 'before_or_equal:today'], 'whole_percent' => ['nullable', 'decimal:0,2', 'min:1', 'max:100', 'prohibited_if:whole_from,null'],
+            // Something has to be expected: from what day all is there, how fresh it is, or how far two may differ.
+            'dataset' => ['required', 'string', Rule::in(array_keys(Datasets::all()))], 'whole_from' => ['required_without_all:fresh_minutes,tolerance_percent', 'nullable', 'date_format:Y-m-d', 'after:2000-01-01', 'before_or_equal:today'], 'whole_percent' => ['nullable', 'decimal:0,2', 'min:1', 'max:100', 'prohibited_if:whole_from,null'],
             'fresh_minutes' => ['nullable', 'integer', 'min:5', 'max:525600'], 'tolerance_percent' => ['nullable', 'decimal:0,2', 'min:0', 'max:50'], 'because' => ['required', 'string', 'min:10', 'max:2000'],
         ];
     }

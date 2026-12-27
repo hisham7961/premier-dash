@@ -1,5 +1,5 @@
 <script setup>
-/* What reads nothing now because somebody stopped it, and the stop itself: of one account, one provider or everything of the company. */
+/* What reads nothing now because somebody stopped it, and the stop itself: of one account, one provider, one area or everything of the company. */
 import { computed } from 'vue';
 import AlertBanner from '../../../components/AlertBanner.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
@@ -33,7 +33,7 @@ const dialog = useDialog(told.load);
 const mayStop = computed(() => opensPart(auth.pageOf('enterprise.stops'), 'stop'));
 const at = (moment) => formatDateTime(moment, locale.value);
 const providers = computed(() => Object.values(Object.fromEntries((told.data.value?.accounts ?? []).map(({ provider }) => [provider.key, { value: provider.key, label: inLanguage(locale.value, provider.name, provider.name_ar) }]))));
-const nameOf = (one) => one.account?.name ?? (one.provider ? providers.value.find(({ value }) => value === one.provider)?.label ?? one.provider : null);
+const nameOf = (one) => one.account?.name ?? (one.area ? say(one.area, locale.value) : null) ?? (one.provider ? providers.value.find(({ value }) => value === one.provider)?.label ?? one.provider : null);
 const about = (one) => [say(one.scope, locale.value), nameOf(one)].filter(Boolean).join(': ');
 const rows = computed(() => told.data.value.data.map((one) => ({
     key: one.id, one, name: about(one), quote: one.why, about: [one.stopped_by ? word('by', { name: asWritten(one.stopped_by.name), at: at(one.stopped_at) }) : word('byNobody', { at: at(one.stopped_at) }), one.until ? word('untilAt', { at: at(one.until) }) : null].filter(Boolean),
@@ -45,9 +45,10 @@ const why = () => ({ key: 'why', type: 'long', label: t('enterprise.center.whyLa
 const stop = () => dialog.ask({
     title: word('stopTitle'), body: word('confirm'), action: word('stop'), said: word('stopped'), danger: true,
     fields: [
-        { key: 'scope', type: 'choice', label: word('what'), required: true, options: [...(told.data.value.accounts.length > 0 ? [{ value: 'account', label: word('account') }, { value: 'provider', label: word('provider') }] : []), { value: 'company', label: word('everything') }] },
+        { key: 'scope', type: 'choice', label: word('what'), required: true, options: [...(told.data.value.accounts.length > 0 ? [{ value: 'account', label: word('account') }, { value: 'provider', label: word('provider') }] : []), { value: 'area', label: word('area') }, { value: 'company', label: word('everything') }] },
         { key: 'account_id', type: 'choice', label: word('which'), required: true, when: ({ scope }) => scope === 'account', options: told.data.value.accounts.map((one) => ({ value: String(one.id), label: one.name })) },
         { key: 'provider', type: 'choice', label: word('which'), required: true, when: ({ scope }) => scope === 'provider', options: providers.value },
+        { key: 'area', type: 'choice', label: word('which'), required: true, when: ({ scope }) => scope === 'area', options: (told.data.value.areas ?? []).map((one) => ({ value: one.code, label: say(one, locale.value) })) },
         { key: 'until', type: 'moment', label: t('enterprise.center.until'), hint: word('untilHint') }, why(),
     ],
     send: ({ until, ...body }) => api.post('/reading-stops', { ...body, ...(until ? { until: momentFrom(until) } : {}) }),

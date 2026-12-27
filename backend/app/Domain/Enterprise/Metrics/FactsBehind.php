@@ -54,16 +54,19 @@ final class FactsBehind
     /** @param  list<int>  $sources */
     private function rows(MetricDefinition $metric, MetricContext $context, array $sources): Builder
     {
-        $whole = Telling::of($metric->source, $context)->source->whole();
+        $source = Telling::of($metric->source, $context)->source;
+        $whole = $source->whole();
+        // What is worked out of an order lies in no table of its own: the order is what can be opened.
+        $one = $source->isWorkedOut ? $whole.'.id' : 'f.id';
         $said = static fn (string $dimension): string => DimensionRegistry::get($dimension)->supports($metric->source) ? 'min('.DimensionRegistry::get($dimension)->for($metric->source)['key'].')' : 'null::text';
 
         return FactSource::query($metric->source, $context, $metric->joins)
             ->when($sources !== [], static fn (Builder $query): Builder => $query->whereIn('f.connect_source_id', $sources))
             ->selectRaw(implode(', ', [
-                'f.id as id', "min({$whole}.key) as key", 'min('.FactSource::dateExpression($metric->source).') as day', 'min(f.legal_entity_id) as company', 'min(f.connect_source_id) as source',
+                "{$one} as id", "min({$whole}.key) as key", 'min('.FactSource::dateExpression($metric->source).') as day', 'min(f.legal_entity_id) as company', 'min(f.connect_source_id) as source',
                 $said('told_state').' as state', $said('told_kind').' as kind', "({$metric->expression}) as counts", ($metric->isMoney() ? 'min('.FactSource::currencyColumn($metric->source).')' : 'null::text').' as currency',
             ]))
-            ->groupBy('f.id')
+            ->groupByRaw($one)
             ->havingRaw("coalesce(({$metric->expression}), 0) <> 0");
     }
 }

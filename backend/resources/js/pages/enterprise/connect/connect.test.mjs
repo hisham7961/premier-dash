@@ -245,6 +245,16 @@ test('a stop names what it stops, asks for a reason, and says before it is lifte
     await page.close();
 });
 
+test('a stop can be about one area, and one that stands is named by it', async () => {
+    const [stop] = TOLD['reading-stops'].data;
+    const [shops] = TOLD['reading-stops'].areas;
+    const page = await open('/enterprise/settings/stops', {
+        [`${at}reading-stops`]: { ...TOLD['reading-stops'], data: [{ ...stop, scope: { code: 'area', en: 'One area', ar: 'مجال واحد' }, account: null, area: shops }] },
+    });
+    assert.match(read(page), /One area: Shops and marketplaces/);
+    await page.close();
+});
+
 test('servers, the time things are kept and the holders of rights are told with who decided', async () => {
     const hosts = await open(`${HERE}/hosts`);
     assert.match(read(hosts), /prices\.own\.example/);
