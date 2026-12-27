@@ -48,6 +48,18 @@ final class Manifests
         return null;
     }
 
+    /** Where a connector of this name comes from: with the platform, or written here for this company or shared with it. */
+    public function originOf(string $provider, int $company): ?string
+    {
+        foreach ($this->from as $one) {
+            if ($one->find($provider, null, $company) !== null) {
+                return $one->origin();
+            }
+        }
+
+        return null;
+    }
+
     /** @return list<array{origin: string, manifest: Manifest}> */
     public function all(?int $company = null): array
     {

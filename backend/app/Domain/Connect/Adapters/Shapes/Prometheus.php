@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Connect\Adapters\Shapes;
 
 use App\Domain\Connect\Contracts\ShapesARow;
-use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
 
@@ -73,7 +72,7 @@ final class Prometheus implements ShapesARow
     private static function whole(mixed $given): ?int
     {
         try {
-            return BigDecimal::of((string) $given)->toScale(0, RoundingMode::HalfUp)->toInt();
+            return Amounts::number($given)->toScale(0, RoundingMode::HalfUp)->toInt();
         } catch (MathException) {
             return null;
         }

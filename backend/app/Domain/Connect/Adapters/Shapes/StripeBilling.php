@@ -60,7 +60,7 @@ final class StripeBilling implements ShapesARow
 
             // The plan is that of the item that costs the most.
             if ($most === null || ($each !== null && $most->isLessThan($each))) {
-                [$most, $told['@plan'], $told['@product']] = [BigDecimal::of($each ?? 0), $price['id'] ?? null, $price['product'] ?? null];
+                [$most, $told['@plan'], $told['@product']] = [Amounts::number($each ?? 0), $price['id'] ?? null, $price['product'] ?? null];
             }
         }
 
@@ -103,7 +103,7 @@ final class StripeBilling implements ShapesARow
             // One after the other, as they stand: the second takes its share of what the first has left.
             $left = match (true) {
                 $off !== null => $left->minus($off),
-                is_numeric($coupon['percent_off'] ?? null) => $left->multipliedBy(BigDecimal::of(100)->minus((string) $coupon['percent_off']))->dividedByExact(100),
+                Amounts::sign($coupon['percent_off'] ?? null) !== null => $left->multipliedBy(Amounts::number(100)->minus(Amounts::number($coupon['percent_off'])))->dividedByExact(100),
                 default => null,
             };
 
@@ -147,7 +147,7 @@ final class StripeBilling implements ShapesARow
 
         try {
             // A price can be a fraction of the smallest unit.
-            $all = BigDecimal::of((string) ($price['unit_amount_decimal'] ?? $price['unit_amount'] ?? ''))->multipliedBy($times);
+            $all = Amounts::number($price['unit_amount_decimal'] ?? $price['unit_amount'] ?? null)->multipliedBy($times);
         } catch (MathException) {
             return null;
         }

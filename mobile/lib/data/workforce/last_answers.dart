@@ -38,6 +38,10 @@ class LastAnswers {
     }
   }
 
+  /// Takes away the answers that show what their reader may see no longer.
+  void drop(bool Function(String key, Map<String, dynamic> answer) isGone) =>
+      _kept.removeWhere((key, one) => isGone(key, one.answer));
+
   void forget() {
     _reader++;
     _kept.clear();

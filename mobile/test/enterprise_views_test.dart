@@ -1,0 +1,496 @@
+/// A page of the center from its area to its file: which page is read, what it is asked, which state it is in, what
+/// stays when nobody can be reached and what is gone with the right to it, and where its rows and links lead.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/dashboards.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/views/dashboard_part.dart';
+import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show PressField;
+import 'package:premier_dashboard/ui/screens/legal/legal_links.dart' show legalLink;
+
+import 'enterprise_screen.dart';
+import 'enterprise_views.dart';
+import 'legal_screen.dart';
+
+Asked lastOf(LegalScreen screen, [String path = pagePath]) =>
+    screen.asked.lastWhere((one) => one.path == path);
+
+int timesAsked(LegalScreen screen, [String path = pagePath]) =>
+    screen.asked.where((one) => one.path == path).length;
+
+const second = {
+  'key': 'example.returns',
+  'title': {'key': 'x', 'text': 'What came back', 'text_ar': 'ما عاد'},
+};
+
+void main() {
+  group('an area', () {
+    testWidgets('reads its first page for the company in view and the days of the app', (
+      tester,
+    ) async {
+      final screen = await openView(tester, viewTold('figures'));
+
+      expect(lastOf(screen, pagesPath).query, containsPair('area', 'commerce'));
+      final asked = lastOf(screen).query;
+      expect(asked, containsPair('companies', '1'));
+      expect(asked, containsPair('range', 'last_30_days'));
+      expect(asked, containsPair('tax_basis', 'excluding_tax'));
+      expect(asked.keys, isNot(contains('currency')));
+      expect(screen.says('How do the shops do'), isTrue);
+      // With one page there is nothing to choose among.
+      expect(screen.says('Page of this area'), isFalse);
+    });
+
+    testWidgets('opens the page a link names, and another by its name with nothing narrowed', (
+      tester,
+    ) async {
+      final figures = viewTold('figures');
+      final screen = await openView(
+        tester,
+        figures,
+        views: [
+          headOf(figures, second),
+          headOf(figures),
+          headOf(figures, {'key': 'example.rare', 'fits': false}),
+        ],
+        said: const {'view': 'example.sales', 'source': '5', 'against': 'last_year'},
+        answers: {'$pagesPath/example.returns': viewTold('bars')},
+      );
+      expect(lastOf(screen).query, containsPair('source', '5'));
+      expect(lastOf(screen).query, containsPair('against', 'last_year'));
+
+      await screen.tap('Page of this area');
+      expect(screen.says('Unusual for this kind of business'), isTrue);
+      await screen.tap('What came back');
+
+      final asked = lastOf(screen, '$pagesPath/example.returns').query;
+      expect(asked.keys, isNot(contains('source')));
+      expect(asked, containsPair('against', 'last_year'));
+      expect(screen.says('Products by contribution'), isTrue);
+    });
+
+    testWidgets('has none for this company, and says so', (tester) async {
+      final screen = await openView(tester, viewTold('figures'), views: const []);
+
+      expect(timesAsked(screen), 0);
+      expect(screen.lines, isNotEmpty);
+    });
+  });
+
+  group('one sheet', () {
+    testWidgets('holds the days, the comparison, what narrows the page and the money', (
+      tester,
+    ) async {
+      final screen = await openView(tester, viewTold('figures'));
+      final before = timesAsked(screen);
+
+      await screen.tap('Filters');
+      for (final words in ['Days', 'Compare', 'Source', 'Channel', 'Currency', 'Tax']) {
+        expect(screen.says(words), isTrue, reason: words);
+      }
+      await screen.tap('Source');
+      await screen.tap('Example Shop');
+      // Nothing is asked until the whole of it is chosen.
+      expect(timesAsked(screen), before);
+      await screen.tap('Show these figures');
+
+      expect(timesAsked(screen), before + 1);
+      expect(lastOf(screen).query, containsPair('source', '5'));
+      expect(screen.lines.any((line) => line.contains('1 filter set')), isTrue);
+    });
+
+    testWidgets('does not take days whose end is before their beginning', (tester) async {
+      final screen = await openView(tester, viewTold('figures'));
+      final before = timesAsked(screen);
+
+      await screen.tap('Filters');
+      await screen.tap('Days');
+      await screen.tap('Custom');
+      await screen.tap('Show these figures');
+
+      expect(timesAsked(screen), before);
+    });
+  });
+
+  group('the rows', () {
+    testWidgets('turn a page and are put in order by the server, with the old ones in sight', (
+      tester,
+    ) async {
+      final screen = await openView(tester, viewTold('table'));
+
+      await tester.tap(find.byTooltip('The rows after'));
+      await screen.settle();
+      expect(lastOf(screen).query, containsPair('page', '2'));
+
+      await screen.tap('Order');
+      final column = screen.lines.firstWhere((line) => line.contains('from the top'));
+      await screen.tap(column);
+      final asked = lastOf(screen).query;
+      expect(asked['sort'], isNotEmpty);
+      expect(asked['sort'], isNot(startsWith('-')));
+      expect(asked.keys, isNot(contains('page')));
+    });
+
+    testWidgets('open on everything there is in one', (tester) async {
+      final screen = await openView(tester, viewTold('table'));
+      final before = screen.lines.length;
+      await screen.tap('All about it');
+
+      expect(screen.lines.length, greaterThan(before));
+      expect(screen.says('Less'), isTrue);
+    });
+  });
+
+  group('a state is told apart:', () {
+    for (final (name, answer, said, words) in [
+      (
+        'nothing there',
+        viewTold('state_empty'),
+        const <String, String>{},
+        'Nothing happened in these days',
+      ),
+      (
+        'nothing that fits',
+        viewTold('state_empty'),
+        const {'source': '5'},
+        'Nothing fits what is chosen',
+      ),
+      (
+        'never connected',
+        viewTold('state_unavailable'),
+        const <String, String>{},
+        'Nothing is connected for this yet',
+      ),
+      (
+        'closed as a whole',
+        viewTold('state_withheld'),
+        const <String, String>{},
+        'This page needs further access',
+      ),
+      ('gone', 404, const <String, String>{}, 'page'),
+      ('not to be read', 422, const {'source': '5'}, 'Show the page without it'),
+      ('closed', 403, const <String, String>{}, ''),
+      ('failed', 500, const <String, String>{}, ''),
+    ]) {
+      testWidgets(name, (tester) async {
+        final screen = await openView(tester, answer, said: said);
+
+        expect(screen.says(words), isTrue, reason: screen.lines.join('\n'));
+        expect(screen.says('Ordered'), isFalse);
+        // What there is to choose stays above every one of them.
+        expect(screen.says('Filters'), isTrue);
+      });
+    }
+
+    testWidgets('what narrows a page to nothing can be left', (tester) async {
+      final screen = await openView(
+        tester,
+        (Asked one) => one.query.containsKey('source') ? 404 : viewTold('figures'),
+        said: const {'source': '99'},
+      );
+      expect(screen.says('Ordered'), isFalse);
+      await screen.tap('Clear what is chosen');
+
+      expect(screen.says('Ordered'), isTrue);
+    });
+
+    testWidgets('partly there: which parts are closed, what is missing and whose', (tester) async {
+      final screen = await openView(tester, viewTold('state_partial'));
+
+      expect(screen.says('Partly there'), isTrue);
+      await screen.tap('Partly there');
+      expect(screen.says('The center is off for this company.'), isTrue);
+      expect(screen.says('22 Nov 2026'), isTrue);
+      expect(screen.says('Without tax'), isTrue);
+    });
+  });
+
+  group('without a connection', () {
+    testWidgets('the last answer stays with its age, and nothing can be made of it', (
+      tester,
+    ) async {
+      var isOut = false;
+      Object heard(Asked _) =>
+          isOut ? throw http.ClientException('out of reach') : viewTold('table');
+      final screen = await openView(tester, heard);
+      expect(screen.says('Make a file'), isTrue);
+
+      isOut = true;
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+      await screen.settle();
+      await screen.settle();
+
+      expect(screen.says('No connection'), isTrue);
+      expect(screen.says('1001'), isTrue);
+      expect(screen.says('Make a file'), isFalse);
+      expect(find.byTooltip('The rows after'), findsNothing);
+    });
+
+    testWidgets('nothing is left of a page whose right was taken away', (tester) async {
+      Object answer = viewTold('figures');
+      Object heard(Asked _) => answer == 0 ? throw http.ClientException('out of reach') : answer;
+      final screen = await openView(tester, heard);
+      expect(screen.says('184,250.750'), isTrue);
+
+      Future<void> pull() async {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+        await screen.settle();
+        await screen.settle();
+      }
+
+      answer = 403;
+      await pull();
+      expect(screen.says('184,250.750'), isFalse);
+
+      answer = 0;
+      await pull();
+      expect(screen.says('184,250.750'), isFalse);
+    });
+  });
+
+  group('a file', () {
+    testWidgets('is asked of the same question, and one of many rows is written later', (
+      tester,
+    ) async {
+      final screen = await openView(
+        tester,
+        viewTold('table'),
+        said: const {'source': '5'},
+        answers: {
+          'POST $pagePath/file': {
+            'data': {'id': 7, 'format': 'pdf', 'status': 'queued', 'download_url': null},
+          },
+        },
+      );
+      await tester.tap(find.byTooltip('The rows after'));
+      await screen.settle();
+      await screen.tap('Make a file');
+      await screen.tap('Make a file');
+
+      final sent = screen.asked.lastWhere((one) => one.method == 'POST').body as Map;
+      expect(sent, containsPair('companies', '1'));
+      expect(sent, containsPair('format', 'pdf'));
+      expect(sent, containsPair('locale', 'en'));
+      expect(sent, containsPair('source', '5'));
+      expect(sent, containsPair('range', 'last_30_days'));
+      // A file has every row.
+      expect(sent.keys, isNot(contains('page')));
+    });
+
+    testWidgets('is planned with the question, and only by whoever may plan', (tester) async {
+      final screen = await openView(
+        tester,
+        viewTold('figures'),
+        answers: {
+          'POST /reports/schedules': (
+            201,
+            {
+              'data': {'id': 4},
+            },
+          ),
+        },
+      );
+      await screen.tap('Make it regularly');
+      await screen.tap('Save');
+
+      final sent = screen.asked.lastWhere((one) => one.method == 'POST').body as Map;
+      expect(sent['report'], 'enterprise_view');
+      expect(sent['view'], 'example.sales');
+      expect(sent['companies'], [3]);
+      expect(sent['question'], containsPair('range', 'last_30_days'));
+
+      final other = await openView(
+        tester,
+        viewTold('figures'),
+        answers: {
+          '/auth/me': {
+            'data': {
+              ...signedIn(permissions: const ['enterprise.view'])['data'] as Map<String, dynamic>,
+              'pages': {
+                for (final page in allOfTheCenter.keys) page: {'state': 'open'},
+                'reports': {
+                  'state': 'open',
+                  'parts': [
+                    {
+                      'part': 'schedules',
+                      'name': {'en': 'Planned reports', 'ar': 'التقارير المجدولة'},
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      );
+      expect(other.says('Make a file'), isTrue);
+      expect(other.says('Make it regularly'), isFalse);
+    });
+  });
+
+  group('a link', () {
+    Future<LegalScreen> follow(
+      WidgetTester tester,
+      String address, {
+      void Function(FiltersController filters)? then,
+    }) => openEnterprise(
+      tester,
+      pages: allOfTheCenter,
+      center: centerWithPages,
+      answers: {
+        pagesPath: offeredViews([headOf(viewTold('figures'))]),
+        pagePath: viewTold('figures'),
+      },
+      page: (auth, filters) => ListenableBuilder(
+        listenable: filters,
+        builder: (context, _) {
+          then?.call(filters);
+
+          return Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: legalLink(context, address, auth: auth, filters: filters),
+                child: const Text('Go'),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
+    testWidgets('of a notice, a search or an answer opens the page with all it says', (
+      tester,
+    ) async {
+      late FiltersController filters;
+      final screen = await follow(
+        tester,
+        '/enterprise/commerce?entity=2&view=example.sales&range=last_7_days&source=5&sort=-amount'
+        '&page=3&currency=USD&tax_basis=including_tax',
+        then: (one) => filters = one,
+      );
+      await screen.tap('Go');
+
+      final asked = lastOf(screen).query;
+      expect(asked, containsPair('companies', '2'));
+      expect(asked, containsPair('range', 'last_7_days'));
+      expect(asked, containsPair('source', '5'));
+      expect(asked, containsPair('sort', '-amount'));
+      expect(asked, containsPair('page', '3'));
+      expect(asked, containsPair('currency', 'USD'));
+      expect(asked, containsPair('tax_basis', 'including_tax'));
+      expect(filters.currency, 'USD');
+    });
+
+    testWidgets('to a page that is not theirs is no link at all', (tester) async {
+      final screen = await openView(tester, viewTold('leads'), pages: allOfTheCenter);
+      // One leads to the planned reports, which this reader may not open.
+      expect(screen.says('Connect a shop'), isTrue);
+      expect(screen.says('See planned reports'), isFalse);
+    });
+  });
+
+  group('a part on a dashboard', () {
+    BuiltWidget built(Map<String, dynamic> over) => BuiltWidget.from({
+      'id': 'w1',
+      'kind': 'enterprise_view',
+      'source': 'enterprise.view',
+      'state': 'panel',
+      'companies': [11],
+      'range': {'start': '2026-12-01', 'end': '2026-12-07'},
+      'view': 'example.sales',
+      'block': 'sales',
+      ...over,
+    });
+    Future<LegalScreen> show(WidgetTester tester, BuiltWidget one, {Object? answer}) =>
+        openEnterprise(
+          tester,
+          pages: allOfTheCenter,
+          center: enterpriseCenterAnswer(
+            companies: [
+              {
+                'books': [11],
+              },
+              {
+                'name': 'Second Retail',
+                'books': [11, 12],
+              },
+            ],
+          ),
+          answers: {pagePath: answer ?? viewTold('figures')},
+          page: (auth, filters) => Scaffold(
+            body: SingleChildScrollView(
+              child: PartOfAView(one, auth: auth, filters: filters),
+            ),
+          ),
+        );
+
+    testWidgets('is that part, for the days of the dashboard and the companies that are whole', (
+      tester,
+    ) async {
+      final screen = await show(tester, built(const {}));
+
+      final asked = lastOf(screen).query;
+      expect(asked, containsPair('companies', '1'));
+      expect(asked, containsPair('start', '2026-12-01'));
+      expect(asked, containsPair('end', '2026-12-07'));
+      expect(screen.says('184,250.750'), isTrue);
+      expect(screen.says('Second Retail'), isTrue);
+    });
+
+    testWidgets('says when it is closed, gone, or not chosen yet', (tester) async {
+      final closed = viewTold('figures');
+      (closed['data'] as Map<String, dynamic>)
+        ..['blocks'] = <Object>[]
+        ..['withheld'] = [
+          {'block': 'sales', 'key': 'x', 'text': 'Sales of the shops', 'text_ar': 'مبيعات المتاجر'},
+        ];
+      final lines = [
+        (await show(tester, built(const {}), answer: closed)).lines,
+        (await show(tester, built(const {'block': 'other'}))).lines,
+        (await show(tester, built(const {}), answer: 404)).lines,
+        (await show(tester, built(const {'block': null}))).lines,
+      ];
+
+      expect(lines.map((one) => one.join('|')).toSet(), hasLength(4));
+      for (final one in lines) {
+        expect(one.any((line) => line.contains('184,250.750')), isFalse);
+      }
+    });
+
+    testWidgets('is chosen by its page and its name, among those that fit a dashboard', (
+      tester,
+    ) async {
+      final page = viewTold('figures');
+      partsOf(page).addAll([partOf(viewTold('paths')), partOf(viewTold('bars'))]);
+      ({String view, String block})? chosen;
+      final screen = await openEnterprise(
+        tester,
+        pages: allOfTheCenter,
+        answers: {
+          pagesPath: offeredViews([headOf(page), headOf(page, second)]),
+          pagePath: page,
+        },
+        page: (auth, filters) => Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => chosen = await choosePart(context, auth, filters),
+              child: const Text('Go'),
+            ),
+          ),
+        ),
+      );
+      await screen.tap('Go');
+      await screen.tap('Page');
+      await screen.tap('Sales of the shops');
+      await tester.tap(find.byType(PressField).last);
+      await screen.settle();
+      expect(screen.says('The way of an order'), isFalse);
+      await screen.tap('Products by contribution');
+      await screen.tap('Save');
+
+      expect(chosen, (view: 'example.sales', block: partOf(viewTold('bars'))['key']));
+    });
+  });
+}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Connect\Adapters\Shapes;
 
 use App\Domain\Connect\Contracts\ShapesARow;
-use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 
 /** Hetzner tells the price of a type for each place it is sold at, and whether a disk or an address is used by naming what uses it. */
@@ -24,7 +23,7 @@ final class Hetzner implements ShapesARow
 
         // Told in gigabytes, and half of one too.
         if (is_numeric($told['server_type']['memory'] ?? null)) {
-            $told['@memory'] = (string) BigDecimal::of((string) $told['server_type']['memory'])->multipliedBy(1_024)->toScale(0, RoundingMode::HalfUp);
+            $told['@memory'] = (string) Amounts::number($told['server_type']['memory'])->multipliedBy(1_024)->toScale(0, RoundingMode::HalfUp);
         }
 
         // Where neither stands in the answer nothing is said of it.

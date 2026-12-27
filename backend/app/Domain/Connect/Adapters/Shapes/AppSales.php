@@ -6,7 +6,6 @@ namespace App\Domain\Connect\Adapters\Shapes;
 
 use App\Domain\Connect\Contracts\LaidAside;
 use App\Domain\Connect\Contracts\ShapesARow;
-use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
 /**
@@ -29,9 +28,9 @@ final class AppSales implements ShapesARow
         $told['@app'] = trim((string) ($told['Parent Identifier'] ?? '')) ?: ($told['SKU'] ?? null);
 
         try {
-            $units = BigDecimal::of((string) ($told['Units'] ?? ''));
-            $each = BigDecimal::of((string) ($told['Developer Proceeds'] ?? ''))->abs();
-            $price = BigDecimal::of((string) ($told['Customer Price'] ?? '0') ?: '0');
+            $units = Amounts::number($told['Units'] ?? null);
+            $each = Amounts::number($told['Developer Proceeds'] ?? null)->abs();
+            $price = Amounts::number(($told['Customer Price'] ?? '') === '' ? 0 : $told['Customer Price']);
         } catch (MathException) {
             return [$told];
         }

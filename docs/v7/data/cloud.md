@@ -21,7 +21,7 @@ Read on 2026-12-27 from official pages only; their addresses stand in `api.docum
 | Sentry | built | `service_checks` (errors), `usage_days`, `incidents`, `resources` | token of an internal integration, Read | make the integration |
 | Grafana | built, own server | `incidents` | service account, Viewer or `annotations:read` alone | make the account; a second person approves the name of the server |
 | Telemetry of one's own | built, own server | `service_checks` from Prometheus | a user of its own in the web configuration | add the user; a second person approves the name of the server |
-| Uptime Kuma | through the above | `service_checks` | - | let a Prometheus ask it for `/metrics` |
+| Uptime Kuma | through the above | `service_checks` | - | let a Prometheus ask it for its measures at /metrics |
 
 ## Rules all of them keep
 - A cost is an estimate until its month is closed: the last days are asked again and told as an estimate until then, and `bills` is what was charged. A day is answered whole, so what it no longer names is gone and a line that moved to another service stands once.

@@ -102,6 +102,10 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - An address: a line in `backend/resources/openapi/<piece>.php`, by its name behind `api.v1.enterprise.`: a sentence, or `says` with `answers` (`[201 => 'Envelope']`, a file is `Binary`) and `refuses` (409, and 422 of a DELETE) where the record itself can refuse. Then `php artisan premier:openapi` in your tree, so that your tests of the web and of the document see it; the lead writes `docs/openapi.json` again when the pieces are joined.
 - A module used for the first time: `EnterpriseBoundaryTest::MAY_USE` says whether it may be; the lead writes it into the two maps.
 - A test of the release before that is renamed: `tools/release/tests_renamed.json`, with a reason.
+- What a second person says yes to: the operation in `ApprovalOperation`, its words in `lang/*/legal.php`, a class in `Http/Support/Requests` that says it in words and its place in `RequestInWords::SAID_BY`, a line in `RequestsInAList::TURNS_ON`, its page in `LegalApprovalController::ASKED_ELSEWHERE`. Then run `Workforce/Governance/WhatWaitsForAnApprovalTest`, `Workforce/Isolation/NobodySaysYesToTheirOwnTest` and `Legal/RequestsSaidInWordsTest`: no other test looks there.
+- A page in `docs/v7/data` names at least one test that proves isolation, as `` `SomethingTest::method_name` `` with the class each time, and no other `::` stands in it (`SecurityTestMatrixTest`). A pattern in an address wants a value in `AdviserDoorsBoundaryTest::FITS`. A constant that limits something wants its row in `docs/LIMITS.md` (`LimitsTableTest`).
+- A number out of the words of a provider or a file is made in one place, `Connect\Adapters\Shapes\Amounts::number`, within bounds; never `BigDecimal::of` over a text from outside.
+- A question whether a source tells of something at all is `Support\TellsAny::of(table, source)`; an ordinary `exists` reads the whole table for a source that has none.
 
 ## Statements and tables brought by hand (`files`)
 - `Connect\Files\Imports` is the way a file goes: `bring`, `lookAgain`, `readBy`, `take`, `undo`, `letGo`. Its source is a `ConnectSource` of origin `file`; its rows pass `TakesFactsIn` as `Taking::FILE` and are facts like any other.
@@ -184,6 +188,25 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A new carrier: a shape that makes `at`, `word`, `country`, `city` of each event and gives them to `Adapters\Shapes\Parcels::of`; the states stay in the manifest, `Parcels::alsoBack` adds those of the way back.
 - Of cash take `cod_amount` with `cod_currency`, `cod_collected_at` and `payout_items` (`kind` = `cod`, `for_kind` = `parcel`). An amount without `cod_collected_at` was not yet told as collected.
 - Files: `carrier_parcels`, `stock_count`, `purchase_orders` stand beside `landed_costs` and `cod_statement`; their words for states are in `resources/connect/words.php`.
+
+## Pages of the center on the phone (`phone`)
+- A view tagged on the server is on the phone at once, with its filters, states, file and links. You add nothing there: no page, no word. Its texts come from the answer (`text`, `text_ar`).
+- Give a table two or three columns with `is_main`: they are what a row shows before it is opened. Without any, the first two are. A row is called by its first cell.
+- A tile's first place is the large one, from three tiles on. A course, bars and a way are drawn only of what is known; the reason of a missing figure is written under the part.
+- Links in an answer are addresses of the web. One the phone has no page for, or that is not the reader's, is not drawn as a link; a `leads` without any says so.
+- A page of your own that only names views is not needed: `AreaScreen` takes `view`, every filter, `sort`, `page`, `against`, `currency` and `tax_basis` from the address.
+- A picture elsewhere: `LengthBar`, `ViewFigure`, `ToneMark`, `whyMissing` in `mobile/lib/ui/screens/enterprise/views/figures.dart`, inside a `ViewScope` where links are needed.
+- Tests: `openView(tester, viewTold('table'))` in `mobile/test/enterprise_views.dart` opens an area on a kept answer; `viewTold` gives a copy to change.
+
+## Connectors written here (`builder`)
+- A connector somebody writes in the center is a manifest like yours: `Manifests::all($company)` gives it beside the files, `originOf($key, $company)` says where it is from. Never read `resources/connect` yourself.
+- A new word of the manifest needs a place in `Connect\Build\Steps` (`ALL`, `WORDS`), or among those that `docs/v7/data/builder.md` leaves to a file; `BeforeAnybodyIsAskedTest` fails otherwise.
+- Accounts stay on the version they were connected with. Moving them is for `life`; `Builder::goBack` and `stop` do not move any.
+- A new dataset or field is offered in the builder at once. Its name comes from the words of the datasets, in both languages.
+- Another contract for a system of one's own: a file `resources/connect/own_<name>.php`; `OwnContracts` offers it by its name. Its answers go into `docs/v7/OWN_SYSTEMS_CONTRACT.md`.
+- Orders by file: kind `shop_orders`, one line for each article, the amounts of the order on the first or on every line.
+- To let a model propose from pages, bind `Connect\Ports\ProposesFromPages`. What it says without a passage of the page is thrown away, and nothing it proposes counts without a person.
+- In tests `Tests\Support\WritesConnectors`: `written`, `handedIn`, `approved`, `answer`.
 
 ## Code, servers, models, apps and watching (`cloud`)
 - Read today, by fixture: GitHub, GitLab, AWS, Cloudflare, Hetzner, DigitalOcean, Google Cloud, Azure, OpenAI, Anthropic, LiteLLM, Google Play, App Store Connect, Stripe subscriptions, Sentry, Grafana, and `own_telemetry` (Prometheus, with the monitors of an Uptime Kuma). What each gives and leaves out: `docs/v7/data/cloud.md`.
