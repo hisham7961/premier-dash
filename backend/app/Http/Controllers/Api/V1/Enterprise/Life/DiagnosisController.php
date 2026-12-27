@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Enterprise\Life;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Connect\Life\BeforeItGoesOn;
 use App\Domain\Connect\Life\Diagnosis;
+use App\Domain\Connect\Life\DiagnosisFile;
 use App\Http\Controllers\Api\V1\Enterprise\Wire\SaysWhyNot;
 use App\Http\Controllers\Controller;
 use App\Models\ConnectAccount;
@@ -28,7 +29,7 @@ final class DiagnosisController extends Controller
 
     public function file(Request $request, AuditLogger $audit, int $entity, ConnectAccount $account): JsonResponse
     {
-        $request->validate(['format' => ['required', 'string', 'in:'.Diagnosis::FORMAT]]);
+        $request->validate(['format' => ['required', 'string', 'in:'.DiagnosisFile::FORMAT]]);
 
         return $this->unlessRefused(function () use ($request, $audit, $account): JsonResponse {
             $told = $this->diagnosis->of($account);

@@ -271,10 +271,27 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The nightly round has to learn which companies have an address for messages. It reads their ids, and '
                 .'messages whose time is over go in one of them at a time.',
         ],
+        'Http/Controllers/Api/V1/Enterprise/Wire/SaysWhyNot.php::named' => [
+            'kinds' => ['enumerates'],
+            'why' => 'What stands in the way of giving a source to a company can be another company\'s. The desk found which '
+                .'rows those are; each is held to what this reader may see, its company and the one that holds its account '
+                .'both, before anything of it is named. Whatever is left out is not mentioned.',
+        ],
         'Http/Controllers/Api/V1/Enterprise/Hub/EventsController.php::everywhere' => [
             'kinds' => ['enumerates'],
             'why' => 'Whoever administers the center asks whether messages and events are worked off in the whole installation. '
                 .'Numbers and a moment come out, and nothing that says whose they are.',
+        ],
+        'Domain/Connect/Life/EndingRights.php::work' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The clock looks over every company for rights whose last day is near, and takes of each its number, its '
+                .'day and whose it is, never the right. What is then said or stopped is done in that company alone.',
+        ],
+        'Domain/Connect/Life/SourceDesk.php::isReadOnce' => [
+            'kinds' => ['enumerates'],
+            'why' => 'One shop read through accounts of two companies is every order counted twice, so whether it is given '
+                .'already is asked of every company. Only numbers of rows come out, and whoever gives it is told whose they '
+                .'are only where they may see that company. No fact and no right is reached.',
         ],
         'Domain/Connect/Runs/Due.php::all' => [
             'kinds' => ['enumerates'],
