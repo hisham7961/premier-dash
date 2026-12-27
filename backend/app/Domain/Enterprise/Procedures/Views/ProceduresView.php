@@ -47,7 +47,7 @@ final class ProceduresView implements OffersItsOwn, View
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('views.procedures'), self::say('views.procedures_about'), [Permissions::ENTERPRISE_VIEW_OPERATIONS], ['D11.07', 'D08.10'], ['keep', 'case_events'], filters: [Filter::SEARCH, Filter::STATE], isOfDays: false);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('views.procedures'), self::say('views.procedures_about'), [Permissions::ENTERPRISE_VIEW_OPERATIONS], ['D11.07', 'D08.10'], ['case_events'], filters: [Filter::SEARCH, Filter::STATE], isOfDays: false);
     }
 
     public function choices(User $reader, array $companies): array

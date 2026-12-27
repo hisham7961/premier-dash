@@ -43,9 +43,9 @@ final class HowThingsAreDoneTest extends TestCase
         $its = $this->on('POST', 'procedures', $this->procedureSays())->assertCreated()->json('data');
         $this->assertSame([null, 'draft'], [$its['holds'], $its['versions'][0]['standing']]);
         $this->assertSame([], $this->found('parcel'));
-        $this->on('POST', "procedures/{$its['id']}/ask", ['lock_version' => 1, 'from' => self::day(1), 'review_on' => self::day(-90)])->assertUnprocessable()->assertJsonPath('problems.0', 'begins_in_the_past');
-        $this->on('POST', "procedures/{$its['id']}/ask", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day()])->assertUnprocessable()->assertJsonPath('problems.0', 'review_after_it_begins');
-        $this->on('POST', "procedures/{$its['id']}/ask", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-90)])->assertOk();
+        $this->on('POST', "procedures/{$its['id']}/approval", ['lock_version' => 1, 'from' => self::day(1), 'review_on' => self::day(-90)])->assertUnprocessable()->assertJsonPath('problems.0', 'begins_in_the_past');
+        $this->on('POST', "procedures/{$its['id']}/approval", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day()])->assertUnprocessable()->assertJsonPath('problems.0', 'review_after_it_begins');
+        $this->on('POST', "procedures/{$its['id']}/approval", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-90)])->assertOk();
         // What waits is not changed under the eyes of whoever reads it.
         $this->on('PUT', "procedures/{$its['id']}/draft", ['lock_version' => 2] + $this->procedureSays())->assertStatus(409);
         $this->approve($this->insider)->assertUnprocessable();
@@ -86,7 +86,7 @@ final class HowThingsAreDoneTest extends TestCase
         // A new one ends the one before it on the day before.
         $this->on('POST', "procedures/{$id}/versions", $this->procedureSays(['text' => 'Pay back within 3 days.']), $this->owner)->assertCreated();
         $draft = $this->on('GET', 'procedures/'.$id, by: $this->owner)->json('data.versions.0');
-        $this->on('POST', "procedures/{$id}/ask", ['lock_version' => $draft['lock_version'], 'from' => self::day(-3), 'review_on' => self::day(-90)], $this->owner)->assertOk();
+        $this->on('POST', "procedures/{$id}/approval", ['lock_version' => $draft['lock_version'], 'from' => self::day(-3), 'review_on' => self::day(-90)], $this->owner)->assertOk();
         $this->approve($this->insider)->assertOk();
         $this->assertSame([[1, self::day(100), self::day(-2)], [2, self::day(-3), null]], DB::table('enterprise_procedure_versions')->where('enterprise_procedure_id', $id)->orderBy('version')->get()->map(static fn (object $one): array => [$one->version, $one->from_day, $one->to_day])->all());
     }
@@ -98,7 +98,7 @@ final class HowThingsAreDoneTest extends TestCase
         $this->on('GET', 'procedures/'.$id)->assertNotFound();
         $this->on('GET', 'procedures/'.$id, company: $this->theirs)->assertNotFound();
 
-        foreach ([['POST', '/versions'], ['PUT', '/draft'], ['PUT', '/about'], ['POST', '/ask'], ['POST', '/end']] as [$method, $what]) {
+        foreach ([['POST', '/versions'], ['PUT', '/draft'], ['PUT', '/about'], ['POST', '/approval'], ['POST', '/end']] as [$method, $what]) {
             $this->on($method, 'procedures/'.$id.$what, $this->procedureSays(['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-9), 'last_day' => self::day()]))->assertNotFound();
         }
 

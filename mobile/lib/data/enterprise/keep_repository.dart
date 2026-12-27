@@ -53,7 +53,7 @@ class KeepRepository {
       _version('continuity/plans/${plan['id']}', said, draft);
 
   Future<void> ask(Json plan, Json draft, Json said) => _desk.post(
-    'continuity/plans/${plan['id']}/ask',
+    'continuity/plans/${plan['id']}/approval',
     {...said, 'lock_version': draft['lock_version']},
   );
 
@@ -81,7 +81,7 @@ class KeepRepository {
       _version('procedures/${procedure['id']}', said, draft);
 
   Future<void> askProcedure(Json procedure, Json draft, Json said) => _desk.post(
-    'procedures/${procedure['id']}/ask',
+    'procedures/${procedure['id']}/approval',
     {...said, 'lock_version': draft['lock_version']},
   );
 

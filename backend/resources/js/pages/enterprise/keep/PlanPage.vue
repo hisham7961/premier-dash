@@ -56,7 +56,7 @@ const trials = computed(() => one.value.exercises.map((its) => ({
 const dialog = useDialog(() => read.load());
 const { write, choices, people } = usePlanForm(dialog);
 const askFor = useApprovalForm(dialog);
-const ask = () => askFor(draft.value, one.value.today, (body) => api.post(`${at}/ask`, body));
+const ask = () => askFor(draft.value, one.value.today, (body) => api.post(`${at}/approval`, body));
 const tried = () => dialog.ask(async () => {
     const { papers } = await choices();
 

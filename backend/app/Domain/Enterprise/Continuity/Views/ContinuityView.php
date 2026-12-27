@@ -52,7 +52,7 @@ final class ContinuityView implements View
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('views.continuity'), self::say('views.continuity_about'), [Permissions::ENTERPRISE_VIEW_OPERATIONS], ['D11.06', 'D11.06.a', 'D11.06.b'], ['keep', ...self::WATCHING], isOfDays: false);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('views.continuity'), self::say('views.continuity_about'), [Permissions::ENTERPRISE_VIEW_OPERATIONS], ['D11.06', 'D11.06.a', 'D11.06.b'], [...HowMuch::DATASETS, ...self::WATCHING], isOfDays: false);
     }
 
     public function answer(Ask $ask): Answer
@@ -72,7 +72,8 @@ final class ContinuityView implements View
             ->block('plans', self::say('blocks.plans'), static fn (): ?Table => self::plans($ask, $companies, $plans, $today))
             ->block('without', self::say('blocks.without'), static fn (): ?Table => self::without($ask, $companies, $its, $plans))
             ->block('leads', self::say('blocks.leads'), static fn (): Leads => self::leads(($ask->isAboutOne() ? ['plans' => self::page('excellence/plans', $ask->companies[0]), 'things' => self::page('excellence/hangs-on', $ask->companies[0])] : []) + ['what_if' => '/what-if']))
-            ->answer($coverage, $coverage === [] ? [self::say('gaps.nobody_watches')] : [], self::say('views.continuity_method', ['days' => HowMuch::DAYS]));
+            // Where nobody watches, no part of it says that all is well.
+            ->answer($coverage, $coverage === [] ? [self::say('gaps.nobody_watches')] : [], self::say('views.continuity_method', ['days' => HowMuch::DAYS]), state: $coverage === [] ? Answer::PARTIAL : null);
     }
 
     /**

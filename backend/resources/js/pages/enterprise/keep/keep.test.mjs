@@ -67,7 +67,7 @@ test('a trial is written down with what was found, and one at a table is not ask
 
 test('a draft is asked for approval with its first day and the day to look at it again', async () => {
     const sent = [];
-    const page = await open('plans/5', { [`${at}/continuity/plans/5`]: { data: plan({ versions: [version(2, 'draft'), version(1, 'in_force')], has_draft: true }) }, [`POST ${at}/continuity/plans/5/ask`]: ({ body }) => { sent.push(body); return { data: plan() }; } });
+    const page = await open('plans/5', { [`${at}/continuity/plans/5`]: { data: plan({ versions: [version(2, 'draft'), version(1, 'in_force')], has_draft: true }) }, [`POST ${at}/continuity/plans/5/approval`]: ({ body }) => { sent.push(body); return { data: plan() }; } });
     assert.ok(read(page).includes('A draft rules nothing.'));
     await page.click('Ask for approval');
     await page.fill('Look at it again on', '2026-11-20');

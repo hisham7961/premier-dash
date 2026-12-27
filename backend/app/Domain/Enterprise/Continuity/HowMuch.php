@@ -22,6 +22,9 @@ final readonly class HowMuch
     /** So many days behind one share: long enough that one good day decides nothing. */
     public const DAYS = 90;
 
+    /** What those shares rest on. */
+    public const DATASETS = ['orders', 'charges', 'parcels', 'supplies'];
+
     /** What each share is a part of: the figure and what it is parted by. */
     public const OF = [
         'sales' => ['store_sales', 'source'], 'payments' => ['captured', 'source'], 'parcels' => ['parcels_sent', 'carrier'], 'purchases' => ['purchase_total', 'supplier'],

@@ -250,6 +250,10 @@ final class EveryViewKeepsTheContractTest extends TestCase
         // And a report was made of its figures, which can be laid beside what they come to now.
         Storage::fake('local');
         $this->actingAs($this->owner)->postJson('/api/v1/enterprise/views/data.figure_origin/file?companies='.$company->id, ['format' => 'csv', 'figure' => 'store_sales'])->assertSuccessful();
+        // And somebody said what the company hangs on, and how something is done there.
+        $here = "/api/v1/enterprise/companies/{$company->id}/";
+        $this->actingAs($this->owner)->postJson($here.'continuity/things', ['kind' => 'payer', 'name' => 'Invented Pay', 'weight' => 'critical'])->assertCreated();
+        $this->actingAs($this->owner)->postJson($here.'procedures', ['kind' => 'procedure', 'needs' => [], 'owner_id' => $this->owner->id, 'title' => 'Take back an order', 'text' => 'Pay back within 3 days.', 'because' => 'The first one.', 'steps' => []])->assertCreated();
         $this->app->forgetScopedInstances();
     }
 

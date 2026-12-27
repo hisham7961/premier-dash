@@ -279,7 +279,7 @@ void main() {
             _version(1, 'draft', {'review_on': '2027-01-01'}),
           ],
         }),
-        'POST $_at/continuity/plans/7/ask': {'data': <String, Object>{}},
+        'POST $_at/continuity/plans/7/approval': {'data': <String, Object>{}},
       },
     );
     expect(screen.says('No version is in force'), isTrue);

@@ -610,8 +610,8 @@ Nothing here leaves money out of a figure. What is not tied is told as not tied.
 |---|---|---|---|
 | Days over which a share is worked out | 90 days | `HowMuch::DAYS` | A company with fewer days of figures has no share, and the page says so |
 | Things whose amounts are worked out on one page | 50 | `HowMuch::MOST` | The heaviest come first |
-| Share of the purchases from which a supplier is asked about | 5% | `Proposals::LEAST_OF_THE_PURCHASES` | Somebody can add a smaller one |
-| Share by one of them that is called too much | 50% | `Weak::TOO_MUCH` | It is named as a weakness, and nothing is changed |
+| Share of the purchases from which a supplier is asked about | 5 percent | `Proposals::LEAST_OF_THE_PURCHASES` | Somebody can add a smaller one |
+| Share by one of them that is called too much | 50 percent | `Weak::TOO_MUCH` | It is named as a weakness, and nothing is changed |
 | Cases a procedure is held against | 5,000, the newest | `Conformance::CASES` | The page says that not all are counted |
 | Steps read of one case | 500 | `CasesTold::STEPS_OF_ONE` | Later ones are not looked at |
 | Letters of one passage of a procedure or its paper | 1,200 | `PartsOfAText::LETTERS` | A longer paragraph is cut at a sentence |

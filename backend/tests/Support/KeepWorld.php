@@ -171,7 +171,7 @@ trait KeepWorld
     private function agreeOn(string $what, ?string $from = null): void
     {
         $draft = array_find($this->on('GET', $what)->json('data.versions'), static fn (array $one): bool => $one['standing'] === 'draft');
-        $this->on('POST', $what.'/ask', ['lock_version' => $draft['lock_version'], 'from' => $from ?? self::day(), 'review_on' => self::day(-180)])->assertOk();
+        $this->on('POST', $what.'/approval', ['lock_version' => $draft['lock_version'], 'from' => $from ?? self::day(), 'review_on' => self::day(-180)])->assertOk();
         $this->approve($this->owner)->assertOk();
     }
 

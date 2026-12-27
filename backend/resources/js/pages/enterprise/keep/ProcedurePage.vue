@@ -54,7 +54,7 @@ const writer = (its) => (its.drafted_with === 'person' ? null : word(`draftedWit
 
 const dialog = useDialog(() => read.load());
 const askFor = useApprovalForm(dialog);
-const ask = () => askFor(draft.value, one.value.today, (body) => api.post(`${at}/ask`, body));
+const ask = () => askFor(draft.value, one.value.today, (body) => api.post(`${at}/approval`, body));
 const writing = computed(() => ({ path: `/enterprise/excellence/procedures/${one.value.id}/writing`, query: { entity: scope.value?.id } }));
 const { about } = useProcedureForm();
 const change = () => dialog.ask(async () => {

@@ -114,7 +114,7 @@ final class WhenSomethingIsGoneTest extends TestCase
     {
         $thing = $this->thing('Payment gateway', 'payer');
         $plan = $this->on('POST', 'continuity/plans', ['name' => 'Without the gateway', 'essential_id' => $thing, 'owner_id' => $this->insider->id] + self::planSays())->assertCreated()->json('data.id');
-        $this->on('POST', "continuity/plans/{$plan}/ask", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-90)])->assertOk();
+        $this->on('POST', "continuity/plans/{$plan}/approval", ['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-90)])->assertOk();
         // Whoever wrote it may approve things, and not this.
         $this->approve($this->insider)->assertUnprocessable();
         $this->assertSame('Not approved', self::cells($this->seen('continuity'), 'plans')['Without the gateway']['state']);
@@ -129,7 +129,7 @@ final class WhenSomethingIsGoneTest extends TestCase
         // Whoever wrote only a part of the draft before does not say yes to it either.
         $draft = $its['versions'][0];
         $this->on('PUT', "continuity/plans/{$plan}/draft", ['lock_version' => $draft['lock_version']] + self::planSays(['because' => 'The owner changed it.']), $this->owner)->assertOk();
-        $this->on('POST', "continuity/plans/{$plan}/ask", ['lock_version' => $draft['lock_version'] + 1, 'from' => self::day(-1), 'review_on' => self::day(-90)])->assertOk();
+        $this->on('POST', "continuity/plans/{$plan}/approval", ['lock_version' => $draft['lock_version'] + 1, 'from' => self::day(-1), 'review_on' => self::day(-90)])->assertOk();
         $this->approve($this->owner)->assertUnprocessable();
     }
 
@@ -148,7 +148,7 @@ final class WhenSomethingIsGoneTest extends TestCase
         $theirs = $this->on('POST', 'continuity/things', ['kind' => 'payer', 'name' => 'Their gateway'], $this->owner, $this->theirs)->json('data.id');
         $plan = $this->on('POST', 'continuity/plans', ['name' => 'Their plan', 'essential_id' => $theirs, 'owner_id' => $this->owner->id] + self::planSays(), $this->owner, $this->theirs)->assertCreated()->json('data.id');
 
-        foreach ([['GET', ''], ['POST', '/versions'], ['PUT', '/draft'], ['POST', '/ask'], ['PUT', '/owner'], ['POST', '/end'], ['POST', '/exercises']] as [$method, $what]) {
+        foreach ([['GET', ''], ['POST', '/versions'], ['PUT', '/draft'], ['POST', '/approval'], ['PUT', '/owner'], ['POST', '/end'], ['POST', '/exercises']] as [$method, $what]) {
             $this->on($method, "continuity/plans/{$plan}{$what}", self::planSays(['lock_version' => 1, 'from' => self::day(), 'review_on' => self::day(-9), 'owner_id' => $this->insider->id, 'why' => 'x', 'kind' => 'whole', 'on_day' => self::day(), 'played' => 'x', 'found' => 'x', 'outcome' => 'held']))->assertNotFound();
         }
 

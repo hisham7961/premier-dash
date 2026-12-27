@@ -35,7 +35,7 @@ final class HangsOnView implements View
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'excellence', self::say('views.hangs_on'), self::say('views.hangs_on_about'), [Permissions::ENTERPRISE_VIEW_OPERATIONS], ['D11.06', 'D07.15', 'D06.13'], ['keep'], isOfDays: false);
+        return new ViewDefinition(self::KEY, 'excellence', self::say('views.hangs_on'), self::say('views.hangs_on_about'), [Permissions::ENTERPRISE_VIEW_OPERATIONS], ['D11.06', 'D07.15', 'D06.13'], HowMuch::DATASETS, isOfDays: false);
     }
 
     public function answer(Ask $ask): Answer

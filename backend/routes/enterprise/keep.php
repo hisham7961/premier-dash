@@ -30,7 +30,7 @@ return [
                     Route::post('plans', [PlansController::class, 'store'])->name('plans.store');
                     Route::post('plans/{plan}/versions', [PlansController::class, 'draft'])->name('plans.draft');
                     Route::put('plans/{plan}/draft', [PlansController::class, 'change'])->name('plans.change');
-                    Route::post('plans/{plan}/ask', [PlansController::class, 'ask'])->name('plans.ask');
+                    Route::post('plans/{plan}/approval', [PlansController::class, 'ask'])->name('plans.ask');
                     Route::put('plans/{plan}/owner', [PlansController::class, 'handTo'])->name('plans.hand');
                     Route::post('plans/{plan}/end', [PlansController::class, 'end'])->name('plans.end');
                     Route::post('plans/{plan}/exercises', [PlansController::class, 'exercised'])->name('plans.exercised');
@@ -46,7 +46,7 @@ return [
                     Route::post('{procedure}/versions', [ProceduresController::class, 'draft'])->name('draft');
                     Route::put('{procedure}/draft', [ProceduresController::class, 'change'])->name('change');
                     Route::put('{procedure}/about', [ProceduresController::class, 'about'])->name('about');
-                    Route::post('{procedure}/ask', [ProceduresController::class, 'ask'])->name('ask');
+                    Route::post('{procedure}/approval', [ProceduresController::class, 'ask'])->name('ask');
                     Route::post('{procedure}/end', [ProceduresController::class, 'end'])->name('end');
                 });
             });
