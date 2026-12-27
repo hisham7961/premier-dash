@@ -318,6 +318,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 
 ## The guardians of the connected areas (`guard`, `../data/guard.md`)
 - One autopilot, eight guardians more, all off: `sources, marketing, commerce, treasury, supply, technology, excellence, enterprise` (`Guardians::CONNECTED`, `::isConnected($key)`).
+- `Tests\Support\AsksLikeAGuardian::ask(question)` asks one the way the guardian does, for the tests of any area.
 - To bring questions: a class for `Strategy\Contracts\AsksForAGuardian` (`questions, detector, words, besides`), tagged `strategy.guard.questions`. Copy `Enterprise\Guard\Questions` and a class of `Enterprise\Guard\Ask`; `OverACompany` asks inside the company. Words of a question stand in `strategy_guard.questions.<key>` in both languages.
 - Not known is `Unavailable` and never an empty list: an empty list closes the matter. Of single subjects nobody can say anything of now, `OverACompany::leftUnknown(...)`; what stood before the look is in `stands()`. What comes more than once in one matter goes into `Insight::happened`, so that a judgement of one is none of the next. `Question::tellsTheWhole`, `isHeldAgainstBefore` and `restsOnDays` say what they are called; `standing()` takes how many days at least. The sentence of a matter is read through `LastSeen`, never from `told` alone. `new Question(joins: [guardian, cause])` makes it a part of a matter of somebody else.
 - A new cause wants a way out in `Ways::OF`, and `Connected::leads($cause, $other)` where another may follow from it. `WhatEachQuestionFindsTest` says what is missing.
@@ -361,7 +362,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - To lead to a question from a view: `ToAQuestion::of(model, $ask)` (null without `enterprise.simulate`), or `ToAQuestion::ahead(area, $ask)` for what may come. The address is `/what-if?model=&companies=` on web and phone.
 - `Response::of($weeks)` tells an effect of money spent only when it foretells unseen weeks better than "no effect"; `ScalingAdvice` speaks of the next step and stops a quarter beyond what was ever spent.
 - `Ahead::of` offers a forecast only when it beat the simple method on days it had not seen. A new figure is one line in `ForecastFigure::all()`; it is kept, looked at and calibrated by itself.
-- For `plan`: bind `TellsTheOutlookOfBudgets`; until then `NobodyPlansYet` answers "not known" and the page says so.
+- What a group spends beside its advertising and services comes from its approved budgets: `Planning\WhatIsSpentBeside` behind `WhatIf\TellsTheOutlookOfBudgets`, "not known" where it cannot be told apart.
 - `Strategy\Contracts\CountsWhatCame` lets another area count what came of its words: kinds with a colon (`forecast:orders`, `whatif:commerce`) go through it into `Calibrations`.
 - A kept one can be laid before the board (`POST …/scenarios/{id}/board`): it becomes evidence of a decision and is shared by that.
 - `premier:whatif-look` at 05:50 does the nightly part, on the queue `strategy`.
