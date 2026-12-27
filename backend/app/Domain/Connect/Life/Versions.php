@@ -16,11 +16,14 @@ use App\Domain\Connect\Runs\Ending;
 use App\Domain\Connect\Runs\EndOfARight;
 use App\Domain\Connect\Runs\RunDesk;
 use App\Models\ConnectAccount;
+use App\Models\ConnectChange;
 use App\Models\ConnectRun;
+use App\Models\ConnectSecret;
 use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -122,39 +125,63 @@ final readonly class Versions
             try {
                 $page = $this->proof->onePage($account, null, null, $next);
             } catch (Refused $refused) {
-                $refused->why === Refused::AUTHORITY_ENDED && $this->rights->of($account);
-
-                throw NotSo::of($refused);
+                throw NotSo::of($this->rights->heard($account, $refused));
             }
 
             $page['taken'] > 0 || $page['refused_all'] === 0 || throw NotSo::because('nothing_fits');
         }
 
-        return $this->changed($account, $next, $seen, 'version_moved', $isAsked, $by, ['in_short' => $told['in_short']]);
+        return $this->changed($account, $next, $seen, 'version_moved', $isAsked ? now()->toImmutable() : null, $by, ['in_short' => $told['in_short'], 'proven_before' => $account->proven_at?->toIso8601String()]);
     }
 
-    /** One step back, to the version it was read by before. It has shown that it reads, so nothing has to be shown again. */
+    /**
+     * One step back, to the version it was read by before. Where a page came by that one, with these settings and this
+     * right, nothing has to be shown again; otherwise somebody tries it first.
+     */
     public function back(ConnectAccount $account, int $seen, User $by): ConnectAccount
     {
         $account = $this->fresh($account);
         $account->isOver() && throw NotSo::because('account_is_over');
         $account->version_before !== null || throw NotSo::because('no_version_before');
 
-        return $this->changed($account, $this->find($account, $account->version_before), $seen, 'version_back', $account->proven_at !== null, $by);
+        $before = $this->find($account, $account->version_before);
+        $missing = $this->missing($account, $before);
+        $missing === [] || throw new NotSo($missing);
+
+        return $this->changed($account, $before, $seen, 'version_back', $this->provenBefore($account), $by);
+    }
+
+    /** When a page came by the version before, as far as that still says anything of the account. */
+    private function provenBefore(ConnectAccount $account): ?CarbonImmutable
+    {
+        $moved = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): ?ConnectChange => ConnectChange::query()->where('connect_account_id', $account->id)->where('what', 'version_moved')->orderByDesc('id')->first());
+        $at = $moved?->facts['proven_before'] ?? null;
+
+        return $moved === null || $at === null || $this->desk->isAnotherSince($moved) ? null : CarbonImmutable::parse($at);
+    }
+
+    /** @return list<string> what that version reads with and the account does not have */
+    private function missing(ConnectAccount $account, Manifest $of): array
+    {
+        $held = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): array => ConnectSecret::query()->where('connect_account_id', $account->id)->whereNull('ended_at')->pluck('key')->all());
+        // One that waits for its right as a whole gets all of it at once, by the version it runs on then.
+        $needed = $held === [] ? [] : array_diff(self::needed($of), $held);
+
+        return [...WhatWasTyped::missing($of, (array) $account->settings), ...array_map(static fn (string $key): string => "secret_missing:{$key}", array_values($needed))];
     }
 
     /** @param  array<string, mixed>  $facts */
-    private function changed(ConnectAccount $account, Manifest $next, int $seen, string $what, bool $isProven, User $by, array $facts = []): ConnectAccount
+    private function changed(ConnectAccount $account, Manifest $next, int $seen, string $what, ?CarbonImmutable $provenAt, User $by, array $facts = []): ConnectAccount
     {
         $now = $this->desk->manifestOf($account);
 
-        return $this->desk->move($account, $seen, function (ConnectAccount $its) use ($now, $next, $what, $isProven, $by, $facts): void {
+        return $this->desk->move($account, $seen, function (ConnectAccount $its) use ($now, $next, $what, $provenAt, $by, $facts): void {
             $before = $its->state;
             $was = $its->manifest_version;
-            $its->fill(['manifest_version' => $next->version, 'version_before' => $what === 'version_back' ? null : $was, 'proven_at' => $isProven ? now() : null]);
+            $its->fill(['manifest_version' => $next->version, 'version_before' => $what === 'version_back' ? null : $was, 'proven_at' => $provenAt]);
 
             // Switched on, and nothing shows that this version reads: somebody tries it first.
-            if (! $isProven && in_array($its->state, [ConnectAccount::TESTED, ConnectAccount::ACTIVE], true)) {
+            if ($provenAt === null && in_array($its->state, [ConnectAccount::TESTED, ConnectAccount::ACTIVE], true)) {
                 $this->desk->into($its, ConnectAccount::AUTHORISED, 'test_first', $by);
             }
 

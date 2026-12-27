@@ -111,6 +111,20 @@ final class WhoeverHelpsTest extends TestCase
         self::assertSame(ConnectAccount::ACTIVE, $this->again($account)->state, 'looking lifts nothing');
     }
 
+    #[Test]
+    public function an_account_that_waits_for_a_right_is_counted_once_before_a_stop_is_lifted(): void
+    {
+        [$account] = $this->shopThatIsRead();
+        ConnectSecret::query()->withoutLegalEntityScope()->where('connect_account_id', $account->id)->update(['ends_at' => now()->subHour()]);
+        $this->artisan('premier:connect-rights')->assertSuccessful();
+        self::assertSame(ConnectAccount::NEEDS_AUTHORITY, $this->again($account)->state);
+        $stop = app(LegalEntityContext::class)->runOnly((int) $this->ours->id, fn (): ConnectStop => app(Stops::class)->stop($this->ours, null, 'Something was wrong', null, $this->owner));
+        $told = fn (): int => collect($this->say('get', "reading-stops/{$stop->id}/look")->assertOk()->json('data'))->firstWhere('key', 'rights_over')['count'];
+        self::assertSame(1, $told());
+        $this->connected($this->shape('shape_ads'), $this->ours)[0]->forceFill(['state' => ConnectAccount::NEEDS_AUTHORITY, 'state_why' => 'right_beyond'])->save();
+        self::assertSame(2, $told());
+    }
+
     /** One thing is read through one account, and two that only look alike are a person's to tell apart. */
     #[Test]
     public function a_shop_that_is_read_already_is_not_read_a_second_time(): void
