@@ -78,6 +78,8 @@ return [
             'hosts' => ['connect' => 'Naming a server', 'approve' => 'Approving a server'],
             'stops' => ['stop' => 'Stopping what is read'],
             'project_plans' => ['propose' => 'Writing plans of projects'],
+            'budgets' => ['plan' => 'Writing budgets'],
+            'budget' => ['plan' => 'Writing budgets'],
             'cost_rules' => ['propose' => 'Saying whose a cost is'],
         ],
         'workforce' => [

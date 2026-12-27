@@ -14452,6 +14452,9 @@ export default {
         ofPlan: '{percent}% من الخطة',
         legalCosts: 'موازنة التكاليف القانونية وتكاليف الامتثال',
         periodComplete: 'الفترة مكتملة',
+        version: 'النسخة {number}، اعتُمدت في {day}',
+        versionWasThere: 'النسخة {number}، حُددت قبل حفظ النسخ',
+        versions: 'كل نسخ هذه الميزانية',
         daysElapsed: '{elapsed} من {total} يوماً',
         periodType: {
             month: 'شهرية',
@@ -16155,6 +16158,15 @@ export default {
                     },
                     stock_difference: {
                         looked: 'سبب فرق في المخزون',
+                    },
+                    budget: {
+                        drafted: 'كُتبت نسخة من ميزانية',
+                        changed: 'تغيّرت مسودة ميزانية',
+                        thrown_away: 'أُلغيت مسودة ميزانية',
+                        approved: 'اعتُمدت نسخة من ميزانية',
+                        refused: 'رُفضت نسخة من ميزانية',
+                        withdrawn: 'سُحب طلب اعتماد ميزانية',
+                        outlook_kept: 'حُفظ توقّع لميزانية',
                     },
                     project_plan: {
                         approved: 'تمت الموافقة على خطة مشروع',

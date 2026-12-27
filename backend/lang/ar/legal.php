@@ -478,6 +478,7 @@ return [
         'enterprise.asking.budget' => 'السماح بأن تكلّف أسئلة مزوّد حتى مبلغ في الشهر',
         'enterprise.process.agree' => 'كيف يفترض أن تسير عملية، أو المستهدف منها',
         'enterprise.project_plan.approve' => 'اعتماد خطة يُقاس عليها مشروع',
+        'enterprise.budget.approve' => 'اعتماد نسخة من ميزانية',
         'enterprise.cost_rule.change' => 'تحديد صاحب تكلفة خدمة',
         'legal.governance_act.record' => 'تدوين قرار من قرارات الحوكمة',
         'legal.governance_registration.attest' => 'تدوين أن جهة رسمية سجّلت القرار',

@@ -188,6 +188,9 @@ final class ApprovalOperation
     /** What a project is to become, item by item, with what would show each. Whoever wrote it does not approve it. */
     public const ENTERPRISE_PROJECT_PLAN_APPROVE = 'enterprise.project_plan.approve';
 
+    /** One version of the budget of a year, with an amount for each period. Whoever wrote any of it does not approve it. */
+    public const ENTERPRISE_BUDGET_APPROVE = 'enterprise.budget.approve';
+
     /** Whose a cost of a service is, and by what shared ones are divided. Whoever proposed it does not approve it. */
     public const ENTERPRISE_COST_RULE_CHANGE = 'enterprise.cost_rule.change';
 
@@ -1122,6 +1125,7 @@ final class ApprovalOperation
             self::ENTERPRISE_PRICE_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_SUPPLY_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_PROJECT_PLAN_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
+            self::ENTERPRISE_BUDGET_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
             self::ENTERPRISE_COST_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
             self::ENTERPRISE_ASKING_BUDGET => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::ENTERPRISE_PROCESS_AGREE => self::ofTwoPeople(Permissions::ENTERPRISE_IMPROVE),

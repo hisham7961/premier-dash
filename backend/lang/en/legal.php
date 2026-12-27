@@ -529,6 +529,7 @@ return [
         'enterprise.asking.budget' => 'Let asking a provider cost up to a sum in a month',
         'enterprise.process.agree' => 'How a process is meant to go, or what it should come to',
         'enterprise.project_plan.approve' => 'Approve what a project is measured against',
+        'enterprise.budget.approve' => 'Approve a version of a budget',
         'enterprise.cost_rule.change' => 'Say whose a cost of a service is',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.

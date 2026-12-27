@@ -86,6 +86,10 @@ const memberLabel = ({ member_label: en, member_label_ar: ar, company }) => {
 
 /** The page on which the budget for legal and compliance costs is set and changed. */
 const opens = useOpenable();
+/** An amount two people agreed on has a version, and the page with all of them where this reader may open it. */
+const versionsOf = ({ id, legal_entity_id: entity }) => opens(`/enterprise/budgets/${id}?entity=${entity}`);
+const saidIn = ({ number, approved_at: at }) =>
+    at ? t('budgets.version', { number, day: formatDate(at.slice(0, 10), locale.value) }) : t('budgets.versionWasThere', { number });
 const LEGAL_COSTS = '/legal/controls/legal_cost_forecast';
 const mayOpenLegalCosts = computed(() => opens(LEGAL_COSTS) !== null);
 const isLegalCosts = ({ scope, member_key: member }) => scope === 'expense_category' && member === 'legal_and_compliance';
@@ -211,6 +215,10 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                                     {{ basis(period.expected_to_date) }}
                                 </p>
                                 <p v-if="basis(period.actual)" class="definition">{{ basis(period.actual) }}</p>
+                                <p v-if="period.version" class="definition">
+                                    <router-link v-if="versionsOf(period.version)" :to="versionsOf(period.version)">{{ saidIn(period.version) }}</router-link>
+                                    <template v-else>{{ saidIn(period.version) }}</template>
+                                </p>
                                 <!-- The owner's own words, in whatever language they typed
                                      them: `dir="auto"` so an English note inside an Arabic page
                                      does not arrive with its full stop at the front. -->

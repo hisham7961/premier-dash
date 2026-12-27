@@ -13817,6 +13817,9 @@ export default {
         ofPlan: '{percent}% of the plan',
         legalCosts: 'Budget for legal and compliance costs',
         periodComplete: 'Period complete',
+        version: 'Version {number}, approved on {day}',
+        versionWasThere: 'Version {number}, set before versions were kept',
+        versions: 'All versions of this budget',
         daysElapsed: '{elapsed} of {total} days',
         periodType: {
             month: 'Monthly',
@@ -15463,6 +15466,15 @@ export default {
                     },
                     stock_difference: {
                         looked: 'What a difference in stock was',
+                    },
+                    budget: {
+                        drafted: 'Version of a budget written',
+                        changed: 'Draft of a budget changed',
+                        thrown_away: 'Draft of a budget thrown away',
+                        approved: 'Version of a budget approved',
+                        refused: 'Version of a budget refused',
+                        withdrawn: 'Request for a budget taken back',
+                        outlook_kept: 'Outlook of a budget kept',
                     },
                     project_plan: {
                         approved: 'Plan of a project approved',

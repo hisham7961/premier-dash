@@ -36,6 +36,8 @@ const enterpriseAddresses = <String, String>{
   'enterprise.follows': '/enterprise/events/follows',
   'enterprise.project_plans': '/enterprise/technology/plans',
   'enterprise.project_plan': '/enterprise/technology/plans/:plan',
+  'enterprise.budgets': '/enterprise/budgets',
+  'enterprise.budget': '/enterprise/budgets/:version',
   'enterprise.cost_rules': '/enterprise/technology/cost-rules',
   'enterprise.messages': '/enterprise/messages',
   'enterprise.matches': '/enterprise/matches',

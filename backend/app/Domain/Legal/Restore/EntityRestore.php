@@ -79,6 +79,8 @@ final class EntityRestore
         'strategy_companies: a company whose strategic center was on comes back with it off' => 'update restoring_strategy_companies set is_on = false, turned_at = :now, turned_by = null, turned_because = :why where is_on',
         'enterprise_switches: a company whose connectivity center was on comes back with it off' => 'update restoring_enterprise_switches set is_on = false, turned_at = :now, turned_by = null, turned_because = :why where is_on',
         'enterprise_project_plans: a plan of a project that waited for its approval comes back withdrawn' => "update restoring_enterprise_project_plans set state = 'withdrawn', ended_at = :now where state = 'proposed'",
+        // Nobody is asked about it any more: whoever keeps budgets reads it and asks again. What was approved stands as it was.
+        'budget_versions: a version of a budget that waited for its approval comes back as a draft' => "update restoring_budget_versions set state = 'draft', last_answer = 'withdrawn', approval_id = null where state = 'asked'",
         'enterprise_cost_rules: a rule about whose a cost is that waited for its approval comes back withdrawn' => "update restoring_enterprise_cost_rules set state = 'withdrawn', ended_at = :now where state = 'proposed'",
         'research_budgets: a budget in force comes back ended' => "update restoring_research_budgets set state = 'ended', ended_at = :now where state = 'in_force'",
         'research_budgets: a budget nobody had approved comes back withdrawn' => "update restoring_research_budgets set state = 'withdrawn', ended_at = :now where state = 'waiting'",

@@ -87,6 +87,9 @@ final class EnterprisePages
             // What a project is measured against, and whose a cost of a service is.
             new Page('enterprise.project_plans', '/enterprise/technology/plans', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TECHNOLOGY], ['enterprise.companies.project_plans.index'], parts: ['propose' => [P::ENTERPRISE_PLAN_BUDGETS]]),
             new Page('enterprise.project_plan', '/enterprise/technology/plans/:plan', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TECHNOLOGY], ['enterprise.companies.project_plans.show']),
+            // Budgets in versions: what one person writes, another approves and everybody is measured against.
+            new Page('enterprise.budgets', '/enterprise/budgets', [P::ENTERPRISE_VIEW, P::TARGETS_VIEW], ['enterprise.companies.budgets.index'], parts: ['plan' => [P::ENTERPRISE_PLAN_BUDGETS]]),
+            new Page('enterprise.budget', '/enterprise/budgets/:version', [P::ENTERPRISE_VIEW, P::TARGETS_VIEW], ['enterprise.companies.budgets.show'], parts: ['plan' => [P::ENTERPRISE_PLAN_BUDGETS]]),
             new Page('enterprise.cost_rules', '/enterprise/technology/cost-rules', [P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TECHNOLOGY], ['enterprise.companies.cost_rules.index'], parts: ['propose' => [P::ENTERPRISE_PLAN_BUDGETS]]),
             new Page('enterprise.settings', '/enterprise/settings', [P::ENTERPRISE_VIEW], ['enterprise.center.show'], parts: ['turn' => [P::ENTERPRISE_ADMINISTER]]),
             // What stops reading, how long what came is kept, and who holds which right.

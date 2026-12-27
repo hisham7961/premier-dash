@@ -1,0 +1,278 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/plan/budget_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/plan/budgets_of_company_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/plan/plan_parts.dart';
+
+import 'enterprise_screen.dart';
+
+typedef _Json = Map<String, dynamic>;
+
+const _budgets = '/enterprise/companies/1/budgets';
+const _reading = ['enterprise.view', 'enterprise.view_treasury', 'targets.view'];
+const _planning = [..._reading, 'enterprise.plan_budgets'];
+
+_Json _said(String text) => {'key': 'x', 'text': text, 'text_ar': 'ع $text'};
+_Json _word(String value, String title) => {'value': value, 'title': _said(title)};
+_Json _name(String en) => {'en': en, 'ar': 'ع $en'};
+const _about = {
+  'measure': 'ad_spend',
+  'scope': 'company',
+  'books': 1,
+  'member': null,
+  'period_type': 'quarter',
+  'starts_on': '2026-04-01',
+  'currency': 'KWD',
+};
+
+_Json _budget(int id, [_Json over = const {}]) => {
+  'id': id,
+  'number': 1,
+  'measure': 'ad_spend',
+  'figure': _name('Ad spend'),
+  'scope': _word('company', 'The whole company'),
+  'label': _name('Invented Trading'),
+  'period_type': _word('quarter', 'Quarters'),
+  'starts_on': '2026-04-01',
+  'ends_on': '2027-03-31',
+  'spread': _word('even', 'Spread evenly'),
+  'currency': 'KWD',
+  'decimals': 3,
+  'basis': _word('recognised', 'Recognised'),
+  'tax': _said('Without tax'),
+  'total': '4000.000000',
+  'alert_at_percent': 80,
+  'minds_the_pace': true,
+  'why': 'The plan of the year',
+  'state': _word('approved', 'Approved'),
+  'was_there': false,
+  'written_by': 'First Person',
+  'asked_by': 'First Person',
+  'asked_at': '2026-04-02T08:00:00Z',
+  'decided_by': 'Second Person',
+  'decided_at': '2026-04-03T08:00:00Z',
+  'holds_from': '2026-04-01',
+  'lock_version': 2,
+  'holds': null,
+  ...over,
+};
+
+final _draft = {
+  'state': _word('draft', 'Draft'),
+  'asked_by': null,
+  'decided_by': null,
+  'holds_from': null,
+};
+
+const _quarters = [
+  ('2026-04-01', '2026-06-30'),
+  ('2026-07-01', '2026-09-30'),
+  ('2026-10-01', '2026-12-31'),
+  ('2027-01-01', '2027-03-31'),
+];
+
+List<_Json> _periods(List<String> amounts, {bool held = true}) => [
+  for (final (at, one) in _quarters.indexed)
+    {
+      'start': one.$1,
+      'end': one.$2,
+      'amount': amounts[at],
+      'pieces': null,
+      'holds': held ? {'amount': amounts[at], 'version': 1} : null,
+    },
+];
+
+_Json _full(_Json one, List<_Json> periods, List<_Json> versions) => {
+  ...one,
+  'covers': null,
+  'about': _about,
+  'rates': {'USD': '0.307'},
+  'counts': null,
+  'periods': periods,
+  'versions': versions,
+};
+
+final _choices = {
+  'measures': [
+    {
+      'value': 'ad_spend',
+      'title': _name('Ad spend'),
+      'pieces': null,
+      'scopes': ['company'],
+      'dimensions': <String>[],
+    },
+  ],
+  'scopes': [
+    {..._word('company', 'The whole company'), 'is_made_of_members': false},
+    {..._word('department', 'Department'), 'is_made_of_members': true},
+  ],
+  'dimensions': <_Json>[],
+  'members': <_Json>[],
+  'books': [
+    {'value': 1, 'title': 'Invented Trading'},
+  ],
+  'period_types': [_word('quarter', 'Quarters')],
+  'spreads': [_word('even', 'Spread evenly'), _word('by_hand', 'Written by hand')],
+  'starts_on': '2026-04-01',
+  'currency': 'KWD',
+};
+
+void main() {
+  test('a year is cut into its periods, over the turn of a year too', () {
+    expect(periodsFrom('2026-04-01', 'quarter').last, ('2027-01', '2027-03'));
+    expect(periodsFrom('2026-11-01', 'month')[3].$1, '2027-02');
+    expect(
+      toWrite({
+        'spread': 'by_hand',
+        'total': '9',
+        'amount_0': '1',
+        'amount_1': ' 2 ',
+        'why': 'w',
+        'currency': 'KWD',
+        'alert_at_percent': '90',
+        'minds_the_pace': false,
+      }, 2),
+      {
+        'spread': 'by_hand',
+        'currency': 'KWD',
+        'why': 'w',
+        'amounts': ['1', '2'],
+        'alert_at_percent': 90,
+        'minds_the_pace': false,
+      },
+    );
+  });
+
+  testWidgets('what waits, what holds and what has no version stand apart', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => BudgetsOfCompanyScreen(auth: auth, filters: filters),
+      permissions: _reading,
+      answers: {
+        _budgets: {
+          'data': [
+            _budget(1, {
+              'number': 2,
+              'state': _word('asked', 'Waits for approval'),
+              'holds': {'id': 9, 'number': 1, 'total': '3000.000000'},
+            }),
+            _budget(2),
+          ],
+          'meta': {
+            'may_plan': false,
+            'not_yours': 2,
+            'by_hand': [
+              {
+                'key': 'h',
+                'figure': _name('Rent'),
+                'scope': _word('company', 'The whole company'),
+                'label': _name('Invented Trading'),
+                'period_type': _word('month', 'Months'),
+                'starts_on': '2026-01-01',
+                'currency': 'KWD',
+                'decimals': 3,
+                'total': '1200.000',
+                'about': _about,
+              },
+            ],
+          },
+        },
+      },
+    );
+
+    for (final words in [
+      'Waits for approval',
+      'Version 1 holds: 3,000.000 KWD',
+      'Approved by Second Person',
+      'Without versions',
+      'Rent',
+      'no right to see: 2',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    expect(screen.says('Write a budget'), isFalse);
+    expect(screen.says('Write a revision'), isFalse);
+  });
+
+  testWidgets('one is written in two steps, and nothing is saved by the first', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => BudgetsOfCompanyScreen(auth: auth, filters: filters),
+      permissions: _planning,
+      answers: {
+        _budgets: {
+          'data': <_Json>[],
+          'meta': {'may_plan': true, 'not_yours': 0, 'by_hand': <_Json>[]},
+        },
+        '$_budgets/choices': {'data': _choices},
+        'POST $_budgets': {'data': _budget(4, _draft)},
+      },
+    );
+
+    expect(screen.says('No budget yet.'), isTrue);
+    await screen.tap('Write a budget');
+    await screen.tap('Figure');
+    await screen.tap('Ad spend');
+    await screen.tap('For');
+    await screen.tap('The whole company');
+    await screen.send('Next');
+    expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
+    expect(screen.says('It is a draft until you ask'), isTrue);
+  });
+
+  testWidgets('a revision stands beside what it replaced, and a draft offers its three ways', (
+    tester,
+  ) async {
+    final first = _budget(1, {'state': _word('replaced', 'Replaced by a later version')});
+    final second = _budget(2, {'number': 2, 'total': '6000.000000', 'holds_from': '2026-07-01'});
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => BudgetScreen(2, auth: auth, filters: filters),
+      permissions: _planning,
+      answers: {
+        '$_budgets/2': {
+          'data': _full(second, _periods(['1500', '1500', '1500', '1500']), [
+            {
+              ...first,
+              'periods': _periods(['1000', '1000', '1000', '1000']),
+            },
+            {...second, 'periods': <_Json>[]},
+          ]),
+          'meta': {'may_plan': true},
+        },
+      },
+    );
+
+    for (final words in [
+      'Version 1: 1,000.000 KWD',
+      'Measured against: 1,500.000 KWD',
+      '1 USD = 0.307 KWD',
+      'Replaced by a later version',
+      'Write a revision',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+  });
+
+  testWidgets('a draft is asked for, and then it waits for a second person', (tester) async {
+    final draft = _budget(3, _draft);
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => BudgetScreen(3, auth: auth, filters: filters),
+      permissions: _planning,
+      answers: {
+        '$_budgets/3': {
+          'data': _full(draft, _periods(['1000', '1000', '1000', '1000'], held: false), [
+            {...draft, 'periods': <_Json>[]},
+          ]),
+          'meta': {'may_plan': true},
+        },
+        'POST $_budgets/3/ask': {'data': _budget(3)},
+      },
+    );
+
+    expect(screen.says('No version of it holds yet'), isTrue);
+    await screen.tap('Ask for approval');
+    await screen.send('Ask for approval');
+    expect(screen.asked.where((one) => one.method == 'POST'), hasLength(1));
+  });
+}

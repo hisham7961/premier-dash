@@ -348,6 +348,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The clock has to learn for which companies a file lies here that nobody took in. It reads their '
                 .'ids and hands each one to `Imports::sweep()`, which is held to that company and is where a file goes.',
         ],
+        'Console/Commands/LookAtBudgets.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which companies have an approved budget, and has no reader to be '
+                .'scoped by. It reads their ids, and the versions of each are read inside that one company.',
+        ],
         'Console/Commands/LookAtTrust.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The hourly schedule has to learn which companies were given a source, and has no reader to be '

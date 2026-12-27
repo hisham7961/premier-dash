@@ -15,6 +15,12 @@ return [
     'label' => [
         'reason' => 'Reason',
         'project' => 'Project',
+        'budget_figure' => 'Budget for',
+        'budget_scope' => 'Set on',
+        'budget_period' => 'Periods',
+        'budget_basis' => 'Counted once it is',
+        'budget_days' => 'Year',
+        'budget_currency' => 'Currency',
         'plan_items' => 'Items, each with the step at which it is done and its weight',
         'measured_by' => 'Measured by',
         'grows' => 'With use',

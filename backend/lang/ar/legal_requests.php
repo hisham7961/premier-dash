@@ -15,6 +15,12 @@ return [
     'label' => [
         'reason' => 'السبب',
         'project' => 'المشروع',
+        'budget_figure' => 'ميزانية لـ',
+        'budget_scope' => 'محددة على',
+        'budget_period' => 'الفترات',
+        'budget_basis' => 'يُحتسب عند',
+        'budget_days' => 'السنة',
+        'budget_currency' => 'العملة',
         'plan_items' => 'البنود، ولكل بند الخطوة التي يُنجز عندها ووزنه',
         'measured_by' => 'يُقاس بـ',
         'grows' => 'مع الاستخدام',

@@ -388,6 +388,8 @@
     {"id":"enterprise.connector.writing","address":"/enterprise/connectors/writing/:proposal","all":["enterprise.view"],"any":["enterprise.build_connectors","enterprise.approve_connectors"],"capability":"enterprise"},
     {"id":"enterprise.project_plans","address":"/enterprise/technology/plans","all":["enterprise.view","enterprise.view_technology"],"parts":{"propose":["enterprise.plan_budgets"]},"capability":"enterprise"},
     {"id":"enterprise.project_plan","address":"/enterprise/technology/plans/:plan","all":["enterprise.view","enterprise.view_technology"],"capability":"enterprise"},
+    {"id":"enterprise.budgets","address":"/enterprise/budgets","all":["enterprise.view","targets.view"],"parts":{"plan":["enterprise.plan_budgets"]},"capability":"enterprise"},
+    {"id":"enterprise.budget","address":"/enterprise/budgets/:version","all":["enterprise.view","targets.view"],"parts":{"plan":["enterprise.plan_budgets"]},"capability":"enterprise"},
     {"id":"enterprise.cost_rules","address":"/enterprise/technology/cost-rules","all":["enterprise.view","enterprise.view_technology"],"parts":{"propose":["enterprise.plan_budgets"]},"capability":"enterprise"},
     {"id":"enterprise.settings","address":"/enterprise/settings","all":["enterprise.view"],"parts":{"turn":["enterprise.administer"]}},
     {"id":"enterprise.stops","address":"/enterprise/settings/stops","all":["enterprise.view"],"parts":{"stop":["enterprise.connect"]}},

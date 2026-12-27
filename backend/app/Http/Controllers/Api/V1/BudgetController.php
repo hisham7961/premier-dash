@@ -13,6 +13,7 @@ use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Budgeting\BudgetPlanner;
 use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Budgeting\BudgetScope;
+use App\Domain\Budgeting\Versions\OnTheBudgetsPage;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reporting\BudgetView;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -118,7 +119,7 @@ final class BudgetController extends Controller
         $answer = $this->progress->measure($budgets, $context, $request->user());
 
         return response()->json([
-            'data' => $answer['groups'],
+            'data' => self::withVersions($answer['groups']),
             'meta' => [
                 'range' => [
                     'start' => $context->range->start->toDateString(),
@@ -191,6 +192,10 @@ final class BudgetController extends Controller
     {
         abort_unless(BudgetMeasure::isReadableBy($request->user(), (string) $budget->measure), 403);
 
+        if ($budget->budget_version_id !== null) {
+            return self::isApproved($budget);
+        }
+
         $before = $budget->getAttributes();
 
         $budget->fill($request->changes());
@@ -204,6 +209,10 @@ final class BudgetController extends Controller
     public function destroy(Request $request, Budget $budget): JsonResponse
     {
         abort_unless(BudgetMeasure::isReadableBy($request->user(), (string) $budget->measure), 403);
+
+        if ($budget->budget_version_id !== null) {
+            return self::isApproved($budget);
+        }
 
         $this->audit->log('budget_deleted', $budget, context: [
             'measure' => $budget->measure,
@@ -320,6 +329,11 @@ final class BudgetController extends Controller
     public function destroyPlan(Request $request, BudgetPlan $plan): JsonResponse
     {
         abort_unless(BudgetMeasure::isReadableBy($request->user(), (string) $plan->measure), 403);
+
+        // The months of a plan go with it, and one that a second person approved does not go.
+        if (($approved = $plan->budgets()->whereNotNull('budget_version_id')->first()) !== null) {
+            return self::isApproved($approved);
+        }
 
         $this->audit->log('budget_plan_deleted', $plan, context: [
             'measure' => $plan->measure,
@@ -468,6 +482,7 @@ final class BudgetController extends Controller
             'currency_code' => (string) $budget->currency_code,
             'alert_at_percent' => (int) $budget->alert_at_percent,
             'note' => $budget->note,
+            'budget_version_id' => $budget->budget_version_id === null ? null : (int) $budget->budget_version_id,
         ];
     }
 
@@ -502,5 +517,37 @@ final class BudgetController extends Controller
         // each: see `ProvenanceLine`. Read unscoped off the checkpoints, this reported the newest
         // step of every account, which overstates the freshness of every figure beside it.
         return app(ProvenanceLine::class)->iso();
+    }
+
+    /**
+     * Beside each period the approved version that says its amount, where there is one. Its amounts are the ones shown.
+     *
+     * @param  list<array<string, mixed>>  $groups
+     * @return list<array<string, mixed>>
+     */
+    private static function withVersions(array $groups): array
+    {
+        $ids = array_values(array_unique(array_filter(array_merge(...array_map(static fn (array $one): array => array_column($one['periods'], 'budget_version_id'), $groups)))));
+        $its = OnTheBudgetsPage::versions($ids);
+
+        foreach ($groups as &$group) {
+            foreach ($group['periods'] as &$period) {
+                $one = $its[$period['budget_version_id'] ?? 0] ?? null;
+                $period['version'] = $one === null ? null : ['id' => (int) $one->id, 'number' => $one->number, 'legal_entity_id' => (int) $one->legal_entity_id, 'approved_at' => $one->decided_at?->toIso8601String()];
+            }
+        }
+
+        return $groups;
+    }
+
+    /** What two people agreed on is not written over by one. The way on is another version of it. */
+    private static function isApproved(Budget $budget): JsonResponse
+    {
+        return response()->json([
+            'error' => 'budget_is_approved',
+            'message' => 'This budget has versions, and what was approved stays as it is. Write a revision of it instead.',
+            'message_ar' => 'لهذه الميزانية نسخ، وما اعتُمد يبقى كما هو. اكتب مراجعة لها بدلاً من ذلك.',
+            'budget_version_id' => (int) $budget->budget_version_id,
+        ], 409);
     }
 }
