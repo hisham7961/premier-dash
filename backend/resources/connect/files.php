@@ -74,6 +74,20 @@ return [
         ],
         'needs' => ['sku', 'on_hand'],
     ],
+    'shop_orders' => [
+        'dataset' => 'orders', 'source' => 'store', 'key' => 'order_number', 'fixed' => ['state' => 'unknown'],
+        'columns' => [
+            'placed_at' => '2027-01-28 09:00', 'number' => '1001', 'state' => 'delivered', 'payment_state' => 'paid', 'pay_way' => 'cod', 'country' => 'KW', 'city' => 'Salmiya', 'customer' => 'customer-77', 'coupon' => '', 'currency' => 'KWD',
+            'goods' => '18.50', 'reduction' => '1.50', 'shipping' => '1.25', 'tax' => '0.00', 'total' => '18.25',
+        ],
+        'needs' => ['placed_at', 'total'],
+        'children' => [
+            ['dataset' => 'order_lines', 'columns' => [
+                'sku' => [['sku', 'item code', 'رمز المنتج', 'كود الصنف'], 'ABC-1'], 'name' => [['product name', 'item', 'product', 'اسم المنتج', 'الصنف'], 'Invented lamp'], 'quantity' => [['quantity', 'qty', 'الكمية'], '1'],
+                'unit_price' => [['unit price', 'item price', 'price', 'سعر الوحدة'], '18.50'], 'total' => [['line total', 'إجمالي السطر'], '18.50'],
+            ]],
+        ],
+    ],
     'purchase_orders' => [
         'dataset' => 'supplies', 'source' => 'table', 'key' => 'supply', 'asks' => ['ordered_on'], 'fixed' => ['state' => 'unknown'],
         'columns' => ['ordered_on' => '2027-01-05', 'supplier_name' => 'Invented maker', 'state' => 'ordered', 'promised_on' => '2027-01-25', 'received_on' => '', 'currency' => 'USD', 'terms_days' => '30'],

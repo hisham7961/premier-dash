@@ -361,6 +361,7 @@ for their own permission as well.
 | `workforce.lesson.adopt` | Adopt a lesson the workforce learned | `workforce.knowledge` | yes | once | 14 days | no |
 | `workforce.deliverable.accept` | Accept a result of an AI employee | `workforce.review` | yes | once | 14 days | no |
 | `enterprise.authority.approve` | Decide which source is believed, or what is expected of it | `enterprise.set_authority` | yes | once | 14 days | no |
+| `enterprise.connector.approve` | Approve a version of a connector written here | `enterprise.approve_connectors` | yes | once | 14 days | no |
 | `strategy.guardian.change` | Change what a guardian looks for | `strategy.administer` | no | once | 14 days | no |
 | `strategy.remedy.approve` | Go ahead with a remedy | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
 

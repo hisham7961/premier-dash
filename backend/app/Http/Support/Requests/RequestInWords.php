@@ -109,6 +109,7 @@ final readonly class RequestInWords
         ApprovalOperation::RESEARCH_BUDGET_APPROVE => AboutABudget::class,
         ApprovalOperation::WORKFORCE_BUDGET_RAISE => AboutAnOfficeBudget::class,
         ApprovalOperation::ENTERPRISE_AUTHORITY_APPROVE => AboutWhoIsBelieved::class,
+        ApprovalOperation::ENTERPRISE_CONNECTOR_APPROVE => AboutAConnector::class,
         ApprovalOperation::WORKFORCE_VERSION_APPROVE => AboutAnEmployee::class,
         ApprovalOperation::WORKFORCE_GRANT_GIVE => AboutAnEmployee::class,
         ApprovalOperation::WORKFORCE_WORK_APPROVE => AboutAnEmployee::class,

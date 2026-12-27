@@ -15,6 +15,7 @@ return [
         'landed_costs' => 'Costs of a shipment until it is in store',
         'carrier_parcels' => 'Parcels of a delivery company',
         'stock_count' => 'What lies in store',
+        'shop_orders' => 'Orders of a shop',
         'purchase_orders' => 'Orders to suppliers and what came of them',
         'cod_statement' => 'Cash on delivery paid out by a carrier',
         'gateway_settlement' => 'Settlement of a payment provider',
