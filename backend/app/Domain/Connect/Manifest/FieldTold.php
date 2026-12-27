@@ -24,6 +24,7 @@ final readonly class FieldTold
      * @param  ?string  $param  what stands behind the colon of it
      * @param  array<string, string>|null  $words  our words for theirs
      * @param  ?int  $olderThan  days behind the one it is read from, from when on a flag says yes
+     * @param  ?int  $youngerThan  the opposite: so many days a flag says yes, and then no more
      * @param  array<string, int>  $places  how many places behind the point this provider counts in, by currency, where that is not what ISO 4217 says
      * @param  ?string  $under  what a number stands under that is only one of its kind among its own: 42 is a server and a disk
      */
@@ -41,7 +42,14 @@ final readonly class FieldTold
         public ?int $olderThan = null,
         public array $places = [],
         public ?string $under = null,
+        public ?int $youngerThan = null,
     ) {}
+
+    /** Whether it says how long ago its day is, and not what stands there. */
+    public function isByAge(): bool
+    {
+        return $this->olderThan !== null || $this->youngerThan !== null;
+    }
 
     public function needsACurrency(): bool
     {
@@ -105,7 +113,7 @@ final readonly class FieldTold
         $words = array_values(array_diff_key($told, $named));
         $from = array_values(array_intersect(ManifestCheck::FROM, array_keys($named)));
 
-        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says', 'older_than', 'places', 'under']) !== [] || count($from) > 1) {
+        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says', 'older_than', 'younger_than', 'places', 'under']) !== [] || count($from) > 1) {
             return 'unknown_word';
         }
 
@@ -142,8 +150,11 @@ final readonly class FieldTold
         }
 
         // The day something was told for says by itself whether the source still changes it.
-        if (isset($named['older_than']) && ($field->type !== 'flag' || $from !== [] || $words !== [] || isset($named['one_of']) || ! is_int($named['older_than']) || $named['older_than'] < 1 || $named['older_than'] > 400)) {
-            return 'wrong_kind';
+        $age = $named['older_than'] ?? $named['younger_than'] ?? null;
+
+        if ($age !== null) {
+            return $field->type !== 'flag' || $from !== [] || isset($named['one_of']) || isset($named['older_than'], $named['younger_than']) || ! is_int($age) || $age < 1 || $age > 400
+                || count($words) > 1 || ($words !== [] && (! is_string($words[0]) || preg_match('/^(?:day|moment)(?::[^{}]{1,40})?$/D', $words[0]) !== 1)) ? 'wrong_kind' : null;
         }
 
         if (isset($named['any_of']) && ($field->type !== 'flag' || $words !== [] || isset($named['one_of']))) {
@@ -241,7 +252,7 @@ final readonly class FieldTold
                 default => ManifestCheck::READ_AS[$field->type][0],
             }, $param,
             isset($named['one_of']) ? array_combine(array_map(static fn (int|string $theirs): string => self::plain($theirs), array_keys($named['one_of'])), array_map(static fn (mixed $ours): string => is_bool($ours) ? ($ours ? '1' : '0') : (string) $ours, array_values($named['one_of']))) : null,
-            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'), $named['older_than'] ?? null, $named['places'] ?? [], $named['under'] ?? null,
+            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'), $named['older_than'] ?? null, $named['places'] ?? [], $named['under'] ?? null, $named['younger_than'] ?? null,
         );
     }
 

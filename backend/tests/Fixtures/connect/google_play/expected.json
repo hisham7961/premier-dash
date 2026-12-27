@@ -21,11 +21,11 @@
    "children": []
   },
   {
-   "key": "2026-12-18|5f74c668d370dd6c81f018c9|uninstalls",
+   "key": "2026-12-18|5f74c668d370dd6c81f018c9|removals",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-18",
-    "measure": "uninstalls",
+    "measure": "removals",
     "value": "3",
     "unit": "devices",
     "project_key": "example.invented.till",
@@ -63,11 +63,11 @@
    "children": []
   },
   {
-   "key": "2026-12-18|7cfa1e3c3e193108f31d2afa|uninstalls",
+   "key": "2026-12-18|7cfa1e3c3e193108f31d2afa|removals",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-18",
-    "measure": "uninstalls",
+    "measure": "removals",
     "value": "0",
     "unit": "devices",
     "project_key": "example.invented.till",
@@ -105,11 +105,11 @@
    "children": []
   },
   {
-   "key": "2026-12-19|5f74c668d370dd6c81f018c9|uninstalls",
+   "key": "2026-12-19|5f74c668d370dd6c81f018c9|removals",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-19",
-    "measure": "uninstalls",
+    "measure": "removals",
     "value": "1",
     "unit": "devices",
     "project_key": "example.invented.till",

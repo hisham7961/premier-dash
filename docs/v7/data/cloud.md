@@ -24,21 +24,27 @@ Read on 2026-12-27 from official pages only; their addresses stand in `api.docum
 | Uptime Kuma | through the above | `service_checks` | - | let a Prometheus ask it for `/metrics` |
 
 ## Rules all of them keep
-- A cost is an estimate until its month is closed: the last days are asked again, and `bills` is what was charged. What LiteLLM tells is the same money as the bill of the provider behind it, and is never added to it.
+- A cost is an estimate until its month is closed: the last days are asked again and told as an estimate until then, and `bills` is what was charged. A day is answered whole, so what it no longer names is gone and a line that moved to another service stands once.
+- Costs are those of what was given to the company: one account of AWS, also where it pays for others; one project of Google Cloud, wherever the export stands. What Google charges to no project stands only on the invoice. What LiteLLM tells is the same money as the bill of the provider behind it, and is never added to it.
 - Discounts, credits, taxes and refunds are lines of their own, in the currency of the account.
 - Of code only counts, states and days: no title of an issue, no words of a commit, nobody's name, no figure about a person.
-- Apps: the day and the currency are those of the store and come late. Reviews and names of buyers are not taken in. Apple tells no commission.
+- Apps: the day and the currency are those of the store and come late. Reviews and names of buyers are not taken in. Apple tells no commission. A line of Apple with money and no unit is laid aside and counted as such.
 - **Time nobody watched is neither up nor down.** `up_seconds + down_seconds = watched_seconds`, and the rest of the day is unknown. A day is asked for minute by minute; minutes an Uptime Kuma calls pending or maintenance are not watched.
 - Of the address of a thing that is watched no name, password or question is kept.
-- An incident of Grafana lasts from the first thing that alerts until none does any more. A step to no data is none.
+- An incident of Grafana is one thing under one rule, from the step at which it alerts until it is seen well again. A step to no data neither begins nor ends one. Where Grafana calls a thing normal because it or its rule is no more, how it ended is not known.
+- Two things of one name that are watched are two. The number of each holds the job, the monitor, the address and the project.
+- A repository is one of its kind only with its owner: after another owner or another token it waits until a person gives it to its company once more.
 - A provider that charges for being asked, or may, says so in `costs`: without a budget it is off.
 
 ## Words added to the contract
-In `MANIFEST.md`: `parts` for lists read by their time, each with a time of its own · `answer` `xml` · `under` (two kinds of things that share their numbers) · `['source_key']` (the number of the source that was asked) · `one_row` `'list'` (the shape sees the whole list at once) · `days.at_once` `'month'` · `{lately}` in the probe · `costs` at a dataset · the header `X-Amz-Target`, held to words for reading. A `Link` with `results="false"` leads nowhere; a next address is asked at our own path.
+In `MANIFEST.md`: `parts` for lists read by their time, each with a time of its own · `answer` `xml` · `under` (two kinds of things that share their numbers) · `['source_key']` (the number of the source that was asked) · `one_row` `'list'` (the shape sees the whole list at once) · `days.at_once` `'month'` · `{lately}` in the probe · `costs` at a dataset · the header `X-Amz-Target`, held to words for reading. A `Link` with `results="false"` leads nowhere; a next address is asked at our own path. `younger_than`, `under` in a list of sources, and `on` and `keeps` at a part.
 
 ## Tests
 - `EveryConnectorKeepsTheContractTest::it_is_a_manifest_and_what_must_come_out_comes_out`, `EveryConnectorKeepsTheContractTest::what_is_no_answer_is_never_data`, for each of them
 - `WhatSystemsSayTest::nothing_a_person_wrote_or_is_called_comes_in_from_a_repository`
 - `WhatSystemsSayTest::aws_is_asked_for_costs_only_with_a_budget_and_for_what_runs_without_one`
 - `WhatSystemsSayTest::an_address_that_stands_for_everything_is_asked_for_nothing_but_reading`
+- `WhatSystemsSaidStandsOnceTest`: whole readings one after the other, for costs, plans, runs, repositories and what is counted
+- `WhatSystemsSayTest::an_incident_lasts_until_its_own_thing_is_seen_well_again_and_no_data_neither_begins_nor_ends_one`
+- `WhatSystemsSayTest::each_question_of_a_list_goes_back_as_far_as_it_has_to_and_no_further_than_its_provider`
 - `WhatSystemsSayTest::a_minute_nobody_watched_is_neither_up_nor_down_and_an_address_keeps_no_password`

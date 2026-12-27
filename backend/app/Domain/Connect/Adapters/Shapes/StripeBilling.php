@@ -70,15 +70,28 @@ final class StripeBilling implements ShapesARow
     }
 
     /**
+     * What is taken off, as a nought where nothing is, and as not known where it cannot be worked out: what stood here before holds no more.
+     *
      * @param  array<string, mixed>  $told
      * @return array<string, mixed>
      */
     private function reduced(array $told, ?BigDecimal $price): array
     {
-        $discounts = array_values(array_filter((array) ($told['discounts'] ?? []), is_array(...)));
+        $unknown = ['@reduction' => null, '@reduction_ends' => null];
+        $discounts = $told['discounts'] ?? null;
+        $isOfAnItem = array_any((array) ($told['items']['data'] ?? []), static fn (mixed $item): bool => ($item['discounts'] ?? []) !== []);
 
-        if ($discounts === [] || $price === null) {
-            return [];
+        // Of what is taken off one item alone only the number is told.
+        if (! is_array($discounts) || $isOfAnItem || array_any($discounts, static fn (mixed $one): bool => ! is_array($one))) {
+            return $unknown;
+        }
+
+        if ($discounts === []) {
+            return ['@reduction' => '0', '@reduction_ends' => null];
+        }
+
+        if ($price === null) {
+            return $unknown;
         }
 
         [$left, $ends] = [$price, []];
@@ -95,10 +108,11 @@ final class StripeBilling implements ShapesARow
             };
 
             if ($left === null) {
-                return [];
+                return $unknown;
             }
 
-            $ends[] = $discount['end'] ?? null;
+            // One that is given once is over with the period that runs, and Stripe tells no end of it.
+            $ends[] = $discount['end'] ?? (($coupon['duration'] ?? null) === 'once' ? $told['@to'] : null);
         }
 
         $off = $price->minus($left->isNegative() ? 0 : $left)->strippedOfTrailingZeros();

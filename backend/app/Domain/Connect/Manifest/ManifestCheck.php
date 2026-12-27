@@ -44,7 +44,7 @@ final class ManifestCheck
     public const READING_POSTS = [
         'aws' => ['/' => 'What is asked stands in the header X-Amz-Target, which is held to the words for reading: GetCostAndUsage answers with costs: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html'],
         'azure' => ['/providers/Microsoft.ResourceGraph/resources' => 'It answers one question about what stands there and has no way to change it: https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview'],
-        'google_cloud' => ['/bigquery/v2/projects/{project}/queries' => 'https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/query'],
+        'google_cloud' => ['/bigquery/v2/projects/{export}/queries' => 'https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/query'],
         'fedex' => ['/track/v1/trackingnumbers' => 'https://developer.fedex.com/api/en-us/catalog/track/v1/docs.html'],
     ];
 
@@ -579,6 +579,11 @@ final class ManifestCheck
             }
         }
 
+        // A name that is one of its kind only under something a person typed.
+        if (isset($one['under']) && ($way !== 'list' || ! is_string($one['under']) || ! isset($settings[$one['under']]))) {
+            $this->no("sources.{$way}.under", 'not_a_place');
+        }
+
         if ($way === 'list') {
             $this->question('sources.list', (array) ($one['ask'] ?? []), $settings, $hosts, $key, ['size', 'page', 'offset', 'cursor']);
             $this->pages('sources.list.pages', $one['pages'] ?? ['kind' => 'none'], (array) ($one['ask'] ?? []));
@@ -755,11 +760,16 @@ final class ManifestCheck
         }
         $this->keepIf("{$at}.keep_if", $told['keep_if'] ?? []);
 
-        // A day is told final only when it is read once more after its last change, so the last days have to reach that far.
+        // A day is told final, or no estimate any more, only when it is read once more after its last change, so the last days have to reach that far.
         foreach ((array) ($told['map'] ?? []) as $field => $one) {
-            if (is_array($one) && isset($one['older_than']) && ($by['kind'] ?? null) === 'day' && ($by['overlap_days'] ?? 1) <= $one['older_than']) {
+            if (is_array($one) && ($age = $one['older_than'] ?? $one['younger_than'] ?? null) !== null && ($by['kind'] ?? null) === 'day' && ($by['overlap_days'] ?? 1) <= $age) {
                 $this->no("{$at}.map.{$field}", 'never_said');
             }
+        }
+
+        // The costs of a month that is not over are not known yet, and a provider that does not say so is no reason to tell them as sure.
+        if ($dataset->key === 'cost_lines' && ! isset($told['map']['is_estimate'])) {
+            $this->no("{$at}.map.is_estimate", 'missing');
         }
 
         foreach ((array) ($told['with'] ?? []) as $child => $one) {
@@ -894,7 +904,19 @@ final class ManifestCheck
             }
 
             $one = is_array($one) ? $one : [];
-            $this->onlyThese("{$at}.parts.{$name}", $one, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'map', 'keep_if', 'with', 'shape']);
+            $this->onlyThese("{$at}.parts.{$name}", $one, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'map', 'keep_if', 'with', 'shape', 'keeps']);
+
+            // What stands now beside the days of the others. Its rows are told from theirs by what their number stands under.
+            if (isset($one['keeps']) && ($one['keeps'] !== true || ($told['by']['kind'] ?? null) !== 'day' || ($one['by']['kind'] ?? null) !== 'none' || ! isset($one['map']['key']['under']))) {
+                $this->no("{$at}.parts.{$name}.keeps", 'not_whole');
+            }
+
+            // Asked by another moment than the one something changed at: which of its rows a question had to bring is seen by that field, and which rows are its own by what is the same in all of them.
+            if (isset($one['by']['on']) && ($one['by']['kind'] !== 'changed' || ($dataset->fields[$one['by']['on']]->type ?? null) !== 'moment' || ! isset($one['map'][$one['by']['on']]) || Reads::constants((array) $one['map']) === [])) {
+                $this->no("{$at}.parts.{$name}.by.on", 'wrong_kind');
+            }
+
+            unset($one['keeps']);
             $this->dataset("{$at}.parts.{$name}", $dataset, $one + array_diff_key($told, ['parts' => 1, 'keep_if' => 1, 'with' => 1, 'shape' => 1, 'one' => 1, 'then' => 1, 'beside' => 1, 'gaps' => 1, 'costs' => 1]), $settings, $hosts, $key);
         }
     }

@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters\Shapes;
 
+use App\Domain\Connect\Contracts\LaidAside;
 use App\Domain\Connect\Contracts\ShapesARow;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
 /**
  * A line of the daily report of App Store Connect: so many units of one thing in one country, and what the owner gets for
- * each. A unit taken back is told with a minus. Here the units are one row and what they brought another, in its currency.
+ * each. A unit taken back is told with a minus, and so is one that was credited because it was bought again in a bundle.
+ * Here the units are one row and what they brought another, in its currency.
  */
 final class AppSales implements ShapesARow
 {
@@ -29,11 +31,20 @@ final class AppSales implements ShapesARow
         try {
             $units = BigDecimal::of((string) ($told['Units'] ?? ''));
             $each = BigDecimal::of((string) ($told['Developer Proceeds'] ?? ''))->abs();
+            $price = BigDecimal::of((string) ($told['Customer Price'] ?? '0') ?: '0');
         } catch (MathException) {
             return [$told];
         }
 
-        $rows = [['@measure' => $units->isNegative() ? 'refunds' : self::measure($type), '@value' => (string) $units->abs(), '@unit' => 'units'] + $told];
+        // A refund of a part of the price, as Apple writes it. For how many units the amount stands is not said, so no sum is made of it.
+        if ($units->isZero() && ! ($each->isZero() && $price->isZero())) {
+            throw new LaidAside('not_an_amount', $told['@what']);
+        }
+
+        $isTakenBack = $units->isNegative();
+        $isOfABundle = strtoupper(trim((string) ($told['CMB'] ?? ''))) === 'CMB-C';
+
+        $rows = [['@measure' => $isTakenBack ? ($isOfABundle ? 'bundle_credits' : 'refunds') : self::measure($type), '@value' => (string) $units->abs(), '@unit' => 'units'] + $told];
         $proceeds = $units->multipliedBy($each);
 
         return $proceeds->isZero() ? $rows : [...$rows, ['@measure' => 'proceeds', '@value' => (string) $proceeds, '@unit' => strtolower((string) ($told['Currency of Proceeds'] ?? ''))] + $told];

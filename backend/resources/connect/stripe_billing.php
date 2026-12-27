@@ -50,7 +50,7 @@ return [
             ],
             'gaps' => [
                 'price' => 'All items together, for one period, before what is taken off. Not told where an item is charged by use or by steps, or where items are charged in different rhythms.', 'plan_key' => 'Where there are several items, that of the one that costs the most.',
-                'reduction' => 'What is taken off each period now. A reduction given to the customer and not to the subscription is not told here.', 'customer' => 'Told with the bills.', 'state' => 'One whose first payment never came is told as unknown until Stripe ends it.',
+                'reduction' => 'What is taken off each period now, a nought where nothing is. One that is given once ends with the period that runs. Not known where a reduction is for one item alone or the price is not told. A reduction given to the customer and not to the subscription is not told here.', 'customer' => 'Told with the bills.', 'state' => 'One whose first payment never came is told as unknown until Stripe ends it.',
             ],
         ] + $all,
         'plans' => [

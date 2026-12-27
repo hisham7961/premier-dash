@@ -49,6 +49,12 @@ final class Rhythm
         return $reads->zone === 'source' ? $source->zone : $reads->zone;
     }
 
+    /** The first day that can be asked for by its name: of a list of several questions, the one that all of them still answer. */
+    public static function oldestToAsk(Reads $reads, ConnectSource $source): CarbonImmutable
+    {
+        return array_reduce(array_filter($reads->parts, self::goesByTime(...)), static fn (CarbonImmutable $oldest, Reads $part): CarbonImmutable => $oldest->max(self::oldest($part, $source)), self::oldest($reads, $source));
+    }
+
     /** The first day the provider still hands out. */
     public static function oldest(Reads $reads, ConnectSource $source): CarbonImmutable
     {

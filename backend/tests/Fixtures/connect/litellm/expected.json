@@ -87,11 +87,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|output_tokens",
+   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|tokens_out",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "output_tokens",
+    "measure": "tokens_out",
     "value": "1711",
     "unit": "tokens",
     "model": "gpt-6-luna"
@@ -99,11 +99,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|requests",
+   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "requests",
+    "measure": "calls",
     "value": "11",
     "unit": "requests",
     "model": "gpt-6-luna"
@@ -111,11 +111,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|failed_requests",
+   "key": "2026-12-21|9a7e60cd1c7bb9d549383210|failed_calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "failed_requests",
+    "measure": "failed_calls",
     "value": "0",
     "unit": "requests",
     "model": "gpt-6-luna"
@@ -159,11 +159,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|output_tokens",
+   "key": "2026-12-21|568e0eb3a95b511365858dc5|tokens_out",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "output_tokens",
+    "measure": "tokens_out",
     "value": "30",
     "unit": "tokens",
     "model": "anthropic_claude-opus-5"
@@ -171,11 +171,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|requests",
+   "key": "2026-12-21|568e0eb3a95b511365858dc5|calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "requests",
+    "measure": "calls",
     "value": "4",
     "unit": "requests",
     "model": "anthropic_claude-opus-5"
@@ -183,11 +183,11 @@
    "children": []
   },
   {
-   "key": "2026-12-21|568e0eb3a95b511365858dc5|failed_requests",
+   "key": "2026-12-21|568e0eb3a95b511365858dc5|failed_calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-21",
-    "measure": "failed_requests",
+    "measure": "failed_calls",
     "value": "1",
     "unit": "requests",
     "model": "anthropic_claude-opus-5"
@@ -231,11 +231,11 @@
    "children": []
   },
   {
-   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|output_tokens",
+   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|tokens_out",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-20",
-    "measure": "output_tokens",
+    "measure": "tokens_out",
     "value": "0",
     "unit": "tokens",
     "model": "gpt-6-luna"
@@ -243,11 +243,11 @@
    "children": []
   },
   {
-   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|requests",
+   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-20",
-    "measure": "requests",
+    "measure": "calls",
     "value": "1",
     "unit": "requests",
     "model": "gpt-6-luna"
@@ -255,11 +255,11 @@
    "children": []
   },
   {
-   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|failed_requests",
+   "key": "2026-12-20|9a7e60cd1c7bb9d549383210|failed_calls",
    "seen_at": null,
    "values": {
     "on_day": "2026-12-20",
-    "measure": "failed_requests",
+    "measure": "failed_calls",
     "value": "1",
     "unit": "requests",
     "model": "gpt-6-luna"
