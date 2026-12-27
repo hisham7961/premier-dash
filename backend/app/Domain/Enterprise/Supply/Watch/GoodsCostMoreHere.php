@@ -36,7 +36,7 @@ final class GoodsCostMoreHere extends OverSupply
     {
         $by = [];
 
-        foreach (Consignments::once($this->consignments->of($companies)) as $one) {
+        foreach ($this->consignments->once($this->consignments->of($companies)) as $one) {
             foreach ($one->lines as $key => $line) {
                 $its = Articles::bySku([$one->company], $one->source, $line['sku']);
                 $each = $one->cost->lines[$key]['each']->money();

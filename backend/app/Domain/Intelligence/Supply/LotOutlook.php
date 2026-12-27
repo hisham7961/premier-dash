@@ -11,6 +11,9 @@ final readonly class LotOutlook
 {
     public const EXPIRED = 'expired';
 
+    /** It is under doubt: none of it is sold, and it takes no part of what goes in a day. */
+    public const HELD = 'held';
+
     public const NO_DAY = 'no_day';
 
     /** Some of it will be left when its day comes. */
@@ -24,7 +27,7 @@ final readonly class LotOutlook
 
     /**
      * @param  ?int  $daysLeft  below nought once it is over; null where no day was told
-     * @param  ?int  $turn  which one is taken next: 1 is the first; null for one that is over
+     * @param  ?int  $turn  which one is taken next: 1 is the first; null for one that is over or held
      * @param  Metric  $sold  how many will be sold before its day
      * @param  Metric  $left  how many will not
      */

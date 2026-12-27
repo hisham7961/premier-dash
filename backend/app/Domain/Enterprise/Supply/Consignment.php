@@ -16,11 +16,13 @@ final readonly class Consignment
      * @param  array<string, mixed>  $told  the row of the source
      * @param  array<string, array<string, mixed>>  $lines  by their key
      * @param  array<string, array<string, mixed>>  $costs  by their key
+     * @param  list<self>  $with  the same one as others tell it: what they know of it beside this one is in its lines and costs
+     * @param  list<string>  $twice  kinds of bills two of them tell; this one's are counted
      * @param  ?array{was: Metric, is: Metric, since: string}  $moved  the last time that what it comes to changed
      */
     public function __construct(
         public int $company, public int $source, public string $sourceName, public string $key, public array $told, public array $lines, public array $costs,
-        public string $currency, public WayTold $cost, public ?array $moved = null,
+        public string $currency, public WayTold $cost, public ?array $moved = null, public array $with = [], public array $twice = [],
     ) {}
 
     /** The part it is in: what was booked, is under way, waits to be cleared, waits for the store, or is over. */

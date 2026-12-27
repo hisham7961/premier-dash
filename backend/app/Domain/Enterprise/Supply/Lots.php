@@ -9,19 +9,17 @@ use App\Domain\Fabric\Identity\Keys;
 use App\Domain\Intelligence\Supply\Expiry;
 use App\Domain\Intelligence\Supply\LotLying;
 use App\Domain\Intelligence\Supply\LotOutlook;
-use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Domain\Support\ReadOnce;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /** The lots that lie anywhere, each with how it will fare, and the way one of them went. */
 final readonly class Lots
 {
-    /** A state of ours beside those of `LotOutlook`: a case about its safety is open, and nothing is proposed for it. */
-    public const HELD = 'held';
-
-    /** A kind of defect that says something of the whole lot: a broken or a missing piece says nothing of the others. */
-    private const UNSAFE = ['faulty'];
+    /** Days back in which an order that does not say when it was sent is counted as one that may have waited. */
+    public const WAITED = 30;
 
     public function __construct(private Stock $stock) {}
 
@@ -44,23 +42,21 @@ final readonly class Lots
                 }
             }
 
-            [$pace, $held, $today] = [Pace::of($companies, $withBooks), self::held($companies), BusinessTime::today()->toDateString()];
+            [$pace, $today] = [Pace::of($companies, $withBooks), BusinessTime::today()->toDateString()];
             $soon = self::soon($companies);
             $found = [];
 
             foreach ($by as $these) {
                 $its = $pace[$these[0]->article] ?? null;
                 $lying = array_combine(array_keys($these), $these);
-                $row = array_map(static fn (int $at, Lying $one): LotLying => new LotLying(str_pad((string) $at, 6, '0', STR_PAD_LEFT), $one->onHand, $one->free, $one->expiresOn), array_keys($lying), $lying);
+                $row = array_map(static fn (int $at, Lying $one): LotLying => new LotLying(str_pad((string) $at, 6, '0', STR_PAD_LEFT), $one->onHand, $one->free, $one->expiresOn, $one->isDoubted), array_keys($lying), $lying);
 
                 foreach (Expiry::of($row, $its['a_day'] ?? null, $today, $soon[$these[0]->company] ?? Expiry::SOON) as $outlook) {
-                    $one = $lying[(int) $outlook->lot->key];
-                    $isHeld = $outlook->state !== LotOutlook::EXPIRED && isset($held[$one->company.'|'.mb_strtolower((string) $one->lot)]) && array_intersect($held[$one->company.'|'.mb_strtolower((string) $one->lot)], ['book:'.$one->book, 'sku:'.mb_strtolower((string) $one->sku)]) !== [];
-                    $found[] = ['lying' => $one, 'outlook' => $outlook, 'state' => $isHeld ? self::HELD : $outlook->state, 'by' => $its['by'] ?? null];
+                    $found[] = ['lying' => $lying[(int) $outlook->lot->key], 'outlook' => $outlook, 'state' => $outlook->state, 'by' => $its['by'] ?? null];
                 }
             }
 
-            $order = array_flip([LotOutlook::EXPIRED, self::HELD, LotOutlook::LEFT_OVER, LotOutlook::SOON, LotOutlook::NO_DAY, LotOutlook::NO_PACE, LotOutlook::FINE]);
+            $order = array_flip([LotOutlook::EXPIRED, LotOutlook::HELD, LotOutlook::LEFT_OVER, LotOutlook::SOON, LotOutlook::NO_DAY, LotOutlook::NO_PACE, LotOutlook::FINE]);
             usort($found, static fn (array $one, array $other): int => [$order[$one['state']], $one['outlook']->daysLeft ?? PHP_INT_MAX, $one['lying']->name] <=> [$order[$other['state']], $other['outlook']->daysLeft ?? PHP_INT_MAX, $other['lying']->name]);
 
             return $found;
@@ -88,57 +84,44 @@ final readonly class Lots
     }
 
     /**
-     * Which way a lot went, as far as it can be known. No source says from which lot a parcel was packed: the orders of the
-     * article between the first and the last day it was counted are those it can have gone to, and never fewer.
+     * Which way a lot went, as far as it can be known. No source says from which lot a parcel was packed, and nobody saw the
+     * store between two counts: it can have lain there from the last count without it to the first one after it that no
+     * longer has it, or to today. The orders of the article that were placed or sent in these days are those it can have
+     * gone to, and never fewer.
      *
-     * @return array{first: string, last: string, most: string, now: string, orders: int, pieces: string, countries: array<string, int>, customers: int}|null
+     * @return array{first: string, last: string, from: string, to: string, is_begun: bool, is_gone: bool, most: string, now: string, orders: int, pieces: string, countries: array<string, int>, customers: int, waited: int, unlinked: int}|null `is_begun` that a count before it had none, `waited` orders of before that do not say when they were sent, `unlinked` lines of these days that name no article
      */
-    public static function wentTo(Lying $lot): ?array
+    public function wentTo(Lying $lot): ?array
     {
         if ($lot->isOfTheBooks() || $lot->lot === null) {
             return null;
         }
 
-        $its = DB::table('fabric_stock as f')->where('f.legal_entity_id', $lot->company)->whereNull('f.gone_at')->where('f.connect_source_id', (int) substr($lot->origin, 7))->where('f.lot', $lot->lot)->whereRaw('f.sku is not distinct from ?', [$lot->sku])
-            ->groupBy('f.on_day')->orderBy('f.on_day')->selectRaw('f.on_day::text as day, sum(f.on_hand) as pieces')->get();
+        $lay = $this->stock->courseOf($lot);
 
-        if ($its->isEmpty()) {
+        if ($lay === null) {
             return null;
         }
 
-        [$first, $last] = [(string) $its->first()->day, (string) $its->last()->day];
-        $sold = $lot->thing === null ? null : DB::table('fabric_order_lines as f')->join('fabric_orders as o', 'o.id', '=', 'f.parent_id')
-            ->join('fabric_entity_links as l', static fn (object $on): object => $on->on('l.legal_entity_id', '=', 'f.legal_entity_id')->where('l.kind', 'product')->on('l.connect_source_id', '=', 'f.connect_source_id')
+        [$from, $to] = [$lay['from'], $lay['to']];
+        $sent = BusinessTime::localDate('o.shipped_at');
+        // An order of before that was sent in these days can have had a piece of it as well.
+        $parcel = "exists (select 1 from fabric_parcels p where p.legal_entity_id = o.legal_entity_id and p.gone_at is null and p.direction = 'out' and p.state <> 'cancelled' and ((p.order_key = o.key and p.connect_source_id = o.connect_source_id) or (o.number is not null and lower(btrim(p.order_number, ' #')) = lower(btrim(o.number, ' #'))))%s)";
+        $isSent = sprintf($parcel, ' and '.BusinessTime::localDate('coalesce(p.picked_at, p.made_at)').' >= ?');
+        $lines = static fn (): Builder => DB::table('fabric_order_lines as f')->join('fabric_orders as o', 'o.id', '=', 'f.parent_id')
+            ->leftJoin('fabric_entity_links as l', static fn (object $on): object => $on->on('l.legal_entity_id', '=', 'f.legal_entity_id')->where('l.kind', 'product')->on('l.connect_source_id', '=', 'f.connect_source_id')
                 ->whereRaw('l.key = '.Keys::sql('product', 'order_lines', 'f'))->where('l.state', 'linked')->whereNull('l.valid_to'))
-            ->where('o.legal_entity_id', $lot->company)->where('l.fabric_entity_id', $lot->thing)->whereNull('o.gone_at')->whereRaw('(o.is_test is not true)')->whereNotIn('o.state', ['cancelled', 'failed'])->whereBetween('o.on_day', [$first, $last]);
-        $by = $sold === null ? collect() : (clone $sold)->groupByRaw("coalesce(o.country, '')")->selectRaw("coalesce(o.country, '') as country, count(distinct o.id) as orders, sum(f.quantity) as pieces, count(distinct o.customer) as customers")->orderByDesc('orders')->get();
+            ->where('o.legal_entity_id', $lot->company)->whereNull('o.gone_at')->whereRaw('(o.is_test is not true)')->whereNotIn('o.state', ['cancelled', 'failed'])->whereRaw(Pace::toldOnce('o'))->where('o.on_day', '<=', $to);
+        $in = static fn (Builder $some): Builder => $some->where(static fn (Builder $any): Builder => $any->where('o.on_day', '>=', $from)->orWhereRaw("{$sent} >= ?", [$from])->orWhereRaw($isSent, [$from]));
+        $by = $lot->thing === null ? collect() : $in($lines()->where('l.fabric_entity_id', $lot->thing))->groupByRaw("coalesce(o.country, '')")
+            ->selectRaw("coalesce(o.country, '') as country, count(distinct o.id) as orders, sum(f.quantity) as pieces, count(distinct o.customer) as customers")->orderByDesc('orders')->get();
+        $waited = $lot->thing === null ? 0 : $lines()->where('l.fabric_entity_id', $lot->thing)->where('o.on_day', '<', $from)->where('o.on_day', '>=', CarbonImmutable::parse($from)->subDays(self::WAITED)->toDateString())->whereNull('o.shipped_at')->whereNull('o.delivered_at')
+            ->whereRaw('not '.sprintf($parcel, ''))->distinct()->count('o.id');
 
         return [
-            'first' => $first, 'last' => $last, 'most' => (string) $its->reduce(static fn (BigDecimal $most, object $one): BigDecimal => BigDecimal::max($most, (string) $one->pieces), BigDecimal::zero()), 'now' => (string) $its->last()->pieces,
-            'orders' => (int) $by->sum('orders'), 'pieces' => (string) $by->reduce(static fn (BigDecimal $sum, object $one): BigDecimal => $sum->plus((string) $one->pieces), BigDecimal::zero()),
+            ...$lay, 'orders' => (int) $by->sum('orders'), 'pieces' => (string) $by->reduce(static fn (BigDecimal $sum, object $one): BigDecimal => $sum->plus((string) $one->pieces), BigDecimal::zero()),
             'countries' => $by->mapWithKeys(static fn (object $one): array => [trim((string) $one->country) => (int) $one->orders])->all(), 'customers' => (int) $by->sum('customers'),
+            'waited' => $waited, 'unlinked' => $in($lines()->whereNull('l.fabric_entity_id'))->count(),
         ];
-    }
-
-    /**
-     * Lots somebody has doubts about: named in a case that is not over, or told as faulty.
-     *
-     * @param  non-empty-list<int>  $companies
-     * @return array<string, list<string>> by company and lot, the articles it is said of
-     */
-    private static function held(array $companies): array
-    {
-        $over = [ProductSafetyVocabulary::RECALL_CLOSED, ProductSafetyVocabulary::RECALL_NOT_NEEDED];
-        $cases = DB::table('product_recall_batches as b')->join('product_recalls as r', 'r.id', '=', 'b.product_recall_id')->whereIn('r.legal_entity_id', $companies)->whereNotIn('r.state', $over)
-            ->selectRaw("r.legal_entity_id || '|' || lower(b.batch) as lot, 'book:' || r.product_id as article");
-        $told = DB::table('fabric_defects')->whereIn('legal_entity_id', $companies)->whereNull('gone_at')->whereNotNull('lot')->whereNotNull('sku')->whereIn('kind', self::UNSAFE)->where('on_day', '>=', BusinessTime::today()->subYear()->toDateString())
-            ->selectRaw("legal_entity_id || '|' || lower(lot) as lot, 'sku:' || lower(sku) as article")->distinct();
-        $found = [];
-
-        foreach ($cases->unionAll($told)->get() as $one) {
-            $found[$one->lot][] = $one->article;
-        }
-
-        return $found;
     }
 }

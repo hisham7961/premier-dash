@@ -130,6 +130,21 @@ final class WhatACompanySaysOfItsSupplyTest extends TestCase
     }
 
     #[Test]
+    public function a_count_in_cartons_is_compared_with_the_books_by_the_pieces_a_carton_holds(): void
+    {
+        $this->inTheBooks('120', '2.500');
+        DB::table('units_of_measure')->insert([...$this->ofTheAccount(), 'odoo_id' => 15, 'name' => 'Carton', 'category_odoo_id' => 1, 'unit_group' => 'category:1', 'reference_name' => 'Units', 'factor' => '0.083333333333', 'factor_inv' => '12']);
+        $this->counted($this->of['table'], '2026-05-31', 'ABC', 10, ['unit' => 'carton']);
+        $this->linked();
+
+        $this->assertSame([[], 1], [$this->differences()['data'], $this->differences()['meta']['compared']]);
+        $told = $this->page('stores')['blocks'];
+        $tiles = array_column($told['glance']['tiles'], null, 'key');
+        $this->assertSame(['120', '300.000'], [$tiles['on_hand']['value']['value'], $tiles['value']['value']['value']]);
+        $this->assertSame(['Of 1 linked articles counted in the own stores and in the books none differs.'], self::sentencesOf($told['differences']));
+    }
+
+    #[Test]
     public function an_order_and_a_stock_told_by_the_books_and_by_a_file_count_once(): void
     {
         $this->inTheBooks('120', '2.500');

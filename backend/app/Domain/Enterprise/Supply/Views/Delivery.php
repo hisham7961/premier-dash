@@ -68,10 +68,10 @@ final readonly class Delivery implements View
             ->block('beside', self::say('delivery.beside'), static fn (): array => self::beside($its, $currency))
             ->block('kinds', self::say('delivery.kinds'), static fn (): ?Table => self::kinds($ask, $its, $currency))
             ->block('door', self::say('delivery.door'), static fn (): ?Table => self::door($its, $currency))
-            ->block('zones', self::say('delivery.zones'), static fn (): ?Table => $source !== null ? null : self::zones($ask))
-            ->block('failures', self::say('delivery.failures'), static fn (): ?Bars => self::failures($ask))
-            ->block('packing', self::say('delivery.packing'), static fn (): ?Table => self::packing($ask))
-            ->block('charged', self::say('delivery.charged'), static fn (): ?Table => self::charged($ask))
+            ->block('zones', self::say('delivery.zones'), fn (): ?Table => $source !== null ? null : $this->zones($ask))
+            ->block('failures', self::say('delivery.failures'), fn (): ?Bars => $this->failures($ask))
+            ->block('packing', self::say('delivery.packing'), fn (): ?Table => $this->packing($ask))
+            ->block('charged', self::say('delivery.charged'), fn (): ?Table => $this->charged($ask))
             ->answer($coverage, $gaps, self::say('delivery.method', ['n' => CarrierCompare::LEAST, 'currency' => $currency]));
     }
 
@@ -86,13 +86,18 @@ final readonly class Delivery implements View
         $sum = static fn (string $what): int => array_sum(array_column($cells, $what));
         $part = static fn (int $some, int $of): Metric => $of === 0 ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Unit::on(Metric::ok(BigDecimal::of($some * 100)->dividedBy($of, 1, RoundingMode::HalfUp)), Unit::PERCENT);
         $add = static fn (string $what): BigDecimal => array_reduce($cells, static fn (BigDecimal $all, CarrierCell $one): BigDecimal => $all->plus($one->{$what}), BigDecimal::zero());
-        [$closed, $priced, $delivered] = [$sum('closed'), $sum('priced'), $sum('delivered')];
-        $cost = $priced === 0 || $delivered === 0 ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok(Money::of((string) $add('cost'), $currency)->dividedBy($delivered));
+        [$closed, $priced, $delivered, $there, $silent] = [$sum('closed'), $sum('priced'), $sum('delivered'), $sum('pricedThere'), $sum('backUntold')];
+        // Over the parcels that say what they cost, and what is told of those that arrived among them.
+        $cost = $there === 0 ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Metric::ok(Money::of((string) $add('cost'), $currency)->dividedBy($there));
+
+        foreach (array_filter([$priced < $closed ? self::say('delivery.some_unpriced', ['n' => $closed - $priced]) : null, $silent > 0 ? self::say('delivery.back_untold', ['n' => $silent]) : null]) as $said) {
+            $cost = $cost->doubted($said->in('en'), $said->in('ar'));
+        }
 
         return [
             'delivered' => $part($delivered, $closed), 'first' => $part($sum('first'), $sum('tried')), 'returned' => $part($sum('returned'), $closed),
             'days' => $sum('timed') === 0 ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : self::days($add('days')->dividedBy($sum('timed'), 1, RoundingMode::HalfUp)), 'on_time' => $part($sum('onTime'), $sum('promised')),
-            'cost' => $priced < $closed && $cost->isAvailable() ? $cost->doubted(self::say('delivery.some_unpriced', ['n' => $closed - $priced])->in('en'), self::say('delivery.some_unpriced', ['n' => $closed - $priced])->in('ar')) : $cost,
+            'cost' => $cost,
         ];
     }
 
@@ -132,7 +137,7 @@ final readonly class Delivery implements View
 
             if ($made === null) {
                 $shown = static fn (string $rate, Metric $value): Metric => ! $value->isAvailable() ? $value : match ($rate) {
-                    'days' => self::days(BigDecimal::of((string) $value->decimal())->toScale(1, RoundingMode::HalfUp)), 'cost' => Metric::ok(Money::of((string) $value->decimal(), $currency)), default => Unit::on(Metric::ok(BigDecimal::of((string) $value->decimal())->toScale(1, RoundingMode::HalfUp)), Unit::PERCENT)
+                    'days' => self::days(BigDecimal::of((string) $value->decimal())->toScale(1, RoundingMode::HalfUp)), 'cost' => Metric::ok(Money::of((string) $value->decimal(), $currency))->asSureAs($value), default => Unit::on(Metric::ok(BigDecimal::of((string) $value->decimal())->toScale(1, RoundingMode::HalfUp)), Unit::PERCENT)
                 };
                 $made = new Beside('beside', self::say('delivery.beside'), [['key' => 'one', 'title' => self::told($with['one']), 'link' => null], ['key' => 'other', 'title' => self::told($with['other']), 'link' => null]],
                     array_map(static function (string $rate, bool $isMore) use ($told, $shown): array {
@@ -183,26 +188,26 @@ final readonly class Delivery implements View
         return count($rows) < 2 ? null : new Table('door', self::say('delivery.door'), self::columns(['paid' => Column::WORDS.'!', 'parcels' => Column::FIGURE, ...array_fill_keys(array_keys(self::BETTER), Column::FIGURE)]), $rows, 1, 1, 2, says: self::say('delivery.door_how'));
     }
 
-    private static function zones(Ask $ask): ?Table
+    private function zones(Ask $ask): ?Table
     {
         $part = static fn (int $some, int $of): Metric => $of === 0 ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : Unit::on(Metric::ok(BigDecimal::of($some * 100)->dividedBy($of, 1, RoundingMode::HalfUp)), Unit::PERCENT);
         $rows = array_map(static fn (array $one, int $at): array => self::row('zone-'.$at, [
             'zone' => self::told($one['zone']), 'name' => self::told($one['carrier']), 'parcels' => Metric::ok($one['sent']), 'delivered' => $part($one['delivered'], $one['closed']), 'returned' => $part($one['returned'], $one['closed']),
-        ]), $zones = Deliveries::zones($ask->companies, $ask->days), array_keys($zones));
+        ]), $zones = $this->deliveries->zones($ask->companies, $ask->days), array_keys($zones));
 
         return $rows === [] ? null : self::paged($ask, 'zones', self::say('delivery.zones'), self::columns(['name' => Column::WORDS.'!', 'zone' => Column::WORDS.'!', 'parcels' => Column::FIGURE.'!', 'delivered' => Column::FIGURE, 'returned' => Column::FIGURE]), $rows, self::say('delivery.zones_how'));
     }
 
-    private static function failures(Ask $ask): ?Bars
+    private function failures(Ask $ask): ?Bars
     {
-        $these = Deliveries::failures($ask->companies, $ask->days);
+        $these = $this->deliveries->failures($ask->companies, $ask->days);
 
         return $these === [] ? null : new Bars('failures', self::say('delivery.failures'), self::say('columns.parcels'), array_map(static fn (string|int $why, int $n): array => ['key' => md5((string) $why), 'title' => self::told($why), 'value' => Metric::ok($n), 'beside' => null, 'link' => null], array_keys($these), $these), says: self::say('delivery.failures_how'));
     }
 
-    private static function packing(Ask $ask): ?Table
+    private function packing(Ask $ask): ?Table
     {
-        $these = Deliveries::packing($ask->companies, $ask->days);
+        $these = $this->deliveries->packing($ask->companies, $ask->days);
         $hours = static fn (?string $some): ?Metric => $some === null ? null : Unit::on(Metric::ok(BigDecimal::of($some)), Unit::HOURS);
         $rows = array_map(static fn (array $one): array => self::row('week-'.$one['day'], ['week' => $one['day'], 'parcels' => Metric::ok($one['orders']), 'most_a_day' => Metric::ok($one['most_a_day']), 'packed' => $hours($one['packed']), 'handed' => $hours($one['handed']), 'handed_most' => $hours($one['most'])]), $these);
 
@@ -210,9 +215,9 @@ final readonly class Delivery implements View
             : self::paged($ask, 'packing', self::say('delivery.packing'), self::columns(['week' => Column::DAY.'!', 'parcels' => Column::FIGURE, 'most_a_day' => Column::FIGURE, 'packed' => Column::FIGURE.'!', 'handed' => Column::FIGURE.'!', 'handed_most' => Column::FIGURE]), $rows, self::say('delivery.packing_how'));
     }
 
-    private static function charged(Ask $ask): ?Table
+    private function charged(Ask $ask): ?Table
     {
-        $these = Deliveries::chargedFor($ask->companies, $ask->days);
+        $these = $this->deliveries->chargedFor($ask->companies, $ask->days);
 
         return $these === [] ? null : self::paged($ask, 'charged', self::say('delivery.charged'), self::columns(['name' => Column::WORDS.'!', 'amount' => Column::FIGURE.'!', 'parcels' => Column::FIGURE, 'one_parcel' => Column::FIGURE]), array_map(static function (array $one): array {
             $all = Money::of($one['amount'], $one['currency']);
