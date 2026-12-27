@@ -8,6 +8,7 @@ use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Center\EnterpriseScope;
 use App\Domain\Enterprise\Center\EnterpriseSwitch;
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Models\LegalEntity;
@@ -65,7 +66,7 @@ final readonly class EnterpriseDoor
 
         // Named while all of them are in scope, and out of it before anything is read of them.
         $this->door->narrowTo($reader, $asked);
-        $named = LegalEntity::query()->whereKey($asked)->orderBy('id')->get()->keyBy('id');
+        $named = NamedCompanies::of($asked);
         $why === [] || $this->door->narrowTo($reader, $open);
 
         $this->scope->companies = $named->only($open)->values();

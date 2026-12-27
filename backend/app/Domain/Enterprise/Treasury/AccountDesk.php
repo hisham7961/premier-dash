@@ -35,8 +35,9 @@ final readonly class AccountDesk
     {
         $id = (int) $company->id;
         $today = $this->holdings->today([$id])[$id];
-        $banks = $this->holdings->banks([$id]);
-        $held = array_filter($this->holdings->of([$id]), static fn (Holding $one): bool => ! $one->isWithAPayer);
+        // One that is left out of the figures is an account all the same, and what is on it can be restricted and explained.
+        $banks = $this->holdings->everyBank([$id]);
+        $held = array_filter($this->holdings->every([$id]), static fn (Holding $one): bool => ! $one->isWithAPayer);
         $marks = EnterpriseRestriction::query()->with(['recordedBy' => static fn ($by) => $by->withTrashed(), 'endedBy' => static fn ($by) => $by->withTrashed()])->where('legal_entity_id', $id)->whereIn('connect_source_id', array_keys($banks))
             ->orderByRaw("case state when 'stands' then 0 else 1 end, id desc")->limit(200)->get()->groupBy('connect_source_id');
         $journals = $this->journalsOf($id);
@@ -49,7 +50,7 @@ final readonly class AccountDesk
                 $name = $journal === null ? null : array_find($journals, static fn (object $each): bool => self::is($each, $journal));
 
                 return [
-                    'id' => (int) $one->id, 'name' => $one->name, 'currency' => $one->currency,
+                    'id' => (int) $one->id, 'name' => $one->name, 'currency' => $one->currency, 'left_out' => $one->left_out === null ? null : self::word('coverage', $one->left_out),
                     'holds' => array_values(array_map(static fn (Holding $each): array => ['currency' => $each->position->currency, 'day' => $each->position->day, 'booked' => $each->position->booked, 'restricted' => $each->position->restricted, 'free' => $each->position->free, 'missing' => $each->position->missing], array_filter($held, static fn (Holding $each): bool => $each->source === (int) $one->id))),
                     'restrictions' => array_values(($marks->get((int) $one->id) ?? collect())->map(self::restriction(...))->all()),
                     'journal' => $journal === null ? null : ['key' => self::keyOf($journal->books_account_id, $journal->books_company, $journal->journal_number), 'name' => $name?->name, 'in_the_books' => $inBooks[self::keyOf($journal->books_account_id, $journal->books_company, $journal->journal_number)] ?? null],
@@ -68,7 +69,8 @@ final readonly class AccountDesk
     public function movements(LegalEntity $company, User $reader, ?int $account, bool $isSaid, ?int $only, int $page): array
     {
         $id = (int) $company->id;
-        $banks = array_filter($this->holdings->banks([$id]), static fn (int $one): bool => $account === null || $one === $account, ARRAY_FILTER_USE_KEY);
+        // Asked for by itself every account answers. Beside the others one that is left out would ask for each movement a second time.
+        $banks = array_filter($this->holdings->everyBank([$id]), static fn (object $one): bool => $account === null ? $only !== null || self::isAnotherAccount($one) : (int) $one->id === $account);
 
         if ($banks === []) {
             return ['rows' => [], 'all' => 0, 'page' => 1, 'pages' => 1, 'words_are_closed' => false];
@@ -91,7 +93,7 @@ final readonly class AccountDesk
         $all = (int) DB::scalar('select count(*) '.$from, $with);
         $rows = DB::select('select m.id, m.connect_source_id, m.key, m.on_day::text as on_day, m.amount, m.currency, m.kind, w.is_a, w.about as said '.$from.' order by m.on_day desc, m.id desc limit ? offset ?', [...$with, self::PER_PAGE, ($page - 1) * self::PER_PAGE]);
         $words = $rows !== [] && CompanyAuthority::holdsForEntity($reader, P::ENTERPRISE_VIEW_BANK_DETAILS, $id) ? Read::wordsOfTheBank([$id], array_map(static fn (object $one): int => (int) $one->id, $rows), $reader) : null;
-        $sides = $isSaid ? [] : $this->otherSides($id, $rows);
+        $sides = $isSaid ? $this->saidSides($id, $rows) : $this->otherSides($id, $rows);
 
         return [
             'rows' => array_map(static fn (object $one): array => [
@@ -102,12 +104,22 @@ final readonly class AccountDesk
         ];
     }
 
-    /** @return ?object the movement of one company at a bank that counts */
+    /** @return ?object the movement of one company at one of its banks */
     public function movement(int $company, int $movement): ?object
     {
         $found = DB::table('fabric_movements')->where('legal_entity_id', $company)->where('id', $movement)->whereNull('gone_at')->first(['id', 'connect_source_id', 'key', 'amount', 'currency', 'state']);
 
-        return $found === null || ! isset($this->holdings->banks([$company])[(int) $found->connect_source_id]) ? null : $found;
+        return $found === null || ! isset($this->holdings->everyBank([$company])[(int) $found->connect_source_id]) ? null : $found;
+    }
+
+    /**
+     * The other side a movement was said to have.
+     *
+     * @return ?int its number, none where nothing or something else was said of it
+     */
+    public function otherSideOf(LegalEntity $company, int $movement): ?int
+    {
+        return $this->saidSides((int) $company->id, [(object) ['id' => $movement]])[$movement][0]['id'] ?? null;
     }
 
     /** @return list<int> the movements that could be the other side of one between two accounts of its company */
@@ -119,7 +131,7 @@ final readonly class AccountDesk
     /** Whether an account at a bank is one of this company, and nobody ended it. */
     public function holds(LegalEntity $company, int $account): bool
     {
-        return isset($this->holdings->banks([(int) $company->id])[$account]);
+        return isset($this->holdings->everyBank([(int) $company->id])[$account]);
     }
 
     /** @return ?object a journal of money in the books of a company, by the key it goes by here */
@@ -146,7 +158,7 @@ final readonly class AccountDesk
      */
     private function otherSides(int $company, array $rows): array
     {
-        $banks = $this->holdings->banks([$company]);
+        $banks = array_filter($this->holdings->everyBank([$company]), self::isAnotherAccount(...));
 
         if ($rows === [] || count($banks) < 2) {
             return [];
@@ -159,6 +171,32 @@ final readonly class AccountDesk
                 and x.on_day between one.on_day - ?::int and one.on_day + ?::int and x.currency = one.currency and x.amount = -one.amount order by abs(x.on_day - one.on_day), x.id limit 3
             ) o on true where one.id = any(?::bigint[])", ['{'.implode(',', array_keys($banks)).'}', self::SIDE_BY_SIDE_DAYS, self::SIDE_BY_SIDE_DAYS, '{'.implode(',', array_map(static fn (object $one): int => (int) $one->id, $rows)).'}']) as $one) {
             $found[(int) $one->of][] = ['id' => (int) $one->id, 'account' => $banks[(int) $one->connect_source_id]->name, 'day' => $one->on_day];
+        }
+
+        return $found;
+    }
+
+    /** Whether it is an account beside the others, and not perhaps one of them told a second time. */
+    private static function isAnotherAccount(object $bank): bool
+    {
+        return in_array($bank->left_out, [null, Holding::LATER], true);
+    }
+
+    /**
+     * Of each transfer the side that was said with it.
+     *
+     * @param  list<object>  $rows
+     * @return array<int, list<array{id: int, account: string, day: string}>>
+     */
+    private function saidSides(int $company, array $rows): array
+    {
+        $found = [];
+
+        foreach ($rows === [] ? [] : DB::select('select m.id as of, o.id, s.name, o.on_day::text as on_day from fabric_movements m
+            join enterprise_movement_words w on w.connect_source_id = m.connect_source_id and w.movement_key = m.key and w.legal_entity_id = m.legal_entity_id and w.valid_to is null and w.is_a = ?
+            join fabric_movements o on o.connect_source_id = w.other_source_id and o.key = w.other_key and o.legal_entity_id = w.legal_entity_id and o.gone_at is null join connect_sources s on s.id = o.connect_source_id
+            where m.legal_entity_id = ? and m.id = any(?::bigint[])', [EnterpriseMovementWord::OWN_TRANSFER, $company, '{'.implode(',', array_map(static fn (object $one): int => (int) $one->id, $rows)).'}']) as $one) {
+            $found[(int) $one->of][] = ['id' => (int) $one->id, 'account' => (string) $one->name, 'day' => $one->on_day];
         }
 
         return $found;

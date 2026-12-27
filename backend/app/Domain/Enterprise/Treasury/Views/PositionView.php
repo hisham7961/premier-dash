@@ -31,6 +31,7 @@ use App\Domain\Intelligence\Liquidity\Together;
 use App\Domain\Money\Money;
 use App\Models\EnterpriseRestriction;
 use App\Models\LegalEntity;
+use Carbon\CarbonImmutable;
 
 /** The money that is there, what of it may be used and why not the rest, account by account and company by company. */
 final class PositionView implements View
@@ -54,7 +55,9 @@ final class PositionView implements View
     {
         $companies = self::companies($ask);
         $today = $this->holdings->today($ask->companies);
-        $all = $this->holdings->of($ask->companies);
+        $every = $this->holdings->every($ask->companies);
+        $all = array_values(array_filter($every, static fn (Holding $one): bool => $one->isCounted()));
+        $leftOut = self::leftOut($ask, $this->holdings);
         $banks = array_values(array_filter($all, static fn (Holding $one): bool => ! $one->isWithAPayer));
         $payers = array_values(array_filter($all, static fn (Holding $one): bool => $one->isWithAPayer));
         $stands = $ask->has(P::FINANCE_VIEW_PAYABLES) && $banks !== [] ? $this->stands($ask, $companies, $banks, $today) : [];
@@ -62,14 +65,15 @@ final class PositionView implements View
         return Building::for($ask)
             ->block('free', self::say('blocks.free'), static fn (): Figures => self::free($ask, $banks))
             ->block('look_at', self::say('blocks.look_at'), static fn (): ?Sentences => self::lookAt($companies, $banks, $today))
+            ->block('left_out', self::say('blocks.left_out'), static fn (): ?Sentences => self::whoIsLeftOut($ask, $companies, $leftOut))
             ->block('from_booked', self::say('blocks.from_booked'), static fn (): ?Steps => self::steps($banks))
-            ->block('companies', self::say('blocks.companies'), static fn (): ?Table => $stands === [] ? null : self::beside($companies, $stands), P::FINANCE_VIEW_PAYABLES)
+            ->block('companies', self::say('blocks.companies'), static fn (): ?Table => $stands === [] ? null : self::beside($companies, $stands, $today), P::FINANCE_VIEW_PAYABLES)
             ->block('hidden', self::say('blocks.hidden'), static fn (): ?Sentences => $stands === [] ? null : self::hidden($companies, $stands))
             ->block('accounts', self::say('blocks.accounts'), static fn (): ?Table => $banks === [] ? null : self::accounts($ask, $companies, $banks))
             ->block('with_payers', self::say('blocks.with_payers'), static fn (): ?Table => $payers === [] ? null : self::withPayers($companies, $payers, $ask->isAboutOne()))
-            ->block('restrictions', self::say('blocks.restrictions'), static fn (): ?Table => self::restrictions($companies, $all, $ask->isAboutOne()))
+            ->block('restrictions', self::say('blocks.restrictions'), static fn (): ?Table => self::restrictions($companies, $every, $ask->isAboutOne()))
             ->block('leads', self::say('blocks.leads'), static fn (): Leads => self::leads(array_key_first($companies)))
-            ->answer(self::coverageOfBalances($companies, $all, $today), method: self::say('position.method'));
+            ->answer(self::coverageOfBalances($companies, $every, $today), method: self::say('position.method'));
     }
 
     /** @param  list<Holding>  $banks */
@@ -91,6 +95,11 @@ final class PositionView implements View
                 $ask->isAboutOne() => self::say('tiles.as_of', ['day' => min($days)]),
                 default => self::say('tiles.a_sum', ['day' => min($days)]),
             });
+
+            // It is in no sum of what may be used, and a company owes it all the same.
+            if (array_any($positions, static fn (Position $one): bool => $one->missing->money()?->isPositive() === true)) {
+                $tiles[] = new Tile('below_'.strtolower($currency), self::say('tiles.below', ['currency' => $currency]), $sum('missing'), says: self::say('tiles.below_says'));
+            }
 
             if (count($by) === 1) {
                 $tiles[] = new Tile('restricted', self::say('tiles.restricted'), $sum('restricted'));
@@ -131,6 +140,11 @@ final class PositionView implements View
         return $said === [] ? null : new Sentences('look_at', self::say('blocks.look_at'), $said);
     }
 
+    private static function isOld(?string $day, string $today): bool
+    {
+        return $day !== null && $day < CarbonImmutable::parse($today)->subDays(self::FRESH_DAYS)->toDateString();
+    }
+
     /** @param  list<Holding>  $banks */
     private static function steps(array $banks): ?Steps
     {
@@ -142,7 +156,7 @@ final class PositionView implements View
         }
 
         return new Steps('from_booked', self::say('blocks.from_booked'), self::say('steps.booked'), $steps['booked'], array_values(array_filter(array_map(
-            static fn (string $one): ?array => $steps[$one]->money()?->isZero() ? null : ['key' => $one, 'title' => self::say('steps.'.$one), 'value' => $steps[$one], 'share' => null, 'link' => null], ['held', 'restricted', 'other'],
+            static fn (string $one): ?array => $steps[$one]->money()?->isZero() ? null : ['key' => $one, 'title' => self::say('steps.'.$one), 'value' => $steps[$one], 'share' => null, 'link' => null], ['held', 'restricted', 'pending', 'below', 'other', 'newer'],
         ))), self::say('steps.free'), $steps['free']);
     }
 
@@ -161,8 +175,10 @@ final class PositionView implements View
         foreach ($companies as $id => $company) {
             $currency = $this->rates->ofTheCompany($company);
             $its = array_values(array_filter($banks, static fn (Holding $one): bool => $one->company === $id));
-            $free = Liquidity::total(array_map(fn (Holding $one): Metric => $this->rates->of($company, $one->position->free, $currency, $one->position->day ?? $today[$id])['amount'], $its), $currency);
-            $found[$currency][] = new CompanyStands($id, $free, $this->books->on($ask->reader, $company, ['payables'], $today[$id], $currency)['payables']);
+            $sum = fn (string $part, array $some): Metric => Liquidity::total(array_map(fn (Holding $one): Metric => $this->rates->of($company, $one->position->{$part}, $currency, $one->position->day ?? $today[$id])['amount'], $some), $currency);
+            $short = array_values(array_filter($its, static fn (Holding $one): bool => $one->position->missing->money()?->isPositive() === true));
+            $days = array_filter(array_map(static fn (Holding $one): ?string => $one->position->day, $its));
+            $found[$currency][] = new CompanyStands($id, $sum('free', $its), $this->books->on($ask->reader, $company, ['payables'], $today[$id], $currency)['payables'], $short === [] ? null : $sum('missing', $short), $days === [] ? null : min($days));
         }
 
         return $found;
@@ -171,27 +187,33 @@ final class PositionView implements View
     /**
      * @param  array<int, LegalEntity>  $companies
      * @param  array<string, list<CompanyStands>>  $stands
+     * @param  array<int, string>  $today
      */
-    private static function beside(array $companies, array $stands): Table
+    private static function beside(array $companies, array $stands, array $today): Table
     {
         $rows = [];
+        $hasBelow = array_any(array_merge(...array_values($stands)), static fn (CompanyStands $one): bool => $one->below !== null);
 
         foreach ($stands as $currency => $some) {
             $short = Liquidity::together($some, $currency)->short;
 
             foreach ($some as $one) {
                 $rows[] = self::row('company-'.$one->company, [
-                    'company' => self::whose($companies[$one->company]), 'free' => $one->free, 'owed' => $one->due,
-                    'enough' => Column::state(...match (true) {
-                        isset($short[$one->company]) => [self::say('enough.no', ['amount' => self::inWords($short[$one->company])]), Block::ACT],
-                        $one->free->money() === null || $one->due->money() === null => [self::say('enough.not_known'), Block::UNKNOWN],
-                        default => [self::say('enough.yes'), Block::GOOD],
-                    }),
-                ], tone: isset($short[$one->company]) ? Block::ACT : null);
+                    'company' => self::whose($companies[$one->company]), 'free' => $one->free] + ($hasBelow ? ['below' => $one->below ?? Metric::ok(Money::zero($currency))] : []) + ['owed' => $one->due, 'balance_of' => $one->asOf,
+                        'enough' => Column::state(...match (true) {
+                            isset($short[$one->company]) => [self::say('enough.no', ['amount' => self::inWords($short[$one->company])]), Block::ACT],
+                            Liquidity::own($one)->money() === null || $one->due->money() === null => [self::say('enough.not_known'), Block::UNKNOWN],
+                            // What a balance of an earlier day covered says nothing of today.
+                            self::isOld($one->asOf, $today[$one->company]) => [self::say('enough.on_day', ['day' => $one->asOf]), Block::UNKNOWN],
+                            default => [self::say('enough.yes'), Block::GOOD],
+                        }),
+                    ], tone: isset($short[$one->company]) ? Block::ACT : null);
             }
         }
 
-        return new Table('companies', self::say('blocks.companies'), [self::column('company', isMain: true), self::column('free', Column::FIGURE), self::column('owed', Column::FIGURE), self::column('enough', Column::STATE)], $rows, all: count($rows), says: self::say('position.companies_say'));
+        return new Table('companies', self::say('blocks.companies'), array_values(array_filter([
+            self::column('company', isMain: true), self::column('free', Column::FIGURE), $hasBelow ? self::column('below', Column::FIGURE) : null, self::column('owed', Column::FIGURE), self::column('enough', Column::STATE), self::column('balance_of', Column::DAY),
+        ])), $rows, all: count($rows), says: self::say('position.companies_say'));
     }
 
     /**
@@ -304,11 +326,12 @@ final class PositionView implements View
         foreach ($all as $one) {
             $age = $one->age($today[$one->company]);
             $state = match (true) {
+                $one->leftOut !== null => Covered::PARTIAL,
                 $age === null => Covered::UNAVAILABLE,
                 $age > self::FRESH_DAYS => Covered::STALE,
                 default => Covered::COMPLETE,
             };
-            $lines[] = new Covered($one->company, 'balances', $one->source, self::named($one->name.' '.$one->position->currency), $state, to: $one->position->day, why: $state === Covered::COMPLETE ? null : self::say('coverage.'.($age === null ? 'never' : 'old')));
+            $lines[] = new Covered($one->company, 'balances', $one->source, self::named($one->name.' '.$one->position->currency), $state, to: $one->position->day, why: $state === Covered::COMPLETE ? null : self::say('coverage.'.($one->leftOut ?? ($age === null ? 'never' : 'old'))));
         }
 
         foreach (array_diff_key($companies, array_flip(array_map(static fn (Holding $one): int => $one->company, array_filter($all, static fn (Holding $one): bool => ! $one->isWithAPayer)))) as $id => $company) {

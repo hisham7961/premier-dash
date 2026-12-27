@@ -169,6 +169,62 @@ void main() {
     });
   });
 
+  testWidgets('a transfer that was said keeps its other side when its note is changed', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      answers: {
+        '$_at/movements': _listed([
+          _moved({
+            'is_a': _word('own_transfer', 'Between own accounts'),
+            'said': 'Invented word',
+            'other_sides': [
+              {'id': 32, 'account': 'Second account', 'day': '2026-05-03'},
+            ],
+          }),
+        ]),
+        'POST $_at/movements/31/said': {'data': <String, Object>{}},
+      },
+    );
+    expect(screen.says('The other side: '), isTrue);
+    await screen.tap('Say what it was');
+    await screen.send('Say what it was');
+    expect(screen.asked.lastWhere((one) => one.method == 'POST').body, {
+      'is_a': 'own_transfer',
+      'about': 'Invented word',
+      'other_side': 32,
+    });
+  });
+
+  testWidgets('an account below nought says how far, and one that is not counted says why', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      answers: {
+        '$_at/accounts': _told([
+          _account({
+            'left_out': _word('later', 'Connected after somebody decided'),
+            'holds': [
+              {
+                'currency': 'KWD',
+                'day': '2026-05-15',
+                'booked': _sum('-400.000'),
+                'restricted': null,
+                'free': _sum('0.000'),
+                'missing': _sum('400.000'),
+              },
+            ],
+          }),
+        ]),
+      },
+    );
+    for (final words in ['Below nought', '400.000', 'Connected after somebody decided']) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+  });
+
   testWidgets('a link opens on one movement, and says so where it is explained by now', (
     tester,
   ) async {

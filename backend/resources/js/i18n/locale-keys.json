@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 32322,
-    "web_count": 29737,
-    "handset_count": 20918,
+    "count": 32323,
+    "web_count": 29738,
+    "handset_count": 20919,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -5503,6 +5503,7 @@
         "enterprise.treasury.inTheBooks",
         "enterprise.treasury.isEnded",
         "enterprise.treasury.isJournal",
+        "enterprise.treasury.itsOtherSide",
         "enterprise.treasury.journal.act",
         "enterprise.treasury.journal.change",
         "enterprise.treasury.journal.field",

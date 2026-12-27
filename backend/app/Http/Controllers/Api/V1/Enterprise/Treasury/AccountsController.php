@@ -60,7 +60,7 @@ final class AccountsController extends Controller
         $asked = $request->validate(['is_a' => ['required', 'string', Rule::in(EnterpriseMovementWord::KINDS)], 'about' => ['nullable', 'string', 'max:300'], 'other_side' => ['nullable', 'integer', 'min:1']]);
 
         return $this->unlessRefused(function () use ($request, $movement, $asked): array {
-            $said = $this->says->movementWas($this->scope->company(), $movement, $asked['is_a'], $asked['about'] ?? null, isset($asked['other_side']) ? (int) $asked['other_side'] : null, $request->user());
+            $said = $this->says->movementWas($this->scope->company(), $movement, $asked['is_a'], $asked['about'] ?? null, isset($asked['other_side']) ? (int) $asked['other_side'] : null, $request->user(), ! array_key_exists('other_side', $asked));
 
             return ['id' => $movement, 'is_a' => $said->is_a, 'has_other_side' => $said->other_key !== null];
         });
