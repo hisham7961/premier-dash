@@ -1,6 +1,7 @@
 <script setup>
 /* What contradicts, those that touch a figure first, and what changed at a source: both wait for somebody to look. */
 import { computed } from 'vue';
+import { named } from '../../../lib/enterprise/named.js';
 import { useRoute } from 'vue-router';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
@@ -39,11 +40,17 @@ const route = useRoute();
 const entity = computed(() => (route.query.entity ? { entity: route.query.entity } : {}));
 const lines = computed(() => rows.value.map((one) => ({
     key: one.id, to: { path: `/enterprise/questions/conflicts/${one.id}`, query: entity.value }, name: word('of', { what: say(one.dataset_title), key: one.key }),
-    about: [say(one.kind_title), one.other_source ? word('between', { one: one.source, other: one.other_source }) : word('within', { one: one.source }), one.day ? word('onDay', { day: day(one.day) }) : null, say(one.weight)],
+    about: [say(one.kind_title), one.other_source && one.other_source !== one.source ? word('between', { one: named(one.source), other: named(one.other_source) }) : word('within', { one: named(one.source) }), one.day ? word('onDay', { day: day(one.day) }) : null, say(one.weight)],
     state: say(one.state_title), tone: one.state === 'open' && one.is_material ? 'warning' : 'neutral',
 })));
+const FEW = 4;
+const touched = (all) => {
+    if (all.length === 0) return word('noFigure');
+    const first = all.slice(0, FEW).map((name) => name[locale.value] ?? name.en);
+    return `${word('touches')}: ${[...first, ...(all.length > FEW ? [word('andMore', { n: all.length - FEW })] : [])].join(locale.value === 'ar' ? '، ' : ', ')}`;
+};
 const changes = computed(() => changed.value.map((one) => ({
-    key: one.id, name: say(one.says), about: [`${one.source} · ${say(one.dataset_title)}`, word('since', { day: day(one.day) }), one.touches.length > 0 ? `${word('touches')}: ${one.touches.map((name) => name[locale.value] ?? name.en).join(locale.value === 'ar' ? '، ' : ', ')}` : word('noFigure'), one.may_look ? say(one.mend) : null, one.looked_by ? word('lookedBy', { name: one.looked_by, day: day(one.looked_at) }) : null],
+    key: one.id, name: say(one.says), about: [`${named(one.source)} · ${say(one.dataset_title)}`, word('since', { day: day(one.day) }), touched(one.touches), one.may_look ? say(one.mend) : null, one.looked_by ? word('lookedBy', { name: named(one.looked_by), day: day(one.looked_at) }) : null],
     quote: one.why, state: say(one.state_title), tone: one.may_look ? 'warning' : 'neutral', may: one.may_look && mayDecide.value,
 })));
 
@@ -57,7 +64,7 @@ const look = (id) => dialog.ask({
 <template>
   <EnterprisePage :title="t('enterprise.trust.pages.questions')" :subtitle="word('questionsSay')">
     <PageSection :title="word('conflicts')">
-      <FilterBar>
+      <FilterBar class="narrow">
         <UiField :label="word('state')" for-id="conflicts-state"><UiSelect id="conflicts-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event })" /></UiField>
         <UiField :label="word('what')" for-id="conflicts-what"><UiSelect id="conflicts-what" :model-value="filters.dataset" :options="kinds" @update:model-value="set({ dataset: $event })" /></UiField>
       </FilterBar>
@@ -76,3 +83,7 @@ const look = (id) => dialog.ask({
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>
+
+<style scoped>
+.narrow { margin-block-end: 16px; }
+</style>

@@ -26,7 +26,8 @@ final class Stands
     {
         $stands = [];
 
-        foreach ($keys === [] ? [] : $this->of($source, $dataset)->whereIn('key', $keys)->get(['key', 'gone_at', 'revision', 'seen_at', ...($dataset === 'movements' ? ['state', 'booked_on', 'amount', 'currency'] : [])]) as $one) {
+        // The numbers go as one list: hundreds of them, each bound by itself, take longer to be read than to be found.
+        foreach ($keys === [] ? [] : $this->of($source, $dataset)->whereRaw('key = any (array(select jsonb_array_elements_text(?::jsonb)))', [json_encode($keys, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)])->get(['key', 'gone_at', 'revision', 'seen_at', ...($dataset === 'movements' ? ['state', 'booked_on', 'amount', 'currency'] : [])]) as $one) {
             $stands[(string) $one->key] = [
                 'gone' => $one->gone_at !== null, 'revision' => (int) $one->revision, 'seen' => (string) $one->seen_at,
                 'state' => $one->state ?? null, 'day' => $one->booked_on ?? null, 'amount' => $one->amount ?? null, 'currency' => $one->currency ?? null,
@@ -46,7 +47,9 @@ final class Stands
      */
     public function takenBack(ConnectSource $source, string $dataset, array $keys): array
     {
-        $rows = $keys === [] ? [] : DB::select("select r.key, max(r.said_at) filter (where i.state in ('taking', 'taken', 'stopped')) as said_at from connect_import_rows r join connect_imports i on i.id = r.connect_import_id
+        // Most sources never had one taken back, and then there is nothing to look for behind each of the rows.
+        $wasOne = $keys !== [] && DB::table('connect_imports')->where('connect_source_id', $source->id)->where('legal_entity_id', $source->legal_entity_id)->where('state', ConnectImport::UNDONE)->exists();
+        $rows = ! $wasOne ? [] : DB::select("select r.key, max(r.said_at) filter (where i.state in ('taking', 'taken', 'stopped')) as said_at from connect_import_rows r join connect_imports i on i.id = r.connect_import_id
             where r.connect_source_id = ? and r.legal_entity_id = ? and r.dataset = ? and r.was <> 'refused' and r.key in (select jsonb_array_elements_text(?::jsonb)) group by r.key having bool_or(i.state = 'undone')",
             [$source->id, $source->legal_entity_id, $dataset, json_encode($keys, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
 

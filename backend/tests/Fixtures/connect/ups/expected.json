@@ -1,0 +1,152 @@
+{
+  "@settings": {
+    "name": "invented-company",
+    "parcel": "1Z0000000000000101"
+  },
+  "@key": "invented-company",
+  "@numbers": [
+    [
+      "1Z0000000000000101"
+    ],
+    [
+      "1Z0000000000000102"
+    ],
+    [
+      "1Z0000000000000103"
+    ]
+  ],
+  "parcels": [
+    {
+      "key": "1Z0000000000000101",
+      "seen_at": null,
+      "values": {
+        "carrier": "ups",
+        "service": "065",
+        "direction": "out",
+        "from_country": "AE",
+        "from_city": "DUBAI",
+        "state": "delivered",
+        "said_state": "FS",
+        "made_at": "2026-12-18T14:30:00Z",
+        "promised_on": "2026-12-21",
+        "delivered_at": "2026-12-20T10:42:00Z",
+        "closed_at": "2026-12-20T10:42:00Z",
+        "weight_grams": 1250,
+        "cod_amount": "12.345",
+        "cod_currency": "KWD",
+        "country": "KW",
+        "city": "KUWAIT"
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-18T14:30:00Z",
+            "state": "unknown",
+            "code": "ZZ",
+            "country": "AE",
+            "city": "DUBAI"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-20T05:10:00Z",
+            "state": "out_for_delivery",
+            "code": "OT",
+            "country": "KW",
+            "city": "KUWAIT"
+          },
+          {
+            "key": "3",
+            "at": "2026-12-20T10:42:00Z",
+            "state": "delivered",
+            "code": "FS",
+            "country": "KW",
+            "city": "KUWAIT"
+          }
+        ]
+      }
+    },
+    {
+      "key": "1Z0000000000000102",
+      "seen_at": null,
+      "values": {
+        "carrier": "ups",
+        "service": "065",
+        "direction": "out",
+        "from_country": "AE",
+        "from_city": "DUBAI",
+        "state": "unknown",
+        "said_state": "FS:where-it-came-from",
+        "made_at": "2026-12-17T15:00:00Z",
+        "promised_on": null,
+        "delivered_at": null,
+        "closed_at": null,
+        "weight_grams": 1134,
+        "country": "BH",
+        "city": "MANAMA"
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-17T15:00:00Z",
+            "state": "unknown",
+            "code": "ZZ",
+            "country": "AE",
+            "city": "DUBAI"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-22T06:00:00Z",
+            "state": "unknown",
+            "code": "FS:where-it-came-from",
+            "country": "AE",
+            "city": "DUBAI"
+          }
+        ]
+      }
+    },
+    {
+      "key": "1Z0000000000000103",
+      "seen_at": null,
+      "values": {
+        "carrier": "ups",
+        "service": "065",
+        "direction": "out",
+        "from_country": "AE",
+        "from_city": "DUBAI",
+        "state": "out_for_delivery",
+        "said_state": "OT",
+        "made_at": "2026-12-21T15:00:00Z",
+        "promised_on": "2026-12-24",
+        "delivered_at": null,
+        "closed_at": null,
+        "weight_grams": null,
+        "cod_amount": "80.50",
+        "cod_currency": "BHD",
+        "country": "BH",
+        "city": "MANAMA"
+      },
+      "children": {
+        "parcel_events": [
+          {
+            "key": "1",
+            "at": "2026-12-21T15:00:00Z",
+            "state": "unknown",
+            "code": "YY",
+            "country": "AE",
+            "city": "DUBAI"
+          },
+          {
+            "key": "2",
+            "at": "2026-12-23T05:20:00Z",
+            "state": "out_for_delivery",
+            "code": "OT",
+            "country": "BH",
+            "city": "MANAMA"
+          }
+        ]
+      }
+    }
+  ]
+}

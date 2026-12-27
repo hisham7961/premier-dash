@@ -1,0 +1,12 @@
+[
+  {
+    "key": "DRAFT",
+    "englishValue": "Draft",
+    "arabicValue": "مسودة"
+  },
+  {
+    "key": "DELIVERED_TO_RECIPIENT",
+    "englishValue": "Delivered",
+    "arabicValue": "تم التسليم"
+  }
+]

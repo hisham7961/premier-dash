@@ -39,7 +39,7 @@ use Illuminate\Support\Str;
 final readonly class Runner
 {
     /** Refusals of our own that no waiting and no decision mends for this reading. */
-    private const NEVER_ASKED = ['before_its_history', 'nothing_to_ask', 'question_not_named', 'dataset_not_named', 'manifest_gone'];
+    private const NEVER_ASKED = ['before_its_history', 'nothing_to_ask', 'no_numbers_yet', 'question_not_named', 'dataset_not_named', 'manifest_gone'];
 
     /** So often something that is no answer is asked for at the same place. */
     private const STUMBLES = 4;
@@ -339,6 +339,7 @@ final readonly class Runner
 
             [$gone, $doubt] = $this->gone->of($now, $reads, $source, $account);
             $now->rows_gone += $gone->gone;
+            $doubt ??= ($reads->by['kind'] ?? null) === 'numbers' && ($now->told['not_there'] ?? 0) > 0 ? 'numbers_not_there' : null;
             $this->ending->whole($now, $reads, $source, $doubt);
         });
 
@@ -451,6 +452,7 @@ final readonly class Runner
             $told['missing'] = array_values(isset($told['missing']) ? array_intersect($told['missing'], $page->missing) : $page->missing);
         }
 
+        $page->notThere === 0 || $told['not_there'] = ($told['not_there'] ?? 0) + $page->notThere;
         $withoutANumber === 0 || $told['no_number'] = ($told['no_number'] ?? 0) + $withoutANumber;
 
         return $told;

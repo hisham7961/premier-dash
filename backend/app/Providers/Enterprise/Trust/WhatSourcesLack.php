@@ -6,6 +6,7 @@ namespace App\Providers\Enterprise\Trust;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Enterprise\Center\EnterpriseSwitch;
 use App\Domain\Enterprise\Center\OpenCompanies;
 use App\Domain\Enterprise\Trust\TrustMoved;
 use App\Domain\Fabric\Contracts\SaysWhatAgrees;
@@ -22,7 +23,12 @@ final readonly class WhatSourcesLack implements SourceReadiness
 {
     private const array BY_LIMITS = ['standing' => ['late', 'halted', 'never_read', 'broke_off'], 'holes' => ['holes', 'short_of_the_agreed'], 'refused' => ['refused_rows'], 'conflicts' => ['conflicts'], 'no_authority' => ['usual_not_approved'], 'shape' => ['field_gone', 'unknown_words', 'unusual_days']];
 
-    public function __construct(private Trust $trust, private SaysWhatAgrees $agrees, private LegalEntityContext $entities) {}
+    public function __construct(private Trust $trust, private SaysWhatAgrees $agrees, private LegalEntityContext $entities, private EnterpriseSwitch $switch) {}
+
+    public function isAsked(): bool
+    {
+        return $this->switch->isOn() && DB::table('connect_sources')->exists();
+    }
 
     public function lacking(User $reader, array $companyIds): array
     {

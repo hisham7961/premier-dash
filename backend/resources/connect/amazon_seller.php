@@ -6,6 +6,8 @@ declare(strict_types=1);
  * Amazon, for who sells there. Who bought and where to is never asked for: that is restricted data, needs a right of its
  * own at Amazon, and nothing here depends on it. What Amazon pays out comes with every movement behind it.
  */
+$lies = 'inventoryDetails';
+
 return [
     'key' => 'amazon_seller', 'version' => 1, 'names' => ['en' => 'Amazon (sellers)', 'ar' => 'أمازون (البائعون)'], 'area' => 'commerce',
     'api' => ['version' => 'orders 2026-01-01, finances 2024-06-19 and v0, listings 2021-08-01, sellers v1', 'read_on' => '2026-12-26', 'documents' => [
@@ -23,15 +25,15 @@ return [
             ['key' => 'client_secret', 'names' => ['en' => 'LWA client secret', 'ar' => 'المفتاح السري للتطبيق (LWA client secret)'], 'says' => ['en' => 'Amazon lets it end after 180 days. Make a new one in time and enter it here.', 'ar' => 'ينتهي لدى أمازون بعد 180 يومًا. أنشئ مفتاحًا جديدًا قبل ذلك وأدخله هنا.']],
             ['key' => 'lasting', 'names' => ['en' => 'Refresh token', 'ar' => 'رمز التحديث (Refresh token)']],
         ],
-        'reads' => ['inventory_and_order_tracking', 'finance_and_accounting', 'product_listing', 'selling_partner_insights'],
-        'wide' => ['en' => 'Amazon has no role that only reads products: "Product Listing" could also change them. Nothing is written from here.', 'ar' => 'لا تتيح أمازون دورًا يقرأ المنتجات فقط، فدور Product Listing يسمح بتعديلها أيضًا. لا نكتب شيئًا من هنا.'],
+        'reads' => ['inventory_and_order_tracking', 'finance_and_accounting', 'product_listing', 'selling_partner_insights', 'amazon_fulfillment'],
+        'wide' => ['en' => 'Amazon has no role that only reads products or what lies in its stores: "Product Listing" could also change the first, and "Amazon Fulfillment" send goods in and out. Nothing is written from here.', 'ar' => 'لا تتيح أمازون دورًا يقرأ المنتجات أو مخزون مستودعاتها فقط: دور Product Listing يسمح بتعديل المنتجات، ودور Amazon Fulfillment يسمح بإدخال البضاعة وإخراجها. لا نكتب شيئًا من هنا.'],
         'ask' => ['host' => 'api.amazon.com', 'path' => '/auth/o2/token', 'body' => ['grant_type' => 'refresh_token', 'refresh_token' => '{secret:lasting}', 'client_id' => '{secret:client_id}', 'client_secret' => '{secret:client_secret}']],
         'gives' => ['token' => 'access_token', 'lasts' => 'expires_in'],
         'as' => ['name' => 'x-amz-access-token', 'before' => ''],
         'ends' => null,
         'how' => [
-            'en' => 'In Seller Central, as the main user, open Apps and Services, Develop Apps and register as a private developer for your own account. Ask for the roles Inventory and Order Tracking, Finance and Accounting, Product Listing and Selling Partner Insights, and for no restricted role: no name and no address of a buyer is needed. Create an app of the type SP API, open Authorize and copy the refresh token, then View beside LWA credentials for the client ID and the client secret.',
-            'ar' => 'في Seller Central، بحساب المستخدم الرئيسي، افتح Apps and Services ثم Develop Apps وسجّل كمطوّر خاص لحسابك أنت. اطلب الأدوار Inventory and Order Tracking وFinance and Accounting وProduct Listing وSelling Partner Insights، ولا تطلب أي دور مقيّد، فلا حاجة إلى اسم المشتري ولا عنوانه. أنشئ تطبيقًا من نوع SP API، ثم افتح Authorize وانسخ رمز التحديث، ثم View بجوار LWA credentials وانسخ معرّف التطبيق ومفتاحه السري.',
+            'en' => 'In Seller Central, as the main user, open Apps and Services, Develop Apps and register as a private developer for your own account. Ask for the roles Inventory and Order Tracking, Finance and Accounting, Product Listing and Selling Partner Insights, for Amazon Fulfillment only if your goods lie in Amazon\'s stores and you want their stock here, and for no restricted role: no name and no address of a buyer is needed. Create an app of the type SP API, open Authorize and copy the refresh token, then View beside LWA credentials for the client ID and the client secret.',
+            'ar' => 'في Seller Central، بحساب المستخدم الرئيسي، افتح Apps and Services ثم Develop Apps وسجّل كمطوّر خاص لحسابك أنت. اطلب الأدوار Inventory and Order Tracking وFinance and Accounting وProduct Listing وSelling Partner Insights، وأضف Amazon Fulfillment فقط إذا كانت بضاعتك في مستودعات أمازون وتريد رؤية مخزونها هنا، ولا تطلب أي دور مقيّد، فلا حاجة إلى اسم المشتري ولا عنوانه. أنشئ تطبيقًا من نوع SP API، ثم افتح Authorize وانسخ رمز التحديث، ثم View بجوار LWA credentials وانسخ معرّف التطبيق ومفتاحه السري.',
         ],
     ],
     'probe' => ['path' => '/sellers/v1/marketplaceParticipations', 'must' => ['payload[0].marketplace.id'], 'name' => 'payload[0].storeName'],
@@ -84,6 +86,18 @@ return [
             ],
             'gaps' => ['stock' => 'What the seller ships from his own store. What lies at Amazon is not among it.', 'state' => 'What cannot be bought is hidden, whatever the reason.', 'was_price' => 'Not told.'],
         ],
+        'stock' => [
+            'ask' => ['path' => '/fba/inventory/v1/summaries', 'query' => ['details' => 'true', 'granularityType' => 'Marketplace', 'granularityId' => '{source}', 'marketplaceIds' => '{source}', 'nextToken' => '{cursor}']],
+            'pages' => ['kind' => 'cursor', 'next' => 'pagination.nextToken'], 'rows' => 'payload.inventorySummaries', 'by' => ['kind' => 'none'], 'every_minutes' => ['least' => 360, 'usual' => 1440],
+            // One row for each day, so that what lay there yesterday stays.
+            'map' => [
+                'key' => ['join' => ['@read_on', 'sellerSku', 'condition']], 'on_day' => '@read_on', 'place_key' => ['is' => 'amazon', 'says' => 'Amazon tells the sum of all its stores in a country and not which one it is.'], 'place_name' => ['is' => 'Amazon', 'says' => 'The name of the place.'], 'place_kind' => ['is' => 'marketplace', 'says' => 'It lies at the marketplace.'],
+                'product_key' => 'asin', 'sku' => 'sellerSku', 'on_hand' => ['sum_of' => ["{$lies}.fulfillableQuantity", "{$lies}.reservedQuantity.totalReservedQuantity", "{$lies}.unfulfillableQuantity.totalUnfulfillableQuantity", "{$lies}.researchingQuantity.totalResearchingQuantity"]],
+                'free' => "{$lies}.fulfillableQuantity", 'reserved' => "{$lies}.reservedQuantity.totalReservedQuantity", 'damaged' => "{$lies}.unfulfillableQuantity.totalUnfulfillableQuantity",
+                'coming' => ['sum_of' => ["{$lies}.inboundWorkingQuantity", "{$lies}.inboundShippedQuantity", "{$lies}.inboundReceivingQuantity"]],
+            ],
+            'gaps' => ['on_hand' => 'What can be sold, what is reserved, what cannot be sold and what Amazon is looking for. What is on its way in stands apart.', 'damaged' => 'Everything Amazon does not sell, whatever the reason, expired goods among it.', 'lot' => 'Amazon does not tell it.', 'expires_on' => 'Amazon does not tell it.', 'unit_value' => 'Amazon does not know what the goods cost.'],
+        ],
         'payouts' => [
             'ask' => ['path' => '/finances/v0/financialEventGroups', 'query' => ['FinancialEventGroupStartedAfter' => '{since}', 'MaxResultsPerPage' => '{size}', 'NextToken' => '{cursor}'], 'size' => 100],
             'pages' => ['kind' => 'cursor', 'next' => 'payload.NextToken'], 'rows' => 'payload.FinancialEventGroupList',
@@ -106,8 +120,8 @@ return [
         ],
     ],
     'gaps' => [
-        'en' => ['Who bought and where to: restricted, and not asked for', 'What lies in Amazon\'s stores', 'What advertising brought: that is the connector of Amazon Ads', 'More than a thousand products', 'Coupons and offers'],
-        'ar' => ['من اشترى وإلى أين يُشحن: بيانات مقيّدة لا نطلبها', 'المخزون الموجود في مستودعات أمازون', 'ما حققته الإعلانات: له موصل إعلانات أمازون', 'ما يزيد على ألف منتج', 'القسائم والعروض'],
+        'en' => ['Who bought and where to: restricted, and not asked for', 'Which lot of a product lies in Amazon\'s stores and when it expires', 'What advertising brought: that is the connector of Amazon Ads', 'More than a thousand products', 'Coupons and offers'],
+        'ar' => ['من اشترى وإلى أين يُشحن: بيانات مقيّدة لا نطلبها', 'رقم تشغيلة المنتج في مستودعات أمازون وتاريخ انتهائه', 'ما حققته الإعلانات: له موصل إعلانات أمازون', 'ما يزيد على ألف منتج', 'القسائم والعروض'],
     ],
     'costs' => null,
 ];

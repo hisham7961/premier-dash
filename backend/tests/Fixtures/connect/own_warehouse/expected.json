@@ -1,0 +1,108 @@
+{
+ "@key": "main",
+ "@zone": "Asia/Kuwait",
+ "stock": [
+  {
+   "key": "2026-12-23|71",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-23",
+    "place_key": "A",
+    "place_name": "Shuwaikh",
+    "place_kind": "own",
+    "product_key": "77",
+    "sku": "ABC-RED",
+    "barcode": "6290000000017",
+    "lot": "L-9",
+    "expires_on": "2027-06-30",
+    "unit": "piece",
+    "on_hand": "40",
+    "free": "34",
+    "reserved": "4",
+    "damaged": "2",
+    "coming": "100",
+    "unit_value": "2.125",
+    "currency": "KWD"
+   },
+   "children": {}
+  },
+  {
+   "key": "2026-12-23|72",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-23",
+    "place_key": "B",
+    "place_name": "At the delivery company",
+    "place_kind": "carrier",
+    "product_key": "77",
+    "sku": "ABC-RED",
+    "lot": null,
+    "expires_on": null,
+    "unit": "piece",
+    "on_hand": "12.5",
+    "free": "12.5"
+   },
+   "children": {}
+  }
+ ],
+ "freights": [
+  {
+   "key": "F-5",
+   "seen_at": "2026-12-22T09:00:00Z",
+   "values": {
+    "mode": "sea",
+    "carrier": "Invented Lines",
+    "origin": "Shenzhen",
+    "destination": "Shuwaikh",
+    "incoterm": "FOB",
+    "state": "on_the_way",
+    "booked_on": "2026-12-01",
+    "expected_out": "2026-12-10",
+    "left_on": "2026-12-12",
+    "expected_in": "2027-01-18",
+    "arrived_on": null,
+    "cleared_on": null,
+    "received_on": null,
+    "weight_kg": "820",
+    "volume_m3": "4.2",
+    "declaration": null
+   },
+   "children": {
+    "freight_lines": [
+     {
+      "key": "1",
+      "supply_key": "PO-77",
+      "purchase_number": "PO-77",
+      "sku": "ABC-RED",
+      "quantity": "300",
+      "received": null,
+      "unit_price": "3.40",
+      "currency": "USD",
+      "weight_kg": "800",
+      "volume_m3": "4"
+     }
+    ],
+    "freight_costs": [
+     {
+      "key": "1",
+      "kind": "freight",
+      "amount": "640.00",
+      "currency": "USD",
+      "is_recoverable": false,
+      "is_in_stock_value": true,
+      "by": "volume"
+     },
+     {
+      "key": "2",
+      "kind": "tax",
+      "amount": "95.500",
+      "currency": "KWD",
+      "is_recoverable": true,
+      "is_in_stock_value": false,
+      "by": "value"
+     }
+    ]
+   }
+  }
+ ]
+}

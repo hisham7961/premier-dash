@@ -8,6 +8,7 @@ return [
     'not_found' => 'There is no connector of this name.',
     'fault' => [
         'missing' => 'Something that has to be here is missing.',
+        'never_said' => 'A day would never be told final: the last days have to be read again for longer than it takes a day to become so.',
         'unknown_word' => 'This word is not one that can be used here.',
         'not_a_key' => 'A short name in small letters, digits and underscores is needed, used once.',
         'not_a_number' => 'A whole number within the usual bounds is needed.',
@@ -25,6 +26,9 @@ return [
         'header_unfit' => 'This header cannot be set by a connector.',
         'right_could_write' => 'This right could change something at the provider. Ask only for rights that read, or say why there is no narrower one.',
         'not_a_place' => 'This is no place in an answer.',
+        'numbers_without_numbers' => 'Something is written once for each number, and nothing says which numbers are asked about.',
+        'numbers_not_asked' => 'Parcels asked for by their numbers need a question with the number in it, one answer without further pages, and a list where several go into one question.',
+        'not_a_pattern' => 'This is no form a number can be held against.',
         'since_nowhere' => 'It says that only what is new is asked for, and the question does not say since when.',
         'days_without_days' => 'One question for each day needs a reading by day.',
         'not_whole' => 'An answer with only what changed cannot be everything there is.',

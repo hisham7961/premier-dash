@@ -1,0 +1,93 @@
+{
+  "url": "https://api-eu.dhl.example/track/shipments",
+  "shipments": [
+    {
+      "id": "0000000101",
+      "service": "express",
+      "origin": {
+        "address": {
+          "countryCode": "AE",
+          "addressLocality": "DUBAI - UNITED ARAB EMIRATES"
+        }
+      },
+      "destination": {
+        "address": {
+          "countryCode": "KW",
+          "addressLocality": "KUWAIT CITY - KUWAIT"
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-20T13:42:00",
+        "location": {
+          "address": {
+            "countryCode": "KW",
+            "addressLocality": "KUWAIT CITY - KUWAIT"
+          }
+        },
+        "statusCode": "delivered",
+        "status": "Invented step",
+        "description": "Invented step"
+      },
+      "events": [
+        {
+          "timestamp": "2026-12-20T13:42:00",
+          "location": {
+            "address": {
+              "countryCode": "KW",
+              "addressLocality": "KUWAIT CITY - KUWAIT"
+            }
+          },
+          "statusCode": "delivered",
+          "status": "Invented step",
+          "description": "Invented step"
+        },
+        {
+          "timestamp": "2026-12-19T09:00:00",
+          "location": {
+            "address": {
+              "countryCode": "KW",
+              "addressLocality": "KUWAIT CITY - KUWAIT"
+            }
+          },
+          "statusCode": "transit",
+          "status": "Invented step",
+          "description": "Invented step"
+        },
+        {
+          "timestamp": "2026-12-18T18:30:00",
+          "location": {
+            "address": {
+              "countryCode": "AE",
+              "addressLocality": "DUBAI - UNITED ARAB EMIRATES"
+            }
+          },
+          "statusCode": "transit",
+          "status": "Invented step",
+          "description": "Invented step"
+        },
+        {
+          "timestamp": "2026-12-18T10:00:00+04:00",
+          "statusCode": "pre-transit",
+          "status": "Invented step",
+          "description": "Invented step"
+        }
+      ],
+      "estimatedTimeOfDelivery": "2026-12-21T23:59:00",
+      "details": {
+        "product": {
+          "productName": "Invented express"
+        },
+        "weight": {
+          "value": 1.255,
+          "unitText": "kg"
+        },
+        "totalNumberOfPieces": 2,
+        "proofOfDelivery": {
+          "signed": {
+            "name": "I.NVENTED"
+          }
+        }
+      }
+    }
+  ]
+}

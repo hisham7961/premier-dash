@@ -11,7 +11,9 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Navigation\Page;
 use App\Domain\Navigation\PageRegistry;
+use App\Domain\Navigation\Pages\EnterprisePages;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\CashFlowAssumption;
 use App\Models\ClosingPeriod;
@@ -233,6 +235,9 @@ final class RecordPagesTest extends TestCase
                 $found[1][] = "/legal/{$workspace}/{$within}";
             }
         }
+
+        // Those of the connectivity center stand in lists of their pieces, and all of them at the server.
+        array_push($found[1], ...array_map(static fn (Page $page): string => $page->address, EnterprisePages::all()));
 
         return array_map(static function (string $path): string {
             // `/legal/entities/:entity(\\\\d+)/:part?`, as the file writes it.

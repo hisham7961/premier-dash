@@ -108,6 +108,8 @@ final class DataQualityCoverageTest extends TestCase
      *  - *legal duties without evidence*, *places without approved legal rules* and *legal records not
      *    ready* came with the Legal and Compliance Center: how much of the evidence, the rules and
      *    the records is there belongs on the one page that says how good the data is.
+     *  - *sources without a company* and the seven after it came with the connectivity center: what a
+     *    connected source tells is asked the same questions on the same page.
      *  - *tax figures that do not agree* belongs there for the same reason: tax is kept in three places,
      *    in the books, by the approved rules and on the register of returns, assessments and entries.
      *  - *expenses of a kind not known* came with the owner's decision that such an expense stays unknown
@@ -125,6 +127,14 @@ final class DataQualityCoverageTest extends TestCase
         'own books not known to be complete',
         'tax figures that do not agree',
         'expenses of a kind not known',
+        'sources without a company',
+        'sources that are no longer read',
+        'days missing between readings',
+        'rows that could not be used',
+        'contradictory records',
+        'facts without an approved source',
+        'sources that changed their data',
+        'matching cases without evidence',
     ];
 
     /**

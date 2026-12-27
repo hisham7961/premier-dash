@@ -154,7 +154,7 @@ final class APersonDecidesTest extends TestCase
         $this->reconciled($this->ours, '2026-05-01', '2026-05-25');
         $this->assertSame(['payout_bank po-1 | 294 - 291 | reopened: discrepancy'], $this->cases($this->ours));
         $this->assertSame([[1, 'ended'], [2, 'approved']], FabricCaseRule::query()->withoutLegalEntityScope()->orderBy('version')->get()->map(static fn (FabricCaseRule $one): array => [$one->version, $one->state])->all());
-        $this->assertSame(2, $case->refresh()->rule()->withoutGlobalScopes()->sole()->version);
+        $this->assertSame(2, $case->refresh()->caseRule()->withoutGlobalScopes()->sole()->version);
     }
 
     private function aPayoutThatIsShort(string $came): FabricCase

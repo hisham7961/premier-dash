@@ -26,7 +26,12 @@ String namedIn(Strings strings, Object? one) =>
 String restsOnIt(Strings strings, List<Json> figures) => figures.isEmpty
     ? trustSay(strings, 'noFigure')
     : '${trustSay(strings, 'touches')}: '
-          '${figures.map((one) => namedIn(strings, one)).join(strings.locale.languageCode == 'ar' ? '، ' : ', ')}';
+          '${[
+            ...figures.take(_few).map((one) => namedIn(strings, one)),
+            if (figures.length > _few) trustSay(strings, 'andMore', {'n': '${figures.length - _few}'}),
+          ].join(strings.locale.languageCode == 'ar' ? '، ' : ', ')}';
+
+const _few = 4;
 
 /// Those figures that would be others, before and after.
 class BeforeAfter extends StatelessWidget {

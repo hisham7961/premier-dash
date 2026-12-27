@@ -95,12 +95,21 @@ final readonly class Dataset
         'case_events' => FabricCaseEvent::class,
     ];
 
+    /** @var list<string> both are asked for each row that comes in */
+    private array $needed;
+
+    private ?string $about;
+
     /**
      * @param  array<string, Field>  $fields
      * @param  array<string, Dataset>  $children  rows that go in, change and leave with it
      * @param  ?GoesOn  $goesOn  null for what happened on a day and was over then
      */
-    private function __construct(public string $key, public string $permission, public string $moment, public array $fields, public array $children, public ?GoesOn $goesOn = null) {}
+    private function __construct(public string $key, public string $permission, public string $moment, public array $fields, public array $children, public ?GoesOn $goesOn = null)
+    {
+        $this->needed = array_keys(array_filter($fields, static fn (Field $field): bool => $field->isRequired));
+        $this->about = array_find_key($fields, static fn (Field $field): bool => $field->isAboutAPerson());
+    }
 
     /**
      * @param  array<string, string>  $fields  as `Field::read` takes them
@@ -126,7 +135,7 @@ final readonly class Dataset
     /** @return list<string> */
     public function required(): array
     {
-        return array_keys(array_filter($this->fields, static fn (Field $field): bool => $field->isRequired));
+        return $this->needed;
     }
 
     /** @return class-string<Model> */
@@ -144,7 +153,7 @@ final readonly class Dataset
     /** The field that tells whom it is about. No dataset has two. */
     public function person(): ?string
     {
-        return array_find_key($this->fields, static fn (Field $field): bool => $field->isAboutAPerson());
+        return $this->about;
     }
 
     /** @return list<string> fields that are no answer for whoever may only read the dataset */

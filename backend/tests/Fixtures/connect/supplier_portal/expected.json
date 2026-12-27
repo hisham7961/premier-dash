@@ -1,0 +1,113 @@
+{
+ "@key": "invented-maker",
+ "@currency": "USD",
+ "@zone": "Asia/Shanghai",
+ "supplies": [
+  {
+   "key": "PO-77",
+   "seen_at": "2026-12-21T09:00:00Z",
+   "values": {
+    "number": "PO-77",
+    "supplier_key": "maker-3",
+    "supplier_name": "Invented maker",
+    "state": "partly_received",
+    "ordered_on": "2026-11-20",
+    "promised_on": "2026-12-10",
+    "received_on": null,
+    "currency": "USD",
+    "total": "1360.00",
+    "terms_days": 30
+   },
+   "children": {
+    "supply_lines": [
+     {
+      "key": "1",
+      "sku": "ABC-RED",
+      "name": "Invented ABC",
+      "quantity": "400",
+      "received": "290",
+      "refused": "10",
+      "unit_price": "3.40",
+      "total": "1360.00"
+     }
+    ]
+   }
+  },
+  {
+   "key": "PO-78",
+   "seen_at": "2026-12-22T09:00:00Z",
+   "values": {
+    "number": "PO-78",
+    "supplier_key": "maker-3",
+    "supplier_name": "Invented maker",
+    "state": "cancelled",
+    "ordered_on": "2026-12-02",
+    "currency": "CNY",
+    "total": "900.00"
+   },
+   "children": {
+    "supply_lines": []
+   }
+  }
+ ],
+ "freights": [
+  {
+   "key": "F-6",
+   "seen_at": "2026-12-22T09:00:00Z",
+   "values": {
+    "mode": "sea",
+    "carrier": "Invented Lines",
+    "origin": "Shenzhen",
+    "destination": "Shuwaikh",
+    "incoterm": "FOB",
+    "state": "cleared",
+    "booked_on": "2026-12-01",
+    "expected_out": "2026-12-10",
+    "left_on": "2026-12-12",
+    "expected_in": "2027-01-18",
+    "arrived_on": "2026-12-19",
+    "cleared_on": "2026-12-21",
+    "received_on": null,
+    "weight_kg": "820",
+    "volume_m3": "4.2",
+    "declaration": "2222"
+   },
+   "children": {
+    "freight_lines": [
+     {
+      "key": "1",
+      "supply_key": "PO-77",
+      "purchase_number": "PO-77",
+      "sku": "ABC-RED",
+      "quantity": "300",
+      "received": null,
+      "unit_price": "3.40",
+      "currency": "USD",
+      "weight_kg": "800",
+      "volume_m3": "4"
+     }
+    ],
+    "freight_costs": [
+     {
+      "key": "1",
+      "kind": "freight",
+      "amount": "640.00",
+      "currency": "USD",
+      "is_recoverable": false,
+      "is_in_stock_value": true,
+      "by": "volume"
+     },
+     {
+      "key": "2",
+      "kind": "tax",
+      "amount": "95.500",
+      "currency": "KWD",
+      "is_recoverable": true,
+      "is_in_stock_value": false,
+      "by": "value"
+     }
+    ]
+   }
+  }
+ ]
+}

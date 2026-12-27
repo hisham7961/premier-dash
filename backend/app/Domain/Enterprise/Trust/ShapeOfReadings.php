@@ -36,7 +36,7 @@ final readonly class ShapeOfReadings
             foreach (FabricDrift::query()->where('connect_source_id', $run->connect_source_id)->where('dataset', $run->dataset)->where('state', '<>', FabricDrift::MENDED)->where('connect_run_id', '<', $run->id)->whereIn('kind', [FabricDrift::FIELD, FabricDrift::WORD, FabricDrift::STATE])->get() as $before) {
                 $isToldAgain = $before->kind === FabricDrift::FIELD
                     ? array_intersect([$before->field, explode('.', $before->field)[0]], $missing) === []
-                    : ! in_array($before->field.':'.$before->word, $words, true) && (int) $run->manifest_version > (int) DB::table('connect_runs')->where('id', $before->connect_run_id)->value('manifest_version');
+                    : ! in_array($before->field.':'.$before->word, $words, true) && (int) $run->manifest_version > (int) DB::table('connect_runs')->where('legal_entity_id', $company)->where('id', $before->connect_run_id)->value('manifest_version');
                 $isToldAgain && $this->drifts->mend($before, $ended);
             }
         }

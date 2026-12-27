@@ -1,0 +1,104 @@
+{
+  "trackResponse": {
+    "shipment": [
+      {
+        "inquiryNumber": "1Z0000000000000103",
+        "package": [
+          {
+            "trackingNumber": "1Z0000000000000103",
+            "activity": [
+              {
+                "date": "20261223",
+                "time": "52000",
+                "gmtDate": "20261223",
+                "gmtTime": "52000",
+                "gmtOffset": "+00:00",
+                "location": {
+                  "address": {
+                    "city": "MANAMA",
+                    "countryCode": "BH"
+                  },
+                  "slic": "0000"
+                },
+                "status": {
+                  "type": "I",
+                  "code": "OT",
+                  "description": "Invented step",
+                  "statusCode": "000"
+                }
+              },
+              {
+                "date": "20261221",
+                "time": "150000",
+                "gmtDate": "20261221",
+                "gmtTime": "150000",
+                "gmtOffset": "+00:00",
+                "location": {
+                  "address": {
+                    "city": "DUBAI",
+                    "countryCode": "AE"
+                  },
+                  "slic": "0000"
+                },
+                "status": {
+                  "type": "I",
+                  "code": "YY",
+                  "description": "Invented step",
+                  "statusCode": "000"
+                }
+              }
+            ],
+            "currentStatus": {
+              "type": "I",
+              "code": "OT",
+              "description": "Invented step",
+              "statusCode": "000"
+            },
+            "packageAddress": [
+              {
+                "type": "ORIGIN",
+                "address": {
+                  "city": "DUBAI",
+                  "countryCode": "AE",
+                  "country": "AE"
+                }
+              },
+              {
+                "type": "DESTINATION",
+                "address": {
+                  "city": "MANAMA",
+                  "countryCode": "BH",
+                  "country": "BH"
+                }
+              }
+            ],
+            "packageCount": 2,
+            "service": {
+              "code": "065",
+              "description": "Invented service"
+            },
+            "deliveryDate": [
+              {
+                "type": "SDD",
+                "date": "20261223"
+              },
+              {
+                "type": "RDD",
+                "date": "20261224"
+              }
+            ],
+            "paymentInformation": [
+              {
+                "type": "COD",
+                "amount": "80.50",
+                "currency": "BHD",
+                "paid": false,
+                "id": "INVENTED3"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
