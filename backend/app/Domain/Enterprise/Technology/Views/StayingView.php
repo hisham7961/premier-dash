@@ -74,7 +74,7 @@ final class StayingView implements OffersItsOwn, View
             $before = $moved === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : $this->subscribed->whyNotBefore($company, $ask->days);
             $count = static fn (string $one): Metric => $before ?? Metric::ok($moved->people[$one]);
 
-            return ['at_first' => $count('opening'), 'lost' => $count('lost'), 'paused' => $count('paused'), 'churn' => $told['churn'], 'kept' => $told['kept'], 'kept_with_more' => $told['kept_with_more']];
+            return ['at_first' => $count('opening'), 'lost' => $before ?? SubscribedFigures::between($moved->people['lost'], $moved->people['lost'] + $moved->unclear, $moved), 'paused' => $count('paused'), 'churn' => $told['churn'], 'kept' => $told['kept'], 'kept_with_more' => $told['kept_with_more']];
         }, $companies), good: ['kept', 'kept_with_more'], bad: ['lost', 'churn', 'paused']);
     }
 
@@ -103,11 +103,14 @@ final class StayingView implements OffersItsOwn, View
         }
 
         $of = fn (string $what): array => array_map(function (array $row) use ($what, $company): array {
-            $values = array_map(static function (BigDecimal|int $one) use ($row, $what): Metric {
-                $whole = $what === 'stay' ? BigDecimal::of($row['people']) : $row['amount'];
-
-                return Unit::on($whole->isZero() ? Metric::unavailable(Unavailable::NO_ACTIVITY) : ($what === 'worth' && $row['unknown'] > 0 ? Metric::unavailable(Unavailable::RECURRING_AMOUNT_NOT_RECORDED) : Metric::ok(BigDecimal::of($one)->multipliedBy(100)->dividedBy($whole, 6, RoundingMode::HalfUp))), Unit::PERCENT);
-            }, $row[$what]);
+            $whole = $what === 'stay' ? BigDecimal::of($row['people']) : $row['amount'];
+            $of = static fn (BigDecimal|int $one): BigDecimal => BigDecimal::of($one)->multipliedBy(100)->dividedBy($whole, 6, RoundingMode::HalfUp);
+            $values = array_map(static fn (BigDecimal|int $one, int $after): Metric => Unit::on(match (true) {
+                $whole->isZero() => Metric::unavailable(Unavailable::NO_ACTIVITY),
+                $what === 'worth' => $row['unknown'] + $row['untold'][$after] > 0 ? Metric::unavailable(Unavailable::RECURRING_AMOUNT_NOT_RECORDED) : Metric::ok($of($one)),
+                $row['unsure'][$after] > 0 => Metric::range($of($one), $of($one + $row['unsure'][$after]), (string) __('enterprise_tech.untold.no_longer_told', ['n' => $row['unsure'][$after]], 'en'), basisAr: (string) __('enterprise_tech.untold.no_longer_told', ['n' => $row['unsure'][$after]], 'ar')),
+                default => Metric::ok($of($one)),
+            }, Unit::PERCENT), $row[$what], array_keys($row[$what]));
 
             return ['began' => $row['began']->setTimezone($this->subscribed->zone($company))->toDateString(), 'number' => $row['people'], 'values' => array_pad($values, self::MONTHS, null)];
         }, $rows);
@@ -158,6 +161,8 @@ final class StayingView implements OffersItsOwn, View
             }
 
             $moved !== null && $moved->people['opening'] > 0 && $moved->people['opening'] < self::FEW && $said[] = ['said' => self::say('staying.look.few', ['n' => $moved->people['opening'], 'company' => self::whose($company)]), 'tone' => Block::UNKNOWN, 'link' => null];
+            $unclear = $moved === null ? 0 : max($moved->unclear, $moved->counts['unclear']);
+            $unclear > 0 && $said[] = ['said' => self::say('untold.no_longer_told', ['n' => $unclear]), 'tone' => Block::UNKNOWN, 'link' => null];
             $moved !== null && $moved->unknown['inferred'] > 0 && $said[] = ['said' => self::say('untold.from_dates', ['n' => $moved->unknown['inferred']]), 'tone' => Block::UNKNOWN, 'link' => null];
         }
 

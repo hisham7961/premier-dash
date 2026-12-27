@@ -46,6 +46,8 @@ class _AccountScreenState extends State<AccountScreen> {
     'renew_the_right': ['renew', 'rotate'],
     'widen_the_right': ['allow_rights', 'rotate', 'renew'],
     'resume': ['resume'],
+    'set_budget': ['set_budget'],
+    'look_into_the_account': ['find_sources'],
   };
   static const _partOf = {'look_at_the_run': 'runs', 'look_at_what_was_refused': 'refused'};
 
@@ -233,7 +235,9 @@ class _AccountScreenState extends State<AccountScreen> {
 
     return [
       FactRow(t('answered'), value: at('answered_at') ?? t('never')),
-      FactRow(t('whole'), value: at('whole_at') ?? t('never')),
+      // Whether what belongs to other companies was read, is not known here.
+      if (its['is_elsewhere'] != true || its['whole_at'] != null)
+        FactRow(t('whole'), value: at('whole_at') ?? t('never')),
       if (its['right_ends_at'] != null)
         FactRow(t('rightEnds'), value: isolated(formats.date('${its['right_ends_at']}'))),
       if (at('failing_since') case final since?) FactRow(t('failing'), value: since),

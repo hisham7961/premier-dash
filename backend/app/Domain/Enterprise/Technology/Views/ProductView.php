@@ -107,15 +107,17 @@ final class ProductView implements OffersItsOwn, View
             $before = [];
 
             foreach ($this->its($ask, $id, $ask->days->previous()) as $one) {
-                $before[self::where($one)] = $one;
+                $before[$one->which()] = $one;
             }
+
+            $both = Used::onDaysToldInBoth($id, $ask->days, $ask->days->previous());
 
             foreach ($this->its($ask, $id, $ask->days) as $one) {
                 if (str_starts_with($one->measure, 'feature:')) {
-                    $was = $before[self::where($one)] ?? null;
+                    $was = $before[$one->which()] ?? null;
                     $used = Metric::ok(BigDecimal::of($one->value)->toInt());
-                    $rows[] = self::row('feature-'.$id.'-'.md5(self::where($one)), ['company' => self::whose($company), 'feature' => self::named(str_replace('_', ' ', substr($one->measure, 8))), 'project' => self::projectNamed($id, $one->project), 'platform' => $one->platform, 'used' => $used, 'before' => self::number($was === null ? null : BigDecimal::of($was->value)->toInt()),
-                        'moved' => $was === null || BigDecimal::of($was->value)->isZero() ? Unit::on(Metric::unavailable(Unavailable::BEFORE_COVERAGE), Unit::PERCENT) : Unit::on(Metric::ok(BigDecimal::of($one->value)->minus($was->value)->multipliedBy(100)->dividedBy($was->value, 6, RoundingMode::HalfUp)), Unit::PERCENT)]);
+                    $rows[] = self::row('feature-'.$id.'-'.md5($one->which()), ['company' => self::whose($company), 'feature' => self::named(str_replace('_', ' ', substr($one->measure, 8))), 'project' => self::projectNamed($id, $one->project), 'platform' => $one->platform, 'used' => $used, 'before' => self::number($was === null ? null : BigDecimal::of($was->value)->toInt()),
+                        'moved' => Unit::on(self::movedBy($both[$one->which()] ?? null), Unit::PERCENT)]);
                 }
             }
         }
@@ -149,8 +151,16 @@ final class ProductView implements OffersItsOwn, View
         return array_values(array_filter(Used::of($company, $days) ?? [], static fn (UsedOf $one): bool => self::project($ask) === null || $one->project === self::project($ask)));
     }
 
-    private static function where(UsedOf $one): string
+    /** @param  ?array{now: string, before: string, days: int, of: int}  $both  of the days that were told in both spans */
+    private static function movedBy(?array $both): Metric
     {
-        return implode('|', [$one->source, $one->project, $one->platform, $one->plan, $one->measure]);
+        if ($both === null || BigDecimal::of($both['before'])->isZero()) {
+            return Metric::unavailable(Unavailable::BEFORE_COVERAGE);
+        }
+
+        $moved = Metric::ok(BigDecimal::of($both['now'])->minus($both['before'])->multipliedBy(100)->dividedBy($both['before'], 6, RoundingMode::HalfUp));
+        $said = static fn (string $locale): string => (string) __('enterprise_tech.untold.days_in_both', ['n' => $both['days'], 'of' => $both['of']], $locale);
+
+        return $both['days'] === $both['of'] ? $moved : $moved->doubted($said('en'), $said('ar'));
     }
 }

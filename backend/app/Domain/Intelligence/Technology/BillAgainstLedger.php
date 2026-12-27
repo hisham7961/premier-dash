@@ -24,6 +24,9 @@ final readonly class BillAgainstLedger
     /** The month is not over or its bill is still an estimate, so a difference would say nothing. */
     public const string STILL_OPEN = 'still_open';
 
+    /** The bill was not read for every day the ledger is asked about, so it is short by what nobody knows. */
+    public const string NOT_READ_WHOLE = 'not_read_whole';
+
     public const string NO_BILL = 'no_bill';
 
     public const string NOT_IN_THE_LEDGER = 'not_in_the_ledger';
@@ -33,7 +36,7 @@ final readonly class BillAgainstLedger
 
     private function __construct(public string $state, public Metric $ledger, public Metric $bill, public Metric $difference) {}
 
-    public static function of(?Money $ledger, bool $isLedgerEstimated, ?Money $bill, bool $isStillOpen): self
+    public static function of(?Money $ledger, bool $isLedgerEstimated, ?Money $bill, bool $isStillOpen, bool $isReadWhole = true): self
     {
         $none = Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT);
         $own = match (true) {
@@ -43,6 +46,7 @@ final readonly class BillAgainstLedger
         };
         $theirs = match (true) {
             $bill === null => $none,
+            ! $isReadWhole => Metric::ok($bill)->doubted('The bill is read for a part of these days only.', 'قُرئت الفاتورة لبعض هذه الأيام فقط.'),
             $isStillOpen => Metric::ok($bill)->doubted('The month is not closed at the provider.', 'لم يُغلق الشهر لدى المزوّد.'),
             default => Metric::ok($bill),
         };
@@ -55,6 +59,7 @@ final readonly class BillAgainstLedger
         $isAlike = BigDecimal::of($difference->abs()->toDecimalString())->multipliedBy(100)->isLessThanOrEqualTo(BigDecimal::of($bill->abs()->toDecimalString())->multipliedBy(self::ALIKE));
 
         return new self(match (true) {
+            ! $isReadWhole => self::NOT_READ_WHOLE,
             $isStillOpen => self::STILL_OPEN,
             $isAlike => self::AGREES,
             default => $difference->isPositive() ? self::BILL_IS_MORE : self::BILL_IS_LESS,

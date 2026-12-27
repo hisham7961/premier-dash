@@ -95,8 +95,11 @@ final class ProjectPlansController extends Controller
     /** @return array<string, mixed> */
     private static function told(EnterpriseProjectPlan $plan): array
     {
+        // The project it was written for may have been joined into another since.
+        $project = ($projects = Projects::of((int) $plan->legal_entity_id))->now((int) $plan->fabric_entity_id);
+
         return [
-            'id' => (int) $plan->id, 'project' => ['id' => $plan->fabric_entity_id, 'name' => $plan->project?->name], 'name' => $plan->name, 'why' => $plan->why, 'version' => $plan->version, 'state' => ['value' => $plan->state, 'title' => Said::of('enterprise_tech.said_states.'.$plan->state)],
+            'id' => (int) $plan->id, 'project' => ['id' => $project, 'name' => $projects->names[$project] ?? $plan->project?->name], 'name' => $plan->name, 'why' => $plan->why, 'version' => $plan->version, 'state' => ['value' => $plan->state, 'title' => Said::of('enterprise_tech.said_states.'.$plan->state)],
             'since' => $plan->since?->toIso8601String(), 'until' => $plan->until?->toIso8601String(), 'proposed_by' => $plan->proposedBy?->name, 'proposed_at' => $plan->proposed_at?->toIso8601String(), 'decided_by' => $plan->decidedBy?->name, 'decided_at' => $plan->decided_at?->toIso8601String(),
             'approval_id' => $plan->state === EnterpriseProjectPlan::PROPOSED ? $plan->approval_id : null,
         ];

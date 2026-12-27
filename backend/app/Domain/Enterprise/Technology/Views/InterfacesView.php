@@ -71,7 +71,10 @@ final class InterfacesView implements OffersItsOwn, View
             $unknown = array_find($costs, static fn (Metric $one): bool => $one->money() === null);
             $cost = $costs === [] ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : ($unknown ?? Metric::ok(array_reduce($costs, static fn (?Money $all, Metric $one): Money => $all === null ? $one->money() : $all->plus($one->money())))->asSureAs(...$costs));
 
-            return ['calls' => $sum('calls'), 'failed' => $sum('failed'), 'failed_share' => self::share($sum('failed'), $sum('calls')), 'cost' => $cost];
+            $judged = array_filter($its, static fn (array $one): bool => $one['judged'] !== null);
+            $of = static fn (array $some, string $what): ?int => $some === [] ? null : (int) array_reduce($some, static fn (int $all, array $one): int => $all + ($one[$what]?->toInt() ?? 0), 0);
+
+            return ['calls' => $sum('calls'), 'failed' => $sum('failed'), 'failed_share' => self::failedShare($of($judged, 'failed'), $of($judged, 'judged'), $of($its, 'calls') ?? 0), 'cost' => $cost];
         }, $companies), bad: ['failed', 'failed_share', 'cost']);
     }
 
@@ -83,7 +86,7 @@ final class InterfacesView implements OffersItsOwn, View
         foreach ($companies as $id => $company) {
             foreach ($this->bySource($ask, $company) as $key => $one) {
                 $count = static fn (?BigDecimal $number): Metric => self::number($number?->toInt());
-                $rows[] = self::row('interface-'.$id.'-'.$key, ['company' => self::whose($company), 'source' => self::named(self::sources($ask)[$one['source']] ?? ''), 'project' => self::projectNamed($id, $one['project']), 'calls' => $count($one['calls']), 'failed_share' => self::share($count($one['failed']), $count($one['calls'])),
+                $rows[] = self::row('interface-'.$id.'-'.$key, ['company' => self::whose($company), 'source' => self::named(self::sources($ask)[$one['source']] ?? ''), 'project' => self::projectNamed($id, $one['project']), 'calls' => $count($one['calls']), 'failed_share' => self::failedShare($one['judged'] === null ? null : $one['failed']?->toInt(), $one['judged']?->toInt(), $one['calls']?->toInt() ?? 0),
                     'of_limit' => Unit::on($one['of_limit'] === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok($one['of_limit']), Unit::PERCENT), 'middle' => self::number($one['middle']), 'slow' => self::number($one['slow']), 'cost' => $one['cost'] ?? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT),
                     'thousand' => ($one['cost'] ?? null)?->money() === null || $one['calls'] === null || $one['calls']->isZero() ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok($one['cost']->money()->multipliedBy(1000)->dividedBy($one['calls']))->asSureAs($one['cost'])],
                     tone: $one['of_limit']?->isGreaterThanOrEqualTo(self::NEAR_PERCENT) ?? false ? Block::ACT : null);
@@ -138,14 +141,15 @@ final class InterfacesView implements OffersItsOwn, View
 
     /**
      * Calls, what failed, limits, delays and costs of each source and project. Calls that a watcher counts are told only
-     * where the source counts none itself: two counts of one call are not added.
+     * where the source counts none itself: two counts of one call are not added. `judged` are those of which it is told
+     * whether they failed.
      *
-     * @return array<string, array{source: int, project: ?int, calls: ?BigDecimal, failed: ?BigDecimal, of_limit: ?BigDecimal, middle: ?int, slow: ?int, cost: ?Metric}>
+     * @return array<string, array{source: int, project: ?int, calls: ?BigDecimal, judged: ?BigDecimal, failed: ?BigDecimal, of_limit: ?BigDecimal, middle: ?int, slow: ?int, cost: ?Metric}>
      */
     private function bySource(Ask $ask, LegalEntity $company): array
     {
         $found = [];
-        $none = ['calls' => null, 'failed' => null, 'of_limit' => null, 'middle' => null, 'slow' => null, 'cost' => null];
+        $none = ['calls' => null, 'judged' => null, 'failed' => null, 'of_limit' => null, 'middle' => null, 'slow' => null, 'cost' => null];
         $isAsked = static fn (?int $project): bool => self::project($ask) === null || $project === self::project($ask);
 
         foreach (Used::of((int) $company->id, $ask->days) ?? [] as $one) {
@@ -161,6 +165,8 @@ final class InterfacesView implements OffersItsOwn, View
             $found[$one->source.'-'.($one->project ?? 0)] = $its;
         }
 
+        // A source that counts its calls and what failed of them tells of all of them.
+        $found = array_map(static fn (array $one): array => ['judged' => $one['failed'] === null ? null : $one['calls']] + $one, $found);
         $counted = array_filter(array_map(static fn (array $one): bool => $one['calls'] !== null, $found));
 
         foreach ($this->watched->of($company, $ask->days) ?? [] as $one) {
@@ -174,6 +180,7 @@ final class InterfacesView implements OffersItsOwn, View
             if (! isset($counted[$key])) {
                 $its['calls'] = BigDecimal::of($one->calls)->plus($its['calls'] ?? 0);
                 $one->errors !== null && $its['failed'] = BigDecimal::of($one->errors)->plus($its['failed'] ?? 0);
+                $one->judged !== null && $its['judged'] = BigDecimal::of($one->judged)->plus($its['judged'] ?? 0);
             }
 
             $its['middle'] = $one->middleMs === null ? $its['middle'] : max($its['middle'] ?? 0, $one->middleMs);

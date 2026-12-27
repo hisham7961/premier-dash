@@ -20,8 +20,11 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Told
 {
-    /** @return ?Builder the rows as `f`; null where no source tells of it */
-    public static function rows(string $source, int $company, ?DateRange $days = null): ?Builder
+    /**
+     * @param  bool  $withGone  also what a source had once and has no more: whoever tells of the past needs it
+     * @return ?Builder the rows as `f`; null where no source tells of it
+     */
+    public static function rows(string $source, int $company, ?DateRange $days = null, bool $withGone = false): ?Builder
     {
         $asked = $days ?? DateRange::of(now()->toDateString(), now()->toDateString());
         $telling = app(InsideOneCompany::class)->run($company, static fn (): Telling => Telling::of($source, MetricContext::from(app(CompanyContext::class), $asked, 'KWD')));
@@ -35,7 +38,8 @@ final readonly class Told
         $table = 'fabric_'.$told->dataset;
         $again = $told->isStanding ? null : $telling->counts()->isToldAgain($table, 'f');
 
-        return DB::table($table.' as f')->where('f.legal_entity_id', $company)->whereNull('f.gone_at')->whereRaw($telling->believes($told->day))
+        return DB::table($table.' as f')->where('f.legal_entity_id', $company)->whereRaw($telling->believes($told->day))
+            ->unless($withGone, static fn (Builder $its): Builder => $its->whereNull('f.gone_at'))
             ->when($again !== null, static fn (Builder $its): Builder => $its->whereRaw('not '.$again))
             ->when($days !== null, static fn (Builder $its): Builder => $its->whereBetween('f.on_day', [$days?->startDate(), $days?->endDate()]));
     }

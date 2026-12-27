@@ -17,9 +17,13 @@ Files (`files`), written connectors (`builder`) and messages (`hub`) are pages o
 ## How a state comes about
 
 - `Enterprise\Connecting\ConnectedSystems` puts the accounts of providers, what was brought by file and the accounts of Odoo into one list of `ConnectedSystem`. Those of Odoo are told by `AccountHealth` through `ProvenanceLine`, and lead to where they stand. Nothing of Odoo is copied and nothing is written there.
-- Nobody is called well without a reading that worked. An account that is on and has read nothing is *not known yet*; one whose mirror of the stock is late says which records are.
+- Nobody is called well without a reading that worked, nor while nobody lets it be read. A source that is held back, or whose company stopped reading, makes its account *not being read*, and beside sources that are read a part that is missing.
+- An account that is on and has read nothing is *not known yet*. Books in Odoo are told by the worse of two things, how their account does and how their mirror is: what is late or fails is named, and an account that is switched off is not being read.
+- An account whose sources were all given to other companies is *not read for this company* and waits for nothing here. The step of choosing counts what was chosen for the company that holds the account, and nothing of the others.
+- Of files the days between them that no file covers are said, with the step that brings them.
+- A day is a day by the clock of the source: `first_day`, `last_day` and `to_there` stand beside the moments in the coverage of `GET sources/{source}/streams`.
 - A right that ends within seven days is said a week before, also of an account that has read nothing yet, with the step that renews it.
-- Of an account another company holds a company sees its own source and how that does. The account, its name and its right are not named.
+- Of an account another company holds a company sees its own source and how that does. The account, its name and its right are not named. What only the holder can put right is said in one sentence and asked of nobody else.
 
 ## The way of connecting
 

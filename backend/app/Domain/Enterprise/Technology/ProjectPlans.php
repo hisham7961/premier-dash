@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Technology;
 
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Fabric\Authority\NotSettled;
+use App\Domain\Support\ReadOnce;
 use App\Models\EnterpriseCostRule;
 use App\Models\EnterpriseProjectPlan;
 use App\Models\EnterpriseProjectPlanItem;
@@ -15,7 +16,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * What a project is measured against. A plan is written item by item, each with what would show it, and approved by
- * somebody else. The next version takes its place; what was seen of an item goes with its code.
+ * somebody else. The next version takes its place; what was seen of an item stays seen as long as its code, its words and the
+ * step it needs are the same.
  *
  * @extends SaidByTwo<EnterpriseProjectPlan>
  */
@@ -47,14 +49,39 @@ final readonly class ProjectPlans extends SaidByTwo
     }
 
     /**
-     * The plan each project is measured against now.
+     * The plan each project of a company is measured against now. One with several has none of them here.
      *
-     * @param  non-empty-list<int>  $companies
      * @return array<int, EnterpriseProjectPlan> by the number of the project, with their items
      */
-    public static function holding(array $companies): array
+    public static function holding(int $company): array
     {
-        return EnterpriseProjectPlan::query()->withoutGlobalScopes()->whereIn('legal_entity_id', $companies)->where('state', EnterpriseProjectPlan::HOLDS)->with(['items' => static fn ($its) => $its->withoutGlobalScopes()])->get()->keyBy('fabric_entity_id')->all();
+        return array_map(static fn (array $its): EnterpriseProjectPlan => $its[0], array_filter(self::held($company), static fn (array $its): bool => count($its) === 1));
+    }
+
+    /**
+     * Projects that were joined, each with a plan of its own that holds. Which of them counts is for people to say: they end
+     * all but one, or approve one for both, which takes the place of all.
+     *
+     * @return array<int, non-empty-list<EnterpriseProjectPlan>> by the number of the project
+     */
+    public static function several(int $company): array
+    {
+        return array_filter(self::held($company), static fn (array $its): bool => count($its) > 1);
+    }
+
+    /** @return array<int, non-empty-list<EnterpriseProjectPlan>> */
+    private static function held(int $company): array
+    {
+        return ReadOnce::of('plans that hold in company '.$company, static function () use ($company): array {
+            $projects = Projects::of($company);
+            $found = [];
+
+            foreach (EnterpriseProjectPlan::query()->withoutGlobalScopes()->where('legal_entity_id', $company)->where('state', EnterpriseProjectPlan::HOLDS)->with(['items' => static fn ($its) => $its->withoutGlobalScopes()])->orderBy('id')->get() as $one) {
+                $found[$projects->now((int) $one->fabric_entity_id)][] = $one;
+            }
+
+            return $found;
+        });
     }
 
     protected static function operation(): string
@@ -83,7 +110,7 @@ final readonly class ProjectPlans extends SaidByTwo
 
     protected static function same(EnterpriseCostRule|EnterpriseProjectPlan $said): Builder
     {
-        return EnterpriseProjectPlan::query()->withoutGlobalScopes()->where('legal_entity_id', $said->legal_entity_id)->where('fabric_entity_id', $said->fabric_entity_id);
+        return EnterpriseProjectPlan::query()->withoutGlobalScopes()->where('legal_entity_id', $said->legal_entity_id)->whereIn('fabric_entity_id', Projects::of((int) $said->legal_entity_id)->sameAs((int) $said->fabric_entity_id));
     }
 
     protected function begins(EnterpriseCostRule|EnterpriseProjectPlan $said): void
@@ -91,10 +118,10 @@ final readonly class ProjectPlans extends SaidByTwo
         self::same($said)->whereNotNull('since')->whereNull('until')->update(['until' => now()]);
         $said->since = now();
         $seen = EnterpriseProjectPlanItem::query()->withoutGlobalScopes()->where('legal_entity_id', $said->legal_entity_id)->whereNotNull('seen_at')
-            ->whereIn('enterprise_project_plan_id', self::same($said)->select('id'))->orderByDesc('seen_at')->get()->unique('code');
+            ->whereIn('enterprise_project_plan_id', self::same($said)->select('id'))->orderByDesc('seen_at')->get()->unique(static fn (EnterpriseProjectPlanItem $one): string => json_encode([$one->code, $one->title, $one->needs], JSON_THROW_ON_ERROR));
 
         foreach ($seen as $one) {
-            EnterpriseProjectPlanItem::query()->withoutGlobalScopes()->where('legal_entity_id', $said->legal_entity_id)->where('enterprise_project_plan_id', $said->id)->where('code', $one->code)
+            EnterpriseProjectPlanItem::query()->withoutGlobalScopes()->where('legal_entity_id', $said->legal_entity_id)->where('enterprise_project_plan_id', $said->id)->where('code', $one->code)->where('title', $one->title)->where('needs', $one->needs)
                 ->update(['seen_by' => $one->seen_by, 'seen_at' => $one->seen_at, 'seen_how' => $one->seen_how]);
         }
     }
