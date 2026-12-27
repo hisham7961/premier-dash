@@ -9,6 +9,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Ai\Tools\Enterprise\EnterpriseTool;
 use App\Domain\Ai\Tools\Strategy\StrategyTool;
 use App\Domain\Support\Redactor;
 use App\Models\User;
@@ -127,8 +128,8 @@ final class ToolRegistry
         // the very person it was given to.
         $more = $tool instanceof OpensMore ? CompanyAuthority::whatOpened($reader, $tool->opens($arguments), app(CompanyContext::class)->ids()) : [];
 
-        // What the strategic center told rests on rights over the company it is about, whether or not Odoo has books of it.
-        if ($tool instanceof StrategyTool) {
+        // What a center told rests on rights over the company it is about, whether or not Odoo has books of it.
+        if ($tool instanceof StrategyTool || $tool instanceof EnterpriseTool) {
             $more = array_filter($tool->opens($arguments), static fn (string $one): bool => $reader->hasPermission($one));
         }
 
@@ -219,7 +220,7 @@ final class ToolRegistry
     /** Records are read by the legal person they are about, and not by the books of a company in Odoo. */
     public static function isOfACompanysRecords(string $permission): bool
     {
-        return str_starts_with($permission, 'legal.') || str_starts_with($permission, 'strategy.');
+        return str_starts_with($permission, 'legal.') || str_starts_with($permission, 'strategy.') || str_starts_with($permission, 'enterprise.');
     }
 
     /**

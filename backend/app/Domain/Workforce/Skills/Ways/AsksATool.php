@@ -123,6 +123,7 @@ final readonly class AsksATool implements Way
                 ToolRefused::BAD_ARGUMENTS => array_intersect_key($call->input, $this->takes) === [] ? [SkillResult::REFUSED, 'not_offered_here'] : [SkillResult::NEEDS_INPUT, 'input_does_not_fit'],
                 ToolRefused::NO_COMPANIES => [SkillResult::REFUSED, 'no_books_in_odoo'],
                 ToolRefused::NOT_TURNED_ON => [SkillResult::REFUSED, 'strategy_is_off'],
+                ToolRefused::CENTER_OFF => [SkillResult::REFUSED, ToolRefused::CENTER_OFF],
                 ToolRefused::FAILED, ToolRefused::BUDGET_SPENT, ToolRefused::UNKNOWN_TOOL => [SkillResult::FAILED, 'went_wrong'],
                 default => [SkillResult::REFUSED, $refused->reason],
             };
