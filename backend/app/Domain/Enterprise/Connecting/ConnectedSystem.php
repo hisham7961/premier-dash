@@ -13,17 +13,20 @@ final readonly class ConnectedSystem
     /** Tables somebody brings. Nobody asks them, so they neither do well nor badly. */
     public const BY_FILE = 'by_file';
 
+    /** An account of this company, whose sources all belong to others: how they are read is told there. */
+    public const NOT_HERE = 'not_here';
+
     /** Ended by somebody. What it told stays. */
     public const ENDED = 'ended';
 
     /** In the order somebody has to know of them. */
-    public const STATES = ['failing', 'halted', 'degraded', 'unknown', 'healthy', self::BY_FILE, self::ENDED];
+    public const STATES = ['failing', 'halted', 'degraded', 'unknown', 'healthy', self::NOT_HERE, self::BY_FILE, self::ENDED];
 
     /**
      * @param  array{en: string, ar: string}  $provider
      * @param  array{code: string, en: string, ar: string}|null  $why
      * @param  array{code: string, en: string, ar: string}|null  $next
-     * @param  ?CarbonImmutable  $since  everything that is read is there from here on; null with `$until` is from its beginning
+     * @param  ?CarbonImmutable  $since  everything that is read is there from here on, by the clock of its source; null with `$until` is from its beginning
      * @param  ?CarbonImmutable  $until  up to where everything that is read was read whole; null is never yet
      * @param  list<array{en: string, ar: string}>  $missing
      */

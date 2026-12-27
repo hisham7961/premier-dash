@@ -38,20 +38,26 @@ final readonly class StepsOfConnecting
         $sources = $this->desk->sourcesOf($account, static fn (Builder $its) => $its->get(['id', 'legal_entity_id', 'state', 'held_back_at']));
         $given = $sources->where('state', ConnectSource::GIVEN);
         $free = $sources->where('state', ConnectSource::FOUND)->count();
-        $chosen = $given->groupBy('legal_entity_id')->sum(fn ($its, int $company): int => $this->entities->runOnly($company, static fn (): int => ConnectStream::query()->whereIn('connect_source_id', $its->pluck('id'))->where('is_on', true)->count()));
+        // What is read of a source is chosen by the company it belongs to. Of the others it is said that this is done there, and not how it stands.
+        [$here, $elsewhere] = $given->partition('legal_entity_id', (int) $account->legal_entity_id);
+        $chosen = $here->isEmpty() ? 0 : $this->entities->runOnly((int) $account->legal_entity_id, static fn (): int => ConnectStream::query()->whereIn('connect_source_id', $here->pluck('id'))->where('is_on', true)->count());
         $hasRight = ! in_array($account->state, [ConnectAccount::DRAFT, ConnectAccount::VALIDATED, ConnectAccount::NEEDS_AUTHORITY], true);
         // Which server it is, is known once the fields are filled in.
         $server = $manifest === null || $account->state === ConnectAccount::DRAFT ? null : $this->hosts->standingOf($account, $manifest);
 
-        // By its key: whether it is done, and the words of how it stands.
+        // By its key: whether it is done, the words of how it stands, and which sentence of it, where there are several.
         $steps = array_filter([
             'described' => [$account->state !== ConnectAccount::DRAFT, []],
             'server' => $server === null ? null : [$server === ConnectHost::APPROVED, []],
             'right' => [$hasRight, []],
             'looked' => [$hasRight && $sources->isNotEmpty(), ['count' => $sources->count()]],
-            'whose' => [$given->whereNull('held_back_at')->isNotEmpty(), ['count' => $given->count(), 'free' => $free]],
+            'whose' => [$given->whereNull('held_back_at')->isNotEmpty(), ['count' => $given->count(), 'free' => $free], $free > 0 ? '_in_part' : ''],
             'tried' => [$hasRight && $account->proven_at !== null, []],
-            'chosen' => [$chosen > 0, ['count' => $chosen]],
+            'chosen' => [$chosen > 0 || ($here->isEmpty() && $elsewhere->isNotEmpty()), ['count' => $chosen], match (true) {
+                $elsewhere->isEmpty() => '',
+                $here->isEmpty() => '_elsewhere',
+                default => '_in_part',
+            }],
             'on' => [in_array($account->state, [ConnectAccount::ACTIVE, ConnectAccount::PAUSED], true), []],
         ]);
         $isOpen = false;
@@ -66,7 +72,7 @@ final readonly class StepsOfConnecting
                 default => self::NOW,
             };
             $isOpen = $isOpen || $state === self::NOW;
-            $said = 'enterprise_center.steps.'.$key.'.'.($isDone ? 'proves' : 'open').($isDone && ($with['free'] ?? 0) > 0 ? '_in_part' : '');
+            $said = 'enterprise_center.steps.'.$key.'.'.($isDone ? 'proves' : 'open').($isDone ? $step[2] ?? '' : '');
 
             return ['key' => $key, 'state' => $state, 'title' => self::both("enterprise_center.steps.{$key}.title", $with), 'says' => self::both($said, $with)];
         }, array_keys($steps), $steps);

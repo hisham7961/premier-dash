@@ -26,7 +26,7 @@ return [
                 'waits' => $waits('days'),
                 'lies_at' => [
                     'address' => 'report.address', 'may_be_none' => true, 'storage' => ['files.shape-reports.example' => 'https://docs.shape-reports.example/reports#files'],
-                    'packed' => 'zip', 'as' => 'csv', 'columns' => ['Day', 'Campaign', 'Name', 'Spend', 'Shown', 'Clicks'], 'day' => 'Day', 'most_bytes' => 4_194_304,
+                    'packed' => 'zip', 'as' => 'csv', 'columns' => ['Day', 'Campaign', 'Name', 'Spend', 'Shown', 'Clicks'], 'day' => 'Day', 'below' => ['Total', 'Invented Reports'], 'most_bytes' => 4_194_304,
                 ],
             ],
             'by' => ['kind' => 'day', 'overlap_days' => 2, 'as' => 'day'], 'days' => ['back' => 90, 'at_once' => 30], 'keeps' => true,

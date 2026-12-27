@@ -57,13 +57,13 @@ final readonly class Costs
 
         foreach ($rows->get() as $row) {
             $project = $projects->meant((int) $row->source, $row->project_key);
-            $rule = array_find($labels, static function (EnterpriseCostRule $one) use ($row, $marks, $project, $days): bool {
+            $rule = array_find($labels, static function (EnterpriseCostRule $one) use ($row, $marks, $project, $projects, $days): bool {
                 $on = $row->on_day ?? $days->endDate();
                 $isOfIt = $one->service !== null ? $one->service === $row->service : $row->{'mark_'.array_search($one->tag, $marks, true)} === $one->value;
 
-                return $isOfIt && ($project === null || $project === (int) $one->fabric_entity_id) && $one->from_day->toDateString() <= $on && ($one->until_day === null || $one->until_day->toDateString() >= $on);
+                return $isOfIt && ($project === null || $project === $projects->now((int) $one->fabric_entity_id)) && $one->from_day->toDateString() <= $on && ($one->until_day === null || $one->until_day->toDateString() >= $on);
             });
-            $parts[] = new CostPart((int) $row->source, $project ?? ($rule === null ? null : (int) $rule->fabric_entity_id), match (true) {
+            $parts[] = new CostPart((int) $row->source, $project ?? ($rule === null ? null : $projects->now((int) $rule->fabric_entity_id)), match (true) {
                 $project !== null => CostPart::TOLD, $rule !== null => CostPart::LABEL, default => null
             },
                 $row->service, $row->category, $row->kind, $rule?->grows ?? ($row->kind === 'usage' ? 'variable' : 'fixed'), $this->exchange->turn($company, (string) $row->amount, trim($row->currency), $currency, $row->on_day ?? $days->endDate()),

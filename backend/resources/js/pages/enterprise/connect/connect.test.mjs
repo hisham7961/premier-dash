@@ -30,6 +30,8 @@ test('days and rhythms are said as a person would', () => {
     assert.deepEqual(partsOf({ from: null, to: null, holes: [] }), []);
     const word = (key, { from, to }) => [key, from, to].filter(Boolean).join(' ');
     assert.equal(daysOfHole({ from: '2026-12-03T06:00:00Z', to: '2026-12-03T09:00:00Z' }, word, 'en').split(' ')[0], 'reading.missingDay');
+    // A day is one of the source: these are three in New York, whatever clock the business keeps.
+    assert.equal(daysOfHole({ from: '2026-12-02T05:00:00Z', to: '2026-12-05T04:59:59Z', first_day: '2026-12-02', last_day: '2026-12-04' }, word, 'en'), 'reading.missingDays Dec 2, 2026 Dec 4, 2026');
     const tn = (key, count, { n }) => `${key.split('.').at(-1)} ${n}`;
     assert.deepEqual([10, 60, 180, 1440, 90].map((minutes) => rhythm(minutes, tn, 'en')), ['everyMinutes 10', 'everyHours 1', 'everyHours 3', 'everyDays 1', 'everyMinutes 90']);
     // No rhythm is offered that the provider would refuse, and the one it has is always among them.
@@ -90,6 +92,37 @@ for (const [name, says, acts] of [
         }
     });
 }
+
+test('what is handed out whole each time is said to be all there is, on the page of an account and of a source', async () => {
+    const [account, source] = [`${HERE}/accounts/${ACCOUNTS['Ends soon']}`, `${HERE}/sources/12`];
+    for (const [path, locale, all, nothing] of [[account, 'en', 'Everything there is was read.', 'Nothing was read whole yet'], [source, 'en', 'Everything there is was read.', 'Nothing was read whole yet'], [account, 'ar', 'قُرئ كل ما هو موجود.', 'لم يُقرأ شيء كاملًا بعد']]) {
+        const page = await open(path, {}, { locale });
+        const said = read(page);
+        assert.ok(said.includes(all), `${path}: ${said.slice(0, 900)}`);
+        // Of its orders beside it nothing was read yet, and that is said once.
+        assert.equal(said.split(nothing).length, 2, path);
+        await page.close();
+    }
+});
+
+test('the first and the last day of a source are those of its own clock', async () => {
+    const streams = structuredClone(TOLD['sources/12/streams']);
+    Object.assign(streams.data[0].coverage, { state: { code: 'whole', en: 'Complete', ar: 'مكتمل' }, from: '2026-12-01T05:00:00Z', to: '2026-12-23T04:59:59Z', first_day: '2026-12-01', last_day: '2026-12-22' });
+    const page = await open(`${HERE}/sources/12`, { [`${at}sources/12/streams`]: streams });
+    assert.match(read(page), /Dec 1, 2026\s*Dec 22, 2026/);
+    await page.close();
+});
+
+test('an account whose sources belong to other companies is not told as never read', async () => {
+    const id = ACCOUNTS['Ends soon'];
+    const health = structuredClone(TOLD[`accounts/${id}/health`]);
+    Object.assign(health.data, { why: { code: 'not_here', en: 'No source of this account belongs to this company.', ar: 'لا مصدر من هذا الحساب ينتمي إلى هذه الشركة.' }, next: null });
+    Object.assign(health.data.evidence, { whole_at: null, is_elsewhere: true });
+    const page = await open(`${HERE}/accounts/${id}`, { [`${at}accounts/${id}/health`]: health });
+    assert.match(read(page), /No source of this account belongs to this company/);
+    assert.doesNotMatch(read(page), /Last reading that came to its end/);
+    await page.close();
+});
 
 test('a right that ends within a week is seen before it does', async () => {
     const page = await open(`${HERE}/accounts/${ACCOUNTS['Ends soon']}`);
@@ -259,4 +292,17 @@ test('the whole way is one list of steps with names, and whoever goes it by keyb
     // Every field has a name that is read out, and every button says what it does.
     for (const button of page.all('button')) assert.notEqual((button.props['aria-label'] ?? button.text()).trim(), '');
     await page.close();
+});
+
+test('the page of an account asks about a storage the provider named, in both languages', async () => {
+    const id = TOLD.accounts.data[0].id;
+    const told = TOLD[`accounts/${id}/life`];
+    const host = 'invented-reports.example.com';
+    const life = { data: { ...told.data, may: [...told.data.may, 'decide_storage'], storages: [{ id: 3, host, state: 'asked', says: 'Waits', says_ar: 'ينتظر', seen_at: '2026-12-22T08:00:00Z', decided_by: null, decided_at: null }] } };
+
+    for (const locale of ['en', 'ar']) {
+        const page = await open(`${HERE}/accounts/${id}`, { [`${at}accounts/${id}/life`]: life }, { locale });
+        assert.ok(read(page).includes(host), locale);
+        await page.close();
+    }
 });

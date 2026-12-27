@@ -110,6 +110,17 @@ test('a cohort tells a month that has not come from one nobody measured', async 
     assert.match(text, /Not known/);
 });
 
+test('a cohort of which it is not known who stayed says from how many to how many', async () => {
+    const answer = answerOf('cohorts');
+    const { rows } = Object.values(answer.data.blocks ?? answer.data.view.blocks).find(({ kind }) => kind === 'cohorts');
+    const at = rows[0].values.findLastIndex((one) => one !== null);
+    rows[0].values[at] = { state: 'range', value: null, low: '40.000000', high: '60.000000', basis: 'Nobody tells of some.', meta: { unit: 'percent' } };
+    const page = await open(answer);
+
+    assert.match(page.read(), /40\D+60/);
+    page.close();
+});
+
 test('a table writes each cell by its kind, and asks the server for another order and another page', async () => {
     const page = await open(answerOf('table'), { at: '?sort=amount' });
 

@@ -23,6 +23,7 @@ use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\Technology\PlannedItem;
 use App\Domain\Intelligence\Technology\ProjectProgress;
+use App\Models\EnterpriseProjectPlan;
 use App\Models\LegalEntity;
 
 /** Software work: what was done, which is no progress, and beside it how far each approved plan is, item by item. */
@@ -68,19 +69,30 @@ final class WorkView implements OffersItsOwn, View
         $rows = [];
 
         foreach ($companies as $id => $company) {
-            $plans = array_filter(ProjectPlans::holding([$id]), static fn (int $project): bool => self::project($ask) === null || $project === self::project($ask), ARRAY_FILTER_USE_KEY);
+            $plans = array_filter(ProjectPlans::holding($id), static fn (int $project): bool => self::project($ask) === null || $project === self::project($ask), ARRAY_FILTER_USE_KEY);
             $told = $this->work->progress($company, $plans);
             $worked = $this->its($ask, $company);
 
             foreach ($plans as $project => $plan) {
                 $its = $told[$project];
-                $step = static fn (string $one): Metric => $its->steps[$one]['not_told'] === count($its->items) ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok($its->steps[$one]['yes']);
+                $step = static fn (string $one): Metric => match ($untold = $its->steps[$one]['not_told']) {
+                    count($its->items) => Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT),
+                    0 => Metric::ok($its->steps[$one]['yes']),
+                    default => Metric::range($its->steps[$one]['yes'], $its->steps[$one]['yes'] + $untold, (string) __('enterprise_tech.untold.items', ['n' => $untold], 'en'), basisAr: (string) __('enterprise_tech.untold.items', ['n' => $untold], 'ar')),
+                };
                 $rows[] = self::row("plan-{$id}-{$project}", ['company' => self::whose($company), 'project' => self::projectNamed($id, $project), 'by_plan' => self::say('work.version', ['name' => $plan->name, 'n' => $plan->version]), 'plan' => Unit::on($its->share, Unit::PERCENT), 'items' => Metric::ok(count($its->items))] + array_combine($steps = array_map(static fn (string $one): string => 'is_'.$one, PlannedItem::STEPS), array_map($step, PlannedItem::STEPS)),
                     '/enterprise/technology/plans/'.$plan->id.'?entity='.$id);
             }
 
+            $several = array_filter(ProjectPlans::several($id), static fn (int $project): bool => self::project($ask) === null || $project === self::project($ask), ARRAY_FILTER_USE_KEY);
+
+            foreach ($several as $project => $those) {
+                $rows[] = self::row("plan-{$id}-{$project}", ['company' => self::whose($company), 'project' => self::projectNamed($id, $project), 'by_plan' => self::named(implode(', ', array_map(static fn (EnterpriseProjectPlan $one): string => $one->name.' (v'.$one->version.')', $those))), 'plan' => Unit::on(self::ofSeveralPlans(), Unit::PERCENT)],
+                    '/enterprise/technology/plans?entity='.$id, Block::WATCH);
+            }
+
             // One that nobody planned is told as such, beside what was seen of it.
-            foreach (array_keys(array_diff_key($worked, $plans, [0 => true])) as $project) {
+            foreach (array_keys(array_diff_key($worked, $plans, $several, [0 => true])) as $project) {
                 $rows[] = self::row("plan-{$id}-{$project}", ['company' => self::whose($company), 'project' => self::projectNamed($id, $project), 'by_plan' => self::say('work.no_plan'), 'plan' => Unit::on(ProjectProgress::of(null)->share, Unit::PERCENT)], tone: Block::UNKNOWN);
             }
         }
@@ -96,7 +108,7 @@ final class WorkView implements OffersItsOwn, View
     private function items(Ask $ask, array $companies): ?Table
     {
         $company = $companies[array_key_first($companies)];
-        $plan = self::project($ask) === null ? null : (ProjectPlans::holding([(int) $company->id])[self::project($ask)] ?? null);
+        $plan = self::project($ask) === null ? null : (ProjectPlans::holding((int) $company->id)[self::project($ask)] ?? null);
 
         if ($plan === null) {
             return null;
@@ -104,7 +116,7 @@ final class WorkView implements OffersItsOwn, View
 
         $rows = [];
 
-        foreach ($this->work->progress($company, [$plan->fabric_entity_id => $plan])[$plan->fabric_entity_id]->items as $one) {
+        foreach ($this->work->progress($company, [$plan])[0]->items as $one) {
             $done = $one->isDone();
             $rows[] = self::row('item-'.$one->code, ['code' => $one->code, 'item' => self::named($one->title), 'needs' => self::say('steps.'.$one->needs), 'reached' => $one->reached() === null ? self::say('steps.none') : self::say('steps.'.$one->reached()),
                 'is_done' => Column::state(self::say('work.'.($done === null ? 'not_told' : ($done ? 'done' : 'open'))), $done === null ? Block::UNKNOWN : ($done ? Block::GOOD : null))]);

@@ -10,6 +10,7 @@ use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\ManifestCheck;
 use App\Domain\Connect\Reading\Making;
+use App\Domain\Connect\Runs\AccountState;
 use App\Domain\Connect\Runs\Due;
 use App\Domain\Connect\Runs\RunDesk;
 use App\Domain\Fabric\Contracts\Taking;
@@ -142,6 +143,77 @@ final class AReportThatIsMadeFirstTest extends TestCase
     }
 
     #[Test]
+    public function whoever_says_yes_to_a_name_that_changed_meanwhile_is_told_to_look_again(): void
+    {
+        $source = $this->sourceOf('campaigns');
+        $at = "accounts/{$source->connect_account_id}";
+        $met = function (string $host) use ($source): void {
+            $this->provider($this->reports(), ['campaigns.waits' => [Http::response(['report' => ['state' => 'done', 'parts' => [['address' => "https://{$host}/x"]]]])]]);
+            $this->readOut($source, 'campaigns');
+        };
+        $met('bucket-1.shape-cloud.example');
+        $seen = $this->say('get', "{$at}/life")->json('data.storages.0');
+        $this->travel(1)->hours();
+        $met('bucket-2.shape-cloud.example');
+
+        $this->say('put', "{$at}/storages/{$seen['id']}", ['approve' => true, 'host' => $seen['host']])->assertStatus(422)->assertJsonPath('problems', ['look_again']);
+        $now = $this->say('get', "{$at}/life")->json('data.storages');
+        self::assertSame([['bucket-2.shape-cloud.example', 'asked']], array_map(static fn (array $one): array => [$one['host'], $one['state']], $now));
+        self::assertNotSame($seen['seen_at'], $now[0]['seen_at'], 'when it was met is told of the name that stands there');
+        $this->say('put', "{$at}/storages/{$now[0]['id']}", ['approve' => true, 'host' => $now[0]['host']])->assertOk();
+
+        // One that was decided keeps its place; another name is a question of its own.
+        $met('bucket-3.shape-cloud.example');
+        self::assertSame(['bucket-2.shape-cloud.example' => 'approved', 'bucket-3.shape-cloud.example' => 'asked'], ConnectStorage::query()->withoutLegalEntityScope()->orderBy('host')->pluck('state', 'host')->all());
+    }
+
+    /** No reading helps one that waits for a word: not before the first, and not once a provider goes over to another storage. */
+    #[Test]
+    public function an_account_that_waits_for_a_yes_to_a_storage_says_so_and_names_the_step(): void
+    {
+        $asks = [AccountState::DEGRADED, 'storage_not_approved', 'decide_storage'];
+        $stream = $this->reads('campaigns');
+        $account = ConnectAccount::query()->withoutLegalEntityScope()->sole();
+        $at = "accounts/{$account->id}";
+        $does = function () use ($at): array {
+            $its = $this->say('get', "{$at}/health")->assertOk()->json('data');
+
+            return [$its['state']['code'], $its['why']['code'] ?? null, $its['next']['code'] ?? null];
+        };
+        $decide = function (bool $isApproved) use ($at): void {
+            $one = $this->say('get', "{$at}/life")->json('data.storages.0');
+            $this->say('put', "{$at}/storages/{$one['id']}", ['approve' => $isApproved, 'host' => $one['host']])->assertOk();
+        };
+        $this->provider($this->reports());
+        $run = $this->carry($this->ask($stream));
+        self::assertSame($asks, $does());
+        self::assertSame(__('enterprise_runs.next.decide_storage', [], 'ar'), $this->say('get', "{$at}/health")->json('data.next.ar'));
+        self::assertStringContainsString('storage', $this->say('get', "{$at}/health")->json('data.next.en'));
+
+        // A no leaves it standing. After the yes nobody has to do anything any more.
+        $this->travel(1)->minutes();
+        $decide(false);
+        self::assertSame($asks, $does());
+        $decide(true);
+        self::assertSame([AccountState::UNKNOWN, 'never', 'wait'], $does());
+        app(Due::class)->work();
+        self::assertSame(ConnectRun::WHOLE, $this->carry($run)->state);
+        self::assertSame([AccountState::HEALTHY, null, null], $does());
+
+        $this->provider($this->reports(), ['campaigns.waits' => [Http::response(['report' => ['state' => 'done', 'parts' => [['address' => 'https://moved.shape-cloud.example/x']]]])]]);
+        $this->carry($this->ask($stream));
+
+        foreach ([0, 30] as $hours) {
+            $this->travel($hours)->hours();
+            self::assertSame($asks, $does(), "after {$hours} hours");
+        }
+
+        // Of another account nothing is said by this.
+        $other = $this->reads('campaigns', approved: true, key: 'store-2');
+        self::assertSame('never', $this->say('get', 'accounts/'.$this->now($other)->connectSource->connect_account_id.'/health')->json('data.why.code'));
+    }
+
+    #[Test]
     public function one_that_failed_or_was_forgotten_is_ordered_once_more_and_then_it_is_said_why_it_stands(): void
     {
         foreach (['failed' => Http::response(['report' => ['state' => 'broken']]), 'forgotten' => Http::response(['message' => 'no such report'], 404)] as $how => $answer) {
@@ -205,6 +277,22 @@ final class AReportThatIsMadeFirstTest extends TestCase
         self::assertCount(1, $this->posts());
     }
 
+    #[Test]
+    public function whoever_tries_an_account_again_after_the_yes_to_its_storage_gets_the_report_that_was_ordered_first(): void
+    {
+        $this->reads('campaigns');
+        $account = ConnectAccount::query()->withoutLegalEntityScope()->sole();
+        $this->provider($this->reports());
+        $try = fn () => $this->say('post', "accounts/{$account->id}/test", ['dataset' => 'campaigns']);
+        $try()->assertStatus(422)->assertJsonPath('problems', ['report_not_ready']);
+        $try()->assertStatus(422)->assertJsonPath('problems', ['storage_not_approved']);
+        $try()->assertStatus(422)->assertJsonPath('problems', ['storage_not_approved']);
+        $one = $this->say('get', "accounts/{$account->id}/life")->json('data.storages.0');
+        $this->say('put', "accounts/{$account->id}/storages/{$one['id']}", ['approve' => true, 'host' => $one['host']])->assertOk();
+        $try()->assertOk()->assertJsonPath('page.taken', 2);
+        self::assertCount(1, $this->posts());
+    }
+
     /** @return array<string, array{0: string, 1: ?string}> */
     public static function tables(): array
     {
@@ -215,6 +303,13 @@ final class AReportThatIsMadeFirstTest extends TestCase
             'as it was asked for' => [$head.$row, null],
             'without a row' => [$head, null],
             'with its sums under it' => [$head.$row."Total,,,1.000,10,1\n", null],
+            'with nothing under its headings but its sums' => [$head."Total,,,0.000,0,0\n", null],
+            'with its days in another form' => [$head.str_repeat("12/21/2026,c-1,Winter,900.000,10,1\n", 2), 'other_shape'],
+            'with the hour in its days' => [$head."2026-12-21T00:00:00Z,c-1,Winter,900.000,10,1\n", 'other_shape'],
+            'with a row that does not say its day' => [$head.$row.",c-2,Summer,50.000,10,1\n", 'other_shape'],
+            'with one day in another form under the others' => [$head.$row."12/22/2026,c-1,Winter,900.000,10,1\n", 'other_shape'],
+            'with a last line nobody described' => [$head.$row."Average,,,1.000,10,1\n", 'other_shape'],
+            'with nothing in it, not even a heading' => ['', 'other_shape'],
             'with a column more' => ["Day,Campaign,Name,Spend,Shown,Clicks,New\n2026-12-21,c-1,Winter,1.000,10,1,x\n", null],
             'with a column less' => ["Day,Campaign,Name,Spend,Shown\n2026-12-21,c-1,Winter,1.000,10\n", 'other_columns'],
             'of a day before' => [$head.$row."2026-12-19,c-1,Winter,1.000,10,1\n", 'other_days'],
@@ -234,6 +329,25 @@ final class AReportThatIsMadeFirstTest extends TestCase
         self::assertSame($why, $read['refused']?->detail);
         $rows = array_sum(array_map(static fn (Page $page): int => count($page->rows), $read['pages']));
         self::assertSame($why === null ? substr_count($table, '2026-12-21') : 0, $rows);
+    }
+
+    /** The two that make a report name no line under their days: each row of theirs says its day, or none of it is taken. */
+    #[Test]
+    public function a_list_of_amazon_tells_the_day_of_each_row_and_one_with_nothing_in_it_is_still_a_list(): void
+    {
+        $manifest = Manifest::of(require resource_path('connect/amazon_ads.php'));
+        $expected = json_decode((string) file_get_contents(base_path('tests/Fixtures/connect/amazon_ads/expected.json')), true);
+        $source = $this->connected($manifest, $this->ours, [], key: $expected['@key'], currency: $expected['@currency'])[1];
+        ConnectStorage::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $this->ours->id, 'connect_account_id' => $source->connect_account_id, 'host' => $expected['@storages'][0], 'state' => ConnectStorage::APPROVED, 'decided_by' => $this->owner->id, 'decided_at' => now()]);
+        $rows = json_decode((string) gzdecode((string) file_get_contents(base_path('tests/Fixtures/connect/amazon_ads/ad_days.lies_at.gz'))), true);
+        $day = static fn (mixed $told): string => (string) json_encode([['date.value' => $told] + $rows[0], $rows[0]]);
+
+        foreach (['as it came' => [json_encode($rows), null], 'an empty list' => ['[]', null], 'nothing' => ['', 'empty'], 'spaces' => [" \n", 'empty'], 'no day' => [$day(null), 'other_shape'], 'another form' => [$day('20261222'), 'other_shape']] as $how => [$text, $why]) {
+            $this->provider($manifest, ['ad_days.lies_at' => [Http::response(gzencode((string) $text))]]);
+            $read = $this->readOut($source, 'ad_days');
+            self::assertSame($why, $read['refused']?->detail, $how);
+            self::assertSame($why === null ? 1 : 0, count($read['pages']), $how);
+        }
     }
 
     #[Test]
@@ -310,7 +424,7 @@ final class AReportThatIsMadeFirstTest extends TestCase
             'made.asks.ask.reading' => ['It is fine.', 'post_without_proof'], 'made.asks.number' => [null, 'not_a_place'], 'made.waits.ask.path' => ['/v1/reports/last', 'report_nowhere'],
             'made.waits.failed' => [[], 'missing'], 'made.waits.works' => [['done'], 'unknown_word'], 'made.waits.again_after' => [1, 'out_of_bounds'], 'made.waits.most_minutes' => [100_000, 'out_of_bounds'],
             'made.lies_at' => [['storage' => ['*.shape-reports.example' => 'https://docs.shape-reports.example/reports']] + $lies, 'not_a_host'],
-            'made.lies_at.storage' => [['files.shape-reports.example' => 'somebody said so'], 'storage_without_proof'], 'made.lies_at.columns' => [[], 'missing'], 'made.lies_at.day' => ['Date', 'unknown_field'],
+            'made.lies_at.storage' => [['files.shape-reports.example' => 'somebody said so'], 'storage_without_proof'], 'made.lies_at.columns' => [[], 'missing'], 'made.lies_at.day' => ['Date', 'unknown_field'], 'made.lies_at.below' => [['12/'], 'out_of_bounds'],
             'made.lies_at.most_times' => [1_000, 'out_of_bounds'], 'made.lies_at.packed' => ['rar', 'unknown_word'], 'made.more' => [1, 'unknown_word'], 'pages' => [['kind' => 'none'], 'not_with_a_report'],
         ] as $place => [$value, $why]) {
             self::assertContains($why, $with($place, $value), $place);

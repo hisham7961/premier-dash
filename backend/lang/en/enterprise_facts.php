@@ -43,7 +43,7 @@ return [
         'resources' => 'Rented resources',
         'work_items' => 'Project work',
         'case_events' => 'Steps of a process',
-        'ledger_balances' => 'Balances of accounts',
+        'ledger_balances' => 'Ledger balances',
         'ledger_entries' => 'Entries of a journal',
         'ledger_lines' => 'Lines of an entry',
     ],

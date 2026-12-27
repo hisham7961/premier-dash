@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Technology\Views;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Contracts\Promised;
 use App\Domain\Enterprise\Contracts\SaysWhatWasPromised;
 use App\Domain\Enterprise\Technology\HowItHeld;
+use App\Domain\Enterprise\Technology\KindsOfTrouble;
 use App\Domain\Enterprise\Technology\Projects;
 use App\Domain\Enterprise\Technology\SubscribedFigures;
 use App\Domain\Enterprise\Technology\Troubles;
@@ -42,7 +44,7 @@ final class ServicesView implements OffersItsOwn, View
     private const array KINDS = ['outage', 'errors', 'slow', 'dependency', 'other'];
 
     /** @param  iterable<SaysWhatWasPromised>  $promised */
-    public function __construct(private readonly Watched $watched, private readonly SubscribedFigures $clock, private readonly iterable $promised) {}
+    public function __construct(private readonly Watched $watched, private readonly SubscribedFigures $clock, private readonly KindsOfTrouble $kinds, private readonly iterable $promised) {}
 
     public function definition(): ViewDefinition
     {
@@ -67,12 +69,12 @@ final class ServicesView implements OffersItsOwn, View
     {
         return self::glance('services', $companies, array_map(function (LegalEntity $company) use ($ask): array {
             $its = $this->its($ask, $company);
-            $open = Troubles::of((int) $company->id, ...[...$this->span($ask, $company), self::KINDS])->filter(static fn (FabricIncident $one): bool => in_array($one->state, ['open', 'watched'], true));
+            $open = Troubles::of((int) $company->id, ...[...$this->span($ask->days, $company), self::KINDS])->filter(static fn (FabricIncident $one): bool => in_array($one->state, ['open', 'watched'], true));
             $sum = static fn (string $what): int => array_sum(array_map(static fn (WatchedService $one): int => (int) $one->{$what}, $its ?? []));
-            $hasCalls = array_any($its ?? [], static fn (WatchedService $one): bool => $one->calls !== null && $one->errors !== null);
+            $hasErrors = array_any($its ?? [], static fn (WatchedService $one): bool => $one->judged !== null);
 
             return ['services' => self::number($its === null ? null : count($its)), 'uptime' => self::uptime($its), 'watched' => self::watchedShare($its), 'down' => Unit::on($sum('watched') === 0 ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(intdiv($sum('down') + 59, 60)), Unit::MINUTES),
-                'errors' => self::share(self::number($hasCalls ? $sum('errors') : null), self::number($hasCalls ? $sum('calls') : null)), 'open' => self::number($sum('watched') === 0 && $open->isEmpty() ? null : $open->count())];
+                'errors' => self::failedShare($hasErrors ? $sum('errors') : null, $hasErrors ? $sum('judged') : null, $sum('calls')), 'open' => self::number($this->kinds->isAnyToldOf((int) $company->id, self::KINDS) ? $open->count() : null)];
         }, $companies), good: ['uptime', 'watched'], bad: ['down', 'errors', 'open']);
     }
 
@@ -85,7 +87,7 @@ final class ServicesView implements OffersItsOwn, View
             foreach ($this->its($ask, $company) ?? [] as $one) {
                 [$said, $tone] = self::state([$one]);
                 $rows[] = self::row('service-'.$one->id, ['company' => self::whose($company), 'name' => self::named($one->name), 'project' => self::projectNamed($id, $one->project), 'service' => Column::state($said, $tone), 'uptime' => self::uptime([$one]), 'watched' => self::watchedShare([$one]),
-                    'down' => Unit::on($one->watched === 0 ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(intdiv($one->down + 59, 60)), Unit::MINUTES), 'middle' => self::number($one->middleMs), 'slow' => self::number($one->slowMs), 'errors' => self::share(self::number($one->errors), self::number($one->calls))], tone: $tone === Block::ACT ? Block::ACT : null);
+                    'down' => Unit::on($one->watched === 0 ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(intdiv($one->down + 59, 60)), Unit::MINUTES), 'middle' => self::number($one->middleMs), 'slow' => self::number($one->slowMs), 'errors' => self::failedShare($one->errors, $one->judged, $one->calls ?? 0)], tone: $tone === Block::ACT ? Block::ACT : null);
             }
         }
 
@@ -98,18 +100,17 @@ final class ServicesView implements OffersItsOwn, View
         $rows = [];
 
         foreach ($companies as $id => $company) {
-            [$from, $to] = $this->span($ask, $company);
-            $its = array_column($this->its($ask, $company) ?? [], null, 'id');
-
             foreach ($this->promised as $says) {
                 foreach ($says->of($id) as $one) {
-                    $service = $its[$one->source.':'.$one->service] ?? null;
+                    // Only the days on which it holds count for it or against it.
+                    $days = self::daysOf($one, $ask->days);
+                    $service = $days === null ? null : array_find($this->its($ask, $company, $days) ?? [], static fn (WatchedService $its): bool => $its->id === $one->source.':'.$one->service);
 
-                    if ($service === null || ($one->from !== null && $one->from > $ask->days->endDate()) || ($one->until !== null && $one->until < $ask->days->startDate()) || ! Papers::mayReadAll($id, $one->papers, $ask->reader)) {
+                    if ($service === null || ! Papers::mayReadAll($id, $one->papers, $ask->reader)) {
                         continue;
                     }
 
-                    $held = HowItHeld::of($id, $one, $service, $from, $to, $this->clock->zone($company));
+                    $held = HowItHeld::of($id, $one, $service, ...[...$this->span($days, $company), $this->clock->zone($company)]);
                     $level = $held->level;
                     $rows[] = self::row('promise-'.$service->id.'-'.md5($one->where), ['company' => self::whose($company), 'name' => self::named($service->name), 'where' => self::named($one->where), 'promised' => Unit::on(Metric::ok(BigDecimal::of($one->percent)), Unit::PERCENT), 'uptime' => self::uptime([$service]), 'watched' => self::watchedShare([$service]),
                         'allowed' => Unit::on(Metric::ok(intdiv($level->allowed ?? 0, 60)), Unit::MINUTES), 'down' => Unit::on(Metric::ok(intdiv($level->down + 59, 60)), Unit::MINUTES), 'excused' => Unit::on(Metric::ok(intdiv($held->excused, 60)), Unit::MINUTES), 'kept_state' => Column::state(self::say('promise.'.$level->state), match ($level->state) {
@@ -128,7 +129,7 @@ final class ServicesView implements OffersItsOwn, View
         $entries = [];
 
         foreach ($companies as $id => $company) {
-            foreach (Troubles::of($id, ...[...$this->span($ask, $company), self::KINDS])->take(20) as $one) {
+            foreach (Troubles::of($id, ...[...$this->span($ask->days, $company), self::KINDS])->take(20) as $one) {
                 $project = Projects::of($id)->meant((int) $one->connect_source_id, $one->project_key);
 
                 if (self::project($ask) === null || $project === self::project($ask)) {
@@ -144,16 +145,24 @@ final class ServicesView implements OffersItsOwn, View
     }
 
     /** @return list<WatchedService>|null */
-    private function its(Ask $ask, LegalEntity $company): ?array
+    private function its(Ask $ask, LegalEntity $company, ?DateRange $days = null): ?array
     {
-        $all = $this->watched->of($company, $ask->days);
+        $all = $this->watched->of($company, $days ?? $ask->days);
 
         return $all === null || self::project($ask) === null ? $all : array_values(array_filter($all, static fn (WatchedService $one): bool => $one->project === self::project($ask)));
     }
 
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} */
-    private function span(Ask $ask, LegalEntity $company): array
+    private function span(DateRange $days, LegalEntity $company): array
     {
-        return [$this->clock->dawn($company, $ask->days->startDate()), $this->clock->close($company, $ask->days->endDate())];
+        return [$this->clock->dawn($company, $days->startDate()), $this->clock->close($company, $days->endDate())];
+    }
+
+    /** The days asked about on which a promise holds, or null where there is none that has begun. */
+    private static function daysOf(Promised $one, DateRange $days): ?DateRange
+    {
+        [$from, $until] = [max($one->from ?? '', $days->startDate()), min($one->until ?? '9999-12-31', $days->endDate())];
+
+        return $from > $until || $from > now()->toDateString() ? null : DateRange::of($from, $until);
     }
 }

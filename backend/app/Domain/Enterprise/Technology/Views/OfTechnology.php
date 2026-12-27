@@ -145,6 +145,12 @@ trait OfTechnology
         return __('enterprise_tech.hints.'.$tile, locale: 'en') === 'enterprise_tech.hints.'.$tile ? null : self::say('hints.'.$tile);
     }
 
+    /** Projects that were joined, each with a plan that holds: which of them is meant is for people to say. */
+    private static function ofSeveralPlans(): Metric
+    {
+        return Metric::missing(Unavailable::DATA_NOT_AVAILABLE, (string) __('enterprise_tech.untold.several_plans', locale: 'en'), (string) __('enterprise_tech.untold.several_plans', locale: 'ar'));
+    }
+
     private static function money(BigDecimal|string|null $amount, ?string $currency): Metric
     {
         return $amount === null || $currency === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(Money::fromDatabase((string) $amount, trim($currency)));
@@ -163,9 +169,33 @@ trait OfTechnology
         }, Unit::PERCENT);
     }
 
+    /**
+     * Of a hundred calls, how many failed. Only calls of which somebody tells whether they failed are in it, and how many
+     * others there were is said.
+     */
+    private static function failedShare(?int $failed, ?int $judged, int $calls): Metric
+    {
+        $share = self::share(self::number($failed), self::number($judged));
+        $others = $calls - ($judged ?? 0);
+
+        return $others <= 0 || ! $share->isAvailable() ? $share : $share->doubted((string) __('enterprise_tech.untold.errors', ['n' => $others], 'en'), (string) __('enterprise_tech.untold.errors', ['n' => $others], 'ar'));
+    }
+
     private static function number(int|string|null $number): Metric
     {
         return $number === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok((int) $number);
+    }
+
+    /**
+     * Whether every day of these that is over was read: of one source, or of all that tell of it. Days that nobody read are
+     * no days on which nothing happened.
+     */
+    private static function isReadFor(LegalEntity $company, string $dataset, DateRange $days, ?int $source = null): bool
+    {
+        $its = array_filter(app(SaysHowFarItIsRead::class)->of([(int) $company->id], $dataset), static fn (Reach $one): bool => $one->company === (int) $company->id && ($source === null || $one->source === $source));
+        $last = min($days->endDate(), now()->subDay()->toDateString());
+
+        return $its !== [] && array_all($its, static fn (Reach $one): bool => ! $one->isNothingYet() && $one->from <= $days->startDate() && $one->to >= $last);
     }
 
     /**

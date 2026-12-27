@@ -48,7 +48,7 @@ final readonly class Subscriptions
     /** @return list<Subscribed> */
     private static function read(int $company): array
     {
-        $facts = Told::rows(ToldSources::SUBSCRIPTIONS, $company);
+        $facts = Told::rows(ToldSources::SUBSCRIPTIONS, $company, withGone: true);
 
         if ($facts === null) {
             return [];
@@ -87,12 +87,12 @@ final readonly class Subscriptions
     {
         $at = self::moment($row->seen_at);
 
-        // The source no longer has it and never said that it ended: how it stands is not known.
+        // The source no longer has it. Unless it said before that it ended, how it stands from then on is not known.
         if ($row->is_gone && $before !== null) {
-            return $before->during($at, 'unknown');
+            return $before->during($at, $before->state === 'ended' ? 'ended' : 'unknown');
         }
 
-        return new Terms($at, $row->said_state ?? 'unknown', $row->said_price, $row->said_currency, $row->said_every, (int) ($row->said_every_count ?? 1), $row->said_reduction, self::moment($row->said_reduction_ends_at),
+        return new Terms($at, $row->is_gone ? 'unknown' : ($row->said_state ?? 'unknown'), $row->said_price, $row->said_currency, $row->said_every, (int) ($row->said_every_count ?? 1), $row->said_reduction, self::moment($row->said_reduction_ends_at),
             $row->said_plan_key, $projects->meant((int) $row->source, $row->said_project_key), self::moment($row->said_ended_at));
     }
 

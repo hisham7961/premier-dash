@@ -87,7 +87,12 @@ class StreamsOf extends StatelessWidget {
           told(strings, coverage['why']),
         if (isOn)
           '${t('every')}: ${rhythmOf(strings, idOf(one['every_minutes'] ?? offers['usual_minutes']))}',
-        if (coverage['to'] != null) t('lag', {'at': at(coverage['to'])}),
+        if (coverage['to'] != null)
+          t('lag', {
+            'at': coverage['to_there'] == null
+                ? at(coverage['to'])
+                : isolated(formats.dateTimeThere('${coverage['to_there']}')),
+          }),
         if (isOn && one['next_at'] != null && stands == null)
           t('nextAt', {'at': at(one['next_at'])}),
         if (aside > 0) strings.plural('enterprise.center.reading.aside', aside),
@@ -103,14 +108,18 @@ class StreamsOf extends StatelessWidget {
               children: [
                 if (coverage['from'] != null) DaysLine(coverage),
                 if (coverage['from'] == null)
-                  ProseText(centerSay(strings, 'phone.fromTheStart'))
+                  ProseText(t('fromTheStart'))
                 else
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       for (final end in const ['from', 'to'])
                         Text(
-                          isolated(formats.date('${coverage[end]}')),
+                          isolated(
+                            formats.date(
+                              '${coverage[end == 'from' ? 'first_day' : 'last_day'] ?? coverage[end]}',
+                            ),
+                          ),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                     ],

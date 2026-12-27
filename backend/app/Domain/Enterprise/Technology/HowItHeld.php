@@ -7,6 +7,8 @@ namespace App\Domain\Enterprise\Technology;
 use App\Domain\Enterprise\Contracts\Promised;
 use App\Domain\Fabric\Contracts\Span;
 use App\Domain\Intelligence\Technology\ServiceLevel;
+use App\Domain\Intelligence\Technology\Spans;
+use App\Models\FabricIncident;
 use Carbon\CarbonImmutable;
 
 /** What a service did against what somebody promised of it, over the days it was watched. */
@@ -22,10 +24,10 @@ final readonly class HowItHeld
      */
     public static function of(int $company, Promised $one, WatchedService $service, CarbonImmutable $from, CarbonImmutable $to, string $zone): self
     {
-        $spans = [...$one->excused, ...self::everyWeek($one->windows, $from->setTimezone($zone), $to)];
-        $excused = array_sum(array_map(static fn (Span $span): int => self::overlap($span->from, $span->to, $from, $to), $spans));
+        $leftOut = Spans::joined(array_map(static fn (Span $span): array => [$span->from, $span->to], [...$one->excused, ...self::everyWeek($one->windows, $from->setTimezone($zone), $to)]), $from, $to);
+        $excused = Spans::seconds($leftOut);
 
-        return new self(ServiceLevel::of($service->whole, $service->watched, $service->down, $one->percent, $excused, $spans === [] ? 0 : min($service->down, self::downExcused($company, $one, $spans, $from, $to))), $excused);
+        return new self(ServiceLevel::of($service->whole, $service->watched, $service->down, $one->percent, $excused, $leftOut === [] ? 0 : min($service->down, Spans::shared(self::outages($company, $one, $from, $to), $leftOut))), $excused);
     }
 
     /**
@@ -47,28 +49,10 @@ final readonly class HowItHeld
         return $spans;
     }
 
-    /**
-     * Of what was told to be down, the seconds that lie in announced maintenance.
-     *
-     * @param  list<Span>  $spans
-     */
-    private static function downExcused(int $company, Promised $one, array $spans, CarbonImmutable $from, CarbonImmutable $to): int
+    /** @return list<array{0: CarbonImmutable, 1: CarbonImmutable}> when it was told to be down, each time once however many alarms told of it */
+    private static function outages(int $company, Promised $one, CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $sum = 0;
-
-        foreach (Troubles::of($company, $from, $to, ['outage']) as $its) {
-            if ((int) $its->connect_source_id === $one->source && $its->service_key === $one->service) {
-                foreach ($spans as $span) {
-                    $sum += self::overlap($span->from, $span->to, CarbonImmutable::parse($its->opened_at)->max($from), $its->closed_at === null ? $to : CarbonImmutable::parse($its->closed_at)->min($to));
-                }
-            }
-        }
-
-        return $sum;
-    }
-
-    private static function overlap(CarbonImmutable $from, CarbonImmutable $to, CarbonImmutable $first, CarbonImmutable $last): int
-    {
-        return max(0, (int) $from->max($first)->diffInSeconds($to->min($last), false));
+        return Spans::joined(Troubles::of($company, $from, $to, ['outage'])->filter(static fn (FabricIncident $its): bool => (int) $its->connect_source_id === $one->source && $its->service_key === $one->service)
+            ->map(static fn (FabricIncident $its): array => [CarbonImmutable::parse($its->opened_at), $its->closed_at === null ? $to : CarbonImmutable::parse($its->closed_at)])->values()->all(), $from, $to);
     }
 }

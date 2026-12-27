@@ -489,9 +489,11 @@
   "tests": [
    "each_step_of_connecting_says_what_is_done_what_that_proves_and_what_comes_next",
    "a_server_somebody_named_waits_for_a_second_person_and_the_way_goes_on_beside_it",
-   "a_system_is_called_well_only_after_a_reading_that_came_to_its_end"
+   "a_system_is_called_well_only_after_a_reading_that_came_to_its_end",
+   "what_nobody_lets_us_read_is_never_called_well_however_well_it_was_read_before",
+   "an_account_whose_sources_belong_to_other_companies_waits_for_nothing_here_and_counts_nothing_of_theirs"
   ],
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D01.08": {
   "state": "TESTED",
@@ -605,9 +607,11 @@
    "a_new_right_that_does_not_read_is_kept_and_the_account_waits_with_the_reason",
    "what_a_page_of_an_account_asks_beside_comes_in_words_and_of_that_account_alone",
    "the_end_of_a_right_is_seen_a_week_before_although_nothing_was_read_yet",
-   "who_holds_which_right_names_the_people_of_this_company_and_nobody_else"
+   "who_holds_which_right_names_the_people_of_this_company_and_nobody_else",
+   "what_only_the_holder_of_an_account_can_put_right_is_asked_of_nobody_else_and_its_right_is_not_spoken_of",
+   "days_no_file_covers_are_said_to_be_missing_with_the_step_that_brings_them"
   ],
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D01.15": {
   "state": "TESTED",
@@ -732,9 +736,10 @@
   "evidence": "backend/app/Domain/Enterprise/Connecting/ConnectedSystems.php backend/app/Domain/Enterprise/Connecting/Views/ConnectedView.php",
   "tests": [
    "the_books_in_odoo_stand_beside_the_others_as_their_own_account_says",
-   "a_company_sees_its_own_and_of_an_account_of_another_only_the_source_it_was_given"
+   "a_company_sees_its_own_and_of_an_account_of_another_only_the_source_it_was_given",
+   "books_in_odoo_that_are_late_or_no_longer_read_are_never_called_well"
   ],
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "K.accounts-feed": {
   "state": "TESTED",
@@ -1037,9 +1042,13 @@
    "what_a_platform_does_not_call_a_purchase_is_not_told_as_one_and_one_way_is_counted",
    "a_storage_of_a_big_cloud_is_asked_only_once_somebody_named_it_for_this_account",
    "what_went_wrong_is_taken_from_the_answer",
-   "it_is_ordered_once_its_number_is_kept_at_once_and_nobody_waits_beside_it"
+   "it_is_ordered_once_its_number_is_kept_at_once_and_nobody_waits_beside_it",
+   "it_is_the_report_that_was_asked_for_or_none_of_it_is_taken",
+   "whoever_tries_an_account_again_after_the_yes_to_its_storage_gets_the_report_that_was_ordered_first",
+   "whoever_says_yes_to_a_name_that_changed_meanwhile_is_told_to_look_again",
+   "an_account_that_waits_for_a_yes_to_a_storage_says_so_and_names_the_step"
   ],
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "K.apple-ads": {
   "state": "TESTED",
@@ -1075,9 +1084,13 @@
    "a_storage_of_a_big_cloud_is_asked_only_once_somebody_named_it_for_this_account",
    "what_went_wrong_is_taken_from_the_answer",
    "where_nobody_has_said_yes_to_the_storage_it_stands_still_and_the_account_shows_the_whole_name",
-   "one_that_failed_or_was_forgotten_is_ordered_once_more_and_then_it_is_said_why_it_stands"
+   "one_that_failed_or_was_forgotten_is_ordered_once_more_and_then_it_is_said_why_it_stands",
+   "a_list_of_amazon_tells_the_day_of_each_row_and_one_with_nothing_in_it_is_still_a_list",
+   "whoever_tries_an_account_again_after_the_yes_to_its_storage_gets_the_report_that_was_ordered_first",
+   "whoever_says_yes_to_a_name_that_changed_meanwhile_is_told_to_look_again",
+   "an_account_that_waits_for_a_yes_to_a_storage_says_so_and_names_the_step"
   ],
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "K.affiliate": {
   "state": "TESTED",
@@ -1410,9 +1423,10 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Connecting/ConnectedSystems.php",
   "tests": [
-   "the_stock_out_of_the_mirror_says_its_own_delay_beside_the_books"
+   "the_stock_out_of_the_mirror_says_its_own_delay_beside_the_books",
+   "books_in_odoo_that_are_late_or_no_longer_read_are_never_called_well"
   ],
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "K.m5azn": {
   "state": "EXTERNAL_BLOCKED",
@@ -3363,10 +3377,13 @@
    "a_project_is_told_by_itself_and_one_that_moved_is_neither_new_nor_lost",
    "a_reduction_counts_until_the_day_it_ends_and_its_end_is_more_without_anybody_new",
    "two_companies_with_the_same_keys_stay_apart_and_who_may_not_read_it_is_told_no",
-   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
+   "a_subscription_that_is_no_longer_listed_stays_in_the_months_it_was_told_of",
+   "who_goes_to_another_project_of_the_company_is_not_lost",
+   "a_reduction_takes_no_more_than_the_price_and_a_price_that_is_gone_is_no_nought"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.02": {
   "state": "TESTED",
@@ -3379,10 +3396,12 @@
    "who_began_in_a_month_is_followed_by_the_days_of_the_company",
    "who_holds_two_and_ends_one_pays_less_and_is_still_there",
    "a_failed_card_and_an_end_that_is_announced_are_not_the_end",
-   "use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for"
+   "use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for",
+   "a_subscription_nobody_knows_the_state_of_is_neither_lost_nor_kept",
+   "who_takes_another_plan_by_a_new_subscription_is_neither_lost_nor_new"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.03": {
   "state": "TESTED",
@@ -3394,10 +3413,12 @@
    "a_thousand_subscriptions_leave_what_a_pencil_says",
    "a_thousand_at_29_with_8_each_and_4000_anyway_leave_17000_and_191_carry_it",
    "what_one_subscriber_leaves_is_told_over_a_horizon_with_a_name",
-   "what_is_not_known_of_a_month_leaves_no_result_and_a_credit_larger_than_its_bill_needs_nobody"
+   "what_is_not_known_of_a_month_leaves_no_result_and_a_credit_larger_than_its_bill_needs_nobody",
+   "an_average_is_of_those_whose_price_is_told",
+   "what_leaves_between_two_shares_leaves_one_worth_between_two_amounts"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.04": {
   "state": "TESTED",
@@ -3407,10 +3428,11 @@
   "evidence": "backend/app/Domain/Enterprise/Technology/Views/PlansView.php backend/app/Domain/Enterprise/Technology/PlansOfAMonth.php backend/app/Domain/Enterprise/Technology/SharedOut.php",
   "tests": [
    "a_thousand_subscriptions_leave_what_a_pencil_says",
-   "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody"
+   "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody",
+   "shared_costs_are_divided_by_the_way_that_held_on_their_day"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.05": {
   "state": "TESTED",
@@ -3423,7 +3445,7 @@
    "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.06": {
   "state": "TESTED",
@@ -3436,10 +3458,12 @@
    "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody",
    "what_is_asked_for_is_said_whole_and_nothing_of_another_company_can_be_named",
    "whose a cost is and how shared ones are divided is proposed, and ended by one person",
-   "a cost is given to its project from a day on, and a rule that holds is ended"
+   "a cost is given to its project from a day on, and a rule that holds is ended",
+   "what_was_spent_before_is_told_only_where_those_days_were_read",
+   "what_was_agreed_for_a_project_holds_for_the_one_it_was_joined_into"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.07": {
   "state": "TESTED",
@@ -3449,10 +3473,11 @@
   "evidence": "backend/app/Domain/Enterprise/Technology/Views/InterfacesView.php backend/app/Domain/Enterprise/Technology/Used.php",
   "tests": [
    "an_interface_is_told_beside_its_limit_and_one_without_a_limit_says_so",
-   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
+   "a_share_of_errors_is_of_the_requests_of_which_errors_are_told"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.08": {
   "state": "TESTED",
@@ -3462,24 +3487,27 @@
   "evidence": "backend/app/Domain/Enterprise/Technology/Views/ModelsView.php backend/app/Providers/Enterprise/Technology/ToldByTheLedgerOfAi.php backend/app/Domain/Enterprise/Contracts/TellsWhatAiCost.php backend/app/Domain/Intelligence/Technology/BillAgainstLedger.php backend/app/Domain/Intelligence/Told/Heard.php",
   "tests": [
    "what_ai_costs_comes_from_the_one_ledger_beside_the_bill_and_only_for_whoever_may_see_the_ledger",
-   "a_bill_and_the_own_ledger_are_two_words_for_one_sum"
+   "a_bill_and_the_own_ledger_are_two_words_for_one_sum",
+   "a_bill_that_was_read_in_part_is_not_told_as_lower_than_the_ledger"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.09": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ServicesView.php backend/app/Domain/Enterprise/Technology/Watched.php backend/app/Domain/Enterprise/Technology/Troubles.php",
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ServicesView.php backend/app/Domain/Enterprise/Technology/Watched.php backend/app/Domain/Enterprise/Technology/Troubles.php backend/app/Domain/Enterprise/Technology/KindsOfTrouble.php",
   "tests": [
    "a_service_watched_for_a_fifth_of_a_day_kept_no_promise_and_one_down_too_long_broke_it",
    "a_monitor_that_fell_silent_is_told_to_be_silent_and_reports_no_outage",
-   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
+   "that_nothing_of_a_kind_is_open_is_told_only_by_a_source_that_would_tell_of_it",
+   "a_share_of_errors_is_of_the_requests_of_which_errors_are_told"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.10": {
   "state": "PARTIAL",
@@ -3492,7 +3520,7 @@
    "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
   ],
   "remaining": "who is still there after so many days: no source of apps that is read tells it, so the page has the change of use and says no more",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.11": {
   "state": "TESTED",
@@ -3503,23 +3531,25 @@
   "tests": [
    "progress_is_told_against_the_plan_a_second_person_approved_and_never_from_changes_alone",
    "a_plan_changed_after_half_of_it_was_done_keeps_what_was_seen_and_is_measured_anew",
-   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
+   "a_number_that_stands_for_several_things_shows_an_item_only_where_they_agree"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.12": {
   "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Enterprise/Technology/Views/RisksView.php backend/app/Domain/Enterprise/Technology/Troubles.php",
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/RisksView.php backend/app/Domain/Enterprise/Technology/Troubles.php backend/app/Domain/Enterprise/Technology/KindsOfTrouble.php",
   "tests": [
    "use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for",
-   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
+   "that_nothing_of_a_kind_is_open_is_told_only_by_a_source_that_would_tell_of_it"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.13": {
   "state": "TESTED",
@@ -3529,22 +3559,25 @@
   "evidence": "backend/app/Domain/Enterprise/Technology/Views/ProductView.php backend/app/Domain/Enterprise/Technology/Used.php",
   "tests": [
    "use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for",
-   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
+   "use_is_compared_over_the_days_that_were_told_in_both_spans"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.14": {
   "state": "PARTIAL",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ServicesView.php backend/app/Domain/Intelligence/Technology/ServiceLevel.php backend/app/Domain/Enterprise/Contracts/SaysWhatWasPromised.php backend/app/Domain/Enterprise/Contracts/Promised.php",
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ServicesView.php backend/app/Domain/Intelligence/Technology/ServiceLevel.php backend/app/Domain/Enterprise/Contracts/SaysWhatWasPromised.php backend/app/Domain/Enterprise/Contracts/Promised.php backend/app/Domain/Intelligence/Technology/Spans.php",
   "tests": [
-   "a_service_watched_for_a_fifth_of_a_day_kept_no_promise_and_one_down_too_long_broke_it"
+   "a_service_watched_for_a_fifth_of_a_day_kept_no_promise_and_one_down_too_long_broke_it",
+   "an_outage_that_two_alarms_told_of_is_left_out_once",
+   "only_the_days_on_which_a_promise_holds_count_for_it"
   ],
   "remaining": "the promises themselves: `terms` binds SaysWhatWasPromised to the agreements it reads; until then the part is empty",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.15": {
   "state": "TESTED",
@@ -3556,7 +3589,7 @@
    "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.16": {
   "state": "TESTED",
@@ -3569,7 +3602,7 @@
    "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D07.19": {
   "state": "TESTED",
@@ -3579,10 +3612,11 @@
   "evidence": "backend/app/Domain/Enterprise/Technology/Views/CloudsView.php backend/app/Domain/Intelligence/Technology/IdleResources.php",
   "tests": [
    "what_a_cloud_costs_stands_by_service_and_project_with_what_stands_idle_and_which_seats_are_empty",
-   "what_nobody_watched_is_not_idle"
+   "what_nobody_watched_is_not_idle",
+   "what_seems_idle_for_two_reasons_is_worth_its_rent_once"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "S10.1.1": {
   "state": "TESTED",
@@ -3596,7 +3630,7 @@
    "each_part_is_told_apart_and_they_lead_from_the_first_amount_to_the_last"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "S10.1.2": {
   "state": "TESTED",
@@ -3607,10 +3641,12 @@
   "tests": [
    "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody",
    "what_is_subscribed_moves_by_each_story_and_the_sum_is_that_of_the_registry",
-   "a_thousand_subscriptions_leave_what_a_pencil_says"
+   "a_thousand_subscriptions_leave_what_a_pencil_says",
+   "a_subscription_nobody_knows_the_state_of_is_neither_lost_nor_kept",
+   "shared_costs_are_divided_by_the_way_that_held_on_their_day"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "S10.1.3": {
   "state": "TESTED",
@@ -3624,10 +3660,14 @@
    "a_project_at_a_glance_has_its_cost_its_service_and_no_progress_without_a_plan",
    "progress_is_told_against_a_plan_only_and_a_range_where_nothing_is_told_of_an_item",
    "one plan tells each step of each item, and who saw it at work signs for it",
-   "one plan tells each step, and who saw an item at work says how"
+   "one plan tells each step, and who saw an item at work says how",
+   "a_change_that_was_never_read_is_not_told_as_undone",
+   "what_a_person_saw_of_an_item_stays_with_its_words_and_its_step",
+   "two_plans_of_projects_that_were_joined_are_told_as_two",
+   "a_release_is_told_as_missing_only_from_the_day_on_that_was_read"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "S10.1.4": {
   "state": "TESTED",
@@ -3640,7 +3680,7 @@
    "progress_is_told_against_the_plan_a_second_person_approved_and_never_from_changes_alone"
   ],
   "remaining": "an account of the owner at a provider",
-  "commit": "5c8c512a"
+  "commit": "a8417cde"
  },
  "D08.01": {
   "state": "TESTED",

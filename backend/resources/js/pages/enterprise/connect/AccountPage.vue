@@ -20,6 +20,7 @@ import RunList from '../../../components/enterprise/connect/RunList.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import SourcesFound from '../../../components/enterprise/connect/SourcesFound.vue';
 import StatusChip from '../../../components/StatusChip.vue';
+import StorageOfAnAccount from '../../../components/enterprise/connect/StorageOfAnAccount.vue';
 import StreamList from '../../../components/enterprise/connect/StreamList.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { HEALTH } from '../../../lib/enterprise/connecting.js';
@@ -70,14 +71,15 @@ const facts = computed(() => {
     return [
         { key: 'provider', label: word('provider'), value: inLanguage(locale.value, account.value.provider.name, account.value.provider.name_ar), to: `/enterprise/integrations/catalogue/${account.value.provider.key}` },
         { key: 'answered', label: word('answered'), value: at(its.answered_at) ?? word('never'), sentence: true },
-        { key: 'whole', label: word('whole'), value: at(its.whole_at) ?? word('never'), sentence: true },
+        // Whether what belongs to other companies was read, is not known here.
+        { key: 'whole', label: word('whole'), value: at(its.whole_at) ?? (its.is_elsewhere ? null : word('never')), sentence: true },
         { key: 'ends', label: word('rightEnds'), value: its.right_ends_at ? formatDate(its.right_ends_at, locale.value) : null, sentence: true },
         { key: 'failing', label: word('failing'), value: at(its.failing_since), sentence: true },
         { key: 'resting', label: word('resting'), value: at(its.resting_until), sentence: true },
     ];
 });
 /** What leads on where it stands, by the step the server names. */
-const LEADS = { renew_the_right: ['renew', 'rotate'], widen_the_right: ['allow_rights', 'rotate', 'renew'], resume: ['resume'] };
+const LEADS = { renew_the_right: ['renew', 'rotate'], widen_the_right: ['allow_rights', 'rotate', 'renew'], resume: ['resume'], set_budget: ['set_budget'], look_into_the_account: ['find_sources'] };
 const lead = computed(() => (LEADS[health.value?.next?.code] ?? []).map((one) => acts.value.find(({ key }) => key === one)).find(Boolean) ?? null);
 const nextAt = computed(() => ({ look_at_the_run: 'runs', look_at_what_was_refused: 'refused' }[health.value?.next?.code] ?? null));
 const ON_ITS_PART = ['renew', 'rotate', 'take_back_secret', 'allow_rights', 'set_budget', 'move_version', 'back_version', 'take_diagnosis'];
@@ -124,6 +126,8 @@ const changes = computed(() => account.value.changes.map((one, nth) => ({ key: n
       <AlertBanner v-if="isOver" tone="info" icon="i" :title="word('leaveThere')" :body="say(life.at_the_provider, locale)" />
 
       <PageSection v-if="seen" :title="t('enterprise.center.steps.tryIt')"><PreviewResult :seen="{ ...seen.page, asked: true }" /></PageSection>
+
+      <StorageOfAnAccount :account="account.id" :life="life" @decided="told.load()" />
 
       <SegmentedTabs :model-value="part" :options="parts" :aria-label="word('partsLabel')" class="tabs" @update:model-value="router.replace(partAt($event))" />
 

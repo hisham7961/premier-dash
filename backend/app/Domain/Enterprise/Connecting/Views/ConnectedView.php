@@ -100,7 +100,7 @@ final class ConnectedView implements OffersItsOwn, View
     private static function figures(array $found, int $toDo): Figures
     {
         $of = static fn (string ...$states): int => count(array_filter($found, static fn (ConnectedSystem $one): bool => in_array($one->state, $states, true)));
-        $asked = count($found) - $of(ConnectedSystem::BY_FILE);
+        $asked = count($found) - $of(ConnectedSystem::BY_FILE, ConnectedSystem::NOT_HERE);
 
         return new Figures('at_a_glance', self::say('at_a_glance'), [
             new Tile('to_do', self::say('tiles.to_do'), Metric::ok($toDo), isMoreBetter: false),
@@ -119,7 +119,7 @@ final class ConnectedView implements OffersItsOwn, View
             $ask->isAboutOne() ? null : new Column('company', self::say('company')),
             new Column('why', self::say('why_column')),
             new Column('next', self::say('next')),
-        ])), array_map(static fn (ConnectedSystem $one): array => ['key' => $one->key, 'link' => $one->link, 'tone' => self::TONES[$one->state] === Block::GOOD ? Block::WATCH : self::TONES[$one->state], 'cells' => array_filter([
+        ])), array_map(static fn (ConnectedSystem $one): array => ['key' => $one->key, 'link' => $one->link, 'tone' => ($tone = self::TONES[$one->state] ?? Block::WATCH) === Block::GOOD ? Block::WATCH : $tone, 'cells' => array_filter([
             'name' => $one->name,
             'company' => $ask->isAboutOne() ? null : self::told(self::nameOf($one->company)),
             'why' => self::why($one),
@@ -204,7 +204,7 @@ final class ConnectedView implements OffersItsOwn, View
 
     private static function state(string $state): Said
     {
-        return in_array($state, [ConnectedSystem::BY_FILE, ConnectedSystem::ENDED], true) ? self::say("states.{$state}") : Said::of("enterprise_runs.health.{$state}");
+        return in_array($state, [ConnectedSystem::NOT_HERE, ConnectedSystem::BY_FILE, ConnectedSystem::ENDED], true) ? self::say("states.{$state}") : Said::of("enterprise_runs.health.{$state}");
     }
 
     /** @return array{en: string, ar: string} */

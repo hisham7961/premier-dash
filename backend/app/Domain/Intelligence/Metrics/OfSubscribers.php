@@ -6,6 +6,7 @@ namespace App\Domain\Intelligence\Metrics;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Intelligence\ValueType;
@@ -27,9 +28,10 @@ final class OfSubscribers implements MetricsOfAnArea
         $standing = ['aggregation' => Aggregation::SEMI_ADDITIVE];
         $paying = "f.state in ('active','overdue','ending')";
         $count = "count(*) filter (where {$paying})";
-        // What one period costs with all its seats, spread over its months. A reduction that has run out is none.
-        $price = '(f.price - case when f.reduction_ends_at is null or f.reduction_ends_at > now() then coalesce(f.reduction, 0) else 0 end)';
-        $months = "case f.every when 'month' then 1.0 when 'year' then 12.0 when 'week' then 12.0 / 52 when 'day' then 12.0 / 365 end * coalesce(f.every_count, 1)";
+        // What one period costs with all its seats, spread over its months. A reduction that has run out is none, and one above the price makes it free.
+        $price = '(f.price - least(f.price, case when f.reduction_ends_at is null or f.reduction_ends_at > now() then coalesce(f.reduction, 0) else 0 end))';
+        $month = BillingPeriod::DAYS_PER_MONTH;
+        $months = "case f.every when 'month' then 1.0 when 'year' then 12.0 when 'week' then 7 / {$month} when 'day' then 1 / {$month} end * coalesce(f.every_count, 1)";
         $age = 'greatest(0, '.BusinessTime::todaySql()." - (f.started_at at time zone '".BusinessTime::zone()."')::date)";
 
         return [
@@ -46,8 +48,8 @@ final class OfSubscribers implements MetricsOfAnArea
                 'en' => 'Running subscriptions that will not be renewed.', 'ar' => 'الاشتراكات الجارية التي لن تُجدّد.',
             ], $source, ValueType::COUNT, "count(*) filter (where f.state = 'ending')", $standing + ['higherIsBetter' => false]),
             self::read('subscriber_revenue_monthly', ['en' => 'Subscribed by month', 'ar' => 'قيمة الاشتراكات الشهرية'], [
-                'en' => 'What the running subscriptions are priced at by the month: a yearly price is divided by twelve and a weekly one counted 52 times a year. It is agreed, and neither billed nor recognised.',
-                'ar' => 'ما تبلغه الاشتراكات الجارية في الشهر: يُقسم السعر السنوي على اثني عشر، ويُحسب الأسبوعي 52 مرة في السنة. وهو متفق عليه، لا مفوتر ولا معترف به إيراداً.',
+                'en' => 'What the running subscriptions are priced at by the month: a yearly price is divided by twelve and a weekly one is counted by the weeks an average month has. It is agreed, and neither billed nor recognised.',
+                'ar' => 'ما تبلغه الاشتراكات الجارية في الشهر: يُقسم السعر السنوي على اثني عشر، ويُحسب الأسبوعي بعدد أسابيع الشهر المتوسط. وهو متفق عليه، لا مفوتر ولا معترف به إيراداً.',
             ], $source, ValueType::MONEY, "round(sum({$price} / nullif({$months}, 0)) filter (where {$paying}), 6)", self::unlessTaxIsInside(
                 self::unlessUntold('price', "count(*) filter (where {$paying} and (f.price is null or f.every is null))", $count),
                 "count(*) filter (where {$paying} and f.is_tax_inside is distinct from false)", $count,

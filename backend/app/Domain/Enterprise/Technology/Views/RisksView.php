@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Technology\CostFigures;
 use App\Domain\Enterprise\Technology\CostPart;
 use App\Domain\Enterprise\Technology\Costs;
+use App\Domain\Enterprise\Technology\KindsOfTrouble;
 use App\Domain\Enterprise\Technology\Projects;
 use App\Domain\Enterprise\Technology\Rentals;
 use App\Domain\Enterprise\Technology\SubscribedFigures;
@@ -27,7 +28,6 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Unit;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
-use App\Domain\Fabric\Datasets\Read;
 use App\Models\FabricIncident;
 use App\Models\FabricResource;
 use App\Models\LegalEntity;
@@ -44,7 +44,7 @@ final class RisksView implements OffersItsOwn, View
     /** From here on so much hangs on one that its loss would stop most of it. */
     private const int HEAVY_PERCENT = 50;
 
-    public function __construct(private readonly SubscribedFigures $subscribed, private readonly Costs $costs, private readonly Watched $watched) {}
+    public function __construct(private readonly SubscribedFigures $subscribed, private readonly Costs $costs, private readonly Watched $watched, private readonly KindsOfTrouble $kinds) {}
 
     public function definition(): ViewDefinition
     {
@@ -70,8 +70,8 @@ final class RisksView implements OffersItsOwn, View
         return self::glance('risks', $companies, array_map(function (LegalEntity $company) use ($ask): array {
             $told = $this->told($ask, $company);
             $open = $told->filter(static fn (FabricIncident $one): bool => in_array($one->state, ['open', 'watched'], true));
-            // Where no source tells of incidents, that none is open is not known.
-            $isTold = $told->isNotEmpty() || Read::of('incidents', [(int) $company->id])->exists();
+            // Where no source tells of security, that no warning is open is not known, whatever else goes wrong is told.
+            $isTold = $this->kinds->isAnyToldOf((int) $company->id, ['security']);
             $count = static fn (string ...$grave): Metric => $isTold ? Metric::ok((int) $open->filter(static fn (FabricIncident $one): bool => in_array($one->severity, $grave, true))->sum(static fn (FabricIncident $one): int => $one->count ?? 1)) : Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT);
 
             return ['critical' => $count('critical'), 'high' => $count('high'), 'medium' => $count('medium'), 'low' => $count('low', 'unknown'), 'oldest' => Unit::on($open->isEmpty() ? Metric::unavailable($isTold ? Unavailable::NO_ACTIVITY : Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok((int) CarbonImmutable::parse($open->min('opened_at'))->diffInDays(now())), Unit::DAYS)];

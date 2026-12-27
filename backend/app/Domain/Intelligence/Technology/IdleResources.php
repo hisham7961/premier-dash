@@ -6,6 +6,7 @@ namespace App\Domain\Intelligence\Technology;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
 
 /**
@@ -64,5 +65,26 @@ final readonly class IdleResources
         usort($idle, static fn (Idle $a, Idle $b): int => ($b->aMonth->money()?->currency === $a->aMonth->money()?->currency ? $b->aMonth->money()?->compareTo($a->aMonth->money() ?? $b->aMonth->money()) : null) ?? ($a->aMonth->isAvailable() ? -1 : 1));
 
         return ['idle' => $idle, 'not_watched' => $unwatched];
+    }
+
+    /**
+     * What all of it costs a month in one currency. One thing may seem idle for two reasons and is rented once: only the
+     * larger amount of it counts.
+     *
+     * @param  list<Idle>  $idle
+     */
+    public static function together(array $idle, string $currency): ?Money
+    {
+        $most = [];
+
+        foreach ($idle as $one) {
+            $amount = $one->aMonth->money();
+
+            if ($amount !== null && $amount->currency === $currency && (! isset($most[$one->what->key]) || $amount->compareTo($most[$one->what->key]) > 0)) {
+                $most[$one->what->key] = $amount;
+            }
+        }
+
+        return array_reduce($most, static fn (?Money $sum, Money $one): Money => $sum?->plus($one) ?? $one);
     }
 }

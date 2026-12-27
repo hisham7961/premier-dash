@@ -43,7 +43,7 @@ return [
         'resources' => 'الموارد المستأجرة',
         'work_items' => 'أعمال المشاريع',
         'case_events' => 'خطوات العمليات',
-        'ledger_balances' => 'أرصدة الحسابات',
+        'ledger_balances' => 'أرصدة دفتر الأستاذ',
         'ledger_entries' => 'قيود اليومية',
         'ledger_lines' => 'أسطر القيد',
     ],

@@ -1013,7 +1013,7 @@ Recomputed as `store_article_pieces_back` ÷ `store_article_pieces` × 100.
 
 **`subscribers_leaving`** · Running subscriptions that will not be renewed.
 
-**`subscriber_revenue_monthly`** · What the running subscriptions are priced at by the month: a yearly price is divided by twelve and a weekly one counted 52 times a year. It is agreed, and neither billed nor recognised.
+**`subscriber_revenue_monthly`** · What the running subscriptions are priced at by the month: a yearly price is divided by twelve and a weekly one is counted by the weeks an average month has. It is agreed, and neither billed nor recognised.
 
 **`average_subscriber_revenue`** · What one running subscription is priced at by the month.
 
