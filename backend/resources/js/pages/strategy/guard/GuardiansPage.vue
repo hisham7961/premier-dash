@@ -75,7 +75,7 @@ const groups = computed(() => [
         <FactList :facts="facts" />
       </div>
 
-      <PageSection v-if="now.begin_with.length > 1 || now.begin_with[0]?.with.length > 0" :title="word('begin')" :subtitle="word('beginNote')">
+      <PageSection v-if="now.begin_with?.length > 1 || now.begin_with?.[0]?.with.length > 0" :title="word('begin')" :subtitle="word('beginNote')">
         <ol class="begin">
           <li v-for="one in now.begin_with" :key="one.id">
             <OpenableLink class="way" :to="incidentAt(one.id)">{{ isolateFigures(said(one.title)) }}</OpenableLink><SeverityChip :severity="one.severity" />
@@ -85,7 +85,7 @@ const groups = computed(() => [
         </ol>
       </PageSection>
 
-      <PageSection v-if="now.in_part.length > 0" :title="word('inPart')" :subtitle="word('inPartNote')">
+      <PageSection v-if="now.in_part?.length > 0" :title="word('inPart')" :subtitle="word('inPartNote')">
         <ul class="begin">
           <li v-for="one in now.in_part" :key="one.id"><strong>{{ isolateFigures(said(one.title)) }}</strong><SeverityChip :severity="one.severity" /><p>{{ isolateFigures(said(one.said)) }}</p><p>{{ said(one.guardian_name) }}</p></li>
         </ul>

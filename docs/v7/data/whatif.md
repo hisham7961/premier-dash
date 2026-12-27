@@ -36,7 +36,7 @@ Every model tells its levers with unit, least and most; every lever is told with
 - A budget is spoken of by the week, so its figures are of whole weeks, from the first day that was asked for.
 - The advice goes neither far above the most nor far below the least that was ever spent in a week.
 - A forecast is offered only if it was better than the simple method on weeks it had not seen; `Ahead` hands a method nothing but the days before the one it speaks of.
-- The rolling outlook of budgets is asked through `TellsTheOutlookOfBudgets`; as long as nobody answers, it is told as not known.
+- The rolling outlook of budgets is asked through `TellsTheOutlookOfBudgets`; the approved budgets answer it (`WhatIsSpentBeside`), less those of advertising and services. What cannot be told apart is not known.
 
 ## What came
 

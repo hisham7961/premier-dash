@@ -346,6 +346,8 @@
     {"id":"enterprise.supply","address":"/enterprise/supply","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.technology","address":"/enterprise/technology","all":["enterprise.view"],"capability":"enterprise"},
     {"id":"enterprise.excellence","address":"/enterprise/excellence","all":["enterprise.view"],"capability":"enterprise"},
+    {"id":"enterprise.alert","address":"/enterprise/tower/alerts/:alert","all":["enterprise.view"],"capability":"enterprise"},
+    {"id":"enterprise.weights","address":"/enterprise/tower/weights","all":["enterprise.view","strategy.view"],"parts":{"propose":["strategy.administer"]},"capability":"enterprise"},
     {"id":"enterprise.catalogue","address":"/enterprise/integrations/catalogue","all":["enterprise.view"],"parts":{"connect":["enterprise.connect"]},"capability":"enterprise"},
     {"id":"enterprise.provider","address":"/enterprise/integrations/catalogue/:provider","all":["enterprise.view"],"parts":{"connect":["enterprise.connect"]},"capability":"enterprise"},
     {"id":"enterprise.account","address":"/enterprise/integrations/accounts/:account","all":["enterprise.view"],"parts":{"connect":["enterprise.connect"],"reprocess":["enterprise.reprocess"]},"capability":"enterprise"},

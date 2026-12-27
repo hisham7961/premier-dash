@@ -440,18 +440,18 @@
   "commit": "269f1f9b"
  },
  "D01.02": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php",
+  "evidence": "backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php backend/resources/connect docs/v7/CONNECTORS.md",
   "tests": [
    "it_is_a_manifest_and_what_must_come_out_comes_out",
    "a_report_is_ordered_once_and_taken_when_it_is_ready",
    "an_end_nobody_told_is_no_end"
   ],
-  "remaining": "The common contracts and the reader stand and are tried on four invented providers; the connectors of real providers are the pieces shops, ads, pay, ship, tech.",
-  "commit": "269f1f9b"
+  "remaining": "every real provider: no account was connected, so each is proven on invented answers only",
+  "commit": "bbceddef"
  },
  "D01.03": {
   "state": "TESTED",
@@ -2030,7 +2030,7 @@
   "commit": "60d3e07b"
  },
  "D02.03": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
@@ -2038,10 +2038,11 @@
   "tests": [
    "the_same_page_twice_is_one_fact_one_state_and_one_event",
    "two_workers_with_the_same_orders_and_one_newer_state_leave_one_fact_and_one_state_of_each",
-   "one_number_in_two_shops_and_two_companies_is_three_things"
+   "one_number_in_two_shops_and_two_companies_is_three_things",
+   "by_message_by_reading_and_by_replay_in_every_order_a_change_is_one_fact_and_one_event",
+   "a_sale_that_is_invoiced_is_counted_by_the_books_and_not_again"
   ],
-  "remaining": "One record and one fact are held. One event is told for each change; that it stands once is for hub, that an order of a store and its invoice in Odoo are one sale for links and ties.",
-  "commit": "06cf28d3"
+  "commit": "8667e429"
  },
  "D02.04": {
   "state": "TESTED",
@@ -2136,18 +2137,21 @@
   "commit": "b0297ee1"
  },
  "D02.09": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/History/Changes.php backend/app/Domain/Fabric/Intake/Intake.php",
+  "evidence": "backend/app/Domain/Fabric/History/Changes.php backend/app/Domain/Fabric/Intake/Intake.php backend/app/Domain/Enterprise/Trust/Restated.php",
   "tests": [
    "how_a_budget_went_is_told_in_the_order_it_happened_whatever_came_first",
    "an_older_state_that_comes_late_is_kept_and_changes_nothing_that_stands",
-   "an_older_row_is_filled_with_what_was_known_then_and_not_with_what_came_since"
+   "an_older_row_is_filled_with_what_was_known_then_and_not_with_what_came_since",
+   "what_a_source_told_while_a_replay_was_under_way_stands_and_everything_else_is_corrected",
+   "a_report_stays_as_it_was_and_says_what_it_would_be_after_a_replay",
+   "a_version_that_would_change_what_was_read_says_so_first_and_can_be_gone_back_from",
+   "a_version_belongs_to_a_formula"
   ],
-  "remaining": "Every state, its reader and version, and what a field was on a day stand. Versions of a mapping and a replay through them are for runs, figures told as restated for metrics and trust.",
-  "commit": "06cf28d3"
+  "commit": "8667e429"
  },
  "D02.10": {
   "state": "TESTED",
@@ -2164,38 +2168,38 @@
   "commit": "a60fc330"
  },
  "D02.11": {
-  "state": "PARTIAL",
-  "evidence": "backend/app/Domain/Enterprise/Things/Views/Product360.php backend/app/Domain/Enterprise/Things/Views/Customer360.php backend/app/Domain/Enterprise/Things/Views/Order360.php backend/app/Domain/Enterprise/Things/Views/Payment360.php backend/app/Domain/Enterprise/Things/Sides.php",
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Things/Views/Product360.php backend/app/Domain/Enterprise/Things/Views/Customer360.php backend/app/Domain/Enterprise/Things/Views/Order360.php backend/app/Domain/Enterprise/Things/Views/Payment360.php backend/app/Domain/Enterprise/Things/Sides.php mobile/lib/ui/screens/enterprise",
   "tests": [
    "a_product_is_said_by_each_channel_and_by_odoo_beside_each_other_and_the_page_there_is_led_to",
    "a_customer_is_a_number_and_what_they_bought_and_never_a_name",
    "a_payment_that_names_a_number_two_stores_have_is_shown_with_neither",
    "what_is_of_another_company_is_not_there_and_one_that_went_into_another_opens_that_one",
    "what_a_store_has_of_each_variant_stands_with_that_variant_and_its_code_still_joins_the_other_store",
-   "a_thing_goes_by_what_a_source_calls_it_and_never_by_its_name_in_odoo"
+   "a_thing_goes_by_what_a_source_calls_it_and_never_by_its_name_in_odoo",
+   "open on everything there is in one"
   ],
-  "remaining": "The financial and marketing intelligence of the row comes with metrics, treasury and marketing. The four views open on the web; on the phone they are drawn once the piece phone draws views.",
-  "flags": [
-   "fixture"
-  ],
-  "commit": "60d3e07b"
+  "commit": "8667e429"
  },
  "D02.12": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Keep/Retention.php backend/app/Domain/Fabric/Keep/Forget.php backend/app/Domain/Fabric/Datasets/Read.php backend/routes/enterprise/facts.php",
+  "evidence": "backend/app/Domain/Fabric/Keep/Retention.php backend/app/Domain/Fabric/Keep/Forget.php backend/app/Domain/Fabric/Datasets/Read.php backend/routes/enterprise/facts.php backend/resources/js/pages/enterprise/connect/KeepingPage.vue mobile/lib/ui/screens/enterprise/connect/keeping_screen.dart",
   "tests": [
    "a_hostile_page_leaves_no_trace_of_a_person",
    "the_longest_rule_holds_and_what_something_rests_on_stays",
    "somebody_who_asks_to_be_forgotten_is_nobody_everywhere_in_that_company_and_stays_so",
    "whoever_runs_the_center_of_a_company_chooses_for_it_and_for_no_other",
    "what_goes_on_stays_and_is_as_old_as_its_end",
-   "a_dash_a_nought_or_a_word_for_nobody_is_nobody"
+   "a_dash_a_nought_or_a_word_for_nobody_is_nobody",
+   "an_account_that_is_ended_forgets_its_right_and_keeps_what_it_brought"
   ],
-  "remaining": "No page asks the addresses for keeping and forgetting yet. Files that leave are for ground, taking a right back at a source for life.",
-  "commit": "06cf28d3"
+  "commit": "8667e429"
  },
  "D02.13": {
   "state": "TESTED",
@@ -2390,7 +2394,10 @@
   "commit": "99b2dace"
  },
  "X5.4": {
-  "state": "PARTIAL",
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
   "evidence": "backend/app/Domain/Fabric/Identity/Rules.php backend/app/Domain/Fabric/Identity/Matcher.php backend/app/Domain/Fabric/Identity/Keys.php backend/app/Domain/Connect/Life/SourceDesk.php",
   "tests": [
    "an_order_an_article_and_a_customer_that_are_equal_in_two_companies_are_two_of_each",
@@ -2398,11 +2405,8 @@
    "given_back_and_given_again_it_goes_on_where_it_ended_and_each_order_is_counted_once",
    "by_way_of_another_company_each_has_what_was_read_for_it_and_no_order_twice"
   ],
-  "remaining": "Held for two companies, and for order numbers in two stores. Not held as written for two stores of ONE company: a SKU or bar code that stands once on each side, and the same person, are linked there, as D02.02 and C7 ask. Whoever reads the row decides which of the two is meant.",
-  "flags": [
-   "fixture"
-  ],
-  "commit": "60d3e07b"
+  "remaining": "Read together with D02.02: an order number links nothing anywhere, and nothing is linked over two companies. Within one company an article whose verified code stands once on each side is one article (OWNER_DECISIONS.md).",
+  "commit": "8667e429"
  },
  "X5.5": {
   "state": "TESTED",
@@ -2979,18 +2983,19 @@
   "commit": "3a0ed278"
  },
  "S7.1.3": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Intelligence/Commerce/LeftOfOrders.php backend/app/Domain/Enterprise/Commerce/Views/Selling.php backend/app/Domain/Enterprise/Commerce/Views/Products.php backend/app/Domain/Intelligence/WhatIf/Models/CommerceSale.php backend/app/Domain/Enterprise/WhatIf/Grounds/CommerceGround.php",
+  "evidence": "backend/app/Domain/Intelligence/Commerce/LeftOfOrders.php backend/app/Domain/Enterprise/Commerce/Views/Selling.php backend/app/Domain/Enterprise/Commerce/Views/Products.php backend/app/Domain/Intelligence/WhatIf/Models/CommerceSale.php backend/app/Domain/Enterprise/WhatIf/Grounds/CommerceGround.php backend/app/Domain/Enterprise/Metrics/Dictionary.php backend/app/Domain/Enterprise/Supply/Stock.php",
   "tests": [
    "an_order_whose_goods_have_no_cost_is_in_no_sum_of_what_is_left_and_makes_no_margin_of_a_hundred",
    "the_first_page_says_what_each_store_sold_and_what_is_left_of_it",
-   "a_sale_with_costs_of_67_and_a_commission_of_15_breaks_even_at_78_82"
+   "a_sale_with_costs_of_67_and_a_commission_of_15_breaks_even_at_78_82",
+   "an_article_that_is_gone_before_the_next_ones_come_is_named_and_so_is_a_lot_that_stays",
+   "eight_weeks_are_no_history"
   ],
-  "remaining": "The what-if over these figures stands. Whether reorder and demand stand beside the articles of a store is for the reader of supply to say; operating profit stays with the books.",
-  "commit": "8c249e27"
+  "commit": "8667e429"
  },
  "S7.1.4": {
   "state": "TESTED",
@@ -4384,6 +4389,135 @@
   "remaining": "Worked out by hand on invented records. No page, file or question of the piece names or counts a person.",
   "commit": "9451549b"
  },
+ "D09.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/TodayView.php backend/app/Domain/Enterprise/Tower/Views/AreasView.php backend/app/Domain/Enterprise/Tower/AreaLines.php backend/resources/js/pages/enterprise/AreaPage.vue mobile/lib/ui/screens/enterprise/area_screen.dart",
+  "tests": [
+   "test_a_day_with_nothing_and_a_center_that_is_off",
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time",
+   "test_whoever_may_not_read_a_part_is_told_that_it_is_missing_and_nothing_of_it"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/CompaniesView.php backend/app/Domain/Enterprise/Tower/GroupSum.php",
+  "tests": [
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
+   "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse",
+   "test_whoever_has_one_company_sees_that_one"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/EnterpriseHealth.php backend/app/Domain/Enterprise/Tower/HealthParts.php backend/app/Domain/Enterprise/Tower/HealthKeptDaily.php backend/app/Domain/Enterprise/Tower/Views/HealthView.php backend/resources/js/pages/enterprise/tower/WeightsPage.vue mobile/lib/ui/screens/enterprise/tower/weights_screen.dart",
+  "tests": [
+   "test_a_company_without_odoo_is_scored_by_what_is_known_and_the_rest_is_named",
+   "test_a_score_with_parts_missing_is_the_mean_of_those_that_are_known",
+   "test_whoever_may_not_read_a_side_is_told_so_and_gets_another_score",
+   "test_a_company_of_unknown_business_gets_no_score_and_a_holding_gets_its_own",
+   "test_once_a_day_it_is_kept_for_the_first_page_and_only_whoever_may_see_all_of_it_reads_it"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/SystemsNow.php backend/app/Domain/Enterprise/Tower/Raised/OfTheSources.php backend/app/Domain/Enterprise/Tower/Views/TodayView.php",
+  "tests": [
+   "test_the_tower_that_was_there_gets_a_card_for_the_money_and_one_for_the_sources",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_a_day_with_nothing_and_a_center_that_is_off"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Alerts.php backend/app/Domain/Enterprise/Tower/Alert.php backend/app/Domain/Enterprise/Tower/AlertDesk.php backend/app/Domain/Enterprise/Tower/Views/AlertsView.php backend/resources/js/pages/enterprise/tower/AlertPage.vue mobile/lib/ui/screens/enterprise/tower/alert_screen.dart",
+  "tests": [
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_what_four_guardians_see_is_one_matter_and_whoever_may_see_one_part_gets_that_part_alone",
+   "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
+   "test_it_is_taken_and_closed_where_it_lives_with_who_and_why",
+   "test_an_engine_that_fails_is_named_and_the_others_are_told"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Priority.php backend/app/Domain/Enterprise/Tower/Ranked.php backend/resources/js/pages/enterprise/tower/AlertPage.vue",
+  "tests": [
+   "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/TargetsNow.php backend/app/Domain/Enterprise/Tower/Views/TargetsView.php",
+  "tests": [
+   "test_an_approved_target_stands_with_what_it_is_now_and_no_plan_is_said_to_be_missing"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Providers/Workforce/WorkForTheCenter.php backend/app/Domain/Enterprise/Tower/Views/TodayView.php backend/app/Domain/Enterprise/Tower/Waits.php",
+  "tests": [
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/RisksView.php backend/app/Domain/Enterprise/Tower/AffairsOfLaw.php",
+  "tests": [
+   "test_a_risk_of_the_law_and_an_incident_stand_by_their_graveness_and_the_law_only_for_whoever_may_read_it",
+   "test_whoever_may_not_read_a_part_is_told_that_it_is_missing_and_nothing_of_it"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.10": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/ChancesView.php backend/app/Domain/Enterprise/Tower/ChancesNow.php",
+  "tests": [
+   "test_what_may_bring_something_stands_with_its_worth_until_it_begins_and_only_for_whoever_may_read_it",
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
+  ],
+  "commit": "b8b5e317"
+ },
  "D09.11": {
   "state": "TESTED",
   "flags": [
@@ -4395,6 +4529,40 @@
   ],
   "remaining": "",
   "commit": "8c249e27"
+ },
+ "D09.12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Waits.php backend/app/Domain/Enterprise/Tower/RequestsOfTheCenter.php backend/app/Domain/Enterprise/Tower/Views/DecisionsView.php",
+  "tests": [
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Decided.php backend/app/Domain/Enterprise/Tower/Views/DecisionsView.php",
+  "tests": [
+   "test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/CompaniesView.php",
+  "tests": [
+   "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse",
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named"
+  ],
+  "commit": "b8b5e317"
  },
  "D09.15": {
   "state": "TESTED",
@@ -4411,6 +4579,28 @@
   ],
   "remaining": "Which of the bills in the books are of advertising no book says; the page says so.",
   "commit": "8c249e27"
+ },
+ "D09.16": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/ReportView.php backend/app/Domain/Enterprise/Views/Files/HoldsMore.php",
+  "tests": [
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
+  ],
+  "commit": "b8b5e317"
+ },
+ "D09.17": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Dashboards/DashboardTemplates.php",
+  "tests": [
+   "test_a_dashboard_can_begin_with_the_day_of_its_business"
+  ],
+  "commit": "b8b5e317"
  },
  "D09.18": {
   "state": "TESTED",
@@ -4432,6 +4622,73 @@
   ],
   "remaining": "connected accounts of the owner; how loud it is on real figures",
   "commit": "8c249e27"
+ },
+ "S12.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Views/TodayView.php backend/app/Domain/Enterprise/Tower/Views/AreasView.php backend/app/Providers/Workforce/WorkForTheCenter.php",
+  "tests": [
+   "test_a_day_with_nothing_and_a_center_that_is_off",
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered",
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time"
+  ],
+  "commit": "b8b5e317"
+ },
+ "S12.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/AlertDesk.php backend/app/Domain/Enterprise/Tower/Alert.php backend/app/Domain/Enterprise/Tower/PutOffHere.php backend/resources/js/pages/enterprise/tower/AlertPage.vue mobile/lib/ui/screens/enterprise/tower/alert_screen.dart",
+  "tests": [
+   "test_it_is_taken_and_closed_where_it_lives_with_who_and_why",
+   "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons",
+   "test_what_four_guardians_see_is_one_matter_and_whoever_may_see_one_part_gets_that_part_alone",
+   "test_an_engine_that_fails_is_named_and_the_others_are_told"
+  ],
+  "commit": "b8b5e317"
+ },
+ "S12.1.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/EnterpriseHealth.php backend/app/Domain/Enterprise/Tower/HealthTold.php backend/resources/js/pages/enterprise/tower/WeightsPage.vue",
+  "tests": [
+   "test_a_score_with_parts_missing_is_the_mean_of_those_that_are_known",
+   "test_a_company_of_unknown_business_gets_no_score_and_a_holding_gets_its_own",
+   "test_whoever_may_not_read_a_side_is_told_so_and_gets_another_score",
+   "test_once_a_day_it_is_kept_for_the_first_page_and_only_whoever_may_see_all_of_it_reads_it",
+   "test_a_company_without_odoo_is_scored_by_what_is_known_and_the_rest_is_named"
+  ],
+  "commit": "b8b5e317"
+ },
+ "S12.1.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/GroupSum.php backend/app/Domain/Enterprise/Tower/Views/CompaniesView.php",
+  "tests": [
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
+   "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse"
+  ],
+  "commit": "b8b5e317"
+ },
+ "S12.1.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/Decided.php backend/app/Domain/Enterprise/Tower/Views/ReportView.php",
+  "tests": [
+   "test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first",
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
+  ],
+  "commit": "b8b5e317"
  },
  "D11.01": {
   "state": "TESTED",
@@ -5037,7 +5294,7 @@
   "commit": "06cf28d3"
  },
  "S15.2.3": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
@@ -5047,10 +5304,13 @@
    "a_page_goes_in_whole_or_not_at_all",
    "the_same_page_twice_is_one_fact_one_state_and_one_event",
    "what_no_column_holds_is_turned_down_alone",
-   "what_a_message_brings_in_while_everything_is_read_is_not_missing"
+   "what_a_message_brings_in_while_everything_is_read_is_not_missing",
+   "by_message_by_reading_and_by_replay_in_every_order_a_change_is_one_fact_and_one_event",
+   "played_again_each_effect_is_there_once_and_everybody_was_told_before",
+   "three_workers_over_the_same_days_leave_one_tie_and_one_case_of_each",
+   "test_one_improvement_that_holds_two_leaks_of_one_payment_brought_it_once"
   ],
-  "remaining": "Held for records, facts and what is told of a change. Figures, cases, events, recommendations and outcomes belong to metrics, ties, hub, guard and assure.",
-  "commit": "06cf28d3"
+  "commit": "8667e429"
  },
  "S15.2.4": {
   "state": "TESTED",
@@ -5066,19 +5326,20 @@
   "commit": "b0297ee1"
  },
  "S15.2.6": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Fabric/Keep/Retention.php backend/app/Console/Commands/ClearFabric.php backend/app/Http/Controllers/Api/V1/Enterprise/Facts/KeepingController.php",
+  "evidence": "backend/app/Domain/Fabric/Keep/Retention.php backend/app/Console/Commands/ClearFabric.php backend/app/Http/Controllers/Api/V1/Enterprise/Facts/KeepingController.php backend/resources/js/pages/enterprise/connect/KeepingPage.vue",
   "tests": [
    "without_a_choice_nothing_goes_and_with_one_what_is_past_it_goes_whole_and_is_written_down",
    "a_period_that_was_closed_keeps_what_was_told_of_its_days",
    "how_long_is_chosen_with_the_right_for_ones_own_company_and_each_choice_is_kept",
-   "what_stands_goes_on_hearing_how_it_went"
+   "what_stands_goes_on_hearing_how_it_went",
+   "an_account_that_is_disconnected_reads_nothing_any_more_and_a_stopped_center_reads_later",
+   "an_account_that_is_ended_forgets_its_right_and_keeps_what_it_brought"
   ],
-  "remaining": "Keeping and removing by company and dataset, with a right and a trace, stands. No page asks for it yet; disconnecting is for life, holding an open case for ties, an improvement for assure.",
-  "commit": "06cf28d3"
+  "commit": "8667e429"
  },
  "S15.3.1": {
   "state": "TESTED",
@@ -5157,21 +5418,21 @@
   "commit": "ef0f9db1"
  },
  "S15.4.2": {
-  "state": "PARTIAL",
-  "evidence": "backend/app/Domain/Enterprise/Views/Building.php backend/resources/js/components/enterprise/ViewPage.vue backend/resources/js/components/enterprise/ViewBlock.vue backend/resources/js/pages/enterprise/AreaPage.vue",
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Views/Building.php backend/resources/js/components/enterprise/ViewPage.vue backend/resources/js/components/enterprise/ViewBlock.vue backend/resources/js/pages/enterprise/AreaPage.vue mobile/lib/ui/screens/enterprise backend/app/Domain/Enterprise/WhatIf",
   "tests": [
    "each_answers_a_company_with_everything_and_keeps_to_its_blocks",
    "each_choice_it_offers_and_each_order_of_its_rows_can_be_asked_for",
    "every kind of block and every state has its answer, and each is drawn in both languages",
    "where there is little room the choices stand behind one line that says what is set, and the file at the end",
    "rows_past_the_last_page_are_answered_with_the_last_page_there_is",
-   "an axis says what it is counted in, and a second measure that is missing says why"
+   "an axis says what it is counted in, and a second measure that is missing says why",
+   "open on everything there is in one"
   ],
-  "remaining": "The sixteen blocks, filters, evidence and contents stand and are drawn on the web; the views of the areas come with their pieces, scenarios with whatif, the lists of the phone with phone.",
-  "flags": [
-   "fixture"
-  ],
-  "commit": "06cf28d3"
+  "commit": "8667e429"
  },
  "S15.4.3": {
   "state": "TESTED",
@@ -5209,6 +5470,21 @@
   ],
   "commit": "06cf28d3"
  },
+ "S15.4.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Tower/TheTowerTold.php backend/app/Domain/Enterprise/Tower/FoundImprovements.php backend/app/Domain/Enterprise/Tower/FoundCases.php backend/app/Domain/Enterprise/Tower/RequestsOfTheCenter.php backend/app/Domain/Enterprise/Tower/Raised/OfTheNotices.php",
+  "tests": [
+   "test_the_tower_that_was_there_gets_a_card_for_the_money_and_one_for_the_sources",
+   "test_the_brief_says_how_much_and_what_came_of_it_with_the_loss",
+   "test_a_search_finds_an_improvement_and_a_payout_by_its_number_for_whoever_may_open_them",
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered",
+   "test_one_cause_that_four_see_is_one_line_with_four_reasons"
+  ],
+  "commit": "b8b5e317"
+ },
  "P0": {
   "state": "TESTED",
   "flags": [],
@@ -5220,5 +5496,27 @@
   ],
   "remaining": "",
   "commit": "89bbbda7"
+ },
+ "S18.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/CONNECTORS.md docs/v7/OWN_SYSTEMS_CONTRACT.md backend/app/Console/Commands/GenerateConnectorsDoc.php",
+  "tests": [
+   "the_page_about_the_connectors_is_the_one_their_manifests_write"
+  ],
+  "commit": "8667e429"
+ },
+ "S18.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "docs/v7/FIGURES_AND_TRUST.md docs/v2/METRIC_REGISTRY.md docs/v7/data/metrics.md docs/v7/data/trust.md docs/v7/data/ties.md docs/v7/data/whatif.md",
+  "tests": [
+   "what_a_document_of_the_center_names_is_there"
+  ],
+  "commit": "8667e429"
  }
 }

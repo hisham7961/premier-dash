@@ -83,7 +83,9 @@ const budget = computed(() => {
 
     return said.length > 0 ? said.join(' ') : word('noBudget');
 });
+/** What nobody told is left out, as on the phone. */
 const cost = computed(() => {
+    if (!one.value.costs) return '';
     const told = costOf(one.value.costs, locale.value);
 
     return [word(told.unit === 'minutes' ? 'costMinutes' : 'costSeconds', told), word(told.isMeasured ? 'costMeasured' : 'costEstimated'), word('costNothingOutside')].join(' ');
@@ -91,7 +93,7 @@ const cost = computed(() => {
 const looks = computed(() => (mayPrepare.value && one.value.is_on && !one.value.is_waiting_to_look ? [{ key: 'look', label: word('look'), said: word('looks') }] : []));
 function setHow() {
     const { settings } = one.value;
-    dialog.ask({ title: word('settings'), body: `${word('settingsBody')} ${cost.value}`, held: settings, said: word('saved'), fields: watchingFields({ word, t, people: people.value }), send: (body) => center.put(path.value, watchingBody(body, settings)) }, 'how');
+    dialog.ask({ title: word('settings'), body: [word('settingsBody'), cost.value].filter(Boolean).join(' '), held: settings, said: word('saved'), fields: watchingFields({ word, t, people: people.value }), send: (body) => center.put(path.value, watchingBody(body, settings)) }, 'how');
 }
 function askWhat() {
     const { settings } = one.value;
@@ -107,7 +109,7 @@ function askWhat() {
   <ResourceState v-else page :resource="read" :rows="8">
     <StrategyPage v-if="one" :title="said(one.name)" :subtitle="said(one.objective)">
       <template #actions><DecisionBar v-if="looks.length > 0" :acts="looks" :act="() => center.post(`${path}/look`)" @done="read.load()" /></template>
-      <AlertBanner v-if="!one.is_on" :body="`${word('offBody')} ${cost}`" />
+      <AlertBanner v-if="!one.is_on" :body="[word('offBody'), cost].filter(Boolean).join(' ')" />
       <AlertBanner v-else-if="one.is_late" :title="t('strategy.guard.guardians.lateOne')" :body="t('strategy.guard.guardians.lateBody')" />
       <CenterRegion :title="word('standing')">
         <FactList :facts="standing" />
@@ -121,7 +123,7 @@ function askWhat() {
           <UiButton size="sm" @click="askWhat">{{ word('limits') }}</UiButton>
         </template>
         <FactList :facts="watches" />
-        <p class="cost">{{ isolateFigures(cost) }}</p>
+        <p v-if="cost" class="cost">{{ isolateFigures(cost) }}</p>
       </CenterRegion>
       <CenterRegion v-if="one.latest" framed :title="word('sources')"><SourceTable :sources="one.latest.sources" /></CenterRegion>
       <GuardianHistory :guardian="one" @done="read.load()" />

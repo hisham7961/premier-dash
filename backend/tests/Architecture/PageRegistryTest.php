@@ -42,6 +42,8 @@ final class PageRegistryTest extends TestCase
         'legal.entity-file' => [Permissions::LEGAL_MANAGE_DOCUMENTS],
         'legal.redacted-copy' => [Permissions::LEGAL_MANAGE_DOCUMENTS],
         'enterprise.connect' => [Permissions::ENTERPRISE_CONNECT],
+        // The section is asked for by whatever leads there. The weights are kept at the desk of all scores.
+        'enterprise.weights' => [Permissions::ENTERPRISE_VIEW],
         'workforce.employee.look' => [Permissions::WORKFORCE_DESIGN_OFFICE],
     ];
 

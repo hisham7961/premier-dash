@@ -193,6 +193,7 @@ final class Insight implements JsonSerializable
             'report' => $this->report,
             'limitations' => $this->limitations,
             'named' => $this->named,
+            'happened' => $this->happened,
         ];
     }
 
@@ -216,6 +217,7 @@ final class Insight implements JsonSerializable
             report: $row['report'] ?? null,
             limitations: (array) ($row['limitations'] ?? []),
             named: array_values((array) ($row['named'] ?? [])),
+            happened: array_values((array) ($row['happened'] ?? [])),
         );
     }
 

@@ -1040,5 +1040,7 @@ const Map<String, String> guardAr = {
   'strategy.guard.incident.partsWithheldTwo': 'يراها حارسان آخران من أرقام لا تملك الاطلاع عليها.',
   'strategy.guard.incident.partsWithheldFew':
       'يراها {n} حرّاس آخرون من أرقام لا تملك الاطلاع عليها.',
+  'strategy.guard.incident.partsWithheldMany':
+      'يراها {n} حارساً آخر من أرقام لا تملك الاطلاع عليها.',
   'strategy.guard.incident.partsWithheld': 'يراها {n} حارس آخر من أرقام لا تملك الاطلاع عليها.',
 };

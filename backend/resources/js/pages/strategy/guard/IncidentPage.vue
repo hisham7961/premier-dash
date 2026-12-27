@@ -34,7 +34,7 @@ const chosen = computed(() => incident.value.remedies.filter(({ state, weight })
   <ResourceState v-else page :resource="read" :rows="8">
     <StrategyPage v-if="incident" :title="sentenceOf(incident.title, locale)">
       <IncidentFacts :incident="incident" @done="read.load()" />
-      <IncidentParts v-if="incident.also_seen_by.length > 0 || incident.parts_withheld > 0" :incident="incident" />
+      <IncidentParts v-if="incident.also_seen_by?.length > 0 || incident.parts_withheld > 0" :incident="incident" />
       <RemedyWork v-if="chosen.length > 0" :remedies="chosen" @done="read.load()" />
       <IncidentCourse :incident="incident.id" />
       <IncidentWhy :diagnosis="incident.diagnosis" />
