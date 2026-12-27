@@ -4,6 +4,10 @@ No real account of any provider has been connected to this platform. "Proven" be
 
 The tables and the sections by provider are written by `php artisan premier:connectors-doc` out of `backend/resources/connect/`, the same files the reading goes by. `docs/v7/data/MANIFEST.md` says what such a file may say, `docs/v7/OWN_SYSTEMS_CONTRACT.md` what a system of one's own has to answer.
 
+## What none of them can do
+
+Every connector only asks. It has no question that changes anything at a provider, the check of its manifest refuses one, and the one way out of the platform sends nothing a manifest does not name. Some providers have no key that only reads, or decide by the role of a user how far it reaches: their section says so under "Its key can do more than read", and so does the page before the key is typed.
+
 ## How far a connector is proven
 
 | Word on the page | What it means |
@@ -136,7 +140,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `balances`, `balance_statements`.
 
-**Its key can do more than read.** Wise describes no token that only reads: whoever holds this one could also prepare a transfer. The platform asks Wise for balances and statements only and has no way to send it anything. If you do not want to give it, bring in the statement of Wise as a file instead. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Wise describes no token that only reads: whoever holds this one could also prepare a transfer. The platform asks Wise for balances and statements only and has no way to send it anything. If you do not want to give it, bring in the statement of Wise as a file instead.
 
 **Where it asks.** `api.wise.com`. At most one question every 500 ms.
 
@@ -160,7 +164,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `inventory_and_order_tracking`, `finance_and_accounting`, `product_listing`, `selling_partner_insights`, `amazon_fulfillment`.
 
-**Its key can do more than read.** Amazon has no role that only reads products or what lies in its stores: "Product Listing" could also change the first, and "Amazon Fulfillment" send goods in and out. Nothing is written from here. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Amazon has no role that only reads products or what lies in its stores: "Product Listing" could also change the first, and "Amazon Fulfillment" send goods in and out. Nothing is written from here.
 
 **Where it asks.** `sellingpartnerapi-eu.amazon.com`, `api.amazon.com`. At most one question every 2 s.
 
@@ -214,7 +218,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** The provider names no rights.
 
-**Its key can do more than read.** In Magento the right to see products or discounts is also the right to change them. The other rights only read. Nothing is written from here. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** In Magento the right to see products or discounts is also the right to change them. The other rights only read. Nothing is written from here.
 
 **Where it asks.** `{own:store}`. At most one question every 700 ms.
 
@@ -296,7 +300,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** The provider names no rights.
 
-**Its key can do more than read.** Trendyol has one key for reading and writing. Nothing is written from here, but whoever holds the key could. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Trendyol has one key for reading and writing. Nothing is written from here, but whoever holds the key could.
 
 **Where it asks.** `apigw.trendyol.com`. At most one question every 2100 ms.
 
@@ -379,7 +383,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** The provider names no rights.
 
-**Its key can do more than read.** noon does not tell how far a role reaches. Give the service account the smallest one that lists orders. Nothing is written from here. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** noon does not tell how far a role reaches. Give the service account the smallest one that lists orders. Nothing is written from here.
 
 **Where it asks.** `noon-api-gateway.noon.partners`. At most one question every 100 ms.
 
@@ -450,7 +454,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `packages`.
 
-**Its key can do more than read.** LogesTechs has no key that only reads: whoever holds it could also make and cancel packages. The platform asks only for the states of packages and has no way to send anything. If you do not want to give this key, bring in the parcels and the cash statements as files. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** LogesTechs has no key that only reads: whoever holds it could also make and cancel packages. The platform asks only for the states of packages and has no way to send anything. If you do not want to give this key, bring in the parcels and the cash statements as files.
 
 **Where it asks.** `apisv5.logestechs.com`. At most one question every 1 s.
 
@@ -496,7 +500,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `searchadsorg`.
 
-**Its key can do more than read.** Apple knows one right for its advertising. What it may do is decided by the role of the user: choose API Account Read Only. Nothing is written from here. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Apple knows one right for its advertising. What it may do is decided by the role of the user: choose API Account Read Only. Nothing is written from here.
 
 **Where it asks.** `api.ads.apple.com`, `appleid.apple.com`. At most one question every 500 ms.
 
@@ -522,7 +526,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `https://www.googleapis.com/auth/adwords`.
 
-**Its key can do more than read.** Google knows one right for all of Google Ads. What it may do is decided by the access level you give the service account in Google Ads: choose Read only. Nothing is written from here. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Google knows one right for all of Google Ads. What it may do is decided by the access level you give the service account in Google Ads: choose Read only. Nothing is written from here.
 
 **Where it asks.** `googleads.googleapis.com`, `oauth2.googleapis.com`. At most one question every 500 ms and 2880 a day.
 
@@ -618,7 +622,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `snapchat-marketing-api`. A key that holds one of these is refused: `snapchat-offline-conversions-api`.
 
-**Its key can do more than read.** Snapchat knows one right for all of its advertising. It reaches as far as the user who allows it, so let a user with the role Reports of the ad account do it. Nothing is written from here. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Snapchat knows one right for all of its advertising. It reaches as far as the user who allows it, so let a user with the role Reports of the ad account do it. Nothing is written from here.
 
 **Where it asks.** `adsapi.snapchat.com`, `accounts.snapchat.com`. At most one question every 150 ms.
 
@@ -860,7 +864,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `payments`, `disputes`.
 
-**Its key can do more than read.** Tabby gives a store one secret key and no key that only reads: whoever holds it could also give money back. The platform asks Tabby questions only and has no way to send it anything. If you do not want to give this key, bring in the settlement reports as files instead. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Tabby gives a store one secret key and no key that only reads: whoever holds it could also give money back. The platform asks Tabby questions only and has no way to send it anything. If you do not want to give this key, bring in the settlement reports as files instead.
 
 **Where it asks.** `{country}`. At most one question every 250 ms.
 
@@ -885,7 +889,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `claims`.
 
-**Its key can do more than read.** Tamara gives no token that only reads: whoever holds it could also give money back. The platform asks Tamara for the list of claims only and has no way to send it anything. If you do not want to give this token, bring in the settlement reports as files instead. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Tamara gives no token that only reads: whoever holds it could also give money back. The platform asks Tamara for the list of claims only and has no way to send it anything. If you do not want to give this token, bring in the settlement reports as files instead.
 
 **Where it asks.** `api.tamara.co`. At most one question every 500 ms.
 
@@ -1191,7 +1195,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `https://management.azure.com/.default`.
 
-**Its key can do more than read.** Azure knows one scope here. What it may do is decided by the roles on the subscription: give Reader and Cost Management Reader only. Nothing is written from here. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** Azure knows one scope here. What it may do is decided by the roles on the subscription: give Reader and Cost Management Reader only. Nothing is written from here.
 
 **Where it asks.** `management.azure.com`, `login.microsoftonline.com`. At most one question every 1500 ms.
 
@@ -1216,7 +1220,7 @@ What was read from a trial or a real account is never written by a release. It f
 
 **What it may read.** `usage read`.
 
-**Its key can do more than read.** An admin key can do more than read when more is ticked. Choose reading of usage only: OpenAI does not tell us what a key may do. This platform has no way to use that: it asks what the manifest names and nothing else.
+**Its key can do more than read.** An admin key can do more than read when more is ticked. Choose reading of usage only: OpenAI does not tell us what a key may do.
 
 **Where it asks.** `api.openai.com`. At most one question every 1 s.
 

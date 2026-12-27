@@ -13,7 +13,8 @@ Open, none of them stops the work:
 | 5 | Who beside the owner holds permissions of the center, above all who connects accounts, who approves a connector and who says which source is believed | Nobody |
 | 6 | A budget, where a provider or a model costs something for each question | None is set, and nothing that costs is asked |
 | 7 | Protecting `main` on GitHub, so that nobody can rewrite or delete it by mistake (Settings, Branches) | It is not protected there. The rules here forbid it |
-| 8 | Whether a provider that gives no key for reading alone may be connected at all. Tabby, Tamara and Wise give one key that could do more | The page says so before the key is typed. Whatever the key could do, the platform has no way to ask for anything but reading: only the readings a connector names leave it |
+| 8 | Whether a provider that gives no key for reading alone may be connected at all. Wise, Tabby, Tamara, Trendyol and LogesTechs give one key that could do more; at Amazon and Magento single rights could; noon does not tell. At Apple Ads, Google Ads, Snapchat, Azure and OpenAI the role given there decides, and the page says which one only reads | The page says so before the key is typed (`docs/v7/CONNECTORS.md`, "Its key can do more than read"). Whatever the key could do, the platform has no way to ask for anything but reading: only the readings a connector names leave it. For Wise, Tabby, Tamara and LogesTechs their files can be brought in instead |
+| 9 | After another key was given for Stripe, MyFatoorah, Tabby or Tamara a person says once more whose the account is, because these four do not tell it themselves | Nothing is read from it until somebody has said so |
 
 Settled by us within what is approved, and open to a word of the owner at any time:
 
