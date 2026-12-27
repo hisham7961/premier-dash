@@ -32,7 +32,7 @@
     fill(animate) {
       C.put($('.find'), C.finding.finance()); C.put($('.beside'), C.beside.finance()); this.sized(animate); this.at = 89; this.go(89); C.frames(animate, [() => {
       C.put($('.keys'), `<span>${L(`يومًا بيوم، آخر ${C.days()} يومًا`, `Day by day, the last ${C.days()} days`)}</span><span>${L('المحور لا يبدأ من الصفر: يُظهر مدى الحركة', 'The axis does not start at zero: it shows the range of movement')}</span><span><i class="key ah"></i>${L('13 أسبوعًا قادمة، توقع يتسع', '13 weeks ahead, a forecast that widens')}</span>`); }, () => C.put($('#rtable'), C.cashTable(state.scope, C.days())), () => {
-      const p = t(C.period().name); $('.when2').textContent = p; $('.when3').textContent = p; const none = !PD.steps(state.scope, state.period); $('#steps').hidden = none;
+      const p = t(C.period().name); $('.when2').textContent = p; $('.when3').textContent = p; const none = !PD.steps(state.scope, state.period); $('#steps').hidden = none; C.tableBy($('#steps'), C.stepsTable());
       C.put($('#nosteps'), none ? `<div class="gap"><p><strong>${L('خطوات الربح تنتظر تكاليف دانة لشهر ديسمبر.', 'The steps to profit wait for the December costs of Dana.')}</strong> ${L('الإيراد وحده معروف:', 'Only the revenue is known:')} ${C.fig('r', C.figures().now.revenue)}. ${C.sourceSays()}.</p><button type="button" class="b" data-do="retry" ${C.source.busy ? 'aria-busy="true"' : ''}>${C.source.busy ? L('يحاول الآن', 'Trying') : L('أعد المحاولة', 'Try again')}</button></div>` : '');
       const co = $('[data-course]', $('.two')); co.dataset.course = `plan:${state.scope}`; C.courses($('.two'), P.open); }, () => {
       const list = (state.scope === 'all' ? ['all', ...PD.companies.map((c) => c.id)] : [state.scope]).map((id) => [id, C.figures(id).now]);
@@ -61,7 +61,7 @@
       <section class="reg"><div class="bar"><label class="field">${icon('search', { size: 18 })}<input type="search" placeholder="${L('اسم أو رقم', 'A name or a number')}" aria-label="${L('ابحث في العملاء', 'Search the customers')}"></label><div class="seg s-st" role="group" aria-label="${L('الحالة', 'State')}"><i class="mark"></i></div><div class="picked"></div><p class="tally" role="status"></p></div><div id="reg"></div></section>`,
     holds: () => true,
     make() { this.flow = new C.Flow($('#ages'), 'a'); const i = $('.reg input'); i.value = this.q; i.addEventListener('input', () => { this.q = i.value; this.rows(true); }); },
-    fill(animate) { C.put($('.find'), C.finding.customers()); this.draw(animate); this.rows(animate); },
+    fill(animate) { C.put($('.find'), C.finding.customers()); this.draw(animate); this.rows(animate); C.tableBy($('#ages'), C.agesTable()); },
     draw(animate) { this.flow.draw(agesModel(P.wide()), animate); this.flow.choose(this.stage === '' ? null : `g${this.stage}`); },
     list() { const col = cols().find((x) => x[0] === this.by), key = this.stage !== '' && this.by === 'stage' ? (c) => c.aging[this.stage] : (col || cols()[2])[2], l = PD.customers.filter((c) => (state.scope === 'all' || c.company === state.scope) && (this.stage === '' || c.aging[this.stage] > 0));
       return [l, l.filter((c) => (!this.only || c.state === this.only) && (!this.q.trim() || C.fits(this.q, c.name.ar, c.name.en, c.id))).sort((a, b) => { const x = key(a), y = key(b); return (typeof x === 'string' ? x.localeCompare(y, state.lang) : x - y) * (this.down ? -1 : 1); })]; },

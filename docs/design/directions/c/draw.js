@@ -163,6 +163,12 @@
   };
   C.cashTable = (scope, days) => C.table(L(`النقد يومًا بيوم، ${PD.currency}`, `Cash day by day, ${PD.currency}`), [L('اليوم', 'Day'), L('دخل', 'In'), L('خرج', 'Out'), L('الرصيد', 'Balance')], PD.cashOf(scope, days).map((d) => [C.day(d.day), C.say(d.in), C.say(d.out), C.say(d.balance)])) + C.table(L(`ثلاثة عشر أسبوعًا، توقع، ${PD.currency}`, `Thirteen weeks, forecast, ${PD.currency}`), [L('الأسبوع', 'Week'), L('الأقل', 'Low'), L('الوسط', 'Middle'), L('الأعلى', 'High')], PD.cashAhead(scope).map((w) => [C.day(w.day), C.say(w.low), C.say(w.mid), C.say(w.high)]));
 
+  /** Beside every drawing stands its table, for whoever listens instead of looking. */
+  C.tableBy = (anchor, html) => { if (!anchor) return; let e = anchor.nextElementSibling; if (!e?.classList.contains('srt')) { e = document.createElement('div'); e.className = 'srt'; anchor.after(e); } C.put(e, html); };
+  C.moneyTable = () => { const m = C.money(); return C.table(L(`مجرى المال، ${PD.currency}`, `The stream of money, ${PD.currency}`), [L('البند', 'Item'), L('المبلغ', 'Amount'), L('الجهة', 'Side')], [...m.ins.map((x) => [t(PD.company(x.id).short), C.say(x.revenue), x.lacking ? L(`داخل، منه ${C.say(x.lacking)} بلا تكلفة معروفة`, `In, ${C.say(x.lacking)} of it without known costs`) : L('داخل', 'In')]), ...(m.loss ? [[L('خسارة', 'Loss'), C.say(m.loss), L('ما صُرف فوق ما بيع', 'Spent beyond the sales')]] : []), ...m.outs.map((x) => [x.name, C.say(x.v), x.id === 'net' ? L('الباقي', 'What is left') : L('خارج', 'Out')]), ...(m.over ? [[L('متأخر فوق 90 يومًا', 'Over 90 days late'), C.say(m.over), L('لم يدخل', 'Not in yet')]] : [])]); };
+  C.agesTable = () => { const l = PD.agingOf(state.scope), all = C.sum(l, (a) => a.value); return C.table(L(`المستحق حسب عمره، ${PD.currency}`, `What is owed by its age, ${PD.currency}`), [L('العمر', 'Age'), L('المبلغ', 'Amount'), L('من الكل', 'Of all')], l.map((a) => [t(a.name), C.say(a.value), fmt.share(a.value / all)])); };
+  C.stepsTable = () => { const l = PD.steps(state.scope, state.period); return l ? C.table(L(`من الإيراد إلى صافي الربح، ${PD.currency}`, `From revenue to net profit, ${PD.currency}`), [L('الخطوة', 'Step'), L('المبلغ', 'Amount')], l.map((x) => [t(x.name), C.say(x.value)])) : ''; };
+
   /* The numbers of the stream of money: what comes in by company, what goes out by kind. Web and phone place them, each in its way. */
   C.money = () => {
     const s = state.scope, now = C.figures().now, over = PD.agingOf(s)[3].value;
