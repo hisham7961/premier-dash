@@ -37,6 +37,9 @@ final class ServiceIsDown extends OverACompany
         }
 
         $all = $this->outages->of([$id]);
+        $subject = static fn (Outage $one): string => mb_substr(Outages::keyOf($one->source, (string) ($one->service ?? $one->name)), 0, 180);
+        // One whose watching fell silent did not come back by that.
+        $this->leftUnknown(...array_map($subject, array_values(array_filter($all, static fn (Outage $one): bool => ! $one->isDown()))));
         $down = array_values(array_filter($all, static fn (Outage $one): bool => $one->isDown()));
 
         if ($down === [] && ($all !== [] || ! array_any($watching, Outages::goesOn(...)))) {
@@ -44,6 +47,7 @@ final class ServiceIsDown extends OverACompany
         }
 
         return array_map(fn (Outage $one): Insight => $this->found('service', ['name' => $one->name, 'since' => $one->since?->setTimezone('UTC')->format('Y-m-d') ?? '', 'severity' => self::say('severity.'.($one->severity ?? 'unknown'))], in_array($one->severity, ['critical', 'high'], true) ? Insight::URGENT : Insight::NOTABLE,
-            ['since' => $one->since?->toIso8601String(), 'severity' => $one->severity], ['critical' => 4, 'high' => 3, 'medium' => 2][$one->severity ?? ''] ?? 1, ['/enterprise/excellence', ['view' => 'excellence.continuity']], mb_substr(Outages::keyOf($one->source, (string) ($one->service ?? $one->name)), 0, 180), Insight::DOWN), array_slice($down, 0, (int) $this->at('at_most')));
+            ['since' => $one->since?->toIso8601String(), 'severity' => $one->severity], ['critical' => 4, 'high' => 3, 'medium' => 2][$one->severity ?? ''] ?? 1, ['/enterprise/excellence', ['view' => 'excellence.continuity']], $subject($one), Insight::DOWN,
+            happened: [['id' => 'down:'.($one->since?->utc()->toIso8601String() ?? ''), 'on' => null]]), array_slice($down, 0, (int) $this->at('at_most')));
     }
 }

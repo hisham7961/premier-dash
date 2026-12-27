@@ -34,6 +34,9 @@ final class SalesFell extends OverACompany
     /** So far back it is looked for what is usual. */
     private const USUAL_OVER = 63;
 
+    /** The week that is judged and the nearer half of those before it: with these the middle of all nine is right. */
+    public const RESTS_ON = 42;
+
     /** Fewer days of the last week that can be judged say nothing about it. */
     private const DAYS_LEAST = 4;
 

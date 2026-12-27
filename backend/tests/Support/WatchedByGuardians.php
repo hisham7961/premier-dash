@@ -36,7 +36,7 @@ trait WatchedByGuardians
 
     /** What each source tells of, by its name in the world. */
     private const TELLS = [
-        'store' => ['orders', 'returns', 'listings', 'promotions', 'stock'], 'ads' => ['campaigns', 'creatives', 'ad_days'], 'gateway' => ['charges', 'refunds', 'disputes', 'payouts', 'balances'], 'bank' => ['movements', 'balances'],
+        'store' => ['orders', 'returns', 'listings', 'promotions', 'stock'], 'storeTwo' => ['orders', 'returns'], 'ads' => ['campaigns', 'creatives', 'ad_days'], 'gateway' => ['charges', 'refunds', 'disputes', 'payouts', 'balances'], 'bank' => ['movements', 'balances'],
         'carrier' => ['parcels'], 'project' => ['cost_lines', 'resources', 'service_checks', 'incidents', 'work_items', 'usage_days', 'subscriptions'], 'table' => ['supplies', 'freights'],
     ];
 

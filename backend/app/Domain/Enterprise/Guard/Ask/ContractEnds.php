@@ -42,13 +42,21 @@ final class ContractEnds extends OverACompany
 
         $on = static fn (FabricResource $one): string => ($one->ends_on ?? $one->renews_on)->toDateString();
 
-        return $dated->filter(static fn (FabricResource $one): bool => $on($one) >= $today->toDateString() && $on($one) <= $until)->sortBy($on)->take((int) $this->at('at_most'))->map(function (FabricResource $one) use ($today, $on): Insight {
+        $subject = static fn (FabricResource $one): string => 'resource:'.$one->id;
+        // One that ended while its matter was open is not over by that: nobody said what became of it.
+        $isPast = fn (FabricResource $one): bool => $one->ends_on !== null && $on($one) < $today->toDateString() && in_array($subject($one), $this->stands()->subjects, true);
+
+        return $dated->filter(static fn (FabricResource $one): bool => $isPast($one) || ($on($one) >= $today->toDateString() && $on($one) <= $until))->sortBy($on)->take((int) $this->at('at_most'))->map(function (FabricResource $one) use ($today, $on, $subject, $isPast): Insight {
+            if ($isPast($one)) {
+                return $this->found('ended', ['name' => $one->name, 'day' => $on($one)], Insight::URGENT, ['on' => $on($one), 'kind' => $one->kind], 400, ['/enterprise/technology', ['view' => 'technology.licences']], $subject($one));
+            }
+
             $left = (int) $today->startOfDay()->diffInDays(CarbonImmutable::parse($on($one), $today->timezone));
             // One that goes on by itself is paid. One that ends stops what hangs on it.
             $ends = $one->ends_on !== null;
 
             return $this->found($ends ? 'ends' : 'renews', ['name' => $one->name, 'day' => $on($one), 'n' => $left], $ends && $left <= (int) $this->at('urgent_days') ? Insight::URGENT : Insight::NOTABLE, ['days' => $left, 'on' => $on($one), 'kind' => $one->kind], max(1, 400 - $left),
-                ['/enterprise/technology', ['view' => 'technology.licences']], 'resource:'.$one->id);
+                ['/enterprise/technology', ['view' => 'technology.licences']], $subject($one));
         })->values()->all();
     }
 }

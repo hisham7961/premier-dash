@@ -45,6 +45,9 @@ final class WorkStandsOut extends OverACompany
             return self::cannot('not_read_in_time');
         }
 
+        // The matters of a process whose sources were not read stand as they were last known.
+        $this->leftUnknown(...array_filter($this->stands()->subjects, static fn (string $one): bool => ! isset($read[explode('|', $one)[2] ?? ''])));
+
         $all = ReadOnce::of("what stands out of company {$company->id} {$days->key()}", fn (): array => $this->standsOut->in($company, $days, null));
         $its = array_values(array_filter($all, fn (Standing $one): bool => isset($read[$one->process]) && in_array($one->kind, $this->kinds, true) && $one->cases >= (int) $this->at('least')));
 

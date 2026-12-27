@@ -40,9 +40,14 @@ final class InPart
     public static function besides(StrategyIncident $one, User $reader): array
     {
         $parts = $one->parts ?? [];
-        $told = array_find_key($parts, static fn (array $part): bool => $part['titled'] == $one->titled && $part['told'] == $one->told);
 
-        return array_filter(array_diff_key($parts, [$told => true]), static fn (array $part): bool => self::holds($reader, $part['needs'], (int) $one->legal_entity_id));
+        return array_filter(array_diff_key($parts, [self::teller($one) => true]), static fn (array $part): bool => self::holds($reader, $part['needs'], (int) $one->legal_entity_id));
+    }
+
+    /** The guardian whose part the matter is told by, or null for one from before the parts were kept. */
+    public static function teller(StrategyIncident $one): ?string
+    {
+        return array_find_key($one->parts ?? [], static fn (array $part): bool => $part['titled'] == $one->titled && $part['told'] == $one->told);
     }
 
     /** @param  list<string>  $needs */

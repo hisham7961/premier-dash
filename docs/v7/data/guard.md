@@ -27,13 +27,21 @@ A piece brings questions with one class that answers `Strategy\Contracts\AsksFor
 
 ## One cause is one matter
 
-A matter is known by its company, its cause, and what it is about. A question may say that its cause is the one of another guardian. What is left of a sale is asked by four: commerce tells the whole, marketing advertising, treasury fees, and supply goods and carriage, each once its part is large enough. They are four parts of one matter with one notice. The gravest part gives it its sentence. A guardian that joins later is written into its history and rings nobody, unless the matter is graver by it. It is over when the last of them no longer sees it, and opens again with what it was before.
+A matter is known by its company, its cause, and what it is about. A question may say that its cause is the one of another guardian. What is left of a sale is asked by four: commerce tells the whole, marketing advertising, treasury fees, and supply goods and carriage, each once its part is large enough. They are four parts of one matter with one notice. The gravest part gives it its sentence. Among equally grave parts the one that tells the whole comes first, then the one it was told by until then. A guardian that joins later is written into its history and rings nobody, unless the matter is graver by it. It is over when the last of them no longer sees it, and opens again with what it was before. A guardian that is off, or is not asked about it any more, has no part in it.
 
 Whoever may read the gravest part opens the matter. Whoever may read only another one gets that part by itself in the list and never the matter. The parts somebody may not read are counted and not named.
 
+## When a matter is over, and when it is another one
+
+- It is over when its question was asked in full and did not find it, or when a person says so. A question that is held, not answered or without a source leaves everything open. What one of several sources told before it fell silent stays open while the others are read.
+- A payout, a movement nobody explains, a dispute and a contract are asked about until they are put right, however many days are looked at. Of a dispute or a contract whose day went by it is told that the day went by.
+- A detector names each of which it cannot say anything (`SaysWhatItCouldNotCompare`): a service whose watching is silent, a process whose sources were not read, a bill of which nothing is known before.
+- What a guardian did not see in its last look is told as "last known on" that day, on the page, in a notice and to a model (`LastSeen`).
+- What somebody judged is not told again. What they did not judge is: each payout, movement, warning, outage and difference bears its own name (`Insight::happened`), and is told by itself. Where a matter is a sum, it is back once there is twice as much as was judged. What was gone for longer than the quiet days is another time of it. While a matter is open, more of the same rings nobody.
+
 ## What it does not say
 
-- A question is held while a source it rests on is not read to the end, and the look says which. The account itself is one matter of the guardian `sources`.
+- A question is held while a source it rests on is not read to the end, and the look says which. The fall of sales rests on 42 days at least, however few are looked at. A question that holds these days against the days before is held where a source knows nothing of those. The account itself is one matter of the guardian `sources`.
 - Too little to judge is a note beside the look and no alert. Nothing told is told as not known.
 - A week is held against the same days of nine weeks before it, and a day of a season against days of that season.
 - What else changed in the same days (a season, a promotion, articles that were gone, a change at the source) stands beside a matter as what could explain it, never as its cause.
@@ -71,7 +79,7 @@ What is read of the sources is read once for all guardians of one look. Before t
 
 ## What holds it
 
-`WhatEachQuestionFindsTest` (each question finds what it is for, and has words in both languages, ways out and links that open), `OneMatterSeenByManyTest` (four guardians, one matter; back again; not worth it; a silent source), `HowLoudTheGuardiansAreTest` (a budget, a feast and empty shelves at once; a hundred events; off; stopped in the middle; the minutes and tasks of a day; nobody took it), `AnOlderReleaseKnowsNoneOfItTest`, and the tests of the autopilot that stood before.
+`WhatEachQuestionFindsTest` (each question finds what it is for, and has words in both languages, ways out and links that open), `OneMatterSeenByManyTest` (four guardians, one matter; back again; not worth it; a silent source), `HowLoudTheGuardiansAreTest` (a budget, a feast and empty shelves at once; a hundred events; off; stopped in the middle; the minutes and tasks of a day; nobody took it), `WhatIsOverAndWhatIsNotTest` (what settles a matter, what a judgement covers, what is told while nobody can see), `AnOlderReleaseKnowsNoneOfItTest`, and the tests of the autopilot that stood before.
 
 ## What waits for others
 

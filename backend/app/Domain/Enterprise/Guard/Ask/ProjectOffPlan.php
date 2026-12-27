@@ -35,7 +35,9 @@ final class ProjectOffPlan extends OverACompany
             return self::cannot('no_milestones');
         }
 
-        return $all->where('state', 'open')->where('due_on', '<=', $today->subDays((int) $this->at('days'))->toDateString())->where('due_on', '>=', $today->subYear()->toDateString())->orderBy('due_on')->limit((int) $this->at('at_most'))->get(['connect_source_id', 'key', 'title', 'project_key', 'due_on'])
+        return $all->where('state', 'open')->where('due_on', '<=', $today->subDays((int) $this->at('days'))->toDateString())
+            // A day of long ago is not asked about any more, and one somebody still has to look at is.
+            ->where(fn ($either) => $either->where('due_on', '>=', $today->subYear()->toDateString())->orWhereIn(DB::raw("'milestone:' || connect_source_id || ':' || left(key, 150)"), $this->stands()->subjects))->orderBy('due_on')->limit((int) $this->at('at_most'))->get(['connect_source_id', 'key', 'title', 'project_key', 'due_on'])
             ->map(function (object $one) use ($today): Insight {
                 $late = (int) CarbonImmutable::parse($one->due_on)->diffInDays(CarbonImmutable::parse($today->toDateString()));
 

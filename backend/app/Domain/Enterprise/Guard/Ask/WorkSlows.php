@@ -43,11 +43,16 @@ final class WorkSlows extends OverACompany
         $before = $open === [] ? [] : $this->looks->of($company, $days->previous(), array_keys($open));
         $found = [];
         $judged = 0;
+        $this->leftUnknown(...array_filter($this->stands()->subjects, static fn (string $one): bool => ! isset($open[mb_substr($one, mb_strlen('process:'))])));
 
         foreach ($open === [] ? [] : $this->looks->of($company, $days, array_keys($open)) as $process => $look) {
             $was = $before[$process]->mined ?? null;
 
+            $subject = 'process:'.mb_substr($process, 0, 150);
+
             if ($look->mined === null || $was === null || min($look->mined->cases(), $was->cases()) < WhatStandsOut::LEAST) {
+                $this->leftUnknown($subject);
+
                 continue;
             }
 
@@ -55,6 +60,8 @@ final class WorkSlows extends OverACompany
             $by = $is === null || $then === null ? null : self::percent($then, $is);
 
             if ($by === null) {
+                $this->leftUnknown($subject);
+
                 continue;
             }
 
@@ -62,7 +69,7 @@ final class WorkSlows extends OverACompany
 
             if ($by->isGreaterThanOrEqualTo($this->at('percent'))) {
                 $found[] = $this->found('slows', ['process' => $this->processes->name($company, $process), 'is' => self::short($is), 'was' => self::short($then), 'percent' => self::short($by), 'n' => $look->mined->cases()], $this->isGrave($by),
-                    ['change_percent' => (string) $by, 'hours' => self::short($is), 'hours_before' => self::short($then), 'cases' => $look->mined->cases(), 'needs' => implode(',', $open[$process]->needs())], $by, ['/enterprise/excellence', ['view' => 'excellence.process', 'process' => $process]], 'process:'.mb_substr($process, 0, 150), Insight::UP);
+                    ['change_percent' => (string) $by, 'hours' => self::short($is), 'hours_before' => self::short($then), 'cases' => $look->mined->cases(), 'needs' => implode(',', $open[$process]->needs())], $by, ['/enterprise/excellence', ['view' => 'excellence.process', 'process' => $process]], $subject, Insight::UP);
             }
         }
 

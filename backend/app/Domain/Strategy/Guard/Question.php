@@ -16,6 +16,9 @@ final readonly class Question
      * @param  string|null  $ahead  the limit that is the horizon of the guardian
      * @param  bool  $forEach  whether each subject is an incident of its own
      * @param  bool  $isConnected  asked of what connected sources tell of a company, and not of its books
+     * @param  bool  $tellsTheWhole  whether it tells all of a matter that others see a part of
+     * @param  bool  $isHeldAgainstBefore  whether its answer is wrong where nothing is known of the days before
+     * @param  int  $restsOnDays  how many days up to the last one it rests on, where that may be more than those asked about and as many before
      * @param  array{0: string, 1: string}|null  $joins  the guardian and the cause whose incident this is a part of, where several see one matter
      */
     public function __construct(
@@ -34,6 +37,9 @@ final readonly class Question
         public ?string $engine = null,
         public bool $isConnected = false,
         public ?array $joins = null,
+        public bool $tellsTheWhole = false,
+        public bool $isHeldAgainstBefore = false,
+        public int $restsOnDays = 0,
     ) {}
 
     /** Whose matter it is, so that whoever else sees it finds the same incident. */

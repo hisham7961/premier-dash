@@ -48,6 +48,12 @@ final readonly class Watching
         return array_diff_key($this->questions->of($this->guardian->guardian), array_flip($this->guardian->left_out));
     }
 
+    /** @return list<string> what this guardian asks about */
+    public function causes(): array
+    {
+        return array_values(array_unique(array_map(static fn (Question $one): string => $one->cause, $this->questions())));
+    }
+
     /**
      * The limits one question is asked with: what the company set, else the horizon of the guardian where
      * the limit is how far ahead it looks, else the usual one by how keen the guardian is.

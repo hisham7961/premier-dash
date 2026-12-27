@@ -27,16 +27,25 @@ final class DisputeEnds extends OverACompany
     protected function look(LegalEntity $company, DateRange $days, MetricContext $context): array|Unavailable
     {
         $today = $this->clock->today($company);
+        // One whose day went by while its matter was open is asked about until the payment company says what became of it.
+        $wasOpen = $this->stands()->subjects;
         $its = DB::table('fabric_disputes as d')->leftJoin('connect_sources as s', static fn ($on) => $on->on('s.id', '=', 'd.connect_source_id')->on('s.legal_entity_id', '=', 'd.legal_entity_id'))->where('d.legal_entity_id', $company->id)->whereNull('d.gone_at')->where('d.state', 'open')
-            ->whereNotNull('d.answer_by')->whereBetween('d.answer_by', [$today->utc(), $today->addDays((int) $this->at('days') + 1)->utc()])->orderBy('d.answer_by')->limit((int) $this->at('at_most'))->get(['d.connect_source_id', 'd.key', 'd.amount', 'd.currency', 'd.answer_by', 's.name']);
+            ->whereNotNull('d.answer_by')->where('d.answer_by', '<=', $today->addDays((int) $this->at('days') + 1)->utc())
+            ->where(static fn ($either) => $either->where('d.answer_by', '>=', $today->utc())->orWhereIn(DB::raw("'dispute:' || d.connect_source_id || ':' || left(d.key, 150)"), $wasOpen))->orderBy('d.answer_by')->limit((int) $this->at('at_most'))->get(['d.connect_source_id', 'd.key', 'd.amount', 'd.currency', 'd.answer_by', 's.name']);
 
         return $its->map(function (object $one) use ($today): Insight {
             $until = CarbonImmutable::parse($one->answer_by)->setTimezone($today->timezone);
             $left = (int) $today->diffInDays($until->startOfDay());
             $amount = Money::fromDatabase($one->amount, trim((string) $one->currency));
+            $subject = 'dispute:'.$one->connect_source_id.':'.mb_substr($one->key, 0, 150);
+            $where = ['/enterprise/treasury', ['view' => 'treasury.refunds']];
+
+            if ($until->lessThan($today)) {
+                return $this->found('dispute_past', ['name' => (string) $one->name, 'amount' => self::amount($amount), 'day' => $until->toDateString()], Insight::URGENT, ['amount' => self::amount($amount), 'answer_by' => $until->toDateString()], 100, $where, $subject, Insight::DOWN);
+            }
 
             return $this->found('dispute', ['name' => (string) $one->name, 'amount' => self::amount($amount), 'day' => $until->toDateString(), 'n' => $left], $left <= (int) $this->at('urgent_days') ? Insight::URGENT : Insight::NOTABLE, ['days' => $left, 'amount' => self::amount($amount), 'answer_by' => $until->toDateString()],
-                max(1, 100 - $left), ['/enterprise/treasury', ['view' => 'treasury.refunds']], 'dispute:'.$one->connect_source_id.':'.mb_substr($one->key, 0, 150), Insight::DOWN);
+                max(1, 100 - $left), $where, $subject, Insight::DOWN);
         })->all();
     }
 }

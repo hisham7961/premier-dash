@@ -60,7 +60,7 @@ final class AccountNeedsSomebody extends OverACompany
             $why = InWords::why($does->why);
             $since = $does->evidence['failing_since'] ?? $does->evidence['whole_at'] ?? null;
             $found[] = $this->found('account', ['name' => $account->name, 'why' => ['en' => (string) $why['en'], 'ar' => (string) $why['ar']], 'n' => count($rests)], $isIll ? Insight::URGENT : Insight::NOTABLE,
-                ['state' => $does->state, 'why' => $does->why, 'next' => $does->next, 'since' => $since?->toIso8601String(), 'datasets' => count($rests)], $isIll ? 100 + count($rests) : 1 + count($rests), ['/enterprise/integrations/accounts/'.$id, []], 'account:'.$id, Insight::DOWN);
+                ['state' => $does->state, 'why' => $does->why, 'next' => $does->next, 'since' => $since?->toIso8601String(), 'datasets' => count($rests)], $isIll ? 100 + count($rests) : 1 + count($rests), ['/enterprise/integrations/accounts/'.$id, []], 'account:'.$id, Insight::DOWN, happened: [['id' => 'account:'.$does->why, 'on' => null]]);
         }
 
         usort($found, static fn (Insight $one, Insight $other): int => $other->weight <=> $one->weight);

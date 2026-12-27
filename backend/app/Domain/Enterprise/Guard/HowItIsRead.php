@@ -30,12 +30,13 @@ final readonly class HowItIsRead
 
     /**
      * @param  list<string>  $datasets
+     * @param  int  $atLeast  so many days up to the last one, where that is more
      * @return array<string, SourceStanding>
      */
-    public function of(LegalEntity $company, array $datasets, DateRange $days): array
+    public function of(LegalEntity $company, array $datasets, DateRange $days, int $atLeast = 0): array
     {
         $zone = $this->clock->zoneOf($company)['zone'];
-        $from = CarbonImmutable::parse($days->previous()->startDate(), $zone)->startOfDay();
+        $from = CarbonImmutable::parse(min($days->previous()->startDate(), CarbonImmutable::parse($days->endDate())->subDays(max(0, $atLeast - 1))->toDateString()), $zone)->startOfDay();
         $until = CarbonImmutable::parse($days->endDate(), $zone)->endOfDay();
         $all = [];
 
@@ -48,13 +49,18 @@ final readonly class HowItIsRead
         $told = [];
 
         foreach ($datasets as $dataset) {
-            $each = array_map(static fn (Covered $one): SourceStanding => self::one($dataset, $one, $from, $until), self::thatTell($all[$dataset] ?? [], $from));
+            $tell = self::thatTell($all[$dataset] ?? [], $from);
+            $each = array_map(static fn (Covered $one): SourceStanding => self::one($dataset, $one, $from, $until), $tell);
             $book = $inBooks[$books[$dataset] ?? ''] ?? null;
             // Books that were never read tell nothing here, and there is somebody else who does.
             $book === null || $book->state === SourceStanding::NEVER || $each[] = new SourceStanding($dataset, $book->state, $book->lastRead, $book->readBackTo);
 
             if ($each !== []) {
-                $told[$dataset] = self::worst($each);
+                $worst = self::worst($each);
+                $ended = array_filter(array_map(static fn (Covered $one): ?CarbonImmutable => in_array($one, $tell, true) || $one->state !== Covered::HALTED ? null : $one->to, $all[$dataset] ?? []));
+                // It goes back as far as the shortest of them: what one of them does not know is not known of all.
+                $back = array_filter(array_map(static fn (SourceStanding $one): ?string => $one->readBackTo, $each));
+                $told[$dataset] = new SourceStanding($dataset, $worst->state, $worst->lastRead, $back === [] ? null : max($back), $ended === [] ? null : max($ended));
             }
         }
 
@@ -75,6 +81,20 @@ final readonly class HowItIsRead
         $told = $processes === [] ? [] : $this->of($company, array_values(array_unique(array_merge(...array_values(array_map($ours, $processes))))), $days);
 
         return array_filter($processes, static fn (MakesCases $one): bool => array_all($ours($one), static fn (string $dataset): bool => ! in_array(($told[$dataset] ?? null)?->state, SourceStanding::CANNOT_BE_TRUSTED, true)));
+    }
+
+    /**
+     * The sources that know nothing of the first of the days before these: what they tell now is not new by that.
+     *
+     * @return list<int>
+     */
+    public function thatBeganSince(LegalEntity $company, string $dataset, DateRange $days): array
+    {
+        $first = $days->previous()->startDate();
+
+        return array_values(array_map(static fn (Covered $one): int => $one->source, array_filter(
+            $this->reach->among([(int) $company->id], $dataset), fn (Covered $one): bool => $one->dataset === $dataset && $one->from !== null && $one->from->setTimezone($this->clock->zoneOf($company)['zone'])->toDateString() > $first,
+        )));
     }
 
     /**
@@ -100,7 +120,7 @@ final readonly class HowItIsRead
             default => SourceStanding::STALE,
         };
 
-        return new SourceStanding($dataset, $state, ($one->wholeAt ?? $one->to)?->utc(), $one->from?->toDateString());
+        return new SourceStanding($dataset, $state, ($one->wholeAt ?? $one->to)?->utc(), $one->from?->setTimezone($from->getTimezone())->toDateString());
     }
 
     /** @param  non-empty-list<SourceStanding>  $each */

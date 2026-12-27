@@ -14,6 +14,7 @@ use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 
 /** Money a payer said it sent did not come, came late or came short. What each payout is was concluded by the matching; payouts of one payer are one matter. */
 final class PayoutsInTrouble extends OverACompany
@@ -30,6 +31,17 @@ final class PayoutsInTrouble extends OverACompany
     {
         $today = $this->clock->today($company)->toDateString();
         $all = $this->payouts->of([(int) $company->id], $days->startDate(), $days->endDate());
+        $name = static fn (Payout $one): string => "payout:{$one->source}:{$one->key}";
+        $stands = $this->stands();
+
+        // What was not put right stays asked about, however long ago its day was.
+        if (($since = $stands->since($days->startDate())) !== null) {
+            $had = array_flip(array_map($name, $all));
+            $earlier = $this->payouts->of([(int) $company->id], $since, CarbonImmutable::parse($days->startDate())->subDay()->toDateString());
+            array_push($all, ...array_filter($earlier, static fn (Payout $one): bool => ! isset($had[$name($one)]) && array_key_exists($name($one), $stands->open)));
+            count($earlier) < Payouts::MOST || $this->leftUnknown(...$stands->subjects);
+        }
+
         // One the bank was not read for is not late: nobody can say.
         $its = array_filter($all, fn (Payout $one): bool => $this->areShort ? $one->state === Payout::SHORT : $one->state === Payout::FAILED || ($one->state === Payout::LATE && ($one->late($today) ?? 0) >= (int) $this->at('days')));
         $by = [];
@@ -41,13 +53,18 @@ final class PayoutsInTrouble extends OverACompany
         $found = [];
 
         foreach ($by as $payouts) {
+            if (($payouts = $stands->stillToSay($payouts, $name)) === []) {
+                continue;
+            }
+
             $first = $payouts[0];
             $late = max(array_map(static fn (Payout $one): int => $one->late($today) ?? 0, $payouts));
             $sum = array_reduce($payouts, fn (?Money $all, Payout $one): ?Money => self::with($all, $this->areShort ? $one->settled->difference->money() : $one->settled->expected->money()));
             $isGrave = ! $this->areShort && ($late >= (int) $this->at('urgent_days') || array_any($payouts, static fn (Payout $one): bool => $one->state === Payout::FAILED));
             $found[] = $this->found($this->areShort ? 'payout_short' : 'payout_late', ['name' => $first->payer, 'n' => count($payouts), 'amount' => $sum === null ? '' : self::amount($sum), 'day' => min(array_filter(array_map(static fn (Payout $one): ?string => $one->due ?? $one->day, $payouts))), 'days' => $late],
                 $isGrave ? Insight::URGENT : Insight::NOTABLE, ['days' => $late, 'payouts' => count($payouts), 'amount' => $sum === null ? null : self::amount($sum)], $sum?->amount ?? count($payouts),
-                ['/enterprise/treasury', ['view' => 'treasury.payouts']], 'source:'.$first->source, Insight::DOWN);
+                ['/enterprise/treasury', ['view' => 'treasury.payouts']], 'source:'.$first->source, Insight::DOWN,
+                happened: array_map(static fn (Payout $one): array => ['id' => $name($one), 'on' => $one->day], $payouts));
         }
 
         usort($found, static fn (Insight $one, Insight $other): int => $other->weight <=> $one->weight);

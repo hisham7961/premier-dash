@@ -12,12 +12,14 @@ use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Intelligence\Insights\Watch\Clue;
+use App\Domain\Intelligence\Insights\Watch\KnowsWhatStands;
 use App\Domain\Intelligence\Insights\Watch\OwnBooksMonths;
 use App\Domain\Intelligence\Insights\Watch\RestsOnWhatWasSet;
 use App\Domain\Intelligence\Insights\Watch\SaysWhatItCouldNotCompare;
 use App\Domain\Intelligence\Insights\Watch\ShapeOfBusiness;
 use App\Domain\Intelligence\Insights\Watch\SourcesStand;
 use App\Domain\Intelligence\Insights\Watch\SourceStanding;
+use App\Domain\Intelligence\Insights\Watch\WhatStands;
 use App\Domain\Intelligence\Insights\Watch\WhyItMoved;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
@@ -30,6 +32,7 @@ use App\Models\StrategyGuardRun;
 use App\Models\StrategyIncident;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -43,6 +46,15 @@ final class LookEngine
 {
     /** New incidents of one kind in one look. The rest is counted and has its turn next time. */
     public const NEW_AT_MOST = 5;
+
+    /** Of nothing it asked about it is known whether it is over. */
+    private const ALL_OPEN = [['book' => null, 'subject' => null]];
+
+    /** The last look before a source fell silent may be so much younger than what it told last. */
+    private const DAYS_TO_NOTICE = 2;
+
+    /** @var ?Collection<string, Collection<int, StrategyIncident>> what the matters of the guardian that looks were before, by their cause */
+    private ?Collection $stands = null;
 
     /** So many failures in a row set a question aside. */
     public const SET_ASIDE_AFTER = 3;
@@ -112,6 +124,7 @@ final class LookEngine
         $checks = array_column($run->checks, null, 'question');
         $findings = [];
         $isWhole = true;
+        $this->stands = null;
 
         foreach ($watching->questions() as $key => $question) {
             if ($key === Questions::SOURCES || isset($checks[$key]) || (! $isConnected && ($question->engine === 'OwnBooksMonths') !== $books->keptHere && $key !== Questions::OUTSIDE)) {
@@ -215,9 +228,14 @@ final class LookEngine
             return [$told('set_aside'), []];
         }
 
-        // Nobody tells of it here: that is no silence of a source, and nothing anybody has to repair.
+        // It rests on more days than the others: then on how its sources were read for all of them.
+        if ($question->restsOnDays > 2 * $days->days()) {
+            $standing = [...array_diff_key($standing, array_flip($question->sources)), ...$this->questions->broughtBy($question->key)?->standing($who->company, $question->sources, $days, $question->restsOnDays) ?? []];
+        }
+
+        // Nobody tells of it here: that is no silence of a source, and nothing anybody has to repair. What was found while somebody did is not over by that.
         if ($question->isConnected && array_diff($question->sources, array_keys($standing)) !== []) {
-            return [$told('does_not_apply'), []];
+            return [$told('does_not_apply', 0, null, self::ALL_OPEN), []];
         }
 
         $does = $question->isConnected ? [] : array_filter(array_map(static fn (string $source): ?string => ShapeOfBusiness::BEHIND[$source] ?? null, $question->sources));
@@ -231,6 +249,17 @@ final class LookEngine
         if ($bad !== []) {
             return [$told('held', 0, self::heldBy($bad)), []];
         }
+
+        $its = array_intersect_key($standing, array_flip($question->sources));
+
+        // Where nothing is known of the days before, all of these days would look new.
+        if ($question->isHeldAgainstBefore && ($late = array_keys(array_filter($its, static fn (SourceStanding $one): bool => $one->readBackTo !== null && $one->readBackTo > $days->previous()->startDate()))) !== []) {
+            return [$told('held', 0, self::heldBy($late, 'nothing_before')), []];
+        }
+
+        // One that told of it once and does no more cannot say that what it told is over.
+        $silent = array_filter(array_map(static fn (SourceStanding $one): ?CarbonImmutable => $one->silentSince, $its));
+        $notSeenSince = $silent === [] ? [] : [['book' => null, 'subject' => null, 'seen_until' => max($silent)->addDays(self::DAYS_TO_NOTICE)->toIso8601String()]];
 
         try {
             if ($question->key === Questions::OUTSIDE) {
@@ -248,10 +277,10 @@ final class LookEngine
 
             [$state, $found, $why, $open, $needs] = $standing === [] && $question->engine === 'OwnBooksMonths'
                 ? $this->ownBooks($who, $watching, $question, $days, $today)
-                : $this->figures($watching, $question, $over, array_merge(...array_column($over, 'companies')), $days, self::asOf(array_intersect_key($standing, array_flip($question->sources)) ?: $standing));
+                : $this->figures($who, $watching, $question, $over, array_merge(...array_column($over, 'companies')), $days, self::asOf(array_intersect_key($standing, array_flip($question->sources)) ?: $standing));
             $this->struggles($guardian, $question->key, false);
 
-            return [$told($state, count($found), $why, $open, [...$needs, ...$needsOf($found)]), $found];
+            return [$told($state, count($found), $why, $open === null || $notSeenSince === [] ? $open : [...$open, ...$notSeenSince], [...$needs, ...$needsOf($found)]), $found];
         } catch (Throwable $e) {
             report($e);
             $this->struggles($guardian, $question->key, true);
@@ -265,7 +294,7 @@ final class LookEngine
      * @param  list<int>  $companies
      * @return array{0: string, 1: list<Finding>, 2: array<string, mixed>|null, 3: list<array{book: int|null, subject: string|null}>, 4: list<string>}
      */
-    private function figures(Watching $watching, Question $question, array $over, array $companies, DateRange $days, ?CarbonImmutable $asOf): array
+    private function figures(Knowledge $who, Watching $watching, Question $question, array $over, array $companies, DateRange $days, ?CarbonImmutable $asOf): array
     {
         $detector = $this->questions->detector($question->key);
         $limits = $watching->limits($question, $detector->scales());
@@ -274,7 +303,7 @@ final class LookEngine
         [$good, $why, $open, $held, $notCompared] = [0, null, [], [], 0];
 
         foreach ($over as $part) {
-            $asks = clone $asked;
+            $asks = $asked instanceof KnowsWhatStands ? $asked->knowing($this->whatStands($who, $watching, $question, $part['id'])) : clone $asked;
 
             if ($asks instanceof RestsOnWhatWasSet) {
                 $from = $this->over($part, $days, $asks->restsOn(...));
@@ -364,22 +393,58 @@ final class LookEngine
      * Of what this answer does not tell whether it is over: null is all of it.
      *
      * @param  array<string, mixed>|null  $check  null where the question means nothing for these books
-     * @return list<array{book: int|null, subject: string|null}>
+     * @return list<array{book: int|null, subject: string|null, seen_until?: string}>
      */
     private static function leftOpen(?array $check): array
     {
-        return $check['open'] ?? (in_array($check['state'] ?? 'nothing', ['found', 'nothing', 'good', 'does_not_apply'], true) ? [] : [['book' => null, 'subject' => null]]);
+        return $check['open'] ?? (in_array($check['state'] ?? 'nothing', ['found', 'nothing', 'good', 'does_not_apply'], true) ? [] : self::ALL_OPEN);
+    }
+
+    /** What became of the earlier answers to one question, as it was before this look. */
+    private function whatStands(Knowledge $who, Watching $watching, Question $question, ?int $book): WhatStands
+    {
+        $this->stands ??= StrategyIncident::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->whereIn('cause', $watching->causes())
+            ->where(static fn ($either) => $either->whereIn('state', [...StrategyIncident::LIVE, ...StrategyIncident::PUT_OFF])->orWhereRaw("events::text <> '[]'"))
+            ->get(['id', 'legal_entity_id', 'cause', 'subject', 'state', 'events', 'book_id'])->groupBy('cause');
+        [$subjects, $open, $judged] = [[], [], []];
+
+        foreach ($this->stands[$question->cause] ?? [] as $one) {
+            if ($one->book_id !== $book) {
+                continue;
+            }
+
+            $isClosed = $one->state === StrategyIncident::CLOSED;
+            $isOpen = ! $isClosed && $one->state !== StrategyIncident::SETTLED;
+
+            if ($isOpen && $one->subject !== null) {
+                $subjects[] = $one->subject;
+            }
+
+            foreach ($one->events as $its) {
+                if ($its['part'] !== $question->key) {
+                    continue;
+                }
+
+                if ($isClosed || ($its['is_judged'] ?? false)) {
+                    $judged[$its['id']] = $isClosed;
+                } elseif ($isOpen) {
+                    $open[$its['id']] = $its['on'];
+                }
+            }
+        }
+
+        return new WhatStands($subjects, $open, $judged);
     }
 
     /**
      * @param  array<string>  $sources
      * @return array<string, mixed>
      */
-    private static function heldBy(array $sources): array
+    private static function heldBy(array $sources, string $said = 'held'): array
     {
         $names = static fn (string $locale): string => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (string $one): string => (string) __('strategy_guard.sources.'.$one, [], $locale), $sources));
 
-        return Said::of('strategy_guard.held', ['sources' => ['en' => $names('en'), 'ar' => $names('ar')]])->toKept();
+        return Said::of('strategy_guard.'.$said, ['sources' => ['en' => $names('en'), 'ar' => $names('ar')]])->toKept();
     }
 
     /**

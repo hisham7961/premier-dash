@@ -264,7 +264,9 @@ return [
     'runs' => ['running' => 'Looking', 'done' => 'Done', 'partly' => 'Goes on in the next turn', 'held' => 'Held back'],
     'because' => ['schedule' => 'By its schedule', 'change' => 'Something changed', 'asked' => 'Somebody asked'],
     'held' => 'Not asked: these are not read well enough to compare: :sources. A fall in them may be the reading and not the business.',
-    'not_compared' => 'What nobody could compare, because an amount of it is not known: :count. That is no fall and no recovery.',
+    'nothing_before' => 'Not asked: nothing is known of these in the days before: :sources. Held against them, all of these days would look new.',
+    'last_known' => 'Last known on :day: :said It was not seen again since, so nobody can say whether it still is so.',
+    'not_compared' => 'What nobody could say anything of, because something of it is not known: :count. That is no fall and no recovery.',
     'waits_for' => 'The days up to :day have not been read yet: :source. It is measured once they are.',
     'data_late' => [
         'title' => 'The figures cannot be trusted yet: :sources',
@@ -385,7 +387,7 @@ return [
         'ask_the_carrier' => ['name' => 'Speak to the carrier', 'what' => 'Name the parcels and the days, and agree on what gets better until when.', 'expected' => 'It gets better, or there is a reason to give parcels to somebody else.'],
     ],
     'notice' => [
-        'several' => 'Incidents that need a look: :count', 'several_body' => ':titles', 'nobody_took' => 'Nobody took this yet: :title', 'late' => 'Its day has gone by: :way',
+        'several' => 'Incidents that need a look: :count', 'several_body' => ':titles', 'nobody_took' => 'Nobody took this yet: :title', 'nobody_took_last_known' => 'Nobody took this yet, and nobody can say whether it still is so: :title', 'late' => 'Its day has gone by: :way',
         'with_others' => 'Other incidents that may belong to it: :count',
     ],
     'waits' => ['approved' => 'Approved and not begun: :way', 'suggested' => 'New limits are suggested for the :guardian'],

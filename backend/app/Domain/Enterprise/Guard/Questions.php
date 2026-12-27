@@ -39,7 +39,9 @@ final class Questions implements AsksForAGuardian
     /**
      * By the guardian: the cause, the ways, the datasets it rests on, and what is not as usual: `why` where a figure of
      * some days is held against the days before, `each` where every subject is a matter of its own, `grave` where it may
-     * be critical, `joins` where it is a part of a matter that another guardian owns.
+     * be critical, `joins` where it is a part of a matter that another guardian owns, `whole` where it tells all of such a
+     * matter, `before` where days before of which nothing is known would look like a change, `rests` where it rests on more
+     * days up to the last one than those asked about and as many before.
      */
     private const ASKED = [
         G::CONNECTED_SOURCES => [
@@ -49,21 +51,21 @@ final class Questions implements AsksForAGuardian
         G::MARKETING => [
             'ad_budget_was_moved' => ['ad_budget_moved', 'advertising', ['ad_days', 'campaigns'], 'each', 'why'],
             'ad_spend_leaves_its_plan' => ['ad_spend_off_plan', 'advertising', ['ad_days'], 'each', 'why'],
-            'ad_new_customers_cost_more' => ['new_customers_dearer', 'advertising', ['ad_days', 'orders'], 'why'],
+            'ad_new_customers_cost_more' => ['new_customers_dearer', 'advertising', ['ad_days', 'orders'], 'why', 'before'],
             'ad_claims_beyond_sales' => ['ad_claims_beyond_sales', 'look', ['ad_days', 'orders'], 'why'],
             'ad_people_tire_of_it' => ['ads_tire', 'advertising', ['ad_days'], 'each', 'why'],
             'ads_run_without_stock' => ['ads_without_stock', 'advertising_stock', ['ad_days', 'orders', 'stock'], 'grave'],
-            'less_is_left_by_advertising' => ['margin_erodes', 'margin', ['orders', 'ad_days'], 'why', 'joins' => [G::PROFIT, 'margin_erodes']],
+            'less_is_left_by_advertising' => ['margin_erodes', 'margin', ['orders', 'ad_days'], 'why', 'before', 'joins' => [G::PROFIT, 'margin_erodes']],
         ],
         G::COMMERCE => [
-            'store_sales_fell' => ['sales_fall', 'sales', ['orders'], 'why', 'grave', 'joins' => [G::REVENUE, 'sales_fall']],
-            'less_is_left_of_a_sale' => ['margin_erodes', 'margin', ['orders'], 'why', 'grave', 'joins' => [G::PROFIT, 'margin_erodes']],
+            'store_sales_fell' => ['sales_fall', 'sales', ['orders'], 'why', 'grave', 'whole', 'rests' => Ask\SalesFell::RESTS_ON, 'joins' => [G::REVENUE, 'sales_fall']],
+            'less_is_left_of_a_sale' => ['margin_erodes', 'margin', ['orders'], 'why', 'grave', 'whole', 'before', 'joins' => [G::PROFIT, 'margin_erodes']],
             'sold_below_its_cost' => ['sold_below_cost', 'price', ['orders'], 'each'],
             'an_offer_loses' => ['offer_loses', 'price', ['orders'], 'each'],
             'little_is_left' => ['little_left', 'price', ['orders'], 'each'],
             'prices_stand_apart' => ['prices_apart', 'price', ['orders', 'listings'], 'each'],
-            'more_comes_back' => ['returns_rise', 'returns', ['orders', 'returns'], 'each', 'why'],
-            'orders_nobody_paid' => ['orders_unpaid', 'unpaid', ['orders'], 'why'],
+            'more_comes_back' => ['returns_rise', 'returns', ['orders', 'returns'], 'each', 'why', 'before'],
+            'orders_nobody_paid' => ['orders_unpaid', 'unpaid', ['orders'], 'why', 'before'],
         ],
         G::TREASURY => [
             'payout_did_not_come' => ['payout_late', 'payer', ['payouts', 'movements'], 'each', 'grave'],
@@ -76,7 +78,7 @@ final class Questions implements AsksForAGuardian
             'records_do_not_agree' => ['records_apart', 'look', ['orders'], 'each'],
             'dispute_can_be_answered' => ['dispute_ends', 'dispute', ['disputes'], 'each', 'grave'],
             'cash_ahead' => ['cash_runs_short', 'cash', [], 'grave', 'joins' => [G::CASH, 'cash_runs_short']],
-            'less_is_left_by_fees' => ['margin_erodes', 'margin', ['orders'], 'why', 'joins' => [G::PROFIT, 'margin_erodes']],
+            'less_is_left_by_fees' => ['margin_erodes', 'margin', ['orders'], 'why', 'before', 'joins' => [G::PROFIT, 'margin_erodes']],
         ],
         G::SUPPLY => [
             'supply_order_is_late' => ['order_late', 'supply_late', ['supplies'], 'each'],
@@ -85,14 +87,14 @@ final class Questions implements AsksForAGuardian
             'supply_lot_is_not_sold_in_time' => ['lot_expires', 'overstock', ['stock'], 'each'],
             'supply_hangs_on_one' => ['hangs_on_one_supplier', 'one_supplier', ['supplies'], 'joins' => [G::SUPPLIER, 'hangs_on_one_supplier']],
             'supply_carrier_does_worse' => ['carrier_worse', 'carrier', ['parcels'], 'each'],
-            'less_is_left_by_goods' => ['margin_erodes', 'margin', ['orders'], 'why', 'joins' => [G::PROFIT, 'margin_erodes']],
+            'less_is_left_by_goods' => ['margin_erodes', 'margin', ['orders'], 'why', 'before', 'joins' => [G::PROFIT, 'margin_erodes']],
         ],
         G::TECHNOLOGY => [
             'service_is_down' => ['service_down', 'service', [], 'each', 'grave'],
             'tool_costs_jump' => ['cloud_cost_jumps', 'tool_costs', ['cost_lines'], 'each'],
             'paid_and_idle' => ['paid_and_idle', 'tool_costs', ['resources'], 'each'],
             'contract_ends' => ['contract_ends', 'contract', ['resources'], 'each'],
-            'subscribers_are_leaving' => ['subscribers_leave', 'renewals', ['subscriptions'], 'joins' => [G::CUSTOMER, 'subscribers_leave']],
+            'subscribers_are_leaving' => ['subscribers_leave', 'renewals', ['subscriptions'], 'before', 'joins' => [G::CUSTOMER, 'subscribers_leave']],
             'project_leaves_its_plan' => ['project_off_plan', 'project', ['work_items'], 'each'],
             'warning_got_old' => ['warning_old', 'warning', ['incidents'], 'each'],
         ],
@@ -120,7 +122,7 @@ final class Questions implements AsksForAGuardian
             foreach ($its as $key => $one) {
                 $all[] = new Question(
                     $key, $guardian, $one[0], $one[1], in_array('why', $one, true) ? 'connected' : null, $one[2], forEach: in_array('each', $one, true), mayBeCritical: in_array('grave', $one, true),
-                    isConnected: true, joins: $one['joins'] ?? null,
+                    isConnected: true, joins: $one['joins'] ?? null, tellsTheWhole: in_array('whole', $one, true), isHeldAgainstBefore: in_array('before', $one, true), restsOnDays: $one['rests'] ?? 0,
                 );
             }
         }
@@ -184,9 +186,9 @@ final class Questions implements AsksForAGuardian
         return $this->switch->worksFor($company);
     }
 
-    public function standing(LegalEntity $company, array $sources, DateRange $days): array
+    public function standing(LegalEntity $company, array $sources, DateRange $days, int $atLeast = 0): array
     {
-        return $this->read->of($company, $sources, $days);
+        return $this->read->of($company, $sources, $days, $atLeast);
     }
 
     public function besides(Question $question, LegalEntity $company, DateRange $days): array

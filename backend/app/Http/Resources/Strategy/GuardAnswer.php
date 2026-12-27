@@ -18,6 +18,7 @@ use App\Domain\Strategy\Guard\Due;
 use App\Domain\Strategy\Guard\Guardians;
 use App\Domain\Strategy\Guard\GuardWords;
 use App\Domain\Strategy\Guard\InPart;
+use App\Domain\Strategy\Guard\LastSeen;
 use App\Domain\Strategy\Guard\Questions;
 use App\Domain\Strategy\Guard\Watching;
 use App\Domain\Strategy\Planning\PlanLinks;
@@ -140,7 +141,7 @@ final class GuardAnswer
     {
         return [
             'id' => (int) $one->id, 'guardian' => $one->guardian, 'guardian_name' => GuardWords::guardian($one->guardian), 'cause' => $one->cause, 'cause_name' => Said::of('strategy_guard.causes.'.$one->cause),
-            'title' => self::two($one->titled), 'said' => self::two($one->told), 'state' => $one->state, 'state_said' => Said::of('strategy_guard.states.'.$one->state),
+            'title' => self::two($one->titled), 'said' => self::two(LastSeen::forReaders((int) $one->legal_entity_id)->said($one)), 'state' => $one->state, 'state_said' => Said::of('strategy_guard.states.'.$one->state),
             'severity' => $one->severity, 'severity_said' => Said::of('strategy_guard.severity.'.$one->severity), 'urgency' => $one->urgency, 'urgency_said' => Said::of('strategy_guard.urgency.'.$one->urgency),
             'direction' => $one->direction, 'confidence' => Confidence::fromKept($one->confidence), 'on' => $one->on_day->toDateString(), 'data_as_of' => $one->data_as_of?->toIso8601String(),
             'opened_at' => $one->opened_at->toIso8601String(), 'last_seen_at' => $one->last_seen_at->toIso8601String(), 'seen_times' => $one->seen_times, 'reopened_times' => $one->reopened_times,
@@ -251,7 +252,7 @@ final class GuardAnswer
      */
     public static function inPart(array $seen): array
     {
-        return ['id' => (int) $seen['incident']->id, ...self::part($seen['guardian'], $seen['part'])];
+        return ['id' => (int) $seen['incident']->id, ...self::partOf($seen['incident'], $seen['guardian'], $seen['part'])];
     }
 
     /**
@@ -275,17 +276,17 @@ final class GuardAnswer
     {
         $parts = InPart::besides($one, $reader);
 
-        return array_map(self::part(...), array_keys($parts), array_values($parts));
+        return array_map(static fn (string $guardian, array $part): array => self::partOf($one, $guardian, $part), array_keys($parts), array_values($parts));
     }
 
     /**
      * @param  array<string, mixed>  $part
      * @return array<string, mixed>
      */
-    private static function part(string $guardian, array $part): array
+    private static function partOf(StrategyIncident $one, string $guardian, array $part): array
     {
         return [
-            'guardian' => $guardian, 'guardian_name' => GuardWords::guardian($guardian), 'title' => self::two($part['titled']), 'said' => self::two($part['told']),
+            'guardian' => $guardian, 'guardian_name' => GuardWords::guardian($guardian), 'title' => self::two($part['titled']), 'said' => self::two(LastSeen::forReaders((int) $one->legal_entity_id)->partSaid($one, $guardian)),
             'severity' => $part['severity'], 'severity_said' => Said::of('strategy_guard.severity.'.$part['severity']), 'at' => $part['at'],
         ];
     }

@@ -21,8 +21,9 @@ final readonly class Finding
      * @param  array<string, string>  $limits
      * @param  list<array{en: string, ar: string}>  $limitations
      * @param  list<string>  $needs
-     * @param  array{id: string, part: string, on: string|null, came_to: string|null}|null  $event  which time of its matter this is, where one
-     *                                                                                              matter comes more than once: each time is told once
+     * @param  list<array{id: string, part: string, on: string|null, came_to: string|null}>  $events  which times of its matter these are, where
+     *                                                                                                one matter comes more than once: each is told once
+     * @param  float  $size  how much there is of it, to know when it became another matter than the one that was judged
      */
     public function __construct(
         public Question $question,
@@ -41,7 +42,8 @@ final readonly class Finding
         public ?CarbonImmutable $asOf = null,
         public ?int $bookId = null,
         public ?string $book = null,
-        public ?array $event = null,
+        public array $events = [],
+        public float $size = 0.0,
     ) {}
 
     /**
@@ -56,7 +58,7 @@ final readonly class Finding
             $question, self::severity($question, $found->severity), $found->direction, $found->title, $found->body,
             $found->method ?? ['en' => '', 'ar' => ''], $found->action === null && $found->where === null ? null : ['said' => $found->action, 'where' => $found->where], $found->figures, $limits, array_values(array_filter($found->limitations, is_array(...))),
             $needs, $question->forEach ? $found->subject : null, isset($period['start'], $period['end']) ? DateRange::of($period['start'], $period['end']) : $days,
-            $asOf, $bookId, $book,
+            $asOf, $bookId, $book, array_map(static fn (array $one): array => ['id' => $one['id'], 'part' => $question->key, 'on' => $one['on'], 'came_to' => null], $found->happened), abs($found->weight),
         );
     }
 
@@ -89,7 +91,10 @@ final readonly class Finding
             }
         }
 
-        return hash('sha256', implode('|', [$this->question->key, $this->severity, $size ?? json_encode($this->titled, JSON_THROW_ON_ERROR), ...($this->event === null ? [] : [$this->event['id']])]));
+        $times = array_column($this->events, 'id');
+        sort($times);
+
+        return hash('sha256', implode('|', [$this->question->key, $this->severity, $size ?? json_encode($this->titled, JSON_THROW_ON_ERROR), ...$times]));
     }
 
     private static function severity(Question $question, string $severity): string

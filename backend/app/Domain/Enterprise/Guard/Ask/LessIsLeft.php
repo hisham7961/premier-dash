@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Guard\Ask;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Enterprise\Guard\HowItIsRead;
 use App\Domain\Enterprise\Trust\FigureNow;
 use App\Domain\Intelligence\Commerce\CostsOfASale;
 use App\Domain\Intelligence\Economics\Left;
@@ -34,10 +35,13 @@ final class LessIsLeft extends OverACompany
 
     private const PRICE = 'price';
 
+    /** What a cost is told by beside the orders. Where one of them knows nothing of the days before, its cost would look new. */
+    private const TOLD_BY = [CostsOfASale::ADVERTISING => 'ad_days', 'payment_fee' => 'charges', 'delivery' => 'parcels', 'way_back' => 'returns'];
+
     private const NOT_TOLD = ['goods' => true];
 
     /** @param  list<string>  $mine  the parts this guardian answers for, with {@see self::WHOLE} for the one that tells the fall itself */
-    public function __construct(string $key, string $right, array $also, private readonly array $mine, private readonly FigureNow $figures)
+    public function __construct(string $key, string $right, array $also, private readonly array $mine, private readonly FigureNow $figures, private readonly HowItIsRead $read)
     {
         parent::__construct($key, $right, $also);
     }
@@ -56,7 +60,7 @@ final class LessIsLeft extends OverACompany
         }
 
         // A cost that is told of one side only, or of some orders on one side and of all on the other, would make a fall of a reading.
-        $uneven = array_merge(array_diff($now['open'], $was['open']), array_diff($was['open'], $now['open']));
+        $uneven = array_merge(array_diff($now['open'], $was['open']), array_diff($was['open'], $now['open']), array_keys(array_filter(self::TOLD_BY, fn (string $dataset): bool => $this->read->thatBeganSince($company, $dataset, $days) !== [])));
         $both = array_diff_key(array_intersect_key($now['parts'], $was['parts']), array_flip($uneven));
         $parts = [];
 
