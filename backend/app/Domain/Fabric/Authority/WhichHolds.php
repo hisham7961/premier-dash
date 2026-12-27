@@ -48,17 +48,19 @@ final class WhichHolds
         return self::joined($parts);
     }
 
-    private static function later(?string $one, ?string $other): ?string
+    /** The later of two first days, of which none is since ever. */
+    public static function later(?string $one, ?string $other): ?string
     {
         return $one === null || $other === null ? $one ?? $other : max($one, $other);
     }
 
-    private static function earlier(?string $one, ?string $other): ?string
+    /** The earlier of two last days, of which none is without an end. */
+    public static function earlier(?string $one, ?string $other): ?string
     {
         return $one === null || $other === null ? $one ?? $other : min($one, $other);
     }
 
-    private static function beside(string $day, int $days): string
+    public static function beside(string $day, int $days): string
     {
         return CarbonImmutable::parse($day)->addDays($days)->toDateString();
     }

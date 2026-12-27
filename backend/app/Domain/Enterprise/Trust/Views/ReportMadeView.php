@@ -55,7 +55,10 @@ final class ReportMadeView implements OffersItsOwn, View
         ['figures' => $figures, 'left_out' => $leftOut] = $this->restated->of(FabricToldFigure::query()->where('report_export_id', $report)->whereIn('legal_entity_id', $ask->companies)->orderBy('id')->get(), $ask->reader);
 
         return Building::for($ask)->block('figures', self::say('figures'), static fn (): ?Table => $figures === [] ? null : self::table($figures, $ask))
-            ->answer([], $leftOut === 0 ? [] : [self::say('not_open')], method: self::say('lead'), state: $figures === [] ? Answer::EMPTY : null);
+            ->answer([], [
+                ...($leftOut === 0 ? [] : [self::say('not_open')]),
+                ...(array_any($figures, static fn (array $one): bool => isset($one['told']->told[Restated::AFTER])) ? [self::say('after')] : []),
+            ], method: self::say('lead'), state: $figures === [] ? Answer::EMPTY : null);
     }
 
     /**

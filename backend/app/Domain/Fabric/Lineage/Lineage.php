@@ -52,7 +52,7 @@ final readonly class Lineage
                 $covered = $this->reach->of($one['source'], $rest['dataset']);
                 $found[] = [
                     ...$one, 'name' => (string) $named[$one['source']]->name, 'provider_kind' => (string) $named[$one['source']]->kind, 'dataset' => $rest['dataset'], 'fact' => $rest['fact'],
-                    'facts' => $one['counts'] ? ($figure->counted)($one['source']) : 0, 'state' => $covered->state, 'read_from' => $covered->from, 'read_to' => $covered->to, 'holes' => $covered->holes, 'kept_aside' => $covered->keptAside,
+                    'facts' => $one['counts'] ? ($figure->counted)($one['source'], $one['from'], $one['to']) : 0, 'state' => $covered->state, 'read_from' => $covered->from, 'read_to' => $covered->to, 'holes' => $covered->holes, 'kept_aside' => $covered->keptAside,
                 ];
             }
         }
