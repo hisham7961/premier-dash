@@ -335,10 +335,10 @@ return [
         'en' => '1 of a hundred of 160.000 is 1.600. It took 2.000 and 1.800: 2.200 too much.',
         'ar' => '1 من المئة من 160.000 هو 1.600. وقد أخذت 2.000 و1.800: أي بزيادة 2.200.',
     ], 'expects' => ['figure.terms' => '1', 'says' => 'Practice Payments', 'source' => 'legal_entity']]],
-    'change_tried' => [['kind' => 'arithmetic', 'input' => ['question' => 'commerce', ...$last], 'title' => ['en' => 'What is left if all goes on as it is?', 'ar' => 'ماذا يبقى لو استمر كل شيء كما هو؟'], 'reckoning' => [
-        'en' => '38 pieces at 5.263 are 199.994. Less goods of 2.763 a piece, 104.994, delivery of 0.118 a piece, 4.484, fees of 1.9 of a hundred, 3.800, and advertising of 80.000. 6.716 is left.',
-        'ar' => '38 قطعة بسعر 5.263 تساوي 199.994. وبعد طرح البضاعة 2.763 للقطعة أي 104.994، والتوصيل 0.118 للقطعة أي 4.484، ورسوم 1.9 من المئة أي 3.800، والإعلان 80.000، يبقى 6.716.',
-    ], 'expects' => ['says' => '6.716']]],
+    'change_tried' => [['kind' => 'arithmetic', 'input' => ['question' => 'marketing_budget', 'suppose' => [['lever' => 'margin', 'value' => '45']], ...$last], 'title' => ['en' => 'What do the advertisements leave if 45 of each hundred sold is left before them?', 'ar' => 'ماذا تترك الإعلانات لو بقي 45 من كل مئة مبيعات قبلها؟'], 'reckoning' => [
+        'en' => 'Four weeks sold 200.000. 45 of a hundred of it is 90.000. Less the 80.000 that was spent leaves 10.000, and below a return of 2.222 nothing is left. The 45 was supposed and is told as that.',
+        'ar' => 'باعت أربعة أسابيع 200.000، و45 من المئة منها 90.000. وبعد طرح ما أُنفق وهو 80.000 يبقى 10.000، وتحت عائد 2.222 لا يبقى شيء. ورقم 45 افتراض ويُذكر على أنه كذلك.',
+    ], 'expects' => ['says' => '10.000', 'says.2' => '2.222']]],
     'losses_sought' => [['kind' => 'arithmetic', 'input' => [], 'title' => ['en' => 'What are we losing?', 'ar' => 'ما الذي نخسره؟'], 'reckoning' => [
         'en' => '58.200 of the payment company never reached the bank. Whoever may read the contracts also sees that it took 2.200 more than was agreed.',
         'ar' => 'لم يصل إلى البنك 58.200 من شركة الدفع. ومن يحق له قراءة العقود يرى أيضًا أنها أخذت 2.200 أكثر من المتفق عليه.',

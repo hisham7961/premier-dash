@@ -255,7 +255,7 @@ return [
     ],
     'alternatives' => [
         'name' => ['Alternatives tried out', 'تجربة البدائل'], 'for' => ['What another budget, price or way would bring, with what speaks against it', 'ماذا تجلب ميزانية أو سعر أو طريقة أخرى، وما الذي يعارضها'], 'form' => 'report',
-        'steps' => [['change_tried']], 'roles' => ['cmo', 'cfo'], 'words' => ['alternatives', 'another budget', 'try out', 'البدائل', 'ميزانية أخرى', 'تجربة تغيير'],
+        'steps' => [['change_tried']], 'roles' => ['cmo'], 'words' => ['alternatives', 'another budget', 'try out', 'البدائل', 'ميزانية أخرى', 'تجربة تغيير'],
     ],
     'margin_check' => [
         'name' => ['What moved the margin', 'ما الذي حرّك الهامش'], 'for' => ['Price, cost, returns and fees of what the shops sold, beside the days before', 'السعر والتكلفة والمرتجعات والرسوم لما باعته المتاجر مقارنة بما سبق'], 'form' => 'report',
