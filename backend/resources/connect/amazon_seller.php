@@ -48,7 +48,7 @@ return [
             'map' => [
                 'key' => 'orderId', 'seen_at' => 'lastUpdatedTime', 'number' => 'orderId', 'placed_at' => 'createdTime',
                 'state' => ['fulfillment.fulfillmentStatus', 'one_of' => ['PENDING_AVAILABILITY' => 'placed', 'PENDING' => 'placed', 'UNSHIPPED' => 'confirmed', 'PARTIALLY_SHIPPED' => 'processing', 'SHIPPED' => 'shipped', 'CANCELLED' => 'cancelled', 'UNFULFILLABLE' => 'failed']], 'said_state' => 'fulfillment.fulfillmentStatus',
-                'pay_way' => ['payment.paymentExecutions[0].paymentMethod', 'one_of' => ['CashOnDelivery' => 'cod', 'COD' => 'cod', 'CreditCard' => 'card'], 'else' => 'other'],
+                'pay_way' => ['payment.paymentExecutions[0].paymentMethod', 'one_of' => ['CashOnDelivery' => 'cod', 'COD' => 'cod', 'CreditCard' => 'card'], 'else' => 'unknown'],
                 'currency' => 'proceeds.grandTotal.currencyCode', 'total' => ['proceeds.grandTotal.amount', 'money'], 'goods' => ['proceeds.breakdowns[type=ITEM].subtotal.amount', 'money'], 'shipping' => ['proceeds.breakdowns[type=SHIPPING].subtotal.amount', 'money'],
                 'tax' => ['proceeds.breakdowns[type=TAX].subtotal.amount', 'money'], 'reduction' => ['@off', 'money'], 'other_charges' => ['@charges', 'money'], 'is_tax_inside' => ['is' => false], 'channel' => 'salesChannel.channelName',
                 'cancel_reason' => 'orderItems[0].cancellation.cancellationExecution.cancelReason',
@@ -61,17 +61,18 @@ return [
             'gaps' => ['payment_state' => 'The customer pays Amazon. What reached the seller is told by the payouts.', 'total' => 'What the sale brings the seller. An order whose payment Amazon is waiting for has none and is read once it has.', 'country' => 'Where a parcel goes is restricted data and is not asked for.', 'customer' => 'Restricted data, not asked for.', 'is_tax_inside' => 'Amazon names the tax beside the goods.', 'order_lines' => 'The total of a line is before its reduction.'],
         ],
         'returns' => [
-            'ask' => ['path' => '/finances/2024-06-19/transactions', 'query' => ['postedAfter' => '{since}', 'marketplaceId' => '{source}', 'nextToken' => '{cursor}']],
+            'ask' => ['path' => '/finances/2024-06-19/transactions', 'query' => ['postedAfter' => '{since}', 'postedBefore' => '{until}', 'marketplaceId' => '{source}', 'nextToken' => '{cursor}']],
             'pages' => ['kind' => 'cursor', 'next' => 'payload.nextToken'], 'rows' => 'payload.transactions',
             'keep_if' => ['transactionType' => ['Refund']],
-            // A movement may be posted two days after it happened.
-            'by' => ['kind' => 'changed', 'overlap_minutes' => 2_880, 'as' => 'iso'], 'days' => ['back' => 730], 'every_minutes' => ['least' => 60, 'usual' => 360],
+            // A movement may be posted two days after it happened. Asked for more than 180 days at once Amazon answers with nothing, and the last two minutes it does not tell.
+            'by' => ['kind' => 'changed', 'overlap_minutes' => 2_880, 'as' => 'iso', 'until' => 'after', 'settles_minutes' => 5], 'days' => ['back' => 730, 'at_once' => 90], 'every_minutes' => ['least' => 60, 'usual' => 360],
             'shape' => 'amazon_seller',
             'map' => [
-                'key' => 'transactionId', 'order_key' => 'relatedIdentifiers[relatedIdentifierName=ORDER_ID].relatedIdentifierValue', 'kind' => ['is' => 'refund'], 'stage' => ['is' => 'refunded'], 'currency' => 'totalAmount.currencyCode', 'amount' => ['@given_back', 'money'], 'made_at' => 'postedDate',
+                // What was held back first comes again under a number of its own once it is let go, and names the first. Both are the one refund.
+                'key' => ['first_of' => ['relatedIdentifiers[relatedIdentifierName=DEFERRED_TRANSACTION_ID].relatedIdentifierValue', 'transactionId']], 'order_key' => 'relatedIdentifiers[relatedIdentifierName=ORDER_ID].relatedIdentifierValue', 'kind' => ['is' => 'refund'], 'stage' => ['transactionStatus', 'one_of' => ['DEFERRED' => 'approved', 'RELEASED' => 'refunded'], 'else' => 'unknown'], 'currency' => 'totalAmount.currencyCode', 'amount' => ['@given_back', 'money'], 'made_at' => 'postedDate',
             ],
             'with' => ['return_lines' => ['rows' => 'items', 'map' => ['key' => ['nth'], 'sku' => 'contexts[contextType=ProductContext].sku', 'quantity' => 'contexts[contextType=ProductContext].quantityShipped']]],
-            'gaps' => ['kind' => 'Money given back. Whether the goods came back is not told here.', 'reason' => 'Only in a report of Amazon that is not read.', 'fee' => 'The part of its fee that Amazon gives back stands in the payout.'],
+            'gaps' => ['kind' => 'Money given back. Whether the goods came back is not told here.', 'stage' => 'Approved as long as Amazon holds the movement back; it counts as given back once that is let go.', 'reason' => 'Only in a report of Amazon that is not read.', 'fee' => 'The part of its fee that Amazon gives back stands in the payout.'],
         ],
         'listings' => [
             'ask' => ['path' => '/listings/2021-08-01/items/{seller}', 'query' => ['marketplaceIds' => '{source}', 'includedData' => 'summaries,offers,fulfillmentAvailability', 'pageSize' => '{size}', 'pageToken' => '{cursor}'], 'size' => 20],
@@ -85,12 +86,12 @@ return [
             'gaps' => ['stock' => 'What the seller ships from his own store. What lies at Amazon is not among it.', 'state' => 'What cannot be bought is hidden, whatever the reason.', 'was_price' => 'Not told.'],
         ],
         'payouts' => [
-            'ask' => ['path' => '/finances/v0/financialEventGroups', 'query' => ['FinancialEventGroupStartedAfter' => '{since}', 'MaxResultsPerPage' => '{size}', 'NextToken' => '{cursor}'], 'size' => 100],
+            'ask' => ['path' => '/finances/v0/financialEventGroups', 'query' => ['FinancialEventGroupStartedAfter' => '{since}', 'FinancialEventGroupStartedBefore' => '{until}', 'MaxResultsPerPage' => '{size}', 'NextToken' => '{cursor}'], 'size' => 100],
             'pages' => ['kind' => 'cursor', 'next' => 'payload.NextToken'], 'rows' => 'payload.FinancialEventGroupList',
             // The groups are those of the whole account. Each stands with the marketplace whose money it is in.
             'keep_if' => ['OriginalTotal.CurrencyCode' => ['{currency}']],
             // A group is open for two weeks and paid some days later.
-            'by' => ['kind' => 'changed', 'overlap_minutes' => 43_200, 'as' => 'iso'], 'days' => ['back' => 730], 'every_minutes' => ['least' => 180, 'usual' => 1440],
+            'by' => ['kind' => 'changed', 'overlap_minutes' => 43_200, 'as' => 'iso', 'until' => 'after', 'settles_minutes' => 5], 'days' => ['back' => 730, 'at_once' => 90], 'every_minutes' => ['least' => 180, 'usual' => 1440],
             'then' => ['movements' => ['path' => '/finances/2024-06-19/transactions', 'query' => ['relatedIdentifierName' => 'FINANCIAL_EVENT_GROUP_ID', 'relatedIdentifierValue' => '{key}', 'nextToken' => '{cursor}'], 'rows' => 'payload.transactions', 'pages' => ['kind' => 'cursor', 'next' => 'payload.nextToken']]],
             'shape' => 'amazon_seller',
             'map' => [
@@ -99,10 +100,10 @@ return [
                 'amount' => ['OriginalTotal.CurrencyAmount', 'money'], 'currency' => 'OriginalTotal.CurrencyCode', 'reference' => 'TraceId', 'account_hint' => 'AccountTail',
             ],
             'with' => ['payout_items' => ['rows' => '@items', 'map' => [
-                'key' => 'key', 'kind' => ['kind', 'one_of' => array_combine($kinds = ['charge', 'refund', 'fee', 'commission', 'fulfilment', 'storage', 'shipping', 'advertising', 'reserve', 'cod', 'tax', 'adjustment', 'other'], $kinds)],
+                'key' => 'key', 'kind' => ['kind', 'one_of' => array_combine($kinds = ['charge', 'refund', 'fee', 'commission', 'fulfilment', 'storage', 'shipping', 'advertising', 'reserve', 'cod', 'tax', 'adjustment', 'other'], $kinds), 'else' => 'other'],
                 'for_kind' => ['is' => 'order'], 'for_key' => 'order', 'amount' => ['amount', 'money'], 'net' => ['amount', 'money'], 'currency' => 'totalAmount.currencyCode', 'on_day' => ['postedDate', 'moment'],
             ]]],
-            'gaps' => ['said_state' => 'Amazon does not list its words for the state of a transfer. One nobody knows is unknown.', 'payout_items' => 'The kind of a movement is read from the words in its name. Amazon publishes no list of them.', 'held_back' => 'Stands among the movements.', 'currency' => 'Two marketplaces with the same money share one payout: connect it with one of them only.'],
+            'gaps' => ['said_state' => 'Amazon does not list its words for the state of a transfer. One nobody knows is unknown.', 'payout_items' => 'The kind of a movement is read from the words in its name. Amazon publishes no list of them. What the movements do not explain of a payout that is closed stands as one part of its own.', 'held_back' => 'What Amazon still holds back is in no payout before it is let go.', 'currency' => 'Two marketplaces with the same money share one payout: connect it with one of them only.'],
         ],
     ],
     'gaps' => [

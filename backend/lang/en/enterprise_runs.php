@@ -28,6 +28,7 @@ return [
         'page_repeats' => 'The provider gave the same page twice, so it cannot be told where the end is.',
         'too_many_pages' => 'There are more pages than one reading takes. Ask for fewer days at once.',
         'total_does_not_fit' => 'Fewer rows came than the provider said there are.',
+        'list_moves' => 'Things left the list while it was read, each time anew. It is read again later.',
         'dataset_not_named' => 'The connector this account runs on does not read this.',
         'stopped' => 'Reading is stopped here.',
         'setting_unfit' => 'One of the settings of the account does not fit.',

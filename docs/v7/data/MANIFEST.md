@@ -53,7 +53,7 @@ return [
     'whole' => false,                                                  // true: the answer is everything there is, so what is missing is gone
     'zone' => 'source',                                                // or a named one: for days and moments without a zone
     'map' => [ … §4 … ],
-    'keep_if' => ['test' => [false]],                                  // rows to take, by the value of a field; `{currency}` is that of the source
+    'keep_if' => ['test' => [false]],                                  // rows to take, by the value of a field; `['not' => [0, 1]]` for those to leave out; `{currency}` is that of the source
     'with' => ['order_lines' => ['rows' => 'line_items', 'map' => […]]],
     'then' => ['returns' => ['path' => '/orders/{key}/refunds.json', 'only_if' => 'refunds']],  // one further question for a row; bounded
     'gaps' => ['cost' => 'Shopify gives the cost with the product and not with the order.'],
@@ -80,7 +80,7 @@ Further words of a dataset:
 | `beside` | another question that tells of the same rows: `'beside' => ['claims' => [question, 'pages', 'rows', 'on' => ['segments.date' => 'segments.date', 'campaign.id' => 'campaign.id']]]`. It knows `{since}` and `{until}`, is asked once for each span and to its end, and what it tells stands in the row at `@claims` as a list, empty where nothing was told. Refused, it stops the page: a row is not taken without it |
 | `with.<child>.each` | rows of a child told next to each other in the columns of the row: a list of maps in place of `rows` and `map`. One of which no place holds anything is no row; a nought is one |
 
-`by.as` is how a moment is written: `iso`, `unix`, `ms`, `day` or a form of PHP. `by.until` says whether `{until}` belongs to the span (`inside`, as usual, or `after`). For `day`, `overlap_days` reads the last days again. For `cursor`, `by.next` is where the mark for the next time stands. `days.at_once` cuts a long span into questions for any kind of page. A day before `days.back` is refused, not quietly cut.
+`by.as` is how a moment is written: `iso`, `unix`, `ms`, `day` or a form of PHP. `by.until` says whether `{until}` belongs to the span (`inside`, as usual, or `after`). `by.settles_minutes` keeps the end of the question so many minutes before now, for a provider that answers about the last minutes with nothing. For `day`, `overlap_days` reads the last days again. For `cursor`, `by.next` is where the mark for the next time stands. `days.at_once` cuts a long span into questions for any kind of page. A day before `days.back` is refused, not quietly cut.
 
 ## 3. Pages
 
@@ -95,6 +95,8 @@ Further words of a dataset:
 | `days` | one question for each span of days |
 
 `link` and `address` need `words`: the names the address of the next page may bring into the query. What it brings under another name, at another host or path ends the reading. `size` names the parameter of the page size where it is not in the query; `of_is` is `rows` or `pages`; `number` and `offset` without `of` need `ask.size`, or the last page is never told apart.
+
+**A list that moves.** While pages are turned by `number` or `offset`, a thing that changes leaves its place and everything behind it moves up by one. For `by.kind` `changed` the manifest therefore says how that is seen: `sorted_by`, the place of the moment the list is sorted by, oldest first (`'sorted_by' => ['date_modified', 'moment:unix']`), or `of`. With `sorted_by` the next question begins at the last moment of the page and not at the next number; only where more things than a page holds changed in one second is the number turned. A comparison whose question has an end (`{until}`) asks once more for what changed since. Without it, a list that has fewer things than its first page told is read again, three times at the most.
 
 A page that repeats the one before, a cursor that does not move, more pages than `Reader::MOST_PAGES` and an answer over the ceiling end the run as `partial` with the reason. A number told by the provider for the whole is compared with what came.
 What a manifest names has to be told: an answer without the number at `of`, without a plain yes or no at `more`, or with `more` and no `next`, is another shape, and an empty page before the last of `of` pages does not fit. Name `more` and `of` only where they stand in every answer. The list of sources is read to its end or not at all: at most 50 questions and 1,000 sources.
@@ -116,7 +118,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `person:customer` | a digest for this company; what went in is forgotten |
 | `last:4` | only the last characters |
 | `minus` | the other sign |
-| `one_of`, `else` | our word for theirs; a word nobody described is `unknown`, and told as a change of the source |
+| `one_of`, `else` | our word for theirs; a word nobody described is `unknown`, and told as a change of the source. A field of text may have it too, for words agreed with whoever writes them; anything else comes in as `else` |
 | `first_of` | the first place that holds something |
 | `sum_of` | adds places of the same row; one that is empty makes the whole unknown. `['sum_of' => ['fees[*].total'], 'money']` adds every thing of a list; an empty list is a nought, a thing without its amount leaves it unknown. A place with `-` before it is taken off: `['sum_of' => ['row_total', '-discount'], 'money']` |
 | `places` | beside `money:minor`: how many places behind the point this provider counts in, by currency, where that is not what ISO 4217 says: `['daily_budget', 'money:minor', 'places' => ['BHD' => 2]]` |

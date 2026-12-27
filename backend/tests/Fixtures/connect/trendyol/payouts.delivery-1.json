@@ -1,0 +1,1 @@
+{"totalElements": 1, "totalPages": 1, "page": 0, "size": 1000, "content": [{"id": "8", "transactionDate": 1797328800000, "barcode": null, "transactionType": "Teslimat Ücreti", "receiptId": 1, "debt": 0.0, "credit": 15.0, "commissionRate": null, "commissionAmount": null, "sellerRevenue": 15.0, "orderNumber": "10654001", "paymentOrderId": 112360, "country": "Türkiye"}]}

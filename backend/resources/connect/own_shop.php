@@ -40,7 +40,7 @@ return [
                 'key' => 'id', 'seen_at' => 'changed_at', 'number' => 'number', 'placed_at' => 'placed_at', 'state' => ['state', 'one_of' => $same('placed', 'confirmed', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'returned', 'failed')],
                 'payment_state' => ['payment_state', 'one_of' => $same('unpaid', 'authorised', 'paid', 'partly_paid', 'refunded', 'partly_refunded', 'failed')], 'pay_way' => ['pay_way', 'one_of' => $same('card', 'cod', 'bank', 'wallet', 'later', 'other')],
                 'currency' => 'currency', 'goods' => ['goods', 'money'], 'reduction' => ['reduction', 'money'], 'shipping' => ['shipping', 'money'], 'other_charges' => ['other_charges', 'money'], 'tax' => ['tax', 'money'], 'total' => ['total', 'money'], 'is_tax_inside' => 'is_tax_inside',
-                'coupon' => 'coupon', 'channel' => 'channel', 'country' => 'country', 'city' => 'city', 'customer' => ['customer', 'person:customer'], 'is_test' => 'is_test', 'shipped_at' => 'shipped_at', 'delivered_at' => 'delivered_at', 'cancel_reason' => 'cancel_reason',
+                'coupon' => 'coupon', 'channel' => 'channel', 'country' => 'country', 'city' => 'city', 'customer' => ['customer', 'person:customer'], 'is_test' => 'is_test', 'shipped_at' => 'shipped_at', 'delivered_at' => 'delivered_at', 'cancel_reason' => ['cancel_reason', 'one_of' => $same('customer', 'no_stock', 'no_payment', 'address', 'other'), 'else' => 'other'],
             ],
             'with' => ['order_lines' => ['rows' => 'lines', 'map' => [
                 'key' => 'id', 'product_key' => 'product', 'variant_key' => 'variant', 'sku' => 'sku', 'barcode' => 'barcode', 'name' => 'name', 'quantity' => 'quantity', 'returned_quantity' => 'returned', 'unit_price' => ['price', 'money'], 'reduction' => ['reduction', 'money'], 'tax' => ['tax', 'money'], 'total' => ['total', 'money'], 'is_gift' => 'is_gift',
@@ -51,7 +51,7 @@ return [
         'returns' => [
             ...$ask('returns'), ...$changed,
             'map' => [
-                'key' => 'id', 'seen_at' => 'changed_at', 'order_key' => 'order', 'kind' => ['kind', 'one_of' => $same('return', 'refund', 'cancellation', 'exchange')], 'stage' => ['stage', 'one_of' => $same('asked', 'approved', 'received', 'refunded', 'refused')], 'reason' => 'reason',
+                'key' => 'id', 'seen_at' => 'changed_at', 'order_key' => 'order', 'kind' => ['kind', 'one_of' => $same('return', 'refund', 'cancellation', 'exchange')], 'stage' => ['stage', 'one_of' => $same('asked', 'approved', 'received', 'refunded', 'refused')], 'reason' => ['reason', 'one_of' => $same('size', 'damaged', 'wrong', 'not_as_described', 'late', 'changed_mind', 'other'), 'else' => 'other'],
                 'currency' => 'currency', 'amount' => ['amount', 'money'], 'shipping_back' => ['shipping_back', 'money'], 'fee' => ['fee', 'money'], 'made_at' => 'made_at', 'closed_at' => 'closed_at',
             ],
             'with' => ['return_lines' => ['rows' => 'lines', 'map' => ['key' => 'id', 'line_key' => 'line', 'sku' => 'sku', 'quantity' => 'quantity', 'amount' => ['amount', 'money']]]],
