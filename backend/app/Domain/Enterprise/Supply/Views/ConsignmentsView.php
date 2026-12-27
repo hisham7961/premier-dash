@@ -29,12 +29,14 @@ use App\Domain\Enterprise\Views\Unit;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\Proportion;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\RatesInForce;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -321,7 +323,7 @@ final readonly class ConsignmentsView implements OffersItsOwn, View
             $rates = RatesInForce::over($this->rules, $entity, TaxType::CUSTOMS, $today, $today);
 
             foreach (array_slice($rates->listed(), 0, 6) as $rate) {
-                $these[] = self::sentence(self::say('consignments.law.rate', ['title' => ['en' => $rate['title'], 'ar' => $rate['title_ar']], 'rate' => self::plain($rate['rate']), 'company' => $entity->name]), null, '/legal/rules/versions/'.$rate['rule_version_id']);
+                $these[] = self::sentence(self::say('consignments.law.rate', ['title' => ['en' => $rate['title'], 'ar' => $rate['title_ar']], 'rate' => self::plain($rate['rate']), 'company' => $entity->name]), null, RecordPage::PAGES[LegalRuleVersion::class].$rate['rule_version_id']);
             }
 
             if ($rates->ambiguous() !== []) {

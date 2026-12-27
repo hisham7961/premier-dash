@@ -49,10 +49,10 @@ final readonly class Deliveries
                 ->selectRaw("f.legal_entity_id as company, f.connect_source_id as source, coalesce(f.carrier, '') as carrier, f.currency, {$service} as service, f.country, {$class} as weight, coalesce(f.cod_amount, 0) > 0 as at_the_door, count(*) as sent,
                     count(*) filter (where {$over}) as closed, count(*) filter (where f.state = 'delivered') as delivered, count(*) filter (where f.state in ('returning', 'returned')) as returned,
                     count(*) filter (where f.state = 'delivered' and f.tries = 1) as first, count(*) filter (where f.state = 'delivered' and f.tries is not null) as tried,
-                    count(*) filter (where {$there} and {$from} is not null) as timed, coalesce(round((sum(extract(epoch from (f.delivered_at - {$from}))) filter (where {$there} and {$from} is not null)) / 86400, 4), 0) as days,
+                    count(*) filter (where {$there} and {$from} is not null) as timed, coalesce(((sum(extract(epoch from (f.delivered_at - {$from}))) filter (where {$there} and {$from} is not null)) / 86400)::numeric(30, 4), 0) as days,
                     count(*) filter (where {$there} and f.promised_on is not null) as promised, count(*) filter (where {$there} and {$this->day('f.delivered_at')} <= f.promised_on) as on_time,
                     count(*) filter (where {$over} and f.price is not null) as priced, coalesce(sum(f.price + coalesce(r.price, 0)) filter (where {$over} and f.price is not null), 0) as cost, count(*) filter (where {$over} and f.price is null) as unpriced")->get();
-            $names = DB::table('connect_sources')->whereIn('id', $rows->pluck('source')->unique())->pluck('name', 'id');
+            $names = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->whereIn('id', $rows->pluck('source')->unique())->pluck('name', 'id');
             [$cells, $called, $unpriced, $foreign] = [[], [], 0, 0];
 
             foreach ($rows as $one) {
@@ -125,9 +125,9 @@ final readonly class Deliveries
         return DB::table('fabric_parcels as f')->leftJoinSub($orders, 'o', static fn (object $on): object => $on->on('o.legal_entity_id', '=', 'f.legal_entity_id')->on('o.number', '=', 'f.order_number'))
             ->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->where('f.direction', 'out')->where('f.state', '<>', 'cancelled')->whereBetween('f.on_day', [$days->startDate(), $days->endDate()])
             ->groupByRaw("date_trunc('week', {$local})")->orderByRaw("date_trunc('week', {$local})")
-            ->selectRaw("date_trunc('week', {$local})::date::text as day, count(*) as orders, round((percentile_cont(0.5) within group (order by extract(epoch from (f.made_at - o.placed_at))) filter (where o.placed_at <= f.made_at) / 3600)::numeric, 1) as packed,
-                round((percentile_cont(0.5) within group (order by extract(epoch from (f.picked_at - f.made_at))) filter (where f.picked_at >= f.made_at) / 3600)::numeric, 1) as handed,
-                round((percentile_cont(0.9) within group (order by extract(epoch from (f.picked_at - f.made_at))) filter (where f.picked_at >= f.made_at) / 3600)::numeric, 1) as most")
+            ->selectRaw("date_trunc('week', {$local})::date::text as day, count(*) as orders, ((percentile_cont(0.5) within group (order by extract(epoch from (f.made_at - o.placed_at))) filter (where o.placed_at <= f.made_at) / 3600))::numeric(30, 1) as packed,
+                ((percentile_cont(0.5) within group (order by extract(epoch from (f.picked_at - f.made_at))) filter (where f.picked_at >= f.made_at) / 3600))::numeric(30, 1) as handed,
+                ((percentile_cont(0.9) within group (order by extract(epoch from (f.picked_at - f.made_at))) filter (where f.picked_at >= f.made_at) / 3600))::numeric(30, 1) as most")
             ->get()->map(static fn (object $one): array => ['day' => (string) $one->day, 'orders' => (int) $one->orders, 'most_a_day' => $aDay[$one->day] ?? 0, 'packed' => $one->packed === null ? null : (string) $one->packed, 'handed' => $one->handed === null ? null : (string) $one->handed, 'most' => $one->most === null ? null : (string) $one->most])->all();
     }
 

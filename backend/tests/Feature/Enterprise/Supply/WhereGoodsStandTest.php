@@ -7,6 +7,7 @@ namespace Tests\Feature\Enterprise\Supply;
 use App\Domain\Access\Permissions as P;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\GoodsOfTheWorld;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ final class WhereGoodsStandTest extends TestCase
     {
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-06-01 09:00', 'Asia/Kuwait'));
-        $this->openTheEnterprise([P::ENTERPRISE_VIEW_SUPPLY, P::ENTERPRISE_VIEW_COMMERCE, P::INVENTORY_VIEW, P::INVENTORY_VIEW_VALUATION, P::PURCHASES_VIEW]);
+        $this->openTheEnterprise([P::ENTERPRISE_VIEW_SUPPLY, P::ENTERPRISE_VIEW_COMMERCE, P::INVENTORY_VIEW, P::INVENTORY_VIEW_VALUATION, P::PURCHASES_VIEW, P::LEGAL_VIEW, P::LEGAL_MANAGE_OBLIGATIONS]);
     }
 
     #[Test]
@@ -90,6 +91,39 @@ final class WhereGoodsStandTest extends TestCase
 
         $went = self::sentencesOf($this->page('lots', ['search' => 'OLD'])['blocks']['went']);
         $this->assertStringContainsString('counted from 1 June 2026 to 1 June 2026', $went[0]);
+    }
+
+    #[Test]
+    public function a_faulty_lot_is_held_says_where_its_pieces_can_have_gone_and_leads_to_a_case_nobody_opened_yet(): void
+    {
+        $at = $this->sources($this->ours);
+        $this->wentOut($at['store'], 'ABC', '2026-05-10', '2026-05-12', 2);
+        $this->counted($at['table'], '2026-05-11', 'ABC', 30, ['lot' => 'L-9', 'expires_on' => '2028-01-01']);
+        $this->counted($at['table'], '2026-05-31', 'ABC', 26, ['lot' => 'L-9', 'expires_on' => '2028-01-01']);
+        $fault = ['on_day' => '2026-05-20', 'sku' => 'ABC', 'lot' => 'l-9', 'stage' => 'customer', 'quantity' => 3, 'currency' => 'KWD', 'supplier_key' => 's-1'];
+        $this->takeIn($at['table'], 'defects', [['key' => 'd1', 'kind' => 'faulty', 'amount' => '12.5', 'claim_state' => 'open'] + $fault, ['key' => 'd2', 'kind' => 'damaged', 'lot' => 'L-8', 'amount' => '2.5', 'claim_state' => 'paid'] + $fault]);
+        $this->linked();
+        $told = $this->page('lots', ['search' => 'L-9'])['blocks'];
+
+        $this->assertStringContainsString('L-9', implode(' ', self::sentencesOf($told['look'])));
+        // It lay here from the 11th on: the order of the 10th cannot have had a piece of it, those of the 11th and 12th can.
+        $went = implode(' ', self::sentencesOf($told['went']));
+        $this->assertStringContainsString('2 orders', $went);
+        $this->assertStringContainsString('4 pieces', $went);
+        $this->assertSame('/enterprise/matches?kind=product', $told['recall']['leads'][0]['link'], 'A case is kept with an article of the books.');
+
+        $this->mirror('ours')->product('Invented article', odooId: 900001);
+        DB::table('products')->where('odoo_id', 900001)->update(['default_code' => 'ABC']);
+        $this->linked();
+        $book = DB::table('products')->where('odoo_id', 900001)->where('odoo_connection_id', $this->books['ours']->odoo_connection_id)->value('id');
+        $this->assertSame("/legal/products/recalls?new=1&entity={$this->ours->id}&product={$book}&batch=L-9", $this->page('lots', ['search' => 'L-9'])['blocks']['recall']['leads'][0]['link']);
+        $this->assertDatabaseCount('product_recalls', 0);
+
+        $back = $this->page('returns')['blocks'];
+        $this->assertCount(2, $back['defects']['rows']);
+        $claims = array_column($back['claims']['bars'], null, 'key');
+        $this->assertSame(['12.500', '2.500'], [$claims['open']['value']['value'], $claims['paid']['value']['value']]);
+        $this->assertArrayHasKey('safety', $back);
     }
 
     #[Test]
