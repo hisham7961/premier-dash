@@ -1154,7 +1154,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { release: the release before, commit: f657d983 }
+          # With the one repair that followed on main, which touched no migration: its database is that of f657d983.
+          - { release: the release before, commit: fe8ed395 }
           - { release: the one before that, commit: d52fdb57 }
 
     steps:

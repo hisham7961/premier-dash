@@ -22,7 +22,7 @@ final class DocumentsOfV7Test extends TestCase
     private const STATES = 'NOT_STARTED|PARTIAL|IMPLEMENTED|TESTED|VERIFIED|EXTERNAL_BLOCKED';
 
     /** Those that name only what stands. The design and the briefs name what is to come, and are added here when it is there. */
-    private const NAMES_WHAT_STANDS = ['READINESS_BEFORE_V7', 'IMPLEMENTATION_TRACKER', 'RESUME_HERE', 'OWNER_DECISIONS', 'SECURITY_AND_PRIVACY'];
+    private const NAMES_WHAT_STANDS = ['READINESS_BEFORE_V7', 'IMPLEMENTATION_TRACKER', 'RESUME_HERE', 'OWNER_DECISIONS', 'SECURITY_AND_PRIVACY', 'RUNBOOKS'];
 
     /** @return array<string, array{string}> */
     public static function documents(): array
