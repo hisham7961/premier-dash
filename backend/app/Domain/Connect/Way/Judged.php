@@ -23,6 +23,8 @@ final class Judged
 {
     private const JSON = '~^(?:application|text)/(?:[a-z0-9.+-]+\+)?json$~D';
 
+    private const XML = '~^(?:application|text)/(?:[a-z0-9.+-]+\+)?xml$~D';
+
     private const TABLE = ['text/csv', 'application/csv', 'text/plain', 'text/tab-separated-values', 'application/vnd.ms-excel', 'application/octet-stream'];
 
     public const LONGEST_WAIT = 86_400;
@@ -69,7 +71,11 @@ final class Judged
             throw new Refused(Refused::NOT_AN_ANSWER, 'cut_off', $status);
         }
 
-        $told = $asked->answer === 'json' || ! $isGood ? self::told($body) : null;
+        $told = match (true) {
+            $asked->answer === 'xml' => Xml::read($body),
+            $asked->answer === 'json' || ! $isGood => self::told($body),
+            default => null,
+        };
         $error = is_array($told) ? self::errorIn($manifest->errors, $told, $isGood) : null;
 
         if (! $isGood) {
@@ -84,7 +90,7 @@ final class Judged
 
         self::content($asked, $raw, $status);
 
-        if ($asked->answer !== 'json') {
+        if (! in_array($asked->answer, ['json', 'xml'], true)) {
             if ($asked->answer === 'csv') {
                 $head = Table::head($body, $asked->table);
 
@@ -122,10 +128,12 @@ final class Judged
 
         $place = Place::read($asked->rows);
         [$isThere, $at] = $place->in($told);
+        // In XML a list without anything in it is an element without anything in it.
+        $isEmpty = $asked->answer === 'xml' && $isThere && $at === null && ! $asked->isOneRow;
         $isThing = $isThere && is_array($at) && ! array_is_list($at);
         // Asked for by its key, some hand out the thing itself and some a list with the one thing in it.
         $isByKey = str_ends_with($asked->of, '.one');
-        $is = $asked->isOneRow ? $isThing : ($isByKey && $isThing) || $place->rowsIn($told) !== null || ($asked->mayMissRows && ! $isThere);
+        $is = $isEmpty || ($asked->isOneRow ? $isThing : ($isByKey && $isThing) || $place->rowsIn($told) !== null || ($asked->mayMissRows && ! $isThere));
 
         if (! $is) {
             throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape', $status);
@@ -138,6 +146,7 @@ final class Judged
         $is = match (true) {
             in_array($kind, $asked->toldAs, true) => true,
             $asked->answer === 'json' => preg_match(self::JSON, $kind) === 1,
+            $asked->answer === 'xml' => preg_match(self::XML, $kind) === 1,
             $asked->answer === 'csv' => in_array($kind, self::TABLE, true) || $asked->isPacked,
             default => true,
         };

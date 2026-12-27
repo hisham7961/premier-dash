@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Connect;
 
 use App\Domain\Connect\Contracts\Page;
+use App\Domain\Connect\Contracts\SaysWhetherItMayCost;
 use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\ManifestCheck;
 use App\Domain\Connect\Reading\FirstLook;
+use App\Domain\Connect\Way\Xml;
 use App\Domain\Fabric\Contracts\Row;
 use App\Domain\Fabric\Contracts\Span;
+use App\Models\ConnectAccount;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -108,6 +111,73 @@ final class WhatSystemsSayTest extends TestCase
         $this->provider($github, ['work_items.runs' => [Http::response(['total_count' => 1_400] + $page)]]);
 
         self::assertSame('total_does_not_fit', $this->readOut($source, 'work_items')['refused']?->detail);
+    }
+
+    #[Test]
+    public function aws_is_asked_for_costs_only_with_a_budget_and_for_what_runs_without_one(): void
+    {
+        $aws = $this->shipped('aws');
+        [, $source] = $this->connected($aws, $this->ours, to: $this->ownBooks, key: '111122220000', currency: 'USD');
+        $this->provider($aws);
+
+        self::assertSame('costs_without_a_budget', $this->readOut($source, 'cost_lines')['refused']?->detail);
+        self::assertSame([], $this->sent);
+        self::assertNull($this->readOut($source, 'resources')['refused']);
+    }
+
+    #[Test]
+    public function each_service_of_aws_is_signed_for_with_its_own_name_and_region_and_with_what_it_is_told_to_do(): void
+    {
+        $this->withABudget();
+        $aws = $this->shipped('aws');
+        [, $source] = $this->connected($aws, $this->ours, to: $this->ownBooks, key: '111122220000', currency: 'USD');
+        $this->provider($aws);
+        $this->readOut($source, 'cost_lines');
+        $costs = $this->sent[0]->header('Authorization')[0];
+        self::assertStringContainsString('/20261223/us-east-1/ce/aws4_request', $costs);
+        self::assertStringContainsString('SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-amz-target,', $costs);
+        self::assertSame(['AWSInsightsIndexService.GetCostAndUsage'], $this->sent[0]->header('X-Amz-Target'));
+        // The first day is read again as long as its month is worked over, and the end is the day after the last.
+        self::assertSame(['Start' => '2026-11-17', 'End' => '2026-12-24'], $this->sent[0]->data()['TimePeriod']);
+
+        $this->provider($aws);
+        $this->readOut($source, 'resources');
+        self::assertStringContainsString('/20261223/eu-west-1/ec2/aws4_request', $this->sent[0]->header('Authorization')[0]);
+        self::assertStringContainsString('/20261223/eu-west-1/rds/aws4_request', array_last($this->sent)->header('Authorization')[0]);
+    }
+
+    #[Test]
+    public function an_address_that_stands_for_everything_is_asked_for_nothing_but_reading(): void
+    {
+        $aws = require resource_path('connect/aws.php');
+        $aws['datasets']['cost_lines']['ask']['headers']['X-Amz-Target'] = 'AWSInsightsIndexService.DeleteAnomalyMonitor';
+        self::assertSame(['datasets.cost_lines.ask.headers.X-Amz-Target path_changes'], $this->whyNot($aws));
+
+        $aws = require resource_path('connect/aws.php');
+        $aws['datasets']['resources']['ask']['query']['Action'] = 'TerminateInstances';
+        self::assertSame(['datasets.resources.ask.path path_changes'], $this->whyNot($aws));
+    }
+
+    #[Test]
+    public function an_answer_in_xml_is_read_as_what_it_means_and_brings_nothing_along(): void
+    {
+        self::assertSame(['a' => '1', 'none' => null, 'set' => [['x' => '1']], 'Names' => ['p', 'q'], 'Things' => ['one']], Xml::read('<r><a>1</a><none/><set><item><x>1</x></item></set><Names><n>p</n><n>q</n></Names><Things><Thing>one</Thing></Things></r>'));
+        self::assertFalse(Xml::read('<!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/hostname">]><r><a>&x;</a></r>'));
+        self::assertFalse(Xml::read('<r><a>&undefined;</a></r>'));
+        self::assertFalse(Xml::read('<r><a>1</a>'));
+        self::assertFalse(Xml::read('<r><a>1</a></r><b/>'));
+        self::assertFalse(Xml::read(str_repeat('<a>', 60).str_repeat('</a>', 60)));
+    }
+
+    private function withABudget(): void
+    {
+        $this->app->instance(SaysWhetherItMayCost::class, new class implements SaysWhetherItMayCost
+        {
+            public function mayAsk(ConnectAccount $account): bool
+            {
+                return true;
+            }
+        });
     }
 
     /** @return list<Row> */

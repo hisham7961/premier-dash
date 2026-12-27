@@ -29,7 +29,7 @@ final class ManifestCheck
 
     public const SIGNS_IN = ['none', 'header', 'bearer', 'basic', 'query', 'refresh', 'client', 'signed'];
 
-    public const ANSWERS = ['json', 'csv', 'text'];
+    public const ANSWERS = ['json', 'csv', 'xml', 'text'];
 
     /** The last word of a path that may be asked by POST. */
     public const READING_WORDS = ['search', 'query', 'report', 'reports', 'list', 'graphql', 'searchstream', 'runreport', 'batchrunreports', 'get', 'details', 'status', 'token'];
@@ -40,7 +40,9 @@ final class ManifestCheck
      *
      * @var array<string, array<string, string>>
      */
-    public const READING_POSTS = [];
+    public const READING_POSTS = [
+        'aws' => ['/' => 'What is asked stands in the header X-Amz-Target, which is held to the words for reading: GetCostAndUsage answers with costs: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_GetCostAndUsage.html'],
+    ];
 
     /** A path or a word of a query that says it changes something, whatever the method is. */
     private const CHANGES = '~(?:^|[/_.:=-])(?:create|update|delete|remove|cancel|void|send|pay|transfer|approve|activate|deactivate|archive|publish|upload|insert|import|mutate|write|destroy|set|add|edit)(?:$|[/_.:-])~i';
@@ -634,7 +636,8 @@ final class ManifestCheck
      */
     private function dataset(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
     {
-        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says', 'beside', 'parts']);
+        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says', 'beside', 'parts', 'costs']);
+        isset($told['costs']) && $this->words("{$at}.costs", $told['costs']);
 
         if (isset($told['report'])) {
             if (! Known::has(Known::REPORT, $told['report']['kind'] ?? null)) {
@@ -809,7 +812,7 @@ final class ManifestCheck
 
             $one = is_array($one) ? $one : [];
             $this->onlyThese("{$at}.parts.{$name}", $one, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'map', 'keep_if', 'with', 'shape']);
-            $this->dataset("{$at}.parts.{$name}", $dataset, $one + array_diff_key($told, ['parts' => 1, 'keep_if' => 1, 'with' => 1, 'shape' => 1, 'one' => 1, 'then' => 1, 'beside' => 1, 'gaps' => 1]), $settings, $hosts, $key);
+            $this->dataset("{$at}.parts.{$name}", $dataset, $one + array_diff_key($told, ['parts' => 1, 'keep_if' => 1, 'with' => 1, 'shape' => 1, 'one' => 1, 'then' => 1, 'beside' => 1, 'gaps' => 1, 'costs' => 1]), $settings, $hosts, $key);
         }
     }
 
@@ -934,6 +937,11 @@ final class ManifestCheck
                 $this->no("{$at}.headers.{$name}", 'header_unfit');
             }
 
+            // Some name what is to be done in a header, and one address then stands for everything they can do.
+            if (is_string($value) && strtolower((string) $name) === 'x-amz-target' && self::saysItChanges((string) preg_replace('/^.*\./', '', $value), 'action')) {
+                $this->no("{$at}.headers.{$name}", 'path_changes');
+            }
+
             $this->blanks("{$at}.headers.{$name}", $value, $settings, []);
         }
     }
@@ -952,7 +960,7 @@ final class ManifestCheck
             return false;
         }
 
-        if (in_array($under, self::SAYS_WHAT_TO_DO, true) && (preg_match('/^(?:get|list|read|search|query)/i', $told) !== 1 || preg_match(self::CHANGES, $told) === 1)) {
+        if (in_array($under, self::SAYS_WHAT_TO_DO, true) && (preg_match('/^(?:get|list|read|search|query|describe)/i', $told) !== 1 || preg_match(self::CHANGES, $told) === 1)) {
             return true;
         }
 

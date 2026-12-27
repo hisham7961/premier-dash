@@ -10,7 +10,8 @@ use App\Domain\Connect\Way\Written;
 
 /**
  * The signature of Amazon's services, version 4: over the method, the path, the query, the host, the moment and the
- * body. Under `with` stand `service` and `region`; the secrets are `access_key`, `secret_key` and, for a short right, `session`.
+ * body, and over every header of the question that begins with `x-amz-`. Under `with` stand `service` and `region`; without
+ * them they are read from a host written as `service.region.amazonaws.com`; the secrets are `access_key`, `secret_key` and, for a short right, `session`.
  */
 final class SigV4 implements SignsARequest
 {
@@ -18,9 +19,12 @@ final class SigV4 implements SignsARequest
     {
         $moment = now('UTC')->format('Ymd\THis\Z');
         $day = substr($moment, 0, 8);
-        [$region, $service] = [(string) ($settings['region'] ?? 'us-east-1'), (string) ($settings['service'] ?? '')];
+        $named = preg_match('/^([a-z0-9-]+)\.([a-z]{2}-[a-z-]+-\d+)\.amazonaws\.com$/D', $call->host, $of) === 1 ? $of : [1 => '', 2 => 'us-east-1'];
+        [$region, $service] = isset($settings['service']) ? [(string) ($settings['region'] ?? 'us-east-1'), (string) $settings['service']] : [$named[2], $named[1]];
         $body = hash('sha256', Written::body($call->body, $call->bodyAs));
         $headers = array_filter(['host' => $call->host, 'x-amz-content-sha256' => $body, 'x-amz-date' => $moment, 'x-amz-security-token' => $secrets['session'] ?? null]);
+        $more = array_change_key_case(array_filter($call->headers, static fn (string $name): bool => str_starts_with(strtolower($name), 'x-amz-'), ARRAY_FILTER_USE_KEY));
+        $headers += $more;
         ksort($headers);
         $names = implode(';', array_keys($headers));
         $pairs = $call->query === [] ? [] : explode('&', Written::query($call->query));
@@ -39,7 +43,7 @@ final class SigV4 implements SignsARequest
         }
 
         $signature = hash_hmac('sha256', implode("\n", ['AWS4-HMAC-SHA256', $moment, $scope, hash('sha256', $asked)]), $key);
-        unset($headers['host']);
+        $headers = array_diff_key($headers, $more, ['host' => 1]);
 
         return [...$headers, 'Authorization' => 'AWS4-HMAC-SHA256 Credential='.($secrets['access_key'] ?? '')."/{$scope}, SignedHeaders={$names}, Signature={$signature}"];
     }

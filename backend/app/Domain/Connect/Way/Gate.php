@@ -145,7 +145,8 @@ final class Gate implements AsksAProvider
             throw new Refused(Refused::NOT_ASKED, $why);
         }
 
-        if (isset($manifest->told['costs']) && ! $this->costs->mayAsk($account)) {
+        // Where only one dataset costs, the others do not wait for its budget.
+        if ((isset($manifest->told['costs']) || isset($manifest->told['datasets'][explode('.', $call->of)[0]]['costs'])) && ! $this->costs->mayAsk($account)) {
             throw new Refused(Refused::NOT_ASKED, 'costs_without_a_budget');
         }
 
@@ -237,7 +238,7 @@ final class Gate implements AsksAProvider
     /** @return array<string, string> */
     private static function headersOf(Asked $asked): array
     {
-        $accept = ['json' => 'application/json', 'csv' => 'text/csv, text/plain;q=0.8'][$asked->answer] ?? '*/*';
+        $accept = ['json' => 'application/json', 'csv' => 'text/csv, text/plain;q=0.8', 'xml' => 'application/xml, text/xml;q=0.9'][$asked->answer] ?? '*/*';
 
         return ['Accept' => $accept, ...($asked->method === 'POST' ? ['Content-Type' => $asked->bodyAs === 'form' ? 'application/x-www-form-urlencoded' : $asked->content] : []), ...$asked->headers];
     }

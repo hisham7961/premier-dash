@@ -6,6 +6,7 @@ namespace Tests\Feature\Enterprise\Connect;
 
 use App\Domain\Connect\Contracts\Page;
 use App\Domain\Connect\Contracts\Refused;
+use App\Domain\Connect\Contracts\SaysWhetherItMayCost;
 use App\Domain\Connect\Contracts\Wanted;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Connect\Manifest\ManifestCheck;
@@ -55,6 +56,14 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         $this->travelTo(CarbonImmutable::parse(self::NOW));
         $this->openTheEnterprise();
         $this->openTheWire(clockGoesOn: true);
+        // What costs money to ask is asked with an approved budget. Without one it is not asked: `TheOneWayOutTest`, `WhatSystemsSayTest`.
+        $this->app->instance(SaysWhetherItMayCost::class, new class implements SaysWhetherItMayCost
+        {
+            public function mayAsk(ConnectAccount $account): bool
+            {
+                return true;
+            }
+        });
     }
 
     /** @return array<string, array{0: string}> */
@@ -232,7 +241,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
     private static function hostile(?array $good, string $answer): array
     {
         $page = '<!DOCTYPE html><html><body><form><input type="password" name="p"></form></body></html>';
-        $kind = $answer === 'csv' ? 'text/csv' : 'application/json';
+        $kind = ['csv' => 'text/csv', 'xml' => 'application/xml'][$answer] ?? 'application/json';
         $one = static fn (mixed $body, int $status = 200, array $headers = []): \Closure => static fn (): array => [Http::response($body, $status, $headers + ['Content-Type' => 'application/json'])];
 
         return [
@@ -247,7 +256,8 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
             'a sign-in page that calls itself data' => [$one($page, 200, ['Content-Type' => $kind]), Refused::NOT_AN_ANSWER, 'sign_in_page'],
             'nothing at all' => [$one('', 200, ['Content-Type' => $kind]), Refused::NOT_AN_ANSWER, 'empty'],
             ...($good === null ? [] : ['a body cut off' => [static fn (): array => [Http::response(substr($good[0], 0, intdiv(strlen($good[0]) * 2, 3)), 200, ['Content-Length' => (string) strlen($good[0]), 'Content-Type' => $kind])], Refused::NOT_AN_ANSWER, 'cut_off']]),
-            ...($answer === 'csv' ? [] : ['another shape' => [$one(['something' => 'else']), Refused::NOT_AN_ANSWER, 'other_shape'], 'a text' => [$one('"well"'), Refused::NOT_AN_ANSWER, 'other_shape'], 'half an answer without a word of it' => [$one('{"a":[1,2'), Refused::NOT_AN_ANSWER, 'cut_off']]),
+            ...($answer !== 'xml' ? [] : ['another shape' => [$one('<told><something>else</something></told>', 200, ['Content-Type' => $kind]), Refused::NOT_AN_ANSWER, 'other_shape'], 'a text' => [$one('<told>well</told>', 200, ['Content-Type' => $kind]), Refused::NOT_AN_ANSWER, 'other_shape'], 'half an answer without a word of it' => [$one('<told><a>1</a><b>', 200, ['Content-Type' => $kind]), Refused::NOT_AN_ANSWER, 'cut_off']]),
+            ...(in_array($answer, ['csv', 'xml'], true) ? [] : ['another shape' => [$one(['something' => 'else']), Refused::NOT_AN_ANSWER, 'other_shape'], 'a text' => [$one('"well"'), Refused::NOT_AN_ANSWER, 'other_shape'], 'half an answer without a word of it' => [$one('{"a":[1,2'), Refused::NOT_AN_ANSWER, 'cut_off']]),
         ];
     }
 
@@ -257,7 +267,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
         $file = self::files($manifest, $of)[0];
         $head = (string) preg_replace('/\.[a-z]+$/', '.head.json', $file);
 
-        return [(string) file_get_contents($file), ['Content-Type' => str_ends_with($file, '.csv') ? 'text/csv' : 'application/json', ...(is_file($head) ? json_decode((string) file_get_contents($head), true) : [])]];
+        return [(string) file_get_contents($file), ['Content-Type' => ['csv' => 'text/csv', 'xml' => 'application/xml'][pathinfo($file, PATHINFO_EXTENSION)] ?? 'application/json', ...(is_file($head) ? json_decode((string) file_get_contents($head), true) : [])]];
     }
 
     /** @return list<PromiseInterface> */
@@ -274,7 +284,7 @@ final class EveryConnectorKeepsTheContractTest extends TestCase
     private static function files(Manifest $manifest, string $of): array
     {
         $folder = base_path('tests/Fixtures/connect/'.(str_starts_with($manifest->key, 'shape_') ? '_shape/' : '').$manifest->key);
-        $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|txt|gz)$~D', $file) === 1));
+        $files = array_values(array_filter(glob("{$folder}/{$of}*") ?: [], static fn (string $file): bool => preg_match('~/'.preg_quote($of, '~').'(?:-\d+)?\.(?:json|csv|xml|txt|gz)$~D', $file) === 1));
         sort($files, SORT_NATURAL);
 
         return $files;

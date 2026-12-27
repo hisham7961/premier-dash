@@ -1,0 +1,74 @@
+{
+ "ResultsByTime": [
+  {
+   "TimePeriod": {
+    "Start": "2026-11-30",
+    "End": "x"
+   },
+   "Estimated": false,
+   "Groups": [
+    {
+     "Keys": [
+      "Amazon Elastic Compute Cloud - Compute",
+      "Usage"
+     ],
+     "Metrics": {
+      "UnblendedCost": {
+       "Amount": "12.4000000001",
+       "Unit": "USD"
+      }
+     }
+    },
+    {
+     "Keys": [
+      "Amazon Elastic Compute Cloud - Compute",
+      "SavingsPlanNegation"
+     ],
+     "Metrics": {
+      "UnblendedCost": {
+       "Amount": "-4.4",
+       "Unit": "USD"
+      }
+     }
+    },
+    {
+     "Keys": [
+      "Tax",
+      "Tax"
+     ],
+     "Metrics": {
+      "UnblendedCost": {
+       "Amount": "1.35",
+       "Unit": "USD"
+      }
+     }
+    }
+   ],
+   "Total": {}
+  },
+  {
+   "TimePeriod": {
+    "Start": "2026-12-01",
+    "End": "x"
+   },
+   "Estimated": true,
+   "Groups": [
+    {
+     "Keys": [
+      "Amazon Relational Database Service",
+      "RIFee"
+     ],
+     "Metrics": {
+      "UnblendedCost": {
+       "Amount": "62.05",
+       "Unit": "USD"
+      }
+     }
+    }
+   ],
+   "Total": {}
+  }
+ ],
+ "NextPageToken": "invented-next",
+ "DimensionValueAttributes": []
+}

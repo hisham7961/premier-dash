@@ -11,7 +11,9 @@ use Illuminate\Support\ServiceProvider;
 /** What the providers of code, servers, models, apps and watching tell in several places of one thing, by the key their manifests name. */
 final class CloudProvider extends ServiceProvider
 {
-    private const SHAPES = ['github' => Shapes\GitHub::class];
+    private const SHAPES = [
+        'github' => Shapes\GitHub::class, 'aws' => Shapes\Aws::class,
+    ];
 
     public function register(): void
     {
