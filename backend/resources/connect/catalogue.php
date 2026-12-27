@@ -57,8 +57,6 @@ return [
     'smsa' => ['names' => ['en' => 'SMSA', 'ar' => 'سمسا'], 'area' => 'logistics', 'why' => $notBuilt, 'by_file' => ['parcels', 'payouts']],
 
     'gitlab' => ['names' => ['en' => 'GitLab', 'ar' => 'جيت لاب'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
-    'openai' => ['names' => ['en' => 'OpenAI', 'ar' => 'أوبن إيه آي'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
-    'anthropic' => ['names' => ['en' => 'Anthropic', 'ar' => 'أنثروبيك'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'litellm' => ['names' => ['en' => 'LiteLLM', 'ar' => 'لايت إل إل إم'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'google_play' => ['names' => ['en' => 'Google Play', 'ar' => 'جوجل بلاي'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],
     'app_store_connect' => ['names' => ['en' => 'App Store Connect', 'ar' => 'آب ستور كونكت'], 'area' => 'technology', 'why' => $notBuilt, 'by_file' => ['cost_lines', 'usage_days']],

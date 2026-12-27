@@ -1,0 +1,24 @@
+{
+ "data": [
+  {
+   "starting_at": "2026-12-01T00:00:00Z",
+   "ending_at": "2026-12-02T00:00:00Z",
+   "group": {
+    "workspace_id": null,
+    "api_key_id": null,
+    "actor": null,
+    "product": null,
+    "model": null
+   },
+   "cost": {
+    "currency": "USD",
+    "amount": "1.000000",
+    "list_amount": "99999.000000",
+    "requests": null
+   }
+  }
+ ],
+ "has_more": true,
+ "next_page": "page_x",
+ "data_refreshed_at": "2026-12-23T08:02:11Z"
+}

@@ -532,7 +532,7 @@ final class ManifestCheck
      */
     private function probe(mixed $told, array $settings, array $hosts, string $key): void
     {
-        $this->question('probe', $told, $settings, $hosts, $key, []);
+        $this->question('probe', $told, $settings, $hosts, $key, ['lately']);
 
         // An answer nobody holds to anything is no proof that the right works.
         if (is_array($told) && ($told['must'] ?? []) === []) {

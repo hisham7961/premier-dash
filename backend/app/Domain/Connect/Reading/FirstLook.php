@@ -12,6 +12,7 @@ use App\Domain\Connect\Manifest\Place;
 use App\Domain\Connect\Way\Destinations;
 use App\Domain\Connect\Way\Rights;
 use App\Models\ConnectAccount;
+use Carbon\CarbonImmutable;
 use DateTimeZone;
 
 /** What is asked of an account before anything is read from it: whether the right works, how far it reaches, and what stands in the account. */
@@ -28,10 +29,20 @@ final readonly class FirstLook
     public function name(ConnectAccount $account): ?string
     {
         $manifest = $this->manifests->of($account);
-        $told = $this->gate->ask($account, Asking::for($account, $manifest)->call($manifest->ask('probe')))->body;
+        $told = $this->gate->ask($account, Asking::for($account, $manifest)->call($manifest->ask('probe'), self::lately()))->body;
         $name = isset($manifest->told['probe']['name']) ? Place::read($manifest->told['probe']['name'])->in($told, [], $told)[1] : null;
 
         return is_scalar($name) && trim((string) $name) !== '' ? mb_substr(trim((string) $name), 0, 160) : null;
+    }
+
+    /**
+     * Some answer the first question only for a day that is over, and not for one long gone.
+     *
+     * @return array{lately: string}
+     */
+    public static function lately(): array
+    {
+        return ['lately' => CarbonImmutable::now('UTC')->subDays(7)->toDateString()];
     }
 
     /** @return list<string>|null what the right reaches, or null where the provider does not tell */
@@ -61,7 +72,7 @@ final readonly class FirstLook
         $asking = Asking::for($account, $manifest);
 
         if (isset($told['one'])) {
-            $body = $this->gate->ask($account, $asking->call($manifest->ask('probe')))->body;
+            $body = $this->gate->ask($account, $asking->call($manifest->ask('probe'), self::lately()))->body;
 
             return array_values(array_filter([$this->found($account, $manifest, $told['one'], $body, [], $body)]));
         }

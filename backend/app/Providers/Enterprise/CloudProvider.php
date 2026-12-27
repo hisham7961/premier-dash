@@ -20,6 +20,26 @@ final class CloudProvider extends ServiceProvider
         'cloudflare' => [['ServiceFamilyName', 'ServiceName'], ['ConsumedUnit', 'PricingUnit'], ['ServiceName', 'ConsumedUnit', 'PricingUnit', 'ChargeDescription', 'SubscriptionId', 'ZoneId']],
     ];
 
+    /** What a provider of models counts and where, what names a charge, and all that tells one row from another. */
+    private const AI = [
+        'openai' => [
+            [
+                'input_tokens' => [['input_uncached_tokens'], 'tokens'], 'cache_read_tokens' => [['input_cached_tokens'], 'tokens'], 'cache_write_tokens' => [['input_cache_write_tokens'], 'tokens'], 'output_tokens' => [['output_tokens'], 'tokens'],
+                'images' => [['images'], 'images'], 'spoken_characters' => [['characters'], 'characters'], 'heard_seconds' => [['seconds'], 'seconds'], 'requests' => [['num_model_requests'], 'requests'],
+            ],
+            ['line_item'], ['object', 'line_item', 'project_id', 'model'],
+        ],
+        'openai_embeddings' => [['embedded_tokens' => [['input_tokens'], 'tokens'], 'requests' => [['num_model_requests'], 'requests']], [], ['object', 'project_id', 'model']],
+        'anthropic' => [
+            [
+                'input_tokens' => [['usage.uncached_input_tokens'], 'tokens'], 'cache_read_tokens' => [['usage.cache_read_input_tokens'], 'tokens'],
+                'cache_write_tokens' => [['usage.cache_creation.ephemeral_1h_input_tokens', 'usage.cache_creation.ephemeral_5m_input_tokens'], 'tokens'],
+                'output_tokens' => [['usage.output_tokens'], 'tokens'], 'web_searches' => [['usage.server_tool_use.web_search_requests'], 'requests'], 'requests' => [['usage.requests'], 'requests'],
+            ],
+            ['group.model', 'group.cost_type', 'group.token_type'], ['group.product', 'group.model', 'group.cost_type', 'group.token_type'],
+        ],
+    ];
+
     public function register(): void
     {
         foreach (self::SHAPES as $key => $shape) {
@@ -28,6 +48,10 @@ final class CloudProvider extends ServiceProvider
 
         foreach (self::CHARGES as $key => $how) {
             $this->app->bind(Known::SHAPE.$key, static fn (): Shapes\Charge => new Shapes\Charge(...$how));
+        }
+
+        foreach (self::AI as $key => $how) {
+            $this->app->bind(Known::SHAPE.$key, static fn (): Shapes\AiUse => new Shapes\AiUse(...$how));
         }
     }
 }

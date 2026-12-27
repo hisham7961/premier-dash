@@ -1,0 +1,210 @@
+{
+ "@settings": {
+  "organization": "Invented Company"
+ },
+ "@key": "Invented Company",
+ "@currency": "USD",
+ "@zone": "UTC",
+ "cost_lines": [
+  {
+   "key": "2026-12-01T00:00:00Z|a3ad83a836d0f5b292164aa5",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "claude-opus-5, tokens, cache_read_input_tokens",
+    "category": "ai",
+    "amount": "412.80000000",
+    "currency": "USD",
+    "kind": "usage",
+    "project_key": "api"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01T00:00:00Z|2002627c61ff0bb81e1de405",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "service": "web_search",
+    "category": "ai",
+    "amount": "0.12500000",
+    "currency": "USD",
+    "kind": "usage",
+    "project_key": "api"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02T00:00:00Z|63cfbe8651ce8d1dcaf7980f",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "service": "claude-opus-5, tokens, output_tokens",
+    "category": "ai",
+    "amount": "0.00012500",
+    "currency": "USD",
+    "kind": "usage",
+    "project_key": "claude_code"
+   },
+   "children": []
+  }
+ ],
+ "usage_days": [
+  {
+   "key": "2026-12-01T00:00:00Z|af22f290dccc3faa5953f985|input_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "input_tokens",
+    "value": "1284500",
+    "unit": "tokens",
+    "model": "claude-opus-5",
+    "project_key": "api"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01T00:00:00Z|af22f290dccc3faa5953f985|cache_read_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "cache_read_tokens",
+    "value": "3200000",
+    "unit": "tokens",
+    "model": "claude-opus-5",
+    "project_key": "api"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01T00:00:00Z|af22f290dccc3faa5953f985|cache_write_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "cache_write_tokens",
+    "value": "215310",
+    "unit": "tokens",
+    "model": "claude-opus-5",
+    "project_key": "api"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01T00:00:00Z|af22f290dccc3faa5953f985|output_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "output_tokens",
+    "value": "891000",
+    "unit": "tokens",
+    "model": "claude-opus-5",
+    "project_key": "api"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01T00:00:00Z|af22f290dccc3faa5953f985|web_searches",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "web_searches",
+    "value": "12",
+    "unit": "requests",
+    "model": "claude-opus-5",
+    "project_key": "api"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-01T00:00:00Z|af22f290dccc3faa5953f985|requests",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-01",
+    "measure": "requests",
+    "value": "4210",
+    "unit": "requests",
+    "model": "claude-opus-5",
+    "project_key": "api"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02T00:00:00Z|06c8b94c24615b6409f33c67|input_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "input_tokens",
+    "value": "5",
+    "unit": "tokens",
+    "model": "claude-opus-5",
+    "project_key": "claude_code"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02T00:00:00Z|06c8b94c24615b6409f33c67|cache_read_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "cache_read_tokens",
+    "value": "0",
+    "unit": "tokens",
+    "model": "claude-opus-5",
+    "project_key": "claude_code"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02T00:00:00Z|06c8b94c24615b6409f33c67|cache_write_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "cache_write_tokens",
+    "value": "0",
+    "unit": "tokens",
+    "model": "claude-opus-5",
+    "project_key": "claude_code"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02T00:00:00Z|06c8b94c24615b6409f33c67|output_tokens",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "output_tokens",
+    "value": "9",
+    "unit": "tokens",
+    "model": "claude-opus-5",
+    "project_key": "claude_code"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02T00:00:00Z|06c8b94c24615b6409f33c67|web_searches",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "web_searches",
+    "value": "0",
+    "unit": "requests",
+    "model": "claude-opus-5",
+    "project_key": "claude_code"
+   },
+   "children": []
+  },
+  {
+   "key": "2026-12-02T00:00:00Z|06c8b94c24615b6409f33c67|requests",
+   "seen_at": null,
+   "values": {
+    "on_day": "2026-12-02",
+    "measure": "requests",
+    "value": "1",
+    "unit": "requests",
+    "model": "claude-opus-5",
+    "project_key": "claude_code"
+   },
+   "children": []
+  }
+ ]
+}
