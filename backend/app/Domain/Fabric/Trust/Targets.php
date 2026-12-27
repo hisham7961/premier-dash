@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Fabric\Authority\NotSettled;
 use App\Domain\Fabric\Contracts\AsksForApproval;
 use App\Domain\Fabric\Datasets\Datasets;
+use App\Domain\Support\ReadOnce;
 use App\Models\FabricTrustTarget;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -28,7 +29,9 @@ final readonly class Targets
     {
         $found = [];
 
-        foreach (FabricTrustTarget::hydrate(DB::table('fabric_trust_targets')->whereIn('legal_entity_id', $companies)->where('state', FabricTrustTarget::STANDS)->orderBy('decided_at')->orderBy('id')->get()->all()) as $one) {
+        $rows = ReadOnce::of('what is expected of '.implode(',', $companies), static fn (): array => DB::table('fabric_trust_targets')->whereIn('legal_entity_id', $companies)->where('state', FabricTrustTarget::STANDS)->orderBy('decided_at')->orderBy('id')->get()->all());
+
+        foreach (FabricTrustTarget::hydrate($rows) as $one) {
             $found[(int) $one->legal_entity_id][$one->dataset] = $one;
         }
 

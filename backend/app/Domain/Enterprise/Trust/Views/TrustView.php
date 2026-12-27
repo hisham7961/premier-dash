@@ -24,6 +24,7 @@ use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Fabric\Trust\Conflicts;
 use App\Domain\Fabric\Trust\Drifts;
 use App\Domain\Fabric\Trust\Measure;
+use App\Domain\Fabric\Trust\Targets;
 use App\Domain\Fabric\Trust\Trust;
 use App\Domain\Fabric\Trust\TrustRead;
 use App\Domain\Strategy\Said;
@@ -41,7 +42,7 @@ final class TrustView implements OffersItsOwn, View
         TrustRead::VERIFIED => Block::GOOD, TrustRead::ESTIMATED => null, TrustRead::INFERRED => null, TrustRead::INCOMPLETE => Block::WATCH, TrustRead::STALE => Block::WATCH, TrustRead::CONFLICTING => Block::ACT, TrustRead::UNAVAILABLE => Block::UNKNOWN,
     ];
 
-    public function __construct(private readonly Trust $trust) {}
+    public function __construct(private readonly Trust $trust, private readonly Targets $targets) {}
 
     public function definition(): ViewDefinition
     {
@@ -70,7 +71,7 @@ final class TrustView implements OffersItsOwn, View
             ->block('matrix', self::say('matrix'), static fn (): ?Table => $read === [] ? null : self::matrix($found, $names, $ask))
             ->block('wholes', self::say('of_what'), static fn (): ?Sentences => $read === [] ? null : self::wholes($found))
             ->block('open', self::say('open'), static fn (): ?Sentences => $read === [] ? null : self::open($found, $names, $ask))
-            ->block('targets', self::say('targets'), static fn (): ?Table => self::targets($names, $ask))
+            ->block('targets', self::say('targets'), fn (): ?Table => $this->targets($names, $ask))
             ->block('reports', self::say('reports'), static fn (): ?Table => self::reports($ask, $names))
             ->block('leads', self::say('open_how'), static fn (): Leads => self::leads($ask, $conflicts + $drifts))
             ->answer(self::coverage($found, $names), $read === [] ? [self::say('nothing')] : [], method: self::say('method'), asOf: $found === [] ? null : max(array_map(static fn (TrustRead $one): mixed => $one->askedAt, $found)));
@@ -172,9 +173,9 @@ final class TrustView implements OffersItsOwn, View
     }
 
     /** @param  array<int, array{en: string, ar: string}>  $names */
-    private static function targets(array $names, Ask $ask): ?Table
+    private function targets(array $names, Ask $ask): ?Table
     {
-        $rows = FabricTrustTarget::query()->whereIn('legal_entity_id', $ask->companies)->where('state', FabricTrustTarget::STANDS)->orderBy('id')->get()->keyBy(static fn (FabricTrustTarget $one): string => $one->legal_entity_id.'-'.$one->dataset)->values();
+        $rows = collect(array_merge(...array_map(array_values(...), array_values($this->targets->standing($ask->companies)))));
 
         return $rows->isEmpty() ? null : new Table('targets', self::say('targets'), array_values(array_filter([
             new Column('dataset', self::column('dataset'), isMain: true), $ask->isAboutOne() ? null : new Column('company', self::column('company'), isMain: true), new Column('whole_from', self::column('whole_from'), Column::DAY, true),

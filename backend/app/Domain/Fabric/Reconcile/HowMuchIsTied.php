@@ -8,9 +8,11 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Fabric\Contracts\Agreement as SoManyOfSoMany;
 use App\Domain\Fabric\Contracts\SaysWhatAgrees;
 use App\Domain\Fabric\Contracts\Span;
+use App\Domain\Support\ReadOnce;
 use App\Models\FabricCase;
 use App\Models\FabricTieLook;
 use App\Models\LegalEntity;
+use Carbon\CarbonImmutable;
 
 /**
  * How many of the things of a dataset hang together with what they should lead to, over the days that are looked at each
@@ -43,13 +45,13 @@ final readonly class HowMuchIsTied implements SaysWhatAgrees
 
     private function nightly(int $company): Span
     {
-        $today = $this->clock->today(LegalEntity::query()->findOrFail($company));
+        $today = ReadOnce::of('today in '.$company, fn (): CarbonImmutable => $this->clock->today(LegalEntity::query()->findOrFail($company)));
 
         return new Span($today->subDays(Reconciling::NIGHTLY_DAYS), $today);
     }
 
     private static function wasLookedAt(int $company): bool
     {
-        return FabricTieLook::query()->whereKey($company)->whereNotNull('looked_at')->exists();
+        return ReadOnce::of('whether anything was tied in '.$company, static fn (): bool => FabricTieLook::query()->whereKey($company)->whereNotNull('looked_at')->exists());
     }
 }
