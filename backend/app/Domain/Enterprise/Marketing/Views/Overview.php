@@ -182,15 +182,26 @@ final readonly class Overview implements View
         return new Course('course', self::say('overview.course'), $grain, $steps, [$line('ad_spend', $spent), ...($withSales ? [$line('store_sales', $sold)] : [])], self::marks($ask, Places::soldTo($ask->companies), $changed), says: self::say('overview.course_how'));
     }
 
-    /** @param  array<string, list<scalar>>  $filters */
+    /** Each account in the money it is billed in: that is what its platform shows, and nothing here is added up. @param  array<string, list<scalar>>  $filters */
     private function byAccount(Ask $ask, AdFigures $figures, array $filters): Table
     {
         $accounts = $this->accounts->of($ask->companies);
+        $billed = [];
+
+        foreach (array_intersect_key($accounts, $filters === [] ? $accounts : array_flip($filters['source'])) as $id => $one) {
+            $billed[$one->currency ?? $figures->currency()][] = $id;
+        }
+
+        $rows = [];
+
+        foreach ($billed as $currency => $these) {
+            $rows = [...$rows, ...$figures->in((string) $currency)->rows(self::BY_ACCOUNT, ['source'], ['source' => $these])];
+        }
 
         return self::paged($ask, 'accounts', self::say('overview.accounts'), [
             new Column('name', self::say('columns.account'), Column::WORDS, true), new Column('currency', self::say('columns.currency')), ...self::columns(self::BY_ACCOUNT, 'ad_spend', 'platform_roas'), new Column('final', self::say('columns.final'), Column::DAY),
         ], array_map(static fn (ResultRow $one): array => self::row('account-'.$one->keys['source'], [
             'name' => (string) $one->labels['source'], 'currency' => $accounts[(int) $one->keys['source']]->currency ?? null, ...self::cells($one->metrics, self::BY_ACCOUNT), 'final' => $accounts[(int) $one->keys['source']]->final ?? null,
-        ], self::way('campaigns', ['source' => (int) $one->keys['source']])), $figures->rows(self::BY_ACCOUNT, ['source'], $filters)), self::say('overview.accounts_how'));
+        ], self::way('campaigns', ['source' => (int) $one->keys['source']])), $rows), self::say('overview.accounts_how'));
     }
 }

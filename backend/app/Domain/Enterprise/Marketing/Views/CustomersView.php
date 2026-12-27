@@ -48,7 +48,8 @@ final readonly class CustomersView implements View
     public function answer(Ask $ask): Answer
     {
         $figures = AdFigures::for($ask);
-        $who = $this->began->who($figures);
+        $began = $this->began->of($figures, BusinessTime::today()->toDateString());
+        $who = $began['who'];
         $people = $who['new'] + $who['again'] + $who['unknown'];
         $coverage = $this->accounts->coverage($ask->companies, 'orders', 'ad_days');
 
@@ -56,7 +57,6 @@ final readonly class CustomersView implements View
             return Building::for($ask)->answer($coverage, [self::say('customers.none')], self::say('customers.method'));
         }
 
-        $began = $this->began->of($figures, BusinessTime::today()->toDateString());
         $months = $began['rows'];
         $widest = max([0, ...array_map(static fn (array $one): int => count($one['value']), $months)]);
 

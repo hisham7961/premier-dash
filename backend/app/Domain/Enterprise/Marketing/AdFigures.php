@@ -11,10 +11,12 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Support\ReadOnce;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -25,6 +27,9 @@ use App\Models\User;
  */
 final readonly class AdFigures
 {
+    /** What the pages tell of the shops for a whole span. */
+    private const OF_ORDERS = ['store_sales', 'store_sales_net', 'store_order_count', 'store_new_customers', 'marketing_efficiency', 'ad_cost_per_new_customer'];
+
     private function __construct(private MetricContext $context, private ?User $reader) {}
 
     public static function for(Ask $ask, ?string $currency = null): self
@@ -78,6 +83,11 @@ final readonly class AdFigures
         return $this->context->entityIds;
     }
 
+    public function in(string $currency): self
+    {
+        return $currency === $this->context->reportingCurrency ? $this : new self($this->context->withCurrency($currency), $this->reader);
+    }
+
     public function during(DateRange|string $days, ?string $to = null): self
     {
         return new self($this->context->withRange($days instanceof DateRange ? $days : DateRange::of($days, (string) $to)), $this->reader);
@@ -90,9 +100,21 @@ final readonly class AdFigures
      */
     public function totals(array $metrics, array $filters = []): array
     {
-        $totals = $this->ask($metrics, ['filters' => $filters])->totals;
+        $ofOrders = $filters === [] ? array_values(array_intersect($metrics, self::OF_ORDERS)) : [];
+        $others = array_values(array_diff($metrics, $ofOrders));
+        $totals = [...($others === [] ? [] : $this->ask($others, ['filters' => $filters])->totals), ...($ofOrders === [] ? [] : $this->ofOrders($ofOrders))];
 
         return array_combine($metrics, array_map(static fn (string $one): Metric => $totals[$one] ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE), $metrics));
+    }
+
+    /** The parts of a page each ask for some of these. The orders of a month are gone through once for all of them. @param  list<string>  $metrics  @return array<string, Metric> */
+    private function ofOrders(array $metrics): array
+    {
+        $context = $this->context;
+        $all = array_values(array_unique([...$metrics, ...array_filter(self::OF_ORDERS, static fn (string $one): bool => array_all(MetricRegistry::get($one)->needs(), $context->can(...)))]));
+        sort($all);
+
+        return ReadOnce::of('orders beside advertising '.$context->fingerprint(...$all), fn (): array => $this->ask($all, [])->totals);
     }
 
     /**
@@ -103,7 +125,7 @@ final readonly class AdFigures
      */
     public function rows(array $metrics, array $by, array $filters = [], int $most = AnalyticsQuery::MAX_LIMIT): array
     {
-        return $this->ask($metrics, ['dimensions' => $by, 'filters' => $filters, 'limit' => $most])->rows;
+        return $this->ask($metrics, ['totals' => false, 'dimensions' => $by, 'filters' => $filters, 'limit' => $most])->rows;
     }
 
     /**
@@ -115,7 +137,7 @@ final readonly class AdFigures
     {
         $found = [];
 
-        foreach ($this->ask($metrics, ['grain' => $grain, 'filters' => $filters, 'limit' => AnalyticsQuery::MAX_LIMIT])->rows as $row) {
+        foreach ($this->ask($metrics, ['totals' => false, 'grain' => $grain, 'filters' => $filters, 'limit' => AnalyticsQuery::MAX_LIMIT])->rows as $row) {
             if ($row->bucket !== null) {
                 $found[substr($row->bucket, 0, 10)] = $row->metrics;
             }
@@ -132,6 +154,6 @@ final readonly class AdFigures
      */
     private function ask(array $metrics, array $more): QueryResult
     {
-        return app(QueryEngine::class)->run(AnalyticsQuery::asked(['metrics' => $metrics, ...array_filter($more)], $this->reader, $this->context), $this->context);
+        return app(QueryEngine::class)->run(AnalyticsQuery::asked(['metrics' => $metrics, ...array_filter($more, static fn (mixed $one): bool => $one !== [])], $this->reader, $this->context), $this->context);
     }
 }

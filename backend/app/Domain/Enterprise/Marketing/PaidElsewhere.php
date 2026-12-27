@@ -7,6 +7,7 @@ namespace App\Domain\Enterprise\Marketing;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\ReadOnce;
 
 /**
  * What orders say of the advertisement they came by: which campaign of a connected account, and which paid way that no
@@ -27,6 +28,12 @@ final class PaidElsewhere
      * @return array{by_campaign: array<string, array{orders: Metric, sales: Metric}>, elsewhere: list<array{key: string, orders: Metric, sales: Metric}>, unsaid: ?Metric}
      */
     public static function in(AdFigures $figures): array
+    {
+        return ReadOnce::of('orders by the way they came '.$figures->context()->fingerprint(), static fn (): array => self::read($figures));
+    }
+
+    /** @return array{by_campaign: array<string, array{orders: Metric, sales: Metric}>, elsewhere: list<array{key: string, orders: Metric, sales: Metric}>, unsaid: ?Metric} */
+    private static function read(AdFigures $figures): array
     {
         $rows = $figures->rows(['store_order_count', 'store_sales'], ['came_from', 'came_by', 'campaign']);
         $campaigns = $ways = $known = $silent = [];

@@ -34,7 +34,7 @@ final readonly class CustomersBegan
     public function __construct(private CurrencyConverter $rates) {}
 
     /**
-     * @return array{rows: list<array{began: string, number: int, value: list<Metric>, again: Metric}>, few: int, since: ?string, monthly: Metric, first: Metric, people: int}
+     * @return array{rows: list<array{began: string, number: int, value: list<Metric>, again: Metric}>, few: int, since: ?string, monthly: Metric, first: Metric, people: int, who: array{new: int, again: int, unknown: int, unnamed: int}} where `who` is who bought in the chosen days: for the first time, again, nobody can say, or without a mark
      */
     public function of(AdFigures $figures, string $today): array
     {
@@ -43,16 +43,22 @@ final readonly class CustomersBegan
         $none = Metric::unavailable(Unavailable::INSUFFICIENT_HISTORY);
 
         if ($since === null || $telling->heard() === []) {
-            return ['rows' => [], 'few' => 0, 'since' => null, 'monthly' => $none, 'first' => $none, 'people' => 0];
+            return ['rows' => [], 'few' => 0, 'since' => null, 'monthly' => $none, 'first' => $none, 'people' => 0, 'who' => ['new' => 0, 'again' => 0, 'unknown' => 0, 'unnamed' => 0]];
         }
 
         $last = CarbonImmutable::parse(min($today, $figures->days()->endDate()));
         // The month it began in the middle of tells nobody's beginning. One that was read from its first day on does not either: who bought in it may have bought before.
         $first = max(CarbonImmutable::parse($since)->startOfMonth()->addMonth(), $last->startOfMonth()->subMonths(self::MONTHS));
         $rows = $this->read($telling, $figures, $first, $last);
-        $months = [];
+        $months = $who = [];
 
         foreach ($rows as $one) {
+            if ($one->began === null) {
+                $who = ['new' => (int) $one->number, 'again' => (int) $one->again, 'unknown' => (int) $one->unknown];
+
+                continue;
+            }
+
             $months[$one->began] ??= ['number' => 0, 'again' => 0, 'by' => []];
 
             if ($one->month === null) {
@@ -99,50 +105,46 @@ final readonly class CustomersBegan
         }
 
         return [
-            'rows' => $told, 'few' => $few, 'since' => $since, 'people' => $people,
+            'who' => [...$who, 'unnamed' => $this->unnamed($telling, $figures)], 'rows' => $told, 'few' => $few, 'since' => $since, 'people' => $people,
             'first' => $people === 0 ? $none : Metric::ok($begun->dividedBy($people)), 'monthly' => $later === null || $shown === 0 ? $none : Metric::ok($later->dividedBy($shown)),
         ];
     }
 
-    /** Who bought in the chosen days: for the first time, again, or nobody can say. @return array{new: int, again: int, unknown: int, unnamed: int} */
-    public function who(AdFigures $figures): array
+    private function unnamed(Telling $telling, AdFigures $figures): int
     {
-        $telling = Telling::of(ToldSources::STORE_ORDERS, $figures->context());
-
-        if ($telling->heard() === []) {
-            return ['new' => 0, 'again' => 0, 'unknown' => 0, 'unnamed' => 0];
-        }
-
-        [$from, $to] = [$figures->days()->startDate(), $figures->days()->endDate()];
-        $orders = DB::table('fabric_orders as f')->whereIn('f.legal_entity_id', $figures->companies())->where('f.on_day', '<=', $to)->whereRaw($telling->counts()->isAnOrder('f'))->whereRaw('f.state not in '.ToldSources::SOLD)
-            ->groupBy('f.legal_entity_id', 'f.customer')->havingRaw('max(f.on_day) >= ?', [$from])
-            ->selectRaw('f.customer is null as is_unnamed, count(*) filter (where f.on_day >= ?) as orders', [$from])
-            ->selectRaw('coalesce(bool_or(f.is_first_order) filter (where f.on_day >= ?), false) as is_new', [$from])
-            ->selectRaw('min(f.on_day) < ? or coalesce(bool_or(not f.is_first_order), false) as is_known', [$from]);
-        $one = DB::query()->fromSub($orders, 'o')->selectRaw('count(*) filter (where not is_unnamed and is_new) as new, count(*) filter (where not is_unnamed and not is_new and is_known) as again, count(*) filter (where not is_unnamed and not is_new and not is_known) as unknown, coalesce(sum(orders) filter (where is_unnamed), 0) as unnamed')->first();
-
-        return ['new' => (int) $one->new, 'again' => (int) $one->again, 'unknown' => (int) $one->unknown, 'unnamed' => (int) $one->unnamed];
+        return DB::table('fabric_orders as f')->whereIn('f.legal_entity_id', $figures->companies())->whereBetween('f.on_day', [$figures->days()->startDate(), $figures->days()->endDate()])->whereNull('f.customer')
+            ->whereRaw($telling->counts()->isAnOrder('f'))->whereRaw('f.state not in '.ToldSources::SOLD)->count();
     }
 
-    /** @return list<stdClass> one row of each month people began in, and one of each day and currency since */
+    /** @return list<stdClass> one row of each month people began in, one of each day and currency since, and one without a month for the chosen days */
     private function read(Telling $telling, AdFigures $figures, CarbonImmutable $first, CarbonImmutable $last): array
     {
         $companies = implode(',', array_map(intval(...), $figures->companies()));
         $isOne = $telling->counts()->isAnOrder('f').' and f.state not in '.ToldSources::SOLD.' and f.customer is not null';
-        $far = $last->toDateString();
+        [$far, $from] = [$last->toDateString(), $figures->days()->startDate()];
 
-        return DB::select("with bought as (
-                select f.legal_entity_id, f.customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order,
-                    min(f.on_day) over whose as began, row_number() over (partition by f.legal_entity_id, f.customer order by f.on_day, f.id) as turn, count(*) over whose as orders
+        // Summed by day first and only then put into months: that is a few thousand sums out of some hundred thousand orders.
+        // The mark is a digest, and half of it still tells everybody apart; whole, the memory of one question would not hold it.
+        return DB::select("with bought as materialized (
+                select f.legal_entity_id, substr(f.customer, 2, 32)::uuid as customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order
                 from fabric_orders as f where f.legal_entity_id in ({$companies}) and f.on_day <= date '{$far}' and {$isOne}
-                window whose as (partition by f.legal_entity_id, f.customer)
-            ), begun as (
-                select legal_entity_id, customer, date_trunc('month', began)::date as began, orders from bought where turn = 1 and began >= date '{$first->toDateString()}' and is_first_order is not false
+            ), whose as materialized (
+                select legal_entity_id, customer, min(on_day) as began, min(on_day) filter (where is_first_order) as said, min(on_day) filter (where not is_first_order) as denied, count(*) as orders,
+                    max(on_day) as last_day, coalesce(bool_or(is_first_order) filter (where on_day >= date '{$from}'), false) as is_new
+                from bought group by legal_entity_id, customer
+            ), begun as materialized (
+                select legal_entity_id, customer, date_trunc('month', began)::date as began, orders from whose
+                where began >= date '{$first->toDateString()}' and (denied is null or denied > began or said = began)
+            ), days as (
+                select b.began, o.on_day, o.currency, o.legal_entity_id as company, sum(o.net) as net
+                from begun as b join bought as o on o.legal_entity_id = b.legal_entity_id and o.customer = b.customer group by b.began, o.on_day, o.currency, o.legal_entity_id
             )
-            select to_char(began, 'YYYY-MM-DD') as began, null::int as month, null as currency, null::date as on_day, null::numeric as net, null::bigint as company, count(*) as number, count(*) filter (where orders > 1) as again from begun group by began
+            select to_char(began, 'YYYY-MM-DD') as began, null::int as month, null as currency, null::date as on_day, null::numeric as net, null::bigint as company, count(*) as number, count(*) filter (where orders > 1) as again, null::bigint as unknown from begun group by began
             union all
-            select to_char(b.began, 'YYYY-MM-DD'), (extract(year from o.on_day) * 12 + extract(month from o.on_day) - extract(year from b.began) * 12 - extract(month from b.began))::int, o.currency, o.on_day, sum(o.net), o.legal_entity_id, null, null
-            from begun as b join bought as o on o.legal_entity_id = b.legal_entity_id and o.customer = b.customer group by b.began, 2, o.currency, o.on_day, o.legal_entity_id");
+            select to_char(began, 'YYYY-MM-DD'), (extract(year from on_day) * 12 + extract(month from on_day) - extract(year from began) * 12 - extract(month from began))::int, currency, on_day, net, company, null, null, null from days
+            union all
+            select null, null, null, null, null, null, count(*) filter (where is_new), count(*) filter (where not is_new and is_known), count(*) filter (where not is_new and not is_known)
+            from (select is_new, began < date '{$from}' or denied is not null as is_known from whose where last_day >= date '{$from}') as now");
     }
 
     /** @param  list<stdClass>  $rows */

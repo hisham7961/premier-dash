@@ -43,6 +43,9 @@ final readonly class SeasonsView implements View
     /** Whole weeks before a season that it is held against. */
     private const BEFORE = 28;
 
+    /** Days one question is asked about. */
+    private const AT_ONCE = 180;
+
     private const SOLD = ['store_order_count', 'store_sales'];
 
     public function __construct(private AdAccounts $accounts) {}
@@ -86,12 +89,20 @@ final readonly class SeasonsView implements View
         $was = array_slice(array_reverse($was), 0, self::MOST);
         $rows = [];
 
+        if ($was === []) {
+            return null;
+        }
+
+        // Seasons lie close to each other and each is held against the weeks before it: the days are asked for once and put together for each.
+        $begins = CarbonImmutable::parse(min(array_column($was, 'from')))->subDays(self::BEFORE)->toDateString();
+        $by = self::byDay($figures, max($since, $begins), max(array_column($was, 'to')));
+
         foreach ($was as $one) {
             $from = CarbonImmutable::parse($one->from);
             [$first, $last] = [$from->subDays(self::BEFORE), $from->subDay()];
             $hasBefore = $first->toDateString() >= $since;
-            $during = self::aDay($figures->during($one->from, $one->to), (int) $from->diffInDays($one->to) + 1);
-            $before = $hasBefore ? self::aDay($figures->during($first->toDateString(), $last->toDateString()), self::BEFORE) : [];
+            $during = self::aDay($by, $one->from, $one->to, (int) $from->diffInDays($one->to) + 1);
+            $before = $hasBefore ? self::aDay($by, $first->toDateString(), $last->toDateString(), self::BEFORE) : [];
             $moved = $hasBefore ? Pooled::moved($before['store_order_count'], $during['store_order_count']) : null;
             $rows[] = self::row($one->key.'-'.$one->from, [
                 'name' => self::say('seasons.'.$one->key), 'from' => $one->from, 'to' => $one->to, 'orders' => $during['store_order_count'], 'sales' => $during['store_sales'], 'spend' => $during['ad_spend'],
@@ -99,16 +110,34 @@ final readonly class SeasonsView implements View
             ]);
         }
 
-        return $rows === [] ? null : new Table('past', self::say('seasons.past'), [
+        return new Table('past', self::say('seasons.past'), [
             new Column('name', self::say('columns.season'), Column::WORDS, true), new Column('from', self::say('columns.from'), Column::DAY, true), new Column('to', self::say('columns.to'), Column::DAY), new Column('orders', self::say('columns.orders_a_day'), Column::FIGURE),
             new Column('against', self::say('columns.against_before'), Column::FIGURE, true), new Column('sales', self::say('columns.sales_a_day'), Column::FIGURE), new Column('spend', self::say('columns.spend_a_day'), Column::FIGURE),
         ], $rows, all: count($rows), says: self::say('seasons.past_how'));
     }
 
-    /** @return array<string, Metric> */
-    private static function aDay(AdFigures $figures, int $days): array
+    /** @return array<string, array<string, Metric>> */
+    private static function byDay(AdFigures $figures, string $from, string $to): array
     {
-        return array_map(static fn (Metric $one): Metric => Pooled::ratio($one, Metric::ok($days)), $figures->totals([...self::SOLD, 'ad_spend']));
+        $by = [];
+
+        // An answer has so many lines and no more.
+        for ($first = CarbonImmutable::parse($from); $first->toDateString() <= $to; $first = $first->addDays(self::AT_ONCE)) {
+            $by += $figures->during($first->toDateString(), min($to, $first->addDays(self::AT_ONCE - 1)->toDateString()))->course([...self::SOLD, 'ad_spend']);
+        }
+
+        return $by;
+    }
+
+    /**
+     * @param  array<string, array<string, Metric>>  $by
+     * @return array<string, Metric>
+     */
+    private static function aDay(array $by, string $from, string $to, int $days): array
+    {
+        $these = array_values(array_filter($by, static fn (string $day): bool => $day >= $from && $day <= $to, ARRAY_FILTER_USE_KEY));
+
+        return array_combine([...self::SOLD, 'ad_spend'], array_map(static fn (string $one): Metric => $these === [] ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Pooled::ratio(Pooled::sum(array_column($these, $one)), Metric::ok($days)), [...self::SOLD, 'ad_spend']));
     }
 
     /** Whole weeks of the chosen days, so that every day of the week is met as often as the others. */
