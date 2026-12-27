@@ -9,7 +9,7 @@ For a system nobody has a ready connector for. What is written here is a manifes
 
 ## The way of a version
 
-1. **Begun** by hand, with a contract for a system of one's own, or from a version that is there (`Connect\Build\Builder::begin`, `goOnFrom`).
+1. **Begun** by hand, with a contract for a system of one's own, or from a version that is there (`begin` and `goOnFrom` of `Connect\Build\Builder`).
 2. **Written** in ten steps (`Steps`): system, server, signing in, account, questions, pages, fields, changes, rhythm, messages. Each word a step does not know is refused.
 3. **Proposed lines** come from a description (`FromOpenApi`, versions 2 and 3, JSON or a plain part of YAML), from pages (`FromPages`, read by the worker of the public web with no credential) and from an example (`Mappings`). None counts before a person says yes. A model may propose through `Ports\ProposesFromPages`; nobody binds it yet, and what it says has to stand in the page word for word.
 4. **Tried** on an example (nobody is asked) or by one question to an approved server (the right is typed for it and forgotten). Whatever a try writes is rolled back. An example with something like a real key is refused.

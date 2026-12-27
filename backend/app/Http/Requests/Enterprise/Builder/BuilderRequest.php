@@ -6,6 +6,7 @@ namespace App\Http\Requests\Enterprise\Builder;
 
 use App\Domain\Connect\Build\FromOpenApi;
 use App\Domain\Connect\Build\NotBuilt;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use JsonException;
@@ -18,7 +19,7 @@ final class BuilderRequest extends FormRequest
     public function rules(): array
     {
         $seen = ['lock_version' => ['required', 'integer', 'min:1']];
-        $source = ['key' => ['nullable', 'string', 'max:120'], 'currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'], 'zone' => ['nullable', 'timezone:all'], 'numbers' => ['sometimes', 'array', 'max:50'], 'numbers.*' => ['string', 'max:80']];
+        $source = ['key' => ['nullable', 'string', 'max:120'], 'currency' => ['nullable', 'string', new CurrencyInUse], 'zone' => ['nullable', 'timezone:all'], 'numbers' => ['sometimes', 'array', 'max:50'], 'numbers.*' => ['string', 'max:80']];
         $dataset = ['dataset' => ['required', 'string', 'regex:/^[a-z_]{2,40}$/']];
 
         return match (Str::afterLast((string) $this->route()?->getName(), 'builder.')) {
