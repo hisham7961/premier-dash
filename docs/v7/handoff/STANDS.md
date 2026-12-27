@@ -333,7 +333,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `Value\Ledger::of(array $companies, string $from, string $until)` reads the ledger, `Value\Worth` adds what may be added: only one word at a time, what two share once (`CountedOnce`), a currency for itself. Never add the five words, and add no amounts of improvements yourself.
 - `Value\Lessons::of(LegalEntity, string $cause)` is what a company learned; an employee finds it in the source `improvement` of the knowledge.
 - Money of a case of `ties` or of a leak is followed by one improvement: `POST companies/{entity}/leaks/follow {kind: case|leak, id, area}`. `Assurance\Missing::sums` counts both and no money twice.
-- `Contracts\WhatWasPromisedUs` waits for `terms` (`isKnown`, `commissions`, `graceDays`, `credits`). Until something is bound to it `NobodyKeepsAgreements` answers "not known", and commissions and credits are said to be not looked at.
+- `Contracts\WhatWasPromisedUs` is answered by `Terms\InMoney`: a fee by the payment that is one share and one amount, and a rebate or bonus of days that are over and told of whole. A privileged contract is left out. A `where` is turned into words only by `said($where, $reader)`.
 - A finding of `guard` that is worth something becomes an improvement by the link above; begin nothing by itself: what was seen is a question.
 - Nights: `premier:assure-look {--company=}` at 06:05 looks for missing money, for what overlaps, and reads what is due to be measured.
 - Tests: the trait `Tests\Support\ImprovementsOfTheWorld` (`begin, on, carriedOut, measured, verified, shortPayout`).

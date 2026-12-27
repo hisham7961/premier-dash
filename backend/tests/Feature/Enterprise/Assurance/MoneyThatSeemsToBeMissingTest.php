@@ -9,6 +9,7 @@ use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Jobs\Enterprise\LookWhatCameOfIt;
 use App\Models\AuditLog;
 use App\Models\EnterpriseLeak;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -373,7 +374,7 @@ final class MoneyThatSeemsToBeMissingTest extends TestCase
 
             public function commissions(int $company): array
             {
-                return $this->percent === null ? [] : [['source' => $this->gateway, 'percent' => $this->percent, 'each' => '0', 'from' => '2026-01-01', 'until' => null, 'where' => 'Agreement 7', 'link' => null]];
+                return $this->percent === null ? [] : [['source' => $this->gateway, 'percent' => $this->percent, 'each' => '0', 'currency' => null, 'from' => '2026-01-01', 'until' => null, 'where' => 'Agreement 7']];
             }
 
             public function graceDays(int $company): array
@@ -383,7 +384,12 @@ final class MoneyThatSeemsToBeMissingTest extends TestCase
 
             public function credits(int $company): array
             {
-                return $this->percent === null ? [] : [['key' => 'volume-1', 'amount' => '20', 'currency' => 'KWD', 'credited' => '8', 'on_day' => '2026-04-30', 'due_on' => '2026-05-10', 'where' => 'Agreement 7', 'link' => null]];
+                return $this->percent === null ? [] : [['key' => 'volume-1', 'amount' => '20', 'currency' => 'KWD', 'credited' => '8', 'on_day' => '2026-04-30', 'due_on' => '2026-05-10', 'where' => 'Agreement 7']];
+            }
+
+            public function said(string $where, User $reader): ?string
+            {
+                return $where;
             }
         });
     }

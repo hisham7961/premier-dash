@@ -41,7 +41,7 @@ What made a period of a subscription right is kept with it (`evidence.terms`), f
 
 Recovered (`WhatCameIn`) is what was paid after it was suspected, less what was refunded, credited or lost in a dispute, and it goes down as well. `came_by` says of which sale it is, and one sale counts once wherever it was missing (`CameOnce`). `was_there` is what was there when it was suspected, `came_before` on the link what had come in when an improvement took hold of it: neither is a result.
 
-What an agreement promised is asked of `Contracts\WhatWasPromisedUs`. Until `terms` answers, commissions and credits are told as not looked at.
+What an agreement promised is asked of `Contracts\WhatWasPromisedUs`. `Terms\InMoney` answers it: a fee by the payment that is one share and one amount, and what was earned on days that are over and told of whole. A privileged contract is not told of, a company without such terms is told as not looked at, and no clause that is kept gives days of grace for a bill. Who may not open contracts and their amounts is not told of either kind.
 
 ## The views
 

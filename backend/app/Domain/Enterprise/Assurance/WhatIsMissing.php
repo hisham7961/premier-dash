@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Enterprise\Contracts\WhatWasPromisedUs;
 use App\Domain\Fabric\Reconcile\SameSale;
 use App\Domain\Intelligence\Told\SaysHowFarItIsRead;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -61,7 +62,7 @@ final readonly class WhatIsMissing
         DB::statement("create temporary table leaks_found (kind varchar(24) not null, about_kind varchar(12) not null, about_origin varchar(28) not null, source_id bigint, about_key varchar(200) not null, period varchar(10) not null default '', currency char(3) not null,
             expected numeric(20, 6) not null, observed numeric(20, 6), exposure numeric(20, 6) not null, reason varchar(20) not null, evidence jsonb not null default '{}', on_day date not null, due_on date, primary key (kind, about_origin, about_kind, about_key, period, currency)) on commit drop");
         DB::statement('create temporary table leaks_reach (dataset varchar(16) not null, source_id bigint not null, until date, primary key (dataset, source_id)) on commit drop');
-        DB::statement('create temporary table leaks_agreed (source_id bigint not null, grace integer, percent numeric, each numeric, from_day date, until_day date, said text) on commit drop');
+        DB::statement('create temporary table leaks_agreed (source_id bigint not null, grace integer, percent numeric, each numeric, currency char(3), from_day date, until_day date, said text) on commit drop');
 
         DB::statement(self::SAME, [$company, $company, $from]);
         DB::statement('create index on leaks_same (source_id, key)');
@@ -79,7 +80,7 @@ final readonly class WhatIsMissing
         }
 
         foreach ($this->promised->commissions($company) as $one) {
-            DB::insert('insert into leaks_agreed (source_id, percent, each, from_day, until_day, said) values (?, ?, ?, ?, ?, ?)', [$one['source'], $one['percent'], $one['each'], $one['from'], $one['until'], $one['where']]);
+            DB::insert('insert into leaks_agreed (source_id, percent, each, currency, from_day, until_day, said) values (?, ?, ?, ?, ?, ?, ?)', [$one['source'], $one['percent'], $one['each'], $one['currency'], $one['from'], $one['until'], $one['where']]);
         }
     }
 
@@ -227,7 +228,7 @@ final readonly class WhatIsMissing
         insert into leaks_found (kind, about_kind, about_origin, source_id, about_key, period, currency, expected, observed, exposure, reason, evidence, on_day)
         select 'commission_over', 'agreement', 'source:' || c.connect_source_id, c.connect_source_id, 'commission', to_char(c.on_day, 'YYYY-MM'), c.currency, sum((c.captured * g.percent / 100 + g.each)::numeric(26, 6)), sum(c.fee), sum(c.fee) - sum((c.captured * g.percent / 100 + g.each)::numeric(26, 6)), 'suspected',
             jsonb_build_object('percent', min(g.percent), 'payments', count(*), 'where', min(g.said)), date_trunc('month', min(c.on_day))::date
-        from fabric_charges c join leaks_agreed g on g.source_id = c.connect_source_id and g.percent is not null and c.on_day >= g.from_day and (g.until_day is null or c.on_day <= g.until_day)
+        from fabric_charges c join leaks_agreed g on g.source_id = c.connect_source_id and g.percent is not null and (g.currency is null or g.currency = c.currency) and c.on_day >= g.from_day and (g.until_day is null or c.on_day <= g.until_day)
         where c.legal_entity_id = {c} and c.on_day between date_trunc('month', {from})::date and {today} and c.gone_at is null and c.is_test is not true and c.state in ('captured', 'partly_captured') and c.captured > 0 and c.fee is not null
         group by c.connect_source_id, to_char(c.on_day, 'YYYY-MM'), c.currency having sum(c.fee) - sum((c.captured * g.percent / 100 + g.each)::numeric(26, 6)) > {coin}
         SQL;
@@ -275,8 +276,10 @@ final readonly class WhatIsMissing
     {
         foreach ($this->promised->credits($company) as $one) {
             $missing = bcsub($one['amount'], $one['credited'], 6);
+            // Where no day was agreed it is given as long as a bill.
+            $due = $one['due_on'] ?? CarbonImmutable::parse($one['on_day'])->addDays(self::DAYS_UNTIL_PAID)->toDateString();
             bccomp($missing, '0', 6) === 1 && DB::insert("insert into leaks_found (kind, about_kind, about_origin, about_key, currency, expected, observed, exposure, reason, evidence, on_day, due_on) values ('credit_missing', 'agreement', 'agreement', ?, ?, ?, nullif(?::numeric, 0), ?, ?, jsonb_build_object('where', ?::text), ?, ?) on conflict do nothing",
-                [$one['key'], $one['currency'], $one['amount'], $one['credited'], $missing, $one['due_on'] !== null && $one['due_on'] >= $today ? 'timing' : 'suspected', $one['where'], $one['on_day'], $one['due_on']]);
+                [$one['key'], $one['currency'], $one['amount'], $one['credited'], $missing, $due >= $today ? 'timing' : 'suspected', $one['where'], $one['on_day'], $due]);
         }
     }
 }

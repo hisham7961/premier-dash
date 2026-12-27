@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Enterprise\Contracts\WhatWasPromisedUs;
 use App\Domain\Enterprise\Value\Improvements;
 use App\Domain\Enterprise\Value\ImprovementTold;
 use App\Domain\Enterprise\Value\Links;
@@ -28,7 +29,7 @@ final readonly class LeakTold
 
     private const array AMOUNTS = ['returned', 'invoiced', 'credited', 'price', 'reduction'];
 
-    public function __construct(private Links $links) {}
+    public function __construct(private Links $links, private WhatWasPromisedUs $promised) {}
 
     public static function kind(string $kind): Said
     {
@@ -57,7 +58,7 @@ final readonly class LeakTold
         return [
             'id' => (int) $its->id, 'kind' => $its->kind, 'title' => self::kind($its->kind), 'place' => LeakKinds::placeOf($its->kind), 'about' => ['kind' => $its->about_kind, 'key' => $its->about_key, 'source' => $its->connectSource()->first()?->name, 'period' => $its->period === '' ? null : $its->period],
             'state' => $its->state, 'reason' => $its->reason, 'expected' => $money($its->expected), 'observed' => $money($its->observed), 'exposure' => $money($its->exposure), 'suspected' => $its->suspected === null ? null : $money($its->suspected), 'recovered' => $its->suspected === null ? null : $money($its->recovered ?? '0'),
-            'evidence' => $this->evidence($its), 'on_day' => $its->on_day->toDateString(), 'due_on' => $its->due_on?->toDateString(), 'suspected_at' => $its->suspected_at?->toIso8601ZuluString(), 'moved_at' => $its->moved_at->toIso8601ZuluString(), 'closed_at' => $its->closed_at?->toIso8601ZuluString(),
+            'evidence' => $this->evidence($its, $reader), 'on_day' => $its->on_day->toDateString(), 'due_on' => $its->due_on?->toDateString(), 'suspected_at' => $its->suspected_at?->toIso8601ZuluString(), 'moved_at' => $its->moved_at->toIso8601ZuluString(), 'closed_at' => $its->closed_at?->toIso8601ZuluString(),
             // That somebody follows it is told, and what exactly only to whoever may read that.
             'followed' => $held === null ? null : ['title' => $follows === null ? null : ImprovementTold::title($follows), 'stage' => $follows?->stage, 'link' => $follows === null ? null : Improvements::page($follows)],
             'waits' => $waits ? '/legal/approvals?request='.$its->approval_id : null, 'accepted_by' => $its->acceptedBy()->first()?->name, 'why' => $its->why, 'lock_version' => (int) $its->lock_version,
@@ -69,12 +70,14 @@ final readonly class LeakTold
     }
 
     /** @return list<array{label: Said, value: mixed}> */
-    private function evidence(EnterpriseLeak $its): array
+    private function evidence(EnterpriseLeak $its, User $reader): array
     {
         $told = [];
 
         foreach (self::EVIDENCE as $key) {
             $value = $its->evidence[$key] ?? null;
+            // A contract is named to whoever may open it today, and not as it was when the money was looked for.
+            $key === 'where' && $value !== null && $value = $this->promised->said((string) $value, $reader);
 
             if ($value === null) {
                 continue;

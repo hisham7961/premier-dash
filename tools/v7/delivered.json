@@ -3613,18 +3613,19 @@
   "commit": "a8417cde"
  },
  "D07.14": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ServicesView.php backend/app/Domain/Intelligence/Technology/ServiceLevel.php backend/app/Domain/Enterprise/Contracts/SaysWhatWasPromised.php backend/app/Domain/Enterprise/Contracts/Promised.php backend/app/Domain/Intelligence/Technology/Spans.php",
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ServicesView.php backend/app/Domain/Intelligence/Technology/ServiceLevel.php backend/app/Domain/Enterprise/Contracts/SaysWhatWasPromised.php backend/app/Domain/Enterprise/Contracts/Promised.php backend/app/Domain/Intelligence/Technology/Spans.php backend/app/Domain/Enterprise/Terms/Agreed.php",
   "tests": [
    "a_service_watched_for_a_fifth_of_a_day_kept_no_promise_and_one_down_too_long_broke_it",
    "an_outage_that_two_alarms_told_of_is_left_out_once",
-   "only_the_days_on_which_a_promise_holds_count_for_it"
+   "only_the_days_on_which_a_promise_holds_count_for_it",
+   "a_service_is_held_against_its_contract_and_the_promise_is_hidden_from_who_may_not_open_it"
   ],
-  "remaining": "the promises themselves: `terms` binds SaysWhatWasPromised to the agreements it reads; until then the part is empty",
-  "commit": "a8417cde"
+  "remaining": "",
+  "commit": "b06398fe"
  },
  "D07.15": {
   "state": "TESTED",
@@ -4045,11 +4046,11 @@
   "commit": "9451549b"
  },
  "D11.01": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Enterprise/Assurance/WhatIsMissing.php backend/app/Domain/Enterprise/Assurance/Leaks.php backend/app/Domain/Enterprise/Assurance/LeakKinds.php backend/app/Domain/Enterprise/Assurance/Views/MissingMoneyView.php backend/app/Domain/Enterprise/Assurance/Views/MissingSalesView.php backend/resources/js/pages/enterprise/assure/LeakPage.vue mobile/lib/ui/screens/enterprise/assure/leak_screen.dart",
+  "evidence": "backend/app/Domain/Enterprise/Assurance/WhatIsMissing.php backend/app/Domain/Enterprise/Assurance/Leaks.php backend/app/Domain/Enterprise/Assurance/LeakKinds.php backend/app/Domain/Enterprise/Assurance/Views/MissingMoneyView.php backend/app/Domain/Enterprise/Assurance/Views/MissingSalesView.php backend/resources/js/pages/enterprise/assure/LeakPage.vue mobile/lib/ui/screens/enterprise/assure/leak_screen.dart backend/app/Domain/Enterprise/Terms/InMoney.php",
   "tests": [
    "test_an_order_is_suspected_only_where_nothing_makes_it_right",
    "test_a_subscription_without_a_bill_is_asked_about_first",
@@ -4058,10 +4059,12 @@
    "test_what_nobody_agreed_on_is_not_known",
    "test_a_service_that_was_delivered_and_not_invoiced_is_asked_about",
    "test_what_was_not_read_since_it_was_due_is_not_suspected",
-   "test_a_sale_two_shops_tell_of_is_missing_once"
+   "test_a_sale_two_shops_tell_of_is_missing_once",
+   "a_fee_above_the_clause_is_missing_money_and_the_clause_is_named_to_whoever_may_open_it",
+   "what_a_year_that_is_over_earned_and_nobody_credited_is_missing"
   ],
-  "remaining": "What agreements promise: a commission over its rate, a contractual credit that did not come and agreed days of grace are found and tested against an invented agreement, but nothing answers Contracts\\WhatWasPromisedUs yet. A class that asks the agreements of terms has to be bound to it.",
-  "commit": "4b8c1f0e"
+  "remaining": "",
+  "commit": "b06398fe"
  },
  "D11.01.a": {
   "state": "TESTED",
