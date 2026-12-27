@@ -36,7 +36,6 @@ return [
                 Route::get('versions/{version}', [VersionsController::class, 'show'])->whereNumber('version')->name('versions.show');
                 Route::delete('version', [VersionsController::class, 'back'])->name('versions.back');
                 Route::get('words', [VersionsController::class, 'words'])->name('words.index');
-                Route::post('words/{drift}', [VersionsController::class, 'describe'])->whereNumber('drift')->name('words.describe');
 
                 Route::get('budget', [BudgetsController::class, 'show'])->name('budget.show');
                 Route::post('budget', [BudgetsController::class, 'store'])->name('budget.store');
@@ -46,6 +45,7 @@ return [
                 Route::post('diagnosis/file', [DiagnosisController::class, 'file'])->middleware(['throttle:exports', 'guardrail:export.produce,'.Diagnosis::FILE])->name('diagnosis.file');
             });
 
+            Route::post('words/{drift}', [VersionsController::class, 'describe'])->whereNumber('drift')->middleware('permission:'.Permissions::ENTERPRISE_BUILD_CONNECTORS)->name('words.describe');
             Route::post('rights', [MovesController::class, 'allow'])->middleware(['permission:'.Permissions::ENTERPRISE_APPROVE_CONNECTORS, 'reauth'])->name('rights.allow');
         });
 
