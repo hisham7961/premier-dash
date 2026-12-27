@@ -91,7 +91,8 @@ final readonly class Proof
                 break;
             }
         } catch (Refused $refused) {
-            $refused->mayPass() && $this->ordered->keep(...[...$its, $cursor]);
+            // Where nothing was asked of the storage, or not yet, the report lies there still.
+            ($refused->mayPass() || $refused->why === Refused::NOT_ASKED) && $this->ordered->keep(...[...$its, $cursor]);
 
             throw $refused;
         }

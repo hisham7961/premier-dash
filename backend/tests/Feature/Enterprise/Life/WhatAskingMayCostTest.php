@@ -52,6 +52,7 @@ final class WhatAskingMayCostTest extends TestCase
     {
         self::assertSame([ConnectRun::STOPPED, 'costs_without_a_budget'], $this->read());
         self::assertSame([], $this->sent);
+        self::assertSame(['costs_without_a_budget', 'set_budget'], $this->waitsFor(), 'no reading helps it');
 
         $this->propose('0.03')->assertCreated()->assertJsonPath('data.waits.amount', '0.03')->assertJsonPath('data.in_force', null);
         self::assertSame([ConnectRun::STOPPED, 'costs_without_a_budget'], $this->read(), 'one that waits is none');
@@ -69,6 +70,7 @@ final class WhatAskingMayCostTest extends TestCase
         $this->travel(2)->hours();
         $this->provider($this->costly, folder: base_path('tests/Fixtures/connect/_shape/shape_shop'));
         self::assertSame('costs_used_up', $this->read()[1]);
+        self::assertSame(['costs_used_up', 'set_budget'], $this->waitsFor());
         self::assertSame(3, (int) ConnectSpending::query()->withoutLegalEntityScope()->sole()->questions);
         $this->travelTo('2027-01-02 09:00:00');
         self::assertSame([ConnectRun::WHOLE, null], $this->read(), 'it goes on at the page it could not pay for');
@@ -134,5 +136,13 @@ final class WhatAskingMayCostTest extends TestCase
         $run = $this->readNow($this->stream);
 
         return [$run->state, $run->why];
+    }
+
+    /** @return array{0: ?string, 1: ?string} */
+    private function waitsFor(): array
+    {
+        $its = $this->say('get', "accounts/{$this->account->id}/health")->assertOk()->json('data');
+
+        return [$its['why']['code'] ?? null, $its['next']['code'] ?? null];
     }
 }

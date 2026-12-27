@@ -859,7 +859,7 @@ final class ManifestCheck
         [$asks, $waits, $lies] = array_map(static fn (string $step): array => is_array($made[$step] ?? null) ? $made[$step] : [], ['asks', 'waits', 'lies_at']);
         $this->onlyThese("{$at}.asks", $asks, ['ask', 'number']);
         $this->onlyThese("{$at}.waits", $waits, ['ask', 'state', 'ready', 'works', 'failed', 'again_after', 'most_minutes']);
-        $this->onlyThese("{$at}.lies_at", $lies, ['address', 'alone_in', 'may_be_none', 'storage', 'family', 'packed', 'as', 'columns', 'day', 'most_packed', 'most_bytes', 'most_times']);
+        $this->onlyThese("{$at}.lies_at", $lies, ['address', 'alone_in', 'may_be_none', 'storage', 'family', 'packed', 'as', 'columns', 'day', 'below', 'most_packed', 'most_bytes', 'most_times']);
         $words = ['since', 'until', 'day', 'source', 'currency', ...Blanks::PARTS];
         $this->question("{$at}.asks.ask", $asks['ask'] ?? null, $settings, $hosts, $key, $words);
         $this->question("{$at}.waits.ask", $waits['ask'] ?? null, $settings, $hosts, $key, [...$words, 'report']);
@@ -903,6 +903,9 @@ final class ManifestCheck
         $columns !== [] && array_is_list($columns) && array_all($columns, static fn (mixed $one): bool => is_string($one) && $one !== '') || $this->no("{$at}.lies_at.columns", 'missing');
         ($told['by']['kind'] ?? null) === 'day' && ! isset($lies['day']) && $this->no("{$at}.lies_at.day", 'missing');
         isset($lies['day']) && ! in_array($lies['day'], $columns, true) && $this->no("{$at}.lies_at.day", 'unknown_field');
+        // What begins like a number may be a day in another form, and that is no line under the days.
+        $below = $lies['below'] ?? [];
+        is_array($below) && array_is_list($below) && ($below === [] || isset($lies['day'])) && array_all($below, static fn (mixed $one): bool => is_string($one) && preg_match('/^[^\s\p{N}]/u', $one) === 1) || $this->no("{$at}.lies_at.below", 'out_of_bounds');
         in_array($told['by']['kind'] ?? null, ['day', 'none'], true) || $this->no("{$at}.by.kind", 'not_with_a_report');
         $this->within("{$at}.lies_at.most_packed", $lies['most_packed'] ?? Made::MOST_PACKED, 1, Made::MOST_PACKED);
         $this->within("{$at}.lies_at.most_bytes", $lies['most_bytes'] ?? Made::MOST_BYTES, 1, Made::MOST_BYTES);

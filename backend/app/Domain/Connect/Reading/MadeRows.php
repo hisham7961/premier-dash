@@ -15,7 +15,8 @@ use JsonException;
 
 /**
  * The rows of a report that was made, one after the other out of its file. It is the report that was asked for when it has
- * the columns and is of the days; what stands under its last day, a sum or a line of the provider, is no day and no row.
+ * the columns and is of the days. What stands under its last day, a sum or a line of the provider, is no row where the
+ * manifest says how it begins; any other line without a day may be a day in another form, and then nothing of it is taken.
  */
 final readonly class MadeRows
 {
@@ -75,7 +76,8 @@ final readonly class MadeRows
                 $day = $row[$this->made->day];
 
                 if (! is_string($day) || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $day) !== 1) {
-                    $isOver = true;
+                    $isOver = is_string($day) && array_any($this->made->below, static fn (string $begins): bool => str_starts_with($day, $begins))
+                        ? true : throw new Refused(Refused::NOT_AN_ANSWER, 'other_shape');
 
                     continue;
                 }
@@ -200,8 +202,8 @@ final readonly class MadeRows
             fclose($file);
         }
 
-        // Nothing at all is not the same as a list with nothing in it.
-        $isList === null && ! $this->made->mayBeNone && throw new Refused(Refused::NOT_AN_ANSWER, 'empty');
+        // Nothing at all is not the same as a list with nothing in it, nor as a report without an address.
+        $isList === null && throw new Refused(Refused::NOT_AN_ANSWER, 'empty');
         $deep === 0 && ($isList !== true || $isClosed) || throw new Refused(Refused::NOT_AN_ANSWER, 'cut_off');
     }
 
