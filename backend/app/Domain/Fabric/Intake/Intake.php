@@ -36,7 +36,7 @@ use Illuminate\Support\Facades\DB;
 final readonly class Intake implements TakesFactsIn
 {
     /** A page is one transaction. A longer one goes in as several, each whole. */
-    public const PAGE = 500;
+    public const PAGE = 1_000;
 
     /** Ways of asking the source now. What is in such an answer is there, whatever moment it carries. */
     private const READ_NOW = [Taking::FULL, Taking::INCREMENTAL, Taking::BACKFILL, Taking::RECONCILE];
@@ -389,11 +389,11 @@ final readonly class Intake implements TakesFactsIn
      */
     private function say(SourceScope $source, Dataset $set, Taking $how, array $standing, array $ids, array $changes, array $clashes): void
     {
-        $told = [];
+        [$told, $moments] = [[], []];
 
         foreach ($changes as [$key, $revision, $at, $before, $now, $wasGone, $isGone]) {
             if ($standing[$key]->fact !== null) {
-                $told[] = new FactChange($source->company, $source->source, $set->key, $key, $standing[$key]->fact, $ids[$key.'#'.$revision], $revision, CarbonImmutable::parse($at), $how->mode, $before, $now, $wasGone, $isGone);
+                $told[] = new FactChange($source->company, $source->source, $set->key, $key, $standing[$key]->fact, $ids[$key.'#'.$revision], $revision, $moments[$at] ??= CarbonImmutable::parse($at), $how->mode, $before, $now, $wasGone, $isGone);
             }
         }
 

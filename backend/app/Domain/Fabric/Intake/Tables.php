@@ -24,10 +24,13 @@ final readonly class Tables
     /**
      * Whoever takes rows of this dataset in from this source waits here for whoever is doing it now. It ends with the
      * transaction. The unique keys hold what this could miss.
+     *
+     * What a page brings is looked for by its numbers. A plan that reads the whole table for them instead is the cheaper
+     * one on a disk that has to turn, and grows with every page.
      */
     public function takeTurns(int $source, string $dataset): void
     {
-        DB::select('select pg_advisory_xact_lock(hashtext(?), ?)', ['fabric:'.$dataset, $source]);
+        DB::select("select pg_advisory_xact_lock(hashtext(?), ?), set_config('random_page_cost', '1.1', true)", ['fabric:'.$dataset, $source]);
     }
 
     /** Whether the source still belongs to this company, and it goes on belonging to it until the page is in. */
