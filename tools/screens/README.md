@@ -92,6 +92,56 @@ The other companies have none, so what the center says to them is seen as well.
 To add to it, write or extend a section, take `WorkforceCenter::in($world)`, and say on which day it is done. Take a day another section
 uses already. `tour.mjs` and `tour-phone.mjs` take the pages of the center once for each office; `--offices=trading,small` takes some of them.
 
+## The part of the connectivity center in the world
+
+Two companies live by an invented business: a shop, a marketplace, a payment company, a bank, two platforms of advertising,
+carriers, a warehouse, a cloud, and for the second one subscribers. `../v7/world/Business.php` makes it out of a seed, and
+[STORIES.md](../v7/world/STORIES.md) says what happens in it and which figure each story has.
+
+```bash
+export DB_DATABASE=pd_mine                                 # a copy of a world that legal.php made, migrated
+DEMO_TOKENS=tokens.json php tools/v7/world/Make.php small > tokens-small.json   # two months, a minute at most
+DEMO_TOKENS=tokens.json php tools/v7/world/Make.php usual > tokens-usual.json   # fourteen months, 44,000 orders, six minutes
+LARGE_ORDERS=1000000 php tools/v7/world/Make.php large > tokens-large.json      # for the clock, not for the eye
+```
+
+It says what it made, the stories with their days and figures, the rows of each dataset and the seconds; `DEMO_TIMES=1` says
+where they went. The same day and size give the same world. Only the digests of persons differ, because each installation
+closes them with a key of its own.
+
+- **Who.** The company that trades and Cedarline Americas have the center on, all others have it off. Beside `owner` there are
+  `enterprise_chief` (everything but the settings of the center), `enterprise_marketing`, `enterprise_treasurer` and
+  `enterprise_without`, who may do all that lies outside the center.
+- **How it comes in.** Accounts, rights, hosts, sources and readings are made at the addresses of the center. The providers are
+  those of `../v7/world/InventedProviders.php`; their two questions are answered here, and the rows come out of files, 500 to
+  a page, through the real reading and the one intake. Nothing leaves the machine. An account is switched on by hand, because
+  there is no address for that yet, and the table of orders goes straight to the intake, because no kind of file is for orders.
+- **The books.** Some orders of the mirror get the number of the shop typed in as their reference, and three others the same
+  number once more. No amount of the mirror changes, so every older figure stays what it was.
+- **`large`** makes five companies of its own beside whatever stands, with a shop and a payment company each. It goes round the
+  intake with COPY; `WhatWasInventedPassesTheIntakeTest` holds that it leaves the same rows.
+
+To add a part, write `demo/sections/e_<piece>.php` and take `EnterpriseCenter::in($world)`. A name that begins with a letter
+comes after the four that begin with a number, so on day 0 everything was read before it:
+
+```php
+return static function (LegalDemoWorld $world): void {
+    $center = EnterpriseCenter::in($world);
+    $center->on(0, static function () use ($center): void {
+        $center->say('owner', 'POST', 'trading', 'matches/look');               // at an address of the company
+        $source = $center->sources['trading']['shop'];                          // named as in Plan::sources()
+        $story = $center->business['trading']->stories->all()['payout_short'];  // days, keys and figures of a story
+        $center->unattended('trading', fn () => null);                          // what a job does, with nobody there
+    });
+};
+```
+
+- Over a world that stands, `DEMO_PART=e_<piece>` makes one part alone, in some seconds. `$center->stands` says that it does.
+- Who else is needed is made with `$center->person(...)`, in every run: the second one finds the person again.
+- What the clock does belongs into `EnterpriseCenter::OF_THE_CLOCK`, one command a line. It runs at the end of each day.
+- Take the days 9, 8, 7, 2 and 0, which are lived already. An act that is refused stops the world and says why.
+- What another section needs is laid into `$center->kept` under the name of the piece.
+
 ## Every page, opened by a machine
 
 `tour.mjs` opens every page of the application over a demonstration world, with the real API behind
