@@ -31,7 +31,16 @@ String oftenOf(BuildContext context, Json set) => switch (_cadences[set['cadence
   null => notKnown(context),
 };
 
-const _numbers = ['hour', 'month_day', 'rest_hours', 'quiet_days', 'weekday', 'priority'];
+const _numbers = [
+  'hour',
+  'month_day',
+  'rest_hours',
+  'quiet_days',
+  'weekday',
+  'priority',
+  'minutes_a_day',
+  'tasks_a_day',
+];
 
 /// The numbers that are asked for with these answers: a weekday means nothing to a guardian that looks
 /// every day.
@@ -40,6 +49,7 @@ Iterable<String> _askedFor(Json answers) => _numbers.where(
     'weekday' => answers['cadence'] == 'weekly',
     'month_day' => const {'monthly', 'quarterly'}.contains(answers['cadence']),
     'rest_hours' => answers['hears_changes'] == true,
+    'tasks_a_day' => answers['opens_tasks'] == true,
     _ => true,
   },
 );
@@ -67,7 +77,7 @@ PageAct watchingAct(BuildContext context, Json one, {required GuardDesk desk}) {
 
   return askAct(
     t('settings'),
-    body: t('settingsBody'),
+    body: [t('settingsBody'), ?costOfADay(context, one['costs'])].join(' '),
     held: {
       ...settings,
       for (final name in _numbers) name: '${settings[name] ?? ''}',
@@ -113,6 +123,9 @@ PageAct watchingAct(BuildContext context, Json one, {required GuardDesk desk}) {
                 _People(people, chosen: listOf(value), onChanged: onChanged, held: one),
           ),
           FormAsk.yes('opens_tasks', t('tasksYes')),
+          FormAsk.words('minutes_a_day', t('minutes'), hint: t('minutesHint'), number: true),
+          if (asked.contains('tasks_a_day'))
+            FormAsk.words('tasks_a_day', t('tasksADay'), hint: t('tasksADayHint'), number: true),
           number('quiet_days', 'quietField'),
           FormAsk.choice(
             'priority',

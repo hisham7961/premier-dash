@@ -72,7 +72,7 @@ final class CloseOfMonth extends FromRecords
         $steps = self::values(['month_over' => [null, '(o.period_end + 1)'], 'begun' => ['o.opened_at'], 'in_review' => ['o.reviewer_assigned_at'], 'opened_again' => ['o.reopened_at']]);
         $its = "({$its}) its join legal_closing_periods o on o.id = its.id";
 
-        return "select o.id::text as c, step.*, null::text[] as traits from {$its} cross join lateral {$steps}
+        return "select o.id::text as c, step.*, null::text[] as traits from {$its} cross join lateral {$steps} where step.a <> 'opened_again' or step.at is not null
             union all select o.id::text, 'approved', v.approved_at, null::date, null::numeric, null::text, null::text[] from {$its} join legal_closing_versions v on v.closing_period_id = o.id and v.approved_at is not null";
     }
 }

@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Terms;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Enterprise\Commerce\SellingAudit;
 use App\Domain\Enterprise\Contracts\WhatWasAgreed;
 use App\Domain\Enterprise\Terms\Terms;
+use App\Domain\Intelligence\Commerce\CommercialAudit;
+use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Models\ConnectAccount;
 use App\Models\EnterpriseTerm;
 use Carbon\CarbonImmutable;
@@ -165,6 +171,22 @@ final class WhatHappensBesideWhatWasAgreedTest extends TestCase
         // 20 payments of 100 in May, 0.300 too much of each; in April less was taken than agreed, and that is not set against it.
         $beside = $this->on('GET', "terms/{$lower->id}?start=2026-05-01&end=2026-05-31")->assertOk()->json('data.beside');
         $this->assertSame([['took_more', 6.0]], array_map(static fn (array $one): array => [$one['kind']['value'], (float) $one['worth']['value']], $beside));
+    }
+
+    #[Test]
+    public function what_a_contract_says_of_a_fee_is_not_in_what_a_guardian_hears(): void
+    {
+        for ($at = 0; $at < 20; $at++) {
+            foreach (['04' => '2', '05' => '2.5'] as $month => $fee) {
+                $this->takeIn($this->of['gateway'], 'charges', [['key' => "c{$month}{$at}", 'state' => 'captured', 'amount' => '100', 'captured' => '100', 'fee' => $fee, 'currency' => 'KWD', 'made_at' => "2026-{$month}-10T09:05:00Z", 'order_key' => "o{$month}{$at}", 'order_number' => "o{$month}{$at}"]]);
+            }
+        }
+
+        $this->agreed('7. The provider takes a fee of 2.2% of each payment.', 'fee', ['source' => $this->of['gateway']->id, 'owes' => 'we', 'body' => ['per' => 'payment', 'percent' => '2.2', 'currency' => 'KWD']]);
+        $heard = app(InsideOneCompany::class)->run($this->ours, static fn (): array => app(SellingAudit::class)->over(MetricContext::from(app(CompanyContext::class), DateRange::of('2026-05-01', '2026-05-31'), 'KWD'), null, [CommercialAudit::FEE_ROSE]));
+        $found = $heard[CommercialAudit::FEE_ROSE]->findings;
+        $this->assertCount(1, $found, 'It takes more than in the days before.');
+        $this->assertSame('2', rtrim(rtrim((string) $found[0]->against->decimal(), '0'), '.'), 'And it is held against those days and not against the 2.2 of the paper.');
     }
 
     #[Test]

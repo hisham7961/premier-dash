@@ -685,7 +685,25 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Orders written out under one figure | 200, the latest | `TermInWords::LINES` | How many there are is told beside them, and all of them count |
 | Terms on their page | 300 | `TermsController::MOST` | Drafts and what holds come first |
 
-## 22. What has no ceiling
+## 22. The guardians of the connected areas
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Minutes a guardian may work in a day | 10, from 1 to 240 | `Guardians::MINUTES_A_DAY`, each company on the page of the guardian | It goes on the next day where it stood, and the page says so |
+| Tasks it may open by itself in a day | 3, from 0 to 50 | `Guardians::TASKS_A_DAY`, the same way | The next one has its turn on one of the next seven days (`GuardLook::TASK_WAITS_DAYS`) |
+| Hours nobody takes a matter before somebody else hears of it | 48 | `Together::HOURS`, each company on the page of the guardian over all | It is told once for each time the matter opens |
+| The same, where it is critical | 12 | `Together::HOURS_WHERE_CRITICAL`, the same way | The same |
+| Days between two matters that are laid beside each other | 35 | `Together::DAYS_APART` | They stand apart |
+| Looks out of which it is told what a day costs | 10, the latest | `ADay::MEASURED_OVER` | Before the first it is told with `ADay::SECONDS_A_QUESTION`, 0.2 seconds a question |
+| Matters of which somebody reads one part | 200, the latest | `InPart::AT_MOST` | Older ones are not in that list |
+| Matters laid beside each other on the page | 200, the longest open | `GuardiansController::OPEN_AT_MOST` | The rest stands in the list of matters |
+| Matters to begin with | 3 | `GuardiansController::BEGIN_WITH` | The rest stands in the list of matters |
+| Days before it out of which a usual week is known | 63 days | `SalesFell::USUAL_OVER` | Older days are not asked |
+| Days alike that a day needs to be judged | 3 | `SalesFell::ALIKE` | It is told as not known |
+| Things of one matter that are judged each by itself: payouts, movements, warnings | 300 | `OverACompany::NAMED_AT_MOST` | It is judged as a sum, and is back once there is twice as much (`IncidentBook::ANOTHER_FROM`) |
+| Days the fall of sales rests on, however few are looked at | 42 | `SalesFell::RESTS_ON` | A store that was not read for all of them holds the question |
+
+## 23. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

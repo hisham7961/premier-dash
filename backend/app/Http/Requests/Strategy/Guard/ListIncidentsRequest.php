@@ -22,7 +22,7 @@ final class ListIncidentsRequest extends FormRequest
     {
         return [
             'state' => ['sometimes', 'required', 'string', Rule::in(['live', 'all', ...StrategyIncident::STATES])],
-            'guardian' => ['sometimes', 'required', 'string', Rule::in(Guardians::ALL)],
+            'guardian' => ['sometimes', 'required', 'string', Rule::in(Guardians::EVERY)],
             'severity' => ['sometimes', 'required', 'string', Rule::in(Severity::ALL)],
             'whose' => ['sometimes', 'required', 'string', Rule::in(['mine', 'nobody'])],
             'per_page' => ['sometimes', 'required', 'integer', 'between:10,100'],

@@ -10,11 +10,14 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Guard\ADay;
 use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\ForecastBook;
 use App\Domain\Strategy\Guard\GuardianDesk;
+use App\Domain\Strategy\Guard\InPart;
 use App\Domain\Strategy\Guard\Learning;
 use App\Domain\Strategy\Guard\Questions;
+use App\Domain\Strategy\Guard\Together;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Guard\ProposeLimitsRequest;
@@ -38,6 +41,12 @@ final class GuardiansController extends Controller
 {
     private const RUNS = 20;
 
+    /** Nobody begins with more than so many matters. */
+    private const BEGIN_WITH = 3;
+
+    /** So many open incidents are laid beside each other. */
+    private const OPEN_AT_MOST = 200;
+
     public function __construct(private readonly GuardianDesk $desk, private readonly CompanyKnowledge $knowledge, private readonly EntityClock $clock, private readonly Questions $questions) {}
 
     public function index(Request $request, LegalEntity $entity, StrategySwitch $switch): JsonResponse
@@ -55,7 +64,10 @@ final class GuardiansController extends Controller
             'open' => $count($open),
             // Put off and muted is not over. It is counted apart, so that nothing open does not read as nothing there.
             'put_off' => $count($putOff),
-            'withheld' => IncidentsController::withheld(),
+            'withheld' => IncidentsController::withheld() - count($inPart = InPart::openFor($request->user())),
+            // What several guardians see and this reader only in part.
+            'in_part' => array_map(GuardAnswer::inPart(...), $inPart),
+            'begin_with' => GuardAnswer::together(array_slice(Together::of(StrategyIncident::query()->whereIn('state', StrategyIncident::LIVE)->orderBy('id')->limit(self::OPEN_AT_MOST)->get()), 0, self::BEGIN_WITH)),
             'last_look_at' => $guardians->max('looked_at')?->toIso8601String(),
             'data_as_of' => $newest?->data_as_of?->toIso8601String(),
             'sources' => GuardAnswer::sources($newest->coverage ?? []),
@@ -67,7 +79,7 @@ final class GuardiansController extends Controller
         ]]);
     }
 
-    public function show(Request $request, LegalEntity $entity, string $guardian, Learning $learning): JsonResponse
+    public function show(Request $request, LegalEntity $entity, string $guardian, Learning $learning, ADay $aDay): JsonResponse
     {
         $one = $this->desk->seen($this->knowledge->of($entity))->firstOrFail('guardian', $guardian);
         $runs = $one->runs()->orderByDesc('id')->limit(self::RUNS)->get();
@@ -77,6 +89,8 @@ final class GuardiansController extends Controller
         return response()->json(['data' => [
             ...GuardAnswer::guardian($one, $this->now($entity), $runs->first(), $reader, $this->questions),
             'settings' => GuardAnswer::settings($one, $this->questions),
+            // What it costs is said before somebody turns it on.
+            'costs' => $aDay->costs($one),
             'told_to' => User::query()->whereKey($one->told_to)->orderBy('name')->get()->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => $person->name])->all(),
             'latest' => $runs->isEmpty() ? null : GuardAnswer::run($runs->first(), true, $reader, $this->questions),
             'runs' => $runs->map(fn (StrategyGuardRun $run): array => GuardAnswer::run($run, false, $reader, $this->questions))->all(),

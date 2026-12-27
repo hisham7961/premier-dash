@@ -23,7 +23,7 @@ final readonly class Watching
 
     /** What somebody may set by themselves. The rest changes what is found and goes through an approval. */
     public const SET_BY_ONE = [
-        'is_on', 'cadence', 'hour', 'weekday', 'month_day', 'hears_changes', 'rest_hours', 'opens_tasks', 'tells_from', 'told_to', 'quiet_days', 'priority',
+        'is_on', 'cadence', 'hour', 'weekday', 'month_day', 'hears_changes', 'rest_hours', 'opens_tasks', 'tells_from', 'told_to', 'quiet_days', 'priority', 'minutes_a_day', 'tasks_a_day',
     ];
 
     public const SET_BY_TWO = ['sensitivity', 'limits', 'left_out', 'look_back_days', 'horizon_days'];
@@ -46,6 +46,12 @@ final readonly class Watching
     public function questions(): array
     {
         return array_diff_key($this->questions->of($this->guardian->guardian), array_flip($this->guardian->left_out));
+    }
+
+    /** @return list<string> what this guardian asks about */
+    public function causes(): array
+    {
+        return array_values(array_unique(array_map(static fn (Question $one): string => $one->cause, $this->questions())));
     }
 
     /**

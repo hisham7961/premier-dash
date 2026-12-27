@@ -84,16 +84,17 @@ final readonly class CommercialAudit
     public function __construct(private QueryEngine $engine, private PricesSeen $prices, private JoinsToThings $things, private CurrencyConverter $rates) {}
 
     /**
+     * @param  User|null  $reader  nobody where work without a person asks: then the context has to stand for nobody as well
      * @param  list<Meant>  $meant  what the company said of its prices
      * @param  list<AgreedRate>  $agreed  what sources may take by contracts this reader may open
      * @param  list<string>|null  $kinds  only these
      * @param  list<int>|null  $stores
      * @return array<string, Looked> by the kind
      */
-    public function over(MetricContext $context, User $reader, array $meant = [], ?array $kinds = null, ?array $stores = null, array $agreed = []): array
+    public function over(MetricContext $context, ?User $reader, array $meant = [], ?array $kinds = null, ?array $stores = null, array $agreed = []): array
     {
         $ask = fn (array $metrics, array $by = [], array $filters = [], ?MetricContext $of = null): QueryResult => $this->engine->run(
-            AnalyticsQuery::fromArray(['metrics' => $metrics, 'dimensions' => $by, 'totals' => $by === ['business', 'article'], 'filters' => $filters + ($stores === null ? [] : ['source' => $stores])], $reader, ($of ?? $context)->range)->overWholeSet(), $of ?? $context,
+            AnalyticsQuery::asked(['metrics' => $metrics, 'dimensions' => $by, 'totals' => $by === ['business', 'article'], 'filters' => $filters + ($stores === null ? [] : ['source' => $stores])], $reader, $of ?? $context)->overWholeSet(), $of ?? $context,
         );
         // Two questions rest on it, and it is asked once.
         $articles = static fn (bool $withProfit): QueryResult => ReadOnce::of('the audit asks of articles '.$context->range->key().json_encode([$context->entityIds, $context->reportingCurrency, $stores, $withProfit]), static fn (): QueryResult => $ask([

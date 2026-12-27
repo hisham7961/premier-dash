@@ -22,7 +22,13 @@ final class WordsOfThisRelease
     private const NEW_TO = [WorkSetAside::TO_V6 => 'enterprise', WorkSetAside::TO_V5 => 'workforce|enterprise', WorkSetAside::TO_V4 => 'workforce|enterprise'];
 
     /** History that nobody may edit. The door is opened for the move, inside its transaction. */
-    public const HISTORY = ['legal_guardrail_decisions' => 'legal_guardrail_decisions_are_history'];
+    public const HISTORY = [
+        'legal_guardrail_decisions' => 'legal_guardrail_decisions_are_history', 'strategy_guardian_versions' => 'strategy_guardian_versions_are_kept',
+        'strategy_findings' => 'strategy_findings_are_kept', 'strategy_incident_steps' => 'strategy_incident_steps_are_kept',
+    ];
+
+    /** The guardians that came with the connected companies. An older release has no name for them, nor for what they ask. */
+    private const GUARDIANS = "guardian in ('sources', 'marketing', 'commerce', 'treasury', 'supply', 'technology', 'excellence', 'enterprise')";
 
     /** Records without a number of their own. They go with what they stand between. */
     public const BETWEEN = ['ai_message_attachments'];
@@ -56,6 +62,9 @@ final class WordsOfThisRelease
         $talks = "ai_conversation_id in (select id from ai_conversations where {$talk})";
         $messages = "ai_message_id in (select id from ai_messages where {$talks} or {$said})";
 
+        $guardian = 'guardian_id in (select id from strategy_guardians where '.self::GUARDIANS.')';
+        $matter = "incident_id in (select id from strategy_incidents where {$guardian})";
+
         return [
             'permissions' => "key {$key}",
             'permission_role' => $permission,
@@ -79,6 +88,15 @@ final class WordsOfThisRelease
             'ai_messages' => "({$talks} or {$said})",
             'ai_message_sources' => $messages,
             'ai_message_attachments' => $messages,
+            'strategy_guardians' => self::GUARDIANS,
+            'strategy_guardian_versions' => $guardian,
+            'strategy_guardian_proposals' => $guardian,
+            'strategy_guard_runs' => $guardian,
+            'strategy_forecasts' => $guardian,
+            'strategy_incidents' => $guardian,
+            'strategy_findings' => $matter,
+            'strategy_incident_steps' => $matter,
+            'strategy_remedies' => $matter,
         ];
     }
 
@@ -101,6 +119,9 @@ final class WordsOfThisRelease
             'notifications' => 'notices', 'notification_deliveries' => 'ways they were sent', 'notification_rules' => 'rules for them', 'report_exports' => 'files that were made of them', 'report_schedules' => 'files that are planned of them',
             'ai_conversations' => 'talks about them', 'ai_attachments' => 'files in them', 'ai_messages' => 'messages', 'ai_message_sources' => 'what those rest on',
             'ai_message_attachments' => 'files on a message',
+            'strategy_guardians' => 'guardians of the connected areas', 'strategy_guardian_versions' => 'how they were set', 'strategy_guardian_proposals' => 'what they proposed',
+            'strategy_guard_runs' => 'their looks', 'strategy_forecasts' => 'forecasts of theirs', 'strategy_incidents' => 'matters they found', 'strategy_findings' => 'findings in them',
+            'strategy_incident_steps' => 'what became of them', 'strategy_remedies' => 'ways out of them',
         ];
     }
 }

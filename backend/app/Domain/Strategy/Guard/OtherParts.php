@@ -76,7 +76,7 @@ final readonly class OtherParts
             if (! $fact->isUnknown && Watching::rank($fact->severity) < Watching::rank(Severity::LOW)) {
                 $one = self::finding($question, $section, $fact, $days);
                 // One time of one matter, in a brief and among what stands, is said once.
-                $found[$one->subject.'|'.($one->event['id'] ?? $one->titled['en'])] ??= $one;
+                $found[$one->subject.'|'.($one->events[0]['id'] ?? $one->titled['en'])] ??= $one;
             }
         }
 
@@ -92,7 +92,7 @@ final readonly class OtherParts
             $question, $fact->severity, 'flat', $said, ['en' => $in('body', 'en'), 'ar' => $in('body', 'ar')], ['en' => $in('method', 'en'), 'ar' => $in('method', 'ar')],
             $fact->link === null ? null : ['said' => null, 'where' => self::where($fact->link)], array_filter(['section' => $section, 'on' => $fact->on, 'link' => $fact->link, 'evidence_ids' => $fact->evidenceIds]), [], [], $fact->needs,
             self::knownBy($section, $fact), $days,
-            event: $fact->matter === null || $fact->event() === null ? null : ['id' => $fact->event(), 'part' => $section, 'on' => $fact->on, 'came_to' => $fact->cameTo],
+            events: $fact->matter === null || $fact->event() === null ? [] : [['id' => $fact->event(), 'part' => $section, 'on' => $fact->on, 'came_to' => $fact->cameTo]],
         );
     }
 
