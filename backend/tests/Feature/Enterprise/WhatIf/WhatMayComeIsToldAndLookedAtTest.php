@@ -110,6 +110,7 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
     #[Test]
     public function what_services_will_cost_is_seen_by_the_month_and_how_long_a_parcel_takes_by_the_week(): void
     {
+        $this->everythingIsReadSince('2025-04-01');
         $sources = $this->sources($this->ours);
         $first = BusinessTime::today()->startOfMonth();
         // Each month the services cost ten more, from 100 to 230, and the month that goes on is in no line.
@@ -128,10 +129,10 @@ final class WhatMayComeIsToldAndLookedAtTest extends TestCase
 
             return ['key' => "p{$back}", 'seen_at' => $come->utc()->toIso8601ZuluString(), 'direction' => 'out', 'state' => 'delivered', 'made_at' => $made->utc()->toIso8601ZuluString(), 'delivered_at' => $come->utc()->toIso8601ZuluString()];
         }, range(2, 16)));
-        $page = $this->answerOf('supply.ahead');
-        $days = array_column($page['blocks']['at_a_glance']['tiles'], null, 'key')['parcel_days']['value'];
-        $this->assertNotSame('empty', $page['state']);
-        $this->assertArrayHasKey('how_sure', $page['blocks'], json_encode($days));
+        $days = array_column($this->answerOf('supply.ahead')['blocks']['at_a_glance']['tiles'], null, 'key')['parcel_days']['value'];
+        $this->assertContains($days['state'], ['estimated', 'range'], json_encode($days));
+        // From one day to four and a half: the two weeks after the last one that came go on from there.
+        $this->assertEqualsWithDelta(5, (float) ($days['value'] ?? ((float) $days['low'] + (float) $days['high']) / 2), 0.5);
     }
 
     #[Test]
