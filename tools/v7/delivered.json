@@ -972,7 +972,7 @@
    "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
    "the_balance_of_yesterday_stays_when_that_of_today_is_read"
   ],
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.relay": {
   "state": "EXTERNAL_BLOCKED",
@@ -980,7 +980,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Relay offers no public interface (its help page of 11 August 2026): the owner exports the transactions and can ask Relay for access. Until then by file.",
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.payoneer": {
   "state": "EXTERNAL_BLOCKED",
@@ -988,7 +988,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Payoneer gives an application only to those it accepts and its documentation refuses to be read: the owner asks the account manager for one that reads balances and transactions. Until then by file.",
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.wise": {
   "state": "TESTED",
@@ -1004,7 +1004,7 @@
    "the_statement_of_a_balance_is_asked_for_in_its_own_currency",
    "a_balance_that_is_not_told_is_no_nought"
   ],
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.mashreq": {
   "state": "EXTERNAL_BLOCKED",
@@ -1012,7 +1012,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "The bank gives client ID, secret and address by contract: the owner asks for Account Statement and Account Balance without payments. Until then by file, best MT940.",
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.wio": {
   "state": "EXTERNAL_BLOCKED",
@@ -1020,7 +1020,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Wio publishes no documentation of an interface for businesses: the owner asks its support. Until then by file.",
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.local-banks": {
   "state": "EXTERNAL_BLOCKED",
@@ -1028,7 +1028,7 @@
   "evidence": "backend/resources/connect/catalogue.php backend/app/Domain/Connect/Files/Imports.php",
   "tests": [],
   "remaining": "Each bank gives an interface by its own contract: the owner asks the bank for a daily statement as MT940, CAMT.053, OFX, Excel or CSV, or for the documents of a reading interface.",
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.myfatoorah": {
   "state": "TESTED",
@@ -1044,7 +1044,7 @@
    "a_customer_of_whom_only_the_code_of_the_country_is_told_is_nobody",
    "a_deposit_of_which_fewer_payments_came_than_it_counts_has_no_items"
   ],
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.tabby": {
   "state": "TESTED",
@@ -1061,7 +1061,7 @@
    "what_a_payment_provider_paid_out_holds_its_payments_its_refunds_and_its_own_fee_and_the_total_is_no_line_of_it",
    "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.tamara": {
   "state": "PARTIAL",
@@ -1079,7 +1079,7 @@
    "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
   "remaining": "Tamara lists claims alone: payments, refunds and settlements come by its settlement report, whose columns are not published, so the names of its columns are confirmed by a person with the first file.",
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.stripe": {
   "state": "TESTED",
@@ -1098,7 +1098,7 @@
    "what_becomes_of_a_payout_and_a_dispute_days_later_is_read",
    "a_source_whose_provider_never_says_whose_it_is_is_read_on_only_once_a_person_gave_it_again"
   ],
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.paypal": {
   "state": "TESTED",
@@ -1114,7 +1114,7 @@
    "an_application_that_may_also_send_money_is_too_wide",
    "a_transaction_paypal_does_not_name_is_not_taken_as_gone"
   ],
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.settlements": {
   "state": "TESTED",
@@ -1129,7 +1129,7 @@
    "a_line_of_a_settlement_names_its_payment_and_keeps_the_number_of_the_order_beside_it",
    "what_is_kept_back_of_a_payment_is_a_line_of_its_own_and_the_payment_comes_to_what_it_brought"
   ],
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "K.cod": {
   "state": "TESTED",
@@ -1140,7 +1140,7 @@
   "tests": [
    "what_a_carrier_paid_out_is_one_payout_whose_amount_is_the_sum_of_its_lines"
   ],
-  "commit": "d1b0b9fe"
+  "commit": "bebb0f5e"
  },
  "F.csv": {
   "state": "TESTED",
