@@ -272,7 +272,7 @@ final class EnterpriseCenter
             $this->sources[$company][$source] = $from = ConnectSource::query()->findOrFail($opened['id']);
 
             foreach ($this->pages($from, $dataset, new Wanted(Taking::FILE)) as $page) {
-                $taken = app(TakesFactsIn::class)->take($from->asScope('file'), $dataset, $page->rows, new Taking(Taking::FILE, 'invented_table', 1, byUser: (int) $this->people['chief']->id));
+                $taken = app(TakesFactsIn::class)->take($from->asScope('file'), $dataset, $page->rows, new Taking(Taking::FILE, 'invented_table', 1));
                 $taken->refused === [] || throw new RuntimeException('A row of the table was turned down: '.json_encode($taken->refused));
             }
         });

@@ -65,7 +65,7 @@ $say = static function (string $method, string $address, array $body = []) use (
 $companies = DB::table('connect_sources')->distinct()->pluck('legal_entity_id');
 $looks = 0;
 
-foreach (LegalEntity::query()->whereIn('id', $companies)->orderBy('id')->get() as $company) {
+foreach ($app->make(LegalEntityContext::class)->runUnscoped(static fn () => LegalEntity::query()->whereIn('id', $companies)->orderBy('id')->get()) as $company) {
     $app->make(LegalEntityContext::class)->runOnly((int) $company->id, static function () use ($app, $company): void {
         $app->make(GuardianDesk::class)->of(Knowledge::none($company));
         StrategyGuardian::query()->whereIn('guardian', Guardians::CONNECTED)->get()->each(static fn (StrategyGuardian $one) => $one->forceFill(['is_on' => true])->save());

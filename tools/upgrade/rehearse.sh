@@ -141,7 +141,7 @@ GIVEN="$(ask "with new as (select id from permissions where key ~ '^($(new_to "$
     select (select count(*) from permission_role where permission_id in (select id from new)) + (select count(*) from permission_user where permission_id in (select id from new))
         + (select count(*) from user_company_permissions where permission_id in (select id from new)) + (select count(*) from user_entity_permissions where permission_id in (select id from new))")"
 [ "$GIVEN" = 0 ] || { echo "   $GIVEN rights of the new centers were given to somebody"; exit 1; }
-[ "$(ask "select (select count(*) from enterprise_switches where is_on) + (select count(*) from app_settings where key = 'enterprise.center' and value->>'on' = 'true')")" = 0 ] || { echo '   the connectivity center is on'; exit 1; }
+[ "$(ask "select (select count(*) from enterprise_switches where is_on) + (select count(*) from app_settings where key = 'enterprise.center' and value->'v'->>'on' = 'true')")" = 0 ] || { echo '   the connectivity center is on'; exit 1; }
 echo '   nobody was given a right of the new centers, and the connectivity center is off'
 
 step 'premier:upgrade again, which finds nothing to do'
