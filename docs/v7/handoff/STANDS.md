@@ -114,7 +114,7 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 ## Figures (metrics)
 - A figure over connected sources is one line in `Intelligence\Metrics\Of<Area>` (found by its name) over a source of `Told\ToldSources`. Then every older door has it. Words in `lang/{en,ar}/enterprise_metrics.php`; afterwards `premier:metrics-doc`, `premier:metrics-fixture` (also `--dimensions`) and the word of a new dimension or group in web and phone.
 - Ask through `QueryEngine` with a `MetricContext` that has `entityIds`; in a job over one company `CompanyFigures::metric($company, $id, $days)`. Never a sum of your own over `fabric_*` where a figure has that name.
-- How far a figure is known comes from the readings, one sale once and `product`/`customer` from the ties: all three are bound in `MetricsProvider`. `trust` binds `Told\SaysWhoSpeaks`; until then the usual ones speak.
+- How far a figure is known comes from the readings, one sale once and `product`/`customer` from the ties: all three are bound in `MetricsProvider`.
 - A figure of your own beside the registry: implement `Enterprise\Metrics\TellsItsFigures`, tag it `TellsItsFigures::TAG`. Two figures with one name fail at once.
 - Engines (`Intelligence\Economics`) take figures and give figures. Do not work a contribution, a share or a difference out anywhere else.
 - Tests: `Tests\Support\AsksForFigures` (`told`, `said`, `everythingIsReadSince`). Without the last, figures of the first told day are estimated.
@@ -149,3 +149,14 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `ad_claims` holds what a platform claims, one row for each action, window and model. Never add them over windows, models or platforms.
 - Several questions for one dataset: `parts`; children told by a question of their own: `beside`; a day that is final after some time: `older_than`. All in `MANIFEST.md`.
 - A kind of table whose lines nothing numbers and that has children says `'key' => 'together'` in `files.php`.
+
+## How far the data can be trusted (trust)
+- Who is believed: `Fabric\Authority\Authorities::for($company, $fact, $day)`; figures get it through `SaysWhoSpeaks` (`ApprovedVoices`) by themselves. A new fact is one line in `Authority\Facts` with its dataset and its usual kinds, and a word under `enterprise_trust.facts`.
+- A dataset of yours can be measured at once: `Trust::of($company, 'orders')` or `Trust::over($companies)`. No share without a whole: ask `->percent()`, which is null then, and show what `->of` says.
+- Found two that contradict? `NotesAConflict::note(new Contradiction(...))`. It is never settled by overwriting. Whether a figure is lowered follows from the field it uses.
+- `ties`: implement `Fabric\Contracts\SaysWhatAgrees` (`of`, `withoutEvidence`) and bind it; until then consistency and "cases without evidence" are told as not known.
+- A figure lowered or unavailable says why itself (`Told\SaysWhatIsDoubted`), in every door. Do not ask `fabric_drifts` or `fabric_conflicts` for that.
+- Where a figure comes from: link to `/enterprise/data?view=data.figure_origin&figure=…&start=…&end=…&entity=…`; as data `GET enterprise/views/figures/{figure}/trace`.
+- A report that names figures keeps them by itself (`Told\Overheard` around `ReportRunner`); a view told into a file is worked out anew for that.
+- Company settings that change figures go through `enterprise.authority.approve` and `Fabric\Contracts\AsksForApproval`; `Fabric` itself knows no approval.
+- Tests: `Tests\Support\TrustWorld` (`openTheTrust`, `sold`, `readings`, `lookAround`).

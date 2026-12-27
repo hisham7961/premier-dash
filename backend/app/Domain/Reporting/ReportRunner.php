@@ -7,6 +7,7 @@ namespace App\Domain\Reporting;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\MissingPermission;
+use App\Domain\Intelligence\Told\Overheard;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Files\ReportShape;
@@ -204,9 +205,15 @@ final class ReportRunner
     private function record(User $user, string $key, string $format, array $filters, array $meta, Closure $build, ?ReportExport $export = null): ReportExport
     {
         // The rows are read while they are written, so the whole of it is asked as a file.
-        return app(AuthorityInView::class)->forAFile(
+        [$made, $figures] = Overheard::during(fn (): ReportExport => app(AuthorityInView::class)->forAFile(
             fn (): ReportExport => $this->write($user, $key, $format, $filters, $meta, $build, $export),
-        );
+        ));
+
+        if ($figures !== [] && $made->status === ReportExport::COMPLETED) {
+            event(new AReportWasMade($made, $figures));
+        }
+
+        return $made;
     }
 
     /**
