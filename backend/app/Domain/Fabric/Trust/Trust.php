@@ -71,6 +71,12 @@ final readonly class Trust
         $conflicts = self::counted(Conflicts::lowering($companies), static fn (object $one): int => (int) $one->of);
         $drifts = Drifts::lowering($companies);
         [$twice, $both] = isset(array_merge(...array_map(array_keys(...), array_values($told)))[0]) ? self::twice($companies) : [[], []];
+        $speak = [];
+
+        foreach (array_unique(array_filter(array_map(Facts::of(...), array_keys(array_merge(...array_values($told)))))) as $fact) {
+            $speak[$fact] = $this->authorities->over($companies, $fact);
+        }
+
         $found = [];
 
         foreach ($companies as $company) {
@@ -82,6 +88,7 @@ final readonly class Trust
                     $company, $set, $covered, $facts[$company][$set] ?? 0, $targets[$company][$set] ?? null, $conflicts[$company][$set] ?? 0,
                     array_values(array_filter($drifts, static fn (object $one): bool => (int) $one->company === $company && $one->dataset === $set)),
                     $whose->all(), $set === 'orders' ? ($twice[$company] ?? 0) : null, $set === 'orders' ? ($both[$company] ?? 0) : 0,
+                    array_map(static fn (array $its): array => $its[$company], $speak),
                 );
             }
         }
@@ -93,8 +100,9 @@ final readonly class Trust
      * @param  list<Covered>  $covered
      * @param  list<object>  $drifts
      * @param  array<int, object>  $whose
+     * @param  array<string, list<Speaks>>  $days  who speaks for each fact, day by day
      */
-    private function read(int $company, string $dataset, array $covered, int $facts, ?FabricTrustTarget $target, int $conflicts, array $drifts, array $whose, ?int $twice, int $both): TrustRead
+    private function read(int $company, string $dataset, array $covered, int $facts, ?FabricTrustTarget $target, int $conflicts, array $drifts, array $whose, ?int $twice, int $both, array $days): TrustRead
     {
         $heard = array_values(array_filter($covered, static fn (Covered $one): bool => $one->state !== Covered::NOT_READ));
         $came = array_values(array_filter($heard, static fn (Covered $one): bool => $one->to !== null));
@@ -117,7 +125,7 @@ final readonly class Trust
             default => Measure::none('nobody_else_tells_it'),
         };
 
-        $speaks = ($fact = Facts::of($dataset)) === null ? null : array_find($this->authorities->over([$company], $fact)[$company], static fn (Speaks $one): bool => $one->holdsOn(CarbonImmutable::now(BusinessTime::zone())->toDateString()));
+        $speaks = ($fact = Facts::of($dataset)) === null ? null : array_find($days[$fact], static fn (Speaks $one): bool => $one->holdsOn(CarbonImmutable::now(BusinessTime::zone())->toDateString()));
         $isSecondHand = in_array($dataset, self::CLAIMED, true) || ($heard !== [] && array_all($heard, static fn (Covered $one): bool => ! Facts::isFirstHand($dataset, (string) ($whose[$one->source]->kind ?? ''))));
         $count = static fn (string ...$kinds): int => count(array_filter($drifts, static fn (object $one): bool => in_array($one->kind, $kinds, true)));
         $in = static fn (string ...$states): int => count(array_filter($heard, static fn (Covered $one): bool => in_array($one->state, $states, true)));
