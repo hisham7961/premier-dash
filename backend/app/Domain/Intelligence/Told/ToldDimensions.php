@@ -20,6 +20,7 @@ final class ToldDimensions
         'product' => [ToldSources::STORE_LINES, ToldSources::STORE_SOLD, ToldSources::STOCK],
         'article' => [ToldSources::STORE_LINES, ToldSources::STORE_SOLD, ToldSources::STOCK],
         'customer' => [ToldSources::STORE_ORDERS, ToldSources::STORE_LEFT, ToldSources::STORE_LINES, ToldSources::STORE_SOLD, ToldSources::CHARGES, ToldSources::SUBSCRIPTIONS],
+        'campaign' => [ToldSources::STORE_ORDERS],
     ];
 
     /**
@@ -93,9 +94,10 @@ final class ToldDimensions
         $entity = [['alias' => 'dim_business', 'sql' => 'left join legal_entities as dim_business on dim_business.id = f.legal_entity_id']];
         $source = [['alias' => 'dim_source', 'sql' => 'left join connect_sources as dim_source on dim_source.id = f.connect_source_id and dim_source.legal_entity_id = f.legal_entity_id']];
         $campaign = static fn (string $row): array => self::named($row, 'campaign_key', 'fabric_campaigns', 'dim_campaign');
+        $set = static fn (string $row): array => self::named($row, 'set_key', 'fabric_campaigns', 'dim_ad_set');
         $ad = static fn (string $row): array => self::named($row, 'ad_key', 'fabric_campaigns', 'dim_ad');
         $creative = static fn (string $row): array => [
-            'key' => "case when dim_creative.creative_key is not null then f.connect_source_id || ':' || dim_creative.creative_key end", 'label' => 'coalesce(dim_words.headline, dim_words.theme, dim_creative.creative_key)',
+            'key' => "case when dim_creative.creative_key is not null then f.connect_source_id || ':' || dim_creative.creative_key end", 'label' => 'coalesce(dim_words.headline, dim_creative.creative_key)',
             'joins' => [
                 self::join('fabric_campaigns', 'dim_creative', "{$row}.ad_key"),
                 ['alias' => 'dim_words', 'sql' => 'left join fabric_creatives as dim_words on dim_words.connect_source_id = f.connect_source_id and dim_words.legal_entity_id = f.legal_entity_id and dim_words.key = dim_creative.creative_key and dim_words.gone_at is null'],
@@ -109,6 +111,8 @@ final class ToldDimensions
             self::one('store_channel', 'Where it was ordered', 'قناة الطلب', 'business', [
                 ToldSources::STORE_ORDERS => self::plain('f.channel'), ToldSources::STORE_LINES => self::plain('h.channel'), ToldSources::STORE_SOLD => self::plain('h.channel'), ToldSources::STORE_LEFT => self::plain('h.channel'),
             ]),
+            self::one('came_from', 'Where the order says it came from', 'المصدر الذي يذكره الطلب', 'business', [ToldSources::STORE_ORDERS => self::plain("nullif(lower(btrim(f.came_source)), '')")]),
+            self::one('came_by', 'How the order says it came', 'الوسيلة التي يذكرها الطلب', 'business', [ToldSources::STORE_ORDERS => self::plain("nullif(lower(btrim(f.came_medium)), '')")]),
             self::one('listing', 'Article in the store', 'الصنف في المتجر', 'catalogue', [
                 ToldSources::STORE_LINES => ['key' => "case when coalesce(f.product_key, f.sku) is not null then f.connect_source_id || ':' || coalesce(f.product_key, f.sku) end", 'label' => 'coalesce(f.name, f.sku, f.product_key)'],
                 ToldSources::STORE_SOLD => ['key' => "case when coalesce(f.product_key, f.sku) is not null then f.connect_source_id || ':' || coalesce(f.product_key, f.sku) end", 'label' => 'coalesce(f.name, f.sku, f.product_key)'],
@@ -157,7 +161,8 @@ final class ToldDimensions
                 'usage' => ['By use', 'حسب الاستخدام'], 'fixed' => ['Fixed', 'ثابت'], 'credit' => ['Credit', 'رصيد دائن'], 'own' => ['Own place', 'مكان الشركة'], 'carrier' => ['With a carrier', 'لدى شركة توصيل'],
                 'marketplace' => ['With a marketplace', 'لدى سوق إلكتروني'], 'shop' => ['In a shop', 'في متجر'], 'on_the_way' => ['On its way', 'في الطريق'], 'other' => ['Another kind', 'نوع آخر'], 'unknown' => ['Not told', 'غير مذكور'],
             ]),
-            self::one('campaign', 'Campaign', 'الحملة', 'business', [ToldSources::AD_DAYS => $campaign('f'), ToldSources::AD_CLAIMS => $campaign('h')]),
+            self::one('campaign', 'Campaign', 'الحملة', 'business', [ToldSources::AD_DAYS => $campaign('f'), ToldSources::AD_CLAIMS => $campaign('h')] + (self::linked()['campaign'] ?? [])),
+            self::one('ad_set', 'Group of advertisements', 'المجموعة الإعلانية', 'business', [ToldSources::AD_DAYS => $set('f'), ToldSources::AD_CLAIMS => $set('h')]),
             self::one('advertisement', 'Advertisement', 'الإعلان', 'business', [ToldSources::AD_DAYS => $ad('f'), ToldSources::AD_CLAIMS => $ad('h')]),
             self::one('creative', 'Creative', 'المادة الإعلانية', 'business', [ToldSources::AD_DAYS => $creative('f'), ToldSources::AD_CLAIMS => $creative('h')]),
             self::one('carrier', 'Carrier', 'شركة التوصيل', 'operations', [ToldSources::PARCELS => self::plain('f.carrier'), ToldSources::PARCEL_CASH => self::plain('f.carrier')]),

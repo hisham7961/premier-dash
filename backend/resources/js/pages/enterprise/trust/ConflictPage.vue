@@ -20,7 +20,7 @@ const id = useRoute().params.conflict;
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.trust.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
-const moment = (value) => (value ? formatDateTime(value, { locale: locale.value }) : null);
+const moment = (value) => (value ? formatDateTime(value, locale.value) : null);
 const api = useEnterpriseApi();
 const answer = useEnterpriseResource((ask) => ask(`/trust/conflicts/${id}`));
 const its = computed(() => answer.data.value?.data ?? null);
@@ -66,7 +66,7 @@ const decide = () => dialog.ask(dialog.verdict('answer', {
       </PageSection>
       <PageSection v-if="mayDecide && its.ways.length > 0" :title="word('which')"><FactList :facts="its.ways.map((way) => ({ key: way.key, label: say(way.title), value: say(way.says), sentence: true }))" /></PageSection>
       <div class="beside">
-        <PageSection :title="word('whoSays')"><FactList :facts="[...sides, ...(its.day ? [{ key: 'day', label: word('on'), value: formatDate(its.day, { locale }) }] : []), { key: 'found', label: word('found'), value: moment(its.found_at) }]" /></PageSection>
+        <PageSection :title="word('whoSays')"><FactList :facts="[...sides, ...(its.day ? [{ key: 'day', label: word('on'), value: formatDate(its.day, locale) }] : []), { key: 'found', label: word('found'), value: moment(its.found_at) }]" /></PageSection>
         <PageSection :title="word('touches')">
           <ul v-if="its.touches.length > 0" class="figures"><li v-for="one in its.touches" :key="one.en">{{ one[locale] ?? one.en }}</li></ul>
           <p v-else class="quiet">{{ word('noFigure') }}</p>

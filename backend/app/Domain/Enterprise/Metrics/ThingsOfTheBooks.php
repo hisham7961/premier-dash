@@ -30,6 +30,10 @@ final readonly class ThingsOfTheBooks implements JoinsToThings
 
     public function how(string $kind, string $source): ?array
     {
+        if ($kind === 'campaign') {
+            return $source === ToldSources::STORE_ORDERS ? self::campaignOfAnOrder() : null;
+        }
+
         if (! isset(self::NAMED_BY[$kind][$source])) {
             return null;
         }
@@ -66,6 +70,33 @@ final readonly class ThingsOfTheBooks implements JoinsToThings
                         order by b.id limit 1
                     ) as {$book} on true
                 SQL)],
+            ],
+        ];
+    }
+
+    /**
+     * The campaign an order names, where a link says which one of an advertising account that is. Then it is divided by
+     * the same number the spend is. An order names one campaign at most, so it is counted once however many claim it.
+     *
+     * @return array<string, mixed>
+     */
+    private static function campaignOfAnOrder(): array
+    {
+        $join = Joined::to(DB::table('fabric_orders as f'), 'campaign', 'orders', 'f', 'tie_campaign');
+
+        return [
+            'key' => 'ad_campaign.key',
+            'label' => 'ad_campaign.name',
+            'joins' => [
+                ['alias' => 'tie_campaign', 'sql' => str($join->toRawSql())->after(' from ')->after(' left join ')->prepend('left join ')->value()],
+                ['alias' => 'ad_campaign', 'sql' => <<<'SQL'
+                    left join lateral (
+                        select c.connect_source_id || ':' || c.key as key, coalesce(c.name, c.key) as name from fabric_entity_links as of_ads
+                        join fabric_campaigns as c on c.connect_source_id = of_ads.connect_source_id and of_ads.key = 'c:' || c.key and c.level = 'campaign'
+                        where of_ads.fabric_entity_id = tie_campaign.fabric_entity_id and of_ads.legal_entity_id = tie_campaign.legal_entity_id and of_ads.state = 'linked' and of_ads.valid_to is null
+                        order by c.id limit 1
+                    ) as ad_campaign on true
+                SQL],
             ],
         ];
     }

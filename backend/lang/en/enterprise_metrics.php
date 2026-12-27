@@ -35,6 +35,7 @@ return [
         'free' => ':n of :of do not say what is free to sell.',
         'value' => ':n of :of do not say what a piece is worth.',
         'spend' => ':n of :of days do not say what was spent.',
+        'reached' => ':n of :of days do not say how many people were reached.',
         'shown' => ':n of :of days do not say how often it was shown.',
         'clicks' => ':n of :of days do not say the clicks.',
         'number' => ':n of :of claims do not say how many purchases.',
