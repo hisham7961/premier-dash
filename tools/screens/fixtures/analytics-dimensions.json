@@ -65,6 +65,7 @@
                 "purchase_lines",
                 "returned_goods",
                 "store_lines",
+                "store_sold",
                 "stock_elsewhere"
             ],
             "available": true
@@ -150,7 +151,9 @@
                 "deliveries",
                 "returned_goods",
                 "store_orders",
+                "store_left",
                 "store_lines",
+                "store_sold",
                 "charges",
                 "subscriptions_elsewhere"
             ],
@@ -196,6 +199,8 @@
                 "invoice_lines",
                 "store_orders",
                 "store_lines",
+                "store_sold",
+                "store_left",
                 "parcels",
                 "parcel_cash",
                 "ad_days",
@@ -229,6 +234,8 @@
                 "subscriptions",
                 "store_orders",
                 "store_lines",
+                "store_sold",
+                "store_left",
                 "parcels",
                 "parcel_cash"
             ],
@@ -293,6 +300,8 @@
                 "purchase_orders",
                 "store_orders",
                 "store_lines",
+                "store_left",
+                "store_sold",
                 "store_returns",
                 "charges",
                 "charge_refunds",
@@ -977,6 +986,8 @@
             "sources": [
                 "store_orders",
                 "store_lines",
+                "store_left",
+                "store_sold",
                 "store_returns",
                 "charges",
                 "charge_refunds",
@@ -1005,6 +1016,8 @@
             "sources": [
                 "store_orders",
                 "store_lines",
+                "store_left",
+                "store_sold",
                 "store_returns",
                 "charges",
                 "charge_refunds",
@@ -1032,7 +1045,9 @@
             "multi_select": true,
             "sources": [
                 "store_orders",
-                "store_lines"
+                "store_lines",
+                "store_sold",
+                "store_left"
             ],
             "available": true
         },
@@ -1066,7 +1081,56 @@
             "multi_select": true,
             "sources": [
                 "store_lines",
+                "store_sold",
                 "stock_elsewhere"
+            ],
+            "available": true
+        },
+        {
+            "id": "article",
+            "label": "Article in all stores",
+            "label_ar": "\u0627\u0644\u0635\u0646\u0641 \u0641\u064a \u0643\u0644 \u0627\u0644\u0645\u062a\u0627\u062c\u0631",
+            "group": "catalogue",
+            "multi_select": true,
+            "sources": [
+                "store_lines",
+                "store_sold",
+                "stock_elsewhere"
+            ],
+            "available": true
+        },
+        {
+            "id": "cost_known",
+            "label": "Cost of the goods",
+            "label_ar": "\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0628\u0636\u0627\u0639\u0629",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "store_left"
+            ],
+            "available": true,
+            "value_labels": {
+                "known": {
+                    "en": "Known",
+                    "ar": "\u0645\u0639\u0631\u0648\u0641\u0629"
+                },
+                "not_known": {
+                    "en": "Not known",
+                    "ar": "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641\u0629"
+                }
+            }
+        },
+        {
+            "id": "coupon",
+            "label": "Code or offer",
+            "label_ar": "\u0627\u0644\u0631\u0645\u0632 \u0623\u0648 \u0627\u0644\u0639\u0631\u0636",
+            "group": "sales",
+            "multi_select": true,
+            "sources": [
+                "store_orders",
+                "store_lines",
+                "store_left",
+                "store_sold"
             ],
             "available": true
         },
@@ -1077,7 +1141,8 @@
             "group": "catalogue",
             "multi_select": true,
             "sources": [
-                "store_lines"
+                "store_lines",
+                "store_sold"
             ],
             "available": true
         },
@@ -1090,6 +1155,8 @@
             "sources": [
                 "store_orders",
                 "store_lines",
+                "store_sold",
+                "store_left",
                 "charges"
             ],
             "available": true,
@@ -1189,6 +1256,8 @@
             "sources": [
                 "store_orders",
                 "store_lines",
+                "store_sold",
+                "store_left",
                 "store_returns",
                 "charges",
                 "charge_refunds",
@@ -1862,6 +1931,7 @@
                 "store_channel",
                 "came_from",
                 "came_by",
+                "coupon",
                 "payment_method",
                 "told_payment",
                 "told_state",
@@ -1877,6 +1947,37 @@
                 "source",
                 "store_channel",
                 "listing",
+                "article",
+                "coupon",
+                "store_category",
+                "payment_method",
+                "told_state"
+            ],
+            "store_left": [
+                "customer",
+                "country",
+                "city",
+                "currency",
+                "business",
+                "source",
+                "store_channel",
+                "cost_known",
+                "coupon",
+                "payment_method",
+                "told_state"
+            ],
+            "store_sold": [
+                "product",
+                "customer",
+                "country",
+                "city",
+                "currency",
+                "business",
+                "source",
+                "store_channel",
+                "listing",
+                "article",
+                "coupon",
                 "store_category",
                 "payment_method",
                 "told_state"
@@ -2003,6 +2104,7 @@
                 "business",
                 "source",
                 "listing",
+                "article",
                 "told_kind",
                 "stock_place"
             ]

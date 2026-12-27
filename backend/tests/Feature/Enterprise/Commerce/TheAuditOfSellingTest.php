@@ -147,7 +147,8 @@ final class TheAuditOfSellingTest extends TestCase
     public function a_store_that_shows_more_than_all_places_hold_is_found(): void
     {
         $this->threeStores(['price' => '10', 'stock' => '9', 'seen_at' => '2026-06-14T09:00:00Z'], ['price' => '10', 'stock' => '4', 'seen_at' => '2026-06-14T09:00:00Z']);
-        $this->takeIn($this->of['carrier'], 'stock', [['key' => 's', 'on_day' => '2026-06-14', 'place_key' => 'w', 'place_kind' => 'carrier', 'sku' => 'SAME', 'on_hand' => '5', 'free' => '5']]);
+        // Two halls, counted on two days: each stands with its own last count.
+        $this->takeIn($this->of['carrier'], 'stock', array_map(static fn (array $one): array => ['key' => $one[0].$one[1], 'on_day' => $one[1], 'place_key' => $one[0], 'place_kind' => 'carrier', 'sku' => 'SAME', 'on_hand' => $one[2], 'free' => $one[2]], [['w', '2026-06-14', '2'], ['v', '2026-06-13', '3'], ['v', '2026-06-12', '90']]));
         $this->findThings($this->ours, 'product');
         $found = array_values($this->rows($this->audit('stock_apart'), 'findings'));
 

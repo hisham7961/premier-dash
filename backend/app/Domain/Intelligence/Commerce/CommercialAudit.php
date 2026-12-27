@@ -21,6 +21,7 @@ use App\Domain\Intelligence\Told\JoinsToThings;
 use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
+use App\Domain\Support\LastCounted;
 use App\Domain\Support\ReadOnce;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -438,13 +439,14 @@ final readonly class CommercialAudit
 
         [$offered, $held] = [implode(' ', array_column($shown['joins'] ?? [], 'sql')), implode(' ', array_column($kept['joins'] ?? [], 'sql'))];
         $since = CarbonImmutable::now()->subDays(self::STOCK_DAYS)->toDateString();
-        // The newest day each place told of, and nothing of a store: what a store shows is what is compared.
+        // How each store was last counted, and nothing of a shop: what a shop shows is what is compared.
+        $last = LastCounted::sql(array_map(intval(...), $context->entityIds));
         $rows = DB::select(<<<SQL
             with newest as (
-                select f.legal_entity_id, f.connect_source_id, max(f.on_day) as day from fabric_stock f where f.legal_entity_id in ({$companies}) and f.gone_at is null and f.on_day >= date '{$since}' group by 1, 2
+                {$last}
             ), kept as (
-                select {$kept['key']} as article, sum(coalesce(f.free, f.on_hand)) as pieces, max(f.on_day) as day from fabric_stock f join newest n on n.legal_entity_id = f.legal_entity_id and n.connect_source_id = f.connect_source_id and n.day = f.on_day {$held}
-                where f.gone_at is null and f.place_kind in ('own', 'carrier', 'marketplace') and {$kept['key']} is not null group by 1
+                select {$kept['key']} as article, sum(coalesce(f.free, f.on_hand)) as pieces, max(f.on_day) as day from fabric_stock f join newest n on n.legal_entity_id = f.legal_entity_id and n.connect_source_id = f.connect_source_id and n.place_key = f.place_key and n.on_day = f.on_day {$held}
+                where f.gone_at is null and f.on_day >= date '{$since}' and f.place_kind in ('own', 'carrier', 'marketplace') and {$kept['key']} is not null group by 1
             ), shown as (
                 select distinct on ({$shown['key']}, f.connect_source_id) {$shown['key']} as article, {$shown['label']} as name, f.legal_entity_id as company, f.connect_source_id as store, f.stock as pieces, f.on_day as day
                 from fabric_listings f {$offered} where f.legal_entity_id in ({$companies}) and f.gone_at is null and f.state = 'live' and f.stock is not null and f.on_day >= date '{$since}' and {$shown['key']} is not null order by 1, 4, f.on_day desc

@@ -22,7 +22,7 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const word = (key, values) => t(`enterprise.commerce.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
-const day = (value) => formatDate(value, { locale: locale.value });
+const day = (value) => formatDate(value, locale.value);
 const api = useEnterpriseApi();
 const answer = useEnterpriseResource((ask) => ask('/price-rules'));
 const meta = computed(() => answer.data.value?.meta ?? {});

@@ -119,13 +119,25 @@ Can be cut by: `company`, `connection`
 
 > طلبات المتاجر والأسواق المتصلة، مقيسة على يوم الطلب. لا تدخل فيها الطلبات التجريبية ولا ما لم يعد موجوداً في المتجر، والطلب الذي يذكره مصدران يُعدّ مرة واحدة.
 
-Can be cut by: `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `came_from`, `came_by`, `payment_method`, `told_payment`, `told_state`, `campaign`
+Can be cut by: `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `came_from`, `came_by`, `coupon`, `payment_method`, `told_payment`, `told_state`, `campaign`
 
 **`store_lines`** — Lines of the orders of connected stores that were neither cancelled nor failed, measured on the day of the order.
 
 > بنود طلبات المتاجر المتصلة التي لم تُلغَ ولم تفشل، مقيسة على يوم الطلب.
 
-Can be cut by: `product`, `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `listing`, `store_category`, `payment_method`, `told_state`
+Can be cut by: `product`, `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `listing`, `article`, `coupon`, `store_category`, `payment_method`, `told_state`
+
+**`store_left`** — What the orders of connected stores came to after what was given back, and what each of them cost, measured on the day of the order. A cost that is not told is counted as not known.
+
+> ما بلغته طلبات المتاجر المتصلة بعد ما أُعيد منها، وما كلّفه كل طلب، مقيساً على يوم الطلب. والتكلفة التي لم يذكرها أحد تُعدّ غير معروفة.
+
+Can be cut by: `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `cost_known`, `coupon`, `payment_method`, `told_state`
+
+**`store_sold`** — What each line of the orders of connected stores brought after returns and reductions, and what its goods cost, measured on the day of the order. A line without a cost is counted as not known.
+
+> ما جاء به كل بند من طلبات المتاجر المتصلة بعد المرتجع والتخفيض، وما كلّفته بضاعته، مقيساً على يوم الطلب. والبند الذي لا تُعرف تكلفته يُعدّ غير معروف.
+
+Can be cut by: `product`, `customer`, `country`, `city`, `currency`, `business`, `source`, `store_channel`, `listing`, `article`, `coupon`, `store_category`, `payment_method`, `told_state`
 
 **`store_returns`** — Returns, refunds, cancellations and exchanges as the stores tell them, measured on the day each was made.
 
@@ -221,7 +233,7 @@ Can be cut by: `customer`, `currency`, `business`, `source`, `told_state`, `proj
 
 > المخزون في آخر يوم ذكره كاملاً كل مستودع أو شركة توصيل أو سوق متصل، أو المتجر حيث لا يذكره أي منها. وما لم يعد يذكره في ذلك اليوم لم يعد موجوداً. أما الجرد المرفوع بملفات فلكل مكان فيه آخر جرد له. لا تضيّقه الأيام المطلوبة.
 
-Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `listing`, `told_kind`, `stock_place`
+Can be cut by: `product`, `currency`, `expiry_window`, `business`, `source`, `listing`, `article`, `told_kind`, `stock_place`
 
 ## Metrics
 
@@ -881,6 +893,22 @@ Recomputed as `service_errors` ÷ `service_calls` × 100.
 | `store_returns` — Returns in stores | مرتجعات المتاجر | count | `additive` | day_told | `none` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_return_rate` — Returns per hundred store orders | المرتجعات لكل مئة طلب | percent | `ratio` | day_told | `none` | `enterprise.view_commerce`, `enterprise.view` |
 | `store_refunded` — Given back by the stores | ما أعادته المتاجر للعملاء | money | `additive` | day_told | `gross` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_sales_kept` — Sold in stores after returns | مبيعات المتاجر بعد المرتجع | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_given_back_of_orders` — Given back of these orders | ما أُعيد من هذه الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_orders_with_cost` — Orders whose goods have a known cost | طلبات تُعرف تكلفة بضاعتها | count | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_goods_cost` — Cost of the goods of these orders | تكلفة بضاعة هذه الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_payment_fees` — Cost of taking the payments | تكلفة استلام المدفوعات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_marketplace_fees` — Kept by marketplaces | ما احتجزته الأسواق | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_delivery_cost` — Cost of sending the orders | تكلفة إرسال الطلبات | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_way_back_cost` — Cost of what came back | تكلفة ما عاد | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_article_sales` — Sold of articles after returns | مبيعات الأصناف بعد المرتجع | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_sales_with_cost` — Sold of articles with a known cost | مبيعات الأصناف المعروفة تكلفتها | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_cost` — Cost of the articles sold | تكلفة الأصناف المباعة | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_article_profit` — Gross profit of the articles | مجمل ربح الأصناف | money | `additive` | order_date | `net` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_article_margin` — Gross margin of the articles | هامش مجمل ربح الأصناف | percent | `ratio` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view`, `finance.view_profit` |
+| `store_article_pieces` — Pieces sold of articles | القطع المباعة من الأصناف | decimal | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_pieces_back` — Pieces of these orders that came back | القطع العائدة من هذه الطلبات | decimal | `additive` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
+| `store_article_back_rate` — Pieces that came back out of a hundred | القطع العائدة من كل مئة | percent | `ratio` | order_date | `none` | `enterprise.view_commerce`, `enterprise.view` |
 
 **`store_sales`** · What customers owe for the orders placed in the connected stores: after reductions, with shipping and with tax. Cancelled and failed orders are out of it. Ordered, and neither invoiced nor paid by that.
 
@@ -927,6 +955,42 @@ Recomputed as `store_sales` ÷ `store_order_count`.
 Recomputed as `store_returns` ÷ `store_order_count` × 100.
 
 **`store_refunded`** · What the stores say they gave back for returns, refunds and cancellations. What really left is told by whoever took the payment.
+
+**`store_sales_kept`** · The orders placed in these days without tax and without what was given back of them, whenever that was. Cash at the door that was never paid, because the parcel came back, was never sold.
+
+**`store_given_back_of_orders`** · What was given back of the orders placed in these days, without tax, whichever day it was given back. What was given back in these days, of whichever order, is another figure.
+
+**`store_orders_with_cost`** · Orders of which every line has a cost, told by the store or taken from the books.
+
+**`store_goods_cost`** · What the goods cost that were sold, but for those that came back into stock and were refunded: the cost the store tells with the line, and where it tells none the cost of the article in the books today. An order with one line without a cost is left out and counted as not known.
+
+**`store_payment_fees`** · What payment companies kept of the payments of these orders, or a carrier for taking the cash, once its settlement says it. Without the tax on it.
+
+**`store_marketplace_fees`** · Commission and other fees marketplaces took off these orders in their settlements. Of an order in no settlement yet it is not known.
+
+**`store_delivery_cost`** · What carriers and marketplaces charge for sending these orders. What the customer paid for delivery is part of the sale.
+
+**`store_way_back_cost`** · What carriers charge for bringing parcels of these orders back.
+
+**`store_article_sales`** · What the lines of the orders of these days came to without tax, after their part of every reduction and without the pieces that came back and were refunded. Shipping is no part of it, and a refund that names no piece stays on its order.
+
+**`store_article_sales_with_cost`** · The part of it whose lines have a cost, told by the store or taken from the books.
+
+**`store_article_cost`** · The cost the store tells with a line, or of the article in the books today, for all pieces but those that came back fit for sale and were refunded.
+
+**`store_article_profit`** · What lines with a known cost brought over the cost of their goods. Fees, delivery and advertising are not taken off: what is left after those is another figure.
+
+**`store_article_margin`** · Gross profit out of a hundred of what the same lines brought.
+
+Recomputed as `store_article_profit` ÷ `store_article_sales_with_cost` × 100.
+
+**`store_article_pieces`** · Pieces in the orders of these days, before anything came back.
+
+**`store_article_pieces_back`** · Of the pieces sold in these days, those that came back until today.
+
+**`store_article_back_rate`** · Of a hundred pieces sold in these days, how many came back until today.
+
+Recomputed as `store_article_pieces_back` ÷ `store_article_pieces` × 100.
 
 ### Subscribers
 
@@ -1024,19 +1088,19 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | --- | --- | --- | --- | --- |
 | `company` — Company | الشركة | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines`, `result_lines` |
 | `connection` — Odoo connection | اتصال أودو | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `tax_lines`, `inventory`, `purchase_lines`, `purchase_orders`, `deliveries`, `receipts`, `returned_goods`, `operating_expense_lines`, `income_lines`, `result_lines` |
-| `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods`, `store_lines`, `stock_elsewhere` |
+| `product` — Product | المنتج | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods`, `store_lines`, `store_sold`, `stock_elsewhere` |
 | `brand` — Brand | العلامة التجارية | catalogue | yes | `sales_lines`, `invoice_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `category` — Product category | فئة المنتج | catalogue | yes | `sales_lines`, `inventory`, `purchase_lines`, `returned_goods` |
 | `product_type` — Kind of product | نوع الصنف | catalogue | yes | `sales_lines`, `invoice_lines`, `purchase_lines`, `inventory` |
-| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods`, `store_orders`, `store_lines`, `charges`, `subscriptions_elsewhere` |
+| `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods`, `store_orders`, `store_left`, `store_lines`, `store_sold`, `charges`, `subscriptions_elsewhere` |
 | `salesperson` — Salesperson | مندوب المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `sales_team` — Sales team | فريق المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
-| `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices`, `invoice_lines`, `store_orders`, `store_lines`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `usage_days` |
+| `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices`, `invoice_lines`, `store_orders`, `store_lines`, `store_sold`, `store_left`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `usage_days` |
 | `supplier_country` — Supplier country | دولة المورّد | geography | yes | `purchase_lines`, `purchase_orders`, `receipts` |
-| `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `store_orders`, `store_lines`, `parcels`, `parcel_cash` |
+| `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `store_orders`, `store_lines`, `store_sold`, `store_left`, `parcels`, `parcel_cash` |
 | `customer_state` — Customer state | ولاية العميل أو محافظته | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
 | `customer_kind` — Business or individual | منشأة أو فرد | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
-| `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders`, `store_orders`, `store_lines`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `subscriptions_elsewhere`, `stock_elsewhere` |
+| `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders`, `store_orders`, `store_lines`, `store_left`, `store_sold`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `subscriptions_elsewhere`, `stock_elsewhere` |
 | `expense_category` — Expense category | تصنيف المصروف | finance | yes | `operating_expense_lines` |
 | `revenue_category` — Revenue category | تصنيف الإيراد | finance | yes | `income_lines` |
 | `invoice_status` — Invoicing status | حالة الفوترة | status | yes | `sales_lines`, `sales_orders` |
@@ -1062,17 +1126,20 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `account` — Account | الحساب | finance | yes | `operating_expense_lines`, `income_lines` |
 | `fiscal_position` — Fiscal position | الوضع الضريبي | tax | yes | `tax_lines`, `invoice_lines` |
 | `sales_channel` — Sales channel | قناة البيع | business | no | — |
-| `business` — Company of the group | شركة المجموعة | business | yes | `store_orders`, `store_lines`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere`, `stock_elsewhere` |
-| `source` — Told by | المصدر | business | yes | `store_orders`, `store_lines`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere`, `stock_elsewhere` |
-| `store_channel` — Where it was ordered | قناة الطلب | business | yes | `store_orders`, `store_lines` |
+| `business` — Company of the group | شركة المجموعة | business | yes | `store_orders`, `store_lines`, `store_left`, `store_sold`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere`, `stock_elsewhere` |
+| `source` — Told by | المصدر | business | yes | `store_orders`, `store_lines`, `store_left`, `store_sold`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `payout_items`, `movements`, `parcels`, `parcel_cash`, `ad_days`, `ad_claims`, `cost_lines`, `usage_days`, `service_checks`, `subscriptions_elsewhere`, `stock_elsewhere` |
+| `store_channel` — Where it was ordered | قناة الطلب | business | yes | `store_orders`, `store_lines`, `store_sold`, `store_left` |
 | `came_from` — Where the order says it came from | المصدر الذي يذكره الطلب | business | yes | `store_orders` |
 | `came_by` — How the order says it came | الوسيلة التي يذكرها الطلب | business | yes | `store_orders` |
-| `listing` — Article in the store | الصنف في المتجر | catalogue | yes | `store_lines`, `stock_elsewhere` |
-| `store_category` — Category in the store | الفئة في المتجر | catalogue | yes | `store_lines` |
-| `payment_method` — Way of paying | طريقة الدفع | finance | yes | `store_orders`, `store_lines`, `charges` |
+| `listing` — Article in the store | الصنف في المتجر | catalogue | yes | `store_lines`, `store_sold`, `stock_elsewhere` |
+| `article` — Article in all stores | الصنف في كل المتاجر | catalogue | yes | `store_lines`, `store_sold`, `stock_elsewhere` |
+| `cost_known` — Cost of the goods | تكلفة البضاعة | status | yes | `store_left` |
+| `coupon` — Code or offer | الرمز أو العرض | sales | yes | `store_orders`, `store_lines`, `store_left`, `store_sold` |
+| `store_category` — Category in the store | الفئة في المتجر | catalogue | yes | `store_lines`, `store_sold` |
+| `payment_method` — Way of paying | طريقة الدفع | finance | yes | `store_orders`, `store_lines`, `store_sold`, `store_left`, `charges` |
 | `payment_failure` — Why a payment failed | سبب فشل الدفع | finance | yes | `charges` |
 | `told_payment` — Payment, as the store says | السداد كما يذكره المتجر | status | yes | `store_orders` |
-| `told_state` — State, as the source says | الحالة كما يذكرها المصدر | status | yes | `store_orders`, `store_lines`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `parcels`, `parcel_cash`, `subscriptions_elsewhere` |
+| `told_state` — State, as the source says | الحالة كما يذكرها المصدر | status | yes | `store_orders`, `store_lines`, `store_sold`, `store_left`, `store_returns`, `charges`, `charge_refunds`, `disputes`, `payouts`, `parcels`, `parcel_cash`, `subscriptions_elsewhere` |
 | `told_kind` — Kind, as the source says | النوع كما يذكره المصدر | status | yes | `store_returns`, `payout_items`, `movements`, `cost_lines`, `stock_elsewhere` |
 | `campaign` — Campaign | الحملة | business | yes | `ad_days`, `ad_claims`, `store_orders` |
 | `ad_set` — Group of advertisements | المجموعة الإعلانية | business | yes | `ad_days`, `ad_claims` |
@@ -1096,4 +1163,4 @@ filter that silently returns nothing.
 
 ---
 
-201 metrics across 18 groups, 63 dimensions, 34 record sets, 4 aggregation classes.
+217 metrics across 18 groups, 66 dimensions, 36 record sets, 4 aggregation classes.
