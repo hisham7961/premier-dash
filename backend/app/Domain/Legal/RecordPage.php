@@ -18,6 +18,7 @@ use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\ComplianceWorkflowRunStep;
+use App\Models\ConnectManifest;
 use App\Models\ConsolidationAdjustment;
 use App\Models\ConsolidationChart;
 use App\Models\ConsolidationGroup;
@@ -287,6 +288,7 @@ final class RecordPage
             $record instanceof StrategyOpportunity => '/strategy/pipeline/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyOpportunityMove => '/strategy/pipeline/'.$record->opportunity_id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyPaper => '/strategy/papers/'.$record->id.'?entity='.$record->legal_entity_id,
+            $record instanceof ConnectManifest => '/enterprise/connectors/written/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof FabricCase => '/enterprise/cases/'.$record->id.'?entity='.$record->legal_entity_id,
             // Whether two records belong together, and what may pass, is answered where all such requests wait.
             $record instanceof FabricTie, $record instanceof FabricCaseRule => '/enterprise/cases/tolerances?entity='.$record->legal_entity_id,

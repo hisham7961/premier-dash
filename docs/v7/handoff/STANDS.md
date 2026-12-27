@@ -198,6 +198,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A picture elsewhere: `LengthBar`, `ViewFigure`, `ToneMark`, `whyMissing` in `mobile/lib/ui/screens/enterprise/views/figures.dart`, inside a `ViewScope` where links are needed.
 - Tests: `openView(tester, viewTold('table'))` in `mobile/test/enterprise_views.dart` opens an area on a kept answer; `viewTold` gives a copy to change.
 
+## Connectors written here (`builder`)
+- A connector somebody writes in the center is a manifest like yours: `Manifests::all($company)` gives it beside the files, `originOf($key, $company)` says where it is from. Never read `resources/connect` yourself.
+- A new word of the manifest needs a place in `Connect\Build\Steps` (`ALL`, `WORDS`), or among those that `docs/v7/data/builder.md` leaves to a file; `BeforeAnybodyIsAskedTest` fails otherwise.
+- Accounts stay on the version they were connected with. Moving them is for `life`; `Builder::goBack` and `stop` do not move any.
+- A new dataset or field is offered in the builder at once. Its name comes from the words of the datasets, in both languages.
+- Another contract for a system of one's own: a file `resources/connect/own_<name>.php`; `OwnContracts` offers it by its name. Its answers go into `docs/v7/OWN_SYSTEMS_CONTRACT.md`.
+- Orders by file: kind `shop_orders`, one line for each article, the amounts of the order on the first or on every line.
+- To let a model propose from pages, bind `Connect\Ports\ProposesFromPages`. What it says without a passage of the page is thrown away, and nothing it proposes counts without a person.
+- In tests `Tests\Support\WritesConnectors`: `written`, `handedIn`, `approved`, `answer`.
+
 ## Code, servers, models, apps and watching (`cloud`)
 - Read today, by fixture: GitHub, GitLab, AWS, Cloudflare, Hetzner, DigitalOcean, Google Cloud, Azure, OpenAI, Anthropic, LiteLLM, Google Play, App Store Connect, Stripe subscriptions, Sentry, Grafana, and `own_telemetry` (Prometheus, with the monitors of an Uptime Kuma). What each gives and leaves out: `docs/v7/data/cloud.md`.
 - `cost_lines` of LiteLLM and those of the model providers tell the same money. Add up only one of them; `gaps` of the manifest says it.

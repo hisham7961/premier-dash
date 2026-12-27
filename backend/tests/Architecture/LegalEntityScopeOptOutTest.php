@@ -183,6 +183,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
      * @var array<string, array{kinds: list<string>, why: string}>
      */
     private const LIFT_ALLOWED = [
+        'Domain/Connect/Build/WrittenManifests.php::among' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A connector one company wrote can be shared with every company of the center, by whoever administers it. '
+                .'What is looked through are its own versions and the shared ones, which hold words about a provider and '
+                .'nothing of a company. No account, no right and no fact is reached.',
+        ],
         'Domain/Connect/Life/AccountDesk.php::sourcesOf' => [
             'kinds' => ['given_its_subject'],
             'why' => 'An account of one company can hold a source that was given to another. Pointed at another shop, '

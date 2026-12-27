@@ -25,6 +25,22 @@ return [
         'draft' => ['draft', 'unposted', 'not posted', 'pending', 'parked', 'مسودة', 'غير مرحل', 'غير مرحلة', 'معلق', 'معلقة'],
         'void' => ['void', 'voided', 'cancelled', 'canceled', 'reversed', 'ملغي', 'ملغاة', 'ملغى', 'لاغي'],
     ]],
+    'orders' => [
+        'state' => [
+            'placed' => ['placed', 'new', 'pending', 'created', 'open', 'on hold', 'جديد', 'قيد الانتظار', 'تم الإنشاء'], 'confirmed' => ['confirmed', 'approved', 'مؤكد', 'تم التأكيد'],
+            'processing' => ['processing', 'preparing', 'packed', 'in progress', 'قيد التجهيز', 'قيد التنفيذ', 'قيد المعالجة'], 'shipped' => ['shipped', 'out for delivery', 'on the way', 'تم الشحن', 'قيد التوصيل', 'خرج للتسليم'],
+            'delivered' => ['delivered', 'تم التسليم', 'تم التوصيل'], 'completed' => ['completed', 'complete', 'closed', 'مكتمل', 'مكتملة'], 'cancelled' => ['cancelled', 'canceled', 'ملغي', 'ملغاة', 'ملغى'],
+            'returned' => ['returned', 'refunded', 'مرتجع', 'تم الإرجاع'], 'failed' => ['failed', 'فشل', 'فاشل'],
+        ],
+        'payment_state' => [
+            'unpaid' => ['unpaid', 'pending', 'not paid', 'غير مدفوع'], 'authorised' => ['authorised', 'authorized', 'محجوز'], 'paid' => ['paid', 'مدفوع', 'تم الدفع'], 'partly_paid' => ['partially paid', 'partly paid', 'مدفوع جزئيًا', 'مدفوع جزئيا'],
+            'refunded' => ['refunded', 'مسترد', 'تم الاسترداد'], 'partly_refunded' => ['partially refunded', 'partly refunded', 'مسترد جزئيًا', 'مسترد جزئيا'], 'failed' => ['failed', 'فشل'],
+        ],
+        'pay_way' => [
+            'card' => ['card', 'credit card', 'debit card', 'visa', 'mastercard', 'بطاقة', 'بطاقة ائتمان'], 'cod' => ['cod', 'cash on delivery', 'cash', 'الدفع عند الاستلام', 'نقدًا', 'نقدا', 'كاش'], 'bank' => ['bank transfer', 'bank', 'تحويل بنكي', 'حوالة'],
+            'wallet' => ['wallet', 'apple pay', 'محفظة'], 'later' => ['pay later', 'instalments', 'installments', 'تقسيط', 'الدفع لاحقًا'],
+        ],
+    ],
     'parcels' => ['state' => [
         'made' => ['created', 'new', 'pending', 'pending pickup', 'awaiting pickup', 'label created', 'جديد', 'تم الإنشاء', 'بانتظار الاستلام'],
         'picked_up' => ['picked up', 'collected', 'received from shipper', 'تم الاستلام من المرسل', 'تم الالتقاط'],
