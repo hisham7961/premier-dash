@@ -42,6 +42,12 @@ trait FillsTheCenter
     /** The words, not numbers, in the addresses of an office of the workforce. */
     private const WORDS_OF_AN_OFFICE = ['role' => 'financial_analyst', 'count' => 'work.running', 'skill' => 'profitability', 'template' => 'financial_analyst', 'who' => 'd1', 'advice' => 'aaaaaaaaaaaaaaaaaaaa'];
 
+    /** The words in the addresses of the connected companies, by the beginning of the address where one name means several things. */
+    private const WORDS_OF_WHAT_IS_CONNECTED = [
+        'step' => 'system', 'type' => 'order.placed', 'dataset' => 'orders', 'provider' => 'stripe', 'view' => 'integrations.connected', 'figure' => 'store_sales', 'model' => 'commerce', 'key' => '1001',
+        'files/kinds/{kind}' => 'shop_orders', 'money/way/{kind}' => 'order', 'door' => 'aNameOfADoorThatNobodyHas0000000',
+    ];
+
     /** @param  int  $from  the numbers of its records begin after this one, in every table */
     private function fill(LegalEntity $company, int $from): void
     {
@@ -70,8 +76,11 @@ trait FillsTheCenter
         ));
     }
 
-    /** @return array<string, string> what stands in every table about a company, as one word each */
-    private static function rowsOf(LegalEntity $company): array
+    /**
+     * @param  list<string>|null  $only  the tables to look into, or every one
+     * @return array<string, string> what stands in every table about a company, as one word each
+     */
+    private static function rowsOf(LegalEntity $company, ?array $only = null): array
     {
         static $tables = null;
         $tables ??= array_values(array_filter(
@@ -79,9 +88,10 @@ trait FillsTheCenter
             static fn (string $table): bool => Schema::hasColumn($table, 'legal_entity_id'),
         ));
         $id = (int) $company->id;
+        $in = $only === null ? $tables : array_values(array_intersect($tables, $only));
 
-        return collect(DB::select(implode(' union all ', array_map(static fn (string $table): string => "select '{$table}' as name, "
-            ."md5(coalesce(string_agg(t::text, '|' order by t::text), '')) as rows from \"{$table}\" t where legal_entity_id = {$id}", $tables))))->pluck('rows', 'name')->sortKeys()->all();
+        return $in === [] ? [] : collect(DB::select(implode(' union all ', array_map(static fn (string $table): string => "select '{$table}' as name, "
+            ."md5(coalesce(string_agg(t::text, '|' order by t::text), '')) as rows from \"{$table}\" t where legal_entity_id = {$id}", $in))))->pluck('rows', 'name')->sortKeys()->all();
     }
 
     /** @return list<array{0: string, 1: string, 2: RoutingRoute, 3: list<string>}> verb, address without its beginning, route, and the names of its numbers beside the company */
@@ -105,12 +115,18 @@ trait FillsTheCenter
     {
         $words = [];
         $ofAnOffice = str_starts_with($route->uri(), 'api/v1/workforce/');
+        $connected = preg_match('#^api/v1/(?:enterprise/(?:companies/\{entity\}/)?|hooks/)(.*)$#', $route->uri(), $at) === 1 ? $at[1] : null;
 
         foreach ((new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2)))->getParameters() as $parameter) {
             if (in_array($parameter->getName(), $route->parameterNames(), true) && (string) $parameter->getType() === 'string') {
                 // Where the router names the words it takes, it is the first of them.
                 $named = $route->wheres[$parameter->getName()] ?? '';
-                $words[$parameter->getName()] = match (true) {
+                $name = $parameter->getName();
+                $words[$name] = match (true) {
+                    // Which source and what number there, in one word: it is the number of a record.
+                    $connected !== null && $name === 'origin' => null,
+                    $connected !== null => self::WORDS_OF_WHAT_IS_CONNECTED[$name] ?? self::WORDS_OF_WHAT_IS_CONNECTED[explode('}', $connected)[0].'}']
+                        ?? self::fail($route->uri()." takes a word, {$name}, that no walk knows. Add one that means something."),
                     $ofAnOffice && isset(self::WORDS_OF_AN_OFFICE[$parameter->getName()]) => self::WORDS_OF_AN_OFFICE[$parameter->getName()],
                     preg_match('/^\(?\??:?([a-z_]+)\|/', $named, $first) === 1 => $first[1],
                     default => match ($parameter->getName()) {
@@ -121,13 +137,13 @@ trait FillsTheCenter
             }
         }
 
-        return $words;
+        return array_filter($words, is_string(...));
     }
 
     /** @param  array<string, int|string>  $numbers */
     private static function at(RoutingRoute $route, array $numbers): string
     {
-        return '/'.preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => (string) ($numbers[$in[1]] ?? self::wordsIn($route)[$in[1]]), $route->uri());
+        return '/'.preg_replace_callback('/\{(\w+)\??\}/', static fn (array $in): string => ($in[1] === 'origin' ? 'source:' : '').($numbers[$in[1]] ?? self::wordsIn($route)[$in[1]]), $route->uri());
     }
 
     private const GROWS_BY_ITSELF = [
@@ -316,7 +332,7 @@ trait FillsTheCenter
     /** @param  array<string, mixed>  $sent */
     private function asked(string $verb, string $address, array $sent): TestResponse
     {
-        return $verb === 'GET' ? $this->ask($verb, $address.($sent === [] ? '' : '?'.http_build_query($sent))) : $this->ask($verb, $address, $sent);
+        return $verb === 'GET' ? $this->ask($verb, $address.($sent === [] ? '' : (str_contains($address, '?') ? '&' : '?').http_build_query($sent))) : $this->ask($verb, $address, $sent);
     }
 
     private static function isANumber(mixed $rules): bool
@@ -347,6 +363,7 @@ trait FillsTheCenter
             $called === 'country' => 'KW',
             str_contains($called, 'currency') => 'KWD',
             $called === 'language' => 'en',
+            $called === 'figure' => self::WORDS_OF_WHAT_IS_CONNECTED['figure'],
             in_array($called, ['address', 'url', 'link', 'page'], true) => 'https://quay.example.test/more',
             preg_match('/amount|value|price|expected|low|high|money|baseline|target|cost/', $called) === 1 => '1',
             isset($said['url']) => 'https://quay.example.test/',
