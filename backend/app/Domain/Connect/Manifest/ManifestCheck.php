@@ -713,6 +713,11 @@ final class ManifestCheck
         }
 
         $this->map("{$at}.map", $dataset, $told['map'] ?? null, isChild: false, currencies: []);
+
+        // A further question puts the number of a row into its address, and the provider knows it without our word before it.
+        if (isset($told['map']['key']['under']) && (isset($told['one']) || ($told['then'] ?? []) !== [])) {
+            $this->no("{$at}.map.key", 'wrong_kind');
+        }
         $this->keepIf("{$at}.keep_if", $told['keep_if'] ?? []);
 
         // A day is told final only when it is read once more after its last change, so the last days have to reach that far.

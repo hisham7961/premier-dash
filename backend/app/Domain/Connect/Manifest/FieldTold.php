@@ -25,6 +25,7 @@ final readonly class FieldTold
      * @param  array<string, string>|null  $words  our words for theirs
      * @param  ?int  $olderThan  days behind the one it is read from, from when on a flag says yes
      * @param  array<string, int>  $places  how many places behind the point this provider counts in, by currency, where that is not what ISO 4217 says
+     * @param  ?string  $under  what a number stands under that is only one of its kind among its own: 42 is a server and a disk
      */
     private function __construct(
         public Field $field,
@@ -39,6 +40,7 @@ final readonly class FieldTold
         public string $currencyField,
         public ?int $olderThan = null,
         public array $places = [],
+        public ?string $under = null,
     ) {}
 
     public function needsACurrency(): bool
@@ -99,7 +101,7 @@ final readonly class FieldTold
         $words = array_values(array_diff_key($told, $named));
         $from = array_values(array_intersect(ManifestCheck::FROM, array_keys($named)));
 
-        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says', 'older_than', 'places']) !== [] || count($from) > 1) {
+        if (array_diff(array_keys($named), [...ManifestCheck::FROM, 'one_of', 'else', 'of', 'says', 'older_than', 'places', 'under']) !== [] || count($from) > 1) {
             return 'unknown_word';
         }
 
@@ -137,6 +139,10 @@ final readonly class FieldTold
 
         // The day something was told for says by itself whether the source still changes it.
         if (isset($named['older_than']) && ($field->type !== 'flag' || $from !== [] || $words !== [] || isset($named['one_of']) || ! is_int($named['older_than']) || $named['older_than'] < 1 || $named['older_than'] > 400)) {
+            return 'wrong_kind';
+        }
+
+        if (isset($named['under']) && ($field->type !== 'key' || ! is_string($named['under']) || preg_match('/^[a-z][a-z0-9_]{0,30}$/D', $named['under']) !== 1)) {
             return 'wrong_kind';
         }
 
@@ -222,7 +228,7 @@ final readonly class FieldTold
         return new self(
             $field, $from, $what, $as ?? ($field->type === 'map' ? 'decimal' : ManifestCheck::READ_AS[$field->type][0]), $param,
             isset($named['one_of']) ? array_combine(array_map(static fn (int|string $theirs): string => self::plain($theirs), array_keys($named['one_of'])), array_map(static fn (mixed $ours): string => is_bool($ours) ? ($ours ? '1' : '0') : (string) $ours, array_values($named['one_of']))) : null,
-            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'), $named['older_than'] ?? null, $named['places'] ?? [],
+            isset($named['else']) ? (string) $named['else'] : null, $last, $isTurned, (string) ($named['of'] ?? 'currency'), $named['older_than'] ?? null, $named['places'] ?? [], $named['under'] ?? null,
         );
     }
 

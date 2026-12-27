@@ -124,6 +124,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `older_than` | for a flag, read from a day: `'is_final' => ['date', 'older_than' => 28]` says yes once so many days after it are over by the clock of the source. `overlap_days` has to be greater, or no day would ever be read as final |
 | `is` | a value that is the same for every row, with the reason in `gaps` or `says` |
 | `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
+| `under` | for a key: a word of ours before a number that is unique only among its own kind, `'key' => ['id', 'under' => 'volume']`, where several kinds stand in one list. Not where the key goes into a further question |
 | `nth` | for a child without a number of its own: `['nth']` |
 | `of` | the field that holds the currency of this amount, where it is not `currency` |
 | `country` | two letters |

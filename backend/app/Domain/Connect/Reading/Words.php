@@ -75,7 +75,9 @@ final class Words
             $value = -$value;
         }
 
-        return $told->last !== null && is_string($value) ? mb_substr($value, -$told->last) : $value;
+        $value = $told->last !== null && is_string($value) ? mb_substr($value, -$told->last) : $value;
+
+        return $told->under === null ? $value : "{$told->under}:{$value}";
     }
 
     /** @return list<string> */
