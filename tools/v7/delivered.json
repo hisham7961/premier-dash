@@ -480,6 +480,19 @@
   ],
   "commit": "e903c7a5"
  },
+ "D01.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Connecting/StepsOfConnecting.php backend/app/Domain/Connect/Life/HostDesk.php backend/resources/js/pages/enterprise/connect/ConnectPage.vue backend/resources/js/pages/enterprise/connect/ProviderPage.vue mobile/lib/ui/screens/enterprise/connect/connect_screen.dart",
+  "tests": [
+   "each_step_of_connecting_says_what_is_done_what_that_proves_and_what_comes_next",
+   "a_server_somebody_named_waits_for_a_second_person_and_the_way_goes_on_beside_it",
+   "a_system_is_called_well_only_after_a_reading_that_came_to_its_end"
+  ],
+  "commit": "5c8c512a"
+ },
  "D01.08": {
   "state": "TESTED",
   "flags": [
@@ -579,6 +592,22 @@
    "an_account_is_well_once_each_stream_that_was_chosen_came_to_an_end_and_not_before"
   ],
   "commit": "06cf28d3"
+ },
+ "D01.14": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/js/pages/enterprise/connect/AccountPage.vue backend/resources/js/composables/useConnectedAccountActs.js mobile/lib/ui/screens/enterprise/connect/account_acts.dart mobile/lib/ui/screens/enterprise/connect/account_screen.dart backend/app/Domain/Connect/Life/Moves.php",
+  "tests": [
+   "a_paused_account_asks_nothing_and_goes_on_only_while_its_right_holds",
+   "an_account_that_is_ended_forgets_its_right_and_keeps_what_it_brought",
+   "a_new_right_that_does_not_read_is_kept_and_the_account_waits_with_the_reason",
+   "what_a_page_of_an_account_asks_beside_comes_in_words_and_of_that_account_alone",
+   "the_end_of_a_right_is_seen_a_week_before_although_nothing_was_read_yet",
+   "who_holds_which_right_names_the_people_of_this_company_and_nobody_else"
+  ],
+  "commit": "5c8c512a"
  },
  "D01.15": {
   "state": "TESTED",
@@ -694,6 +723,18 @@
    "a_long_page_in_arabic_is_read_as_far_as_it_goes_and_the_rest_is_told"
   ],
   "commit": "a60fc330"
+ },
+ "K.odoo": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Connecting/ConnectedSystems.php backend/app/Domain/Enterprise/Connecting/Views/ConnectedView.php",
+  "tests": [
+   "the_books_in_odoo_stand_beside_the_others_as_their_own_account_says",
+   "a_company_sees_its_own_and_of_an_account_of_another_only_the_source_it_was_given"
+  ],
+  "commit": "5c8c512a"
  },
  "K.accounts-feed": {
   "state": "TESTED",
@@ -982,20 +1023,23 @@
   "commit": "9d0f1783"
  },
  "K.microsoft-ads": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/resources/connect/files.php backend/resources/connect/catalogue.php backend/tests/Feature/Enterprise/Connect/WhatAdvertisingSaysTest.php",
+  "evidence": "backend/resources/connect/microsoft_ads.php backend/app/Domain/Connect/Adapters/Shapes/MicrosoftAds.php backend/app/Domain/Connect/Reading/Making.php backend/app/Domain/Connect/Way/Storehouse.php",
   "tests": [
-   "the_report_of_an_account_is_read_from_a_file",
-   "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
-   "every_template_is_understood_in_both_languages",
-   "days_come_in_from_a_file_by_the_same_columns_only",
-   "the_same_day_written_another_way_is_the_same_day"
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "microsoft_is_asked_for_days_of_utc_and_in_the_name_of_customer_and_account",
+   "what_a_platform_does_not_call_a_purchase_is_not_told_as_one_and_one_way_is_counted",
+   "a_storage_of_a_big_cloud_is_asked_only_once_somebody_named_it_for_this_account",
+   "what_went_wrong_is_taken_from_the_answer",
+   "it_is_ordered_once_its_number_is_kept_at_once_and_nobody_waits_beside_it"
   ],
-  "remaining": "By file only. A report is downloaded from an address the documentation does not name, and only hosts named beforehand are asked. Settled by one look at the address of a real report, or by a pattern for storage hosts in the wire.",
-  "commit": "9d0f1783"
+  "commit": "5c8c512a"
  },
  "K.apple-ads": {
   "state": "TESTED",
@@ -1017,20 +1061,23 @@
   "commit": "9d0f1783"
  },
  "K.amazon-ads": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/resources/connect/files.php backend/resources/connect/catalogue.php backend/tests/Feature/Enterprise/Connect/WhatAdvertisingSaysTest.php",
+  "evidence": "backend/resources/connect/amazon_ads.php backend/app/Domain/Connect/Adapters/Shapes/AmazonAds.php backend/app/Domain/Connect/Reading/MadeRows.php backend/app/Domain/Connect/Life/StorageDesk.php",
   "tests": [
-   "the_report_of_an_account_is_read_from_a_file",
-   "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
-   "every_template_is_understood_in_both_languages",
-   "days_come_in_from_a_file_by_the_same_columns_only",
-   "the_same_day_written_another_way_is_the_same_day"
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "a_campaign_in_several_markets_is_several_and_its_days_find_it",
+   "a_storage_of_a_big_cloud_is_asked_only_once_somebody_named_it_for_this_account",
+   "what_went_wrong_is_taken_from_the_answer",
+   "where_nobody_has_said_yes_to_the_storage_it_stands_still_and_the_account_shows_the_whole_name",
+   "one_that_failed_or_was_forgotten_is_ordered_once_more_and_then_it_is_said_why_it_stands"
   ],
-  "remaining": "By file only. The Reporting API answers with an address of storage that is not named for Europe and the Middle East. Settled by one look at the address of a real report, or by a pattern for storage hosts in the wire.",
-  "commit": "9d0f1783"
+  "commit": "5c8c512a"
  },
  "K.affiliate": {
   "state": "TESTED",
@@ -1355,6 +1402,17 @@
    "a_notice_of_one_movement_says_nothing_of_the_others_of_its_day"
   ],
   "commit": "e903c7a5"
+ },
+ "K.odoo-inventory": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Connecting/ConnectedSystems.php",
+  "tests": [
+   "the_stock_out_of_the_mirror_says_its_own_delay_beside_the_books"
+  ],
+  "commit": "5c8c512a"
  },
  "K.m5azn": {
   "state": "EXTERNAL_BLOCKED",
@@ -3294,6 +3352,296 @@
   ],
   "commit": "810f6134"
  },
+ "D07.01": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/RecurringView.php backend/app/Domain/Enterprise/Technology/Views/ProjectsView.php backend/app/Domain/Intelligence/Technology/Recurring.php backend/app/Domain/Enterprise/Technology/SubscribedFigures.php",
+  "tests": [
+   "what_is_subscribed_moves_by_each_story_and_the_sum_is_that_of_the_registry",
+   "a_project_is_told_by_itself_and_one_that_moved_is_neither_new_nor_lost",
+   "a_reduction_counts_until_the_day_it_ends_and_its_end_is_more_without_anybody_new",
+   "two_companies_with_the_same_keys_stay_apart_and_who_may_not_read_it_is_told_no",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.02": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/StayingView.php backend/app/Domain/Intelligence/Technology/Recurring.php backend/app/Domain/Intelligence/Technology/Moved.php",
+  "tests": [
+   "those_who_began_together_are_followed_month_by_month",
+   "who_began_in_a_month_is_followed_by_the_days_of_the_company",
+   "who_holds_two_and_ends_one_pays_less_and_is_still_there",
+   "a_failed_card_and_an_end_that_is_announced_are_not_the_end",
+   "use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/PlansView.php backend/app/Domain/Enterprise/Technology/PlansOfAMonth.php backend/app/Domain/Intelligence/Technology/ModelledMonth.php",
+  "tests": [
+   "a_thousand_subscriptions_leave_what_a_pencil_says",
+   "a_thousand_at_29_with_8_each_and_4000_anyway_leave_17000_and_191_carry_it",
+   "what_one_subscriber_leaves_is_told_over_a_horizon_with_a_name",
+   "what_is_not_known_of_a_month_leaves_no_result_and_a_credit_larger_than_its_bill_needs_nobody"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.04": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/PlansView.php backend/app/Domain/Enterprise/Technology/PlansOfAMonth.php backend/app/Domain/Enterprise/Technology/SharedOut.php",
+  "tests": [
+   "a_thousand_subscriptions_leave_what_a_pencil_says",
+   "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/CloudsView.php backend/app/Domain/Enterprise/Technology/Rentals.php backend/app/Domain/Intelligence/Technology/Rented.php",
+  "tests": [
+   "what_a_cloud_costs_stands_by_service_and_project_with_what_stands_idle_and_which_seats_are_empty",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/CloudsView.php backend/app/Domain/Enterprise/Technology/Costs.php backend/app/Domain/Enterprise/Technology/CostRules.php backend/app/Http/Controllers/Api/V1/Enterprise/Technology/CostRulesController.php backend/resources/js/pages/enterprise/tech/CostRulesPage.vue mobile/lib/ui/screens/enterprise/tech/cost_rules_screen.dart",
+  "tests": [
+   "what_a_cloud_costs_stands_by_service_and_project_with_what_stands_idle_and_which_seats_are_empty",
+   "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody",
+   "what_is_asked_for_is_said_whole_and_nothing_of_another_company_can_be_named",
+   "whose a cost is and how shared ones are divided is proposed, and ended by one person",
+   "a cost is given to its project from a day on, and a rule that holds is ended"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/InterfacesView.php backend/app/Domain/Enterprise/Technology/Used.php",
+  "tests": [
+   "an_interface_is_told_beside_its_limit_and_one_without_a_limit_says_so",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.08": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ModelsView.php backend/app/Providers/Enterprise/Technology/ToldByTheLedgerOfAi.php backend/app/Domain/Enterprise/Contracts/TellsWhatAiCost.php backend/app/Domain/Intelligence/Technology/BillAgainstLedger.php backend/app/Domain/Intelligence/Told/Heard.php",
+  "tests": [
+   "what_ai_costs_comes_from_the_one_ledger_beside_the_bill_and_only_for_whoever_may_see_the_ledger",
+   "a_bill_and_the_own_ledger_are_two_words_for_one_sum"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.09": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ServicesView.php backend/app/Domain/Enterprise/Technology/Watched.php backend/app/Domain/Enterprise/Technology/Troubles.php",
+  "tests": [
+   "a_service_watched_for_a_fifth_of_a_day_kept_no_promise_and_one_down_too_long_broke_it",
+   "a_monitor_that_fell_silent_is_told_to_be_silent_and_reports_no_outage",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.10": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ProductView.php backend/app/Domain/Enterprise/Technology/Views/StayingView.php",
+  "tests": [
+   "use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "who is still there after so many days: no source of apps that is read tells it, so the page has the change of use and says no more",
+  "commit": "5c8c512a"
+ },
+ "D07.11": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/WorkView.php backend/app/Domain/Enterprise/Technology/SoftwareWork.php backend/app/Domain/Enterprise/Technology/ProjectPlans.php",
+  "tests": [
+   "progress_is_told_against_the_plan_a_second_person_approved_and_never_from_changes_alone",
+   "a_plan_changed_after_half_of_it_was_done_keeps_what_was_seen_and_is_measured_anew",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.12": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/RisksView.php backend/app/Domain/Enterprise/Technology/Troubles.php",
+  "tests": [
+   "use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.13": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ProductView.php backend/app/Domain/Enterprise/Technology/Used.php",
+  "tests": [
+   "use_and_warnings_are_told_by_project_and_only_of_the_company_that_was_asked_for",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.14": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/ServicesView.php backend/app/Domain/Intelligence/Technology/ServiceLevel.php backend/app/Domain/Enterprise/Contracts/SaysWhatWasPromised.php backend/app/Domain/Enterprise/Contracts/Promised.php",
+  "tests": [
+   "a_service_watched_for_a_fifth_of_a_day_kept_no_promise_and_one_down_too_long_broke_it"
+  ],
+  "remaining": "the promises themselves: `terms` binds SaysWhatWasPromised to the agreements it reads; until then the part is empty",
+  "commit": "5c8c512a"
+ },
+ "D07.15": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/RisksView.php",
+  "tests": [
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.16": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/LicencesView.php",
+  "tests": [
+   "what_a_cloud_costs_stands_by_service_and_project_with_what_stands_idle_and_which_seats_are_empty",
+   "each_answers_a_company_with_everything_and_keeps_to_its_blocks"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "D07.19": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/CloudsView.php backend/app/Domain/Intelligence/Technology/IdleResources.php",
+  "tests": [
+   "what_a_cloud_costs_stands_by_service_and_project_with_what_stands_idle_and_which_seats_are_empty",
+   "what_nobody_watched_is_not_idle"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "S10.1.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/RecurringView.php backend/app/Domain/Enterprise/Technology/Billed.php backend/app/Domain/Intelligence/Technology/Recurring.php",
+  "tests": [
+   "what_was_billed_collected_and_credited_stands_beside_it_and_never_in_it",
+   "what_is_subscribed_moves_by_each_story_and_the_sum_is_that_of_the_registry",
+   "each_part_is_told_apart_and_they_lead_from_the_first_amount_to_the_last"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "S10.1.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/Views/StayingView.php backend/app/Domain/Enterprise/Technology/Views/PlansView.php backend/app/Domain/Enterprise/Technology/SharedOut.php",
+  "tests": [
+   "costs_find_their_project_by_an_approved_label_and_shared_ones_by_an_approved_driver_and_the_rest_stays_with_nobody",
+   "what_is_subscribed_moves_by_each_story_and_the_sum_is_that_of_the_registry",
+   "a_thousand_subscriptions_leave_what_a_pencil_says"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "S10.1.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/ProjectPlans.php backend/app/Domain/Intelligence/Technology/ProjectProgress.php backend/app/Http/Controllers/Api/V1/Enterprise/Technology/ProjectPlansController.php backend/resources/js/pages/enterprise/tech/PlanPage.vue mobile/lib/ui/screens/enterprise/tech/plan_screen.dart",
+  "tests": [
+   "progress_is_told_against_the_plan_a_second_person_approved_and_never_from_changes_alone",
+   "a_plan_changed_after_half_of_it_was_done_keeps_what_was_seen_and_is_measured_anew",
+   "a_project_at_a_glance_has_its_cost_its_service_and_no_progress_without_a_plan",
+   "progress_is_told_against_a_plan_only_and_a_range_where_nothing_is_told_of_an_item",
+   "one plan tells each step of each item, and who saw it at work signs for it",
+   "one plan tells each step, and who saw an item at work says how"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
+ "S10.1.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Technology/SoftwareWork.php backend/app/Domain/Enterprise/Technology/Views/WorkView.php backend/app/Domain/Fabric/Datasets/Datasets.php",
+  "tests": [
+   "nothing_a_person_wrote_or_is_called_comes_in_from_a_repository",
+   "progress_is_told_against_the_plan_a_second_person_approved_and_never_from_changes_alone"
+  ],
+  "remaining": "an account of the owner at a provider",
+  "commit": "5c8c512a"
+ },
  "D08.01": {
   "state": "TESTED",
   "flags": [
@@ -3613,6 +3961,105 @@
    "fixture"
   ],
   "commit": "b0297ee1"
+ },
+ "D11.06": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Continuity/Depends.php backend/app/Domain/Enterprise/Continuity/Weak.php backend/app/Domain/Enterprise/Continuity/Plans.php backend/app/Domain/Enterprise/Continuity/Views/HangsOnView.php backend/resources/js/pages/enterprise/keep/HangsOnPage.vue mobile/lib/ui/screens/enterprise/keep/hangs_on_screen.dart",
+  "tests": [
+   "a_payer_that_carries_most_and_has_no_other_is_shown_as_both",
+   "what_the_center_found_is_a_question_and_counts_once_a_person_said_yes",
+   "a_share_nobody_knows_is_not_known_and_one_a_person_said_is_an_estimate",
+   "a_circle_is_told_as_one_and_does_not_run_for_ever",
+   "a_risk_goes_to_the_register_that_is_there_once_and_only_by_a_person",
+   "another_company_is_not_found_and_whoever_only_reads_writes_nothing",
+   "a_share_from_figures_is_held_back_from_whoever_may_not_see_them",
+   "what_hangs_on_a_thing_is_told_over_all_steps_with_how_far_it_is",
+   "a_circle_ends_and_is_told_once"
+  ],
+  "commit": "5c8c512a"
+ },
+ "D11.06.a": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Continuity/Outages.php backend/app/Domain/Enterprise/Continuity/Outage.php backend/app/Domain/Enterprise/Continuity/Views/ContinuityView.php backend/app/Domain/Enterprise/Continuity/Plans.php",
+  "tests": [
+   "watching_that_ended_is_no_outage",
+   "an_outage_names_what_hangs_on_it_with_its_amounts_and_does_nothing_by_itself",
+   "a_plan_nobody_tried_is_shown_as_never_tried_until_somebody_writes_down_a_trial"
+  ],
+  "commit": "5c8c512a"
+ },
+ "D11.06.b": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Continuity/Outages.php backend/app/Domain/Enterprise/Written/Versions.php backend/database/migrations/2027_08_24_090000_what_a_company_hangs_on_and_how_it_goes_on_without.php",
+  "tests": [
+   "watching_that_ended_is_no_outage",
+   "an_outage_names_what_hangs_on_it_with_its_amounts_and_does_nothing_by_itself",
+   "a_plan_nobody_tried_is_shown_as_never_tried_until_somebody_writes_down_a_trial",
+   "what_somebody_called_critical_and_has_no_plan_is_named",
+   "a_plan_holds_once_somebody_else_said_yes_and_a_change_is_another_version",
+   "two_versions_never_hold_on_one_day_whoever_writes_them",
+   "a_plan_of_another_company_is_not_there"
+  ],
+  "commit": "5c8c512a"
+ },
+ "D11.07": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Procedures/Writing.php backend/app/Domain/Enterprise/Procedures/Keeping.php backend/app/Domain/Enterprise/Written/Versions.php backend/app/Domain/Enterprise/Procedures/Conformance.php backend/resources/js/pages/enterprise/keep/ProcedurePage.vue mobile/lib/ui/screens/enterprise/keep/procedure_screen.dart",
+  "tests": [
+   "a_draft_rules_nothing_and_whoever_wrote_it_does_not_say_yes",
+   "a_replaced_one_rules_nothing_today_and_is_found_for_a_case_of_last_year",
+   "two_versions_whose_days_overlap_cannot_be",
+   "a_reader_of_one_company_finds_nothing_of_another_by_any_way",
+   "one_that_asks_for_a_right_is_not_there_for_whoever_lacks_it",
+   "of_a_paper_of_two_hundred_pages_the_passage_that_answers_is_told",
+   "words_are_kept_as_long_as_was_said_and_that_it_was_there_for_ever",
+   "the_list_says_what_is_due_and_finds_by_words_and_state",
+   "a_case_is_as_written_or_left_a_step_out_or_took_another_order_and_an_open_one_is_none_of_these",
+   "a_case_from_before_is_not_judged_by_what_was_written_later",
+   "where_no_source_tells_of_cases_it_is_not_said_to_be_followed"
+  ],
+  "commit": "5c8c512a"
+ },
+ "D11.07.a": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Procedures/InForce.php backend/app/Providers/Enterprise/Keep/ProceduresForEmployees.php backend/app/Domain/Enterprise/Procedures/PartsOfAText.php",
+  "tests": [
+   "what_holds_today_is_told_with_its_number_and_version_and_a_replaced_one_rules_nothing",
+   "the_person_it_works_for_is_who_may_read_and_a_guessed_number_answers_nothing",
+   "a_text_that_orders_an_employee_to_send_a_file_is_told_as_a_text",
+   "a_draft_rules_nothing_and_whoever_wrote_it_does_not_say_yes",
+   "of_a_paper_of_two_hundred_pages_the_passage_that_answers_is_told"
+  ],
+  "commit": "5c8c512a"
+ },
+ "D11.07.b": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Enterprise/Procedures/InForce.php backend/app/Domain/Enterprise/Procedures/FoundBySearch.php backend/app/Domain/Enterprise/Search/FoundInTheCenter.php",
+  "tests": [
+   "a_replaced_one_rules_nothing_today_and_is_found_for_a_case_of_last_year",
+   "a_reader_of_one_company_finds_nothing_of_another_by_any_way",
+   "one_that_asks_for_a_right_is_not_there_for_whoever_lacks_it",
+   "the_person_it_works_for_is_who_may_read_and_a_guessed_number_answers_nothing"
+  ],
+  "commit": "5c8c512a"
  },
  "D11.08": {
   "state": "TESTED",
