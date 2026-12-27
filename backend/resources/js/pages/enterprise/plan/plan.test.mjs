@@ -68,9 +68,15 @@ test('a department is written in two steps: what it is made of, and then its amo
 
 test('a revision stands beside what it replaced, and says for each period which one it is measured against', async () => {
     const [first, second] = [budget(1, { state: word('replaced', 'Replaced by a later version') }), budget(2, { number: 2, total: '6000.000000', holds_from: '2026-07-01' })];
-    const page = await open('/2', { [`${budgets}/2`]: { data: full(second, periods(['1500', '1500', '1500', '1500'], ['1000', '1500', '1500', '1500']), { versions: [{ ...first, periods: periods(['1000', '1000', '1000', '1000']) }, { ...second, periods: [] }] }), meta: { may_plan: true } } });
-    says(page, 'Ad spend', '6,000.000 KWD', '1,000.000 KWD (1)', '1,500.000 KWD (2)', '1 USD = 0.307 KWD', 'All versions', 'Replaced by a later version', 'Holds from Jul 1, 2026', 'Write a revision');
+    const table = { key: 'periods', kind: 'table', title: said('Period by period'), says: null, columns: [{ key: 'begins', title: said('Begins'), type: 'day', is_main: true, sort: null }, { key: 'seen', title: said('Seen to come to'), type: 'figure', is_main: false, sort: null }], rows: [{ key: 'a', cells: { begins: '2026-04-01', seen: { state: 'estimated', value: '1250.000', currency: 'KWD', decimals: 3, basis: 'x', basis_ar: 'x' } }, link: null, tone: null }], page: 1, pages: 1, all: 1, sums: {} };
+    const kept = [];
+    const page = await open('/2', { [`${budgets}/2/outlooks`]: { data: { blocks: [table], open: [{ start: '2026-07-01', end: '2026-09-30' }] }, meta: { may_keep: true } }, [`POST ${budgets}/2/outlooks`]: ({ body }) => { kept.push(body); return { data: { id: 1 } }; }, [`${budgets}/2`]: { data: full(second, periods(['1500', '1500', '1500', '1500'], ['1000', '1500', '1500', '1500']), { versions: [{ ...first, periods: periods(['1000', '1000', '1000', '1000']) }, { ...second, periods: [] }] }), meta: { may_plan: true } } });
+    says(page, 'Ad spend', '6,000.000 KWD', '1,000.000 KWD (1)', '1,500.000 KWD (2)', '1 USD = 0.307 KWD', 'All versions', 'Replaced by a later version', 'Holds from Jul 1, 2026', 'Write a revision', 'Where it is going', 'Seen to come to', '1,250.000');
+    await page.click('Keep this outlook');
+    await page.fill('Seen for Jul – Sep 2026', '1700');
+    await page.click('Keep this outlook', 1);
     page.close();
+    assert.deepEqual(kept, [{ why: null, amounts: [{ start: '2026-07-01', amount: '1700' }] }]);
 });
 
 test('a draft is changed, asked for or thrown away, and a reader who may not plan sees none of it', async () => {

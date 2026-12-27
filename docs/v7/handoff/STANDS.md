@@ -315,3 +315,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Web parts: `components/enterprise/connect/` (`DaysLine, StreamList, RunList, RefusedList, SourcesFound, RightAndLimits, WhatItAsks`); a form field of the type `secret` is covered and kept nowhere. Phone: `lib/ui/screens/enterprise/connect/` (`DaysLine, SecretField, StreamsOf, RunsOf, RefusedOf, SourcesFound, AccountActs`).
 - `Connect\Way\Breakers::of($account)` asks whether an account rests without holding the way out; no view may reach `Gate`.
 - Answers for tests: `resources/js/testing/enterpriseConnect.json`, read by web and phone.
+
+## Budgets in versions, what is bound and where a year goes (`plan`, `../data/plan.md`)
+- `Budgeting\Versions\PlansInForce::of([entity => books], from, to): list<HeldPlan>` is every plan that holds, versions and budgets set by hand alike. Ask it and never `budgets` by itself: a company without books has no row there.
+- `Enterprise\Planning\PlanReading::of($companies, $from, $to, $holds, asOf:, isWanted:): {lines, hidden}`; a `PlanLine` has plan, actual, bound, free and difference, and `PlanReading::parts($line)` what the difference is made of.
+- `Commitments::of($company, $until): list<Commitment>` is what is owed and not spent, each once, with paper and day; `Commitment::NEEDS` names the right of each kind.
+- For `guard`: `Limits::passed($company, $holds): list<PassedLimit>`, `near` at 80, `full` at 100, `bound` with what is bound, `pace`. `PassedLimit::key()` is the same as long as the same limit is passed for the same period and version.
+- For `tower`: `GroupPlans::of($lines, $currency, $mayReadTheGroup): list<GroupPlan>`, with rates and what stands between companies.
+- Views `treasury.plan`, `treasury.committed`, `treasury.due`, `treasury.outlook`, `excellence.plans`. Pages `/enterprise/budgets` and `/enterprise/budgets/{id}?entity=`.
+- An approved version is written onto `budgets` for what the release before knows. `premier:budgets-look` puts it right after that release has changed one; it runs in the upgrade and every night.
+- Tests: `Tests\Support\PlansOfTheWorld` (`planned(...)`, `advertisesDaily(...)`).

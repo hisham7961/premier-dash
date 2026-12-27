@@ -61,6 +61,7 @@ const NO_MORE_THAN_ITSELF = {
     'pages/workforce/academy/MaterialsPage.vue': ['workforce.materials', ['workforce.material']],
     'pages/enterprise/files/FilesPage.vue': ['enterprise.files', ['enterprise.file']],
     'pages/enterprise/keep/WriteProcedurePage.vue': ['enterprise.procedure.new', ['enterprise.procedure']],
+    'pages/enterprise/plan/BudgetPage.vue': ['enterprise.budget', ['enterprise.budget', 'enterprise.budgets']],
     'pages/enterprise/hub/EventsPage.vue': ['enterprise.events', ['enterprise.event', 'enterprise.follows']],
 };
 

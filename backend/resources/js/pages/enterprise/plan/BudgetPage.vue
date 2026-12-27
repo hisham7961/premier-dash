@@ -12,6 +12,7 @@ import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import UiButton from '../../../components/UiButton.vue';
+import WhereItGoes from './WhereItGoes.vue';
 import { usePlanningWords } from '../../../lib/enterprise/planning.js';
 import { useBudgetForms } from './useBudgetForms.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -83,6 +84,7 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), action: word('th
           <template v-for="column in columns.slice(1)" :key="column.key" #[`cell-${column.key}`]="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
         </DataTable>
       </PageSection>
+      <WhereItGoes v-if="plan?.state.value === 'approved'" :key="plan.id" :version="plan.id" />
       <PageSection v-if="versions.length > 1" :title="word('versions')" :subtitle="word('versionsMean')"><RowList :rows="versions" /></PageSection>
     </ResourceState>
     <LegalDialog :dialog="dialog" />

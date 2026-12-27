@@ -239,10 +239,44 @@ void main() {
           ]),
           'meta': {'may_plan': true},
         },
+        '$_budgets/2/outlooks': {
+          'data': {
+            'blocks': [
+              {
+                'key': 'at_a_glance',
+                'kind': 'figures',
+                'title': _said('At a glance'),
+                'says': null,
+                'tiles': [
+                  {
+                    'key': 'seen',
+                    'title': _said('Seen to come to'),
+                    'value': {
+                      'state': 'estimated',
+                      'value': '6250.000',
+                      'currency': 'KWD',
+                      'decimals': 3,
+                      'basis': 'Worked out ahead.',
+                      'basis_ar': 'محسوب مقدماً.',
+                    },
+                  },
+                ],
+              },
+            ],
+            'open': [
+              {'start': '2026-07-01', 'end': '2026-09-30'},
+            ],
+          },
+          'meta': {'may_keep': true},
+        },
+        'POST $_budgets/2/outlooks': {
+          'data': {'id': 1},
+        },
       },
     );
 
     for (final words in [
+      'Seen to come to',
       'Version 1: 1,000.000 KWD',
       'Measured against: 1,500.000 KWD',
       '1 USD = 0.307 KWD',
@@ -251,6 +285,10 @@ void main() {
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+
+    await screen.tap('Keep this outlook');
+    await screen.send('Keep this outlook');
+    expect(screen.asked.where((one) => one.method == 'POST'), hasLength(1));
   });
 
   testWidgets('a draft is asked for, and then it waits for a second person', (tester) async {

@@ -6,6 +6,8 @@ One person writes a budget and another approves it. What was approved is never w
 |---|---|
 | A version of the budget of one company for one year: its figure, what it is for, its state, who wrote, asked and answered, why, and what it was spread by | `budget_versions` |
 | Its amount for each month, quarter or the whole year, and how many pieces are meant to be behind it | `budget_version_periods` |
+| Where an approved one was seen to go on a day, who kept that, and why | `budget_outlooks` |
+| Each of its periods: what happened, what was worked out ahead with its range, or what a person wrote | `budget_outlook_periods` |
 
 A draft and its amounts change; the database refuses a change of one that was asked for or approved. `ABudgetHasVersionsTest::the_database_itself_keeps_what_was_approved` tries. Nobody reads the budgets of another company, or of a figure they may not see: `ABudgetHasVersionsTest::what_a_reader_may_not_see_is_no_budget_to_them`.
 
@@ -18,3 +20,26 @@ A row that belongs to a version is not changed, deleted or worked out anew on th
 ## When a revision holds
 
 From the first period that was not over when it was approved. The periods before it keep their amount, so that a report about May says in July what it said in June. Asked for a day, the plan is what was known on that day.
+
+## What stands on both sides of a line
+
+A budget is measured by its own figure, so it says once whether an amount counts when it is ordered, billed, recognised or paid, and whether tax is in it. Several companies are added only for the same figure, at one table of rates on the first day of the plan, and the page names each rate. What the companies have with each other is read from a report of the group over the same books and days, or is said to be unknown.
+
+The difference is told apart into days still to come, another rate, more or fewer pieces, other pieces than planned, and dearer or cheaper ones. A part is told only where both of its sides are known. The rest stands as not explained.
+
+## What is bound
+
+| Kind | Where it is read | When it stops counting |
+|---|---|---|
+| Orders | the part of an order in Odoo that is not billed; an order only a source tells of, less the bills that name its number | with the bill |
+| Bills | open lines of the ledger, less what was paid to the supplier and not matched yet | with the payment |
+| Services | what is rented by the month, one for each month until it ends | when the source tells the cost of the month |
+| Rents | costs the books show to come back | when the next one is booked |
+| Tax and law | the tax days and agreed legal costs the forecast of cash takes | when they are paid |
+| Payouts | what a payer still owes. It comes in and is taken off no budget | with the arrival |
+
+`APlanBesideWhatHappenedTest::an_order_that_becomes_a_bill_counts_once` holds it. Software in the books that a source tells of itself is left out and counted in a sentence. Each kind asks for its own right, and a kind the reader may not see is named.
+
+## Where it is going
+
+Periods that are over are told by what happened, the others by the one engine of forecasts out of the months on record, or by hand. An outlook is kept with its day and never changes the budget: `APlanBesideWhatHappenedTest::an_outlook_is_kept_with_its_day_and_never_written_over_the_budget`.

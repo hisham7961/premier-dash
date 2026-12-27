@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/budgets_repository.dart';
 import '../../../../l10n/strings.dart';
+import '../../../../models/enterprise_view.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -15,6 +16,8 @@ import '../../legal/act_sheet.dart' show FormAsk, formatsOf, sayDone;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/asked_acts.dart';
 import '../enterprise_links.dart';
+import '../views/view_block.dart';
+import '../views/view_scope.dart';
 import '../enterprise_page.dart';
 import 'plan_parts.dart';
 
@@ -120,6 +123,13 @@ class BudgetScreen extends StatelessWidget {
               ),
           ],
         ),
+        if (stateIn(one) == 'approved')
+          AsyncSection<Json>(
+            key: const ValueKey('goes'),
+            rows: 4,
+            load: () => its.goesTo(version),
+            builder: (context, told) => _goes(context, its, told),
+          ),
         ProseText(t(holds == null ? 'nothingHolds' : 'versionsMean')),
         if (versions.length > 1)
           RowsCard(
@@ -142,6 +152,57 @@ class BudgetScreen extends StatelessWidget {
                   quiet: stateIn(other) == 'replaced',
                 ),
             ],
+          ),
+      ],
+    );
+  }
+
+  /// Where it is going, in the parts every view is made of, with what a person may write of the periods to come.
+  Widget _goes(BuildContext context, BudgetsRepository its, Json told) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final data = mapOf(told['data']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        ProseText(planWord(strings, 'goesMeans')),
+        for (final block in rowsOf(data['blocks']))
+          ViewScope(
+            auth: auth,
+            filters: filters,
+            companies: const [],
+            child: ViewBlockCard(ViewBlock.from(block)),
+          ),
+        if (mapOf(told['meta'])['may_keep'] == true)
+          ActBar(
+            first: askAct(
+              planWord(strings, 'keep'),
+              title: planWord(strings, 'keepTitle'),
+              body: planWord(strings, 'keepMeans'),
+              asks: () async =>
+                  (_) => [
+                    for (final one in rowsOf(data['open']))
+                      FormAsk.words(
+                        '${one['start']}',
+                        planWord(strings, 'seenFor', {
+                          'period': monthsOf(formats, one['start'], one['end']),
+                        }),
+                        number: true,
+                      ),
+                    FormAsk.words('why', planWord(strings, 'why'), lines: 2),
+                  ],
+              send: (typed) => its.keep(version, {
+                if ('${typed['why'] ?? ''}'.isNotEmpty) 'why': typed['why'],
+                'amounts': [
+                  for (final one in rowsOf(data['open']))
+                    if ('${typed[one['start']] ?? ''}'.isNotEmpty)
+                      {'start': one['start'], 'amount': '${typed[one['start']]}'},
+                ],
+              }),
+              done: planWord(strings, 'kept'),
+            ),
           ),
       ],
     );
