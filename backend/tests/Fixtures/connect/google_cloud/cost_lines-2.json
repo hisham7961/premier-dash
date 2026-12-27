@@ -1,0 +1,5 @@
+{
+ "kind": "bigquery#queryResponse",
+ "jobComplete": true,
+ "totalRows": "0"
+}
