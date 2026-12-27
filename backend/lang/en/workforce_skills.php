@@ -58,6 +58,10 @@ return [
             'name' => 'What a contract promised',
             'purpose' => 'Holds what was verified in the contracts against what happened: rebates not credited, fees above the agreement, goods that came late.',
         ],
+        'change_tried' => [
+            'name' => 'Try out a change',
+            'purpose' => 'What would follow if a budget, a price, a fee or a way of bringing goods in were different: a careful, a middle and a hopeful case, and what speaks against it. Nothing is changed.',
+        ],
         'losses_sought' => [
             'name' => 'Look for what is lost',
             'purpose' => 'What was not billed, not collected, not handed over or taken too much, each with its ground and its amount.',
@@ -440,6 +444,7 @@ return [
     ],
     // What a skill is asked with, in words; what one skill calls otherwise stands in `takes_in`.
     'takes' => [
+        'suppose' => 'What is supposed to be different',
         'figure' => 'Which figure of the center',
         'period' => 'Period',
         'company' => 'One company, where the office has several',
@@ -498,6 +503,7 @@ return [
         'recording' => 'Which recording',
     ],
     'takes_in' => [
+        'change_tried' => ['question' => 'Which question'],
         'promises_checked' => ['kind' => 'What kind of term'],
         'message_a_colleague' => ['to' => 'To which colleague', 'words' => 'The message'],
         'ask_for_a_meeting' => ['about' => 'What it is about', 'why' => 'What it is for'],

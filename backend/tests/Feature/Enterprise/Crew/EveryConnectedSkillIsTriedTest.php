@@ -32,6 +32,7 @@ final class EveryConnectedSkillIsTriedTest extends TestCase
     private const array HIDDEN = [
         'campaign_diagnosis' => 'claim 7 orders together', 'margin_explained' => '95.000', 'settlement_check' => 'PAYOUT-1002', 'cash_followed' => 'PAYOUT-1002', 'consignment_followed' => '5 days later than expected', 'carrier_judged' => '40.000',
         'service_looked_at' => 'practice-shop was down', 'source_checked' => 'Practice Online Shop', 'figure_traced' => '200.000', 'promises_checked' => 'took more than agreed', 'losses_sought' => '2.200',
+        'change_tried' => '6.700',
     ];
 
     #[Test]
@@ -51,7 +52,7 @@ final class EveryConnectedSkillIsTriedTest extends TestCase
                 $this->assertSame([], $wrong, $day);
 
                 foreach (self::HIDDEN as $skill => $words) {
-                    $result = $at->use($skill, $at->said(['from' => '@last.from', 'to' => '@last.to'] + ($skill === 'figure_traced' ? ['figure' => 'store_sales'] : [])));
+                    $result = $at->use($skill, $at->said(['from' => '@last.from', 'to' => '@last.to'] + ($skill === 'figure_traced' ? ['figure' => 'store_sales'] : ($skill === 'change_tried' ? ['question' => 'marketing_budget', 'suppose' => []] : []))));
                     $told = (string) json_encode($result, JSON_UNESCAPED_UNICODE);
                     $this->assertSame(SkillResult::DONE, $result->state, $skill);
                     $this->assertStringContainsString($words, $told, "{$day} {$skill} did not find it.");
@@ -73,7 +74,7 @@ final class EveryConnectedSkillIsTriedTest extends TestCase
         ConnectSource::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->ownBooks->id)->delete();
 
         foreach (self::keys() as $skill) {
-            $result = $this->use($this->ownBooksOffice, $skill, $skill === 'figure_traced' ? ['figure' => 'store_sales'] : []);
+            $result = $this->use($this->ownBooksOffice, $skill, $skill === 'figure_traced' ? ['figure' => 'store_sales'] : ($skill === 'change_tried' ? ['question' => 'marketing_budget', 'suppose' => []] : []));
             $this->assertContains($result->state, [SkillResult::NOTHING_FOUND, SkillResult::DONE], $skill);
             $this->assertNotContains('went_wrong', $result->unknown, $skill);
             $amounts = array_filter($result->figures, static fn ($one): bool => $one->value !== null && (float) $one->value !== 0.0);
@@ -92,7 +93,7 @@ final class EveryConnectedSkillIsTriedTest extends TestCase
         AppSetting::set('enterprise.center', ['on' => false, 'since' => now()->toIso8601String(), 'by' => (int) $this->owner->id, 'reason' => null], 'enterprise');
 
         foreach (self::keys() as $skill) {
-            $result = $this->use($this->oursOffice, $skill, $skill === 'figure_traced' ? ['figure' => 'store_sales'] : []);
+            $result = $this->use($this->oursOffice, $skill, $skill === 'figure_traced' ? ['figure' => 'store_sales'] : ($skill === 'change_tried' ? ['question' => 'marketing_budget', 'suppose' => []] : []));
             $this->assertNotSame(SkillResult::DONE, $result->state, $skill);
             $this->assertSame([], $result->figures, $skill);
             $this->assertStringContainsString('connectivity center', (string) json_encode(Told::result($result)), $skill);

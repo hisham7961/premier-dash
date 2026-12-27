@@ -50,7 +50,7 @@ final class ProposedToThoseAtWorkTest extends TestCase
     {
         $before = $this->terms();
         $key = $this->renewal()['key'];
-        $this->post('renew', ['key' => $key])->assertOk();
+        $this->sent('renew', ['key' => $key])->assertOk();
 
         [$draft, $now] = $this->pastTheDoors(fn (): array => [WorkforceDeploymentVersion::query()->where('deployment_id', $this->cmo->id)->latest('number')->firstOrFail(), $this->cmo->fresh()]);
         $this->assertSame(WorkforceDeploymentVersion::DRAFT, $draft->state);
@@ -67,7 +67,7 @@ final class ProposedToThoseAtWorkTest extends TestCase
 
         // One draft is enough, and a second hand finds the proposal gone.
         $this->assertNull($this->renewal());
-        $this->post('renew', ['key' => $key])->assertUnprocessable()->assertJsonPath('problems', ['proposal_is_gone']);
+        $this->sent('renew', ['key' => $key])->assertUnprocessable()->assertJsonPath('problems', ['proposal_is_gone']);
     }
 
     #[Test]
@@ -75,7 +75,7 @@ final class ProposedToThoseAtWorkTest extends TestCase
     {
         $key = $this->renewal()['key'];
         $this->takeAway(P::WORKFORCE_STAFF);
-        $this->post('renew', ['key' => $key])->assertForbidden();
+        $this->sent('renew', ['key' => $key])->assertForbidden();
         $this->app->forgetScopedInstances();
         $status = $this->actingAs($this->stranger)->postJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/proposals/renew", ['key' => $key])->status();
         $this->assertContains($status, [403, 404]);
@@ -86,17 +86,17 @@ final class ProposedToThoseAtWorkTest extends TestCase
     private function renewal(): ?array
     {
         $this->app->forgetScopedInstances();
-        $told = $this->actingAs($this->insider)->getJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/proposals")->assertOk()->json('data.proposals');
+        $told = $this->actingAs($this->insider->fresh())->getJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/proposals")->assertOk()->json('data.proposals');
 
         return array_find($told, fn (array $one): bool => $one['kind']['key'] === 'renew' && $one['employees'][0]['id'] === (int) $this->cmo->id);
     }
 
     /** @param  array<string, mixed>  $body */
-    private function post(string $what, array $body): TestResponse
+    private function sent(string $what, array $body): TestResponse
     {
         $this->app->forgetScopedInstances();
 
-        return $this->actingAs($this->insider)->postJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/proposals/{$what}", $body);
+        return $this->actingAs($this->insider->fresh())->postJson("/api/v1/workforce/offices/{$this->oursOffice->id}/studio/proposals/{$what}", $body);
     }
 
     /** @return array<string, mixed> what it works by */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Skills\Library;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Tools\Enterprise\EnterpriseGround;
 use App\Domain\Enterprise\Assurance\LeakKinds;
 use App\Domain\Enterprise\Reconciled\MayRead;
 use App\Domain\Enterprise\Views\Views;
@@ -43,6 +44,8 @@ final class Connected extends Shelf
             self::skill('promises_checked', 'read_records', ['legal', 'products', 'operations', 'finance'], [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_VIEW_SUPPLY, Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
                 [self::tool('enterprise_terms', AsksATool::COMPANY, takes: ['kind'], overDays: true)], opens: [Permissions::ENTERPRISE_VIEW_COMMERCE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::PURCHASES_VIEW, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::FINANCE_VIEW_PAYABLES, Permissions::ENTERPRISE_VIEW_TREASURY, Permissions::ENTERPRISE_VIEW_TECHNOLOGY, Permissions::FINANCE_VIEW_PROFIT],
                 needs: [OfficeNeeds::ENTERPRISE], instead: ['consignment_followed'], review: 'person'),
+            self::skill('change_tried', 'read_records', ['strategy', 'finance', 'marketing', 'commercial'], [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_SIMULATE],
+                [self::tool('enterprise_scenario', AsksATool::COMPANY, takes: ['question', 'suppose', 'currency'], requires: ['question'], overDays: true)], opens: self::ofScenarios(), needs: [OfficeNeeds::ENTERPRISE], instead: ['improvement_weighed', 'campaign_diagnosis']),
             self::over('losses_sought', ['finance', 'commercial', 'quality'], ['treasury.leaks', 'commerce.leaks'], cases: FabricCase::KINDS, instead: ['settlement_check', 'margin_explained'], more: array_merge(...array_map(LeakKinds::needsOf(...), [...LeakKinds::CASES, ...EnterpriseLeak::KINDS]))),
         ];
     }
@@ -88,6 +91,12 @@ final class Connected extends Shelf
     private static function ofEvents(): array
     {
         return array_values(array_unique(array_filter(array_map(static fn (string $type): ?string => EventType::of($type)->needs(), EventType::all()))));
+    }
+
+    /** @return list<string> what a value of a question may rest on */
+    private static function ofScenarios(): array
+    {
+        return array_values(array_diff(EnterpriseGround::mayRestOn(), [Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_SIMULATE]));
     }
 
     private static function view(string $key): AsksATool

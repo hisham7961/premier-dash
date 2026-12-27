@@ -253,6 +253,10 @@ return [
         'name' => ['Diagnosis of campaigns', 'تشخيص الحملات'], 'for' => ['What each campaign cost and what our own orders say it brought', 'كم كلّفت كل حملة وماذا تقول طلباتنا إنها جلبت'], 'form' => 'report',
         'steps' => [['campaign_diagnosis']], 'roles' => ['cmo'], 'words' => ['campaign', 'advertis', 'الحملات', 'حملة', 'الإعلانات'],
     ],
+    'alternatives' => [
+        'name' => ['Alternatives tried out', 'تجربة البدائل'], 'for' => ['What another budget, price or way would bring, with what speaks against it', 'ماذا تجلب ميزانية أو سعر أو طريقة أخرى، وما الذي يعارضها'], 'form' => 'report',
+        'steps' => [['change_tried']], 'roles' => ['cmo', 'cfo', 'cso'], 'words' => ['alternatives', 'another budget', 'try out', 'البدائل', 'ميزانية أخرى', 'تجربة تغيير'],
+    ],
     'margin_check' => [
         'name' => ['What moved the margin', 'ما الذي حرّك الهامش'], 'for' => ['Price, cost, returns and fees of what the shops sold, beside the days before', 'السعر والتكلفة والمرتجعات والرسوم لما باعته المتاجر مقارنة بما سبق'], 'form' => 'report',
         'steps' => [['margin_explained']], 'roles' => ['profitability_analyst', 'cfo', 'cco', 'cpo'], 'words' => ['why did the margin', 'margin of the shop', 'margin fell', 'هامش المتجر', 'انخفض الهامش', 'تراجع الهامش'],

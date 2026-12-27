@@ -31,6 +31,10 @@
         "version": 1,
         "digest": "e569b54e1f2772ab63e1abf216501cdf896c6deeb183f5c752c9883e8b83eec1"
     },
+    "change_tried": {
+        "version": 1,
+        "digest": "b5e73bb129cba18121a194ea29d4254920150150dd33506d64e133028e7f0e78"
+    },
     "commerce": {
         "version": 2,
         "digest": "2b15bb4ce69f767b4b2a82c008732b70910dc6165ecb69f57904676112b20282"

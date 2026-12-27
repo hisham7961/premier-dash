@@ -296,6 +296,7 @@ return [
         'result' => ['Whether the campaign pays, checked, and what a person may recommend. Nothing is changed in any platform', 'هل الحملة مجدية بعد التحقق، وما يمكن أن يوصي به شخص. ولا يُغيَّر شيء في أي منصة'],
         'steps' => [
             'campaign' => [['What it cost and what our orders say it brought', 'كم كلّفت وماذا تقول طلباتنا إنها جلبت'], 'cmo', 'campaign_check'],
+            'other' => [['What another budget would bring, with what speaks against it', 'ماذا تجلب ميزانية أخرى وما الذي يعارضها'], 'cmo', 'alternatives', 'with' => ['question' => 'marketing_budget', 'suppose' => []], 'after' => ['campaign'], 'may_be_missing' => true],
             'left' => [['What is left of it after cost and fees', 'ماذا يبقى منها بعد التكلفة والرسوم'], 'cfo', 'margin_check', 'after' => ['campaign'], 'may_be_missing' => true],
             'stock' => [['Whether the stock and the season allow more of it', 'هل يسمح المخزون والموسم بالمزيد منها'], 'inventory_monitor', 'stock_plan', 'may_be_missing' => true],
             'checked' => [['Whether the spending holds, by its rule and its records', 'هل الإنفاق صحيح بحسب قاعدته وسجلاته'], 'chief_auditor', 'figure_check', 'with' => ['figure' => 'ad_spend'], 'after' => ['campaign'], 'may_be_missing' => true],

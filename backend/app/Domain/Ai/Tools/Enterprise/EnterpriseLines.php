@@ -103,10 +103,14 @@ final class EnterpriseLines
             return;
         }
 
-        foreach ($answer->blocks as $block) {
-            if ($only === null || in_array($block->key, $only, true)) {
-                $this->block($block);
-            }
+        $this->blocks(array_values(array_filter($answer->blocks, static fn (Block $one): bool => $only === null || in_array($one->key, $only, true))));
+    }
+
+    /** @param  list<Block>  $blocks */
+    public function blocks(array $blocks): void
+    {
+        foreach ($blocks as $block) {
+            $this->block($block);
         }
     }
 
@@ -373,6 +377,8 @@ final class EnterpriseLines
         return match (true) {
             $said === null => null,
             $said instanceof Said => $this->said($said),
+            // The same in both languages was not translated, so it is what somebody called something.
+            is_array($said) && $said['en'] === ($said['ar'] ?? null) => $this->written((string) $said['en']),
             is_array($said) => ['en' => $said['en'], 'ar' => $said['ar'] ?? $said['en']],
             default => $this->written((string) $said),
         };

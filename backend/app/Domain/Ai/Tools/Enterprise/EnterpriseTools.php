@@ -11,6 +11,6 @@ final class EnterpriseTools
 {
     public const ALL = [
         Tool\EnterpriseViewsTool::class, Tool\EnterpriseTraceTool::class, Tool\EnterpriseCasesTool::class, Tool\EnterpriseThingsTool::class, Tool\EnterpriseEventsTool::class,
-        Tool\EnterpriseTermsTool::class, Tool\EnterpriseProceduresTool::class, Tool\EnterpriseSourcesTool::class,
+        Tool\EnterpriseTermsTool::class, Tool\EnterpriseProceduresTool::class, Tool\EnterpriseSourcesTool::class, Tool\EnterpriseScenarioTool::class,
     ];
 }

@@ -14,8 +14,8 @@ return [
             ['Weigh improvements by what the carried out ones really brought', 'وزن التحسينات بما جلبه المنفَّذ منها فعلًا'],
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence'], ['What was expected is compared with what came', 'مقارنة المتوقع بما حدث', 'forecast_error']],
-        'specialist' => 'strategy_officer', 'skills' => ['plan_follow_up', 'decision_analysis', 'market_research', 'rivals_and_prices', 'opportunity_analysis', 'public_research', 'open_task', 'ask_approval', 'opportunity_draft', 'plan_draft', 'decision_draft', 'group_portfolio', 'improvement_weighed', 'process_traced'],
-        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.view_finance', 'strategy.use_ai', 'strategy.prepare', 'dashboard.view', 'workforce.assign', 'strategy.manage_watchlists', 'workforce.view', 'workforce.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'finance.view', 'enterprise.view', 'enterprise.view_operations'], 'needs' => ['profile'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
+        'specialist' => 'strategy_officer', 'skills' => ['plan_follow_up', 'decision_analysis', 'market_research', 'rivals_and_prices', 'opportunity_analysis', 'public_research', 'open_task', 'ask_approval', 'opportunity_draft', 'plan_draft', 'decision_draft', 'group_portfolio', 'improvement_weighed', 'process_traced', 'change_tried'],
+        'permissions' => ['strategy.view', 'strategy.view_sources', 'strategy.view_finance', 'strategy.use_ai', 'strategy.prepare', 'dashboard.view', 'workforce.assign', 'strategy.manage_watchlists', 'workforce.view', 'workforce.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'finance.view', 'enterprise.view', 'enterprise.view_operations', 'enterprise.simulate'], 'needs' => ['profile'], 'level' => 3, 'rhythm' => 'week', 'risk' => 'moderate',
     ],
     'market_researcher' => [
         'version' => 2, 'title' => ['Market Researcher', 'باحث أسواق'], 'her' => 'باحثة أسواق', 'name' => ['Layan', 'ليان'], 'look' => 'w05',
