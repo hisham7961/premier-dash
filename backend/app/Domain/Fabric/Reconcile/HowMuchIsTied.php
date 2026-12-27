@@ -8,6 +8,7 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Fabric\Contracts\Agreement as SoManyOfSoMany;
 use App\Domain\Fabric\Contracts\SaysWhatAgrees;
 use App\Domain\Fabric\Contracts\Span;
+use App\Domain\Support\ReadOnce;
 use App\Models\FabricCase;
 use App\Models\FabricTieLook;
 use App\Models\LegalEntity;
@@ -22,13 +23,15 @@ final readonly class HowMuchIsTied implements SaysWhatAgrees
 
     public function of(int $company, string $dataset, ?Span $days = null): ?SoManyOfSoMany
     {
-        if (! in_array($dataset, Agreed::datasets(), true) || ! self::wasLookedAt($company)) {
+        $nightly = in_array($dataset, Agreed::datasets(), true) ? $this->nightly($company) : null;
+
+        if ($nightly === null) {
             return null;
         }
 
         [$tied, $cannot, $all] = [0, 0, 0];
 
-        foreach (Agreed::of($company, $dataset, $days ?? $this->nightly($company)) as $one) {
+        foreach (Agreed::of($company, $dataset, $days ?? $nightly) as $one) {
             [$tied, $cannot, $all] = [$tied + $one->tied, $cannot + $one->cannot, $all + $one->count];
         }
 
@@ -37,19 +40,21 @@ final readonly class HowMuchIsTied implements SaysWhatAgrees
 
     public function withoutEvidence(int $company): ?int
     {
-        return self::wasLookedAt($company)
-            ? FabricCase::query()->where('legal_entity_id', $company)->whereIn('state', FabricCase::UNSETTLED)->where('reason', 'not_enough_evidence')->count() : null;
+        return $this->nightly($company) === null ? null
+            : FabricCase::query()->where('legal_entity_id', $company)->whereIn('state', FabricCase::UNSETTLED)->where('reason', 'not_enough_evidence')->count();
     }
 
-    private function nightly(int $company): Span
+    /** The days that are looked at each night, null where nobody looked yet. A page asks it for each dataset, and reads it once. */
+    private function nightly(int $company): ?Span
     {
-        $today = $this->clock->today(LegalEntity::query()->findOrFail($company));
+        return ReadOnce::of('ties.nightly.'.$company, function () use ($company): ?Span {
+            if (! FabricTieLook::query()->whereKey($company)->whereNotNull('looked_at')->exists()) {
+                return null;
+            }
 
-        return new Span($today->subDays(Reconciling::NIGHTLY_DAYS), $today);
-    }
+            $today = $this->clock->today(LegalEntity::query()->findOrFail($company));
 
-    private static function wasLookedAt(int $company): bool
-    {
-        return FabricTieLook::query()->whereKey($company)->whereNotNull('looked_at')->exists();
+            return new Span($today->subDays(Reconciling::NIGHTLY_DAYS), $today);
+        });
     }
 }
