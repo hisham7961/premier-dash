@@ -71,9 +71,8 @@ final class WhatAskingMayCostTest extends TestCase
         self::assertSame('costs_used_up', $this->read()[1]);
         self::assertSame(3, (int) ConnectSpending::query()->withoutLegalEntityScope()->sole()->questions);
         $this->travelTo('2027-01-02 09:00:00');
-        $this->provider($this->costly, folder: base_path('tests/Fixtures/connect/_shape/shape_shop'));
-        self::assertSame(ConnectRun::WHOLE, $this->read()[0]);
-        self::assertSame(2, ConnectSpending::query()->withoutLegalEntityScope()->count());
+        self::assertSame([ConnectRun::WHOLE, null], $this->read(), 'it goes on at the page it could not pay for');
+        self::assertSame([3, 1], ConnectSpending::query()->withoutLegalEntityScope()->orderBy('month')->pluck('questions')->map(intval(...))->all());
     }
 
     /** What the statement itself decides holds for two at once: the second waits for the row of the first and finds the sum used up. */
