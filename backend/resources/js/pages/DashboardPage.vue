@@ -130,7 +130,7 @@ watch(() => filters.query, () => load(), { deep: true });
                         This row is already where the scope of the figures is set, which makes
                         it the one place an "ask about this" belongs on this screen.
                     -->
-                    <AskButton kind="dashboard" :label="t('nav.dashboard')" on-dark />
+                    <AskButton kind="dashboard" :label="t('nav.dashboard')" />
                     <!--
                         The scope sits beside the period because they are one question: these
                         figures, over this time, for these companies. The owner's own words
@@ -142,8 +142,8 @@ watch(() => filters.query, () => load(), { deep: true });
                         thing on the page that can say no company is selected at all — which
                         a control that offers a choice cannot say about itself.
                     -->
-                    <ScopePill on-dark />
-                    <DateRangePill on-dark @open="filterOpen = true" />
+                    <ScopePill />
+                    <DateRangePill @open="filterOpen = true" />
                 </div>
             </div>
 
@@ -172,7 +172,7 @@ watch(() => filters.query, () => load(), { deep: true });
                         :points="hero.points"
                         :direction="hero.direction"
                         :favourable="hero.favourable"
-                        on-dark
+                       
                         show-label
                     />
                     <!-- A label and a figure, so the run reads as the label's language does.
@@ -182,7 +182,7 @@ watch(() => filters.query, () => load(), { deep: true });
                         <MoneyText :metric="hero.previous" :show-currency="false" />
                     </span>
                 </div>
-                <FreshnessLine :freshness="freshness" on-dark />
+                <FreshnessLine :freshness="freshness" />
             </template>
         </HeroPanel>
 
@@ -323,7 +323,7 @@ watch(() => filters.query, () => load(), { deep: true });
 <style scoped>
 .hero__unasked {
     margin: 12px 0 0;
-    color: var(--text-on-brand-muted);
+    color: var(--text-2);
     max-width: 52ch;
 }
 
@@ -348,15 +348,15 @@ watch(() => filters.query, () => load(), { deep: true });
 
 .hero__scope {
     margin: 0 0 4px;
-    color: var(--text-on-brand-subtle);
+    color: var(--text-3);
 }
 .hero__label {
     margin: 0;
-    color: var(--text-on-brand-muted);
+    color: var(--text-2);
 }
 .hero__value {
     margin: 0 0 8px;
-    color: var(--text-on-brand);
+    color: var(--text);
 }
 /*
  * The currency code may drop below the digits when there is no room for both. The digits
@@ -365,10 +365,6 @@ watch(() => filters.query, () => load(), { deep: true });
  */
 .hero__value .money {
     flex-wrap: wrap;
-}
-/* The muted grey of a code is measured on a card, and this panel is dark in both themes. */
-.hero__value :deep(.money__code) {
-    color: inherit;
 }
 .hero__meta {
     display: flex;
@@ -379,7 +375,7 @@ watch(() => filters.query, () => load(), { deep: true });
 }
 .hero__previous {
     font-size: 13px;
-    color: var(--text-on-brand-muted);
+    color: var(--text-2);
     display: inline-flex;
     gap: 5px;
     align-items: baseline;

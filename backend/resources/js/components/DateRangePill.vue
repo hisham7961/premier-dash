@@ -6,7 +6,6 @@ import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 
-defineProps({ onDark: { type: Boolean, default: false } });
 defineEmits(['open']);
 
 const filters = useFilterStore();
@@ -32,7 +31,7 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
 </script>
 
 <template>
-    <button type="button" class="pill" :class="{ 'pill--dark': onDark }" @click="$emit('open')">
+    <button type="button" class="pill" @click="$emit('open')">
         <span aria-hidden="true" class="pill__glyph">&#128197;</span>
         <span>{{ label }}</span>
         <template v-if="connection">
@@ -62,17 +61,8 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
     cursor: pointer;
     min-height: 36px;
 }
-.pill--dark {
-    background: var(--surface-on-brand);
-    border-color: var(--border-on-brand);
-    color: var(--text-on-brand);
-}
 .pill:hover {
     border-color: var(--brand-500);
-}
-.pill--dark:hover {
-    background: var(--surface-on-brand-hover);
-    border-color: var(--border-on-brand-hover);
 }
 .pill__glyph { font-size: 14px; }
 .pill__caret { font-size: 10px; opacity: 0.8; }
@@ -83,7 +73,6 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
     block-size: 14px;
     background: var(--border-strong);
 }
-.pill--dark .pill__rule { background: var(--border-on-brand); }
 .pill__connection {
     font-weight: 600;
     color: var(--text-muted);
@@ -96,5 +85,4 @@ const connection = computed(() => activeConnectionName(auth.companies, filters.c
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.pill--dark .pill__connection { color: var(--text-on-brand); opacity: 0.82; }
 </style>

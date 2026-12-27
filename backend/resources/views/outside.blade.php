@@ -11,9 +11,10 @@
     <meta name="color-scheme" content="light dark">
     <title>{{ $boot['appName'] }}</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;450;500;600;700&display=swap">
+    {{-- The letters are served with the product. The two scripts are asked for early, so that the first page and the first chart are written in them. --}}
+    @foreach (['arabic', 'latin'] as $script)
+    <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset("resources/fonts/alexandria/{$script}.woff2") }}" crossorigin>
+    @endforeach
 
     @vite(['resources/css/app.css', 'resources/js/outside/index.js'])
 </head>

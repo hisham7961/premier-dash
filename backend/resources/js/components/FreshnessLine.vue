@@ -12,7 +12,6 @@ import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
     freshness: { type: Object, default: null },
-    onDark: { type: Boolean, default: false },
 });
 
 const { t, tn, locale } = useI18n();
@@ -38,7 +37,7 @@ const cadence = computed(() => {
 </script>
 
 <template>
-    <p class="fresh" :class="{ 'fresh--dark': onDark }" :title="exact">
+    <p class="fresh" :title="exact">
         {{ formatFacts([`${t('freshness.lastUpdated')} ${age}`, oldest, cadence], locale) }}
     </p>
 </template>
@@ -46,11 +45,8 @@ const cadence = computed(() => {
 <style scoped>
 .fresh {
     margin: 0;
-    font-size: 12.5px;
-    line-height: 16px;
-    color: var(--text-muted);
-}
-.fresh--dark {
-    color: var(--text-on-brand-muted);
+    font-size: var(--type-0);
+    line-height: var(--leading-body);
+    color: var(--text-3);
 }
 </style>

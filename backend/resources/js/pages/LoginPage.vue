@@ -94,10 +94,9 @@ async function submitTwoFactor() {
 
 <template>
     <div class="login">
-        <!-- The first screen anyone sees, and the only one that says what this is. The
-             panel carries the same gradient as the dashboard's headline, so signing in and
-             arriving feel like one place rather than two. -->
-        <aside class="login__panel">
+        <!-- The first screen anyone sees, and the only one that says what this is. The panel is the
+             same graphite as the tile that leads the dashboard. -->
+        <aside class="login__panel ink">
             <div class="login__brand">
                 <span class="login__mark" aria-hidden="true">P</span>
                 <span class="login__name">{{ t('app.name') }}</span>
@@ -222,8 +221,6 @@ async function submitTwoFactor() {
     background: var(--surface);
 }
 .login__panel {
-    background: var(--hero);
-    color: var(--text-on-brand);
     padding: 28px;
     display: flex;
     flex-direction: column;
@@ -238,7 +235,7 @@ async function submitTwoFactor() {
 }
 .login__panelNote {
     margin: 0;
-    color: var(--text-on-brand-muted);
+    color: var(--text-2);
     max-width: 34ch;
 }
 .login__pane {
@@ -257,9 +254,8 @@ async function submitTwoFactor() {
     width: 36px;
     height: 36px;
     border-radius: 11px;
-    background: var(--surface-on-brand);
-    border: 1px solid var(--border-on-brand);
-    color: var(--text-on-brand);
+    background: var(--bone);
+    color: var(--on-bone);
     display: grid;
     place-items: center;
     font-weight: 700;

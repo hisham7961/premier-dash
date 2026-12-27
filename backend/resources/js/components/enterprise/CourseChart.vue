@@ -16,7 +16,7 @@ import { formatBucket } from '../../lib/format.js';
 import { isEstimate } from '../../lib/metric.js';
 import { decimalsOfTick, formatDecimal } from '../../lib/money.js';
 import { chartMotion } from '../../lib/motion.js';
-import { chrome, seriesColour, seriesDash, seriesMarker, seriesWash } from '../../lib/chartPalette.js';
+import { chrome, LETTERS, seriesColour, seriesDash, seriesMarker, seriesWash } from '../../lib/chartPalette.js';
 import { placeOf, valueIn, written } from '../../lib/enterprise/figures.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -118,7 +118,7 @@ function buildOption() {
 
 function render() {
     if (!host.value) return;
-    if (!chart.value) chart.value = echarts.init(host.value, null, { renderer: 'canvas' });
+    if (!chart.value) chart.value = echarts.init(host.value, LETTERS, { renderer: 'canvas' });
     chart.value.setOption(buildOption(), true);
     painted = true;
 }

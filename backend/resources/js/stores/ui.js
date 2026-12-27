@@ -9,7 +9,8 @@ const THEME_KEY = 'premier.theme';
 
 export const useUiStore = defineStore('ui', {
     state: () => ({
-        theme: localStorage.getItem(THEME_KEY) ?? 'system',
+        // Dark is home (`docs/design/SYSTEM.md`): it greets whoever never chose. Whoever chose keeps the choice.
+        theme: localStorage.getItem(THEME_KEY) ?? 'dark',
         /** Whether the device is dark: held here, so that whatever follows it is drawn again when it changes. */
         deviceIsDark: window.matchMedia('(prefers-color-scheme: dark)').matches,
         navOpen: false,

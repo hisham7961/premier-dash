@@ -35,11 +35,6 @@ import { useAuthStore } from '../stores/auth.js';
 import { scopeSummary } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 
-defineProps({
-    /** On the dashboard hero, which is painted in the brand colour. As `DateRangePill`. */
-    onDark: { type: Boolean, default: false },
-});
-
 const filters = useFilterStore();
 const auth = useAuthStore();
 const route = useRoute();
@@ -96,7 +91,6 @@ const namedOne = computed(
         <button
             type="button"
             class="pill"
-            :class="{ 'pill--dark': onDark }"
             :title="t('scope.change')"
             @click="open = true"
         >
@@ -146,17 +140,8 @@ const namedOne = computed(
     min-height: 36px;
     max-inline-size: 100%;
 }
-.pill--dark {
-    background: var(--surface-on-brand);
-    border-color: var(--border-on-brand);
-    color: var(--text-on-brand);
-}
 .pill:hover {
     border-color: var(--brand-500);
-}
-.pill--dark:hover {
-    background: var(--surface-on-brand-hover);
-    border-color: var(--border-on-brand-hover);
 }
 .pill__glyph { font-size: 14px; }
 .pill__caret { font-size: 10px; opacity: 0.8; }

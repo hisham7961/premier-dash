@@ -72,13 +72,10 @@ test('a table becomes a list of cards on a phone', () => {
     // no Arabic cursive, and the first render of these cards read "ا لـفا تورة" — the joins
     // broken, the letters pushed apart — where it should read "الفاتورة".
     assert.match(narrow, /\.table td::before\s*\{[^}]*font-family:\s*var\(--font-sans\)/);
-    assert.match(narrow, /html\[lang\^='ar'\] \.table td::before\s*\{[^}]*var\(--font-arabic\)/);
 });
 
-test('Arabic is never uppercased and never letter-spaced', () => {
-    const arabic = rule("html[lang^='ar'] .t-overline");
-    assert.match(arabic, /text-transform:\s*none/);
-    assert.match(arabic, /letter-spacing:\s*0/);
+test('nothing is set in capitals and no letters are spaced, in either language', () => {
+    assert.doesNotMatch(css, /text-transform:\s*(uppercase|capitalize)|letter-spacing:/);
 });
 
 test('a filter that is sitting on its default still says so', () => {

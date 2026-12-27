@@ -461,9 +461,6 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     html[dir='rtl'] .table td.num::before {
         direction: rtl;
     }
-    html[lang^='ar'] .table td::before {
-        font-family: var(--font-arabic);
-    }
     /* A cell of several parts, such as a state and what is missing: one that has no room beside the
        others takes a line of its own, and a state longer than the card goes on in a second line. */
     .table td:has(> * + *) {

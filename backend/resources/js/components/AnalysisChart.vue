@@ -29,7 +29,7 @@ import { formatBucket, formatDate, quantityDecimals } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
 import { isAvailable, isEstimate } from '../lib/metric.js';
 import { OTHER, isAdditive, shapeSeries } from '../lib/series.js';
-import { chrome, seriesArea, seriesColour, seriesDash, seriesMarker } from '../lib/chartPalette.js';
+import { chrome, LETTERS, seriesArea, seriesColour, seriesDash, seriesMarker } from '../lib/chartPalette.js';
 import EstimateMark from './EstimateMark.vue';
 import Sparkline from './Sparkline.vue';
 import { figure, isolate } from './figureText.js';
@@ -462,7 +462,7 @@ function buildOption() {
 
 function render() {
     if (!host.value || !hasAnyValue.value) return;
-    if (!chart.value) chart.value = echarts.init(host.value, null, { renderer: 'canvas' });
+    if (!chart.value) chart.value = echarts.init(host.value, LETTERS, { renderer: 'canvas' });
     chart.value.setOption(buildOption(), true);
     painted = true;
 }

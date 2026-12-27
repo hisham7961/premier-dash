@@ -16,7 +16,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 import { useRouter } from 'vue-router';
 import DataTable from '../DataTable.vue';
 import { chartMotion } from '../../lib/motion.js';
-import { chrome, seriesColour, seriesMarker } from '../../lib/chartPalette.js';
+import { chrome, LETTERS, seriesColour, seriesMarker } from '../../lib/chartPalette.js';
 import { isolate, isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
@@ -161,7 +161,7 @@ function buildOption() {
 function render() {
     if (!host.value) return;
     if (!chart.value) {
-        chart.value = echarts.init(host.value, null, { renderer: 'canvas' });
+        chart.value = echarts.init(host.value, LETTERS, { renderer: 'canvas' });
         chart.value.on('click', ({ data }) => {
             const to = opens(drawn.value[data?.at]?.to ?? null);
             if (to) router.push(to);

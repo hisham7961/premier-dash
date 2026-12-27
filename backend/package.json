@@ -19,6 +19,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@lucide/vue": "^1.96.0",
         "echarts": "^6.1.0",
         "pinia": "^3.0.4",
         "three": "^0.188.0",

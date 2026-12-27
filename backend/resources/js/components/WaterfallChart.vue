@@ -30,7 +30,7 @@ import { reconciles, walk } from '../lib/waterfall.js';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
-import { chrome, seriesColour } from '../lib/chartPalette.js';
+import { chrome, LETTERS, seriesColour } from '../lib/chartPalette.js';
 
 echarts.use([BarChart, GridComponent, MarkLineComponent, TooltipComponent, CanvasRenderer]);
 
@@ -200,7 +200,7 @@ function buildOption() {
 
 function render() {
     if (!host.value) return;
-    if (!chart.value) chart.value = echarts.init(host.value, null, { renderer: 'canvas' });
+    if (!chart.value) chart.value = echarts.init(host.value, LETTERS, { renderer: 'canvas' });
     chart.value.setOption(buildOption(), true);
 }
 

@@ -24,6 +24,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { palette } from '../testing/palette.js';
 
 /*
  * `stores/filters.js`, reached through this module, reads the address bar and the session
@@ -50,7 +51,6 @@ const {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const JS = join(HERE, '..');
-const CSS = readFileSync(join(JS, '..', 'css', 'app.css'), 'utf8');
 const CHIP = readFileSync(join(JS, 'components', 'CompanyChip.vue'), 'utf8');
 const SCOPE_PILL = readFileSync(join(JS, 'components', 'ScopePill.vue'), 'utf8');
 const PAGE_HEADER = readFileSync(join(JS, 'components', 'PageHeader.vue'), 'utf8');
@@ -94,18 +94,6 @@ function mixed(surface, ink, share) {
         .join('')}`;
 }
 
-/** The custom properties declared in one block of `app.css`, by selector. */
-function palette(selector) {
-    const start = CSS.indexOf(selector);
-    assert.notEqual(start, -1, `${selector} is not in app.css`);
-    const open = CSS.indexOf('{', start);
-    const body = CSS.slice(open, CSS.indexOf('\n}', open));
-    const out = {};
-    for (const [, name, value] of body.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)) out[name] = value.trim();
-
-    return out;
-}
-
 /*
  * The accents the derivation has to survive. Three owner-plausible brand colours, the two
  * extremes, the two theme surfaces themselves — an owner who picks the exact colour of the card
@@ -121,23 +109,12 @@ const ACCENTS = [
 ];
 
 test('the surfaces the ink is measured against are the stylesheet\'s own', () => {
-    /*
-     * The module cannot read the stylesheet — it runs before any CSS is parsed in the browser,
-     * and there is no document in this runner — so the values are copied, and a copy drifts.
-     * A drift here is silent: the chips keep rendering, in colours measured against a card
-     * colour the app no longer has.
-     */
-    const tokens = { light: palette(':root {'), dark: palette(":root[data-theme='dark'] {") };
-
-    for (const [theme, declared] of Object.entries(tokens)) {
-        const surfaces = ['--surface', '--surface-raised', '--surface-sunken']
-            .map((token) => declared[token])
-            .filter(Boolean);
-
-        assert.equal(surfaces.length, 3, `${theme} does not declare all three card surfaces`);
+    // The stylesheet reaches the tokens over its own names, and a chip lies on what those come to.
+    for (const theme of ['light', 'dark']) {
+        const seen = palette(theme);
         assert.deepEqual(
-            [...new Set(surfaces)].sort(),
             [...CHIP_SURFACES[theme]].sort(),
+            [...new Set(['--bg', '--surface', '--surface-raised', '--surface-sunken'].map((name) => seen[name]))].sort(),
             `the ${theme} chip surfaces no longer match app.css`,
         );
     }

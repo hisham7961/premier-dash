@@ -1,15 +1,34 @@
 <script setup>
-defineProps({
+/* A row of choices, of which one stands: a period, a view, a state. The chosen one is bone, and its mark goes from one to the next. */
+import { ref } from 'vue';
+import { useSlidingMark } from '../composables/useSlidingMark.js';
+
+const props = defineProps({
     modelValue: { type: [String, Number], required: true },
     options: { type: Array, required: true }, // [{ value, label }]
-    onDark: { type: Boolean, default: false },
     ariaLabel: { type: String, default: null },
 });
 defineEmits(['update:modelValue']);
+
+const row = ref(null);
+const mark = ref(null);
+const { place, ready } = useSlidingMark(row, mark, () => [props.modelValue, props.options], '[aria-selected="true"]');
+
+/** The arrows go along the row in the direction it is read in, as people expect of a row of tabs. */
+function along(event) {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    const all = [...(row.value?.querySelectorAll('[role="tab"]') ?? [])];
+    const by = getComputedStyle(row.value).direction === 'rtl' ? -step : step;
+    const next = all[(all.indexOf(event.target) + by + all.length) % all.length];
+    event.preventDefault();
+    next?.focus();
+}
 </script>
 
 <template>
-    <div class="seg" :class="{ 'seg--dark': onDark }" role="tablist" :aria-label="ariaLabel ?? undefined">
+    <div ref="row" class="seg" :class="{ 'seg--marked': ready }" role="tablist" :aria-label="ariaLabel ?? undefined" @keydown="along">
+        <span v-show="ready" ref="mark" class="seg__mark" :style="place" aria-hidden="true" />
         <button
             v-for="option in options"
             :key="option.value"
@@ -27,53 +46,39 @@ defineEmits(['update:modelValue']);
 
 <style scoped>
 .seg {
+    position: relative;
     display: inline-flex;
-    padding: 3px;
-    gap: 2px;
-    background: var(--surface-sunken);
-    border-radius: 999px;
     max-width: 100%;
+    padding: var(--space-1);
     overflow-x: auto;
+    background: var(--up);
+    border-radius: var(--corner-pill);
     scrollbar-width: none;
 }
 .seg::-webkit-scrollbar { display: none; }
-.seg--dark {
-    background: var(--surface-on-brand);
+.seg__mark {
+    position: absolute;
+    background: var(--bone);
+    border-radius: var(--corner-pill);
+    transform-origin: 0 0;
 }
 .seg__item {
-    border: 0;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
+    position: relative;
     min-height: 32px;
-    transition: background-color var(--motion-base) var(--enter), color var(--motion-base) var(--enter);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--corner-pill);
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: var(--type-1);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--time-quick) var(--spring);
 }
-.seg--dark .seg__item {
-    color: var(--text-on-brand-muted);
-}
-/*
- * The raised surface, not the plain one: the track is `--surface-sunken`, and in the dark
- * theme `--surface` (#111a2e) against that (#0e1627) is a two-step difference nobody can
- * see. `--surface-raised` lifts in both themes, which is what "selected" has to look like.
- */
-.seg__item--active {
-    background: var(--surface-raised);
-    color: var(--text);
-    box-shadow: var(--e1);
-}
-/*
- * On the hero the pill keeps the light pair in both themes. The hero is a dark indigo
- * gradient whichever theme is on, so a pill that followed the theme would be a dark pill on
- * a dark panel the moment the reader chose the dark one.
- */
-.seg--dark .seg__item--active {
-    background: var(--surface-on-brand-active);
-    color: var(--text-on-brand-active);
-}
+.seg__item:hover { color: var(--text); }
+.seg__item--active,
+.seg__item--active:hover { color: var(--on-bone); font-weight: 500; }
+.seg:not(.seg--marked) .seg__item--active { background: var(--bone); }
+.seg__item:focus-visible { outline-offset: -2px; border-radius: var(--corner-pill); }
 </style>

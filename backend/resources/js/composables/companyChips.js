@@ -24,27 +24,19 @@
 import { computed } from 'vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
+import { COLOUR } from '../lib/designTokens.js';
 
 /** An owner-chosen accent, as `CompanyAdminController` validates it before storing. */
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /**
- * The surfaces a chip is drawn on, per theme, as `css/app.css` declares them.
- *
- * `--surface` and `--surface-sunken` in the light theme; all three in the dark one, where a
- * card, a raised card and a sunken panel are three different values. The ink below is checked
- * against every one of them rather than against "the" surface, because the same chip appears
- * in a table on a card, in a page header and inside a sheet, and a ratio that holds on one of
- * those is not a ratio that holds on the others.
- *
- * Copied values, and `companyChips.test.mjs` asserts they are still what the stylesheet says.
- * They cannot be read from CSS here: this module runs before any stylesheet is parsed in the
- * browser, and in the test runner there is no document at all.
+ * The surfaces a chip is drawn on, per theme: the page, a tile, what is raised on it and what floats, because the same
+ * chip appears in a table, in a page header and inside a sheet, and a ratio that holds on one of those is not a ratio that
+ * holds on the others. They are the tokens the stylesheet is written from.
  */
-export const CHIP_SURFACES = {
-    light: ['#ffffff', '#f1f5f9'],
-    dark: ['#111a2e', '#16203a', '#0e1627'],
-};
+export const CHIP_SURFACES = Object.fromEntries(
+    ['light', 'dark'].map((theme) => [theme, [...new Set(['page', 'tile', 'up', 'float'].map((ground) => COLOUR[ground][theme]))]]),
+);
 
 /**
  * How much of the chip's background is the company's colour.
