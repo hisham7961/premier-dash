@@ -573,9 +573,13 @@ class DashboardBuilderController extends Controller
     {
         $out = [];
 
+        $user = request()->user();
+        // Asked only for the kinds that a beginning is made of beside those everybody has.
+        $isOffered = $user !== null && app(WordsOfTheCenters::class)->in([WidgetKind::ENTERPRISE_VIEW], $user) !== [];
+
         foreach (DashboardTemplates::catalogue() as $key => $spec) {
             // A beginning out of a center that is closed to this reader, or off, would be a page of refusals.
-            if (isset($spec['permission']) && request()->user()?->hasPermission($spec['permission']) !== true) {
+            if (isset($spec['permission']) && ! ($isOffered && $user->hasPermission($spec['permission']))) {
                 continue;
             }
 
