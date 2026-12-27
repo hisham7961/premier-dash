@@ -52,7 +52,7 @@ final class Reader implements ReadsASource
     private const MOST_AGAIN = 3;
 
     /** So many numbers turned down one after the other, with nothing answered before, are believed to be all of them. */
-    private const MOST_TURNED_DOWN = 10;
+    private const MOST_TURNED_DOWN = 5;
 
     /** Rows of one page where a provider hands out everything at once. */
     private const SLICE = 1_000;
@@ -278,8 +278,8 @@ final class Reader implements ReadsASource
      * A provider that hands out nothing by itself. It is asked about the numbers the company knows, some at a time, and
      * where it goes on is the last number that was asked about.
      *
-     * An answer that one number is not to be asked about is about this number only where the harmless question is still
-     * answered, and where not every number was turned down like that. Otherwise it is about the right.
+     * An answer that one number is not to be asked about is about this number only where another one was answered, and
+     * where the harmless question still is. Otherwise it is about the right.
      *
      * @return Generator<int, Page>
      */
@@ -312,11 +312,13 @@ final class Reader implements ReadsASource
                     throw $refused;
                 }
 
-                $one->ask($harmless, []);
                 $aside[] = ['key' => $keys[0], 'why' => Refused::NOT_ALLOWED, 'field' => null];
                 $page = new Page([], [], null, true);
 
-                if (! $isAnswered && count($aside) >= self::MOST_TURNED_DOWN) {
+                // An answer to the harmless question alone would count as a sign that the account does well.
+                if ($isAnswered) {
+                    $one->ask($harmless, []);
+                } elseif (count($aside) >= self::MOST_TURNED_DOWN) {
                     throw $refused;
                 }
             }
