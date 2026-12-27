@@ -45,7 +45,7 @@ final readonly class RequestsOfTheCenter implements SaysWhatWaits
 
                 return new Waiting(
                     self::KIND, (int) $one->id, Said::of('enterprise_tower.waits.'.($isTheirs ? 'request' : 'your_request'), ['what' => RequestsWaiting::operation((string) $one->operation)]), Severity::MEDIUM, $one->requested_at->toDateString(),
-                    self::page($one, $reader), isTheirs: $isTheirs,
+                    self::page((int) $one->id, (int) $one->legal_entity_id, $reader), isTheirs: $isTheirs,
                 );
             })->filter()->remember();
 
@@ -62,11 +62,9 @@ final readonly class RequestsOfTheCenter implements SaysWhatWaits
     }
 
     /** Where it is read and answered: among all requests for whoever may open that page, and else on a page of its own here. */
-    private static function page(Approval $one, User $reader): string
+    public static function page(int $approval, int $company, User $reader): string
     {
-        $company = (int) $one->legal_entity_id;
-
-        return CompanyAuthority::holdsForEntity($reader, P::LEGAL_VIEW, $company) ? '/legal/approvals?request='.$one->id.'&entity='.$company : TowerPages::request((int) $one->id, $company);
+        return CompanyAuthority::holdsForEntity($reader, P::LEGAL_VIEW, $company) ? '/legal/approvals?request='.$approval.'&entity='.$company : TowerPages::request($approval, $company);
     }
 
     /** @return list<string> */

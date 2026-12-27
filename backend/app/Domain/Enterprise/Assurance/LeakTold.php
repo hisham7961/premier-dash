@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Contracts\WhatWasPromisedUs;
+use App\Domain\Enterprise\Tower\RequestsOfTheCenter;
 use App\Domain\Enterprise\Value\Improvements;
 use App\Domain\Enterprise\Value\ImprovementTold;
 use App\Domain\Enterprise\Value\Links;
@@ -61,7 +62,7 @@ final readonly class LeakTold
             'evidence' => $this->evidence($its, $reader), 'on_day' => $its->on_day->toDateString(), 'due_on' => $its->due_on?->toDateString(), 'suspected_at' => $its->suspected_at?->toIso8601ZuluString(), 'moved_at' => $its->moved_at->toIso8601ZuluString(), 'closed_at' => $its->closed_at?->toIso8601ZuluString(),
             // That somebody follows it is told, and what exactly only to whoever may read that.
             'followed' => $held === null ? null : ['title' => $follows === null ? null : ImprovementTold::title($follows), 'stage' => $follows?->stage, 'link' => $follows === null ? null : Improvements::page($follows)],
-            'waits' => $waits ? '/legal/approvals?request='.$its->approval_id : null, 'accepted_by' => $its->acceptedBy()->first()?->name, 'why' => $its->why, 'lock_version' => (int) $its->lock_version,
+            'waits' => $waits ? RequestsOfTheCenter::page((int) $its->approval_id, (int) $its->legal_entity_id, $reader) : null, 'accepted_by' => $its->acceptedBy()->first()?->name, 'why' => $its->why, 'lock_version' => (int) $its->lock_version,
             'may' => [
                 ...($its->state === EnterpriseLeak::OPEN && $held === null && $holds(P::ENTERPRISE_IMPROVE) && $holds(P::ENTERPRISE_VIEW_OPERATIONS) ? ['follow'] : []),
                 ...($its->state === EnterpriseLeak::OPEN && ! $waits && $holds(P::ENTERPRISE_RECONCILE) ? ['accept'] : []),
