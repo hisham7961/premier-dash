@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 33881,
-    "web_count": 31269,
-    "handset_count": 22453,
+    "count": 33882,
+    "web_count": 31270,
+    "handset_count": 22454,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -5087,6 +5087,7 @@
         "enterprise.center.steps.zone",
         "enterprise.center.steps.zoneHint",
         "enterprise.center.stops.account",
+        "enterprise.center.stops.area",
         "enterprise.center.stops.before",
         "enterprise.center.stops.by",
         "enterprise.center.stops.byNobody",
