@@ -4398,9 +4398,10 @@
   "tests": [
    "test_a_day_with_nothing_and_a_center_that_is_off",
    "test_with_five_thousand_open_findings_the_first_page_answers_in_time",
-   "test_whoever_may_not_read_a_part_is_told_that_it_is_missing_and_nothing_of_it"
+   "test_whoever_may_not_read_a_part_is_told_that_it_is_missing_and_nothing_of_it",
+   "test_a_day_on_which_all_is_put_off_says_so_and_is_no_good_news"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.02": {
   "state": "TESTED",
@@ -4411,9 +4412,11 @@
   "tests": [
    "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
    "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse",
-   "test_whoever_has_one_company_sees_that_one"
+   "test_whoever_has_one_company_sees_that_one",
+   "test_an_amount_in_a_currency_of_small_worth_is_changed_whole",
+   "test_what_is_told_of_several_leads_to_the_same_several"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.03": {
   "state": "TESTED",
@@ -4426,9 +4429,10 @@
    "test_a_score_with_parts_missing_is_the_mean_of_those_that_are_known",
    "test_whoever_may_not_read_a_side_is_told_so_and_gets_another_score",
    "test_a_company_of_unknown_business_gets_no_score_and_a_holding_gets_its_own",
-   "test_once_a_day_it_is_kept_for_the_first_page_and_only_whoever_may_see_all_of_it_reads_it"
+   "test_once_a_day_it_is_kept_for_the_first_page_and_only_whoever_may_see_all_of_it_reads_it",
+   "test_days_that_were_not_read_are_not_held_against_days_that_were"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.04": {
   "state": "TESTED",
@@ -4439,9 +4443,10 @@
   "tests": [
    "test_the_tower_that_was_there_gets_a_card_for_the_money_and_one_for_the_sources",
    "test_one_cause_that_four_see_is_one_line_with_four_reasons",
-   "test_a_day_with_nothing_and_a_center_that_is_off"
+   "test_a_day_with_nothing_and_a_center_that_is_off",
+   "test_the_card_of_the_older_page_counts_a_cause_once"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.05": {
   "state": "TESTED",
@@ -4454,9 +4459,13 @@
    "test_what_four_guardians_see_is_one_matter_and_whoever_may_see_one_part_gets_that_part_alone",
    "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
    "test_it_is_taken_and_closed_where_it_lives_with_who_and_why",
-   "test_an_engine_that_fails_is_named_and_the_others_are_told"
+   "test_an_engine_that_fails_is_named_and_the_others_are_told",
+   "test_a_critical_matter_that_is_put_off_stays_in_sight_with_its_day",
+   "test_an_alert_stands_as_the_gravest_part_of_it_does",
+   "test_a_line_of_the_law_that_is_put_off_is_back_when_another_joins_it",
+   "test_a_notice_of_each_morning_is_one_matter_with_one_mark_and_ends_when_it_is_told_no_more"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.06": {
   "state": "TESTED",
@@ -4467,9 +4476,10 @@
   "tests": [
    "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
    "test_one_cause_that_four_see_is_one_line_with_four_reasons",
-   "test_with_five_thousand_open_findings_the_first_page_answers_in_time"
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time",
+   "test_a_critical_matter_that_is_put_off_stays_in_sight_with_its_day"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.07": {
   "state": "TESTED",
@@ -4480,7 +4490,7 @@
   "tests": [
    "test_an_approved_target_stands_with_what_it_is_now_and_no_plan_is_said_to_be_missing"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.08": {
   "state": "TESTED",
@@ -4490,9 +4500,11 @@
   "evidence": "backend/app/Providers/Workforce/WorkForTheCenter.php backend/app/Domain/Enterprise/Tower/Views/TodayView.php backend/app/Domain/Enterprise/Tower/Waits.php",
   "tests": [
    "test_one_cause_that_four_see_is_one_line_with_four_reasons",
-   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered"
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered",
+   "test_what_came_to_nothing_is_an_alert_and_what_runs_is_told_by_name_with_its_link",
+   "test_private_work_and_the_work_of_an_office_that_is_closed_or_off_is_not_told"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.09": {
   "state": "TESTED",
@@ -4504,7 +4516,7 @@
    "test_a_risk_of_the_law_and_an_incident_stand_by_their_graveness_and_the_law_only_for_whoever_may_read_it",
    "test_whoever_may_not_read_a_part_is_told_that_it_is_missing_and_nothing_of_it"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.10": {
   "state": "TESTED",
@@ -4516,7 +4528,7 @@
    "test_what_may_bring_something_stands_with_its_worth_until_it_begins_and_only_for_whoever_may_read_it",
    "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.11": {
   "state": "TESTED",
@@ -4535,11 +4547,12 @@
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Enterprise/Tower/Waits.php backend/app/Domain/Enterprise/Tower/RequestsOfTheCenter.php backend/app/Domain/Enterprise/Tower/Views/DecisionsView.php",
+  "evidence": "backend/app/Domain/Enterprise/Tower/Waits.php backend/app/Domain/Enterprise/Tower/RequestsOfTheCenter.php backend/app/Domain/Enterprise/Tower/Views/DecisionsView.php backend/app/Http/Controllers/Api/V1/Enterprise/Tower/RequestsController.php backend/resources/js/pages/enterprise/tower/RequestPage.vue mobile/lib/ui/screens/enterprise/tower/request_screen.dart",
   "tests": [
-   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered"
+   "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered",
+   "test_whoever_is_asked_reads_and_answers_a_request_without_the_legal_center"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.13": {
   "state": "TESTED",
@@ -4548,9 +4561,10 @@
   ],
   "evidence": "backend/app/Domain/Enterprise/Tower/Decided.php backend/app/Domain/Enterprise/Tower/Views/DecisionsView.php",
   "tests": [
-   "test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first"
+   "test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first",
+   "test_each_decision_of_the_board_stands_at_its_step_or_beside_them_and_its_outcome_as_it_was_judged"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.14": {
   "state": "TESTED",
@@ -4560,9 +4574,10 @@
   "evidence": "backend/app/Domain/Enterprise/Tower/Views/CompaniesView.php",
   "tests": [
    "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse",
-   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named"
+   "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
+   "test_an_amount_in_a_currency_of_small_worth_is_changed_whole"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.15": {
   "state": "TESTED",
@@ -4589,7 +4604,7 @@
   "tests": [
    "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.17": {
   "state": "TESTED",
@@ -4600,7 +4615,7 @@
   "tests": [
    "test_a_dashboard_can_begin_with_the_day_of_its_business"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D09.18": {
   "state": "TESTED",
@@ -4632,9 +4647,12 @@
   "tests": [
    "test_a_day_with_nothing_and_a_center_that_is_off",
    "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered",
-   "test_with_five_thousand_open_findings_the_first_page_answers_in_time"
+   "test_with_five_thousand_open_findings_the_first_page_answers_in_time",
+   "test_what_came_to_nothing_is_an_alert_and_what_runs_is_told_by_name_with_its_link",
+   "test_private_work_and_the_work_of_an_office_that_is_closed_or_off_is_not_told",
+   "test_whoever_is_asked_reads_and_answers_a_request_without_the_legal_center"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "S12.1.2": {
   "state": "TESTED",
@@ -4647,9 +4665,11 @@
    "test_an_open_critical_one_is_never_behind_the_others_and_never_out_of_sight",
    "test_one_cause_that_four_see_is_one_line_with_four_reasons",
    "test_what_four_guardians_see_is_one_matter_and_whoever_may_see_one_part_gets_that_part_alone",
-   "test_an_engine_that_fails_is_named_and_the_others_are_told"
+   "test_an_engine_that_fails_is_named_and_the_others_are_told",
+   "test_a_critical_matter_that_is_put_off_stays_in_sight_with_its_day",
+   "test_an_alert_stands_as_the_gravest_part_of_it_does"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "S12.1.3": {
   "state": "TESTED",
@@ -4662,9 +4682,10 @@
    "test_a_company_of_unknown_business_gets_no_score_and_a_holding_gets_its_own",
    "test_whoever_may_not_read_a_side_is_told_so_and_gets_another_score",
    "test_once_a_day_it_is_kept_for_the_first_page_and_only_whoever_may_see_all_of_it_reads_it",
-   "test_a_company_without_odoo_is_scored_by_what_is_known_and_the_rest_is_named"
+   "test_a_company_without_odoo_is_scored_by_what_is_known_and_the_rest_is_named",
+   "test_days_that_were_not_read_are_not_held_against_days_that_were"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "S12.1.4": {
   "state": "TESTED",
@@ -4674,9 +4695,11 @@
   "evidence": "backend/app/Domain/Enterprise/Tower/GroupSum.php backend/app/Domain/Enterprise/Tower/Views/CompaniesView.php",
   "tests": [
    "test_three_companies_and_two_currencies_are_added_at_the_rate_that_is_named",
-   "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse"
+   "test_the_page_puts_companies_beside_each_other_and_says_that_a_sum_is_no_purse",
+   "test_an_amount_in_a_currency_of_small_worth_is_changed_whole",
+   "test_what_is_told_of_several_leads_to_the_same_several"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "S12.1.5": {
   "state": "TESTED",
@@ -4686,9 +4709,10 @@
   "evidence": "backend/app/Domain/Enterprise/Tower/Decided.php backend/app/Domain/Enterprise/Tower/Views/ReportView.php",
   "tests": [
    "test_proposed_approved_carried_out_and_verified_are_apart_and_a_loss_stands_first",
-   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports"
+   "test_the_report_is_a_file_of_every_page_and_is_planned_by_what_plans_reports",
+   "test_each_decision_of_the_board_stands_at_its_step_or_beside_them_and_its_outcome_as_it_was_judged"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "D11.01": {
   "state": "TESTED",
@@ -5521,7 +5545,7 @@
    "test_a_request_waits_in_the_inbox_once_and_leads_to_where_it_is_answered",
    "test_one_cause_that_four_see_is_one_line_with_four_reasons"
   ],
-  "commit": "b8b5e317"
+  "commit": "8249af99"
  },
  "P0": {
   "state": "TESTED",
