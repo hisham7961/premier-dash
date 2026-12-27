@@ -440,18 +440,18 @@
   "commit": "269f1f9b"
  },
  "D01.02": {
-  "state": "PARTIAL",
+  "state": "TESTED",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php",
+  "evidence": "backend/app/Domain/Connect/Reading/Reader.php backend/app/Domain/Connect/Contracts/ReadsASource.php backend/app/Domain/Connect/Adapters/Known.php backend/resources/connect docs/v7/CONNECTORS.md",
   "tests": [
    "it_is_a_manifest_and_what_must_come_out_comes_out",
    "a_report_is_ordered_once_and_taken_when_it_is_ready",
    "an_end_nobody_told_is_no_end"
   ],
-  "remaining": "The common contracts and the reader stand and are tried on four invented providers; the connectors of real providers are the pieces shops, ads, pay, ship, tech.",
-  "commit": "269f1f9b"
+  "remaining": "every real provider: no account was connected, so each is proven on invented answers only",
+  "commit": "bbceddef"
  },
  "D01.03": {
   "state": "TESTED",
