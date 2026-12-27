@@ -214,9 +214,11 @@ final readonly class Commitments
     /** @return list<Commitment> */
     private function owedByPayers(LegalEntity $company, CarbonImmutable $today): array
     {
-        $open = array_filter($this->payouts->of([(int) $company->id], $today->subDays(self::BACK_DAYS)->toDateString(), $today->addDays(90)->toDateString()), static fn (Payout $one): bool => in_array($one->state, Payout::OPEN, true) && $one->settled->net->isPositive());
+        // What the payer said it sends, or what it owes for what it took. One of neither stands on the page of payouts alone.
+        $much = static fn (Payout $one): ?Money => $one->settled->told->money() ?? $one->settled->expected->money();
+        $open = array_filter($this->payouts->of([(int) $company->id], $today->subDays(self::BACK_DAYS)->toDateString(), $today->addDays(90)->toDateString()), static fn (Payout $one): bool => in_array($one->state, Payout::OPEN, true) && $much($one)?->isPositive() === true);
 
-        return array_values(array_map(static fn (Payout $one): Commitment => new Commitment('payout:'.$one->id, Commitment::PAYOUT, (int) $company->id, self::say('papers.payout', ['number' => $one->reference ?? $one->key]), $one->payer, $one->due ?? $one->day, $one->settled->net,
+        return array_values(array_map(static fn (Payout $one): Commitment => new Commitment('payout:'.$one->id, Commitment::PAYOUT, (int) $company->id, self::say('papers.payout', ['number' => $one->reference ?? $one->key]), $one->payer, $one->due ?? $one->day, $much($one),
             link: '/enterprise/treasury?view=treasury.payouts&entity='.$company->id), $open));
     }
 

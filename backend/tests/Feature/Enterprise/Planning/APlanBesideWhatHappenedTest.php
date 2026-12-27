@@ -117,6 +117,18 @@ final class APlanBesideWhatHappenedTest extends TestCase
     }
 
     #[Test]
+    public function what_a_payer_still_owes_stands_in_the_list_and_is_taken_off_no_budget(): void
+    {
+        $this->takeIn($this->of['gateway'], 'payouts', [['key' => 'po-1', 'state' => 'on_the_way', 'made_on' => '2026-06-08', 'expected_on' => '2026-06-15', 'amount' => '294', 'currency' => 'KWD', 'reference' => 'PAY-1']]);
+        $this->planned(['measure' => 'paid_from_bank', 'total' => '1200']);
+
+        $told = $this->sees('treasury.committed')['blocks'];
+        $this->assertArrayNotHasKey('commitments', $told, 'Nothing is owed.');
+        $this->assertSame([['2026-06-15', '294']], array_map(static fn (array $one): array => [$one['cells']['day'], self::bare($one['cells']['amount'])], $told['comes_in']['rows']));
+        $this->assertSame('0', self::bare($this->sees('treasury.plan', with: ['start' => '2026-06-01', 'end' => '2026-06-30'])['blocks']['plans']['rows'][0]['cells']['committed']));
+    }
+
+    #[Test]
     public function what_nobody_told_of_is_unknown_and_so_is_what_is_free(): void
     {
         $this->planned(['measure' => 'service_cost', 'total' => '1200']);
