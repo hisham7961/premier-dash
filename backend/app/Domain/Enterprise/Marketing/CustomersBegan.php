@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Told\Telling;
 use App\Domain\Intelligence\Told\ToldSources;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
@@ -175,8 +176,10 @@ final readonly class CustomersBegan
     private function bookOf(int $company): array
     {
         $entity = LegalEntity::query()->find($company);
-        $book = $entity === null ? null : EntityBooks::verifiedCompanies($entity)->sortBy('id')->first();
+        $books = $entity === null ? [] : EntityBooks::verifiedCompanies($entity);
+        $book = $books === [] ? null : min($books);
+        $account = $book === null ? null : DB::table('companies')->where('id', $book)->value('odoo_connection_id');
 
-        return [$book === null ? null : (int) $book->id, $book?->odoo_connection_id === null ? null : (int) $book->odoo_connection_id];
+        return [$book, $account === null ? null : (int) $account];
     }
 }

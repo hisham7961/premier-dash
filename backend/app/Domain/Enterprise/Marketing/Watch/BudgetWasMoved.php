@@ -40,7 +40,7 @@ final class BudgetWasMoved extends OverAdvertising
 
             $isWorse = $by->isNegative() && $by->abs()->isGreaterThanOrEqualTo($this->at('urgent'));
             $found[] = $this->found('budget', $one['said'], $isWorse ? Insight::URGENT : Insight::NOTABLE, 'campaigns', ['percent' => (string) $by, 'changes' => count($one['of']['its']->changes), 'first' => $one['of']['its']->first(), 'last' => $one['of']['its']->last()],
-                $by->abs()->toFloat(), $one['campaign'].'@'.$one['of']['its']->first(), $by->isNegative() ? Insight::DOWN : Insight::UP);
+                $by, $one['campaign'].'@'.$one['of']['its']->first(), $by->isNegative() ? Insight::DOWN : Insight::UP);
         }
 
         return $found;

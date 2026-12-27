@@ -10,6 +10,7 @@ use App\Domain\Enterprise\Marketing\Attention;
 use App\Domain\Enterprise\Marketing\Pooled;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
+use Brick\Math\BigDecimal;
 
 /** What was spent on advertising for each new customer, against the days before. */
 final class NewCustomersCostMore extends OverAdvertising
@@ -40,11 +41,13 @@ final class NewCustomersCostMore extends OverAdvertising
 
         $by = Pooled::moved($was['ad_cost_per_new_customer'], $now['ad_cost_per_new_customer']);
 
-        if ($by === null || min(self::number($now['store_new_customers']), self::number($was['store_new_customers'])) < $least) {
-            return Unavailable::tooLittleHistory($least, (int) min(self::number($now['store_new_customers']), self::number($was['store_new_customers'])), 'new customers in each of two periods', 'عملاء جدد في كل فترة من فترتين');
+        $fewest = BigDecimal::min(self::number($now['store_new_customers']), self::number($was['store_new_customers']))->toInt();
+
+        if ($by === null || $fewest < $least) {
+            return Unavailable::tooLittleHistory($least, $fewest, 'new customers in each of two periods', 'عملاء جدد في كل فترة من فترتين');
         }
 
         return $by->isLessThan($this->at('percent')) ? [] : [$this->found('cost.title', self::say('found.cost.body', ['by' => (string) $by, 'now' => Attention::words($now['ad_cost_per_new_customer']), 'was' => Attention::words($was['ad_cost_per_new_customer'])]),
-            $by->isGreaterThanOrEqualTo($this->at('urgent')) ? Insight::URGENT : Insight::NOTABLE, 'customers', ['percent' => (string) $by], $by->toFloat(), null, Insight::UP)];
+            $by->isGreaterThanOrEqualTo($this->at('urgent')) ? Insight::URGENT : Insight::NOTABLE, 'customers', ['percent' => (string) $by], $by, null, Insight::UP)];
     }
 }

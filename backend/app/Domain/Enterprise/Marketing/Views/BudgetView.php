@@ -9,9 +9,9 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
 use App\Domain\Enterprise\Marketing\ChangedBudgets;
+use App\Domain\Enterprise\Marketing\CountriesSoldTo;
 use App\Domain\Enterprise\Marketing\MonthOfMoney;
 use App\Domain\Enterprise\Marketing\Pace;
-use App\Domain\Enterprise\Marketing\Places;
 use App\Domain\Enterprise\Marketing\Pooled;
 use App\Domain\Enterprise\Marketing\WhatElse;
 use App\Domain\Enterprise\Views\Answer;
@@ -93,7 +93,7 @@ final readonly class BudgetView implements View
         }, 'link' => null]];
         $from = max($month['on'] ?? $month['first'], $month['first']);
 
-        foreach (Seasons::between(CarbonImmutable::parse($from)->addDay()->toDateString(), $month['last'], Places::soldTo($ask->companies)) as $one) {
+        foreach (Seasons::between(CarbonImmutable::parse($from)->addDay()->toDateString(), $month['last'], CountriesSoldTo::in($ask->companies)) as $one) {
             $these[] = ['said' => self::say('budget.season_ahead', ['season' => WhatElse::named($one), 'from' => $one->from, 'to' => $one->to]), 'tone' => Block::WATCH, 'link' => self::way('seasons')];
         }
 

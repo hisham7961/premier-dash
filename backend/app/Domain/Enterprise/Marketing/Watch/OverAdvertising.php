@@ -16,6 +16,7 @@ use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Strategy\Said;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 
 /**
  * A question a guardian puts to the advertising of a company, answered by the engines of the pages and by no others. What
@@ -60,11 +61,11 @@ abstract class OverAdvertising implements AnswersNobody, Detector
     abstract protected function look(AdFigures $figures): array|Unavailable;
 
     /** @param  array<string, scalar|null>  $told */
-    protected function found(string $title, Said $body, string $severity, string $view, array $told, float $weight, ?string $subject = null, string $direction = Insight::FLAT): Insight
+    protected function found(string $title, Said $body, string $severity, string $view, array $told, BigDecimal $weight, ?string $subject = null, string $direction = Insight::FLAT): Insight
     {
         return new Insight(
             $this->key(), $severity, self::both(self::say('found.'.$title)), self::both($body), $told, ['route' => '/enterprise/marketing', 'query' => ['view' => 'marketing.'.$view]],
-            self::both(self::say('found.method')), $direction, weight: $weight, subject: $subject, limitations: [self::both(self::say('else.no_cause'))],
+            self::both(self::say('found.method')), $direction, weight: $weight->abs()->toFloat(), subject: $subject, limitations: [self::both(self::say('else.no_cause'))],
         );
     }
 
@@ -74,9 +75,9 @@ abstract class OverAdvertising implements AnswersNobody, Detector
         return Said::of('enterprise_marketing.'.$what, $with);
     }
 
-    protected static function number(Metric $one): float
+    protected static function number(Metric $one): BigDecimal
     {
-        return (float) ($one->decimal() ?? 0);
+        return BigDecimal::of((string) ($one->decimal() ?? '0'));
     }
 
     /** @return array{en: string, ar: string} */

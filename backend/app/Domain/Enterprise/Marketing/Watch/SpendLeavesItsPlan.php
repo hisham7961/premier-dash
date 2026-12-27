@@ -8,8 +8,10 @@ use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
 use App\Domain\Enterprise\Marketing\Attention;
 use App\Domain\Enterprise\Marketing\Pace;
+use App\Domain\Enterprise\Marketing\Pooled;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
+use Brick\Math\BigDecimal;
 
 /** The advertising budget of the month against what was spent of it by now. */
 final class SpendLeavesItsPlan extends OverAdvertising
@@ -29,9 +31,9 @@ final class SpendLeavesItsPlan extends OverAdvertising
         return array_map(function (array $one) use ($figures): Insight {
             /** @var Pace $pace */
             $pace = $one['of']['pace'];
-            $by = self::number($pace->spent) / max(self::number($pace->byNow), 0.001) * 100 - 100;
+            $by = Pooled::moved($pace->byNow, $pace->spent) ?? BigDecimal::zero();
 
-            return $this->found('pace', $one['said'], $pace->state === Pace::SPENT ? Insight::URGENT : Insight::NOTABLE, 'budget', ['percent' => sprintf('%.1F', $by), 'days' => $pace->gone, 'of' => $pace->of], abs($by), substr($figures->days()->endDate(), 0, 7), $by < 0 ? Insight::DOWN : Insight::UP);
+            return $this->found('pace', $one['said'], $pace->state === Pace::SPENT ? Insight::URGENT : Insight::NOTABLE, 'budget', ['percent' => (string) $by, 'days' => $pace->gone, 'of' => $pace->of], $by, substr($figures->days()->endDate(), 0, 7), $by->isNegative() ? Insight::DOWN : Insight::UP);
         }, $this->attention->pace($figures));
     }
 }

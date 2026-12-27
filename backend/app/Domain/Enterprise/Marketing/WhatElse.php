@@ -76,7 +76,7 @@ final class WhatElse
     {
         $found = [];
 
-        foreach (Seasons::between($before[0], $since[1], Places::soldTo($companies)) as $season) {
+        foreach (Seasons::between($before[0], $since[1], CountriesSoldTo::in($companies)) as $season) {
             [$was, $is] = [self::within($season, $before), self::within($season, $since)];
 
             if (abs($was - $is) >= 2 || ($was === 0) !== ($is === 0)) {
@@ -208,7 +208,7 @@ final class WhatElse
                 return [];
             }
 
-            $zones = DB::table('connect_sources')->whereIn('id', array_unique(array_column($steps, 'source')))->pluck('zone', 'id');
+            $zones = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->whereIn('id', array_unique(array_column($steps, 'source')))->pluck('zone', 'id');
             $names = DB::table('fabric_campaigns')->whereIn('legal_entity_id', $companies)->whereIn('connect_source_id', array_unique(array_column($steps, 'source')))->whereIn('key', array_values(array_unique(array_column($steps, 'key'))))
                 ->get(['connect_source_id', 'key', 'campaign_key', 'level', 'name'])->keyBy(static fn (stdClass $one): string => $one->connect_source_id.':'.$one->key);
 

@@ -27,6 +27,6 @@ final class PeopleTireOfIt extends OverAdvertising
     protected function look(AdFigures $figures): array
     {
         return array_map(fn (array $one): Insight => $this->found('fatigue', $one['said'], Insight::NOTABLE, 'creatives', ['percent' => (string) $one['of']['moved']['ad_click_rate'], 'days' => $one['of']['days']],
-            abs((float) (string) $one['of']['moved']['ad_click_rate']), $one['of']['key'], Insight::DOWN), array_slice($this->attention->tired($figures), 0, (int) $this->at('at_most')));
+            $one['of']['moved']['ad_click_rate'], $one['of']['key'], Insight::DOWN), array_slice($this->attention->tired($figures), 0, (int) $this->at('at_most')));
     }
 }

@@ -44,7 +44,7 @@ Nine views of the area `marketing`, their engines in `Enterprise\Marketing`, and
 
 ## Findings for a guardian
 
-`Marketing\Watch\Questions::ALL` holds five by their keys, and `Questions::detector(key)` gives the detector of `Intelligence\Insights`: `ad_budget_was_moved`, `ad_people_tire_of_it`, `ad_spend_leaves_its_plan`, `ad_claims_beyond_sales`, `ad_new_customers_cost_more`. They ask the engines of the views, so an incident and a page never say two things. Their least samples stand in `usual()`.
+`Marketing\Watch\Questions` holds five by their keys (`ALL`), and its `detector(key)` gives the detector of `Intelligence\Insights`: `ad_budget_was_moved`, `ad_people_tire_of_it`, `ad_spend_leaves_its_plan`, `ad_claims_beyond_sales`, `ad_new_customers_cost_more`. They ask the engines of the views, so an incident and a page never say two things. Their least samples stand in `usual()`.
 
 ## What is held by tests
 
@@ -52,4 +52,5 @@ Nine views of the area `marketing`, their engines in `Enterprise\Marketing`, and
 - Two platforms and one order: `WhatAdvertisingBroughtTest::an_order_two_platforms_claim_is_two_claims_and_one_sale`.
 - A budget halved and set back: `BudgetsAndTirednessTest::a_cut_from_fifty_to_twenty_five_thousand_and_back_is_held_against_its_ground`, `WhatAdvertisingBroughtTest::a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named`.
 - A few people are nobody's group: `WhoBoughtAndHowTheyCameTest::a_group_of_a_few_people_is_not_told`.
+- Orders in another currency by the rate of their day: `WhoBoughtAndHowTheyCameTest::orders_in_another_currency_are_worth_what_their_day_says_and_nothing_without_a_rate`.
 - 300,000 orders within the time of a view: `OneCompanyApartFromTheOtherTest::three_hundred_thousand_orders_and_a_year_of_advertising_are_answered_in_time`.

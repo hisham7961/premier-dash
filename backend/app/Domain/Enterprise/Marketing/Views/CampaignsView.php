@@ -9,8 +9,8 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
 use App\Domain\Enterprise\Marketing\ChangedBudgets;
+use App\Domain\Enterprise\Marketing\CountriesSoldTo;
 use App\Domain\Enterprise\Marketing\PaidElsewhere;
-use App\Domain\Enterprise\Marketing\Places;
 use App\Domain\Enterprise\Marketing\WhatElse;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
@@ -124,7 +124,7 @@ final readonly class CampaignsView implements OffersItsOwn, View
                 $of = $figures->course(['ad_spend', 'attributed_revenue'], self::grain($ask), $filters);
                 $line = static fn (string $one): array => ['key' => $one, 'title' => self::nameOf($one), 'values' => array_values(array_map(static fn (array $day): Metric => $day[$one], $of))];
 
-                return new Course('course', self::say('campaigns.course'), self::grain($ask), array_keys($of), [$line('ad_spend'), $line('attributed_revenue')], self::marks($ask, Places::soldTo($ask->companies), $changed['found']), says: self::say('claims.never_added'));
+                return new Course('course', self::say('campaigns.course'), self::grain($ask), array_keys($of), [$line('ad_spend'), $line('attributed_revenue')], self::marks($ask, CountriesSoldTo::in($ask->companies), $changed['found']), says: self::say('claims.never_added'));
             })
             ->block('observed', self::say('campaigns.observed'), static fn (): Figures => self::observed($figures, $chosen), P::ENTERPRISE_VIEW_COMMERCE)
             ->block('sets', self::say('campaigns.sets'), fn (): ?Table => $this->beneath($ask, $figures, 'ad_set', 'sets', $filters))

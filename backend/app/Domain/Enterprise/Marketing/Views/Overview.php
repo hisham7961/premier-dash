@@ -9,9 +9,9 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
 use App\Domain\Enterprise\Marketing\Attention;
+use App\Domain\Enterprise\Marketing\CountriesSoldTo;
 use App\Domain\Enterprise\Marketing\Leftover;
 use App\Domain\Enterprise\Marketing\PaidElsewhere;
-use App\Domain\Enterprise\Marketing\Places;
 use App\Domain\Enterprise\Marketing\Pooled;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
@@ -179,7 +179,7 @@ final readonly class Overview implements View
         sort($steps);
         $line = static fn (string $one, array $of): array => ['key' => $one, 'title' => self::nameOf($one), 'values' => array_map(static fn (string $day): Metric => $of[$day][$one] ?? Metric::unavailable('no_activity'), $steps)];
 
-        return new Course('course', self::say('overview.course'), $grain, $steps, [$line('ad_spend', $spent), ...($withSales ? [$line('store_sales', $sold)] : [])], self::marks($ask, Places::soldTo($ask->companies), $changed), says: self::say('overview.course_how'));
+        return new Course('course', self::say('overview.course'), $grain, $steps, [$line('ad_spend', $spent), ...($withSales ? [$line('store_sales', $sold)] : [])], self::marks($ask, CountriesSoldTo::in($ask->companies), $changed), says: self::say('overview.course_how'));
     }
 
     /** Each account in the money it is billed in: that is what its platform shows, and nothing here is added up. @param  array<string, list<scalar>>  $filters */

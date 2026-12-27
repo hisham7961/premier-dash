@@ -9,6 +9,7 @@ use App\Domain\Fabric\Intake\Persons;
 use App\Models\ConnectSource;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AdvertisingOfTheWorld;
 use Tests\TestCase;
@@ -86,6 +87,28 @@ final class WhoBoughtAndHowTheyCameTest extends TestCase
     }
 
     #[Test]
+    public function orders_in_another_currency_are_worth_what_their_day_says_and_nothing_without_a_rate(): void
+    {
+        $at = $this->sources($this->ours);
+        // One dinar is 3.25 dollars. What a rial comes to nobody said.
+        $this->mirror('ours')->rate('USD', '2026-03-01', '3.25');
+
+        foreach (['store' => 'USD', 'storeTwo' => 'SAR'] as $shop => $currency) {
+            DB::table('connect_sources')->where('id', $at[$shop]->id)->update(['currency' => $currency]);
+            $at[$shop]->refresh();
+        }
+
+        $this->bought($at['store'], 'before', 1, '2026-02-15', '10');
+        $this->bought($at['store'], 'march', 25, '2026-03-10', '130');
+        $told = fn (): array => $this->page('customers', ['start' => '2026-04-01', 'end' => '2026-05-31'], $this->owner);
+        $this->assertSame(['enterprise_marketing.customers.nobody'], array_column($told()['gaps'], 'key'), 'nothing ordered is another thing than orders without a name');
+
+        $this->bought($at['storeTwo'], 'april', 20, '2026-04-10', '40');
+        $rows = $told()['blocks']['worth']['rows'];
+        $this->assertSame(['40.000', 'none: missing_exchange_rate'], [self::short($rows[0]['values'][0]), self::short($rows[1]['values'][0])]);
+    }
+
+    #[Test]
     public function a_group_of_a_few_people_is_not_told(): void
     {
         $at = $this->sources($this->ours);
@@ -121,7 +144,7 @@ final class WhoBoughtAndHowTheyCameTest extends TestCase
     private function bought(ConnectSource $shop, string $who, int $number, string $day, string $total, bool $isFirst = true): void
     {
         $this->takeIn($shop, 'orders', array_map(fn (int $one): array => [
-            'key' => "{$who}-{$day}-{$one}", 'number' => "{$who}-{$day}-{$one}", 'seen_at' => $day.'T10:00:00Z', 'placed_at' => $day.'T10:00:00Z', 'state' => 'completed', 'currency' => 'KWD', 'goods' => $total, 'total' => $total, 'tax' => '0', 'is_tax_inside' => false,
+            'key' => "{$who}-{$day}-{$one}", 'number' => "{$who}-{$day}-{$one}", 'seen_at' => $day.'T10:00:00Z', 'placed_at' => $day.'T10:00:00Z', 'state' => 'completed', 'currency' => $shop->currency, 'goods' => $total, 'total' => $total, 'tax' => '0', 'is_tax_inside' => false,
             'customer' => $this->mark($who, $one), 'is_first_order' => $isFirst, 'country' => 'KW',
         ], range(1, $number)));
     }

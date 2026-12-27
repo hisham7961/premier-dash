@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /** The countries these companies sell to, so that the national day of one is not told to a company that never sent anything there. */
-final class Places
+final class CountriesSoldTo
 {
     /** Out of a hundred orders of the last year. A single parcel abroad is no market. */
     private const LEAST = 2;
@@ -19,7 +19,7 @@ final class Places
      * @param  list<int>  $companies
      * @return list<string>|null null where no order says a country: then nothing is left out
      */
-    public static function soldTo(array $companies): ?array
+    public static function in(array $companies): ?array
     {
         return ReadOnce::of('countries sold to by '.implode(',', $companies), static function () use ($companies): ?array {
             $rows = DB::table('fabric_orders')->whereIn('legal_entity_id', $companies)->whereNull('gone_at')->whereNotNull('country')->where('on_day', '>=', BusinessTime::today()->subYear()->toDateString())

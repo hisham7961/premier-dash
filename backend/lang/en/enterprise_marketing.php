@@ -297,6 +297,7 @@ return [
         'others' => 'Countries with few customers', 'no_country' => 'Not told',
         'few' => 'Fewer than :n people: not shown, so that nobody can be made out.',
         'method' => 'A customer is known by a sealed mark of one company alone. The mark is never shown, never matched between companies, and nothing about a person is guessed from it.',
+        'nobody' => 'Nothing was ordered in these days.',
         'none' => 'No order says whose it is, so customers cannot be told apart.',
     ],
 

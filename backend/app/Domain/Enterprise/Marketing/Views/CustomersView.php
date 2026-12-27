@@ -54,7 +54,7 @@ final readonly class CustomersView implements View
         $coverage = $this->accounts->coverage($ask->companies, 'orders', 'ad_days');
 
         if ($people === 0) {
-            return Building::for($ask)->answer($coverage, [self::say('customers.none')], self::say('customers.method'));
+            return Building::for($ask)->answer($coverage, [self::say($who['unnamed'] === 0 && $began['since'] !== null ? 'customers.nobody' : 'customers.none')], self::say('customers.method'));
         }
 
         $months = $began['rows'];

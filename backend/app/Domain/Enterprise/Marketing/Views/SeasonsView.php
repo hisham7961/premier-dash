@@ -10,7 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
-use App\Domain\Enterprise\Marketing\Places;
+use App\Domain\Enterprise\Marketing\CountriesSoldTo;
 use App\Domain\Enterprise\Marketing\Pooled;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
@@ -59,7 +59,7 @@ final readonly class SeasonsView implements View
     {
         $figures = AdFigures::for($ask);
         $today = BusinessTime::today()->toDateString();
-        $places = Places::soldTo($ask->companies);
+        $places = CountriesSoldTo::in($ask->companies);
         $mayCompare = $ask->has(P::ENTERPRISE_VIEW_COMMERCE);
         $coverage = $this->accounts->coverage($ask->companies, 'ad_days', ...($mayCompare ? ['orders'] : []));
         $since = min([$today, ...array_filter(array_map(static fn (object $one): ?string => $one->dataset === 'orders' ? $one->from : null, $coverage))]);
