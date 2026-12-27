@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Treasury\Exchanges;
 use App\Domain\Enterprise\Treasury\Holdings;
+use App\Domain\Enterprise\Treasury\Payouts;
 use App\Domain\Enterprise\Treasury\WhatStandsOut;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
@@ -34,7 +35,7 @@ final class FeesView implements View
 
     private const FIGURES = ['payments' => 'payment_fees', 'payouts' => 'payout_fees', 'disputes' => 'dispute_fees', 'bank' => 'bank_fees'];
 
-    public function __construct(private readonly Exchanges $exchanges, private readonly Holdings $holdings, private readonly WhatStandsOut $standsOut) {}
+    public function __construct(private readonly Exchanges $exchanges, private readonly Holdings $holdings, private readonly WhatStandsOut $standsOut, private readonly Payouts $payouts) {}
 
     public function definition(): ViewDefinition
     {
@@ -46,35 +47,66 @@ final class FeesView implements View
         $companies = self::companies($ask);
         // Without the right to what stands at the bank nothing there is asked about, and what the bank took is told as closed.
         $banks = $ask->has(P::FINANCE_VIEW_BANK_BALANCES) ? $this->holdings->banks($ask->companies) : [];
-        $costs = $this->costs($ask, $companies, $banks);
+        ['exchanges' => $exchanged, 'is_all' => $isAll] = $this->exchanges->of($companies, $banks, $ask->days->startDate(), $ask->days->endDate());
+        $costs = $this->costs($ask, $companies, $exchanged);
+        $leftOut = self::leftOut($ask, $this->holdings);
 
         return Building::for($ask)
             ->block('at_a_glance', self::say('blocks.at_a_glance'), static fn (): Figures|Table => self::atAGlance($ask, $companies, $costs))
             ->block('questions', self::say('blocks.questions'), fn (): ?Sentences => $this->questions($ask, $companies, $banks))
             ->block('costs', self::say('blocks.costs'), static fn (): Table => self::parts($ask, $companies, $costs))
-            ->answer(self::coverage($ask, ['charges', 'movements']), method: self::say('fees.method'));
+            ->block('left_out', self::say('blocks.left_out'), static fn (): ?Sentences => self::whoIsLeftOut($ask, $companies, $leftOut))
+            ->answer(self::coverage($ask, ['charges', 'movements'], $leftOut), $isAll ? [] : [self::say('gaps.too_many_exchanges', ['n' => Exchanges::MOST])], method: self::say('fees.method'));
     }
 
     /**
      * @param  array<int, LegalEntity>  $companies
-     * @param  array<int, object>  $banks
+     * @param  list<array<string, mixed>>  $exchanged  as `Exchanges::of` gives them
      * @return array<int, array{rate: ?Metric, total: Metric, parts: array<string, array{amount: Metric, is_counted: bool}>}>
      */
-    private function costs(Ask $ask, array $companies, array $banks): array
+    private function costs(Ask $ask, array $companies, array $exchanged): array
     {
         $spreads = [];
 
-        foreach ($this->exchanges->of($companies, $banks, $ask->days->startDate(), $ask->days->endDate()) as $one) {
+        foreach ($exchanged as $one) {
             $spreads[$one['company']][] = $one['cost'];
         }
 
-        return array_combine(array_keys($companies), array_map(static function (int $id, LegalEntity $company) use ($ask, $spreads): array {
+        return array_combine(array_keys($companies), array_map(function (int $id, LegalEntity $company) use ($ask, $spreads): array {
             $told = self::figures($ask, $company, [...array_values(self::FIGURES), ...$ask->isAboutOne() ? ['payment_fee_rate'] : []]);
             $currency = self::currency($ask, $company);
 
             // A fee nobody told of is not nought, and a cost of exchanging that was not worked out is not either.
-            return ['rate' => $told['payment_fee_rate'] ?? null] + MoneyCosts::of(array_map(static fn (string $one): Metric => $told[$one], self::FIGURES) + ['exchange' => ($spreads[$id] ?? []) === [] ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Liquidity::total($spreads[$id], $currency)], $currency);
+            return ['rate' => $told['payment_fee_rate'] ?? null] + MoneyCosts::of(array_map(static fn (string $one): Metric => $told[$one], self::FIGURES) + ['exchange' => ($spreads[$id] ?? []) === [] ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Liquidity::total($spreads[$id], $currency)], $currency, $this->keptAlone($ask, $company, $told));
         }, array_keys($companies), $companies));
+    }
+
+    /**
+     * What payers kept of their payouts where nobody told the fees of the payments behind them.
+     *
+     * @param  array<string, Metric>  $told
+     */
+    private function keptAlone(Ask $ask, LegalEntity $company, array $told): ?Metric
+    {
+        if (! $told['payment_fees']->isAvailable() || ! $told['payout_fees']->isAvailable()) {
+            return null;
+        }
+
+        $of = ['payment_fees' => [], 'payout_fees' => []];
+
+        foreach (self::by($ask, $company, array_keys($of), 'source', 500)->rows as $row) {
+            foreach (array_keys($of) as $one) {
+                $fee = $row->metrics[$one] ?? null;
+
+                if (isset($row->keys['source']) && $fee?->money()?->isZero() === false) {
+                    $of[$one][(int) $row->keys['source']] = $fee;
+                }
+            }
+        }
+
+        $twice = $this->payouts->whosePaymentsAreOf((int) $company->id, array_keys($of['payment_fees']), $ask->days->startDate(), $ask->days->endDate());
+
+        return ($alone = array_diff_key($of['payout_fees'], $of['payment_fees'], array_flip($twice))) === [] ? null : Liquidity::total(array_values($alone), self::currency($ask, $company));
     }
 
     /**

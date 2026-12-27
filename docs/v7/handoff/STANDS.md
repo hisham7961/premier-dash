@@ -60,6 +60,8 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - On the web `<ViewPage view="commerce.sales" companies="3,5" />` is the whole page, `<ViewBlock :block>` one part. Words of your own go into `lang/{en,ar}/enterprise_<piece>.php`, never into the client.
 - A file has every row up to 5,000, is made in the request, and is judged again when it is taken (`relies_on`). A planned one keeps the question and not the answer: `report_schedules.definition` with report `enterprise_view`.
 - `EveryViewKeepsTheContractTest` walks your view by itself. Put into its `everything()` the facts it needs to say something.
+- A view is kept ten minutes by what it says it rests on. Where the engine behind it keeps its own answer by more than a view can name (the forecast of cash), the view says `isKept: false` and is as new as that engine.
+- The companies a page is about are read with `Center\NamedCompanies::of(ids)`, once within a page. A question that would be asked once for each fact, dataset or company is asked for all of them at once: 90 for a page are few when every module adds its mark.
 
 ## The way out and the desk of an account (`wire`, `../data/{MANIFEST,wire}.md`)
 - A connector is `resources/connect/<provider>.php` plus `tests/Fixtures/connect/<provider>/`. Copy one of the four of `_shape/`. `EveryConnectorKeepsTheContractTest` finds it by its file; `CONNECT_PROOF=write` with that test writes its proof. Its line in `resources/connect/catalogue.php` may go.

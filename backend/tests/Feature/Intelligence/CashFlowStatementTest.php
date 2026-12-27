@@ -704,12 +704,19 @@ final class CashFlowStatementTest extends TestCase
             'taxes',
             // What the business expects to spend on the law.
             'legal_costs',
+            // What payers, carriers and banks tell of beside the books, where they are connected.
+            'told_money',
+            'restricted_money',
             'collection_delay',
             'recurring_costs',
             'planning_assumptions',
             // A scenario laid beside them, null until a reader asks for one.
             'legal_scenario',
         ], array_keys($response->json('data.inputs')));
+
+        // Nobody is connected here: nothing of theirs is counted, and that no money is held back at a bank is not claimed.
+        self::assertSame([0, []], [$response->json('data.inputs.told_money.count'), $response->json('data.inputs.told_money.items')]);
+        self::assertSame([null, []], [$response->json('data.inputs.restricted_money.at_the_banks'), $response->json('data.inputs.restricted_money.items')]);
 
         $meta = $response->json('meta');
 

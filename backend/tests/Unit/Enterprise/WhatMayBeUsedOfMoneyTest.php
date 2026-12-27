@@ -13,6 +13,8 @@ use App\Domain\Intelligence\Liquidity\ExchangeCost;
 use App\Domain\Intelligence\Liquidity\Liquidity;
 use App\Domain\Intelligence\Liquidity\Marked;
 use App\Domain\Intelligence\Liquidity\MoneyCosts;
+use App\Domain\Intelligence\Liquidity\Position;
+use App\Domain\Intelligence\Liquidity\Waiting;
 use App\Domain\Intelligence\Payables\WorkingCapital;
 use App\Domain\Money\Money;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,6 +38,10 @@ final class WhatMayBeUsedOfMoneyTest extends TestCase
         yield 'below nought at the bank' => [['booked' => '-250', 'available' => '750', 'credit_line' => '1000'], [], '0', '250', 'ok'];
         yield 'nothing there is nought and not unknown' => [['booked' => '0', 'available' => '0'], [], '0', '0', 'ok'];
         yield 'a hold of an earlier day still holds, and is told as taken so' => [['booked' => '1000', 'available' => '1000', 'restricted' => ['300', '2026-05-01']], [], '700', '0', 'estimated'];
+        yield 'a newer available with credit in it: 6000 - 5000' => [['booked' => ['1000', '2026-05-30'], 'available' => '6000', 'credit_line' => '5000'], [], '1000', '0', 'estimated'];
+        yield 'a newer available is no more than was booked while nobody knows what is in it' => [['booked' => ['1000', '2026-05-30'], 'available' => '6000'], [], '1000', '0', 'estimated'];
+        yield 'a newer available that is less is believed' => [['booked' => ['1000', '2026-05-30'], 'available' => '400'], [], '400', '0', 'estimated'];
+        yield 'only the available is told, and credit goes off it: 6000 - 5000' => [['available' => '6000', 'credit_line' => '5000'], [], '1000', '0', 'estimated'];
         yield 'an older available beside a newer booked is left aside' => [['booked' => '900', 'available' => ['100', '2026-05-01']], [], '900', '0', 'estimated'];
     }
 
@@ -51,6 +57,33 @@ final class WhatMayBeUsedOfMoneyTest extends TestCase
 
         self::assertSame([$free, $missing, $state], [self::plain($position->free), self::plain($position->missing), json_decode((string) json_encode($position->free), true)['state']]);
         self::assertSame('2026-05-31', $position->day);
+    }
+
+    #[Test]
+    public function an_available_smaller_than_the_line_of_credit_is_told_as_what_it_is_or_not_at_all(): void
+    {
+        $kinds = ['booked' => ['200', '2026-05-30'], 'available' => '300', 'credit_line' => '5000'];
+        self::assertFalse(Liquidity::of($this->account($kinds))->free->isAvailable(), 'credit left out, or 4700 of it drawn');
+        self::assertFalse(Liquidity::of($this->account(array_diff_key($kinds, ['booked' => 1])))->free->isAvailable());
+
+        $told = $this->account($kinds);
+        $before = static fn (string $amount): Position => Liquidity::of(new AccountTold('KWD', $told->kinds, availableBefore: Money::of($amount, 'KWD')));
+        // The day before the bank called 200 available of 200 booked: credit is not in that word. Had it said 5200, 4700 would be owed.
+        self::assertSame(['300', '0'], [self::plain($before('200')->free), self::plain($before('200')->missing)]);
+        self::assertSame(['0', '4700'], [self::plain($before('5200')->free), self::plain($before('5200')->missing)]);
+    }
+
+    #[Test]
+    public function what_is_pending_and_goes_out_is_taken_off_where_the_balance_does_not_know_of_it(): void
+    {
+        $waiting = [new Waiting(Money::of('-800', 'KWD'), '2026-05-31'), new Waiting(Money::of('300', 'KWD'), '2026-05-31')];
+        $free = fn (array $kinds): Position => Liquidity::of(new AccountTold('KWD', $this->account($kinds)->kinds, waiting: $waiting));
+
+        self::assertSame(['200', '800'], [self::plain($free(['booked' => '1000'])->free), self::plain($free(['booked' => '1000'])->goingOut)]);
+        self::assertSame('200', self::plain($free(['booked' => '1000', 'pending' => '-800'])->free), 'told as a balance and as movements it goes off once');
+        // What the bank calls available on the same day has it off already, what it called so the day before has not.
+        self::assertSame('200', self::plain($free(['booked' => '1000', 'available' => '200'])->free));
+        self::assertSame('100', self::plain($free(['booked' => ['900', '2026-05-30'], 'available' => ['900', '2026-05-30']])->free));
     }
 
     #[Test]

@@ -137,8 +137,9 @@ class AccountActs {
       send: (answers) => desk.say(movement, {
         'is_a': answers['is_a'],
         if (_typed(answers, 'about').isNotEmpty) 'about': _typed(answers, 'about'),
-        if (answers['is_a'] == _ownTransfer)
-          'other_side': ?int.tryParse(_typed(answers, 'other_side')),
+        // Nothing where it was chosen that there is none, which takes away one that was said.
+        if (answers['is_a'] == _ownTransfer && sides.isNotEmpty)
+          'other_side': int.tryParse(_typed(answers, 'other_side')),
       }),
       done: _t('kept'),
     );

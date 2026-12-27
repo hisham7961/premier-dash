@@ -38,7 +38,7 @@ final readonly class SaidOfMoney
         $id = (int) $company->id;
 
         return $this->alone($company, [$account], function () use ($id, $account, $said, $by): EnterpriseRestriction {
-            $holds = array_map(static fn (Holding $one): string => $one->position->currency, array_filter($this->holdings->of([$id]), static fn (Holding $one): bool => $one->source === $account && $one->position->day !== null));
+            $holds = array_map(static fn (Holding $one): string => $one->position->currency, array_filter($this->holdings->every([$id]), static fn (Holding $one): bool => $one->source === $account && $one->position->day !== null));
             $holds === [] || in_array($said['currency'], $holds, true) || throw new DecisionRefused('another_currency');
             $said['until_day'] === null || $said['until_day'] >= $this->holdings->today([$id])[$id] || throw new DecisionRefused('is_over');
             // Sent twice, it would be taken off twice.
@@ -65,22 +65,27 @@ final readonly class SaidOfMoney
     }
 
     /**
-     * What a movement was. Between two accounts of the company the other side is said with it, and then both are.
+     * What a movement was. Between two accounts of the company the other side is said with it, and then both are. Said again
+     * without a word on the other side, a transfer keeps the one it has.
+     *
+     * @param  bool  $keepsItsOther  nothing was said of the other side, which is not the same as that it has none
      *
      * @throws DecisionRefused
      */
-    public function movementWas(LegalEntity $company, int $movement, string $isA, ?string $about, ?int $otherSide, User $by): EnterpriseMovementWord
+    public function movementWas(LegalEntity $company, int $movement, string $isA, ?string $about, ?int $otherSide, User $by, bool $keepsItsOther = true): EnterpriseMovementWord
     {
         $its = $this->movement($company, $movement);
+        $has = $this->desk->otherSideOf($company, $movement);
+        $otherSide ??= $keepsItsOther && $isA === EnterpriseMovementWord::OWN_TRANSFER ? $has : null;
         $other = $otherSide === null ? null : $this->movement($company, $otherSide);
 
-        return $this->alone($company, array_filter([(int) $its->connect_source_id, $other === null ? null : (int) $other->connect_source_id]), function () use ($company, $its, $isA, $about, $other, $by): EnterpriseMovementWord {
+        return $this->alone($company, array_filter([(int) $its->connect_source_id, $other === null ? null : (int) $other->connect_source_id]), function () use ($company, $its, $isA, $about, $other, $has, $by): EnterpriseMovementWord {
             $amount = Money::fromDatabase($its->amount, trim($its->currency));
             $its->state === 'booked' || throw new DecisionRefused('not_booked');
             in_array($isA, $amount->isNegative() ? self::ONLY_IN : self::ONLY_OUT, true) && throw new DecisionRefused('the_other_way');
 
             if ($other !== null) {
-                $isA === EnterpriseMovementWord::OWN_TRANSFER && in_array((int) $other->id, $this->desk->couldBeTheOtherSideOf($company, (int) $its->id), true) || throw new DecisionRefused('not_its_other_side');
+                $isA === EnterpriseMovementWord::OWN_TRANSFER && ((int) $other->id === $has || in_array((int) $other->id, $this->desk->couldBeTheOtherSideOf($company, (int) $its->id), true)) || throw new DecisionRefused('not_its_other_side');
                 $this->unsay($company, $other, $by);
             }
 

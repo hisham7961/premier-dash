@@ -53,7 +53,7 @@ final class AheadView implements View
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(self::KEY, 'treasury', self::say('ahead.title'), self::say('ahead.about'), [P::ENTERPRISE_VIEW_TREASURY, P::FINANCE_VIEW, P::FINANCE_VIEW_BANK_BALANCES], ['S8.1.3'],
-            ['odoo:ledger', 'payouts', 'parcels', 'subscriptions', 'balances'], isOfDays: false, takesSeveral: false);
+            ['odoo:ledger', 'payouts', 'parcels', 'subscriptions', 'balances'], isOfDays: false, takesSeveral: false, isKept: false);
     }
 
     public function answer(Ask $ask): Answer
