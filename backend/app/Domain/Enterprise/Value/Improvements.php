@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Fabric\Identity\DecisionRefused;
@@ -23,8 +24,11 @@ use App\Models\EnterpriseImprovementLink;
 use App\Models\EnterpriseValue;
 use App\Models\LegalEntity;
 use App\Models\StrategyDecision;
+use App\Models\StrategyDecisionVersion;
 use App\Models\Task;
 use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -36,6 +40,11 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Improvements
 {
+    private const string ORIGIN = 'enterprise.improvement:';
+
+    /** What the board has said yes or no to. */
+    private const array ANSWERED = [StrategyDecision::APPROVED, StrategyDecision::IN_PROGRESS, StrategyDecision::REJECTED];
+
     public function __construct(private Values $values, private Links $links, private ApprovalGate $gate, private TheBoard $board, private CompanyKnowledge $knowledge, private StrategySwitch $strategy, private TaskBoard $tasks, private AuditLogger $audit, private EntityClock $clock) {}
 
     /**
@@ -91,7 +100,7 @@ final readonly class Improvements
             $this->mayWorkOn($owner, $its);
 
             return ['owner_id' => $owner->id];
-        }, self::NOT_OVER);
+        }, self::NOT_OVER, with: ['from' => $one->owner_id, 'to' => (int) $owner->id]);
     }
 
     /** One more record it hangs on. A scenario makes it simulated: what would come of it was worked out before anybody did it. */
@@ -138,19 +147,60 @@ final readonly class Improvements
         $this->strategy->isOnFor($company) && CompanyAuthority::holdsForEntity($by, P::STRATEGY_VIEW, (int) $company->id) || throw new DecisionRefused('strategy_is_closed');
 
         return $this->move($one, $seen, 'brought_to_the_board', $by, function (EnterpriseImprovement $its) use ($company, $by): array {
-            $decision = $this->board->propose($this->knowledge->of($company), new Proposal('other', Said::of('enterprise_assure.board.asked', ['title' => ImprovementTold::title($its)]), Severity::MEDIUM, 'enterprise.improvement:'.$its->id, self::page($its), options: array_column($its->options, 'name'), needs: array_values(array_unique([P::ENTERPRISE_VIEW_OPERATIONS, ...$its->needs]))), $by);
+            $decision = $this->board->propose($this->knowledge->of($company), new Proposal('other', self::question($its), Severity::MEDIUM, self::ORIGIN.$its->id, self::page($its), options: array_map(static fn (array $one): array => ['name' => $one['name'], 'what' => $one['says']], $its->options), needs: array_values(array_unique([P::ENTERPRISE_VIEW_OPERATIONS, ...$its->needs]))), $by);
+            // One that is answered already would answer this as well.
+            in_array(StrategyDecision::query()->whateverItNeeds()->whereKey($decision)->value('state'), self::ANSWERED, true) && throw new DecisionRefused('board_has_decided', 409);
             $this->links->hang($its, EnterpriseImprovementLink::DECISION, $decision, null, $by);
 
-            return ['asked_by' => $by->id];
+            return ['asked_by' => $by->id, 'asked_digest' => ApprovalDigest::of($this->asked($its))];
         }, [EnterpriseImprovement::RECOMMENDED], mayBeAsked: false);
     }
 
-    /** What was asked is asked no more, so that it can be written otherwise. */
+    /** What the board is asked: with what it is thought to be worth and what it costs, for the yes is to that as well. */
+    private function question(EnterpriseImprovement $its): Said
+    {
+        $worth = $this->values->standing($its, EnterpriseValue::ESTIMATED) ?? throw new DecisionRefused('no_estimate');
+        $plain = static fn (string $amount): string => BigDecimal::of($amount)->toScale(3, RoundingMode::HalfUp)->strippedOfTrailingZeros()->__toString();
+        [$from, $to] = [$plain($worth->amount_from), $plain($worth->amount_to)];
+
+        return Said::of('enterprise_assure.board.asked', [
+            'title' => ImprovementTold::title($its), 'currency' => $worth->money(), 'worth' => $from === $to ? $from : Said::of('enterprise_assure.board.between', ['from' => $from, 'to' => $to]),
+            'cost' => $worth->cost === null ? Said::of('enterprise_assure.board.cost_unknown') : Said::of('enterprise_assure.board.costs', ['cost' => $plain($worth->cost), 'currency' => $worth->money()]),
+        ]);
+    }
+
+    /** What was asked is asked no more, so that it can be written otherwise. The question goes from the board as well, unless the board has answered it. */
     public function askNoMore(EnterpriseImprovement $one, int $seen, User $by): EnterpriseImprovement
     {
         $one->approval_id === null || $this->gate->withdraw((int) $one->approval_id, $by, null);
 
-        return $one->approval_id !== null ? $one->refresh() : $this->move($one, $seen, 'asked_no_more', $by, static fn (): array => ['asked_by' => null], [EnterpriseImprovement::RECOMMENDED], mayBeAsked: true);
+        return $one->approval_id !== null ? $one->refresh() : $this->move($one, $seen, 'asked_no_more', $by, function (EnterpriseImprovement $its) use ($by): array {
+            $its->approval_id === null || throw new DecisionRefused('changed_meanwhile', 409);
+            $this->takeFromTheBoard($its, $by);
+
+            return ['asked_by' => null, 'asked_digest' => null];
+        }, [EnterpriseImprovement::RECOMMENDED], mayBeAsked: true);
+    }
+
+    /** @throws DecisionRefused where the board has answered: that is heard and not taken back */
+    private function takeFromTheBoard(EnterpriseImprovement $its, User $by): void
+    {
+        $asked = self::broughtTo($its);
+        $isOver = static fn (?StrategyDecision $one): bool => $one === null || in_array($one->state, [StrategyDecision::CLOSED, StrategyDecision::OUTCOME_MEASURED], true);
+
+        if ($isOver($asked)) {
+            return;
+        }
+
+        in_array($asked->state, self::ANSWERED, true) && throw new DecisionRefused('board_has_decided', 409);
+        $this->board->takeBack((int) $asked->id, $by);
+        $isOver(self::broughtTo($its)) || throw new DecisionRefused('stays_on_the_board', 409);
+    }
+
+    /** The question that was brought to the board for it, and none that somebody hung on it by hand. */
+    public static function broughtTo(EnterpriseImprovement $its): ?StrategyDecision
+    {
+        return StrategyDecision::query()->whateverItNeeds()->where('legal_entity_id', $its->legal_entity_id)->where('origin_key', hash('sha256', self::ORIGIN.$its->id))->orderByDesc('id')->first();
     }
 
     /** Somebody is asked to look into it, by a task on the one board. */
@@ -172,7 +222,7 @@ final readonly class Improvements
             $this->task($its, ImprovementWork::DO, $to, (string) ($its->options[$its->recommended]['says'] ?? ''), $until, $by);
 
             return ['assigned_to' => $to->id];
-        }, [EnterpriseImprovement::APPROVED, EnterpriseImprovement::ASSIGNED], EnterpriseImprovement::ASSIGNED);
+        }, [EnterpriseImprovement::APPROVED, EnterpriseImprovement::ASSIGNED], EnterpriseImprovement::ASSIGNED, ['to' => (int) $to->id]);
     }
 
     /**
@@ -220,7 +270,7 @@ final readonly class Improvements
             }, self::NOT_OVER, EnterpriseImprovement::DROPPED, ['to' => (int) $into->id]);
 
             foreach ($links as $link) {
-                $this->links->hang($into, $link->kind, (int) $link->record_id, $link->area, $by);
+                $this->links->hang($into, $link->kind, (int) $link->record_id, $link->area, $by, $link->came_before);
             }
 
             $into->forceFill(['areas' => array_values(array_unique([...$into->areas, ...$one->areas])), 'needs' => array_values(array_unique([...$into->needs, ...$one->needs])), 'lock_version' => $into->lock_version + 1])->save();
@@ -243,7 +293,7 @@ final readonly class Improvements
     /** A no, or a question that was taken back. It can be written otherwise and asked again. */
     public function isNotApproved(EnterpriseImprovement $its, ?User $by, string $where): void
     {
-        $its->forceFill(['asked_by' => null, 'approval_id' => null, 'lock_version' => $its->lock_version + 1])->save();
+        $its->forceFill(['asked_by' => null, 'approval_id' => null, 'asked_digest' => null, 'lock_version' => $its->lock_version + 1])->save();
         Steps::write($its, 'not_approved', $by, with: ['where' => $where]);
         $this->audit->log('enterprise.improvement.not_approved', $its, [], ['where' => $where], $by);
     }
@@ -251,22 +301,23 @@ final readonly class Improvements
     /** Hears what the board has said of those that were brought there. */
     public function hearTheBoard(LegalEntity $company): int
     {
-        $asked = EnterpriseImprovement::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->where('stage', EnterpriseImprovement::RECOMMENDED)->whereNotNull('asked_by')->whereNull('approval_id')->with(['links' => static fn ($some) => $some->where('kind', EnterpriseImprovementLink::DECISION)])->get();
+        $asked = EnterpriseImprovement::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->where('stage', EnterpriseImprovement::RECOMMENDED)->whereNotNull('asked_by')->whereNull('approval_id')->get();
         $heard = 0;
 
         foreach ($asked as $one) {
             $heard += (int) DB::transaction(function () use ($one): bool {
                 $its = EnterpriseImprovement::query()->whateverItNeeds()->lockForUpdate()->findOrFail($one->id);
-                $decision = StrategyDecision::query()->whateverItNeeds()->where('legal_entity_id', $its->legal_entity_id)->find($one->links->last()?->record_id);
+                $decision = self::broughtTo($its);
                 $version = $decision?->versions()->whereIn('state', ['approved', 'refused'])->orderByDesc('version')->first();
 
-                if (! $its->isAsked() || $decision === null || ! in_array($decision->state, [StrategyDecision::APPROVED, StrategyDecision::IN_PROGRESS, StrategyDecision::REJECTED], true)) {
+                if (! $its->isAsked() || $decision === null || ! in_array($decision->state, self::ANSWERED, true)) {
                     return false;
                 }
 
                 $who = User::query()->withTrashed()->find($version?->decided_by);
-                // Somebody who asked for it cannot be the one who said yes: such a decision approves nothing here.
-                $isYes = $decision->state !== StrategyDecision::REJECTED && $who !== null && (int) $who->id !== (int) $its->asked_by;
+                // Whoever had a hand in the question cannot be the one who said yes, and a yes to anything else than was asked approves nothing here.
+                $isYes = $decision->state !== StrategyDecision::REJECTED && $who !== null && ! in_array((int) $who->id, Hands::inTheQuestion($its), true)
+                    && $its->asked_digest !== null && ApprovalDigest::matches($this->asked($its), $its->asked_digest) && self::isWhatWasRecommended($its, $version);
                 $isYes ? $this->isApproved($its, $who, 'board') : $this->isNotApproved($its, $who, 'board');
 
                 return true;
@@ -274,6 +325,12 @@ final readonly class Improvements
         }
 
         return $heard;
+    }
+
+    /** The board may choose another way than the one it was asked about. That is no yes to this one. */
+    private static function isWhatWasRecommended(EnterpriseImprovement $its, StrategyDecisionVersion $version): bool
+    {
+        return $version->chosen === null || (array_find($version->options, static fn (array $one): bool => ($one['key'] ?? null) === $version->chosen)['name'] ?? null) === ($its->options[$its->recommended]['name'] ?? null);
     }
 
     /** @return array<string, mixed> everything somebody says yes to */

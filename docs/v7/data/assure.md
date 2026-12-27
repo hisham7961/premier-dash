@@ -19,13 +19,13 @@ One improvement is one cause of one thing at one company (`cause_key`). Seen aga
 
 Five words: estimated, approved, carried out, measured, verified. They are the same money at different times, stand beside each other and are never added. Each is a range from the least to the most, with its cost. A cost nobody said is "not known" and not nought. A new saying ends the one before, which stays to be read.
 
-The stages follow what happened: approved comes of a yes of somebody else (the approvals or the decision board), carried out of a person who says what was done outside. The platform carries nothing out.
+The stages follow what happened: approved comes of a yes of somebody else (the approvals or the decision board), who neither asked, nor leads it, nor wrote the estimate, and only to the words and amounts that were asked (`asked_digest`), carried out of a person who says what was done outside. The platform carries nothing out.
 
-Measured is read from the figure it is judged by (the same number of days before and after), from what came in of the missing money, or said by a person. That something changed at the same time does not prove why, so what else happened is always written beside it. Verified is said by somebody who neither led it, nor carried it out, nor wrote the result, after their password. It may be nothing or a loss, and a loss is told as large as what was won.
+Measured is read from the figure it is judged by (the same number of days before and after), from what came in of the missing money, or said by a person. That something changed at the same time does not prove why, so what else happened is always written beside it. Verified is said by somebody who never led it, was never given the work, did not carry it out and did not write the result, after their password; to hand it over changes nothing of that (`Hands`). It may be nothing or a loss, and a loss is told as large as what was won.
 
 When the figure behind a result says something else later, the verified amount stays and is marked, with what the figure says now.
 
-Overlaps are proposed by night for two of the same thing or on the same record. Until somebody says how much is shared, only the larger one counts. Said to share a half, a half counts once. Said to be one, one ends and goes over into the other.
+Overlaps are proposed by night for two of the same thing or on the same record, and as soon as two hold money of one sale, one bill or one period of a subscription (`SalesBehind`). Until somebody says how much is shared, only the larger one counts. Said to share a half, a half counts once. Said to be one, one ends and goes over into the other.
 
 Whoever may not see a figure an improvement rests on (`needs`), the profit for example, does not see the improvement, and is told that there are some they may not see.
 
@@ -36,6 +36,10 @@ Differences between orders, bills, payments, payouts and the bank are the cases 
 What makes it right is asked before anything is called suspected: a trial, days that were agreed (grace), a credit, written off, only the tax apart, not late yet, too little evidence. Only the rest is "suspected", which proves nothing. No bill is written and nobody is asked for money.
 
 To let go of one takes a second person, whatever the amount. What is let go stays to be read and is not counted as back.
+
+What made a period of a subscription right is kept with it (`evidence.terms`), for the provider tells only of the period it is in. An order or a bill is suspected only where its source, and whoever takes the payments of that shop, was read past the day it was due. Of a sale two shops tell of, the one that speaks for it is asked about.
+
+Recovered (`WhatCameIn`) is what was paid after it was suspected, less what was refunded, credited or lost in a dispute, and it goes down as well. `came_by` says of which sale it is, and one sale counts once wherever it was missing (`CameOnce`). `was_there` is what was there when it was suspected, `came_before` on the link what had come in when an improvement took hold of it: neither is a result.
 
 What an agreement promised is asked of `Contracts\WhatWasPromisedUs`. Until `terms` answers, commissions and credits are told as not looked at.
 

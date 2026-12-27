@@ -4,24 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Assurance;
 
-use App\Domain\Enterprise\Assurance\Leaks;
 use App\Domain\Enterprise\Contracts\WhatWasPromisedUs;
+use App\Jobs\Enterprise\LookForWhatIsOne;
 use App\Jobs\Enterprise\LookWhatCameOfIt;
 use App\Models\AuditLog;
 use App\Models\EnterpriseLeak;
-use App\Models\LegalEntity;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\ImprovementsOfTheWorld;
+use Tests\Support\LeaksOfTheWorld;
 use Tests\TestCase;
 
 final class MoneyThatSeemsToBeMissingTest extends TestCase
 {
     use ImprovementsOfTheWorld;
+    use LeaksOfTheWorld;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -68,6 +67,107 @@ final class MoneyThatSeemsToBeMissingTest extends TestCase
         $this->subscribed($as);
         $this->lookForIt();
         self::assertSame(['subscription_unbilled sub-1 | '.$found.' KWD'], $this->leaks());
+    }
+
+    /** @return iterable<string, array{0: array<string, mixed>, 1: string}> what held in the period before the one it is in now */
+    public static function periodsThatAreOver(): iterable
+    {
+        yield 'a trial' => [['state' => 'trial', 'trial_ends_at' => '2026-05-01T00:00:00Z'], 'explained: trial 30'];
+        yield 'given for nothing' => [['reduction' => '30', 'reduction_ends_at' => '2026-05-01T00:00:00Z'], 'explained: credit 30'];
+        yield 'reduced by a third' => [['reduction' => '10', 'reduction_ends_at' => '2026-05-01T00:00:00Z'], 'open: suspected 20'];
+        yield 'nothing made it right' => [[], 'open: suspected 30'];
+    }
+
+    /** @param  array<string, mixed>  $as */
+    #[DataProvider('periodsThatAreOver')]
+    public function test_what_made_a_period_right_still_does_when_the_next_one_begins(array $as, string $found): void
+    {
+        $this->travelTo('2026-04-20 09:00:00');
+        $this->allWasRead();
+        $this->subscribed($as + ['started_at' => '2026-04-01T00:00:00Z', 'from_at' => '2026-04-01T00:00:00Z', 'to_at' => '2026-05-01T00:00:00Z', 'seen_at' => '2026-04-19T00:00:00Z']);
+        $this->lookForIt();
+        self::assertSame(['subscription_unbilled sub-1 | '.$found.' KWD'], $this->leaks());
+
+        $this->travelTo('2026-05-16 09:00:00');
+        $this->allWasRead();
+        $this->subscribed(['started_at' => '2026-04-01T00:00:00Z']);
+        $this->billed('b-1', '30', '2026-05-01', ['state' => 'paid', 'paid' => '30']);
+        $this->lookForIt();
+        $this->lookForIt();
+        self::assertSame(['subscription_unbilled sub-1 | '.$found.' KWD'], $this->leaks());
+    }
+
+    /** @return iterable<string, array{0: array<string, mixed>, 1: string, 2: string, 3: string}> */
+    public static function billsBelowThePrice(): iterable
+    {
+        yield 'a trial with a bill of nought' => [['state' => 'trial', 'trial_ends_at' => '2026-05-20T00:00:00Z'], '0', '2026-06-01', 'explained: trial 30'];
+        yield 'over a part of the days' => [[], '15', '2026-05-15', 'explained: timing 15'];
+        yield 'nobody knows what was taken off' => [['reduction' => null], '20', '2026-06-01', 'explained: too_little_evidence 10'];
+    }
+
+    /** It is asked what makes it right, now and when the next period has begun. */
+    #[DataProvider('billsBelowThePrice')]
+    public function test_a_bill_below_the_price_is_asked_about_as_one_that_is_missing(array $as, string $total, string $until, string $found): void
+    {
+        $this->subscribed($as);
+        $this->billed('b-0', $total, '2026-05-01', ['state' => 'paid', 'paid' => $total, 'to_day' => $until]);
+        $this->lookForIt();
+        self::assertSame(['billed_too_little sub-1 | '.$found.' KWD'], $this->leaks());
+
+        $this->travelTo('2026-06-20 09:00:00');
+        $this->allWasRead();
+        $this->subscribed(['from_at' => '2026-06-01T00:00:00Z', 'to_at' => '2026-07-01T00:00:00Z', 'seen_at' => '2026-06-19T00:00:00Z']);
+        $this->billed('b-1', '30', '2026-06-01', ['state' => 'paid', 'paid' => '30', 'to_day' => '2026-07-01', 'issued_at' => '2026-06-01T08:00:00Z', 'seen_at' => '2026-06-19T08:00:00Z']);
+        $this->lookForIt();
+        self::assertSame(['billed_too_little sub-1 | '.$found.' KWD'], $this->leaks());
+    }
+
+    /** Not read since it was due is not unpaid: nobody could have seen a payment. */
+    public function test_what_was_not_read_since_it_was_due_is_not_suspected(): void
+    {
+        $this->allWasRead('2026-03-05');
+        $this->ordered($this->at['store'], '1001', '100', '2026-03-01', ['payment_state' => 'unpaid', 'seen_at' => '2026-03-03T08:00:00Z']);
+        $this->billed('b-2', '40', null, ['state' => 'open', 'issued_at' => '2026-03-01T08:00:00Z', 'due_on' => '2026-03-31', 'subscription_key' => null, 'seen_at' => '2026-03-03T08:00:00Z']);
+        $this->lookForIt();
+        self::assertSame(['bill_unpaid b-2 | explained: too_little_evidence 40 KWD', 'order_unpaid 1001 | explained: too_little_evidence 100 KWD'], $this->leaks());
+        self::assertSame('0 KWD', self::tiles($this->see(), 'missing')['collected']);
+
+        $this->allWasRead();
+        $this->lookForIt();
+        self::assertSame(['bill_unpaid b-2 | open: suspected 40 KWD', 'order_unpaid 1001 | open: suspected 100 KWD'], $this->leaks());
+    }
+
+    /** The shop is read to this day, and the gateway that takes its payments was not read since March. */
+    public function test_an_order_is_not_suspected_while_those_who_take_its_payments_were_not_read(): void
+    {
+        $this->ordered($this->at['store'], '900', '10', '2026-03-01', ['payment_state' => 'paid']);
+        $this->charged($this->at['gateway'], 'c-900', '10', '2026-03-01', ['order_number' => '900']);
+        $this->tied($this->ownBooks, '2026-03-01', '2026-05-16');
+        $this->ordered($this->at['store'], '1001', '100', '2026-03-01', ['payment_state' => 'unpaid']);
+        $this->allWasRead('2026-03-05', 'charges');
+        $this->lookForIt();
+        self::assertSame(['order_unpaid 1001 | explained: too_little_evidence 100 KWD'], $this->leaks());
+    }
+
+    /** One order stands in the shop and in a marketplace and was found to be one. */
+    public function test_a_sale_two_shops_tell_of_is_missing_once(): void
+    {
+        $this->ordered($this->at['store'], 'm-1', '100', '2026-03-01', ['payment_state' => 'unpaid']);
+        $this->ordered($this->at['storeTwo'], 'a', '100', '2026-03-01', ['payment_state' => 'unpaid', 'number' => '7', 'refs' => ['marketplace' => 'M-1']]);
+        $this->lookForIt();
+        self::assertCount(2, $this->leaks(), 'As long as nobody found them to be one they are two.');
+        LookForWhatIsOne::dispatchSync((int) $this->ownBooks->id);
+        $this->lookForIt();
+        self::assertCount(1, array_filter($this->leaks(), static fn (string $one): bool => str_contains($one, 'open')));
+        self::assertSame('100 KWD', self::tiles($this->see(), 'missing')['collected']);
+
+        // The payment is known at the one, and so it is known of the sale.
+        $this->travelTo('2026-05-16 12:00:00');
+        $this->charged($this->at['gateway'], 'c-1', '100', '2026-05-16', ['order_number' => '7', 'captured_at' => '2026-05-16T10:00:00Z', 'made_at' => '2026-05-16T10:00:00Z', 'seen_at' => '2026-05-16T10:00:00Z']);
+        $this->tied($this->ownBooks, '2026-03-01', '2026-05-16');
+        $this->lookForIt();
+        $told = self::tiles($this->see(with: ['end' => '2026-05-16']), 'missing');
+        self::assertSame(['0 KWD', '100 KWD'], [$told['collected'], $told['recovered']]);
     }
 
     /** Days that were agreed on are no leak, and the day after they are over it is one. */
@@ -212,7 +312,8 @@ final class MoneyThatSeemsToBeMissingTest extends TestCase
         $told = $this->leak($leak->id)->assertOk()->json('data');
         self::assertSame(['discovered', []], [$told['followed']['stage'], array_values(array_intersect($told['may'], ['follow']))]);
 
-        $this->charged($this->at['gateway'], 'late', '100', '2026-05-15', ['order_number' => '1001']);
+        $this->travelTo('2026-05-16 12:00:00');
+        $this->charged($this->at['gateway'], 'late', '100', '2026-05-15', ['order_number' => '1001', 'captured_at' => '2026-05-16T10:00:00Z']);
         $this->tied($this->ownBooks, '2026-03-01', '2026-05-16');
         $this->lookForIt();
         self::assertSame(['order_unpaid 1001 | settled: suspected 100 KWD, back 100'], $this->leaks());
@@ -255,50 +356,6 @@ final class MoneyThatSeemsToBeMissingTest extends TestCase
         $this->lookForIt();
 
         return EnterpriseLeak::query()->withoutGlobalScopes()->sole();
-    }
-
-    private function lookForIt(?LegalEntity $at = null): void
-    {
-        $this->app->forgetScopedInstances();
-        $at ??= $this->ownBooks;
-        $this->unattended($at, static fn () => app(Leaks::class)->look($at));
-    }
-
-    /** @return list<string> */
-    private function leaks(?LegalEntity $of = null): array
-    {
-        return EnterpriseLeak::query()->withoutGlobalScopes()->where('legal_entity_id', ($of ?? $this->ownBooks)->id)->orderBy('kind')->orderBy('about_key')->get()
-            ->map(static fn (EnterpriseLeak $one): string => "{$one->kind} {$one->about_key} | {$one->state}: {$one->reason} ".self::inPlain($one->exposure).' '.$one->money().($one->recovered === null || bccomp($one->recovered, '0', 6) === 0 ? '' : ', back '.self::inPlain($one->recovered)))->all();
-    }
-
-    private function leak(int $id, ?User $by = null, ?LegalEntity $at = null): TestResponse
-    {
-        $this->app->forgetScopedInstances();
-
-        return $this->actingAs($by ?? $this->insider)->getJson('/api/v1/enterprise/companies/'.($at ?? $this->ownBooks)->id.'/leaks/'.$id);
-    }
-
-    /** @return array<string, mixed> */
-    private function see(string $area = 'treasury', ?User $by = null, array $with = []): array
-    {
-        $this->app->forgetScopedInstances();
-        $told = $this->actingAs($by ?? $this->insider)->getJson("/api/v1/enterprise/views/{$area}.leaks?".http_build_query(['companies' => $this->ownBooks->id, ...self::DAYS, ...$with]))->assertOk()->json('data');
-        self::assertStringNotContainsString('block_failed', json_encode($told['gaps']));
-        $told['blocks'] = array_column($told['blocks'], null, 'key');
-
-        return $told;
-    }
-
-    /** @param  array<string, mixed>  $as */
-    private function subscribed(array $as): void
-    {
-        $this->takeIn($this->at['store'], 'subscriptions', [$as + ['key' => 'sub-1', 'seen_at' => '2026-05-15T00:00:00Z', 'state' => 'active', 'started_at' => '2026-03-01T00:00:00Z', 'from_at' => '2026-05-01T00:00:00Z', 'to_at' => '2026-06-01T00:00:00Z', 'price' => '30', 'reduction' => '0', 'is_tax_inside' => true, 'currency' => 'KWD', 'every' => 'month', 'every_count' => 1]]);
-    }
-
-    /** @param  array<string, mixed>  $as */
-    private function billed(string $key, string $total, ?string $from, array $as): void
-    {
-        $this->takeIn($this->at['store'], 'bills', [$as + ['key' => $key, 'seen_at' => '2026-05-16T06:00:00Z', 'subscription_key' => 'sub-1', 'issued_at' => '2026-05-01T08:00:00Z', 'total' => $total, 'currency' => 'KWD', 'from_day' => $from, 'to_day' => $from === null ? null : '2026-06-01']]);
     }
 
     /** As whoever keeps agreements would answer. */

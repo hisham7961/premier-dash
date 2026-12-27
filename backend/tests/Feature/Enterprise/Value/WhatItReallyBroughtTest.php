@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Enterprise\Value;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Strategy\Board\DecisionDesk;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Said;
 use App\Jobs\Enterprise\LookWhatCameOfIt;
 use App\Models\EnterpriseImprovementOverlap;
 use App\Models\EnterpriseLeak;
 use App\Models\EnterpriseValue;
+use App\Models\StrategyDecision;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\ImprovementsOfTheWorld;
 use Tests\TestCase;
 
@@ -128,10 +133,85 @@ final class WhatItReallyBroughtTest extends TestCase
         self::assertSame(1, EnterpriseValue::query()->withoutGlobalScopes()->where('kind', 'approved')->count());
     }
 
-    /** As the board leaves it: its version approved by somebody who did not ask for it. How it comes to that is held by the tests of the board. */
-    private function decidedAtTheBoard(int $decision): void
+    /** Taken back, the question is gone from the board, and what is written after it is a question of its own with its own amount. */
+    public function test_what_was_taken_back_from_the_board_is_asked_there_anew(): void
     {
-        DB::table('strategy_decision_versions')->updateOrInsert(['decision_id' => $decision, 'version' => 1], ['legal_entity_id' => $this->ownBooks->id, 'state' => 'approved', 'question' => 'Shall we?', 'decided_by' => $this->other->id, 'decided_at' => now()]);
+        [$id, $first] = $this->broughtToTheBoard('80');
+        self::assertStringContainsString('80 KWD', $this->askedAt($first));
+        $this->on($id, 'ask-no-more')->assertOk();
+        self::assertSame('closed', DB::table('strategy_decisions')->where('id', $first)->value('state'));
+
+        $this->on($id, 'recommend', ['options' => [['name' => 'Close it all', 'says' => 'Sell the building']], 'recommended' => 0, 'worth' => $this->worth('80000', cost: '50000')])->assertOk();
+        $second = array_column($this->on($id, 'ask', ['where' => 'board'])->assertOk()->json('data.links'), null, 'kind')['decision']['record_id'];
+        self::assertNotSame($first, $second);
+        self::assertStringContainsString('80000 KWD', $this->askedAt($second));
+        self::assertStringContainsString('50000 KWD', $this->askedAt($second));
+
+        $this->decidedAtTheBoard($second);
+        LookWhatCameOfIt::dispatchSync((int) $this->ownBooks->id);
+        self::assertSame(['approved', '80000.000'], [$this->read($id)['stage'], array_column($this->read($id)['values'], null, 'kind')['approved']['amount']['value'] ?? $this->read($id)['values'][1]['amount']['value']]);
+    }
+
+    /** The board can take up a question with the options it was brought with. */
+    public function test_the_board_prepares_what_was_brought_to_it(): void
+    {
+        [, $decision] = $this->broughtToTheBoard('80');
+        $its = StrategyDecision::query()->withoutGlobalScopes()->findOrFail($decision);
+        self::assertSame([], $this->unattended($this->ownBooks, fn (): array => app(DecisionDesk::class)->prepare(app(CompanyKnowledge::class)->of($this->ownBooks), $its, 'en')));
+        self::assertContains('End six', array_column($its->versions()->sole()->options, 'name'));
+    }
+
+    public function test_what_the_board_has_answered_is_not_taken_back(): void
+    {
+        [$id, $decision] = $this->broughtToTheBoard('80');
+        $this->decidedAtTheBoard($decision);
+        $this->on($id, 'ask-no-more')->assertStatus(409)->assertJsonPath('problems', ['board_has_decided']);
+        LookWhatCameOfIt::dispatchSync((int) $this->ownBooks->id);
+        self::assertSame('approved', $this->read($id)['stage']);
+    }
+
+    /** @return iterable<string, array{0: string}> */
+    public static function whatIsNoYesToIt(): iterable
+    {
+        yield 'the board chose another way' => ['another way'];
+        yield 'whoever leads it decided' => ['its own'];
+    }
+
+    #[DataProvider('whatIsNoYesToIt')]
+    public function test_only_a_yes_to_what_was_brought_there_approves_it(string $which): void
+    {
+        [$id, $decision] = $this->broughtToTheBoard('80');
+
+        $isAnother = $which === 'another way';
+        $this->decidedAtTheBoard($decision, $isAnother ? ['chosen' => 'o2', 'options' => json_encode([['key' => 'o1', 'name' => 'End six'], ['key' => 'o2', 'name' => 'End none']])] : []);
+        $isAnother || $this->on($id, 'hand', ['person' => $this->other->id, 'as' => 'leads'])->assertOk();
+        LookWhatCameOfIt::dispatchSync((int) $this->ownBooks->id);
+        self::assertSame('recommended', $this->read($id)['stage']);
+        self::assertSame(0, EnterpriseValue::query()->withoutGlobalScopes()->where('enterprise_improvement_id', $id)->where('kind', 'approved')->count());
+    }
+
+    /** @return array{0: int, 1: int} the improvement and the decision */
+    private function broughtToTheBoard(string $worth, string $about = 'Second warehouse'): array
+    {
+        $id = $this->begin($about, worth: $worth)['id'];
+        $this->on($id, 'recommend', ['options' => [['name' => 'End six', 'says' => 'Keep four']], 'recommended' => 0, 'worth' => $this->worth($worth)])->assertOk();
+
+        return [$id, array_column($this->on($id, 'ask', ['where' => 'board'])->assertOk()->json('data.links'), null, 'kind')['decision']['record_id']];
+    }
+
+    private function askedAt(int $decision): string
+    {
+        return Said::fromKept(json_decode((string) DB::table('strategy_decisions')->where('id', $decision)->value('asked'), true))->in('en');
+    }
+
+    /**
+     * As the board leaves it: its version approved by somebody who did not ask for it. How it comes to that is held by the tests of the board.
+     *
+     * @param  array<string, mixed>  $as
+     */
+    private function decidedAtTheBoard(int $decision, array $as = []): void
+    {
+        DB::table('strategy_decision_versions')->updateOrInsert(['decision_id' => $decision, 'version' => 1], ['legal_entity_id' => $this->ownBooks->id, 'state' => 'approved', 'question' => 'Shall we?', 'decided_by' => $this->other->id, 'decided_at' => now(), ...$as]);
         DB::table('strategy_decisions')->where('id', $decision)->update(['state' => 'approved']);
     }
 }

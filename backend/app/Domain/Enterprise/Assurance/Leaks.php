@@ -22,7 +22,7 @@ final readonly class Leaks
     /** So far back one that is still open is asked about again. */
     private const int AT_MOST_BACK = 400;
 
-    public function __construct(private WhatIsMissing $what, private EntityClock $clock) {}
+    public function __construct(private WhatIsMissing $what, private WhatCameIn $came, private EntityClock $clock) {}
 
     /** @return array{new: int, moved: int, settled: int} */
     public function look(LegalEntity $company): array
@@ -42,12 +42,11 @@ final readonly class Leaks
             $same = 'k.legal_entity_id = '.$id.' and k.kind = f.kind and k.about_origin = f.about_origin and k.about_kind = f.about_kind and k.about_key = f.about_key and k.period = f.period and k.currency = f.currency';
             $moved = DB::affectingStatement("update enterprise_leaks k set expected = f.expected, observed = f.observed, exposure = f.exposure, reason = f.reason, evidence = f.evidence, on_day = f.on_day, due_on = f.due_on,
                     state = case when f.reason = 'suspected' then 'open' else 'explained' end, suspected_at = case when f.reason = 'suspected' then coalesce(k.suspected_at, {$now}) else k.suspected_at end, suspected = case when f.reason = 'suspected' then greatest(k.suspected, f.exposure) else k.suspected end,
-                    recovered = case when k.suspected is not null and coalesce(f.observed, 0) > coalesce(k.observed, 0) and f.expected <= k.expected and f.kind not in ('reduction_over', 'commission_over') then least(k.suspected, coalesce(k.recovered, 0) + coalesce(f.observed, 0) - coalesce(k.observed, 0)) else k.recovered end,
-                    recovered_at = case when k.suspected is not null and coalesce(f.observed, 0) > coalesce(k.observed, 0) and f.expected <= k.expected and f.kind not in ('reduction_over', 'commission_over') then {$now} else k.recovered_at end,
+                    was_there = case when f.reason = 'suspected' then coalesce(k.was_there, f.observed, 0) else k.was_there end,
                     closed_at = null, accepted_by = null, why = null, approval_id = case when k.state = 'accepted' then null else k.approval_id end, lock_version = k.lock_version + 1, moved_at = {$now}
                 from leaks_found f where {$same} and (k.state <> 'accepted' or f.exposure > k.exposure) and (k.state in ('settled', 'accepted') or (k.expected, k.observed, k.exposure, k.reason, k.due_on) is distinct from (f.expected, f.observed, f.exposure, f.reason, f.due_on))");
-            $new = DB::affectingStatement("insert into enterprise_leaks (legal_entity_id, kind, about_kind, about_origin, connect_source_id, about_key, period, currency, expected, observed, exposure, reason, evidence, on_day, due_on, state, opened_at, moved_at, suspected_at, suspected)
-                select {$id}, f.kind, f.about_kind, f.about_origin, f.source_id, f.about_key, f.period, f.currency, f.expected, f.observed, f.exposure, f.reason, f.evidence, f.on_day, f.due_on, case when f.reason = 'suspected' then 'open' else 'explained' end, {$now}, {$now}, case when f.reason = 'suspected' then {$now} end, case when f.reason = 'suspected' then f.exposure end
+            $new = DB::affectingStatement("insert into enterprise_leaks (legal_entity_id, kind, about_kind, about_origin, connect_source_id, about_key, period, currency, expected, observed, exposure, reason, evidence, on_day, due_on, state, opened_at, moved_at, suspected_at, suspected, was_there)
+                select {$id}, f.kind, f.about_kind, f.about_origin, f.source_id, f.about_key, f.period, f.currency, f.expected, f.observed, f.exposure, f.reason, f.evidence, f.on_day, f.due_on, case when f.reason = 'suspected' then 'open' else 'explained' end, {$now}, {$now}, case when f.reason = 'suspected' then {$now} end, case when f.reason = 'suspected' then f.exposure end, case when f.reason = 'suspected' then coalesce(f.observed, 0) end
                 from leaks_found f where not exists (select 1 from enterprise_leaks k where {$same})");
 
             $gone = "k.legal_entity_id = {$id} and k.on_day >= ".DB::escape($from)."::date and k.state in ('open', 'explained') and not exists (select 1 from leaks_found f where {$same})";
@@ -55,8 +54,13 @@ final readonly class Leaks
             DB::statement("delete from enterprise_leaks k where {$gone} and k.suspected_at is null and k.approval_id is null and not exists (select 1 from enterprise_improvement_links l where l.legal_entity_id = {$id} and l.kind = 'leak' and l.record_id = k.id)");
             $settled = DB::affectingStatement("update enterprise_leaks k set state = 'settled', closed_at = {$now}, moved_at = {$now}, lock_version = k.lock_version + 1 where {$gone}");
             // Billed late is not paid yet: what came of it is asked again for as long as somebody could pay.
-            $this->what->came($id);
-            DB::statement("update enterprise_leaks k set recovered = c.amount, recovered_at = {$now}, moved_at = {$now}, lock_version = k.lock_version + 1 from leaks_came c where c.id = k.id and c.amount > coalesce(k.recovered, 0)");
+            $this->came->find($id, $this->clock->zoneOf($company)['zone']);
+            DB::statement("update enterprise_leaks k set recovered = c.amount, came_by = c.by, recovered_at = case when c.amount > coalesce(k.recovered, 0) then {$now} else k.recovered_at end, moved_at = {$now}, lock_version = k.lock_version + 1 from leaks_came c where c.id = k.id and c.amount <> coalesce(k.recovered, 0)");
+            // Which sale it is of can be known better by now, and moves nothing.
+            DB::statement('update enterprise_leaks k set came_by = c.by from leaks_came c where c.id = k.id and k.came_by <> c.by');
+            // Of one too old to be asked about again it is known what was paid: as much is missing no more.
+            $settled += DB::affectingStatement("update enterprise_leaks k set exposure = case when c.is_over or c.ever >= k.suspected then k.exposure else k.suspected - greatest(0, c.ever) end, state = case when c.is_over or c.ever >= k.suspected then 'settled' else k.state end, closed_at = case when c.is_over or c.ever >= k.suspected then {$now} end, moved_at = {$now}, lock_version = k.lock_version + 1
+                from leaks_came c where c.id = k.id and k.on_day < ".DB::escape($from)."::date and k.state = 'open' and (c.is_over or c.ever >= k.suspected or k.exposure <> greatest(0, k.suspected - greatest(0, c.ever)))");
 
             return ['new' => $new, 'moved' => $moved, 'settled' => $settled];
         });

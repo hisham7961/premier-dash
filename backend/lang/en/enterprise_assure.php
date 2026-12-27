@@ -7,7 +7,12 @@ return [
     'not_saved' => 'Nothing was saved.',
     'nothing_seen' => 'Nothing of this kind was found.',
     'leak_title' => ':kind: :about',
-    'board' => ['asked' => 'Shall we do this improvement: :title?'],
+    'board' => [
+        'asked' => 'Shall we do this improvement: :title? It is thought to be worth :worth :currency. :cost',
+        'between' => 'from :from to :to',
+        'costs' => 'Doing it costs :cost :currency.',
+        'cost_unknown' => 'What doing it costs is not known.',
+    ],
     'basis' => [
         'range' => 'From the least to the most it may come to.',
         'said' => 'Said by a person and not measured.',
@@ -68,7 +73,7 @@ return [
     'outcomes' => ['won' => 'Brought something', 'nothing' => 'Brought nothing', 'lost' => 'A loss'],
     'tiles' => [
         'recovered' => 'Recovered',
-        'recovered_says' => 'Came in during these days, of what was suspected.',
+        'recovered_says' => 'Came in during these days, of what was suspected. One payment is counted once, and what was given back is not in it.',
         'verified' => 'Verified',
         'verified_says' => 'Confirmed by somebody who did not carry it out.',
     ],
@@ -174,6 +179,8 @@ return [
         'not_with_itself' => 'Choose another improvement.',
         'nothing_is_missing' => 'Nothing is missing here any more.',
         'strategy_is_closed' => 'The decision board is not open for this company.',
+        'board_has_decided' => 'The board has answered this already. Its answer is read overnight and cannot be taken back here.',
+        'stays_on_the_board' => 'The board could not let go of the question. Try again.',
         'waits_for_a_yes' => 'It waits for approval. Take the request back first.',
         'what_else_happened' => 'Say what else happened in these days.',
     ],

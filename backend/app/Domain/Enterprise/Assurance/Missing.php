@@ -68,7 +68,8 @@ final class Missing
     }
 
     /**
-     * What came back over some days of what was suspected, by where it was missing.
+     * What came back over some days of what was suspected, by where it was missing. A payment two of them tell of is counted
+     * at the first of them.
      *
      * @param  list<int>  $companies
      * @param  list<string>  $kinds
@@ -76,13 +77,28 @@ final class Missing
      */
     public static function cameBack(array $companies, array $kinds, string $from, string $until): array
     {
-        $rows = DB::select("select k.legal_entity_id as company, k.kind, trim(k.currency) as currency, sum(k.recovered) as amount from enterprise_leaks k where k.legal_entity_id = any(:companies::bigint[]) and k.kind = any(:kinds::text[]) and k.recovered > 0 and (k.recovered_at at time zone :zone)::date between :from and :until group by 1, 2, 3
+        $rows = DB::select("select 'leak' as what, k.id, k.legal_entity_id as company, k.kind, trim(k.currency) as currency, k.recovered as amount, k.came_by from enterprise_leaks k where k.legal_entity_id = any(:companies::bigint[]) and k.kind = any(:kinds::text[]) and k.recovered > 0 and (k.recovered_at at time zone :zone)::date between :from and :until
             union all
-            select x.legal_entity_id, x.kind, trim(x.currency), sum(least(abs(coalesce(s.expected, 0) - coalesce(s.observed, 0)), greatest(0, case when x.kind = any(:taken::text[]) then coalesce(s.observed, 0) - coalesce(x.observed, 0) else coalesce(x.observed, 0) - coalesce(s.observed, 0) end)))
+            select 'case', x.id, x.legal_entity_id, x.kind, trim(x.currency), least(abs(coalesce(s.expected, 0) - coalesce(s.observed, 0)), greatest(0, case when x.kind = any(:taken::text[]) then coalesce(s.observed, 0) - coalesce(x.observed, 0) else coalesce(x.observed, 0) - coalesce(s.observed, 0) end)), '{}'
             from fabric_cases x join lateral (select * from fabric_case_steps s where s.fabric_case_id = x.id and s.reason = 'discrepancy' and s.state in ('open', 'reopened') order by s.id limit 1) s on true
-            where x.legal_entity_id = any(:companies::bigint[]) and x.kind = any(:kinds::text[]) and x.kind = any(:cases::text[]) and x.state = 'settled' and (x.moved_at at time zone :zone)::date between :from and :until group by 1, 2, 3", self::with($companies, $kinds) + ['from' => $from, 'until' => $until, 'zone' => BusinessTime::zone()]);
+            where x.legal_entity_id = any(:companies::bigint[]) and x.kind = any(:kinds::text[]) and x.kind = any(:cases::text[]) and x.kind <> 'order_invoice' and x.state = 'settled' and (x.moved_at at time zone :zone)::date between :from and :until order by what desc, id", self::with($companies, $kinds) + ['from' => $from, 'until' => $until, 'zone' => BusinessTime::zone()]);
+        [$apart, $sums] = [[], []];
 
-        return array_values(array_filter($rows, static fn (object $one): bool => bccomp((string) $one->amount, '0', 6) === 1));
+        foreach ($rows as $one) {
+            bccomp((string) $one->amount, '0', 6) === 1 && $apart[$one->company.'|'.$one->currency][] = $one;
+        }
+
+        foreach ($apart as $some) {
+            $sales = SalesBehind::ofCases((int) $some[0]->company, array_values(array_map(static fn (object $one): int => (int) $one->id, array_filter($some, static fn (object $one): bool => $one->what === 'case'))));
+            $counts = CameOnce::among(array_map(static fn (object $one): array => ['by' => json_decode((string) $one->came_by, true), 'came' => (string) $one->amount, 'sales' => $one->what === 'case' ? $sales[(int) $one->id] ?? [] : []], $some));
+
+            foreach ($some as $at => $one) {
+                $sum = $sums[$one->company.'|'.$one->kind.'|'.$one->currency] ??= (object) ['company' => (int) $one->company, 'kind' => $one->kind, 'currency' => $one->currency, 'amount' => '0'];
+                $sum->amount = bcadd($sum->amount, $counts[$at], 6);
+            }
+        }
+
+        return array_values(array_filter($sums, static fn (object $one): bool => bccomp($one->amount, '0', 6) === 1));
     }
 
     /** @return array<string, string> */

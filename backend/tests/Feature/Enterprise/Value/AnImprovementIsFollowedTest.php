@@ -128,7 +128,7 @@ final class AnImprovementIsFollowedTest extends TestCase
     {
         $id = $this->begin('Help desk seats', worth: '90')['id'];
         $this->on($id, 'hand', ['person' => $this->other->id, 'as' => 'leads'])->assertOk();
-        $this->carriedOut($id, '80');
+        $this->carriedOut($id, '80', yes: $this->checker);
         $worth = ['worth' => $this->worth('60', as: ['note' => 'x', 'beside' => 'y'])];
         $this->on($id, 'verify', $worth, $this->checker)->assertStatus(422)->assertJsonPath('problems', ['not_measured']);
         $this->measured($id, '60');
@@ -142,6 +142,46 @@ final class AnImprovementIsFollowedTest extends TestCase
         $this->on($id, 'measure', ['by' => 'person', 'from_day' => '2026-05-10', 'until_day' => '2026-05-15', 'worth' => $this->worth('61', as: ['note' => 'x', 'beside' => 'y'])], $this->checker)->assertOk();
         $this->on($id, 'verify', $worth, $this->checker)->assertForbidden();
         self::assertSame(0, EnterpriseValue::query()->withoutGlobalScopes()->where('kind', 'verified')->count());
+    }
+
+    /** To hand it over takes nobody's part in it away. */
+    public function test_whoever_ever_led_it_or_was_given_the_work_does_not_verify_it(): void
+    {
+        $id = $this->begin('Seats', worth: '90', by: $this->other)['id'];
+        $this->on($id, 'recommend', ['options' => [['name' => 'End it', 'says' => 'Do without']], 'recommended' => 0, 'worth' => $this->worth('90')], $this->other)->assertOk();
+        $this->on($id, 'ask', ['where' => 'approvals'], $this->other)->assertOk();
+        $this->answer($this->lastAsked(), $this->insider)->assertOk();
+        $third = $this->colleague(['enterprise.view_operations', 'enterprise.view_treasury', 'enterprise.improve', 'enterprise.verify_value']);
+        $this->on($id, 'hand', ['person' => $third->id, 'as' => 'does'])->assertOk();
+        $this->on($id, 'hand', ['person' => $this->insider->id, 'as' => 'does'])->assertOk();
+        $this->on($id, 'carried-out', ['on' => '2026-05-10', 'look_on' => '2026-05-16', 'says' => 'Done', 'worth' => $this->worth('90')])->assertOk();
+        $this->measured($id, '90');
+        $this->on($id, 'hand', ['person' => $this->insider->id, 'as' => 'leads'], $this->other)->assertOk();
+
+        foreach ([$this->other, $third] as $one) {
+            $this->on($id, 'verify', ['worth' => $this->worth('90', as: ['note' => 'x', 'beside' => 'y'])], $one)->assertForbidden();
+            self::assertNotContains('verify', $this->read($id, by: $one)['may']);
+        }
+
+        $this->verified($id, '90')->assertOk();
+    }
+
+    /** Somebody else pressing the button makes it nobody else's. */
+    public function test_whoever_leads_it_or_wrote_its_estimate_does_not_approve_it(): void
+    {
+        $id = $this->begin('Seats', worth: '90')['id'];
+        $this->on($id, 'recommend', ['options' => [['name' => 'End it', 'says' => 'Do without']], 'recommended' => 0, 'worth' => $this->worth('90')], $this->checker)->assertOk();
+        $this->on($id, 'ask', ['where' => 'approvals'], $this->other)->assertOk();
+
+        foreach ([$this->insider, $this->checker, $this->other] as $one) {
+            $this->answer($this->lastAsked(), $one)->assertStatus(422);
+        }
+
+        // Handed over while it waits, it was still led by them when it was asked.
+        $this->on($id, 'hand', ['person' => $this->other->id, 'as' => 'leads'])->assertOk();
+        $this->answer($this->lastAsked(), $this->insider)->assertStatus(422);
+        $this->answer($this->lastAsked(), $this->colleague(['enterprise.view_operations', 'enterprise.view_treasury', 'enterprise.improve']))->assertOk();
+        self::assertSame('approved', $this->read($id)['stage']);
     }
 
     public function test_a_loss_stands_as_large_as_what_was_won(): void

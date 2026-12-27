@@ -30,7 +30,7 @@ final readonly class ApprovedByAnother implements DecisionRule, HearsWhenDropped
     {
         $its = self::behind($request);
 
-        return $its === null ? [] : [(int) $its->asked_by];
+        return $its === null ? [] : Hands::inTheQuestion($its);
     }
 
     public function objections(Approval $request, User $by, string $decision): array

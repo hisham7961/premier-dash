@@ -42,7 +42,7 @@ class EnterpriseImprovementLink extends Model
 
     protected function casts(): array
     {
-        return ['record_id' => 'integer', 'holds' => 'boolean', 'added_at' => 'immutable_datetime'];
+        return ['record_id' => 'integer', 'holds' => 'boolean', 'came_before' => 'decimal:6', 'added_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<EnterpriseImprovement, $this> */

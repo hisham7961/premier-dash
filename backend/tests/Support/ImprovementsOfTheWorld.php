@@ -96,12 +96,12 @@ trait ImprovementsOfTheWorld
         return (int) Approval::query()->withoutGlobalScopes()->latest('id')->value('id');
     }
 
-    /** Up to approved, and carried out by the insider. */
-    private function carriedOut(int $id, string $worth, ?LegalEntity $at = null): void
+    /** Up to approved, by somebody who neither leads it nor asked, and carried out by the insider. */
+    private function carriedOut(int $id, string $worth, ?LegalEntity $at = null, ?User $yes = null): void
     {
         $this->on($id, 'recommend', ['options' => [['name' => 'End it', 'says' => 'Do without']], 'recommended' => 0, 'worth' => $this->worth($worth)], at: $at)->assertOk();
         $this->on($id, 'ask', ['where' => 'approvals'], at: $at)->assertOk();
-        $this->answer($this->lastAsked(), $this->other)->assertOk();
+        $this->answer($this->lastAsked(), $yes ?? $this->other)->assertOk();
         $this->on($id, 'hand', ['person' => $this->insider->id, 'as' => 'does'], at: $at)->assertOk();
         $this->on($id, 'carried-out', ['on' => '2026-05-10', 'look_on' => '2026-05-16', 'says' => 'Done at the provider', 'worth' => $this->worth($worth)], at: $at)->assertOk();
     }

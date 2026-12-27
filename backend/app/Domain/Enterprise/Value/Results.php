@@ -27,7 +27,7 @@ use Carbon\CarbonImmutable;
  * What came of an improvement: the same figure over as many days before and after, or what came in of the money it holds, or
  * what a person says and rests it on. That both moved at one time is no proof of a cause, so what else happened is asked for.
  *
- * Measured is not realised. Realised is what somebody confirmed who neither did it nor leads it, and it may be a loss.
+ * Measured is not realised. Realised is what somebody confirmed who neither did it nor ever led it, and it may be a loss.
  */
 final readonly class Results
 {
@@ -78,14 +78,14 @@ final readonly class Results
     }
 
     /**
-     * Somebody who neither did it nor leads it says what was really won or lost.
+     * Somebody who neither did it nor ever led it says what was really won or lost.
      *
      * @throws DecisionRefused
      */
     public function verify(EnterpriseImprovement $one, int $seen, Amount $amount, User $by): EnterpriseImprovement
     {
         $measured = $this->values->standing($one, EnterpriseValue::MEASURED) ?? throw new DecisionRefused('not_measured');
-        in_array((int) $by->id, array_map(intval(...), array_filter([$one->done_by, $one->owner_id, $one->assigned_to, $measured->written_by])), true) && throw new DecisionRefused('not_by_whoever_did_it', 403);
+        in_array((int) $by->id, Hands::inTheResult($one), true) && throw new DecisionRefused('not_by_whoever_did_it', 403);
         $amount->beside === null && $measured->beside === null && throw new DecisionRefused('what_else_happened');
         $amount = new Amount($amount->from, $amount->to, $amount->currency, $amount->cost, $measured->from_day->toDateString(), $measured->until_day->toDateString(), ['value' => (int) $measured->id] + $measured->ground, $amount->beside ?? $measured->beside, $amount->note);
 

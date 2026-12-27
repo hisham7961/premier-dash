@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Value;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Enterprise\Assurance\SalesBehind;
 use App\Domain\Fabric\Identity\DecisionRefused;
 use App\Models\EnterpriseImprovement;
 use App\Models\EnterpriseImprovementOverlap;
@@ -25,13 +26,23 @@ final readonly class Overlaps
     /** Asks about every two that are about one thing, or hang on one record, and of which nobody was asked yet. */
     public function lookFor(int $company): int
     {
-        return DB::affectingStatement("insert into enterprise_improvement_overlaps (legal_entity_id, first_id, second_id, state, seen_by)
+        return $this->askAboutMoney($company) + DB::affectingStatement("insert into enterprise_improvement_overlaps (legal_entity_id, first_id, second_id, state, seen_by)
             select ?, least(a, b), greatest(a, b), 'asked', min(seen_by) from (
                 select one.id as a, two.id as b, 'same_thing' as seen_by from enterprise_improvements one join enterprise_improvements two on two.legal_entity_id = one.legal_entity_id and two.about = one.about and two.id > one.id where one.legal_entity_id = ? and one.stage <> 'dropped' and two.stage <> 'dropped' and one.from_day <= two.until_day and two.from_day <= one.until_day
                 union all
                 select l.enterprise_improvement_id, m.enterprise_improvement_id, 'same_record' from enterprise_improvement_links l join enterprise_improvement_links m on m.legal_entity_id = l.legal_entity_id and m.kind = l.kind and m.record_id = l.record_id and m.enterprise_improvement_id > l.enterprise_improvement_id
                     where l.legal_entity_id = ? and l.holds and m.holds and l.kind in ('incident', 'opportunity', 'decision', 'hypothesis', 'scenario')
             ) found group by least(a, b), greatest(a, b) on conflict (first_id, second_id) do nothing", [$company, $company, $company]);
+    }
+
+    /** Asks about every two whose cases and leaks are of one sale, one bill, or one period of a subscription. */
+    public function askAboutMoney(int $company): int
+    {
+        $held = static fn (string $kind): string => "select record_id from enterprise_improvement_links where legal_entity_id = {$company} and holds and kind = '{$kind}'";
+
+        return DB::affectingStatement('insert into enterprise_improvement_overlaps (legal_entity_id, first_id, second_id, state, seen_by)
+            with sales as materialized (select distinct l.enterprise_improvement_id as id, its.sale from ('.SalesBehind::sql($company, $held('case'), $held('leak')).") its join enterprise_improvement_links l on l.legal_entity_id = ? and l.holds and l.kind = its.what and l.record_id = its.id)
+            select distinct ?::bigint, one.id, two.id, 'asked', 'same_record' from sales one join sales two on two.sale = one.sale and two.id > one.id on conflict (first_id, second_id) do nothing", [$company, $company]);
     }
 
     /**

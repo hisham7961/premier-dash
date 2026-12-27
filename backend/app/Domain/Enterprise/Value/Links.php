@@ -7,6 +7,7 @@ namespace App\Domain\Enterprise\Value;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Assurance\LeakKinds;
+use App\Domain\Enterprise\Assurance\Recovered;
 use App\Domain\Enterprise\Operations\Processes;
 use App\Domain\Enterprise\Reconciled\MayRead;
 use App\Domain\Fabric\Identity\DecisionRefused;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class Links
 {
-    public function __construct(private Processes $processes) {}
+    public function __construct(private Processes $processes, private Recovered $recovered, private Overlaps $overlaps) {}
 
     /**
      * The record behind a link, where this person may open it.
@@ -70,12 +71,22 @@ final readonly class Links
         };
     }
 
-    /** @throws DecisionRefused where it is money that hangs on another one */
-    public function hang(EnterpriseImprovement $on, string $kind, int $id, ?string $area, ?User $by): void
+    /**
+     * Of money it is written down what had come in by now: only what comes after that can be a result.
+     *
+     * @param  string|null  $before  what had come in when another one took hold of it, which is joined to this one
+     *
+     * @throws DecisionRefused where it is money that hangs on another one
+     */
+    public function hang(EnterpriseImprovement $on, string $kind, int $id, ?string $area, ?User $by, ?string $before = null): void
     {
         $its = ['legal_entity_id' => (int) $on->legal_entity_id, 'kind' => $kind, 'record_id' => $id];
         in_array($kind, EnterpriseImprovementLink::MONEY, true) && $this->holderOf(...array_values($its)) !== null && $this->holderOf(...array_values($its)) !== (int) $on->id && throw new DecisionRefused('money_is_held_elsewhere', 409);
-        EnterpriseImprovementLink::query()->updateOrCreate(['enterprise_improvement_id' => $on->id] + $its, ['holds' => true, 'area' => $area, 'added_by' => $by?->id]);
+        $link = EnterpriseImprovementLink::query()->firstOrNew(['enterprise_improvement_id' => $on->id] + $its);
+        $isMoney = in_array($kind, EnterpriseImprovementLink::MONEY, true);
+        $isMoney && ! ($link->exists && $link->holds) && $link->came_before = $before ?? $this->recovered->soFar((int) $on->legal_entity_id, $kind, $id);
+        $link->forceFill(['holds' => true, 'area' => $area, 'added_by' => $by?->id])->save();
+        $isMoney && $this->overlaps->askAboutMoney((int) $on->legal_entity_id);
     }
 
     /** The improvement that follows this money, if one does. */

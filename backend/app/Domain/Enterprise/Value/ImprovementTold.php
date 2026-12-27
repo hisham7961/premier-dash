@@ -152,9 +152,9 @@ final readonly class ImprovementTold
 
     private function decisionOf(EnterpriseImprovement $its): ?string
     {
-        $id = $its->links->where('kind', EnterpriseImprovementLink::DECISION)->last()?->record_id;
+        $asked = Improvements::broughtTo($its);
 
-        return $id === null ? null : BoardPages::decision((int) $id, (int) $its->legal_entity_id);
+        return $asked === null ? null : BoardPages::decision((int) $asked->id, (int) $its->legal_entity_id);
     }
 
     /** @return list<array<string, mixed>> */
@@ -183,7 +183,7 @@ final readonly class ImprovementTold
         $holds = static fn (string $right): bool => CompanyAuthority::holdsForEntity($reader, $right, (int) $its->legal_entity_id);
         $isWork = in_array($its->stage, Improvements::OPEN_WORK, true) && ! $its->isAsked();
         $isMeasured = $its->values->contains(static fn (EnterpriseValue $one): bool => $one->kind === EnterpriseValue::MEASURED && $one->ended_at === null);
-        $isTheirs = in_array((int) $reader->id, array_map(intval(...), array_filter([$its->done_by, $its->owner_id, $its->assigned_to])), true);
+        $isTheirs = in_array((int) $reader->id, Hands::inTheResult($its), true);
         $acts = $its->isOver() ? [] : [
             'look_into' => $isWork, 'find' => $isWork, 'judge_by' => $isWork, 'recommend' => $isWork, 'link' => true, 'hand' => ! $its->isAsked(),
             'ask' => $its->stage === EnterpriseImprovement::RECOMMENDED && $isWork, 'to_board' => $its->stage === EnterpriseImprovement::RECOMMENDED && $isWork && $holds(P::STRATEGY_VIEW), 'ask_no_more' => $its->isAsked() && (int) $its->asked_by === (int) $reader->id,
