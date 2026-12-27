@@ -488,7 +488,6 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Fabric/Identity/Matcher.php::fabric_entity_links' => 'The links of the things in that same table.',
         'app/Domain/Fabric/Identity/WhatItTouches.php::fabric_entity_links' => 'Which links hang on a thing whose question or change the caller has read through the scope. Only their numbers come out.',
         'app/Domain/Fabric/Identity/Worth.php::fabric_orders' => 'Not a statement. It is the part two statements are put together from, and each of them names the company.',
-        'app/Domain/Fabric/Identity/Worth.php::fabric_stock' => 'The same.',
         'app/Domain/Enterprise/Things/ReviewDesk.php::fabric_entity_links' => 'The two sides of questions and things that were read through the scope, by their numbers. Each side is then shown to whoever may read it and to nobody else.',
         'app/Domain/Enterprise/Things/ReviewDesk.php::connect_sources' => 'The names of the sources those links hang on.',
         'app/Domain/Enterprise/Things/Saying.php::fabric_entity_links' => 'What the mirror says of links the caller has read within one company, by their numbers. Whether the reader may see that side was asked before.',

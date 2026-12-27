@@ -23,5 +23,6 @@ done
 
 mkdir -p "$W/mobile/.dart_tool"
 cp "$MAIN"/mobile/.dart_tool/{package_config.json,package_graph.json,version} "$W/mobile/.dart_tool/"
-psql -U postgres -h 127.0.0.1 -qAt -c "drop database if exists pd_$1" -c "create database pd_$1 template pd_int owner premier" 2>/dev/null
+# The tree everything is joined in keeps the database setup.sh made for it.
+[ "$1" = int ] || psql -U postgres -h 127.0.0.1 -qAt -c "drop database if exists pd_$1" -c "create database pd_$1 template pd_int owner premier" 2>/dev/null
 cd "$W/backend" && php -r 'require "vendor/autoload.php"; echo (new ReflectionClass("App\\Models\\User"))->getFileName(), "\n";'

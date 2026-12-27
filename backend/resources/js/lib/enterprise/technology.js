@@ -23,7 +23,7 @@ export function useTechnologyWords() {
     const route = useRoute();
     const word = (key, values) => t(`enterprise.tech.${key}`, values);
     const say = (one) => sentenceOf(one, locale.value);
-    const day = (value) => formatDate(value, { locale: locale.value });
+    const day = (value) => formatDate(value, locale.value);
 
     return {
         t, word, say, day,
