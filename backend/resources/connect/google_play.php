@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /** Google Play: how often an app was installed, taken off and updated each day by country, and how often it crashed by version, from the files Google writes by month. */
 $help = 'https://support.google.com/googleplay/android-developer/answer';
-$file = static fn (string $what, string $by): array => [
+$csv = static fn (string $what, string $by): array => [
     'path' => "/{bucket}/stats/{$what}/{$what}_{package}_{day}_{$by}.csv", 'answer' => 'csv', 'table' => ['encoding' => 'utf-16'], 'told_as' => ['application/octet-stream', 'application/vnd.ms-excel'],
     // A month in which nothing was counted has no file.
     'nothing' => 404,
@@ -41,11 +41,11 @@ return [
     'errors' => ['body' => [['when' => 'error.code', 'is' => 'error_inside', 'says' => 'error.errors[0].reason', 'words' => ['authError' => 'authority_ended', 'forbidden' => 'not_allowed', 'rateLimitExceeded' => 'too_fast', 'userRateLimitExceeded' => 'too_fast', 'notFound' => 'gone', 'backendError' => 'their_fault']]]],
     'datasets' => [
         'usage_days' => [
-            'ask' => $file('installs', 'country'), 'pages' => ['kind' => 'none'], 'rows' => '', 'must' => ['Date', 'Package Name', 'Country', 'Daily Device Installs'],
+            'ask' => $csv('installs', 'country'), 'pages' => ['kind' => 'none'], 'rows' => '', 'must' => ['Date', 'Package Name', 'Country', 'Daily Device Installs'],
             // The file of a month grows by a day each day and can still change after the month.
             'by' => ['kind' => 'day', 'as' => 'Ym', 'overlap_days' => 10], 'days' => ['back' => 730, 'at_once' => 'month'], 'every_minutes' => ['least' => 720, 'usual' => 1_440], 'zone' => 'America/Los_Angeles', 'shape' => 'google_play',
             'map' => ['key' => ['join' => ['Date', '@what', '@measure']], 'country' => 'Country'] + $map,
-            'parts' => ['crashes' => ['ask' => $file('crashes', 'app_version'), 'must' => ['Date', 'Package Name', 'App Version Code', 'Daily Crashes'], 'shape' => 'google_play', 'map' => ['key' => ['join' => ['Date', '@what', '@measure']], 'plan_key' => '"App Version Code"'] + $map]],
+            'parts' => ['crashes' => ['ask' => $csv('crashes', 'app_version'), 'must' => ['Date', 'Package Name', 'App Version Code', 'Daily Crashes'], 'shape' => 'google_play', 'map' => ['key' => ['join' => ['Date', '@what', '@measure']], 'plan_key' => '"App Version Code"'] + $map]],
             'gaps' => ['plan_key' => 'For crashes it is the number of the version of the app.', 'value' => 'Devices are counted and not people. Google leaves out countries and versions with very few.', 'limit' => 'Nothing of the kind is told.'],
         ],
     ],
