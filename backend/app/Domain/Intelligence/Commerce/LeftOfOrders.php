@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Commerce;
 
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Economics\Contribution;
@@ -46,10 +47,11 @@ final readonly class LeftOfOrders
     public function page(MetricContext $context, array $only = [], string $sort = self::NEWEST, int $page = 1, int $size = 25): array
     {
         $all = $this->narrowed(FactSource::query(ToldSources::STORE_LEFT, $context), $only);
-        // Only what is in the currency of the order is compared here. What is in another one is turned over when the order is told.
-        $left = "sum(case when f.kind = 'sale' then f.amount else -f.amount end) filter (where f.kind <> 'given_back' and f.currency = h.currency)";
-        $known = "bool_and(f.costed) and count(*) filter (where f.kind = 'sale' and f.amount is null) = 0";
         $byLeft = $sort !== self::NEWEST || ($only['losing'] ?? false);
+        [$all, $rate] = $byLeft ? $this->turnedOver($all) : [$all, '1'];
+        $left = "sum(case when f.kind = 'sale' then f.amount else -f.amount * {$rate} end) filter (where f.kind <> 'given_back')";
+        // Goods in a currency without a rate have a cost nobody can take off here.
+        $known = "bool_and(f.costed) and count(*) filter (where f.kind = 'sale' and f.amount is null or f.kind = 'goods' and {$rate} is null) = 0";
         // Every order has one row of its sale: where nothing is measured there is nothing to add up.
         $grouped = $byLeft ? (clone $all)->groupBy('h.id', 'h.on_day', 'h.total')->when($only['losing'] ?? false, static fn (Builder $some): Builder => $some->havingRaw("{$known} and {$left} < 0")) : (clone $all)->where('f.kind', Kind::SALE);
         $share = "case when {$known} then {$left} / nullif(h.total, 0) end";
@@ -60,6 +62,31 @@ final readonly class LeftOfOrders
         $ids = $rows->map(static fn (stdClass $one): int => (int) $one->id)->all();
 
         return ['orders' => $this->told($context, $ids), 'all' => (int) ($rows[0]->found ?? ($page > 1 ? DB::query()->fromSub($grouped->selectRaw('h.id'), 'those')->count() : 0))];
+    }
+
+    /**
+     * Beside each cost the rate that turns it into the currency of its order on the day of the order, as it is told with the order.
+     *
+     * @return array{Builder, string} the rows, and the SQL of the rate: empty where none is known
+     */
+    private function turnedOver(Builder $rows): array
+    {
+        $pairs = (clone $rows)->whereRaw("f.currency <> h.currency and f.amount is not null and f.kind not in ('sale', 'given_back')")->distinct()
+            ->selectRaw('f.legal_entity_id as company, f.currency as cost_currency, h.currency, h.on_day::text as day, '.FactSource::companyColumn(ToldSources::STORE_LEFT).' as book, '.FactSource::connectionColumn(ToldSources::STORE_LEFT).' as connection')->get();
+        $rates = [];
+
+        foreach ($pairs as $one) {
+            $rate = $this->turned(Money::of('1', $one->cost_currency), $one);
+            $rate === null || $rates[] = [(int) $one->company, $one->cost_currency, $one->currency, $one->day, (string) $rate->amount];
+        }
+
+        if ($rates === []) {
+            return [$rows, 'case when f.currency = h.currency then 1 end'];
+        }
+
+        $told = DB::query()->fromRaw('(values '.implode(', ', array_fill(0, count($rates), '(?::bigint, ?::text, ?::text, ?::date, ?::numeric)')).') as v (company, one, other, day, rate)', array_merge(...$rates));
+
+        return [$rows->leftJoinSub($told, 'turn', static fn ($on) => $on->on('turn.company', '=', 'f.legal_entity_id')->on('turn.one', '=', 'f.currency')->on('turn.other', '=', 'h.currency')->on('turn.day', '=', 'h.on_day')), 'case when f.currency = h.currency then 1 else turn.rate end'];
     }
 
     /**
@@ -99,7 +126,7 @@ final readonly class LeftOfOrders
         $rows = FactSource::query(ToldSources::STORE_LEFT, $context)->whereIn('h.id', $ids)->join('connect_sources as its', 'its.id', '=', 'h.connect_source_id')
             ->selectRaw('h.id, h.legal_entity_id, h.connect_source_id, its.name as source_name, h.key, h.number, h.on_day::text as day, h.state, h.country, h.currency, h.total, h.came_campaign, f.kind, f.currency as cost_currency, f.amount, f.assumed, f.untaxed, f.costed, '
                 .FactSource::companyColumn(ToldSources::STORE_LEFT).' as book, '.FactSource::connectionColumn(ToldSources::STORE_LEFT).' as connection')->get()->groupBy('id');
-        $advertised = $this->advertised($rows->map(static fn ($its): stdClass => $its[0])->values()->all());
+        $advertised = $this->advertised($context, $rows->map(static fn ($its): stdClass => $its[0])->values()->all());
         $told = [];
 
         foreach ($ids as $id) {
@@ -184,11 +211,11 @@ final readonly class LeftOfOrders
      * @param  list<stdClass>  $orders
      * @return array<int, Part> by the number of the order. Nothing where the company has nobody who tells of advertising
      */
-    private function advertised(array $orders): array
+    private function advertised(MetricContext $context, array $orders): array
     {
         $companies = array_values(array_unique(array_map(static fn (stdClass $one): int => (int) $one->legal_entity_id, $orders)));
         $advertise = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->where('kind', 'ad_account')->distinct()->pluck('legal_entity_id')->map(intval(...))->all();
-        $spent = $this->spent(array_values(array_filter($orders, static fn (stdClass $one): bool => $one->came_campaign !== null && in_array((int) $one->legal_entity_id, $advertise, true))));
+        $spent = $this->spent($context, array_values(array_filter($orders, static fn (stdClass $one): bool => $one->came_campaign !== null && in_array((int) $one->legal_entity_id, $advertise, true))));
         ['en' => $en, 'ar' => $ar] = CostsOfASale::called(CostsOfASale::ADVERTISING);
         $found = [];
 
@@ -208,12 +235,13 @@ final readonly class LeftOfOrders
     }
 
     /**
-     * What the campaigns these orders name spent in the month of the order, and how many orders of it name them.
+     * What the campaigns these orders name spent in the month of the order, and how many orders of it name them: by their name
+     * or by their key alike, and a sale that two sources tell of once.
      *
      * @param  list<stdClass>  $orders
      * @return array<string, stdClass> by company, campaign and month
      */
-    private function spent(array $orders): array
+    private function spent(MetricContext $context, array $orders): array
     {
         $asked = [];
 
@@ -227,17 +255,34 @@ final readonly class LeftOfOrders
 
         $rows = DB::select('with asked (company, campaign, month) as (values '.implode(', ', array_fill(0, count($asked), '(?::bigint, ?::text, ?::date)')).<<<'SQL'
             ), its as (
-                select a.*, min(c.connect_source_id) as source, min(c.key) as key from asked a
+                select a.*, min(c.connect_source_id) as source, min(c.key) as key, min(c.name) as name from asked a
                 join fabric_campaigns c on c.legal_entity_id = a.company and c.level = 'campaign' and c.gone_at is null and (c.key = a.campaign or c.name = a.campaign)
                 group by 1, 2, 3 having count(*) = 1
             )
             select its.company, its.campaign, its.month::text as month, min(d.currency) as currency, sum(d.spend) as spend, (
-                select count(*) from fabric_orders o where o.legal_entity_id = its.company and o.came_campaign = its.campaign and o.on_day >= its.month and o.on_day < its.month + interval '1 month' and o.gone_at is null and o.is_test is not true and o.state not in ('cancelled', 'failed')
-            ) as orders
+                select json_agg(distinct word) from unnest(array[its.key, its.name]) as word where (select count(*) from fabric_campaigns c where c.legal_entity_id = its.company and c.level = 'campaign' and c.gone_at is null and (c.key = word or c.name = word)) = 1
+            ) as words
             from its join fabric_ad_days d on d.legal_entity_id = its.company and d.connect_source_id = its.source and d.campaign_key = its.key and d.on_day >= its.month and d.on_day < its.month + interval '1 month' and d.gone_at is null
-            group by its.company, its.campaign, its.month having count(distinct d.currency) = 1 and count(*) filter (where d.spend is null) = 0
+            group by its.company, its.campaign, its.month, its.key, its.name having count(distinct d.currency) = 1 and count(*) filter (where d.spend is null) = 0
             SQL, array_merge(...array_values($asked)));
 
-        return array_column(array_map(static fn (stdClass $one): array => ["{$one->company}|{$one->campaign}|".substr($one->month, 0, 7), $one], $rows), 1, 0);
+        if ($rows === []) {
+            return [];
+        }
+
+        $words = array_values(array_unique(array_merge(...array_map(static fn (stdClass $one): array => json_decode((string) $one->words, true), $rows))));
+        $months = array_map(static fn (stdClass $one): string => $one->month, $rows);
+        $whole = $context->withRange(DateRange::of(min($months), CarbonImmutable::parse(max($months))->endOfMonth()->toDateString(), 'custom'));
+        $named = FactSource::query(ToldSources::STORE_ORDERS, $whole)->whereRaw('f.state not in '.ToldSources::SOLD)->whereIn('f.came_campaign', $words)->groupByRaw('1')
+            ->selectRaw("f.legal_entity_id || '|' || f.came_campaign || '|' || to_char(f.on_day, 'YYYY-MM') as at, count(*) as number")->pluck('number', 'at');
+        $told = [];
+
+        foreach ($rows as $one) {
+            $month = substr($one->month, 0, 7);
+            $one->orders = array_sum(array_map(static fn (string $word): int => (int) ($named["{$one->company}|{$word}|{$month}"] ?? 0), json_decode((string) $one->words, true)));
+            $one->orders > 0 && $told["{$one->company}|{$one->campaign}|{$month}"] = $one;
+        }
+
+        return $told;
     }
 }

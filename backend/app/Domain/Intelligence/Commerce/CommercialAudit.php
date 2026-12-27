@@ -36,6 +36,9 @@ use stdClass;
  *
  * Nothing is said of what has too few orders behind it. A difference that is only the tax, or that somebody of the
  * company meant, is told as that and not as a mistake. What it could not look at is told too. It changes nothing.
+ *
+ * Several companies are looked over beside each other and never as one: a code or an article belongs to its company, what is
+ * usual is what is usual there, and a finding stands under the company whose it is.
  */
 final readonly class CommercialAudit
 {
@@ -89,23 +92,29 @@ final readonly class CommercialAudit
         $ask = fn (array $metrics, array $by = [], array $filters = [], ?MetricContext $of = null): QueryResult => $this->engine->run(
             AnalyticsQuery::fromArray(['metrics' => $metrics, 'dimensions' => $by, 'filters' => $filters + ($stores === null ? [] : ['source' => $stores])], $reader, ($of ?? $context)->range)->overWholeSet(), $of ?? $context,
         );
-        // Two questions rest on each of these, and each is asked once.
-        $known = static fn (): QueryResult => ReadOnce::of('the audit asks what stores left '.$context->range->key().json_encode($stores), static fn (): QueryResult => $ask(['store_sales_kept', 'store_orders_with_cost', ...array_values(CostsOfASale::FIGURES)], ['source'], ['cost_known' => ['known']]));
+        // Two questions rest on it, and it is asked once.
         $articles = static fn (bool $withProfit): QueryResult => ReadOnce::of('the audit asks of articles '.$context->range->key().json_encode([$stores, $withProfit]), static fn (): QueryResult => $ask([
             'store_article_sales', 'store_article_pieces', 'store_article_pieces_back', 'store_article_back_rate', ...$withProfit ? ['store_article_sales_with_cost', 'store_article_profit', 'store_article_margin'] : [],
-        ], ['article']));
+        ], ['business', 'article']));
+        $ofEach = static fn (QueryResult $told): array => count($context->entityIds) === 1 ? [$context->entityIds[0] => $told->totals] : self::byCompany($ask(array_keys($told->totals), ['business']));
         $seesProfit = in_array(self::LITTLE_LEFT, $kinds ?? self::KINDS, true);
         $looks = [];
 
         foreach ($kinds ?? self::KINDS as $kind) {
             $looks[$kind] = match ($kind) {
-                self::BELOW_COST => $this->belowCost($context, $meant, $stores, $known()), self::OFFER_LOSES => $this->offers($context, $ask), self::PRICES_APART => $this->pricesApart($context, $meant, $stores),
-                self::FEE_ROSE => $this->fees($context, $stores), self::RECORDS_APART => $this->records($context), self::DEAR_CUSTOMERS => $this->customers($context, $ask, $known, $stores),
-                self::STOCK_APART => $this->stock($context, $stores), self::RETURNS => $this->returns($context, $articles($seesProfit)), self::LITTLE_LEFT => $this->littleLeft($context, $articles(true)),
+                self::BELOW_COST => $this->belowCost($context, $meant, $stores), self::OFFER_LOSES => $this->offers($context, $ask), self::PRICES_APART => $this->pricesApart($context, $meant, $stores),
+                self::FEE_ROSE => $this->fees($context, $stores), self::RECORDS_APART => $this->records($context, $stores), self::DEAR_CUSTOMERS => $this->customers($context, $ask, $stores),
+                self::STOCK_APART => $this->stock($context, $stores), self::RETURNS => $this->returns($context, $articles($seesProfit), $ofEach), self::LITTLE_LEFT => $this->littleLeft($context, $articles(true), $ofEach),
             };
         }
 
         return $looks;
+    }
+
+    /** @return array<int, array<string, Metric>> the figures of each company, by its number */
+    private static function byCompany(QueryResult $told): array
+    {
+        return array_column(array_map(static fn (ResultRow $one): array => [(int) $one->keys['business'], $one->metrics], $told->rows), 1, 0);
     }
 
     /**
@@ -115,22 +124,10 @@ final readonly class CommercialAudit
      * @param  list<Meant>  $meant
      * @param  list<int>|null  $stores
      */
-    private function belowCost(MetricContext $context, array $meant, ?array $stores, QueryResult $known): Looked
+    private function belowCost(MetricContext $context, array $meant, ?array $stores): Looked
     {
-        $kept = [];
-
-        foreach ($known->rows as $row) {
-            $sale = $row->metrics['store_sales_kept'];
-            $part = BigDecimal::zero();
-
-            foreach (['store_payment_fees', 'store_marketplace_fees'] as $fee) {
-                $isTold = $sale->money()?->isPositive() === true && $row->metrics[$fee]->money()?->currency === $sale->money()->currency;
-                $part = $isTold ? $part->plus($row->metrics[$fee]->money()->amount->dividedBy($sale->money()->amount, 6, RoundingMode::HalfUp)) : $part;
-            }
-
-            $kept[(int) $row->keys['source']] = (string) BigDecimal::one()->minus($part)->toScale(6);
-        }
-
+        $fees = FeesTaken::in($context, $stores);
+        $kept = array_map(static fn (FeesTaken $one): string => (string) BigDecimal::one()->minus($one->part), $fees);
         $how = $this->things->how('article', ToldSources::STORE_SOLD);
         [$key, $label, $joins] = [$how['key'] ?? 'null::bigint', $how['label'] ?? 'null::text', $how['joins'] ?? []];
         $lines = FactSource::query(ToldSources::STORE_SOLD, $context, $joins)->when($stores !== null, static fn ($some) => $some->whereIn('f.connect_source_id', $stores))->whereRaw('f.costed and f.is_gift is not true and coalesce(f.pieces_back, 0) = 0')
@@ -161,8 +158,9 @@ final readonly class CommercialAudit
 
             if ((int) $one->under >= self::LEAST[self::BELOW_COST]) {
                 $each = static fn (string $of): Metric => Metric::ok(Money::of(BigDecimal::of($of)->dividedBy($one->pieces, 6, RoundingMode::HalfUp), $one->currency)->rounded());
+                $keeps = isset($fees[(int) $one->store]) ? $fees[(int) $one->store]->under($each($one->keeps)) : $each($one->keeps);
                 $findings[] = new Finding(
-                    self::BELOW_COST, Finding::WRONG, Finding::TO_COMMERCE, (int) $one->company, $about, $stores, $each($one->keeps), $each($one->costs), $this->inOne($context, Money::of(BigDecimal::of($one->costs)->minus($one->keeps), $one->currency), (int) $one->company),
+                    self::BELOW_COST, Finding::WRONG, Finding::TO_COMMERCE, (int) $one->company, $about, $stores, $keeps, $each($one->costs), $this->inOne($context, Money::of(BigDecimal::of($one->costs)->minus($one->keeps), $one->currency), (int) $one->company),
                     (int) $one->under, 'under_its_cost', $one->began, $one->ended,
                 );
             }
@@ -176,15 +174,17 @@ final readonly class CommercialAudit
             }
         }
 
-        return new Looked(self::BELOW_COST, $rows->filter(static fn (stdClass $one): bool => (int) $one->orders >= self::LEAST[self::BELOW_COST])->count(), self::LEAST[self::BELOW_COST], self::heaviest($findings), $rows->isEmpty() ? 'no_cost' : null);
+        $isOpen = $rows->contains(static fn (stdClass $one): bool => ! isset($fees[(int) $one->store]) || $fees[(int) $one->store]->known < $fees[(int) $one->store]->of);
+
+        return new Looked(self::BELOW_COST, $rows->filter(static fn (stdClass $one): bool => (int) $one->orders >= self::LEAST[self::BELOW_COST])->count(), self::LEAST[self::BELOW_COST], self::heaviest($findings), $rows->isEmpty() ? 'no_cost' : ($isOpen ? 'fees_untold' : null));
     }
 
     /** @param  callable(list<string>, list<string>, array<string, mixed>, ?MetricContext=): QueryResult  $ask */
     private function offers(MetricContext $context, callable $ask): Looked
     {
-        [$looked, $findings] = [0, []];
+        [$looked, $isOpen, $findings] = [0, false, []];
 
-        foreach ($ask(['store_sales_kept', 'store_orders_with_cost', ...array_values(CostsOfASale::FIGURES)], ['coupon'], ['cost_known' => ['known']])->rows as $row) {
+        foreach ($ask(['store_sales_kept', 'store_orders_with_cost', ...array_values(CostsOfASale::FIGURES)], ['business', 'coupon'], ['cost_known' => ['known']])->rows as $row) {
             $orders = (int) $row->metrics['store_orders_with_cost']->decimal();
 
             if ($row->keys['coupon'] === null || $orders < self::LEAST[self::OFFER_LOSES]) {
@@ -193,16 +193,18 @@ final readonly class CommercialAudit
 
             $looked++;
             $left = CostsOfASale::left($row->metrics);
+            // A loss is one whatever comes on top. A code that seems to leave something may only wait for its fees.
+            $isOpen = $isOpen || (! $left->isWhole() && $left->amount->money()?->isNegative() !== true);
 
             if ($left->amount->money()?->isNegative() === true) {
                 $findings[] = new Finding(
-                    self::OFFER_LOSES, Finding::WRONG, Finding::TO_COMMERCE, $context->entityIds[0] ?? 0, ['kind' => 'offer', 'id' => null, 'key' => (string) $row->keys['coupon'], 'name' => (string) $row->keys['coupon']], [],
+                    self::OFFER_LOSES, Finding::WRONG, Finding::TO_COMMERCE, (int) $row->keys['business'], ['kind' => 'offer', 'id' => null, 'key' => (string) $row->keys['coupon'], 'name' => (string) $row->keys['coupon']], [],
                     $left->amount, $left->sale, Metric::ok($left->amount->money()->abs()), $orders, 'leaves_less_than_nothing', $context->range->startDate(), $context->range->endDate(),
                 );
             }
         }
 
-        return new Looked(self::OFFER_LOSES, $looked, self::LEAST[self::OFFER_LOSES], self::heaviest($findings), $looked === 0 ? 'no_offers' : null);
+        return new Looked(self::OFFER_LOSES, $looked, self::LEAST[self::OFFER_LOSES], self::heaviest($findings), $looked === 0 ? 'no_offers' : ($isOpen ? 'costs_untold' : null));
     }
 
     /**
@@ -342,10 +344,15 @@ final readonly class CommercialAudit
         return new Looked(self::FEE_ROSE, $looked, self::LEAST[self::FEE_ROSE], self::heaviest($findings), $looked === 0 ? 'no_days_before' : null);
     }
 
-    /** Orders, invoices, payments and payouts that do not agree, as the matching left them open. It is counted here and judged there. */
-    private function records(MetricContext $context): Looked
+    /**
+     * Orders, invoices, payments and payouts that do not agree, as the matching left them open. It is counted here and judged
+     * there. Where a store is chosen only what is told of that store is counted, for a payout or the bank belongs to no one store.
+     *
+     * @param  list<int>|null  $stores
+     */
+    private function records(MetricContext $context, ?array $stores): Looked
     {
-        $rows = DB::table('fabric_cases')->whereIn('legal_entity_id', $context->entityIds ?: [0])->whereIn('state', ['open', 'reopened', 'explained'])->whereIn('kind', self::CASES)->where('currency', '<>', 'pcs')->whereBetween('on_day', [$context->range->startDate(), $context->range->endDate()])
+        $rows = DB::table('fabric_cases')->whereIn('legal_entity_id', $context->entityIds ?: [0])->whereIn('state', ['open', 'reopened', 'explained'])->whereIn('kind', self::CASES)->where('currency', '<>', 'pcs')->when($stores !== null, static fn ($some) => $some->whereIn('connect_source_id', $stores))->whereBetween('on_day', [$context->range->startDate(), $context->range->endDate()])
             ->groupBy('legal_entity_id', 'kind', 'currency')->selectRaw('legal_entity_id as company, kind, currency, count(*) as number, sum(abs(difference)) as apart, sum(abs(expected)) as expected, sum(abs(coalesce(observed, 0))) as observed')->get();
         $looked = DB::table('fabric_tie_looks')->whereIn('legal_entity_id', $context->entityIds ?: [0])->count();
         $findings = $rows->map(fn (stdClass $one): Finding => new Finding(
@@ -354,17 +361,16 @@ final readonly class CommercialAudit
             (int) $one->number, $one->kind, $context->range->startDate(), $context->range->endDate(),
         ))->all();
 
-        return new Looked(self::RECORDS_APART, $looked, self::LEAST[self::RECORDS_APART], self::heaviest($findings), $looked === 0 ? 'nothing_matched_yet' : null);
+        return new Looked(self::RECORDS_APART, $looked, self::LEAST[self::RECORDS_APART], self::heaviest($findings), $looked === 0 ? 'nothing_matched_yet' : ($stores === null ? null : 'only_of_the_store'));
     }
 
     /**
      * What advertising cost for each customer who bought for the first time, beside what an order leaves.
      *
      * @param  callable(list<string>, list<string>, array<string, mixed>, ?MetricContext=): QueryResult  $ask
-     * @param  callable(): QueryResult  $known
      * @param  list<int>|null  $stores
      */
-    private function customers(MetricContext $context, callable $ask, callable $known, ?array $stores): Looked
+    private function customers(MetricContext $context, callable $ask, ?array $stores): Looked
     {
         $least = self::LEAST[self::DEAR_CUSTOMERS];
 
@@ -373,25 +379,51 @@ final readonly class CommercialAudit
             return new Looked(self::DEAR_CUSTOMERS, 0, $least, why: 'only_for_all_stores');
         }
 
-        $told = $ask(['ad_spend', 'store_new_customers'])->totals;
-        $orders = $known()->totals;
-        $left = CostsOfASale::left($orders);
-        [$new, $number] = [(int) ($told['store_new_customers']->decimal() ?? 0), (int) ($orders['store_orders_with_cost']->decimal() ?? 0)];
+        [$told, $known] = [self::byCompany($ask(['ad_spend', 'store_new_customers'], ['business'])), self::byCompany($ask(['store_sales_kept', 'store_orders_with_cost', ...array_values(CostsOfASale::FIGURES)], ['business'], ['cost_known' => ['known']]))];
+        [$looked, $findings, $whys] = [0, [], []];
 
-        if ($told['ad_spend']->money() === null || $left->amount->money() === null || $number < $least || $new < $least) {
-            return new Looked(self::DEAR_CUSTOMERS, 0, $least, why: match (true) {
-                $told['ad_spend']->money() === null => 'no_advertising', $left->amount->money() === null || $number < $least => 'no_cost', default => 'too_few',
-            });
+        foreach ($context->entityIds as $company) {
+            $seen = self::ofNewCustomers($context, $told[$company] ?? [], $known[$company] ?? [], $company);
+
+            if (is_string($seen)) {
+                $whys[] = $seen;
+
+                continue;
+            }
+
+            [$finding, $isOpen] = $seen;
+            $looked++;
+            $finding === null || $findings[] = $finding;
+            $finding === null && $isOpen && $whys[] = 'costs_untold';
         }
 
-        $each = Metric::ok($told['ad_spend']->money()->dividedBy($new)->rounded())->asSureAs($told['ad_spend'], $told['store_new_customers']);
-        $leaves = Metric::ok($left->amount->money()->dividedBy($number)->rounded())->asSureAs($left->amount);
-        $isDear = $each->money()->compareTo($leaves->money()) > 0;
+        // Where one company was looked at, what the others lack is no reason, but a cost still to come is.
+        return new Looked(self::DEAR_CUSTOMERS, $looked, $least, self::heaviest($findings), $looked === 0 ? ($whys[0] ?? 'no_advertising') : (in_array('costs_untold', $whys, true) ? 'costs_untold' : null));
+    }
 
-        return new Looked(self::DEAR_CUSTOMERS, 1, $least, $isDear ? [new Finding(
-            self::DEAR_CUSTOMERS, Finding::ASKED, Finding::TO_COMMERCE, $context->entityIds[0] ?? 0, ['kind' => 'customers', 'id' => null, 'key' => null, 'name' => null], [], $each, $leaves,
+    /**
+     * @param  array<string, Metric>  $told  what advertising cost and how many were new
+     * @param  array<string, Metric>  $orders  what the orders with a known cost came to
+     * @return string|array{?Finding, bool} why nothing can be said of this company, or what was found and whether a cost of it is still not told
+     */
+    private static function ofNewCustomers(MetricContext $context, array $told, array $orders, int $company): string|array
+    {
+        [$least, $spend, $left] = [self::LEAST[self::DEAR_CUSTOMERS], $told['ad_spend'] ?? null, CostsOfASale::left($orders)];
+        [$new, $number] = [(int) (($told['store_new_customers'] ?? null)?->decimal() ?? 0), (int) (($orders['store_orders_with_cost'] ?? null)?->decimal() ?? 0)];
+
+        if ($spend?->money() === null || $left->amount->money() === null || $number < $least || $new < $least) {
+            return match (true) {
+                $spend?->money() === null => 'no_advertising', $left->amount->money() === null || $number < $least => 'no_cost', default => 'too_few',
+            };
+        }
+
+        $each = Metric::ok($spend->money()->dividedBy($new)->rounded())->asSureAs($spend, $told['store_new_customers']);
+        $leaves = Metric::ok($left->amount->money()->dividedBy($number)->rounded())->asSureAs($left->amount);
+
+        return [$each->money()->compareTo($leaves->money()) <= 0 ? null : new Finding(
+            self::DEAR_CUSTOMERS, Finding::ASKED, Finding::TO_COMMERCE, $company, ['kind' => 'customers', 'id' => null, 'key' => null, 'name' => null], [], $each, $leaves,
             Metric::ok($each->money()->minus($leaves->money())->multipliedBy($new)->rounded())->asSureAs($each, $leaves), $new, 'more_than_an_order_leaves', $context->range->startDate(), $context->range->endDate(),
-        )] : []);
+        ), ! $left->isWhole()];
     }
 
     /** @param  list<int>|null  $stores */
@@ -438,12 +470,14 @@ final readonly class CommercialAudit
         return new Looked(self::STOCK_APART, count($rows), self::LEAST[self::STOCK_APART], $findings, $rows === [] ? 'no_stock' : null);
     }
 
-    private function returns(MetricContext $context, QueryResult $told): Looked
+    /** @param  callable(QueryResult): array<int, array<string, Metric>>  $ofEach */
+    private function returns(MetricContext $context, QueryResult $told, callable $ofEach): Looked
     {
-        $usual = $told->totals['store_article_back_rate'];
+        $all = $ofEach($told);
         [$looked, $findings] = [0, []];
 
         foreach ($told->rows as $row) {
+            $usual = $all[$company = (int) $row->keys['business']]['store_article_back_rate'] ?? Metric::unavailable(Unavailable::NO_ACTIVITY);
             [$pieces, $back] = [BigDecimal::of($row->metrics['store_article_pieces']->decimal() ?? 0), BigDecimal::of($row->metrics['store_article_pieces_back']->decimal() ?? 0)];
 
             if ($row->keys['article'] === null || $pieces->isLessThan(self::LEAST[self::RETURNS]) || $usual->decimal() === null) {
@@ -455,7 +489,7 @@ final readonly class CommercialAudit
             // Twice as often as the others, and not by one or two of them.
             if ($back->isGreaterThanOrEqualTo(5) && $back->multipliedBy(100)->dividedBy($pieces, 6, RoundingMode::HalfUp)->isGreaterThanOrEqualTo(BigDecimal::of($usual->decimal())->multipliedBy(2))) {
                 $findings[] = new Finding(
-                    self::RETURNS, Finding::ASKED, Finding::TO_COMMERCE, $context->entityIds[0] ?? 0, ['kind' => 'product', 'id' => (int) $row->keys['article'], 'key' => null, 'name' => $row->labels['article']], [],
+                    self::RETURNS, Finding::ASKED, Finding::TO_COMMERCE, $company, ['kind' => 'product', 'id' => (int) $row->keys['article'], 'key' => null, 'name' => $row->labels['article']], [],
                     $row->metrics['store_article_back_rate'], $usual, null, (int) (string) $pieces->toScale(0, RoundingMode::Down), 'comes_back_twice_as_often', $context->range->startDate(), $context->range->endDate(),
                 );
             }
@@ -464,35 +498,47 @@ final readonly class CommercialAudit
         return new Looked(self::RETURNS, $looked, self::LEAST[self::RETURNS], $findings, $looked === 0 ? 'too_few' : null);
     }
 
-    /** Articles among those that bring most of the sales whose margin is less than half of the margin of all. */
-    private function littleLeft(MetricContext $context, QueryResult $told): Looked
+    /**
+     * Articles among those that bring most of the sales of their company whose margin is less than half of the margin of all there.
+     *
+     * @param  callable(QueryResult): array<int, array<string, Metric>>  $ofEach
+     */
+    private function littleLeft(MetricContext $context, QueryResult $told, callable $ofEach): Looked
     {
-        [$all, $margin, $limits] = [$told->totals['store_article_sales']->money(), $told->totals['store_article_margin'], AbcThresholds::default()];
-        $rows = array_values(array_filter($told->rows, static fn (ResultRow $one): bool => $one->keys['article'] !== null && $one->metrics['store_article_sales']->money()?->isPositive() === true));
+        [$limits, $looked, $findings, $by] = [AbcThresholds::default(), 0, [], []];
 
-        if ($all === null || ! $all->isPositive() || $margin->decimal() === null || $rows === []) {
-            return new Looked(self::LITTLE_LEFT, 0, self::LEAST[self::LITTLE_LEFT], why: 'no_cost');
+        foreach ($told->rows as $one) {
+            if ($one->keys['article'] !== null && $one->metrics['store_article_sales']->money()?->isPositive() === true) {
+                $by[(int) $one->keys['business']][] = $one;
+            }
         }
 
-        usort($rows, static fn (ResultRow $one, ResultRow $other): int => $other->metrics['store_article_sales']->money()->compareTo($one->metrics['store_article_sales']->money()));
-        [$before, $looked, $findings] = [BigDecimal::zero(), 0, []];
+        foreach ($by === [] ? [] : $ofEach($told) as $company => $totals) {
+            [$all, $margin, $rows, $before] = [$totals['store_article_sales']->money(), $totals['store_article_margin'], $by[$company] ?? [], BigDecimal::zero()];
 
-        foreach ($rows as $row) {
-            $isMuch = $limits->classOf($before->multipliedBy(100)->dividedBy($all->amount, 6, RoundingMode::HalfUp)) === AbcClass::A;
-            $before = $before->plus($row->metrics['store_article_sales']->money()->amount);
-            $its = $row->metrics['store_article_margin']->decimal();
-
-            if (! $isMuch || $its === null || BigDecimal::of($row->metrics['store_article_pieces']->decimal() ?? 0)->isLessThan(self::LEAST[self::LITTLE_LEFT])) {
+            if ($all === null || ! $all->isPositive() || $margin->decimal() === null) {
                 continue;
             }
 
-            $looked++;
+            usort($rows, static fn (ResultRow $one, ResultRow $other): int => $other->metrics['store_article_sales']->money()->compareTo($one->metrics['store_article_sales']->money()));
 
-            if (BigDecimal::of($its)->multipliedBy(2)->isLessThan($margin->decimal())) {
-                $findings[] = new Finding(
-                    self::LITTLE_LEFT, Finding::ASKED, Finding::TO_COMMERCE, $context->entityIds[0] ?? 0, ['kind' => 'product', 'id' => (int) $row->keys['article'], 'key' => null, 'name' => $row->labels['article']], [], $row->metrics['store_article_margin'], $margin,
-                    $row->metrics['store_article_sales'], (int) (string) BigDecimal::of($row->metrics['store_article_pieces']->decimal())->toScale(0, RoundingMode::Down), 'sells_much_and_leaves_little', $context->range->startDate(), $context->range->endDate(),
-                );
+            foreach ($rows as $row) {
+                $isMuch = $limits->classOf($before->multipliedBy(100)->dividedBy($all->amount, 6, RoundingMode::HalfUp)) === AbcClass::A;
+                $before = $before->plus($row->metrics['store_article_sales']->money()->amount);
+                $its = $row->metrics['store_article_margin']->decimal();
+
+                if (! $isMuch || $its === null || BigDecimal::of($row->metrics['store_article_pieces']->decimal() ?? 0)->isLessThan(self::LEAST[self::LITTLE_LEFT])) {
+                    continue;
+                }
+
+                $looked++;
+
+                if (BigDecimal::of($its)->multipliedBy(2)->isLessThan($margin->decimal())) {
+                    $findings[] = new Finding(
+                        self::LITTLE_LEFT, Finding::ASKED, Finding::TO_COMMERCE, $company, ['kind' => 'product', 'id' => (int) $row->keys['article'], 'key' => null, 'name' => $row->labels['article']], [], $row->metrics['store_article_margin'], $margin,
+                        $row->metrics['store_article_sales'], (int) (string) BigDecimal::of($row->metrics['store_article_pieces']->decimal())->toScale(0, RoundingMode::Down), 'sells_much_and_leaves_little', $context->range->startDate(), $context->range->endDate(),
+                    );
+                }
             }
         }
 

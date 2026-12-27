@@ -83,7 +83,7 @@ final readonly class Channels implements View
             new Column('share', self::say('columns.left_share'), Column::FIGURE, true), new Column('unknown', self::say('columns.unknown')),
         ], array_map(static fn (int|string $store, Left $one): array => ['key' => 'store-'.$store, 'link' => null, 'tone' => null, 'cells' => array_filter([
             'store' => $names[$store] ?? '', 'kept' => $one->sale, 'share' => self::shareOf($one), 'unknown' => self::unknown($one),
-            ...array_column(array_map(static fn ($part): array => [$part->key, $part->amount === null ? ($part->why ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE)) : self::share(Metric::ok($part->amount), $one->sale)], $one->parts), 1, 0),
+            ...array_column(array_map(static fn ($part): array => [$part->key, $part->amount === null ? self::amountOfCost($part) : self::share(self::amountOfCost($part), $one->sale)], $one->parts), 1, 0),
         ], static fn (mixed $cell): bool => $cell !== null)], array_keys($left), $left), all: count($left), says: self::say('channels.costs_how'));
     }
 

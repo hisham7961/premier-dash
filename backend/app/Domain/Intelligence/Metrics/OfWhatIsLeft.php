@@ -48,12 +48,12 @@ final class OfWhatIsLeft implements MetricsOfAnArea
                 'ar' => 'الطلبات التي لكل بند فيها تكلفة، يذكرها المتجر أو تؤخذ من الدفاتر.',
             ], $left, ValueType::COUNT, $count(Kind::SALE, ' and f.costed')),
             self::read('store_goods_cost', ['en' => 'Cost of the goods of these orders', 'ar' => 'تكلفة بضاعة هذه الطلبات'], [
-                'en' => 'What the goods cost that were sold and did not come back into stock: the cost the store tells with the line, and where it tells none the cost of the article in the books today. An order with one line without a cost is left out and counted as not known.',
-                'ar' => 'تكلفة ما بيع ولم يعد إلى المخزون: التكلفة التي يذكرها المتجر مع البند، وإلا فتكلفة الصنف في الدفاتر اليوم. والطلب الذي فيه بند بلا تكلفة يُترك خارج الرقم ويُعدّ غير معروف.',
+                'en' => 'What the goods cost that were sold, but for those that came back into stock and were refunded: the cost the store tells with the line, and where it tells none the cost of the article in the books today. An order with one line without a cost is left out and counted as not known.',
+                'ar' => 'تكلفة ما بيع إلا ما عاد إلى المخزون وأُعيد ثمنه: التكلفة التي يذكرها المتجر مع البند، وإلا فتكلفة الصنف في الدفاتر اليوم. والطلب الذي فيه بند بلا تكلفة يُترك خارج الرقم ويُعدّ غير معروف.',
             ], $left, ValueType::MONEY, $sum(Kind::GOODS), $cost('goods', Kind::GOODS, ['goods_assumed' => $count(Kind::GOODS, ' and f.assumed')])),
             self::read('store_payment_fees', ['en' => 'Cost of taking the payments', 'ar' => 'تكلفة استلام المدفوعات'], [
-                'en' => 'What payment companies kept of the payments of these orders, or a carrier for taking the cash. Without the tax on it.',
-                'ar' => 'ما احتجزته شركات الدفع من مدفوعات هذه الطلبات، أو شركة التوصيل مقابل التحصيل، دون الضريبة عليه.',
+                'en' => 'What payment companies kept of the payments of these orders, or a carrier for taking the cash, once its settlement says it. Without the tax on it.',
+                'ar' => 'ما احتجزته شركات الدفع من مدفوعات هذه الطلبات، أو شركة التوصيل مقابل التحصيل متى ذكره كشفها، دون الضريبة عليه.',
             ], $left, ValueType::MONEY, $sum(Kind::PAYMENT_FEE), $cost('payment_fee', Kind::PAYMENT_FEE)),
             self::read('store_marketplace_fees', ['en' => 'Kept by marketplaces', 'ar' => 'ما احتجزته الأسواق'], [
                 'en' => 'Commission and other fees marketplaces took off these orders in their settlements. Of an order in no settlement yet it is not known.',
@@ -76,25 +76,27 @@ final class OfWhatIsLeft implements MetricsOfAnArea
     {
         $sold = ToldSources::STORE_SOLD;
         $line = static fn (string $kind, string $more = ''): string => "count(*) filter (where f.kind = '{$kind}'{$more})";
-        $brought = self::unlessUntold('line', $line(Line::SOLD, ' and f.amount is null'), $line(Line::SOLD), doubts: ['tax' => $line(Line::SOLD, ' and f.untaxed')]) + ['taxBasis' => 'net'];
+        $taxes = ['tax' => $line(Line::SOLD, ' and f.untaxed'), 'tax_shared' => $line(Line::SOLD, ' and f.assumed')];
+        $brought = self::unlessUntold('line', $line(Line::SOLD, ' and f.amount is null'), $line(Line::SOLD), doubts: $taxes) + ['taxBasis' => 'net'];
         $cost = self::unlessUntold('cost', $line(Line::COST, ' and f.amount is null'), $line(Line::COST), doubts: ['cost_of_books' => $line(Line::COST, ' and f.assumed')]);
+        $gained = self::unlessUntold('cost', $line(Line::COST, ' and f.amount is null'), $line(Line::COST), doubts: ['cost_of_books' => $line(Line::COST, ' and f.assumed'), ...$taxes]);
         $profit = ['taxBasis' => 'net', 'alsoNeeds' => [Permissions::FINANCE_VIEW_PROFIT]];
         $ofProfit = "sum(case when f.kind = 'sold' then f.amount else -f.amount end) filter (where f.costed)";
 
         return [
             self::read('store_article_sales', ['en' => 'Sold of articles after returns', 'ar' => 'مبيعات الأصناف بعد المرتجع'], [
-                'en' => 'What the lines of the orders of these days came to without tax, after their part of every reduction and without the pieces that came back. Shipping is no part of it, and a refund that names no piece stays on its order.',
-                'ar' => 'ما بلغته بنود طلبات هذه الأيام دون الضريبة، بعد نصيبها من كل تخفيض ودون القطع التي عادت. ولا يدخل فيها التوصيل، وما أُعيد من مال دون ذكر القطعة يبقى على طلبه.',
+                'en' => 'What the lines of the orders of these days came to without tax, after their part of every reduction and without the pieces that came back and were refunded. Shipping is no part of it, and a refund that names no piece stays on its order.',
+                'ar' => 'ما بلغته بنود طلبات هذه الأيام دون الضريبة، بعد نصيبها من كل تخفيض ودون القطع التي عادت وأُعيد ثمنها. ولا يدخل فيها التوصيل، وما أُعيد من مال دون ذكر القطعة يبقى على طلبه.',
             ], $sold, ValueType::MONEY, "sum(f.amount) filter (where f.kind = 'sold')", $brought),
             self::read('store_article_sales_with_cost', ['en' => 'Sold of articles with a known cost', 'ar' => 'مبيعات الأصناف المعروفة تكلفتها'], [
                 'en' => 'The part of it whose lines have a cost, told by the store or taken from the books.', 'ar' => 'الجزء الذي لبنوده تكلفة، يذكرها المتجر أو تؤخذ من الدفاتر.',
             ], $sold, ValueType::MONEY, "sum(f.amount) filter (where f.kind = 'sold' and f.costed)", $brought),
             self::read('store_article_cost', ['en' => 'Cost of the articles sold', 'ar' => 'تكلفة الأصناف المباعة'], [
-                'en' => 'The cost the store tells with a line, or of the article in the books today, for the pieces that did not come back fit for sale.', 'ar' => 'التكلفة التي يذكرها المتجر مع البند، أو تكلفة الصنف في الدفاتر اليوم، للقطع التي لم تعد صالحة للبيع.',
+                'en' => 'The cost the store tells with a line, or of the article in the books today, for all pieces but those that came back fit for sale and were refunded.', 'ar' => 'التكلفة التي يذكرها المتجر مع البند، أو تكلفة الصنف في الدفاتر اليوم، لكل القطع إلا ما عاد صالحاً للبيع وأُعيد ثمنه.',
             ], $sold, ValueType::MONEY, "sum(f.amount) filter (where f.kind = 'cost')", $cost + $profit + ['higherIsBetter' => false]),
             self::read('store_article_profit', ['en' => 'Gross profit of the articles', 'ar' => 'مجمل ربح الأصناف'], [
                 'en' => 'What lines with a known cost brought over the cost of their goods. Fees, delivery and advertising are not taken off: what is left after those is another figure.', 'ar' => 'ما زاد من قيمة البنود المعروفة تكلفتها على تكلفة بضاعتها. ولا تُخصم الرسوم والتوصيل والإعلان، فالمتبقي بعدها رقم آخر.',
-            ], $sold, ValueType::MONEY, $ofProfit, $cost + $profit),
+            ], $sold, ValueType::MONEY, $ofProfit, $gained + $profit),
             self::ratio('store_article_margin', ['en' => 'Gross margin of the articles', 'ar' => 'هامش مجمل ربح الأصناف'], [
                 'en' => 'Gross profit out of a hundred of what the same lines brought.', 'ar' => 'مجمل الربح من كل مئة مما جاءت به البنود نفسها.',
             ], $sold, ValueType::PERCENT, ['store_article_profit', 'store_article_sales_with_cost'], ['alsoNeeds' => [Permissions::FINANCE_VIEW_PROFIT]]),

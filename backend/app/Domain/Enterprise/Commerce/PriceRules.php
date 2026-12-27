@@ -67,7 +67,8 @@ final readonly class PriceRules implements DecisionRule, HearsWhenDropped, Names
     }
 
     /**
-     * Those that hold on a day, the ones of an article before the ones of a whole store.
+     * Those that hold on a day, the ones of an article before the ones of a whole store, and of two alike the higher one first.
+     * `about_article` is the article as it stands now: a rule goes on holding for one that was joined to another since.
      *
      * @param  non-empty-list<int>  $companies
      * @return list<EnterprisePriceRule>
@@ -75,7 +76,8 @@ final readonly class PriceRules implements DecisionRule, HearsWhenDropped, Names
     public static function holding(array $companies, string $on): array
     {
         return EnterprisePriceRule::query()->withoutGlobalScopes()->whereIn('legal_entity_id', $companies)->where('state', EnterprisePriceRule::HOLDS)->where(static fn (Builder $its): Builder => $its->whereNull('until')->orWhere('until', '>=', $on))
-            ->orderByRaw('fabric_entity_id is null, connect_source_id is null, id')->get()->all();
+            ->selectRaw("enterprise_price_rules.*, coalesce((select its.joined_into_id from fabric_entities as its where its.id = fabric_entity_id and its.legal_entity_id = enterprise_price_rules.legal_entity_id and its.state = 'joined'), fabric_entity_id) as about_article")
+            ->orderByRaw('fabric_entity_id is null, connect_source_id is null, amount desc nulls last, id')->get()->all();
     }
 
     /** @return array<string, mixed> everything that was proposed and counts for anything */

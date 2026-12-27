@@ -118,6 +118,31 @@ final class PricesAndWhoComesBackTest extends TestCase
         $this->assertSame(['40.00', '0.00', '0.00', '20.00'], array_map(self::short(...), array_slice($row['values'], 0, 4)));
     }
 
+    /** Ten bought once in April, and no store says whether it was their first time. */
+    #[Test]
+    public function whoever_no_store_calls_new_was_first_seen_then_and_may_have_bought_before(): void
+    {
+        foreach (range(1, 10) as $n) {
+            $this->sold('a'.$n, '10', ['customer' => $this->named($this->ours, 'person'.$n), 'placed_at' => '2026-04-10T09:00:00Z']);
+        }
+
+        $told = $this->block($this->opens('commerce.customers'), 'cohorts');
+        $this->assertSame(['2026-04-01', 10, '~0.00'], [$told['rows'][0]['began'], $told['rows'][0]['number'], self::short($told['rows'][0]['values'][0])]);
+        $this->assertSame('Of 10 of 10 customers no store says whether they had bought before.', $told['rows'][0]['values'][0]['basis']);
+        $this->assertStringStartsWith('Of those first seen in a month', self::short($told['says']));
+        $this->assertSame('~0.00', $this->tiles($this->opens('commerce.customers', ['start' => '2026-04-01', 'end' => '2026-04-30']))['again']);
+    }
+
+    #[Test]
+    public function a_customer_whose_store_says_it_was_not_the_first_order_came_back(): void
+    {
+        foreach (range(1, 4) as $n) {
+            $this->sold('a'.$n, '10', ['customer' => $this->named($this->ours, 'person'.$n), 'is_first_order' => $n > 3]);
+        }
+
+        $this->assertSame(['4', '1', '75.00'], array_values(array_intersect_key($this->tiles($this->opens('commerce.customers')), array_flip(['store_customers', 'store_new_customers', 'again']))));
+    }
+
     /** After 3 months 10 × 10 + 4 × 5 = 120, so 12 for each. After 6 months 130, so 13. A year has not passed yet. */
     #[Test]
     public function what_a_customer_comes_to_is_told_over_a_time_everybody_in_it_had(): void
@@ -139,15 +164,15 @@ final class PricesAndWhoComesBackTest extends TestCase
         $this->sold('2', '90', ['customer' => $this->named($this->theirs, 'layla')], in: $theirs['store']);
 
         $told = $this->opens('commerce.customers');
-        $this->assertSame(['1', '0.00'], [$this->tiles($told)['store_customers'], $this->tiles($told)['again']]);
-        // The store never says who is new, so nobody is called that.
+        $this->assertSame(['1', '~0.00'], [$this->tiles($told)['store_customers'], $this->tiles($told)['again']]);
+        // The store never says who is new, so nobody is called that, and whether she had bought before is not known.
         $this->assertSame('none: nobody_recorded_it', $this->tiles($told)['store_new_customers']);
         $this->assertStringNotContainsString('layla', json_encode($told, JSON_THROW_ON_ERROR));
         $this->assertNotSame($this->named($this->ours, 'layla'), $this->named($this->theirs, 'layla'));
         // Two companies of one owner beside each other: still two, and neither came back.
         $this->sold('9', '20', ['customer' => $this->named($this->ownBooks, 'layla')], in: $this->sources($this->ownBooks)['store']);
         $both = $this->opens('commerce.customers', ['companies' => $this->ours->id.','.$this->ownBooks->id, 'currency' => 'KWD'], $this->owner);
-        $this->assertSame(['2', '0.00'], [$this->tiles($both)['store_customers'], $this->tiles($both)['again']]);
+        $this->assertSame(['2', '~0.00'], [$this->tiles($both)['store_customers'], $this->tiles($both)['again']]);
     }
 
     /**

@@ -17,6 +17,7 @@ return [
     // What some of the rows behind a figure do not say.
     'untold' => [
         'tax' => ':n of :of orders do not say their tax.',
+        'tax_shared' => 'For :n of :of lines the tax is told on the order alone, and its part of it was taken off.',
         'reduction' => ':n of :of orders do not say what was taken off.',
         'shipping' => ':n of :of orders do not say what was charged for delivery.',
         'payment' => ':n of :of orders do not say whether they were paid.',

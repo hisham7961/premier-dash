@@ -6,11 +6,13 @@ namespace Tests\Feature\Enterprise\Commerce;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Fabric\Identity\Things;
 use App\Domain\Intelligence\Commerce\Audit\Finding;
 use App\Models\Approval;
 use App\Models\ConnectSource;
 use App\Models\EnterprisePriceRule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
 use Tests\Support\EnterpriseWorld;
@@ -228,6 +230,100 @@ final class TheAuditOfSellingTest extends TestCase
         $this->assertSame('You may not see what this rests on.', $looked['below_cost']['why']);
         $this->assertSame('No article is known in two stores.', $looked['prices_apart']['why']);
         $this->assertSame('none: data_not_available', $looked['prices_apart']['found']);
+    }
+
+    /** Both companies use the code SALE. Six orders of 100 leave 80 each in ours, and lose 30 each in the other. */
+    #[Test]
+    public function one_code_in_two_companies_is_two_codes(): void
+    {
+        $theirs = $this->sources($this->ownBooks);
+        $this->assertSame([], $this->takeIn($this->of['store'], 'promotions', [['key' => 'pr', 'code' => 'SALE', 'name' => 'Ours', 'kind' => 'percent', 'value' => '10', 'starts_at' => '2026-05-01T00:00:00Z', 'ends_at' => '2026-06-30T00:00:00Z']])->refused);
+
+        foreach (range(1, 6) as $n) {
+            $this->sold('a'.$n, '100', ['coupon' => 'SALE'], [['cost' => '20', 'total' => '100']]);
+            $this->sold('b'.$n, '100', ['coupon' => 'SALE'], [['cost' => '130', 'total' => '100']], $theirs['store']);
+        }
+
+        $this->sold('c', '100', ['coupon' => 'SALE'], [['cost' => '20', 'total' => '100']], 'storeTwo');
+        $both = ['companies' => $this->ours->id.','.$this->ownBooks->id, 'currency' => 'KWD'];
+        $audit = $this->opens('commerce.audit', ['state' => 'offer_loses'] + $both);
+
+        $this->assertSame(['~-180.000'], array_column($this->rows($audit, 'findings'), 'is'));
+        $this->assertStringStartsWith('offer_loses-'.$this->ownBooks->id.'-', $this->block($audit, 'findings')['rows'][0]['key']);
+        $this->assertSame('2', $this->rows($audit, 'looked')['offer_loses']['looked']);
+
+        $told = $this->opens('commerce.prices', $both);
+        $codes = array_column($this->rows($told, 'offers'), null, 'company');
+        $this->assertSame([['7', '~560.000'], ['6', '~-180.000']], array_map(static fn (string $of): array => [$codes[$of]['orders'], $codes[$of]['left']], [$this->ours->name, $this->ownBooks->name]));
+        // The offer is one of our first store: neither the other company nor our second store used it.
+        $this->assertSame('6', array_values($this->rows($told, 'promotions'))[0]['orders']);
+    }
+
+    /** Of the other company's articles one comes back ten times in twenty and the other never. Ours sells one that comes back always. */
+    #[Test]
+    public function a_finding_over_several_companies_stands_under_the_one_it_belongs_to_and_against_what_is_usual_there(): void
+    {
+        $theirs = $this->sources($this->ownBooks);
+        $this->offers($theirs['store'], 'bad', ['sku' => 'BAD']);
+        $this->offers($theirs['store'], 'good', ['sku' => 'GOOD']);
+        $line = static fn (string $which, int $sold, int $back, string $cost): array => ['key' => $which, 'product_key' => $which, 'sku' => strtoupper($which), 'name' => $which, 'quantity' => $sold, 'returned_quantity' => $back, 'total' => '100', 'cost' => $cost];
+        $this->sold('x1', '200', [], [$line('bad', 20, 10, '4.9'), $line('good', 80, 0, '0.1')], $theirs['store']);
+        $this->sold('y1', '100', [], [$line('p1', 200, 200, '0.1')]);
+        $this->findThings($this->ownBooks, 'product');
+        $this->findThings($this->ours, 'product');
+        $both = ['companies' => $this->ours->id.','.$this->ownBooks->id, 'currency' => 'KWD'];
+
+        foreach (['returns' => ['50.00', '10.00'], 'little_left' => ['2.00', '47.00']] as $kind => $figures) {
+            $told = $this->opens('commerce.audit', ['state' => $kind] + $both);
+            $found = array_values($this->rows($told, 'findings'));
+
+            $this->assertCount(1, $found, $kind);
+            $this->assertSame($figures, [$found[0]['is'], $found[0]['against']]);
+            $this->assertStringEndsWith('&entity='.$this->ownBooks->id, $this->block($told, 'findings')['rows'][0]['link']);
+        }
+    }
+
+    #[Test]
+    public function of_a_chosen_store_only_what_is_told_of_it_disagrees(): void
+    {
+        $this->sold('1', '100', lines: [['cost' => '60', 'total' => '100']]);
+        $this->takeIn($this->of['gateway'], 'charges', [['key' => 'ch', 'state' => 'captured', 'amount' => '90', 'captured' => '90', 'currency' => 'KWD', 'made_at' => '2026-05-10T09:05:00Z', 'order_key' => '1', 'order_number' => '1']]);
+        $this->allWasRead();
+        $this->reconciled($this->ours, '2026-05-01', '2026-06-14');
+        $found = fn (string $store): array => array_column($this->rows($this->opens('commerce.audit', ['state' => 'records_apart', 'channel' => $this->of[$store]->id]), 'findings'), 'about');
+
+        $this->assertSame([['Order or invoice and payment'], []], [$found('store'), $found('storeTwo')]);
+    }
+
+    /** Never under 10, said of the article of one store and sold at 9. A person then says that the article of the second store is the same. */
+    #[Test]
+    public function a_least_price_goes_on_holding_for_an_article_that_was_joined_to_another(): void
+    {
+        $this->offers($this->of['store'], 'one', ['sku' => 'S-1', 'price' => '9', 'is_tax_inside' => false]);
+        $this->offers($this->of['storeTwo'], 'two', ['sku' => 'S-2', 'price' => '9', 'is_tax_inside' => false]);
+        $this->findThings($this->ours, 'product');
+        $of = fn (string $store): int => (int) DB::table('fabric_entity_links')->where('connect_source_id', $this->of[$store]->id)->where('kind', 'product')->where('state', 'linked')->value('fabric_entity_id');
+        [$goes, $stays] = [$of('store'), $of('storeTwo')];
+
+        foreach (['1', '2', '3'] as $key) {
+            $this->sold($key, '9', lines: [['product_key' => 'one', 'sku' => 'S-1', 'name' => 'Article one', 'cost' => '5', 'total' => '9']]);
+        }
+
+        $this->findThings($this->ours, 'product');
+        $keeper = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_KEEP_TERMS, P::LEGAL_VIEW], [$this->books['ours']->id]);
+
+        foreach ([$goes => '10', $stays => '9.5'] as $article => $least) {
+            $id = $this->actingAs($keeper)->postJson("/api/v1/enterprise/companies/{$this->ours->id}/price-rules", ['kind' => 'floor', 'article' => $article, 'amount' => $least, 'currency' => 'KWD', 'reason' => 'channel', 'why' => 'Never under it in any store.'])->assertCreated()->json('data.id');
+            $request = Approval::query()->findOrFail(EnterprisePriceRule::query()->withoutGlobalScopes()->findOrFail($id)->approval_id);
+            $this->inCompany($this->ours, $this->owner, fn () => app(ApprovalGate::class)->approve((int) $request->id, $this->owner, $request->payload_digest));
+        }
+
+        $this->inCompany($this->ours, $this->owner, fn () => app(Things::class)->join($this->thing($stays), $this->thing($goes), $this->thing($goes)->lock_version, $this->decides($stays)));
+        $found = array_values($this->rows($this->audit('below_cost'), 'findings'));
+
+        // Of the two that now hold for one article the higher one counts until somebody ends one of them.
+        $this->assertSame([['9.000', '10.000']], array_map(static fn (array $one): array => [$one['is'], $one['against']], $found));
+        $this->assertSame(['10.000', '10.000'], array_column($this->rows($this->opens('commerce.prices'), 'price_list'), 'floor'));
     }
 
     #[Test]

@@ -24,7 +24,9 @@ use Illuminate\Support\Facades\DB;
  * A customer is the digest a store gives in place of a name, counted inside one company: the same digest in two companies
  * is two customers here, for nobody was asked whether they may be laid together. An order without a digest belongs to
  * nobody and is counted as such. When a customer began is the day of the first order that was read, and one whom the store
- * does not call new on that day bought before anything was read and begins in no month.
+ * does not call new on that day bought before anything was read and begins in no month: that he came back is told, and when
+ * he began is not. Where no store says whether an order was the first, the customer was first seen then and may have bought
+ * before; how many these are stands beside each figure.
  */
 final readonly class ReturningCustomers
 {
@@ -41,7 +43,7 @@ final readonly class ReturningCustomers
 
     /**
      * @param  list<int>|null  $stores
-     * @return list<array{began: string, number: int, again: list<?string>}> out of a hundred who ordered again in each month after, and null where that month is not over
+     * @return list<array{began: string, number: int, unsure: int, again: list<?string>}> out of a hundred who ordered again in each month after, and null where that month is not over
      */
     public function byMonth(MetricContext $context, ?array $stores = null, ?string $country = null): array
     {
@@ -52,36 +54,37 @@ final readonly class ReturningCustomers
         $first = $this->known($context, $stores, $country)->orderByRaw('f.legal_entity_id, f.customer, f.on_day, f.id')->selectRaw('distinct on (f.legal_entity_id, f.customer) f.legal_entity_id as company, f.customer as who, f.on_day as first_day, f.is_first_order');
         $orders = $this->known($context, $stores, $country)->joinSub($first, 'x', static fn ($on) => $on->on('x.company', '=', 'f.legal_entity_id')->on('x.who', '=', 'f.customer'))
             ->whereRaw('x.is_first_order is not false and x.first_day >= ?::date and x.first_day <= ?::date', [$from->toDateString(), $over->endOfMonth()->toDateString()])->distinct()
-            ->selectRaw("x.company, x.who, date_trunc('month', x.first_day)::date as began, date_trunc('month', f.on_day)::date as month");
+            ->selectRaw("x.company, x.who, x.is_first_order is null as is_unsure, date_trunc('month', x.first_day)::date as began, date_trunc('month', f.on_day)::date as month");
         $rows = DB::query()->fromSub($orders, 'o')->groupByRaw('1, 2')->orderByRaw('1, 2')
-            ->selectRaw('o.began::text as began, ((extract(year from o.month) - extract(year from o.began)) * 12 + extract(month from o.month) - extract(month from o.began))::int as after, count(*) as customers')->get();
+            ->selectRaw('o.began::text as began, ((extract(year from o.month) - extract(year from o.began)) * 12 + extract(month from o.month) - extract(month from o.began))::int as after, count(*) as customers, count(*) filter (where o.is_unsure) as unsure')->get();
         $told = [];
 
         foreach ($rows->groupBy('began') as $began => $months) {
             $number = (int) ($months->firstWhere('after', 0)->customers ?? 0);
             $by = $months->pluck('customers', 'after');
             $came = (int) CarbonImmutable::parse($began)->diffInMonths($over);
-            $told[] = ['began' => (string) $began, 'number' => $number, 'again' => array_map(static fn (int $after): ?string => $after > $came || $number < self::LEAST ? null : (string) BigDecimal::of((int) ($by[$after] ?? 0))->multipliedBy(100)->dividedBy($number, 2, RoundingMode::HalfUp), range(1, self::MONTHS - 1))];
+            $told[] = ['began' => (string) $began, 'number' => $number, 'unsure' => (int) ($months->firstWhere('after', 0)->unsure ?? 0), 'again' => array_map(static fn (int $after): ?string => $after > $came || $number < self::LEAST ? null : (string) BigDecimal::of((int) ($by[$after] ?? 0))->multipliedBy(100)->dividedBy($number, 2, RoundingMode::HalfUp), range(1, self::MONTHS - 1))];
         }
 
         return $told;
     }
 
     /**
-     * Of all who bought in the days: how many bought more than once so far, and how long the second order took.
+     * Of all who bought in the days: how many bought more than once so far, and how long the second order took. One whose store
+     * says that this was not the first order came back, whatever was read of the orders before.
      *
      * @param  list<int>|null  $stores
-     * @return array{customers: int, again: int, days: ?int, unnamed: int}
+     * @return array{customers: int, again: int, unsure: int, days: ?int, unnamed: int} `unsure` bought once here, and no store says whether that was the first time
      */
     public function again(MetricContext $context, ?array $stores = null, ?string $country = null): array
     {
-        $of = DB::query()->fromSub($this->known($context, $stores, $country)->selectRaw('f.legal_entity_id as company, f.customer, f.on_day, row_number() over (partition by f.legal_entity_id, f.customer order by f.on_day, f.id) as turn'), 'o')
+        $of = DB::query()->fromSub($this->known($context, $stores, $country)->selectRaw('f.legal_entity_id as company, f.customer, f.on_day, f.is_first_order, row_number() over (partition by f.legal_entity_id, f.customer order by f.on_day, f.id) as turn'), 'o')
             ->groupBy('o.company', 'o.customer')->havingRaw('max(o.on_day) >= ?::date', [$context->range->startDate()])
-            ->selectRaw('count(*) as orders, min(o.on_day) filter (where o.turn = 2) - min(o.on_day) as days');
-        $one = DB::query()->fromSub($of, 'c')->selectRaw('count(*) as customers, count(*) filter (where orders > 1) as again, percentile_disc(0.5) within group (order by days) filter (where days is not null) as days')->first();
+            ->selectRaw('count(*) > 1 or bool_or(o.is_first_order is false) as is_again, bool_and(o.is_first_order is null) as is_untold, min(o.on_day) filter (where o.turn = 2) - min(o.on_day) as days');
+        $one = DB::query()->fromSub($of, 'c')->selectRaw('count(*) as customers, count(*) filter (where is_again) as again, count(*) filter (where not is_again and is_untold) as unsure, percentile_disc(0.5) within group (order by days) filter (where days is not null) as days')->first();
         $unnamed = $this->orders($context, $stores, $country)->whereNull('f.customer')->whereRaw('f.on_day >= ?::date', [$context->range->startDate()])->count();
 
-        return ['customers' => (int) $one->customers, 'again' => (int) $one->again, 'days' => $one->days === null ? null : (int) $one->days, 'unnamed' => $unnamed];
+        return ['customers' => (int) $one->customers, 'again' => (int) $one->again, 'unsure' => (int) $one->unsure, 'days' => $one->days === null ? null : (int) $one->days, 'unnamed' => $unnamed];
     }
 
     /**
@@ -125,7 +128,7 @@ final readonly class ReturningCustomers
      * began in the year that ended so many months before the last day, so that each had the whole time to come back.
      *
      * @param  list<int>|null  $stores
-     * @return list<array{months: int, customers: int, again: int, orders: int, each: ?Money, untold: int}> `each` is null under the least number
+     * @return list<array{months: int, customers: int, again: int, orders: int, each: ?Money, untold: int, unsure: int}> `each` is null under the least number
      */
     public function worth(MetricContext $context, ?array $stores = null, ?string $country = null): array
     {
@@ -137,11 +140,11 @@ final readonly class ReturningCustomers
             $until = $last->subMonthsNoOverflow($months);
             $each = $this->known($context, $stores, $country)->joinSub(clone $first, 'x', static fn ($on) => $on->on('x.company', '=', 'f.legal_entity_id')->on('x.who', '=', 'f.customer'))
                 ->whereRaw('x.is_first_order is not false and x.first_day > ?::date and x.first_day <= ?::date and f.on_day < x.first_day + make_interval(months => ?)', [$until->subYearNoOverflow()->toDateString(), $until->toDateString(), $months])
-                ->groupBy('x.company', 'x.who')->selectRaw("count(*) as orders, sum(f.total * {$turn}) as amount, count(*) filter (where ({$turn}) is null) as untold", [...$given, ...$given]);
-            $told = DB::query()->fromSub($each, 'c')->selectRaw('count(*) filter (where untold = 0) as customers, count(*) filter (where untold = 0 and orders > 1) as again, coalesce(sum(orders) filter (where untold = 0), 0) as orders, sum(amount) filter (where untold = 0) as amount, count(*) filter (where untold > 0) as untold')->first();
+                ->groupBy('x.company', 'x.who')->selectRaw("bool_or(x.is_first_order is null) as is_unsure, count(*) as orders, sum(f.total * {$turn}) as amount, count(*) filter (where ({$turn}) is null) as untold", [...$given, ...$given]);
+            $told = DB::query()->fromSub($each, 'c')->selectRaw('count(*) filter (where untold = 0) as customers, count(*) filter (where untold = 0 and orders > 1) as again, coalesce(sum(orders) filter (where untold = 0), 0) as orders, sum(amount) filter (where untold = 0) as amount, count(*) filter (where untold > 0) as untold, count(*) filter (where untold = 0 and is_unsure) as unsure')->first();
 
             return [
-                'months' => $months, 'customers' => (int) $told->customers, 'again' => (int) $told->again, 'orders' => (int) $told->orders, 'untold' => (int) $told->untold,
+                'months' => $months, 'customers' => (int) $told->customers, 'again' => (int) $told->again, 'orders' => (int) $told->orders, 'untold' => (int) $told->untold, 'unsure' => (int) $told->unsure,
                 'each' => (int) $told->customers < self::LEAST ? null : Money::of(BigDecimal::of((string) $told->amount)->dividedBy((int) $told->customers, 6, RoundingMode::HalfUp), $context->reportingCurrency)->rounded(),
             ];
         }, self::HORIZONS);

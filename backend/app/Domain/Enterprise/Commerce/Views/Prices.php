@@ -43,6 +43,9 @@ final readonly class Prices implements OffersItsOwn, View
     /** Asked once by code: the total of it is what was given away altogether, with a code and without. */
     private const array OF_A_CODE = ['store_order_count', 'store_sales', 'store_reductions', 'store_new_customers'];
 
+    /** A code belongs to the company whose customers used it: the same word in two companies is two codes. */
+    private const array CODE_OF = ['business', 'coupon'];
+
     private const string UNDER = 'under';
 
     private const string APART = 'apart';
@@ -91,7 +94,7 @@ final readonly class Prices implements OffersItsOwn, View
     /** @param  list<EnterprisePriceRule>  $floors */
     private static function floorOf(PriceSeen $one, array $floors): ?EnterprisePriceRule
     {
-        return array_find($floors, static fn (EnterprisePriceRule $rule): bool => (int) $rule->legal_entity_id === $one->company && (int) $rule->fabric_entity_id === $one->article && in_array($rule->connect_source_id === null ? null : (int) $rule->connect_source_id, [null, $one->store], true));
+        return array_find($floors, static fn (EnterprisePriceRule $rule): bool => (int) $rule->legal_entity_id === $one->company && (int) $rule->about_article === $one->article && in_array($rule->connect_source_id === null ? null : (int) $rule->connect_source_id, [null, $one->store], true));
     }
 
     private static function isUnder(PriceAndCost $one): bool
@@ -117,14 +120,16 @@ final readonly class Prices implements OffersItsOwn, View
     private static function figures(array $rows, array $floors, Ask $ask): Figures
     {
         $of = static fn (callable $which): Metric => self::whole(count(array_filter($rows, $which)));
+        // Where a store still waits for some of its fees, how many prices leave a loss is as sure as the fees it was judged by.
+        $unsure = array_find($rows, static fn (PriceAndCost $one): bool => $one->margin !== null && $one->taken !== null && $one->taken->known < $one->taken->of);
         $articles = count(array_unique(array_map(static fn (PriceAndCost $one): string => "{$one->price->company}|{$one->price->article}", $rows)));
 
         return new Figures('at_a_glance', self::say('blocks.at_a_glance'), [
             new Tile('priced', self::say('tiles.priced'), self::whole($articles)), new Tile('apart', self::say('tiles.apart'), self::whole(count(self::apart($rows))), says: self::say('tiles.apart_how')),
             ...self::seesProfit($ask) ? [
-                new Tile('under', self::say('tiles.under'), $of(self::isUnder(...)), isMoreBetter: false, says: self::say('tiles.under_how')), new Tile('without_cost', self::say('tiles.without_cost'), $of(static fn (PriceAndCost $one): bool => $one->cost === null), isMoreBetter: false),
+                new Tile('under', self::say('tiles.under'), $unsure === null ? $of(self::isUnder(...)) : $unsure->taken->under($of(self::isUnder(...))), isMoreBetter: false, says: self::say('tiles.under_how')), new Tile('without_cost', self::say('tiles.without_cost'), $of(static fn (PriceAndCost $one): bool => $one->cost === null), isMoreBetter: false),
             ] : [],
-            self::tile('store_reductions', self::ask($ask, self::OF_A_CODE, ['dimensions' => ['coupon'], 'totals' => true]), says: self::say('tiles.store_reductions_how')),
+            self::tile('store_reductions', self::ask($ask, self::OF_A_CODE, ['dimensions' => self::CODE_OF, 'totals' => true]), says: self::say('tiles.store_reductions_how')),
             new Tile('reduced', self::say('tiles.reduced'), $of(static fn (PriceAndCost $one): bool => self::isReduced($one->price))), new Tile('floors', self::say('tiles.floors'), self::whole(count($floors)), link: self::RULES),
         ]);
     }
@@ -149,11 +154,12 @@ final readonly class Prices implements OffersItsOwn, View
         ], array_map(static function (PriceAndCost $one) use ($floors, $sees): array {
             [$price, $floor] = [$one->price, self::floorOf($one->price, $floors)];
             $none = Metric::unavailable(Unavailable::NO_COST_BASIS);
+            $sure = static fn (Metric $figure): Metric => $one->taken === null ? $figure : $one->taken->under($figure);
 
             return ['key' => "price-{$price->article}-{$price->store}", 'link' => self::toArticle($price->article, $price->company), 'tone' => $sees && self::isUnder($one) ? 'act' : null, 'cells' => array_filter([
                 'article' => (string) $price->name, 'store' => $price->storeName, 'price' => Metric::ok($price->price), 'net' => $price->net, 'tax' => self::say('price_list.tax_'.($price->isTaxInside === null ? 'untold' : ($price->taxPercent === '0' ? 'none' : ($price->isTaxInside ? 'inside' : 'beside')))),
                 'floor' => $floor === null ? null : self::money($floor->amount, $floor->currency), 'seen' => self::say('price_list.seen_'.$price->seenAs, ['day' => $price->on]),
-                ...$sees ? ['cost' => $one->cost === null ? $none : Metric::ok($one->cost), 'fees' => $one->fees === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : self::percent(self::number($one->fees)), 'even' => $one->breakEven === null ? $none : Metric::ok($one->breakEven), 'margin' => $one->margin === null ? $none : self::percent(self::number($one->margin))] : [],
+                ...$sees ? ['cost' => $one->cost === null ? $none : Metric::ok($one->cost), 'fees' => $one->fees === null ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE) : $sure(self::percent(self::number($one->fees))), 'even' => $one->breakEven === null ? $none : $sure(Metric::ok($one->breakEven)), 'margin' => $one->margin === null ? $none : $sure(self::percent(self::number($one->margin)))] : [],
             ], static fn (mixed $cell): bool => $cell !== null)];
         }, array_slice($rows, ($ask->page - 1) * $ask->size, $ask->size)), $ask->page, max(1, (int) ceil(count($rows) / $ask->size)), count($rows), says: self::say($sees ? 'price_list.how' : 'price_list.how_without_costs'));
     }
@@ -162,20 +168,19 @@ final readonly class Prices implements OffersItsOwn, View
     private static function offers(Ask $ask): ?Table
     {
         $sees = self::seesProfit($ask);
-        $rows = self::by($ask, 'coupon', self::OF_A_CODE, ['totals' => true]);
-        unset($rows['']);
+        $rows = array_filter(self::by($ask, self::CODE_OF, self::OF_A_CODE, ['totals' => true]), static fn (ResultRow $one): bool => (string) $one->keys['coupon'] !== '');
 
         if ($rows === []) {
             return null;
         }
 
-        $left = $sees ? self::left($ask, 'coupon') : [];
+        $left = $sees ? self::left($ask, self::CODE_OF) : [];
 
         return new Table('offers', self::say('blocks.offers'), [
-            new Column('code', self::say('columns.code'), Column::WORDS, true), new Column('orders', self::say('tiles.store_order_count'), Column::FIGURE, true), new Column('sales', self::say('tiles.store_sales'), Column::FIGURE), new Column('given', self::say('columns.given_away'), Column::FIGURE, true), new Column('new', self::say('tiles.store_new_customers'), Column::FIGURE),
+            new Column('code', self::say('columns.code'), Column::WORDS, true), ...$ask->isAboutOne() ? [] : [new Column('company', self::say('columns.company'), Column::WORDS, true)], new Column('orders', self::say('tiles.store_order_count'), Column::FIGURE, true), new Column('sales', self::say('tiles.store_sales'), Column::FIGURE), new Column('given', self::say('columns.given_away'), Column::FIGURE, true), new Column('new', self::say('tiles.store_new_customers'), Column::FIGURE),
             ...$sees ? [new Column('left', self::say('columns.left'), Column::FIGURE, true), new Column('share', self::say('columns.left_share'), Column::FIGURE)] : [],
         ], array_map(static fn (int|string $code, ResultRow $one): array => ['key' => 'code-'.md5((string) $code), 'link' => null, 'tone' => null, 'cells' => [
-            'code' => (string) $code, 'orders' => $one->metrics['store_order_count'], 'sales' => $one->metrics['store_sales'], 'given' => $one->metrics['store_reductions'], 'new' => $one->metrics['store_new_customers'],
+            'code' => (string) $one->keys['coupon'], ...$ask->isAboutOne() ? [] : ['company' => (string) $one->labels['business']], 'orders' => $one->metrics['store_order_count'], 'sales' => $one->metrics['store_sales'], 'given' => $one->metrics['store_reductions'], 'new' => $one->metrics['store_new_customers'],
             ...$sees ? ['left' => isset($left[$code]) ? self::amountOf($left[$code]) : Metric::unavailable(Unavailable::NO_COST_BASIS), 'share' => isset($left[$code]) ? self::shareOf($left[$code]) : Metric::unavailable(Unavailable::NO_COST_BASIS)] : [],
         ]], array_keys($rows), $rows), all: count($rows), says: self::say('price_list.offers_how'));
     }
@@ -193,7 +198,8 @@ final readonly class Prices implements OffersItsOwn, View
         }
 
         $all = $rows->count() < $most ? $rows->count() : $running->count();
-        $with = array_change_key_case(self::by($ask, 'coupon', self::OF_A_CODE, ['totals' => true]), CASE_LOWER);
+        // An offer is one of its own store: the same code of another store or company is another offer.
+        $with = array_change_key_case(self::by($ask, ['source', 'coupon'], ['store_order_count']), CASE_LOWER);
 
         return new Table('promotions', self::say('blocks.promotions'), [
             new Column('offer', self::say('columns.offer'), Column::WORDS, true), new Column('kind', self::say('columns.kind'), Column::WORDS, true), new Column('worth', self::say('columns.gives'), Column::FIGURE, true), new Column('store', self::say('columns.store')), new Column('pays', self::say('columns.pays')), new Column('orders', self::say('columns.orders_with_code'), Column::FIGURE),
@@ -205,7 +211,7 @@ final readonly class Prices implements OffersItsOwn, View
             'pays' => self::say('price_list.paid_by_'.match ($one->is_platform_paid) {
                 true => 'platform', false => 'company', null => 'untold'
             }),
-            'orders' => $one->code === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : ($with[mb_strtolower($one->code)]->metrics['store_order_count'] ?? self::whole(0)),
+            'orders' => $one->code === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : ($with[$one->connect_source_id.'|'.mb_strtolower($one->code)]->metrics['store_order_count'] ?? self::whole(0)),
         ], static fn (mixed $cell): bool => $cell !== null)])->all(), all: $all, says: self::say('price_list.promotions_how'));
     }
 }

@@ -67,7 +67,7 @@ final readonly class Customers implements OffersItsOwn, View
 
         return new Figures('at_a_glance', self::say('blocks.at_a_glance'), [
             ...array_map(static fn (string $one): Tile => self::tile($one, $now, $before), $shown),
-            new Tile('again', self::say('tiles.again'), $again['customers'] === 0 ? Metric::unavailable(Unavailable::NO_ACTIVITY) : self::share(self::whole($again['again']), self::whole($again['customers'])), isMoreBetter: true, says: self::say('tiles.again_how')),
+            new Tile('again', self::say('tiles.again'), $again['customers'] === 0 ? Metric::unavailable(Unavailable::NO_ACTIVITY) : self::unlessBefore(self::share(self::whole($again['again']), self::whole($again['customers'])), $again['unsure'], $again['customers']), isMoreBetter: true, says: self::say('tiles.again_how')),
             new Tile('until_again', self::say('tiles.until_again'), $again['days'] === null ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Unit::on(self::whole($again['days']), Unit::DAYS), says: self::say('tiles.until_again_how')),
             new Tile('unnamed', self::say('tiles.unnamed'), self::whole($again['unnamed']), says: self::say('tiles.unnamed_how')),
         ]);
@@ -78,8 +78,8 @@ final readonly class Customers implements OffersItsOwn, View
         $rows = $this->customers->byMonth(self::context($ask), self::stores($ask), $ask->only(Filter::COUNTRY));
 
         return $rows === [] ? null : new Cohorts('cohorts', self::say('blocks.cohorts'), 'month', array_map(strval(...), range(1, ReturningCustomers::MONTHS - 1)), array_map(static fn (array $one): array => [
-            'began' => $one['began'], 'number' => $one['number'], 'values' => array_map(static fn (?string $part): ?Metric => $part === null ? null : self::percent(self::number($part)), $one['again']),
-        ], $rows), self::say('customers.cohorts_how', ['n' => ReturningCustomers::LEAST]));
+            'began' => $one['began'], 'number' => $one['number'], 'values' => array_map(static fn (?string $part): ?Metric => $part === null ? null : self::unlessBefore(self::percent(self::number($part)), $one['unsure'], $one['number']), $one['again']),
+        ], $rows), self::say(array_sum(array_column($rows, 'unsure')) === 0 ? 'customers.cohorts_how' : 'customers.cohorts_seen', ['n' => ReturningCustomers::LEAST]));
     }
 
     /** What a customer had ordered so many months after the first order. Seen of those who had that long, and no forecast. */
@@ -92,10 +92,11 @@ final readonly class Customers implements OffersItsOwn, View
         ], array_map(static function (array $one): array {
             $few = Metric::unavailable(Unavailable::INSUFFICIENT_HISTORY);
             $isTold = $one['each'] !== null;
+            $sure = static fn (Metric $figure): Metric => self::unlessBefore($figure, $one['unsure'], $one['customers']);
 
             return ['key' => 'after-'.$one['months'], 'link' => null, 'tone' => null, 'cells' => [
-                'after' => self::say('customers.after_'.$one['months']), 'each' => $isTold ? Metric::ok($one['each']) : $few, 'orders' => $isTold ? self::number((string) BigDecimal::of($one['orders'])->dividedBy($one['customers'], 2, RoundingMode::HalfUp)) : $few,
-                'again' => $isTold ? self::share(self::whole($one['again']), self::whole($one['customers'])) : $few, 'customers' => self::whole($one['customers']),
+                'after' => self::say('customers.after_'.$one['months']), 'each' => $isTold ? $sure(Metric::ok($one['each'])) : $few, 'orders' => $isTold ? $sure(self::number((string) BigDecimal::of($one['orders'])->dividedBy($one['customers'], 2, RoundingMode::HalfUp))) : $few,
+                'again' => $isTold ? $sure(self::share(self::whole($one['again']), self::whole($one['customers']))) : $few, 'customers' => self::whole($one['customers']),
             ]];
         }, $rows), all: count($rows), says: self::say(array_sum(array_column($rows, 'untold')) === 0 ? 'customers.worth_how' : 'customers.worth_untold', ['n' => ReturningCustomers::LEAST]));
     }
@@ -111,6 +112,14 @@ final readonly class Customers implements OffersItsOwn, View
         ], array_map(static fn (array $one): array => ['key' => 'group-'.$one['id'], 'link' => null, 'tone' => null, 'cells' => [
             'group' => self::named2($one['en'], $one['ar']), 'customers' => self::whole($one['customers']), 'share' => self::share(self::whole($one['customers']), self::whole($all)), 'orders' => self::whole($one['orders']), 'amount' => Metric::ok($one['amount']), 'each' => Metric::ok($one['each']), 'about' => self::named2($one['about_en'], $one['about_ar']),
         ]], $told['groups']), all: count($told['groups']), says: $told['untold'] === 0 ? self::say('customers.groups_how', ['days' => $told['days']]) : self::say('customers.groups_untold', ['days' => $told['days'], 'n' => $told['untold']]));
+    }
+
+    /** A figure of customers of whom some may have bought before anything was read, for no store says whether it was the first time. */
+    private static function unlessBefore(Metric $figure, int $unsure, int $of): Metric
+    {
+        $with = ['n' => $unsure, 'of' => $of];
+
+        return $unsure === 0 ? $figure : $figure->doubted((string) __('enterprise_commerce.customers.maybe_before', $with, 'en'), (string) __('enterprise_commerce.customers.maybe_before', $with, 'ar'));
     }
 
     private static function named2(string $en, string $ar): Said

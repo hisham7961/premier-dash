@@ -10,7 +10,7 @@ use App\Domain\Money\Money;
 final readonly class Meant
 {
     /**
-     * @param  ?int  $article  null for all of a store
+     * @param  ?int  $article  the thing as it stands now, also where it was joined to another since. Null for all of a store
      * @param  ?int  $store  null for all stores
      * @param  ?Money  $least  without tax
      * @param  ?string  $percent  by how much of a hundred it may differ

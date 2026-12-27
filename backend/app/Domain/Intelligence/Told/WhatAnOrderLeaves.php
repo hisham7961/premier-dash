@@ -13,8 +13,10 @@ namespace App\Domain\Intelligence\Told;
  * counted as not known and never taken for nought. A cost the order cannot have has no row.
  *
  * What a payment cost is heard from whoever took it, a parcel from its carrier, and either from the shop only where
- * nobody else tells it: one fee told by both is one fee. What never reached the customer is taken as back in stock, and
- * told as assumed. What is tied to an order that is the same sale is told of it too.
+ * nobody else tells it: one fee told by both is one fee. Goods leave the cost together with their money and never before
+ * it: a piece that came back and is not refunded yet, or was exchanged, still costs what it cost. What never reached the
+ * customer is taken as back in stock as far as it was given back, and told as assumed. What is tied to an order that is
+ * the same sale is told of it too.
  */
 final class WhatAnOrderLeaves
 {
@@ -59,6 +61,7 @@ final class WhatAnOrderLeaves
         $ways = "('fulfilment','shipping')";
         // What was given back had the tax of its order in it.
         $net = 'case when w.total = 0 then 1 else (w.total - w.tax) / w.total end';
+        [$back, $own] = [self::cameBack('taken_out'), self::ownCost()];
 
         return <<<SQL
             with o as materialized (
@@ -105,39 +108,38 @@ final class WhatAnOrderLeaves
                 from (select distinct t.id, i.id as item, coalesce(i.currency, t.currency) as currency, i.kind, i.amount, i.fee from items i join in_payout t on t.payout = i.payout and t.name = i.name) as its group by id
             ), sent as (
                 select id, min(currency) as currency, count(distinct currency) as currencies, sum(price) filter (where not is_back) as price, count(*) filter (where not is_back and price is null) as untold,
-                    sum(price) filter (where is_back) as back, count(*) filter (where is_back and price is null) as untold_back, bool_or(came_back) as came_back, bool_or(turned_back) as turned_back, sum(cash_fee) as cash_fee
+                    sum(price) filter (where is_back) as back, count(*) filter (where is_back and price is null) as untold_back, bool_or(came_back) as came_back, bool_or(turned_back) as turned_back, case when count(*) filter (where is_cash and cash_fee is null) = 0 then sum(cash_fee) filter (where is_cash) end as cash_fee
                 from (
-                    select t.id, p.currency, p.price, p.direction is not distinct from 'back' as is_back, p.cod_amount is not null and p.cod_collected_at is null and p.state in ('returning', 'returned', 'lost') as came_back, p.direction is distinct from 'back' and p.state in ('returning', 'returned') as turned_back,
+                    select t.id, p.currency, p.price, p.cod_amount is not null as is_cash, p.direction is not distinct from 'back' as is_back, p.cod_amount is not null and p.cod_collected_at is null and p.state in ('returning', 'returned', 'lost') as came_back, p.direction is distinct from 'back' and p.state in ('returning', 'returned') as turned_back,
                         rank() over (partition by t.id order by p.price is null, {$rank('carrier')}) as place,
-                        (select sum(coalesce(i.fee, case when i.kind = 'fee' then -i.amount end)) from fabric_payout_items i where p.cod_amount is not null and i.legal_entity_id = p.legal_entity_id and i.for_key = p.key and i.for_kind = 'parcel') as cash_fee
+                        (select case when count(*) > 0 then coalesce(sum(coalesce(i.fee, case when i.kind = 'fee' then -i.amount end)), 0) end from fabric_payout_items i where p.cod_amount is not null and i.legal_entity_id = p.legal_entity_id and i.for_key = p.key and i.for_kind = 'parcel') as cash_fee
                     from (select distinct id, to_source_id, to_key from tied where to_kind = 'parcel') t
                     join fabric_parcels p on p.connect_source_id = t.to_source_id and p.key = t.to_key join connect_sources s on s.id = p.connect_source_id
                     where p.gone_at is null and p.state <> 'cancelled'
                 ) heard where place = 1 group by id
             ), returned as (
-                select o.id, sum(r.amount) as amount, count(*) filter (where r.amount is null or r.currency <> o.currency) as untold
+                select o.id, sum(r.amount) filter (where coalesce(r.currency, o.currency) = o.currency) as amount, count(*) filter (where r.amount is null or r.currency <> o.currency) as untold
                 from o join fabric_returns r on r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key where r.gone_at is null and r.stage = 'refunded' group by o.id
-            ), back_in_stock as (
-                select f.id, sum(rl.quantity) as pieces
-                from o join fabric_returns r on r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key join fabric_return_lines rl on rl.parent_id = r.id
-                join fabric_order_lines f on f.parent_id = o.id and (rl.line_key = f.key or rl.line_key is null and rl.sku = f.sku)
-                where r.gone_at is null and r.kind in ('return', 'exchange') and r.stage in ('received', 'refunded') and (rl.condition = 'sellable' or r.is_restocked and rl.condition is distinct from 'damaged') group by f.id
-            ), undelivered as (
-                select o.id from o left join sent d on d.id = o.id where d.turned_back or o.state = 'returned' and not exists (select 1 from fabric_returns r where r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key and r.gone_at is null)
+            ), taken_out as materialized (
+                select o.id as parent_id, r.untold > 0 as untold_return, least(o.total, greatest(coalesce(r.amount, 0), case when p.currency = o.currency and p.currencies = 1 then coalesce(p.refunded, 0) else 0 end,
+                    case when d.came_back and o.pay_way = 'cod' or o.state = 'returned' and coalesce(r.amount, 0) = 0 and coalesce(p.refunded, 0) = 0 then o.total else 0 end)) as given
+                from o left join returned r on r.id = o.id left join paid p on p.id = o.id left join sent d on d.id = o.id
+            ), {$back}, undelivered as materialized (
+                select o.id, case when min(g.given) > 0 then coalesce(least(1, min(g.given) / nullif(least(sum(f.total), min(o.total)), 0)), 1) else 0 end as part
+                from o join taken_out g on g.parent_id = o.id join fabric_order_lines f on f.parent_id = o.id left join sent d on d.id = o.id
+                where d.turned_back or o.state = 'returned' and not exists (select 1 from fabric_returns r where r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key and r.gone_at is null) group by o.id
             ), lines as (
-                select h.id, case when f.cost is not null or b.cost is null then h.currency else b.currency end as currency, case when h.id in (select id from undelivered) then 0 else coalesce(f.cost, b.cost) * greatest(f.quantity - coalesce(back.pieces, 0), 0) end as amount, f.cost is null or h.id in (select id from undelivered) as assumed
-                from o as h join fabric_order_lines f on f.parent_id = h.id left join back_in_stock back on back.id = f.id {article}
-                left join lateral (select nullif(p.standard_price, 0) as cost, p.currency_code as currency from products p where f.cost is null and p.id = {book} and p.currency_code is not null) as b on true
+                select h.id, case when {$own} is not null or b.cost is null then h.currency else b.currency end as currency, coalesce({$own}, b.cost) * greatest(f.quantity - greatest(coalesce(back.in_stock, 0), f.quantity * coalesce(un.part, 0)), 0) as amount, {$own} is null or un.part > 0 as assumed
+                from o as h join fabric_order_lines f on f.parent_id = h.id left join back on back.id = f.id left join undelivered un on un.id = h.id {article}
+                left join lateral (select nullif(p.standard_price, 0) as cost, p.currency_code as currency from products p where {$own} is null and p.id = {book} and p.currency_code is not null) as b on true
             ), goods as materialized (
                 select id, currency, sum(amount) as amount, bool_or(assumed) as assumed, sum(count(*) filter (where amount is null)) over (partition by id) as untold from lines group by id, currency
             ), known as materialized (
                 select o.id, coalesce(max(g.untold) = 0, false) as costed from o left join goods g on g.id = o.id group by o.id
             ), whole as materialized (
-                select o.*, k.costed, r.untold > 0 as untold_return, p.fee, p.untold as untold_fee, p.currency as fee_currency, p.currencies as fee_currencies, d.price, d.untold as untold_price, d.back, d.untold_back, d.cash_fee, d.currency as sent_currency, d.currencies as sent_currencies, d.id is not null as is_sent,
-                    s.fee as kept_fee, s.delivery as kept_delivery, s.currency as kept_currency,
-                    least(o.total, greatest(coalesce(r.amount, 0), case when p.currency = o.currency and p.currencies = 1 then coalesce(p.refunded, 0) else 0 end,
-                        case when d.came_back and o.pay_way = 'cod' or o.state = 'returned' and coalesce(r.amount, 0) = 0 and coalesce(p.refunded, 0) = 0 then o.total else 0 end)) as given
-                from o join known k on k.id = o.id left join returned r on r.id = o.id left join paid p on p.id = o.id left join sent d on d.id = o.id left join settled s on s.id = o.id
+                select o.*, k.costed, g.untold_return, g.given, p.fee, p.untold as untold_fee, p.currency as fee_currency, p.currencies as fee_currencies, d.price, d.untold as untold_price, d.back, d.untold_back, d.cash_fee, d.came_back, d.currency as sent_currency, d.currencies as sent_currencies, d.id is not null as is_sent,
+                    s.fee as kept_fee, s.delivery as kept_delivery, s.currency as kept_currency
+                from o join known k on k.id = o.id join taken_out g on g.parent_id = o.id left join paid p on p.id = o.id left join sent d on d.id = o.id left join settled s on s.id = o.id
             )
             select w.legal_entity_id, w.connect_source_id, w.id as parent_id, 'sale' as kind, w.currency, (w.total - w.given) * {$net} as amount, coalesce(w.untold_return, false) as assumed, w.untaxed, w.costed from whole w
             union all
@@ -146,7 +148,7 @@ final class WhatAnOrderLeaves
             select w.legal_entity_id, w.connect_source_id, w.id, 'goods', w.currency, null, false, w.untaxed, false from whole w where not w.costed
             union all
             select w.legal_entity_id, w.connect_source_id, w.id, 'payment_fee', case when w.pay_way = 'cod' then coalesce(w.sent_currency, w.currency) else coalesce(w.fee_currency, w.kept_currency, w.currency) end, case
-                when w.pay_way = 'cod' and w.fee is null then case when w.price is not null then coalesce(w.cash_fee, 0) end
+                when w.pay_way = 'cod' and w.fee is null then case when w.came_back then coalesce(w.cash_fee, 0) else w.cash_fee end
                 when w.untold_fee = 0 and w.fee_currencies = 1 then w.fee else w.kept_fee end, false, w.untaxed, w.costed
             from whole w where not w.is_market and (w.pay_way is distinct from 'bank' or w.fee is not null)
             union all
@@ -160,6 +162,46 @@ final class WhatAnOrderLeaves
             select w.legal_entity_id, w.connect_source_id, w.id, 'way_back', coalesce(w.sent_currency, w.currency), case when w.untold_back = 0 then w.back end, false, w.untaxed, w.costed from whole w where w.back is not null or w.untold_back > 0
             union all
             select o.legal_entity_id, o.connect_source_id, o.id, 'goods', g.currency, g.amount, g.assumed, o.untaxed, true from goods g join o on o.id = g.id join known k on k.id = g.id where k.costed
+            SQL;
+    }
+
+    /** What the store says a piece of a line `f` costs. Nought is what many shops send for a cost nobody entered: only a gift may cost nothing. */
+    public static function ownCost(): string
+    {
+        return 'case when f.is_gift then f.cost else nullif(f.cost, 0) end';
+    }
+
+    /**
+     * What came back of each line, as tables `came`, `awaited`, `released` and `back`. Of `back`: `pieces` that came back, whatever
+     * became of their money; `out`, those whose money is out of the sale; and `in_stock`, those of them that can be sold again.
+     *
+     * A return its store refunded is out with its money. For one that waits, and for pieces only the line says came back, it is
+     * read from what was given back of the order beyond that, for as many of them as it covers. An exchange gives nothing back.
+     *
+     * @param  string  $given  a table of `parent_id` and `given`: what was given back of each order, with its tax
+     */
+    public static function cameBack(string $given): string
+    {
+        return <<<SQL
+            came as materialized (
+                select f.id, r.id as of_return, g.parent_id, r.kind = 'exchange' as is_exchange, r.kind = 'return' and r.stage = 'refunded' and r.amount is not null and coalesce(r.currency, o.currency) = o.currency as is_paid, r.amount, rl.quantity as pieces, coalesce(rl.condition = 'sellable' or r.is_restocked and rl.condition is distinct from 'damaged', false) as is_fit
+                from {$given} g join fabric_orders o on o.id = g.parent_id join fabric_returns r on r.legal_entity_id = o.legal_entity_id and r.connect_source_id = o.connect_source_id and r.order_key = o.key join fabric_return_lines rl on rl.parent_id = r.id
+                join fabric_order_lines f on f.parent_id = o.id and (rl.line_key = f.key or rl.line_key is null and rl.sku = f.sku)
+                where r.gone_at is null and r.kind in ('return', 'exchange') and r.stage in ('received', 'refunded')
+            ), awaited as materialized (
+                select f.id, f.parent_id, f.quantity, coalesce(c.pieces, 0) as pieces, coalesce(c.paid, 0) as paid, coalesce(c.fit_paid, 0) as fit_paid, coalesce(c.fit_unpaid, 0) as fit_unpaid,
+                    greatest(coalesce(f.returned_quantity, 0) - coalesce(c.swapped, 0), coalesce(c.pieces, 0) - coalesce(c.swapped, 0)) - coalesce(c.paid, 0) as waiting, f.total
+                from {$given} g join fabric_order_lines f on f.parent_id = g.parent_id left join (
+                    select id, sum(pieces) as pieces, sum(pieces) filter (where is_exchange) as swapped, sum(pieces) filter (where is_paid) as paid, sum(pieces) filter (where is_paid and is_fit) as fit_paid, sum(pieces) filter (where is_fit and not is_paid and not is_exchange) as fit_unpaid from came group by id
+                ) as c on c.id = f.id where c.id is not null or f.returned_quantity > 0
+            ), released as materialized (
+                select g.parent_id, case when min(g.given) <= coalesce(min(n.amount), 0) then 0 else coalesce(least(1, (min(g.given) - coalesce(min(n.amount), 0)) / nullif(sum(a.waiting * a.total / nullif(a.quantity, 0)) * least(1, min(o.total) / nullif(min(all_of.total), 0)), 0)), 1) end as part
+                from awaited a join {$given} g on g.parent_id = a.parent_id join fabric_orders o on o.id = g.parent_id cross join lateral (select sum(total) as total from fabric_order_lines where parent_id = o.id) as all_of
+                left join (select parent_id, sum(amount) as amount from (select distinct parent_id, of_return, amount from came where is_paid) as its group by parent_id) as n on n.parent_id = g.parent_id
+                where a.waiting > 0 group by g.parent_id
+            ), back as materialized (
+                select a.id, a.pieces, least(a.quantity, a.paid + greatest(a.waiting, 0) * coalesce(r.part, 0)) as out, least(a.quantity, a.fit_paid + a.fit_unpaid * coalesce(r.part, 0)) as in_stock from awaited a left join released r on r.parent_id = a.parent_id
+            )
             SQL;
     }
 

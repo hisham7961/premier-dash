@@ -8,7 +8,6 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
-use App\Domain\Analytics\Support\Metric;
 use App\Domain\Enterprise\Commerce\Countries;
 use App\Domain\Enterprise\Things\Views\Order360;
 use App\Domain\Enterprise\Things\WordOf;
@@ -95,11 +94,11 @@ final readonly class OrdersLeft implements OffersItsOwn, View
             return null;
         }
 
-        $parts = array_values(array_filter($left->parts, static fn (Part $one): bool => $one->amount?->isZero() !== true));
+        $parts = array_values(array_filter($left->parts, static fn (Part $one): bool => $one->isOpen() || $one->amount?->isZero() !== true));
 
         return new Steps('from_sale_to_left', self::say('blocks.from_sale_to_left'), self::say('sale'), $left->sale, array_map(static fn (Part $one): array => [
             'key' => $one->key, 'title' => self::say('as_told', ['words' => ['en' => $one->en, 'ar' => $one->ar]]), 'share' => null, 'link' => null,
-            'value' => $one->amount === null ? ($one->why ?? self::money(null, null)) : self::negative($one),
+            'value' => self::amountOfCost($one, $one->amount?->negated()),
         ], $parts), self::say('left_of_it'), self::amountOf($left), self::say($left->isWhole() ? 'blocks.steps_how' : 'blocks.steps_before'));
     }
 
@@ -115,18 +114,6 @@ final readonly class OrdersLeft implements OffersItsOwn, View
         $told = app(LeftOfOrders::class)->page($context, ['orders' => array_map(intval(...), array_column($orders, 'id'))])['orders'];
 
         return $told === [] ? null : self::steps($told[0]->left);
-    }
-
-    private static function negative(Part $one): Metric
-    {
-        $taken = Metric::ok($one->amount->negated());
-
-        return $one->basis === null ? $taken : $taken->doubted($one->basis, self::basisInArabic($one));
-    }
-
-    private static function basisInArabic(Part $one): string
-    {
-        return (string) __('enterprise_commerce.basis.'.($one->standing === Part::ALLOCATED ? 'allocated' : 'assumed'), [], 'ar');
     }
 
     private function table(Ask $ask): Table

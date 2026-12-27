@@ -50,7 +50,7 @@ final readonly class SellingAudit
     public static function meant(MetricContext $context): array
     {
         return $context->entityIds === [] ? [] : array_map(static fn (EnterprisePriceRule $one): Meant => new Meant(
-            (int) $one->id, (int) $one->legal_entity_id, $one->fabric_entity_id, $one->connect_source_id, $one->amount === null ? null : Money::fromDatabase($one->amount, trim((string) $one->currency)), $one->percent, $one->reason,
+            (int) $one->id, (int) $one->legal_entity_id, $one->about_article === null ? null : (int) $one->about_article, $one->connect_source_id, $one->amount === null ? null : Money::fromDatabase($one->amount, trim((string) $one->currency)), $one->percent, $one->reason,
         ), PriceRules::holding($context->entityIds, $context->range->endDate()));
     }
 }

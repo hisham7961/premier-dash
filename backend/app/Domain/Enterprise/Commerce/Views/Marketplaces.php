@@ -20,9 +20,12 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Intelligence\Commerce\FeesTaken;
 use App\Domain\Intelligence\Commerce\OrdersInPayouts;
 use App\Domain\Intelligence\ResultRow;
+use App\Domain\Money\CurrencyConverter;
 use App\Domain\Support\ReadOnce;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 
 /** What marketplaces take, what they say they still owe, and how much of that is told by them. */
@@ -75,11 +78,11 @@ final readonly class Marketplaces implements View
 
         $shown = ['store_sales', 'store_marketplace_fees', 'settled', 'payouts_coming', 'payouts_held'];
         [$now, $before] = [self::ask($ask, $shown, ['filters' => $only]), $ask->against === null ? null : self::ask($ask, $shown, ['filters' => $only], $ask->against)];
-        $kept = self::ask($ask, ['store_sales_kept'], ['filters' => $only]);
+        $taken = FeesTaken::in(self::context($ask), array_map(intval(...), $only['source']));
 
         return new Figures('at_a_glance', self::say('blocks.at_a_glance'), [
             ...array_map(static fn (string $one): Tile => self::tile($one, $now, $before), $shown),
-            new Tile('fee_share', self::say('tiles.fee_share'), self::share($now->totals['store_marketplace_fees'], $kept->totals['store_sales_kept']), isMoreBetter: false, says: self::say('tiles.fee_share_how')),
+            new Tile('fee_share', self::say('tiles.fee_share'), self::percent(FeesTaken::together($taken, self::context($ask), CurrencyConverter::make())), isMoreBetter: false, says: self::say('tiles.fee_share_how')),
         ]);
     }
 
@@ -93,14 +96,14 @@ final readonly class Marketplaces implements View
         }
 
         $rows = self::by($ask, 'source', ['store_sales', 'store_order_count', 'store_marketplace_fees', 'store_cancel_rate', 'store_return_rate', 'settled', 'payouts_coming', 'payouts_held'], ['filters' => $only]);
-        $kept = self::by($ask, 'source', ['store_sales_kept'], ['filters' => $only]);
+        $taken = FeesTaken::in(self::context($ask), array_map(intval(...), $only['source']));
         $named = OrdersInPayouts::of(self::context($ask), array_map(intval(...), $only['source']));
 
         return new Table('marketplaces', self::say('blocks.marketplaces'), [
             new Column('store', self::say('columns.marketplace'), Column::WORDS, true), new Column('sales', self::say('tiles.store_sales'), Column::FIGURE, true), new Column('fees', self::say('tiles.store_marketplace_fees'), Column::FIGURE), new Column('share', self::say('tiles.fee_share'), Column::FIGURE, true),
             new Column('named', self::say('columns.in_a_payout'), Column::FIGURE), new Column('paid', self::say('tiles.settled'), Column::FIGURE), new Column('coming', self::say('tiles.payouts_coming'), Column::FIGURE), new Column('held', self::say('tiles.payouts_held'), Column::FIGURE), new Column('cancelled', self::say('tiles.store_cancel_rate'), Column::FIGURE), new Column('returned', self::say('tiles.store_return_rate'), Column::FIGURE),
         ], array_map(static fn (int|string $key, ResultRow $one): array => ['key' => 'store-'.$key, 'link' => self::to(OrdersLeft::KEY, $ask->isAboutOne() ? $ask->companies[0] : null, ['channel' => (string) $key]), 'tone' => null, 'cells' => [
-            'store' => (string) $one->labels['source'], 'sales' => $one->metrics['store_sales'], 'fees' => $one->metrics['store_marketplace_fees'], 'share' => isset($kept[$key]) ? self::share($one->metrics['store_marketplace_fees'], $kept[$key]->metrics['store_sales_kept']) : Metric::unavailable(Unavailable::NO_ACTIVITY),
+            'store' => (string) $one->labels['source'], 'sales' => $one->metrics['store_sales'], 'fees' => $one->metrics['store_marketplace_fees'], 'share' => isset($taken[$key]) ? $taken[$key]->under(self::percent(Metric::ok(BigDecimal::of($taken[$key]->percent())))) : Metric::unavailable(Unavailable::NOBODY_RECORDED_IT),
             'named' => isset($named[$key]) ? self::share(self::whole($named[$key]['named']), self::whole($named[$key]['orders'])) : Metric::unavailable(Unavailable::NO_ACTIVITY), 'paid' => $one->metrics['settled'], 'coming' => $one->metrics['payouts_coming'], 'held' => $one->metrics['payouts_held'], 'cancelled' => self::percent($one->metrics['store_cancel_rate']), 'returned' => self::percent($one->metrics['store_return_rate']),
         ]], array_keys($rows), $rows), all: count($rows), says: self::say('marketplaces.how'));
     }

@@ -8,7 +8,6 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Told\JoinsToThings;
 use App\Domain\Intelligence\Told\ToldSources;
-use App\Domain\Intelligence\Told\WhatAnOrderLeaves;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
@@ -31,19 +30,20 @@ final readonly class PriceBoard
      */
     public function in(MetricContext $context, ?array $stores = null): array
     {
-        [$costs, $fees] = [$this->costs($context), $this->fees($context)];
+        [$costs, $fees] = [$this->costs($context), FeesTaken::in($context, $stores)];
 
         return array_map(function (PriceSeen $one) use ($context, $costs, $fees): PriceAndCost {
             // What this store was charged for a piece, or else what the others of the company were.
             $its = $costs["{$one->company}|{$one->article}|{$one->store}"] ?? $costs["{$one->company}|{$one->article}|"] ?? null;
             $cost = $its === null ? null : $this->turned($context, Money::of(BigDecimal::of($its->cost)->dividedBy($its->pieces, 6, RoundingMode::HalfUp), $its->currency), $one->company);
-            $fee = $fees[$one->store] ?? null;
+            $taken = $fees[$one->store] ?? null;
+            $fee = $taken?->percent();
             $price = $one->net->money();
             $even = $cost === null || $fee === null ? null : BreakEvenPrice::of($cost->amount, [SellingFee::percent('taken', $fee, ofPriceWithTax: false)]);
             $kept = $cost === null || $fee === null || $price === null || ! $price->isPositive() ? null
                 : BigDecimal::of(100)->minus($fee)->minus($cost->amount->multipliedBy(100)->dividedBy($price->amount, 6, RoundingMode::HalfUp))->toScale(2, RoundingMode::HalfUp);
 
-            return new PriceAndCost($one, $cost?->rounded(), $fee, $even === null ? null : Money::of($even->withoutTax->toScale(6, RoundingMode::HalfUp), $context->reportingCurrency)->rounded(), $kept === null ? null : (string) $kept, (int) ($costs["{$one->company}|{$one->article}|{$one->store}"]->pieces ?? 0));
+            return new PriceAndCost($one, $cost?->rounded(), $fee, $even === null ? null : Money::of($even->withoutTax->toScale(6, RoundingMode::HalfUp), $context->reportingCurrency)->rounded(), $kept === null ? null : (string) $kept, (int) ($costs["{$one->company}|{$one->article}|{$one->store}"]->pieces ?? 0), $taken);
         }, $this->prices->in($context, $stores));
     }
 
@@ -67,17 +67,6 @@ final readonly class PriceBoard
         }
 
         return $told;
-    }
-
-    /** @return array<int, string> by store, out of a hundred of what was sold there */
-    private function fees(MetricContext $context): array
-    {
-        $rows = FactSource::query(ToldSources::STORE_LEFT, $context)->whereIn('f.kind', [WhatAnOrderLeaves::SALE, WhatAnOrderLeaves::PAYMENT_FEE, WhatAnOrderLeaves::MARKETPLACE_FEE])
-            ->groupBy('f.connect_source_id', 'f.currency')->orderByRaw('count(*)')
-            ->selectRaw("f.connect_source_id as store, sum(f.amount) filter (where f.kind = 'sale') as sold, sum(f.amount) filter (where f.kind <> 'sale') as taken, count(*) filter (where f.kind <> 'sale' and f.amount is not null) as told")->get();
-
-        return $rows->filter(static fn (stdClass $one): bool => (int) $one->told > 0 && $one->sold !== null && BigDecimal::of($one->sold)->isPositive())
-            ->mapWithKeys(static fn (stdClass $one): array => [(int) $one->store => (string) BigDecimal::of($one->taken)->multipliedBy(100)->dividedBy($one->sold, 2, RoundingMode::HalfUp)])->all();
     }
 
     private function turned(MetricContext $context, Money $amount, int $company): ?Money

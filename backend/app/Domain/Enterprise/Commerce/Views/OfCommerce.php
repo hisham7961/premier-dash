@@ -92,9 +92,10 @@ trait OfCommerce
     /**
      * What is left of the sales, by the key of a grouping, or altogether: over the orders whose goods have a known cost.
      *
+     * @param  string|list<string>|null  $by  one grouping, or several whose keys stand in one line
      * @return array<string, Left>
      */
-    private static function left(Ask $ask, ?string $by = null, ?DateRange $days = null): array
+    private static function left(Ask $ask, string|array|null $by = null, ?DateRange $days = null): array
     {
         if ($by === null) {
             $known = array_find(self::sold($ask, $days)->rows, static fn (ResultRow $one): bool => $one->keys['cost_known'] === 'known');
@@ -102,9 +103,9 @@ trait OfCommerce
             return ['' => CostsOfASale::left($known->metrics ?? [])];
         }
 
-        $told = self::ask($ask, ['store_sales_kept', ...array_values(CostsOfASale::FIGURES)], ['dimensions' => [$by], 'totals' => false, 'filters' => ['cost_known' => ['known']]], $days);
+        $told = self::ask($ask, ['store_sales_kept', ...array_values(CostsOfASale::FIGURES)], ['dimensions' => (array) $by, 'totals' => false, 'filters' => ['cost_known' => ['known']]], $days);
 
-        return array_map(static fn (ResultRow $one): Left => CostsOfASale::left($one->metrics), array_column(array_map(static fn (ResultRow $one): array => [(string) $one->keys[$by], $one], $told->rows), 1, 0));
+        return array_map(static fn (ResultRow $one): Left => CostsOfASale::left($one->metrics), array_column(array_map(static fn (ResultRow $one): array => [self::keyOf($one, (array) $by), $one], $told->rows), 1, 0));
     }
 
     /** What was sold and given back and what it cost: altogether, and apart for the orders with and without a known cost. One question answers a whole page. */
@@ -132,9 +133,18 @@ trait OfCommerce
     /** The costs nobody told, by their names. */
     private static function unknown(Left $left): Said|string
     {
-        $names = static fn (string $locale): string => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (Part $one): string => $locale === 'ar' ? $one->ar : $one->en, $left->before));
+        $name = static fn (Part $one, string $locale): string => $one->untold === null ? ($locale === 'ar' ? $one->ar : $one->en) : (string) __('enterprise_commerce.unknown_of', ['what' => $locale === 'ar' ? $one->ar : $one->en, ...$one->untold], $locale);
+        $names = static fn (string $locale): string => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (Part $one): string => $name($one, $locale), $left->before));
 
         return $left->before === [] ? self::say('nothing_unknown') : self::say('as_told', ['words' => ['en' => $names('en'), 'ar' => $names('ar')]]);
+    }
+
+    /** What a cost came to, no surer than it was told: of a part of the orders, or as somebody expects it. */
+    private static function amountOfCost(Part $one, ?Money $amount = null): Metric
+    {
+        $told = $one->amount === null ? ($one->why ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE)) : Metric::ok($amount ?? $one->amount);
+
+        return $one->amount === null || $one->basis === null ? $told : $told->doubted($one->basis, $one->basisAr ?? (string) __('enterprise_commerce.basis.'.($one->standing === Part::ALLOCATED ? 'allocated' : 'assumed'), [], 'ar'));
     }
 
     private static function leftTile(Left $left): Tile
@@ -271,19 +281,26 @@ trait OfCommerce
     /**
      * Rows of a grouping by its key, without the figures of all of them together unless `totals` asks for those.
      *
+     * @param  string|list<string>  $by  one grouping, or several whose keys stand in one line
      * @param  list<string>  $figures
      * @param  array<string, mixed>  $more
      * @return array<string, ResultRow>
      */
-    private static function by(Ask $ask, string $dimension, array $figures, array $more = [], ?DateRange $days = null): array
+    private static function by(Ask $ask, string|array $by, array $figures, array $more = [], ?DateRange $days = null): array
     {
         $found = [];
 
-        foreach (self::ask($ask, $figures, ['dimensions' => [$dimension], 'totals' => false, ...$more], $days)->rows as $one) {
-            $found[(string) ($one->keys[$dimension] ?? '')] = $one;
+        foreach (self::ask($ask, $figures, ['dimensions' => (array) $by, 'totals' => false, ...$more], $days)->rows as $one) {
+            $found[self::keyOf($one, (array) $by)] = $one;
         }
 
         return $found;
+    }
+
+    /** @param  list<string>  $by */
+    private static function keyOf(ResultRow $one, array $by): string
+    {
+        return implode('|', array_map(static fn (string $of): string => (string) ($one->keys[$of] ?? ''), $by));
     }
 
     private static function whole(int $number): Metric
