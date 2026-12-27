@@ -133,7 +133,7 @@ class ImprovementActs {
     'verify' => _act(name, 'verify', [
       ...worthAsks(strings),
       noteAsk('worth.note', _t('note')),
-      noteAsk('worth.beside', _t('beside'), required: false),
+      noteAsk('worth.beside', _t('beside'), required: _value('measured')?['beside'] == null),
     ], held: worthHeld(_value('measured'), one['currency'])),
     'say_overlap' => _overlap(),
     'join' => _asking(

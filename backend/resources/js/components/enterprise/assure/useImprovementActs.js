@@ -78,7 +78,7 @@ export function useImprovementActs(one, after) {
                 ],
             }, (body) => (body.by === 'platform' ? { by: 'platform' } : body));
         },
-        verify: () => form('verify', 'verify', { size: 'lg', held: worth.held(latest('measured'), one.value.currency), fields: [...worth.fields(), long('worth.note', word('note')), long('worth.beside', word('beside'))] }),
+        verify: () => form('verify', 'verify', { size: 'lg', held: worth.held(latest('measured'), one.value.currency), fields: [...worth.fields(), long('worth.note', word('note')), long('worth.beside', word('beside'), { required: !value('measured')?.beside })] }),
         say_overlap: async () => {
             const options = others((await choices()).others);
 

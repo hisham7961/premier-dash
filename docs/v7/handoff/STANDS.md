@@ -315,3 +315,13 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Web parts: `components/enterprise/connect/` (`DaysLine, StreamList, RunList, RefusedList, SourcesFound, RightAndLimits, WhatItAsks`); a form field of the type `secret` is covered and kept nowhere. Phone: `lib/ui/screens/enterprise/connect/` (`DaysLine, SecretField, StreamsOf, RunsOf, RefusedOf, SourcesFound, AccountActs`).
 - `Connect\Way\Breakers::of($account)` asks whether an account rests without holding the way out; no view may reach `Gate`.
 - Answers for tests: `resources/js/testing/enterpriseConnect.json`, read by web and phone.
+
+## What is improved, and money that seems to be missing (`assure`, `../data/assure.md`)
+- To open an improvement out of your own page: a link to `/enterprise/excellence/improvements/new?entity=&cause=&about=&area=&title=` (`Value\Causes::ALL`, `::AREAS`), or on the server `Value\Improvements::open(LegalEntity, ImprovementDraft, User)`. The same cause of the same thing is one improvement whoever saw it: `open` answers with the one there is.
+- `Value\Ledger::of(array $companies, string $from, string $until)` reads the ledger, `Value\Worth` adds what may be added: only one word at a time, what two share once (`CountedOnce`), a currency for itself. Never add the five words, and add no amounts of improvements yourself.
+- `Value\Lessons::of(LegalEntity, string $cause)` is what a company learned; an employee finds it in the source `improvement` of the knowledge.
+- Money of a case of `ties` or of a leak is followed by one improvement: `POST companies/{entity}/leaks/follow {kind: case|leak, id, area}`. `Assurance\Missing::sums` counts both and no money twice.
+- `Contracts\WhatWasPromisedUs` waits for `terms` (`isKnown`, `commissions`, `graceDays`, `credits`). Until something is bound to it `NobodyKeepsAgreements` answers "not known", and commissions and credits are said to be not looked at.
+- A finding of `guard` that is worth something becomes an improvement by the link above; begin nothing by itself: what was seen is a question.
+- Nights: `premier:assure-look {--company=}` at 06:05 looks for missing money, for what overlaps, and reads what is due to be measured.
+- Tests: the trait `Tests\Support\ImprovementsOfTheWorld` (`begin, on, carriedOut, measured, verified, shortPayout`).
