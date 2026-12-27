@@ -84,7 +84,7 @@ final class Proposal
         $columns = [];
         $key = null;
 
-        if ($kind->number !== null) {
+        if ($kind->number !== null && $kind->number !== Kind::TOGETHER) {
             $heading = $this->named([...Kinds::numbers($kind->number === 'line'), ...Kinds::names($kind->number === 'line' ? 'key' : $kind->number)], $used);
             $key = match (true) {
                 $heading !== null => ['from' => [$heading]],
@@ -118,6 +118,11 @@ final class Proposal
 
         foreach ($kind->fixed as $name => $is) {
             $columns[$name] ??= ['is' => $is];
+        }
+
+        if ($kind->number === Kind::TOGETHER) {
+            $said = array_filter(array_map(static fn (string $name): ?string => $columns[$name]['from'][0] ?? null, Shape::NATURAL[$kind->dataset]));
+            $key = $said === [] ? null : ['from' => array_values($said)];
         }
 
         $children = [];

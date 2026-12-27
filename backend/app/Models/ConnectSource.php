@@ -46,12 +46,12 @@ class ConnectSource extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['state' => self::FOUND, 'zone' => 'UTC'];
+    protected $attributes = ['state' => self::FOUND, 'zone' => 'UTC', 'held_before' => '[]'];
 
     protected function casts(): array
     {
         return [
-            'held_by' => 'integer', 'is_tax_inside' => 'boolean',
+            'held_by' => 'integer', 'is_tax_inside' => 'boolean', 'held_before' => 'array',
             'seen_at' => 'immutable_datetime', 'given_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime', 'held_back_at' => 'immutable_datetime',
         ];
     }

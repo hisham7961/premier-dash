@@ -40,8 +40,8 @@ final class WhatStandsInTheWayOfAFigureTest extends TestCase
         $this->theTaxVanishes();
         $tax = $this->figure('store_tax', $this->ours);
         $this->assertSame(['estimated', '6.000'], [$tax->state, $tax->decimal()]);
-        $this->assertStringContainsString('has not told “Tax” since 2026-05-20', (string) $tax->basisIn('en'));
-        $this->assertStringContainsString('لم يعد Invented store-1 يذكر «الضريبة» منذ 2026-05-20', (string) $tax->basisIn('ar'));
+        $this->assertStringContainsString('has not told “Tax” since 20 May 2026', (string) $tax->basisIn('en'));
+        $this->assertStringContainsString('يذكر «الضريبة» منذ 20 مايو 2026', (string) $tax->basisIn('ar'));
 
         foreach (['store_sales' => '100.000', 'store_order_count' => '4'] as $figure => $value) {
             $other = $this->figure($figure, $this->ours);

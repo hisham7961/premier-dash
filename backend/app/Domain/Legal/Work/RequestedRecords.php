@@ -11,6 +11,9 @@ use App\Models\Approval;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceWorkflowRunStep;
 use App\Models\CountryPackVersion;
+use App\Models\FabricCase;
+use App\Models\FabricCaseRule;
+use App\Models\FabricTie;
 use App\Models\Jurisdiction;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
@@ -38,6 +41,9 @@ final class RequestedRecords
     /** The words that are not a class already. */
     public const CALLED = [
         'country_pack_version' => CountryPackVersion::class,
+        'fabric_case_rules' => FabricCaseRule::class,
+        'fabric_cases' => FabricCase::class,
+        'fabric_ties' => FabricTie::class,
         'jurisdiction' => Jurisdiction::class,
         'legal_governance_act' => LegalGovernanceAct::class,
         'legal_governance_act_registration' => LegalGovernanceActRegistration::class,

@@ -35,7 +35,7 @@ final class MoneyProvidersTest extends TestCase
         parent::setUp();
         $this->travelTo('2026-12-26 09:00:00');
         $this->openTheEnterprise();
-        $this->openTheWire();
+        $this->openTheWire(clockGoesOn: true);
     }
 
     /** @return array<string, array{0: string}> */

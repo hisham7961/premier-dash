@@ -725,3 +725,20 @@ Schedule::command('premier:things-match --new')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Give new orders and customers of the sources their place');
+
+// What follows from what, after the things are matched: what came in all through the day, everything of the last months
+// each night, so that what a source took back leaves no tie behind.
+Schedule::command('premier:ties-work')
+    ->everyTenMinutes()
+    ->name('ties-work')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Tie the money that came in to what it belongs to');
+
+Schedule::command('premier:ties-work --all')
+    ->dailyAt('04:50')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('ties-work-all')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('Go over the ties and cases of the last months again');

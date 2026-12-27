@@ -46,7 +46,10 @@ final class ReportMadeView implements OffersItsOwn, View
         $report = $ask->only(Filter::REPORT);
 
         if ($report === null) {
-            return Building::for($ask)->answer([], [self::say(self::open($ask->reader, $ask->companies) === [] ? 'none' : 'choose')], state: Answer::EMPTY);
+            $made = self::open($ask->reader, $ask->companies);
+
+            return $made === [] ? Building::for($ask)->answer([], [self::say('none')], state: Answer::EMPTY)
+                : Building::for($ask)->block('reports', self::say('choose'), static fn (): Table => self::toChoose($made, $ask))->answer();
         }
 
         ['figures' => $figures, 'left_out' => $leftOut] = $this->restated->of(FabricToldFigure::query()->where('report_export_id', $report)->whereIn('legal_entity_id', $ask->companies)->orderBy('id')->get(), $ask->reader);
@@ -74,6 +77,17 @@ final class ReportMadeView implements OffersItsOwn, View
         $title = $one->filters['title'] ?? null;
 
         return is_array($title) ? Said::of('enterprise_metrics.as_told', ['words' => ['en' => (string) ($title['en'] ?? ''), 'ar' => (string) ($title['ar'] ?? '')]]) : (is_string($title) && $title !== '' ? $title : Said::of('enterprise_trust.columns.report'));
+    }
+
+    /** @param  list<ReportExport>  $made */
+    private static function toChoose(array $made, Ask $ask): Table
+    {
+        return new Table('reports', self::say('choose'), [
+            new Column('report', Said::of('enterprise_trust.columns.report'), Column::WORDS, true), new Column('made', Said::of('enterprise_trust.columns.made'), Column::MOMENT, true),
+        ], array_map(static fn (ReportExport $one): array => [
+            'key' => 'report-'.$one->id, 'tone' => null, 'link' => '/enterprise/data?'.http_build_query(['view' => self::KEY, 'report' => (int) $one->id, 'entity' => $ask->companies[0]]),
+            'cells' => ['report' => self::titleOf($one), 'made' => $one->completed_at?->toIso8601String()],
+        ], array_slice($made, ($ask->page - 1) * $ask->size, $ask->size)), $ask->page, max(1, (int) ceil(count($made) / $ask->size)), count($made));
     }
 
     /** @param  list<array<string, mixed>>  $figures */

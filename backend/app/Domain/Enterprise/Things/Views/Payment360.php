@@ -18,7 +18,9 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Models\FabricTie;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
@@ -34,7 +36,7 @@ final class Payment360 implements View
 
     public function definition(): ViewDefinition
     {
-        return new ViewDefinition(self::KEY, 'treasury', self::say('payment_360.title'), self::say('payment_360.about'), [P::ENTERPRISE_VIEW_TREASURY], ['D02.11'], ['charges', 'refunds', 'disputes', 'payouts', 'orders'],
+        return new ViewDefinition(self::KEY, 'treasury', self::say('payment_360.title'), self::say('payment_360.about'), [P::ENTERPRISE_VIEW_TREASURY], ['D02.11'], ['charges', 'refunds', 'disputes', 'payouts', 'movements', 'orders'],
             [Filter::PAYMENT, Filter::SEARCH], isOfDays: false, takesSeveral: false);
     }
 
@@ -48,13 +50,13 @@ final class Payment360 implements View
             return Building::for($ask)->block('payments', self::say('choose.payment'), static fn (): Table => self::some($ask))->answer(self::coverage($ask, 'charges', null, ['payment_account']));
         }
 
-        $payout = $charge->payout_key === null ? null : DB::table('fabric_payouts')->where('legal_entity_id', $charge->legal_entity_id)->where('connect_source_id', $charge->connect_source_id)->where('key', $charge->payout_key)->whereNull('gone_at')->first();
+        $payout = self::payoutOf($charge);
 
         return Building::for($ask)
             ->add(self::say('blocks.amounts'), static fn (): Figures => new Figures('amounts', self::say('blocks.amounts'), array_map(
                 static fn (string $field): Tile => new Tile($field, self::say('fields.'.$field), self::money($charge->{$field}, $charge->currency)), ['amount', 'captured', 'refunded', 'fee', 'net'],
             )))
-            ->add(self::say('blocks.stands'), static fn (): Sentences => self::stands($charge, $payout))
+            ->add(self::say('blocks.stands'), static fn (): Sentences => self::stands($charge, $payout, self::atTheBank($payout)))
             ->add(self::say('blocks.back'), static fn (): Table => self::back($charge))
             ->block('order', self::say('blocks.of_order'), static fn (): Table => self::order($ask, $charge), P::ENTERPRISE_VIEW_COMMERCE)
             ->answer(self::coverage($ask, 'charges', [$charge], []), array_values(array_filter([
@@ -78,7 +80,29 @@ final class Payment360 implements View
         ]], $rows), $ask->page, max(1, (int) ceil($all / $ask->size)), $all);
     }
 
-    private static function stands(stdClass $charge, ?stdClass $payout): Sentences
+    /** The payout it went into: the one it was tied to, by its own word or by the lines of the payout, and before anybody looked the one it names. */
+    private static function payoutOf(stdClass $charge): ?stdClass
+    {
+        return DB::table('fabric_payouts as p')->where('p.legal_entity_id', $charge->legal_entity_id)->whereNull('p.gone_at')
+            ->where(static fn (Builder $its): Builder => $its->where(static fn (Builder $named): Builder => $named->where('p.connect_source_id', $charge->connect_source_id)->where('p.key', $charge->payout_key))
+                ->orWhereIn('p.id', static fn (Builder $tied): Builder => self::tied($tied, 'charge', 'payout', $charge)->join('fabric_payouts as its', static fn ($on) => $on->on('its.connect_source_id', 't.to_source_id')->on('its.key', 't.to_key'))->select('its.id')))
+            ->orderByDesc('p.made_on')->orderByDesc('p.id')->first();
+    }
+
+    /** The movement of the bank that payout was tied to, and nothing where nobody tied it: that it did not arrive is another word. */
+    private static function atTheBank(?stdClass $payout): ?stdClass
+    {
+        return $payout === null ? null : self::tied(DB::query(), 'payout', 'movement', $payout)
+            ->join('fabric_movements as m', static fn ($on) => $on->on('m.connect_source_id', 't.to_source_id')->on('m.key', 't.to_key'))->whereNull('m.gone_at')->orderByDesc('m.on_day')->first(['m.on_day', 'm.amount', 'm.currency']);
+    }
+
+    private static function tied(Builder $asked, string $from, string $to, stdClass $fact): Builder
+    {
+        return $asked->from('fabric_ties as t')->where('t.legal_entity_id', $fact->legal_entity_id)->where('t.from_kind', $from)->where('t.from_source_id', $fact->connect_source_id)->where('t.from_key', $fact->key)
+            ->where('t.to_kind', $to)->where('t.state', FabricTie::TIED)->whereNull('t.valid_to');
+    }
+
+    private static function stands(stdClass $charge, ?stdClass $payout, ?stdClass $movement): Sentences
     {
         $day = static fn (?string $at): string => $at ?? '';
         $said = [['said' => self::say('stands.state', ['state' => self::inWords(WordOf::of('charges', 'state', $charge->state)), 'source' => (string) $charge->source_name]), 'tone' => in_array($charge->state, ['failed', 'voided', 'expired'], true) ? Block::ACT : null, 'link' => null]];
@@ -93,8 +117,9 @@ final class Payment360 implements View
             $payout !== null || $charge->expected_on !== null => ['said' => self::say('stands.expected', ['day' => $day($payout->expected_on ?? $charge->expected_on ?? $payout?->made_on)]), 'tone' => Block::WATCH, 'link' => null],
             default => ['said' => self::say('stands.no_payout'), 'tone' => Block::UNKNOWN, 'link' => null],
         };
-        // Nothing here has looked at the bank: saying it was received would be a guess.
-        $said[] = ['said' => self::say('stands.bank_not_seen'), 'tone' => Block::UNKNOWN, 'link' => null];
+        // Where nothing at the bank was tied to it, saying it was received would be a guess.
+        $said[] = $movement === null ? ['said' => self::say('stands.bank_not_seen'), 'tone' => Block::UNKNOWN, 'link' => null]
+            : ['said' => self::say('stands.at_the_bank', ['day' => (string) $movement->on_day]), 'tone' => Block::GOOD, 'link' => null];
 
         if ($charge->net !== null && $charge->fee !== null && $charge->captured !== null) {
             $expected = BigDecimal::of($charge->captured)->minus($charge->fee)->minus($charge->fee_tax ?? 0)->minus($charge->refunded ?? 0);

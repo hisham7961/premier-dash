@@ -41,7 +41,9 @@ final class Rows
         $this->words = new Words($persons, $company, $reads->zone === 'source' ? $zone : $reads->zone, $reads->decimal, $reads->thousands);
 
         foreach ($reads->with as $child => $one) {
-            $this->children[$child] = ['rows' => Place::read($one['rows']), 'keep' => (array) ($one['keep_if'] ?? []), 'fields' => self::told($dataset->children[$child], $one['map'])];
+            $this->children[$child] = isset($one['each'])
+                ? ['each' => array_map(static fn (array $map): array => self::told($dataset->children[$child], $map), array_values($one['each']))]
+                : ['rows' => Place::read($one['rows']), 'keep' => (array) ($one['keep_if'] ?? []), 'fields' => self::told($dataset->children[$child], $one['map'])];
         }
     }
 
@@ -159,6 +161,12 @@ final class Rows
         $children = [];
 
         foreach ($isGone ? [] : $this->children as $child => $told) {
+            if (isset($told['each'])) {
+                $children[$child] = $this->sideBySide($child, $told['each'], $raw, $around, $whole, $values);
+
+                continue;
+            }
+
             $below = $told['rows']->isOfTheWhole || $told['rows']->up > 0 ? null : $told['rows']->rowsIn($raw);
 
             if (! $this->had($child, $below !== null)) {
@@ -187,12 +195,46 @@ final class Rows
     }
 
     /**
+     * Rows of a child told next to each other in the columns of one row. One of which nothing is told is none.
+     *
+     * @param  list<array<string, FieldTold>>  $each
+     * @param  list<mixed>  $around
+     * @param  array<string, mixed>  $above
+     * @return list<array<string, mixed>>
+     */
+    private function sideBySide(string $child, array $each, mixed $raw, array $around, mixed $whole, array $above): array
+    {
+        $rows = [];
+
+        foreach ($each as $fields) {
+            $isTold = false;
+
+            foreach ($fields as $field) {
+                foreach ($field->places() as $place) {
+                    $read = Place::read($place);
+                    [$isThere, $value] = $read->in($raw, $around, $whole);
+                    $isTold = $isTold || ($value !== null && $value !== '' && $value !== []);
+                    // What is looked for by its word in a list is missing on many a day and says nothing of the shape.
+                    $read->looksForAWord() || $this->had($child.'.'.$place, $isThere);
+                }
+            }
+
+            if ($isTold) {
+                $rows[] = $this->values($fields, null, $raw, $around, $whole, count($rows) + 1, $above);
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
      * @param  array<string, FieldTold>  $fields
+     * @param  ?string  $of  what a missing field is told under, or null where that is told already
      * @param  list<mixed>  $around
      * @param  array<string, mixed>  $above  the fields of what it belongs to
      * @return array<string, mixed> a field that was not told is not in it, one that was told empty is null
      */
-    private function values(array $fields, string $of, mixed $raw, array $around, mixed $whole, int $nth, array $above): array
+    private function values(array $fields, ?string $of, mixed $raw, array $around, mixed $whole, int $nth, array $above): array
     {
         $values = [];
 
@@ -202,7 +244,9 @@ final class Rows
             if ($places !== []) {
                 $isThere = static fn (string $place): bool => Place::read($place)->in($raw, $around, $whole)[0];
 
-                if (! $this->had($of.$key, $told->needsEveryPlace() ? array_all($places, $isThere) : array_any($places, $isThere))) {
+                $stands = $told->needsEveryPlace() ? array_all($places, $isThere) : array_any($places, $isThere);
+
+                if ($of === null ? ! $stands : ! $this->had($of.$key, $stands)) {
                     continue;
                 }
             }

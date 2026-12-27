@@ -1,5 +1,6 @@
 <script setup>
 /* Who is believed for each kind of fact and since when, what a change would do to a month, and what is expected of the data. */
+import { named } from '../../../lib/enterprise/named.js';
 import { computed, ref } from 'vue';
 import BeforeAfter from '../../../components/enterprise/trust/BeforeAfter.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
@@ -26,7 +27,7 @@ const expected = useEnterpriseResource((ask) => ask('/trust/targets'));
 const facts = computed(() => answer.data.value?.data ?? []);
 const mayPropose = computed(() => facts.value.some(({ may_propose: may }) => may));
 
-const who = (origins) => origins.map(({ title }) => say(title)).join(locale.value === 'ar' ? '، ' : ', ') || word('nobody');
+const who = (origins) => origins.map(({ title }) => named(say(title))).join(locale.value === 'ar' ? '، ' : ', ') || word('nobody');
 const days = ({ from, to }) => (to ? word('fromTo', { from: day(from), to: day(to) }) : from ? word('fromOn', { from: day(from) }) : null);
 const TONES = { stands: 'positive', proposed: 'warning', refused: 'neutral' };
 const rows = computed(() => facts.value.map((one) => ({

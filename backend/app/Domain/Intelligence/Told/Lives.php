@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Lives
 {
-    /** @param  array<int, object{id: int, company: int, name: string, same: string, since: ?string, until: ?string}>  $rows  by their number, in the order they were given */
+    /** @param  array<int, object{id: int, company: int, name: string, same: string, held: non-empty-list<array{0: ?string, 1: ?string}>}>  $rows  by their number; held from the first day on and up to the last, which is not in it */
     private function __construct(private array $rows) {}
 
     /** @param  list<int>  $sources */
@@ -32,9 +32,10 @@ final readonly class Lives
             return new self(DB::table('connect_sources as s')
                 ->join('connect_sources as asked', static fn ($join) => $join->on('asked.connect_account_id', '=', 's.connect_account_id')->on('asked.key', '=', 's.key'))
                 ->whereIn('asked.id', $sources)->where(static fn ($one) => $one->where('s.state', '<>', 'found')->orWhereIn('s.id', $sources))
-                ->distinct()->orderBy('s.id')->get(['s.id', 's.legal_entity_id', 's.connect_account_id', 's.key', 's.name', 's.given_at', 's.ended_at'])
+                ->distinct()->orderBy('s.id')->get(['s.id', 's.legal_entity_id', 's.connect_account_id', 's.key', 's.name', 's.given_at', 's.ended_at', 's.held_before'])
                 ->mapWithKeys(static fn (object $one): array => [(int) $one->id => (object) [
-                    'id' => (int) $one->id, 'company' => (int) $one->legal_entity_id, 'name' => (string) $one->name, 'same' => $one->connect_account_id.':'.$one->key, 'since' => $day($one->given_at), 'until' => $day($one->ended_at),
+                    'id' => (int) $one->id, 'company' => (int) $one->legal_entity_id, 'name' => (string) $one->name, 'same' => $one->connect_account_id.':'.$one->key,
+                    'held' => array_map(static fn (array $its): array => array_map($day, $its), [...json_decode((string) $one->held_before, true), [$one->given_at, $one->ended_at]]),
                 ]])->all());
         });
     }
@@ -51,21 +52,26 @@ final readonly class Lives
 
     public function isOver(int $source): bool
     {
-        return ($this->rows[$source]->until ?? null) !== null;
+        return $this->until($source) !== null;
     }
 
     /** The day it ended here. That day is the first it owes nothing of. */
     public function until(int $source): ?string
     {
-        return $this->rows[$source]->until ?? null;
+        return isset($this->rows[$source]) ? array_last($this->rows[$source]->held)[1] : null;
     }
 
-    /** The day it began here, only where somebody else had it before: of a source that was nobody's, its past is asked for too. */
+    /** The day it began here first, only where somebody else had it before: of a source that was nobody's, its past is asked for too. */
     public function since(int $source): ?string
     {
-        $its = $this->rows[$source] ?? null;
+        $held = isset($this->rows[$source]) ? $this->held($source) : [];
+        $its = array_find_key($held, static fn (array $one): bool => $one['id'] === $source);
 
-        return $its !== null && array_any($this->rows, static fn (object $one): bool => $one->same === $its->same && $one->id < $its->id && $one->since !== $one->until) ? $its->since : null;
+        return match (true) {
+            $its === 0 || $held === [] => null,
+            $its === null => array_last($this->rows[$source]->held)[0],
+            default => $held[$its]['since'],
+        };
     }
 
     /** @return list<int> the other rows of the same source at the provider, in every company */
@@ -83,17 +89,38 @@ final readonly class Lives
      */
     public function heldBy(int $company, int $source): array
     {
-        $rows = array_values(array_filter($this->rows, fn (object $one): bool => $one->same === $this->rows[$source]->same));
-        $held = array_values(array_filter($rows, static fn (object $one): bool => $one->since !== $one->until)) ?: array_slice($rows, -1);
+        $held = $this->held($source) ?: array_slice($this->everyTime($source), -1);
         $days = [];
         $from = null;
 
         foreach ($held as $at => $one) {
-            $until = $at === array_key_last($held) ? null : $one->until;
-            $one->company === $company && $days[] = [$from, $until];
+            $until = $at === array_key_last($held) ? null : $one['until'];
+            $one['company'] === $company && $days[] = [$from, $until];
             $from = $until;
         }
 
         return $days;
+    }
+
+    /** @return list<array{id: int, company: int, since: ?string, until: ?string}> one after the other, each for a whole day at least */
+    private function held(int $source): array
+    {
+        return array_values(array_filter($this->everyTime($source), static fn (array $one): bool => $one['since'] !== $one['until']));
+    }
+
+    /** @return list<array{id: int, company: int, since: ?string, until: ?string}> */
+    private function everyTime(int $source): array
+    {
+        $found = [];
+
+        foreach ($this->rows as $one) {
+            foreach ($one->same === $this->rows[$source]->same ? $one->held : [] as [$since, $until]) {
+                $found[] = ['id' => $one->id, 'company' => $one->company, 'since' => $since, 'until' => $until];
+            }
+        }
+
+        usort($found, static fn (array $one, array $other): int => [$one['since'] ?? '', $one['until'] ?? '9999', $one['id']] <=> [$other['since'] ?? '', $other['until'] ?? '9999', $other['id']]);
+
+        return $found;
     }
 }

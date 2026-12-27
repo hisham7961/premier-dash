@@ -20,6 +20,8 @@ final readonly class Reads
      * @param  array<string, array<string, mixed>>  $with  children, each with `rows`, `map` and its own `keep_if`
      * @param  array<string, array{ask: Asked, only_if: ?string, pages: ?array<string, mixed>, size: ?int}>  $then
      * @param  array<string, string>  $gaps
+     * @param  array<string, array{ask: Asked, only_if: null, pages: ?array<string, mixed>, size: ?int, on: array<string, string>}>  $beside  what another question tells of the same rows
+     * @param  list<self>  $parts  further questions whose rows belong to the same whole list
      */
     private function __construct(
         public string $dataset,
@@ -43,11 +45,14 @@ final readonly class Reads
         public array $gaps,
         public string $decimal,
         public string $thousands,
+        public array $beside,
+        public array $parts,
     ) {}
 
     /** @param  array<string, mixed>  $told */
-    public static function read(string $dataset, array $told): self
+    public static function read(string $dataset, array $told, ?string $part = null): self
     {
+        $of = $part === null ? $dataset : "{$dataset}.{$part}";
         $ask = (array) ($told['ask'] ?? []);
         $then = [];
 
@@ -55,9 +60,20 @@ final readonly class Reads
             $then[$name] = ['ask' => Asked::read("{$dataset}.{$name}", (array) $one, (array) $one + ['rows' => '']), 'only_if' => $one['only_if'] ?? null, 'pages' => isset($one['pages']) ? (array) $one['pages'] : null, 'size' => isset($one['size']) ? (int) $one['size'] : null];
         }
 
+        [$beside, $parts] = [[], []];
+
+        foreach ((array) ($told['beside'] ?? []) as $name => $one) {
+            $beside[$name] = ['ask' => Asked::read("{$dataset}.{$name}", (array) $one, (array) $one), 'only_if' => null, 'pages' => isset($one['pages']) ? (array) $one['pages'] : null, 'size' => isset($one['size']) ? (int) $one['size'] : null, 'on' => (array) $one['on']];
+        }
+
+        // What a part does not say of itself is as in the first question.
+        foreach ((array) ($told['parts'] ?? []) as $name => $one) {
+            $parts[] = self::read($dataset, (array) $one + array_diff_key($told, ['parts' => 1, 'keep_if' => 1, 'with' => 1, 'shape' => 1, 'one' => 1, 'then' => 1, 'beside' => 1, 'gaps' => 1]), (string) $name);
+        }
+
         return new self(
             $dataset,
-            Asked::read($dataset, $ask, $told),
+            Asked::read($of, $ask, $told),
             (array) ($told['pages'] ?? ['kind' => 'none']),
             (array) ($told['by'] ?? ['kind' => 'none']),
             (int) ($told['days']['back'] ?? self::HISTORY),
@@ -77,6 +93,8 @@ final readonly class Reads
             array_map(strval(...), (array) ($told['gaps'] ?? [])),
             (string) ($ask['table']['decimal'] ?? '.'),
             (string) ($ask['table']['thousands'] ?? ''),
+            $beside,
+            $parts,
         );
     }
 
@@ -88,6 +106,6 @@ final readonly class Reads
     /** @return list<string> the fields of the dataset this source says nothing of */
     public function untold(): array
     {
-        return array_values(array_diff(array_keys($this->dataset()->fields), array_keys($this->map)));
+        return array_values(array_diff(array_keys($this->dataset()->fields), array_keys($this->map), ...array_map(static fn (self $part): array => array_keys($part->map), $this->parts)));
     }
 }

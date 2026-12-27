@@ -29,6 +29,21 @@
   "remaining": "",
   "commit": "89bbbda7"
  },
+ "O4.2": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Reconcile/OneSale.php backend/app/Domain/Fabric/Reconcile/SameSale.php backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Enterprise/Metrics/OneSaleIsLinked.php",
+  "tests": [
+   "an_order_an_invoice_a_payment_and_a_claim_of_300_are_one_sale_of_300",
+   "an_order_two_shops_tell_of_is_counted_where_the_figure_counts_it_and_paid_once",
+   "an_order_of_the_mirror_alone_has_the_answer_of_the_books_and_a_payment_both_know_is_one",
+   "three_workers_over_the_same_days_leave_one_tie_and_one_case_of_each"
+  ],
+  "remaining": "A sale, its payment and its payout are counted once on invented records. Costs that two sources tell are compared for fees and freight; other costs come with the pieces that read them.",
+  "commit": "6c071615"
+ },
  "O4.3": {
   "state": "TESTED",
   "flags": [
@@ -315,6 +330,20 @@
   "remaining": "Says number and version, amount or none, currency, days, tax basis, filters, who speaks, freshness, coverage, limits, the original amounts with rate and day, and the records behind it. Beside a finished consolidation run it is not laid yet: nothing of the two is mixed.",
   "commit": "0b08424e"
  },
+ "S3.4.5": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/database/migrations/2027_08_06_090000_what_follows_from_what_and_where_it_does_not_agree.php backend/app/Domain/Fabric/Reconcile/Cases.php backend/app/Domain/Fabric/Reconcile/Judgement.php backend/app/Domain/Enterprise/Reconciled/CaseDesk.php backend/resources/js/pages/enterprise/ties/CasePage.vue",
+  "tests": [
+   "one_case_says_both_sides_what_would_close_it_and_a_person_ties_what_fits",
+   "money_that_was_paid_out_is_expected_until_the_bank_shows_it_and_the_case_says_when_it_closed",
+   "cases_come_with_the_largest_difference_first_and_their_currencies_are_never_added"
+  ],
+  "remaining": "Every case carries all that is asked for. Shown on invented records only.",
+  "commit": "6c071615"
+ },
  "S3.4.6": {
   "state": "TESTED",
   "evidence": "backend/app/Domain/Fabric/Events/EventType.php backend/app/Domain/Fabric/Events/EventDraft.php backend/app/Domain/Fabric/Events/Hub.php backend/app/Domain/Fabric/Events/FromFacts.php backend/app/Models/FabricEvent.php docs/v7/data/hub.md",
@@ -329,7 +358,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "4def2656"
+  "commit": "6c071615"
  },
  "D01.01": {
   "state": "TESTED",
@@ -457,7 +486,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "4def2656"
+  "commit": "6c071615"
  },
  "D01.13": {
   "state": "TESTED",
@@ -560,7 +589,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.shopify": {
   "state": "TESTED",
@@ -574,7 +603,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.woocommerce": {
   "state": "TESTED",
@@ -588,7 +617,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.salla": {
   "state": "TESTED",
@@ -602,7 +631,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.magento": {
   "state": "TESTED",
@@ -616,7 +645,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.bigcommerce": {
   "state": "TESTED",
@@ -631,7 +660,7 @@
    "what_is_written_of_its_proof_is_true",
    "a_store_without_a_new_order_says_so_with_an_empty_answer"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.amazon": {
   "state": "TESTED",
@@ -645,7 +674,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.noon": {
   "state": "PARTIAL",
@@ -662,7 +691,7 @@
    "a_session_is_carried_by_its_cookies_and_by_nothing_else_that_was_set_with_them"
   ],
   "remaining": "Only orders the seller sends from his own warehouse. noon's public documentation describes no returns, no payouts and no list of offers; its exports are named without their columns, so those come by file.",
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.trendyol": {
   "state": "TESTED",
@@ -675,11 +704,11 @@
    "what_is_no_answer_is_never_data",
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true",
-   "a_payout_whose_currency_nobody_told_is_laid_aside",
+   "a_payout_whose_currency_nobody_told_is_not_taken_for_lira",
    "a_further_question_that_does_not_come_to_its_end_is_refused_and_not_cut",
    "an_order_of_the_night_at_trendyol_stays_on_its_day"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
  },
  "K.own-shop": {
   "state": "TESTED",
@@ -695,7 +724,215 @@
    "the_page_about_a_shop_of_ones_own_shows_what_is_read",
    "the_example_of_a_shop_is_data_and_nothing_but_data"
   ],
-  "commit": "cd509e7c"
+  "commit": "6c071615"
+ },
+ "K.meta-ads": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/meta_ads.php backend/app/Domain/Connect/Adapters/Shapes/MetaCreative.php backend/app/Domain/Connect/Adapters/Shapes/Landing.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name",
+   "a_click_is_counted_before_a_view_and_never_with_it",
+   "of_an_address_only_the_way_is_kept"
+  ],
+  "commit": "6c071615"
+ },
+ "K.google-ads": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/google_ads.php backend/app/Domain/Connect/Adapters/Shapes/GoogleAds.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name"
+  ],
+  "commit": "6c071615"
+ },
+ "K.snapchat-ads": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/snapchat_ads.php backend/app/Domain/Connect/Adapters/Shapes/SnapchatAds.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name",
+   "a_day_begins_at_midnight_of_the_account"
+  ],
+  "commit": "6c071615"
+ },
+ "K.tiktok-ads": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/files.php backend/resources/connect/catalogue.php backend/tests/Feature/Enterprise/Connect/WhatAdvertisingSaysTest.php",
+  "tests": [
+   "the_report_of_an_account_is_read_from_a_file",
+   "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
+   "every_template_is_understood_in_both_languages"
+  ],
+  "remaining": "By file only. What the reporting interface answers is documented only inside the developer portal, which could not be read; the reader is built once those pages are readable.",
+  "commit": "6c071615"
+ },
+ "K.ga4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/ga4.php backend/app/Domain/Connect/Adapters/Shapes/GoogleAnalytics.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name",
+   "visits_are_read_from_a_file"
+  ],
+  "commit": "6c071615"
+ },
+ "K.search-console": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/search_console.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name"
+  ],
+  "commit": "6c071615"
+ },
+ "K.microsoft-ads": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/files.php backend/resources/connect/catalogue.php backend/tests/Feature/Enterprise/Connect/WhatAdvertisingSaysTest.php",
+  "tests": [
+   "the_report_of_an_account_is_read_from_a_file",
+   "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
+   "every_template_is_understood_in_both_languages"
+  ],
+  "remaining": "By file only. A report is downloaded from an address the documentation does not name, and only hosts named beforehand are asked. Settled by one look at the address of a real report, or by a pattern for storage hosts in the wire.",
+  "commit": "6c071615"
+ },
+ "K.apple-ads": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/apple_ads.php backend/app/Domain/Connect/Adapters/Shapes/AppleAds.php",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name",
+   "a_click_is_counted_before_a_view_and_never_with_it",
+   "a_campaign_without_its_days_goes_on_to_be_refused"
+  ],
+  "commit": "6c071615"
+ },
+ "K.amazon-ads": {
+  "state": "PARTIAL",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/files.php backend/resources/connect/catalogue.php backend/tests/Feature/Enterprise/Connect/WhatAdvertisingSaysTest.php",
+  "tests": [
+   "the_report_of_an_account_is_read_from_a_file",
+   "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
+   "every_template_is_understood_in_both_languages"
+  ],
+  "remaining": "By file only. The Reporting API answers with an address of storage that is not named for Europe and the Middle East. Settled by one look at the address of a real report, or by a pattern for storage hosts in the wire.",
+  "commit": "6c071615"
+ },
+ "K.affiliate": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_marketing.php backend/resources/connect/files.php docs/v7/data/OWN_MARKETING.md",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name",
+   "the_page_about_marketing_of_ones_own_shows_what_is_read",
+   "people_in_an_answer_are_not_taken",
+   "the_report_of_an_account_is_read_from_a_file",
+   "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
+   "every_template_is_understood_in_both_languages"
+  ],
+  "commit": "6c071615"
+ },
+ "K.email": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_marketing.php backend/resources/connect/files.php docs/v7/data/OWN_MARKETING.md",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name",
+   "the_page_about_marketing_of_ones_own_shows_what_is_read",
+   "people_in_an_answer_are_not_taken",
+   "the_report_of_an_account_is_read_from_a_file",
+   "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
+   "every_template_is_understood_in_both_languages"
+  ],
+  "commit": "6c071615"
+ },
+ "K.own-marketing": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/resources/connect/own_marketing.php backend/resources/connect/files.php docs/v7/data/OWN_MARKETING.md",
+  "tests": [
+   "it_is_a_manifest_and_what_must_come_out_comes_out",
+   "what_is_no_answer_is_never_data",
+   "what_is_written_of_its_proof_is_true",
+   "a_key_that_could_do_more_than_read_is_refused_or_the_owner_is_told_so_before",
+   "no_right_to_change_a_campaign_is_asked_for_in_silence",
+   "nobody_is_asked_for_by_name",
+   "the_page_about_marketing_of_ones_own_shows_what_is_read",
+   "people_in_an_answer_are_not_taken",
+   "the_report_of_an_account_is_read_from_a_file",
+   "a_day_brought_in_again_is_changed_and_a_total_is_no_day",
+   "every_template_is_understood_in_both_languages",
+   "visits_are_read_from_a_file"
+  ],
+  "commit": "6c071615"
  },
  "K.mercury": {
   "state": "TESTED",
@@ -1008,6 +1245,23 @@
   ],
   "commit": "0b08424e"
  },
+ "D02.05": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Fabric/Reconcile/WhatDiffers.php backend/app/Domain/Fabric/Reconcile/Tying.php backend/app/Domain/Fabric/Reconcile/Cases.php",
+  "tests": [
+   "a_payout_of_a_thousand_orders_in_three_currencies_is_three_answers_and_the_one_that_is_missing_is_found",
+   "a_payout_is_followed_from_its_payments_over_fees_refunds_a_dispute_and_what_is_held",
+   "a_payout_comes_in_two_parts_one_movement_brings_two_payouts_and_a_reference_inside_another_is_none",
+   "a_payout_in_another_currency_keeps_both_amounts_and_the_rate_with_its_day",
+   "cash_at_the_door_comes_weeks_later_and_less_than_was_taken",
+   "an_order_paid_in_two_parts_agrees_one_paid_twice_does_not_and_a_claim_that_never_becomes_money_is_none"
+  ],
+  "remaining": "A supply order is compared with its arrivals in pieces; what a place holds is not yet laid next to the stock in Odoo.",
+  "commit": "6c071615"
+ },
  "D02.06": {
   "state": "TESTED",
   "evidence": "backend/app/Domain/Fabric/Lineage/Lineage.php backend/app/Domain/Fabric/Lineage/Trace.php backend/app/Domain/Enterprise/Trust/FiguresKnown.php backend/app/Domain/Enterprise/Trust/Views/FigureOriginView.php backend/app/Http/Controllers/Api/V1/Enterprise/Trust/FigureOriginController.php docs/v7/data/trust.md",
@@ -1203,6 +1457,36 @@
   "remaining": "Ordered, invoiced, captured, claimed, settled and received are figures of their own; no figure adds two of them.",
   "commit": "0b08424e"
  },
+ "S5.1.3": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Reconcile/WhatFollows.php backend/app/Domain/Fabric/Reconcile/Judgement.php backend/app/Domain/Fabric/Reconcile/WhatDiffers.php",
+  "tests": [
+   "an_equal_amount_is_only_asked_and_two_payouts_of_one_amount_are_not_even_that",
+   "an_order_number_that_two_stores_have_ties_nothing_and_one_of_another_company_is_never_seen",
+   "one_order_is_paid_in_parts_one_payment_given_back_in_parts_and_two_stores_of_one_sale_are_no_doubt",
+   "what_was_not_read_that_far_or_is_not_connected_is_not_called_wrong"
+  ],
+  "remaining": "Rules hold on invented records; how real references of a bank are written shows only with a real statement.",
+  "commit": "6c071615"
+ },
+ "S5.1.4": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Reconcile/ByHand.php backend/app/Domain/Fabric/Reconcile/SaidByASecond.php backend/app/Domain/Fabric/Reconcile/ToleranceDesk.php backend/routes/enterprise/ties.php backend/resources/js/composables/useMoneyActs.js",
+  "tests": [
+   "a_small_difference_is_let_stand_by_one_person_and_the_case_opens_again_when_the_amounts_move",
+   "above_that_or_where_nobody_said_how_much_the_second_person_says_yes_and_not_the_one_who_asked",
+   "two_that_nothing_connects_are_tied_by_hand_and_stay_apart_once_somebody_says_so",
+   "a_yes_to_a_case_that_moved_since_is_no_yes"
+  ],
+  "remaining": "No decision writes anything outside. No live source was connected.",
+  "commit": "6c071615"
+ },
  "S5.1.5": {
   "state": "TESTED",
   "flags": [
@@ -1214,6 +1498,18 @@
   ],
   "remaining": "Nothing of the lines of invoices was changed: every older figure, and those by product and unit among them, is compared to the digit with what it was before.",
   "commit": "0b08424e"
+ },
+ "X5.1": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Reconcile/OneSale.php backend/app/Domain/Fabric/Reconcile/Sale.php backend/app/Domain/Fabric/Reconcile/Word.php backend/app/Domain/Enterprise/Reconciled/TheWay.php",
+  "tests": [
+   "an_order_an_invoice_a_payment_and_a_claim_of_300_are_one_sale_of_300"
+  ],
+  "remaining": "A claim is told for the campaign's day, because platforms do not name the order it is about.",
+  "commit": "6c071615"
  },
  "X5.2": {
   "state": "TESTED",
@@ -1257,6 +1553,21 @@
   ],
   "commit": "0b08424e"
  },
+ "D05.03": {
+  "state": "TESTED",
+  "flags": [
+   "fixture"
+  ],
+  "evidence": "backend/app/Domain/Fabric/Reconcile/Tying.php backend/app/Domain/Fabric/Reconcile/Cases.php backend/app/Domain/Fabric/Reconcile/Tolerances.php backend/app/Domain/Fabric/Reconcile/Reconciling.php backend/app/Jobs/Enterprise/TieWhatFollows.php backend/resources/js/pages/enterprise/ties/CasesPage.vue mobile/lib/ui/screens/enterprise/ties/cases_screen.dart",
+  "tests": [
+   "how_long_a_payer_usually_takes_is_counted_and_never_guessed",
+   "what_difference_may_pass_is_approved_by_another_and_an_earlier_version_ends",
+   "a_month_of_a_hundred_thousand_orders_is_tied_within_two_minutes_and_its_cases_are_read_at_once",
+   "an_invoice_of_the_books_is_laid_next_to_its_order_and_what_came_in_next_to_what_the_books_say_was_paid"
+  ],
+  "remaining": "Runs every ten minutes and over the last weeks at night. Which decisions go to which roles in the approved matrix of the owner is his to set.",
+  "commit": "6c071615"
+ },
  "S8.1.2": {
   "state": "TESTED",
   "flags": [
@@ -1284,7 +1595,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "4def2656"
+  "commit": "6c071615"
  },
  "D11.04.a": {
   "state": "TESTED",
@@ -1302,7 +1613,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "4def2656"
+  "commit": "6c071615"
  },
  "D11.04.b": {
   "state": "TESTED",
@@ -1320,7 +1631,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "4def2656"
+  "commit": "6c071615"
  },
  "D11.05": {
   "state": "PARTIAL",
@@ -1433,7 +1744,7 @@
   "flags": [
    "fixture"
   ],
-  "commit": "4def2656"
+  "commit": "6c071615"
  },
  "S15.1.7": {
   "state": "PARTIAL",

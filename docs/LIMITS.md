@@ -583,7 +583,21 @@ A message is at most a reason to look at the source. Who sends too many is asked
 | No message while readings find what one should have told | 6 hours | `premier.hub.quiet_hours` | Somebody hears of it |
 | Events played again at once | 500 | `premier.hub.again_at_once` | Refused with 422 |
 
-## 16. What has no ceiling
+## 16. What belongs together and where it does not agree
+
+Nothing here leaves money out of a figure. What is not tied is told as not tied.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Records of one kind shown on the way of the money | 20 | `TheWay::SHOWN` | The page says how many more there are |
+| Records of one kind the way is followed on from | 200 | `TheWay::AT_ONCE` | The way goes on from the first of them. A payout of many orders is followed from the payout, order by order |
+| Ties shown in one case | 50 | `CaseDesk::SHOWN` | The largest are shown, and the page says that there are more |
+| Records offered to be tied by hand | 8 | `CaseDesk::TO_CHOOSE` | The nearest by amount and then by day are offered |
+| Days a payout may take to its bank | 60 days | `WhatFollows::DAYS_TO_ARRIVE` | What comes later is tied by a person |
+| Days around a payment its order is looked for by number | 120 days | `WhatFollows::DAYS_AROUND` | The payment stands as one without an order, and a person ties it |
+| How far back the nightly look goes | 120 days | `Reconciling::NIGHTLY_DAYS` | Older days are gone over when something of them comes in |
+
+## 17. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

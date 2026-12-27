@@ -8,7 +8,8 @@ declare(strict_types=1);
 |
 |   dataset     what its lines are
 |   source      the kind of source it is brought to
-|   key         the field of `headings.php` whose names number the whole of it, `line` where each line has its own number
+|   key         the field of `headings.php` whose names number the whole of it, `line` where each line has its own number,
+|               `together` where the day, the campaign and the like number it together (`Shape::NATURAL`)
 |   asks        what a person says where no column does
 |   fixed       what is the same for every line
 |   columns     field => example, in the order of the template. A list of fields first in `needs` has to be there
@@ -106,6 +107,22 @@ return [
             ['dataset' => 'payout_items', 'fixed' => ['kind' => 'tax', 'for_kind' => 'order'], 'columns' => ['for_key' => [['order number', 'order id', 'order no', 'رقم الطلب'], '1001'], 'amount' => [['tax', 'vat', 'vat on fees', 'الضريبة'], '-2.50']]],
             ['dataset' => 'payout_items', 'fixed' => ['kind' => 'other'], 'columns' => ['amount' => [['other', 'adjustment', 'adjustments', 'أخرى', 'تعديلات'], '0']]],
         ],
+    ],
+    'ad_report' => [
+        'dataset' => 'ad_days', 'source' => 'ad_account', 'key' => 'together', 'fixed' => [],
+        'columns' => ['on_day' => '2027-01-31', 'campaign_key' => 'Invented campaign', 'set_key' => '', 'ad_key' => '', 'country' => 'KW', 'device' => 'mobile', 'currency' => 'KWD', 'spend' => '12.50', 'shown' => '4100', 'clicks' => '96', 'link_clicks' => '80', 'views' => '900'],
+        'needs' => ['on_day', 'campaign_key'],
+        'children' => [
+            ['dataset' => 'ad_claims', 'fixed' => ['action' => 'purchase'], 'columns' => [
+                'number' => [['purchases', 'orders', 'conversions', 'complete payment', '14 day total orders (#)', '7 day total orders (#)', 'المشتريات', 'عمليات الشراء', 'الطلبات', 'التحويلات'], '3'],
+                'value' => [['purchase value', 'conversion value', 'sales', 'revenue', '14 day total sales', '7 day total sales', 'قيمة المشتريات', 'قيمة التحويلات', 'المبيعات'], '41.25'],
+            ]],
+        ],
+    ],
+    'web_report' => [
+        'dataset' => 'web_days', 'source' => 'web_property', 'fixed' => [],
+        'columns' => ['on_day' => '2027-01-31', 'source' => 'google', 'medium' => 'cpc', 'campaign' => 'Invented campaign', 'channel' => 'Paid Search', 'country' => 'KW', 'device' => 'mobile', 'visits' => '120', 'people' => '101', 'new_people' => '60', 'carts' => '21', 'checkouts' => '11', 'purchases' => '5', 'value' => '88.25', 'currency' => 'KWD'],
+        'needs' => ['on_day', 'visits'],
     ],
     'cloud_invoice' => [
         'dataset' => 'cost_lines', 'source' => 'system', 'fixed' => ['category' => 'other', 'kind' => 'usage'],

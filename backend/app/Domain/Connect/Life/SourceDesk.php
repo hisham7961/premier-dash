@@ -100,7 +100,7 @@ final readonly class SourceDesk
         $now->state === ConnectSource::ENDED || $this->end($now, 'given_again', $by);
 
         return $this->entities->runOnly((int) $before->legal_entity_id, static function () use ($before, $now, $given): ConnectSource {
-            $before->update([...self::same($now), ...$given, 'currency' => $given['currency'] ?? $before->currency, 'is_tax_inside' => $now->is_tax_inside ?? $before->is_tax_inside, 'ended_at' => null, 'ended_by' => null, 'ended_why' => null,
+            $before->update([...self::same($now), ...$given, 'held_before' => [...$before->held_before, [$before->given_at?->toIso8601String(), $before->ended_at?->toIso8601String()]], 'currency' => $given['currency'] ?? $before->currency, 'is_tax_inside' => $now->is_tax_inside ?? $before->is_tax_inside, 'ended_at' => null, 'ended_by' => null, 'ended_why' => null,
                 // The word it waited for is said by giving it.
                 ...($before->held_back_why === ConnectSource::WHOSE_NOT_TOLD ? ['held_back_at' => null, 'held_back_why' => null] : [])]);
 

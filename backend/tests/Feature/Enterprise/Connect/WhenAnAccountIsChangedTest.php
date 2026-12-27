@@ -51,7 +51,7 @@ final class WhenAnAccountIsChangedTest extends TestCase
         parent::setUp();
         $this->travelTo('2026-12-23 12:00:00');
         $this->openTheEnterprise([P::ENTERPRISE_CONNECT, P::ENTERPRISE_ASSIGN_SOURCES, P::ENTERPRISE_ADMINISTER]);
-        $this->openTheWire();
+        $this->openTheWire(clockGoesOn: true);
         $this->desk = app(AccountDesk::class);
         $this->shop = $this->shape('shape_shop');
         // The account is one of the first company, what stands in it was given to another.
