@@ -7,6 +7,7 @@ namespace Tests\Feature\Enterprise\Builder;
 use App\Domain\Connect\Build\Builder;
 use App\Domain\Connect\Build\FromOpenApi;
 use App\Domain\Connect\Build\Lines;
+use App\Domain\Connect\Build\Mappings;
 use App\Domain\Connect\Build\NotBuilt;
 use App\Domain\Connect\Build\PlainYaml;
 use App\Domain\Connect\Build\Proposing;
@@ -56,10 +57,10 @@ final class WhatADescriptionSaysTest extends TestCase
     {
         $read = FromOpenApi::read((string) json_encode(self::openApi()));
         $this->assertSame(['GET /orders', 'POST /invoices/search'], array_map(static fn ($one): string => "{$one->method} {$one->path}", $read->questions));
-        $this->assertSame(['changes_something' => 3, 'says_it_changes' => 1], $read->leftOut);
+        $this->assertEquals(['changes_something' => 3, 'says_it_changes' => 1], $read->leftOut);
         $this->assertSame([['host' => 'api.desk.example', 'base' => '/v4']], array_map(static fn (array $one): array => array_slice($one, 0, 2), $read->hosts));
 
-        $lines = array_column((new Proposing(\App\Domain\Connect\Build\Mappings::after([])))->from($read, 'description')['lines'], null, 'at');
+        $lines = array_column((new Proposing(Mappings::after([])))->from($read, 'description')['lines'], null, 'at');
         $this->assertSame('/v4/orders', $lines['datasets.orders.ask']['value']['path']);
         $this->assertSame('#/paths/~1orders/get', $lines['datasets.orders.ask']['source']);
         $this->assertSame('data', $lines['datasets.orders.rows']['value']);

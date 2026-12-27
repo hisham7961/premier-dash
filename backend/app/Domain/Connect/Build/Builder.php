@@ -164,6 +164,7 @@ final readonly class Builder
             $now->pages = array_map(static fn (DocumentPage $one): array => ['address' => $one->address, 'why' => $one->why, 'read' => $one->text !== null, 'title' => $one->title === null ? null : mb_substr($one->title, 0, 200), 'read_on' => $one->readOn], $pages);
             $now->lock_version++;
             $now->save();
+            $this->audit->log('enterprise.connector.pages_came', $now, context: ['connector' => $now->key, 'read' => count(array_filter($now->pages, static fn (array $one): bool => $one['read'])), 'lines' => count($proposed['lines'])]);
         });
     }
 
@@ -193,6 +194,7 @@ final readonly class Builder
             isset($now->told['datasets'][$dataset]) || throw NotBuilt::because("not_asked_about:{$dataset}");
             $this->beside($now, ['lines' => $lines, 'open' => [], 'questions' => []], new Described);
             self::wroteIn($now, $by);
+            $this->audit->log('enterprise.connector.matched', $now, context: ['connector' => $now->key, 'dataset' => $dataset, 'lines' => count($lines)], actor: $by);
         });
     }
 
@@ -203,12 +205,12 @@ final readonly class Builder
      * @param  array{currency: ?string, zone: ?string, numbers?: list<string>}  $of
      * @return array<string, mixed>
      */
-    public function tryOut(ConnectProposal $proposal, string $dataset, array $example, array $of): array
+    public function tryOut(ConnectProposal $proposal, string $dataset, array $example, array $of, User $by): array
     {
         $company = LegalEntity::query()->findOrFail($proposal->legal_entity_id);
         $seen = $this->preview->example($company, $proposal->told, $dataset, $example, $of);
 
-        $this->inside($proposal->legal_entity_id, static function () use ($proposal, $dataset, $seen, $example): void {
+        $this->inside($proposal->legal_entity_id, function () use ($proposal, $dataset, $seen, $example, $by): void {
             $now = ConnectProposal::query()->lockForUpdate()->findOrFail($proposal->id);
 
             // Changed meanwhile, it says nothing of what stands now.
@@ -217,6 +219,7 @@ final readonly class Builder
                     'digest' => self::digestOf($now->told, $dataset), 'answer' => hash('sha256', $example['body']), 'came' => $seen['came'], 'taken' => $seen['taken'], 'refused' => $seen['refused_all'], 'at' => now()->toIso8601String(),
                 ]] + $now->proven;
                 $now->save();
+                $this->audit->log('enterprise.connector.tried', $now, context: ['connector' => $now->key, 'dataset' => $dataset, 'taken' => $seen['taken'], 'refused' => $seen['refused_all']], actor: $by);
             }
         });
 

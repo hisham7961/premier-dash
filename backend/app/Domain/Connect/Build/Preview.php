@@ -253,7 +253,7 @@ final readonly class Preview
 
         $whole = [
             'names' => $names, 'area' => 'own', 'api' => ['read_on' => '2027-01-01', 'documents' => ['of' => 'https://preview.example/']],
-            'settings' => $settings, 'hosts' => ['preview.example'], 'auth' => ['kind' => 'none', 'reads' => []], 'probe' => ['path' => '/', 'must' => ['id']],
+            'settings' => $settings, 'hosts' => ['preview.example'], 'auth' => ['kind' => 'none', 'reads' => [], 'how' => $names], 'probe' => ['path' => '/', 'must' => ['id']],
             'sources' => ['kind' => $told['sources']['kind'] ?? 'system', 'one' => ['key' => 'id', 'name' => 'id']], 'limits' => ['every_ms' => 0],
         ];
         $told = array_intersect_key($told, ['key' => 1, 'version' => 1, 'datasets' => 1]) + $whole;

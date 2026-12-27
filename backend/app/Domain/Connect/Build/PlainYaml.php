@@ -167,6 +167,8 @@ final class PlainYaml
 
         // A word without quotes, or one in quotes, may go on in the lines below it.
         while (isset($this->lines[$this->at]) && $this->lines[$this->at]['indent'] > $indent && self::isOpen($text)) {
+            // Further in, and yet a name with a value: a word cannot have one.
+            in_array($text[0], ['"', "'", '{', '['], true) || $this->keyOf($this->lines[$this->at]['text']) === null || $this->no();
             $text .= ' '.$this->lines[$this->at++]['text'];
         }
 

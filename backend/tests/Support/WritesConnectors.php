@@ -26,7 +26,7 @@ trait WritesConnectors
     {
         $this->openTheEnterprise([P::ENTERPRISE_BUILD_CONNECTORS, P::ENTERPRISE_CONNECT]);
         $this->openTheWire();
-        $this->app->instance(Manifests::class, new Manifests([new ShippedManifests, app(WrittenManifests::class)]));
+        $this->app->instance(Manifests::class, new Manifests([new ShippedManifests(resource_path('connect')), app(WrittenManifests::class)]));
         $this->approver = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_APPROVE_CONNECTORS, P::ENTERPRISE_ADMINISTER, P::REPORTS_VIEW_COMBINED], [$this->books['ours']->id]);
         $this->secondWriter = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_BUILD_CONNECTORS, P::ENTERPRISE_APPROVE_CONNECTORS], [$this->books['ours']->id]);
     }
@@ -42,7 +42,7 @@ trait WritesConnectors
         return [
             'names' => ['en' => 'Invented desk', 'ar' => 'مكتب مخترع'], 'area' => 'own', 'api' => ['version' => '1', 'read_on' => '2026-12-26', 'documents' => ['of' => 'https://desk.example/docs']],
             'settings' => [], 'hosts' => ['api.desk.example'],
-            'auth' => ['kind' => 'bearer', 'secrets' => [['key' => 'token', 'names' => ['en' => 'Reading key', 'ar' => 'مفتاح القراءة']]], 'reads' => ['orders.read']],
+            'auth' => ['kind' => 'bearer', 'secrets' => [['key' => 'token', 'names' => ['en' => 'Reading key', 'ar' => 'مفتاح القراءة']]], 'reads' => ['orders.read'], 'how' => ['en' => 'Ask whoever looks after the desk for a key that only reads.', 'ar' => 'اطلب من المسؤول عن المكتب مفتاحًا للقراءة فقط.']],
             'probe' => ['path' => '/v1/me', 'must' => ['id'], 'name' => 'name'], 'sources' => ['kind' => 'store', 'one' => ['key' => 'id', 'name' => 'name', 'currency' => 'currency', 'zone' => 'zone']],
             'limits' => ['every_ms' => 100, 'again_after' => 'Retry-After'],
             'datasets' => ['orders' => [
@@ -78,16 +78,21 @@ trait WritesConnectors
     {
         $by ??= $this->insider;
 
-        return $this->inCompany($one->legalEntity, $by, static fn (): ConnectManifest => app(Builder::class)->handIn($one->refresh(), 'Invented reason', $one->lock_version, $by));
+        return $this->inCompany($this->whose($one), $by, static fn (): ConnectManifest => app(Builder::class)->handIn($one->refresh(), 'Invented reason', $one->lock_version, $by));
     }
 
     private function approved(ConnectManifest $one, ?User $by = null): ConnectManifest
     {
         $by ??= $this->approver;
-        [, $problems] = $this->inCompany($one->legalEntity, $by, static fn (): array => app(ApprovalGate::class)->approve((int) $one->approval_id, $by));
+        [, $problems] = $this->inCompany($this->whose($one), $by, static fn (): array => app(ApprovalGate::class)->approve((int) $one->approval_id, $by, (string) $one->approval->payload_digest));
         self::assertSame([], $problems);
 
         return $one->refresh();
+    }
+
+    private function whose(ConnectProposal|ConnectManifest $one): LegalEntity
+    {
+        return [$this->ours->id => $this->ours, $this->theirs->id => $this->theirs][$one->legal_entity_id];
     }
 
     private function inForce(string $name = 'desk', ?array $told = null): ConnectManifest

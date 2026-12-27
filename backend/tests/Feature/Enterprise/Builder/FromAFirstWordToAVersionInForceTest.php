@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Connect\Build\Builder;
 use App\Domain\Connect\Build\NotBuilt;
+use App\Domain\Connect\Build\WrittenManifests;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Manifest\Manifests;
 use App\Http\Middleware\EnsureRecentAuthentication;
@@ -61,7 +62,7 @@ final class FromAFirstWordToAVersionInForceTest extends TestCase
         // The one fault that is left is told in its step, at its place and in both languages.
         $this->assertSame(1, $answer->json('data.problems'));
         $this->assertSame('not_a_host', $byStep['host']['problems'][0]['why']);
-        $this->assertStringContainsString('exact name', $byStep['host']['problems'][0]['says']['en']);
+        $this->assertStringContainsString('exact name', $byStep['host']['problems'][0]['says']['text']);
         $this->postJson($this->at("proposals/{$id}/version"), ['because' => 'For the test', 'lock_version' => $seen])->assertStatus(422)->assertJsonPath('details.0.step', 'host');
 
         $seen = $this->putJson($this->at("proposals/{$id}/steps/host"), ['part' => json_encode(['hosts' => $told['hosts']]), 'lock_version' => $seen])->assertOk()->assertJsonPath('data.problems', 0)->json('data.lock_version');
@@ -78,7 +79,7 @@ final class FromAFirstWordToAVersionInForceTest extends TestCase
         $this->inCompany($this->ours, $this->secondWriter, fn () => app(Builder::class)->put($one, 'rhythm', ['limits' => ['every_ms' => 200], 'datasets' => ['orders' => ['every_minutes' => ['least' => 30, 'usual' => 60]]]], $one->lock_version, $this->secondWriter));
         $version = $this->handedIn($one->refresh());
 
-        [$row, $problems] = $this->inCompany($this->ours, $this->secondWriter, fn () => app(ApprovalGate::class)->approve((int) $version->approval_id, $this->secondWriter));
+        [$row, $problems] = $this->inCompany($this->ours, $this->secondWriter, fn () => app(ApprovalGate::class)->approve((int) $version->approval_id, $this->secondWriter, (string) $version->approval->payload_digest));
         $this->assertNull($row);
         $this->assertSame(['you_prepared_it'], $problems);
         $this->assertNull(app(Manifests::class)->newest('written', $version->key, (int) $this->ours->id));
@@ -109,7 +110,7 @@ final class FromAFirstWordToAVersionInForceTest extends TestCase
         $this->assertNull(app(Manifests::class)->newest('written', $version->key, (int) $this->ours->id));
         $account = $this->accountOf($this->ours, $version->key, ['origin' => ConnectAccount::WRITTEN]);
         $this->expectException(Refused::class);
-        (new Manifests([app(\App\Domain\Connect\Build\WrittenManifests::class)]))->of($account);
+        (new Manifests([app(WrittenManifests::class)]))->of($account);
     }
 
     #[Test]
@@ -119,7 +120,7 @@ final class FromAFirstWordToAVersionInForceTest extends TestCase
         DB::statement('ALTER TABLE connect_manifests DISABLE TRIGGER USER');
         DB::table('connect_manifests')->where('id', $version->id)->update(['told' => json_encode(['hosts' => ['api.other.example']] + $version->told)]);
         DB::statement('ALTER TABLE connect_manifests ENABLE TRIGGER USER');
-        [$row, $problems] = $this->inCompany($this->ours, $this->approver, fn () => app(ApprovalGate::class)->approve((int) $version->approval_id, $this->approver));
+        [$row, $problems] = $this->inCompany($this->ours, $this->approver, fn () => app(ApprovalGate::class)->approve((int) $version->approval_id, $this->approver, (string) $version->approval->payload_digest));
         $this->assertNull($row);
         $this->assertSame(['changed_since_it_was_asked'], $problems);
     }
@@ -132,7 +133,7 @@ final class FromAFirstWordToAVersionInForceTest extends TestCase
         $this->assertNotBuilt('nothing_changed', fn () => $this->handedIn($next));
         $next = $this->inCompany($this->ours, $this->insider, fn () => app(Builder::class)->put($next, 'host', ['hosts' => ['api.desk.example', 'files.desk.example']], $next->lock_version, $this->insider));
         $second = $this->handedIn($next);
-        $asked = $second->approval->payload;
+        $asked = $this->inCompany($this->ours, $this->insider, static fn () => $second->refresh()->approval->payload);
         $this->assertSame([1, ['host' => 1]], [$asked['follows'], $asked['new']]);
         $newest = fn (): ?int => app(Manifests::class)->newest('written', $first->key, (int) $this->ours->id)?->version;
         $this->assertSame(1, $newest());

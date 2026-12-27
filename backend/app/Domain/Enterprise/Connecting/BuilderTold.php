@@ -119,7 +119,7 @@ final readonly class BuilderTold
             'rows' => array_map(static fn (array $its): array => ['fields' => $rows($its['fields'])] + $its, $seen['rows']),
             'refused' => array_map(static fn (array $its): array => ['key' => $its['key'], 'field' => $its['field'], 'why' => $its['why'], 'label' => $its['field'] === null ? null : $field($its['field']), 'says' => self::refused($its['why'])], $seen['refused']),
             'missing' => array_values((array) $seen['missing']),
-            'unknown_words' => $seen['unknown_words'] === [] ? [] : $seen['unknown_words'],
+            'unknown_words' => array_map(static fn (int|string $word, int $times): array => ['word' => (string) $word, 'times' => $times], array_keys($seen['unknown_words']), array_values($seen['unknown_words'])),
             'untold' => array_map(static fn (string $one): array => ['field' => $one, 'label' => $field($one)], array_values($seen['untold'])),
         ] + $seen;
     }

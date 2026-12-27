@@ -92,6 +92,11 @@ final class Difference
                 return;
             }
 
+            // Nothing in it is the same as not being there.
+            if ($one === [] || $one === null) {
+                return;
+            }
+
             $leaves[$at] = mb_substr(is_string($one) ? $one : (string) json_encode($one, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 500);
         };
         $walk($told, '');

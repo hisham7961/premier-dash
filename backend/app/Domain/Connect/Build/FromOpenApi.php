@@ -173,7 +173,7 @@ final class FromOpenApi
                 }
 
                 if (! $this->onlyReads($method, $path)) {
-                    $this->out->without(in_array($method, ['get', 'post'], true) ? 'says_it_changes' : 'changes_something');
+                    $this->out->without($method === 'get' ? 'says_it_changes' : 'changes_something');
 
                     continue;
                 }

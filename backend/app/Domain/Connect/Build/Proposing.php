@@ -17,6 +17,12 @@ use App\Domain\Fabric\Datasets\Datasets;
 final readonly class Proposing
 {
     /** What the things of a dataset are called in an address. The first fits best. */
+    /** What stands for whoever connects an account, until somebody writes it better. */
+    private const HOW = [
+        'en' => 'Have a right made for this platform alone in the settings of the system, one that only reads, and enter it here.',
+        'ar' => 'اطلب إنشاء صلاحية لهذه المنصة وحدها من إعدادات النظام، للقراءة فقط، ثم أدخلها هنا.',
+    ];
+
     private const CALLED = [
         'orders' => ['orders', 'sales', 'order'], 'returns' => ['returns', 'refund_requests'], 'listings' => ['products', 'listings', 'items', 'catalog', 'offers'], 'promotions' => ['promotions', 'coupons', 'discounts'],
         'charges' => ['payments', 'charges', 'transactions', 'captures'], 'refunds' => ['refunds'], 'disputes' => ['disputes', 'chargebacks'], 'payouts' => ['payouts', 'settlements', 'transfers', 'remittances'],
@@ -67,7 +73,7 @@ final readonly class Proposing
             $rights = array_values(array_unique(array_merge([], ...array_values(array_map(static fn (Question $one): array => $one->rights, $chosen)))));
             // One that could write is never proposed: whoever writes the connector looks for a narrower one.
             $wide = array_values(array_filter($rights, ManifestCheck::isWide(...)));
-            $lines[] = Lines::line('auth', $told->signsIn[0]['auth'] + ['reads' => array_values(array_diff($rights, $wide))], 'told_there', Lines::LIKELY, $by, $told->signsIn[0]['says'], $told->signsIn[0]['source']);
+            $lines[] = Lines::line('auth', $told->signsIn[0]['auth'] + ['reads' => array_values(array_diff($rights, $wide)), 'how' => self::HOW], 'told_there', Lines::LIKELY, $by, $told->signsIn[0]['says'], $told->signsIn[0]['source']);
             array_push($open, ...array_map(static fn (string $one): string => 'right_too_wide:'.mb_substr($one, 0, 80), $wide));
         } else {
             $open[] = 'sign_in';

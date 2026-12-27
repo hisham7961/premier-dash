@@ -88,7 +88,7 @@ final class ProposalsController extends Controller
 
     public function example(BuilderRequest $request, int $entity, ConnectProposal $proposal): JsonResponse
     {
-        return $this->unlessNotBuilt(fn (): JsonResponse => response()->json(['data' => $this->told->preview($this->builder->tryOut($proposal, $request->validated('dataset'), ['body' => $request->typed('body'), 'kind' => $request->validated('kind')], $request->source()))]));
+        return $this->unlessNotBuilt(fn (): JsonResponse => response()->json(['data' => $this->told->preview($this->builder->tryOut($proposal, $request->validated('dataset'), ['body' => $request->typed('body'), 'kind' => $request->validated('kind')], $request->source(), $request->user()))]));
     }
 
     /** Asked of the system itself, once, with a right that is typed for it and kept nowhere. */
