@@ -29,11 +29,14 @@ final readonly class Payout
     /** The bank was not read up to the day it was due, or it shows another currency. */
     public const NOT_KNOWN = 'not_known';
 
+    /** A movement like it stands at the bank, and nobody has said yet that it is this one. */
+    public const TO_CONFIRM = 'to_confirm';
+
     /** Somebody looked at the difference and let it stand. */
     public const LET_STAND = 'let_stand';
 
     /** What presses most stands first. */
-    public const STATES = [self::FAILED, self::SHORT, self::LATE, self::HELD, self::NOT_KNOWN, self::OVER, self::ON_ITS_WAY, self::LET_STAND, self::ARRIVED, self::CANCELLED];
+    public const STATES = [self::FAILED, self::SHORT, self::LATE, self::HELD, self::TO_CONFIRM, self::NOT_KNOWN, self::OVER, self::ON_ITS_WAY, self::LET_STAND, self::ARRIVED, self::CANCELLED];
 
     /** Money that has not come. */
     public const OPEN = [self::FAILED, self::LATE, self::HELD, self::NOT_KNOWN, self::ON_ITS_WAY];
@@ -45,6 +48,6 @@ final readonly class Payout
 
     public function late(string $today): ?int
     {
-        return in_array($this->state, [self::ARRIVED, self::OVER, self::LET_STAND, self::CANCELLED], true) ? null : Ageing::late($this->due, $today);
+        return in_array($this->state, [self::ARRIVED, self::OVER, self::TO_CONFIRM, self::LET_STAND, self::CANCELLED], true) ? null : Ageing::late($this->due, $today);
     }
 }

@@ -86,6 +86,15 @@ final class PayoutsView implements OffersItsOwn, View
             $said[] = ['said' => self::say('payout_look.more', ['n' => count($some) - 5]), 'tone' => Block::WATCH, 'link' => null];
         }
 
+        // It is not told as late: the money may be there, and a person says so on the page of the payout.
+        foreach ($companies as $id => $company) {
+            $like = array_reverse(array_values(array_filter($all, static fn (Payout $one): bool => $one->company === $id && $one->state === Payout::TO_CONFIRM)));
+
+            if ($like !== []) {
+                $said[] = ['said' => self::say('payout_look.to_confirm', ['n' => count($like), 'company' => self::whose($company), 'payout' => $like[0]->reference ?? $like[0]->key]), 'tone' => Block::WATCH, 'link' => self::linkOf($like[0])];
+            }
+        }
+
         return $said === [] ? null : new Sentences('look_at', self::say('blocks.look_at'), $said);
     }
 
@@ -144,7 +153,7 @@ final class PayoutsView implements OffersItsOwn, View
         return match ($state) {
             Payout::ARRIVED => Block::GOOD,
             Payout::FAILED, Payout::SHORT, Payout::LATE => Block::ACT,
-            Payout::HELD, Payout::OVER => Block::WATCH,
+            Payout::HELD, Payout::OVER, Payout::TO_CONFIRM => Block::WATCH,
             Payout::NOT_KNOWN => Block::UNKNOWN,
             default => null,
         };

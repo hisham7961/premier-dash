@@ -79,7 +79,7 @@ return new class extends Migration
             self::ofAnAccount($table, 'enterprise_account_journals');
             // The journal by its place in the mirror. No key: what was said stays told after an account of Odoo was taken away.
             $table->unsignedBigInteger('books_account_id');
-            $table->unsignedBigInteger('books_company_id');
+            $table->unsignedBigInteger('books_company');
             $table->unsignedBigInteger('journal_number');
             $table->foreignId('said_by')->constrained('users')->restrictOnDelete();
             $table->timestampTz('said_at', 6);
@@ -87,7 +87,7 @@ return new class extends Migration
             $table->timestampTz('valid_to', 6)->nullable();
 
             $table->index('books_account_id');
-            $table->index('books_company_id');
+            $table->index('books_company');
             $table->index('said_by');
             $table->index('ended_by');
         });

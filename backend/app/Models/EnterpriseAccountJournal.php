@@ -21,7 +21,7 @@ class EnterpriseAccountJournal extends Model
 
     protected function casts(): array
     {
-        return ['books_account_id' => 'integer', 'books_company_id' => 'integer', 'journal_number' => 'integer', 'said_at' => 'immutable_datetime', 'valid_to' => 'immutable_datetime'];
+        return ['books_account_id' => 'integer', 'books_company' => 'integer', 'journal_number' => 'integer', 'said_at' => 'immutable_datetime', 'valid_to' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<ConnectSource, $this> */

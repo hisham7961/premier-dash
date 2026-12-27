@@ -228,8 +228,10 @@ return [
         'late' => ':amount from :payer to :company is :days days late and not at the bank (:payout).',
         'held' => ':payer keeps back :amount of :company (:payout).',
         'more' => ':n more are in the table below.',
+        'to_confirm' => 'Movements at the bank look like :n payouts to :company, and nobody has said yet that they are. The first is :payout.',
     ],
     'payout_states' => [
+        'to_confirm' => 'Seen at the bank, not confirmed',
         'arrived' => 'Arrived',
         'on_its_way' => 'On its way',
         'late' => 'Late',

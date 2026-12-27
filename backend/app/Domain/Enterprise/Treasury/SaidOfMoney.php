@@ -37,7 +37,7 @@ final readonly class SaidOfMoney
     {
         $id = (int) $company->id;
 
-        return $this->alone([$account], function () use ($id, $account, $said, $by): EnterpriseRestriction {
+        return $this->alone($company, [$account], function () use ($id, $account, $said, $by): EnterpriseRestriction {
             $holds = array_map(static fn (Holding $one): string => $one->position->currency, array_filter($this->holdings->of([$id]), static fn (Holding $one): bool => $one->source === $account && $one->position->day !== null));
             $holds === [] || in_array($said['currency'], $holds, true) || throw new DecisionRefused('another_currency');
             $said['until_day'] === null || $said['until_day'] >= $this->holdings->today([$id])[$id] || throw new DecisionRefused('is_over');
@@ -74,7 +74,7 @@ final readonly class SaidOfMoney
         $its = $this->movement($company, $movement);
         $other = $otherSide === null ? null : $this->movement($company, $otherSide);
 
-        return $this->alone(array_filter([(int) $its->connect_source_id, $other === null ? null : (int) $other->connect_source_id]), function () use ($company, $its, $isA, $about, $other, $by): EnterpriseMovementWord {
+        return $this->alone($company, array_filter([(int) $its->connect_source_id, $other === null ? null : (int) $other->connect_source_id]), function () use ($company, $its, $isA, $about, $other, $by): EnterpriseMovementWord {
             $amount = Money::fromDatabase($its->amount, trim($its->currency));
             $its->state === 'booked' || throw new DecisionRefused('not_booked');
             in_array($isA, $amount->isNegative() ? self::ONLY_IN : self::ONLY_OUT, true) && throw new DecisionRefused('the_other_way');
@@ -98,7 +98,7 @@ final readonly class SaidOfMoney
     {
         $its = $this->movement($company, $movement);
 
-        $this->alone([(int) $its->connect_source_id], function () use ($company, $its, $by): void {
+        $this->alone($company, [(int) $its->connect_source_id], function () use ($company, $its, $by): void {
             $said = $this->unsay($company, $its, $by) ?? throw new DecisionRefused('changed_meanwhile', 409);
             $this->audit->log('enterprise.movement.taken_back', $said, [], ['is_a' => $said->is_a, 'source' => (int) $its->connect_source_id], $by);
         });
@@ -113,7 +113,7 @@ final readonly class SaidOfMoney
     {
         $is = $journal === null ? null : ($this->desk->journal((int) $company->id, $journal) ?? throw new DecisionRefused('no_such_journal'));
 
-        $this->alone([$account], function () use ($company, $account, $is, $by): void {
+        $this->alone($company, [$account], function () use ($company, $account, $is, $by): void {
             $before = EnterpriseAccountJournal::query()->where('legal_entity_id', $company->id)->where('connect_source_id', $account)->whereNull('valid_to')->first();
             $before?->forceFill(['valid_to' => now(), 'ended_by' => $by->id])->save();
 
@@ -125,7 +125,7 @@ final readonly class SaidOfMoney
 
             try {
                 $made = EnterpriseAccountJournal::query()->create([
-                    'legal_entity_id' => $company->id, 'connect_source_id' => $account, 'books_account_id' => $is->odoo_connection_id, 'books_company_id' => $is->company_id, 'journal_number' => $is->odoo_id, 'said_by' => $by->id, 'said_at' => now(),
+                    'legal_entity_id' => $company->id, 'connect_source_id' => $account, 'books_account_id' => $is->odoo_connection_id, 'books_company' => $is->company_id, 'journal_number' => $is->odoo_id, 'said_by' => $by->id, 'said_at' => now(),
                 ]);
             } catch (UniqueConstraintViolationException) {
                 throw new DecisionRefused('journal_is_taken', 409);
@@ -172,10 +172,10 @@ final readonly class SaidOfMoney
      * @param  Closure(): T  $does
      * @return T
      */
-    private function alone(array $accounts, Closure $does): mixed
+    private function alone(LegalEntity $company, array $accounts, Closure $does): mixed
     {
-        return DB::transaction(static function () use ($accounts, $does): mixed {
-            DB::table('connect_sources')->whereIn('id', $accounts)->orderBy('id')->lock('for no key update')->pluck('id');
+        return DB::transaction(static function () use ($company, $accounts, $does): mixed {
+            DB::table('connect_sources')->where('legal_entity_id', $company->id)->whereIn('id', $accounts)->orderBy('id')->lock('for no key update')->pluck('id');
 
             return $does();
         });

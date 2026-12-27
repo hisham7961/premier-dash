@@ -228,8 +228,10 @@ return [
         'late' => 'تأخر مبلغ :amount من :payer إلى :company مدة :days يوماً ولم يظهر في البنك (:payout).',
         'held' => 'يحتجز :payer مبلغ :amount يخص :company ‏(:payout).',
         'more' => 'توجد :n أخرى في الجدول أدناه.',
+        'to_confirm' => 'في البنك حركات تشبه :n من الدفعات إلى :company ولم يؤكد أحد بعد أنها هي. أولها :payout.',
     ],
     'payout_states' => [
+        'to_confirm' => 'ظهرت في البنك ولم تؤكد',
         'arrived' => 'وصل',
         'on_its_way' => 'في الطريق',
         'late' => 'متأخر',

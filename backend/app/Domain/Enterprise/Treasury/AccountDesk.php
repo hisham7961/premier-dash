@@ -52,7 +52,7 @@ final readonly class AccountDesk
                     'id' => (int) $one->id, 'name' => $one->name, 'currency' => $one->currency,
                     'holds' => array_values(array_map(static fn (Holding $each): array => ['currency' => $each->position->currency, 'day' => $each->position->day, 'booked' => $each->position->booked, 'restricted' => $each->position->restricted, 'free' => $each->position->free, 'missing' => $each->position->missing], array_filter($held, static fn (Holding $each): bool => $each->source === (int) $one->id))),
                     'restrictions' => array_values(($marks->get((int) $one->id) ?? collect())->map(self::restriction(...))->all()),
-                    'journal' => $journal === null ? null : ['key' => self::keyOf($journal->books_account_id, $journal->books_company_id, $journal->journal_number), 'name' => $name?->name, 'in_the_books' => $inBooks[self::keyOf($journal->books_account_id, $journal->books_company_id, $journal->journal_number)] ?? null],
+                    'journal' => $journal === null ? null : ['key' => self::keyOf($journal->books_account_id, $journal->books_company, $journal->journal_number), 'name' => $name?->name, 'in_the_books' => $inBooks[self::keyOf($journal->books_account_id, $journal->books_company, $journal->journal_number)] ?? null],
                 ];
             }, $banks)),
             'journals' => array_map(static fn (object $one): array => ['key' => self::keyOf($one->odoo_connection_id, $one->company_id, $one->odoo_id), 'name' => $one->name], array_values(array_filter($journals, static fn (object $one): bool => (bool) $one->active))),
@@ -193,7 +193,7 @@ final readonly class AccountDesk
 
     private static function is(object $journal, EnterpriseAccountJournal $said): bool
     {
-        return self::keyOf($journal->odoo_connection_id, $journal->company_id, $journal->odoo_id) === self::keyOf($said->books_account_id, $said->books_company_id, $said->journal_number);
+        return self::keyOf($journal->odoo_connection_id, $journal->company_id, $journal->odoo_id) === self::keyOf($said->books_account_id, $said->books_company, $said->journal_number);
     }
 
     private static function keyOf(mixed ...$of): string

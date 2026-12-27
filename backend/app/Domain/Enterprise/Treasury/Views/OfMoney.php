@@ -121,7 +121,7 @@ trait OfMoney
         $ids = array_values(array_filter($ids, static fn (string $id): bool => array_all(MetricRegistry::get($id)->needs(), $ask->has(...))));
         $rows = $ask->isAboutOne() && $ids !== [] ? self::by($ask, $companies[array_key_first($companies)], $ids, $dimension)->rows : [];
         // Of a reason nobody gave there is a line only where something is without one.
-        $rows = array_values(array_filter($rows, static fn (ResultRow $one): bool => ($one->keys[$dimension] ?? null) !== null || array_any($one->metrics, static fn (Metric $told): bool => $told->isAvailable() && (float) $told->decimal() !== 0.0)));
+        $rows = array_values(array_filter($rows, static fn (ResultRow $one): bool => ($one->keys[$dimension] ?? null) !== null || array_any($one->metrics, static fn (Metric $told): bool => $told->isAvailable() && bccomp((string) $told->decimal(), '0', 6) !== 0)));
 
         $words = $rows === [] ? [] : (DimensionRegistry::get($dimension)->valueLabels);
 

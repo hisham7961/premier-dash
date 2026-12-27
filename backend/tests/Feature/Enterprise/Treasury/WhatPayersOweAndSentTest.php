@@ -81,6 +81,22 @@ final class WhatPayersOweAndSentTest extends TestCase
         self::assertSame(['LATE-1'], array_column(array_column($this->look('payouts', $this->ours, self::DAYS + ['state' => 'late'])['blocks']['payouts']['rows'], 'cells'), 'payout'));
     }
 
+    /** The bank shows 50 on the next day and names nothing. It may be this payout, so it is neither late nor there. */
+    #[Test]
+    public function a_payout_that_a_movement_looks_like_is_not_called_late_and_waits_for_a_person(): void
+    {
+        $this->paidOut($this->at['gateway'], 'like', '50', '2026-05-02', as: ['reference' => 'PAY-1', 'expected_on' => '2026-05-03']);
+        $this->moved($this->at['bank'], 'm-1', '50', '2026-05-03');
+        $this->reconciled($this->ours, '2026-05-01', '2026-05-15');
+        self::assertSame(['payout like > movement m-1 | 50 KWD | proposed'], $this->ties($this->ours, 'movement'));
+        $told = $this->look('payouts', $this->ours, self::DAYS);
+
+        self::assertSame([['Seen at the bank, not confirmed', '50 KWD', '-', '-']], array_values(self::rows($told, 'payouts', 'state', 'expected', 'arrived', 'late')));
+        self::assertCount(1, self::sentences($told, 'look_at'));
+        self::assertStringContainsString('nobody has said yet that they are. The first is PAY-1.', self::sentences($told, 'look_at')[0]);
+        self::assertSame([], self::rows($told, 'ageing', 'month'));
+    }
+
     #[Test]
     public function a_payout_in_dollars_for_sales_in_three_currencies_stays_in_dollars(): void
     {

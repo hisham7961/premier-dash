@@ -36,7 +36,8 @@ final class Payouts
     {
         $rows = DB::select(<<<'SQL'
             select p.id, p.legal_entity_id, p.connect_source_id, p.key, p.state, p.on_day, p.expected_on, p.arrived_on, p.amount, p.currency, p.gross, p.fees, p.refunds, p.held_back, p.released, p.other, p.reference, s.name as payer,
-                x.id as case_id, x.state as case_state, x.reason as case_reason, x.due_on as case_due
+                x.id as case_id, x.state as case_state, x.reason as case_reason, x.due_on as case_due,
+                exists (select 1 from fabric_ties t where t.legal_entity_id = p.legal_entity_id and t.from_kind = 'payout' and t.from_origin = 'source:' || p.connect_source_id and t.from_key = p.key and t.to_kind = 'movement' and t.state = 'proposed' and t.valid_to is null) as is_proposed
             from fabric_payouts p join connect_sources s on s.id = p.connect_source_id
             left join fabric_cases x on x.legal_entity_id = p.legal_entity_id and x.kind = 'payout_bank' and x.about_kind = 'payout' and x.connect_source_id = p.connect_source_id and x.about_key = p.key and x.currency = p.currency
             where p.legal_entity_id = any(?::bigint[]) and p.gone_at is null and (p.on_day between ? and ? or (x.state in ('open', 'reopened', 'explained') and p.on_day < ?))
@@ -99,6 +100,7 @@ final class Payouts
             $settled->state === Settled::OVER => Payout::OVER,
             $settled->link !== null => Payout::NOT_KNOWN,
             $row->state === 'held' => Payout::HELD,
+            (bool) $row->is_proposed => Payout::TO_CONFIRM,
             $isOpen && $row->case_reason === 'not_enough_evidence' => Payout::NOT_KNOWN,
             $isOpen => Payout::LATE,
             default => Payout::ON_ITS_WAY,
