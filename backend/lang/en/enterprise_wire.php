@@ -61,6 +61,7 @@ return [
     ],
     'problems' => [
         'authority_ended' => 'The right has ended or was taken back at the provider.',
+        'right_replaced' => 'The right was changed while the provider was asked, so what came was said of the old one.',
         'not_allowed' => 'The right does not reach this far.',
         'too_fast' => 'The provider asked to be left alone for a while.',
         'gone' => 'The provider has it no more.',
@@ -139,6 +140,9 @@ return [
         'nothing_to_confirm' => 'The page was empty, and that proves nothing. Try another one.',
         'read_by_another_version' => 'The page came by another version than the one the account runs on now. Try it again.',
         'page_is_old' => 'The page is from more than a day ago. Try it again and look at what comes now.',
+        'changed_since_it_came' => 'The settings or the right were changed after this page came. Try it again and look at what comes now.',
+        'page_not_seen' => 'Only whoever had this page brought and saw its rows can say that they are right. Try it yourself.',
+        'report_not_ready' => 'The provider is still writing its report. Try again in a while: the same report is asked for then.',
         'reason_missing' => 'Say why, in a few words.',
         'reason_too_long' => 'Say it in fewer words.',
         'key_in_reason' => 'This looks like a key. Keys belong in no reason.',
@@ -199,7 +203,7 @@ return [
         'at_the_provider' => 'Here the right is destroyed when the account ends. At :provider it stands until somebody ends it there.',
         'it_was_given' => 'It was given like this: :how',
         'before' => [
-            'rights_over' => 'Accounts whose right has ended: :count',
+            'rights_over' => 'Accounts that wait for a right: :count',
             'accounts_failing' => 'Accounts that were failing before the stop: :count',
             'connector_gone' => 'Accounts whose connector is not kept up any more: :count',
             'words_nobody_described' => 'Things sources tell that no connector describes: :count',

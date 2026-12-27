@@ -1,0 +1,265 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Enterprise\Supply\Views;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Enterprise\Supply\Lying;
+use App\Domain\Enterprise\Supply\Pace;
+use App\Domain\Enterprise\Supply\Rates;
+use App\Domain\Enterprise\Supply\Stock;
+use App\Domain\Enterprise\Supply\StockDifferences;
+use App\Domain\Enterprise\Supply\SupplyCoverage;
+use App\Domain\Enterprise\Supply\SupplyRules;
+use App\Domain\Enterprise\Views\Answer;
+use App\Domain\Enterprise\Views\Ask;
+use App\Domain\Enterprise\Views\Asked\OffersItsOwn;
+use App\Domain\Enterprise\Views\Blocks\Block;
+use App\Domain\Enterprise\Views\Blocks\Column;
+use App\Domain\Enterprise\Views\Blocks\Figures;
+use App\Domain\Enterprise\Views\Blocks\Leads;
+use App\Domain\Enterprise\Views\Blocks\Sentences;
+use App\Domain\Enterprise\Views\Blocks\Table;
+use App\Domain\Enterprise\Views\Blocks\Tile;
+use App\Domain\Enterprise\Views\Building;
+use App\Domain\Enterprise\Views\Filter;
+use App\Domain\Enterprise\Views\Unit;
+use App\Domain\Enterprise\Views\View;
+use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Intelligence\Supply\StoreHolds;
+use App\Domain\Intelligence\Supply\WhereToKeep;
+use App\Domain\Money\Money;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+
+/** What lies in which store, how much room is left there, what storing costs, where goods would lie better, and where a count and the books differ. */
+final readonly class StoresView implements OffersItsOwn, View
+{
+    use OfSupply;
+
+    public const KEY = 'supply.stores';
+
+    public function __construct(private Stock $stock, private SupplyRules $rules, private StockDifferences $differences, private SupplyCoverage $coverage, private Rates $rates) {}
+
+    public function definition(): ViewDefinition
+    {
+        return new ViewDefinition(self::KEY, 'supply', self::say('stores.title'), self::say('stores.about'), [P::ENTERPRISE_VIEW_SUPPLY], ['D06.06', 'D06.07'], ['stock', 'orders', 'odoo:stock'], [Filter::PLACE, Filter::SEARCH], isOfDays: false);
+    }
+
+    public function choices(User $reader, array $companies): array
+    {
+        $places = [];
+
+        foreach ($this->stock->of($companies, $reader->hasPermission(P::INVENTORY_VIEW)) as $one) {
+            $places[$one->store] = ['value' => $one->store, 'title' => $one->storeName];
+        }
+
+        return [Filter::PLACE => array_values($places)];
+    }
+
+    public function answer(Ask $ask): Answer
+    {
+        $withBooks = $ask->has(P::INVENTORY_VIEW);
+        $coverage = $this->coverage->of($ask->companies, ['stock'], $withBooks);
+        [$place, $search] = [$ask->only(Filter::PLACE), mb_strtolower((string) $ask->only(Filter::SEARCH))];
+        $all = $this->stock->of($ask->companies, $withBooks);
+
+        if ($all === []) {
+            return self::nothingYet($ask, 'stores', $coverage);
+        }
+
+        $all = array_values(array_filter($all, static fn (Lying $one): bool => $search === '' || str_contains(mb_strtolower($one->name.' '.$one->sku), $search)));
+        $some = array_values(array_filter($all, static fn (Lying $one): bool => $place === null || $one->store === $place));
+        $pace = Pace::inStores($ask->companies, $withBooks);
+        $rules = [];
+
+        foreach ($ask->companies as $company) {
+            $rules += $this->rules->stores($company);
+        }
+
+        $currency = $ask->currency ?? $this->rates->ownOf($ask->companies[0]);
+        $moves = $this->moves($all, $pace, $rules, $place);
+
+        return Building::for($ask)
+            ->block('glance', self::say('stores.glance'), fn (): Figures => $this->glance($ask, $some, $moves['moves'], $currency))
+            ->block('stores', self::say('stores.stores'), fn (): Table => $this->stores($ask, $some, $rules, $currency))
+            ->block('moves', self::say('stores.moves'), static fn (): ?Sentences => self::better($moves))
+            ->block('articles', self::say('stores.articles'), static fn (): ?Table => self::articles($ask, $some, $pace))
+            ->block('differences', self::say('stores.differences'), fn (): Table|Sentences => $this->differ($ask, $search), P::INVENTORY_VIEW)
+            ->block('rules', self::say('stores.rules'), static fn (): Leads => new Leads('rules', self::say('stores.rules'), [['key' => 'rules', 'title' => self::say('stores.rules_open'), 'says' => self::say('stores.rules_how'), 'link' => '/enterprise/supply/rules']]))
+            ->answer($coverage, $withBooks ? [] : [self::say('without_books')], self::say('stores.method', ['weeks' => intdiv(Pace::DAYS, 7)]));
+    }
+
+    /**
+     * @param  list<Lying>  $some
+     * @param  list<array<string, mixed>>  $moves
+     */
+    private function glance(Ask $ask, array $some, array $moves, string $currency): Figures
+    {
+        $counted = array_values(array_filter($some, static fn (Lying $one): bool => ! $one->isSecond));
+        $sum = static fn (string $what): BigDecimal => array_reduce($counted, static fn (BigDecimal $all, Lying $one): BigDecimal => $all->plus($one->{$what} ?? '0'), BigDecimal::zero());
+        $tiles = [
+            new Tile('stores', self::say('stores.stores'), Metric::ok(count(array_unique(array_map(static fn (Lying $one): string => $one->store, $some))))), new Tile('on_hand', self::say('stores.on_hand'), self::pieces($sum('onHand')), says: self::say('stores.on_hand_how')),
+            new Tile('free', self::say('stores.free'), self::pieces($sum('free'))), new Tile('damaged', self::say('stores.damaged'), self::pieces($sum('damaged')), isMoreBetter: false, says: self::say('stores.damaged_how')),
+            new Tile('to_move', self::say('stores.to_move'), Metric::ok(count($moves)), says: self::say('stores.to_move_how')),
+        ];
+
+        if ($ask->has(P::INVENTORY_VIEW_VALUATION)) {
+            $tiles[] = new Tile('value', self::say('stores.value'), $this->worth($counted, $currency), says: self::say('stores.value_how'));
+        }
+
+        return new Figures('glance', self::say('stores.glance'), $tiles);
+    }
+
+    /** @param  list<Lying>  $these */
+    private function worth(array $these, string $currency): Metric
+    {
+        $parts = [];
+
+        foreach ($these as $one) {
+            if (! BigDecimal::of($one->onHand)->isZero()) {
+                $money = $this->rates->turned($one->company, $one->value, $one->currency, $currency, $one->on);
+                $parts[] = $money === null ? Metric::unavailable(Unavailable::VALUATION_NOT_AVAILABLE) : Metric::ok($money->multipliedBy($one->onHand));
+            }
+        }
+
+        return $parts === [] ? Metric::ok(Money::zero($currency)) : self::sum($parts, $currency);
+    }
+
+    /**
+     * @param  list<Lying>  $some
+     * @param  array<string, array{says: array<string, mixed>, version: int}>  $rules
+     */
+    private function stores(Ask $ask, array $some, array $rules, string $currency): Table
+    {
+        $by = [];
+
+        foreach ($some as $one) {
+            $by[$one->store][] = $one;
+        }
+
+        $seesWorth = $ask->has(P::INVENTORY_VIEW_VALUATION);
+        $rows = [];
+
+        foreach ($by as $store => $its) {
+            $says = $rules[$store]['says'] ?? [];
+            $sum = static fn (string $what): BigDecimal => array_reduce($its, static fn (BigDecimal $all, Lying $one): BigDecimal => $all->plus($one->{$what} ?? '0'), BigDecimal::zero());
+            $on = $sum('onHand');
+            $cost = isset($says['cost_a_month']) ? $this->rates->turned($its[0]->company, (string) $says['cost_a_month'], $this->rates->ownOf($its[0]->company), $currency, max(array_map(static fn (Lying $one): string => $one->on, $its))) : null;
+            $full = isset($says['pieces']) ? BigDecimal::of($on)->multipliedBy(100)->dividedBy((string) $says['pieces'], 1, RoundingMode::HalfUp) : null;
+            $rows[] = self::row('store-'.md5((string) $store), [
+                'name' => self::told($its[0]->storeName), 'kind' => self::say('stores.kinds.'.$its[0]->storeKind), 'articles' => Metric::ok(count(array_unique(array_map(static fn (Lying $one): string => $one->article, $its)))), 'on_hand' => self::pieces($on), 'free' => self::pieces($sum('free')),
+                'reserved' => self::pieces($sum('reserved')), 'damaged' => self::pieces($sum('damaged')), 'full' => $full === null ? null : Unit::on(Metric::ok($full), Unit::PERCENT), 'a_month' => $cost === null ? null : Metric::ok($cost),
+                'a_piece' => $cost === null || ! $on->isPositive() ? null : Metric::ok($cost->dividedBy($on)), ...($seesWorth ? ['value' => $this->worth($its, $currency)] : []), 'counted_on' => max(array_map(static fn (Lying $one): string => $one->on, $its)),
+                'counts' => array_all($its, static fn (Lying $one): bool => $one->isSecond) ? self::say('stores.second') : null,
+            ], self::way('stores', ['place' => (string) $store]), match (true) {
+                $full !== null && $full->isGreaterThan(100) => Block::ACT, $full !== null && $full->isGreaterThanOrEqualTo(90) => Block::WATCH, default => null
+            });
+        }
+
+        return self::paged($ask, 'stores', self::say('stores.stores'), self::columns(['name' => Column::WORDS.'!', 'kind' => Column::WORDS, 'articles' => Column::FIGURE, 'on_hand' => Column::FIGURE.'!', 'free' => Column::FIGURE.'!', 'reserved' => Column::FIGURE, 'damaged' => Column::FIGURE, 'full' => Column::FIGURE, 'a_month' => Column::FIGURE,
+            'a_piece' => Column::FIGURE, ...($seesWorth ? ['value' => Column::FIGURE] : []), 'counted_on' => Column::DAY, 'counts' => Column::WORDS]), $rows, self::say('stores.stores_how'));
+    }
+
+    /**
+     * @param  list<Lying>  $all
+     * @param  array<string, string>  $pace
+     * @param  array<string, array{says: array<string, mixed>, version: int}>  $rules
+     * @return array{moves: list<array{name: string, from: string, to: string, pieces: string, lasts: int}>, silent: int}
+     */
+    private function moves(array $all, array $pace, array $rules, mixed $place): array
+    {
+        [$by, $names, $held] = [[], [], []];
+
+        foreach ($all as $one) {
+            if ($one->isSold() && $one->free !== null) {
+                $by[$one->company.'|'.$one->article][$one->store][] = $one;
+                $names[$one->store] = $one->storeName;
+                $held[$one->store] = ($held[$one->store] ?? BigDecimal::zero())->plus($one->onHand);
+            }
+        }
+
+        [$found, $silent, $today] = [[], 0, now()->toDateString()];
+
+        foreach ($by as $stores) {
+            if (count($stores) < 2) {
+                continue;
+            }
+
+            $told = WhereToKeep::of(array_map(static function (string $store, array $its) use ($pace, $rules, $held, $today): StoreHolds {
+                $says = $rules[$store]['says'] ?? [];
+                $free = array_reduce($its, static fn (BigDecimal $sum, Lying $one): BigDecimal => $one->expiresOn !== null && $one->expiresOn < $today ? $sum : $sum->plus((string) $one->free), BigDecimal::zero());
+                $number = static fn (string $key): ?int => isset($says[$key]) ? (int) $says[$key] : null;
+
+                return new StoreHolds($store, (string) $free, $pace[$store.'|'.$its[0]->article] ?? null, $number('least_days'), $number('most_days'), $number('days_to_reach') ?? 0, isset($says['pieces']) ? (string) BigDecimal::max('0', BigDecimal::of((string) $says['pieces'])->minus($held[$store])) : null);
+            }, array_keys($stores), $stores));
+            $silent += $told['silent'] === [] ? 0 : 1;
+            $name = array_values($stores)[0][0]->name;
+
+            foreach ($told['moves'] as $move) {
+                if ($place === null || $move['from'] === $place || $move['to'] === $place) {
+                    $found[] = ['name' => $name, 'from' => $names[$move['from']], 'to' => $names[$move['to']], 'pieces' => $move['pieces'], 'lasts' => $move['lasts']];
+                }
+            }
+        }
+
+        usort($found, static fn (array $one, array $other): int => $one['lasts'] <=> $other['lasts']);
+
+        return ['moves' => $found, 'silent' => $silent];
+    }
+
+    /** @param  array{moves: list<array{name: string, from: string, to: string, pieces: string, lasts: int}>, silent: int}  $moves */
+    private static function better(array $moves): ?Sentences
+    {
+        $these = array_map(static fn (array $one): array => self::sentence(self::say('stores.move', ['name' => $one['name'], 'from' => $one['from'], 'to' => $one['to'], 'n' => self::plain($one['pieces']), 'days' => $one['lasts']]), Block::WATCH), array_slice($moves['moves'], 0, 12));
+
+        if ($moves['silent'] > 0) {
+            $these[] = self::sentence(self::say('stores.silent', ['n' => $moves['silent']]), Block::UNKNOWN);
+        }
+
+        return self::sentences('moves', self::say('stores.moves'), $these, self::say('stores.moves_how'));
+    }
+
+    /**
+     * @param  list<Lying>  $some
+     * @param  array<string, string>  $pace
+     */
+    private static function articles(Ask $ask, array $some, array $pace): ?Table
+    {
+        $by = [];
+
+        foreach ($some as $one) {
+            $by[$one->store.'|'.$one->article][] = $one;
+        }
+
+        $rows = [];
+
+        foreach ($by as $key => $its) {
+            $sum = static fn (string $what): BigDecimal => array_reduce($its, static fn (BigDecimal $all, Lying $one): BigDecimal => $all->plus($one->{$what} ?? '0'), BigDecimal::zero());
+            $aDay = isset($pace[$key]) ? BigDecimal::of($pace[$key]) : null;
+            $rows[] = [$sum('onHand'), self::row('article-'.md5((string) $key), [
+                'name' => self::told($its[0]->name), 'store' => self::told($its[0]->storeName), 'on_hand' => self::pieces($sum('onHand')), 'free' => self::pieces($sum('free')), 'coming' => self::pieces($sum('coming')),
+                'a_day' => $aDay === null ? null : self::pieces($aDay->toScale(2, RoundingMode::HalfUp)), 'lasts' => $aDay === null || ! $aDay->isPositive() ? null : self::days($sum('free')->dividedBy($aDay, 0, RoundingMode::Down)),
+            ])];
+        }
+
+        usort($rows, static fn (array $one, array $other): int => $other[0]->compareTo($one[0]));
+
+        return $rows === [] ? null : self::paged($ask, 'articles', self::say('stores.articles'), self::columns(['name' => Column::WORDS.'!', 'store' => Column::WORDS.'!', 'on_hand' => Column::FIGURE.'!', 'free' => Column::FIGURE, 'coming' => Column::FIGURE, 'a_day' => Column::FIGURE, 'lasts' => Column::FIGURE]), array_column($rows, 1), self::say('stores.articles_how'));
+    }
+
+    private function differ(Ask $ask, string $search): Table|Sentences
+    {
+        $these = array_values(array_filter($this->differences->of($ask->companies), static fn (array $one): bool => $search === '' || str_contains(mb_strtolower($one['name']), $search)));
+
+        return $these === [] ? new Sentences('differences', self::say('stores.differences'), [self::sentence(self::say('stores.agree'))], self::say('stores.differences_how')) : self::paged($ask, 'differences', self::say('stores.differences'), self::columns(['name' => Column::WORDS.'!', 'counted' => Column::FIGURE.'!', 'in_stock_books' => Column::FIGURE.'!', 'more' => Column::FIGURE, 'counted_on' => Column::DAY, 'looked' => Column::STATE]),
+            array_map(static fn (array $one): array => self::row('difference-'.$one['company'].'-'.$one['thing'], [
+                'name' => self::told($one['name']), 'counted' => self::pieces($one['counted']), 'in_stock_books' => self::pieces($one['in_books']), 'more' => self::pieces($one['more']), 'counted_on' => $one['counted_on'],
+                'looked' => $one['look'] === null ? Column::state(self::say('stores.nobody_looked'), Block::WATCH) : Column::state(self::say('rules.found.'.$one['look']->found), Block::GOOD),
+            ], '/enterprise/supply/rules'), $these), self::say('stores.differences_how'));
+    }
+}

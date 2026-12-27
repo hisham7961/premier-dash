@@ -59,6 +59,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Money/CurrencyPrecision.php' => 'how many decimals each currency has',
         'Domain/Notifications/Push/GoogleServiceAccount.php' => 'the platform\'s own key for sending to phones',
         'Domain/Support/Breaker.php' => 'how often one account has failed lately, under a key with its number',
+        'Domain/Connect/Life/OrderedReport.php' => 'where a report stands that was ordered when an account was tried, under its account, its source, its version and its right, and nothing of the report',
         'Domain/Connect/Way/Breakers.php' => 'the breaker of one account, under a key with its number, and no answer',
         'Domain/Connect/Way/Gate.php' => 'the breaker of one account, under a key with its number, and no answer',
         'Domain/Connect/Way/Pace.php' => 'when one account was asked last, how much is left to it and how often it was asked today, and no answer',

@@ -10348,6 +10348,7 @@ export default {
                     done: 'Done',
                     cancelled: 'Cancelled',
                 },
+                seen: 'Lot {batch}. Where its pieces lie and which orders they went out with stands in the connectivity center under Lots and their last days.',
                 addDo: 'Open it',
                 batchNotInBooks: 'The books hold no batch named {batch} for this product.',
                 widenIntro: 'They are added to the case. Nothing already on it is removed.',
@@ -12276,6 +12277,9 @@ export default {
         told_state: 'State, as the source says',
         told_kind: 'Kind, as the source says',
         campaign: 'Campaign',
+        came_from: 'Where the order says it came from',
+        came_by: 'How the order says it came',
+        ad_set: 'Group of advertisements',
         advertisement: 'Advertisement',
         creative: 'Creative',
         carrier: 'Carrier',
@@ -15418,6 +15422,27 @@ export default {
                     tie: {
                         tied: 'Two records of money tied',
                         untied: 'Two records of money taken apart',
+                    },
+                    supply_rule: {
+                        approved: 'What was proposed for supply holds',
+                        ended: 'What was said of supply ended',
+                        refused: 'What was proposed for supply refused',
+                        said: 'What a store holds was said',
+                        withdrawn: 'What was proposed for supply taken back',
+                    },
+                    stock_difference: {
+                        looked: 'What a difference in stock was',
+                    },
+                    experiment: {
+                        written: 'Experiment written',
+                        changed: 'Experiment changed',
+                        begun: 'Experiment begun',
+                        ended: 'Experiment ended',
+                        read: 'Experiment read',
+                        asked: 'Experiment brought before the board',
+                    },
+                    creative: {
+                        themed: 'Creatives given a theme',
                     },
                     tolerance: {
                         changed: 'Difference that may pass changed',

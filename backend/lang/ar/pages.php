@@ -57,7 +57,7 @@ return [
             'analyses' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
             'analysis' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
         ],
-        'enterprise' => ['settings' => ['turn' => 'تشغيل المركز وإيقافه'], 'events' => ['again' => 'إعادة التبليغ بالأحداث'], 'follows' => ['choose' => 'اختيار ما يترتب'], 'connectors' => ['write' => 'كتابة الموصلات'], 'messages' => ['connect' => 'إنشاء عناوين للرسائل'], 'catalogue' => ['connect' => 'ربط نظام'], 'provider' => ['connect' => 'ربط نظام'], 'account' => ['connect' => 'تغيير الحساب وما يُقرأ منه', 'reprocess' => 'السجلات التي لم تُدخل'], 'hosts' => ['connect' => 'تسمية خادم', 'approve' => 'اعتماد خادم'], 'stops' => ['stop' => 'إيقاف القراءة']],
+        'enterprise' => ['supply_rules' => ['rules' => 'تحديد طريقة حساب التوريد', 'looks' => 'تدوين سبب فرق المخزون'], 'experiments' => ['write' => 'كتابة تجربة'], 'experiment' => ['write' => 'كتابة تجربة'], 'creative_themes' => ['write' => 'تحديد موضوع الإعلان'], 'settings' => ['turn' => 'تشغيل المركز وإيقافه'], 'events' => ['again' => 'إعادة التبليغ بالأحداث'], 'follows' => ['choose' => 'اختيار ما يترتب'], 'connectors' => ['write' => 'كتابة الموصلات'], 'messages' => ['connect' => 'إنشاء عناوين للرسائل'], 'catalogue' => ['connect' => 'ربط نظام'], 'provider' => ['connect' => 'ربط نظام'], 'account' => ['connect' => 'تغيير الحساب وما يُقرأ منه', 'reprocess' => 'السجلات التي لم تُدخل'], 'hosts' => ['connect' => 'تسمية خادم', 'approve' => 'اعتماد خادم'], 'stops' => ['stop' => 'إيقاف القراءة']],
         'workforce' => [
             'office' => ['arrange' => 'ترتيب المكتب', 'give' => 'إسناد العمل', 'costs' => 'تكلفة العمل'],
             'studio' => [

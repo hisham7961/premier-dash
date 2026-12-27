@@ -20,6 +20,7 @@ use App\Models\ConnectStream;
 use App\Models\FabricOrder;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 
@@ -82,6 +83,8 @@ trait LivesWithAnAccount
 
         config(['premier.connect.proof' => "{$folder}/proof", 'premier.connect.answers' => "{$folder}/answers"]);
         $this->app->instance(Manifests::class, new Manifests([new ShippedManifests("{$folder}/m")]));
+        // An address that was asked before keeps who answers it, and with it the versions known until then.
+        array_map(static fn (Route $one) => $one->flushController(), $this->app->make('router')->getRoutes()->getRoutes());
         $this->beforeApplicationDestroyed(static fn () => array_map(static fn (string $one): bool => is_dir($one) ? rmdir($one) : unlink($one), [...glob("{$folder}/*/*/*"), ...glob("{$folder}/*/*"), ...glob("{$folder}/*"), $folder]));
 
         return $next;

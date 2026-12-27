@@ -125,6 +125,59 @@ final class FromOneVersionToTheNextTest extends TestCase
         $this->say('put', "accounts/{$account->id}/version", ['version' => 2, 'digest' => $shown['digest'], 'lock_version' => $account->lock_version])->assertStatus(422)->assertJsonPath('problems', ['secret_missing:second']);
     }
 
+    /** What came by one version is no proof of the other, and what came with another key is none either. */
+    #[Test]
+    public function one_step_back_goes_on_only_where_that_version_had_read_with_this_right(): void
+    {
+        [$account] = $this->shopThatIsRead();
+        $account->forceFill(['state' => ConnectAccount::AUTHORISED, 'proven_at' => null])->save();
+        $next = $this->aNewerVersion(static function (array $told): array {
+            $told['datasets']['orders']['map']['state']['one_of']['done'] = 'shipped';
+
+            return $told;
+        });
+        $at = "accounts/{$account->id}";
+        $lock = fn (): array => ['lock_version' => $this->again($account)->lock_version];
+        $over = fn () => $this->say('put', "{$at}/version", ['version' => 2, 'digest' => $this->say('get', "{$at}/versions/2")->json('data.digest')] + $lock())->assertOk();
+        $back = function () use ($at, $lock, $account): array {
+            $this->say('delete', "{$at}/version", $lock())->assertOk();
+            $now = $this->again($account);
+
+            return [$now->manifest_version, $now->state, $now->state_why, $now->proven_at === null];
+        };
+        $this->provider($next);
+        $over();
+        $this->say('post', "{$at}/test")->assertOk();
+        $this->say('post', "{$at}/activate", $lock())->assertOk();
+        self::assertSame([1, ConnectAccount::AUTHORISED, 'test_first', true], $back());
+
+        // Tried by both, it goes on.
+        $this->provider($this->shape('shape_shop'));
+        $this->say('post', "{$at}/test")->assertOk();
+        $this->say('post', "{$at}/activate", $lock())->assertOk();
+        $proven = $this->again($account)->proven_at;
+        $this->travel(1)->hours();
+        $this->provider($next);
+        $over();
+        self::assertSame([1, ConnectAccount::ACTIVE, null, false], $back());
+        self::assertTrue($proven->equalTo($this->again($account)->proven_at), 'the day on which it was read and not the day somebody went back');
+
+        // With another key since then, it is not known that this version reads.
+        $over();
+        $this->say('put', "{$at}/right", ['secrets' => ['token' => self::NEW_KEY]] + $lock())->assertOk()->assertJsonPath('data.state', ConnectAccount::ACTIVE);
+        self::assertSame([1, ConnectAccount::AUTHORISED, 'test_first', true], $back());
+    }
+
+    #[Test]
+    public function what_the_version_before_needs_and_the_account_has_no_more_is_named(): void
+    {
+        [$account] = $this->shopThatIsRead();
+        $this->aNewerVersion(static fn (array $told): array => $told + ['about' => 'x']);
+        $account->forceFill(['manifest_version' => 2, 'version_before' => 1, 'settings' => []])->save();
+        $this->say('delete', "accounts/{$account->id}/version", ['lock_version' => $this->again($account)->lock_version])->assertStatus(422)->assertJsonPath('problems', ['setting_missing:shop']);
+        self::assertSame(2, $this->again($account)->manifest_version);
+    }
+
     /** @return array<string, string> */
     private function statesOfOrders(): array
     {
