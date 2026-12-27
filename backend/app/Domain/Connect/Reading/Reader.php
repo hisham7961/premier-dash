@@ -270,7 +270,7 @@ final class Reader implements ReadsASource
         $slices = $raws === [] ? [[]] : array_chunk($raws, max(self::SLICE, $reads->size));
 
         foreach ($slices as $nth => $slice) {
-            $rows = new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone);
+            $rows = new Rows($reads, $this->persons, (int) $source->legal_entity_id, $source->currency, $source->zone, $source->key);
             $slice = self::withTheMoment($slice, $source->zone);
             $slice = array_values(array_filter($slice, static fn (array $raw): bool => $rows->isWanted($raw[0], $raw[1], $whole)));
             $slice = $reads->then === [] ? $slice : $one->further($rows, $slice, $whole);

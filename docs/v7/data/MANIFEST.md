@@ -128,6 +128,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `join` | a key of several places: `['join' => ['day', 'campaign.id']]` |
 | `under` | for a key: a word of ours before a number that is unique only among its own kind, `'key' => ['id', 'under' => 'volume']`, where several kinds stand in one list. Not where the key goes into a further question |
 | `nth` | for a child without a number of its own: `['nth']` |
+| `source_key` | the number of the source that was asked, where a row does not tell what it belongs to: `'project_key' => ['source_key']` |
 | `of` | the field that holds the currency of this amount, where it is not `currency` |
 | `country` | two letters |
 | `list_of`, `map_of` | a list of codes; codes with amounts |

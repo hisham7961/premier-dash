@@ -93,6 +93,10 @@ final readonly class FieldTold
             return $field->type === 'currency' ? null : 'not_a_place';
         }
 
+        if ($told === ['source_key']) {
+            return in_array($field->type, ['key', 'text'], true) ? null : 'not_a_place';
+        }
+
         if ($told === ['nth']) {
             return $field->type === 'key' ? null : 'not_a_place';
         }
@@ -205,8 +209,8 @@ final readonly class FieldTold
     {
         $told = is_string($told) ? [$told] : $told;
 
-        if ($told === ['source'] || $told === ['nth']) {
-            return new self($field, $told[0], null, $told[0] === 'nth' ? 'text' : 'currency', null, null, null, null, false, 'currency');
+        if (in_array($told, [['source'], ['source_key'], ['nth']], true)) {
+            return new self($field, $told[0], null, $told[0] === 'source' ? 'currency' : 'text', null, null, null, null, false, 'currency');
         }
 
         $named = array_filter($told, is_string(...), ARRAY_FILTER_USE_KEY);
