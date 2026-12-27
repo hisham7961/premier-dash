@@ -158,6 +158,15 @@ final class ApprovalOperation
 
     public const WORKFORCE_DELIVERABLE_ACCEPT = 'workforce.deliverable.accept';
 
+    /** A difference of money or goods is let stand that is more than one person may let stand alone. */
+    public const ENTERPRISE_CASE_ACCEPT = 'enterprise.case.accept';
+
+    /** Two facts of the sources are said to belong together, or not to, over more money than one person may say it alone. */
+    public const ENTERPRISE_TIE_DECIDE = 'enterprise.tie.decide';
+
+    /** What difference a company lets pass, and up to where one person lets one stand alone. */
+    public const ENTERPRISE_TOLERANCE_CHANGE = 'enterprise.tolerance.change';
+
     /** Whom a company believes for a fact from a day on, and what it expects of a source. */
     public const ENTERPRISE_AUTHORITY_APPROVE = 'enterprise.authority.approve';
 
@@ -1080,6 +1089,9 @@ final class ApprovalOperation
             self::STRATEGY_SCORE_MODEL_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_OFFICER_MANDATE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::RESEARCH_BUDGET_APPROVE => self::ofStrategy(Permissions::STRATEGY_MANAGE_RESEARCH),
+            self::ENTERPRISE_CASE_ACCEPT => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
+            self::ENTERPRISE_TIE_DECIDE => self::ofTwoPeople(Permissions::ENTERPRISE_RECONCILE),
+            self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),
             self::WORKFORCE_VERSION_APPROVE => self::ofAnEmployee(Permissions::WORKFORCE_APPOINT),
             self::WORKFORCE_GRANT_GIVE => self::ofAnEmployee(Permissions::WORKFORCE_GOVERN),
@@ -1104,6 +1116,16 @@ final class ApprovalOperation
     private static function ofStrategy(string $permission): array
     {
         return ['permission' => $permission, 'second_person' => false, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false];
+    }
+
+    /**
+     * A second person says yes, an owner who asked for it themselves is none.
+     *
+     * @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}
+     */
+    private static function ofTwoPeople(string $permission): array
+    {
+        return ['second_person' => true] + self::ofStrategy($permission);
     }
 
     /**

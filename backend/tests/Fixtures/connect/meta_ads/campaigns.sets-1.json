@@ -1,0 +1,1 @@
+{"data":[{"id":"7101","campaign_id":"7001","name":"Broad","effective_status":"CAMPAIGN_PAUSED","optimization_goal":"OFFSITE_CONVERSIONS","lifetime_budget":"0","start_time":"2026-12-01T00:00:00+0300","end_time":"2027-01-01T00:00:00+0300","learning_stage_info":{"status":"FAIL","conversions":12}}],"paging":{"cursors":{"before":"QVFIbefore"}}}

@@ -10,8 +10,8 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Support\ReadOnce;
+use App\Domain\Support\TellsAny;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -82,7 +82,8 @@ final readonly class Telling
         }
 
         $sources = array_map(static fn (Reach $one): int => $one->source, $reaches);
-        $tell = DB::table('connect_sources as s')->whereIn('s.id', $sources)->whereIn('s.legal_entity_id', array_map(static fn (Reach $one): int => $one->company, $reaches))->whereExists(static fn (Builder $any): Builder => $any->from($told->part.' as p')->whereColumn('p.connect_source_id', 's.id'))->pluck('s.id')->all();
+        $tell = DB::table('connect_sources as s')->whereIn('s.id', $sources)->whereIn('s.legal_entity_id', array_map(static fn (Reach $one): int => $one->company, $reaches))
+            ->whereRaw(TellsAny::of($told->part, 's'))->pluck('s.id')->all();
         $doIt = static fn (Voice|Reach $one): bool => in_array($one->source, $tell, true);
         $heard = array_map(static fn (Voice $one): int => $one->source, $voices);
 

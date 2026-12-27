@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Fabric\Reconcile\Reconciling;
+
 /** How far what sources tell can be trusted: who is believed, what contradicts, what changed, and where a figure comes from. */
 return [
     'not_saved' => 'لم يتغير شيء.',
@@ -73,7 +75,7 @@ return [
         'rows_told' => 'الصفوف التي أمكن استخدامها من الصفوف الواردة.',
         'sources_read' => 'المصادر المحدّثة في وقتها من المصادر المقروءة.',
         'rows_that_stand' => 'الصفوف الواردة مرة واحدة من جميع الصفوف.',
-        'tied_to_its_other_side' => 'السجلات المطابقة للطرف الآخر من السجلات التي يجب أن يكون لها طرف آخر.',
+        'tied_to_its_other_side' => 'السجلات المطابقة للطرف الآخر من السجلات التي يجب أن يكون لها طرف آخر، في آخر '.Reconciling::NIGHTLY_DAYS.' يومًا.',
         'told_by_two' => 'السجلات المتطابقة بين مصدرين من السجلات الواردة من كليهما.',
         'no_agreed_whole' => 'غير معروف حيث لم يُتفق على اليوم الذي يجب أن تكتمل البيانات منه.',
         'nothing_told' => 'غير معروف حيث لم يرد شيء بعد.',

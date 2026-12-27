@@ -85,7 +85,8 @@ final readonly class SourceDesk
         $now->state === ConnectSource::ENDED || $this->end($now, 'given_again', $by);
 
         return $this->entities->runOnly((int) $before->legal_entity_id, static function () use ($before, $now, $given): ConnectSource {
-            $before->update([...self::same($now), ...$given, 'currency' => $given['currency'] ?? $before->currency, 'is_tax_inside' => $now->is_tax_inside ?? $before->is_tax_inside, 'ended_at' => null, 'ended_by' => null, 'ended_why' => null]);
+            $then = [$before->given_at?->toIso8601String(), $before->ended_at?->toIso8601String()];
+            $before->update([...self::same($now), ...$given, 'held_before' => [...$before->held_before, $then], 'currency' => $given['currency'] ?? $before->currency, 'is_tax_inside' => $now->is_tax_inside ?? $before->is_tax_inside, 'ended_at' => null, 'ended_by' => null, 'ended_why' => null]);
 
             if ($before->wasChanged(['zone', 'currency', 'is_tax_inside'])) {
                 ConnectStream::query()->where('connect_source_id', $before->id)->update(['is_on' => false, 'next_at' => null, 'mark_at' => null, 'cursor' => null, 'covers' => '[]', 'whole_at' => null]);

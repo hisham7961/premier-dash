@@ -222,6 +222,8 @@ final class OpenApiDocumentTest extends TestCase
          *
          * - `invitation`: an adviser somebody let in, with the link they were given, choosing a
          *   password. The account was made before, behind a permission.
+         * - `hooks/{door}`: a provider that sends word of something new. The door is a long random name that says whose it
+         *   is, nothing is believed without the signature of the provider, and the answer never tells what is there.
          * - `outside/room`: whoever holds the link of one room of papers. It opens that room.
          * - `recovery`: a colleague who lost their phone and their codes, with the link an
          *   administrator gave them. It leads to a new second factor and signs nobody in.
@@ -239,6 +241,7 @@ final class OpenApiDocumentTest extends TestCase
                 '/api/v1/auth/recovery/enrolment',
                 '/api/v1/auth/recovery/finish',
                 '/api/v1/auth/recovery/look',
+                '/api/v1/hooks/{door}',
                 '/api/v1/outside/room',
                 '/api/v1/outside/room/documents/{document}',
                 '/api/v1/outside/room/documents/{document}/copy',

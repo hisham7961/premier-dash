@@ -28,6 +28,7 @@ use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Strategy\Said;
+use App\Models\ConnectSource;
 use App\Models\LegalEntity;
 use App\Models\User;
 
@@ -58,7 +59,9 @@ final class FigureOriginView implements OffersItsOwn, View
         $figure = $ask->only(Filter::FIGURE);
 
         if ($figure === null) {
-            return Building::for($ask)->answer([], [self::say('choose')], state: Answer::EMPTY);
+            return ConnectSource::query()->whereIn('legal_entity_id', $ask->companies)->whereNotNull('given_at')->exists()
+                ? Building::for($ask)->block('figures', self::say('choose'), fn (): Table => $this->toChoose($ask))->answer()
+                : Building::for($ask)->answer([], [Said::of('enterprise_trust.quality_no_source')], state: Answer::EMPTY);
         }
 
         $currency = $ask->currency ?? FigureNow::currencyOf(LegalEntity::query()->findOrFail($ask->companies[0]));
@@ -128,6 +131,16 @@ final class FigureOriginView implements OffersItsOwn, View
     private static function told(string $en, string $ar): Said
     {
         return Said::of('enterprise_metrics.as_told', ['words' => ['en' => $en, 'ar' => $ar]]);
+    }
+
+    /** The figures this reader may ask it of, to choose one of. */
+    private function toChoose(Ask $ask): Table
+    {
+        $found = $this->choices($ask->reader, $ask->companies)[Filter::FIGURE];
+
+        return new Table('figures', self::say('choose'), [new Column('name', Said::of('enterprise_trust.columns.figure'), Column::WORDS, true)], array_map(static fn (array $one): array => [
+            'key' => $one['value'], 'tone' => null, 'link' => '/enterprise/data?'.http_build_query(['view' => self::KEY, 'figure' => $one['value'], 'entity' => $ask->companies[0]]), 'cells' => ['name' => $one['title']],
+        ], array_slice($found, ($ask->page - 1) * $ask->size, $ask->size)), $ask->page, max(1, (int) ceil(count($found) / $ask->size)), count($found));
     }
 
     /** @param  array<string, string>  $with */

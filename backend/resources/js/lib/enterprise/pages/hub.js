@@ -5,5 +5,5 @@ export default [
     { id: events, to: '/enterprise/events', key: 'events', group: 'inside', of: 'company', component: () => import('../../../pages/enterprise/hub/EventsPage.vue') },
     { id: 'enterprise.event', to: '/enterprise/events/:event(\\d+)', key: 'event', within: events, of: 'company', component: () => import('../../../pages/enterprise/hub/EventPage.vue') },
     { id: 'enterprise.follows', to: '/enterprise/events/follows', key: 'follows', within: events, of: 'company', component: () => import('../../../pages/enterprise/hub/FollowsPage.vue') },
-    { id: 'enterprise.messages', to: '/enterprise/messages', key: 'messages', group: 'inside', of: 'company', component: () => import('../../../pages/enterprise/hub/MessagesPage.vue') },
+    { id: 'enterprise.messages', to: '/enterprise/messages', key: 'messages', within: 'enterprise.integrations', of: 'company', component: () => import('../../../pages/enterprise/hub/MessagesPage.vue') },
 ];

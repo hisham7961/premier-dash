@@ -12,6 +12,7 @@ use App\Domain\Fabric\Contracts\Contradiction;
 use App\Domain\Fabric\Contracts\NotesAConflict;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
+use App\Domain\Support\ReadOnce;
 use App\Models\FabricConflict;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -102,10 +103,10 @@ final readonly class Conflicts implements NotesAConflict
     {
         $fields = "(select string_agg(k, ',' order by k) from jsonb_object_keys(said) k)";
 
-        return DB::table('fabric_conflicts')->whereIn('legal_entity_id', $companies)->where('is_material', true)
+        return ReadOnce::of('conflicts of '.implode(',', $companies), static fn (): array => DB::table('fabric_conflicts')->whereIn('legal_entity_id', $companies)->where('is_material', true)
             ->where(static fn ($one) => $one->where('state', FabricConflict::OPEN)->orWhere(static fn ($other) => $other->where('state', FabricConflict::DECIDED)->where('believed', '<>', FabricConflict::COUNTS)))
             ->groupByRaw("legal_entity_id, connect_source_id, dataset, on_day, {$fields}")
-            ->get([DB::raw('legal_entity_id as company'), DB::raw('connect_source_id as source'), 'dataset', DB::raw('on_day::text as day'), DB::raw($fields.' as fields'), DB::raw('count(*) as of')])->all();
+            ->get([DB::raw('legal_entity_id as company'), DB::raw('connect_source_id as source'), 'dataset', DB::raw('on_day::text as day'), DB::raw($fields.' as fields'), DB::raw('count(*) as of')])->all());
     }
 
     /** @param  array<string, mixed>  $found */

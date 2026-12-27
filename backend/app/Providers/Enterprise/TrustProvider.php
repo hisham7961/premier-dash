@@ -23,7 +23,7 @@ use App\Domain\Fabric\Contracts\KnowsFigures;
 use App\Domain\Fabric\Contracts\NotesAConflict;
 use App\Domain\Fabric\Contracts\SaysWhatAgrees;
 use App\Domain\Fabric\Contracts\SaysWhatIsClosed;
-use App\Domain\Fabric\Missing\NobodyTied;
+use App\Domain\Fabric\Reconcile\HowMuchIsTied;
 use App\Domain\Fabric\Trust\Conflicts;
 use App\Domain\Intelligence\Told\SaysWhatIsDoubted;
 use App\Domain\Intelligence\Told\SaysWhoSpeaks;
@@ -47,8 +47,7 @@ final class TrustProvider extends ServiceProvider
         $this->app->bind(KnowsFigures::class, FiguresKnown::class);
         $this->app->bind(AsksForApproval::class, Approving::class);
         $this->app->bind(SourceReadiness::class, WhatSourcesLack::class);
-        // Whoever ties one side to the other answers this with their own.
-        $this->app->bindIf(SaysWhatAgrees::class, NobodyTied::class);
+        $this->app->bind(SaysWhatAgrees::class, HowMuchIsTied::class);
         $this->app->tag([TrustView::class, FigureOriginView::class, ReportMadeView::class], Areas::VIEWS);
         $this->app->tag(TrustMoved::class, SaysWhatMoved::TAG);
         $this->app->tag(HearsOfAChange::class, HearsOfASource::TAG);

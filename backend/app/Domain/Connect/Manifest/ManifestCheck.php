@@ -8,7 +8,6 @@ use App\Domain\Connect\Adapters\Known;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Reading\Table;
 use App\Domain\Connect\Way\Signers\Hmac;
-use App\Domain\Connect\Way\Signing;
 use App\Domain\Fabric\Datasets\Dataset;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Fabric\Datasets\Field;
@@ -59,7 +58,7 @@ final class ManifestCheck
      * @var array<string, array<string, string>>
      */
     public const EXCHANGES = [
-        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/docs/api-reference/authentication/auth-service-api-login'],
+        'noon' => ['/identity/public/v1/api/login' => 'A claim signed by the service account is answered with the cookies of a session: https://noon-docs.noonpartners.dev/llms.txt'],
     ];
 
     /** What may stand in an exchange, as letters alone: who asks, with which right, for which. */
@@ -347,7 +346,7 @@ final class ManifestCheck
         }
 
         // Cookies go back as cookies, and nothing else does.
-        $isSession = ($told['gives']['token'] ?? null) === Signing::COOKIES;
+        $isSession = ($told['gives']['token'] ?? null) === Manifest::COOKIES;
 
         if ($isSession ? ($told['as'] ?? null) !== ['name' => 'Cookie', 'before' => ''] : isset($told['as']['name']) && (! is_string($told['as']['name']) || self::leadsAstray(ltrim($told['as']['name'], '?')))) {
             $this->no('auth.as.name', 'header_unfit');
@@ -635,7 +634,7 @@ final class ManifestCheck
      */
     private function dataset(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
     {
-        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says']);
+        $this->onlyThese($at, $told, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'by', 'days', 'every_minutes', 'whole', 'zone', 'map', 'keep_if', 'with', 'then', 'one', 'shape', 'report', 'gaps', 'says', 'beside', 'parts']);
 
         if (isset($told['report'])) {
             if (! Known::has(Known::REPORT, $told['report']['kind'] ?? null)) {
@@ -694,10 +693,13 @@ final class ManifestCheck
                 $this->among("{$at}.then.{$name}.pages.kind", $one['pages']['kind'] ?? null, ['number', 'offset', 'cursor']);
             }
 
-            if (preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) !== 1 || in_array($name, ['one', 'order', 'look', 'address', 'take', 'read_at', 'read_on'], true)) {
+            if (! self::namesAQuestion($name)) {
                 $this->no("{$at}.then.{$name}", 'not_a_key');
             }
         }
+
+        $this->besides($at, $told, $settings, $hosts, $key);
+        $this->parts($at, $dataset, $told, $settings, $hosts, $key);
 
         if (isset($told['one'])) {
             $this->question("{$at}.one", $told['one'], $settings, $hosts, $key, ['key', 'source', 'currency']);
@@ -710,9 +712,30 @@ final class ManifestCheck
         $this->map("{$at}.map", $dataset, $told['map'] ?? null, isChild: false, currencies: []);
         $this->keepIf("{$at}.keep_if", $told['keep_if'] ?? []);
 
+        // A day is told final only when it is read once more after its last change, so the last days have to reach that far.
+        foreach ((array) ($told['map'] ?? []) as $field => $one) {
+            if (is_array($one) && isset($one['older_than']) && ($by['kind'] ?? null) === 'day' && ($by['overlap_days'] ?? 1) <= $one['older_than']) {
+                $this->no("{$at}.map.{$field}", 'never_said');
+            }
+        }
+
         foreach ((array) ($told['with'] ?? []) as $child => $one) {
             if (! isset($dataset->children[$child]) || ! is_array($one)) {
                 $this->no("{$at}.with.{$child}", 'unknown_dataset');
+
+                continue;
+            }
+
+            $currencies = array_keys(array_filter($dataset->fields, static fn (Field $field): bool => $field->type === 'currency'));
+
+            // Side by side in the row itself, or things of a list, and never both.
+            if (isset($one['each'])) {
+                $this->onlyThese("{$at}.with.{$child}", $one, ['each']);
+                is_array($one['each']) && array_is_list($one['each']) && $one['each'] !== [] || $this->no("{$at}.with.{$child}.each", 'missing');
+
+                foreach ((array) $one['each'] as $nth => $map) {
+                    $this->map("{$at}.with.{$child}.each.{$nth}", $dataset->children[$child], $map, isChild: true, currencies: $currencies);
+                }
 
                 continue;
             }
@@ -722,7 +745,7 @@ final class ManifestCheck
             }
 
             $this->keepIf("{$at}.with.{$child}.keep_if", $one['keep_if'] ?? []);
-            $this->map("{$at}.with.{$child}.map", $dataset->children[$child], $one['map'] ?? null, isChild: true, currencies: array_keys(array_filter($dataset->fields, static fn (Field $field): bool => $field->type === 'currency')));
+            $this->map("{$at}.with.{$child}.map", $dataset->children[$child], $one['map'] ?? null, isChild: true, currencies: $currencies);
         }
 
         foreach (array_keys((array) ($told['gaps'] ?? [])) as $field) {
@@ -730,6 +753,64 @@ final class ManifestCheck
                 $this->no("{$at}.gaps.{$field}", 'unknown_field');
             }
         }
+    }
+
+    /**
+     * What another question tells of the same rows.
+     *
+     * @param  array<array-key, mixed>  $told
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     */
+    private function besides(string $at, array $told, array $settings, array $hosts, string $key): void
+    {
+        foreach ((array) ($told['beside'] ?? []) as $name => $one) {
+            $here = "{$at}.beside.{$name}";
+            $one = is_array($one) ? $one : [];
+            $on = $one['on'] ?? null;
+            $this->question($here, $one, $settings, $hosts, $key, Blanks::WORDS);
+            $this->rows($here, $one);
+
+            if (isset($one['pages'])) {
+                $this->pages("{$here}.pages", $one['pages'], $one);
+                $this->among("{$here}.pages.kind", $one['pages']['kind'] ?? null, ['number', 'offset', 'cursor']);
+            }
+
+            if (! is_array($on) || $on === [] || array_any(array_keys($on), static fn (int|string $place): bool => ! Place::isOne($place)) || array_any($on, static fn (mixed $place): bool => ! Place::isOne($place))) {
+                $this->no("{$here}.on", 'not_a_place');
+            }
+
+            // Of a page that was made as a report nobody knows which days a second question would have to be asked for.
+            if (! self::namesAQuestion($name) || isset($told['then'][$name]) || isset($told['report'])) {
+                $this->no($here, 'not_a_key');
+            }
+        }
+    }
+
+    /**
+     * Further questions whose rows stand in the same list: advertisements beside campaigns. Only of what is read whole
+     * each time, so that the end of one is never taken for the end of all.
+     *
+     * @param  array<array-key, mixed>  $told
+     * @param  array<string, array<string, mixed>>  $settings
+     * @param  list<string>  $hosts
+     */
+    private function parts(string $at, Dataset $dataset, array $told, array $settings, array $hosts, string $key): void
+    {
+        foreach ((array) ($told['parts'] ?? []) as $name => $one) {
+            if (! self::namesAQuestion($name) || isset($told['then'][$name]) || isset($told['beside'][$name]) || isset($told['report']) || ($told['by']['kind'] ?? null) !== 'none') {
+                $this->no("{$at}.parts.{$name}", 'not_a_key');
+            }
+
+            $one = is_array($one) ? $one : [];
+            $this->onlyThese("{$at}.parts.{$name}", $one, ['ask', 'pages', 'rows', 'rows_may_miss', 'one_row', 'must', 'map', 'keep_if', 'with', 'shape']);
+            $this->dataset("{$at}.parts.{$name}", $dataset, $one + array_diff_key($told, ['parts' => 1, 'keep_if' => 1, 'with' => 1, 'shape' => 1, 'one' => 1, 'then' => 1, 'beside' => 1, 'gaps' => 1]), $settings, $hosts, $key);
+        }
+    }
+
+    private static function namesAQuestion(mixed $name): bool
+    {
+        return preg_match('/^[a-z][a-z0-9_]*$/D', (string) $name) === 1 && ! in_array($name, ['one', 'order', 'look', 'address', 'take', 'read_at', 'read_on'], true);
     }
 
     /**

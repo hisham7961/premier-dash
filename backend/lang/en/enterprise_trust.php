@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Fabric\Reconcile\Reconciling;
+
 /** How far what sources tell can be trusted: who is believed, what contradicts, what changed, and where a figure comes from. */
 return [
     'not_saved' => 'Nothing was changed.',
@@ -73,7 +75,7 @@ return [
         'rows_told' => 'rows that could be used, of those that came.',
         'sources_read' => 'sources that are on time, of those that are read.',
         'rows_that_stand' => 'rows that are there once, of all of them.',
-        'tied_to_its_other_side' => 'records matched with their other side, of those that should have one.',
+        'tied_to_its_other_side' => 'records of the last '.Reconciling::NIGHTLY_DAYS.' days that were matched with their other side, of those that should have one.',
         'told_by_two' => 'records on which two sources agree, of those that two of them tell.',
         'no_agreed_whole' => 'not known where nobody agreed from which day on everything should be there.',
         'nothing_told' => 'not known where nothing came yet.',

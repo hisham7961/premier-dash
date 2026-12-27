@@ -7,12 +7,15 @@ namespace App\Domain\Fabric\Authority;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Fabric\Contracts\AsksForApproval;
 use App\Domain\Fabric\Contracts\SaysWhatIsClosed;
+use App\Domain\Support\ReadOnce;
+use App\Domain\Support\TellsAny;
 use App\Models\ConnectSource;
 use App\Models\FabricAuthority;
 use App\Models\FabricAuthorityVoice;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -40,6 +43,16 @@ final readonly class Authorities
      * @return array<int, list<Speaks>>
      */
     public function over(array $companies, string $fact, ?Speaks $asIf = null): array
+    {
+        return $asIf !== null ? $this->divided($companies, $fact, $asIf)
+            : ReadOnce::of('whose days they are for '.$fact.' of '.implode(',', $companies), fn (): array => $this->divided($companies, $fact, null));
+    }
+
+    /**
+     * @param  list<int>  $companies
+     * @return array<int, list<Speaks>>
+     */
+    private function divided(array $companies, string $fact, ?Speaks $asIf): array
     {
         $rows = self::standing($companies, $fact);
         $found = [];
@@ -84,8 +97,8 @@ final readonly class Authorities
     /** @return list<int> sources that speak on any of these days where nobody decided, of those that tell of it at all */
     public function usual(int $company, string $fact, ?string $from = null, ?string $to = null): array
     {
-        $ended = DB::table('connect_sources')->where('legal_entity_id', $company)->whereNotNull('ended_at')->pluck('ended_at', 'id')
-            ->map(static fn (string $one): string => CarbonImmutable::parse($one)->setTimezone((string) config('premier.business_timezone'))->toDateString())->all();
+        $ended = ReadOnce::of('sources that ended in '.$company, static fn (): array => DB::table('connect_sources')->where('legal_entity_id', $company)->whereNotNull('ended_at')->pluck('ended_at', 'id')
+            ->map(static fn (string $one): string => CarbonImmutable::parse($one)->setTimezone((string) config('premier.business_timezone'))->toDateString())->all());
         $found = [];
 
         foreach (Facts::datasetsOf($fact) as $dataset) {
@@ -193,18 +206,16 @@ final readonly class Authorities
     /** @return array<int, string> the kind of each source this company was given that ever told of it, by its number */
     private static function telling(int $company, string $dataset): array
     {
-        return DB::table('connect_sources as s')->where('s.legal_entity_id', $company)
-            ->where(static fn ($its) => $its
-                // The first one by its key is enough. Asked only whether there is any, the database reads all rows of a source that has none.
-                ->where(static fn ($told) => $told->from('fabric_'.$dataset.' as t')->select('t.id')->whereColumn('t.connect_source_id', 's.id')->where('t.legal_entity_id', $company)->orderBy('t.key')->limit(1), '>', 0)
-                ->orWhereExists(static fn ($read) => $read->from('connect_streams as r')->whereColumn('r.connect_source_id', 's.id')->where('r.legal_entity_id', $company)->where('r.dataset', $dataset)->where('r.is_on', true)))
-            ->orderBy('s.id')->pluck('s.kind', 's.id')->all();
+        return ReadOnce::of("who tells {$dataset} of {$company}", static fn (): array => DB::table('connect_sources as s')->where('s.legal_entity_id', $company)
+            ->where(static fn (Builder $its): Builder => $its->whereRaw(TellsAny::of('fabric_'.$dataset, 's'))
+                ->orWhereExists(static fn (Builder $read): Builder => $read->from('connect_streams as r')->whereColumn('r.connect_source_id', 's.id')->where('r.legal_entity_id', $company)->where('r.dataset', $dataset)->where('r.is_on', true)))
+            ->orderBy('s.id')->pluck('s.kind', 's.id')->all());
     }
 
     /** @return list<int> the accounts of the mirror the books of a company are in */
     public static function booksOf(int $company): array
     {
-        return DB::table('legal_entity_companies as l')->join('companies as c', 'c.id', '=', 'l.company_id')->where('l.legal_entity_id', $company)->where('l.link_state', 'verified')
-            ->whereNotNull('c.odoo_connection_id')->distinct()->orderBy('c.odoo_connection_id')->pluck('c.odoo_connection_id')->map(intval(...))->all();
+        return ReadOnce::of('books behind '.$company, static fn (): array => DB::table('legal_entity_companies as l')->join('companies as c', 'c.id', '=', 'l.company_id')->where('l.legal_entity_id', $company)->where('l.link_state', 'verified')
+            ->whereNotNull('c.odoo_connection_id')->distinct()->orderBy('c.odoo_connection_id')->pluck('c.odoo_connection_id')->map(intval(...))->all());
     }
 }
