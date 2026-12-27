@@ -8,7 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
-use App\Domain\Connect\Life\Diagnosis;
+use App\Domain\Connect\Life\DiagnosisFile;
 use App\Domain\Enterprise\Center\EnterpriseScope;
 use App\Domain\Enterprise\Views\Asked\Question;
 use App\Domain\Enterprise\Views\Files\ViewFile;
@@ -67,7 +67,7 @@ final class GuardedExport
     /** A page of the connectivity center. */
     public const ENTERPRISE_VIEW = ViewFile::VIEW;
 
-    public const ENTERPRISE_DIAGNOSIS = Diagnosis::FILE;
+    public const ENTERPRISE_DIAGNOSIS = DiagnosisFile::VIEW;
 
     public const WORKFORCE_RESULT = ResultFile::VIEW;
 
@@ -160,14 +160,14 @@ final class GuardedExport
     {
         $account = $request->route('account');
 
-        if (! $account instanceof ConnectAccount || (string) $request->string('format') !== Diagnosis::FORMAT) {
+        if (! $account instanceof ConnectAccount || (string) $request->string('format') !== DiagnosisFile::FORMAT) {
             return null;
         }
 
         $company = (int) $account->legal_entity_id;
 
         // The account as it stands: moved since then, it is another diagnosis.
-        return self::file($user, self::ENTERPRISE_DIAGNOSIS, Diagnosis::FORMAT, [null, null], CompanyAuthority::companiesBehind($company), [$company], ['account' => (int) $account->id, 'version' => (int) $account->lock_version]);
+        return self::file($user, self::ENTERPRISE_DIAGNOSIS, DiagnosisFile::FORMAT, [null, null], CompanyAuthority::companiesBehind($company), [$company], ['account' => (int) $account->id, 'version' => (int) $account->lock_version]);
     }
 
     private static function ofAView(Request $request, User $user): ?GuardrailAttempt

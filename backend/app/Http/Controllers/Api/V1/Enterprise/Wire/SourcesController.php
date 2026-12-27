@@ -42,7 +42,7 @@ final class SourcesController extends Controller
                 throw NotSo::because('brand_of_another');
             }
 
-            return self::told($this->desk->give($source, $to, $request->validated('zone'), $request->validated('currency'), $request->user(), $brand === null ? null : (int) $brand, $request->boolean('is_another')), $to);
+            return self::told($this->desk->give($source, $to, $request->validated('zone'), $request->validated('currency'), $request->user(), $brand === null ? null : (int) $brand, $request->boolean('is_another'), $request->validated('goes_on_from') === null ? null : $request->integer('goes_on_from')), $to);
         });
     }
 

@@ -20,6 +20,8 @@ final class GiveSourceRequest extends FormRequest
             'brand_id' => ['nullable', 'integer', 'min:1'],
             // They were shown one that looks like it and say that it is not.
             'is_another' => ['sometimes', 'boolean'],
+            // Or that it is the very one that was read before, by its id.
+            'goes_on_from' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ];
     }
 }
