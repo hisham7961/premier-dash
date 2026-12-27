@@ -56,7 +56,7 @@ final class EnterprisePages
             // Connectors written here, one version of one, and one that is being written.
             new Page('enterprise.connectors', '/enterprise/connectors/written', [P::ENTERPRISE_VIEW], ['enterprise.companies.builder.versions.index'], parts: ['write' => [P::ENTERPRISE_BUILD_CONNECTORS]]),
             new Page('enterprise.connector.version', '/enterprise/connectors/written/:version', [P::ENTERPRISE_VIEW], ['enterprise.companies.builder.versions.show']),
-            new Page('enterprise.connector.writing', '/enterprise/connectors/writing/:proposal', [P::ENTERPRISE_VIEW], ['enterprise.companies.builder.proposals.show', 'enterprise.companies.builder.beginnings'], any: [P::ENTERPRISE_BUILD_CONNECTORS, P::ENTERPRISE_APPROVE_CONNECTORS]),
+            new Page('enterprise.connector.writing', '/enterprise/connectors/writing/:proposal', [P::ENTERPRISE_VIEW], ['enterprise.companies.builder.proposals.show'], any: [P::ENTERPRISE_BUILD_CONNECTORS, P::ENTERPRISE_APPROVE_CONNECTORS]),
             // Where it is turned on, which is asked while it is off.
             new Page('enterprise.settings', '/enterprise/settings', [P::ENTERPRISE_VIEW], ['enterprise.center.show'], parts: ['turn' => [P::ENTERPRISE_ADMINISTER]]),
         ];

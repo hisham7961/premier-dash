@@ -45,7 +45,7 @@ final readonly class WouldChange
         $set = Datasets::get($dataset);
 
         return $this->entities->runOnly((int) $company->id, function () use ($company, $source, $dataset, $now, $set): array {
-            $account = ConnectAccount::query()->withoutLegalEntityScope()->find($source->connect_account_id) ?? throw NotBuilt::because('nothing_read_yet');
+            $account = $this->entities->runOnly((int) $source->held_by, static fn (): ?ConnectAccount => ConnectAccount::query()->find($source->connect_account_id)) ?? throw NotBuilt::because('nothing_read_yet');
             $facts = static fn () => Read::of($dataset, [(int) $company->id], withTests: true)->where('connect_source_id', $source->id);
             $told = ['looked_at' => 0, 'all' => $facts()->count(), 'changed' => 0, 'refused' => 0, 'fields' => [], 'months' => [], 'money' => [], 'not_known' => []];
             $money = array_keys(array_filter($set->fields, static fn ($field): bool => $field->type === 'money'));

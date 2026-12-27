@@ -46,8 +46,8 @@ final class Steps
         self::QUESTIONS => ['own' => [], 'of_a_dataset' => ['ask', 'rows', 'must', 'rows_may_miss', 'one_row', 'zone', 'one', 'then', 'beside', 'parts', 'keep_if', 'gaps', 'says']],
         self::PAGES => ['own' => [], 'of_a_dataset' => ['pages']],
         self::FIELDS => ['own' => [], 'of_a_dataset' => ['map', 'with']],
-        self::CHANGES => ['own' => [], 'of_a_dataset' => ['by', 'whole', 'days']],
-        self::RHYTHM => ['own' => ['limits', 'errors'], 'of_a_dataset' => ['every_minutes']],
+        self::CHANGES => ['own' => [], 'of_a_dataset' => ['by', 'whole', 'keeps', 'days']],
+        self::RHYTHM => ['own' => ['limits', 'errors'], 'of_a_dataset' => ['every_minutes', 'costs']],
         self::MESSAGES => ['own' => ['messages'], 'of_a_dataset' => []],
     ];
 
@@ -78,11 +78,11 @@ final class Steps
         'limits' => ['every_ms' => self::FIELD, 'left' => self::TEXT, 'again_after' => self::FIELD, 'a_day' => self::FIELD],
         'dataset' => [
             'ask' => self::FIELD, 'pages' => self::FIELD, 'rows' => self::FIELD, 'rows_may_miss' => self::TEXT, 'one_row' => self::FIELD, 'must' => self::FIELD, 'by' => self::FIELD, 'days' => self::FIELD, 'every_minutes' => self::FIELD, 'whole' => self::FIELD,
-            'zone' => self::TEXT, 'map' => self::FIELD, 'keep_if' => self::TEXT, 'with' => self::TEXT, 'then' => self::TEXT, 'one' => self::TEXT, 'shape' => self::FILE, 'report' => self::FILE, 'gaps' => self::TEXT, 'says' => self::TEXT, 'beside' => self::TEXT, 'parts' => self::TEXT,
+            'zone' => self::TEXT, 'map' => self::FIELD, 'keep_if' => self::TEXT, 'with' => self::TEXT, 'then' => self::TEXT, 'one' => self::TEXT, 'shape' => self::FILE, 'report' => self::FILE, 'gaps' => self::TEXT, 'says' => self::TEXT, 'beside' => self::TEXT, 'parts' => self::TEXT, 'keeps' => self::TEXT, 'costs' => self::TEXT,
         ],
         'with' => ['rows' => self::TEXT, 'map' => self::TEXT, 'keep_if' => self::TEXT, 'each' => self::TEXT],
         'by.numbers' => ['kind' => self::FIELD, 'at_once' => self::TEXT, 'carriers' => self::TEXT, 'like' => self::TEXT, 'proves' => self::TEXT, 'after_its_end' => self::TEXT, 'together' => self::TEXT],
-        'parts' => ['ask' => self::TEXT, 'pages' => self::TEXT, 'rows' => self::TEXT, 'rows_may_miss' => self::TEXT, 'one_row' => self::TEXT, 'must' => self::TEXT, 'map' => self::TEXT, 'keep_if' => self::TEXT, 'with' => self::TEXT, 'shape' => self::FILE],
+        'parts' => ['by' => self::TEXT, 'days' => self::TEXT, 'ask' => self::TEXT, 'pages' => self::TEXT, 'rows' => self::TEXT, 'rows_may_miss' => self::TEXT, 'one_row' => self::TEXT, 'must' => self::TEXT, 'map' => self::TEXT, 'keep_if' => self::TEXT, 'with' => self::TEXT, 'shape' => self::FILE],
         'ask.table' => ['separator' => self::TEXT, 'encoding' => self::TEXT, 'skip' => self::TEXT, 'decimal' => self::TEXT, 'thousands' => self::TEXT],
         'ask' => [
             'method' => self::FIELD, 'path' => self::FIELD, 'query' => self::FIELD, 'size' => self::FIELD, 'reading' => self::FIELD, 'body' => self::FIELD, 'host' => self::TEXT, 'headers' => self::TEXT, 'body_as' => self::TEXT, 'content' => self::TEXT, 'answer' => self::TEXT,
@@ -288,5 +288,11 @@ final class Steps
     private static function shown(int|string $word): string
     {
         return preg_match('/^[a-z0-9_.]{1,40}$/D', (string) $word) === 1 ? (string) $word : 'other';
+    }
+
+    /** What a proof of one dataset is about: this dataset in these very words. @param array<string, mixed> $told */
+    public static function digestOf(array $told, string $dataset): string
+    {
+        return hash('sha256', (string) json_encode([$told['datasets'][$dataset] ?? null, $told['settings'] ?? null], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 }

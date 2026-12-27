@@ -214,9 +214,9 @@ final readonly class Builder
             $now = ConnectProposal::query()->lockForUpdate()->findOrFail($proposal->id);
 
             // Changed meanwhile, it says nothing of what stands now.
-            if ($now->isOpen() && self::digestOf($now->told, $dataset) === self::digestOf($proposal->told, $dataset)) {
+            if ($now->isOpen() && Steps::digestOf($now->told, $dataset) === Steps::digestOf($proposal->told, $dataset)) {
                 $now->proven = [$dataset => [
-                    'digest' => self::digestOf($now->told, $dataset), 'answer' => hash('sha256', $example['body']), 'came' => $seen['came'], 'taken' => $seen['taken'], 'refused' => $seen['refused_all'], 'at' => now()->toIso8601String(),
+                    'digest' => Steps::digestOf($now->told, $dataset), 'answer' => hash('sha256', $example['body']), 'came' => $seen['came'], 'taken' => $seen['taken'], 'refused' => $seen['refused_all'], 'at' => now()->toIso8601String(),
                 ]] + $now->proven;
                 $now->save();
                 $this->audit->log('enterprise.connector.tried', $now, context: ['connector' => $now->key, 'dataset' => $dataset, 'taken' => $seen['taken'], 'refused' => $seen['refused_all']], actor: $by);
@@ -266,7 +266,7 @@ final readonly class Builder
             $standing !== null && array_diff_key($standing->told, ['version' => 1]) == array_diff_key($told, ['version' => 1]) && throw NotBuilt::because('nothing_changed');
             $made = ConnectManifest::query()->create([
                 'legal_entity_id' => $now->legal_entity_id, 'key' => $now->key, 'version' => $told['version'], 'told' => $told, 'digest' => WrittenManifests::digestOf($told), 'because' => $because, 'authors' => $now->authors,
-                'proven' => array_filter($now->proven, static fn (array $one, string $dataset): bool => $one['digest'] === self::digestOf($told, $dataset), ARRAY_FILTER_USE_BOTH) ?: new stdClass, 'written_by' => $by->id, 'written_at' => now(),
+                'proven' => array_filter($now->proven, static fn (array $one, string $dataset): bool => $one['digest'] === Steps::digestOf($told, $dataset), ARRAY_FILTER_USE_BOTH) ?: new stdClass, 'written_by' => $by->id, 'written_at' => now(),
             ])->refresh();
             $this->approving->ask($made, $by);
             [$now->state, $now->became_id] = [ConnectProposal::WRITTEN, $made->id];
@@ -307,7 +307,7 @@ final readonly class Builder
             $now = $all->firstWhere('id', $version->id);
             $now?->state === ConnectManifest::IN_FORCE || throw NotBuilt::because('not_in_force');
             $before = $all->first(static fn (ConnectManifest $one): bool => $one->version < $now->version && $one->state === ConnectManifest::REPLACED) ?? throw NotBuilt::because('nothing_before_it');
-            WrittenManifests::isAsApproved($before) || throw NotBuilt::because('not_as_approved');
+            app(WrittenManifests::class)->isAsApproved($before) || throw NotBuilt::because('not_as_approved');
             $now->update(['state' => ConnectManifest::LEFT]);
             $before->update(['state' => ConnectManifest::IN_FORCE]);
             $this->audit->log('enterprise.connector.gone_back', $before, context: Approving::named($before) + ['from' => $now->version], actor: $by);
@@ -351,12 +351,6 @@ final readonly class Builder
     public function mappings(int $company): Mappings
     {
         return Mappings::after(app(WrittenManifests::class)->all($company));
-    }
-
-    /** What a proof of one dataset is about: this dataset in these very words. @param array<string, mixed> $told */
-    public static function digestOf(array $told, string $dataset): string
-    {
-        return hash('sha256', (string) json_encode([$told['datasets'][$dataset] ?? null, $told['settings'] ?? null], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
     /**

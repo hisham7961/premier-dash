@@ -184,7 +184,7 @@ final class TablesAreReadByTheirShapeTest extends TestCase
     public function orders_of_a_shop_keep_their_lines_and_the_customer_only_as_a_sign(): void
     {
         $store = $this->fileSource($this->ours, 'store', 'Invented shop');
-        $orders = $this->bring($store, 'orders.csv', "Order number,Order date,Status,Customer,Currency,Total,Item code,Qty,Unit price\n1001,2026-01-28 09:00,delivered,member-7,KWD,30.500,ABC-1,2,10.000\n1001,2026-01-28 09:00,delivered,member-7,KWD,30.500,ABC-2,1,10.500\n1002,2026-01-29 10:00,cancelled,member-8,KWD,5.000,ABC-1,1,5.000\n", ['kind' => 'shop_orders']);
+        $orders = $this->bring($store, 'orders.csv', "Order number,Order date,Status,Customer,Currency,Total,Item code,Qty,Unit price\n1001,2026-01-28 09:00,delivered,member-7,KWD,30.50,ABC-1,2,10.00\n1001,2026-01-28 09:00,delivered,member-7,KWD,30.50,ABC-2,1,10.50\n1002,2026-01-29 10:00,cancelled,member-8,KWD,5.00,ABC-1,1,5.00\n", ['kind' => 'shop_orders']);
         $this->takeFile($store, $this->readAsProposed($store, $orders));
         $kept = collect($this->standing($store, 'orders'))->sortBy('key')->values();
         self::assertSame([['1001', 'delivered', '30.500000'], ['1002', 'cancelled', '5.000000']], $kept->map(static fn (object $one): array => [$one->key, $one->state, $one->total])->all());

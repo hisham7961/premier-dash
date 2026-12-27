@@ -23,6 +23,7 @@ return [
         'messages' => ['name' => 'Its messages', 'says' => 'What it sends by itself when something happens, and how that is proven. This can stay empty.'],
     ],
     'words' => [
+        'keeps' => 'What is gone there stays here',
         'name_en' => 'name in English', 'name_ar' => 'name in Arabic', 'names' => 'Name', 'area' => 'Area', 'about' => 'About it', 'api' => 'Interface and its documentation', 'gaps' => 'What it does not tell', 'costs' => 'What a question costs',
         'settings' => 'What is typed for an account', 'hosts' => 'Servers', 'auth' => 'Way to sign in', 'reads' => 'Rights', 'probe' => 'Question that proves the right', 'sources' => 'Stores or accounts in it', 'limits' => 'Pace', 'errors' => 'Errors inside an answer',
         'every_minutes' => 'How often', 'messages' => 'Messages', 'ask' => 'Question', 'rows' => 'Where the rows stand', 'must' => 'What has to be there', 'rows_may_miss' => 'The rows may be missing', 'one_row' => 'The answer is one row', 'zone' => 'Time zone',

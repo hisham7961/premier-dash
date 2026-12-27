@@ -53,7 +53,7 @@ final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesW
     /** What it is held against: while it waits, the version in force now, and afterwards the one it was approved over. */
     public static function before(ConnectManifest $one): ?ConnectManifest
     {
-        $own = ConnectManifest::query()->withoutLegalEntityScope()->where('legal_entity_id', $one->legal_entity_id)->where('key', $one->key)->where('version', '<', $one->version);
+        $own = ConnectManifest::query()->where('legal_entity_id', $one->legal_entity_id)->where('key', $one->key)->where('version', '<', $one->version);
 
         if ($one->state !== ConnectManifest::WAITING) {
             $follows = $one->loadMissing('approval')->approval?->payload['follows'] ?? null;
@@ -103,7 +103,7 @@ final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesW
         }
 
         if ($decided->isApproved()) {
-            ConnectManifest::query()->withoutLegalEntityScope()->where('legal_entity_id', $one->legal_entity_id)->where('key', $one->key)->where('state', ConnectManifest::IN_FORCE)->update(['state' => ConnectManifest::REPLACED]);
+            ConnectManifest::query()->where('legal_entity_id', $one->legal_entity_id)->where('key', $one->key)->where('state', ConnectManifest::IN_FORCE)->update(['state' => ConnectManifest::REPLACED]);
         }
 
         $one->forceFill(['state' => $decided->isApproved() ? ConnectManifest::IN_FORCE : ConnectManifest::REFUSED, 'decided_by' => $by->id, 'decided_at' => now()])->save();
@@ -127,7 +127,7 @@ final readonly class Approving implements DecisionRule, HearsWhenDropped, NamesW
     public static function behind(Approval $request, bool $lock = false): ?ConnectManifest
     {
         return $request->legal_entity_id === null || $request->subject_type !== ConnectManifest::class ? null
-            : ConnectManifest::query()->withoutLegalEntityScope()->where('legal_entity_id', $request->legal_entity_id)->when($lock, static fn ($its) => $its->lockForUpdate())->find($request->subject_id);
+            : ConnectManifest::query()->where('legal_entity_id', $request->legal_entity_id)->when($lock, static fn ($its) => $its->lockForUpdate())->find($request->subject_id);
     }
 
     /** @return array{connector: string, version: int} */

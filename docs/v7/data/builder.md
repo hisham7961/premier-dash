@@ -31,3 +31,16 @@ The steps know every word of `MANIFEST.md` but these, which stand for code or fo
 ## Bounds
 
 6 MB and 5,000 questions of one description, 2 MB of an example, 8 pages at once, 600 proposed lines, 40 connectors being written for a company, 20,000 records compared. A description is read as data: a server inside a network, a redirect, a question that writes and a line with a key are left out and counted.
+
+## Held by tests
+
+| What | Test |
+|---|---|
+| Nobody approves what they wrote any of; a version is never written over, and one that was changed behind the door is read by nobody | `FromAFirstWordToAVersionInForceTest::whoever_wrote_any_of_it_cannot_approve_it_and_somebody_else_can`, `FromAFirstWordToAVersionInForceTest::a_version_never_changes_and_one_changed_behind_the_door_is_read_by_nobody` |
+| What moved between the question and the answer is not approved; one step back | `FromAFirstWordToAVersionInForceTest::what_was_changed_between_the_question_and_the_answer_is_not_approved`, `FromAFirstWordToAVersionInForceTest::the_next_version_takes_over_only_when_it_is_approved_and_going_back_is_one_step` |
+| Another company reads by it only once it is shared; writing asks for a right of its own | `FromAFirstWordToAVersionInForceTest::another_company_reads_by_it_only_once_whoever_runs_the_center_shares_it`, `FromAFirstWordToAVersionInForceTest::writing_and_reading_what_is_written_needs_its_own_right` |
+| A description with five hundred paths, those that write among them; nothing that stands elsewhere is fetched | `WhatADescriptionSaysTest::five_hundred_paths_are_read_in_a_moment_and_the_ones_that_write_stay_out`, `WhatADescriptionSaysTest::nothing_that_stands_elsewhere_is_fetched` |
+| A page that gives orders is read as a page; a model says only what stands there | `WhatPagesSayTest::plain_rules_find_the_question_the_server_the_pace_and_the_answer_with_their_passages`, `WhatPagesSayTest::a_model_may_propose_only_what_the_page_says_and_nothing_of_it_stands_without_a_person` |
+| A try keeps no row; an example with a key is refused; one question, at an approved server | `BeforeAnybodyIsAskedTest::an_example_shows_the_rows_as_they_would_be_and_keeps_none`, `BeforeAnybodyIsAskedTest::an_example_with_something_like_a_key_is_refused_and_kept_nowhere`, `BeforeAnybodyIsAskedTest::a_system_is_asked_once_with_a_right_that_is_forgotten_and_only_at_a_server_somebody_else_approved` |
+| Three months of money change by no mapping without a person | `BeforeAnybodyIsAskedTest::a_mapping_that_would_change_three_months_of_money_changes_nothing_without_a_person` |
+| The contracts of the owner's systems, their page, and their state while nothing answers | `ContractsOfOwnSystemsTest::the_page_shows_the_very_answers_that_are_read`, `ContractsOfOwnSystemsTest::each_system_stands_in_the_catalogue_with_its_contract_and_what_a_file_can_bring` |

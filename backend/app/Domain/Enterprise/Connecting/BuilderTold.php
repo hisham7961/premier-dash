@@ -7,18 +7,15 @@ namespace App\Domain\Enterprise\Connecting;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Connect\Build\Approving;
-use App\Domain\Connect\Build\Builder;
 use App\Domain\Connect\Build\Difference;
 use App\Domain\Connect\Build\Lines;
 use App\Domain\Connect\Build\Steps;
-use App\Domain\Connect\Build\WrittenManifests;
 use App\Domain\Fabric\Datasets\Datasets;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Strategy\Said;
 use App\Models\ConnectManifest;
 use App\Models\ConnectProposal;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder as Query;
 
 /** Connectors written here as a reader is told of them: every code with its sentence, every place with the step it stands in. */
 final readonly class BuilderTold
@@ -219,7 +216,7 @@ final readonly class BuilderTold
     /** @param  array<string, mixed>  $proven  @param  array<string, mixed>  $told  @return list<array<string, mixed>> */
     private static function proven(array $proven, array $told): array
     {
-        return array_values(array_map(static fn (array $one, string $dataset): array => ['dataset' => $dataset, 'label' => self::named('datasets', $dataset), 'came' => $one['came'], 'taken' => $one['taken'], 'refused' => $one['refused'], 'at' => $one['at'], 'still_holds' => $one['digest'] === Builder::digestOf($told, $dataset)], $proven, array_keys($proven)));
+        return array_values(array_map(static fn (array $one, string $dataset): array => ['dataset' => $dataset, 'label' => self::named('datasets', $dataset), 'came' => $one['came'], 'taken' => $one['taken'], 'refused' => $one['refused'], 'at' => $one['at'], 'still_holds' => $one['digest'] === Steps::digestOf($told, $dataset)], $proven, array_keys($proven)));
     }
 
     /** @param  array<string, mixed>  $told  @return list<array{key: string, label: Said}> */
@@ -246,11 +243,5 @@ final readonly class BuilderTold
     private static function word(string $key, array $with = []): Said
     {
         return Said::of("enterprise_builder.{$key}", $with);
-    }
-
-    /** What a company may see of versions: its own, and those another shares with it. @return Query<ConnectManifest> */
-    public static function versionsOf(int $company): Query
-    {
-        return WrittenManifests::reachedBy($company)->with(['writer', 'decider']);
     }
 }
