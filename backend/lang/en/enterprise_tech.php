@@ -36,6 +36,11 @@ return [
     'untold' => [
         'without_a_price' => 'Subscriptions without a price that is told, which are not in it: :n.',
         'without_a_name' => 'Subscriptions that do not say who subscribes, each counted as one subscriber: :n.',
+        'no_longer_told' => 'Subscriptions of which nobody tells any more whether they run: :n. They are neither lost nor kept.',
+        'errors' => 'Requests of which nobody tells whether they failed, which are not in it: :n.',
+        'days_in_both' => 'Compared over :n of :of days: those of which it was told now and before.',
+        'items' => 'Items of which nothing is told at this step: :n.',
+        'several_plans' => 'Projects that were joined each have a plan that holds. End all but one, or have one approved for both.',
         'from_dates' => 'Subscriptions whose past is known from their dates only: :n.',
         'told_since' => 'Subscriptions are told since :day only.',
         'paid' => 'Bills of which nobody tells what was paid: :n of :of.',
@@ -243,7 +248,7 @@ return [
         'yearly' => 'Twelve times that. A pace, not income of a year',
         'subscribers' => 'A person or company once, however many subscriptions',
         'trials' => 'Not in the amounts',
-        'churn' => 'Of those who subscribed at the beginning. A pause or a failed card is no loss',
+        'churn' => 'Of those who subscribed at the beginning. A pause, a failed card or another project is no loss',
         'kept' => 'Of what the same subscribers paid at the beginning, without upgrades',
         'cost' => 'As charged in these days, with tax where it is told',
         'uptime' => 'Of the time somebody watched',
@@ -439,6 +444,7 @@ return [
         'bill_is_more' => 'Bill is higher',
         'bill_is_less' => 'Bill is lower',
         'still_open' => 'Month still open',
+        'not_read_whole' => 'Bill read in part',
         'no_bill' => 'No bill told',
         'not_in_the_ledger' => 'Not in the ledger',
         'look' => [
@@ -452,7 +458,7 @@ return [
         'about' => 'How long services were up while watched, what went wrong, and what was promised of them.',
         'method' => 'Shares are of the time somebody watched. Time nobody watched is neither up nor down.',
         'how' => 'A share over a short time watched says little.',
-        'promises_how' => 'Kept only where it would be even if all unseen time had been down. Broken only where what was seen is already too much.',
+        'promises_how' => 'Only days on which it holds count. Kept only where it would be even if all unseen time had been down. Broken only where what was seen is already too much.',
     ],
     'promise' => [
         'kept' => 'Kept',
@@ -475,7 +481,7 @@ return [
         'about' => 'Installs, people, ratings and crashes by platform, and which features are taken up.',
         'method' => 'Only sums that sources tell. Nobody is followed here, and what is not counted may still be used.',
         'apps_how' => 'Active people are as told last. A person on two platforms is counted by both.',
-        'features_how' => 'Times used in these days and in as many days before.',
+        'features_how' => 'Times used in these days and in as many days before. Days nobody told of are left out of the change.',
     ],
     'work' => [
         'title' => 'Software work',

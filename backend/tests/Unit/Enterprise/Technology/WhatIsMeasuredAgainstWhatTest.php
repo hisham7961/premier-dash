@@ -14,7 +14,10 @@ use App\Domain\Intelligence\Technology\PlannedItem;
 use App\Domain\Intelligence\Technology\ProjectProgress;
 use App\Domain\Intelligence\Technology\Rented;
 use App\Domain\Intelligence\Technology\ServiceLevel;
+use App\Domain\Intelligence\Technology\Spans;
 use App\Domain\Money\Money;
+use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -57,6 +60,7 @@ final class WhatIsMeasuredAgainstWhatTest extends TestCase
     public static function days(): iterable
     {
         $day = 86_400;
+        yield 'no time at all that counts yet' => [[0, 0, 0, '99.9'], ServiceLevel::NOT_KNOWN, null, '0'];
         yield 'watched the whole day, 60 seconds down, 99.9 promised: 86 are allowed' => [[$day, $day, 60, '99.9'], ServiceLevel::KEPT, '99.930555', '100'];
         yield 'the same with 90 seconds down' => [[$day, $day, 90, '99.9'], ServiceLevel::BROKEN, '99.895833', '100'];
         yield 'watched for 20 % of the day and always up: the rest could be anything' => [[$day, 17_280, 0, '99.9'], ServiceLevel::NOT_KNOWN, '100', '20'];
@@ -118,6 +122,46 @@ final class WhatIsMeasuredAgainstWhatTest extends TestCase
         // 16 of 25 seats of 300 is 192.
         self::assertSame([['seats', Idle::EMPTY_SEATS, '192'], ['quiet', Idle::BARELY_USED, '96'], ['off', Idle::OFF_AND_PAID, '10'], ['d2', Idle::TWICE, '-']], array_map(static fn (Idle $one): array => [$one->what->key, $one->why, self::say($one->aMonth)], $told['idle']));
         self::assertSame(['a-week', 'unwatched'], array_column($told['not_watched'], 'key'));
+    }
+
+    #[Test]
+    public function what_leaves_between_two_shares_leaves_one_worth_between_two_amounts(): void
+    {
+        // None of ten leaves: 30 over three months. One of ten each month: 27.1.
+        $worth = ModelledMonth::over(self::usd('10'), Metric::range(0, 10, 'One nobody tells of.'), 3);
+
+        self::assertTrue($worth->isRange());
+        self::assertSame(['27.1', '30'], [(string) BigDecimal::of((string) $worth->lowDecimal())->strippedOfTrailingZeros(), (string) BigDecimal::of((string) $worth->highDecimal())->strippedOfTrailingZeros()]);
+    }
+
+    #[Test]
+    public function a_bill_read_in_part_is_neither_more_nor_less_than_the_ledger(): void
+    {
+        $told = BillAgainstLedger::of(Money::of('6', 'USD'), false, Money::of('2', 'USD'), false, false);
+
+        self::assertSame([BillAgainstLedger::NOT_READ_WHOLE, 'estimated'], [$told->state, $told->bill->state]);
+    }
+
+    /** 100 for doing nothing and 40 for its name are 100 of one server; the other server is 60. */
+    #[Test]
+    public function what_could_be_saved_counts_one_thing_once_and_by_its_larger_amount(): void
+    {
+        $idle = static fn (string $why, string $key, string $amount, string $currency = 'USD'): Idle => new Idle($why, new Rented($key, 'server', $key, 'on'), Metric::ok(Money::of($amount, $currency)), []);
+
+        self::assertSame('160', self::say(Metric::ok(IdleResources::together([$idle('a', 's1', '40'), $idle('b', 's1', '100'), $idle('a', 's2', '60'), $idle('a', 's3', '7', 'KWD')], 'USD'))));
+        self::assertNull(IdleResources::together([], 'USD'));
+    }
+
+    #[Test]
+    public function an_hour_that_lies_in_two_stretches_is_one_hour(): void
+    {
+        $at = static fn (string $time): CarbonImmutable => CarbonImmutable::parse("2026-05-04T{$time}:00Z");
+        [$from, $to] = [$at('00:00'), $at('12:00')];
+        $out = Spans::joined([[$at('08:00'), $at('09:00')], [$at('07:00'), $at('08:30')], [$at('11:00'), $at('13:00')], [$at('07:15'), $at('07:20')], [$at('14:00'), $at('15:00')]], $from, $to);
+
+        self::assertSame(3 * 3600, Spans::seconds($out));
+        self::assertSame(3600 + 1800, Spans::shared($out, Spans::joined([[$at('06:00'), $at('08:00')], [$at('11:30'), $at('12:00')]], $from, $to)));
+        self::assertSame([], Spans::joined([[$at('13:00'), $at('14:00')]], $from, $to));
     }
 
     private static function usd(string $amount): Metric

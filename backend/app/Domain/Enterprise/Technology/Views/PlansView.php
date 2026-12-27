@@ -24,6 +24,7 @@ use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Intelligence\Economics\UnitEconomics;
 use App\Domain\Intelligence\Technology\ModelledMonth;
+use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use Brick\Math\RoundingMode;
 
@@ -121,11 +122,22 @@ final class PlansView implements OffersItsOwn, View
 
             foreach (self::HORIZONS as $months) {
                 $worth = ModelledMonth::over($its['model']->leftOfOne, $its['told']['churn'], $months);
-                $rows[] = self::row("over-{$id}-{$months}", ['company' => self::whose($company), 'horizon' => self::say('plans.over', ['n' => $months]), 'worth' => $worth, 'win_cost' => $won, 'stays_after' => $worth->money() === null || $won->money() === null ? Metric::missingAs($worth->money() === null ? $worth : $won) : Metric::ok($worth->money()->minus($won->money()))->asSureAs($worth, $won), 'pays_back' => UnitEconomics::monthsToPayBack($won, $its['model']->leftOfOne)]);
+                $rows[] = self::row("over-{$id}-{$months}", ['company' => self::whose($company), 'horizon' => self::say('plans.over', ['n' => $months]), 'worth' => $worth, 'win_cost' => $won, 'stays_after' => self::less($worth, $won), 'pays_back' => UnitEconomics::monthsToPayBack($won, $its['model']->leftOfOne)]);
             }
         }
 
         return self::table($ask->onPage(1), 'horizons', [self::whoseColumn($ask), self::column('horizon', isMain: true), self::column('worth', Column::FIGURE, true), self::column('win_cost', Column::FIGURE), self::column('stays_after', Column::FIGURE), self::column('pays_back', Column::FIGURE)], $rows, self::say('plans.horizons_how'));
+    }
+
+    /** What stays of one after what it took to win them, from the least to the most where that is all that is known. */
+    private static function less(Metric $worth, Metric $won): Metric
+    {
+        return match (true) {
+            $won->money() === null => Metric::missingAs($won),
+            $worth->low instanceof Money && $worth->high instanceof Money => Metric::range($worth->low->minus($won->money()), $worth->high->minus($won->money()), (string) $worth->basis, basisAr: $worth->basisAr),
+            $worth->money() === null => Metric::missingAs($worth),
+            default => Metric::ok($worth->money()->minus($won->money()))->asSureAs($worth, $won),
+        };
     }
 
     /** @param  array<int, LegalEntity>  $companies */

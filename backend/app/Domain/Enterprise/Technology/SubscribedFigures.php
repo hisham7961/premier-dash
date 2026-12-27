@@ -72,15 +72,37 @@ final readonly class SubscribedFigures
         $monthly = $this->amount($moved->closing, $currency, $moved, $moved->counts['closing']);
         $subscribers = self::people($moved->people['closing'], $moved);
         $before = $this->whyNotBefore($company, $days);
-        $share = static fn (?BigDecimal $share): Metric => Unit::on($before ?? ($share === null ? Metric::unavailable(Unavailable::NO_ACTIVITY) : Metric::ok($share)->asSureAs($monthly)), Unit::PERCENT);
+        // Where a rate is missing the amounts are short, and a share of them would be one of something else.
+        $share = static fn (?BigDecimal $share, ?BigDecimal $atMost): Metric => Unit::on($before ?? match (true) {
+            $share === null => Metric::unavailable(Unavailable::NO_ACTIVITY),
+            $moved->unknown['unturned'] > 0 => Metric::missingAs($monthly),
+            default => self::between($share, $atMost, $moved, static fn (Metric $its): Metric => $its->asSureAs($monthly)),
+        }, Unit::PERCENT);
 
         return [
             'monthly' => $monthly, 'yearly' => $monthly->money() === null ? $monthly : Metric::ok($monthly->money()->multipliedBy(12))->asSureAs($monthly),
-            'subscribers' => $subscribers, 'subscriptions' => Metric::ok($moved->counts['closing'] + $moved->unknown['unpriced']), 'per_subscriber' => UnitEconomics::perOne($monthly, $subscribers),
+            'subscribers' => $subscribers, 'subscriptions' => Metric::ok($moved->counts['closing'] + $moved->unknown['unpriced']), 'per_subscriber' => $this->perSubscriber($moved, $monthly, $subscribers),
             'trials' => Metric::ok($moved->counts['trials']),
-            'churn' => Unit::on($before ?? ($moved->churn() === null ? Metric::missing(Unavailable::NO_ACTIVITY, __('enterprise_tech.nobody_at_first', locale: 'en'), __('enterprise_tech.nobody_at_first', locale: 'ar')) : self::inferred(Metric::ok($moved->churn()), $moved)), Unit::PERCENT),
-            'kept' => $share($moved->keptOfRevenue()), 'kept_with_more' => $share($moved->keptWithMore()),
+            'churn' => Unit::on($before ?? ($moved->churn() === null ? Metric::missing(Unavailable::NO_ACTIVITY, __('enterprise_tech.nobody_at_first', locale: 'en'), __('enterprise_tech.nobody_at_first', locale: 'ar')) : self::between($moved->churn(), $moved->churn(true), $moved, static fn (Metric $its): Metric => self::inferred($its, $moved))), Unit::PERCENT),
+            'kept' => $share($moved->keptOfRevenue(), $moved->keptOfRevenue(true)), 'kept_with_more' => $share($moved->keptWithMore(), $moved->keptWithMore(true)),
         ];
+    }
+
+    /** Whoever subscribes at a price nobody tells is in neither the amount nor the number it is divided by. */
+    private function perSubscriber(Moved $moved, Metric $monthly, Metric $subscribers): Metric
+    {
+        $isWhole = $moved->priced['people'] === $moved->people['closing'] || $monthly->money() === null;
+
+        return $isWhole ? UnitEconomics::perOne($monthly, $subscribers)
+            : UnitEconomics::perOne(Metric::ok(Money::of($moved->priced['amount'], $monthly->money()->currency))->asSureAs($monthly), Metric::ok($moved->priced['people'])->asSureAs($subscribers));
+    }
+
+    /** How many of those who were there are gone, or what they still pay: one number, or two ends where nobody tells of some of them any more. */
+    public static function between(BigDecimal|int $one, BigDecimal|int $other, Moved $moved, ?callable $as = null): Metric
+    {
+        [$en, $ar] = self::said('no_longer_told', ['n' => max($moved->unclear, $moved->counts['unclear'])]);
+
+        return BigDecimal::of($one)->isEqualTo($other) ? ($as === null ? Metric::ok($one) : $as(Metric::ok($one))) : Metric::range($one, $other, $en, basisAr: $ar);
     }
 
     /** @return array<string, ?string> what one of each currency of the prices is worth today */

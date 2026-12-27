@@ -50,6 +50,7 @@ final readonly class ServiceLevel
 
         return new self(match (true) {
             $allowed === null => self::NOT_PROMISED,
+            $whole === 0 => self::NOT_KNOWN,
             $down > $allowed => self::BROKEN,
             $down + $unseen <= $allowed => self::KEPT,
             default => self::NOT_KNOWN,

@@ -28,8 +28,8 @@ final class OfSubscribers implements MetricsOfAnArea
         $standing = ['aggregation' => Aggregation::SEMI_ADDITIVE];
         $paying = "f.state in ('active','overdue','ending')";
         $count = "count(*) filter (where {$paying})";
-        // What one period costs with all its seats, spread over its months. A reduction that has run out is none.
-        $price = '(f.price - case when f.reduction_ends_at is null or f.reduction_ends_at > now() then coalesce(f.reduction, 0) else 0 end)';
+        // What one period costs with all its seats, spread over its months. A reduction that has run out is none, and one above the price makes it free.
+        $price = '(f.price - least(f.price, case when f.reduction_ends_at is null or f.reduction_ends_at > now() then coalesce(f.reduction, 0) else 0 end))';
         $month = BillingPeriod::DAYS_PER_MONTH;
         $months = "case f.every when 'month' then 1.0 when 'year' then 12.0 when 'week' then 7 / {$month} when 'day' then 1 / {$month} end * coalesce(f.every_count, 1)";
         $age = 'greatest(0, '.BusinessTime::todaySql()." - (f.started_at at time zone '".BusinessTime::zone()."')::date)";

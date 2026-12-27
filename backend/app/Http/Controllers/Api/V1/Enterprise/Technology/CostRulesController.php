@@ -88,7 +88,8 @@ final class CostRulesController extends Controller
     private static function told(EnterpriseCostRule $rule): array
     {
         $word = static fn (string $what, ?string $one): ?array => $one === null ? null : ['value' => $one, 'title' => Said::of("enterprise_tech.rules.{$what}.{$one}")];
-        $names = $rule->shares === null ? [] : Projects::of((int) $rule->legal_entity_id)->names;
+        $projects = Projects::of((int) $rule->legal_entity_id);
+        $project = $rule->fabric_entity_id === null ? null : $projects->now((int) $rule->fabric_entity_id);
         // The database keeps no order of them: whoever bears most stands first.
         $shares = $rule->shares ?? [];
         uksort($shares, static fn (int|string $one, int|string $other): int => BigDecimal::of($shares[$other])->compareTo($shares[$one]) ?: (int) $one <=> (int) $other);
@@ -101,8 +102,8 @@ final class CostRulesController extends Controller
                 $rule->category !== null => Said::of('enterprise_tech.rules.about_category', ['category' => Said::of('enterprise_tech.categories.'.$rule->category)]),
                 default => Said::of('enterprise_tech.rules.about_all'),
             },
-            'project' => $rule->fabric_entity_id === null ? null : ['id' => $rule->fabric_entity_id, 'name' => $rule->project?->name], 'grows' => $word('grows', $rule->grows), 'divided_by' => $word('divided_by', $rule->divided_by), 'measure' => $rule->measure,
-            'shares' => $rule->shares === null ? null : array_map(static fn (int|string $project, int|string $weight): array => ['name' => $names[(int) $project] ?? '#'.$project, 'weight' => (string) $weight], array_keys($shares), $shares),
+            'project' => $project === null ? null : ['id' => $project, 'name' => $projects->names[$project] ?? $rule->project?->name], 'grows' => $word('grows', $rule->grows), 'divided_by' => $word('divided_by', $rule->divided_by), 'measure' => $rule->measure,
+            'shares' => $rule->shares === null ? null : array_map(static fn (int|string $project, int|string $weight): array => ['name' => $projects->names[$projects->now((int) $project)] ?? '#'.$project, 'weight' => (string) $weight], array_keys($shares), $shares),
             'from_day' => $rule->from_day->toDateString(), 'until_day' => $rule->until_day?->toDateString(), 'why' => $rule->why, 'proposed_by' => $rule->proposedBy?->name, 'proposed_at' => $rule->proposed_at?->toIso8601String(), 'decided_by' => $rule->decidedBy?->name, 'decided_at' => $rule->decided_at?->toIso8601String(),
             'approval_id' => $rule->state === EnterpriseCostRule::PROPOSED ? $rule->approval_id : null,
         ];

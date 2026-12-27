@@ -87,17 +87,17 @@ final class CloudsView implements OffersItsOwn, View
             $whole = CostFigures::sum($all, $currency);
             $credits = CostFigures::sum($all === null ? null : array_filter($all, static fn (CostPart $one): bool => in_array($one->kind, ['credit', 'refund'], true)), $currency);
             $of = CostFigures::sum($all === null ? null : array_filter($all, static fn (CostPart $one): bool => $one->project === null), $currency);
-            $idle = array_filter($this->idleOf($company, $days)['idle'], static fn (Idle $one): bool => $one->aMonth->money()?->currency === $currency);
+            $idle = IdleResources::together($this->idleOf($company, $days)['idle'], $currency);
 
             return ['cost' => $whole, 'credits' => $credits] + (self::project($ask) !== null ? [] : [
                 'nobodys' => $of,
                 'nobodys_share' => self::share($of, $whole),
-                'could_save' => $idle === [] ? (Rentals::of((int) $company->id)->isEmpty() ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(Money::zero($currency))) : Metric::ok(array_reduce($idle, static fn (Money $all, Idle $one): Money => $all->plus($one->aMonth->money()), Money::zero($currency)))->doubted((string) __('enterprise_tech.untold.could_save', locale: 'en'), (string) __('enterprise_tech.untold.could_save', locale: 'ar')),
+                'could_save' => $idle === null ? (Rentals::of((int) $company->id)->isEmpty() ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok(Money::zero($currency))) : Metric::ok($idle)->doubted((string) __('enterprise_tech.untold.could_save', locale: 'en'), (string) __('enterprise_tech.untold.could_save', locale: 'ar')),
             ]);
         };
         $one = count($companies) === 1 ? $companies[array_key_first($companies)] : null;
 
-        return self::glance('clouds', $companies, array_map(static fn (LegalEntity $company): array => $of($company, $ask->days), $companies), $one !== null && $ask->against !== null ? array_diff_key($of($one, $ask->against), ['could_save' => 0]) : [], bad: ['cost', 'nobodys', 'nobodys_share', 'could_save']);
+        return self::glance('clouds', $companies, array_map(static fn (LegalEntity $company): array => $of($company, $ask->days), $companies), $one !== null && $ask->against !== null && self::isReadFor($one, 'cost_lines', $ask->against) ? array_diff_key($of($one, $ask->against), ['could_save' => 0]) : [], bad: ['cost', 'nobodys', 'nobodys_share', 'could_save']);
     }
 
     /** @param  array<int, LegalEntity>  $companies */
@@ -127,8 +127,9 @@ final class CloudsView implements OffersItsOwn, View
 
             foreach (CostFigures::by($all ?? [], static fn (CostPart $one): string => $one->source.'|'.$one->service) as $key => $parts) {
                 $sum = CostFigures::sum($parts, $currency);
+                $isReadBefore = $ask->against !== null && self::isReadFor($company, 'cost_lines', $ask->against, $parts[0]->source);
                 $rows[] = ['worth' => $sum->money(), 'row' => self::row('service-'.$id.'-'.md5($key), ['company' => self::whose($company), 'service_name' => self::named($parts[0]->service), 'source' => self::named(self::sources($ask)[$parts[0]->source] ?? ''), 'category' => self::say('categories.'.$parts[0]->category), 'cost' => $sum,
-                    'before' => isset($before[$key]) ? CostFigures::sum($before[$key], $currency) : Metric::unavailable($ask->against === null ? Unavailable::DATA_NOT_AVAILABLE : Unavailable::NO_ACTIVITY), 'share' => self::share($sum, $whole)])];
+                    'before' => $isReadBefore && isset($before[$key]) ? CostFigures::sum($before[$key], $currency) : Metric::unavailable($ask->against === null ? Unavailable::DATA_NOT_AVAILABLE : ($isReadBefore ? Unavailable::NO_ACTIVITY : Unavailable::BEFORE_COVERAGE)), 'share' => self::share($sum, $whole)])];
             }
         }
 

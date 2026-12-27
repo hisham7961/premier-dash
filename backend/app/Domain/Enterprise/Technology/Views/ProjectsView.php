@@ -82,7 +82,8 @@ final class ProjectsView implements OffersItsOwn, View
             $names = self::project($ask) === null ? Projects::of($id)->names : array_intersect_key(Projects::of($id)->names, [self::project($ask) => true]);
             $services = $this->watched->of($company, $ask->days);
             $work = $this->work->done($company, $ask->days);
-            $progress = $this->work->progress($company, ProjectPlans::holding([$id]));
+            $progress = $this->work->progress($company, ProjectPlans::holding($id));
+            $several = ProjectPlans::several($id);
 
             foreach (array_keys($names) as $project) {
                 $told = $this->subscribed->figures($company, $ask->days, $currency, $project);
@@ -90,7 +91,7 @@ final class ProjectsView implements OffersItsOwn, View
                 [$service, $tone] = self::state($its);
                 $rows[] = self::row("project-{$id}-{$project}", [
                     'company' => self::whose($company), 'project' => self::projectNamed($id, $project), 'monthly' => $told['monthly'], 'subscribers' => $told['subscribers'], 'cost' => $this->cost($ask, $company, $currency, $project), 'service' => Column::state($service, $tone), 'uptime' => self::uptime($its),
-                    'plan' => Unit::on(($progress[$project] ?? null)?->share ?? Metric::missing(Unavailable::NO_TARGET_SET, (string) __('enterprise_tech.untold.no_plan', locale: 'en'), (string) __('enterprise_tech.untold.no_plan', locale: 'ar')), Unit::PERCENT),
+                    'plan' => Unit::on(isset($several[$project]) ? self::ofSeveralPlans() : ($progress[$project] ?? null)?->share ?? Metric::missing(Unavailable::NO_TARGET_SET, (string) __('enterprise_tech.untold.no_plan', locale: 'en'), (string) __('enterprise_tech.untold.no_plan', locale: 'ar')), Unit::PERCENT),
                     'merged' => isset($work[$project]) ? Metric::ok($work[$project]['merged']) : Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT),
                 ], self::page('projects', $id, ['project' => $project]), $tone === Block::ACT ? Block::ACT : null);
             }
