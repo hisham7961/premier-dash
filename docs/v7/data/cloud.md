@@ -36,4 +36,9 @@ Read on 2026-12-27 from official pages only; their addresses stand in `api.docum
 ## Words added to the contract
 In `MANIFEST.md`: `parts` for lists read by their time, each with a time of its own · `answer` `xml` · `under` (two kinds of things that share their numbers) · `['source_key']` (the number of the source that was asked) · `one_row` `'list'` (the shape sees the whole list at once) · `days.at_once` `'month'` · `{lately}` in the probe · `costs` at a dataset · the header `X-Amz-Target`, held to words for reading. A `Link` with `results="false"` leads nowhere; a next address is asked at our own path.
 
-Tests: `EveryConnectorKeepsTheContractTest`, `WhatSystemsSayTest`.
+## Tests
+- `EveryConnectorKeepsTheContractTest::it_is_a_manifest_and_what_must_come_out_comes_out`, `EveryConnectorKeepsTheContractTest::what_is_no_answer_is_never_data`, for each of them
+- `WhatSystemsSayTest::nothing_a_person_wrote_or_is_called_comes_in_from_a_repository`
+- `WhatSystemsSayTest::aws_is_asked_for_costs_only_with_a_budget_and_for_what_runs_without_one`
+- `WhatSystemsSayTest::an_address_that_stands_for_everything_is_asked_for_nothing_but_reading`
+- `WhatSystemsSayTest::a_minute_nobody_watched_is_neither_up_nor_down_and_an_address_keeps_no_password`
