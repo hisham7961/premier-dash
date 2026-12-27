@@ -15400,6 +15400,18 @@ export default {
                     held: 'Report kept past its end',
                 },
                 enterprise: {
+                    restriction: {
+                        recorded: 'Amount at a bank restricted',
+                        ended: 'Restriction of an amount ended',
+                    },
+                    movement: {
+                        said: 'Said what a bank movement was',
+                        taken_back: 'Word about a bank movement taken back',
+                    },
+                    bank_account: {
+                        journal_said: 'Bank account connected to a journal of the books',
+                        journal_ended: 'Bank account no longer connected to a journal',
+                    },
                     case: {
                         accepted: 'Difference between two sides accepted',
                     },

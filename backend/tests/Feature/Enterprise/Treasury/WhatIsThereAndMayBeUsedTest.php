@@ -120,10 +120,10 @@ final class WhatIsThereAndMayBeUsedTest extends TestCase
     public function the_account_of_another_company_is_never_seen_and_whoever_may_not_see_balances_sees_none(): void
     {
         $this->holds($this->sources($this->ours)['bank'], ['booked' => '111', 'available' => '111']);
-        $this->holds($this->sources($this->theirs)['bank'], ['booked' => '777', 'available' => '777']);
+        $this->holds($this->sources($this->theirs)['bank'], ['booked' => '7770001', 'available' => '7770001']);
 
-        self::assertSame('777 KWD', self::tiles($this->look('position', $this->theirs, by: $this->stranger), 'free')['free_kwd']);
-        self::assertStringNotContainsString('777', (string) json_encode($this->look('position', $this->ours)));
+        self::assertSame('7770001 KWD', self::tiles($this->look('position', $this->theirs, by: $this->stranger), 'free')['free_kwd']);
+        self::assertStringNotContainsString('7770001', (string) json_encode($this->look('position', $this->ours)));
         $this->actingAs($this->insider)->getJson('/api/v1/enterprise/views/treasury.position?companies='.$this->theirs->id)->assertNotFound();
 
         $without = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_TREASURY], [$this->books['ours']->id]);

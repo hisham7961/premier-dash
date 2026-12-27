@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Treasury;
 
 use App\Domain\Access\CompanyAuthority;
-use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Fabric\Datasets\Read;
 use App\Domain\Money\Money;
 use App\Domain\Reporting\Statements\LiquidityJournals;
+use App\Domain\Strategy\Center\InsideOneCompany;
+use App\Domain\Strategy\Said;
 use App\Models\Company;
 use App\Models\EnterpriseAccountJournal;
 use App\Models\EnterpriseMovementWord;
@@ -54,7 +55,7 @@ final readonly class AccountDesk
                     'journal' => $journal === null ? null : ['key' => self::keyOf($journal->books_account_id, $journal->books_company_id, $journal->journal_number), 'name' => $name?->name, 'in_the_books' => $inBooks[self::keyOf($journal->books_account_id, $journal->books_company_id, $journal->journal_number)] ?? null],
                 ];
             }, $banks)),
-            'journals' => array_map(static fn (object $one): array => ['key' => self::keyOf($one->odoo_connection_id, $one->company_id, $one->odoo_id), 'name' => $one->name], $journals),
+            'journals' => array_map(static fn (object $one): array => ['key' => self::keyOf($one->odoo_connection_id, $one->company_id, $one->odoo_id), 'name' => $one->name], array_values(array_filter($journals, static fn (object $one): bool => (bool) $one->active))),
             'reasons' => self::words('reasons', EnterpriseRestriction::REASONS), 'kinds' => self::words('is_a', EnterpriseMovementWord::KINDS), 'today' => $today, 'may' => ['decide' => $reader->hasPermission(P::ENTERPRISE_RECONCILE)],
         ];
     }
@@ -62,7 +63,7 @@ final readonly class AccountDesk
     /**
      * Movements of an account, those nobody explained or those a person said something of, with what could be their other side.
      *
-     * @return array{rows: list<array<string, mixed>>, all: int, page: int, pages: int}
+     * @return array{rows: list<array<string, mixed>>, all: int, page: int, pages: int, words_are_closed: bool}
      */
     public function movements(LegalEntity $company, User $reader, ?int $account, bool $isSaid, ?int $only, int $page): array
     {
@@ -70,7 +71,7 @@ final readonly class AccountDesk
         $banks = array_filter($this->holdings->banks([$id]), static fn (int $one): bool => $account === null || $one === $account, ARRAY_FILTER_USE_KEY);
 
         if ($banks === []) {
-            return ['rows' => [], 'all' => 0, 'page' => 1, 'pages' => 1];
+            return ['rows' => [], 'all' => 0, 'page' => 1, 'pages' => 1, 'words_are_closed' => false];
         }
 
         $in = '{'.implode(',', array_keys($banks)).'}';
@@ -104,15 +105,27 @@ final readonly class AccountDesk
     /** @return ?object the movement of one company at a bank that counts */
     public function movement(int $company, int $movement): ?object
     {
-        $found = DB::table('fabric_movements')->where('legal_entity_id', $company)->where('id', $movement)->whereNull('gone_at')->first(['id', 'connect_source_id', 'key', 'amount', 'currency']);
+        $found = DB::table('fabric_movements')->where('legal_entity_id', $company)->where('id', $movement)->whereNull('gone_at')->first(['id', 'connect_source_id', 'key', 'amount', 'currency', 'state']);
 
         return $found === null || ! isset($this->holdings->banks([$company])[(int) $found->connect_source_id]) ? null : $found;
+    }
+
+    /** @return list<int> the movements that could be the other side of one between two accounts of its company */
+    public function couldBeTheOtherSideOf(LegalEntity $company, int $movement): array
+    {
+        return array_column($this->otherSides((int) $company->id, [(object) ['id' => $movement]])[$movement] ?? [], 'id');
+    }
+
+    /** Whether an account at a bank is one of this company, and nobody ended it. */
+    public function holds(LegalEntity $company, int $account): bool
+    {
+        return isset($this->holdings->banks([(int) $company->id])[$account]);
     }
 
     /** @return ?object a journal of money in the books of a company, by the key it goes by here */
     public function journal(int $company, string $key): ?object
     {
-        return array_find($this->journalsOf($company), static fn (object $one): bool => self::keyOf($one->odoo_connection_id, $one->company_id, $one->odoo_id) === $key);
+        return array_find($this->journalsOf($company), static fn (object $one): bool => $one->active && self::keyOf($one->odoo_connection_id, $one->company_id, $one->odoo_id) === $key);
     }
 
     /** @return array<string, mixed> */
@@ -156,7 +169,7 @@ final readonly class AccountDesk
     {
         $books = CompanyAuthority::companiesBehind($company);
 
-        return $books === [] ? [] : DB::table('journals')->whereIn('company_id', $books)->whereIn('type', ['bank', 'cash', 'credit'])->whereNull('removed_at')->orderBy('name')->get(['odoo_connection_id', 'company_id', 'odoo_id', 'name'])->all();
+        return $books === [] ? [] : DB::table('journals')->whereIn('company_id', $books)->whereIn('type', ['bank', 'cash', 'credit'])->orderBy('name')->orderBy('id')->get(['odoo_connection_id', 'company_id', 'odoo_id', 'name', 'active'])->all();
     }
 
     /** @return array<string, Metric> what the books hold at the end of the day, by journal. It is no reconciliation: only the books say that. */
@@ -167,7 +180,10 @@ final readonly class AccountDesk
 
             foreach (Company::query()->whereKey(CompanyAuthority::companiesBehind((int) $company->id))->get() as $books) {
                 foreach ($this->journals->of($books, $day, $day)['journals'] as $one) {
-                    $told[self::keyOf($books->odoo_connection_id, $books->id, $one['odoo_id'] ?? $one['id'])] = $one['recorded_balance'];
+                    // What was posted outside every journal of money is of no account.
+                    if ($one['journal'] !== null) {
+                        $told[self::keyOf($books->odoo_connection_id, $books->id, $one['journal'])] = $one['recorded_balance'];
+                    }
                 }
             }
 
@@ -187,16 +203,16 @@ final readonly class AccountDesk
 
     /**
      * @param  list<string>  $all
-     * @return list<array{key: string, en: string, ar: string}>
+     * @return list<array{key: string, title: Said}>
      */
     private static function words(string $of, array $all): array
     {
         return array_map(static fn (string $one): array => self::word($of, $one), $all);
     }
 
-    /** @return array{key: string, en: string, ar: string} */
+    /** @return array{key: string, title: Said} */
     private static function word(string $of, string $one): array
     {
-        return ['key' => $one, 'en' => (string) __("enterprise_treasury.{$of}.{$one}", [], 'en'), 'ar' => (string) __("enterprise_treasury.{$of}.{$one}", [], 'ar')];
+        return ['key' => $one, 'title' => Said::of("enterprise_treasury.{$of}.{$one}")];
     }
 }

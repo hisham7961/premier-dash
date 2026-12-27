@@ -215,3 +215,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - `service_checks`: divide `up_seconds` by `watched_seconds`, never by the day. A day without a row was not watched.
 - `work_items.key` bears its kind at GitLab (`issue:42`); at all of them take `project_key` with `number` to show it.
 - AWS and Google Cloud costs need a released budget (`costs_without_a_budget` otherwise); what runs there is read without one.
+
+## Money at the banks (`treasury`, `../data/treasury.md`)
+- Ten views `treasury.*`: position, payouts, movements, gateways, cod, refunds, fees, currencies, working_capital, ahead. The page to act on is `/enterprise/treasury/accounts` (`?account=`, `&movement=`), web and phone.
+- `Enterprise\Treasury\Holdings::of(companies)` gives every account with its `Position` (booked, on its way, held back, restricted, credit, free, missing). Never add `free` of two companies and call it money to use: `Intelligence\Liquidity::together` says who is short behind the sum.
+- `Payouts::of(companies, from, to)` gives each payout with what should come, what came and its case; `Movements` each movement with what it settles; `WhatStandsOut::in` and `::atThePayers` the questions, with `said()` and `link()` for a guardian or a notice.
+- The forecast of cash hears through `Intelligence\CashFlow\ToldMoneySource`. Other money that is to come, on no invoice, is a `ToldReceipt` there and no line of its own elsewhere.
+- What a person said: `SaidOfMoney` (`restrict`, `release`, `movementWas`, `takeBack`, `isJournal`) alone writes it.
+- Surprised: a bank that tells only what is booked has an *estimated* free amount (state `estimated`), and `LiquidityJournals::of()['journals']` names a journal by its number in Odoo under `journal`, null for what was posted outside every journal of money.
+- Tests: `Tests\Support\TreasuryWorld` (`holds`, `restricted`, `look(view, companies)`, `tiles`, `rows`, `sentences`) over `EnterpriseWorld` and `MoneyOnItsWay`.

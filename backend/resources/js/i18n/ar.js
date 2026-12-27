@@ -16092,6 +16092,18 @@ export default {
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
                 enterprise: {
+                    restriction: {
+                        recorded: 'قُيِّد استخدام مبلغ لدى بنك',
+                        ended: 'أُنهي تقييد استخدام مبلغ',
+                    },
+                    movement: {
+                        said: 'قيل ماذا كانت حركة بنكية',
+                        taken_back: 'تُراجع عما قيل عن حركة بنكية',
+                    },
+                    bank_account: {
+                        journal_said: 'رُبط حساب بنكي بدفتر يومية',
+                        journal_ended: 'لم يعد الحساب البنكي مرتبطاً بدفتر يومية',
+                    },
                     case: {
                         accepted: 'قُبل فرق بين طرفين',
                     },

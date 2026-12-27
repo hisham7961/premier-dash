@@ -489,4 +489,18 @@ return [
         'no_day_known' => 'No day known',
         'not_all_books_here' => 'Books not all here',
     ],
+    // Why something said of money is not kept.
+    'problems' => [
+        'another_currency' => 'This account holds nothing in that currency. Choose one it holds.',
+        'is_over' => 'The last day has passed, so it restricts nothing. Leave the day out, or choose a later one.',
+        'stands_already' => 'The same amount is already restricted for this reason since that day.',
+        'changed_meanwhile' => 'Somebody changed this since you opened it. Read it again before you decide.',
+        'not_booked' => 'The bank has not booked this movement yet. It can still change.',
+        'the_other_way' => 'This kind does not fit the direction of the movement. Money that came in cannot be a payment out, nor the other way round.',
+        'not_its_other_side' => 'That movement is not the other side: it needs the same amount the other way, at another account of the company, within a week.',
+        'no_such_movement' => 'This movement is no longer there.',
+        'no_such_account' => 'This account is not one of this company, or it was ended.',
+        'no_such_journal' => 'The books of this company have no such journal of money.',
+        'journal_is_taken' => 'This journal already belongs to another account. End that first.',
+    ],
 ];
