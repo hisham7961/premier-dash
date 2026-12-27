@@ -245,6 +245,9 @@ class BuiltWidget {
     this.answer,
     this.totals = const {},
     this.metrics = const [],
+    this.view,
+    this.block,
+    this.days,
   });
 
   final String id;
@@ -272,6 +275,11 @@ class BuiltWidget {
   final Map<String, dynamic> totals;
 
   final List<String> metrics;
+
+  /// For a part of a page of the connectivity center: which one, and the first and the last day it is about.
+  final String? view;
+  final String? block;
+  final (String, String)? days;
 
   String? heading(bool arabic) {
     final given = arabic ? (titleAr ?? title) : (title ?? titleAr);
@@ -319,6 +327,12 @@ class BuiltWidget {
       answer: state == BuiltWidgetState.ok ? AnalysisResult.from(node) : null,
       totals: mapOf(node['totals']),
       metrics: ((node['metrics'] as List?) ?? const []).map((m) => '$m').toList(),
+      view: node['view'] is String ? node['view'] as String : null,
+      block: node['block'] is String ? node['block'] as String : null,
+      days: switch (node['range']) {
+        {'start': final String start, 'end': final String end} => (start, end),
+        _ => null,
+      },
     );
   }
 }

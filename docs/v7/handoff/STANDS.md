@@ -189,6 +189,15 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - Of cash take `cod_amount` with `cod_currency`, `cod_collected_at` and `payout_items` (`kind` = `cod`, `for_kind` = `parcel`). An amount without `cod_collected_at` was not yet told as collected.
 - Files: `carrier_parcels`, `stock_count`, `purchase_orders` stand beside `landed_costs` and `cod_statement`; their words for states are in `resources/connect/words.php`.
 
+## Pages of the center on the phone (`phone`)
+- A view tagged on the server is on the phone at once, with its filters, states, file and links. You add nothing there: no page, no word. Its texts come from the answer (`text`, `text_ar`).
+- Give a table two or three columns with `is_main`: they are what a row shows before it is opened. Without any, the first two are. A row is called by its first cell.
+- A tile's first place is the large one, from three tiles on. A course, bars and a way are drawn only of what is known; the reason of a missing figure is written under the part.
+- Links in an answer are addresses of the web. One the phone has no page for, or that is not the reader's, is not drawn as a link; a `leads` without any says so.
+- A page of your own that only names views is not needed: `AreaScreen` takes `view`, every filter, `sort`, `page`, `against`, `currency` and `tax_basis` from the address.
+- A picture elsewhere: `LengthBar`, `ViewFigure`, `ToneMark`, `whyMissing` in `mobile/lib/ui/screens/enterprise/views/figures.dart`, inside a `ViewScope` where links are needed.
+- Tests: `openView(tester, viewTold('table'))` in `mobile/test/enterprise_views.dart` opens an area on a kept answer; `viewTold` gives a copy to change.
+
 ## Code, servers, models, apps and watching (`cloud`)
 - Read today, by fixture: GitHub, GitLab, AWS, Cloudflare, Hetzner, DigitalOcean, Google Cloud, Azure, OpenAI, Anthropic, LiteLLM, Google Play, App Store Connect, Stripe subscriptions, Sentry, Grafana, and `own_telemetry` (Prometheus, with the monitors of an Uptime Kuma). What each gives and leaves out: `docs/v7/data/cloud.md`.
 - `cost_lines` of LiteLLM and those of the model providers tell the same money. Add up only one of them; `gaps` of the manifest says it.
