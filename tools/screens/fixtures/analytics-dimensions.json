@@ -3,7 +3,7 @@
         {
             "id": "company",
             "label": "Company",
-            "label_ar": "الشركة",
+            "label_ar": "\u0627\u0644\u0634\u0631\u0643\u0629",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -29,7 +29,7 @@
         {
             "id": "connection",
             "label": "Odoo connection",
-            "label_ar": "اتصال أودو",
+            "label_ar": "\u0627\u062a\u0635\u0627\u0644 \u0623\u0648\u062f\u0648",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -55,7 +55,7 @@
         {
             "id": "product",
             "label": "Product",
-            "label_ar": "المنتج",
+            "label_ar": "\u0627\u0644\u0645\u0646\u062a\u062c",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
@@ -72,7 +72,7 @@
         {
             "id": "brand",
             "label": "Brand",
-            "label_ar": "العلامة التجارية",
+            "label_ar": "\u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u0629",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
@@ -87,7 +87,7 @@
         {
             "id": "category",
             "label": "Product category",
-            "label_ar": "فئة المنتج",
+            "label_ar": "\u0641\u0626\u0629 \u0627\u0644\u0645\u0646\u062a\u062c",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
@@ -101,7 +101,7 @@
         {
             "id": "product_type",
             "label": "Kind of product",
-            "label_ar": "نوع الصنف",
+            "label_ar": "\u0646\u0648\u0639 \u0627\u0644\u0635\u0646\u0641",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
@@ -114,30 +114,30 @@
             "value_labels": {
                 "service": {
                     "en": "Service",
-                    "ar": "خدمة"
+                    "ar": "\u062e\u062f\u0645\u0629"
                 },
                 "consu": {
                     "en": "Goods",
-                    "ar": "سلعة"
+                    "ar": "\u0633\u0644\u0639\u0629"
                 },
                 "product": {
                     "en": "Goods (stock tracked)",
-                    "ar": "سلعة (متتبَّعة بالمخزون)"
+                    "ar": "\u0633\u0644\u0639\u0629 (\u0645\u062a\u062a\u0628\u064e\u0651\u0639\u0629 \u0628\u0627\u0644\u0645\u062e\u0632\u0648\u0646)"
                 },
                 "combo": {
                     "en": "Combination",
-                    "ar": "باقة"
+                    "ar": "\u0628\u0627\u0642\u0629"
                 },
                 "unknown": {
                     "en": "Kind not recorded",
-                    "ar": "النوع غير مسجَّل"
+                    "ar": "\u0627\u0644\u0646\u0648\u0639 \u063a\u064a\u0631 \u0645\u0633\u062c\u064e\u0651\u0644"
                 }
             }
         },
         {
             "id": "customer",
             "label": "Customer",
-            "label_ar": "العميل",
+            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -159,7 +159,7 @@
         {
             "id": "salesperson",
             "label": "Salesperson",
-            "label_ar": "مندوب المبيعات",
+            "label_ar": "\u0645\u0646\u062f\u0648\u0628 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -172,7 +172,7 @@
         {
             "id": "sales_team",
             "label": "Sales team",
-            "label_ar": "فريق المبيعات",
+            "label_ar": "\u0641\u0631\u064a\u0642 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -185,7 +185,7 @@
         {
             "id": "country",
             "label": "Customer country",
-            "label_ar": "دولة العميل",
+            "label_ar": "\u062f\u0648\u0644\u0629 \u0627\u0644\u0639\u0645\u064a\u0644",
             "group": "geography",
             "multi_select": true,
             "sources": [
@@ -207,7 +207,7 @@
         {
             "id": "supplier_country",
             "label": "Supplier country",
-            "label_ar": "دولة المورّد",
+            "label_ar": "\u062f\u0648\u0644\u0629 \u0627\u0644\u0645\u0648\u0631\u0651\u062f",
             "group": "geography",
             "multi_select": true,
             "sources": [
@@ -220,7 +220,7 @@
         {
             "id": "city",
             "label": "Customer city",
-            "label_ar": "مدينة العميل",
+            "label_ar": "\u0645\u062f\u064a\u0646\u0629 \u0627\u0644\u0639\u0645\u064a\u0644",
             "group": "geography",
             "multi_select": true,
             "sources": [
@@ -237,7 +237,7 @@
         {
             "id": "customer_state",
             "label": "Customer state",
-            "label_ar": "ولاية العميل أو محافظته",
+            "label_ar": "\u0648\u0644\u0627\u064a\u0629 \u0627\u0644\u0639\u0645\u064a\u0644 \u0623\u0648 \u0645\u062d\u0627\u0641\u0638\u062a\u0647",
             "group": "geography",
             "multi_select": true,
             "sources": [
@@ -251,7 +251,7 @@
         {
             "id": "customer_kind",
             "label": "Business or individual",
-            "label_ar": "منشأة أو فرد",
+            "label_ar": "\u0645\u0646\u0634\u0623\u0629 \u0623\u0648 \u0641\u0631\u062f",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -264,22 +264,22 @@
             "value_labels": {
                 "business": {
                     "en": "Business",
-                    "ar": "منشأة"
+                    "ar": "\u0645\u0646\u0634\u0623\u0629"
                 },
                 "individual": {
                     "en": "Individual",
-                    "ar": "فرد"
+                    "ar": "\u0641\u0631\u062f"
                 },
                 "not_known": {
                     "en": "Not known",
-                    "ar": "غير معروف"
+                    "ar": "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641"
                 }
             }
         },
         {
             "id": "currency",
             "label": "Transaction currency",
-            "label_ar": "عملة المعاملة",
+            "label_ar": "\u0639\u0645\u0644\u0629 \u0627\u0644\u0645\u0639\u0627\u0645\u0644\u0629",
             "group": "finance",
             "multi_select": true,
             "sources": [
@@ -313,7 +313,7 @@
         {
             "id": "expense_category",
             "label": "Expense category",
-            "label_ar": "تصنيف المصروف",
+            "label_ar": "\u062a\u0635\u0646\u064a\u0641 \u0627\u0644\u0645\u0635\u0631\u0648\u0641",
             "group": "finance",
             "multi_select": true,
             "sources": [
@@ -324,7 +324,7 @@
         {
             "id": "revenue_category",
             "label": "Revenue category",
-            "label_ar": "تصنيف الإيراد",
+            "label_ar": "\u062a\u0635\u0646\u064a\u0641 \u0627\u0644\u0625\u064a\u0631\u0627\u062f",
             "group": "finance",
             "multi_select": true,
             "sources": [
@@ -335,7 +335,7 @@
         {
             "id": "invoice_status",
             "label": "Invoicing status",
-            "label_ar": "حالة الفوترة",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u0641\u0648\u062a\u0631\u0629",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -346,26 +346,26 @@
             "value_labels": {
                 "upselling": {
                     "en": "Upselling opportunity",
-                    "ar": "فرصة بيع إضافي"
+                    "ar": "\u0641\u0631\u0635\u0629 \u0628\u064a\u0639 \u0625\u0636\u0627\u0641\u064a"
                 },
                 "invoiced": {
                     "en": "Fully invoiced",
-                    "ar": "مفوتر بالكامل"
+                    "ar": "\u0645\u0641\u0648\u062a\u0631 \u0628\u0627\u0644\u0643\u0627\u0645\u0644"
                 },
                 "to invoice": {
                     "en": "To invoice",
-                    "ar": "بانتظار الفوترة"
+                    "ar": "\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0641\u0648\u062a\u0631\u0629"
                 },
                 "no": {
                     "en": "Nothing to invoice",
-                    "ar": "لا شيء للفوترة"
+                    "ar": "\u0644\u0627 \u0634\u064a\u0621 \u0644\u0644\u0641\u0648\u062a\u0631\u0629"
                 }
             }
         },
         {
             "id": "delivery_status",
             "label": "Delivery status",
-            "label_ar": "حالة التسليم",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u062a\u0633\u0644\u064a\u0645",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -376,26 +376,26 @@
             "value_labels": {
                 "pending": {
                     "en": "Not delivered",
-                    "ar": "لم يُسلَّم"
+                    "ar": "\u0644\u0645 \u064a\u064f\u0633\u0644\u064e\u0651\u0645"
                 },
                 "started": {
                     "en": "Started",
-                    "ar": "بدأ التسليم"
+                    "ar": "\u0628\u062f\u0623 \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
                 },
                 "partial": {
                     "en": "Partially delivered",
-                    "ar": "سُلِّم جزئياً"
+                    "ar": "\u0633\u064f\u0644\u0650\u0651\u0645 \u062c\u0632\u0626\u064a\u0627\u064b"
                 },
                 "full": {
                     "en": "Fully delivered",
-                    "ar": "سُلِّم بالكامل"
+                    "ar": "\u0633\u064f\u0644\u0650\u0651\u0645 \u0628\u0627\u0644\u0643\u0627\u0645\u0644"
                 }
             }
         },
         {
             "id": "order_status",
             "label": "Order status",
-            "label_ar": "حالة الطلب",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u0637\u0644\u0628",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -406,30 +406,30 @@
             "value_labels": {
                 "draft": {
                     "en": "Quotation",
-                    "ar": "عرض سعر"
+                    "ar": "\u0639\u0631\u0636 \u0633\u0639\u0631"
                 },
                 "sent": {
                     "en": "Quotation sent",
-                    "ar": "عرض سعر مُرسل"
+                    "ar": "\u0639\u0631\u0636 \u0633\u0639\u0631 \u0645\u064f\u0631\u0633\u0644"
                 },
                 "sale": {
                     "en": "Confirmed",
-                    "ar": "مؤكد"
+                    "ar": "\u0645\u0624\u0643\u062f"
                 },
                 "done": {
                     "en": "Locked",
-                    "ar": "مقفل"
+                    "ar": "\u0645\u0642\u0641\u0644"
                 },
                 "cancel": {
                     "en": "Cancelled",
-                    "ar": "ملغى"
+                    "ar": "\u0645\u0644\u063a\u0649"
                 }
             }
         },
         {
             "id": "transfer_status",
             "label": "Transfer status",
-            "label_ar": "حالة التحويل",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u062a\u062d\u0648\u064a\u0644",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -440,30 +440,30 @@
             "value_labels": {
                 "draft": {
                     "en": "Draft",
-                    "ar": "مسودة"
+                    "ar": "\u0645\u0633\u0648\u062f\u0629"
                 },
                 "waiting": {
                     "en": "Waiting another operation",
-                    "ar": "بانتظار عملية أخرى"
+                    "ar": "\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0639\u0645\u0644\u064a\u0629 \u0623\u062e\u0631\u0649"
                 },
                 "confirmed": {
                     "en": "Waiting for stock",
-                    "ar": "بانتظار توفر المخزون"
+                    "ar": "\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u062a\u0648\u0641\u0631 \u0627\u0644\u0645\u062e\u0632\u0648\u0646"
                 },
                 "assigned": {
                     "en": "Ready",
-                    "ar": "جاهز"
+                    "ar": "\u062c\u0627\u0647\u0632"
                 },
                 "done": {
                     "en": "Done",
-                    "ar": "منتهٍ"
+                    "ar": "\u0645\u0646\u062a\u0647\u064d"
                 }
             }
         },
         {
             "id": "subscription_plan",
             "label": "Subscription plan",
-            "label_ar": "خطة الاشتراك",
+            "label_ar": "\u062e\u0637\u0629 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -474,7 +474,7 @@
         {
             "id": "billing_cycle",
             "label": "Billing cycle",
-            "label_ar": "دورة الفوترة",
+            "label_ar": "\u062f\u0648\u0631\u0629 \u0627\u0644\u0641\u0648\u062a\u0631\u0629",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -484,106 +484,106 @@
             "value_labels": {
                 "day": {
                     "en": "Daily",
-                    "ar": "يومي"
+                    "ar": "\u064a\u0648\u0645\u064a"
                 },
                 "2_day": {
                     "en": "Every 2 days",
-                    "ar": "كل يومين"
+                    "ar": "\u0643\u0644 \u064a\u0648\u0645\u064a\u0646"
                 },
                 "3_day": {
                     "en": "Every 3 days",
-                    "ar": "كل 3 أيام"
+                    "ar": "\u0643\u0644 3 \u0623\u064a\u0627\u0645"
                 },
                 "4_day": {
                     "en": "Every 4 days",
-                    "ar": "كل 4 أيام"
+                    "ar": "\u0643\u0644 4 \u0623\u064a\u0627\u0645"
                 },
                 "6_day": {
                     "en": "Every 6 days",
-                    "ar": "كل 6 أيام"
+                    "ar": "\u0643\u0644 6 \u0623\u064a\u0627\u0645"
                 },
                 "12_day": {
                     "en": "Every 12 days",
-                    "ar": "كل 12 يوم"
+                    "ar": "\u0643\u0644 12 \u064a\u0648\u0645"
                 },
                 "week": {
                     "en": "Weekly",
-                    "ar": "أسبوعي"
+                    "ar": "\u0623\u0633\u0628\u0648\u0639\u064a"
                 },
                 "2_week": {
                     "en": "Every 2 weeks",
-                    "ar": "كل أسبوعين"
+                    "ar": "\u0643\u0644 \u0623\u0633\u0628\u0648\u0639\u064a\u0646"
                 },
                 "3_week": {
                     "en": "Every 3 weeks",
-                    "ar": "كل 3 أسابيع"
+                    "ar": "\u0643\u0644 3 \u0623\u0633\u0627\u0628\u064a\u0639"
                 },
                 "4_week": {
                     "en": "Every 4 weeks",
-                    "ar": "كل 4 أسابيع"
+                    "ar": "\u0643\u0644 4 \u0623\u0633\u0627\u0628\u064a\u0639"
                 },
                 "6_week": {
                     "en": "Every 6 weeks",
-                    "ar": "كل 6 أسابيع"
+                    "ar": "\u0643\u0644 6 \u0623\u0633\u0627\u0628\u064a\u0639"
                 },
                 "12_week": {
                     "en": "Every 12 weeks",
-                    "ar": "كل 12 أسبوع"
+                    "ar": "\u0643\u0644 12 \u0623\u0633\u0628\u0648\u0639"
                 },
                 "month": {
                     "en": "Monthly",
-                    "ar": "شهري"
+                    "ar": "\u0634\u0647\u0631\u064a"
                 },
                 "2_month": {
                     "en": "Every 2 months",
-                    "ar": "كل شهرين"
+                    "ar": "\u0643\u0644 \u0634\u0647\u0631\u064a\u0646"
                 },
                 "3_month": {
                     "en": "Every 3 months",
-                    "ar": "كل 3 أشهر"
+                    "ar": "\u0643\u0644 3 \u0623\u0634\u0647\u0631"
                 },
                 "4_month": {
                     "en": "Every 4 months",
-                    "ar": "كل 4 أشهر"
+                    "ar": "\u0643\u0644 4 \u0623\u0634\u0647\u0631"
                 },
                 "6_month": {
                     "en": "Every 6 months",
-                    "ar": "كل 6 أشهر"
+                    "ar": "\u0643\u0644 6 \u0623\u0634\u0647\u0631"
                 },
                 "12_month": {
                     "en": "Every 12 months",
-                    "ar": "كل 12 شهر"
+                    "ar": "\u0643\u0644 12 \u0634\u0647\u0631"
                 },
                 "year": {
                     "en": "Yearly",
-                    "ar": "سنوي"
+                    "ar": "\u0633\u0646\u0648\u064a"
                 },
                 "2_year": {
                     "en": "Every 2 years",
-                    "ar": "كل سنتين"
+                    "ar": "\u0643\u0644 \u0633\u0646\u062a\u064a\u0646"
                 },
                 "3_year": {
                     "en": "Every 3 years",
-                    "ar": "كل 3 سنوات"
+                    "ar": "\u0643\u0644 3 \u0633\u0646\u0648\u0627\u062a"
                 },
                 "4_year": {
                     "en": "Every 4 years",
-                    "ar": "كل 4 سنوات"
+                    "ar": "\u0643\u0644 4 \u0633\u0646\u0648\u0627\u062a"
                 },
                 "6_year": {
                     "en": "Every 6 years",
-                    "ar": "كل 6 سنوات"
+                    "ar": "\u0643\u0644 6 \u0633\u0646\u0648\u0627\u062a"
                 },
                 "12_year": {
                     "en": "Every 12 years",
-                    "ar": "كل 12 سنة"
+                    "ar": "\u0643\u0644 12 \u0633\u0646\u0629"
                 }
             }
         },
         {
             "id": "subscription_state",
             "label": "Subscription stage",
-            "label_ar": "مرحلة الاشتراك",
+            "label_ar": "\u0645\u0631\u062d\u0644\u0629 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -593,38 +593,38 @@
             "value_labels": {
                 "1_draft": {
                     "en": "Quotation",
-                    "ar": "عرض سعر"
+                    "ar": "\u0639\u0631\u0636 \u0633\u0639\u0631"
                 },
                 "2_renewal": {
                     "en": "Renewal quotation",
-                    "ar": "عرض تجديد"
+                    "ar": "\u0639\u0631\u0636 \u062a\u062c\u062f\u064a\u062f"
                 },
                 "3_progress": {
                     "en": "Running",
-                    "ar": "جارٍ"
+                    "ar": "\u062c\u0627\u0631\u064d"
                 },
                 "4_paused": {
                     "en": "Paused",
-                    "ar": "موقوف مؤقتاً"
+                    "ar": "\u0645\u0648\u0642\u0648\u0641 \u0645\u0624\u0642\u062a\u0627\u064b"
                 },
                 "5_renewed": {
                     "en": "Renewed into a successor",
-                    "ar": "جُدِّد إلى اشتراك لاحق"
+                    "ar": "\u062c\u064f\u062f\u0650\u0651\u062f \u0625\u0644\u0649 \u0627\u0634\u062a\u0631\u0627\u0643 \u0644\u0627\u062d\u0642"
                 },
                 "6_churn": {
                     "en": "Ended",
-                    "ar": "منتهٍ"
+                    "ar": "\u0645\u0646\u062a\u0647\u064d"
                 },
                 "7_upsell": {
                     "en": "Upsell",
-                    "ar": "بيع إضافي"
+                    "ar": "\u0628\u064a\u0639 \u0625\u0636\u0627\u0641\u064a"
                 }
             }
         },
         {
             "id": "payment_status",
             "label": "Payment status",
-            "label_ar": "حالة السداد",
+            "label_ar": "\u062d\u0627\u0644\u0629 \u0627\u0644\u0633\u062f\u0627\u062f",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -635,38 +635,38 @@
             "value_labels": {
                 "not_paid": {
                     "en": "Not paid",
-                    "ar": "غير مدفوعة"
+                    "ar": "\u063a\u064a\u0631 \u0645\u062f\u0641\u0648\u0639\u0629"
                 },
                 "in_payment": {
                     "en": "In payment",
-                    "ar": "قيد السداد"
+                    "ar": "\u0642\u064a\u062f \u0627\u0644\u0633\u062f\u0627\u062f"
                 },
                 "partial": {
                     "en": "Partially paid",
-                    "ar": "مدفوعة جزئياً"
+                    "ar": "\u0645\u062f\u0641\u0648\u0639\u0629 \u062c\u0632\u0626\u064a\u0627\u064b"
                 },
                 "paid": {
                     "en": "Paid",
-                    "ar": "مدفوعة"
+                    "ar": "\u0645\u062f\u0641\u0648\u0639\u0629"
                 },
                 "reversed": {
                     "en": "Reversed",
-                    "ar": "معكوسة"
+                    "ar": "\u0645\u0639\u0643\u0648\u0633\u0629"
                 },
                 "invoicing_legacy": {
                     "en": "Legacy invoicing",
-                    "ar": "فوترة قديمة"
+                    "ar": "\u0641\u0648\u062a\u0631\u0629 \u0642\u062f\u064a\u0645\u0629"
                 },
                 "blocked": {
                     "en": "Blocked",
-                    "ar": "محجوبة"
+                    "ar": "\u0645\u062d\u062c\u0648\u0628\u0629"
                 }
             }
         },
         {
             "id": "document_type",
             "label": "Document type",
-            "label_ar": "نوع المستند",
+            "label_ar": "\u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062a\u0646\u062f",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -677,34 +677,34 @@
             "value_labels": {
                 "out_invoice": {
                     "en": "Invoice",
-                    "ar": "فاتورة"
+                    "ar": "\u0641\u0627\u062a\u0648\u0631\u0629"
                 },
                 "out_refund": {
                     "en": "Credit note",
-                    "ar": "إشعار دائن"
+                    "ar": "\u0625\u0634\u0639\u0627\u0631 \u062f\u0627\u0626\u0646"
                 },
                 "out_receipt": {
                     "en": "Receipt",
-                    "ar": "إيصال"
+                    "ar": "\u0625\u064a\u0635\u0627\u0644"
                 },
                 "in_invoice": {
                     "en": "Supplier bill",
-                    "ar": "فاتورة مورّد"
+                    "ar": "\u0641\u0627\u062a\u0648\u0631\u0629 \u0645\u0648\u0631\u0651\u062f"
                 },
                 "in_refund": {
                     "en": "Supplier credit note",
-                    "ar": "إشعار دائن من مورّد"
+                    "ar": "\u0625\u0634\u0639\u0627\u0631 \u062f\u0627\u0626\u0646 \u0645\u0646 \u0645\u0648\u0631\u0651\u062f"
                 },
                 "in_receipt": {
                     "en": "Purchase receipt",
-                    "ar": "إيصال شراء"
+                    "ar": "\u0625\u064a\u0635\u0627\u0644 \u0634\u0631\u0627\u0621"
                 }
             }
         },
         {
             "id": "warehouse",
             "label": "Warehouse",
-            "label_ar": "المستودع",
+            "label_ar": "\u0627\u0644\u0645\u0633\u062a\u0648\u062f\u0639",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -715,7 +715,7 @@
         {
             "id": "stock_location",
             "label": "Stock location",
-            "label_ar": "موقع التخزين",
+            "label_ar": "\u0645\u0648\u0642\u0639 \u0627\u0644\u062a\u062e\u0632\u064a\u0646",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -726,7 +726,7 @@
         {
             "id": "expiry_window",
             "label": "Time to expiry",
-            "label_ar": "المدة حتى انتهاء الصلاحية",
+            "label_ar": "\u0627\u0644\u0645\u062f\u0629 \u062d\u062a\u0649 \u0627\u0646\u062a\u0647\u0627\u0621 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -737,38 +737,38 @@
             "value_labels": {
                 "expired": {
                     "en": "Already expired",
-                    "ar": "منتهية الصلاحية"
+                    "ar": "\u0645\u0646\u062a\u0647\u064a\u0629 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629"
                 },
                 "within_30": {
                     "en": "Within 30 days",
-                    "ar": "خلال 30 يوماً"
+                    "ar": "\u062e\u0644\u0627\u0644 30 \u064a\u0648\u0645\u0627\u064b"
                 },
                 "within_90": {
                     "en": "Within 90 days",
-                    "ar": "خلال 90 يوماً"
+                    "ar": "\u062e\u0644\u0627\u0644 90 \u064a\u0648\u0645\u0627\u064b"
                 },
                 "within_180": {
                     "en": "Within 180 days",
-                    "ar": "خلال 180 يوماً"
+                    "ar": "\u062e\u0644\u0627\u0644 180 \u064a\u0648\u0645\u0627\u064b"
                 },
                 "later": {
                     "en": "More than 180 days",
-                    "ar": "أكثر من 180 يوماً"
+                    "ar": "\u0623\u0643\u062b\u0631 \u0645\u0646 180 \u064a\u0648\u0645\u0627\u064b"
                 },
                 "no_expiry": {
                     "en": "Lot carries no expiry date",
-                    "ar": "الدفعة بلا تاريخ انتهاء"
+                    "ar": "\u0627\u0644\u062f\u0641\u0639\u0629 \u0628\u0644\u0627 \u062a\u0627\u0631\u064a\u062e \u0627\u0646\u062a\u0647\u0627\u0621"
                 },
                 "not_tracked": {
                     "en": "Not tracked by lot",
-                    "ar": "غير متتبَّعة بالدفعات"
+                    "ar": "\u063a\u064a\u0631 \u0645\u062a\u062a\u0628\u064e\u0651\u0639\u0629 \u0628\u0627\u0644\u062f\u0641\u0639\u0627\u062a"
                 }
             }
         },
         {
             "id": "tax",
             "label": "Tax",
-            "label_ar": "الضريبة",
+            "label_ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629",
             "group": "tax",
             "multi_select": true,
             "sources": [
@@ -779,7 +779,7 @@
         {
             "id": "tax_group",
             "label": "Tax group",
-            "label_ar": "مجموعة الضريبة",
+            "label_ar": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0636\u0631\u064a\u0628\u0629",
             "group": "tax",
             "multi_select": true,
             "sources": [
@@ -790,7 +790,7 @@
         {
             "id": "tax_category",
             "label": "Reporting category",
-            "label_ar": "الفئة التقريرية",
+            "label_ar": "\u0627\u0644\u0641\u0626\u0629 \u0627\u0644\u062a\u0642\u0631\u064a\u0631\u064a\u0629",
             "group": "tax",
             "multi_select": true,
             "sources": [
@@ -800,54 +800,54 @@
             "value_labels": {
                 "standard": {
                     "en": "Standard rate",
-                    "ar": "النسبة الأساسية"
+                    "ar": "\u0627\u0644\u0646\u0633\u0628\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629"
                 },
                 "reduced": {
                     "en": "Reduced rate",
-                    "ar": "نسبة مخفّضة"
+                    "ar": "\u0646\u0633\u0628\u0629 \u0645\u062e\u0641\u0651\u0636\u0629"
                 },
                 "zero_rated": {
                     "en": "Zero-rated",
-                    "ar": "خاضع بنسبة صفر"
+                    "ar": "\u062e\u0627\u0636\u0639 \u0628\u0646\u0633\u0628\u0629 \u0635\u0641\u0631"
                 },
                 "exempt": {
                     "en": "Exempt",
-                    "ar": "معفى"
+                    "ar": "\u0645\u0639\u0641\u0649"
                 },
                 "out_of_scope": {
                     "en": "Out of scope",
-                    "ar": "خارج النطاق"
+                    "ar": "\u062e\u0627\u0631\u062c \u0627\u0644\u0646\u0637\u0627\u0642"
                 },
                 "no_tax": {
                     "en": "No tax",
-                    "ar": "بلا ضريبة"
+                    "ar": "\u0628\u0644\u0627 \u0636\u0631\u064a\u0628\u0629"
                 },
                 "recoverable": {
                     "en": "Recoverable input tax",
-                    "ar": "ضريبة مدخلات قابلة للاسترداد"
+                    "ar": "\u0636\u0631\u064a\u0628\u0629 \u0645\u062f\u062e\u0644\u0627\u062a \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f"
                 },
                 "non_recoverable": {
                     "en": "Non-recoverable input tax",
-                    "ar": "ضريبة مدخلات غير قابلة للاسترداد"
+                    "ar": "\u0636\u0631\u064a\u0628\u0629 \u0645\u062f\u062e\u0644\u0627\u062a \u063a\u064a\u0631 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f"
                 },
                 "reverse_charge": {
                     "en": "Reverse charge",
-                    "ar": "التكليف العكسي"
+                    "ar": "\u0627\u0644\u062a\u0643\u0644\u064a\u0641 \u0627\u0644\u0639\u0643\u0633\u064a"
                 },
                 "withholding": {
                     "en": "Withholding",
-                    "ar": "استقطاع"
+                    "ar": "\u0627\u0633\u062a\u0642\u0637\u0627\u0639"
                 },
                 "unknown": {
                     "en": "Not categorised",
-                    "ar": "غير مصنّف"
+                    "ar": "\u063a\u064a\u0631 \u0645\u0635\u0646\u0651\u0641"
                 }
             }
         },
         {
             "id": "tax_classification",
             "label": "What Odoo recorded",
-            "label_ar": "ما سجَّله أودو",
+            "label_ar": "\u0645\u0627 \u0633\u062c\u064e\u0651\u0644\u0647 \u0623\u0648\u062f\u0648",
             "group": "tax",
             "multi_select": true,
             "sources": [
@@ -857,30 +857,30 @@
             "value_labels": {
                 "rated": {
                     "en": "Rated",
-                    "ar": "خاضع لنسبة"
+                    "ar": "\u062e\u0627\u0636\u0639 \u0644\u0646\u0633\u0628\u0629"
                 },
                 "zero_or_exempt": {
                     "en": "Zero-rated or exempt",
-                    "ar": "صفري أو معفى"
+                    "ar": "\u0635\u0641\u0631\u064a \u0623\u0648 \u0645\u0639\u0641\u0649"
                 },
                 "fixed": {
                     "en": "Fixed amount",
-                    "ar": "مبلغ ثابت"
+                    "ar": "\u0645\u0628\u0644\u063a \u062b\u0627\u0628\u062a"
                 },
                 "group": {
                     "en": "Group of taxes",
-                    "ar": "مجموعة ضرائب"
+                    "ar": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0636\u0631\u0627\u0626\u0628"
                 },
                 "unknown": {
                     "en": "Unknown",
-                    "ar": "غير محدد"
+                    "ar": "\u063a\u064a\u0631 \u0645\u062d\u062f\u062f"
                 }
             }
         },
         {
             "id": "tax_direction",
             "label": "Collected or paid",
-            "label_ar": "محصَّلة أم مدفوعة",
+            "label_ar": "\u0645\u062d\u0635\u064e\u0651\u0644\u0629 \u0623\u0645 \u0645\u062f\u0641\u0648\u0639\u0629",
             "group": "tax",
             "multi_select": true,
             "sources": [
@@ -890,18 +890,18 @@
             "value_labels": {
                 "collected": {
                     "en": "Collected from customers",
-                    "ar": "محصَّلة من العملاء"
+                    "ar": "\u0645\u062d\u0635\u064e\u0651\u0644\u0629 \u0645\u0646 \u0627\u0644\u0639\u0645\u0644\u0627\u0621"
                 },
                 "paid": {
                     "en": "Paid to suppliers",
-                    "ar": "مدفوعة للموردين"
+                    "ar": "\u0645\u062f\u0641\u0648\u0639\u0629 \u0644\u0644\u0645\u0648\u0631\u062f\u064a\u0646"
                 }
             }
         },
         {
             "id": "counterparty",
             "label": "Customer or supplier",
-            "label_ar": "العميل أو المورّد",
+            "label_ar": "\u0627\u0644\u0639\u0645\u064a\u0644 \u0623\u0648 \u0627\u0644\u0645\u0648\u0631\u0651\u062f",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -912,7 +912,7 @@
         {
             "id": "supplier",
             "label": "Supplier",
-            "label_ar": "المورّد",
+            "label_ar": "\u0627\u0644\u0645\u0648\u0631\u0651\u062f",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -925,7 +925,7 @@
         {
             "id": "payment_journal",
             "label": "Received through",
-            "label_ar": "وردت عبر",
+            "label_ar": "\u0648\u0631\u062f\u062a \u0639\u0628\u0631",
             "group": "finance",
             "multi_select": true,
             "sources": [
@@ -936,7 +936,7 @@
         {
             "id": "account",
             "label": "Account",
-            "label_ar": "الحساب",
+            "label_ar": "\u0627\u0644\u062d\u0633\u0627\u0628",
             "group": "finance",
             "multi_select": true,
             "sources": [
@@ -948,7 +948,7 @@
         {
             "id": "fiscal_position",
             "label": "Fiscal position",
-            "label_ar": "الوضع الضريبي",
+            "label_ar": "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0636\u0631\u064a\u0628\u064a",
             "group": "tax",
             "multi_select": true,
             "sources": [
@@ -960,18 +960,18 @@
         {
             "id": "sales_channel",
             "label": "Sales channel",
-            "label_ar": "قناة البيع",
+            "label_ar": "\u0642\u0646\u0627\u0629 \u0627\u0644\u0628\u064a\u0639",
             "group": "business",
             "multi_select": true,
             "sources": [],
             "available": false,
             "unavailable_reason": "No sales channel field is imported from Odoo. Sales team is the closest dimension this mirror supports.",
-            "unavailable_reason_ar": "لا يوجد حقل لقناة البيع مستورد من أودو. وأقرب بُعد تدعمه النسخة المحلية هو فريق المبيعات."
+            "unavailable_reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u062d\u0642\u0644 \u0644\u0642\u0646\u0627\u0629 \u0627\u0644\u0628\u064a\u0639 \u0645\u0633\u062a\u0648\u0631\u062f \u0645\u0646 \u0623\u0648\u062f\u0648. \u0648\u0623\u0642\u0631\u0628 \u0628\u064f\u0639\u062f \u062a\u062f\u0639\u0645\u0647 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0645\u062d\u0644\u064a\u0629 \u0647\u0648 \u0641\u0631\u064a\u0642 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a."
         },
         {
             "id": "business",
             "label": "Company of the group",
-            "label_ar": "شركة المجموعة",
+            "label_ar": "\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -999,7 +999,7 @@
         {
             "id": "source",
             "label": "Told by",
-            "label_ar": "المصدر",
+            "label_ar": "\u0627\u0644\u0645\u0635\u062f\u0631",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -1027,7 +1027,7 @@
         {
             "id": "store_channel",
             "label": "Where it was ordered",
-            "label_ar": "قناة الطلب",
+            "label_ar": "\u0642\u0646\u0627\u0629 \u0627\u0644\u0637\u0644\u0628",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -1039,7 +1039,7 @@
         {
             "id": "came_from",
             "label": "Where the order says it came from",
-            "label_ar": "المصدر الذي يذكره الطلب",
+            "label_ar": "\u0627\u0644\u0645\u0635\u062f\u0631 \u0627\u0644\u0630\u064a \u064a\u0630\u0643\u0631\u0647 \u0627\u0644\u0637\u0644\u0628",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -1050,7 +1050,7 @@
         {
             "id": "came_by",
             "label": "How the order says it came",
-            "label_ar": "الوسيلة التي يذكرها الطلب",
+            "label_ar": "\u0627\u0644\u0648\u0633\u064a\u0644\u0629 \u0627\u0644\u062a\u064a \u064a\u0630\u0643\u0631\u0647\u0627 \u0627\u0644\u0637\u0644\u0628",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -1061,7 +1061,7 @@
         {
             "id": "listing",
             "label": "Article in the store",
-            "label_ar": "الصنف في المتجر",
+            "label_ar": "\u0627\u0644\u0635\u0646\u0641 \u0641\u064a \u0627\u0644\u0645\u062a\u062c\u0631",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
@@ -1073,7 +1073,7 @@
         {
             "id": "store_category",
             "label": "Category in the store",
-            "label_ar": "الفئة في المتجر",
+            "label_ar": "\u0627\u0644\u0641\u0626\u0629 \u0641\u064a \u0627\u0644\u0645\u062a\u062c\u0631",
             "group": "catalogue",
             "multi_select": true,
             "sources": [
@@ -1084,7 +1084,7 @@
         {
             "id": "payment_method",
             "label": "Way of paying",
-            "label_ar": "طريقة الدفع",
+            "label_ar": "\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062f\u0641\u0639",
             "group": "finance",
             "multi_select": true,
             "sources": [
@@ -1096,38 +1096,38 @@
             "value_labels": {
                 "card": {
                     "en": "Card",
-                    "ar": "بطاقة"
+                    "ar": "\u0628\u0637\u0627\u0642\u0629"
                 },
                 "cod": {
                     "en": "Cash at the door",
-                    "ar": "نقداً عند التسليم"
+                    "ar": "\u0646\u0642\u062f\u0627\u064b \u0639\u0646\u062f \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
                 },
                 "bank": {
                     "en": "Bank transfer",
-                    "ar": "تحويل بنكي"
+                    "ar": "\u062a\u062d\u0648\u064a\u0644 \u0628\u0646\u0643\u064a"
                 },
                 "wallet": {
                     "en": "Wallet",
-                    "ar": "محفظة إلكترونية"
+                    "ar": "\u0645\u062d\u0641\u0638\u0629 \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0629"
                 },
                 "later": {
                     "en": "Pay later",
-                    "ar": "الدفع لاحقاً"
+                    "ar": "\u0627\u0644\u062f\u0641\u0639 \u0644\u0627\u062d\u0642\u0627\u064b"
                 },
                 "other": {
                     "en": "Another way",
-                    "ar": "طريقة أخرى"
+                    "ar": "\u0637\u0631\u064a\u0642\u0629 \u0623\u062e\u0631\u0649"
                 },
                 "unknown": {
                     "en": "Not told",
-                    "ar": "غير مذكورة"
+                    "ar": "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631\u0629"
                 }
             }
         },
         {
             "id": "payment_failure",
             "label": "Why a payment failed",
-            "label_ar": "سبب فشل الدفع",
+            "label_ar": "\u0633\u0628\u0628 \u0641\u0634\u0644 \u0627\u0644\u062f\u0641\u0639",
             "group": "finance",
             "multi_select": true,
             "sources": [
@@ -1138,7 +1138,7 @@
         {
             "id": "told_payment",
             "label": "Payment, as the store says",
-            "label_ar": "السداد كما يذكره المتجر",
+            "label_ar": "\u0627\u0644\u0633\u062f\u0627\u062f \u0643\u0645\u0627 \u064a\u0630\u0643\u0631\u0647 \u0627\u0644\u0645\u062a\u062c\u0631",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -1148,42 +1148,42 @@
             "value_labels": {
                 "unpaid": {
                     "en": "Not paid",
-                    "ar": "غير مدفوع"
+                    "ar": "\u063a\u064a\u0631 \u0645\u062f\u0641\u0648\u0639"
                 },
                 "authorised": {
                     "en": "Held and not taken",
-                    "ar": "محجوز ولم يُسحب"
+                    "ar": "\u0645\u062d\u062c\u0648\u0632 \u0648\u0644\u0645 \u064a\u064f\u0633\u062d\u0628"
                 },
                 "paid": {
                     "en": "Paid",
-                    "ar": "مدفوع"
+                    "ar": "\u0645\u062f\u0641\u0648\u0639"
                 },
                 "partly_paid": {
                     "en": "Paid in part",
-                    "ar": "مدفوع جزئياً"
+                    "ar": "\u0645\u062f\u0641\u0648\u0639 \u062c\u0632\u0626\u064a\u0627\u064b"
                 },
                 "refunded": {
                     "en": "Given back",
-                    "ar": "أُعيد"
+                    "ar": "\u0623\u064f\u0639\u064a\u062f"
                 },
                 "partly_refunded": {
                     "en": "Given back in part",
-                    "ar": "أُعيد جزئياً"
+                    "ar": "\u0623\u064f\u0639\u064a\u062f \u062c\u0632\u0626\u064a\u0627\u064b"
                 },
                 "failed": {
                     "en": "Failed",
-                    "ar": "فشل"
+                    "ar": "\u0641\u0634\u0644"
                 },
                 "unknown": {
                     "en": "Not told",
-                    "ar": "غير مذكور"
+                    "ar": "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631"
                 }
             }
         },
         {
             "id": "told_state",
             "label": "State, as the source says",
-            "label_ar": "الحالة كما يذكرها المصدر",
+            "label_ar": "\u0627\u0644\u062d\u0627\u0644\u0629 \u0643\u0645\u0627 \u064a\u0630\u0643\u0631\u0647\u0627 \u0627\u0644\u0645\u0635\u062f\u0631",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -1202,174 +1202,174 @@
             "value_labels": {
                 "placed": {
                     "en": "Placed",
-                    "ar": "مُقدَّم"
+                    "ar": "\u0645\u064f\u0642\u062f\u064e\u0651\u0645"
                 },
                 "confirmed": {
                     "en": "Confirmed",
-                    "ar": "مؤكد"
+                    "ar": "\u0645\u0624\u0643\u062f"
                 },
                 "processing": {
                     "en": "Being prepared",
-                    "ar": "قيد التجهيز"
+                    "ar": "\u0642\u064a\u062f \u0627\u0644\u062a\u062c\u0647\u064a\u0632"
                 },
                 "shipped": {
                     "en": "Shipped",
-                    "ar": "شُحن"
+                    "ar": "\u0634\u064f\u062d\u0646"
                 },
                 "delivered": {
                     "en": "Delivered",
-                    "ar": "سُلّم"
+                    "ar": "\u0633\u064f\u0644\u0651\u0645"
                 },
                 "completed": {
                     "en": "Completed",
-                    "ar": "مكتمل"
+                    "ar": "\u0645\u0643\u062a\u0645\u0644"
                 },
                 "cancelled": {
                     "en": "Cancelled",
-                    "ar": "ملغى"
+                    "ar": "\u0645\u0644\u063a\u0649"
                 },
                 "returned": {
                     "en": "Returned",
-                    "ar": "مرتجع"
+                    "ar": "\u0645\u0631\u062a\u062c\u0639"
                 },
                 "failed": {
                     "en": "Failed",
-                    "ar": "فشل"
+                    "ar": "\u0641\u0634\u0644"
                 },
                 "asked": {
                     "en": "Asked for",
-                    "ar": "مطلوب"
+                    "ar": "\u0645\u0637\u0644\u0648\u0628"
                 },
                 "approved": {
                     "en": "Approved",
-                    "ar": "معتمد"
+                    "ar": "\u0645\u0639\u062a\u0645\u062f"
                 },
                 "received": {
                     "en": "Received",
-                    "ar": "مستلم"
+                    "ar": "\u0645\u0633\u062a\u0644\u0645"
                 },
                 "refunded": {
                     "en": "Given back",
-                    "ar": "أُعيد"
+                    "ar": "\u0623\u064f\u0639\u064a\u062f"
                 },
                 "refused": {
                     "en": "Refused",
-                    "ar": "مرفوض"
+                    "ar": "\u0645\u0631\u0641\u0648\u0636"
                 },
                 "authorised": {
                     "en": "Held and not taken",
-                    "ar": "محجوز ولم يُسحب"
+                    "ar": "\u0645\u062d\u062c\u0648\u0632 \u0648\u0644\u0645 \u064a\u064f\u0633\u062d\u0628"
                 },
                 "captured": {
                     "en": "Taken",
-                    "ar": "مسحوب"
+                    "ar": "\u0645\u0633\u062d\u0648\u0628"
                 },
                 "partly_captured": {
                     "en": "Taken in part",
-                    "ar": "مسحوب جزئياً"
+                    "ar": "\u0645\u0633\u062d\u0648\u0628 \u062c\u0632\u0626\u064a\u0627\u064b"
                 },
                 "voided": {
                     "en": "Released",
-                    "ar": "أُلغي حجزه"
+                    "ar": "\u0623\u064f\u0644\u063a\u064a \u062d\u062c\u0632\u0647"
                 },
                 "expired": {
                     "en": "Expired",
-                    "ar": "منتهٍ"
+                    "ar": "\u0645\u0646\u062a\u0647\u064d"
                 },
                 "done": {
                     "en": "Done",
-                    "ar": "تم"
+                    "ar": "\u062a\u0645"
                 },
                 "open": {
                     "en": "Open",
-                    "ar": "مفتوح"
+                    "ar": "\u0645\u0641\u062a\u0648\u062d"
                 },
                 "in_review": {
                     "en": "Being looked at",
-                    "ar": "قيد المراجعة"
+                    "ar": "\u0642\u064a\u062f \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629"
                 },
                 "won": {
                     "en": "Won",
-                    "ar": "كُسب"
+                    "ar": "\u0643\u064f\u0633\u0628"
                 },
                 "lost": {
                     "en": "Lost",
-                    "ar": "مفقود أو مخسور"
+                    "ar": "\u0645\u0641\u0642\u0648\u062f \u0623\u0648 \u0645\u062e\u0633\u0648\u0631"
                 },
                 "closed": {
                     "en": "Closed",
-                    "ar": "مغلق"
+                    "ar": "\u0645\u063a\u0644\u0642"
                 },
                 "planned": {
                     "en": "Planned",
-                    "ar": "مخطط"
+                    "ar": "\u0645\u062e\u0637\u0637"
                 },
                 "on_the_way": {
                     "en": "On its way",
-                    "ar": "في الطريق"
+                    "ar": "\u0641\u064a \u0627\u0644\u0637\u0631\u064a\u0642"
                 },
                 "paid": {
                     "en": "Paid out, as the payer says",
-                    "ar": "حُوّل كما يذكر الدافع"
+                    "ar": "\u062d\u064f\u0648\u0651\u0644 \u0643\u0645\u0627 \u064a\u0630\u0643\u0631 \u0627\u0644\u062f\u0627\u0641\u0639"
                 },
                 "held": {
                     "en": "Held back",
-                    "ar": "محجوز"
+                    "ar": "\u0645\u062d\u062c\u0648\u0632"
                 },
                 "made": {
                     "en": "Made",
-                    "ar": "أُنشئ"
+                    "ar": "\u0623\u064f\u0646\u0634\u0626"
                 },
                 "picked_up": {
                     "en": "Picked up",
-                    "ar": "استلمته شركة التوصيل"
+                    "ar": "\u0627\u0633\u062a\u0644\u0645\u062a\u0647 \u0634\u0631\u0643\u0629 \u0627\u0644\u062a\u0648\u0635\u064a\u0644"
                 },
                 "in_transit": {
                     "en": "On the way",
-                    "ar": "في الطريق"
+                    "ar": "\u0641\u064a \u0627\u0644\u0637\u0631\u064a\u0642"
                 },
                 "out_for_delivery": {
                     "en": "Out for delivery",
-                    "ar": "خرج للتسليم"
+                    "ar": "\u062e\u0631\u062c \u0644\u0644\u062a\u0633\u0644\u064a\u0645"
                 },
                 "returning": {
                     "en": "Coming back",
-                    "ar": "في طريق العودة"
+                    "ar": "\u0641\u064a \u0637\u0631\u064a\u0642 \u0627\u0644\u0639\u0648\u062f\u0629"
                 },
                 "trial": {
                     "en": "Trial",
-                    "ar": "تجريبي"
+                    "ar": "\u062a\u062c\u0631\u064a\u0628\u064a"
                 },
                 "active": {
                     "en": "Active",
-                    "ar": "نشط"
+                    "ar": "\u0646\u0634\u0637"
                 },
                 "overdue": {
                     "en": "Overdue",
-                    "ar": "متأخر السداد"
+                    "ar": "\u0645\u062a\u0623\u062e\u0631 \u0627\u0644\u0633\u062f\u0627\u062f"
                 },
                 "paused": {
                     "en": "Paused",
-                    "ar": "موقوف"
+                    "ar": "\u0645\u0648\u0642\u0648\u0641"
                 },
                 "ending": {
                     "en": "Ending",
-                    "ar": "ينتهي قريباً"
+                    "ar": "\u064a\u0646\u062a\u0647\u064a \u0642\u0631\u064a\u0628\u0627\u064b"
                 },
                 "ended": {
                     "en": "Ended",
-                    "ar": "منتهٍ"
+                    "ar": "\u0645\u0646\u062a\u0647\u064d"
                 },
                 "unknown": {
                     "en": "Not told",
-                    "ar": "غير مذكورة"
+                    "ar": "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631\u0629"
                 }
             }
         },
         {
             "id": "told_kind",
             "label": "Kind, as the source says",
-            "label_ar": "النوع كما يذكره المصدر",
+            "label_ar": "\u0627\u0644\u0646\u0648\u0639 \u0643\u0645\u0627 \u064a\u0630\u0643\u0631\u0647 \u0627\u0644\u0645\u0635\u062f\u0631",
             "group": "status",
             "multi_select": true,
             "sources": [
@@ -1383,138 +1383,138 @@
             "value_labels": {
                 "return": {
                     "en": "Return",
-                    "ar": "إرجاع"
+                    "ar": "\u0625\u0631\u062c\u0627\u0639"
                 },
                 "refund": {
                     "en": "Refund",
-                    "ar": "مبلغ معاد"
+                    "ar": "\u0645\u0628\u0644\u063a \u0645\u0639\u0627\u062f"
                 },
                 "cancellation": {
                     "en": "Cancellation",
-                    "ar": "إلغاء"
+                    "ar": "\u0625\u0644\u063a\u0627\u0621"
                 },
                 "exchange": {
                     "en": "Exchange",
-                    "ar": "استبدال أو صرف عملة"
+                    "ar": "\u0627\u0633\u062a\u0628\u062f\u0627\u0644 \u0623\u0648 \u0635\u0631\u0641 \u0639\u0645\u0644\u0629"
                 },
                 "charge": {
                     "en": "Payment",
-                    "ar": "دفعة"
+                    "ar": "\u062f\u0641\u0639\u0629"
                 },
                 "dispute": {
                     "en": "Dispute",
-                    "ar": "اعتراض"
+                    "ar": "\u0627\u0639\u062a\u0631\u0627\u0636"
                 },
                 "fee": {
                     "en": "Fee",
-                    "ar": "رسوم"
+                    "ar": "\u0631\u0633\u0648\u0645"
                 },
                 "commission": {
                     "en": "Commission",
-                    "ar": "عمولة"
+                    "ar": "\u0639\u0645\u0648\u0644\u0629"
                 },
                 "fulfilment": {
                     "en": "Fulfilment",
-                    "ar": "تجهيز وتنفيذ"
+                    "ar": "\u062a\u062c\u0647\u064a\u0632 \u0648\u062a\u0646\u0641\u064a\u0630"
                 },
                 "storage": {
                     "en": "Storage",
-                    "ar": "تخزين"
+                    "ar": "\u062a\u062e\u0632\u064a\u0646"
                 },
                 "shipping": {
                     "en": "Shipping",
-                    "ar": "توصيل"
+                    "ar": "\u062a\u0648\u0635\u064a\u0644"
                 },
                 "advertising": {
                     "en": "Advertising",
-                    "ar": "إعلان"
+                    "ar": "\u0625\u0639\u0644\u0627\u0646"
                 },
                 "reserve": {
                     "en": "Held back",
-                    "ar": "مبلغ محجوز"
+                    "ar": "\u0645\u0628\u0644\u063a \u0645\u062d\u062c\u0648\u0632"
                 },
                 "release": {
                     "en": "Released",
-                    "ar": "مبلغ مُفرج عنه"
+                    "ar": "\u0645\u0628\u0644\u063a \u0645\u064f\u0641\u0631\u062c \u0639\u0646\u0647"
                 },
                 "cod": {
                     "en": "Cash at the door",
-                    "ar": "نقد عند التسليم"
+                    "ar": "\u0646\u0642\u062f \u0639\u0646\u062f \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
                 },
                 "tax": {
                     "en": "Tax",
-                    "ar": "ضريبة"
+                    "ar": "\u0636\u0631\u064a\u0628\u0629"
                 },
                 "adjustment": {
                     "en": "Adjustment",
-                    "ar": "تسوية"
+                    "ar": "\u062a\u0633\u0648\u064a\u0629"
                 },
                 "transfer": {
                     "en": "Transfer",
-                    "ar": "تحويل"
+                    "ar": "\u062a\u062d\u0648\u064a\u0644"
                 },
                 "payout": {
                     "en": "Payout",
-                    "ar": "تحويل من مزوّد"
+                    "ar": "\u062a\u062d\u0648\u064a\u0644 \u0645\u0646 \u0645\u0632\u0648\u0651\u062f"
                 },
                 "card": {
                     "en": "Card",
-                    "ar": "بطاقة"
+                    "ar": "\u0628\u0637\u0627\u0642\u0629"
                 },
                 "interest": {
                     "en": "Interest",
-                    "ar": "فائدة"
+                    "ar": "\u0641\u0627\u0626\u062f\u0629"
                 },
                 "cash": {
                     "en": "Cash",
-                    "ar": "نقد"
+                    "ar": "\u0646\u0642\u062f"
                 },
                 "usage": {
                     "en": "By use",
-                    "ar": "حسب الاستخدام"
+                    "ar": "\u062d\u0633\u0628 \u0627\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645"
                 },
                 "fixed": {
                     "en": "Fixed",
-                    "ar": "ثابت"
+                    "ar": "\u062b\u0627\u0628\u062a"
                 },
                 "credit": {
                     "en": "Credit",
-                    "ar": "رصيد دائن"
+                    "ar": "\u0631\u0635\u064a\u062f \u062f\u0627\u0626\u0646"
                 },
                 "own": {
                     "en": "Own place",
-                    "ar": "مكان الشركة"
+                    "ar": "\u0645\u0643\u0627\u0646 \u0627\u0644\u0634\u0631\u0643\u0629"
                 },
                 "carrier": {
                     "en": "With a carrier",
-                    "ar": "لدى شركة توصيل"
+                    "ar": "\u0644\u062f\u0649 \u0634\u0631\u0643\u0629 \u062a\u0648\u0635\u064a\u0644"
                 },
                 "marketplace": {
                     "en": "With a marketplace",
-                    "ar": "لدى سوق إلكتروني"
+                    "ar": "\u0644\u062f\u0649 \u0633\u0648\u0642 \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a"
                 },
                 "shop": {
                     "en": "In a shop",
-                    "ar": "في متجر"
+                    "ar": "\u0641\u064a \u0645\u062a\u062c\u0631"
                 },
                 "on_the_way": {
                     "en": "On its way",
-                    "ar": "في الطريق"
+                    "ar": "\u0641\u064a \u0627\u0644\u0637\u0631\u064a\u0642"
                 },
                 "other": {
                     "en": "Another kind",
-                    "ar": "نوع آخر"
+                    "ar": "\u0646\u0648\u0639 \u0622\u062e\u0631"
                 },
                 "unknown": {
                     "en": "Not told",
-                    "ar": "غير مذكور"
+                    "ar": "\u063a\u064a\u0631 \u0645\u0630\u0643\u0648\u0631"
                 }
             }
         },
         {
             "id": "campaign",
             "label": "Campaign",
-            "label_ar": "الحملة",
+            "label_ar": "\u0627\u0644\u062d\u0645\u0644\u0629",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -1527,7 +1527,7 @@
         {
             "id": "ad_set",
             "label": "Group of advertisements",
-            "label_ar": "المجموعة الإعلانية",
+            "label_ar": "\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u064a\u0629",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -1539,7 +1539,7 @@
         {
             "id": "advertisement",
             "label": "Advertisement",
-            "label_ar": "الإعلان",
+            "label_ar": "\u0627\u0644\u0625\u0639\u0644\u0627\u0646",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -1551,7 +1551,7 @@
         {
             "id": "creative",
             "label": "Creative",
-            "label_ar": "المادة الإعلانية",
+            "label_ar": "\u0627\u0644\u0645\u0627\u062f\u0629 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u064a\u0629",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -1563,7 +1563,7 @@
         {
             "id": "carrier",
             "label": "Carrier",
-            "label_ar": "شركة التوصيل",
+            "label_ar": "\u0634\u0631\u0643\u0629 \u0627\u0644\u062a\u0648\u0635\u064a\u0644",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -1575,7 +1575,7 @@
         {
             "id": "stock_place",
             "label": "Place of the stock",
-            "label_ar": "مكان المخزون",
+            "label_ar": "\u0645\u0643\u0627\u0646 \u0627\u0644\u0645\u062e\u0632\u0648\u0646",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -1586,7 +1586,7 @@
         {
             "id": "service",
             "label": "Service",
-            "label_ar": "الخدمة",
+            "label_ar": "\u0627\u0644\u062e\u062f\u0645\u0629",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -1598,7 +1598,7 @@
         {
             "id": "project",
             "label": "Project at the source",
-            "label_ar": "المشروع لدى المصدر",
+            "label_ar": "\u0627\u0644\u0645\u0634\u0631\u0648\u0639 \u0644\u062f\u0649 \u0627\u0644\u0645\u0635\u062f\u0631",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -1612,7 +1612,7 @@
         {
             "id": "cost_category",
             "label": "What the cost is for",
-            "label_ar": "بند التكلفة",
+            "label_ar": "\u0628\u0646\u062f \u0627\u0644\u062a\u0643\u0644\u0641\u0629",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -1622,58 +1622,58 @@
             "value_labels": {
                 "compute": {
                     "en": "Computing",
-                    "ar": "حوسبة"
+                    "ar": "\u062d\u0648\u0633\u0628\u0629"
                 },
                 "storage": {
                     "en": "Storage",
-                    "ar": "تخزين"
+                    "ar": "\u062a\u062e\u0632\u064a\u0646"
                 },
                 "network": {
                     "en": "Network",
-                    "ar": "شبكة"
+                    "ar": "\u0634\u0628\u0643\u0629"
                 },
                 "database": {
                     "en": "Databases",
-                    "ar": "قواعد بيانات"
+                    "ar": "\u0642\u0648\u0627\u0639\u062f \u0628\u064a\u0627\u0646\u0627\u062a"
                 },
                 "ai": {
                     "en": "AI",
-                    "ar": "ذكاء اصطناعي"
+                    "ar": "\u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064a"
                 },
                 "tool": {
                     "en": "Tools",
-                    "ar": "أدوات"
+                    "ar": "\u0623\u062f\u0648\u0627\u062a"
                 },
                 "support": {
                     "en": "Support",
-                    "ar": "دعم"
+                    "ar": "\u062f\u0639\u0645"
                 },
                 "platform": {
                     "en": "Platform",
-                    "ar": "منصة"
+                    "ar": "\u0645\u0646\u0635\u0629"
                 },
                 "fulfilment": {
                     "en": "Fulfilment",
-                    "ar": "تجهيز وتنفيذ"
+                    "ar": "\u062a\u062c\u0647\u064a\u0632 \u0648\u062a\u0646\u0641\u064a\u0630"
                 },
                 "tax": {
                     "en": "Tax",
-                    "ar": "ضريبة"
+                    "ar": "\u0636\u0631\u064a\u0628\u0629"
                 },
                 "credit": {
                     "en": "Credit",
-                    "ar": "رصيد دائن"
+                    "ar": "\u0631\u0635\u064a\u062f \u062f\u0627\u0626\u0646"
                 },
                 "other": {
                     "en": "Something else",
-                    "ar": "بند آخر"
+                    "ar": "\u0628\u0646\u062f \u0622\u062e\u0631"
                 }
             }
         },
         {
             "id": "usage_measure",
             "label": "What was used",
-            "label_ar": "ما استُخدم",
+            "label_ar": "\u0645\u0627 \u0627\u0633\u062a\u064f\u062e\u062f\u0645",
             "group": "operations",
             "multi_select": true,
             "sources": [
@@ -1684,7 +1684,7 @@
         {
             "id": "plan",
             "label": "Plan at the source",
-            "label_ar": "الباقة لدى المصدر",
+            "label_ar": "\u0627\u0644\u0628\u0627\u0642\u0629 \u0644\u062f\u0649 \u0627\u0644\u0645\u0635\u062f\u0631",
             "group": "business",
             "multi_select": true,
             "sources": [
@@ -2011,86 +2011,86 @@
             {
                 "id": "hour",
                 "en": "Hourly",
-                "ar": "كل ساعة"
+                "ar": "\u0643\u0644 \u0633\u0627\u0639\u0629"
             },
             {
                 "id": "day",
                 "en": "Daily",
-                "ar": "يومي"
+                "ar": "\u064a\u0648\u0645\u064a"
             },
             {
                 "id": "week",
                 "en": "Weekly",
-                "ar": "أسبوعي"
+                "ar": "\u0623\u0633\u0628\u0648\u0639\u064a"
             },
             {
                 "id": "month",
                 "en": "Monthly",
-                "ar": "شهري"
+                "ar": "\u0634\u0647\u0631\u064a"
             },
             {
                 "id": "quarter",
                 "en": "Quarterly",
-                "ar": "ربع سنوي"
+                "ar": "\u0631\u0628\u0639 \u0633\u0646\u0648\u064a"
             },
             {
                 "id": "year",
                 "en": "Yearly",
-                "ar": "سنوي"
+                "ar": "\u0633\u0646\u0648\u064a"
             }
         ],
         "tax_presentations": [
             {
                 "id": "excluding",
                 "en": "Excluding tax",
-                "ar": "بدون الضريبة"
+                "ar": "\u0628\u062f\u0648\u0646 \u0627\u0644\u0636\u0631\u064a\u0628\u0629"
             },
             {
                 "id": "including",
                 "en": "Including tax",
-                "ar": "شاملاً الضريبة"
+                "ar": "\u0634\u0627\u0645\u0644\u0627\u064b \u0627\u0644\u0636\u0631\u064a\u0628\u0629"
             },
             {
                 "id": "tax_only",
                 "en": "Tax only",
-                "ar": "الضريبة فقط"
+                "ar": "\u0627\u0644\u0636\u0631\u064a\u0628\u0629 \u0641\u0642\u0637"
             },
             {
                 "id": "breakdown",
                 "en": "Full breakdown",
-                "ar": "تفصيل كامل"
+                "ar": "\u062a\u0641\u0635\u064a\u0644 \u0643\u0627\u0645\u0644"
             }
         ],
         "comparisons": [
             {
                 "id": "none",
                 "en": "No comparison",
-                "ar": "بدون مقارنة"
+                "ar": "\u0628\u062f\u0648\u0646 \u0645\u0642\u0627\u0631\u0646\u0629"
             },
             {
                 "id": "previous_period",
                 "en": "Previous period",
-                "ar": "الفترة السابقة"
+                "ar": "\u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629"
             },
             {
                 "id": "same_period_last_year",
                 "en": "Same period last year",
-                "ar": "الفترة نفسها من العام الماضي"
+                "ar": "\u0627\u0644\u0641\u062a\u0631\u0629 \u0646\u0641\u0633\u0647\u0627 \u0645\u0646 \u0627\u0644\u0639\u0627\u0645 \u0627\u0644\u0645\u0627\u0636\u064a"
             },
             {
                 "id": "month_over_month",
                 "en": "Month over month",
-                "ar": "مقارنة شهرية"
+                "ar": "\u0645\u0642\u0627\u0631\u0646\u0629 \u0634\u0647\u0631\u064a\u0629"
             },
             {
                 "id": "quarter_over_quarter",
                 "en": "Quarter over quarter",
-                "ar": "مقارنة ربع سنوية"
+                "ar": "\u0645\u0642\u0627\u0631\u0646\u0629 \u0631\u0628\u0639 \u0633\u0646\u0648\u064a\u0629"
             },
             {
                 "id": "custom",
                 "en": "Custom period",
-                "ar": "فترة مخصصة"
+                "ar": "\u0641\u062a\u0631\u0629 \u0645\u062e\u0635\u0635\u0629"
             }
         ],
         "ranges": [

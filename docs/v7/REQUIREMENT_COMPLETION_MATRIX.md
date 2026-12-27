@@ -6,17 +6,17 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | State | Rows |
 |---|---:|
-| NOT_STARTED | 261 |
-| PARTIAL | 22 |
+| NOT_STARTED | 244 |
+| PARTIAL | 24 |
 | IMPLEMENTED | 0 |
-| TESTED | 161 |
+| TESTED | 176 |
 | VERIFIED | 0 |
 | EXTERNAL_BLOCKED | 10 |
 | **all** | **454** |
 
 | Tried on | Rows |
 |---|---:|
-| invented records (`fixture`) | 177 |
+| invented records (`fixture`) | 194 |
 | a trial system of a provider (`sandbox`) | 0 |
 | an account of the owner (`live`) | 0 |
 | and by somebody who did not build it (`independent`) | 0 |
@@ -234,32 +234,32 @@ its test families, A to H its scenarios, O `docs/v7/OWNER_DIRECTIVE.md`. What ea
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| D03.01 | Campaign Intelligence — campaign/ad set/ad dimensions, performance history, actual provider semantics, comparable periods and account currency. | NOT_STARTED |  |  |  |  |
-| D03.02 | Creative Intelligence — authorized creative metadata/assets and performance by format, theme and variant; distinguish correlations from creative causal effect. | NOT_STARTED |  |  |  |  |
-| D03.03 | Budget Intelligence — allocation, pacing, spend vs plan and scenario recommendations with constraints and uncertainty. | NOT_STARTED |  |  |  |  |
-| D03.04 | Budget Disruption Monitor — detect sharp/repeated budget changes and performance shifts; compare timing, learning/status signals where available, seasonality, promotions, stock and audience changes; never assume causality or fixed recovery time. | NOT_STARTED |  |  |  |  |
-| D03.05 | Attribution Intelligence — platform-reported attribution by window and model, overlap warnings, dedup observed first-party orders when lawful and evidenced; no unprovable cross-device identity or incremental attribution. | NOT_STARTED |  |  |  |  |
+| D03.01 | Campaign Intelligence — campaign/ad set/ad dimensions, performance history, actual provider semantics, comparable periods and account currency. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Views/CampaignsView.php backend/app/Domain/Enterprise/Marketing/Views/Overview.php<br>Tests: `three_currencies_stand_each_for_itself`, `a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named`, `marketing_of_one_company_never_shows_another`, `a_month_ends_by_the_clock_of_the_business` |  | `65ca9dc5` |
+| D03.02 | Creative Intelligence — authorized creative metadata/assets and performance by format, theme and variant; distinguish correlations from creative causal effect. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Views/CreativesView.php backend/app/Domain/Enterprise/Marketing/ThemeDesk.php<br>Tests: `a_creative_that_ran_two_days_is_not_compared`, `a_theme_is_said_by_a_person_and_moves_the_page` |  | `65ca9dc5` |
+| D03.03 | Budget Intelligence — allocation, pacing, spend vs plan and scenario recommendations with constraints and uncertainty. | PARTIAL | fixture | backend/app/Domain/Enterprise/Marketing/Views/BudgetView.php backend/app/Domain/Enterprise/Marketing/Pace.php backend/app/Domain/Enterprise/Marketing/MonthOfMoney.php<br>Tests: `the_pace_of_a_month_is_told_against_an_even_spending` | Allocation, pace and plan stand. What another allocation would bring, with its limits and range, is the model marketing_budget of the piece whatif; the view leads to it. | `65ca9dc5` |
+| D03.04 | Budget Disruption Monitor — detect sharp/repeated budget changes and performance shifts; compare timing, learning/status signals where available, seasonality, promotions, stock and audience changes; never assume causality or fixed recovery time. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Disruption.php backend/app/Domain/Enterprise/Marketing/ChangedBudgets.php backend/app/Domain/Enterprise/Marketing/WhatElse.php<br>Tests: `a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named`, `a_cut_from_fifty_to_twenty_five_thousand_and_back_is_held_against_its_ground`, `a_few_claims_say_nothing_and_four_small_steps_are_one_sharp_change`, `days_without_a_single_order_in_the_shop_are_named_beside_a_change` |  | `65ca9dc5` |
+| D03.05 | Attribution Intelligence — platform-reported attribution by window and model, overlap warnings, dedup observed first-party orders when lawful and evidenced; no unprovable cross-device identity or incremental attribution. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Views/ClaimsView.php backend/app/Domain/Enterprise/Marketing/PaidElsewhere.php<br>Tests: `an_order_two_platforms_claim_is_two_claims_and_one_sale` |  | `65ca9dc5` |
 | D03.06 | Predictive Marketing — forecasts of spend, CAC, sales and ROAS with evaluation, uncertainty and minimum evidence. | NOT_STARTED |  |  |  |  |
-| D03.07 | Marketing Profitability — contribution using consistent net sales, COGS, discounts, returns, shipping, payment/marketplace fees and allocated ad cost, avoiding double allocation. | NOT_STARTED |  |  |  |  |
-| D03.08 | Audience Intelligence — authorized audience aggregates, new/repeat customer segments, geography and cohort; privacy/consent limits, no sensitive inferred targeting. | NOT_STARTED |  |  |  |  |
-| D03.09 | Ad Fatigue Detection — trend in frequency, CTR, conversion/CAC and other available signals; distinguish fatigue from seasonality or supply changes. | NOT_STARTED |  |  |  |  |
-| D03.10 | Funnel Intelligence — acquisition, visits, cart, checkout, purchase and drop-off where event coverage supports comparison; dedup events and align windows. | NOT_STARTED |  |  |  |  |
-| D03.11 | Marketing Experiment Center — hypotheses, exposure dates, controls, metrics, results and limits; observational comparisons not mislabeled as randomized experiments. | NOT_STARTED |  |  |  |  |
-| D03.12 | Scaling Advisor — recommend constrained allocation/expansion, compare marginal expected return, saturation and risk; human executes externally. | NOT_STARTED |  |  |  |  |
-| D03.13 | Marketing Decision Memory — record hypothesis, decision, evidence, assumptions, outcome and review using existing decision/memory infrastructure. | NOT_STARTED |  |  |  |  |
-| D03.14 | Seasonality Intelligence — Ramadan, holidays, local seasonality, promotions and calendar effects using relevant location and historical evidence. | NOT_STARTED |  |  |  |  |
+| D03.07 | Marketing Profitability — contribution using consistent net sales, COGS, discounts, returns, shipping, payment/marketplace fees and allocated ad cost, avoiding double allocation. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Views/Overview.php backend/app/Domain/Enterprise/Marketing/Leftover.php<br>Tests: `what_is_left_after_advertising_takes_every_cost_once` |  | `65ca9dc5` |
+| D03.08 | Audience Intelligence — authorized audience aggregates, new/repeat customer segments, geography and cohort; privacy/consent limits, no sensitive inferred targeting. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Views/CustomersView.php backend/app/Domain/Enterprise/Marketing/CustomersBegan.php<br>Tests: `customers_are_followed_from_the_month_they_began`, `a_group_of_a_few_people_is_not_told` |  | `65ca9dc5` |
+| D03.09 | Ad Fatigue Detection — trend in frequency, CTR, conversion/CAC and other available signals; distinguish fatigue from seasonality or supply changes. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Fatigue.php backend/app/Domain/Enterprise/Marketing/Tiredness.php backend/app/Domain/Enterprise/Marketing/Views/CreativesView.php<br>Tests: `people_tire_only_where_they_see_it_more_and_click_less_and_nothing_else_explains_it`, `a_creative_that_ran_two_days_is_not_compared` |  | `65ca9dc5` |
+| D03.10 | Funnel Intelligence — acquisition, visits, cart, checkout, purchase and drop-off where event coverage supports comparison; dedup events and align windows. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Views/FunnelView.php<br>Tests: `a_share_of_the_way_is_only_told_within_one_who_measured_it` |  | `65ca9dc5` |
+| D03.11 | Marketing Experiment Center — hypotheses, exposure dates, controls, metrics, results and limits; observational comparisons not mislabeled as randomized experiments. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/ExperimentDesk.php backend/app/Domain/Enterprise/Marketing/ExperimentReading.php backend/resources/js/pages/enterprise/marketing/ExperimentPage.vue mobile/lib/ui/screens/enterprise/marketing/experiment_screen.dart<br>Tests: `an_experiment_goes_from_its_question_to_the_board`, `without_a_drawn_control_nothing_is_called_an_experiment_by_chance`, `only_a_draw_that_held_is_called_randomised`, `groups_of_unlike_size_are_compared_by_their_rates`, `a_few_people_or_results_say_nothing`, `an_experiment_is_of_one_company_and_is_written_by_who_may` |  | `65ca9dc5` |
+| D03.12 | Scaling Advisor — recommend constrained allocation/expansion, compare marginal expected return, saturation and risk; human executes externally. | PARTIAL | fixture | backend/app/Domain/Enterprise/Marketing/Views/Overview.php backend/app/Domain/Enterprise/Marketing/Views/BudgetView.php<br>Tests: `what_is_left_after_advertising_takes_every_cost_once` | The return at which nothing is left and the most an order may cost stand beside the return there is. The advice where another amount would bring most, with saturation, limits and risk, is ScalingAdvice over Intelligence\Response of the piece whatif. | `65ca9dc5` |
+| D03.13 | Marketing Decision Memory — record hypothesis, decision, evidence, assumptions, outcome and review using existing decision/memory infrastructure. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/ExperimentDesk.php<br>Tests: `an_experiment_goes_from_its_question_to_the_board` |  | `65ca9dc5` |
+| D03.14 | Seasonality Intelligence — Ramadan, holidays, local seasonality, promotions and calendar effects using relevant location and historical evidence. | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Views/SeasonsView.php backend/app/Domain/Intelligence/Seasons/Seasons.php<br>Tests: `a_season_is_told_for_the_places_that_are_sold_to_and_beside_the_weeks_before` |  | `65ca9dc5` |
 | D03.15 | Marketing Guardian — monitor anomalies, waste, opportunities and risk; create scoped internal findings/tasks through shared Autopilot, suppress duplicates. | NOT_STARTED |  |  |  |  |
 
 ## Rules and proofs of marketing (section 6.1)
 
 | Row | Asked | State | Tried on | What proves it | Missing or limited | Commit and reader |
 |---|---|---|---|---|---|---|
-| S6.1.1 | Spend, impressions, clicks, reach, frequency, CTR, CPC, CPM, claimed purchases and revenue, platform ROAS, real revenue, MER, blended and channel CAC, LTV, payback, contribution, lift: each defined on its own | NOT_STARTED |  |  |  |  |
-| S6.1.2 | ROAS is not averaged, claims are not added to sales, a denominator of nought is undefined | NOT_STARTED |  |  |  |  |
+| S6.1.1 | Spend, impressions, clicks, reach, frequency, CTR, CPC, CPM, claimed purchases and revenue, platform ROAS, real revenue, MER, blended and channel CAC, LTV, payback, contribution, lift: each defined on its own | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/AdFigures.php backend/app/Domain/Enterprise/Marketing/Views/Overview.php backend/app/Domain/Enterprise/Marketing/Views/CustomersView.php backend/app/Domain/Intelligence/Metrics/OfAdvertising.php<br>Tests: `what_is_left_after_advertising_takes_every_cost_once`, `customers_are_followed_from_the_month_they_began`, `an_order_two_platforms_claim_is_two_claims_and_one_sale` |  | `65ca9dc5` |
+| S6.1.2 | ROAS is not averaged, claims are not added to sales, a denominator of nought is undefined | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Pooled.php<br>Tests: `a_share_of_several_comes_from_their_sums_and_nothing_is_divided_by_nought`, `an_order_two_platforms_claim_is_two_claims_and_one_sale` |  | `65ca9dc5` |
 | S6.1.3 | Budget simulator by company, account, channel, campaign and period; three cases; saturation where evidence carries it; fixed ROAS told as an assumption | NOT_STARTED |  |  |  |  |
 | X6.1 | 50,000 at an assumed ROAS of 4 and a margin of 45%: sales 200,000, after advertising 40,000, break-even ROAS 2.222… | NOT_STARTED |  |  |  |  |
-| X6.2 | Two platforms claim one order: two claims, one sale, overlap known or unknown | NOT_STARTED |  |  |  |  |
-| X6.3 | A cut from 50k to 25k and back is compared with its ground, period and what else happened; no cause and no time of recovery promised | NOT_STARTED |  |  |  |  |
+| X6.2 | Two platforms claim one order: two claims, one sale, overlap known or unknown | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Views/ClaimsView.php<br>Tests: `an_order_two_platforms_claim_is_two_claims_and_one_sale` |  | `65ca9dc5` |
+| X6.3 | A cut from 50k to 25k and back is compared with its ground, period and what else happened; no cause and no time of recovery promised | TESTED | fixture | backend/app/Domain/Enterprise/Marketing/Disruption.php backend/app/Domain/Enterprise/Marketing/Views/CampaignsView.php<br>Tests: `a_budget_that_was_halved_and_set_back_is_compared_and_no_cause_is_named`, `a_cut_from_fifty_to_twenty_five_thousand_and_back_is_held_against_its_ground`, `a_few_claims_say_nothing_and_four_small_steps_are_one_sharp_change`, `days_without_a_single_order_in_the_shop_are_named_beside_a_change` |  | `65ca9dc5` |
 
 ## D04 Commerce Intelligence
 
