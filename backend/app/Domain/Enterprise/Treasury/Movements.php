@@ -44,8 +44,9 @@ final class Movements
             return ['rows' => [], 'all' => 0];
         }
 
-        $where = ' where m.legal_entity_id = any(?::bigint[]) and m.connect_source_id = any(?::bigint[]) and m.gone_at is null and m.on_day between ? and ?';
-        $with = [self::array($companies), self::array(array_keys($banks)), $from, $to];
+        [$onTheirDays, $days] = Holdings::onTheirDays($banks);
+        $where = ' where m.legal_entity_id = any(?::bigint[]) and m.connect_source_id = any(?::bigint[]) and m.gone_at is null and m.on_day between ? and ?'.$onTheirDays;
+        $with = [self::array($companies), self::array(array_keys($banks)), $from, $to, ...$days];
         $all = $standing === null
             ? (int) DB::scalar('select count(*) from fabric_movements m'.$where, $with)
             : (int) DB::scalar('select count(*) from fabric_movements m '.self::BESIDE.$where.' and '.self::STANDS.' = ?', [...$with, $standing]);
@@ -68,8 +69,9 @@ final class Movements
         }
 
         $with = [self::array($companies), self::array(array_keys($banks))];
+        [$onTheirDays, $days] = Holdings::onTheirDays($banks);
         $rows = DB::select('select m.id, m.connect_source_id, m.on_day, m.amount, m.currency, m.kind, coalesce(m.other_side, m.reference) as side, '.self::STANDS." <> 'open' as is_explained from fabric_movements m ".self::BESIDE
-            ." where m.legal_entity_id = any(?::bigint[]) and m.connect_source_id = any(?::bigint[]) and m.gone_at is null and m.state in ('booked', 'reversed') and m.on_day between ? and ? order by m.on_day desc, m.id desc limit ?", [...$with, $from, $to, self::MOST_LOOKED_AT + 1]);
+            ." where m.legal_entity_id = any(?::bigint[]) and m.connect_source_id = any(?::bigint[]) and m.gone_at is null and m.state in ('booked', 'reversed') and m.on_day between ? and ?".$onTheirDays.' order by m.on_day desc, m.id desc limit ?', [...$with, $from, $to, ...$days, self::MOST_LOOKED_AT + 1]);
         $isAll = count($rows) <= self::MOST_LOOKED_AT;
         $moved = array_map(static fn (stdClass $one): Moved => new Moved((int) $one->id, (int) $one->connect_source_id, $one->on_day, Money::fromDatabase($one->amount, $one->currency), $one->side, $one->kind, $one->is_explained), array_slice($rows, 0, self::MOST_LOOKED_AT));
         // A balance of the middle of a day has movements after it. Only what a day closed with can be held against them,
@@ -84,22 +86,33 @@ final class Movements
     }
 
     /**
-     * What moved between two accounts of one company, once for each transfer, where both of its sides were seen.
+     * Each side of a transfer of a company to itself that lies in these days, wherever the other side lies. One whose other
+     * side was never seen may be anything and stays among what came and went.
      *
      * @param  non-empty-list<int>  $companies
-     * @return array<int, list<Money>> by company
+     * @param  array<int, object>  $banks  as `Holdings::banks` gives them
+     * @return array<int, array{sides: list<array{amount: Money, day: string}>, are_all_seen: bool}> by company
      */
-    public function betweenOwn(array $companies, string $from, string $to): array
+    public function betweenOwn(array $companies, array $banks, string $from, string $to): array
     {
         $found = [];
+        [$onTheirDays, $days] = Holdings::onTheirDays($banks);
 
-        foreach (DB::select(<<<'SQL'
-            select distinct m.legal_entity_id, abs(m.amount) as amount, m.currency, least(m.id, o.id) as one, greatest(m.id, o.id) as other from enterprise_movement_words w
+        foreach ($banks === [] ? [] : DB::select(<<<'SQL'
+            select m.legal_entity_id, m.amount, m.currency, m.on_day::text as on_day, o.id is not null as is_seen from enterprise_movement_words w
             join fabric_movements m on m.connect_source_id = w.connect_source_id and m.key = w.movement_key and m.legal_entity_id = w.legal_entity_id and m.gone_at is null and m.state = 'booked'
-            join fabric_movements o on o.connect_source_id = w.other_source_id and o.key = w.other_key and o.legal_entity_id = w.legal_entity_id and o.gone_at is null and o.state = 'booked' and o.currency = m.currency and o.amount = -m.amount
-            where w.legal_entity_id = any(?::bigint[]) and w.valid_to is null and w.is_a = ? and m.on_day between ? and ? and o.on_day between ? and ?
-            SQL, [self::array($companies), EnterpriseMovementWord::OWN_TRANSFER, $from, $to, $from, $to]) as $one) {
-            $found[(int) $one->legal_entity_id][] = Money::fromDatabase($one->amount, $one->currency);
+            left join fabric_movements o on o.connect_source_id = w.other_source_id and o.key = w.other_key and o.legal_entity_id = w.legal_entity_id and o.gone_at is null and o.state = 'booked' and o.currency = m.currency and o.amount = -m.amount
+            where w.legal_entity_id = any(?::bigint[]) and m.connect_source_id = any(?::bigint[]) and w.valid_to is null and w.is_a = ? and m.on_day between ? and ?
+            SQL.$onTheirDays, [self::array($companies), self::array(array_keys($banks)), EnterpriseMovementWord::OWN_TRANSFER, $from, $to, ...$days]) as $one) {
+            $its = $found[(int) $one->legal_entity_id] ?? ['sides' => [], 'are_all_seen' => true];
+
+            if ($one->is_seen) {
+                $its['sides'][] = ['amount' => Money::fromDatabase($one->amount, $one->currency), 'day' => $one->on_day];
+            } else {
+                $its['are_all_seen'] = false;
+            }
+
+            $found[(int) $one->legal_entity_id] = $its;
         }
 
         return $found;

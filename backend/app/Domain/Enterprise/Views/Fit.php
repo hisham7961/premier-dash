@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Enterprise\Views;
 
 use App\Domain\Business\Profiles\BusinessProfile;
+use App\Domain\Enterprise\Center\NamedCompanies;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
-use App\Models\LegalEntity;
 
 /**
  * Whether a view makes sense for the kind of business these companies do.
@@ -46,7 +46,7 @@ final class Fit
         return $this->known[implode(',', $companies)] ??= (function () use ($companies): ?array {
             $all = [];
 
-            foreach (LegalEntity::query()->whereKey($companies)->orderBy('id')->get() as $one) {
+            foreach (NamedCompanies::of($companies) as $one) {
                 $books = EntityBooks::verifiedCompanies($one);
                 $does = [
                     ...($books === [] ? [] : BusinessProfile::forCompanies($books)->enabled()->map(static fn (object $activity): string => $activity->key)->values()->all()),

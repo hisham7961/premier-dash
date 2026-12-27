@@ -34,19 +34,18 @@ final readonly class Coverage implements TellsHowFarASourceGoes
 
     public function among(array $companies, ?string $dataset = null): array
     {
-        // A page asks about several datasets of the same companies, and their sources and accounts are the same each time.
-        [$sources, $accounts] = ReadOnce::of('sources and accounts of '.implode(',', $companies), function () use ($companies): array {
+        // A page asks for one kind after the other, and the sources are the same: what stands of them is read once, with all their streams.
+        [$sources, $streams, $accounts] = ReadOnce::of('sources and their streams of '.implode(',', $companies), function () use ($companies): array {
             $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
 
-            return [$sources, $this->its->accounts($sources)];
+            return [$sources, ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->orderBy('dataset')->get()->groupBy('connect_source_id'), $this->its->accounts($sources)];
         });
-        $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->when($dataset !== null, static fn ($query) => $query->where('dataset', $dataset))->orderBy('dataset')->get()->groupBy('connect_source_id');
         $told = [];
 
         foreach ($sources as $source) {
             $account = $accounts[$source->connect_account_id];
             /** @var Collection<int, ConnectStream> $its */
-            $its = $streams[$source->id] ?? new Collection;
+            $its = ($streams[$source->id] ?? new Collection)->when($dataset !== null, static fn (Collection $all): Collection => $all->where('dataset', $dataset));
 
             foreach ($its as $stream) {
                 $told[] = $this->told($source, $account, $stream->dataset, $stream);

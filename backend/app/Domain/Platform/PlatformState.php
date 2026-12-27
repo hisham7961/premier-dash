@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform;
 
-use App\Models\Locale;
-use App\Models\LocaleMessage;
-use App\Models\PlatformIntegration;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -64,18 +61,19 @@ final class PlatformState
     {
         /** @var array{version: string, areas: array<string, string>, computed_at: string} $stamp */
         $stamp = Cache::remember(self::CACHE_KEY, self::TTL_SECONDS, function (): array {
+            $now = DB::selectOne(<<<'SQL'
+                select (select max(updated_at) from locales where is_enabled) as languages_at, (select count(*) from locales where is_enabled) as languages,
+                    (select max(updated_at) from locale_messages) as messages_at, (select count(*) from locale_messages) as messages,
+                    (select max(updated_at) from platform_integrations) as integrations_at, (select count(*) from platform_integrations where is_enabled) as integrations
+                SQL);
+
             $areas = [
                 /*
                  * The languages offered and every message in them. A correction to one word changes
                  * this hash and nothing else, so only the clients holding a stale dictionary fetch
                  * one.
                  */
-                'locales' => $this->hashOf(
-                    Locale::query()->offered()->max('updated_at'),
-                    Locale::query()->offered()->count(),
-                    LocaleMessage::query()->max('updated_at'),
-                    LocaleMessage::query()->count(),
-                ),
+                'locales' => $this->hashOf($now->languages_at, $now->languages, $now->messages_at, $now->messages),
 
                 /*
                  * Which outside services are on. A client reads this to know whether to start its
@@ -83,10 +81,7 @@ final class PlatformState
                  * monitoring on in the dashboard reaches a browser on its next request rather than
                  * on its next deploy.
                  */
-                'integrations' => $this->hashOf(
-                    PlatformIntegration::query()->max('updated_at'),
-                    PlatformIntegration::query()->where('is_enabled', true)->count(),
-                ),
+                'integrations' => $this->hashOf($now->integrations_at, $now->integrations),
             ];
 
             /*

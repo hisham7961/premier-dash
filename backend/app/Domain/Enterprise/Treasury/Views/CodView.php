@@ -51,7 +51,7 @@ final class CodView implements View
             ->block('ageing', self::say('blocks.ageing'), static fn (): ?Table => self::ageing($cases, $companies, $today))
             ->block('handed_over', self::say('blocks.handed_over'), fn (): ?Table => $this->handedOver($ask, $companies), P::FINANCE_VIEW_BANK_BALANCES)
             ->block('cases', self::say('blocks.cases'), static fn (): ?Table => self::cases($ask, $companies, $cases, $today))
-            ->answer(self::coverage($ask, ['parcels', 'payouts']), method: self::say('cod.method'));
+            ->answer(self::coverage($ask, ['parcels', 'payouts']), count($cases) < OpenCases::MOST ? [] : [self::say('gaps.too_many_cases', ['n' => OpenCases::MOST])], method: self::say('cod.method'));
     }
 
     /**

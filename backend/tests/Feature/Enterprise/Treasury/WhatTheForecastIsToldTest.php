@@ -16,6 +16,7 @@ use App\Models\ConnectSource;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TreasuryWorld;
 use Tests\TestCase;
@@ -91,6 +92,41 @@ final class WhatTheForecastIsToldTest extends TestCase
     }
 
     #[Test]
+    public function a_subscription_two_sources_tell_of_renews_once_and_one_the_books_invoice_is_left_to_them(): void
+    {
+        $sub = static fn (string $key): array => ['key' => $key, 'state' => 'active', 'started_at' => '2026-01-20T08:00:00Z', 'from_at' => '2026-04-20T08:00:00Z', 'to_at' => '2026-05-20T08:00:00Z', 'seen_at' => '2026-05-14T08:00:00Z', 'price' => '10', 'currency' => 'KWD', 'every' => 'month', 'every_count' => 1];
+
+        $app = $this->giveSource($this->accountOf($this->ours, 'invented_app'), $this->ours, 'app', 'app-1');
+
+        foreach ([$app, $this->at['table']] as $one) {
+            $this->takeIn($one, 'subscriptions', [$sub('a')]);
+        }
+
+        self::assertSame([['subscriptions', 'expected', '10', '2026-05-20']], self::items($this->forecast()));
+
+        // April of another one was paid for an order the books invoiced, and April of a third one for nobody knows what.
+        $this->takeIn($app, 'subscriptions', [$sub('b'), $sub('c')]);
+        $this->takeIn($app, 'bills', array_map(static fn (string $one): array => ['key' => 'bill-'.$one, 'subscription_key' => $one, 'number' => 'B-'.$one, 'state' => 'paid', 'issued_at' => '2026-04-20T08:00:00Z', 'seen_at' => '2026-04-20T08:00:00Z', 'total' => '10', 'currency' => 'KWD'], ['b', 'c']));
+        $this->ordered($this->at['store'], 'o-b', '10', '2026-04-20');
+        $this->mirror('ours')->invoice('INV/1', '2026-04-20', ['untaxed' => '10', 'tax' => '0', 'ref' => 'o-b', 'invoice_origin' => 'o-b']);
+        $this->charged($this->at['gateway'], 'p-b', '10', '2026-04-20', ['order_key' => 'o-b', 'order_number' => 'o-b', 'invoice_number' => 'B-b']);
+        $this->charged($this->at['gateway'], 'p-c', '10', '2026-04-20', ['invoice_number' => 'B-c']);
+        $this->reconciled($this->ours, '2026-04-01', '2026-05-15');
+
+        self::assertEqualsCanonicalizing([['subscriptions', 'expected', '10', '2026-05-20'], ['subscriptions', 'in_the_books', '10', '2026-05-20'], ['subscriptions', 'not_told_apart', '10', '2026-05-20']],
+            array_values(array_filter(self::items($this->forecast()), static fn (array $one): bool => $one[0] === 'subscriptions')));
+    }
+
+    #[Test]
+    public function what_the_bank_holds_back_is_not_to_be_used_in_the_forecast_either(): void
+    {
+        $this->holds($this->at['bank'], ['booked' => '1000', 'available' => '700', 'reserved' => '300']);
+        // A person marked the same 300, which the bank leaves out already. They go off once.
+        $this->restricted($this->ours, $this->at['bank'], '300', ['is_left_out' => true]);
+        self::assertSame(['300 KWD', '700 KWD'], array_values(array_intersect_key(self::tiles($this->look('ahead', $this->ours), 'at_a_glance'), ['restricted' => 1, 'lowest_usable' => 1])));
+    }
+
+    #[Test]
     public function restricted_money_is_told_beside_the_cash_and_taken_off_what_may_be_used(): void
     {
         $this->holds($this->at['bank'], ['booked' => '1000', 'available' => '1000']);
@@ -108,6 +144,21 @@ final class WhatTheForecastIsToldTest extends TestCase
         // A kept answer is another one as soon as somebody says that it is over.
         $mark->forceFill(['state' => 'ended', 'ended_at' => now(), 'ended_by' => $this->owner->id, 'ended_why' => 'Given back'])->save();
         self::assertNull($this->forecast()->inputs['restricted_money']['at_the_banks']);
+    }
+
+    #[Test]
+    public function it_is_as_new_as_the_page_of_the_forecast_itself(): void
+    {
+        // Asked as a browser asks it again, with what was kept of the first time.
+        $page = fn (): array => array_column($this->actingAs($this->insider)->getJson('/api/v1/enterprise/views/treasury.ahead?companies='.$this->ours->id)->assertOk()->json('data.blocks'), null, 'key');
+        $closing = fn (): array => [self::tiles(['blocks' => $page()], 'at_a_glance')['closing'], self::plain($this->forecast()->closingWithAssumptions)];
+        self::assertSame(['1000 KWD', '1000'], $closing());
+
+        // No act and no trail tells of it, as where an upgrade puts something right. The forecast looks at each register itself.
+        DB::table('cash_flow_assumptions')->insert([
+            'company_id' => $this->books['ours']->id, 'direction' => 'outflow', 'label' => 'Invented rent', 'amount' => '250', 'currency' => 'KWD', 'expected_on' => '2026-06-01', 'status' => 'approved', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        self::assertSame(['~750 KWD', '750'], $closing());
     }
 
     #[Test]

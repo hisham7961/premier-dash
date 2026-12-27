@@ -130,7 +130,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
         if (movement['words'] != null) isolated('${movement['words']}'),
         if (movement['said'] != null) isolated('${movement['said']}'),
         for (final side in rowsOf(movement['other_sides']))
-          at('otherSide', side['account'], side['day']),
+          at(movement['is_a'] == null ? 'otherSide' : 'itsOtherSide', side['account'], side['day']),
       ],
       children: [
         if (acts != null)
@@ -170,6 +170,7 @@ class AccountCard extends StatelessWidget {
     return RowsCard(
       title: '${account['name']}',
       head: [
+        if (account['left_out'] != null) ProseText(titleIn(strings, account['left_out'])),
         if (holds.isEmpty) ProseText(t('neverTold')),
         for (final held in holds) ...[
           FactRow(
@@ -178,6 +179,8 @@ class AccountCard extends StatelessWidget {
           ),
           FactRow(t('booked'), child: MetricText(Metric.from(held['booked']))),
           FactRow(t('restricted'), child: MetricText(Metric.from(held['restricted']))),
+          if (Metric.from(held['missing']).decimal?.isZero == false)
+            FactRow(t('missing'), child: MetricText(Metric.from(held['missing']))),
           FactRow(
             t('day'),
             value: held['day'] == null ? t('neverTold') : formatsOf(context).date('${held['day']}'),

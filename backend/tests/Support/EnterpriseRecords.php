@@ -112,7 +112,7 @@ final class EnterpriseRecords
             'fabric_cases' => ['kind' => 'order_invoice', 'about_kind' => 'order', 'about_origin' => 'odoo:1', 'connect_source_id' => null, 'currency' => 'KWD', 'expected' => '3', 'observed' => '2', 'difference' => '1', 'state' => 'open'] + array_fill_keys(['accepted_by', 'closed_at', 'approval_id', 'why'], null),
             'enterprise_restrictions' => ['reason' => 'guarantee', 'state' => 'stands', 'from_day' => '2027-01-01'] + array_fill_keys(['until_day', 'ended_by', 'ended_at', 'ended_why'], null),
             'enterprise_movement_words' => ['is_a' => 'customer'] + array_fill_keys(['other_source_id', 'other_key', 'ended_by', 'valid_to'], null),
-            'enterprise_account_journals' => array_fill_keys(['ended_by', 'valid_to'], null),
+            'enterprise_account_journals' => ['journal_number' => $company->id] + array_fill_keys(['ended_by', 'valid_to'], null),
             'fabric_case_steps' => ['what' => 'opened', 'state' => 'open'],
             default => [],
         };

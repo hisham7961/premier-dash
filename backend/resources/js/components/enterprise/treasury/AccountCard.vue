@@ -41,6 +41,7 @@ const ended = computed(() => of('ended'));
       <UiButton size="sm" variant="secondary" @click="$emit('restrict')">{{ word('restrict.act') }}</UiButton>
       <UiButton v-if="hasJournals" size="sm" variant="ghost" @click="$emit('connect')">{{ word(account.journal ? 'journal.change' : 'journal.act') }}</UiButton>
     </template>
+    <p v-if="account.left_out" class="note">{{ sentenceOf(account.left_out.title, locale) }}</p>
     <p v-if="account.holds.length === 0" class="note">{{ word('neverTold') }}</p>
     <DataTable v-else :columns="columns" :rows="account.holds" row-key="currency">
       <template #cell-day="{ row }">{{ row.day ? day(row.day) : word('neverTold') }}</template>

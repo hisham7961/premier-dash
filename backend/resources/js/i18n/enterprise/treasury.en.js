@@ -4,7 +4,7 @@ export default {
     subtitle: 'Say what may not be used, which journal of the books each account is, and what a movement was. Nothing is moved, and nothing at the bank or in Odoo changes.',
     none: 'No bank account is connected to this company. Connect one, or bring in a statement as a file.',
     bring: 'Bring in a statement',
-    currency: 'Currency', day: 'As of', booked: 'Booked', restricted: 'Restricted', free: 'Free to use', missing: 'Restricted beyond what is there',
+    currency: 'Currency', day: 'As of', booked: 'Booked', restricted: 'Restricted', free: 'Free to use', missing: 'Below nought',
     neverTold: 'No balance was told yet.',
     noJournal: 'Not connected to a journal of the books.',
     isJournal: 'In the books: {name}. The balances can stand beside each other. That they agree formally is said by the books alone.',
@@ -19,7 +19,7 @@ export default {
     movements: 'What was it?', movementsSay: 'Booked movements that nothing explains yet. What you say is a kind and never an entry in the books.',
     account: 'Account', everyAccount: 'Every account', show: 'Show', open: 'Not explained', said: 'Said by a person',
     oneOnly: 'One movement is shown.', oneIsSettled: 'This movement is explained by now.', showAll: 'Show all', allExplained: 'Every movement is explained.', nothingSaid: 'Nobody said anything of a movement yet.', noneFits: 'Nothing fits this choice.',
-    at: '{account}, {day}', otherSide: 'Could be the other side: {account}, {day}', wordsClosed: 'The words of the bank need the right to bank details.',
+    at: '{account}, {day}', otherSide: 'Could be the other side: {account}, {day}', itsOtherSide: 'The other side: {account}, {day}', wordsClosed: 'The words of the bank need the right to bank details.',
     say: { act: 'Say what it was', title: 'What was this movement?', means: 'It is told as explained from now on. What was said before stays in the record.', field: 'It was', side: 'The other side', sideHint: 'With both sides said, the money is neither in nor out for the company.', notSeen: 'Not seen', about: 'A word about it' },
     undo: { act: 'Take it back', title: 'Take back what was said', means: 'The movement is open again. Of a transfer, both sides are.' },
 };
