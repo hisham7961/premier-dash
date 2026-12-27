@@ -42,7 +42,7 @@ final readonly class DoubtsOfAFigure implements SaysWhatIsDoubted
         // A thing that stands is as it stands now, whatever days are asked about.
         [$start, $end] = $told->isStanding ? ['0001-01-01', '9999-12-31'] : [$start, $end];
         $companies = $telling->companies;
-        $voices = array_values(array_filter($telling->voices, static fn (Voice $one): bool => ($one->from === null || $one->from <= $end) && ($one->to === null || $one->to >= $start)));
+        $voices = array_values(array_filter($telling->voices, static fn (Voice $one): bool => $one->isWithin($start, $end)));
         $heard = array_values(array_unique(array_map(static fn (Voice $one): int => $one->source, $voices)));
         $names = [];
 
@@ -151,7 +151,7 @@ final readonly class DoubtsOfAFigure implements SaysWhatIsDoubted
             return null;
         }
 
-        $windows = ReadOnce::of('who is approved for '.$told->fact.' of '.implode(',', $companies), fn (): array => $this->authorities->over($companies, $told->fact));
+        $windows = ReadOnce::of('who is approved for '.$told->fact.' of '.implode(',', $companies), fn (): array => $this->authorities->decided($companies, $told->fact));
 
         return array_any(array_merge(...array_values($windows)), static fn (Speaks $one): bool => $one->isApproved() && $one->accounts !== [] && ($one->from === null || $one->from <= $end) && ($one->to === null || $one->to >= $start))
             ? self::doubt('books_are_believed', [], ['believed' => 'books']) : null;

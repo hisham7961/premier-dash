@@ -7,6 +7,7 @@ namespace Tests\Feature\Enterprise\Trust;
 use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Jobs\Enterprise\LookForWhatDisagrees;
+use App\Models\ConnectRun;
 use App\Models\FabricDrift;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -93,6 +94,44 @@ final class WhatStandsInTheWayOfAFigureTest extends TestCase
         // Looked at again and again, the same readings ask nothing twice.
         $this->lookAround();
         $this->assertSame(1, DB::table('fabric_drifts')->count());
+    }
+
+    /** A page of February that had the tax says nothing of today, whichever way it is read. */
+    #[Test]
+    public function older_months_do_not_bring_a_field_back(): void
+    {
+        $this->theTaxVanishes();
+
+        foreach ([[ConnectRun::PAST, 'f1', '2026-02-01'], [ConnectRun::NEWS, 'f2', '2026-02-02']] as [$lane, $key, $day]) {
+            $run = $this->reading('store', '2026-05-21');
+            DB::table('connect_runs')->where('id', $run)->update(['lane' => $lane]);
+            $this->sold('store', [$key => [$day, '50', ['tax' => '5']]], $run);
+            $this->lookAround();
+        }
+
+        $this->assertSame(['open'], DB::table('fabric_drifts')->pluck('state')->all());
+        $this->assertStringContainsString('has not told “Tax” since 20 May 2026', (string) $this->figure('store_tax', $this->ours)->basisIn('en'));
+
+        // And what older months never told has not vanished.
+        $run = $this->reading('store', '2026-05-22', missing: ['reduction']);
+        DB::table('connect_runs')->where('id', $run)->update(['lane' => ConnectRun::PAST]);
+        $this->lookAround();
+        $this->assertSame(1, DB::table('fabric_drifts')->count());
+    }
+
+    #[Test]
+    public function a_field_that_came_back_and_goes_again_is_asked_about_again(): void
+    {
+        $this->theTaxVanishes();
+        $run = $this->reading('store', '2026-05-22');
+        $this->sold('store', ['5' => ['2026-05-22', '10', ['tax' => '1']]], $run);
+        $this->lookAround();
+        $this->assertSame(['mended'], DB::table('fabric_drifts')->pluck('state')->all());
+
+        $run = $this->reading('store', '2026-05-24', missing: ['tax']);
+        $this->sold('store', ['6' => ['2026-05-24', '10']], $run);
+        $this->lookAround();
+        $this->assertSame([['mended', '2026-05-20'], ['open', '2026-05-24']], DB::table('fabric_drifts')->orderBy('id')->get()->map(static fn (object $one): array => [$one->state, $one->from_day])->all());
     }
 
     /** A coupon only one order in three had proves nothing by its absence. */

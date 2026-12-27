@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enterprise\Trust;
 
+use App\Domain\Fabric\Authority\SomebodySpeaks;
+use App\Jobs\Enterprise\LookForWhatDisagrees;
 use App\Models\FabricConflict;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksForFigures;
@@ -119,6 +123,114 @@ final class TwoThatContradictTest extends TestCase
         $this->assertSame(['5' => false, '6' => true], DB::table('fabric_conflicts')->whereIn('key', ['5', '6'])->orderBy('key')->pluck('is_material', 'key')->all());
     }
 
+    /** 100 and 104 of two shops, 10 and 10.4 of one: let pass at 5 %, a contradiction without it, and let pass again. */
+    #[Test]
+    public function what_is_let_pass_today_is_asked_of_what_was_found_before(): void
+    {
+        $this->sold('store', ['5' => ['2026-05-06', '10'], '77' => ['2026-05-10', '100']]);
+        $this->sold('store', ['5' => ['2026-05-06', '10.4']]);
+        $this->sold('storeTwo', ['A77' => ['2026-05-10', '104']]);
+        $this->tied('77', 'A77');
+
+        foreach ([1 => '5', 2 => null, 3 => '5'] as $version => $tolerance) {
+            $this->travel(1)->minutes();
+            DB::table('fabric_trust_targets')->insert(['legal_entity_id' => $this->ours->id, 'dataset' => 'orders', 'version' => $version, 'tolerance_percent' => $tolerance, 'fresh_minutes' => 600, 'state' => 'stands', 'because' => 'Agreed by two people', 'proposed_by' => $this->insider->id, 'decided_by' => $this->owner->id, 'decided_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            $this->lookAround();
+            $this->assertSame(['5' => $tolerance === null, '77' => $tolerance === null], DB::table('fabric_conflicts')->whereIn('key', ['5', '77'])->orderBy('key')->pluck('is_material', 'key')->all());
+            $this->assertSame($tolerance === null ? 'estimated' : 'ok', $this->figure('store_sales', $this->ours, from: '2026-05-10', to: '2026-05-10')->state);
+        }
+
+        $this->assertSame(['open'], DB::table('fabric_conflicts')->whereIn('key', ['5', '77'])->distinct()->pluck('state')->all());
+    }
+
+    #[Test]
+    public function a_change_of_what_is_expected_has_it_looked_at_anew(): void
+    {
+        Bus::fake([LookForWhatDisagrees::class]);
+        event(new SomebodySpeaks((int) $this->ours->id, null));
+        Bus::assertDispatched(LookForWhatDisagrees::class, fn (LookForWhatDisagrees $job): bool => $job->company === (int) $this->ours->id);
+    }
+
+    #[Test]
+    public function the_same_two_words_for_a_later_moment_are_asked_about_anew(): void
+    {
+        $told = fn (string $total, string $at) => $this->sold('store', ['5' => ['2026-05-06', $total, ['seen_at' => $at]]]);
+        $told('10', '2026-05-06T10:00:00Z');
+        $told('12', '2026-05-06T10:00:00Z');
+        $its = FabricConflict::query()->withoutGlobalScopes()->where('key', '5')->sole();
+        $this->actingAs($this->insider)->postJson($this->address("conflicts/{$its->id}/decide"), ['believed' => 'counts', 'why' => 'Compared with the papers of the shop.', 'lock' => $this->got('conflicts/'.$its->id)['lock']])->assertOk();
+
+        $told('10', '2026-05-07T10:00:00Z');
+        $told('12', '2026-05-07T10:00:00Z');
+        $this->lookAround();
+        $its->refresh();
+        $this->assertSame(['open', null, '2026-05-07'], [$its->state, $its->believed, $its->seen_at->toDateString()]);
+        $this->assertSame(['estimated', '12.000'], [$this->figure('store_sales', $this->ours, from: '2026-05-06', to: '2026-05-06')->state, $this->figure('store_sales', $this->ours, from: '2026-05-06', to: '2026-05-06')->decimal()]);
+
+        $told('12', '2026-05-08T10:00:00Z');
+        $this->lookAround();
+        $this->assertSame('overtaken', $its->refresh()->state);
+    }
+
+    #[Test]
+    public function an_answer_stays_with_the_shop_it_was_given_for_when_another_one_is_believed(): void
+    {
+        $this->sold('store', ['77' => ['2026-05-10', '100']]);
+        $this->sold('storeTwo', ['A77' => ['2026-05-10', '104']]);
+        $this->tied('77', 'A77');
+        $this->lookAround();
+        $its = FabricConflict::query()->withoutGlobalScopes()->where('kind', 'two_sources')->sole();
+        $this->actingAs($this->insider)->postJson($this->address("conflicts/{$its->id}/decide"), ['believed' => 'other', 'why' => 'Compared with the papers of the shop.', 'lock' => $this->got('conflicts/'.$its->id)['lock']])->assertOk();
+
+        $this->believed('order_amount', 'storeTwo');
+        $this->lookAround();
+        $its->refresh();
+        $this->assertSame(1, DB::table('fabric_conflicts')->where('kind', 'two_sources')->count());
+        $this->assertSame(['decided', 'counts', 'A77', '77', ['total' => ['104', '100']], (int) $this->insider->id], [$its->state, $its->believed, $its->key, $its->other_key, $its->said, (int) $its->decided_by]);
+        $this->assertSame('ok', $this->figure('store_sales', $this->ours, from: '2026-05-10', to: '2026-05-10')->state);
+    }
+
+    #[Test]
+    public function two_that_turn_out_to_be_two_orders_are_not_said_to_agree(): void
+    {
+        $this->sold('store', ['77' => ['2026-05-10', '100'], '78' => ['2026-05-10', '100']]);
+        $this->sold('storeTwo', ['A77' => ['2026-05-10', '104'], 'A78' => ['2026-05-10', '104']]);
+        $this->tied('77', 'A77');
+        $this->tied('78', 'A78');
+        $this->lookAround();
+        DB::table('fabric_entity_links')->where('key', 'A77')->update(['valid_to' => now()->addMinute()]);
+        DB::table('fabric_orders')->where('key', 'A78')->update(['gone_at' => now()]);
+        $this->lookAround();
+        $this->assertSame(['77' => 'apart', '78' => 'gone'], DB::table('fabric_conflicts')->where('kind', 'two_sources')->orderBy('key')->pluck('state', 'key')->all());
+        $this->assertSame('They are two different orders', $this->got('conflicts/'.DB::table('fabric_conflicts')->where('key', '77')->value('id'))['state_title']['text']);
+    }
+
+    /** One that stands open, and 5,001 older ones that come beside it. */
+    #[Test]
+    public function every_pair_is_looked_at_and_one_stays_open_however_many_there_are(): void
+    {
+        [$company, $one, $other, $many] = [(int) $this->ours->id, (int) $this->at['store']->id, (int) $this->at['storeTwo']->id, 5001];
+        $this->sold('store', ['77' => ['2026-05-10', '100']]);
+        $this->sold('storeTwo', ['A77' => ['2026-05-10', '104']]);
+        $this->tied('77', 'A77');
+        $this->lookAround();
+        $columns = implode(', ', array_diff(Schema::getColumnListing('fabric_orders'), ['id', 'key']));
+        DB::statement('set local session_replication_role = replica');
+
+        foreach ([[$one, '77', 0], [$other, 'A77', 10000]] as [$source, $key, $after]) {
+            DB::statement("insert into fabric_orders (id, key, {$columns}) select -n - {$after}, 'm' || n, {$columns} from fabric_orders, generate_series(1, {$many}) n where connect_source_id = {$source} and key = '{$key}'");
+        }
+
+        DB::statement('set local session_replication_role = origin');
+        DB::statement("with t as (insert into fabric_entities (legal_entity_id, kind, created_at, updated_at) select {$company}, 'order', now(), now() from generate_series(1, {$many}) returning id), n as (select id, row_number() over () n from t)
+            insert into fabric_entity_links (legal_entity_id, kind, fabric_entity_id, origin, connect_source_id, key, state, way, rule, sureness, mark, why, decided_by, decided_at)
+            select {$company}, 'order', n.id, 'source:' || s, s, 'm' || n.n, 'linked', 'person', 'by_hand', 'certain', repeat('0', 32), 'Invented', {$this->owner->id}, now() from n, unnest(array[{$one}, {$other}]) s");
+        DB::statement('analyze fabric_orders');
+        DB::statement('analyze fabric_entity_links');
+        $this->lookAround();
+        $this->assertSame(['open' => $many + 1], DB::table('fabric_conflicts')->where('kind', 'two_sources')->selectRaw('state, count(*) as many')->groupBy('state')->pluck('many', 'state')->all());
+    }
+
     /** Whose mail it is belongs to nobody who settles amounts. */
     #[Test]
     public function what_is_of_a_person_is_said_to_differ_and_not_how(): void
@@ -156,15 +268,5 @@ final class TwoThatContradictTest extends TestCase
         $lock ??= $this->got('conflicts/'.$this->id())['lock'];
 
         return $this->actingAs($this->insider)->postJson($this->address('conflicts/'.$this->id().'/decide'), ['believed' => $believed, 'why' => 'Compared with the papers of the shop.', 'lock' => $lock]);
-    }
-
-    private function tied(string $one, string $other): void
-    {
-        $thing = DB::table('fabric_entities')->insertGetId(['legal_entity_id' => $this->ours->id, 'kind' => 'order', 'created_at' => now(), 'updated_at' => now()]);
-
-        foreach (['store' => $one, 'storeTwo' => $other] as $source => $key) {
-            DB::table('fabric_entity_links')->insert(['legal_entity_id' => $this->ours->id, 'kind' => 'order', 'fabric_entity_id' => $thing, 'origin' => $this->of($source), 'connect_source_id' => $this->at[$source]->id, 'key' => $key, 'state' => 'linked',
-                'way' => 'person', 'rule' => 'by_hand', 'sureness' => 'certain', 'mark' => str_repeat('0', 32), 'why' => 'Invented', 'decided_by' => $this->owner->id, 'decided_at' => now()]);
-        }
     }
 }

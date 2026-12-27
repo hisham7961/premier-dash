@@ -70,10 +70,11 @@ final readonly class Trust
         $targets = $this->targets->standing($companies);
         $conflicts = self::counted(Conflicts::lowering($companies), static fn (object $one): int => (int) $one->of);
         $drifts = Drifts::lowering($companies);
+        $amongTwo = Conflicts::amongTwo($companies);
         [$twice, $both] = isset(array_merge(...array_map(array_keys(...), array_values($told)))[0]) ? self::twice($companies) : [[], []];
         $speak = [];
 
-        foreach (array_unique(array_filter(array_map(Facts::of(...), array_keys(array_merge(...array_values($told)))))) as $fact) {
+        foreach (array_unique(array_merge(...array_map(Facts::allOf(...), array_keys(array_merge(...array_values($told)))))) as $fact) {
             $speak[$fact] = $this->authorities->over($companies, $fact);
         }
 
@@ -87,7 +88,7 @@ final readonly class Trust
                 $found[$company][$set] = $this->read(
                     $company, $set, $covered, $facts[$company][$set] ?? 0, $targets[$company][$set] ?? null, $conflicts[$company][$set] ?? 0,
                     array_values(array_filter($drifts, static fn (object $one): bool => (int) $one->company === $company && $one->dataset === $set)),
-                    $whose->all(), $set === 'orders' ? ($twice[$company] ?? 0) : null, $set === 'orders' ? ($both[$company] ?? 0) : 0,
+                    $whose->all(), $set === 'orders' ? ($twice[$company] ?? 0) : null, $set === 'orders' ? [$both[$company] ?? 0, $amongTwo[$company] ?? 0] : [0, 0],
                     array_map(static fn (array $its): array => $its[$company], $speak),
                 );
             }
@@ -100,9 +101,10 @@ final readonly class Trust
      * @param  list<Covered>  $covered
      * @param  list<object>  $drifts
      * @param  array<int, object>  $whose
+     * @param  array{0: int, 1: int}  $both  how many things two of them tell, and of how many of those they do not say the same
      * @param  array<string, list<Speaks>>  $days  who speaks for each fact, day by day
      */
-    private function read(int $company, string $dataset, array $covered, int $facts, ?FabricTrustTarget $target, int $conflicts, array $drifts, array $whose, ?int $twice, int $both, array $days): TrustRead
+    private function read(int $company, string $dataset, array $covered, int $facts, ?FabricTrustTarget $target, int $conflicts, array $drifts, array $whose, ?int $twice, array $both, array $days): TrustRead
     {
         $heard = array_values(array_filter($covered, static fn (Covered $one): bool => $one->state !== Covered::NOT_READ));
         $came = array_values(array_filter($heard, static fn (Covered $one): bool => $one->to !== null));
@@ -121,11 +123,13 @@ final readonly class Trust
         };
         $consistency = match (true) {
             $agreement !== null => Measure::of($agreement->tied, $agreement->of, 'tied_to_its_other_side'),
-            $both > 0 => Measure::of($both - $conflicts, $both, 'told_by_two'),
+            $both[0] > 0 => Measure::of($both[0] - min($both), $both[0], 'told_by_two'),
             default => Measure::none('nobody_else_tells_it'),
         };
 
-        $speaks = ($fact = Facts::of($dataset)) === null ? null : array_find($days[$fact], static fn (Speaks $one): bool => $one->holdsOn(CarbonImmutable::now(BusinessTime::zone())->toDateString()));
+        $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
+        // A payout tells the fee and what was settled: each is somebody's to tell.
+        $undecided = count(array_filter(Facts::allOf($dataset), static fn (string $fact): bool => array_find($days[$fact], static fn (Speaks $one): bool => $one->holdsOn($today))?->isApproved() !== true));
         $isSecondHand = in_array($dataset, self::CLAIMED, true) || ($heard !== [] && array_all($heard, static fn (Covered $one): bool => ! Facts::isFirstHand($dataset, (string) ($whose[$one->source]->kind ?? ''))));
         $count = static fn (string ...$kinds): int => count(array_filter($drifts, static fn (object $one): bool => in_array($one->kind, $kinds, true)));
         $in = static fn (string ...$states): int => count(array_filter($heard, static fn (Covered $one): bool => in_array($one->state, $states, true)));
@@ -134,7 +138,7 @@ final readonly class Trust
             'conflicts' => $conflicts, 'late' => count(array_filter($came, static fn (Covered $one): bool => $one->state !== Covered::HALTED && ! $isOnTime($one))), 'halted' => $in(Covered::HALTED), 'never_read' => $in(Covered::NEVER), 'holes' => $in(Covered::HOLES), 'broke_off' => $in(Covered::PARTIAL), 'refused_rows' => $aside,
             'field_gone' => $count(FabricDrift::FIELD), 'short_of_the_agreed' => $completeness->isKnown() && ! $completeness->reaches($target?->whole_percent === null ? null : (string) $target->whole_percent) ? 1 : 0,
             'second_hand' => $isSecondHand ? 1 : 0, 'unknown_words' => $count(FabricDrift::WORD, FabricDrift::STATE), 'unusual_days' => $count(FabricDrift::COUNT, FabricDrift::AMOUNT), 'told_twice' => (int) $twice,
-            'usual_not_approved' => $fact !== null && $speaks?->isApproved() !== true ? 1 : 0, 'no_agreed_whole' => $completeness->isKnown() ? 0 : 1, 'not_confirmed' => $consistency->isKnown() ? $consistency->whole - $consistency->part : 1,
+            'usual_not_approved' => $undecided, 'no_agreed_whole' => $completeness->isKnown() ? 0 : 1, 'not_confirmed' => $consistency->isKnown() ? $consistency->whole - $consistency->part : 1,
         ], static fn (int $many): bool => $many > 0);
         $any = static fn (string ...$codes): bool => array_intersect_key($limits, array_flip($codes)) !== [];
         $behind = array_filter(array_map(static fn (Covered $one): ?int => $one->lag, $came), is_int(...));

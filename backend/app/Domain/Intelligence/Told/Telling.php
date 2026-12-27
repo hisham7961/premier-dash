@@ -51,7 +51,9 @@ final readonly class Telling
         $lives = Lives::of(array_values(array_unique(array_map(static fn (Voice|Reach $one): int => $one->source, [...$voices, ...$reaches]))));
 
         if ($told->isStanding) {
-            // How things stand is told by whoever still tells: what was handed back stands as nobody knows.
+            // How things stand is told by whoever still tells, and is believed today: what was handed back stands as nobody knows.
+            $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
+            $voices = array_values(array_filter($voices, static fn (Voice $one): bool => $one->isWithin($today, $today)));
             [$voices, $reaches] = array_map(static fn (array $those): array => array_values(array_filter($those, static fn (Voice|Reach $one): bool => ! $lives->isOver($one->source))), [$voices, $reaches]);
         }
 
@@ -302,13 +304,38 @@ final readonly class Telling
             $figure = self::doubt($figure, 'companies', ['without' => $without, 'of' => count($this->companies)], ['companies_without' => $without]);
         }
 
-        $silent = $this->silent();
+        [$also, $later] = $this->leftOut($start, $end);
 
-        if ($silent !== [] && array_any($this->voices, static fn (Voice $one): bool => ! $one->isApproved)) {
-            $figure = self::doubt($figure, 'also', ['names' => implode(', ', array_unique(array_map(static fn (Reach $one): string => $one->name, $silent)))], ['also_told_by' => count($silent)]);
+        if ($also !== []) {
+            $figure = self::doubt($figure, 'also', ['names' => implode(', ', array_unique(array_map(static fn (Reach $one): string => $one->name, $also)))], ['also_told_by' => count($also)]);
+        }
+
+        if ($later !== []) {
+            $figure = self::doubt($figure, 'later', ['names' => implode(', ', array_unique(array_map(static fn (Reach $one): string => $one->name, $later)))], ['came_later' => count($later)]);
         }
 
         return $figure;
+    }
+
+    /**
+     * Those that tell of these days and are not counted: where nobody decided between them, and where they came after
+     * the days were decided or closed. Whom a decision passed over is no doubt about it.
+     *
+     * @return array{0: list<Reach>, 1: list<Reach>}
+     */
+    private function leftOut(string $start, string $end): array
+    {
+        $asked = $this->source->isStanding ? $this->voices : array_values(array_filter($this->voices, static fn (Voice $one): bool => $one->isWithin($start, $end)));
+        $heard = array_map(static fn (Voice $one): int => $one->source, $asked);
+        $isKnown = fn (Reach $one): bool => $this->source->isStanding || ($one->from <= $end && $one->to >= $start);
+        $later = array_values(array_filter($this->reaches, static fn (Reach $one): bool => $isKnown($one) && array_any($asked, static fn (Voice $its): bool => in_array($one->source, $its->later, true)
+            && ($its->from === null || $its->from <= $one->to) && ($its->to === null || $its->to >= $one->from))));
+        // One that has the word on later days only takes over from another, and is no doubt about the days before.
+        $comesNext = array_diff(array_map(static fn (Voice $one): int => $one->source, array_filter($this->voices, static fn (Voice $one): bool => $one->from !== null && $one->from > $end)), array_map(static fn (Voice $one): int => $one->source, array_filter($this->voices, static fn (Voice $one): bool => $one->to !== null && $one->to < $start)));
+        $also = array_values(array_filter($this->reaches, static fn (Reach $one): bool => ! in_array($one, $later, true) && ! in_array($one->source, [...$heard, ...$comesNext], true) && $isKnown($one)
+            && array_any($asked, static fn (Voice $its): bool => $its->company === $one->company && ! $its->isApproved)));
+
+        return [$also, $later];
     }
 
     /**

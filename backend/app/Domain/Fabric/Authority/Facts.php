@@ -46,6 +46,9 @@ final class Facts
         'stock' => [['warehouse', 'carrier', 'marketplace'], ['store']],
     ];
 
+    /** The first day of one that told nothing yet. */
+    private const string NEVER = '9999-12-31';
+
     /** @return list<string> */
     public static function datasetsOf(string $fact): array
     {
@@ -60,7 +63,13 @@ final class Facts
     /** The fact a dataset is told for first, or none where every source tells of something of its own. */
     public static function of(string $dataset): ?string
     {
-        return array_find_key(self::ALL, static fn (array $one): bool => in_array($dataset, $one['datasets'], true));
+        return self::allOf($dataset)[0] ?? null;
+    }
+
+    /** @return list<string> every fact a dataset is told for: a payout tells the fee and what was settled */
+    public static function allOf(string $dataset): array
+    {
+        return array_keys(array_filter(self::ALL, static fn (array $one): bool => in_array($dataset, $one['datasets'], true)));
     }
 
     /** From nought on: the smaller, the sooner believed. Where a dataset has no order all are heard alike. */
@@ -79,15 +88,17 @@ final class Facts
 
     /**
      * Those that speak until somebody decided. Two of the same standing are two things, as two shops are, and both speak.
-     * One that ended here speaks to its last day, and whoever comes next in the order after it.
+     * Whoever comes next in the order speaks on the days before the first of them told anything, if it knows them, and
+     * after the last of them ended here.
      *
      * @param  array<int, string>  $kinds  the kind of each source that tells of it, by its number
      * @param  array<int, string>  $ended  the day those ended here that did, by their number
-     * @return array<int, ?string> by its number the first day each of them speaks for, none where it always did
+     * @param  array<int, array{read: string, told: ?string}>  $began  the first day each is known from, and the first it told anything of; none where that makes no difference
+     * @return list<array{0: int, 1: ?string, 2: ?string}> a source, the first day it speaks for and the last; none is ever
      */
-    public static function usual(string $dataset, array $kinds, array $ended = []): array
+    public static function usual(string $dataset, array $kinds, array $ended = [], array $began = []): array
     {
-        [$ranks, $speaks, $from] = [[], [], null];
+        [$ranks, $speaks, $free] = [[], [], [[null, null]]];
 
         foreach ($kinds as $source => $kind) {
             $ranks[self::rank($dataset, $kind)][] = $source;
@@ -95,17 +106,46 @@ final class Facts
 
         ksort($ranks);
 
-        foreach ($ranks as $together) {
-            $speaks += array_fill_keys($together, $from);
+        while ($ranks !== [] && $free !== []) {
+            $together = array_shift($ranks);
+            $beside = array_merge(...$ranks);
+            $isTold = self::first($beside, $began, true) < ($first = self::first($together, $began, true));
+            $known = $isTold ? self::first($together, $began, false) : '';
 
-            if (array_any($together, static fn (int $one): bool => ! isset($ended[$one]))) {
-                break;
+            foreach ($free as [$from, $to]) {
+                $from = $known > ($from ?? '') ? $known : $from;
+
+                if ($to === null || ($from ?? '') <= $to) {
+                    $speaks = [...$speaks, ...array_map(static fn (int $one): array => [$one, $from, $to], $together)];
+                }
             }
 
-            $last = max(array_map(static fn (int $one): string => $ended[$one], $together));
-            $from = max($from ?? '', CarbonImmutable::parse($last)->addDay()->toDateString());
+            $before = $isTold ? ($first === self::NEVER ? null : CarbonImmutable::parse($first)->subDay()->toDateString()) : '';
+            $after = array_any($together, static fn (int $one): bool => ! isset($ended[$one])) ? null
+                : CarbonImmutable::parse(max(array_map(static fn (int $one): string => $ended[$one], $together)))->addDay()->toDateString();
+            $left = [];
+
+            foreach ($free as [$from, $to]) {
+                $isBefore = $before === null || $before >= ($from ?? '0001-01-01');
+                $isBefore && $left[] = [$from, WhichHolds::earlier($to, $before)];
+                $isAfter = $before !== null && $after !== null && ($to === null || $after <= $to);
+                $isAfter && $left[] = [WhichHolds::later($from, $after), $to];
+            }
+
+            $free = $left;
         }
 
         return $speaks;
+    }
+
+    /**
+     * @param  list<int>  $sources
+     * @param  array<int, array{read: string, told: ?string}>  $began
+     */
+    private static function first(array $sources, array $began, bool $isTold): string
+    {
+        $days = array_map(static fn (int $one): string => $isTold ? max($began[$one]['told'] ?? self::NEVER, $began[$one]['read'] ?? '') : ($began[$one]['read'] ?? ''), $sources);
+
+        return $days === [] ? self::NEVER : min($days);
     }
 }
