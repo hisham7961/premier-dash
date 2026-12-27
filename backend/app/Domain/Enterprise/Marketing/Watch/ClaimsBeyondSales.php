@@ -6,6 +6,7 @@ namespace App\Domain\Enterprise\Marketing\Watch;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Marketing\AdFigures;
+use App\Domain\Enterprise\Marketing\ClaimsAndOrders;
 use App\Domain\Enterprise\Marketing\Pooled;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -31,20 +32,20 @@ final class ClaimsBeyondSales extends OverAdvertising
 
     protected function look(AdFigures $figures): array|Unavailable
     {
-        $all = $figures->totals(['attributed_orders', 'store_order_count']);
+        $its = ClaimsAndOrders::of($figures);
 
-        if (! $all['store_order_count']->isAvailable() || ! $all['attributed_orders']->isAvailable()) {
-            return Unavailable::metricUnavailable($all['store_order_count']->isAvailable() ? 'attributed_orders' : 'store_order_count');
+        if ($its === null) {
+            return Unavailable::metricUnavailable($figures->totals(['attributed_orders'])['attributed_orders']->isAvailable() ? 'store_order_count' : 'attributed_orders');
         }
 
-        [$claimed, $orders] = [self::number($all['attributed_orders']), self::number($all['store_order_count'])];
+        [$claimed, $orders] = [self::number($its->claimed), self::number($its->orders)];
 
-        $by = Pooled::moved($all['store_order_count'], $all['attributed_orders']);
+        $by = Pooled::moved($its->orders, $its->claimed);
 
         if ($by === null || $orders->isLessThan($this->at('orders')) || $by->isLessThanOrEqualTo($this->at('percent'))) {
             return [];
         }
 
-        return [$this->found('claims.title', self::say('found.claims.body', ['claimed' => (string) $claimed->toScale(0, RoundingMode::HalfUp), 'orders' => (string) $orders]), Insight::NOTABLE, 'claims', ['percent' => (string) $by, 'claimed' => (string) $claimed, 'orders' => (string) $orders], $by, null, Insight::UP)];
+        return [$this->found('claims.title', self::say('found.claims.body', ['claimed' => (string) $claimed->toScale(0, RoundingMode::HalfUp), 'orders' => (string) $orders]), Insight::NOTABLE, 'claims', ['percent' => (string) $by, 'claimed' => (string) $claimed, 'orders' => (string) $orders], $by, null, Insight::UP, $its->isPart ? [self::both(self::say('found.claims.days', ['from' => $its->from, 'to' => $its->to]))] : [])];
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Marketing;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
@@ -15,6 +16,9 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
+use App\Domain\Intelligence\Told\Reach;
+use App\Domain\Intelligence\Told\Telling;
+use App\Domain\Intelligence\Told\ToldSources;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Support\ReadOnce;
 use App\Models\ConnectSource;
@@ -84,6 +88,58 @@ final readonly class AdFigures
     public function companies(): array
     {
         return $this->context->entityIds;
+    }
+
+    /** Whether this rests on somebody who holds it. Nobody holds nothing: what comes of it goes to whoever may read advertising. */
+    public function mayRead(string $permission): bool
+    {
+        return $this->reader?->hasPermission($permission) === true;
+    }
+
+    /** Whether who reads does not hold it, or a ceiling keeps work done for nobody from it. What nobody finds is kept with what its readers have to hold. */
+    public function isKeptFrom(string $permission): bool
+    {
+        return ! app(AuthorityCeiling::class)->opens($this->reader, $permission);
+    }
+
+    /** @param  list<int>  $companies  some of those in view */
+    public function ofCompanies(array $companies): self
+    {
+        return $companies === $this->companies() ? $this : new self($this->context->withEntities($companies), $this->reader);
+    }
+
+    /** The days of the chosen ones on which every shop that counts is known, or null where there is none. */
+    public function whereShopsAreKnown(): ?self
+    {
+        [$start, $end] = [$this->days()->startDate(), $this->days()->endDate()];
+        $telling = Telling::of(ToldSources::STORE_ORDERS, $this->context);
+        [$from, $to] = [max($start, $telling->from($start, $end) ?? $start), min($end, $telling->to($start, $end) ?? $end)];
+
+        return match (true) {
+            ! $telling->isShortOf($start, $end) => $this,
+            $from > $to || $telling->isShortOf($from, $to) => null,
+            default => $this->during($from, $to),
+        };
+    }
+
+    /** Whether all days are known of the shops and of the accounts. */
+    public function isWholeForBoth(): bool
+    {
+        return array_all([ToldSources::STORE_ORDERS, ToldSources::AD_DAYS], fn (string $one): bool => ! Telling::of($one, $this->context)->isShortOf($this->days()->startDate(), $this->days()->endDate()));
+    }
+
+    /**
+     * The shops that are known over all of these days, and the names of those that count and are not.
+     *
+     * @return array{0: list<int>, 1: list<string>}
+     */
+    public function shopsKnown(string $from, string $to): array
+    {
+        $telling = Telling::of(ToldSources::STORE_ORDERS, $this->context);
+        $counted = array_filter($telling->reaches, static fn (Reach $one): bool => in_array($one->source, $telling->heard(), true));
+        $isKnown = static fn (Reach $one): bool => $one->from <= $from && $one->to >= $to;
+
+        return [array_values(array_map(static fn (Reach $one): int => $one->source, array_filter($counted, $isKnown))), array_values(array_map(static fn (Reach $one): string => $one->name, array_filter($counted, static fn (Reach $one): bool => ! $isKnown($one))))];
     }
 
     public function in(string $currency): self

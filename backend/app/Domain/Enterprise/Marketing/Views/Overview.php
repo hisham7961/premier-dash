@@ -10,6 +10,7 @@ use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
 use App\Domain\Enterprise\Marketing\Attention;
 use App\Domain\Enterprise\Marketing\CountriesSoldTo;
+use App\Domain\Enterprise\Marketing\CustomersBegan;
 use App\Domain\Enterprise\Marketing\Leftover;
 use App\Domain\Enterprise\Marketing\PaidElsewhere;
 use App\Domain\Enterprise\Marketing\Pooled;
@@ -69,16 +70,16 @@ final readonly class Overview implements View
         $look = $this->attention->of($figures, $filters);
 
         return Building::for($ask)
-            ->block('look', self::say('look.title'), static fn (): Sentences => self::look($ask, $look['told'], $paid['elsewhere'] ?? []))
+            ->block('look', self::say('look.title'), static fn (): Sentences => self::look($ask, $look['told'], $paid, $look['left']))
             ->block('spent', self::say('overview.spent'), static fn (): Figures => self::spent($ask, $figures, $filters))
             ->block('beside', self::say('overview.beside'), static fn (): Figures => self::beside($ask, $figures, $paid['elsewhere'] ?? []), P::ENTERPRISE_VIEW_COMMERCE)
-            ->block('left', self::say('overview.left'), static fn (): Steps => self::left($ask, $figures), P::ENTERPRISE_VIEW_COMMERCE, P::FINANCE_VIEW_PROFIT)
-            ->block('pays', self::say('overview.pays'), static fn (): Figures => self::pays($ask, $figures), P::ENTERPRISE_VIEW_COMMERCE, P::FINANCE_VIEW_PROFIT)
+            ->block('left', self::say('overview.left'), static fn (): Steps => self::left($ask, $figures, $paid['elsewhere'] ?? []), P::ENTERPRISE_VIEW_COMMERCE, P::FINANCE_VIEW_PROFIT)
+            ->block('pays', self::say('overview.pays'), static fn (): Figures => self::pays($ask, $figures, $paid['elsewhere'] ?? []), P::ENTERPRISE_VIEW_COMMERCE, P::FINANCE_VIEW_PROFIT)
             ->block('course', self::say('overview.course'), static fn (): Course => self::course($ask, $figures, $filters, $look['changed'], $mayCompare))
             ->block('accounts', self::say('overview.accounts'), fn (): Table => $this->byAccount($ask, $figures, $filters))
             ->block('ways', self::say('overview.ways'), static fn (): Leads => new Leads('ways', self::say('overview.ways'), array_map(static fn (string $one): array => ['key' => $one, 'title' => self::say($one.'.title'), 'says' => self::say($one.'.about'), 'link' => self::way($one)],
                 ['campaigns', 'budget', 'claims', 'creatives', 'funnel', 'customers', 'seasons', 'experiments'])))
-            ->answer($this->accounts->coverage($ask->companies, 'ad_days', ...($mayCompare ? ['orders'] : [])), $paid !== null && $paid['elsewhere'] !== [] ? [self::elsewhere($paid['elsewhere'])] : [], self::say('overview.method', ['currency' => $figures->currency()]));
+            ->answer($this->accounts->coverage($ask->companies, 'ad_days', ...($mayCompare ? ['orders'] : [])), array_column(self::elsewhere($paid), 'said'), self::say('overview.method', ['currency' => $figures->currency()]));
     }
 
     /** With no account at all there is one thing to say, and no empty chart. */
@@ -90,24 +91,40 @@ final readonly class Overview implements View
         ]))->answer($accounts->coverage($ask->companies, 'ad_days'), [self::say('overview.nothing')], state: Answer::UNAVAILABLE);
     }
 
-    /** @param  list<array{key: string, orders: Metric, sales: Metric}>  $elsewhere */
-    public static function elsewhere(array $elsewhere): Said
+    /**
+     * The paid ways no account is matched to: those nobody connected, and those that wait for somebody to match them.
+     *
+     * @param  ?array<string, mixed>  $paid  of `PaidElsewhere`
+     * @return list<array{said: Said, tone: string, link: string}>
+     */
+    private static function elsewhere(?array $paid): array
     {
-        return self::say('elsewhere.gap', ['names' => implode(', ', array_column($elsewhere, 'key')), 'n' => (int) Pooled::sum(array_column($elsewhere, 'orders'))->decimal()]);
+        $said = [];
+
+        foreach (['elsewhere' => ['gap', '/enterprise/integrations'], 'waiting' => ['waiting', '/enterprise/matches']] as $which => [$what, $link]) {
+            if (($these = $paid[$which] ?? []) !== []) {
+                $said[] = ['said' => self::say('elsewhere.'.$what, ['names' => implode(', ', array_column($these, 'key')), 'n' => (int) Pooled::sum(array_column($these, 'orders'))->decimal()]), 'tone' => 'watch', 'link' => $link];
+            }
+        }
+
+        return $said;
     }
 
     /**
      * @param  list<array{kind: string, said: Said, tone: string, view: string, campaign: ?string}>  $told
-     * @param  list<array{key: string, orders: Metric, sales: Metric}>  $elsewhere
+     * @param  ?array<string, mixed>  $paid  of `PaidElsewhere`
+     * @param  int  $left  budgets that were changed as sharply and not looked at
      */
-    private static function look(Ask $ask, array $told, array $elsewhere): Sentences
+    private static function look(Ask $ask, array $told, ?array $paid, int $left): Sentences
     {
         $things = self::thingsOf($ask->companies);
         $these = array_map(static fn (array $one): array => ['said' => $one['said'], 'tone' => $one['tone'], 'link' => self::way($one['view'], isset($things[$one['campaign'] ?? '']) ? ['campaign' => $things[$one['campaign']]] : [])], $told);
 
-        if ($elsewhere !== []) {
-            $these[] = ['said' => self::elsewhere($elsewhere), 'tone' => 'watch', 'link' => '/enterprise/integrations'];
+        if ($left > 0) {
+            $these[] = ['said' => Attention::notLookedAt($left), 'tone' => 'unknown', 'link' => self::way('campaigns', $ask->only(Filter::SOURCE) === null ? [] : ['source' => (int) $ask->only(Filter::SOURCE)])];
         }
+
+        array_push($these, ...self::elsewhere($paid));
 
         return new Sentences('look', self::say('look.title'), $these === [] ? [['said' => self::say('look.nothing'), 'tone' => null, 'link' => null]] : $these, self::say('look.how'));
     }
@@ -126,15 +143,17 @@ final readonly class Overview implements View
     private static function beside(Ask $ask, AdFigures $figures, array $elsewhere): Figures
     {
         // Sales belong to no account, so a filter by one would set all sales against a part of the money.
-        $now = $figures->totals(self::BESIDE);
-        $before = $ask->against === null ? null : $figures->during($ask->against)->totals(self::BESIDE);
+        $now = $figures->totals([...self::BESIDE, 'store_new_customers']);
+        $before = $ask->against === null ? null : $figures->during($ask->against)->totals([...self::BESIDE, 'store_new_customers']);
         $now['marketing_efficiency'] = PaidElsewhere::told($now['marketing_efficiency'], $elsewhere, true);
-        $now['ad_cost_per_new_customer'] = PaidElsewhere::told($now['ad_cost_per_new_customer'], $elsewhere, false);
+        $now['ad_cost_per_new_customer'] = PaidElsewhere::told(CustomersBegan::costOfOne($now), $elsewhere, false);
+        $before === null || $before['ad_cost_per_new_customer'] = CustomersBegan::costOfOne($before);
 
         return new Figures('beside', self::say('overview.beside'), array_map(static fn (string $one): mixed => self::tile($one, $now, $before), self::BESIDE), self::say('overview.beside_how'));
     }
 
-    private static function left(Ask $ask, AdFigures $figures): Steps
+    /** @param  list<array{key: string, orders: Metric, sales: Metric}>  $elsewhere */
+    private static function left(Ask $ask, AdFigures $figures, array $elsewhere): Steps
     {
         [$left, $told] = Leftover::of($ask, $figures);
         $of = $left->sale->money();
@@ -142,11 +161,11 @@ final readonly class Overview implements View
         return new Steps('left', self::say('overview.left'), self::nameOf('store_sales_net'), $left->sale, array_map(static fn (Part $one): array => [
             'key' => $one->key, 'title' => self::nameOf($one->key), 'value' => $one->amount === null ? ($one->why ?? Metric::unavailable('data_not_available')) : self::off($one->amount, $told[$one->key]),
             'share' => $one->amount === null || $of === null || ! $of->isPositive() ? null : (string) $one->amount->amount->multipliedBy(100)->dividedBy($of->amount, 1, RoundingMode::HalfUp), 'link' => null,
-        ], $left->parts), self::say('overview.after'), $left->amount, self::say('overview.left_how'));
+        ], $left->parts), self::say('overview.after'), PaidElsewhere::told($left->amount, $elsewhere, true), self::say('overview.left_how'));
     }
 
-    /** The return at which nothing is left, beside the return there is: both on net sales, so that they may be compared. */
-    private static function pays(Ask $ask, AdFigures $figures): Figures
+    /** The return at which nothing is left, beside the return there is: both on net sales, so that they may be compared. @param  list<array{key: string, orders: Metric, sales: Metric}>  $elsewhere */
+    private static function pays(Ask $ask, AdFigures $figures, array $elsewhere): Figures
     {
         [, $told, $before] = Leftover::of($ask, $figures);
         $orders = $figures->totals(['store_order_count'])['store_order_count'];
@@ -154,7 +173,7 @@ final readonly class Overview implements View
         return new Figures('pays', self::say('overview.pays'), [
             new Tile('margin', self::say('overview.margin'), Unit::on($before->share, Unit::PERCENT), says: self::say('overview.margin_how')),
             new Tile('needed', self::say('overview.needed'), Unit::on(UnitEconomics::breakEvenReturn($before->share), Unit::TIMES), says: self::say('overview.needed_how')),
-            new Tile('there_is', self::say('overview.there_is'), Unit::on(Pooled::ratio($before->sale, $told['ad_spend']), Unit::TIMES), says: self::say('overview.there_is_how')),
+            new Tile('there_is', self::say('overview.there_is'), Unit::on(PaidElsewhere::told(Pooled::ratio($before->sale, $told['ad_spend']), $elsewhere, true), Unit::TIMES), says: self::say('overview.there_is_how')),
             new Tile('most', self::say('overview.most'), UnitEconomics::mostForAnOrder(Pooled::ratio($before->sale, $orders), $before->share), says: self::say('overview.most_how')),
         ], self::say('overview.pays_how'));
     }

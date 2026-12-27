@@ -47,6 +47,16 @@ test('one that was read tells its span and its limits, and calls only a drawn on
     seen.close();
 });
 
+test('a plan that was written late or named no share says why chance is not told', async () => {
+    for (const [why, words, held] of [['written_late', 'written or changed after its first day', true], ['no_share', 'Nobody said before how many', null]]) {
+        const page = await open('/enterprise/marketing/experiments/5?entity=7', { [`${at}/experiments/5`]: { data: { ...was, result: 'observed', measured: { ...was.measured, draw_held: held, why_observed: why } } } });
+        const text = read(page);
+        assert.ok(text.includes(words), words);
+        assert.ok(!text.includes('Nobody was left out by chance'), 'what is not known is not denied');
+        page.close();
+    }
+});
+
 test('who may only read is offered no step', async () => {
     const page = await open('/enterprise/marketing/experiments/5?entity=7', { [`${at}/experiments/5`]: { data: one() } }, { permissions: ['enterprise.view', 'enterprise.view_marketing'] });
     assert.ok(!read(page).includes('It has begun'));

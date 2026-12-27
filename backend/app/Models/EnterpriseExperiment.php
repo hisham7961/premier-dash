@@ -56,7 +56,7 @@ class EnterpriseExperiment extends Model
     {
         return [
             'starts_on' => 'immutable_date', 'ends_on' => 'immutable_date', 'left_out_percent' => 'integer', 'groups' => 'array', 'measured' => 'array', 'decision_id' => 'integer', 'written_by' => 'integer', 'read_by' => 'integer',
-            'read_at' => 'immutable_datetime', 'lock_version' => 'integer',
+            'read_at' => 'immutable_datetime', 'planned_at' => 'immutable_datetime', 'lock_version' => 'integer',
         ];
     }
 

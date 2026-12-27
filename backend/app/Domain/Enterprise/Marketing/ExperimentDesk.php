@@ -39,7 +39,7 @@ final readonly class ExperimentDesk
     public function write(LegalEntity $company, array $plan, User $by): EnterpriseExperiment
     {
         self::judge($plan);
-        $one = EnterpriseExperiment::query()->create(array_intersect_key($plan, array_flip(self::PLAN)) + ['legal_entity_id' => $company->id, 'written_by' => $by->id]);
+        $one = EnterpriseExperiment::query()->create(array_intersect_key($plan, array_flip(self::PLAN)) + ['legal_entity_id' => $company->id, 'written_by' => $by->id, 'planned_at' => now()]);
         $this->trail->log('enterprise.experiment.written', $one, [], ['legal_entity_id' => (int) $company->id, 'control' => $one->control], actor: $by);
 
         return $one->refresh();
@@ -50,7 +50,7 @@ final readonly class ExperimentDesk
     {
         self::judge($plan);
 
-        return $this->move($experiment, [EnterpriseExperiment::DRAFTED], $seen, 'enterprise.experiment.changed', $by, static fn (): array => array_intersect_key($plan, array_flip(self::PLAN)));
+        return $this->move($experiment, [EnterpriseExperiment::DRAFTED], $seen, 'enterprise.experiment.changed', $by, static fn (): array => array_intersect_key($plan, array_flip(self::PLAN)) + ['planned_at' => now()]);
     }
 
     public function begin(EnterpriseExperiment $experiment, int $seen, User $by): EnterpriseExperiment
@@ -89,13 +89,19 @@ final readonly class ExperimentDesk
             $must = $its->control === EnterpriseExperiment::NONE ? ['shown'] : ['left_out', 'shown'];
             $keys !== $must && throw new DecisionRefused($its->control === EnterpriseExperiment::NONE ? 'one_group_left_out' : 'needs_its_groups');
             array_any($groups, static fn (array $one): bool => $one['results'] > $one['people']) && throw new DecisionRefused('more_than_people');
-            $told = ExperimentReading::of($groups, $its->control, $its->left_out_percent);
+            $told = ExperimentReading::of($groups, $its->control, $its->left_out_percent, self::wasWrittenBefore($its));
 
             return [
-                'state' => EnterpriseExperiment::READ, 'groups' => $groups, 'measured' => ($told->measured ?? []) + ['draw_held' => $told->drawHeld], 'result' => $told->result, 'verdict' => $told->verdict,
+                'state' => EnterpriseExperiment::READ, 'groups' => $groups, 'measured' => ($told->measured ?? []) + ['draw_held' => $told->drawHeld, 'why_observed' => $told->whyObserved], 'result' => $told->result, 'verdict' => $told->verdict,
                 'conclusion' => $conclusion, 'limits' => $limits, 'read_by' => $by->id, 'read_at' => now(),
             ];
         });
+    }
+
+    /** Whether the plan stood, as it was carried out, by the end of its first day. Of one whose moment nobody kept it cannot be said. */
+    private static function wasWrittenBefore(EnterpriseExperiment $its): bool
+    {
+        return $its->planned_at !== null && $its->starts_on !== null && $its->planned_at->setTimezone(BusinessTime::zone())->toDateString() <= $its->starts_on->toDateString();
     }
 
     /** What follows from it is a question to the board. Asked twice, it is the same question. */

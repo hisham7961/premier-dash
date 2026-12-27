@@ -7,7 +7,6 @@ namespace App\Domain\Enterprise\Marketing\Views;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
 use App\Domain\Enterprise\Marketing\CustomersBegan;
@@ -61,7 +60,7 @@ final readonly class CustomersView implements View
         $widest = max([0, ...array_map(static fn (array $one): int => count($one['value']), $months)]);
 
         return Building::for($ask)
-            ->block('who', self::say('customers.who'), static fn (): Figures => self::who($who, $people, $figures))
+            ->block('who', self::say('customers.who'), static fn (): Figures => self::who($who, $figures))
             ->block('pays_back', self::say('customers.pays_back'), static fn (): Figures => self::paysBack($ask, $figures, $began), P::FINANCE_VIEW_PROFIT)
             ->block('worth', self::say('customers.worth'), static fn (): ?Cohorts => $widest === 0 ? null : new Cohorts('worth', self::say('customers.worth'), 'month', array_map(strval(...), range(0, $widest - 1)), array_map(static fn (array $one): array => [
                 'began' => $one['began'], 'number' => $one['number'], 'values' => array_pad($one['value'], $widest, null),
@@ -74,31 +73,36 @@ final readonly class CustomersView implements View
     }
 
     /** @param  array{new: int, again: int, unknown: int, unnamed: int}  $who */
-    private static function who(array $who, int $people, AdFigures $figures): Figures
+    private static function who(array $who, AdFigures $figures): Figures
     {
-        // A handful is not told by its number: with the orders beside it, it could be somebody.
-        $told = static fn (int $one): Metric => $people < CustomersBegan::LEAST ? Metric::missing(Unavailable::INSUFFICIENT_HISTORY, self::say('customers.few', ['n' => CustomersBegan::LEAST])->in('en'), self::say('customers.few', ['n' => CustomersBegan::LEAST])->in('ar')) : Metric::ok($one);
+        $told = CustomersBegan::inGroups($who);
         $all = $figures->totals(['store_new_customers', 'ad_cost_per_new_customer']);
         $isWhole = $who['unknown'] + $who['unnamed'] === 0 && $all['store_new_customers']->isAvailable() && ! $all['store_new_customers']->isEstimated();
-        $new = $told($who['new']);
+        $new = $told['new'];
 
         return new Figures('who', self::say('customers.who'), [
             new Tile('new', self::say('customers.new'), $isWhole || ! $new->isAvailable() ? $new : $new->doubted(self::say('customers.new_at_least')->in('en'), self::say('customers.new_at_least')->in('ar'))),
-            new Tile('again', self::say('customers.again'), $told($who['again'])),
-            ...($who['unknown'] === 0 ? [] : [new Tile('unknown', self::say('customers.unknown'), $told($who['unknown']), says: self::say('customers.unknown_how'))]),
-            new Tile('cost', self::say('customers.cost'), $people < CustomersBegan::LEAST ? $told(0) : PaidElsewhere::told($all['ad_cost_per_new_customer'], PaidElsewhere::in($figures)['elsewhere'], false), says: self::say('customers.cost_how')),
+            new Tile('again', self::say('customers.again'), $told['again']),
+            ...($who['unknown'] === 0 ? [] : [new Tile('unknown', self::say('customers.unknown'), $told['unknown'], says: self::say('customers.unknown_how'))]),
+            new Tile('cost', self::say('customers.cost'), self::cost($told['new'], $all, $figures), says: self::say('customers.cost_how')),
         ]);
+    }
+
+    /** @param  array<string, Metric>  $all */
+    private static function cost(Metric $new, array $all, AdFigures $figures): Metric
+    {
+        return $new->isAvailable() ? PaidElsewhere::told(CustomersBegan::costOfOne($all), PaidElsewhere::in($figures)['elsewhere'], false) : $new;
     }
 
     /**
      * What was spent on a customer, less what the month of the beginning leaves, over what each month since leaves.
      *
-     * @param  array{monthly: Metric, first: Metric}  $began
+     * @param  array{monthly: Metric, first: Metric, who: array{new: int, again: int, unknown: int, unnamed: int}}  $began
      */
     private static function paysBack(Ask $ask, AdFigures $figures, array $began): Figures
     {
         [,, $before] = Leftover::of($ask, $figures);
-        $cost = PaidElsewhere::told($figures->totals(['ad_cost_per_new_customer'])['ad_cost_per_new_customer'], PaidElsewhere::in($figures)['elsewhere'], false);
+        $cost = self::cost(CustomersBegan::inGroups($began['who'])['new'], $figures->totals(['store_new_customers', 'ad_cost_per_new_customer']), $figures);
         $margin = $before->share;
         $left = static fn (Metric $ordered): Metric => UnitEconomics::mostForAnOrder($ordered, $margin);
         [$first, $monthly] = [$left($began['first']), $left($began['monthly'])];
@@ -111,6 +115,12 @@ final readonly class CustomersView implements View
         ]);
     }
 
+    /** @param  list<ResultRow>  $rows */
+    private static function people(array $rows): int
+    {
+        return (int) array_sum(array_map(static fn (ResultRow $one): int => (int) ($one->metrics['store_customers']->decimal() ?? 0), $rows));
+    }
+
     private static function byCountry(AdFigures $figures): ?Table
     {
         $names = ['store_customers', 'store_order_count', 'store_sales'];
@@ -119,14 +129,19 @@ final readonly class CustomersView implements View
         $many = array_values(array_filter($rows, $isMany));
         $few = array_values(array_filter($rows, static fn (ResultRow $one): bool => ! $isMany($one)));
 
+        // One country alone, or a few people in several, could be made out by taking the others from the whole. So the next
+        // larger one stands with them.
+        while ($many !== [] && $few !== [] && (count($few) === 1 || self::people($few) < CustomersBegan::LEAST)) {
+            $few[] = array_pop($many);
+        }
+
         if ($many === []) {
             return null;
         }
 
         $told = array_map(static fn (ResultRow $one): array => self::row('country-'.($one->keys['country'] ?? 'none'), ['name' => $one->keys['country'] === null ? self::say('customers.no_country') : (string) $one->labels['country'], ...self::cells($one->metrics, $names)]), $many);
 
-        // One country alone in the last row would be told after all.
-        if (count($few) > 1 && array_sum(array_map(static fn (ResultRow $one): int => (int) ($one->metrics['store_customers']->decimal() ?? 0), $few)) >= CustomersBegan::LEAST) {
+        if ($few !== []) {
             $told[] = self::row('others', ['name' => self::say('customers.others'), 'store_customers' => null, 'store_order_count' => Pooled::sum(array_map(static fn (ResultRow $one): Metric => $one->metrics['store_order_count'], $few)), 'store_sales' => Pooled::sum(array_map(static fn (ResultRow $one): Metric => $one->metrics['store_sales'], $few))], tone: Block::UNKNOWN);
         }
 

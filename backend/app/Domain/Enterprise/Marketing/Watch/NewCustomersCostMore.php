@@ -32,11 +32,17 @@ final class NewCustomersCostMore extends OverAdvertising
     protected function look(AdFigures $figures): array|Unavailable
     {
         $names = ['ad_cost_per_new_customer', 'store_new_customers'];
-        [$now, $was] = [$figures->totals($names), $figures->during($figures->days()->previous())->totals($names)];
+        $before = $figures->during($figures->days()->previous());
+        [$now, $was] = [$figures->totals($names), $before->totals($names)];
         $least = (int) $this->at('customers');
 
         if (! $now['ad_cost_per_new_customer']->isAvailable()) {
             return Unavailable::metricUnavailable('ad_cost_per_new_customer');
+        }
+
+        // Days nobody read look like days on which nobody came, or on which nothing was spent.
+        if (! $figures->isWholeForBoth() || ! $before->isWholeForBoth()) {
+            return self::notKnown(self::say('found.cost.days'));
         }
 
         $by = Pooled::moved($was['ad_cost_per_new_customer'], $now['ad_cost_per_new_customer']);
@@ -48,6 +54,6 @@ final class NewCustomersCostMore extends OverAdvertising
         }
 
         return $by->isLessThan($this->at('percent')) ? [] : [$this->found('cost.title', self::say('found.cost.body', ['by' => (string) $by, 'now' => Attention::words($now['ad_cost_per_new_customer']), 'was' => Attention::words($was['ad_cost_per_new_customer'])]),
-            $by->isGreaterThanOrEqualTo($this->at('urgent')) ? Insight::URGENT : Insight::NOTABLE, 'customers', ['percent' => (string) $by], $by, null, Insight::UP)];
+            $by->isGreaterThanOrEqualTo($this->at('urgent')) ? Insight::URGENT : Insight::NOTABLE, 'customers', ['percent' => (string) $by], $by, null, Insight::UP, self::doubts($now['ad_cost_per_new_customer'], $was['ad_cost_per_new_customer']))];
     }
 }

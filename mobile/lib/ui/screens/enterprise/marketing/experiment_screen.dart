@@ -95,8 +95,14 @@ class _Experiment extends StatelessWidget {
             title: t('seen'),
             note: t('verdicts.${one['verdict']}'),
             head: [
-              ProseText(t('resultMeans.${one['result']}')),
-              if (measured?['draw_held'] == false) ProseText(t('drawDidNotHold')),
+              ProseText(
+                t(switch (measured?['why_observed']) {
+                  'written_late' => 'writtenLate',
+                  'no_share' => 'noShare',
+                  _ => 'resultMeans.${one['result']}',
+                }),
+              ),
+              if (measured?['draw_held'] == false && measured?['why_observed'] != 'written_late') ProseText(t('drawDidNotHold')),
               if (compared) ...[
                 FactRow(
                   t('difference'),

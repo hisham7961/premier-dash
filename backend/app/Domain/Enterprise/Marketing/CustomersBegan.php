@@ -12,6 +12,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
+use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -111,6 +112,45 @@ final readonly class CustomersBegan
         ];
     }
 
+    /**
+     * Who bought, part by part. A part of a few people is not told, and one more is held back with it where it stands
+     * alone: whoever knows the sum would have it by taking the others away.
+     *
+     * @param  array{new: int, again: int, unknown: int, unnamed: int}  $who
+     * @return array{new: Metric, again: Metric, unknown: Metric}
+     */
+    public static function inGroups(array $who): array
+    {
+        $parts = array_diff_key($who, ['unnamed' => 0]);
+        $isAll = array_sum($parts) < self::LEAST;
+        $few = array_filter($parts, static fn (int $one): bool => $isAll || ($one > 0 && $one < self::LEAST));
+        $rest = array_filter(array_diff_key($parts, $few));
+        $beside = count($few) === 1 && $rest !== [] ? array_search(min($rest), $rest, true) : null;
+
+        return array_combine(array_keys($parts), array_map(static fn (string $of, int $one): Metric => match (true) {
+            isset($few[$of]) => self::kept('few'), $of === $beside => self::kept('beside_few'), default => Metric::ok($one)
+        }, array_keys($parts), $parts));
+    }
+
+    /**
+     * What was spent on one new customer, for no fewer of them than are a group: beside what was spent it would tell how many.
+     *
+     * @param  array<string, Metric>  $totals  `store_new_customers` among them
+     */
+    public static function costOfOne(array $totals): Metric
+    {
+        $new = (int) ($totals['store_new_customers']->decimal() ?? 0);
+
+        return $new > 0 && $new < self::LEAST ? self::kept('few') : $totals['ad_cost_per_new_customer'];
+    }
+
+    private static function kept(string $why): Metric
+    {
+        $said = Said::of('enterprise_marketing.customers.'.$why, ['n' => self::LEAST]);
+
+        return Metric::missing(Unavailable::INSUFFICIENT_HISTORY, $said->in('en'), $said->in('ar'));
+    }
+
     private function unnamed(Telling $telling, AdFigures $figures): int
     {
         return DB::table('fabric_orders as f')->whereIn('f.legal_entity_id', $figures->companies())->whereBetween('f.on_day', [$figures->days()->startDate(), $figures->days()->endDate()])->whereNull('f.customer')
@@ -120,32 +160,30 @@ final readonly class CustomersBegan
     /** @return list<stdClass> one row of each month people began in, one of each day and currency since, and one without a month for the chosen days */
     private function read(Telling $telling, AdFigures $figures, CarbonImmutable $first, CarbonImmutable $last): array
     {
-        $companies = implode(',', array_map(intval(...), $figures->companies()));
         $isOne = $telling->counts()->isAnOrder('f').' and f.state not in '.ToldSources::SOLD.' and f.customer is not null';
         [$far, $from] = [$last->toDateString(), $figures->days()->startDate()];
 
-        // Summed by day first and only then put into months: that is a few thousand sums out of some hundred thousand orders.
+        // Each order carries what is known of its customer, so that they are put in order once and never held against each other.
         // The mark is a digest, and half of it still tells everybody apart; whole, the memory of one question would not hold it.
-        return DB::select("with bought as materialized (
-                select f.legal_entity_id, substr(f.customer, 2, 32)::uuid as customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order
-                from fabric_orders as f where f.legal_entity_id in ({$companies}) and f.on_day <= date '{$far}' and {$isOne}
-            ), whose as materialized (
-                select legal_entity_id, customer, min(on_day) as began, min(on_day) filter (where is_first_order) as said, min(on_day) filter (where not is_first_order) as denied, count(*) as orders,
-                    max(on_day) as last_day, coalesce(bool_or(is_first_order) filter (where on_day >= date '{$from}'), false) as is_new
-                from bought group by legal_entity_id, customer
-            ), begun as materialized (
-                select legal_entity_id, customer, date_trunc('month', began)::date as began, orders from whose
+        return DB::select("with told as materialized (
+                select legal_entity_id, on_day, currency, net, row_number() over whose as nth, count(*) over whose as orders, min(on_day) over whose as began, max(on_day) over whose as last_day,
+                    min(on_day) filter (where is_first_order) over whose as said, min(on_day) filter (where not is_first_order) over whose as denied
+                from (
+                    select f.legal_entity_id, substr(f.customer, 2, 32)::uuid as customer, f.on_day, f.currency, f.total - coalesce(f.tax, 0) as net, f.is_first_order
+                    from fabric_orders as f where f.legal_entity_id = any(?) and f.on_day <= date '{$far}' and {$isOne}
+                ) as bought window whose as (partition by legal_entity_id, customer rows between unbounded preceding and unbounded following)
+            ), begun as not materialized (
+                select date_trunc('month', began::timestamp)::date as began, on_day, currency, legal_entity_id, net, nth, orders from told
                 where began >= date '{$first->toDateString()}' and (denied is null or denied > began or said = began)
             ), days as (
-                select b.began, o.on_day, o.currency, o.legal_entity_id as company, sum(o.net) as net
-                from begun as b join bought as o on o.legal_entity_id = b.legal_entity_id and o.customer = b.customer group by b.began, o.on_day, o.currency, o.legal_entity_id
+                select began, on_day, currency, legal_entity_id as company, sum(net) as net from begun group by began, on_day, currency, legal_entity_id
             )
-            select to_char(began, 'YYYY-MM-DD') as began, null::int as month, null as currency, null::date as on_day, null::numeric as net, null::bigint as company, count(*) as number, count(*) filter (where orders > 1) as again, null::bigint as unknown from begun group by began
+            select to_char(began, 'YYYY-MM-DD') as began, null::int as month, null as currency, null::date as on_day, null::numeric as net, null::bigint as company, count(*) as number, count(*) filter (where orders > 1) as again, null::bigint as unknown from begun where nth = 1 group by began
             union all
             select to_char(began, 'YYYY-MM-DD'), (extract(year from on_day) * 12 + extract(month from on_day) - extract(year from began) * 12 - extract(month from began))::int, currency, on_day, net, company, null, null, null from days
             union all
             select null, null, null, null, null, null, count(*) filter (where is_new), count(*) filter (where not is_new and is_known), count(*) filter (where not is_new and not is_known)
-            from (select is_new, began < date '{$from}' or denied is not null as is_known from whose where last_day >= date '{$from}') as now");
+            from (select coalesce(began >= date '{$from}' and began = said, false) as is_new, began < date '{$from}' or denied is not null as is_known from told where nth = 1 and last_day >= date '{$from}') as now", ['{'.implode(',', array_map(intval(...), $figures->companies())).'}']);
     }
 
     /** @param  list<stdClass>  $rows */
@@ -163,7 +201,7 @@ final readonly class CustomersBegan
 
         try {
             foreach ($by as $one) {
-                $sum = $sum->plus($one['amount']->currency === $currency ? $one['amount'] : $this->rates->convertRaw($one['amount']->toDecimalString(), $one['amount']->currency, $currency, CarbonImmutable::parse($one['day']), ...$this->bookOf($one['company'])));
+                $sum = $sum->plus($one['amount']->currency === $currency ? $one['amount'] : $this->rates->convertRaw($one['amount']->toDecimalString(), $one['amount']->currency, $currency, CarbonImmutable::parse($one['day']), ...self::bookOf($one['company'])));
             }
         } catch (MissingExchangeRateException) {
             return null;
@@ -173,7 +211,7 @@ final readonly class CustomersBegan
     }
 
     /** The rates are those of the first book of the company, as everywhere else. @return array{0: ?int, 1: ?int} */
-    private function bookOf(int $company): array
+    public static function bookOf(int $company): array
     {
         $entity = LegalEntity::query()->find($company);
         $books = $entity === null ? [] : EntityBooks::verifiedCompanies($entity);

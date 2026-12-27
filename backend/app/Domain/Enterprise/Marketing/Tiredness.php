@@ -63,7 +63,7 @@ final readonly class Tiredness
 
             // What else went on is only looked for where there is something to explain.
             if ($its['state'] === Fatigue::TIRES) {
-                $else ??= WhatElse::between($figures->companies(), [$from, $last->subDays($half)->toDateString()], [$middle, $end]);
+                $else ??= WhatElse::between($figures, [$from, $last->subDays($half)->toDateString()], [$middle, $end]);
                 $its = Fatigue::of($earlier[$key]->metrics, $row->metrics, $days, $else['found'] !== []);
             }
 

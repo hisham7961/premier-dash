@@ -44,8 +44,11 @@ final class WhatIsWrittenHereTest extends TestCase
     #[Test]
     public function an_experiment_goes_from_its_question_to_the_board(): void
     {
+        $this->travelTo(CarbonImmutable::parse('2026-05-08 09:00', 'Asia/Kuwait'));
         $id = $this->asks('POST', 'experiments', self::PLAN)->assertCreated()->json('data.id');
         $this->asks('PUT', "experiments/{$id}", ['title' => 'Boxes, no discount', 'lock_version' => 1] + self::PLAN)->assertOk()->assertJsonPath('data.lock_version', 2);
+        $this->refused('begin', $id, ['lock_version' => 2], 'has_not_begun');
+        $this->travelTo(CarbonImmutable::parse('2026-06-02 09:00', 'Asia/Kuwait'));
         $this->refused('begin', $id, ['lock_version' => 1], 'moved_meanwhile', 409);
         $this->asks('POST', "experiments/{$id}/begin", ['lock_version' => 2])->assertOk()->assertJsonPath('data.state', 'running');
         $this->asks('PUT', "experiments/{$id}", ['lock_version' => 3] + self::PLAN)->assertStatus(409);
@@ -81,6 +84,36 @@ final class WhatIsWrittenHereTest extends TestCase
 
         $silent = $this->asks('POST', 'experiments', ['control_how' => null] + self::PLAN)->assertCreated()->json('data.id');
         $this->refused('begin', $silent, ['lock_version' => 1], 'say_how_by_chance');
+    }
+
+    /** The rule written on the second of June for days in May, and one that names no share: chance may have decided, and nobody can show it. */
+    #[Test]
+    public function chance_is_only_told_of_a_plan_that_stood_before_its_first_day_and_said_how_many(): void
+    {
+        $read = function (array $with, array $change = []): array {
+            $id = $this->asks('POST', 'experiments', $with + self::PLAN)->assertCreated()->json('data.id');
+            $seen = 1;
+
+            if ($change !== []) {
+                $this->travelTo(CarbonImmutable::parse('2026-06-02 09:00', 'Asia/Kuwait'));
+                $this->asks('PUT', "experiments/{$id}", ['lock_version' => $seen++] + $change + $with + self::PLAN)->assertOk();
+            }
+
+            $this->travelTo(CarbonImmutable::parse('2026-06-02 09:00', 'Asia/Kuwait'));
+            $this->asks('POST', "experiments/{$id}/begin", ['lock_version' => $seen++])->assertOk();
+            $this->asks('POST', "experiments/{$id}/end", ['lock_version' => $seen++, 'last_day' => '2026-05-20'])->assertOk();
+            $told = $this->asks('POST', "experiments/{$id}/read", ['lock_version' => $seen, 'limits' => 'One country', 'groups' => [['key' => 'shown', 'name' => 'Saw it', 'people' => 10000, 'results' => 300], ['key' => 'left_out', 'name' => 'Did not', 'people' => 2000, 'results' => 40]]])->assertOk()->json('data');
+
+            return [$told['result'], $told['measured']['why_observed']];
+        };
+
+        $this->assertSame(['observed', 'written_late'], $read([]));
+
+        foreach ([[[], [], ['randomised', null]], [['left_out_percent' => null], [], ['observed', 'no_share']], [[], ['expected' => 'What was seen'], ['observed', 'written_late']]] as [$with, $change, $is]) {
+            // Still the first day by the clock of the business, and in London the day before it.
+            $this->travelTo(CarbonImmutable::parse('2026-05-10 01:00', 'Asia/Kuwait'));
+            $this->assertSame($is, $read($with, $change));
+        }
     }
 
     #[Test]

@@ -8,6 +8,7 @@ use App\Domain\Enterprise\Marketing\AdAccounts;
 use App\Domain\Enterprise\Marketing\AdFigures;
 use App\Domain\Enterprise\Marketing\Attention;
 use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Intelligence\Insights\Unavailable;
 
 /** Budgets that were moved sharply with something else moving since. */
 final class BudgetWasMoved extends OverAdvertising
@@ -27,11 +28,13 @@ final class BudgetWasMoved extends OverAdvertising
         return 'ad_budget_was_moved';
     }
 
-    protected function look(AdFigures $figures): array
+    protected function look(AdFigures $figures): array|Unavailable
     {
         $found = [];
+        ['told' => $told, 'left' => $left] = $this->attention->budgets($figures);
+        $more = $left === 0 ? [] : [self::both(Attention::notLookedAt($left))];
 
-        foreach ($this->attention->budgets($figures) as $one) {
+        foreach ($told as $one) {
             $by = $one['of']['moved']['attributed_orders'];
 
             if ($by === null || $by->abs()->isLessThan($this->at('percent'))) {
@@ -40,9 +43,9 @@ final class BudgetWasMoved extends OverAdvertising
 
             $isWorse = $by->isNegative() && $by->abs()->isGreaterThanOrEqualTo($this->at('urgent'));
             $found[] = $this->found('budget', $one['said'], $isWorse ? Insight::URGENT : Insight::NOTABLE, 'campaigns', ['percent' => (string) $by, 'changes' => count($one['of']['its']->changes), 'first' => $one['of']['its']->first(), 'last' => $one['of']['its']->last()],
-                $by, $one['campaign'].'@'.$one['of']['its']->first(), $by->isNegative() ? Insight::DOWN : Insight::UP);
+                $by, $one['campaign'].'@'.$one['of']['its']->first(), $by->isNegative() ? Insight::DOWN : Insight::UP, $more);
         }
 
-        return $found;
+        return $found === [] && $left > 0 ? self::notKnown(Attention::notLookedAt($left)) : $found;
     }
 }
