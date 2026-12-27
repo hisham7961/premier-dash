@@ -106,7 +106,11 @@ class _Version extends StatelessWidget {
             'name': isolated(namedIn(strings, its['names'])),
             'n': '${its['version']}',
           }),
-          note: its['is_own'] == true ? null : t('ofAnother'),
+          note: its['shared_says'] != null
+              ? wordsOf(strings, its['shared_says'])
+              : its['is_own'] == true
+              ? null
+              : t('ofAnother'),
           action: its['state'] == 'waiting' && approvals != null
               ? (strings('legal.shared.openApprovals'), () => approvals!())
               : null,
@@ -143,7 +147,9 @@ class _Version extends StatelessWidget {
         ),
         RowsCard(
           title: its['follows'] == null ? t('allNew') : t('differs', {'n': '${its['follows']}'}),
-          note: t('differsSays'),
+          note: its['not_shown'] is int && (its['not_shown'] as int) > 0
+              ? t('notShown', {'n': '${its['not_shown']}'})
+              : t('differsSays'),
           empty: t('same'),
           most: 12,
           rows: [
@@ -158,6 +164,7 @@ class _Version extends StatelessWidget {
                 ],
                 lines: [
                   wordsOf(strings, one['what_label']),
+                  if (one['is_part'] == true) t('isPart'),
                   if (one['before'] != null) '${t('before')} ${written(one['before'])}',
                   if (one['now'] != null) '${t('now')} ${written(one['now'])}',
                 ],
@@ -179,6 +186,12 @@ class _Version extends StatelessWidget {
                     'refused': '${one['refused']}',
                     'day': dayIn(strings, one['at']),
                   }),
+                  if (rowsOf(one['without']).isNotEmpty)
+                    t('provenWithout', {
+                      'what': rowsOf(one['without'])
+                          .map((part) => wordsOf(strings, part['label']))
+                          .join(strings.isArabic ? '، ' : ', '),
+                    }),
                 ],
               ),
           ],

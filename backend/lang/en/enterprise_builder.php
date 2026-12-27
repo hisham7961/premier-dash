@@ -34,7 +34,8 @@ return [
     'proposal_states' => ['open' => 'Being written', 'reading' => 'Its pages are being read', 'written' => 'Handed in', 'dropped' => 'Given up'],
     'version_states' => ['waiting' => 'Waiting for approval', 'in_force' => 'In force', 'replaced' => 'Replaced', 'left' => 'Gone back from', 'refused' => 'Refused', 'withdrawn' => 'Withdrawn', 'stopped' => 'Stopped'],
     'came_from' => ['person' => 'Written by hand', 'contract' => 'A contract for a system of one’s own', 'description' => 'A published description', 'pages' => 'Public pages', 'version' => 'The version before'],
-    'line_states' => ['waiting' => 'Waits for you', 'taken' => 'Taken on', 'left' => 'Left out'],
+    'shared_not_in_force' => 'Still shared, and no longer the one in force. Other companies begin no new account with it. Share the version in force if they should.',
+    'line_states' => ['waiting' => 'Waits for you', 'stood' => 'Filled in by itself', 'taken' => 'Taken on', 'left' => 'Left out'],
     'sure' => ['sure' => 'Sure', 'likely' => 'Likely', 'guess' => 'A guess'],
     'by' => ['rules' => 'By its name and its kind', 'description' => 'From the description', 'pages' => 'From the pages', 'model' => 'Proposed by AI'],
     'because' => [
@@ -48,6 +49,7 @@ return [
         'asks_for' => ':dataset: the question needs “:name”, and nothing fills it yet.', 'right_too_wide' => 'The right “:name” could change something. Look for one that only reads.',
     ],
     'left_out' => [
+        'too_much' => 'Pages longer than what is read of one: their end was not looked at',
         'host_not_public' => 'Servers that are not on the open internet by https', 'sign_in_not_read' => 'Ways to sign in that are not supported', 'not_read' => 'Questions that could not be read', 'says_it_changes' => 'Questions whose address says that they change something',
         'changes_something' => 'Questions that create, change or remove something', 'stands_elsewhere' => 'Parts that stand in another file', 'looks_like_a_key' => 'Lines with something that looks like a key', 'not_on_the_page' => 'Proposals of AI that do not stand on the page',
     ],
@@ -82,6 +84,8 @@ return [
         'pages_are_read' => 'Its pages are being read. Wait until they are here, or give it up.',
         'closed_already' => 'It was handed in or given up already.',
         'changed_meanwhile' => 'Somebody changed it while you were writing. Look at it again.',
+        'not_read_as' => 'Something in this step has a form that cannot be read, so nothing of it was kept. Look at the lists and the texts in it.',
+        'post_waits_for_a_yes' => 'A question asked by POST could change something there. Try it on an example; the system itself is asked once somebody else has approved this very question.',
         'lines_wait' => 'Some proposed lines still wait for your word.',
         'one_waits_already' => 'A version of this connector waits for approval already. Take it back first.',
         'nothing_changed' => 'This is the same as the version in force.',
