@@ -3508,19 +3508,19 @@
   "commit": "810f6134"
  },
  "D06.13": {
-  "state": "PARTIAL",
   "flags": [
    "fixture"
   ],
-  "evidence": "backend/app/Domain/Enterprise/Supply/Views/WayOfGoods.php backend/app/Domain/Enterprise/Supply/Watch/HangsOnOne.php backend/app/Domain/Enterprise/Supply/Watch/RunsOutFirst.php",
+  "evidence": "backend/app/Domain/Enterprise/Supply/Views/WayOfGoods.php backend/app/Domain/Enterprise/Supply/Watch/HangsOnOne.php backend/app/Domain/Enterprise/Supply/Watch/RunsOutFirst.php backend/app/Domain/Enterprise/Supply/Views/SuppliersView.php",
   "tests": [
    "the_way_of_goods_says_what_is_late_and_what_is_gone_before_the_next_ones_come",
    "what_hangs_on_one_needs_enough_orders_and_a_known_worth",
    "an_order_is_late_once_it_passed_its_day_and_not_because_a_part_came",
-   "an_article_that_is_gone_before_the_next_ones_come_is_named_and_so_is_a_lot_that_stays"
+   "an_article_that_is_gone_before_the_next_ones_come_is_named_and_so_is_a_lot_that_stays",
+   "what_hangs_on_a_supplier_leads_to_the_page_of_continuity_for_whoever_may_open_it"
   ],
-  "remaining": "the link to the page of continuity: D11.06 (piece keep) has no page in this tree yet; the figures it needs stand ready",
-  "commit": "810f6134"
+  "state": "TESTED",
+  "commit": "4b4d42dc"
  },
  "D06.14": {
   "state": "TESTED",

@@ -164,6 +164,15 @@ final class WhoSuppliesCarriesAndTakesBackTest extends TestCase
     }
 
     #[Test]
+    public function what_hangs_on_a_supplier_leads_to_the_page_of_continuity_for_whoever_may_open_it(): void
+    {
+        $this->sixOrders();
+        $this->assertArrayNotHasKey('hangs_on', $this->page('suppliers')['blocks']);
+        $person = $this->userWith([P::STRATEGY_VIEW, P::ENTERPRISE_VIEW, P::ENTERPRISE_VIEW_OPERATIONS, ...self::ALL], [$this->books['ours']->id]);
+        $this->assertSame(['/enterprise/excellence/hangs-on?entity='.$this->ours->id], array_column($this->page('suppliers', by: $person)['blocks']['hangs_on']['leads'], 'link'));
+    }
+
+    #[Test]
     public function without_the_right_to_prices_no_price_is_told_anywhere_and_the_closed_part_is_named(): void
     {
         $this->sixOrders();

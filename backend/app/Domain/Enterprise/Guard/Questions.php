@@ -78,6 +78,8 @@ final class Questions implements AsksForAGuardian
             'records_do_not_agree' => ['records_apart', 'look', ['orders'], 'each'],
             'dispute_can_be_answered' => ['dispute_ends', 'dispute', ['disputes'], 'each', 'grave'],
             'cash_ahead' => ['cash_runs_short', 'cash', [], 'grave', 'joins' => [G::CASH, 'cash_runs_short']],
+            'budget_passed_a_limit' => ['budget_limit', 'costs', [], 'each', 'grave'],
+            'money_is_missing' => ['money_missing', 'look', [], 'each'],
             'less_is_left_by_fees' => ['margin_erodes', 'margin', ['orders'], 'why', 'before', 'joins' => [G::PROFIT, 'margin_erodes']],
         ],
         G::SUPPLY => [
@@ -87,6 +89,7 @@ final class Questions implements AsksForAGuardian
             'supply_lot_is_not_sold_in_time' => ['lot_expires', 'overstock', ['stock'], 'each'],
             'supply_hangs_on_one' => ['hangs_on_one_supplier', 'one_supplier', ['supplies'], 'joins' => [G::SUPPLIER, 'hangs_on_one_supplier']],
             'supply_carrier_does_worse' => ['carrier_worse', 'carrier', ['parcels'], 'each'],
+            'bought_beside_the_agreement' => ['beside_agreement', 'agreed', [], 'each'],
             'less_is_left_by_goods' => ['margin_erodes', 'margin', ['orders'], 'why', 'before', 'joins' => [G::PROFIT, 'margin_erodes']],
         ],
         G::TECHNOLOGY => [
@@ -161,7 +164,10 @@ final class Questions implements AsksForAGuardian
             'records_do_not_agree' => $selling(Audit::RECORDS_APART, P::ENTERPRISE_VIEW_TREASURY),
             'dispute_can_be_answered' => $make(Ask\DisputeEnds::class, P::ENTERPRISE_VIEW_TREASURY),
             'cash_ahead' => $make(Ask\CashAhead::class, P::ENTERPRISE_VIEW_TREASURY),
+            'budget_passed_a_limit' => $make(Ask\BudgetPassedALimit::class, P::ENTERPRISE_VIEW_TREASURY),
+            'money_is_missing' => $make(Ask\MoneyIsMissing::class, P::ENTERPRISE_VIEW_TREASURY),
             'less_is_left_by_fees' => $left(P::ENTERPRISE_VIEW_TREASURY, ['payment_fee'], [P::ENTERPRISE_VIEW_COMMERCE]),
+            'bought_beside_the_agreement' => $make(Ask\BoughtBesideTheAgreement::class, P::ENTERPRISE_VIEW_SUPPLY),
             'less_is_left_by_goods' => $left(P::ENTERPRISE_VIEW_SUPPLY, ['goods', 'delivery'], [P::ENTERPRISE_VIEW_COMMERCE]),
             'service_is_down' => $make(Ask\ServiceIsDown::class, P::ENTERPRISE_VIEW_TECHNOLOGY),
             'tool_costs_jump' => $make(Ask\CostJumped::class, P::ENTERPRISE_VIEW_TECHNOLOGY),

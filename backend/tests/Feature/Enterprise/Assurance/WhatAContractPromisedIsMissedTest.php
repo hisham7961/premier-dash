@@ -6,6 +6,7 @@ namespace Tests\Feature\Enterprise\Assurance;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Enterprise\Assurance\Leaks;
+use App\Domain\Strategy\Guard\Questions;
 use App\Models\EnterpriseLeak;
 use App\Models\LegalDocument;
 use Carbon\CarbonImmutable;
@@ -13,12 +14,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AgreementsOfTheWorld;
+use Tests\Support\AsksLikeAGuardian;
 use Tests\TestCase;
 
 /** Money that is missing beside a verified clause. Every contract, name and amount is invented. */
 final class WhatAContractPromisedIsMissedTest extends TestCase
 {
     use AgreementsOfTheWorld;
+    use AsksLikeAGuardian;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -89,6 +92,23 @@ final class WhatAContractPromisedIsMissedTest extends TestCase
 
         $this->on('POST', "terms/{$term->id}/credits", ['for' => '2025-12-31', 'on' => '2026-05-20', 'amount' => '4000', 'currency' => 'KWD', 'tax' => 'net', 'number' => 'CN-1'])->assertOk();
         $this->assertSame(['credit_missing : 6000 KWD, suspected'], $this->missing());
+    }
+
+    /** The guardian says how much and of which kind, to whoever may read the contract it follows from, and names no contract. */
+    #[Test]
+    public function a_guardian_tells_of_the_missing_money_to_whoever_may_read_both_sides_of_it(): void
+    {
+        $this->assertSame([], $this->ask('money_is_missing'));
+        $this->paidFor();
+        $this->agreedFee(['percent' => '2.2']);
+        $this->missing();
+
+        [$found] = $this->ask('money_is_missing');
+        $this->assertStringStartsWith('6.000 KWD is missing: ', $found->title['en']);
+        $this->assertStringNotContainsString('Invented supply agreement', (string) json_encode($found));
+        $this->assertStringNotContainsString('enterprise_', (string) json_encode([$found->title, $found->body, $found->method, $found->action, $found->limitations]));
+        $this->assertContains(P::LEGAL_VIEW_FINANCIAL_EXPOSURE, app(Questions::class)->detector('money_is_missing')->alsoNeeds($found));
+        $this->assertSame([], $this->ask('money_is_missing', ['least' => '2']));
     }
 
     private function paidFor(): void

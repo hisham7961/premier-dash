@@ -17,8 +17,8 @@ Everything bears its company and stands behind the isolation of the companies: `
 | `sources` | accounts and what they tell | 2 |
 | `marketing` | budgets, plans, new customers, claims, campaigns that tire, advertising without stock, its part of what is left of a sale | 7 |
 | `commerce` | sales by the same days of the week, what is left of a sale, prices, offers, returns, unpaid orders | 8 |
-| `treasury` | payouts, cash at the door, fees, disputes, money nobody explains, cash ahead, its part of what is left | 11 |
-| `supply` | stock, lots, suppliers, carriers, dearer goods, its part of what is left | 7 |
+| `treasury` | payouts, cash at the door, fees, disputes, money nobody explains, cash ahead, approved budgets that are used up or bound, money that should have come, its part of what is left | 13 |
+| `supply` | stock, lots, suppliers, carriers, dearer goods, what was bought beside a verified contract, its part of what is left | 8 |
 | `technology` | costs, subscriptions, services, projects, models, what is paid and idle | 7 |
 | `excellence` | work that waits, targets, agreements, processes | 7 |
 | `enterprise` | nothing of its own: what the others found | 2 |
@@ -81,6 +81,9 @@ What is read of the sources is read once for all guardians of one look. Before t
 
 `WhatEachQuestionFindsTest` (each question finds what it is for, and has words in both languages, ways out and links that open), `OneMatterSeenByManyTest` (four guardians, one matter; back again; not worth it; a silent source), `HowLoudTheGuardiansAreTest` (a budget, a feast and empty shelves at once; a hundred events; off; stopped in the middle; the minutes and tasks of a day; nobody took it), `WhatIsOverAndWhatIsNotTest` (what settles a matter, what a judgement covers, what is told while nobody can see), `AnOlderReleaseKnowsNoneOfItTest`, and the tests of the autopilot that stood before.
 
-## What waits for others
+## What came from the later areas
 
-`assure`, `terms`, `plan` and `whatif` may bring questions the same way. Until then their guardians do not know of them, and nothing is said about them.
+- `plan`: what is bound uses up an approved budget. What was spent of it is asked by the guardian of profit where the older page of budgets knows it, and here where it does not, so one budget is told once.
+- `assure`: money that should have come, one matter for each kind and currency, told only to whoever may read both sides of it. Orders nobody paid stay with `commerce`.
+- `terms`: bought above the agreed price, less than the agreed least, or with a bill due before the agreed day. It says how often, and names neither the contract nor an amount. A privileged contract is left out.
+- `whatif` brings none: a scenario is tried by a person, and money that runs short ahead is asked by `treasury` already.

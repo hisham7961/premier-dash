@@ -59,6 +59,9 @@ final class Connected
         'cloud_cost_jumps' => ['cash_runs_short', 'costs_outgrow_revenue'],
         'work_waits' => ['work_late', 'work_slows'],
         'work_sent_back' => ['work_late', 'work_slows'],
+        'budget_limit' => ['off_budget', 'cash_runs_short'],
+        'money_missing' => ['cash_runs_short'],
+        'beside_agreement' => ['goods_dearer', 'margin_erodes'],
         'paid_twice' => ['costs_outgrow_revenue', 'cash_runs_short'],
     ];
 

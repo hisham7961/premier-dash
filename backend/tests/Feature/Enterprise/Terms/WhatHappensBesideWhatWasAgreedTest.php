@@ -20,12 +20,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AgreementsOfTheWorld;
+use Tests\Support\AsksLikeAGuardian;
 use Tests\Support\MirroredBooks;
 use Tests\TestCase;
 
 final class WhatHappensBesideWhatWasAgreedTest extends TestCase
 {
     use AgreementsOfTheWorld;
+    use AsksLikeAGuardian;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -124,6 +126,11 @@ final class WhatHappensBesideWhatWasAgreedTest extends TestCase
         $this->assertLessThan(150, $asked);
         $this->assertSame([['paid_above', '2026-05-10', 5.0]], array_map(static fn (array $one): array => [$one['kind']['value'], $one['on'], (float) $one['worth']['value']], $its['beside']));
         $this->assertSame(['1 lines name an article that is not on the list.'], array_column($its['gaps'], 'text'));
+
+        // The guardian says that it happened, and neither the price nor whose contract it is.
+        [$found] = $this->ask('bought_beside_the_agreement');
+        $this->assertSame(['Bought above the agreed price', 'Orders with a price above the agreed one: 1.'], [$found->title['en'], $found->body['en']]);
+        $this->assertStringNotContainsString('Invented', (string) json_encode($found));
 
         // Another list at the source is no other agreement.
         $this->takeIn($lists, 'listings', [['key' => 'k4321', 'product_key' => 'k4321', 'sku' => 'SKU-4321', 'name' => 'Article 4321', 'state' => 'live', 'price' => '1.300', 'currency' => 'KWD']]);

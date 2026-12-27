@@ -87,6 +87,7 @@ final readonly class Ways
         'set_a_new_day' => [self::LIGHT, 'low', 'low', 'administrator', [], null, null, 14, null],
         'close_the_warnings' => [self::LIGHT, 'low', 'medium', 'administrator', [], null, null, 14, null],
         'look_at_the_step' => [self::LIGHT, 'low', 'low', 'owner', [], null, null, 14, null],
+        'ask_what_was_agreed' => [self::LIGHT, 'low', 'low', 'purchasing', [], null, null, 14, null],
         'ask_the_carrier' => [self::LIGHT, 'low', 'low', 'warehouse', [], null, null, 14, null],
     ];
 
@@ -125,6 +126,7 @@ final readonly class Ways
         'warning' => ['close_the_warnings'],
         'process' => ['look_at_the_step'],
         'carrier' => ['ask_the_carrier'],
+        'agreed' => ['ask_what_was_agreed', 'look_into_it'],
     ];
 
     /** Which lever goes on moving by itself where nothing is done. */
