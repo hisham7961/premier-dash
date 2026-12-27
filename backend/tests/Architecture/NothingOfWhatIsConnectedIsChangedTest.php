@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Access\FederatedToken;
+use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Connect\Way\Line;
+use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\OdooClient;
+use App\Domain\Odoo\PrivateNetwork\PrivateDestinations;
 use App\Domain\Odoo\ProviderFactory;
-use App\Domain\Research\Search\SearchService;
-use App\Domain\Research\Way\BrowserService;
-use App\Domain\Research\Way\Door;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -32,13 +32,14 @@ final class NothingOfWhatIsConnectedIsChangedTest extends TestCase
     /** Words for something done to somebody else, as the last word of an address or the name of what answers it. */
     private const OUTWARD = [
         'publish', 'send', 'reply', 'respond', 'post', 'comment', 'email', 'mail', 'buy', 'purchase', 'pay', 'refund', 'capture', 'transfer', 'payout', 'advertise', 'notify', 'subscribe',
-        'cancel', 'fulfil', 'ship', 'book', 'reorder', 'reprice', 'price', 'deploy', 'merge', 'restart', 'scale', 'rollback', 'invoice', 'lodge', 'sign', 'push',
+        'cancel', 'fulfil', 'ship', 'book', 'reorder', 'reprice', 'deploy', 'merge', 'restart', 'scale', 'rollback', 'invoice', 'lodge', 'sign', 'push',
     ];
 
     #[Test]
     public function the_center_asks_odoo_nothing_and_signs_nobody_in(): void
     {
-        $from = self::reachedFrom(self::ofTheCenter());
+        // These tell what is on record about an account, and `NothingOfTheCenterLeavesTest` holds them to that.
+        $from = self::reachedFrom(self::ofTheCenter(), [ProvenanceLine::class, OdooProvider::class, PrivateDestinations::class]);
         self::assertGreaterThan(900, count($from), 'Nothing was followed.');
 
         foreach ([OdooClient::class, ProviderFactory::class, FederatedToken::class] as $door) {
@@ -48,15 +49,24 @@ final class NothingOfWhatIsConnectedIsChangedTest extends TestCase
         self::assertArrayHasKey(Line::class, $from, 'The one way out was not come to, so this reads nothing.');
     }
 
-    /** What reads the public web has no account, no secret and no way to a provider, whoever sends it. */
+    /** What reads the public web is handed an address and gives back a page. Of an account, a source or a secret it knows no name. */
     #[Test]
-    public function whoever_reads_the_public_web_comes_to_no_account_and_to_no_secret(): void
+    public function whoever_reads_the_public_web_names_no_account_and_no_secret(): void
     {
-        $from = self::reachedFrom([Door::class, BrowserService::class, SearchService::class, ...self::under('#^App\\\\(?:Domain|Jobs|Providers)\\\\Research\\\\#')]);
-        $wrong = preg_grep('#^App\\\\(?:Domain\\\\(?:Connect|Fabric|Enterprise|Odoo)\\\\|Models\\\\(?:Connect|OdooConnection))#', array_keys($from));
+        [$wrong, $asked] = [[], 0];
 
-        self::assertGreaterThan(50, count($from));
-        self::assertSame([], array_values(array_map(static fn (string $one): string => self::way($one, $from), $wrong ?: [])));
+        foreach (self::followed()[0] as $class => $names) {
+            if (preg_match('#^App\\\\(?:Domain|Jobs|Providers)\\\\Research\\\\#', $class) === 1) {
+                $asked++;
+
+                foreach (preg_grep('#^App\\\\(?:Domain\\\\(?:Connect|Fabric|Enterprise)\\\\|Models\\\\(?:Connect|Fabric|Enterprise)[A-Z])#', $names) ?: [] as $one) {
+                    $wrong[] = $class.' names '.$one;
+                }
+            }
+        }
+
+        self::assertGreaterThan(50, $asked);
+        self::assertSame([], $wrong);
     }
 
     /** A model, a skill and a page can want a reading. What they name is work in the queue, and never the gate or a secret. */

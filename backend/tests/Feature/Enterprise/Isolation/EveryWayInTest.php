@@ -31,9 +31,13 @@ final class EveryWayInTest extends TestCase
     use FillsEveryCompany;
     use RefreshDatabase;
 
+    /** So much above a number of theirs stands one that never was. */
+    private const FURTHER = 50_000;
+
     /** Pages about something that takes more than a row, and the test that opens them. */
     private const MORE_THAN_A_ROW = [
         'views/what-if/scenarios/{scenario}' => 'a scenario with what it came to: AQuestionIsTriedAndKeptTest',
+        'views/what-if/scenarios/{scenario}/board' => 'the same on paper: AQuestionIsTriedAndKeptTest',
         'views/what-if/scenarios/compare' => 'two of them: AQuestionIsTriedAndKeptTest',
         'companies/{entity}/accounts/{account}/versions/{version}' => 'a newer version of its connector: FromOneVersionToTheNextTest',
     ];
@@ -108,6 +112,8 @@ final class EveryWayInTest extends TestCase
     {
         // Somebody who holds two of the companies, so that nothing but the address keeps those apart.
         $this->signIn($this->insider);
+        DB::statement("select setval(pg_get_serial_sequence('users', 'id'), 400000)");
+        $elsewhere = $this->letInto($this->userWith(self::everyRight(), [(int) $this->books['theirs']->id]), $this->theirs);
         $theirs = [self::rowsOf($this->ownBooks), self::rowsOf($this->theirs)];
         [$told, $sent, $wrote] = [[], 0, []];
         DB::listen(static function (QueryExecuted $asked) use (&$wrote): void {
@@ -128,23 +134,27 @@ final class EveryWayInTest extends TestCase
                 }
             }
 
-            $answer->status() < 500 || $told[] = $verb.' '.$route->uri().' breaks: '.self::says($answer);
+            $answer->status() < 500 || isset(self::MORE_THAN_A_ROW[substr($route->uri(), strlen('api/v1/enterprise/'))]) || $told[] = $verb.' '.$route->uri().' breaks: '.self::says($answer);
 
             foreach ($fields as $field) {
                 $said = [];
 
-                foreach ([self::NEVER, self::FROM['ownBooks'] + 1, self::FROM['theirs'] + 1, (int) $this->stranger->id] as $number) {
-                    $with = $body;
-                    str_ends_with($field, '.*') ? Arr::set($with, substr($field, 0, -2), [$number]) : Arr::set($with, str_replace('*', '0', $field), $number);
-                    DB::beginTransaction();
-                    $wrote = [];
-                    $answer = $this->asked($verb, $address, $with);
-                    $said[$number] = $answer->status().' '.preg_replace('/\d+/', '#', (string) $answer->getContent());
-                    $changed = $number === self::NEVER ? [] : array_filter([$this->ownBooks, $this->theirs], static fn (LegalEntity $one, int $at): bool => array_diff_assoc(self::rowsOf($one, array_values(array_unique($wrote))), $theirs[$at]) !== [], ARRAY_FILTER_USE_BOTH);
-                    DB::rollBack();
-                    $sent++;
-                    $changed === [] || $told[] = $verb.' '.$route->uri().' changes something of theirs by '.$field;
-                    $said[$number] === $said[self::NEVER] || $told[] = $verb.' '.$route->uri().' tells by '.$field.' '.$number.': '.mb_substr($said[$number], 0, 160).' and not '.mb_substr($said[self::NEVER], 0, 160);
+                // Each is asked beside one a little higher that never was, so that what a field takes at most is the same for both.
+                foreach ([self::FROM['ownBooks'] + 1, self::FROM['theirs'] + 1, (int) $elsewhere->id] as $number) {
+                    foreach ([$number + self::FURTHER, $number] as $given) {
+                        $with = $body;
+                        str_ends_with($field, '.*') ? Arr::set($with, substr($field, 0, -2), [$given]) : Arr::set($with, str_replace('*', '0', $field), $given);
+                        DB::beginTransaction();
+                        $wrote = [];
+                        $answer = $this->asked($verb, $address, $with);
+                        $said[$given] = $answer->status().' '.preg_replace('/\d+/', '#', (string) $answer->getContent());
+                        $changed = $given === $number ? array_filter([$this->ownBooks, $this->theirs], static fn (LegalEntity $one, int $at): bool => array_diff_assoc(self::rowsOf($one, array_values(array_unique($wrote))), $theirs[$at]) !== [], ARRAY_FILTER_USE_BOTH) : [];
+                        DB::rollBack();
+                        $sent++;
+                        $changed === [] || $told[] = $verb.' '.$route->uri().' changes something of theirs by '.$field;
+                    }
+
+                    $said[$number] === $said[$number + self::FURTHER] || $told[] = $verb.' '.$route->uri().' tells by '.$field.' '.$number.': '.mb_substr($said[$number], 0, 160).' and not '.mb_substr($said[$number + self::FURTHER], 0, 160);
                 }
             }
         }

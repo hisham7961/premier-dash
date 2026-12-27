@@ -25,6 +25,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route as Router;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EverythingOfACompany;
 use Tests\Support\FillsEveryCompany;
@@ -51,7 +52,7 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
         $this->travelTo('2027-06-15 09:00:00');
         $this->openTheEnterpriseToEveryRight();
         $this->everything($this->ours);
-        app('auth')->forgetGuards();
+        $this->likeANewProcess();
     }
 
     #[Test]
@@ -65,13 +66,12 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
         };
         $pages();
         $before = $pages();
+        self::assertSame([], self::brokenIn($before));
         $this->othersHaveEverything();
-        $this->signIn($this->ofOne);
 
         self::assertSame([], self::movedIn($before, $pages()));
         $opened = array_filter($before, static fn (array $answer): bool => $answer[0] === 200);
         self::assertGreaterThan(300, count($opened));
-        self::assertSame([], array_filter($before, static fn (array $answer): bool => $answer[0] >= 500));
     }
 
     /** An answer that is kept, and the file of it, asked for by the other owner first and by ours right after. */
@@ -91,7 +91,7 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
         };
         $before = $told($this->ofOne, $this->ours);
         $this->everything($this->theirs);
-        app('auth')->forgetGuards();
+        $this->likeANewProcess();
         $theirs = $told($this->stranger, $this->theirs);
 
         self::assertSame([], self::movedIn($before, $told($this->ofOne, $this->ours)));
@@ -121,18 +121,38 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
             return $this->figuresOfOurs() + $this->questionsOfOurs() + $this->toolsOfOurs();
         };
         $before = $ask();
+        self::assertSame([], self::brokenIn($before));
         $this->othersHaveEverything();
 
         self::assertSame([], self::movedIn($before, $ask()));
         self::assertGreaterThan(100, count(array_filter($before, static fn (array $one): bool => $one[0] === 200)));
     }
 
+    /**
+     * @param  array<string, array{0: int, 1: mixed}>  $answers
+     * @return array<string, mixed>
+     */
+    private static function brokenIn(array $answers): array
+    {
+        return array_map(static fn (array $answer): mixed => $answer[1]['debug'] ?? null, array_filter($answers, static fn (array $answer): bool => $answer[0] >= 500));
+    }
+
     private function othersHaveEverything(): void
     {
         $this->everything($this->ownBooks);
         $this->everything($this->theirs);
+        $this->likeANewProcess();
+    }
+
+    /** The router keeps the controllers it made, and with them whom the last question was about. */
+    private function likeANewProcess(): void
+    {
         app('auth')->forgetGuards();
         $this->app->forgetScopedInstances();
+
+        foreach (Router::getRoutes() as $route) {
+            $route->flushController();
+        }
     }
 
     /** @return array<string, array{0: int, 1: mixed}> every page about one company, at the first record of ours that opens */
@@ -144,13 +164,17 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
             $numbers = $verb === 'GET' ? $this->numbersOfOurs($route, $names) : null;
 
             if ($numbers !== null) {
+                DB::beginTransaction();
                 [$answer] = $this->askInFull('GET', $this->hereAt($route, $numbers), 1);
+                DB::rollBack();
                 $answers[$route->uri()] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
             }
         }
 
         foreach (array_keys(app(Views::class)->all()) as $view) {
+            DB::beginTransaction();
             $answer = $this->ask('GET', "/api/v1/enterprise/views/{$view}?companies={$this->ours->id}");
+            DB::rollBack();
             $answers[$view] = [$answer->status(), $answer->json('data')];
         }
 
@@ -188,11 +212,15 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
 
         foreach (array_keys(Dictionary::openTo($this->ofOne)) as $figure) {
             foreach (['', '/trace'] as $of) {
+                DB::beginTransaction();
                 $answer = $this->ask('GET', "/api/v1/enterprise/views/figures/{$figure}{$of}?companies={$this->ours->id}&start=2027-04-01&end=2027-06-15&currency=KWD");
+                DB::rollBack();
                 $told[$figure.$of] = [$answer->status(), $answer->json()];
             }
 
+            DB::beginTransaction();
             $answer = $this->ask('GET', "/api/v1/enterprise/views/facts?figure={$figure}&companies={$this->ours->id}&start=2027-04-01&end=2027-06-15&currency=KWD");
+            DB::rollBack();
             $told[$figure.' facts'] = [$answer->status(), $answer->json()];
         }
 
@@ -206,9 +234,11 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
 
         foreach (app()->tagged(AsksForAGuardian::TAG) as $asks) {
             foreach ($asks->questions() as $question) {
+                DB::beginTransaction();
                 $said = app(InsideOneCompany::class)->run($this->ours, static fn (): mixed => app(Questions::class)->detector($question->key)->detect(
                     MetricContext::from(app(CompanyContext::class), DateRange::of('2027-05-18', '2027-06-14'), 'KWD'), null,
                 ));
+                DB::rollBack();
                 $told['asks '.$question->key] = [200, json_decode((string) json_encode($said), true)];
             }
         }
@@ -223,6 +253,7 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
         $reader = User::query()->findOrFail($this->ofOne->id);
 
         foreach (app(ToolRegistry::class)->keys() as $tool) {
+            DB::beginTransaction();
             $this->actingAs($reader);
             app(CompanyContext::class)->resolve($reader);
             app(LegalEntityContext::class)->resolve($reader, [(int) $this->ours->id]);
@@ -231,7 +262,11 @@ final class NothingOfAnotherCompanyIsToldTest extends TestCase
                 $told['tool '.$tool] = [200, json_decode((string) json_encode(app()->make(ToolRegistry::class)->invoke($tool, [], new ToolContext($reader, app(CompanyContext::class), 'en'))), true)];
             } catch (ToolRefused $why) {
                 $told['tool '.$tool] = [422, $why->getMessage()];
+            } catch (\Throwable $why) {
+                $told['tool '.$tool] = [500, ['debug' => $why->getMessage()]];
             }
+
+            DB::rollBack();
         }
 
         return $told;

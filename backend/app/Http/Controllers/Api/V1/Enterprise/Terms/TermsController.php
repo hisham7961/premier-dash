@@ -101,7 +101,7 @@ final class TermsController extends Controller
         return response()->json(['data' => [
             'suppliers' => [...FabricEntity::query()->where('legal_entity_id', $company->id)->where('kind', 'supplier')->whereNull('joined_into_id')->where('name', 'ilike', $part)->orderBy('name')->orderBy('id')->limit(20)->get(['id', 'name'])->map(static fn (FabricEntity $one): array => ['value' => (int) $one->id, 'title' => $one->name])->all(),
                 ...($request->user()->hasPermission(Permissions::PURCHASES_VIEW) ? SuppliersInTheBooks::named((int) $company->id, $part) : [])],
-            'sources' => ConnectSource::query()->where('legal_entity_id', $company->id)->where('state', ConnectSource::GIVEN)->where('kind', '<>', 'table')->where('name', 'ilike', $part)->orderBy('name')->limit(50)->get(['id', 'name', 'kind'])
+            'sources' => ConnectSource::query()->where('legal_entity_id', $company->id)->where('state', ConnectSource::GIVEN)->where('kind', '<>', 'table')->where('name', 'ilike', $part)->orderBy('name')->limit(50)->get(['id', 'legal_entity_id', 'name', 'kind'])
                 ->map(static fn (ConnectSource $one): array => ['value' => (int) $one->id, 'title' => $one->name, 'kind' => $one->kind, 'services' => TermInWords::servicesOf($one)])->all(),
         ]]);
     }

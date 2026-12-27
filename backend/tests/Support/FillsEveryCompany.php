@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -61,11 +62,12 @@ trait FillsEveryCompany
 
         // An account of a connector that is there, and an order that goes by the number every company has.
         DB::table('connect_accounts')->where('legal_entity_id', $company->id)->update(['provider' => 'stripe', 'manifest_version' => 1]);
+        DB::table('connect_secrets')->whereIn('connect_account_id', DB::table('connect_accounts')->select('id')->where('legal_entity_id', $company->id))->update(['sealed' => Crypt::encryptString('invented')]);
         DB::table('fabric_orders')->where('legal_entity_id', $company->id)->update(['key' => self::SAME_ORDER]);
 
         foreach (ApprovalOperation::keys() as $operation) {
             str_starts_with($operation, 'enterprise.') && DB::table('approvals')->insert([
-                'operation' => $operation, 'payload' => json_encode(['title' => 'by_hand']), 'payload_digest' => str_repeat('a', 64), 'scope_kind' => 'legal_entity', 'legal_entity_id' => $company->id,
+                'operation' => $operation, 'payload' => json_encode(['title' => 'by_hand', 'why' => 'Invented.', 'is_so' => true]), 'payload_digest' => str_repeat('a', 64), 'scope_kind' => 'legal_entity', 'legal_entity_id' => $company->id,
                 'subject_type' => (new ConnectSource)->getMorphClass(), 'subject_id' => self::FROM[$which] + 1, 'requested_by' => $this->insider->id, 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
