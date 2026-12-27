@@ -8,6 +8,7 @@ use App\Domain\Connect\Contracts\Page;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Connect\Manifest\Manifest;
 use App\Domain\Fabric\Contracts\Row;
+use App\Models\ConnectAccount;
 use App\Models\ConnectStorage;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,8 +47,10 @@ final class WhatAReportOfAdvertisingSaysTest extends TestCase
         self::assertSame([['700100']], [$request['Scope']['AccountIds']]);
         self::assertTrue($request['ExcludeReportFooter'] && $request['ExcludeReportHeader'] && ! $request['ExcludeColumnHeaders']);
 
+        $key = 'invented-developer-of-'.ConnectAccount::query()->withoutLegalEntityScope()->sole()->id;
+
         foreach ([$order, ...$this->asked('/GenerateReport/Poll')] as $one) {
-            self::assertSame([['555000123'], ['700100'], ['invented-developer-of-1']], [$one->header('CustomerId'), $one->header('CustomerAccountId'), $one->header('DeveloperToken')]);
+            self::assertSame([['555000123'], ['700100'], [$key]], [$one->header('CustomerId'), $one->header('CustomerAccountId'), $one->header('DeveloperToken')]);
         }
     }
 
