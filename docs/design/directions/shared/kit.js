@@ -13,7 +13,8 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const t = (x) => (x && typeof x === 'object' ? x[state.lang] : x);
   const esc = (x) => String(x).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const digits = (n, d) => Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const made = {}; // one formatter for each number of places, kept: making one costs more than using it
+  const digits = (n, d) => (made[d] ??= new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })).format(Math.abs(n));
   const sign = (n) => (n < 0 ? '−' : '');
   /** A figure is a run of its own: digits read left to right in both languages, and the minus stays before them. */
   const run = (text, cls = '') => `<bdi dir="ltr" class="n ${cls}">${text}</bdi>`;

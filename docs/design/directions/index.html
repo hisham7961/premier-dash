@@ -20,7 +20,7 @@ h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:0;font-weight:700}h2{f
 #frame{margin:auto;position:relative;overflow:hidden;background:#fff;box-shadow:0 1px 0 var(--line),0 18px 50px -24px rgb(0 0 0/.45)}#frame.phone{border-radius:44px;border:10px solid #0c0d0e}#frame.web{border-radius:8px}
 iframe{border:0;display:block;transform-origin:0 0;position:absolute;inset:0 auto auto 0}
 .about{padding:28px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 40px}.about h2{grid-column:1/-1;margin:0}.about ul{margin:0;padding-inline-start:20px}.about h3{font-size:16px;margin:0 0 4px}
-section.end{padding:32px 0;border-top:1px solid var(--line);margin-top:28px}
+section.end{padding:26px 0 0;border-top:1px solid var(--line);margin-top:26px}section.end:last-of-type{padding-bottom:48px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}thead th{font-weight:700}tbody th{font-weight:600;color:var(--soft);white-space:nowrap}
 .full{position:fixed!important;inset:0;z-index:20;border:0!important;border-radius:0!important;width:100%!important;height:100%!important}#leave{display:none;position:fixed;z-index:21;inset-block-end:16px;inset-inline-end:16px;font:inherit;padding:10px 16px;border:0;border-radius:8px;background:#15181c;color:#fff}
 @media(max-width:700px){.bar{position:static}.scroll th:first-child{position:sticky;inset-inline-start:0;background:var(--bg);white-space:normal}td{min-width:200px}}
@@ -31,7 +31,18 @@ section.end{padding:32px 0;border-top:1px solid var(--line);margin-top:28px}
 <div class="bar"><div class="wrap" id="bar"></div></div>
 <div class="stage"><div id="frame"><iframe id="view" title="الاتجاه المختار"></iframe></div></div><button id="leave">خروج من ملء الشاشة</button>
 <div class="wrap"><div class="about" id="about" aria-live="polite"></div>
-<!-- end --></div>
+<section class="end"><h2>المقارنة</h2><div class="scroll"><table><thead><tr><th></th><th>أ. الدفتر</th><th>ب. غرفة القيادة</th><th>ج. المجرى</th></tr></thead><tbody>
+<tr><th>نظرة سريعة بين اجتماعين</th><td>جيدة</td><td>الأقوى</td><td>جيدة بعد التعوّد</td></tr>
+<tr><th>قراءة وتحليل طويل</th><td>الأقوى</td><td>جيدة</td><td>جيدة في المال والعمل</td></tr>
+<tr><th>القوائم والسجلات (256 من 428 صفحة)</th><td>الأقوى</td><td>جيدة</td><td>عادية، والرسم فوقها هو المميز</td></tr>
+<tr><th>الهاتف</th><td>مرتب وتقليدي</td><td>الأقوى</td><td>مبتكر وطويل</td></tr>
+<tr><th>تميّز الهوية</th><td>هادئ</td><td>قوي</td><td>الأكثر اختلافًا</td></tr>
+<tr><th>القرب من صورك</th><td>1 و6</td><td>3 و4 و7</td><td>1 و2</td></tr>
+<tr><th>الحركة</th><td>59 إلى 60 إطارًا في الثانية</td><td>61 إطارًا، وأقصر توقف</td><td>59 إلى 61 إطارًا</td></tr>
+</tbody></table></div><p style="font-size:14px;color:var(--soft);margin-top:10px">الإطارات مقيسة في متصفح على جهاز التطوير لصفحتي الرئيسية والمالية، لا على هاتف حقيقي.</p></section>
+<section class="end"><h2>توصيتي: ب أساسًا، مع أفضل ما في الآخرين</h2><p>تكون «غرفة القيادة» هوية النظام كله، لأنها الأقوى على الهاتف والأقرب إلى ما اخترته من صور. وتأخذ من «الدفتر» القوائم المالية والجداول والمستندات القانونية بخطوطها الهادئة، ومن «المجرى» رسم التدفق في الرئيسية والمالية والموظفين الأذكياء، والعنوان الذي يقول النتيجة.</p></section>
+<section class="end"><h2>قراران منك</h2><p><strong>الأرقام المتحركة.</strong> قاعدة سابقة تمنع أن يصعد الرقم المالي من الصفر، لأنه يعرض لحظة أرقامًا غير صحيحة. في النماذج ينتقل الرقم من قيمته السابقة إلى الجديدة في ربع ثانية أو أقل. غيّر الفترة لتراه. أوصي بإبقائه هكذا.</p><p><strong>الخرائط.</strong> لم أرسم خريطة، لأن رسم الحدود مسألة حساسة. يمكن عرض الدول أعمدةً بدلًا منها، أو أريك الخريطة قبل اعتمادها.</p></section>
+</div>
 <script src="about.js"></script>
 <script>
 {

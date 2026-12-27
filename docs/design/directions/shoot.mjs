@@ -23,8 +23,8 @@ if (out === '--measure') {
   }
 } else {
   await mkdir(out, { recursive: true });
-  for (const kind of ['web', 'phone']) for (const page of pages) for (const look of ['ar-light', 'ar-dark', 'en-light']) {
-    const [p, wrong] = await open(kind, `${look}-${page}`, { deviceScaleFactor: +(process.env.DPR || 1) }); await p.screenshot({ path: join(out, `${d}-${kind}-${page}-${look}.png`) }); if (wrong.length) console.log(page, look, wrong[0].slice(0, 200)); await p.close();
-  }
+  const jobs = ['web', 'phone'].flatMap((kind) => pages.flatMap((page) => ['ar-light', 'ar-dark', 'en-light'].map((look) => [kind, page, look])));
+  const hand = async () => { for (let j; (j = jobs.shift());) { const [kind, page, look] = j, [p, wrong] = await open(kind, `${look}-${page}`, { deviceScaleFactor: +(process.env.DPR || 1) }); await p.screenshot({ path: join(out, `${d}-${kind}-${page}-${look}.png`) }); if (wrong.length) console.log(page, look, wrong[0].slice(0, 200)); await p.close(); } };
+  await Promise.all([hand(), hand(), hand()]);
 }
 await browser.close(); server.close();
