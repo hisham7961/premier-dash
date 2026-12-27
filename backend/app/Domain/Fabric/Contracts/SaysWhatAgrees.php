@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Fabric\Contracts;
 
-/** What of a dataset is tied to its other side. Answered by `ties`; until then nobody says so, which is not that nothing is. */
+/** What of a dataset is tied to its other side. Where nobody looked, that is said, which is not that nothing is. */
 interface SaysWhatAgrees
 {
     /** Null where nothing of this dataset has another side, or nobody has looked. */

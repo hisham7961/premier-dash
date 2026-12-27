@@ -21,6 +21,9 @@ final readonly class Reconciling
     /** Who can be tied. */
     private const DATASETS = ['orders', 'returns', 'charges', 'refunds', 'disputes', 'payouts', 'movements', 'bills', 'parcels', 'supplies', 'freights'];
 
+    /** Looked at anew each night: a payout and its movement, cash of a carrier and a dispute may lie so far back and still move. */
+    public const NIGHTLY_DAYS = 120;
+
     /** A row that was taken in before the last look may have been written after it: what lies so close is looked at twice. */
     private const OVERLAP_MINUTES = 15;
 

@@ -83,7 +83,7 @@ and held by `ModuleBoundaryTest`.
 | `Consolidation` | Adding the books of a group's companies together across Odoo accounts: who belongs and how, the policy, the group's accounts, verified dealings, the group's own entries, and each report with every part it is made of | `Access`, `Approvals`, `Money`, `Reporting` |
 | `Dashboards` | Dashboards the owner composes, and their widgets | `Access`, `Analytics`, `Business`, `Intelligence` |
 | `Enterprise` | V7's Enterprise Connectivity & Operational Intelligence Center: what those facts mean for a company, in views the server tells and both clients draw | `Access`, `Analytics`, `Approvals`, `Business`, `Connect`, `Fabric`, `Intelligence`, `Legal`, `Money`, `Notifications`, `Reporting`, `Strategy` |
-| `Fabric` | V7: what the sources said, kept as records and as facts, what of it is one thing, what settles what, who is believed, and what happened | `Access`, `Money` |
+| `Fabric` | V7: what the sources said, kept as records and as facts, what of it is one thing, what settles what, who is believed, and what happened | `Access`, `Approvals`, `Money` |
 | `Intelligence` | The analytics engine: dimensions, metrics, queries, insights, forecasts, reorder, ABC | `Access`, `Analytics`, `Budgeting`, `Business`, `Money`, `Quality`, `Reporting`, `Tax` |
 | `Legal` | V4's Legal & Compliance Center: legal entity onboarding, jurisdictions, authorities, dated legal facts, country packs and the rules in them, obligations, M4's tax position, and §18's governance acts — what a body decided here, kept in a separate table from the proof an authority registered it | `Access`, `Approvals`, `Money`, `Research` |
 | `Money` | Decimal arithmetic, currency precision, FX conversion, the rate calendar | — |

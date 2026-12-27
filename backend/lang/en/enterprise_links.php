@@ -98,7 +98,7 @@ return [
     ],
     'stands' => [
         'state' => ':source says: :state.', 'authorised' => 'The money is reserved on the card and has not been taken yet.', 'paid_out' => 'Part of payout :payout, which the provider says was sent on :day.', 'payout_stuck' => 'Part of payout :payout, which has not been sent: :state.',
-        'expected' => 'The payout is expected on :day. It has not been sent yet.', 'no_payout' => 'It is not in any payout that is known here.', 'bank_not_seen' => 'Whether the money arrived at the bank is not shown here.', 'net_differs' => 'The net amount is not what remains after fee and refunds.',
+        'expected' => 'The payout is expected on :day. It has not been sent yet.', 'no_payout' => 'It is not in any payout that is known here.', 'bank_not_seen' => 'Whether the money arrived at the bank is not known: no movement there has been matched with it.', 'at_the_bank' => 'The statement of the bank shows the payout on :day.', 'net_differs' => 'The net amount is not what remains after fee and refunds.',
     ],
     'back' => ['refund' => 'Refund', 'dispute' => 'Dispute'],
     'coverage' => [
