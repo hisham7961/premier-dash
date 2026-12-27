@@ -144,7 +144,7 @@ const keep = () => dialog.ask({
             <UiButton :disabled="partName.trim() === ''" @click="add">{{ word('addPart') }}</UiButton>
           </div>
           <div class="ask__own">
-            <label class="ask__switch"><UiSwitch v-model="hasOwnCases" :label="word('ownCases')" /><span>{{ word('ownCases') }}</span></label>
+            <UiSwitch v-model="hasOwnCases" :label="word('ownCases')" />
             <small v-if="hasOwnCases">{{ word('ownCasesHow') }}</small>
           </div>
           <div class="ask__bounds">
@@ -185,7 +185,6 @@ const keep = () => dialog.ask({
 .ask__head h3 { font-size: 16px; }
 .ask__bounds, .ask__add { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .ask__own { display: grid; gap: 4px; }
-.ask__switch { display: flex; align-items: center; gap: 8px; }
 .ask__areas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ask__areas label { display: flex; gap: 8px; align-items: baseline; min-block-size: 28px; }
 .ask__acts { margin-block-start: 16px; }

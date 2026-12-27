@@ -167,7 +167,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
     <PageBody>
         <PageHeader
             :title="t('whatIf.title')"
-            :subtitle="t('whatIf.subtitle')"
+            :subtitle="isAsking ? '' : t('whatIf.subtitle')"
             show-range
             @open-filters="filterOpen = true"
         />
