@@ -4,19 +4,19 @@ What a person sees and does with the systems of a company, on web and phone. It 
 
 | Page | Web and phone |
 |---|---|
-| Overview | `/enterprise/integrations`, the view `integrations.connected`: what is connected by company and area, each with its state, how fresh it is, how far back it reaches, what is missing and one next step |
-| Catalogue, one provider | `.../integrations/catalogue`, `.../catalogue/{provider}`: what it tells, what it asks of the owner, how far it is proven, what a file brings instead |
-| Connecting, step by step | `.../accounts/{account}/connect` |
-| One account | `.../accounts/{account}`: what is read, readings, rows not taken in, right and limits, what was changed |
-| A source of an account another company holds | `.../integrations/sources/{source}` |
-| Servers of our own | `.../integrations/hosts` |
-| Stop reading, how long it is kept, who holds which right | `/enterprise/settings/stops`, `/keeping`, `/holders` |
+| Overview | the area `integrations` of the center, its view `integrations.connected`: what is connected by company and area, each with its state, how fresh it is, how far back it reaches, what is missing and one next step |
+| Catalogue, one provider | `/enterprise/integrations/catalogue`, `/enterprise/integrations/catalogue/{provider}`: what it tells, what it asks of the owner, how far it is proven, what a file brings instead |
+| Connecting, step by step | `/enterprise/integrations/accounts/{account}/connect` |
+| One account | `/enterprise/integrations/accounts/{account}`: what is read, readings, rows not taken in, right and limits, what was changed |
+| A source of an account another company holds | `/enterprise/integrations/sources/{source}` |
+| Servers of our own | `/enterprise/integrations/hosts` |
+| Stop reading, how long it is kept, who holds which right | `/enterprise/settings/stops`, `/enterprise/settings/keeping`, `/enterprise/settings/holders` |
 
 Files (`files`), written connectors (`builder`) and messages (`hub`) are pages of the same area and are led to from it. Two things stay with a browser: the page a provider sends a person back to after consent, and the file for support.
 
 ## How a state comes about
 
-- `Enterprise\Connecting\ConnectedSystems::of(companies)` puts the accounts of providers, what was brought by file and the accounts of Odoo into one list of `ConnectedSystem`. Those of Odoo are told by `AccountHealth` through `ProvenanceLine`, and lead to where they stand. Nothing of Odoo is copied and nothing is written there.
+- `Enterprise\Connecting\ConnectedSystems` puts the accounts of providers, what was brought by file and the accounts of Odoo into one list of `ConnectedSystem`. Those of Odoo are told by `AccountHealth` through `ProvenanceLine`, and lead to where they stand. Nothing of Odoo is copied and nothing is written there.
 - Nobody is called well without a reading that worked. An account that is on and has read nothing is *not known yet*; one whose mirror of the stock is late says which records are.
 - A right that ends within seven days is said a week before, also of an account that has read nothing yet, with the step that renews it.
 - Of an account another company holds a company sees its own source and how that does. The account, its name and its right are not named.
