@@ -648,7 +648,20 @@ A limit here says from when something is told. No figure is changed by it. Befor
 | Letters of one passage of a procedure or its paper | 1,200 | `PartsOfAText::LETTERS` | A longer paragraph is cut at a sentence |
 | Papers to choose from in a form | 200, the newest | `Papers::TO_CHOOSE` | Older ones are named in the archive |
 
-## 20. What has no ceiling
+## 20. Software, its services and what they cost
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Days a server is watched before it is called idle | 14 | `IdleResources::LEAST_DAYS` | It is told as not known |
+| How busy an idle one is at most | 5 in a hundred | `IdleResources::BUSY_PERCENT` | It is in use |
+| How long a service that nobody watches any more is still shown | 90 days | `Watched::KNOWN_FOR` | It is no longer on the page |
+| Who began together, before their share is more than a hint | 30 | `StayingView::FEW` | The page says that they are few |
+| Warnings and outages looked at | 300 | `Troubles::MOST` | The latest are taken |
+| Items of one plan of a project | 200 | `ProposeProjectPlanRequest::ITEMS` | It is refused |
+| Plans of projects on their page | 200 | `ProjectPlansController::MOST` | Those that wait and hold come first |
+| Rules about whose a cost is on their page | 200 | `CostRulesController::MOST` | Those that wait and hold come first |
+
+## 21. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

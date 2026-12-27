@@ -77,6 +77,8 @@ return [
             'account' => ['connect' => 'تغيير الحساب وما يُقرأ منه', 'reprocess' => 'السجلات التي لم تُدخل'],
             'hosts' => ['connect' => 'تسمية خادم', 'approve' => 'اعتماد خادم'],
             'stops' => ['stop' => 'إيقاف القراءة'],
+            'project_plans' => ['propose' => 'كتابة خطط المشاريع'],
+            'cost_rules' => ['propose' => 'تحديد أصحاب التكاليف'],
         ],
         'workforce' => [
             'office' => ['arrange' => 'ترتيب المكتب', 'give' => 'إسناد العمل', 'costs' => 'تكلفة العمل'],

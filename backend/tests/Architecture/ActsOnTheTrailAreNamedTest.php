@@ -18,6 +18,7 @@ use App\Domain\Enterprise\Marketing\ExperimentDesk;
 use App\Domain\Enterprise\Operations\AgreedByTwo;
 use App\Domain\Enterprise\Operations\Agreements;
 use App\Domain\Enterprise\Operations\Hypotheses;
+use App\Domain\Enterprise\Technology\SaidByTwo;
 use App\Domain\Enterprise\Written\Versions as WrittenVersions;
 use App\Domain\Fabric\Identity\Things;
 use App\Domain\Legal\Advisers\AdviceRequests;
@@ -102,6 +103,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         AgreedByTwo::class => ['enterprise.process.approved', 'enterprise.target.approved', 'enterprise.process.refused', 'enterprise.target.refused'],
         // What became of a thought.
         Hypotheses::class => ['enterprise.hypothesis.evidence', 'enterprise.hypothesis.held_up', 'enterprise.hypothesis.refuted', 'enterprise.hypothesis.dropped'],
+        // What one proposes and another approves: the plan of a project, and whose a cost is.
+        SaidByTwo::class => ['enterprise.project_plan.approved', 'enterprise.project_plan.refused', 'enterprise.project_plan.withdrawn', 'enterprise.project_plan.ended', 'enterprise.cost_rule.approved', 'enterprise.cost_rule.refused', 'enterprise.cost_rule.withdrawn', 'enterprise.cost_rule.ended'],
         // A server a person named, by the state it was brought into.
         HostDesk::class => ['enterprise.host.approved', 'enterprise.host.refused', 'enterprise.host.taken_back'],
         // One act, on the trail of each company it touches.

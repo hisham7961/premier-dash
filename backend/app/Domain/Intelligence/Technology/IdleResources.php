@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence\Technology;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use Brick\Math\BigDecimal;
+
+/**
+ * What is rented and seems not to be used. It is a question and no order: something may stand ready on purpose. What
+ * nobody watched is not idle, it is not known.
+ */
+final readonly class IdleResources
+{
+    /** Busier than this on any day, and it is used. */
+    private const int BUSY_PERCENT = 5;
+
+    /** Watched on fewer days, and a quiet week would look like idleness. */
+    public const int LEAST_DAYS = 14;
+
+    private const RUNS = ['server', 'database'];
+
+    private const SEATED = ['seat_plan', 'licence'];
+
+    /**
+     * @param  list<Rented>  $all
+     * @return array{idle: list<Idle>, not_watched: list<Rented>} what costs most first
+     */
+    public static function among(array $all): array
+    {
+        [$idle, $unwatched, $named] = [[], [], []];
+
+        foreach ($all as $one) {
+            $isOn = in_array($one->state, ['on', 'ending', null], true);
+            $busiest = $one->busy === [] ? null : array_reduce($one->busy, static fn (BigDecimal $most, string $day): BigDecimal => BigDecimal::max($most, $day), BigDecimal::zero());
+            $price = $one->aMonth === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : Metric::ok($one->aMonth);
+
+            if ($one->state === 'off' && ($one->aMonth?->isPositive() ?? false)) {
+                $idle[] = new Idle(Idle::OFF_AND_PAID, $one, $price, []);
+            } elseif ($isOn && in_array($one->kind, self::RUNS, true)) {
+                if (count($one->busy) < self::LEAST_DAYS) {
+                    $unwatched[] = $one;
+                } elseif ($busiest->isLessThanOrEqualTo(self::BUSY_PERCENT)) {
+                    $idle[] = new Idle(Idle::BARELY_USED, $one, $price, ['days' => count($one->busy), 'percent' => (string) $busiest->strippedOfTrailingZeros()]);
+                }
+            } elseif ($isOn && in_array($one->kind, self::SEATED, true)) {
+                if ($one->seats !== null && $one->seats > 0 && $one->seatsUsed !== null && $one->seatsUsed < $one->seats) {
+                    $empty = $one->seats - $one->seatsUsed;
+                    $idle[] = new Idle(Idle::EMPTY_SEATS, $one, $one->aMonth === null ? $price : Metric::ok($one->aMonth->multipliedBy($empty)->dividedBy($one->seats)), ['empty' => $empty, 'seats' => $one->seats]);
+                } elseif ($one->seatsUsed === null) {
+                    $unwatched[] = $one;
+                }
+            }
+
+            // Two of one kind under one name in two places may be one thing paid twice.
+            if ($isOn && ! in_array($one->kind, ['repository', 'app', 'other'], true)) {
+                $called = $one->kind.' '.mb_strtolower(trim($one->name));
+                isset($named[$called]) ? $idle[] = new Idle(Idle::TWICE, $one, $price, ['other' => $named[$called]->key]) : $named[$called] = $one;
+            }
+        }
+
+        usort($idle, static fn (Idle $a, Idle $b): int => ($b->aMonth->money()?->currency === $a->aMonth->money()?->currency ? $b->aMonth->money()?->compareTo($a->aMonth->money() ?? $b->aMonth->money()) : null) ?? ($a->aMonth->isAvailable() ? -1 : 1));
+
+        return ['idle' => $idle, 'not_watched' => $unwatched];
+    }
+}

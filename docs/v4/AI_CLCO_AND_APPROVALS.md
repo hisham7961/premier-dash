@@ -355,6 +355,8 @@ for their own permission as well.
 | `enterprise.tolerance.change` | Change what difference may pass | `enterprise.administer` | yes | once | 14 days | no |
 | `enterprise.price_rule.change` | Say something of a price | `enterprise.keep_terms` | yes | once | 14 days | no |
 | `enterprise.supply_rule.change` | Change how supply is reckoned | `enterprise.keep_terms` | yes | once | 14 days | no |
+| `enterprise.project_plan.approve` | Approve what a project is measured against | `enterprise.plan_budgets` | yes | once | 14 days | no |
+| `enterprise.cost_rule.change` | Say whose a cost of a service is | `enterprise.plan_budgets` | yes | once | 14 days | no |
 | `enterprise.asking.budget` | Let asking a provider cost up to a sum in a month | `enterprise.administer` | yes | once | 14 days | no |
 | `enterprise.process.agree` | How a process is meant to go, or what it should come to | `enterprise.improve` | yes | once | 14 days | no |
 | `workforce.budget.raise` | Approve what an office of the workforce may spend | `workforce.manage_budgets` | no | once | 14 days | no |

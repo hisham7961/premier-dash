@@ -185,6 +185,12 @@ final class ApprovalOperation
     /** One version of a procedure, policy, rule, lesson or guide, and the day from which it is in force. */
     public const ENTERPRISE_PROCEDURE_APPROVE = 'enterprise.procedure.approve';
 
+    /** What a project is to become, item by item, with what would show each. Whoever wrote it does not approve it. */
+    public const ENTERPRISE_PROJECT_PLAN_APPROVE = 'enterprise.project_plan.approve';
+
+    /** Whose a cost of a service is, and by what shared ones are divided. Whoever proposed it does not approve it. */
+    public const ENTERPRISE_COST_RULE_CHANGE = 'enterprise.cost_rule.change';
+
     /** What asking an account of a provider may cost in a month. */
     public const ENTERPRISE_ASKING_BUDGET = 'enterprise.asking.budget';
 
@@ -1115,6 +1121,8 @@ final class ApprovalOperation
             self::ENTERPRISE_TOLERANCE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::ENTERPRISE_PRICE_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
             self::ENTERPRISE_SUPPLY_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_KEEP_TERMS),
+            self::ENTERPRISE_PROJECT_PLAN_APPROVE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
+            self::ENTERPRISE_COST_RULE_CHANGE => self::ofTwoPeople(Permissions::ENTERPRISE_PLAN_BUDGETS),
             self::ENTERPRISE_ASKING_BUDGET => self::ofTwoPeople(Permissions::ENTERPRISE_ADMINISTER),
             self::ENTERPRISE_PROCESS_AGREE => self::ofTwoPeople(Permissions::ENTERPRISE_IMPROVE),
             self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),

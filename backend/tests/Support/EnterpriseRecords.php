@@ -102,9 +102,12 @@ final class EnterpriseRecords
             'fabric_entities' => ['kind' => 'product'],
             'fabric_entity_links' => ['kind' => 'product', 'origin' => 'odoo:1', 'connect_source_id' => null, 'state' => 'linked'],
             'fabric_entity_changes' => ['kind' => 'product'],
-            'connect_spendings' => ['month' => '2026-05-01'],
             'enterprise_creative_themes' => ['connect_source_id' => $made['connect_sources']['id'], 'creative_key' => 'invented', 'theme' => 'gift'],
             'enterprise_experiments' => ['language' => 'en', 'control' => 'none', 'measure' => 'bought', 'state' => 'drafted'] + array_fill_keys(['left_out_percent', 'result', 'verdict', 'read_by', 'read_at', 'decision_id'], null),
+            // A plan is of a project, and the invented thing everybody else leans on is a product.
+            'enterprise_project_plans' => ['fabric_entity_id' => DB::table('fabric_entities')->insertGetId(['kind' => 'project'] + array_diff_key($made['fabric_entities'], ['id' => null])), 'thing' => 'project', 'state' => 'proposed'] + array_fill_keys(['decided_by', 'decided_at', 'approval_id', 'ended_by', 'ended_at'], null),
+            'enterprise_project_plan_items' => ['needs' => 'released', 'shown_by' => '[]'] + array_fill_keys(['seen_by', 'seen_at', 'seen_how'], null),
+            'enterprise_cost_rules' => ['kind' => 'driver', 'divided_by' => 'revenue', 'state' => 'proposed'] + array_fill_keys(['fabric_entity_id', 'tag', 'value', 'grows', 'measure', 'shares'], null),
             'fabric_authorities' => ['state' => 'proposed'] + array_fill_keys(['to_day', 'decided_by', 'decided_at'], null),
             'fabric_authority_voices' => ['connect_source_id' => $made['connect_sources']['id'], 'believed_account_id' => null],
             'fabric_trust_targets' => ['state' => 'proposed', 'whole_from' => '2027-01-01', 'whole_percent' => 95, 'fresh_minutes' => 60, 'tolerance_percent' => 1] + array_fill_keys(['decided_by', 'decided_at'], null),
@@ -120,8 +123,6 @@ final class EnterpriseRecords
             'enterprise_movement_words' => ['is_a' => 'customer'] + array_fill_keys(['other_source_id', 'other_key', 'ended_by', 'valid_to'], null),
             'enterprise_account_journals' => ['journal_number' => $company->id] + array_fill_keys(['ended_by', 'valid_to'], null),
             'fabric_case_steps' => ['what' => 'opened', 'state' => 'open'],
-            'enterprise_stock_looks' => ['fabric_entity_id' => DB::table('fabric_entities')->insertGetId(['kind' => 'product'] + array_diff_key($made['fabric_entities'], ['id' => null])), 'thing' => 'product', 'found' => 'broken'],
-            'enterprise_supply_rules' => ['kind' => 'score', 'about' => ''],
             // One thing hangs on another one, so there are two.
             'enterprise_dependencies' => ['on_essential_id' => DB::table('enterprise_essentials')->insertGetId(['key' => 'the-other-one'] + array_diff_key($made['enterprise_essentials'], ['id' => null])), 'how' => 'needs'],
             'enterprise_procedures' => ['needs' => '[]'],

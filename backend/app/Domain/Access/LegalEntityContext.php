@@ -290,6 +290,11 @@ final class LegalEntityContext
         }
 
         $entities = $this->user->is_owner ? $this->grantedIds() : $this->letIntoByName($this->user);
+
+        if ($entities === []) {
+            return $this->whole = [];
+        }
+
         $links = DB::table('legal_entity_companies')
             ->whereIn('legal_entity_id', $entities)
             ->where('link_state', 'verified')

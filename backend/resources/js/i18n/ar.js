@@ -16156,6 +16156,19 @@ export default {
                     stock_difference: {
                         looked: 'سبب فرق في المخزون',
                     },
+                    project_plan: {
+                        approved: 'تمت الموافقة على خطة مشروع',
+                        refused: 'رُفضت خطة مشروع',
+                        withdrawn: 'سُحبت خطة مشروع',
+                        ended: 'أُنهيت خطة مشروع',
+                        seen: 'شوهد بند من خطة وهو يعمل',
+                    },
+                    cost_rule: {
+                        approved: 'تمت الموافقة على قاعدة لأصحاب التكاليف',
+                        refused: 'رُفضت قاعدة لأصحاب التكاليف',
+                        withdrawn: 'سُحبت قاعدة لأصحاب التكاليف',
+                        ended: 'أُنهيت قاعدة لأصحاب التكاليف',
+                    },
                     experiment: {
                         written: 'كُتبت تجربة',
                         changed: 'تغيّرت تجربة',

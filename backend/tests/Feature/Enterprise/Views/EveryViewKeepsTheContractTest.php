@@ -30,6 +30,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EnterpriseWorld;
 use Tests\Support\InventedBlocks;
+use Tests\Support\ToldOfTechnology;
 use Tests\TestCase;
 
 /**
@@ -41,6 +42,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
 {
     use EnterpriseWorld;
     use RefreshDatabase;
+    use ToldOfTechnology;
 
     /** What one answer may ask of the database when nothing is kept, its door and its choices with it. */
     private const int QUESTIONS = 90;
@@ -58,7 +60,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         Http::preventStrayRequests();
         $needed = array_merge(...array_map(static fn (object $view): array => Views::permissionsOf($view->definition()), array_values(app(Views::class)->all())));
         // These are needed by parts of a page alone, so no view names them.
-        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT, P::ENTERPRISE_VIEW_TECHNOLOGY]), [P::ENTERPRISE_VIEW])));
+        $this->openTheEnterprise(array_values(array_diff(array_unique([...$needed, P::REPORTS_EXPORT, P::FINANCE_VIEW_PROFIT, P::ENTERPRISE_VIEW_TECHNOLOGY, P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS]), [P::ENTERPRISE_VIEW])));
         $this->everybody = $this->ofOne;
     }
 
@@ -243,6 +245,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
             ...array_map(static fn (int $one): array => [...$order((string) (2000 + $one), 3), 'came_source' => 'elsewhere', 'came_medium' => 'cpc'], range(1, 5))]);
         $this->takeIn($sources['store'], 'listings', [['key' => 'l1', 'product_key' => 'a', 'sku' => 'ABC', 'name' => 'Article', 'state' => 'live', 'price' => '5', 'currency' => 'KWD', 'has_picture' => false]]);
         $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
+        $this->everythingOfTechnology($company, $sources['project']);
         $this->takeIn($sources['ads'], 'campaigns', [['key' => 'c-1', 'seen_at' => now()->subDays(60)->toIso8601ZuluString(), 'level' => 'campaign', 'name' => 'Invented campaign', 'state' => 'on', 'currency' => 'KWD', 'budget_day' => '5']]);
         $this->takeIn($sources['ads'], 'creatives', [['key' => 'cr-1', 'seen_at' => now()->subDays(60)->toIso8601ZuluString(), 'campaign_key' => 'c-1', 'ad_key' => 'ad-1', 'format' => 'image', 'headline' => 'Invented picture']]);
         $this->takeIn($sources['ads'], 'ad_days', array_map(static fn (int $ago): array => [
@@ -312,6 +315,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
 
             $this->assertLessThanOrEqual(self::QUESTIONS, $asked, "{$key} asked the database {$asked} questions.");
             $this->assertLessThan(self::SECONDS, $took, $key.' was too long about it.');
+            $this->assertSame([], array_values(array_filter($told[$key]['gaps'], static fn (array $one): bool => $one['key'] === 'enterprise_ground.block_failed')), "A block of {$key} failed.");
             $this->keeps($key, $told[$key], [$question($key)['companies']]);
         }
 

@@ -229,6 +229,16 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - A view of several companies with a comparison asks up to 90 questions. Leave out `totals` where you do not show them (`'totals' => false`).
 - In tests `Tests\Support\SellsAndCosts`: `openTheShops`, `sold`, `feeOf`, `opens`, `rows`, `tiles`.
 
+## Software, projects and what they cost (`tech`)
+- What is subscribed: `Intelligence\Technology\Recurring` over `Enterprise\Technology\Subscriptions::of($company)`. A month as it stood: `PlansOfAMonth::model(...)` with break-even. Never divide a yearly price yourself: `Terms::monthly`.
+- Costs of services: `Enterprise\Technology\Costs::of($company, $days, $currency)` gives parts with their project, or none. Sum them with `CostFigures::sum`. What several share: `SharedOut::among`. Never read `enterprise_cost_rules` yourself.
+- A gateway of models and its provider tell the same money. `Heard::isToldAgain` leaves the gateway out where the bill is there, for every figure of `cost_lines`.
+- What AI cost: `Contracts\TellsWhatAiCost`; ask `isOpenTo($reader)` first.
+- A promise about a service (contract, plan of a provider): tag `Contracts\SaysWhatWasPromised` with `enterprise.promised` and give `Promised`; the page measures it. `terms` has none yet, so the part is empty.
+- Progress of a project: `SoftwareWork::progress` against `ProjectPlans::holding`. Without an approved plan it is null, and must be told so.
+- Idle and rented things, empty seats, warnings: `IdleResources`, `Rentals`, `Troubles`. A finder of savings takes them from there.
+- In tests `Tests\Support\TechnologyWorld` (`teller`, `tells`, `subscribes`, `projectsOf`, `look`), and `ToldOfTechnology::everythingOfTechnology` gives one of each. A new block needs a row there or the contract test never runs it.
+
 ## What advertising brings (`marketing`, `../data/marketing.md`)
 - Ask for a figure of an area as `Marketing\AdFigures` does (`for($ask)`, `within($context, $reader)`, `->during()`, `->in(currency)`, `totals, rows, course`): one currency for the page, totals without a filter read the orders once for all blocks.
 - `Marketing\Pooled::{sum, ratio, moved}` puts `Metric`s together without losing how sure they are. A share over several comes from their sums.

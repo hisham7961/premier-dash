@@ -77,6 +77,8 @@ return [
             'account' => ['connect' => 'Changing the account and what is read', 'reprocess' => 'Rows that were not taken in'],
             'hosts' => ['connect' => 'Naming a server', 'approve' => 'Approving a server'],
             'stops' => ['stop' => 'Stopping what is read'],
+            'project_plans' => ['propose' => 'Writing plans of projects'],
+            'cost_rules' => ['propose' => 'Saying whose a cost is'],
         ],
         'workforce' => [
             'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],
