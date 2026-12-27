@@ -151,6 +151,10 @@ final class WhenAnAccountIsChangedTest extends TestCase
         $free = ConnectSource::query()->withoutLegalEntityScope()->where('connect_account_id', $this->account->id)->where('state', ConnectSource::FOUND)->sole();
         $anew = app(SourceDesk::class)->give($free, $this->ours, 'Asia/Kuwait', null, $this->owner);
         self::assertSame([true, null, ConnectSource::ENDED], [$anew->id !== $this->source->id, $anew->held_back_at, $this->standing()->state]);
+
+        // Given to the company it was with, it goes on where it stood, and the word it waited for is said.
+        $back = app(SourceDesk::class)->give($anew, $company, 'UTC', null, $this->owner);
+        self::assertSame([$this->source->id, ConnectSource::GIVEN, null, null], [$back->id, $back->state, $back->held_back_at, $back->held_back_why]);
     }
 
     /** @return array<string, array{0: string, 1: array<string, string>, 2: string, 3: string, 4: array<string, mixed>}> */
