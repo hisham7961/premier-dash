@@ -268,8 +268,6 @@ final class EveryViewKeepsTheContractTest extends TestCase
             DB::flushQueryLog();
             $told[$key] = $this->ask($key, $question($key), $by)->assertOk()->json('data');
             [$asked, $took] = [count(DB::getQueryLog()), microtime(true) - $began];
-            if ($asked > 72) { fwrite(STDERR, '@@N '.$key.' '.$asked."\n"); }
-            if ($asked > 88) { foreach (DB::getQueryLog() as $q) { fwrite(STDERR, '@@L '.substr($q['query'], 0, 110).' | '.substr(json_encode($q['bindings']), 0, 90)."\n"); } }
             DB::disableQueryLog();
 
             $this->assertLessThanOrEqual(self::QUESTIONS, $asked, "{$key} asked the database {$asked} questions.");
