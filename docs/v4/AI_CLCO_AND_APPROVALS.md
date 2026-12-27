@@ -350,6 +350,9 @@ for their own permission as well.
 | `strategy.score_model.change` | Change what each part of a score weighs | `strategy.administer` | no | once | 14 days | no |
 | `strategy.officer.mandate` | Set what the strategy adviser may do | `strategy.administer` | no | once | 14 days | no |
 | `research.budget.approve` | Approve a budget for research | `strategy.manage_research` | no | once | 14 days | no |
+| `enterprise.case.accept` | Let a difference stand | `enterprise.reconcile` | yes | once | 14 days | no |
+| `enterprise.tie.decide` | Say whether two records of money belong together | `enterprise.reconcile` | yes | once | 14 days | no |
+| `enterprise.tolerance.change` | Change what difference may pass | `enterprise.administer` | yes | once | 14 days | no |
 | `workforce.budget.raise` | Approve what an office of the workforce may spend | `workforce.manage_budgets` | no | once | 14 days | no |
 | `workforce.version.approve` | Approve the terms of an AI employee | `workforce.appoint` | yes | once | 14 days | no |
 | `workforce.grant.give` | Give an AI employee more permissions for a time | `workforce.govern` | yes | once | 14 days | no |
@@ -357,9 +360,6 @@ for their own permission as well.
 | `workforce.plan.start` | Begin the plan of a project | `workforce.plan` | yes | once | 14 days | no |
 | `workforce.lesson.adopt` | Adopt a lesson the workforce learned | `workforce.knowledge` | yes | once | 14 days | no |
 | `workforce.deliverable.accept` | Accept a result of an AI employee | `workforce.review` | yes | once | 14 days | no |
-| `enterprise.case.accept` | Let a difference stand | `enterprise.reconcile` | yes | once | 14 days | no |
-| `enterprise.tie.decide` | Say whether two records of money belong together | `enterprise.reconcile` | yes | once | 14 days | no |
-| `enterprise.tolerance.change` | Change what difference may pass | `enterprise.administer` | yes | once | 14 days | no |
 | `enterprise.authority.approve` | Decide which source is believed, or what is expected of it | `enterprise.set_authority` | yes | once | 14 days | no |
 | `strategy.guardian.change` | Change what a guardian looks for | `strategy.administer` | no | once | 14 days | no |
 | `strategy.remedy.approve` | Go ahead with a remedy | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
