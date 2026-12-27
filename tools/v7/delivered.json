@@ -45,7 +45,7 @@
    "a_line_that_the_interface_of_a_bank_and_its_statement_both_tell_of_arrived_once"
   ],
   "remaining": "A sale, its payment and its payout are counted once on invented records. Costs that two sources tell are compared for fees and freight; other costs come with the pieces that read them.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "O4.3": {
   "state": "TESTED",
@@ -347,7 +347,7 @@
    "an_order_whose_payment_is_taken_away_is_unpaid_and_its_case_ends_with_the_order_alone"
   ],
   "remaining": "Every case carries all that is asked for. Shown on invented records only.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "S3.4.6": {
   "state": "TESTED",
@@ -1243,7 +1243,7 @@
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
   "remaining": "M5AZN publishes no interface: the owner asks its support for one that only reads parcels, stock and settlements. Until then by file (carrier_parcels, stock_count, cod_statement).",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.logestechs": {
   "state": "TESTED",
@@ -1263,7 +1263,7 @@
    "one_parcel_that_may_not_be_asked_about_is_laid_aside_while_the_others_are_read",
    "two_houses_on_the_same_system_are_asked_each_about_its_own_parcels"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.torod": {
   "state": "EXTERNAL_BLOCKED",
@@ -1273,7 +1273,7 @@
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
   "remaining": "The documentation of Torod shows no content from here: the owner asks for its tracking questions and a key that cannot create. Until then by file (carrier_parcels, cod_statement).",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.dhl": {
   "state": "TESTED",
@@ -1291,7 +1291,7 @@
    "an_answer_about_another_parcel_or_about_two_is_laid_aside",
    "one_parcel_asked_for_again_by_its_number_is_that_parcel_or_none"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.fedex": {
   "state": "TESTED",
@@ -1311,7 +1311,7 @@
    "an_error_beside_a_number_says_whether_the_carrier_does_not_know_it_or_did_not_answer",
    "what_one_account_at_a_carrier_was_told_is_no_reason_to_ask_a_second_one"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.aramex": {
   "state": "EXTERNAL_BLOCKED",
@@ -1321,7 +1321,7 @@
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
   "remaining": "Aramex describes its codes to customers only and refuses its pages: the owner asks for the tracking manual. Until then by file (carrier_parcels, cod_statement).",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.ups": {
   "state": "PARTIAL",
@@ -1341,7 +1341,7 @@
    "ups_is_believed_where_it_stands_now_only_in_the_two_codes_that_are_known"
   ],
   "remaining": "The list of codes of UPS stands behind a sign-in: every code but out for delivery and delivered is read as unknown until its owner brings the list.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.smsa": {
   "state": "EXTERNAL_BLOCKED",
@@ -1351,7 +1351,7 @@
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
   "remaining": "SMSA describes its questions to customers only: the owner asks for the manual of its interface with its codes. Until then by file (carrier_parcels, cod_statement).",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.amazon-fba": {
   "state": "TESTED",
@@ -1365,7 +1365,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.noon-fulfilment": {
   "state": "EXTERNAL_BLOCKED",
@@ -1375,7 +1375,7 @@
    "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together"
   ],
   "remaining": "noon describes no question for what lies in its own warehouses: the owner exports its stock report or asks noon. Until then by file (stock_count, carrier_parcels).",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.warehouse": {
   "state": "TESTED",
@@ -1394,7 +1394,7 @@
    "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together",
    "the_pages_of_one_count_of_the_stock_stand_under_the_day_it_began"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.supplier-portal": {
   "state": "TESTED",
@@ -1411,7 +1411,7 @@
    "the_page_shows_the_answers_that_are_read_and_no_others",
    "a_count_of_the_store_is_asked_for_its_day_and_an_order_to_a_supplier_keeps_its_lines_together"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.own-logistics": {
   "state": "TESTED",
@@ -1429,7 +1429,7 @@
    "the_cash_of_a_parcel_and_the_settlement_it_came_in_meet_by_their_numbers",
    "the_shipments_a_carrier_exports_become_parcels_and_a_state_nobody_knows_is_asked_about"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.github": {
   "state": "TESTED",
@@ -1445,7 +1445,7 @@
    "nothing_a_person_wrote_or_is_called_comes_in_from_a_repository",
    "a_day_with_more_runs_than_github_hands_out_is_not_told_as_whole"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.gitlab": {
   "state": "TESTED",
@@ -1461,7 +1461,7 @@
    "a_number_two_kinds_of_things_share_is_told_apart_by_what_it_stands_under",
    "a_row_may_bear_the_number_of_the_source_that_was_asked_and_nothing_else_may"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.aws": {
   "state": "TESTED",
@@ -1477,7 +1477,7 @@
    "aws_is_asked_for_costs_only_with_a_budget_and_for_what_runs_without_one",
    "each_service_of_aws_is_signed_for_with_its_own_name_and_region_and_with_what_it_is_told_to_do"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.cloudflare": {
   "state": "TESTED",
@@ -1491,7 +1491,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.hetzner": {
   "state": "TESTED",
@@ -1505,7 +1505,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.digitalocean": {
   "state": "TESTED",
@@ -1519,7 +1519,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.google-cloud": {
   "state": "TESTED",
@@ -1533,7 +1533,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.azure": {
   "state": "TESTED",
@@ -1547,7 +1547,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.openai": {
   "state": "TESTED",
@@ -1561,7 +1561,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.anthropic": {
   "state": "PARTIAL",
@@ -1577,7 +1577,7 @@
    "a_first_question_that_needs_a_day_asks_for_one_a_week_ago"
   ],
   "remaining": "Read for a Claude Enterprise organization, whose key can be made to read alone. A Claude Console organization has only an administrator key that can also manage, and it is not taken: blocked outside, by file.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.litellm": {
   "state": "TESTED",
@@ -1591,7 +1591,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.google-play": {
   "state": "PARTIAL",
@@ -1607,7 +1607,7 @@
    "a_file_that_is_written_by_month_is_asked_for_once_a_month"
   ],
   "remaining": "Installs and crashes are read. Sales and the commission are not: Google puts them into files whose names cannot be foreseen; they come in as a file.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.app-store": {
   "state": "TESTED",
@@ -1622,7 +1622,7 @@
    "what_is_written_of_its_proof_is_true",
    "a_sign_in_page_in_place_of_a_packed_file_is_no_file_and_half_a_file_is_cut_off"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.sentry": {
   "state": "TESTED",
@@ -1636,7 +1636,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.grafana": {
   "state": "TESTED",
@@ -1651,7 +1651,7 @@
    "what_is_written_of_its_proof_is_true",
    "a_step_to_no_data_is_no_incident_and_one_lasts_until_nothing_alerts_any_more"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.stripe-billing": {
   "state": "TESTED",
@@ -1665,7 +1665,7 @@
    "a_page_that_comes_twice_an_answer_of_nothing_and_a_new_field_are_told_apart",
    "what_is_written_of_its_proof_is_true"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.uptime-kuma": {
   "state": "PARTIAL",
@@ -1678,7 +1678,7 @@
    "a_minute_nobody_watched_is_neither_up_nor_down_and_an_address_keeps_no_password"
   ],
   "remaining": "Its monitors are read by day through a Prometheus that asks it for /metrics (Own telemetry). A connector of its own is not possible: it tells how things stand now, not for how long; the catalogue says so in both languages.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "K.own-telemetry": {
   "state": "TESTED",
@@ -1693,7 +1693,7 @@
    "what_is_written_of_its_proof_is_true",
    "a_minute_nobody_watched_is_neither_up_nor_down_and_an_address_keeps_no_password"
   ],
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "D02.01": {
   "state": "TESTED",
@@ -1781,7 +1781,7 @@
    "a_line_that_the_interface_of_a_bank_and_its_statement_both_tell_of_arrived_once"
   ],
   "remaining": "A supply order is compared with its arrivals in pieces; what a place holds is not yet laid next to the stock in Odoo. Money in another currency is compared by the rates of the books; a company without them gets no answer for it.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "D02.06": {
   "state": "TESTED",
@@ -1994,7 +1994,7 @@
    "what_arrives_in_another_currency_is_worth_the_rate_of_the_day_and_without_one_it_settles_nothing"
   ],
   "remaining": "Rules hold on invented records; how real references of a bank are written shows only with a real statement.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "S5.1.4": {
   "state": "TESTED",
@@ -2011,7 +2011,7 @@
    "a_movement_that_is_spent_pays_nobody_else_by_hand_and_one_that_brings_both_is_shared_between_them"
   ],
   "remaining": "No decision writes anything outside. No live source was connected.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "S5.1.5": {
   "state": "TESTED",
@@ -2038,7 +2038,7 @@
    "what_was_given_back_is_seen_whether_it_names_the_payment_or_the_order_and_goes_off_what_is_expected"
   ],
   "remaining": "A claim is told for the campaign's day, because platforms do not name the order it is about.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "X5.2": {
   "state": "TESTED",
@@ -2097,7 +2097,7 @@
    "money_that_is_missing_stays_missing_when_nobody_can_say_any_more_how_long_it_usually_takes"
   ],
   "remaining": "Runs every ten minutes and over the last weeks at night. Which decisions go to which roles in the approved matrix of the owner is his to set.",
-  "commit": "bd655f04"
+  "commit": "9a3ee84e"
  },
  "S8.1.2": {
   "state": "TESTED",
