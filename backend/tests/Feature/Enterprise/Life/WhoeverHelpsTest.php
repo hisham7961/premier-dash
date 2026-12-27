@@ -55,8 +55,11 @@ final class WhoeverHelpsTest extends TestCase
             $this->shape('shape_shop')->digest(), 'http', $this->ours->name, $this->owner->email, $this->owner->name,
         ];
 
+        // The number a record has here is told, and may happen to end like a secret does.
+        $beside = preg_replace('/"number":(?:'.$account->id.'|'.$source->id.')(?=[,}])/', '', $text);
+
         foreach (array_filter($forbidden) as $one) {
-            self::assertStringNotContainsStringIgnoringCase((string) $one, $text, (string) $one);
+            self::assertStringNotContainsStringIgnoringCase((string) $one, $beside, (string) $one);
         }
 
         self::assertDoesNotMatchRegularExpression('/[0-9a-f]{32,}/', $text, 'no digest of any kind');
