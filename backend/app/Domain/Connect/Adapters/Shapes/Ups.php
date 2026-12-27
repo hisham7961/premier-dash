@@ -14,6 +14,9 @@ final class Ups implements ShapesARow
 {
     private const MEANS = ['handed' => ['FS']];
 
+    /** The two codes that stand in the open: out for delivery and delivered. */
+    private const KNOWN = ['OT', 'FS'];
+
     public function shape(string $dataset, array $told): array
     {
         // Its neighbours in the shipment have numbers of their own and are asked about by themselves.
@@ -37,7 +40,10 @@ final class Ups implements ShapesARow
             $events[] = ['at' => self::moment($one), 'word' => $isWhereItCameFrom ? 'FS:where-it-came-from' : $word, 'country' => $place['countryCode'] ?? null, 'city' => $place['city'] ?? null];
         }
 
-        $its = Parcels::of($events, self::MEANS);
+        // Where it stands now UPS also says by itself. In which of its lists that code belongs is not said, so only one of the two is believed.
+        $now = $told['currentStatus']['code'] ?? null;
+        $now = in_array($now, self::KNOWN, true) ? array_find(array_column($events, 'word'), static fn (mixed $word): bool => is_string($word) && str_starts_with($word, $now)) ?? $now : null;
+        $its = Parcels::of($events, self::MEANS, $now);
         $days = $cash = [];
 
         foreach ((array) ($told['deliveryDate'] ?? []) as $one) {

@@ -22,7 +22,7 @@
       "key": "LT-000101",
       "seen_at": null,
       "values": {
-        "carrier": "logestechs",
+        "carrier": "invented-express",
         "direction": "out",
         "state": "delivered",
         "said_state": "DELIVERED_TO_RECIPIENT",
@@ -67,7 +67,7 @@
       "key": "LT-000102",
       "seen_at": null,
       "values": {
-        "carrier": "logestechs",
+        "carrier": "invented-express",
         "direction": "out",
         "state": "returned",
         "said_state": "back:DELIVERED_TO_SENDER",
@@ -112,7 +112,7 @@
       "key": "LT-000103",
       "seen_at": null,
       "values": {
-        "carrier": "logestechs",
+        "carrier": "invented-express",
         "direction": "out",
         "state": "failed",
         "said_state": "FAILED",
@@ -145,7 +145,7 @@
       "key": "LT-000104",
       "seen_at": null,
       "values": {
-        "carrier": "logestechs",
+        "carrier": "invented-express",
         "direction": "out",
         "state": "unknown",
         "said_state": "SWAPPED",

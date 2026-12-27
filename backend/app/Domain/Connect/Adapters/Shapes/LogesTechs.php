@@ -14,7 +14,8 @@ final class LogesTechs implements ShapesARow
 {
     private const MEANS = [
         'fetched' => ['SCANNED_BY_DRIVER_AND_IN_CAR'], 'tried' => ['FAILED'], 'handed' => ['DELIVERED_TO_RECIPIENT', 'DELIVERED', 'DELIVERED_AND_COMPLETED'],
-        'turned' => ['RETURNED_BY_RECIPIENT'], 'over' => ['RETURNED_TO_SENDER', 'DELIVERED_TO_SENDER', 'CANCELLED', 'DELETED', 'LOST'],
+        'receiver' => ['DELIVERED_TO_RECIPIENT'], 'settled' => ['COMPLETED', 'RESOLVED_FAILURE', 'DELIVERED_AND_COMPLETED'],
+        'turned' => ['RETURNED_BY_RECIPIENT', 'RETURNED_TO_SENDER', 'DELIVERED_TO_SENDER'], 'over' => ['RETURNED_TO_SENDER', 'DELIVERED_TO_SENDER', 'CANCELLED', 'DELETED', 'LOST'],
     ];
 
     private const OF_THE_CASH = ['COD_RECEIVED_BY_ACCOUNTANT', 'COD_SORTED_BY_ACCOUNTANT', 'COD_OUT_OF_ACCOUNTANT_CUSTODY', 'INVOICED'];
@@ -31,6 +32,6 @@ final class LogesTechs implements ShapesARow
 
         $its = Parcels::of($events, self::MEANS);
 
-        return [['@number' => $told['@number'] ?? null, ...$its, '@failure' => str_ends_with((string) $its['@now'], 'FAILED') ? array_last($its['@events'])['why'] ?? null : null]];
+        return [['@number' => $told['@number'] ?? null, '@carrier' => $told['@carrier'] ?? null, ...$its, '@failure' => str_ends_with((string) $its['@now'], 'FAILED') ? array_last($its['@events'])['why'] ?? null : null]];
     }
 }

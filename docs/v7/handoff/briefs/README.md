@@ -8,7 +8,7 @@ Each file is one engineer's work: worktree `/tmp/premier-v4/wt/<piece>`, databas
 | A, the ground | `base` (modules, doors, rights, switch, loaders, menu, the invented world), `facts` (datasets, records, intake), `wire` (manifest, gate, reader, accounts and secrets) |
 | B, the engines everything rests on | `runs` (reading as a job, going on, playing again), `links` (which things are one, and the view round one of them), `ties` (what follows from what, what settles what, and where the two do not agree), `trust` (who is believed, do they agree, where a figure comes from), `metrics` (figures and engines), `hub` (what happened, messages from outside), `world` (two years of invented business, for pictures and measurements), `files` (statements and tables by hand), `ground` (views and blocks on web and phone), `builder` (a connector made here) |
 | C, the sources | `shops`, `ads`, `pay`, `ship`, `cloud` (connectors with invented answers), `center` (pages of the integration center), `life` (an account from its first day to its last), `phone` (blocks and shell of the phone) |
-| D, the areas | `marketing`, `commerce`, `treasury`, `supply`, `tech`, `ops`, `assure`, `terms`, `plan`, `keep` |
+| D, the areas | `marketing`, `commerce`, `treasury`, `supply`, `tech`, `ops`, `assure`, `terms`, `plan`, `keep`; beside them `reports` (the two advertisers that make a report first) |
 | E, over all of them | `tower`, `guard`, `crew`, `whatif` |
 | F, the gate | `proof` (scenarios A to H, threats, isolation, speed, upgrade), the round over every page, one independent reading |
 

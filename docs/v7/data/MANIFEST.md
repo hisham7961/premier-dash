@@ -52,7 +52,8 @@ return [
     'by' => ['kind' => 'changed', 'overlap_minutes' => 10, 'as' => 'iso'],  // how only what is new is asked: changed, day, cursor, none, numbers
     'days' => ['back' => 60, 'at_once' => null],                       // how far back it goes, how many days one question may span
     'every_minutes' => ['least' => 10, 'usual' => 60],
-    'whole' => false,                                                  // true: the answer is everything there is, so what is missing is gone
+    'whole' => false,                                                  // true: the answer is everything there is, or everything of the days asked for, so what is missing is gone. For `none` and `day`
+    'keeps' => false,                                                  // true, for `day`: what a day once told stays, because the source leaves out what was deleted there since
     'zone' => 'source',                                                // or a named one: for days and moments without a zone
     'map' => [ … §4 … ],
     'keep_if' => ['test' => [false]],                                  // rows to take, by the value of a field; `['not' => [0, 1]]` for those to leave out; `{currency}` is that of the source
@@ -88,11 +89,11 @@ Further words of a dataset:
 
 `'by' => ['kind' => 'numbers', 'at_once' => 30, 'carriers' => ['fedex', 'fedex express'], 'like' => '/^[0-9]{12}$/', 'proves' => false, 'after_its_end' => 3, 'together' => false]`
 
-- Asked about are the parcels the company knows from elsewhere (`Contracts\KnowsTheNumbers`), no older than `days.back`, open or over for `after_its_end` days at most. Never those of another company, and never one that bears the name of another carrier: `carriers` are his names in small letters and may hold a setting (`{carrier}`).
+- Asked about are the parcels the company knows from elsewhere (`Contracts\KnowsTheNumbers`), no older than `days.back`, open or over for `after_its_end` days at most. Never those of another company, and never one that bears the name of another carrier: `carriers` are his names in small letters and may hold a setting (`{carrier}`); the first of them stands in the row at `@carrier`. What another account at the same provider was told is no reason to ask this one. Of a system many carriers work with, only the name of the carrier belongs here, never that of the system.
 - `like` is the form of his numbers. With `proves` nobody else has numbers of this form, and then a parcel without a name and the number an order names (`refs.parcel`) are his too.
 - One at a time the number is `{key}`, in the path or the query. Several go into a list of the body whose one thing is written under `*` and repeated for each: `'trackingInfo' => ['*' => ['trackingNumber' => '{key}']]`, with `at_once` from 2 to 100.
 - Where one is asked about at a time, the row holds the number at `@number`. With `together` all rows of the answer are one parcel and stand at `@rows`: some tell only what happened to it, one thing after the other.
-- What was not asked about is laid aside (`another_number`), and so is a number that two parcels bear (`number_twice`). What the provider does not know is counted (`told.not_there`) and said at the reading (`numbers_not_there`). Without a single number nobody is asked and the reading says `no_numbers_yet`.
+- What was not asked about is laid aside (`another_number`), and so is a number that two parcels bear (`number_twice`). What the provider does not know is counted (`told.not_there`) and said at the reading (`numbers_not_there`). A shape lays one row aside with `Contracts\LaidAside`; `their_fault` beside every number ends the reading as a fault of the provider. Where one number is turned down (`not_allowed`), the `probe` is asked: is it answered, and another number too, the one is laid aside and the reading goes on; otherwise the right does not reach and the reading ends. So a 403 never stands in `nothing`. Without a single number nobody is asked and the reading says `no_numbers_yet`.
 
 ## 3. Pages
 
@@ -115,7 +116,9 @@ What a manifest names has to be told: an answer without the number at `of`, with
 
 ## 4. A field
 
-**Places.** `a.b`, `a[0].b`, `a[*].b`, `a[-1].b` for the last of a list; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer; `sums[code=vat].value` for the one of a list that bears a word (none is not told, two are not known). `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. `@read_at` and `@read_on` are the moment and the day (of the source) it was read, for what tells how it stands and not when that is: a balance has one of them in its key, or yesterday's would be written over. A place the answer does not have leaves the field out, so what was known stays, also inside a child row, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too.
+**Places.** `a.b`, `a[0].b`, `a[*].b`, `a[-1].b` for the last of a list; a name with a dot or a space in quotes: `"Order No.".x`; `^.x` in what the row stands in; `$.x` in the whole answer; `sums[code=vat].value` for the one of a list that bears a word (none is not told, two are not known). `key` is needed; `seen_at` (when it last changed there) and `is_gone` are the row's own; everything else is a field of `Fabric\Datasets\Datasets`. `@read_at` and `@read_on` are the moment and the day (of the source) its reading began, the same on every page, for what tells how it stands and not when that is: a balance has one of them in its key, or yesterday's would be written over. A place the answer does not have leaves the field out, so what was known stays, also inside a child row, and is told as missing; one that is there and empty makes it unknown. A field made of several places is left out where none of them is there, and one of `sum_of` or `join` where any is not. The list of a child that no row has is told as missing too. A key joined of several places that comes out longer than 191 signs is replaced by its digest, the same for the same text; one place alone that is longer is refused.
+
+**Claims.** A connector that tells claims by a `window` or a `model` says with each whether figures are made of it (`is_counted`): one way of counting for each action, never two. Where nobody said so, only a claim told in a single way counts.
 
 `'placed_at' => 'created_at'` takes a value where it stands. Otherwise a list, the first the place, the rest what is done to it, in this order: `['total_price', 'money']`, `['customer.email', 'person:customer']`, `['financial_status', 'one_of' => ['paid' => 'paid', 'pending' => 'unpaid'], 'else' => 'unknown']`.
 
@@ -132,6 +135,7 @@ What a manifest names has to be told: an answer without the number at `of`, with
 | `minus` | the other sign |
 | `one_of`, `else` | our word for theirs; a word nobody described is `unknown`, and told as a change of the source. A field of text may have it too, for words agreed with whoever writes them; anything else comes in as `else` |
 | `first_of` | the first place that holds something |
+| `any_of` | for a flag: yes where one of these places holds something other than no, nought and nothing. A place that is not there is a no and is not told as missing |
 | `sum_of` | adds places of the same row; one that is empty makes the whole unknown. `['sum_of' => ['fees[*].total'], 'money']` adds every thing of a list; an empty list is a nought, a thing without its amount leaves it unknown. A place with `-` before it is taken off: `['sum_of' => ['row_total', '-discount'], 'money']` |
 | `places` | beside `money:minor`: how many places behind the point this provider counts in, by currency, where that is not what ISO 4217 says: `['daily_budget', 'money:minor', 'places' => ['BHD' => 2]]` |
 | `older_than` | for a flag, read from a day: `'is_final' => ['date', 'older_than' => 28]` says yes once so many days after it are over by the clock of the source. `overlap_days` has to be greater, or no day would ever be read as final |

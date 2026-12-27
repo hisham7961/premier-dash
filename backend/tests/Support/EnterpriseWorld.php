@@ -11,10 +11,8 @@ use App\Domain\Fabric\Contracts\Taken;
 use App\Domain\Fabric\Contracts\TakesFactsIn;
 use App\Domain\Fabric\Contracts\Taking;
 use App\Domain\Strategy\Center\InTurn;
-use App\Models\AppSetting;
 use App\Models\ConnectAccount;
 use App\Models\ConnectSource;
-use App\Models\EnterpriseSwitchRow;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -37,6 +35,7 @@ trait EnterpriseWorld
 {
     use EngagesAnAdviser;
     use StrategyWorld;
+    use TurnsTheEnterprise;
 
     private User $ofOne;
 
@@ -83,21 +82,6 @@ trait EnterpriseWorld
         foreach ([$this->ours, $this->ownBooks, $this->theirs] as $company) {
             $this->turnTheEnterprise(true, $company);
         }
-    }
-
-    /** On or off, for the installation or for one company, without asking who may. */
-    private function turnTheEnterprise(bool $on, ?LegalEntity $company = null): void
-    {
-        if ($company === null) {
-            AppSetting::set('enterprise.center', ['on' => $on, 'since' => now()->toIso8601String(), 'by' => (int) $this->owner->id, 'reason' => null], 'enterprise');
-
-            return;
-        }
-
-        EnterpriseSwitchRow::query()->withoutLegalEntityScope()->updateOrCreate(
-            ['legal_entity_id' => $company->id],
-            ['is_on' => $on, 'turned_at' => now(), 'turned_by' => $this->owner->id],
-        );
     }
 
     /**

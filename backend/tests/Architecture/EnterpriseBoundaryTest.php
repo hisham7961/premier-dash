@@ -116,6 +116,17 @@ final class EnterpriseBoundaryTest extends TestCase
         $this->assertSame([], array_keys(array_filter($all, static fn (string $code): bool => preg_match('/\(float\)|\bfloatval\(|\bround\(|\bnumber_format\(/', $code) === 1)));
     }
 
+    /** A dozen characters such as 1e600000000 ask for a number that fills the memory. What a provider says is read within bounds, and in one place. */
+    #[Test]
+    public function what_a_provider_says_becomes_a_number_only_within_the_bounds(): void
+    {
+        $all = $this->code('Domain/Connect/Adapters');
+
+        $this->assertSame(['Domain/Connect/Adapters/Shapes/Amounts.php'], array_keys(array_filter($all, static fn (string $code): bool => str_contains($code, 'BigDecimal::of('))));
+        // What takes a text beside a number makes one of it as well.
+        $this->assertSame([], array_keys(array_filter($all, static fn (string $code): bool => preg_match('/->(?:plus|minus|multipliedBy|dividedBy|isEqualTo|compareTo)\(\(string\)/', $code) === 1)));
+    }
+
     /** The words of the database and of the program are the same words. */
     #[Test]
     public function what_a_record_can_be_is_the_same_in_the_database_and_in_the_program(): void

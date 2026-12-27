@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Connect\Adapters;
 
+use App\Domain\Connect\Adapters\Shapes\Amounts;
 use App\Domain\Connect\Contracts\ShapesARow;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -42,9 +43,9 @@ final readonly class TrendyolSeller implements ShapesARow
         $told['@pay'] = ($told['isCod'] ?? null) === true ? 'cod' : ($told['paymentMethod'] ?? null);
 
         foreach (self::things($told['lines'] ?? null) as $at => $line) {
-            $pieces = BigDecimal::of((string) ($line['quantity'] ?? ''));
-            $told['lines'][$at]['@total'] = (string) $pieces->multipliedBy((string) ($line['lineUnitPrice'] ?? ''));
-            $told['lines'][$at]['@off'] = (string) $pieces->multipliedBy((string) ($line['lineTotalDiscount'] ?? '0'));
+            $pieces = Amounts::number($line['quantity'] ?? null);
+            $told['lines'][$at]['@total'] = (string) $pieces->multipliedBy(Amounts::number($line['lineUnitPrice'] ?? null));
+            $told['lines'][$at]['@off'] = (string) $pieces->multipliedBy(Amounts::number($line['lineTotalDiscount'] ?? 0));
         }
 
         return $told;
@@ -62,7 +63,7 @@ final readonly class TrendyolSeller implements ShapesARow
         foreach (self::things($told['items'] ?? null) as $at => $item) {
             $stages = array_map(static fn (array $one): string => (string) ($one['claimItemStatus']['name'] ?? ''), self::things($item['claimItems'] ?? null));
             $kept = count(array_filter($stages, static fn (string $one): bool => ! in_array($one, ['Rejected', 'Cancelled'], true)));
-            $amount = BigDecimal::of((string) ($item['orderLine']['price'] ?? ''))->multipliedBy($kept);
+            $amount = Amounts::number($item['orderLine']['price'] ?? null)->multipliedBy($kept);
             $told['items'][$at]['@pieces'] = $kept;
             $told['items'][$at]['@amount'] = (string) $amount;
             $sum = $sum->plus($amount);
@@ -108,9 +109,9 @@ final readonly class TrendyolSeller implements ShapesARow
 
         foreach (self::MOVED as $from => $kind) {
             foreach (self::things($told['@'.$from] ?? null) as $one) {
-                $moved = BigDecimal::of((string) ($one['credit'] ?? '0'))->minus((string) ($one['debt'] ?? '0'));
+                $moved = Amounts::number($one['credit'] ?? 0)->minus(Amounts::number($one['debt'] ?? 0));
                 $told['@items'][] = ['@kind' => $kind, '@amount' => (string) $moved, '@key' => ($one['id'] ?? '').''] + $one;
-                $kept = BigDecimal::of((string) ($one['commissionAmount'] ?? '0'))->abs();
+                $kept = Amounts::number($one['commissionAmount'] ?? 0)->abs();
 
                 // Where the commission itself was put right, the movement is the commission and stands there already.
                 if (in_array($from, ['sold', 'back', 'off'], true) && ! $kept->isZero()) {
