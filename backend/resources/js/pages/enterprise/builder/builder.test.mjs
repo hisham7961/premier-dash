@@ -131,3 +131,20 @@ test('an example shows its first rows and what is refused, and nothing of a pers
     for (const words of ['2 rows came: 1 fit, 1 are refused.', '12.500', 'Of a person, not shown', 'This is no number.', 'parked', 'The example is not kept.']) assert.ok(text.includes(words), words);
     assert.ok(!text.includes('told 1'));
 });
+
+test('in Arabic every page is in Arabic, and no figure drifts', async () => {
+    const pages = [
+        ['/enterprise/connectors/written/3?entity=7', { [`${at}/versions/3`]: { data: whole2({ may: ['withdraw'] }) } }, ['متجر مخترع، النسخة 2', 'سحب']],
+        ['/enterprise/connectors/writing/5?entity=7', writing(), ['أسطر مقترحة', 'حفظ الخطوة', 'جرّبه', 'تسليم للاعتماد']],
+    ];
+
+    for (const [path, answers, words] of pages) {
+        const page = await open(path, answers, { locale: 'ar' });
+        const text = read(page);
+        const drifts = page.driftingFigures();
+        page.close();
+        for (const one of words) assert.ok(text.includes(one), one);
+        assert.deepEqual(drifts, []);
+        assert.ok(!/enterprise\.builder/.test(text), 'a key stands where words should');
+    }
+});
