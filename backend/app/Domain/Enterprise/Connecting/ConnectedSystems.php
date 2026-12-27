@@ -150,7 +150,12 @@ final readonly class ConnectedSystems
 
             return new ConnectedSystem(
                 "odoo-{$account->id}-{$company->id}", $company, $account->name, ['en' => 'Odoo', 'ar' => 'Odoo'], 'books', in_array($state, ConnectedSystem::STATES, true) ? $state : 'unknown',
-                $trouble === null ? ($at === null ? self::word('nothing_mirrored') : null) : ['code' => 'odoo'] + $trouble['title'], $trouble === null ? null : ['code' => 'odoo'] + $trouble['fix'],
+                $trouble === null ? ($at === null ? self::word('nothing_mirrored') : null) : ['code' => 'odoo'] + $trouble['title'], match (true) {
+                    $trouble === null => null,
+                    // Its words lead to what stands beside them on its own page, which is not here.
+                    ($trouble['category'] ?? null) === 'unknown' => self::word('look_at_odoo'),
+                    default => ['code' => 'odoo'] + $trouble['fix'],
+                },
                 null, $at === null ? null : CarbonImmutable::parse($at), [], null, '/admin/odoo',
             );
         })->values()->all();

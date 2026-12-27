@@ -66,7 +66,7 @@ const goOn = (row) => dialog.ask({ title: word('goOn'), action: word('goOn'), sa
           </template>
           <template #cell-when="{ row }">
             {{ formatDateTime(row.ended_at ?? row.began_at ?? row.asked_at, locale) }}
-            <span v-if="row.asked_by" class="line quiet">{{ isolateFigures(word('by', { name: row.asked_by.name })) }}</span>
+            <span v-if="row.asked_by" class="line quiet">{{ isolateFigures(word('by', { name: asWritten(row.asked_by.name) })) }}</span>
             <span v-if="row.next_at && row.tries > 0" class="line quiet">{{ isolateFigures(word('next', { at: formatDateTime(row.next_at, locale) })) }}</span>
           </template>
           <template #cell-act="{ row }">

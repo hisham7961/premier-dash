@@ -8,6 +8,7 @@ import PageSection from '../../../components/PageSection.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -24,7 +25,7 @@ const named = (one) => inLanguage(locale.value, one.name, one.name_ar);
 const n = (value) => formatNumber(value, { locale: locale.value });
 const rows = computed(() => keeping.data.value.data.map((one) => ({ ...one, id: one.dataset })));
 const long = ({ days }) => (days === null ? word('forever') : tn('enterprise.center.keeping.daysN', days, { n: n(days) }));
-const whose = (row) => (row.whose !== null && row.whose !== 'company' ? word('byRule') : row.chosen_by ? word('chosen', { name: row.chosen_by, at: formatDateTime(row.chosen_at, locale.value) }) : word('usual'));
+const whose = (row) => (row.whose !== null && row.whose !== 'company' ? word('byRule') : row.chosen_by ? word('chosen', { name: asWritten(row.chosen_by), at: formatDateTime(row.chosen_at, locale.value) }) : word('usual'));
 const columns = computed(() => [{ key: 'name', label: word('what'), primary: true }, { key: 'days', label: word('days') }, { key: 'act', label: '' }]);
 const why = () => ({ key: 'why', type: 'long', label: t('enterprise.center.whyLabel'), hint: t('enterprise.center.whyHint'), required: true, wide: true });
 const change = (row) => dialog.ask({

@@ -45,6 +45,7 @@ return [
             'kept_aside' => ':count row not taken in|:count rows not taken in',
         ],
         'why' => [
+            'look_at_odoo' => "Open Odoo's own page: what it said stands there.",
             'no_file_yet' => 'No file was taken in yet.',
             'bring_a_file' => 'Bring in the first file.',
             'nothing_mirrored' => 'It let us in, and nothing was read from it yet.',
@@ -52,7 +53,6 @@ return [
         'leads' => [
             'connect' => 'Connect a system', 'connect_says' => 'Every provider that can be connected, and what can be brought by file instead.',
             'file' => 'Bring in a file', 'file_says' => 'Bank statements, settlements and tables of any other system.',
-            'messages' => 'What providers tell by themselves', 'messages_says' => 'The addresses given to providers, and every message that came.',
             'stops' => 'Stop reading', 'stops_says' => 'Of one account, one provider or the whole company, and let it go on.',
         ],
     ],

@@ -43,14 +43,14 @@ const leave = (row) => dialog.ask({
 
 <template>
   <div class="refused">
-    <p class="says">{{ word('subtitle') }}<template v-if="isOpen && rows.length > 0"> {{ word('todo') }}</template></p>
+    <p class="says">{{ word('subtitle') }}{{ isOpen && rows.length > 0 ? ` ${word('todo')}` : '' }}</p>
     <FilterBar>
       <UiField :label="word('state')" for-id="rows-state"><UiSelect id="rows-state" :model-value="filters.state || 'open'" :options="states" @update:model-value="set({ state: $event === 'open' ? '' : $event })" /></UiField>
-      <UiButton v-if="isOpen && playable.length > 1" size="sm" @click="play(playable)">{{ word('playAll') }}</UiButton>
     </FilterBar>
     <ResourceState :resource="list.resource" :rows="6">
       <NothingYet v-if="rows.length === 0" :text="word(isOpen ? 'none' : 'noneFits')" />
       <template v-else>
+        <div v-if="isOpen && playable.length > 1"><UiButton size="sm" @click="play(playable)">{{ word('playAll') }}</UiButton></div>
         <DataTable :columns="columns" :rows="rows" framed>
           <template #cell-row="{ row }"><bdi class="name">{{ row.key ?? word('noKey') }}</bdi><span class="line quiet">{{ say(row.dataset, locale) }}, <bdi>{{ row.source.name }}</bdi></span></template>
           <template #cell-why="{ row }">{{ isolateFigures(why(row)) }}<span v-if="row.ended_at" class="line quiet">{{ isolateFigures(word('ended', { name: row.ended_by?.name ?? '', at: formatDateTime(row.ended_at, locale), why: row.ended_why ?? '' })) }}</span></template>

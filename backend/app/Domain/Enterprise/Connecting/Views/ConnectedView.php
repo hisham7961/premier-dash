@@ -75,7 +75,7 @@ final class ConnectedView implements OffersItsOwn, View
                 default => self::toDo($toDo, $ask),
             })
             ->block('connected', self::say('everything'), static fn (): ?Table => $found === [] ? null : self::everything($found, $ask))
-            ->block('ways', self::say('ways'), static fn (): Leads => self::ways($ask))
+            ->block('ways', self::say('ways'), static fn (): Leads => self::ways($ask, $found === []))
             ->answer($coverage, method: self::say('method'), state: match (true) {
                 $found === [] => $ask->only === [] ? Answer::UNAVAILABLE : Answer::EMPTY,
                 default => null,
@@ -118,7 +118,7 @@ final class ConnectedView implements OffersItsOwn, View
             new Column('name', self::say('name'), isMain: true),
             $ask->isAboutOne() ? null : new Column('company', self::say('company')),
             new Column('why', self::say('why_column')),
-            new Column('next', self::say('next'), isMain: true),
+            new Column('next', self::say('next')),
         ])), array_map(static fn (ConnectedSystem $one): array => ['key' => $one->key, 'link' => $one->link, 'tone' => self::TONES[$one->state] === Block::GOOD ? Block::WATCH : self::TONES[$one->state], 'cells' => array_filter([
             'name' => $one->name,
             'company' => $ask->isAboutOne() ? null : self::told(self::nameOf($one->company)),
@@ -161,13 +161,14 @@ final class ConnectedView implements OffersItsOwn, View
         ], static fn (mixed $cell): bool => $cell !== null) + ['until' => $one->until?->toIso8601String()]], array_slice($found, ($ask->page - 1) * $ask->size, $ask->size)), $ask->page, max(1, (int) ceil(count($found) / $ask->size)), count($found));
     }
 
-    private static function ways(Ask $ask): Leads
+    /** While nothing is connected the ways to begin. Afterwards they stand on the pages of the area, and what is left is the stop. */
+    private static function ways(Ask $ask, bool $isBeginning): Leads
     {
         $of = $ask->isAboutOne() ? '?entity='.$ask->companies[0] : '';
 
-        return new Leads('ways', self::say('ways'), array_map(static fn (string $key, string $to): array => ['key' => $key, 'title' => self::say("leads.{$key}"), 'says' => self::say("leads.{$key}_says"), 'link' => $to.$of], ...[
-            ['connect', 'file', 'messages', 'stops'], ['/enterprise/integrations/catalogue', '/enterprise/integrations/files', '/enterprise/messages', '/enterprise/settings/stops'],
-        ]));
+        return new Leads('ways', self::say('ways'), array_map(static fn (string $key, string $to): array => ['key' => $key, 'title' => self::say("leads.{$key}"), 'says' => self::say("leads.{$key}_says"), 'link' => $to.$of], ...($isBeginning
+            ? [['connect', 'file'], ['/enterprise/integrations/catalogue', '/enterprise/integrations/files']]
+            : [['stops'], ['/enterprise/settings/stops']])));
     }
 
     /**

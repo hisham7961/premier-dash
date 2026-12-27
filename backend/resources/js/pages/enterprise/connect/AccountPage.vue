@@ -24,6 +24,7 @@ import StreamList from '../../../components/enterprise/connect/StreamList.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { HEALTH, endsSoon } from '../../../lib/enterprise/connecting.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { say } from '../../../lib/enterprise/hub.js';
 import { useAccountActs } from '../../../composables/useAccountActs.js';
@@ -70,13 +71,14 @@ const facts = computed(() => {
         { key: 'provider', label: word('provider'), value: inLanguage(locale.value, account.value.provider.name, account.value.provider.name_ar), to: `/enterprise/integrations/catalogue/${account.value.provider.key}` },
         { key: 'answered', label: word('answered'), value: at(its.answered_at) ?? word('never'), sentence: true },
         { key: 'whole', label: word('whole'), value: at(its.whole_at) ?? word('never'), sentence: true },
+        { key: 'ends', label: word('rightEnds'), value: its.right_ends_at ? formatDate(its.right_ends_at, locale.value) : null, sentence: true },
         { key: 'failing', label: word('failing'), value: at(its.failing_since), sentence: true },
         { key: 'resting', label: word('resting'), value: at(its.resting_until), sentence: true },
     ];
 });
 /** What leads on where it stands, by the step the server names. */
-const LEADS = { renew_the_right: 'renew', resume: 'resume' };
-const lead = computed(() => acts.value.find(({ key }) => key === LEADS[health.value?.next?.code]) ?? null);
+const LEADS = { renew_the_right: ['renew', 'rotate'], widen_the_right: ['allow_rights', 'rotate', 'renew'], resume: ['resume'] };
+const lead = computed(() => (LEADS[health.value?.next?.code] ?? []).map((one) => acts.value.find(({ key }) => key === one)).find(Boolean) ?? null);
 const nextAt = computed(() => ({ look_at_the_run: 'runs', look_at_what_was_refused: 'refused' }[health.value?.next?.code] ?? null));
 const ON_ITS_PART = ['renew', 'rotate', 'take_back_secret', 'allow_rights', 'set_budget', 'move_version', 'back_version', 'take_diagnosis'];
 const soon = computed(() => account.value.secrets.find(endsSoon) ?? null);
@@ -84,7 +86,7 @@ const renew = computed(() => acts.value.find(({ key }) => ['rotate', 'renew'].in
 const heading = computed(() => acts.value.filter(({ key }) => !ON_ITS_PART.includes(key) && key !== lead.value?.key && !(isBeginning.value && ['activate', 'test', 'find_sources'].includes(key))));
 const DANGER = ['disconnect', 'retire'];
 const FEW = 2;
-const changes = computed(() => account.value.changes.map((one, nth) => ({ key: nth, name: inLanguage(locale.value, one.label, one.label_ar), about: [[one.by, formatDateTime(one.at, locale.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ')] })));
+const changes = computed(() => account.value.changes.map((one, nth) => ({ key: nth, name: inLanguage(locale.value, one.label, one.label_ar), about: [[one.by ? asWritten(one.by) : null, formatDateTime(one.at, locale.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ')] })));
 </script>
 
 <template>
@@ -116,7 +118,7 @@ const changes = computed(() => account.value.changes.map((one, nth) => ({ key: n
         </p>
         <FactList :facts="facts" />
       </section>
-      <AlertBanner v-if="soon && !isOver" tone="warning" :title="t('enterprise.center.right.endsOn', { day: formatDate(soon.until, locale) })" :body="t('enterprise.center.right.soon')">
+      <AlertBanner v-if="soon && !isOver && health.why?.code !== 'right_ends_soon'" tone="warning" :title="t('enterprise.center.right.endsOn', { day: formatDate(soon.until, locale) })" :body="t('enterprise.center.right.soon')">
         <template v-if="renew" #actions><UiButton size="sm" @click="renew.run">{{ renew.label }}</UiButton></template>
       </AlertBanner>
       <AlertBanner v-if="isOver" tone="info" icon="i" :title="word('leaveThere')" :body="say(life.at_the_provider, locale)" />

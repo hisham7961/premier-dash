@@ -267,7 +267,8 @@ final readonly class Preview
 
         return [
             'dataset' => $dataset,
-            'came' => count($raws),
+            // What was read through the account itself is here only as rows: of them each was taken or refused.
+            'came' => $once === null ? count($rows) + count($refused) : count($raws),
             'taken' => count($rows),
             'rows' => array_slice($rows, 0, self::ROWS),
             'refused' => array_map(static fn (array $one): array => ['key' => $one['key'], 'why' => $one['why'], 'field' => $one['field'] ?? null], array_slice($refused, 0, 50)),

@@ -2,7 +2,7 @@
 /* What a preview found: the first rows as they would be taken in, what would be refused, and what nobody described. */
 import { computed } from 'vue';
 import RowList from '../../legal/RowList.vue';
-import { formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { readable } from '../../../lib/enterprise/builder.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -13,10 +13,10 @@ const word = (key, more) => t(`enterprise.builder.preview.${key}`, more);
 const say = (one) => sentenceOf(one, locale.value);
 const number = (value) => formatNumber(value, { locale: locale.value });
 const list = (all) => all.join(locale.value === 'ar' ? '، ' : ', ');
-const value = (one) => readable(one, word('yes'), word('no'), word('closed'));
+const value = (one) => (one.value_label ? say(one.value_label) : one.type === 'moment' ? formatDateTime(one.value, locale.value) : one.type === 'day' ? formatDate(one.value, locale.value) : readable(one, word('yes'), word('no'), word('closed')));
 const refused = computed(() => props.seen.refused.map((one, nth) => ({ key: `${one.key}-${nth}`, name: one.key ?? word('noNumber'), about: [one.label ? `${say(one.label)}: ${say(one.says)}` : say(one.says)] })));
 const notes = computed(() => [
-    [word('unknownWords'), list(props.seen.unknown_words.map((one) => `${one.word} (${number(one.times)})`))], [word('missing'), list(props.seen.missing)],
+    [word('unknownWords'), list(props.seen.unknown_words.map((one) => `${one.word} (${number(one.times)})`))], [word('missing'), list(props.seen.missing_labels?.map(say) ?? props.seen.missing)],
     [word('undescribed'), list(props.seen.undescribed.map(({ place }) => place))], [word('untold'), list(props.seen.untold.map(({ label }) => say(label)))], [word('without'), list((props.seen.without ?? []).map(({ label }) => say(label)))],
 ].filter(([, text]) => text !== ''));
 </script>

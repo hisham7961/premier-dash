@@ -10,6 +10,7 @@ import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { formatDateTime } from '../../../lib/format.js';
+import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { momentFrom } from '../../../lib/compliance.js';
 import { opensPart } from '../../../lib/pages.js';
@@ -35,10 +36,10 @@ const providers = computed(() => Object.values(Object.fromEntries((told.data.val
 const nameOf = (one) => one.account?.name ?? (one.provider ? providers.value.find(({ value }) => value === one.provider)?.label ?? one.provider : null);
 const about = (one) => [say(one.scope, locale.value), nameOf(one)].filter(Boolean).join(': ');
 const rows = computed(() => told.data.value.data.map((one) => ({
-    key: one.id, one, name: about(one), quote: one.why, about: [one.stopped_by ? word('by', { name: one.stopped_by.name, at: at(one.stopped_at) }) : word('byNobody', { at: at(one.stopped_at) }), one.until ? word('untilAt', { at: at(one.until) }) : null].filter(Boolean),
+    key: one.id, one, name: about(one), quote: one.why, about: [one.stopped_by ? word('by', { name: asWritten(one.stopped_by.name), at: at(one.stopped_at) }) : word('byNobody', { at: at(one.stopped_at) }), one.until ? word('untilAt', { at: at(one.until) }) : null].filter(Boolean),
 })));
 const everywhere = computed(() => told.data.value.everywhere.map((one, nth) => ({ key: nth, name: about(one), about: [word('byNobody', { at: at(one.since) }), one.until ? word('untilAt', { at: at(one.until) }) : null].filter(Boolean) })));
-const before = computed(() => told.data.value.before.map((one) => ({ key: one.id, name: about(one), about: [one.stopped_by ? word('by', { name: one.stopped_by.name, at: at(one.stopped_at) }) : null, word('lifted', { at: at(one.lifted_at), name: one.lifted_by?.name ?? '', why: one.lifted_why ?? '' })].filter(Boolean), quote: one.why })));
+const before = computed(() => told.data.value.before.map((one) => ({ key: one.id, name: about(one), about: [one.stopped_by ? word('by', { name: asWritten(one.stopped_by.name), at: at(one.stopped_at) }) : null, word('lifted', { at: at(one.lifted_at), name: asWritten(one.lifted_by?.name), why: one.lifted_why ?? '' })].filter(Boolean), quote: one.why })));
 
 const why = () => ({ key: 'why', type: 'long', label: t('enterprise.center.whyLabel'), hint: t('enterprise.center.whyHint'), required: true, wide: true });
 const stop = () => dialog.ask({

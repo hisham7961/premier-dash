@@ -82,6 +82,8 @@ const nameOf = (cells) => {
 
 <style scoped>
 .rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+/* What a row is about is read first, and is not the column that gives way. */
+@media (min-width: 641px) { .rows :deep(td:first-child) { min-width: 9.5rem; } }
 .rows__tone { margin-inline-end: 8px; vertical-align: middle; }
 .rows__none { margin: 0; font-size: 0.8125rem; color: var(--text-muted); }
 </style>

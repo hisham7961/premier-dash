@@ -9,6 +9,7 @@ import RowList from '../../../components/legal/RowList.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { HOST } from '../../../lib/enterprise/connecting.js';
 import { formatDateTime } from '../../../lib/format.js';
+import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { opensPart } from '../../../lib/pages.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -26,7 +27,7 @@ const mayName = computed(() => opensPart(auth.pageOf('enterprise.hosts'), 'conne
 const at = (moment) => formatDateTime(moment, locale.value);
 const rows = computed(() => hosts.data.value.data.map((one) => ({
     key: one.id, one, name: one.host, state: inLanguage(locale.value, one.state_label, one.state_label_ar), tone: HOST[one.state] ?? 'neutral',
-    quote: one.why, about: [one.asked_by ? word('by', { name: one.asked_by, at: at(one.asked_at) }) : null, one.decided_by ? word('decided', { name: one.decided_by, at: at(one.decided_at) }) : null].filter(Boolean),
+    quote: one.why, about: [one.asked_by ? word('by', { name: asWritten(one.asked_by), at: at(one.asked_at) }) : null, one.decided_by ? word('decided', { name: asWritten(one.decided_by), at: at(one.decided_at) }) : null].filter(Boolean),
 })));
 const name = () => dialog.ask({
     title: word('nameTitle'), action: word('name'), said: word('asked'),

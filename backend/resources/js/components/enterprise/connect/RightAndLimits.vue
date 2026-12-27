@@ -8,6 +8,7 @@ import RowList from '../../legal/RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { asWritten } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { endsSoon } from '../../../lib/enterprise/connecting.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -28,12 +29,11 @@ const of = (...keys) => props.acts.filter(({ key }) => keys.includes(key));
 const secrets = computed(() => props.account.secrets.filter(({ is_there: there }) => there).map((one) => ({
     key: one.key, name: named(one),
     about: [
-        one.by ? word('since', { name: one.by, day: day(one.since) }) : word('sinceNobody', { day: day(one.since) }),
+        one.by ? word('since', { name: asWritten(one.by), day: day(one.since) }) : word('sinceNobody', { day: day(one.since) }),
         { text: one.until === null ? word('noEnd') : word(one.is_over ? 'endedOn' : 'endsOn', { day: day(one.until) }), tone: one.is_over || endsSoon(one) ? 'danger' : null },
         (one.scopes ?? []).length > 0 ? `${word('reach')}: ${one.scopes.join(', ')}` : null,
     ].filter((line) => line !== null).map((line) => (typeof line === 'string' ? { text: line } : line)),
 })));
-const ends = computed(() => props.account.secrets.some(endsSoon));
 
 const limits = computed(() => {
     const { asked_today: today, a_day: all } = props.health?.evidence ?? {};
@@ -59,7 +59,6 @@ const retired = computed(() => props.life.connector_retired);
   <div class="parts">
     <PageSection :title="word('title')">
       <template #actions><span class="acts"><UiButton v-for="act in of('renew', 'rotate', 'take_back_secret')" :key="act.key" size="sm" :variant="act.key === 'renew' || (act.key === 'rotate' && ends) ? 'primary' : 'ghost'" @click="act.run">{{ act.label }}</UiButton></span></template>
-      <AlertBanner v-if="ends" tone="warning" :body="word('soon')" class="gap" />
       <AlertBanner v-if="life.rights_beyond.length > 0" tone="warning" :title="word('beyond')" :body="word('beyondSays')" class="gap">
         <p class="mono">{{ life.rights_beyond.join(', ') }}</p>
         <template #actions><UiButton v-for="act in of('allow_rights')" :key="act.key" size="sm" @click="act.run">{{ act.label }}</UiButton></template>
