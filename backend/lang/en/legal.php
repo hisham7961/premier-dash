@@ -513,6 +513,7 @@ return [
         'enterprise.case.accept' => 'Let a difference stand',
         'enterprise.tie.decide' => 'Say whether two records of money belong together',
         'enterprise.tolerance.change' => 'Change what difference may pass',
+        'enterprise.price_rule.change' => 'Say something of a price',
         'workforce.budget.raise' => 'Approve what an office of the workforce may spend',
         'workforce.version.approve' => 'Approve the terms of an AI employee',
         'workforce.grant.give' => 'Give an AI employee more permissions for a time',

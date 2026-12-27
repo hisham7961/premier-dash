@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers\Enterprise;
+
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Approvals\DecisionRules;
+use App\Domain\Enterprise\Center\Areas;
+use App\Domain\Enterprise\Commerce\PriceRules;
+use App\Domain\Enterprise\Commerce\Views;
+use Illuminate\Support\ServiceProvider;
+
+/** Selling: stores, marketplaces, products, orders and customers. */
+final class CommerceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->tag([Views\OrdersLeft::class, Views\AuditOfSelling::class], Areas::VIEWS);
+        $this->app->afterResolving(DecisionRules::class, static function (DecisionRules $rules): void {
+            $rules->register(ApprovalOperation::ENTERPRISE_PRICE_RULE_CHANGE, PriceRules::class);
+        });
+    }
+}

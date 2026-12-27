@@ -462,6 +462,7 @@ return [
         'enterprise.case.accept' => 'قبول فرق كما هو',
         'enterprise.tie.decide' => 'تحديد ما إذا كان سجلان ماليان مرتبطين',
         'enterprise.tolerance.change' => 'تغيير الفرق المسموح به',
+        'enterprise.price_rule.change' => 'تسجيل قاعدة سعر',
         'workforce.budget.raise' => 'اعتماد ما يجوز لمكتب من القوى العاملة إنفاقه',
         'workforce.version.approve' => 'اعتماد شروط عمل موظف ذكاء اصطناعي',
         'workforce.grant.give' => 'منح موظف ذكاء اصطناعي صلاحيات إضافية لمدة محددة',
