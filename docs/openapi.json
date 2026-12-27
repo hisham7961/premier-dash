@@ -13416,6 +13416,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -13763,6 +13766,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -14046,6 +14052,12 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -15049,6 +15061,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -15118,6 +15133,9 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -15196,9 +15214,9 @@
                 },
                 "x-required-permissions": [
                     "enterprise.view",
-                    "enterprise.connect"
+                    "enterprise.build_connectors"
                 ],
-                "description": "Requires: enterprise.view, enterprise.connect. The owner account holds every permission implicitly.",
+                "description": "Requires: enterprise.view, enterprise.build_connectors. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -21036,7 +21054,7 @@
         "/api/v1/enterprise/companies/{entity}/sources/{source}/company": {
             "put": {
                 "operationId": "enterpriseCompaniesSourcesGive",
-                "summary": "Say which company a source belongs to, with its currency, its clock and, where it is sold under one, the brand. Facts are taken in for that company from then on. Given to another one later, what stood stays with the first.",
+                "summary": "Say which company a source belongs to, with its currency, its clock and, where it is sold under one, the brand. Facts are taken in for that company from then on. Given to another one later, what stood stays with the first. One that the company had before is read on from where it ended; where the provider's key does not say so, `was_read_before` shows which it could be, and `goes_on_from` names it or `is_another` says that it is a new one.",
                 "tags": [
                     "Analytics"
                 ],
