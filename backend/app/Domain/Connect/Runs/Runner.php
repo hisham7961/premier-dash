@@ -304,7 +304,7 @@ final readonly class Runner
                 return $run->getAttributes();
             }
 
-            $taken = $this->facts->take($source->asScope($account->provider), $reads->dataset, $page->rows, new Taking(isset($page->cursor['keys']) ? Taking::BACKFILL : $run->mode, $account->provider, (int) $account->manifest_version, (int) $run->id, byUser: $run->asked_by === null ? null : (int) $run->asked_by));
+            $taken = $this->facts->take($source->asScope($account->provider), $reads->dataset, $page->rows, new Taking(isset($page->cursor['keys']) ? Taking::BACKFILL : $run->mode, $account->provider, (int) $account->manifest_version, (int) $run->id));
             // Only what can be kept as a number of a thing is written down: one that is somebody's address or telephone is not.
             $refused = array_map(static fn (array $one): array => [...$one, 'key' => $one['key'] === null ? null : Intake::keyOf($one['key'])], [...$page->refused, ...$taken->refused]);
             $keys = array_values(array_unique(array_filter(array_map(static fn (Row $row): ?string => Intake::keyOf($row->key), $page->rows), is_string(...))));

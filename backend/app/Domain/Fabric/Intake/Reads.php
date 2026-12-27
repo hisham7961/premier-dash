@@ -15,6 +15,7 @@ use DateTimeInterface;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Throwable;
+use WeakMap;
 
 /**
  * Reads a row strictly against its dataset. What is not an amount is refused and never becomes a nought; what was not
@@ -46,22 +47,18 @@ final readonly class Reads
 
     private const MOST = 200;
 
-    public function __construct(private Persons $persons) {}
+    /** @var WeakMap<CarbonImmutable, string> moments of states as they are written. All rows of a list are often told for one */
+    private WeakMap $seen;
+
+    public function __construct(private Persons $persons)
+    {
+        $this->seen = new WeakMap;
+    }
 
     public function row(Dataset $set, Row $row, SourceScope $source, CarbonImmutable $now): Told
     {
         $key = self::key($row->key);
-        $seen = $row->seenAt?->utc();
-        $at = $seen?->format(self::MOMENT);
-
-        if ($seen !== null && ($seen->year < 1900 || $seen->year > 2200)) {
-            throw new Broken('not_a_moment', 'seen_at');
-        }
-
-        // A clock that is ahead would keep out everything that comes after it.
-        if ($seen !== null && $seen->getTimestamp() > $now->getTimestamp() + 86_400) {
-            throw new Broken('moment_ahead', 'seen_at');
-        }
+        $at = $row->seenAt === null ? null : $this->seen[$row->seenAt] ??= self::seen($row->seenAt->utc(), $now);
 
         if ($row->isGone) {
             return new Told($key, $at, [], isGone: true);
@@ -97,6 +94,20 @@ final readonly class Reads
         }
 
         return new Told($key, $at, $body, $sealed, emptied: $emptied, assumed: $assumed, workedOutFrom: $row->workedOutFrom);
+    }
+
+    private static function seen(CarbonImmutable $seen, CarbonImmutable $now): string
+    {
+        if ($seen->year < 1900 || $seen->year > 2200) {
+            throw new Broken('not_a_moment', 'seen_at');
+        }
+
+        // A clock that is ahead would keep out everything that comes after it.
+        if ($seen->getTimestamp() > $now->getTimestamp() + 86_400) {
+            throw new Broken('moment_ahead', 'seen_at');
+        }
+
+        return $seen->format(self::MOMENT);
     }
 
     /**

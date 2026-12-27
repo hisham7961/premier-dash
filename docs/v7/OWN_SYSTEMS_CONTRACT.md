@@ -27,6 +27,7 @@ Each contract is a file of data in `backend/resources/connect/`. A system that a
 7. Too fast: 429 with `Retry-After` in seconds. Any other trouble: 400 or above with `{"error": "key" | "not_allowed" | "slower" | "question" | "later"}`.
 8. No name, address, telephone number or e-mail of a person. A customer or a subscriber is a number of theirs, and it is turned into a sign here before it is kept.
 9. A new field may be added at any time. A field that changes its meaning, or goes, is a new version (`/premier/v2/`), and both answer for 90 days.
+10. `measure` in `usage` is a word that is counted here: `documents`, `calls`, `failed_calls`, `images`, `installs`, `removals` for what a day adds, `active_people`, `cpu`, `memory`, `disk` for what stands that day. Another word is kept, and no figure is made of it before it was agreed on.
 
 ## By file, until it answers
 
@@ -255,6 +256,7 @@ States of a subscription: `trial`, `active`, `overdue`, `paused`, `ending`, `end
 7. عند السرعة الزائدة: 429 مع `Retry-After` بالثواني. وعند أي خطأ آخر: 400 أو أعلى مع كلمة من الكلمات المذكورة في القسم الإنجليزي.
 8. لا اسم شخص ولا عنوانه ولا هاتفه ولا بريده. العميل أو المشترك رقم لديكم، ويُحوَّل هنا إلى علامة قبل حفظه.
 9. تجوز إضافة حقل جديد في أي وقت. أما الحقل الذي يتغيّر معناه أو يُزال فيحتاج إلى إصدار جديد (`/premier/v2/`)، ويجيب الإصداران معًا 90 يومًا.
+10. ‏`measure` في `usage` كلمة تُعدّ هنا: ‏`documents` و`calls` و`failed_calls` و`images` و`installs` و`removals` لما يضيفه اليوم، و`active_people` و`cpu` و`memory` و`disk` لما هو قائم في اليوم. الكلمة الأخرى تُحفظ، ولا يُحسب منها رقم قبل الاتفاق عليها.
 
 ## بالملفات حتى يجيب النظام
 

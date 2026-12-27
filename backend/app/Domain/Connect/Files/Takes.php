@@ -174,7 +174,7 @@ final readonly class Takes
             }
 
             $keys = array_map(strval(...), array_keys($lines));
-            $stands = $this->stands->among($source, $dataset, $keys);
+            $stands = $this->standing($source, $dataset, $page);
             $takenBack = $this->stands->takenBack($source, $dataset, $keys);
             $isATable = ! Format::isAStatement($import->format);
             $now = CarbonImmutable::now('UTC');
@@ -187,7 +187,7 @@ final readonly class Takes
                 }
             }
 
-            $taken = $rows === [] ? null : $this->facts->take($source->asScope(FileSources::PROVIDER), $dataset, $rows, new Taking(Taking::FILE, FileSources::PROVIDER, Format::VERSION, byUser: (int) $import->taken_by));
+            $taken = $rows === [] ? null : $this->facts->take($source->asScope(FileSources::PROVIDER), $dataset, $rows, new Taking(Taking::FILE, FileSources::PROVIDER, Format::VERSION));
             $down = [];
 
             foreach ($taken->refused ?? [] as $one) {
@@ -196,13 +196,13 @@ final readonly class Takes
             }
 
             $its = ['legal_entity_id' => $import->legal_entity_id, 'connect_import_id' => $import->id, 'connect_source_id' => $source->id, 'dataset' => $dataset];
-            $kept = [];
+            [$kept, $moments] = [[], []];
 
             foreach ($rows as $row) {
                 if (! isset($down[$row->key])) {
                     $kept[$row->key] = [
                         'key' => $row->key, 'line' => $lines[$row->key], 'was' => ! $row->isGone && ($stands[$row->key]['gone'] ?? true) ? ConnectImportRow::FRESH : ConnectImportRow::KNOWN, 'why' => null, 'field' => null,
-                        'revision' => $taken->states[$row->key] ?? null, 'said_at' => $said[$row->key]->format('Y-m-d\TH:i:s.u\Z'),
+                        'revision' => $taken->states[$row->key] ?? null, 'said_at' => $moments[spl_object_id($said[$row->key])] ??= $said[$row->key]->format('Y-m-d\TH:i:s.u\Z'),
                     ];
                 }
             }
@@ -218,6 +218,27 @@ final readonly class Takes
                 'rows_older' => $import->rows_older + ($taken->older ?? 0), 'rows_gone' => $import->rows_gone + ($taken->gone ?? 0),
             ]);
         });
+    }
+
+    /**
+     * What stands of the rows of a page: as it was handed on with those whose numbers were held against it, and asked for the others.
+     *
+     * @param  list<Found>  $page
+     * @return array<array-key, array{gone: bool, revision: int, seen: string, state: ?string, day: ?string, amount: ?string, currency: ?string}>
+     */
+    private function standing(ConnectSource $source, string $dataset, array $page): array
+    {
+        [$stands, $open] = [[], []];
+
+        foreach ($page as $found) {
+            if ($found->row !== null && ! $found->wasAsked) {
+                $open[$found->row->key] = $found->row->key;
+            } elseif ($found->stands !== null) {
+                $stands[$found->row->key] = $found->stands;
+            }
+        }
+
+        return $stands + $this->stands->among($source, $dataset, array_values(array_map(strval(...), $open)));
     }
 
     /**
@@ -250,7 +271,9 @@ final readonly class Takes
 
         $isNewest = $wasTakenBack && ($left === null || ($at ?? $now)->greaterThanOrEqualTo($left));
 
-        return [new Row($row->key, $isNewest ? null : $at, $row->values, $row->children, $row->isGone), $at ?? $now];
+        $told = $isNewest ? null : $at;
+
+        return [$told === $row->seenAt ? $row : new Row($row->key, $told, $row->values, $row->children, $row->isGone), $at ?? $now];
     }
 
     /**
@@ -310,7 +333,7 @@ final readonly class Takes
             foreach ($this->datasetsOf($import) as $dataset) {
                 foreach ($this->stands->without($source, $import, $dataset) as $page) {
                     $this->mayGoOn($source);
-                    $import->increment('rows_gone', $this->facts->bringBack($source->asScope(FileSources::PROVIDER), $dataset, array_column($page, 'state', 'key'), new Taking(Taking::FILE, FileSources::PROVIDER, Format::VERSION, byUser: (int) $import->undone_by))->gone);
+                    $import->increment('rows_gone', $this->facts->bringBack($source->asScope(FileSources::PROVIDER), $dataset, array_column($page, 'state', 'key'), new Taking(Taking::FILE, FileSources::PROVIDER, Format::VERSION))->gone);
                 }
             }
 
@@ -366,7 +389,7 @@ final readonly class Takes
     private static function keep(array $rows, array $its): void
     {
         DB::insert('insert into connect_import_rows (legal_entity_id, connect_import_id, connect_source_id, dataset, key, line, was, why, field, revision, said_at)
-            select ?, ?, ?, ?, n.key, n.line, n.was, n.why, n.field, n.revision, n.said_at from jsonb_to_recordset(?::jsonb) as n(key text, line int, was text, why text, field text, revision int, said_at timestamptz)
+            select ?, ?, ?, ?, n.key, n.line, n.was, n.why, n.field, n.revision, n.said_at from json_to_recordset(?::json) as n(key text, line int, was text, why text, field text, revision int, said_at timestamptz)
             on conflict (connect_import_id, dataset, key) where was <> \'refused\' do update set revision = excluded.revision, said_at = excluded.said_at where connect_import_rows.said_at <= excluded.said_at', [
             $its['legal_entity_id'], $its['connect_import_id'], $its['connect_source_id'], $its['dataset'], json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
         ]);
