@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Enterprise\Commerce\PriceRules;
+use App\Domain\Enterprise\Things\WordOf;
 use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Asked\OffersItsOwn;
@@ -21,13 +22,16 @@ use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Filter;
 use App\Domain\Enterprise\Views\View;
 use App\Domain\Enterprise\Views\ViewDefinition;
+use App\Domain\Fabric\Datasets\Read;
 use App\Domain\Intelligence\Commerce\PriceAndCost;
 use App\Domain\Intelligence\Commerce\PriceBoard;
 use App\Domain\Intelligence\Commerce\PriceSeen;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Support\ReadOnce;
 use App\Models\EnterprisePriceRule;
+use App\Models\FabricPromotion;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /** What each article is offered for in each store, beside its cost, its least price and what an offer leaves. It sets no price anywhere. */
 final readonly class Prices implements OffersItsOwn, View
@@ -35,6 +39,9 @@ final readonly class Prices implements OffersItsOwn, View
     use OfCommerce;
 
     public const string KEY = 'commerce.prices';
+
+    /** Asked once by code: the total of it is what was given away altogether, with a code and without. */
+    private const array OF_A_CODE = ['store_order_count', 'store_sales', 'store_reductions', 'store_new_customers'];
 
     private const string UNDER = 'under';
 
@@ -47,7 +54,7 @@ final readonly class Prices implements OffersItsOwn, View
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(
-            self::KEY, 'commerce', self::say('price_list.title'), self::say('price_list.about'), [P::ENTERPRISE_VIEW_COMMERCE], ['D04.06', 'D04.07', 'S7.1.4', 'X7.1'], ['orders', 'listings', 'charges', 'payouts'], [Filter::CHANNEL, Filter::STATE, Filter::SEARCH],
+            self::KEY, 'commerce', self::say('price_list.title'), self::say('price_list.about'), [P::ENTERPRISE_VIEW_COMMERCE], ['D04.06', 'D04.07', 'S7.1.4', 'X7.1'], ['orders', 'listings', 'promotions', 'charges', 'payouts'], [Filter::CHANNEL, Filter::STATE, Filter::SEARCH],
         );
     }
 
@@ -66,6 +73,7 @@ final readonly class Prices implements OffersItsOwn, View
                 ->add(self::say('blocks.at_a_glance'), static fn (): Figures => self::figures($rows, $floors, $ask))
                 ->add(self::say('blocks.price_list'), static fn (): Table => self::table($rows, $floors, $ask))
                 ->add(self::say('blocks.offers'), static fn (): ?Table => self::offers($ask))
+                ->add(self::say('blocks.promotions'), static fn (): ?Table => self::promotions($ask))
                 ->add(self::say('blocks.meant'), static fn (): Leads => new Leads('meant', self::say('blocks.meant'), [
                     ['key' => 'rules', 'title' => self::say('rules.title'), 'says' => self::say('rules.about'), 'link' => self::RULES],
                     ['key' => 'audit', 'title' => self::say('audit.kinds.prices_apart'), 'says' => self::say('price_list.apart'), 'link' => self::to(AuditOfSelling::KEY, null, ['state' => 'prices_apart'])],
@@ -116,6 +124,7 @@ final readonly class Prices implements OffersItsOwn, View
             ...self::seesProfit($ask) ? [
                 new Tile('under', self::say('tiles.under'), $of(self::isUnder(...)), isMoreBetter: false, says: self::say('tiles.under_how')), new Tile('without_cost', self::say('tiles.without_cost'), $of(static fn (PriceAndCost $one): bool => $one->cost === null), isMoreBetter: false),
             ] : [],
+            self::tile('store_reductions', self::ask($ask, self::OF_A_CODE, ['dimensions' => ['coupon'], 'totals' => true]), says: self::say('tiles.store_reductions_how')),
             new Tile('reduced', self::say('tiles.reduced'), $of(static fn (PriceAndCost $one): bool => self::isReduced($one->price))), new Tile('floors', self::say('tiles.floors'), self::whole(count($floors)), link: self::RULES),
         ]);
     }
@@ -153,7 +162,7 @@ final readonly class Prices implements OffersItsOwn, View
     private static function offers(Ask $ask): ?Table
     {
         $sees = self::seesProfit($ask);
-        $rows = self::by($ask, 'coupon', ['store_order_count', 'store_sales', 'store_reductions', 'store_new_customers']);
+        $rows = self::by($ask, 'coupon', self::OF_A_CODE, ['totals' => true]);
         unset($rows['']);
 
         if ($rows === []) {
@@ -169,5 +178,34 @@ final readonly class Prices implements OffersItsOwn, View
             'code' => (string) $code, 'orders' => $one->metrics['store_order_count'], 'sales' => $one->metrics['store_sales'], 'given' => $one->metrics['store_reductions'], 'new' => $one->metrics['store_new_customers'],
             ...$sees ? ['left' => isset($left[$code]) ? self::amountOf($left[$code]) : Metric::unavailable(Unavailable::NO_COST_BASIS), 'share' => isset($left[$code]) ? self::shareOf($left[$code]) : Metric::unavailable(Unavailable::NO_COST_BASIS)] : [],
         ]], array_keys($rows), $rows), all: count($rows), says: self::say('price_list.offers_how'));
+    }
+
+    /** What the stores say they had on offer in these days, also what needs no code: of a bundle or a gift no order says that it was used. */
+    private static function promotions(Ask $ask): ?Table
+    {
+        [$most, $stores] = [50, self::stores($ask)];
+        $running = Read::of('promotions', $ask->companies)->where(static fn (Builder $its): Builder => $its->whereNull('ends_at')->orWhere('ends_at', '>=', $ask->days->start->utc()))->where(static fn (Builder $its): Builder => $its->whereNull('starts_at')->orWhere('starts_at', '<=', $ask->days->end->utc()))
+            ->when($stores !== null, static fn (Builder $its): Builder => $its->whereIn('connect_source_id', $stores));
+        $rows = (clone $running)->with('connectSource:id,name')->orderByDesc('on_day')->orderByDesc('id')->limit($most)->get();
+
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        $all = $rows->count() < $most ? $rows->count() : $running->count();
+        $with = array_change_key_case(self::by($ask, 'coupon', self::OF_A_CODE, ['totals' => true]), CASE_LOWER);
+
+        return new Table('promotions', self::say('blocks.promotions'), [
+            new Column('offer', self::say('columns.offer'), Column::WORDS, true), new Column('kind', self::say('columns.kind'), Column::WORDS, true), new Column('worth', self::say('columns.gives'), Column::FIGURE, true), new Column('store', self::say('columns.store')), new Column('pays', self::say('columns.pays')), new Column('orders', self::say('columns.orders_with_code'), Column::FIGURE),
+        ], $rows->map(static fn (FabricPromotion $one): array => ['key' => 'offer-'.$one->id, 'link' => null, 'tone' => null, 'cells' => array_filter([
+            'offer' => (string) ($one->name ?? $one->code ?? '') ?: self::say('not_told'), 'kind' => WordOf::of('promotions', 'kind', $one->kind), 'store' => (string) $one->connectSource?->name,
+            'worth' => match (true) {
+                $one->value === null => null, $one->kind === 'percent' => self::percent(self::number($one->value)), $one->currency !== null => self::money($one->value, $one->currency), default => null,
+            },
+            'pays' => self::say('price_list.paid_by_'.match ($one->is_platform_paid) {
+                true => 'platform', false => 'company', null => 'untold'
+            }),
+            'orders' => $one->code === null ? Metric::unavailable(Unavailable::NO_SOURCE_TELLS_IT) : ($with[mb_strtolower($one->code)]->metrics['store_order_count'] ?? self::whole(0)),
+        ], static fn (mixed $cell): bool => $cell !== null)])->all(), all: $all, says: self::say('price_list.promotions_how'));
     }
 }

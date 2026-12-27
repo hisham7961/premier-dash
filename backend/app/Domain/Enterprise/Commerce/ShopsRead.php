@@ -8,6 +8,7 @@ use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Fabric\Contracts\Covered as Reading;
 use App\Domain\Fabric\Contracts\TellsHowFarASourceGoes;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\TellsAny;
 use App\Models\ConnectSource;
 use App\Models\LegalEntity;
 use Illuminate\Support\Facades\DB;
@@ -29,16 +30,16 @@ final readonly class ShopsRead
     public function coverage(array $companies, string $dataset, array $kinds = self::SELLERS, ?array $only = null): array
     {
         $sources = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->where('state', ConnectSource::GIVEN)->whereIn('kind', $kinds)->when($only !== null, static fn ($some) => $some->whereIn('id', $only))
-            ->orderBy('name')->orderBy('id')->get(['id', 'legal_entity_id', 'name', 'kind']);
+            ->orderBy('name')->orderBy('id')->select(['id', 'legal_entity_id', 'name', 'kind'])->selectRaw(TellsAny::of('fabric_'.$dataset, 'connect_sources').' as tells_any')->get();
+        sort($companies);
         $told = array_column($this->runs->among($companies, $dataset), null, 'source');
         $found = [];
 
         foreach ($sources as $one) {
             $reading = $told[(int) $one->id] ?? null;
 
-            // One that never had anything to do with it is not missing: a page of its own says what a source can tell.
             $state = $reading->state ?? Reading::NOT_READ;
-            $isTold = ! in_array($state, [Reading::NOT_READ, Reading::NEVER], true) || DB::table('fabric_'.$dataset)->where('connect_source_id', $one->id)->exists();
+            $isTold = ! in_array($state, [Reading::NOT_READ, Reading::NEVER], true) || $one->tells_any;
 
             // One that never had anything to do with it is not missing: a page of its own says what a source can tell.
             if ($state === Reading::NOT_READ && ! $isTold) {

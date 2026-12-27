@@ -34,6 +34,9 @@ final readonly class ReturningCustomers
     /** Customers of a month before the part that came back is told: one of three is no third of anything. */
     public const int LEAST = 10;
 
+    /** Months after the first order over which the worth of a customer is told. */
+    public const array HORIZONS = [3, 6, 12];
+
     public function __construct(private CurrencyConverter $rates) {}
 
     /**
@@ -115,6 +118,33 @@ final readonly class ReturningCustomers
         usort($groups, static fn (array $one, array $other): int => $other['amount']->amount->compareTo($one['amount']->amount));
 
         return ['groups' => array_map(static fn (array $one): array => [...$one, 'amount' => $one['amount']->rounded(), 'each' => Money::of($one['amount']->amount->dividedBy($one['customers'], 6, RoundingMode::HalfUp), $context->reportingCurrency)->rounded()], $groups), 'untold' => $untold, 'days' => $settings->windowDays];
+    }
+
+    /**
+     * What a customer had ordered so many months after the first order: seen, and promised of nobody. Only those are in it who
+     * began in the year that ended so many months before the last day, so that each had the whole time to come back.
+     *
+     * @param  list<int>|null  $stores
+     * @return list<array{months: int, customers: int, again: int, orders: int, each: ?Money, untold: int}> `each` is null under the least number
+     */
+    public function worth(MetricContext $context, ?array $stores = null, ?string $country = null): array
+    {
+        $last = CarbonImmutable::parse($context->range->endDate());
+        [$turn, $given] = $this->turning($this->known($context, $stores, $country), $context, $context->reportingCurrency);
+        $first = $this->known($context, $stores, $country)->orderByRaw('f.legal_entity_id, f.customer, f.on_day, f.id')->selectRaw('distinct on (f.legal_entity_id, f.customer) f.legal_entity_id as company, f.customer as who, f.on_day as first_day, f.is_first_order');
+
+        return array_map(function (int $months) use ($context, $stores, $country, $last, $turn, $given, $first): array {
+            $until = $last->subMonthsNoOverflow($months);
+            $each = $this->known($context, $stores, $country)->joinSub(clone $first, 'x', static fn ($on) => $on->on('x.company', '=', 'f.legal_entity_id')->on('x.who', '=', 'f.customer'))
+                ->whereRaw('x.is_first_order is not false and x.first_day > ?::date and x.first_day <= ?::date and f.on_day < x.first_day + make_interval(months => ?)', [$until->subYearNoOverflow()->toDateString(), $until->toDateString(), $months])
+                ->groupBy('x.company', 'x.who')->selectRaw("count(*) as orders, sum(f.total * {$turn}) as amount, count(*) filter (where ({$turn}) is null) as untold", [...$given, ...$given]);
+            $told = DB::query()->fromSub($each, 'c')->selectRaw('count(*) filter (where untold = 0) as customers, count(*) filter (where untold = 0 and orders > 1) as again, coalesce(sum(orders) filter (where untold = 0), 0) as orders, sum(amount) filter (where untold = 0) as amount, count(*) filter (where untold > 0) as untold')->first();
+
+            return [
+                'months' => $months, 'customers' => (int) $told->customers, 'again' => (int) $told->again, 'orders' => (int) $told->orders, 'untold' => (int) $told->untold,
+                'each' => (int) $told->customers < self::LEAST ? null : Money::of(BigDecimal::of((string) $told->amount)->dividedBy((int) $told->customers, 6, RoundingMode::HalfUp), $context->reportingCurrency)->rounded(),
+            ];
+        }, self::HORIZONS);
     }
 
     /**

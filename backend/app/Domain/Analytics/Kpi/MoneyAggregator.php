@@ -11,6 +11,7 @@ use App\Domain\Money\DatabaseConversion;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Domain\Support\DataVersion;
+use App\Domain\Support\ReadOnce;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -149,9 +150,10 @@ class MoneyAggregator
         // upper(btrim(coalesce(...))) rather than a plain inequality, so that the three things
         // PHP's loop used to fold together stay folded together: casing, padding, and a null or
         // empty code — which is foreign, not free.
-        return (clone $query)
-            ->whereRaw("upper(btrim(coalesce({$currencyColumn}, ''))) <> ?", [$reporting])
-            ->exists();
+        $others = (clone $query)->whereRaw("upper(btrim(coalesce({$currencyColumn}, ''))) <> ?", [$reporting]);
+
+        // The rows of a table and their total stand on the same amounts, and so do the parts of one page.
+        return ReadOnce::of('another currency '.md5($others->toRawSql()), static fn (): bool => $others->exists());
     }
 
     /**

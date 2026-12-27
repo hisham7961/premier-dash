@@ -92,8 +92,8 @@ final readonly class Returns implements View
 
     private static function stages(Ask $ask): ?Shares
     {
-        $rows = self::by($ask, 'told_state', ['store_returns']);
-        $all = self::ask($ask, ['store_returns'])->totals['store_returns'];
+        $rows = self::by($ask, 'told_state', ['store_returns'], ['totals' => true]);
+        $all = self::ask($ask, ['store_returns'], ['dimensions' => ['told_state'], 'totals' => true])->totals['store_returns'];
 
         return $rows === [] ? null : new Shares('stages', self::say('blocks.stages'), $all, array_map(static fn (int|string $stage, ResultRow $one): array => [
             'key' => (string) $stage ?: 'unknown', 'title' => WordOf::of('returns', 'stage', (string) $stage ?: 'unknown'), 'value' => $one->metrics['store_returns'], 'share' => self::share($one->metrics['store_returns'], $all)->decimal(), 'link' => null,

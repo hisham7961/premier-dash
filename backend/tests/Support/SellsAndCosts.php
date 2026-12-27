@@ -19,7 +19,7 @@ trait SellsAndCosts
     private function openTheShops(string $now = '2026-06-15 09:00:00'): void
     {
         $this->travelTo($now);
-        $this->openTheEnterprise([P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_TREASURY, P::ENTERPRISE_VIEW_MARKETING, P::FINANCE_VIEW, P::FINANCE_VIEW_PROFIT, P::SALES_VIEW, P::SALES_VIEW_CUSTOMERS, P::INVENTORY_VIEW]);
+        $this->openTheEnterprise([P::ENTERPRISE_VIEW_COMMERCE, P::ENTERPRISE_VIEW_CUSTOMERS, P::ENTERPRISE_VIEW_TREASURY, P::ENTERPRISE_VIEW_MARKETING, P::FINANCE_VIEW, P::FINANCE_VIEW_PROFIT, P::SALES_VIEW, P::SALES_VIEW_CUSTOMERS, P::INVENTORY_VIEW]);
         $this->of = $this->sources($this->ours);
     }
 
@@ -82,6 +82,7 @@ trait SellsAndCosts
         return match (true) {
             ! is_array($one) => $one === null ? null : (string) $one,
             isset($one['text']) => $one['text'],
+            isset($one['said']) => self::short($one['said']),
             isset($one['words']) => self::short($one['words']),
             ($one['value'] ?? null) === null => 'none: '.($one['reason'] ?? $one['reason_code'] ?? '?'),
             default => ($one['state'] === 'estimated' ? '~' : '').$one['value'],

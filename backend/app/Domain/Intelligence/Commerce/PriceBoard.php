@@ -56,9 +56,9 @@ final readonly class PriceBoard
             return [];
         }
 
-        $rows = FactSource::query(ToldSources::STORE_SOLD, $context, $how['joins'] ?? [])->whereRaw("f.kind = 'cost' and f.costed and f.amount is not null and f.pieces > 0 and {$how['key']} is not null")
-            ->groupByRaw("f.legal_entity_id, {$how['key']}, f.connect_source_id, f.currency")->orderByRaw('sum(f.pieces)')
-            ->selectRaw("f.legal_entity_id as company, {$how['key']} as article, f.connect_source_id as store, f.currency, sum(f.amount) as cost, sum(f.pieces) as pieces")->get();
+        $rows = FactSource::query(ToldSources::STORE_SOLD, $context, $how['joins'] ?? [])->whereRaw("f.kind = 'cost' and f.piece_cost is not null and f.costed_pieces > 0 and {$how['key']} is not null")
+            ->groupByRaw("f.legal_entity_id, {$how['key']}, f.connect_source_id, f.currency")->orderByRaw('sum(f.costed_pieces)')
+            ->selectRaw("f.legal_entity_id as company, {$how['key']} as article, f.connect_source_id as store, f.currency, sum(f.piece_cost * f.costed_pieces) as cost, sum(f.costed_pieces) as pieces")->get();
         $told = [];
 
         // The one sold most stands for a store that told no cost.

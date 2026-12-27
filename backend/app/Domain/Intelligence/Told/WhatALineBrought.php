@@ -23,7 +23,7 @@ final class WhatALineBrought
         return WorkedOut::rows("what lines of {$companies} brought from {$from} to {$to}", static fn (): string => self::statement($companies, $from, $to));
     }
 
-    /** Columns: those of a line, and kind, currency, amount, pieces, pieces_back, assumed, untaxed, costed. */
+    /** Columns: those of a line, and kind, currency, amount, pieces, pieces_back, assumed, untaxed, costed, and beside a cost what one piece costs and how many were sold of it. */
     private static function statement(string $companies, string $from, string $to): string
     {
         [$article, $book] = WhatAnOrderLeaves::article();
@@ -50,12 +50,12 @@ final class WhatALineBrought
             ), told as (
                 select l.id, l.legal_entity_id, l.connect_source_id, l.parent_id, l.key, l.product_key, l.variant_key, l.sku, l.barcode, l.name, l.category, l.is_gift, l.quantity as pieces, l.pieces_back, l.untaxed, l.piece_cost is not null as costed,
                     l.currency, l.net * case when l.of_lines > 0 and l.of_goods >= 0 and l.of_goods < l.of_lines then l.of_goods / l.of_lines else 1 end * case when l.quantity > 0 then (l.quantity - l.pieces_back) / l.quantity when l.is_all_back then 0 else 1 end as sold,
-                    coalesce(l.cost_currency, l.currency) as cost_currency, l.piece_cost * greatest(l.quantity - l.in_stock, 0) as cost, l.is_of_books
+                    coalesce(l.cost_currency, l.currency) as cost_currency, l.piece_cost * greatest(l.quantity - l.in_stock, 0) as cost, l.is_of_books, l.piece_cost, l.quantity
                 from lines l
             )
-            select id, legal_entity_id, connect_source_id, parent_id, key, product_key, variant_key, sku, barcode, name, category, is_gift, 'sold' as kind, currency, sold as amount, pieces, pieces_back, false as assumed, untaxed, costed from told
+            select id, legal_entity_id, connect_source_id, parent_id, key, product_key, variant_key, sku, barcode, name, category, is_gift, 'sold' as kind, currency, sold as amount, pieces, pieces_back, false as assumed, untaxed, costed, null::numeric as piece_cost, null::numeric as costed_pieces from told
             union all
-            select id, legal_entity_id, connect_source_id, parent_id, key, product_key, variant_key, sku, barcode, name, category, is_gift, 'cost', cost_currency, cost, null, null, is_of_books and cost is not null, untaxed, costed from told
+            select id, legal_entity_id, connect_source_id, parent_id, key, product_key, variant_key, sku, barcode, name, category, is_gift, 'cost', cost_currency, cost, null, null, is_of_books and cost is not null, untaxed, costed, piece_cost, quantity from told
             SQL;
     }
 }

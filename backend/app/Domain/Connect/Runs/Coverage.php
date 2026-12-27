@@ -7,6 +7,7 @@ namespace App\Domain\Connect\Runs;
 use App\Domain\Connect\Contracts\Refused;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Domain\Fabric\Contracts\TellsHowFarASourceGoes;
+use App\Domain\Support\ReadOnce;
 use App\Models\ConnectAccount;
 use App\Models\ConnectImport;
 use App\Models\ConnectRefused;
@@ -32,6 +33,16 @@ final readonly class Coverage implements TellsHowFarASourceGoes
     }
 
     public function among(array $companies, ?string $dataset = null): array
+    {
+        // A page asks it for itself and for each figure on it.
+        return ReadOnce::of('how far '.($dataset ?? 'everything').' goes for '.implode(',', $companies), fn (): array => $this->over($companies, $dataset));
+    }
+
+    /**
+     * @param  list<int>  $companies
+     * @return list<Covered>
+     */
+    private function over(array $companies, ?string $dataset): array
     {
         $sources = ConnectSource::query()->whereIn('legal_entity_id', $companies)->whereNotNull('given_at')->orderBy('id')->get();
         $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->pluck('id'))->when($dataset !== null, static fn ($query) => $query->where('dataset', $dataset))->orderBy('dataset')->get()->groupBy('connect_source_id');

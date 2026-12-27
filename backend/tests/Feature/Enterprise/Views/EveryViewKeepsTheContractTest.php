@@ -219,6 +219,7 @@ final class EveryViewKeepsTheContractTest extends TestCase
         ];
         $somebody = $this->unattended($company, fn (): string => app(Persons::class)->digest((int) $company->id, 'customer', 'somebody@example.test'));
         $this->takeIn($sources['store'], 'orders', [[...$order('1001', 2), 'customer' => $somebody], $order('1002', 9), $order('1003', 40)]);
+        $this->takeIn($sources['store'], 'listings', [['key' => 'l1', 'product_key' => 'a', 'sku' => 'ABC', 'name' => 'Article', 'state' => 'live', 'price' => '5', 'currency' => 'KWD', 'has_picture' => false]]);
         $this->takeIn($sources['gateway'], 'charges', [['key' => 'ch1', 'order_number' => '1001', 'made_at' => now()->subDay()->toIso8601ZuluString(), 'state' => 'captured', 'currency' => 'KWD', 'amount' => '10', 'captured' => '10']]);
         // Which of them are one thing is found by the rules, as every night.
         LookForWhatIsOne::dispatchSync((int) $company->id);

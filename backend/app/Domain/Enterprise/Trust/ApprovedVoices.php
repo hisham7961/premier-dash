@@ -57,7 +57,7 @@ final class ApprovedVoices implements SaysWhoSpeaks
             return [];
         }
 
-        $kinds = DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->pluck('kind', 'id')->all();
+        $kinds = ReadOnce::of('the kinds of the sources of '.implode(',', $companies), static fn (): array => DB::table('connect_sources')->whereIn('legal_entity_id', $companies)->pluck('kind', 'id')->all());
         $lives = Lives::of(array_map(static fn (Reach $one): int => $one->source, $telling));
         $windows = ReadOnce::of('who is approved for '.$fact.' of '.implode(',', $companies), fn (): array => $this->authorities->over($companies, $fact, self::$asIf));
         $voices = [];

@@ -59,7 +59,7 @@ trait OfCommerce
     /** One currency for the whole page: that of the company, or of the reader where there are several. */
     private static function context(Ask $ask, ?DateRange $days = null): MetricContext
     {
-        $currency = $ask->currency ?? ($ask->isAboutOne() ? FigureNow::currencyOf(LegalEntity::query()->findOrFail($ask->companies[0])) : null);
+        $currency = $ask->currency ?? ($ask->isAboutOne() ? ReadOnce::of('the currency of '.$ask->companies[0], static fn (): string => FigureNow::currencyOf(LegalEntity::query()->findOrFail($ask->companies[0]))) : null);
 
         return MetricContext::from(app(CompanyContext::class), $days ?? $ask->days, $currency);
     }
@@ -102,7 +102,7 @@ trait OfCommerce
             return ['' => CostsOfASale::left($known->metrics ?? [])];
         }
 
-        $told = self::ask($ask, ['store_sales_kept', ...array_values(CostsOfASale::FIGURES)], ['dimensions' => [$by], 'filters' => ['cost_known' => ['known']]], $days);
+        $told = self::ask($ask, ['store_sales_kept', ...array_values(CostsOfASale::FIGURES)], ['dimensions' => [$by], 'totals' => false, 'filters' => ['cost_known' => ['known']]], $days);
 
         return array_map(static fn (ResultRow $one): Left => CostsOfASale::left($one->metrics), array_column(array_map(static fn (ResultRow $one): array => [(string) $one->keys[$by], $one], $told->rows), 1, 0));
     }
@@ -240,7 +240,7 @@ trait OfCommerce
         $grain = self::grain($ask->days);
         $by = [];
 
-        foreach (self::ask($ask, $figures, ['grain' => $grain])->rows as $one) {
+        foreach (self::ask($ask, $figures, ['grain' => $grain, 'totals' => false])->rows as $one) {
             if ($one->bucket !== null) {
                 $by[substr((string) $one->bucket, 0, 10)] = $one->metrics;
             }
@@ -269,7 +269,7 @@ trait OfCommerce
     }
 
     /**
-     * Rows of a grouping by its key.
+     * Rows of a grouping by its key, without the figures of all of them together unless `totals` asks for those.
      *
      * @param  list<string>  $figures
      * @param  array<string, mixed>  $more
@@ -279,7 +279,7 @@ trait OfCommerce
     {
         $found = [];
 
-        foreach (self::ask($ask, $figures, ['dimensions' => [$dimension], ...$more], $days)->rows as $one) {
+        foreach (self::ask($ask, $figures, ['dimensions' => [$dimension], 'totals' => false, ...$more], $days)->rows as $one) {
             $found[(string) ($one->keys[$dimension] ?? '')] = $one;
         }
 

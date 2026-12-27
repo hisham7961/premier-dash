@@ -29,6 +29,7 @@ use App\Domain\Intelligence\Abc\AbcThresholds;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Commerce\Basket;
 use App\Domain\Intelligence\Commerce\BasketPair;
+use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Support\ReadOnce;
 use App\Models\User;
@@ -41,6 +42,9 @@ final readonly class Products implements OffersItsOwn, View
     public const string KEY = 'commerce.products';
 
     private const array CLASSES = [AbcClass::A, AbcClass::B, AbcClass::C];
+
+    /** Articles whose figures are asked for in one question. */
+    private const int AT_ONCE = 200;
 
     public function __construct(private AbcEngine $abc, private Basket $basket) {}
 
@@ -77,11 +81,17 @@ final readonly class Products implements OffersItsOwn, View
     /** By what is left of the sale after the goods, or by the sale where the reader may not see that. */
     private function ranking(Ask $ask): AbcRanking
     {
+        return $this->ranked($ask)['ranking'];
+    }
+
+    /** @return array{ranking: AbcRanking, result: QueryResult} every article, however many there are, those sold for most first */
+    private function ranked(Ask $ask): array
+    {
         $context = self::context($ask);
         $stores = self::stores($ask);
         $query = AnalyticsQuery::fromArray(['metrics' => ['store_article_sales'], 'dimensions' => ['article'], 'limit' => AnalyticsQuery::MAX_LIMIT, 'filters' => $stores === null ? [] : ['source' => array_map(strval(...), $stores)]], $ask->reader, $context->range);
 
-        return ReadOnce::of('the articles by their classes '.$context->range->key().json_encode($stores), fn (): AbcRanking => $this->abc->run($query, $context, AbcThresholds::default())['ranking']);
+        return ReadOnce::of('the articles by their classes '.$context->range->key().json_encode($stores), fn (): array => $this->abc->run($query, $context, AbcThresholds::default()));
     }
 
     private function figures(Ask $ask, array $basket): Figures
@@ -105,16 +115,24 @@ final readonly class Products implements OffersItsOwn, View
         $ranking = $this->ranking($ask);
         $sees = self::seesProfit($ask);
         [$class, $search] = [$ask->only(Filter::STATE), $ask->only(Filter::SEARCH)];
-        $rows = self::by($ask, 'article', ['store_article_sales', 'store_article_pieces', 'store_article_back_rate', ...$sees ? ['store_article_sales_with_cost', 'store_article_profit', 'store_article_margin'] : []]);
         $classes = [];
 
         foreach ($ranking->entries as $one) {
             $classes[(string) ($one->keys['article'] ?? '')] = $one;
         }
 
-        $rows = array_filter($rows, static fn (ResultRow $one, int|string $key): bool => ($class === null || ($classes[$key]->class ?? null) === $class) && ($search === null || mb_stripos((string) $one->labels['article'], (string) $search) !== false), ARRAY_FILTER_USE_BOTH);
-        $all = count($rows);
-        $shown = array_slice($rows, ($ask->page - 1) * $ask->size, $ask->size, true);
+        $all = [];
+
+        foreach ($this->ranked($ask)['result']->rows as $one) {
+            $key = (string) ($one->keys['article'] ?? '');
+
+            if (($class === null || ($classes[$key]->class ?? null) === $class) && ($search === null || mb_stripos((string) $one->labels['article'], (string) $search) !== false)) {
+                $all[$key] = $one;
+            }
+        }
+
+        $shown = $this->figuresOf($ask, array_slice($all, ($ask->page - 1) * $ask->size, $ask->size, true), $sees);
+        $all = count($all);
 
         return new Table('articles', self::say('blocks.articles'), [
             new Column('article', self::say('columns.article'), Column::WORDS, true), new Column('class', self::say('columns.class'), Column::STATE), new Column('sales', self::say('tiles.store_article_sales'), Column::FIGURE, true), new Column('part', self::say('columns.part_of_sales'), Column::FIGURE), new Column('pieces', self::say('tiles.store_article_pieces'), Column::FIGURE),
@@ -126,6 +144,29 @@ final readonly class Products implements OffersItsOwn, View
             'sales' => $one->metrics['store_article_sales'], 'part' => isset($classes[$key]) && $classes[$key]->share !== null ? self::percent(self::number((string) $classes[$key]->share)) : null, 'pieces' => $one->metrics['store_article_pieces'], 'back' => self::percent($one->metrics['store_article_back_rate']),
             ...$sees ? ['profit' => $one->metrics['store_article_profit'], 'margin' => self::percent($one->metrics['store_article_margin']), 'known' => self::share($one->metrics['store_article_sales_with_cost'], $one->metrics['store_article_sales'])] : [],
         ], static fn (mixed $cell): bool => $cell !== null)], array_keys($shown), $shown), $ask->page, max(1, (int) ceil($all / $ask->size)), $all, says: self::say('products.how'));
+    }
+
+    /**
+     * The figures of the articles of one page, in their order.
+     *
+     * @param  array<int|string, ResultRow>  $these
+     * @return array<int|string, ResultRow>
+     */
+    private function figuresOf(Ask $ask, array $these, bool $sees): array
+    {
+        $shown = ['store_article_sales', 'store_article_pieces', 'store_article_back_rate', ...$sees ? ['store_article_sales_with_cost', 'store_article_profit', 'store_article_margin'] : []];
+        $told = [];
+
+        // What is not linked to an article has no number to be asked for by, and comes with the first of all.
+        foreach (isset($these['']) ? [null] : array_chunk(array_keys($these), self::AT_ONCE) as $some) {
+            $told += self::by($ask, 'article', $shown, $some === null ? [] : ['filters' => ['article' => array_map(strval(...), $some)]]);
+        }
+
+        foreach (isset($these['']) ? array_chunk(array_keys(array_diff_key($these, $told)), self::AT_ONCE) : [] as $some) {
+            $told += self::by($ask, 'article', $shown, ['filters' => ['article' => array_map(strval(...), $some)]]);
+        }
+
+        return array_intersect_key(array_replace($these, $told), $these);
     }
 
     /** @param  array<string, mixed>  $basket */

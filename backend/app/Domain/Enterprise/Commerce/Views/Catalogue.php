@@ -14,6 +14,7 @@ use App\Domain\Enterprise\Views\Asked\OffersItsOwn;
 use App\Domain\Enterprise\Views\Blocks\Bars;
 use App\Domain\Enterprise\Views\Blocks\Column;
 use App\Domain\Enterprise\Views\Blocks\Figures;
+use App\Domain\Enterprise\Views\Blocks\Leads;
 use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Blocks\Tile;
 use App\Domain\Enterprise\Views\Building;
@@ -64,6 +65,7 @@ final readonly class Catalogue implements OffersItsOwn, View
                 ], array_map(static fn (array $one): array => ['key' => 'store-'.$one['store'], 'link' => null, 'tone' => null, 'cells' => [
                     'store' => $one['name'], 'all' => self::whole($one['all']), 'live' => self::whole($one['live']), 'whole' => $one['live'] === 0 ? Metric::unavailable(Unavailable::NO_ACTIVITY) : self::share(self::whole($one['whole']), self::whole($one['live'])),
                 ]], $told['by']), all: count($told['by'])))
+                ->add(self::say('blocks.ways'), static fn (): Leads => self::leads([Prices::KEY, Channels::KEY]))
                 ->answer(self::coverage($ask, ['listings']), method: self::say('catalogue.method'));
         });
     }

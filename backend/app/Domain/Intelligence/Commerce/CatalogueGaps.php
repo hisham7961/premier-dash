@@ -31,6 +31,9 @@ final readonly class CatalogueGaps
     /** Its number stands on two articles of one store. */
     public const string SKU_TWICE = 'sku_twice';
 
+    /** Two stores tell another bar code or another weight of one article: one of them is wrong, or it is not one article. */
+    public const string UNLIKE = 'unlike';
+
     /** Nobody knows which article of the company it is, so it has no cost, no stock elsewhere and no second store. */
     public const string NOT_KNOWN = 'not_known';
 
@@ -41,7 +44,7 @@ final readonly class CatalogueGaps
 
     public const string NOT_SOLD = 'not_sold';
 
-    public const array KINDS = [self::SKU_TWICE, self::NO_PRICE, self::NOT_KNOWN, self::EMPTY, self::HIDDEN, self::NO_PICTURE, self::NO_WORDS, self::NO_SKU, self::NO_WEIGHT, self::NOT_SOLD];
+    public const array KINDS = [self::SKU_TWICE, self::UNLIKE, self::NO_PRICE, self::NOT_KNOWN, self::EMPTY, self::HIDDEN, self::NO_PICTURE, self::NO_WORDS, self::NO_SKU, self::NO_WEIGHT, self::NOT_SOLD];
 
     public function __construct(private JoinsToThings $things) {}
 
@@ -88,16 +91,23 @@ final readonly class CatalogueGaps
         $how = $this->things->how('article', 'listings');
         [$key, $joins] = [$how['key'] ?? 'null::bigint', implode(' ', array_column($how['joins'] ?? [], 'sql'))];
         $companies = $context->entityIds ?: [0];
+        $unlike = $how === null ? 'false' : 'a.article is not null';
         $sold = FactSource::query(ToldSources::STORE_LINES, $context)->whereNotNull('f.product_key')->selectRaw("distinct f.connect_source_id as store, f.product_key, coalesce(f.variant_key, '') as variant");
         // What a store never says of any of its articles it cannot be missing on one of them.
         $tells = static fn (string $what): string => "case when bool_or({$what} is not null) over (partition by f.connect_source_id) then";
 
+        // Where a store has several sizes of an article they may well weigh differently, so only one of each store is laid beside another.
+        $apart = $how === null ? null : DB::query()->fromRaw('fabric_listings as f '.$joins)->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->where('f.state', '<>', 'ended')->whereRaw("{$key} is not null")->groupByRaw('1')
+            ->havingRaw('count(distinct f.connect_source_id) > 1 and count(*) = count(distinct f.connect_source_id) and (min(f.barcode) <> max(f.barcode) or min(f.weight_grams) <> max(f.weight_grams))')->selectRaw("{$key} as article");
+
         return DB::query()->fromRaw('fabric_listings as f '.$joins)->join('connect_sources as its', 'its.id', '=', 'f.connect_source_id')
             ->leftJoinSub($sold, 's', static fn ($on) => $on->on('s.store', '=', 'f.connect_source_id')->on('s.product_key', '=', 'f.product_key')->whereRaw("s.variant in ('', coalesce(f.variant_key, ''))"))
+            ->when($apart !== null, static fn (Builder $its): Builder => $its->leftJoinSub($apart, 'a', static fn ($on) => $on->whereRaw("a.article = {$key}")))
             ->whereIn('f.legal_entity_id', $companies)->whereNull('f.gone_at')->where('f.state', '<>', 'ended')->when($stores !== null, static fn (Builder $its): Builder => $its->whereIn('f.connect_source_id', $stores))
             ->selectRaw("distinct on (f.id) f.id, f.legal_entity_id as company, f.connect_source_id as store, its.name as store_name, coalesce(f.name, f.sku, f.key) as name, f.sku, f.state, f.state = 'live' as is_live, {$key} as article,
                 {$tells('f.has_picture')} f.has_picture is false end as no_picture, {$tells('f.has_words')} f.has_words is false end as no_words, {$tells('f.price')} f.state = 'live' and coalesce(f.price, 0) = 0 end as no_price,
                 {$tells('f.sku')} f.sku is null end as no_sku, {$tells('f.weight_grams')} f.weight_grams is null end as no_weight, f.sku is not null and count(*) filter (where f.sku is not null) over (partition by f.connect_source_id, f.sku) > 1 as sku_twice,
+                {$unlike} as unlike,
                 {$key} is null as not_known, {$tells('f.stock')} f.state = 'live' and f.stock <= 0 end as empty, {$tells('f.stock')} f.state in ('hidden', 'draft') and f.stock > 0 end as hidden, f.state = 'live' and s.store is null as not_sold")
             ->orderBy('f.id');
     }

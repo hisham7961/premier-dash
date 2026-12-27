@@ -33,6 +33,8 @@ final readonly class Selling implements View
 
     public const string KEY = 'commerce.selling';
 
+    private const array SHOWN = ['store_sales', 'store_order_count', 'average_store_order', 'store_new_customers', 'store_cancel_rate', 'store_return_rate'];
+
     public function definition(): ViewDefinition
     {
         return new ViewDefinition(
@@ -54,18 +56,17 @@ final readonly class Selling implements View
 
     private static function figures(Ask $ask): Figures
     {
-        $shown = ['store_sales', 'store_order_count', 'average_store_order', 'store_new_customers', 'store_cancel_rate', 'store_return_rate'];
-        [$now, $before] = [self::ask($ask, $shown), $ask->against === null ? null : self::ask($ask, $shown, days: $ask->against)];
-        $tiles = array_map(static fn (string $one): Tile => self::tile($one, $now, $before), $shown);
-        array_splice($tiles, 1, 0, [self::tile('store_sales_kept', self::sold($ask), $ask->against === null ? null : self::sold($ask, $ask->against)), ...self::seesProfit($ask) ? [self::leftTile(self::left($ask)[''])] : []]);
+        // Asked by store, as the table below asks it: one question answers both.
+        [$now, $before] = [self::ask($ask, self::SHOWN, ['dimensions' => ['source'], 'totals' => true]), $ask->against === null ? null : self::ask($ask, self::SHOWN, ['dimensions' => ['source'], 'totals' => true], $ask->against)];
+        $tiles = array_map(static fn (string $one): Tile => self::tile($one, $now, $before), self::SHOWN);
+        array_splice($tiles, 1, 0, [self::tile('store_sales_kept', self::sold($ask)), ...self::seesProfit($ask) ? [self::leftTile(self::left($ask)[''])] : []]);
 
         return new Figures('at_a_glance', self::say('blocks.at_a_glance'), $tiles);
     }
 
     private static function table(Ask $ask): Table
     {
-        $shown = ['store_sales', 'store_order_count', 'store_cancel_rate', 'store_return_rate'];
-        [$now, $before] = [self::by($ask, 'source', $shown), $ask->against === null ? [] : self::by($ask, 'source', ['store_sales'], days: $ask->against)];
+        [$now, $before] = [self::by($ask, 'source', self::SHOWN, ['totals' => true]), $ask->against === null ? [] : self::by($ask, 'source', self::SHOWN, ['totals' => true], $ask->against)];
         $sees = self::seesProfit($ask);
         $left = $sees ? self::left($ask, 'source') : [];
 
@@ -96,8 +97,8 @@ final readonly class Selling implements View
 
     private static function states(Ask $ask): ?Shares
     {
-        $rows = self::by($ask, 'told_state', ['store_orders_placed']);
-        $all = self::ask($ask, ['store_orders_placed'])->totals['store_orders_placed'];
+        $rows = self::by($ask, 'told_state', ['store_orders_placed'], ['totals' => true]);
+        $all = self::ask($ask, ['store_orders_placed'], ['dimensions' => ['told_state'], 'totals' => true])->totals['store_orders_placed'];
 
         return $rows === [] ? null : new Shares('states', self::say('blocks.states'), $all, array_map(static fn (int|string $state, ResultRow $one): array => [
             'key' => (string) $state ?: 'unknown', 'title' => WordOf::of('orders', 'state', (string) $state ?: 'unknown'), 'value' => $one->metrics['store_orders_placed'], 'share' => self::share($one->metrics['store_orders_placed'], $all)->decimal(), 'link' => null,

@@ -25,6 +25,8 @@ use App\Domain\Intelligence\Commerce\ReturningCustomers;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\ReadOnce;
 use App\Models\User;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 
 /** Who buys again and what groups of customers come to. Nobody is named, for a store tells a digest and no more. */
 final readonly class Customers implements OffersItsOwn, View
@@ -52,6 +54,7 @@ final readonly class Customers implements OffersItsOwn, View
         return ReadOnce::during(fn (): Answer => Building::for($ask)
             ->add(self::say('blocks.at_a_glance'), fn (): Figures => $this->figures($ask))
             ->add(self::say('blocks.cohorts'), fn (): ?Cohorts => $this->cohorts($ask))
+            ->add(self::say('blocks.worth'), fn (): ?Table => $this->worth($ask))
             ->add(self::say('blocks.groups'), fn (): ?Table => $this->groups($ask))
             ->answer(self::coverage($ask), method: self::say('customers.method')));
     }
@@ -77,6 +80,24 @@ final readonly class Customers implements OffersItsOwn, View
         return $rows === [] ? null : new Cohorts('cohorts', self::say('blocks.cohorts'), 'month', array_map(strval(...), range(1, ReturningCustomers::MONTHS - 1)), array_map(static fn (array $one): array => [
             'began' => $one['began'], 'number' => $one['number'], 'values' => array_map(static fn (?string $part): ?Metric => $part === null ? null : self::percent(self::number($part)), $one['again']),
         ], $rows), self::say('customers.cohorts_how', ['n' => ReturningCustomers::LEAST]));
+    }
+
+    /** What a customer had ordered so many months after the first order. Seen of those who had that long, and no forecast. */
+    private function worth(Ask $ask): ?Table
+    {
+        $rows = $this->customers->worth(self::context($ask), self::stores($ask), $ask->only(Filter::COUNTRY));
+
+        return array_sum(array_column($rows, 'customers')) === 0 ? null : new Table('worth', self::say('blocks.worth'), [
+            new Column('after', self::say('columns.after'), Column::WORDS, true), new Column('each', self::say('columns.for_each_customer'), Column::FIGURE, true), new Column('orders', self::say('columns.orders_of_each'), Column::FIGURE), new Column('again', self::say('tiles.again'), Column::FIGURE), new Column('customers', self::say('columns.seen_of'), Column::FIGURE, true),
+        ], array_map(static function (array $one): array {
+            $few = Metric::unavailable(Unavailable::INSUFFICIENT_HISTORY);
+            $isTold = $one['each'] !== null;
+
+            return ['key' => 'after-'.$one['months'], 'link' => null, 'tone' => null, 'cells' => [
+                'after' => self::say('customers.after_'.$one['months']), 'each' => $isTold ? Metric::ok($one['each']) : $few, 'orders' => $isTold ? self::number((string) BigDecimal::of($one['orders'])->dividedBy($one['customers'], 2, RoundingMode::HalfUp)) : $few,
+                'again' => $isTold ? self::share(self::whole($one['again']), self::whole($one['customers'])) : $few, 'customers' => self::whole($one['customers']),
+            ]];
+        }, $rows), all: count($rows), says: self::say(array_sum(array_column($rows, 'untold')) === 0 ? 'customers.worth_how' : 'customers.worth_untold', ['n' => ReturningCustomers::LEAST]));
     }
 
     private function groups(Ask $ask): ?Table
