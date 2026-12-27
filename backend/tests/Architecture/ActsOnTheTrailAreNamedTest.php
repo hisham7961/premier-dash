@@ -11,6 +11,7 @@ use App\Domain\Connect\Life\HookDesk;
 use App\Domain\Connect\Life\HostDesk;
 use App\Domain\Connect\Life\Moves;
 use App\Domain\Connect\Life\SourceDesk;
+use App\Domain\Connect\Life\StorageDesk;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Runs\Stops;
 use App\Domain\Enterprise\Marketing\ExperimentDesk;
@@ -97,6 +98,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         // How an account ended, and which way it went between two versions.
         Moves::class => ['enterprise.account.disconnected', 'enterprise.account.retired'],
         Versions::class => ['enterprise.account.version_moved', 'enterprise.account.version_back'],
+        // The storage a provider puts its reports in, by what a person said of it.
+        StorageDesk::class => ['enterprise.account.storage_approved', 'enterprise.account.storage_refused', 'enterprise.account.storage_taken_back'],
         // An address for the messages of a provider, by what was done with it.
         HookDesk::class => ['enterprise.hub.door_made', 'enterprise.hub.door_secret_changed', 'enterprise.hub.door_paused', 'enterprise.hub.door_opened', 'enterprise.hub.door_closed'],
         // An experiment, by the step it took.
