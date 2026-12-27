@@ -7,6 +7,7 @@ namespace App\Providers\Enterprise\Keep;
 use App\Domain\Access\Permissions;
 use App\Domain\Enterprise\Procedures\Found;
 use App\Domain\Enterprise\Procedures\InForce;
+use App\Domain\Enterprise\Written\Papers;
 use App\Domain\Strategy\Standing;
 use App\Domain\Workforce\Knowledge\AtSource;
 use App\Domain\Workforce\Knowledge\Known;
@@ -34,7 +35,9 @@ final readonly class ProceduresForEmployees implements Source
         $year = array_find($ask->words, static fn (string $one): bool => preg_match('/^20\d{2}$/', $one) === 1 && (int) $one <= (int) substr($ask->today, 0, 4));
         $words = array_values(array_filter($ask->words, static fn (string $one): bool => $one !== $year));
 
-        return array_map($this->known(...), $this->inForce->meeting($ask->acting->user, $ask->companies, $words, $ask->atMost, $year === null ? null : (int) $year));
+        $found = $this->inForce->meeting($ask->acting->user, $ask->companies, $words, PHP_INT_MAX, $year === null ? null : (int) $year);
+
+        return array_map($this->known(...), array_slice(array_filter($found, static fn (Found $one): bool => self::isOpen($one->version, $ask)), 0, $ask->atMost));
     }
 
     public function stands(SourceAsk $ask, array $ids): array
@@ -42,16 +45,22 @@ final readonly class ProceduresForEmployees implements Source
         $stands = [];
 
         foreach ($this->inForce->now($ask->acting->user, $ask->companies, array_map(intval(...), array_filter($ids, static fn (string $one): bool => ctype_digit($one)))) as $id => $one) {
-            $stands[(string) $id] = $this->atSource($one);
+            self::isOpen($one, $ask) && $stands[(string) $id] = $this->atSource($one);
         }
 
         // One that was told for its time is asked about as itself, and is what it was: `9.3` is version 3 of the procedure 9.
         foreach (array_filter($ids, static fn (string $one): bool => preg_match('/^\d+\.\d+$/', $one) === 1) as $id) {
             $one = $this->inForce->version($ask->acting->user, $ask->companies, ...array_map(intval(...), explode('.', $id)));
-            $one === null || $stands[$id] = $this->atSource($one);
+            $one !== null && self::isOpen($one, $ask) && $stands[$id] = $this->atSource($one);
         }
 
         return $stands;
+    }
+
+    /** One whose words stand in a paper is there for whoever may open that paper, and for nobody else: what is told of it is kept and handed on. */
+    private static function isOpen(EnterpriseProcedureVersion $one, SourceAsk $ask): bool
+    {
+        return $one->legal_document_id === null || Papers::mayRead($one->legalDocument, $ask->acting->user);
     }
 
     private function known(Found $found): Known
@@ -87,6 +96,6 @@ final readonly class ProceduresForEmployees implements Source
     /** @return list<string> */
     private static function needs(EnterpriseProcedureVersion $one): array
     {
-        return array_values(array_unique([Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_VIEW_OPERATIONS, ...$one->needs]));
+        return array_values(array_unique([Permissions::ENTERPRISE_VIEW, Permissions::ENTERPRISE_VIEW_OPERATIONS, ...$one->needs, ...($one->legalDocument === null ? [] : Papers::needs($one->legalDocument))]));
     }
 }

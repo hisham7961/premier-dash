@@ -36,7 +36,7 @@ final readonly class InForce
 
         foreach ($words === [] ? [] : $this->open($reader, $companies) as $company) {
             $today = $this->clock->today($company)->toDateString();
-            $its = $this->ofACompany($company)->with(['legalDocument.latestExtraction', 'procedure' => static fn ($query) => $query->whateverItNeeds()])
+            $its = $this->ofACompany($company)
                 ->where(static fn (Builder $any): Builder => $any->where(static fn (Builder $now): Builder => $now->inForceOn($today))
                     ->when($year !== null, static fn (Builder $or): Builder => $or->orWhere(static fn (Builder $then): Builder => $then->where('state', EnterpriseProcedureVersion::APPROVED)->where('from_day', '<=', $year.'-12-31')->where('to_day', '>=', $year.'-01-01'))))
                 // The words of a paper stand in the archive: what it says is met there or not.
@@ -71,7 +71,7 @@ final readonly class InForce
         $its = [];
 
         foreach ($procedures === [] ? [] : $this->open($reader, $companies) as $company) {
-            foreach ($this->ofACompany($company)->inForceOn($this->clock->today($company)->toDateString())->whereIn('enterprise_procedure_id', $procedures)->with(['procedure' => static fn ($query) => $query->whateverItNeeds()])->get() as $one) {
+            foreach ($this->ofACompany($company)->inForceOn($this->clock->today($company)->toDateString())->whereIn('enterprise_procedure_id', $procedures)->get() as $one) {
                 if ($one->mayBeReadBy($reader)) {
                     $its[(int) $one->enterprise_procedure_id] = $one;
                 }
@@ -98,7 +98,7 @@ final readonly class InForce
     {
         $ids = array_map(static fn (LegalEntity $one): int => (int) $one->id, $this->open($reader, $companies));
         $its = $ids === [] ? null : EnterpriseProcedureVersion::query()->whateverItNeeds()->whereIn('legal_entity_id', $ids)->where('enterprise_procedure_id', $procedure)->where('version', $version)
-            ->where('state', EnterpriseProcedureVersion::APPROVED)->with(['procedure' => static fn ($query) => $query->whateverItNeeds()])->first();
+            ->where('state', EnterpriseProcedureVersion::APPROVED)->with(self::itsPaperAndHead())->first();
 
         return $its?->mayBeReadBy($reader) === true ? $its : null;
     }
@@ -119,7 +119,13 @@ final readonly class InForce
      */
     private function ofACompany(LegalEntity $company): Builder
     {
-        return EnterpriseProcedureVersion::query()->whateverItNeeds()->where('legal_entity_id', $company->id);
+        return EnterpriseProcedureVersion::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->with(self::itsPaperAndHead());
+    }
+
+    /** @return array<int|string, mixed> */
+    private static function itsPaperAndHead(): array
+    {
+        return ['legalDocument.latestExtraction', 'procedure' => static fn ($query) => $query->whateverItNeeds()];
     }
 
     /** @param  list<string>  $words */

@@ -104,14 +104,6 @@ Both pieces are built and joined. On 27 December 2026 the mending of these findi
 
 ## `keep`
 
-### keep-1 (critical): A passage from a restricted paper reaches people who may not open that paper, through what an employee keeps
-
-- **Where:** backend/app/Providers/Enterprise/Keep/ProceduresForEmployees.php:88 (needs), used at :69 and in known()
-- **What happens:** A procedure is a paper of the archive. An employee works for somebody who may open it, is told a passage, and keeps an observation from it. The passage carries only enterprise.view and enterprise.view_operations; the archive's rights (legal.view, sensitive parties) are missing. The kept item is then told to a reader who sees operations but may not open the archive. Orders and results take their rights from the same list (read in code, not run).
-- **What was promised:** D11.07: an unauthorized employee cannot retrieve hidden source snippets through search, embeddings, summaries or delegated tasks. Brief: narrowed in kept answers and handing on alike; a passage somebody may not read is not hinted at.
-- **How it was shown:** True
-- **What would mend it:** For a version with a paper, needs() adds legal.view, and legal.view_sensitive_parties where the paper names a party. stands() answers for such a version only where Papers::mayRead holds for the person asking. Add a test with a kept item and a second reader.
-
 ### keep-2 (high): What was kept from a replaced version is told as if it still held, even after its words were taken away
 
 - **Where:** backend/app/Providers/Enterprise/Keep/ProceduresForEmployees.php:49-69 (stands with '9.1', atSource)

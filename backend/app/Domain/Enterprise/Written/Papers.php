@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Enterprise\Written;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Fabric\Identity\DecisionRefused;
 use App\Domain\Legal\Documents\DocumentDisclosure;
@@ -47,9 +48,16 @@ final class Papers
         $there->count() === count(array_unique($ids)) && count(self::told($there, $by)) === $there->count() || throw new DecisionRefused('no_such_paper', 404);
     }
 
+    /** Asked of this reader by name: who stands behind the request may be somebody else, or nobody. */
     public static function mayRead(?LegalDocument $paper, User $reader): bool
     {
-        return $paper !== null && $reader->hasPermission(Permissions::LEGAL_VIEW) && DocumentDisclosure::visibleTo($reader)->showsWordsOf($paper);
+        return $paper !== null && array_all(self::needs($paper), static fn (string $right): bool => CompanyAuthority::holdsForEntity($reader, $right, (int) $paper->legal_entity_id)) && DocumentDisclosure::visibleTo($reader)->showsWordsOf($paper);
+    }
+
+    /** @return list<string> what a reader of it has to hold, which goes along with whatever is told of it elsewhere */
+    public static function needs(LegalDocument $paper): array
+    {
+        return [Permissions::LEGAL_VIEW, ...($paper->namesAParty() ? [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES] : []), ...($paper->privileged_at === null ? [] : [Permissions::LEGAL_VIEW_PRIVILEGED])];
     }
 
     /**
