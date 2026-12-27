@@ -26,7 +26,8 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 
-const state = computed(() => props.resource.state.value);
+/** A whole page about one thing that is not there says so. Asking again would not bring it. */
+const state = computed(() => (props.page && props.resource.state.value === 'error' && props.resource.error?.value?.status === 404 ? 'missing' : props.resource.state.value));
 const answered = computed(
     () => props.resource.data.value !== null && (state.value === 'ready' || state.value === 'loading'),
 );

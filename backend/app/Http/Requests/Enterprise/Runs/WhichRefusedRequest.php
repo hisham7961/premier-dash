@@ -15,6 +15,7 @@ final class WhichRefusedRequest extends FormRequest
     {
         return [
             'source' => ['nullable', 'integer', 'min:1'],
+            'account' => ['nullable', 'integer', 'min:1'],
             'dataset' => ['nullable', 'string', 'max:64'],
             'state' => ['nullable', Rule::in(ConnectRefused::STATES)],
             'page' => ['nullable', 'integer', 'min:1'],

@@ -116,7 +116,11 @@ final class StreamsController extends Controller
                 'state' => InWords::of('covered', $covered->state), 'why' => InWords::why($covered->why),
                 // With no beginning everything there is was read.
                 'from' => $moment($covered->from), 'to' => $moment($covered->to),
-                'holes' => array_map(static fn (array $hole): array => ['from' => $moment($hole['from']), 'to' => $moment($hole['to'])], $covered->holes),
+                'holes' => array_map(static fn (array $hole): array => [
+                    'from' => $moment($hole['from']), 'to' => $moment($hole['to']),
+                    // The days as the source counts them, which is how a span is asked for.
+                    'first_day' => $hole['from']->setTimezone($source->zone ?? 'UTC')->toDateString(), 'last_day' => $hole['to']->setTimezone($source->zone ?? 'UTC')->toDateString(),
+                ], $covered->holes),
                 'asked_at' => $moment($covered->askedAt), 'whole_at' => $moment($covered->wholeAt), 'told_at' => $moment($covered->toldAt), 'lag_seconds' => $covered->lag, 'kept_aside' => $covered->keptAside,
             ],
             'runs' => $stream === null ? [] : ConnectRun::query()->with(RunsController::WITH)->where('connect_stream_id', $stream->id)->whereIn('state', ConnectRun::LIVE)->orderBy('lane')->get()->map(static fn (ConnectRun $run): array => RunsController::told($run, $reader))->all(),

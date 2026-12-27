@@ -296,3 +296,12 @@ Whoever finishes a piece adds at most twelve lines here: what others call, and w
 - An address a provider hands out goes through `FetchesWhatWasMade` and nowhere else. It opens the file for whoever has it: never write it down.
 - Headers of a question may hold `{source}` and a setting. `login-customer-id` of `google_ads` went out as the letters `{account}` before.
 - `played` answers of a dataset with `made` are `<dataset>.asks`, `.waits-1`, `.waits-2`, `.lies_at.gz|zip`; `@storages` in `expected.json` are the names somebody said yes to.
+
+## The area of connected systems (`center`, `../data/center.md`)
+- `Enterprise\Connecting\ConnectedSystems::of(array $companies): list<ConnectedSystem>` is everything that is connected, Odoo beside the others, those that need somebody first. Ask it and build no second list. The view is `integrations.connected`.
+- `Connect\Runs\Health::ofAll($accounts, $sources)` and `Stops::holding($companies)` answer for many accounts at once; a page that shows a list asks these and not one account after the other.
+- `GET accounts/{account}/life` has `steps` (`key, state, title, says`); a secret of an account has `ends_soon`; a hole of a stream has `first_day` and `last_day` as its source counts days; a list of accounts has `stands`; `GET sources/{source}` is one source; `GET holders` who holds which right.
+- To lead to an account: `/enterprise/integrations/accounts/{id}`, with `?part=runs|refused|right|changes` on the web. To a source of an account of another company: `/enterprise/integrations/sources/{id}`.
+- Web parts: `components/enterprise/connect/` (`DaysLine, StreamList, RunList, RefusedList, SourcesFound, RightAndLimits, WhatItAsks`); a form field of the type `secret` is covered and kept nowhere. Phone: `lib/ui/screens/enterprise/connect/` (`DaysLine, SecretField, StreamsOf, RunsOf, RefusedOf, SourcesFound, AccountActs`).
+- `Connect\Way\Breakers::of($account)` asks whether an account rests without holding the way out; no view may reach `Gate`.
+- Answers for tests: `resources/js/testing/enterpriseConnect.json`, read by web and phone.

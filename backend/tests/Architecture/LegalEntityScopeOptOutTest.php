@@ -303,6 +303,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The center asks which of the companies somebody was already found to see have their reading stopped. It is '
                 .'given the ids, answers with those of them, and says nothing else.',
         ],
+        'Domain/Connect/Runs/Stops.php::holding' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Whether accounts are stopped, asked for the companies that hold them and those they are read for, which '
+                .'whoever asks names. It is given the ids and answers yes or no of an account, and who stopped it and why stays here.',
+        ],
         'Domain/Connect/Runs/InLine.php::waits' => [
             'kinds' => ['enumerates'],
             'why' => 'Whose turn it is to ask a provider depends on how many readings run in all companies, and on whether the '

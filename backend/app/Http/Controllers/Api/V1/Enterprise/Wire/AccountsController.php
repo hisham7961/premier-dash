@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Api\V1\Enterprise\Wire;
 
 use App\Domain\Connect\Life\AccountDesk;
 use App\Domain\Connect\Manifest\Manifests;
+use App\Domain\Connect\Runs\Health;
+use App\Domain\Connect\Runs\InWords;
 use App\Domain\Enterprise\Center\EnterpriseScope;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Enterprise\Wire\AccountRequest;
@@ -25,9 +27,13 @@ final class AccountsController extends Controller
 
     public function __construct(private readonly AccountDesk $desk, private readonly EnterpriseScope $scope, private readonly Manifests $manifests) {}
 
-    public function index(): AnonymousResourceCollection
+    public function index(Health $health): AnonymousResourceCollection
     {
-        return ConnectAccountResource::collection(ConnectAccount::query()->with(ConnectAccountResource::WITH)->orderBy('provider')->orderBy('name')->orderBy('id')->paginate(50));
+        $accounts = ConnectAccount::query()->with(ConnectAccountResource::WITH)->orderBy('provider')->orderBy('name')->orderBy('id')->paginate(50);
+        $stand = $health->ofAll($accounts->getCollection());
+        $accounts->getCollection()->each(static fn (ConnectAccount $one) => $one->setRelation('stands', InWords::of('health', $stand[$one->id]->state)));
+
+        return ConnectAccountResource::collection($accounts);
     }
 
     public function show(int $entity, ConnectAccount $account): JsonResponse

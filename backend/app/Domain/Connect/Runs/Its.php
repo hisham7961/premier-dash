@@ -53,15 +53,42 @@ final readonly class Its
         return $account->origin === ConnectAccount::FILE ? [] : array_keys($this->manifests->of($account)->datasets);
     }
 
-    /** A code of `enterprise_runs.why`, or null where it may be read. */
-    public function whyNot(ConnectSource $source, ConnectAccount $account): ?string
+    /**
+     * Why nothing of an account may be asked for a company, whatever the account itself says; read once for all of these.
+     *
+     * @param  list<int>  $companies  every company that is asked about, those that hold the accounts among them
+     * @return \Closure(ConnectAccount, int): ?string
+     */
+    public function halts(array $companies): \Closure
+    {
+        $off = [];
+        $holds = $this->stops->holding($companies);
+
+        return function (ConnectAccount $account, int $company) use (&$off, $holds): ?string {
+            foreach ([$company, (int) $account->legal_entity_id] as $one) {
+                $off[$one] ??= [$this->switch->whyNot($one)];
+
+                if ($off[$one][0] !== null) {
+                    return $off[$one][0];
+                }
+            }
+
+            return $holds($account, $company) ? 'stopped' : null;
+        };
+    }
+
+    /**
+     * A code of `enterprise_runs.why`, or null where it may be read.
+     *
+     * @param  ?\Closure(ConnectAccount, int): ?string  $halts  of `halts()`, where it was asked for many
+     */
+    public function whyNot(ConnectSource $source, ConnectAccount $account, ?\Closure $halts = null): ?string
     {
         return match (true) {
             $account->origin === ConnectAccount::FILE => 'brought_by_hand',
             $source->state !== ConnectSource::GIVEN => 'source_of_no_company',
             $source->held_back_at !== null => 'source_held_back',
-            default => $this->switch->whyNot((int) $source->legal_entity_id) ?? $this->switch->whyNot((int) $source->held_by)
-                ?? ($this->stops->holds($account, (int) $source->legal_entity_id) ? 'stopped' : null)
+            default => ($halts ?? $this->halts([(int) $source->legal_entity_id, (int) $source->held_by]))($account, (int) $source->legal_entity_id)
                 ?? ($account->state === ConnectAccount::ACTIVE ? null : 'state_'.$account->state),
         };
     }

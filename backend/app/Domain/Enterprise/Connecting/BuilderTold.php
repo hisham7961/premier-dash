@@ -108,9 +108,11 @@ final readonly class BuilderTold
     /** What a preview found, with its reasons in words. @param array<string, mixed> $seen @return array<string, mixed> */
     public function preview(array $seen): array
     {
-        $field = static fn (string $name): Said => self::named('fields', $name);
-        $rows = static function (array $fields) use (&$rows, $field): array {
-            return array_map(static fn (array $its): array => ['field' => $its['field'], 'label' => $field($its['field']), 'type' => $its['type'], 'value' => $its['type'] === 'rows' ? array_map($rows, (array) $its['value']) : $its['value']], $fields);
+        $field = static fn (string $name): Said => self::named(trans()->has("enterprise_facts.fields.{$name}", 'en', false) ? 'fields' : 'datasets', $name);
+        // A word of the contract has a word for people. What a source calls something is left as it calls it.
+        $told = static fn (array $its): array => $its['type'] === 'one_of' && is_string($its['value']) && trans()->has("enterprise_facts.words.{$its['value']}", 'en', false) ? ['value_label' => self::named('words', $its['value'])] : [];
+        $rows = static function (array $fields) use (&$rows, $field, $told): array {
+            return array_map(static fn (array $its): array => ['field' => $its['field'], 'label' => $field($its['field']), 'type' => $its['type'], 'value' => $its['type'] === 'rows' ? array_map($rows, (array) $its['value']) : $its['value']] + $told($its), $fields);
         };
 
         return [
@@ -118,6 +120,7 @@ final readonly class BuilderTold
             'rows' => array_map(static fn (array $its): array => ['fields' => $rows($its['fields'])] + $its, $seen['rows']),
             'refused' => array_map(static fn (array $its): array => ['key' => $its['key'], 'field' => $its['field'], 'why' => $its['why'], 'label' => $its['field'] === null ? null : $field($its['field']), 'says' => self::refused($its['why'])], $seen['refused']),
             'missing' => array_values((array) $seen['missing']),
+            'missing_labels' => array_map($field, array_values((array) $seen['missing'])),
             'unknown_words' => array_map(static fn (int|string $word, int $times): array => ['word' => (string) $word, 'times' => $times], array_keys($seen['unknown_words']), array_values($seen['unknown_words'])),
             'without' => self::without($seen['without'] ?? []),
             'untold' => array_map(static fn (string $one): array => ['field' => $one, 'label' => $field($one)], array_values($seen['untold'])),

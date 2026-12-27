@@ -15,6 +15,7 @@ use App\Http\Requests\Enterprise\Runs\PlayRefusedRequest;
 use App\Http\Requests\Enterprise\Runs\WhichRefusedRequest;
 use App\Http\Requests\Enterprise\Runs\WhyRequest;
 use App\Models\ConnectRefused;
+use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -32,6 +33,7 @@ final class RefusedController extends Controller
     {
         $page = ConnectRefused::query()->with(self::WITH)->where('state', $request->validated('state') ?? ConnectRefused::OPEN)
             ->when($request->validated('source'), static fn ($query, $source) => $query->where('connect_source_id', $source))
+            ->when($request->validated('account'), static fn ($query, $account) => $query->whereIn('connect_source_id', ConnectSource::query()->where('connect_account_id', $account)->select('id')))
             ->when($request->validated('dataset'), static fn ($query, $dataset) => $query->where('dataset', $dataset))
             ->orderByDesc('last_at')->orderByDesc('id')->paginate(50);
 
@@ -79,7 +81,7 @@ final class RefusedController extends Controller
             'id' => (int) $one->id,
             'source' => ['id' => (int) $one->connect_source_id, 'name' => $one->connectSource?->name],
             'dataset' => $one->dataset === null ? null : ['code' => $one->dataset] + InWords::both("enterprise_facts.datasets.{$one->dataset}"),
-            'key' => $one->key, 'field' => $one->field, 'why' => InWords::why($one->why),
+            'key' => $one->key, 'field' => $one->field, 'field_label' => $one->field === null || ! trans()->has("enterprise_facts.fields.{$one->field}", 'en', false) ? null : InWords::both("enterprise_facts.fields.{$one->field}"), 'why' => InWords::why($one->why),
             'times' => $one->times, 'first_at' => $one->first_at?->utc()->toIso8601ZuluString(), 'last_at' => $one->last_at?->utc()->toIso8601ZuluString(),
             'run_id' => $one->connect_run_id === null ? null : (int) $one->connect_run_id,
             'state' => InWords::of('refused', $one->state), 'ended_at' => $one->ended_at?->utc()->toIso8601ZuluString(), 'ended_by' => self::person($one->ender), 'ended_why' => $one->ended_why,

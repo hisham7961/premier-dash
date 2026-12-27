@@ -16,15 +16,16 @@ import '../center/center.dart';
 import '../strategy/strategy_modules.dart' show About;
 import 'pages/base.dart';
 import 'pages/builder.dart';
+import 'pages/center.dart';
 import 'pages/commerce.dart';
 import 'pages/files.dart';
 import 'pages/hub.dart';
 import 'pages/keep.dart';
 import 'pages/links.dart';
 import 'pages/marketing.dart';
-import 'pages/ties.dart';
 import 'pages/ops.dart';
 import 'pages/supply.dart';
+import 'pages/ties.dart';
 import 'pages/treasury.dart';
 import 'pages/trust.dart';
 
@@ -101,22 +102,25 @@ List<EnterpriseModule>? enterprisePagesOfATest;
 const _pages = <EnterpriseModule>[
   ...basePages,
   ...builderPages,
+  ...centerPages,
   ...commercePages,
   ...filesPages,
   ...hubPages,
   ...keepPages,
   ...linksPages,
   ...marketingPages,
-  ...tiesPages,
-  ...treasuryPages,
   ...opsPages,
   ...supplyPages,
+  ...tiesPages,
+  ...treasuryPages,
   ...trustPages,
 ];
 
 /// The pages of the center that stay on the web, by id, each with its reason: forms of administration
 /// and nothing else.
 const enterpriseWebOnly = <String, String>{
+  'enterprise.consent':
+      'The page a provider leads back to after consent, which is given in a browser.',
   'enterprise.connector.writing':
       'A form of ten steps with an answer of a system beside it, which needs a wide screen.',
 };

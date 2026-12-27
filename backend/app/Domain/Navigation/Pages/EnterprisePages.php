@@ -31,6 +31,14 @@ final class EnterprisePages
             $area('supply'),
             $area('technology'),
             $area('excellence'),
+            // What can be connected, the way through it, one account with all that hangs on it, and a source out of an account of another company.
+            new Page('enterprise.catalogue', '/enterprise/integrations/catalogue', [P::ENTERPRISE_VIEW], ['enterprise.companies.connectors.index', 'enterprise.companies.accounts.index'], parts: ['connect' => [P::ENTERPRISE_CONNECT]]),
+            new Page('enterprise.provider', '/enterprise/integrations/catalogue/:provider', [P::ENTERPRISE_VIEW], ['enterprise.companies.connectors.show'], parts: ['connect' => [P::ENTERPRISE_CONNECT]]),
+            new Page('enterprise.account', '/enterprise/integrations/accounts/:account', [P::ENTERPRISE_VIEW], ['enterprise.companies.accounts.show', 'enterprise.companies.accounts.health'], parts: ['connect' => [P::ENTERPRISE_CONNECT], 'reprocess' => [P::ENTERPRISE_REPROCESS]]),
+            new Page('enterprise.connect', '/enterprise/integrations/accounts/:account/connect', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.accounts.show', 'enterprise.companies.accounts.life']),
+            new Page('enterprise.consent', '/enterprise/connect/back', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.accounts.consent.end']),
+            new Page('enterprise.source', '/enterprise/integrations/sources/:source', [P::ENTERPRISE_VIEW], ['enterprise.companies.sources.show', 'enterprise.companies.streams.index']),
+            new Page('enterprise.hosts', '/enterprise/integrations/hosts', [P::ENTERPRISE_VIEW], ['enterprise.companies.hosts.index'], parts: ['connect' => [P::ENTERPRISE_CONNECT], 'approve' => [P::ENTERPRISE_ADMINISTER]]),
             // Statements and tables brought by hand, and one of them.
             new Page('enterprise.files', '/enterprise/integrations/files', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.files.index']),
             new Page('enterprise.file', '/enterprise/integrations/files/:id', [P::ENTERPRISE_VIEW, P::ENTERPRISE_CONNECT], ['enterprise.companies.files.show']),
@@ -77,6 +85,10 @@ final class EnterprisePages
             new Page('enterprise.connector.writing', '/enterprise/connectors/writing/:proposal', [P::ENTERPRISE_VIEW], ['enterprise.companies.builder.proposals.show'], any: [P::ENTERPRISE_BUILD_CONNECTORS, P::ENTERPRISE_APPROVE_CONNECTORS]),
             // Where it is turned on, which is asked while it is off.
             new Page('enterprise.settings', '/enterprise/settings', [P::ENTERPRISE_VIEW], ['enterprise.center.show'], parts: ['turn' => [P::ENTERPRISE_ADMINISTER]]),
+            // What stops reading, how long what came is kept, and who holds which right.
+            new Page('enterprise.stops', '/enterprise/settings/stops', [P::ENTERPRISE_VIEW], ['enterprise.companies.reading_stops.index'], parts: ['stop' => [P::ENTERPRISE_CONNECT]]),
+            new Page('enterprise.keeping', '/enterprise/settings/keeping', [P::ENTERPRISE_VIEW, P::ENTERPRISE_ADMINISTER], ['enterprise.companies.keeping.index']),
+            new Page('enterprise.holders', '/enterprise/settings/holders', [P::ENTERPRISE_VIEW, P::ENTERPRISE_ADMINISTER], ['enterprise.companies.holders.index']),
         ];
     }
 }

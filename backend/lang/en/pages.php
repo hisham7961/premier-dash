@@ -72,6 +72,11 @@ return [
             'procedure' => ['keep' => 'Writing procedures'],
             'supply_rules' => ['rules' => 'Saying how supply is reckoned', 'looks' => 'Writing down what a difference in stock was'],
             'price_rules' => ['propose' => 'Proposing what is meant about a price'],
+            'catalogue' => ['connect' => 'Connecting a system'],
+            'provider' => ['connect' => 'Connecting a system'],
+            'account' => ['connect' => 'Changing the account and what is read', 'reprocess' => 'Rows that were not taken in'],
+            'hosts' => ['connect' => 'Naming a server', 'approve' => 'Approving a server'],
+            'stops' => ['stop' => 'Stopping what is read'],
         ],
         'workforce' => [
             'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],

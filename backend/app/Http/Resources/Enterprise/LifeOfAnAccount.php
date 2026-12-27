@@ -14,6 +14,8 @@ use App\Domain\Connect\Life\Spending;
 use App\Domain\Connect\Life\StorageDesk;
 use App\Domain\Connect\Life\Versions;
 use App\Domain\Connect\Manifest\Manifest;
+use App\Domain\Enterprise\Connecting\BuilderTold;
+use App\Domain\Enterprise\Connecting\StepsOfConnecting;
 use App\Models\ConnectAccount;
 use App\Models\ConnectBudget;
 use App\Models\ConnectChange;
@@ -24,7 +26,7 @@ use Brick\Math\BigDecimal;
 /** What stands around an account, as somebody reads it who decides what becomes of it. */
 final readonly class LifeOfAnAccount
 {
-    public function __construct(private AccountDesk $desk, private Proof $proof, private Moves $moves, private Versions $versions, private Spending $spending, private StorageDesk $storages) {}
+    public function __construct(private AccountDesk $desk, private Proof $proof, private Moves $moves, private Versions $versions, private Spending $spending, private StorageDesk $storages, private StepsOfConnecting $steps, private BuilderTold $words) {}
 
     /** @return array<string, mixed> */
     public function of(ConnectAccount $account, User $reader): array
@@ -40,6 +42,8 @@ final readonly class LifeOfAnAccount
 
         return [
             'id' => (int) $account->id, 'state' => $account->state, 'lock_version' => (int) $account->lock_version, 'proven_at' => $account->proven_at,
+            // From a name to an account that is read: what is done, what that proves, and what comes next.
+            'steps' => $this->steps->of($account, $manifest),
             'version' => ['runs_on' => $account->manifest_version, 'before' => $account->version_before, 'newer' => $newer?->version],
             'rights_beyond' => $mayConnect ? $this->moves->beyond($account) : [],
             'tested' => $tested === null ? null : ['change' => (int) $tested->id, 'at' => $tested->at, 'dataset' => $tested->facts['dataset'], 'rows' => $tested->facts['rows']],
@@ -92,7 +96,11 @@ final readonly class LifeOfAnAccount
      */
     public function page(ConnectAccount $account, array $page, User $reader): array
     {
-        return $this->proof->isShownTo($reader, $account, $page['source'], $page['dataset']) ? $page : ['rows' => [], 'refused' => [], 'rows_not_shown' => true] + $page;
+        // In the words the pages of written connectors have for a page that was tried.
+        $told = $this->words->preview($page);
+        $told = ['dataset' => $page['dataset'], 'dataset_label' => $told['dataset']['label']] + $told;
+
+        return $this->proof->isShownTo($reader, $account, $page['source'], $page['dataset']) ? $told : ['rows' => [], 'refused' => [], 'rows_not_shown' => true] + $told;
     }
 
     /** @return array<string, mixed> */

@@ -72,6 +72,11 @@ return [
             'procedure' => ['keep' => 'كتابة الإجراءات'],
             'supply_rules' => ['rules' => 'تحديد طريقة حساب التوريد', 'looks' => 'تدوين سبب فرق المخزون'],
             'price_rules' => ['propose' => 'اقتراح المقصود في الأسعار'],
+            'catalogue' => ['connect' => 'ربط نظام'],
+            'provider' => ['connect' => 'ربط نظام'],
+            'account' => ['connect' => 'تغيير الحساب وما يُقرأ منه', 'reprocess' => 'السجلات التي لم تُدخل'],
+            'hosts' => ['connect' => 'تسمية خادم', 'approve' => 'اعتماد خادم'],
+            'stops' => ['stop' => 'إيقاف القراءة'],
         ],
         'workforce' => [
             'office' => ['arrange' => 'ترتيب المكتب', 'give' => 'إسناد العمل', 'costs' => 'تكلفة العمل'],

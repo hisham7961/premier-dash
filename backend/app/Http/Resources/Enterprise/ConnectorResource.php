@@ -45,9 +45,12 @@ final class ConnectorResource extends JsonResource
             'why' => $one->why['en'] ?? null,
             'why_ar' => $one->why['ar'] ?? null,
             'by_file' => $one->byFile,
+            'by_file_named' => array_map(self::named(...), $one->byFile),
             'can_be_connected' => $manifest !== null && $manifest->whyRetired() === null,
             'datasets' => $manifest === null ? [] : array_values(array_map(self::dataset(...), $manifest->datasets)),
-            'costs' => $manifest?->told['costs'] ?? null,
+            'costs' => ($manifest?->costs() ?? []) === [] ? null : $manifest->costs(),
+            'signs_in' => $manifest?->auth['kind'] ?? null,
+            'has_consent' => isset($manifest?->auth['consent']),
             ...($this->isWhole && $manifest !== null ? ['connect' => self::connect($manifest)] : []),
         ];
     }
@@ -56,7 +59,7 @@ final class ConnectorResource extends JsonResource
     private static function dataset(Reads $reads): array
     {
         return [
-            'key' => $reads->dataset,
+            ...self::named($reads->dataset),
             // Only what changed since, every day anew, or everything each time.
             'new_by' => $reads->by['kind'] ?? 'none',
             'days_back' => $reads->daysBack,
@@ -64,6 +67,12 @@ final class ConnectorResource extends JsonResource
             // Fields the platform knows of this and the provider does not tell. They stay unknown and are not nought.
             'untold' => $reads->untold(),
         ];
+    }
+
+    /** @return array{key: string, name: string, name_ar: string} */
+    private static function named(string $dataset): array
+    {
+        return ['key' => $dataset, 'name' => (string) __("enterprise_facts.datasets.{$dataset}", [], 'en'), 'name_ar' => (string) __("enterprise_facts.datasets.{$dataset}", [], 'ar')];
     }
 
     /** @return array<string, mixed> */
@@ -78,8 +87,6 @@ final class ConnectorResource extends JsonResource
         return [
             'settings' => array_values(array_map(static fn (array $one): array => [...$typed($one), 'example' => $one['example'] ?? null, 'one_of' => $one['one_of'] ?? null, 'is' => $one['is'] ?? null], $manifest->settings)),
             'secrets' => array_map($typed, $auth['secrets'] ?? []),
-            'signs_in' => $auth['kind'],
-            'has_consent' => isset($auth['consent']),
             // To be typed at the provider before its page can lead back here.
             'way_back' => isset($auth['consent']) ? AccountDesk::wayBack() : null,
             'reads' => $auth['reads'],

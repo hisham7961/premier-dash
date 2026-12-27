@@ -6,9 +6,8 @@ namespace App\Domain\Connect\Runs;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Connect\Contracts\Refused;
-use App\Domain\Connect\Contracts\SaysWhetherToRead;
 use App\Domain\Connect\Manifest\Manifests;
-use App\Domain\Connect\Way\Gate;
+use App\Domain\Connect\Way\Breakers;
 use App\Domain\Connect\Way\Pace;
 use App\Domain\Fabric\Contracts\Covered;
 use App\Models\ConnectAccount;
@@ -16,6 +15,8 @@ use App\Models\ConnectSecret;
 use App\Models\ConnectSource;
 use App\Models\ConnectStream;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as Several;
 
 /**
  * How an account does. That it let somebody in, or answered, is no reason to call it well: only a reading that came to
@@ -25,28 +26,65 @@ use Carbon\CarbonImmutable;
  */
 final readonly class Health
 {
-    public function __construct(private LegalEntityContext $entities, private Coverage $coverage, private Stops $stops, private SaysWhetherToRead $switch, private Manifests $manifests) {}
+    public function __construct(private LegalEntityContext $entities, private Coverage $coverage, private Its $its, private Manifests $manifests) {}
 
     public function of(ConnectAccount $account): AccountState
     {
-        $sources = ConnectSource::query()->where('connect_account_id', $account->id)->where('state', ConnectSource::GIVEN)->get()->keyBy('id');
-        $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->keys())->where('is_on', true)->get();
-        $covered = $streams->map(fn (ConnectStream $stream): Covered => $this->coverage->told($sources[$stream->connect_source_id], $account, $stream->dataset, $stream));
+        return $this->ofAll(new Collection([$account]))[$account->id];
+    }
+
+    /**
+     * Those of one company at once, for a page that tells of all of them.
+     *
+     * @param  Collection<int, ConnectAccount>  $accounts
+     * @param  ?Collection<int, ConnectSource>  $given  of these accounts, where whoever asks holds them already
+     * @return array<int, AccountState> by the number of the account
+     */
+    public function ofAll(Collection $accounts, ?Collection $given = null): array
+    {
+        $accounts = $accounts->keyBy('id');
+        $sources = ($given ?? ConnectSource::query()->whereIn('connect_account_id', $accounts->keys())->where('state', ConnectSource::GIVEN)->get())->keyBy('id');
+        $streams = ConnectStream::query()->whereIn('connect_source_id', $sources->keys())->where('is_on', true)->orderBy('id')->get()->keyBy('id');
+        $halts = $this->its->halts($accounts->pluck('legal_entity_id')->merge($sources->pluck('legal_entity_id'))->map(intval(...))->unique()->values()->all());
+        $covered = $this->coverage->ofAccounts($accounts, $sources, $streams, $halts);
+        $ends = $this->rightsEndAt($accounts);
+        $its = $streams->groupBy(static fn (ConnectStream $one): int => (int) $sources[$one->connect_source_id]->connect_account_id);
+        $told = [];
+
+        foreach ($accounts as $id => $account) {
+            $streamsOfIt = ($its[$id] ?? new Collection)->values();
+            $told[$id] = $this->told($account, $streamsOfIt, $streamsOfIt->toBase()->map(static fn (ConnectStream $one): Covered => $covered[$one->id]), $ends[$id] ?? null, $halts($account, (int) $account->legal_entity_id));
+        }
+
+        return $told;
+    }
+
+    /**
+     * @param  Collection<int, ConnectStream>  $streams
+     * @param  Several<int, Covered>  $covered  in the same order
+     */
+    private function told(ConnectAccount $account, Collection $streams, Several $covered, ?CarbonImmutable $rightEndsAt, ?string $off): AccountState
+    {
         $count = static fn (string ...$states): int => $covered->filter(static fn (Covered $one): bool => in_array($one->state, $states, true))->count();
         $broken = $covered->filter(static fn (Covered $one): bool => $one->state === Covered::PARTIAL || ($one->state === Covered::NEVER && $one->why !== null));
         // One nothing came of yet: on its way, or for so long that it is late.
         $never = $streams->filter(static fn (ConnectStream $stream, int $nth): bool => $covered[$nth]->state === Covered::NEVER && $covered[$nth]->why === null);
         $neverAndLate = $never->filter(static fn (ConnectStream $stream): bool => Rhythm::isLate($stream, null))->count();
-        $breaker = Gate::breakerOf($account);
+        $breaker = Breakers::of($account);
         $aDay = $this->aDay($account);
         $evidence = [
             'asked_at' => $account->asked_at, 'answered_at' => $account->answered_at, 'whole_at' => $streams->max('whole_at'), 'failing_since' => $account->failing_since, 'resting_until' => $breaker->retryAt(),
             'streams' => $streams->count(), 'well' => $count(Covered::WHOLE), 'late' => $count(Covered::LATE) + $neverAndLate, 'broken' => $broken->count(), 'never' => $never->count(), 'with_holes' => $count(Covered::HOLES),
-            'kept_aside' => (int) $covered->sum('keptAside'), 'asked_today' => $aDay === null ? null : Pace::usedToday((int) $account->id), 'a_day' => $aDay, 'right_ends_at' => $this->rightEndsAt($account),
+            'kept_aside' => (int) $covered->sum('keptAside'), 'asked_today' => $aDay === null ? null : Pace::usedToday((int) $account->id), 'a_day' => $aDay, 'right_ends_at' => $rightEndsAt,
         ];
-        [$state, $why, $next] = $this->concluded($account, $evidence, $broken->first()?->why);
+        [$state, $why, $next] = $this->concluded($account, $off, $evidence, $broken->first()?->why);
 
-        return new AccountState($state, $why, $next, $evidence);
+        // One that only waits for its first reading waits for nobody, but its right does.
+        if ($state === AccountState::UNKNOWN && $next === 'wait' && self::endsSoon($evidence)) {
+            [$why, $next] = ['right_ends_soon', 'renew_the_right'];
+        }
+
+        return new AccountState($state, $why, $next, $evidence, array_values($covered->all()));
     }
 
     /**
@@ -55,10 +93,8 @@ final readonly class Health
      * @param  array<string, mixed>  $its
      * @return array{0: string, 1: ?string, 2: ?string}
      */
-    private function concluded(ConnectAccount $account, array $its, ?string $why): array
+    private function concluded(ConnectAccount $account, ?string $off, array $its, ?string $why): array
     {
-        $off = $this->switch->whyNot((int) $account->legal_entity_id) ?? ($this->stops->holds($account) ? 'stopped' : null);
-
         return match (true) {
             $off !== null => [AccountState::HALTED, $off, $off === 'off' ? 'turn_on' : 'let_go_on'],
             $account->state === ConnectAccount::NEEDS_AUTHORITY => [AccountState::FAILING, 'state_needs_authority', 'renew_the_right'],
@@ -77,9 +113,15 @@ final readonly class Health
             $its['with_holes'] > 0 => [AccountState::DEGRADED, 'holes', 'read_the_days'],
             $its['never'] > 0 => [AccountState::UNKNOWN, 'never', 'wait'],
             $its['kept_aside'] > 0 => [AccountState::DEGRADED, 'kept_aside', 'look_at_what_was_refused'],
-            $its['right_ends_at']?->lessThan(now()->addDays(7)) === true => [AccountState::HEALTHY, 'right_ends_soon', 'renew_the_right'],
+            self::endsSoon($its) => [AccountState::HEALTHY, 'right_ends_soon', 'renew_the_right'],
             default => [AccountState::HEALTHY, null, null],
         };
+    }
+
+    /** @param  array<string, mixed>  $its */
+    private static function endsSoon(array $its): bool
+    {
+        return $its['right_ends_at']?->lessThan(now()->addDays(7)) === true;
     }
 
     private function aDay(ConnectAccount $account): ?int
@@ -93,11 +135,21 @@ final readonly class Health
         return $aDay === null ? null : (int) $aDay;
     }
 
-    /** A short right that is exchanged by itself is no end anybody has to know of. */
-    private function rightEndsAt(ConnectAccount $account): ?CarbonImmutable
+    /**
+     * A short right that is exchanged by itself is no end anybody has to know of.
+     *
+     * @param  Collection<int, ConnectAccount>  $accounts
+     * @return array<int, CarbonImmutable>
+     */
+    private function rightsEndAt(Collection $accounts): array
     {
-        $ends = $this->entities->runOnly((int) $account->legal_entity_id, static fn (): mixed => ConnectSecret::query()->where('connect_account_id', $account->id)->whereNull('ended_at')->where('key', '<>', 'short')->min('ends_at'));
+        $ends = [];
 
-        return $ends === null ? null : CarbonImmutable::parse($ends);
+        foreach ($accounts->groupBy('legal_entity_id') as $company => $its) {
+            $ends += $this->entities->runOnly((int) $company, static fn (): array => ConnectSecret::query()->whereIn('connect_account_id', $its->modelKeys())->whereNull('ended_at')->whereNotNull('ends_at')->where('key', '<>', 'short')
+                ->groupBy('connect_account_id')->selectRaw('connect_account_id, min(ends_at) as ends')->toBase()->pluck('ends', 'connect_account_id')->all());
+        }
+
+        return array_map(static fn (string $one): CarbonImmutable => CarbonImmutable::parse($one), $ends);
     }
 }
